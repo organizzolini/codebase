@@ -12,6 +12,7 @@ import {
   FULL_QUERY,
   REQUIRED_CATALOG,
   ROWS,
+  writeQuery,
 } from "../../../query-bar/query-bar.fixtures";
 import { toQueryInput } from "../../../query-bar/query-bar.utilities";
 import { readQuery } from "../../query-link.utilities";
@@ -69,21 +70,6 @@ function toSample(slug: string, facts: Partial<Attribute> = {}): Attribute {
     slug,
     ...facts,
   };
-}
-
-/** A query as a router writes it into a link, one parameter per part. */
-function writeQuery(query: Partial<QueryState>): Record<string, unknown> {
-  const written = new URLSearchParams();
-
-  for (const [key, part] of Object.entries<unknown>(query)) {
-    written.set(key, JSON.stringify(part));
-  }
-
-  return Object.fromEntries(
-    [...new URLSearchParams(written.toString())].map(
-      ([key, text]): [string, unknown] => [key, JSON.parse(text)],
-    ),
-  );
 }
 
 describe("query-link utilities", () => {
@@ -426,6 +412,68 @@ describe("query-link utilities", () => {
         ...value,
         viewing: { view: "w" },
       });
+    });
+  });
+
+  describe("toChosen before the defaults are read", () => {
+    const value: QueryState = { display: [], layout: "grid" };
+    const sorting = {
+      levels: [{ field: "weight", order: "ASCENDING" as const }],
+    };
+
+    it("never takes the lack of a slice for its removal", () => {
+      const next: QueryState = {
+        ...value,
+        grouping: { levels: [] },
+        layout: "rows",
+        selecting: { attributes: [] },
+        sorting: { levels: [] },
+      };
+
+      expect(toChosen(next, value, undefined)).toStrictEqual({
+        ...value,
+        layout: "rows",
+      });
+    });
+
+    it("keeps what the link names, a removal included", () => {
+      const named: QueryState = {
+        ...value,
+        grouping: { levels: ["kind"] },
+        selecting: { attributes: [], metrics: ["count"] },
+        sorting: { levels: [] },
+      };
+
+      expect(toChosen(named, named, undefined)).toStrictEqual(named);
+    });
+
+    it("writes the removal of what the link named, unless the view changes", () => {
+      const named: QueryState = {
+        ...value,
+        grouping: { levels: ["kind"] },
+        selecting: { attributes: ["weight"] },
+        sorting,
+      };
+
+      expect(toChosen(value, named, undefined)).toStrictEqual({
+        ...value,
+        grouping: { levels: [] },
+        selecting: { attributes: [] },
+        sorting: { levels: [] },
+      });
+
+      const viewed = { ...value, viewing: { view: "w" } };
+
+      expect(toChosen(viewed, named, undefined)).toStrictEqual(viewed);
+    });
+
+    it("lets the unread sort return once a relevance sort is cleared", () => {
+      const ranked: QueryState = {
+        ...value,
+        sorting: { levels: [{ field: "relevance", order: "DESCENDING" }] },
+      };
+
+      expect(toChosen(value, ranked, undefined)).toStrictEqual(value);
     });
   });
 

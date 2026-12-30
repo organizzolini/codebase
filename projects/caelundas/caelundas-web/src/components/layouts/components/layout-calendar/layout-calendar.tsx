@@ -42,6 +42,7 @@ export function LayoutCalendar(
     facets = NO_FACETS,
     groupColors,
     grouping = NO_GROUPING,
+    icons = false,
     layout,
     tree,
   } = properties;
@@ -62,6 +63,7 @@ export function LayoutCalendar(
     groupColors,
     grouping,
     groups: levels.groups,
+    icons,
     spans: tree?.query.extras?.spans,
   });
   const { fields } = shared;

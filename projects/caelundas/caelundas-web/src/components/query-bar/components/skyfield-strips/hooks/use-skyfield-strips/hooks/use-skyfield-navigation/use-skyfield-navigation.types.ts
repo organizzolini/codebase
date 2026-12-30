@@ -38,6 +38,10 @@ export interface UseSkyfieldNavigationParameters {
 
 /** Ordered playback and camera stepper strip models. */
 export interface UseSkyfieldNavigationResult {
+  /** A field of view as its zoom, such as 1×. */
+  formatZoom: (verticalFieldOfViewDegrees: number) => string;
   playbackStrip: QueryStripModel;
   strips: readonly QueryStripModel[];
+  /** The day and time playback is at. */
+  timestamp: string;
 }

@@ -1,11 +1,13 @@
-import { ApolloDriver, type ApolloDriverConfig } from "@nestjs/apollo";
 import { GraphQLModule } from "@nestjs/graphql";
 import { Test } from "@nestjs/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
+import { GRAPHQL_SERVER_OPTIONS } from "@codebase/interface";
+
 import { HealthModule } from "./health.module";
 
+import type { ApolloDriverConfig } from "@nestjs/apollo";
 import type { INestApplication } from "@nestjs/common";
 import type { Server } from "node:http";
 
@@ -21,11 +23,7 @@ describe("health resolver end-to-end suite", () => {
   beforeAll(async () => {
     const module = await Test.createTestingModule({
       imports: [
-        GraphQLModule.forRoot<ApolloDriverConfig>({
-          autoSchemaFile: true,
-          driver: ApolloDriver,
-          playground: false,
-        }),
+        GraphQLModule.forRoot<ApolloDriverConfig>(GRAPHQL_SERVER_OPTIONS),
         HealthModule,
       ],
     }).compile();

@@ -4,7 +4,7 @@ import { ConditionOperator } from "@codebase/interface";
 import {
   type QuerySqlBinder,
   type QuerySqlCondition,
-  QuerySqlFilterService,
+  QuerySqlFilteringService,
   type QuerySqlMap,
   type QuerySqlNode,
 } from "@codebase/persistence";
@@ -43,7 +43,7 @@ export class DictionaryFilteringService {
     @Inject(DictionaryTextService)
     private readonly textService: DictionaryTextService,
     @Inject(MeaningService) private readonly meaningService: MeaningService,
-    private readonly querySqlFilterService: QuerySqlFilterService,
+    private readonly querySqlFilteringService: QuerySqlFilteringService,
   ) {}
 
   // 🔐 Private Fields
@@ -247,7 +247,7 @@ export class DictionaryFilteringService {
 
     const guard =
       node.and && context.isAlternative
-        ? await this.querySqlFilterService.compileFilter(
+        ? await this.querySqlFilteringService.compileFilter(
             node,
             context.map,
             context.binder,

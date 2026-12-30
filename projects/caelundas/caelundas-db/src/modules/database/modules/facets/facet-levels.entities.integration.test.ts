@@ -223,7 +223,7 @@ describe("the three attribute levels", () => {
   it("stores no attribute on a database that has none", async () => {
     expect.hasAssertions();
 
-    await database.dataSource.runMigrations();
+    await runMigrationsBefore(database, "1798900000000");
 
     await expect(attributeLines()).resolves.toStrictEqual([]);
     await expect(viewNames()).resolves.toStrictEqual([]);
@@ -243,7 +243,9 @@ describe("the three attribute levels", () => {
       "event-type_twilight",
     ]);
 
-    await expect(database.dataSource.runMigrations()).rejects.toThrow(
+    await expect(
+      runMigrationsBefore(database, "1798900000000"),
+    ).rejects.toThrow(
       "1 events have no event subtype and 1 have more than one",
     );
 
@@ -257,9 +259,9 @@ describe("the three attribute levels", () => {
 
     await addAttribute("stray", "Stray");
 
-    await expect(database.dataSource.runMigrations()).rejects.toThrow(
-      "attributes with no parent: stray",
-    );
+    await expect(
+      runMigrationsBefore(database, "1798900000000"),
+    ).rejects.toThrow("attributes with no parent: stray");
 
     await query(`delete from attributes where "key" = 'stray'`);
   });
@@ -275,7 +277,7 @@ describe("the three attribute levels", () => {
       oldBySubtype[subtype] = await eventsUnder(`event-type_${subtype}`);
     }
 
-    await database.dataSource.runMigrations();
+    await runMigrationsBefore(database, "1798900000000");
 
     for (const [subtype] of TYPE_BY_SUBTYPE) {
       await expect(

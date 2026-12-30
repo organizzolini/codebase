@@ -68,14 +68,24 @@ const YEAR_ASPECTS: EventsReadQuery = {
   grouping: { levels: ["simple-aspect"] },
 };
 
-/** One group of an answer, by its events, on a day when counted by day. */
-function group(key: null | string, events: number, day?: string): object {
+/** One group of an answer, by its events, and the days they start and end on when counted by day. */
+function group(
+  key: null | string,
+  events: number,
+  start?: string,
+  end = start,
+): object {
   const label = key ?? "Other";
 
   return {
     levels: [
       { key, label },
-      ...(day ? [{ key: `day-${day}`, label: day }] : []),
+      ...(start
+        ? [
+            { key: `day-${start}`, label: start },
+            { key: `end-day-${end}`, label: end },
+          ]
+        : []),
     ],
     values: [{ field: "events", value: events }],
   };
@@ -328,9 +338,10 @@ describe(useGroupPageWalk, () => {
       const ended = { key: "end-month-2026-05", label: "May 2026" };
       const values = [{ field: "events", value: 3 }];
       const stub = stubFetch(
-        toReadResponse(groups([group(aspect.key, 4)])),
-        toReadResponse(groups([{ levels: [aspect, started], values }])),
-        toReadResponse(groups([{ levels: [aspect, ended], values }])),
+        toReadResponse(
+          groups([{ levels: [aspect, started, ended], values }]),
+          groups([group(aspect.key, 4)]),
+        ),
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
@@ -341,8 +352,7 @@ describe(useGroupPageWalk, () => {
         parents: [],
       });
 
-      expect(readBody(stub, 1)).toContain('"month"]');
-      expect(readBody(stub, 2)).toContain('"end-month"]');
+      expect(readBody(stub)).toContain('"month","end-month"]');
       expect(pages[0]?.nodes[0]?.periodCounts).toStrictEqual([
         { count: 3, period: "2026-03" },
         { count: 3, period: "2026-04" },
@@ -350,30 +360,58 @@ describe(useGroupPageWalk, () => {
       ]);
     });
 
-    it("reads periodCounts for keyed, Other and empty-day groups in two reads beside the page", async () => {
+    it("reads periodCounts for keyed, Other and empty-day groups in one read sent with the page", async () => {
       expect.hasAssertions();
 
       const stub = stubFetch(
         toReadResponse(
+          groups([
+            group("simple-aspect-conjunct", 1, "2026-03-04"),
+            group("simple-aspect-conjunct", 1, "2026-03-06"),
+            group(null, 2, "2026-03-05"),
+          ]),
           groups([
             group("simple-aspect-conjunct", 1),
             group(null, 2),
             group("compound-aspect-yod", 0),
           ]),
         ),
+      );
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      const pages = await findGroupPages(client, MARCH_ASPECTS, {
+        depth: 1,
+        extras: { periods: MARCH_DAYS },
+        page: { page: 1, size: 100 },
+        parents: [],
+      });
+
+      expect(stub).toHaveBeenCalledTimes(1);
+      expect(readBody(stub)).toContain('"day","end-day"]');
+      expect(pages[0]?.nodes.map((node) => node.periodCounts)).toStrictEqual([
+        [
+          { count: 1, period: "2026-03-04" },
+          { count: 1, period: "2026-03-06" },
+        ],
+        [{ count: 2, period: "2026-03-05" }],
+        [],
+      ]);
+      expect(pages[0]?.nodes[0]).not.toHaveProperty("values");
+    });
+
+    it("reads every page of day counts when they pass one", async () => {
+      expect.hasAssertions();
+
+      const stub = stubFetch(
         toReadResponse(
-          groups([
-            group("simple-aspect-conjunct", 1, "2026-03-04"),
-            group("simple-aspect-conjunct", 1, "2026-03-06"),
-            group(null, 2, "2026-03-05"),
-          ]),
+          groups([group("simple-aspect-conjunct", 1, "2026-03-04")], 3),
+          groups([group("simple-aspect-conjunct", 3)]),
         ),
         toReadResponse(
-          groups([
-            group("simple-aspect-conjunct", 1, "2026-03-04"),
-            group("simple-aspect-conjunct", 1, "2026-03-06"),
-            group(null, 2, "2026-03-05"),
-          ]),
+          groups([group("simple-aspect-conjunct", 1, "2026-03-05")], 3),
+        ),
+        toReadResponse(
+          groups([group("simple-aspect-conjunct", 1, "2026-03-06")], 3),
         ),
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
@@ -386,65 +424,8 @@ describe(useGroupPageWalk, () => {
       });
 
       expect(stub).toHaveBeenCalledTimes(3);
-      expect(readBody(stub, 1)).toContain('"day"]');
-      expect(readBody(stub, 2)).toContain('"end-day"]');
-      expect(pages[0]?.nodes.map((node) => node.periodCounts)).toStrictEqual([
-        [
-          { count: 1, period: "2026-03-04" },
-          { count: 1, period: "2026-03-06" },
-        ],
-        [{ count: 2, period: "2026-03-05" }],
-        [],
-      ]);
-      expect(pages[0]?.nodes[0]).not.toHaveProperty("values");
-    });
-
-    it("reads every page of day counts when they pass one, together", async () => {
-      expect.hasAssertions();
-
-      const stub = vi.fn<typeof fetch>();
-
-      stub
-        .mockResolvedValueOnce(
-          toReadResponse(groups([group("simple-aspect-conjunct", 3)])),
-        )
-        .mockResolvedValueOnce(
-          toReadResponse(
-            groups([group("simple-aspect-conjunct", 1, "2026-03-04")], 3),
-          ),
-        )
-        .mockResolvedValueOnce(
-          toReadResponse(
-            groups([
-              group("simple-aspect-conjunct", 1, "2026-03-04"),
-              group("simple-aspect-conjunct", 1, "2026-03-05"),
-              group("simple-aspect-conjunct", 1, "2026-03-06"),
-            ]),
-          ),
-        )
-        .mockResolvedValueOnce(
-          toReadResponse(
-            groups([group("simple-aspect-conjunct", 1, "2026-03-05")], 3),
-          ),
-        )
-        .mockResolvedValueOnce(
-          toReadResponse(
-            groups([group("simple-aspect-conjunct", 1, "2026-03-06")], 3),
-          ),
-        );
-      vi.stubGlobal("fetch", stub);
-      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
-
-      const pages = await findGroupPages(client, MARCH_ASPECTS, {
-        depth: 1,
-        extras: { periods: MARCH_DAYS },
-        page: { page: 1, size: 100 },
-        parents: [],
-      });
-
-      expect(stub).toHaveBeenCalledTimes(5);
-      expect(readBody(stub, 3)).toContain('"page":2');
-      expect(readBody(stub, 4)).toContain('"page":3');
+      expect(readBody(stub, 1)).toContain('"page":2');
+      expect(readBody(stub, 2)).toContain('"page":3');
       expect(
         pages[0]?.nodes[0]?.periodCounts?.map(({ period }) => period),
       ).toStrictEqual(["2026-03-04", "2026-03-05", "2026-03-06"]);
@@ -456,12 +437,14 @@ describe(useGroupPageWalk, () => {
       stubFetch(
         toReadResponse(
           groups([
+            group("compound-aspect-yod", 1, "2026-02-20", "2026-03-07"),
+            group("simple-aspect-conjunct", 2, "2026-03-02", "2026-03-20"),
+          ]),
+          groups([
             group("simple-aspect-conjunct", 2),
             group("compound-aspect-yod", 1),
           ]),
         ),
-        toReadResponse(groups([group("compound-aspect-yod", 1)])),
-        toReadResponse(groups([group("simple-aspect-conjunct", 2)])),
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
@@ -509,13 +492,10 @@ describe(useGroupPageWalk, () => {
       expect.hasAssertions();
 
       const stub = stubFetch(
-        toReadResponse(groups([group("simple-aspect-conjunct", 1)])),
-        toReadResponse(groups([group("compound-aspect-yod", 1)])),
         toReadResponse(
           groups([group("simple-aspect-conjunct", 1, "2026-03-04")]),
-        ),
-        toReadResponse(
-          groups([group("simple-aspect-conjunct", 1, "2026-03-04")]),
+          groups([group("simple-aspect-conjunct", 1)]),
+          groups([group("compound-aspect-yod", 1)]),
         ),
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
@@ -531,10 +511,8 @@ describe(useGroupPageWalk, () => {
         parents: [],
       });
 
-      expect(stub).toHaveBeenCalledTimes(4);
-      expect(
-        stub.mock.calls.filter((_, at) => readBody(stub, at).includes('day"]')),
-      ).toHaveLength(2);
+      expect(stub).toHaveBeenCalledTimes(1);
+      expect(readBody(stub).match(/day"\]/gu)).toHaveLength(1);
       expect(
         pages[0]?.nodes.map((node) => [
           node.key,
@@ -570,11 +548,9 @@ describe(useGroupPageWalk, () => {
     it("merges compare-to-previous values, compare-only groups before Other", async () => {
       expect.hasAssertions();
 
-      const stub = vi.fn<typeof fetch>();
-
-      stub
-        .mockResolvedValueOnce(
-          toReadResponse({
+      stubFetch(
+        toReadResponse(
+          {
             eventPage: null,
             groupPage: {
               nodes: [
@@ -594,10 +570,8 @@ describe(useGroupPageWalk, () => {
               totalCount: 2,
             },
             timezone: "UTC",
-          }),
-        )
-        .mockResolvedValueOnce(
-          toReadResponse({
+          },
+          {
             eventPage: null,
             groupPage: {
               nodes: [
@@ -617,9 +591,9 @@ describe(useGroupPageWalk, () => {
               totalCount: 2,
             },
             timezone: "UTC",
-          }),
-        );
-      vi.stubGlobal("fetch", stub);
+          },
+        ),
+      );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       const pages = await findGroupPages(
@@ -731,7 +705,7 @@ describe(useGroupPageWalk, () => {
       ]);
     });
 
-    it("handles event-only readGroupBatch with null eventPage, and Other past grouping depth", async () => {
+    it("fails an events read answered with no page, and names no path for Other past the grouping's depth", async () => {
       expect.hasAssertions();
 
       expect(
@@ -764,7 +738,7 @@ describe(useGroupPageWalk, () => {
           },
           { events: [{ page: 1, parent: "/0:body-mars" }], levels: [] },
         ),
-      ).resolves.toStrictEqual({ events: [], levels: [] });
+      ).rejects.toThrow("Missing eventPage in calendarEvents response.");
     });
   });
 });

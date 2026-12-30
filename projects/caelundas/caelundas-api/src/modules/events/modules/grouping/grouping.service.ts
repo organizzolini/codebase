@@ -5,6 +5,7 @@ import { AttributesService } from "../../../attributes/attributes.service";
 
 import {
   ATTRIBUTE_PREFIX,
+  DATE_HEADINGS,
   END_FIELD_PREFIX,
   eventGroupingSchema,
   HOURS_PER_HALF_DAY,
@@ -50,23 +51,15 @@ export class GroupingService {
     }
 
     if (period === "month" && /^\d{4}-\d{2}$/u.test(raw)) {
-      return this.writeDay(`${raw}-15`, {
-        month: "long",
-        year: "numeric",
-      });
+      return this.writeDay(`${raw}-15`, "month");
     }
 
     if (period === "week" && /^\d{4}-\d{2}-\d{2}$/u.test(raw)) {
-      return `Week of ${this.writeDay(raw, { day: "numeric", month: "long", year: "numeric" })}`;
+      return `Week of ${this.writeDay(raw, "week")}`;
     }
 
     if (period === "day" && /^\d{4}-\d{2}-\d{2}$/u.test(raw)) {
-      return this.writeDay(raw, {
-        day: "numeric",
-        month: "long",
-        weekday: "long",
-        year: "numeric",
-      });
+      return this.writeDay(raw, "day");
     }
 
     return null;
@@ -138,17 +131,14 @@ export class GroupingService {
   }
 
   /** Writes a `YYYY-MM-DD` day, read as noon UTC so any zone gives that day. */
-  private writeDay(day: string, options: Intl.DateTimeFormatOptions): string {
-    return new Date(`${day}T12:00:00.000Z`).toLocaleDateString("en-US", {
-      ...options,
-      timeZone: "UTC",
-    });
+  private writeDay(day: string, period: keyof typeof DATE_HEADINGS): string {
+    return DATE_HEADINGS[period].format(new Date(`${day}T12:00:00.000Z`));
   }
 
   // 🌎 Public Methods
 
   /**
-   * The heading of a level's group key, as the grouping SQL gives it; the empty
+   * The heading of a level's group key, as the shared builder gives it; the empty
    * key is the group of the events the level names none of.
    */
   public describe(

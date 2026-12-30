@@ -1,6 +1,7 @@
 # API timings at the full draw's size
 
-Measured on 2026-12-25: `meanderaw-api` requests over HTTP, one at a time, each statement
+Measured on 2026-12-25, before each statement read its links once (that took 21 conditions on
+values from 1.50 s to 0.35 s on 2026-12-29, and 1,000 answer in 7 to 9 s): `meanderaw-api` requests over HTTP, one at a time, each statement
 through `AnalyticalIngestService.query` at 2 DuckDB threads. Times are the median and the slowest of 5 runs,
 and of 3 for `attributes`.
 

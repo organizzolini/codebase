@@ -49,7 +49,7 @@ export const CONDITION_MAXIMUM_LENGTH = 256;
 export const FILTER_MAXIMUM_DEPTH = 8;
 
 /** The most nodes a filter tree holds, condition values counted. */
-export const FILTER_MAXIMUM_NODES = 64;
+export const FILTER_MAXIMUM_NODES = 256;
 
 /** The most levels a grouping holds. */
 export const GROUPING_MAXIMUM_LEVELS = 8;

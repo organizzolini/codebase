@@ -247,14 +247,6 @@ export class CodeService {
   }
 
   /**
-   * The Code every tile in a symmetry class shares: {@link spell} of the
-   * canonical member. Tiles draw the same pattern exactly when these match.
-   */
-  spellCanonical(tile: Tile, repeats = 1): string {
-    return this.spell(this.symmetryService.canonicalTile(tile), repeats);
-  }
-
-  /**
    * The tile's digits: one lowercase hexadecimal character per point in reading order,
    * worth 8 north, 4 south, 2 east and 1 west.
    */

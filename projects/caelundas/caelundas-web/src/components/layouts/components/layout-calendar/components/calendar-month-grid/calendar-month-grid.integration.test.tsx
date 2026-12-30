@@ -130,11 +130,10 @@ describe("the month's bars draw the groups the API counted", () => {
     expect(
       reads.filter((call) => isCalendarEventsEventPageCall(call)),
     ).toStrictEqual([]);
-    // The groups, then the grid and its five weeks, then their days.
+    // The days the groups' events start and end on, which count every bar too, then the groups.
     expect(reads.map((call) => call.grouping)).toStrictEqual([
-      ...Array.from({ length: 7 }, () => [["body"]]),
-      [["body"], ["day"]],
-      [["body"], ["end-day"]],
+      [["body"], ["day"], ["end-day"]],
+      [["body"]],
     ]);
   });
 
@@ -220,9 +219,7 @@ describe("the month's bars draw the groups the API counted", () => {
     await waitFor(() => {
       expect(
         [...readBars("month"), ...readBars("week")].map(
-          (bar) =>
-            within(bar).queryByTestId("layout-group-placeholder")?.children
-              .length,
+          (bar) => within(bar).queryByTestId("skeleton-pills")?.children.length,
         ),
       ).toStrictEqual([3, 3, 3, 3, 3, 3]);
     }, BUILDER_WAIT);
@@ -230,7 +227,7 @@ describe("the month's bars draw the groups the API counted", () => {
     held.release();
 
     await waitFor(() => {
-      expect(screen.queryByTestId("layout-group-placeholder")).toBeNull();
+      expect(screen.queryByTestId("skeleton-pills")).toBeNull();
       expect(readBars("week")).toHaveLength(3);
     }, BUILDER_WAIT);
   });

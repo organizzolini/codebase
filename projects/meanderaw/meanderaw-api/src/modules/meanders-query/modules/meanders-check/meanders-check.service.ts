@@ -124,6 +124,19 @@ export class MeandersCheckService {
     }
   }
 
+  /** The tree's conditions, in the order written. */
+  private conditionsOf(
+    node: FilterTreeNode,
+  ): NonNullable<FilterTreeNode["condition"]>[] {
+    const { condition, not } = node;
+    const children = node.and ?? node.or ?? (not ? [not] : []);
+
+    return [
+      ...(condition ? [condition] : []),
+      ...children.flatMap((child) => this.conditionsOf(child)),
+    ];
+  }
+
   /**
    * Whether every way of meeting the node has a condition on the attribute,
    * including or excluding: under `not`, `and` and `or` swap.
@@ -164,19 +177,6 @@ export class MeandersCheckService {
         );
       }
     }
-  }
-
-  /** The tree's conditions, in the order written. */
-  public conditionsOf(
-    node: FilterTreeNode,
-  ): NonNullable<FilterTreeNode["condition"]>[] {
-    const { condition, not } = node;
-    const children = node.and ?? node.or ?? (not ? [not] : []);
-
-    return [
-      ...(condition ? [condition] : []),
-      ...children.flatMap((child) => this.conditionsOf(child)),
-    ];
   }
 
   /** Every slug the tree names, attributes and values. */

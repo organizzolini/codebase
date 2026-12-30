@@ -2,14 +2,17 @@ import type { LayoutName } from "../query-bar/hooks/use-layout-parameters/layout
 
 // 🔐 Private Constants
 
-const DAYS_PER_WEEK = 7;
-
 // 🔑 Public Constants
 
-export const COLUMN_COUNTS = {
-  "calendar-day": 1,
-  "calendar-week": DAYS_PER_WEEK,
-} as const;
+/**
+ * A period's bar: its name, then its pills.
+ */
+export const BAR_CLASS_NAME = "flex shrink-0 gap-2 border-b p-1";
+
+/**
+ * What the build's shell lays out, unnamed: a month of five weeks.
+ */
+export const DEFAULT_ANCHOR = new Date("2001-03-01T12:00:00.000Z");
 
 /**
  * Each layout's skeleton layout: grid, columns, list, bars, cards, timeline, or skyfield.
@@ -25,6 +28,7 @@ export const LAYOUTS: Readonly<
   "calendar-week": "columns",
   "calendar-year": "grid",
   charts: "bars",
+  list: "cards",
   skyfield: "skyfield",
   table: "list",
   timeline: "timeline",

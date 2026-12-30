@@ -14,6 +14,8 @@ import {
   facetValue,
   ROOT_ROW,
 } from "../../../testing/calendar/calendar-builders";
+import { findLayoutRow } from "../../../testing/calendar/calendar-page";
+import { periodRule } from "../../../testing/event-filters";
 import {
   createSearchWrapper,
   renderWithSearch,
@@ -59,11 +61,21 @@ function listGroups(): string[] {
 
 async function openDisplay(): Promise<void> {
   fireEvent.click(
-    within(screen.getByTestId("display-strip")).getByRole("button", {
+    within(screen.getByRole("group", { name: "Display" })).getByRole("button", {
       name: "Display",
     }),
   );
   await screen.findByRole("tree");
+}
+
+/** Opens the list of every strip, and gives their names. */
+async function openRest(): Promise<string[]> {
+  fireEvent.click(screen.getByRole("button", { name: "All options" }));
+  const rest = await screen.findByTestId("sheet-list");
+
+  return [...rest.querySelectorAll<HTMLElement>("[data-entry]")].map(
+    (entry) => entry.dataset["entry"] ?? "",
+  );
 }
 
 async function renderBar(
@@ -109,7 +121,7 @@ describe(QueryBar, () => {
     expect(screen.getByTestId("query-bar").className).toBe("query-bar");
   });
 
-  it("draws Layout, Display, View, Group, Sort, then Filter in the timeline", async () => {
+  it("draws the shared strips in the shared order in the timeline", async () => {
     await renderBar();
 
     expect(listGroups()).toStrictEqual([
@@ -131,7 +143,7 @@ describe(QueryBar, () => {
   it("draws Select, for the table's columns, in the table only", async () => {
     await renderBar({ layout: "table" });
 
-    expect(screen.getByTestId("select-strip")).toBeDefined();
+    expect(screen.getByRole("group", { name: "Select" })).toBeDefined();
   });
 
   it("draws Layout, Display, View, Filter, and Skyfield strips in the skyfield layout", async () => {
@@ -198,19 +210,26 @@ describe(QueryBar, () => {
     });
   });
 
-  it("draws Layout, Display, View, then the rest, in that order", async () => {
-    await renderBar({
-      layout: "table",
-      page: { count: 2, page: 1, size: 100, total: 150 },
+  it("takes a facet away before the attributes are read", async () => {
+    const { getSearch } = await renderBar(
+      { attributes: [], facets: [], isLoading: true, layout: "table" },
+      {
+        grouping: { levels: ["sign", "body"] },
+        sorting: { levels: [{ field: "start", order: "DESCENDING" }] },
+      },
+    );
+
+    // Named by the link until the attributes name them.
+    fireEvent.click(screen.getByRole("button", { name: "Sign" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
+
+    await waitFor(() => {
+      expect(getSearch().grouping).toStrictEqual({ levels: ["body"] });
     });
-
-    const names = listGroups();
-
-    expect(names.slice(0, 3)).toStrictEqual(["Layout", "Display", "View"]);
-    expect(names.indexOf("Page")).toBe(3);
+    expect(listGroups()).toContain("Page");
   });
 
-  it("draws Page after View and before Select, in the table only", async () => {
+  it("draws Page last, in the table only", async () => {
     await renderBar({
       layout: "table",
       page: { count: 2, page: 1, size: 100, total: 150 },
@@ -221,20 +240,20 @@ describe(QueryBar, () => {
       "Layout",
       "Display",
       "View",
-      "Page",
-      "Page pager",
       "Select",
       "Group",
       "Sort",
       "Filter",
+      "Page",
+      "Page pager",
     ]);
   });
 
-  it("opens the Sort menu on the attributes' roots, the other sorts under Results", async () => {
+  it("opens the Sort menu on the first root, Results, its sorts showing", async () => {
     await renderBar({ layout: "table" });
 
     fireEvent.click(
-      within(screen.getByTestId("sort-strip")).getByRole("button", {
+      within(screen.getByRole("group", { name: "Sort" })).getByRole("button", {
         name: "Sort",
       }),
     );
@@ -243,7 +262,7 @@ describe(QueryBar, () => {
       screen.findByRole("treeitem", { name: /^Results/u }),
     ).resolves.toBeDefined();
     expect(screen.getByRole("treeitem", { name: /^Event/u })).toBeDefined();
-    expect(screen.queryByRole("treeitem", { name: /^Count/u })).toBeNull();
+    expect(screen.getByRole("treeitem", { name: /^Count/u })).toBeDefined();
   });
 
   it("ticks a duration's units into one rule, beside its typed minutes", async () => {
@@ -254,9 +273,12 @@ describe(QueryBar, () => {
     );
 
     fireEvent.click(
-      within(screen.getByTestId("filter-strip")).getByRole("button", {
-        name: "Filter",
-      }),
+      within(screen.getByRole("group", { name: "Filter" })).getByRole(
+        "button",
+        {
+          name: "Filter",
+        },
+      ),
     );
     fireEvent.click(await screen.findByRole("treeitem", { name: /^Event/u }));
     fireEvent.click(screen.getByRole("treeitem", { name: /^Duration/u }));
@@ -291,6 +313,110 @@ describe(QueryBar, () => {
     });
   });
 
+  it("draws each view as a link to what picking it writes", async () => {
+    await renderBar({ layout: "table" }, { "skyfield.stars": false });
+    fireEvent.click(screen.getByRole("button", { name: "View" }));
+    const view = await screen.findByRole("treeitem", { name: /^All Events/u });
+
+    expect(view.querySelector("a")?.getAttribute("href")).toContain(
+      "skyfield.stars=false",
+    );
+  });
+
+  it("writes a page to the link, and nothing else", async () => {
+    const { getSearch } = await renderBar(
+      {
+        layout: "table",
+        page: { count: 2, page: 1, size: 100, total: 150 },
+      },
+      { layout: "table" },
+    );
+    fireEvent.click(screen.getByRole("button", { name: /next page/iu }));
+
+    await waitFor(() => {
+      expect(getSearch()).toStrictEqual({
+        layout: "table",
+        pagination: { page: 2, size: 100 },
+      });
+    });
+  });
+
+  describe("compact query controls", () => {
+    const compact = { display: ["compact"] };
+
+    it("draws Group, Filter and Sort, with no page but the table's", async () => {
+      await renderBar({}, compact);
+
+      expect(screen.getByRole("button", { name: /^Group/u })).toBeDefined();
+      expect(screen.getByRole("button", { name: /^Sort/u })).toBeDefined();
+      await expect(openRest()).resolves.toStrictEqual([
+        "Layout",
+        "Display",
+        "View",
+        "Group",
+        "Sort",
+        "Filter",
+      ]);
+    });
+
+    it.each(["timeline", "table", "skyfield"] as const)(
+      "counts the results on the button that closes the %s's sheet",
+      async (layout) => {
+        await renderBar({ layout, total: 14 }, compact);
+        await openRest();
+
+        expect(
+          screen.getByRole("button", { name: "Show 14 results" }),
+        ).toBeDefined();
+      },
+    );
+
+    it("draws the skyfield's controls and Filter, with no Group or Sort", async () => {
+      await renderBar({ layout: "skyfield" }, compact);
+
+      expect(screen.queryByRole("button", { name: /^Group/u })).toBeNull();
+      await expect(openRest()).resolves.toStrictEqual([
+        "Layout",
+        "Display",
+        "View",
+        "Filter",
+        "Skyfield",
+      ]);
+
+      fireEvent.click(screen.getByRole("button", { name: /^Skyfield/u }));
+
+      await expect(
+        screen.findByRole("slider", { name: "Altitude" }),
+      ).resolves.toBeDefined();
+    });
+
+    it("writes a picked layout to the link", async () => {
+      const { getSearch } = await renderBar({}, compact);
+      await openRest();
+      fireEvent.click(screen.getByRole("button", { name: /^Layout/u }));
+      fireEvent.click(await screen.findByRole("treeitem", { name: /^Table/u }));
+
+      await waitFor(() => {
+        expect(getSearch().layout).toBe("table");
+      });
+    });
+
+    it("writes a picked timeline period to the link as its days", async () => {
+      const { getSearch } = await renderBar({}, compact);
+      await openRest();
+      fireEvent.click(screen.getByRole("button", { name: /^Layout/u }));
+      fireEvent.click(await findLayoutRow("timeline-week"));
+
+      await waitFor(() => {
+        expect(getSearch().filtering?.rules).toStrictEqual([
+          periodRule("this-week"),
+        ]);
+      });
+
+      expect(getSearch().layout).toBe("timeline");
+    });
+  });
+
   describe("display", () => {
     it("draws one facet, the symbols, which a press switches and no menu or ellipsis joins", async () => {
       const { getSearch } = await renderBar({ layout: "table" });
@@ -315,14 +441,13 @@ describe(QueryBar, () => {
       });
     });
 
-    it("lists Emojis, Colors and Skyfield, then the all-day states on a calendar", async () => {
+    it("lists Emojis, Colors and Skyfield, then Icons on a calendar", async () => {
       await renderBar({ layout: "calendar-week" });
       await openDisplay();
 
       expect(row(/^Emojis/u)).toBeDefined();
       expect(row(/^Colors/u)).toBeDefined();
-      expect(row(/^All-day icons/u)).toBeDefined();
-      expect(row(/^All-day cards/u)).toBeDefined();
+      expect(row(/^Icons/u)).toBeDefined();
       expect(row(/^Skyfield/u)).toBeDefined();
       expect(
         screen.queryByRole("treeitem", { name: /Compare to previous/u }),

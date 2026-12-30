@@ -1,3 +1,41 @@
+## 0.0.39 (2026-12-30)
+
+### 💅 Refactors
+
+- **persistence:** ♻️ share the condition of a query's filter and path ([#4369](https://github.com/organizzolini/codebase/pull/4369), [#4366](https://github.com/organizzolini/codebase/issues/4366))
+
+## 0.0.38 (2026-12-30)
+
+### 🚀 Features
+
+- **persistence,caelundas,meanderaw:** ✨ answer up to 256 filter rules in one read ([#4325](https://github.com/organizzolini/codebase/pull/4325), [#4315](https://github.com/organizzolini/codebase/issues/4315))
+
+## 0.0.37 (2026-12-30)
+
+### 🔥 Performance
+
+- **caelundas,persistence:** ⚡️ read the events and their links once in each query ([#4301](https://github.com/organizzolini/codebase/pull/4301), [#4295](https://github.com/organizzolini/codebase/issues/4295))
+
+### 💅 Refactors
+
+- **caelundas,sempientor,lexico:** 🔥 remove code only tests call ([#4294](https://github.com/organizzolini/codebase/pull/4294), [#4277](https://github.com/organizzolini/codebase/issues/4277))
+
+## 0.0.36 (2026-12-29)
+
+### 🩹 Fixes
+
+- **persistence,caelundas,enumerrans:** 🐛 replace tables that views read ([#4287](https://github.com/organizzolini/codebase/pull/4287), [#4280](https://github.com/organizzolini/codebase/issues/4280))
+
+## 0.0.35 (2026-12-29)
+
+### 💅 Refactors
+
+- **caelundas,persistence:** ♻️ group events through the shared query builder ([#4290](https://github.com/organizzolini/codebase/pull/4290), [#4279](https://github.com/organizzolini/codebase/issues/4279))
+
+## 0.0.34 (2026-12-29)
+
+This was a version bump only for persistence to align it with other projects, there were no code changes.
+
 ## 0.0.33 (2026-12-27)
 
 This was a version bump only for persistence to align it with other projects, there were no code changes.

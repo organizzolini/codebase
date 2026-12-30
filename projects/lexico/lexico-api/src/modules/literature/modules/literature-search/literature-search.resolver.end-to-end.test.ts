@@ -1,14 +1,12 @@
 /* cspell:words amatoria amores carmina FLACCUS Horatius natus nondum nunc omnia oratore Ovidius Poetica poetica Quintus satirae valerius vergil vincit vinum */
 
-import { NestFactory } from "@nestjs/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { Author, Line, Text } from "@codebase/lexico-db";
-
 import {
-  DATABASE_TIMEOUT_MILLISECONDS,
-  startLexicoDatabaseTestingModule,
-} from "../../../../../testing/database";
+  type SeededApplication,
+  startSeededApplication,
+} from "../../../../../testing/applications/seeded-application";
+import { DATABASE_TIMEOUT_MILLISECONDS } from "../../../../../testing/database";
 import {
   type LiteratureSearchCorpus,
   seedLiteratureSearchCorpus,
@@ -17,19 +15,6 @@ import {
   expectLiteratureSearchPagination,
   type LiteratureSearchPage,
 } from "../../../../../testing/literature/literature-search-pagination";
-
-import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { INestApplication, NestApplicationOptions } from "@nestjs/common";
-
-const QUIET_APPLICATION_OPTIONS: Readonly<NestApplicationOptions> = {
-  logger: false,
-};
-
-/** A GraphQL response body: data when execution succeeded, errors when not. */
-interface GraphqlResponse<Data> {
-  readonly data?: Data | null;
-  readonly errors?: readonly { readonly message: string }[];
-}
 
 /** The page fields every connection query below selects. */
 const PAGE_FIELDS = `
@@ -49,56 +34,16 @@ function ids(page: LiteratureSearchPage): string[] {
  * Relay connection formatting, and relation resolution all included.
  */
 describe("literature search end-to-end suite", () => {
-  let application: INestApplication;
+  let application: SeededApplication<LiteratureSearchCorpus>;
   let corpus: LiteratureSearchCorpus;
-  let database: DatabaseTestingModule;
-  let endpoint: string;
-
-  /** POSTs one GraphQL operation to the running API and returns its body. */
-  async function execute<Data>(
-    query: string,
-    variables: Record<string, unknown> = {},
-  ): Promise<GraphqlResponse<Data>> {
-    const response = await fetch(endpoint, {
-      body: JSON.stringify({ query, variables }),
-      headers: { "content-type": "application/json" },
-      method: "POST",
-    });
-    // 🧾 The schema, not this test, decides the shape; each test asserts it.
-    return (await response.json()) as GraphqlResponse<Data>;
-  }
-
-  /** Executes an operation expected to succeed and returns its data. */
-  async function query<Data>(
-    operation: string,
-    variables: Record<string, unknown> = {},
-  ): Promise<Data> {
-    const body = await execute<Data>(operation, variables);
-
-    expect(body.errors).toBeUndefined();
-
-    if (!body.data) throw new Error("GraphQL returned no data");
-    return body.data;
-  }
 
   beforeAll(async () => {
-    database = await startLexicoDatabaseTestingModule([Author, Line, Text]);
-    corpus = await seedLiteratureSearchCorpus(database);
-
-    // ⏳ ConfigModule reads the environment when the module is imported, so
-    // the root module is imported only once the database's login is stubbed.
-    const { LexicoApiModule } = await import("../../../../lexico-api.module");
-    application = await NestFactory.create(
-      LexicoApiModule,
-      QUIET_APPLICATION_OPTIONS,
-    );
-    await application.listen(0, "127.0.0.1");
-    endpoint = `${await application.getUrl()}/graphql`;
+    application = await startSeededApplication(seedLiteratureSearchCorpus);
+    corpus = application.seeded;
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
-    await application.close();
-    await database.close();
+    await application.stop();
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   describe("searchAuthors", () => {
@@ -137,9 +82,12 @@ describe("literature search end-to-end suite", () => {
     it("returns authors matched by name or slug, with their texts resolved", async () => {
       expect.hasAssertions();
 
-      const { searchAuthors } = await query<SearchAuthorsData>(SEARCH_AUTHORS, {
-        query: "horace",
-      });
+      const { searchAuthors } = await application.query<SearchAuthorsData>(
+        SEARCH_AUTHORS,
+        {
+          query: "horace",
+        },
+      );
 
       expect(searchAuthors.totalCount).toBe(1);
       expect(searchAuthors.edges[0]?.node).toStrictEqual({
@@ -160,9 +108,12 @@ describe("literature search end-to-end suite", () => {
     it("returns an empty connection when nothing matches", async () => {
       expect.hasAssertions();
 
-      const { searchAuthors } = await query<SearchAuthorsData>(SEARCH_AUTHORS, {
-        query: "vergil",
-      });
+      const { searchAuthors } = await application.query<SearchAuthorsData>(
+        SEARCH_AUTHORS,
+        {
+          query: "vergil",
+        },
+      );
 
       expect(searchAuthors).toStrictEqual({
         edges: [],
@@ -181,10 +132,13 @@ describe("literature search end-to-end suite", () => {
 
       const matched = await expectLiteratureSearchPagination(
         async (pagination) => {
-          const data = await query<SearchAuthorsData>(SEARCH_AUTHORS, {
-            ...pagination,
-            query: "FLACCUS",
-          });
+          const data = await application.query<SearchAuthorsData>(
+            SEARCH_AUTHORS,
+            {
+              ...pagination,
+              query: "FLACCUS",
+            },
+          );
           return data.searchAuthors;
         },
         1,
@@ -199,7 +153,9 @@ describe("literature search end-to-end suite", () => {
     it("rejects a search without a query", async () => {
       expect.hasAssertions();
 
-      const body = await execute(`{ searchAuthors { totalCount } }`);
+      const body = await application.execute(
+        `{ searchAuthors { totalCount } }`,
+      );
 
       expect(body.data).toBeUndefined();
       expect(body.errors?.[0]?.message).toMatch(
@@ -235,10 +191,13 @@ describe("literature search end-to-end suite", () => {
     it("returns texts matched by title or slug, filtered to an author", async () => {
       expect.hasAssertions();
 
-      const everyAuthor = await query<SearchTextsData>(SEARCH_TEXTS, {
-        query: "ars",
-      });
-      const horace = await query<SearchTextsData>(SEARCH_TEXTS, {
+      const everyAuthor = await application.query<SearchTextsData>(
+        SEARCH_TEXTS,
+        {
+          query: "ars",
+        },
+      );
+      const horace = await application.query<SearchTextsData>(SEARCH_TEXTS, {
         authorId: corpus.author("horace").id,
         query: "ars",
       });
@@ -261,7 +220,7 @@ describe("literature search end-to-end suite", () => {
 
       const matched = await expectLiteratureSearchPagination(
         async (pagination) => {
-          const data = await query<SearchTextsData>(SEARCH_TEXTS, {
+          const data = await application.query<SearchTextsData>(SEARCH_TEXTS, {
             ...pagination,
             authorId: corpus.author("ovid").id,
             query: "o",
@@ -308,10 +267,13 @@ describe("literature search end-to-end suite", () => {
       expect.hasAssertions();
 
       const carmina = corpus.text("horace/carmina");
-      const { searchLines } = await query<SearchLinesData>(SEARCH_LINES, {
-        query: "amor",
-        textId: carmina.id,
-      });
+      const { searchLines } = await application.query<SearchLinesData>(
+        SEARCH_LINES,
+        {
+          query: "amor",
+          textId: carmina.id,
+        },
+      );
 
       expect(searchLines.edges.map((edge) => edge.node)).toStrictEqual([
         {
@@ -332,10 +294,13 @@ describe("literature search end-to-end suite", () => {
     it("returns an empty connection for a text without a match", async () => {
       expect.hasAssertions();
 
-      const { searchLines } = await query<SearchLinesData>(SEARCH_LINES, {
-        query: "amor",
-        textId: corpus.text("cicero/oratore").id,
-      });
+      const { searchLines } = await application.query<SearchLinesData>(
+        SEARCH_LINES,
+        {
+          query: "amor",
+          textId: corpus.text("cicero/oratore").id,
+        },
+      );
 
       expect(searchLines.edges).toStrictEqual([]);
       expect(searchLines.totalCount).toBe(0);
@@ -346,7 +311,7 @@ describe("literature search end-to-end suite", () => {
 
       const matched = await expectLiteratureSearchPagination(
         async (pagination) => {
-          const data = await query<SearchLinesData>(SEARCH_LINES, {
+          const data = await application.query<SearchLinesData>(SEARCH_LINES, {
             ...pagination,
             query: "amor",
           });
@@ -390,12 +355,10 @@ describe("literature search end-to-end suite", () => {
     it("combines author, text, and line matches for one query", async () => {
       expect.hasAssertions();
 
-      const { searchLiterature } = await query<SearchLiteratureData>(
-        SEARCH_LITERATURE,
-        {
+      const { searchLiterature } =
+        await application.query<SearchLiteratureData>(SEARCH_LITERATURE, {
           query: "ovid",
-        },
-      );
+        });
 
       expect(searchLiterature).toStrictEqual({
         authors: { edges: [{ node: { id: corpus.author("ovid").id } }] },
@@ -413,13 +376,11 @@ describe("literature search end-to-end suite", () => {
     it("narrows only the texts to the given author", async () => {
       expect.hasAssertions();
 
-      const { searchLiterature } = await query<SearchLiteratureData>(
-        SEARCH_LITERATURE,
-        {
+      const { searchLiterature } =
+        await application.query<SearchLiteratureData>(SEARCH_LITERATURE, {
           authorId: corpus.author("cicero").id,
           query: "ovid",
-        },
-      );
+        });
 
       expect(searchLiterature.authors.edges).toHaveLength(1);
       expect(searchLiterature.texts.edges).toStrictEqual([]);
@@ -429,12 +390,10 @@ describe("literature search end-to-end suite", () => {
     it("returns empty lists for a blank query", async () => {
       expect.hasAssertions();
 
-      const { searchLiterature } = await query<SearchLiteratureData>(
-        SEARCH_LITERATURE,
-        {
+      const { searchLiterature } =
+        await application.query<SearchLiteratureData>(SEARCH_LITERATURE, {
           query: "   ",
-        },
-      );
+        });
 
       expect(searchLiterature).toStrictEqual({
         authors: { edges: [] },

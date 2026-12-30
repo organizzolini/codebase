@@ -57,7 +57,10 @@ interface ParsedSelection {
 }
 
 /** The levels a group's days or months are counted by. */
-const PERIOD_LEVELS = ["day", "end-day", "month", "end-month"] as const;
+const PERIOD_LEVELS = [
+  ["day", "end-day"],
+  ["month", "end-month"],
+] as const;
 
 const CALENDAR_FIELD_IDS = new Set([
   "date",
@@ -253,7 +256,7 @@ export function toFlags(attribute: FixtureAttribute): {
 
   return {
     isDefaultGroup:
-      attribute.id === "event-subtype" && !hidden.includes("default"),
+      attribute.id === "event-type" && !hidden.includes("default"),
     isFilterable: !hidden.includes("filter"),
     isGroupable: isField && !hidden.includes("group"),
     isSelectable: isField && !hidden.includes("select"),
@@ -266,7 +269,7 @@ export function toFlags(attribute: FixtureAttribute): {
  */
 function buildEdgeBuckets(
   events: readonly FixtureEvent[],
-  field: (typeof PERIOD_LEVELS)[number],
+  field: (typeof PERIOD_LEVELS)[number][number],
 ): GroupBucket[] {
   const open = events.filter((event) =>
     field.startsWith("end-") ? event.isEndOpen : event.isStartOpen,
@@ -327,7 +330,7 @@ function buildGroupBuckets(
 }
 
 /**
- * The groups of one level, each split by start or end day or month when one follows it; no other second level is answered.
+ * The groups of one level, split by its events' start and end days or months when those follow it, and by no other level.
  */
 function buildGroupNodes(
   events: readonly FixtureEvent[],
@@ -341,11 +344,11 @@ function buildGroupNodes(
 ): CalendarGroupNode[] {
   const { attributes, grouping, selection, sorting, timezone } = context;
   const [firstLevel = [], ...deeper] = grouping;
-  const period = PERIOD_LEVELS.find(
-    (field) => deeper.length === 1 && deeper[0]?.join(",") === field,
+  const edges = PERIOD_LEVELS.find(
+    (levels) => deeper.flat().join(",") === levels.join(","),
   );
 
-  if (deeper.length > 0 && period === undefined) {
+  if (deeper.length > 0 && edges === undefined) {
     throw new Error("The web asks for one level, or one and its periods.");
   }
 
@@ -358,17 +361,27 @@ function buildGroupNodes(
   return ordered.flatMap((bucket) => {
     const level = { key: bucket.key, label: bucket.label };
 
-    return period === undefined
-      ? [
-          {
-            levels: [level],
-            values: measureGroupBucket(bucket, selection, attributes, timezone),
-          },
-        ]
-      : buildEdgeBuckets(bucket.events, period).map((part) => ({
-          levels: [level, { key: part.key, label: part.label }],
-          values: measureGroupBucket(part, selection, attributes, timezone),
-        }));
+    if (edges === undefined) {
+      return [
+        {
+          levels: [level],
+          values: measureGroupBucket(bucket, selection, attributes, timezone),
+        },
+      ];
+    }
+
+    const [start, end] = edges;
+
+    return buildEdgeBuckets(bucket.events, start).flatMap((started) =>
+      buildEdgeBuckets(started.events, end).map((ended) => ({
+        levels: [
+          level,
+          { key: started.key, label: started.label },
+          { key: ended.key, label: ended.label },
+        ],
+        values: measureGroupBucket(ended, selection, attributes, timezone),
+      })),
+    );
   });
 }
 

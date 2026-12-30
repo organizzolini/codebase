@@ -499,21 +499,5 @@ describe(useLayoutGroupsState, () => {
         canExpand: true,
       });
     });
-
-    it("is the same state when filling finds every place chosen", () => {
-      const chosen = {
-        ...start,
-        expanded: new Set(["!w2026-12-13/0:a"]),
-      };
-
-      expect(
-        reduceLayoutGroups(chosen, {
-          isFilling: true,
-          isOpen: true,
-          places: ["w2026-12-13"],
-          type: "place",
-        }),
-      ).toBe(chosen);
-    });
   });
 });

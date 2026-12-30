@@ -6,13 +6,13 @@ Call stacks traced through `projects/ic-suite/codependix/codependix-output`, dee
 
 | Measure | Value |
 | --- | --- |
-| Callables | 117 |
-| Files | 37 |
-| Calls traced | 194 |
-| Call stacks | 2 |
-| Deepest stack | 11 |
+| Callables | 139 |
+| Files | 35 |
+| Calls traced | 165 |
+| Call stacks | 0 |
+| Deepest stack | 0 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 2 |
+| Unfollowable calls | 1 |
 
 ### Limits
 
@@ -20,133 +20,105 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Limit | Value |
 | --- | --- |
-| `maximumCallableDepth` | 14 |
+| `maximumCallableDepth` | 12 |
 | `maximumCallableBreadth` | 7 |
 
 ### Call stacks (depth)
 
-**1. `GraphRunService.build`** — depth ≥ 11 · orphan-root
-
-```text
-🚀 GraphRunService.build(): WorkspaceGraphRunOutcome [projects/ic-suite/codependix/codependix-output/src/modules/graph-run/graph-run.service.ts:167]
-  └─> WorkspaceGraphsService.runFileImportsWorkspaceGraph(context: GraphRunContext): WorkspaceGraphRunOutcome [projects/ic-suite/codependix/codependix-output/src/modules/workspace-graphs/workspace-graphs.service.ts:153]
-     ↳ Builds, renders, and delivers the whole-workspace file-level import graph. Not built at all when the target is `"none"`.
-    └─> WorkspaceGraphsService.map(…)(project: PythonProject): PythonImportGraph [projects/ic-suite/codependix/codependix-output/src/modules/workspace-graphs/workspace-graphs.service.ts:172]
-      └─> PythonService.buildGraph(project: PythonProject): PythonImportGraph [projects/ic-suite/codependix/codependix-file-imports/src/modules/python/python.service.ts:33]
-         ↳ Builds a Python project's internal file-level import Graph.
-        └─> PythonImportGraphService.buildGraph(project: PythonProject): PythonImportGraph [projects/ic-suite/codependix/codependix-file-imports/src/modules/python/python-import-graph.service.ts:167]
-           ↳ Builds a Python project's internal file-level import Graph.
-          └─> PythonImportGraphService.flatMap(…)(this: undefined, sourceFileName: string): PythonImportGraphEdge[] [projects/ic-suite/codependix/codependix-file-imports/src/modules/python/python-import-graph.service.ts:172]
-            └─> PythonImportGraphService.collectEdgesForFile(…): PythonImportGraphEdge[] [projects/ic-suite/codependix/codependix-file-imports/src/modules/python/python-import-graph.service.ts:56]
-               ↳ Collects every internal import edge one source file declares.
-              └─> PythonImportParserService.parseImportSpecifiers(source: string): PythonImportSpecifier[] [projects/ic-suite/codependix/codependix-file-imports/src/modules/python/modules/import-parser/python-import-parser.service.ts:150]
-                 ↳ Parses every module-level import statement in a Python source file.
-                └─> PythonImportParserService.parseStatement(statement: string): PythonImportSpecifier[] [projects/ic-suite/codependix/codependix-file-imports/src/modules/python/modules/import-parser/python-import-parser.service.ts:118]
-                   ↳ Parses one joined statement into the module(s) it names.
-                  └─> PythonImportParserService.parseImportStatement(statement: string): PythonImportSpecifier[] [projects/ic-suite/codependix/codependix-file-imports/src/modules/python/modules/import-parser/python-import-parser.service.ts:97]
-                     ↳ Parses a joined `import <specifiers>` statement.
-                    └─> PythonImportParserService.map(…)(modulePath: string): { level: number; modulePath: string; } [projects/ic-suite/codependix/codependix-file-imports/src/modules/python/modules/import-parser/python-import-parser.service.ts:114]
-```
-
-**2. `GraphRunService.build`** — depth ≥ 10 · orphan-root
-
-```text
-🚀 GraphRunService.build(): WorkspaceGraphRunOutcome [projects/ic-suite/codependix/codependix-output/src/modules/graph-run/graph-run.service.ts:221]
-  └─> WorkspaceGraphsService.runNxWorkspaceGraph(context: GraphRunContext): WorkspaceGraphRunOutcome [projects/ic-suite/codependix/codependix-output/src/modules/workspace-graphs/workspace-graphs.service.ts:238]
-     ↳ Renders and delivers the Nx Workspace Graph's configured destinations, from the already-read Nx project graph.
-    └─> WorkspaceGraphsService.deliverWorkspaceGraph(…): ProjectRunResult [projects/ic-suite/codependix/codependix-output/src/modules/workspace-graphs/workspace-graphs.service.ts:120]
-       ↳ Delivers one already-built whole-workspace graph's configured destinations, at the workspace root.
-      └─> DeliveryService.deliverGraphOutput(args: DeliverGraphOutputArguments): ProjectRunResult [projects/ic-suite/codependix/codependix-output/src/modules/delivery/delivery.service.ts:353]
-         ↳ Delivers whichever destinations a resolved graph output names.
-        └─> DeliveryService.deliverMarkdown(…): void [projects/ic-suite/codependix/codependix-output/src/modules/delivery/delivery.service.ts:159]
-           ↳ Delivers a Markdown destination, recording it as stale if needed.
-          └─> DeliveryService.checkAnchoredMarkdown(…): void [projects/ic-suite/codependix/codependix-output/src/modules/delivery/delivery.service.ts:42]
-             ↳ Checks whether a named anchor block is current. A missing anchor is reported as stale, not thrown.
-            └─> AnchorsService.checkAnchor(args: AnchorLocationArguments & { freshContent: string; }): AnchorCheckResult [projects/ic-suite/codependix/codependix-output/src/modules/anchors/anchors.service.ts:85]
-               ↳ Compares a Markdown file's anchor against a freshly computed export.
-              └─> AnchorsService.extractAnchorContent(args: AnchorLocationArguments): string | undefined [projects/ic-suite/codependix/codependix-output/src/modules/anchors/anchors.service.ts:102]
-                 ↳ Reads a named anchor's current content, or `undefined` when it is absent.
-                └─> AnchorsService.buildAnchorPattern(anchorName: string): RegExp [projects/ic-suite/codependix/codependix-output/src/modules/anchors/anchors.service.ts:47]
-                   ↳ Builds the pattern matching a named anchor block and its inner content.
-                  └─> AnchorsService.escapeForPattern(value: string): string [projects/ic-suite/codependix/codependix-output/src/modules/anchors/anchors.service.ts:55]
-                     ↳ Escapes a string so it can be embedded literally in a regular expression.
-```
+None.
 
 ### Breadth
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `WorkspaceGraphsService.runFileImportsWorkspaceGraph` | 7 | `ConfigurationService.resolveForWorkspace`, `WorkspaceGraphsService.buildTypescriptGraphs`, `WorkspaceGraphsService.map(…)`, `PythonService.discoverProjects`, `FileImportsWorkspaceGraphService.buildWorkspaceGraph`, `FileImportsWorkspaceGraphService.renderMermaid`, `WorkspaceGraphsService.deliverWorkspaceGraph` | `projects/ic-suite/codependix/codependix-output/src/modules/workspace-graphs/workspace-graphs.service.ts:153` |
 | `AnchorsService.replaceAnchorContent` | 6 | `AnchorsService.hasAnchor`, `AnchorNotFoundError.constructor`, `buildStartMarker`, `buildEndMarker`, `AnchorsService.replace(…)`, `AnchorsService.buildAnchorPattern` | `projects/ic-suite/codependix/codependix-output/src/modules/anchors/anchors.service.ts:144` |
-| `ProjectGraphsService.runImportProject` | 6 | `TypescriptService.buildProgram`, `TypescriptService.buildGraph`, `DeliveryService.deliverGraphOutput`, `DeliveryService.renderJson`, `TypescriptService.renderMermaid`, `ProjectGraphsService.buildMarkdownSection` | `projects/ic-suite/codependix/codependix-output/src/modules/project-graphs/project-graphs.service.ts:122` |
+| `BoundaryOutcomeReportService.renderMarkdown` | 6 | `BoundaryOutcomeReportService.findWorkspaceFailures`, `BoundaryOutcomeReportService.flatMap(…)`, `BoundaryOutcomeReportService.flatMap(…)`, `BoundaryOutcomeReportService.findProjectFailures`, `BoundaryOutcomeReportService.renderWorkspaceGroup`, `BoundaryOutcomeReportService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-outcome-report.service.ts:215` |
+| `BoundaryOutcomeReportService.renderProjectGroup` | 5 | `BoundaryOutcomeReportService.map(…)`, `BoundaryOutcomeReportService.filter(…)`, `BoundaryOutcomeReportService.map(…)`, `BoundaryOutcomeReportService.filter(…)`, `BoundaryOutcomeReportService.findProjectFailures` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-outcome-report.service.ts:111` |
 
 <details>
-<summary>62 more callables</summary>
+<summary>79 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `ProjectGraphsService.runNestjsProject` | 6 | `NestjsProjectService.exploreProject`, `ModuleGraphService.buildGraph`, `DeliveryService.deliverGraphOutput`, `DeliveryService.renderJson`, `ModuleGraphService.renderMermaid`, `ProjectGraphsService.buildMarkdownSection` | `projects/ic-suite/codependix/codependix-output/src/modules/project-graphs/project-graphs.service.ts:151` |
-| `PathQueryService.queryFileImports` | 6 | `PathQueryService.map(…)`, `PythonService.discoverProjects`, `PathQueryService.map(…)`, `TypescriptService.discoverProjects`, `FileImportsWorkspaceGraphService.buildWorkspaceGraph`, `PathQueryService.findShortestPath` | `projects/ic-suite/codependix/codependix-output/src/modules/path-query/path-query.service.ts:118` |
-| `DeliveryService.writeAnchoredMarkdown` | 5 | `AnchorNotFoundError.constructor`, `DeliveryService.readFileOrEmpty`, `AnchorsService.hasAnchor`, `DeliveryService.writeAutoCreatedAnchorSection`, `AnchorsService.replaceAnchorContent` | `projects/ic-suite/codependix/codependix-output/src/modules/delivery/delivery.service.ts:271` |
-| `ProjectGraphsService.runNxProject` | 5 | `DeliveryService.deliverGraphOutput`, `DeliveryService.renderJson`, `ProjectGraphsService.buildNeighborhoodJsonExport`, `NeighborhoodService.renderMermaid`, `ProjectGraphsService.buildMarkdownSection` | `projects/ic-suite/codependix/codependix-output/src/modules/project-graphs/project-graphs.service.ts:180` |
-| `PythonImportsService.runProject` | 5 | `PythonService.buildGraph`, `DeliveryService.deliverGraphOutput`, `DeliveryService.renderJson`, `PythonService.renderMermaid`, `PythonImportsService.buildMarkdownSection` | `projects/ic-suite/codependix/codependix-output/src/modules/python-imports/python-imports.service.ts:92` |
-| `WorkspaceGraphsService.runNestjsModulesWorkspaceGraph` | 5 | `ConfigurationService.resolveForWorkspace`, `WorkspaceGraphsService.buildNestjsModuleGraphs`, `NestjsModulesWorkspaceGraphService.buildWorkspaceGraph`, `NestjsModulesWorkspaceGraphService.renderMermaid`, `WorkspaceGraphsService.deliverWorkspaceGraph` | `projects/ic-suite/codependix/codependix-output/src/modules/workspace-graphs/workspace-graphs.service.ts:198` |
-| `GraphRunService.run` | 5 | `GraphRunService.runNxGraphs`, `GraphRunService.runNestjsGraphs`, `GraphRunService.runImportGraphs`, `GraphRunService.runPythonImportGraphs`, `GraphRunService.collectCombinedGraphs` | `projects/ic-suite/codependix/codependix-output/src/modules/graph-run/graph-run.service.ts:122` |
-| `ReportingService.reportBoundaries` | 5 | `ReportingService.filterVerdict`, `BoundaryOutcomeReportService.renderFailures`, `BoundaryReportService.renderSummary`, `BoundaryReportService.renderViolations`, `ReportingService.reportBoundaryNotes` | `projects/ic-suite/codependix/codependix-output/src/modules/reporting/reporting.service.ts:83` |
+| `MermaidService.renderNeighborhood` | 5 | `MermaidService.sortNames`, `MermaidService.map(…)`, `MermaidService.map(…)`, `MermaidService.toProjectIdentifier`, `MermaidService.some(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:159` |
+| `ReportingService.reportBoundaries` | 5 | `ReportingService.filterVerdict`, `BoundaryOutcomeReportService.renderFailures`, `BoundaryReportService.renderSummary`, `BoundaryReportService.renderViolations`, `ReportingService.reportBoundaryNotes` | `projects/ic-suite/codependix/codependix-output/src/modules/reporting/reporting.service.ts:81` |
 | `AnchorsService.insertAnchorSection` | 4 | `AnchorsService.wrapInAnchors`, `AnchorsService.escapeForPattern`, `AnchorsService.appendCodependixSection`, `AnchorsService.insertIntoCodependixSection` | `projects/ic-suite/codependix/codependix-output/src/modules/anchors/anchors.service.ts:115` |
-| `CombinedOutputService.run` | 4 | `CombinedOutputService.printConsole`, `CombinedOutputService.writeFile`, `CombinedOutputService.renderJson`, `CombinedOutputService.renderMarkdown` | `projects/ic-suite/codependix/codependix-output/src/modules/combined-output/combined-output.service.ts:157` |
-| `DeliveryService.checkAnchoredMarkdown` | 4 | `AnchorNotFoundError.constructor`, `AnchorsService.hasAnchor`, `AnchorsService.checkAnchor`, `DeliveryService.classifyDifference` | `projects/ic-suite/codependix/codependix-output/src/modules/delivery/delivery.service.ts:42` |
-| `DeliveryService.deliverMarkdown` | 4 | `DeliveryService.readFileOrEmpty`, `DeliveryService.classifyDifference`, `DeliveryService.checkAnchoredMarkdown`, `DeliveryService.writeAnchoredMarkdown` | `projects/ic-suite/codependix/codependix-output/src/modules/delivery/delivery.service.ts:159` |
-| `DeliveryService.deliverGraphOutput` | 4 | `DeliveryService.resolveJsonDelivery`, `DeliveryService.resolveMarkdownDelivery`, `DeliveryService.deliverJson`, `DeliveryService.deliverMarkdown` | `projects/ic-suite/codependix/codependix-output/src/modules/delivery/delivery.service.ts:353` |
-| `ProjectGraphsService.runFileImportsProjects` | 4 | `TypescriptService.discoverProjects`, `ProjectGraphsService.resolveProjectOutput`, `ProjectGraphsService.runImportProject`, `ProjectGraphsService.collectProjectFailure` | `projects/ic-suite/codependix/codependix-output/src/modules/project-graphs/project-graphs.service.ts:211` |
-| `ProjectGraphsService.runNestjsModulesProjects` | 4 | `NestjsProjectService.discoverProjects`, `ProjectGraphsService.resolveProjectOutput`, `ProjectGraphsService.runNestjsProject`, `ProjectGraphsService.collectProjectFailure` | `projects/ic-suite/codependix/codependix-output/src/modules/project-graphs/project-graphs.service.ts:247` |
-| `PythonImportsService.runGraphs` | 4 | `PythonService.discoverProjects`, `PythonImportsService.resolveProjectOutput`, `PythonImportsService.runProject`, `PythonImportsService.collectProjectFailure` | `projects/ic-suite/codependix/codependix-output/src/modules/python-imports/python-imports.service.ts:123` |
-| `WorkspaceGraphsService.runNxWorkspaceGraph` | 4 | `ConfigurationService.resolveForWorkspace`, `WorkspaceGraphService.buildWorkspaceGraph`, `WorkspaceGraphService.renderMermaid`, `WorkspaceGraphsService.deliverWorkspaceGraph` | `projects/ic-suite/codependix/codependix-output/src/modules/workspace-graphs/workspace-graphs.service.ts:238` |
+| `CombinedOutputService.writeCombined` | 4 | `CombinedOutputService.printConsole`, `CombinedOutputService.writeFile`, `CombinedOutputService.renderJson`, `CombinedOutputService.renderMarkdown` | `projects/ic-suite/codependix/codependix-output/src/modules/combined-output/combined-output.service.ts:159` |
+| `DeliveryService.checkAnchoredMarkdown` | 4 | `AnchorNotFoundError.constructor`, `AnchorsService.hasAnchor`, `AnchorsService.checkAnchor`, `DeliveryService.classifyDifference` | `projects/ic-suite/codependix/codependix-output/src/modules/delivery/delivery.service.ts:51` |
+| `DeliveryService.deliverMarkdown` | 4 | `DeliveryService.readFileOrEmpty`, `DeliveryService.classifyDifference`, `DeliveryService.checkAnchoredMarkdown`, `DeliveryService.writeAnchoredMarkdown` | `projects/ic-suite/codependix/codependix-output/src/modules/delivery/delivery.service.ts:168` |
+| `DeliveryService.spliceAnchorThroughDescriptor` | 4 | `AnchorsService.hasAnchor`, `DeliveryService.writeAutoCreatedAnchorSection`, `AnchorsService.replaceAnchorContent`, `DeliveryService.overwriteDescriptor` | `projects/ic-suite/codependix/codependix-output/src/modules/delivery/delivery.service.ts:309` |
+| `DeliveryService.deliverGraphOutput` | 4 | `DeliveryService.resolveJsonDelivery`, `DeliveryService.resolveMarkdownDelivery`, `DeliveryService.deliverJson`, `DeliveryService.deliverMarkdown` | `projects/ic-suite/codependix/codependix-output/src/modules/delivery/delivery.service.ts:403` |
 | `AnchorsService.buildAnchorPattern` | 3 | `AnchorsService.escapeForPattern`, `buildStartMarker`, `buildEndMarker` | `projects/ic-suite/codependix/codependix-output/src/modules/anchors/anchors.service.ts:47` |
-| `CombinedOutputService.renderMarkdown` | 3 | `AnchorsService.insertAnchorSection`, `BoundaryOutcomeReportService.renderMarkdown`, `BoundaryOutcomeReportService.buildReport` | `projects/ic-suite/codependix/codependix-output/src/modules/combined-output/combined-output.service.ts:84` |
-| `ProjectGraphsService.runNxProjectsGraphs` | 3 | `ProjectGraphsService.resolveProjectOutput`, `ProjectGraphsService.runNxProject`, `ProjectGraphsService.collectProjectFailure` | `projects/ic-suite/codependix/codependix-output/src/modules/project-graphs/project-graphs.service.ts:285` |
-| `WorkspaceGraphsService.buildNestjsModuleGraphs` | 3 | `NestjsProjectService.discoverProjects`, `NestjsProjectService.exploreProject`, `ModuleGraphService.buildGraph` | `projects/ic-suite/codependix/codependix-output/src/modules/workspace-graphs/workspace-graphs.service.ts:78` |
-| `WorkspaceGraphsService.deliverWorkspaceGraph` | 3 | `DeliveryService.deliverGraphOutput`, `DeliveryService.renderJson`, `WorkspaceGraphsService.buildMarkdownSection` | `projects/ic-suite/codependix/codependix-output/src/modules/workspace-graphs/workspace-graphs.service.ts:120` |
-| `GraphRunService.runNestjsGraphs` | 3 | `ProjectGraphsService.runNestjsModulesProjects`, `WorkspaceGraphsService.runNestjsModulesWorkspaceGraph`, `GraphRunService.collectProjectFailure` | `projects/ic-suite/codependix/codependix-output/src/modules/graph-run/graph-run.service.ts:179` |
-| `GraphRunService.runNxGraphs` | 3 | `NeighborhoodService.buildNeighborhoods`, `ProjectGraphsService.runNxProjectsGraphs`, `GraphRunService.collectWorkspaceOutcome` | `projects/ic-suite/codependix/codependix-output/src/modules/graph-run/graph-run.service.ts:212` |
-| `PathQueryService.buildNestjsModuleGraphs` | 3 | `NestjsProjectService.discoverProjects`, `NestjsProjectService.exploreProject`, `ModuleGraphService.buildGraph` | `projects/ic-suite/codependix/codependix-output/src/modules/path-query/path-query.service.ts:85` |
-| `PathQueryService.queryNestjsModules` | 3 | `PathQueryService.buildNestjsModuleGraphs`, `NestjsModulesWorkspaceGraphService.buildWorkspaceGraph`, `PathQueryService.findShortestPath` | `projects/ic-suite/codependix/codependix-output/src/modules/path-query/path-query.service.ts:146` |
-| `PathQueryService.renderMermaidSection` | 3 | `buildNoPathMessage`, `PathQueryService.map(…)`, `PathQueryService.toMermaidId` | `projects/ic-suite/codependix/codependix-output/src/modules/path-query/path-query.service.ts:214` |
-| `PathQueryService.findShortestPath` | 3 | `PathQueryService.isKnownNode`, `PathQueryService.searchBfs`, `PathQueryService.buildAdjacency` | `projects/ic-suite/codependix/codependix-output/src/modules/path-query/path-query.service.ts:276` |
-| `PathQueryService.query` | 3 | `PathQueryService.queryNxProjects`, `PathQueryService.queryFileImports`, `PathQueryService.queryNestjsModules` | `projects/ic-suite/codependix/codependix-output/src/modules/path-query/path-query.service.ts:303` |
-| `ReportingService.reportOutcome` | 3 | `ReportingService.filter(…)`, `ReportingService.map(…)`, `ReportingService.flatMap(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/reporting/reporting.service.ts:144` |
-| `ReportingService.reportPassOutcomes` | 3 | `ReportingService.reportOutcome`, `ReportingService.reportBoundaries`, `ReportingService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/reporting/reporting.service.ts:186` |
+| `CombinedOutputService.renderMarkdown` | 3 | `AnchorsService.insertAnchorSection`, `BoundaryOutcomeReportService.renderMarkdown`, `BoundaryOutcomeReportService.buildReport` | `projects/ic-suite/codependix/codependix-output/src/modules/combined-output/combined-output.service.ts:86` |
+| `DeliveryService.writeAutoCreatedAnchorSection` | 3 | `AnchorNotFoundError.constructor`, `AnchorsService.insertAnchorSection`, `DeliveryService.overwriteDescriptor` | `projects/ic-suite/codependix/codependix-output/src/modules/delivery/delivery.service.ts:372` |
+| `MermaidService.renderWorkspaceGraph` | 3 | `MermaidService.map(…)`, `MermaidService.map(…)`, `MermaidService.some(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:239` |
+| `PathReportService.renderMermaidSection` | 3 | `buildNoPathMessage`, `PathReportService.map(…)`, `PathReportService.toMermaidId` | `projects/ic-suite/codependix/codependix-output/src/modules/path-report/path-report.service.ts:73` |
+| `ReportingService.reportOutcome` | 3 | `ReportingService.filter(…)`, `ReportingService.map(…)`, `ReportingService.flatMap(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/reporting/reporting.service.ts:135` |
+| `ReportingService.reportPassOutcomes` | 3 | `ReportingService.reportOutcome`, `ReportingService.reportBoundaries`, `ReportingService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/reporting/reporting.service.ts:177` |
 | `AnchorsService.checkAnchor` | 2 | `AnchorsService.extractAnchorContent`, `AnchorNotFoundError.constructor` | `projects/ic-suite/codependix/codependix-output/src/modules/anchors/anchors.service.ts:85` |
 | `AnchorsService.wrapInAnchors` | 2 | `buildStartMarker`, `buildEndMarker` | `projects/ic-suite/codependix/codependix-output/src/modules/anchors/anchors.service.ts:162` |
-| `CombinedOutputService.printConsole` | 2 | `CombinedOutputService.renderJson`, `CombinedOutputService.renderMarkdown` | `projects/ic-suite/codependix/codependix-output/src/modules/combined-output/combined-output.service.ts:47` |
-| `CombinedOutputService.resolveFormat` | 2 | `CombinedOutputService.find(…)`, `CombinedOutputService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/combined-output/combined-output.service.ts:131` |
-| `DeliveryService.deliverJson` | 2 | `DeliveryService.readFileOrEmpty`, `DeliveryService.classifyDifference` | `projects/ic-suite/codependix/codependix-output/src/modules/delivery/delivery.service.ts:126` |
-| `DeliveryService.writeAutoCreatedAnchorSection` | 2 | `AnchorNotFoundError.constructor`, `AnchorsService.insertAnchorSection` | `projects/ic-suite/codependix/codependix-output/src/modules/delivery/delivery.service.ts:323` |
-| `ProjectGraphsService.resolveProjectOutput` | 2 | `ConfigurationService.resolveForProject`, `ProjectGraphsService.find(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/project-graphs/project-graphs.service.ts:99` |
-| `PythonImportsService.resolveProjectOutput` | 2 | `ConfigurationService.resolveForProject`, `PythonImportsService.find(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/python-imports/python-imports.service.ts:70` |
-| `WorkspaceGraphsService.buildTypescriptGraphs` | 2 | `WorkspaceGraphsService.map(…)`, `TypescriptService.discoverProjects` | `projects/ic-suite/codependix/codependix-output/src/modules/workspace-graphs/workspace-graphs.service.ts:103` |
-| `WorkspaceGraphsService.map(…)` | 2 | `TypescriptService.buildGraph`, `TypescriptService.buildProgram` | `projects/ic-suite/codependix/codependix-output/src/modules/workspace-graphs/workspace-graphs.service.ts:109` |
-| `GraphRunService.runImportGraphs` | 2 | `ProjectGraphsService.runFileImportsProjects`, `GraphRunService.collectWorkspaceOutcome` | `projects/ic-suite/codependix/codependix-output/src/modules/graph-run/graph-run.service.ts:163` |
-| `PathQueryService.map(…)` | 2 | `TypescriptService.buildGraph`, `TypescriptService.buildProgram` | `projects/ic-suite/codependix/codependix-output/src/modules/path-query/path-query.service.ts:127` |
-| `PathQueryService.queryNxProjects` | 2 | `WorkspaceGraphService.buildWorkspaceGraph`, `PathQueryService.findShortestPath` | `projects/ic-suite/codependix/codependix-output/src/modules/path-query/path-query.service.ts:165` |
-| `PathQueryService.renderMarkdown` | 2 | `buildNoPathMessage`, `PathQueryService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/path-query/path-query.service.ts:180` |
-| `PathQueryService.render` | 2 | `PathQueryService.renderMermaid`, `PathQueryService.renderMarkdown` | `projects/ic-suite/codependix/codependix-output/src/modules/path-query/path-query.service.ts:335` |
-| `PathQueryService.resolveFormat` | 2 | `PathQueryService.find(…)`, `PathQueryService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/path-query/path-query.service.ts:351` |
-| `ReportingService.filterVerdict` | 2 | `ReportingService.filter(…)`, `ReportingService.filter(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/reporting/reporting.service.ts:43` |
-| `ReportingService.reportBoundaryNotes` | 2 | `BoundaryOutcomeReportService.renderFailures`, `BoundaryReportService.renderNotes` | `projects/ic-suite/codependix/codependix-output/src/modules/reporting/reporting.service.ts:61` |
+| `BoundaryOutcomeReportService.map(…)` | 2 | `BoundaryOutcomeReportService.renderBullet`, `BoundaryOutcomeReportService.renderViolation` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-outcome-report.service.ts:119` |
+| `BoundaryOutcomeReportService.map(…)` | 2 | `BoundaryOutcomeReportService.renderBullet`, `BoundaryOutcomeReportService.renderFailure` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-outcome-report.service.ts:124` |
+| `BoundaryOutcomeReportService.renderWorkspaceGroup` | 2 | `BoundaryOutcomeReportService.map(…)`, `BoundaryOutcomeReportService.findWorkspaceFailures` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-outcome-report.service.ts:155` |
+| `BoundaryOutcomeReportService.map(…)` | 2 | `BoundaryOutcomeReportService.renderBullet`, `BoundaryOutcomeReportService.renderFailure` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-outcome-report.service.ts:156` |
+| `BoundaryOutcomeReportService.buildReport` | 2 | `BoundaryOutcomeReportService.map(…)`, `BoundaryOutcomeReportService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-outcome-report.service.ts:172` |
+| `CombinedOutputService.printConsole` | 2 | `CombinedOutputService.renderJson`, `CombinedOutputService.renderMarkdown` | `projects/ic-suite/codependix/codependix-output/src/modules/combined-output/combined-output.service.ts:49` |
+| `CombinedOutputService.resolveFormat` | 2 | `CombinedOutputService.find(…)`, `CombinedOutputService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/combined-output/combined-output.service.ts:133` |
+| `DeliveryService.deliverJson` | 2 | `DeliveryService.readFileOrEmpty`, `DeliveryService.classifyDifference` | `projects/ic-suite/codependix/codependix-output/src/modules/delivery/delivery.service.ts:135` |
+| `DeliveryService.writeAnchoredMarkdown` | 2 | `DeliveryService.openAnchoredMarkdown`, `DeliveryService.spliceAnchorThroughDescriptor` | `projects/ic-suite/codependix/codependix-output/src/modules/delivery/delivery.service.ts:341` |
+| `MermaidService.renderFileImportsWorkspaceGraph` | 2 | `MermaidService.map(…)`, `MermaidService.renderFileEdges` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:117` |
+| `MermaidService.renderModuleGraph` | 2 | `MermaidService.map(…)`, `MermaidService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:136` |
+| `MermaidService.renderNestjsModulesWorkspaceGraph` | 2 | `MermaidService.map(…)`, `MermaidService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:187` |
+| `MermaidService.renderPythonImportGraph` | 2 | `MermaidService.map(…)`, `MermaidService.renderFileEdges` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:209` |
+| `MermaidService.renderTypescriptImportGraph` | 2 | `MermaidService.map(…)`, `MermaidService.renderFileEdges` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:224` |
+| `PathReportService.renderMarkdown` | 2 | `buildNoPathMessage`, `PathReportService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/path-report/path-report.service.ts:39` |
+| `PathReportService.render` | 2 | `PathReportService.renderMermaid`, `PathReportService.renderMarkdown` | `projects/ic-suite/codependix/codependix-output/src/modules/path-report/path-report.service.ts:106` |
+| `PathReportService.resolveFormat` | 2 | `PathReportService.find(…)`, `PathReportService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/path-report/path-report.service.ts:122` |
+| `ReportingService.filterVerdict` | 2 | `ReportingService.filter(…)`, `ReportingService.filter(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/reporting/reporting.service.ts:41` |
+| `ReportingService.reportBoundaryNotes` | 2 | `BoundaryOutcomeReportService.renderFailures`, `BoundaryReportService.renderNotes` | `projects/ic-suite/codependix/codependix-output/src/modules/reporting/reporting.service.ts:59` |
 | `AnchorsService.extractAnchorContent` | 1 | `AnchorsService.buildAnchorPattern` | `projects/ic-suite/codependix/codependix-output/src/modules/anchors/anchors.service.ts:102` |
 | `AnchorsService.hasAnchor` | 1 | `AnchorsService.buildAnchorPattern` | `projects/ic-suite/codependix/codependix-output/src/modules/anchors/anchors.service.ts:107` |
-| `CombinedOutputService.renderJson` | 1 | `BoundaryOutcomeReportService.buildReport` | `projects/ic-suite/codependix/codependix-output/src/modules/combined-output/combined-output.service.ts:60` |
-| `WorkspaceGraphsService.map(…)` | 1 | `PythonService.buildGraph` | `projects/ic-suite/codependix/codependix-output/src/modules/workspace-graphs/workspace-graphs.service.ts:172` |
-| `GraphRunService.collectWorkspaceOutcome` | 1 | `GraphRunService.collectProjectFailure` | `projects/ic-suite/codependix/codependix-output/src/modules/graph-run/graph-run.service.ts:96` |
-| `GraphRunService.build` | 1 | `WorkspaceGraphsService.runFileImportsWorkspaceGraph` | `projects/ic-suite/codependix/codependix-output/src/modules/graph-run/graph-run.service.ts:167` |
-| `GraphRunService.build` | 1 | `WorkspaceGraphsService.runNxWorkspaceGraph` | `projects/ic-suite/codependix/codependix-output/src/modules/graph-run/graph-run.service.ts:221` |
-| `GraphRunService.runPythonImportGraphs` | 1 | `PythonImportsService.runGraphs` | `projects/ic-suite/codependix/codependix-output/src/modules/graph-run/graph-run.service.ts:233` |
-| `PathQueryService.isKnownNode` | 1 | `PathQueryService.some(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/path-query/path-query.service.ts:105` |
-| `PathQueryService.map(…)` | 1 | `PythonService.buildGraph` | `projects/ic-suite/codependix/codependix-output/src/modules/path-query/path-query.service.ts:121` |
-| `PathQueryService.renderMermaid` | 1 | `PathQueryService.renderMermaidSection` | `projects/ic-suite/codependix/codependix-output/src/modules/path-query/path-query.service.ts:200` |
-| `PathQueryService.map(…)` | 1 | `PathQueryService.toMermaidId` | `projects/ic-suite/codependix/codependix-output/src/modules/path-query/path-query.service.ts:223` |
-| `ReportingService.flatMap(…)` | 1 | `ReportingService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/reporting/reporting.service.ts:159` |
+| `BoundaryReportService.describeCharge` | 1 | `BoundaryReportService.isChargedToEveryProject` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-report.service.ts:27` |
+| `BoundaryReportService.isChargedToEveryProject` | 1 | `BoundaryReportService.every(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-report.service.ts:49` |
+| `BoundaryReportService.renderNotes` | 1 | `BoundaryReportService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-report.service.ts:66` |
+| `BoundaryReportService.map(…)` | 1 | `BoundaryReportService.renderViolation` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-report.service.ts:67` |
+| `BoundaryReportService.renderSummary` | 1 | `BoundaryReportService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-report.service.ts:75` |
+| `BoundaryReportService.renderViolation` | 1 | `BoundaryReportService.describeCharge` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-report.service.ts:90` |
+| `BoundaryReportService.renderViolations` | 1 | `BoundaryReportService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-report.service.ts:108` |
+| `BoundaryReportService.map(…)` | 1 | `BoundaryReportService.renderViolation` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-report.service.ts:109` |
+| `BoundaryOutcomeReportService.findProjectFailures` | 1 | `BoundaryOutcomeReportService.filter(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-outcome-report.service.ts:38` |
+| `BoundaryOutcomeReportService.filter(…)` | 1 | `BoundaryOutcomeReportService.isWorkspaceWide` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-outcome-report.service.ts:42` |
+| `BoundaryOutcomeReportService.findWorkspaceFailures` | 1 | `BoundaryOutcomeReportService.filter(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-outcome-report.service.ts:47` |
+| `BoundaryOutcomeReportService.filter(…)` | 1 | `BoundaryOutcomeReportService.isWorkspaceWide` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-outcome-report.service.ts:50` |
+| `BoundaryOutcomeReportService.isWorkspaceWide` | 1 | `BoundaryReportService.isChargedToEveryProject` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-outcome-report.service.ts:56` |
+| `BoundaryOutcomeReportService.renderBullet` | 1 | `BoundaryOutcomeReportService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-outcome-report.service.ts:70` |
+| `BoundaryOutcomeReportService.renderFailure` | 1 | `BoundaryReportService.renderViolation` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-outcome-report.service.ts:86` |
+| `BoundaryOutcomeReportService.renderViolation` | 1 | `BoundaryReportService.renderViolation` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-outcome-report.service.ts:139` |
+| `BoundaryOutcomeReportService.renderFailures` | 1 | `BoundaryOutcomeReportService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-outcome-report.service.ts:202` |
+| `BoundaryOutcomeReportService.map(…)` | 1 | `BoundaryOutcomeReportService.renderFailure` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-outcome-report.service.ts:206` |
+| `BoundaryOutcomeReportService.map(…)` | 1 | `BoundaryOutcomeReportService.renderProjectGroup` | `projects/ic-suite/codependix/codependix-output/src/modules/boundary-report/boundary-outcome-report.service.ts:240` |
+| `CombinedOutputService.renderJson` | 1 | `BoundaryOutcomeReportService.buildReport` | `projects/ic-suite/codependix/codependix-output/src/modules/combined-output/combined-output.service.ts:62` |
+| `DeliveryService.openAnchoredMarkdown` | 1 | `AnchorNotFoundError.constructor` | `projects/ic-suite/codependix/codependix-output/src/modules/delivery/delivery.service.ts:227` |
+| `MermaidService.renderFileEdges` | 1 | `MermaidService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:51` |
+| `MermaidService.map(…)` | 1 | `MermaidService.toFileIdentifier` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:55` |
+| `MermaidService.renderFileNode` | 1 | `MermaidService.toFileIdentifier` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:61` |
+| `MermaidService.renderProjectEdge` | 1 | `MermaidService.toProjectIdentifier` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:76` |
+| `MermaidService.renderProjectNode` | 1 | `MermaidService.toProjectIdentifier` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:83` |
+| `MermaidService.renderQualifiedModuleNode` | 1 | `MermaidService.toQualifiedModuleIdentifier` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:88` |
+| `MermaidService.sortNames` | 1 | `MermaidService.toSorted(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:93` |
+| `MermaidService.map(…)` | 1 | `MermaidService.renderFileNode` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:127` |
+| `MermaidService.map(…)` | 1 | `MermaidService.renderModuleNode` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:145` |
+| `MermaidService.map(…)` | 1 | `MermaidService.renderProjectNode` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:172` |
+| `MermaidService.map(…)` | 1 | `MermaidService.renderProjectEdge` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:173` |
+| `MermaidService.map(…)` | 1 | `MermaidService.renderQualifiedModuleNode` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:197` |
+| `MermaidService.map(…)` | 1 | `MermaidService.toQualifiedModuleIdentifier` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:201` |
+| `MermaidService.map(…)` | 1 | `MermaidService.renderFileNode` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:217` |
+| `MermaidService.map(…)` | 1 | `MermaidService.renderFileNode` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:232` |
+| `MermaidService.map(…)` | 1 | `MermaidService.renderProjectNode` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:247` |
+| `MermaidService.map(…)` | 1 | `MermaidService.renderProjectEdge` | `projects/ic-suite/codependix/codependix-output/src/modules/mermaid/mermaid.service.ts:250` |
+| `PathReportService.renderMermaid` | 1 | `PathReportService.renderMermaidSection` | `projects/ic-suite/codependix/codependix-output/src/modules/path-report/path-report.service.ts:59` |
+| `PathReportService.map(…)` | 1 | `PathReportService.toMermaidId` | `projects/ic-suite/codependix/codependix-output/src/modules/path-report/path-report.service.ts:82` |
+| `ReportingService.flatMap(…)` | 1 | `ReportingService.map(…)` | `projects/ic-suite/codependix/codependix-output/src/modules/reporting/reporting.service.ts:150` |
 
 </details>
 <!-- callidescope:end -->

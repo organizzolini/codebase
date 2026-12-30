@@ -6,6 +6,7 @@ import { useLexemeHeader } from "./use-lexeme-header";
 const {
   describeAdverb,
   describeDeclined,
+  describeHeading,
   describeInflection,
   describeNoun,
   describePreposition,
@@ -19,10 +20,38 @@ describe(useLexemeHeader, () => {
     expect(result.current).toStrictEqual({
       describeAdverb: expect.any(Function) as unknown,
       describeDeclined: expect.any(Function) as unknown,
+      describeHeading: expect.any(Function) as unknown,
       describeInflection: expect.any(Function) as unknown,
       describeNoun: expect.any(Function) as unknown,
       describePreposition: expect.any(Function) as unknown,
       describeVerb: expect.any(Function) as unknown,
+    });
+  });
+
+  describe("describeHeading", () => {
+    it("titles a lexeme by its principal parts over its words", () => {
+      expect(
+        describeHeading({
+          inflection: { declension: "first", gender: "feminine" },
+          lemma: "rosa",
+          partOfSpeech: "noun",
+          principalParts: ["rosa", "rosae"],
+        }),
+      ).toStrictEqual({
+        details: "noun, first declension, feminine",
+        title: "rosa, rosae",
+      });
+    });
+
+    it("titles a lexeme without principal parts by its lemma", () => {
+      expect(
+        describeHeading({
+          inflection: null,
+          lemma: "Roma",
+          partOfSpeech: "properNoun",
+          principalParts: [],
+        }),
+      ).toStrictEqual({ details: "proper noun", title: "Roma" });
     });
   });
 

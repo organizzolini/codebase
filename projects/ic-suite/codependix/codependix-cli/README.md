@@ -122,8 +122,8 @@ No mode is ever inferred, which is the rule `codometer`'s and
 
 In an Nx workspace the gate is a per-project `codependix-bound` target, and
 publishing is the one workspace-wide `write` run. This repository's `guard-code`
-reaches the first on every pull request, and its release workflow runs the
-second on the default branch:
+reaches the first on every pull request, and its reporting workflow runs
+the second on the default branch:
 
 ```bash
 nx run <project>:codependix-bound

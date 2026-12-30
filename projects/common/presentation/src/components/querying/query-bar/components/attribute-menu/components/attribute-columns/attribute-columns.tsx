@@ -55,6 +55,8 @@ export function AttributeColumns(
   const { listPaths } = useAttributePaths();
   const { toRows } = useAttributeRows();
   const scroller = useReference<HTMLDivElement>(null);
+  /** What was open when last drawn. */
+  const shown = useReference(open);
 
   // 🏗 Setup
   const columns: { rows: AttributeRowModel[]; slug: string }[] = [];
@@ -71,12 +73,16 @@ export function AttributeColumns(
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  // The column just opened is the last, which a narrow menu has to reach.
+  // The column just opened is the last, which a narrow menu has to reach; a
+  // menu starts from its first.
   useEffect(() => {
     const element = scroller.current;
+    const isOpened = shown.current !== open;
 
-    if (element !== null) element.scrollLeft = element.scrollWidth;
-  }, [open, scroller]);
+    shown.current = open;
+
+    if (isOpened && element !== null) element.scrollLeft = element.scrollWidth;
+  }, [open, scroller, shown]);
 
   // 🏁 Early Returns
 

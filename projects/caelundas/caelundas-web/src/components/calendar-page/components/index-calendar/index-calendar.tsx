@@ -1,9 +1,8 @@
+import { readDates } from "@codebase/presentation";
+
 import { Layouts } from "../../../layouts/layouts";
 import { useCalendarQuery } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query";
-import {
-  readDates,
-  readDateView,
-} from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
+import { readDateView } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { LAYOUT_PERIODS } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import { QueryBar } from "../../../query-bar/query-bar";
 import { useLoadedRead } from "../../hooks/use-loaded-read/use-loaded-read";
@@ -26,6 +25,8 @@ import type { ReactNode } from "react";
 export interface IndexCalendarProperties {
   className?: string;
   isFetching?: boolean;
+  /** Whether the page loads, with its attributes when there are none. */
+  isLoading?: boolean;
   isWide: boolean;
   layout: LayoutName;
   layoutHandlers: UseLayoutParametersResult;
@@ -44,7 +45,8 @@ export function IndexCalendar(
 ): ReactNode {
   const {
     className,
-    isFetching = false,
+    isFetching,
+    isLoading = false,
     isWide,
     layout,
     layoutHandlers,
@@ -57,6 +59,7 @@ export function IndexCalendar(
   const query = useCalendarQuery({
     attributes: loaded.attributes,
     facets: loaded.facets,
+    isUnread: isLoading && loaded.attributes.length === 0,
     layout,
   });
   const derived = useIndexCalendar({
@@ -66,7 +69,7 @@ export function IndexCalendar(
     query,
     search: layoutHandlers.params,
   });
-  const { findPagePlace } = useLoadedRead();
+  const { findPagePlace, findTotal } = useLoadedRead();
 
   // 🏗 Setup
   const search = layoutHandlers.params;
@@ -98,7 +101,6 @@ export function IndexCalendar(
           sort={derived.sort}
         >
           <Layouts
-            allDayMode={derived.allDayMode}
             anchor={derived.anchor}
             className="min-h-0 flex-1"
             colors={derived.colors}
@@ -114,16 +116,20 @@ export function IndexCalendar(
                 className="contents"
                 date={date}
                 facets={loaded.facets}
+                isLoading={isLoading}
                 layout={layout}
                 page={findPagePlace(loaded, layout)}
+                total={findTotal(loaded, layout)}
               />
             )}
             firstPosition={derived.firstPosition}
             grouping={loaded.grouping}
+            icons={derived.icons}
+            // The sky draws itself, with or without the events.
+            isLoading={isLoading && layout !== "skyfield"}
             lastDay={view.lastDay}
             layout={layout}
             loadedMetrics={shown.metrics}
-            onAllDayModeChange={layoutHandlers.handleAllDayModeChange}
             onColumnsChange={query.onColumnsChange}
             onDateChange={layoutHandlers.handleDateChange}
             onDayOpen={layoutHandlers.handleDayOpen}

@@ -1,16 +1,15 @@
 import path from "node:path";
 
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { runCliCommandLine } from "../../../../../../../testing/command-line-runner";
 import {
-  FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   postgresUri,
-  startFixtureDatabase,
 } from "../../../../../../../testing/fixtures/fixture-persistence";
-
-import type { FixtureDatabase } from "../../../../../../../testing/fixtures/fixture-persistence";
+import {
+  expectedDiagrams,
+  useRenderCommand,
+} from "../../../../../../../testing/scenarios/render/render-command";
 
 /** The entity files, one per storage type, each in its own glob. */
 const TREE_ENTITIES = path.join(
@@ -45,39 +44,7 @@ const TREE_ROWS = [
   "INSERT INTO code_tags (code, note, parent_code) VALUES ('ops', NULL, NULL), ('ops-db', NULL, 'ops'), ('ops-web', NULL, 'ops')",
 ];
 
-/** The root style, emitted only when a root is drawn. */
-const ROOT_DEFINITION =
-  "    classDef root fill:#e8f0fe,stroke:#1a73e8,stroke-width:3px";
-
-/** The truncation style, emitted when a "… K more" node is drawn. */
-const TRUNCATION_DEFINITION =
-  "    classDef truncation fill:#f5f5f5,stroke:#9e9e9e,stroke-dasharray:5 5";
-
-/** Whether a `class` line in `lines` applies `name`. */
-const usesClass = (lines: readonly string[], name: string): boolean =>
-  lines.some((line) => line.startsWith("class ") && line.endsWith(` ${name}`));
-
-/** The diagram of `lines`, indented under the header, as stdout holds it. */
-const drawnDiagram = (lines: readonly string[]): string =>
-  [
-    "flowchart LR",
-    ...(usesClass(lines, "root") ? [ROOT_DEFINITION] : []),
-    ...(usesClass(lines, "truncation") ? [TRUNCATION_DEFINITION] : []),
-    ...lines.map((line) => `    ${line}`),
-    "",
-  ].join("\n");
-
-/** A `subgraph` block: its numbered id and title, then its indented lines. */
-const subgraph = (
-  index: number,
-  title: string,
-  lines: readonly string[],
-): string[] => [
-  `subgraph nb${index}["${title}"]`,
-  "    direction LR",
-  ...lines.map((line) => `    ${line}`),
-  "end",
-];
+const { drawnDiagram, subgraph } = expectedDiagrams("LR");
 
 /** The fixture tree, drawn as two neighborhoods in id order. */
 const TREE_DIAGRAM = drawnDiagram([
@@ -97,41 +64,10 @@ const KEYED_DIAGRAM = drawnDiagram([
 ]);
 
 describe("render-tree-data", () => {
-  let source: FixtureDatabase;
-
-  /**
-   * Runs `render-tree-data` through the real command line against the fixture
-   * database, resolving unqualified names in the `fixture` schema.
-   */
-  async function runRender(
-    argv: readonly string[],
-    sourceUri: string = source.uri,
-  ): ReturnType<typeof runCliCommandLine> {
-    return runCliCommandLine({
-      argv: [
-        "render-tree-data",
-        "--source-uri",
-        sourceUri,
-        "--schema",
-        "fixture",
-        ...argv,
-      ],
-    });
-  }
-
-  beforeAll(async () => {
-    source = await startFixtureDatabase();
-  }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
-
-  beforeEach(async () => {
-    for (const statement of [...TREE_DDL, ...TREE_ROWS]) {
-      await source.query(statement);
-    }
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
-
-  afterAll(async () => {
-    await source.close();
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
+  const { runRender, source } = useRenderCommand("render-tree-data", [
+    ...TREE_DDL,
+    ...TREE_ROWS,
+  ]);
 
   it.each([
     ["closure-table", CLOSURE_GLOB],
@@ -264,18 +200,10 @@ describe("render-tree-data", () => {
       const secret = "dry-run-fixture-secret-91c2";
       const unreachable = `postgresql://fixture_user:${secret}@127.0.0.1:1/fixture_db`;
 
-      const result = await runCliCommandLine({
-        argv: [
-          "render-tree-data",
-          "--dry-run",
-          "--source-uri",
-          unreachable,
-          "--schema",
-          "fixture",
-          "--entities",
-          CLOSURE_GLOB,
-        ],
-      });
+      const result = await runRender(
+        ["--dry-run", "--entities", CLOSURE_GLOB],
+        unreachable,
+      );
 
       expect(result.exitCode).toBe(0);
       expect(result.stdout).toBe("");
@@ -287,20 +215,13 @@ describe("render-tree-data", () => {
   );
 
   it("names the --table it plans to draw in a dry run", async () => {
-    const result = await runCliCommandLine({
-      argv: [
-        "render-tree-data",
-        "--dry-run",
-        "--source-uri",
-        source.uri,
-        "--schema",
-        "fixture",
-        "--entities",
-        ALL_GLOB,
-        "--table",
-        "list_tags",
-      ],
-    });
+    const result = await runRender([
+      "--dry-run",
+      "--entities",
+      ALL_GLOB,
+      "--table",
+      "list_tags",
+    ]);
 
     expect(result.exitCode).toBe(0);
     expect(result.logs.join("\n")).toContain(

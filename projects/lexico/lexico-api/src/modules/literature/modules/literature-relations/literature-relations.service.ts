@@ -14,6 +14,7 @@ import { LiteratureRelationsPagingService } from "./modules/literature-relations
 import type { PaginationParameters } from "../../../pagination/pagination.types";
 import type {
   AncestorLink,
+  PartitionedConnectionQuery,
   RelationPagination,
   SiblingNeighbors,
   TextSiblings,
@@ -46,6 +47,25 @@ export class LiteratureRelationsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Pages the texts under many parents at once, in title order. */
+  private async pageTexts(
+    parent: Pick<PartitionedConnectionQuery<Text>, "parentKey" | "parentOf">,
+    parentIds: readonly string[],
+    pagination?: PaginationParameters,
+  ): Promise<Map<string, Connection<Text>>> {
+    return this.pagingService.paginateQueryByParent(
+      {
+        ...parent,
+        alias: "text",
+        load: () => this.selectTexts(),
+        repository: this.textRepository,
+        sortKey: "text.title",
+      },
+      parentIds,
+      pagination,
+    );
+  }
 
   /**
    * Selects texts with their author and parent's author joined in, avoiding per-row lookups.
@@ -169,14 +189,10 @@ export class LiteratureRelationsService {
     parentTextIds: readonly string[],
     pagination?: PaginationParameters,
   ): Promise<Map<string, Connection<Text>>> {
-    return this.pagingService.paginateQueryByParent(
+    return this.pageTexts(
       {
-        alias: "text",
-        load: () => this.selectTexts(),
         parentKey: "text.parent_text_id",
         parentOf: (text) => text.parentText?.id,
-        repository: this.textRepository,
-        sortKey: "text.title",
       },
       parentTextIds,
       pagination,
@@ -212,14 +228,10 @@ export class LiteratureRelationsService {
     authorIds: readonly string[],
     pagination?: PaginationParameters,
   ): Promise<Map<string, Connection<Text>>> {
-    return this.pagingService.paginateQueryByParent(
+    return this.pageTexts(
       {
-        alias: "text",
-        load: () => this.selectTexts(),
         parentKey: "text.author_id",
         parentOf: (text) => text.author.id,
-        repository: this.textRepository,
-        sortKey: "text.title",
       },
       authorIds,
       pagination,

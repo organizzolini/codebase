@@ -89,25 +89,18 @@
   "targets": {
     "actionlint": {},
     "codependix": {
-      "cache": true,
+      "cache": false,
       "configurations": {
         "write": {
           "command": "node --import @swc-node/register/esm-register projects/ic-suite/codependix/codependix-cli/src/codependix-cli.main.ts map --directory . --config configuration/ic-suite/codependix.config.ts --write"
         }
       },
       "defaultConfiguration": "write",
-      "description": "Publish the workspace dependency graphs: every project's `callidescope.md`s, and whatever JSON or Markdown destinations the configuration names. The only configuration left is `write` — boundary checking now runs through the inferred per-project `codependix-bound` target, a dependency of `guard-code`, scoped by `nx affected` in the 🕸️ Codependix Bound check, so a pull request gates the projects a change actually touched rather than the whole workspace. This target stays out of `guard-code`'s and `lint-code`'s `dependsOn`, as `callidescope-measure` does: Nx forwards an explicit configuration down `dependsOn`, so a target reachable from there would take `write` from `guard-code --configuration=write` and publish the exports from a branch. `defaultConfiguration` is `write`, the only configuration left, so a bare `nx run configuration:codependix` does what `:write` does. Publishing did not fan out the way gating did: one workspace-wide export, whose `## 🕸️ Codependix` anchors in every README must reflect one commit, is what the release needs, and a gate per project would rebuild the same graphs many times for one merged artifact. The release workflow runs it on the default branch, after `callidescope-measure:write` and the module-graph synchronization have run, so each anchor reflects the same commit those write. The command line still accepts `--check boundaries` and `--check reports`, and nothing in the workspace runs either here: `--check reports` would fail every branch that changed a project graph rather than anything the branch itself did. The `codependix.md` glob is an input because `write` splices Markdown into the anchor blocks of those files.",
+      "description": "Publish the workspace dependency graphs: every project's `callidescope.md`s, and whatever JSON or Markdown destinations the configuration names. The only configuration left is `write` — boundary checking now runs through the inferred per-project `codependix-bound` target, a dependency of `guard-code`, scoped by `nx affected` in the 🕸️ Codependix Bound check, so a pull request gates the projects a change actually touched rather than the whole workspace. This target stays out of `guard-code`'s and `lint-code`'s `dependsOn`, as `callidescope-measure` does: Nx forwards an explicit configuration down `dependsOn`, so a target reachable from there would take `write` from `guard-code --configuration=write` and publish the exports from a branch. `defaultConfiguration` is `write`, the only configuration left, so a bare `nx run configuration:codependix` does what `:write` does. Publishing did not fan out the way gating did: one workspace-wide export, whose `## 🕸️ Codependix` anchors in every README must reflect one commit, is what a reader needs, and a gate per project would rebuild the same graphs many times for one merged artifact. 🧝 Continuous Reporting runs it on the default branch, beside the other reports. The command line still accepts `--check boundaries` and `--check reports`, and nothing in the workspace runs either here: `--check reports` would fail every branch that changed a project graph rather than anything the branch itself did. It is not cached: its reports sit beside every project, so a replayed result would leave them unwritten.",
       "executor": "nx:run-commands",
-      "inputs": [
-        "{workspaceRoot}/**/*.{cts,mts,ts,tsx}",
-        "{workspaceRoot}/**/codependix.md",
-        "{workspaceRoot}/configuration/ic-suite/codependix.config.ts",
-        "shared-globals"
-      ],
       "options": {
         "cwd": "{workspaceRoot}"
-      },
-      "outputs": []
+      }
     },
     "codometer-measure": {
       "cache": true,
@@ -121,7 +114,7 @@
       },
       "defaultConfiguration": "check",
       "dependsOn": [],
-      "description": "Measure the whole repository: `check` gates the limits it declares over itself, chiefly the comment budgets declared per language and per JSDoc declaration kind, and `write` writes its `documentation/codebase/codometer.md` statistics badges. The two flags name two findings on opposite sides of a pull request, the same split callidescope makes. `check` reads no output destination and writes nothing, which is what makes it safe on a branch — a breached budget is something the branch did. `write` passes `--output-markdown` with no path, since the workspace configuration already declares `codometer.md` as its markdown destination. Report staleness is deliberately not checked: those badges are written on main by the release workflow, so every branch would fail for being behind rather than for anything it did. It waits on nothing, unlike a project's `codometer-measure-build`: it measures source, and waiting on a build would be circular, since the tools it would wait for are measured by it. `options.env.SWC_NODE_PROJECT` points `@swc-node/register`'s ESM hook at a real tsconfig, which it needs to load `codometer-cli` at all, since it resolves `<cwd>/tsconfig.json` with no upward search. It shares its name with the per-project targets `@codometer/nx` infers, so the Codometer Measure leg of continuous integration runs it too. This is the only run that reaches the workflows under .github, which belong to no project, so no per-project run ever measures them.",
+      "description": "Measure the whole repository: `check` gates the limits it declares over itself, chiefly the comment budgets declared per language and per JSDoc declaration kind, and `write` writes its `documentation/codebase/codometer.md` statistics badges. The two flags name two findings on opposite sides of a pull request, the same split callidescope makes. `check` reads no output destination and writes nothing, which is what makes it safe on a branch — a breached budget is something the branch did. `write` passes `--output-markdown` with no path, since the workspace configuration already declares `codometer.md` as its markdown destination. Report staleness is deliberately not checked: those badges are written on main by 🧝 Continuous Reporting, so every branch would fail for being behind rather than for anything it did. It waits on nothing, unlike a project's `codometer-measure-build`: it measures source, and waiting on a build would be circular, since the tools it would wait for are measured by it. `options.env.SWC_NODE_PROJECT` points `@swc-node/register`'s ESM hook at a real tsconfig, which it needs to load `codometer-cli` at all, since it resolves `<cwd>/tsconfig.json` with no upward search. It shares its name with the per-project targets `@codometer/nx` infers, so the Codometer Measure leg of continuous integration runs it too. This is the only run that reaches the workflows under .github, which belong to no project, so no per-project run ever measures them.",
       "executor": "nx:run-commands",
       "inputs": [
         "!{workspaceRoot}/codometer-report.json",

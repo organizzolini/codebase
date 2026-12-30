@@ -12,18 +12,18 @@ import { EventGroupCalendarBlock } from "./event-group-calendar-block";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
-const GROUPING = { levels: ["event-subtype", "element"] };
+const GROUPING = { levels: ["event-type", "element"] };
 const FIELDS = createEventGroupFields([
   facet({
-    id: "event-subtype",
-    name: "Event Subtype",
+    id: "event-type",
+    name: "Event Type",
     values: [
       facetValue({
         count: 1,
-        id: "event-subtype-direction",
-        name: "Direction",
+        id: "event-type-planetary",
+        name: "Planetary",
       }),
-      facetValue({ count: 1, id: "event-subtype-eclipse", name: "Eclipse" }),
+      facetValue({ count: 1, id: "event-type-eclipse", name: "Eclipse" }),
     ],
   }),
   facet({
@@ -41,7 +41,7 @@ function nested(id: string, sub: string): CalendarEventRecord {
     id,
     "2026-03-04T10:00:00Z",
     "2026-03-04T11:00:00Z",
-    ["Direction", "Eclipse"],
+    ["Planetary", "Eclipse"],
   );
 
   return {
@@ -133,7 +133,7 @@ describe(EventGroupCalendarBlock, () => {
     render(
       <EventGroupCalendarBlock
         fields={FIELDS}
-        group={{ id: "any", key: "event-subtype-eclipse", label: "Eclipse" }}
+        group={{ id: "any", key: "event-type-eclipse", label: "Eclipse" }}
         grouping={GROUPING}
         members={[nested("a", "Fire"), nested("b", "Earth")]}
         timeZone="UTC"

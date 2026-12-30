@@ -1,7 +1,6 @@
 import { createElement } from "react";
 
 import { NAME_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
-import { AttributeIcon } from "../../../../../calendar-page/components/index-calendar/components/attribute-icon/attribute-icon";
 import { AttributeLead } from "../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import {
   EVENT_COUNT_FORMAT,
@@ -10,6 +9,7 @@ import {
 import { readDisplay } from "../../../../query-string.utilities";
 import {
   isMetricLayout,
+  isPagedLayout,
   readOpeningLayout,
 } from "../../layout-names.utilities";
 
@@ -87,7 +87,7 @@ export function createEventGroupFields(
       derivedFields.push({
         description: describeField(facet),
         eventField: facet.eventField,
-        icon: createElement(AttributeIcon, { name: facet.icon ?? "clock" }),
+        icon: createFieldIcon(facet),
         id: facet.id,
         isDerived: true,
         label: facet.name,
@@ -148,20 +148,20 @@ export function getCalendarReloadKey(search: Readonly<CalendarSearch>): string {
   );
   const layout = readOpeningLayout(read.layout);
   // With no window to measure the link reads as the month, which reads none of these.
-  const isTable = layout === "table";
+  const isPaged = isPagedLayout(layout);
   const isMetric = isMetricLayout(layout);
 
   return JSON.stringify({
     ...read,
     // Only colors on the table and comparing on a metric layout are read.
-    colors: isTable ? readDisplay(read.display).colors : undefined,
+    colors: isPaged ? readDisplay(read.display).colors : undefined,
     compare: isMetric ? readDisplay(read.display).compare : undefined,
     display: undefined,
     layout,
     open: undefined,
-    pagination: isTable ? read.pagination : undefined,
+    pagination: isPaged ? read.pagination : undefined,
     // Whole, as only the metrics table tells its columns from its metrics.
-    selecting: isTable || isMetric ? read.selecting : undefined,
+    selecting: isPaged || isMetric ? read.selecting : undefined,
   });
 }
 

@@ -8,24 +8,22 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   configuration["configuration"]
-  conformetry_cli["conformetry-cli"]
-  conformetry_configuration["conformetry-configuration"]
   conformetry_core["conformetry-core"]
-  conformetry_generation["conformetry-generation"]
-  conformetry_languages["conformetry-languages"]
+  conformetry_examples["conformetry-examples"]
+  conformetry_input["conformetry-input"]
+  conformetry_interface["conformetry-interface"]
+  conformetry_nx["conformetry-nx"]
   conformetry_output["conformetry-output"]
-  conformetry_validation["conformetry-validation"]
   testing["testing"]
-  conformetry_cli --> conformetry_core
-  conformetry_configuration --> conformetry_core
-  conformetry_core --> configuration
-  conformetry_core --> testing
-  conformetry_generation --> conformetry_core
-  conformetry_languages --> conformetry_core
-  conformetry_output --> conformetry_core
-  conformetry_validation --> conformetry_core
+  conformetry_core --> conformetry_interface
+  conformetry_examples --> conformetry_interface
+  conformetry_input --> conformetry_interface
+  conformetry_interface --> configuration
+  conformetry_interface --> testing
+  conformetry_nx --> conformetry_interface
+  conformetry_output --> conformetry_interface
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
-  class conformetry_core subject
+  class conformetry_interface subject
 ```
 <!-- codependix:end name="codependix-nx-projects" -->
 
@@ -34,7 +32,7 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
-  ConformetryCoreModule
+  ConformetryInterfaceModule
 ```
 <!-- codependix:end name="codependix-nestjs-modules" -->
 
@@ -52,14 +50,14 @@ graph LR
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_index_unit_test_ts["src/index.unit.test.ts"]
-  file_src_modules_conformetry_core_conformetry_core_constants_ts["src/modules/conformetry-core/conformetry-core.constants.ts"]
-  file_src_modules_conformetry_core_conformetry_core_module_ts["src/modules/conformetry-core/conformetry-core.module.ts"]
-  file_src_modules_conformetry_core_conformetry_core_service_ts["src/modules/conformetry-core/conformetry-core.service.ts"]
-  file_src_modules_conformetry_core_conformetry_core_service_unit_test_ts["src/modules/conformetry-core/conformetry-core.service.unit.test.ts"]
-  file_src_modules_conformetry_core_conformetry_core_types_ts["src/modules/conformetry-core/conformetry-core.types.ts"]
+  file_src_modules_conformetry_interface_conformetry_interface_constants_ts["src/modules/conformetry-interface/conformetry-interface.constants.ts"]
+  file_src_modules_conformetry_interface_conformetry_interface_module_ts["src/modules/conformetry-interface/conformetry-interface.module.ts"]
+  file_src_modules_conformetry_interface_conformetry_interface_service_ts["src/modules/conformetry-interface/conformetry-interface.service.ts"]
+  file_src_modules_conformetry_interface_conformetry_interface_service_unit_test_ts["src/modules/conformetry-interface/conformetry-interface.service.unit.test.ts"]
+  file_src_modules_conformetry_interface_conformetry_interface_types_ts["src/modules/conformetry-interface/conformetry-interface.types.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
-  file_src_modules_conformetry_core_conformetry_core_module_ts --> file_src_modules_conformetry_core_conformetry_core_service_ts
-  file_src_modules_conformetry_core_conformetry_core_service_unit_test_ts --> file_src_modules_conformetry_core_conformetry_core_service_ts
+  file_src_modules_conformetry_interface_conformetry_interface_module_ts --> file_src_modules_conformetry_interface_conformetry_interface_service_ts
+  file_src_modules_conformetry_interface_conformetry_interface_service_unit_test_ts --> file_src_modules_conformetry_interface_conformetry_interface_service_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

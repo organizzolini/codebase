@@ -29,6 +29,7 @@ interface CatalogAnswer {
   attributes: RowAnswer[];
   limits: Record<string, number>;
   metrics: { name: string; slug: string }[];
+  timezone: string;
 }
 
 /** One row of the answer, as far as the tests read it. */
@@ -74,6 +75,7 @@ const CATALOG_FIELDS = `
     sortingLevels
   }
   metrics { icon name note slug }
+  timezone
 `;
 
 const ATTRIBUTES_QUERY = `
@@ -179,7 +181,7 @@ describe("attributes resolver end-to-end suite", { timeout: 60_000 }, () => {
   it("answers one row a slug, with the limits and metrics", async () => {
     expect.hasAssertions();
 
-    const { attributes, limits, metrics } = await readCatalog();
+    const { attributes, limits, metrics, timezone } = await readCatalog();
     const slugs = attributes.map(({ slug }) => slug);
 
     expect(new Set(slugs).size).toBe(slugs.length);
@@ -189,8 +191,9 @@ describe("attributes resolver end-to-end suite", { timeout: 60_000 }, () => {
     expect(queryRootsService.expandRoots(["root-test"], attributes)).toContain(
       "body",
     );
+    expect(timezone).toBe("America/New_York");
     expect(limits).toStrictEqual({
-      filterNodes: 64,
+      filterNodes: 256,
       groupingLevels: 16,
       selectingAttributes: 128,
       sortingLevels: 8,

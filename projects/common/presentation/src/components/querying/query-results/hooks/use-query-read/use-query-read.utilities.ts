@@ -1,41 +1,14 @@
-import {
-  toDefaultPageSize,
-  toQueryInput,
-} from "../../../query-bar/query-bar.utilities";
-import { toLevelPage } from "../../../query-link/query-link.utilities";
-import { toRequest } from "../../query-results.utilities";
-
 import type { QueryLevelPage } from "../../../query-link/query-link.types";
 import type {
   QueryLevelAnswer,
   QueryResultsSettings,
-  QueryResultsShared,
   QueryRowsAnswer,
 } from "../../query-results.types";
-import type {
-  QueryPageRead,
-  QueryReadKey,
-  QueryReadSettings,
-} from "./use-query-read.types";
+import type { QueryPageRead, QueryReadKey } from "./use-query-read.types";
 
 // 🌎 Public Functions
 
 /** The query options of one page of the headings at a path. */
-export function toLevelOptions(
-  settings: Readonly<
-    Pick<QueryResultsShared<never>, "readLevel"> & QueryReadSettings
-  >,
-  path: readonly string[],
-): QueryPageRead<QueryLevelAnswer> {
-  const defaultPageSize = toDefaultPageSize(settings.pageSizes);
-  const request = toRequest(toQueryInput(settings.value));
-
-  const level = toLevelPage(settings.value, path, defaultPageSize);
-
-  return toLevelRead(level, { ...settings, request }, path);
-}
-
-/** As `toLevelOptions`, for a page and request already made. */
 export function toLevelRead(
   level: Readonly<QueryLevelPage>,
   settings: Readonly<
@@ -70,21 +43,6 @@ export function toReadKey(
 }
 
 /** The query options of one page of the rows at a path. */
-export function toRowsOptions<TRow>(
-  settings: Readonly<
-    Pick<QueryResultsShared<TRow>, "readRows"> & QueryReadSettings
-  >,
-  path: readonly string[],
-): QueryPageRead<QueryRowsAnswer<TRow>> {
-  const defaultPageSize = toDefaultPageSize(settings.pageSizes);
-  const request = toRequest(toQueryInput(settings.value));
-
-  const level = toLevelPage(settings.value, path, defaultPageSize);
-
-  return toRowsRead(level, { ...settings, request }, path);
-}
-
-/** As `toRowsOptions`, for a page and request already made. */
 export function toRowsRead<TRow>(
   level: Readonly<QueryLevelPage>,
   settings: Readonly<

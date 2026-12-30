@@ -31,28 +31,10 @@ export class PerseusLibraryTextExtractionService {
     elements: cheerio.Cheerio<AnyNode>,
     $: cheerio.CheerioAPI,
   ): string[] {
-    const paragraphs: string[] = [];
-
-    elements.each((_index: number, paragraphElement: AnyNode) => {
-      const $clone = $(paragraphElement).clone();
-      $clone.find("note, app, rdg, lem, sic, orig, abbr").remove();
-
-      let text = $clone.text().trim();
-      if (!text) {
-        return;
-      }
-
-      const nAttribute = $(paragraphElement).attr("n");
-      if (nAttribute) {
-        text = `**${nAttribute}** ${text}`;
-      }
-
-      text = this.libraryService.formatLineNumber(text);
-      text = text.replaceAll(/\s+/g, " ");
-      paragraphs.push(text);
-    });
-
-    return paragraphs;
+    return elements
+      .toArray()
+      .map((element) => this.readText($(element), $(element).attr("n")))
+      .filter((text) => text !== "");
   }
 
   /**
@@ -119,38 +101,17 @@ export class PerseusLibraryTextExtractionService {
     rawTitle: string;
     texts: TeiText[];
   }): void {
-    const { $, $element, currentPath, currentTitle, rawTitle, texts } = args;
+    const { $, $element, currentPath } = args;
     const paragraphs = this.collectParagraphsFromElements(
       $element.find("p, l"),
       $,
     );
 
-    if (paragraphs.length === 0) {
-      const $clone = $element.clone();
-      $clone.find("note, app, rdg, lem, sic, orig, abbr").remove();
-
-      let text = $clone.text().trim();
-      if (text) {
-        text = this.libraryService
-          .formatLineNumber(text)
-          .replaceAll(/\s+/g, " ");
-        paragraphs.push(text);
-      }
-    }
-
-    if (
-      paragraphs.length === 0 ||
-      !this.libraryService.hasValidTextContent(paragraphs)
-    ) {
-      return;
-    }
-
-    const fileTitle = currentPath.length > 1 ? currentTitle : rawTitle;
-    texts.push({
-      content: paragraphs.join("\n\n"),
-      path: currentPath.join("/"),
-      title: fileTitle,
-    });
+    this.pushText(
+      args,
+      paragraphs.length > 0 ? paragraphs : [this.readText($element)],
+      currentPath,
+    );
   }
 
   /**
@@ -169,24 +130,48 @@ export class PerseusLibraryTextExtractionService {
 
     this.extractChildTextParts(args);
 
-    const directParagraphs = this.collectParagraphsFromElements(
-      $element.children("p, l"),
-      $,
+    this.pushText(
+      args,
+      this.collectParagraphsFromElements($element.children("p, l"), $),
+      [...args.currentPath, "index"],
     );
-    if (
-      directParagraphs.length === 0 ||
-      !this.libraryService.hasValidTextContent(directParagraphs)
-    ) {
+  }
+
+  /**
+   * Adds paragraphs as one text, unless they hold no words.
+   */
+  private pushText(
+    args: {
+      currentPath: string[];
+      currentTitle: string;
+      rawTitle: string;
+      texts: TeiText[];
+    },
+    paragraphs: string[],
+    path: string[],
+  ): void {
+    if (!this.libraryService.hasValidTextContent(paragraphs)) {
       return;
     }
 
-    const fileTitle =
-      args.currentPath.length > 1 ? args.currentTitle : args.rawTitle;
     args.texts.push({
-      content: directParagraphs.join("\n\n"),
-      path: [...args.currentPath, "index"].join("/"),
-      title: fileTitle,
+      content: paragraphs.join("\n\n"),
+      path: path.join("/"),
+      title: args.currentPath.length > 1 ? args.currentTitle : args.rawTitle,
     });
+  }
+
+  /**
+   * Reads an element's words without its notes, after its number if it has one.
+   */
+  private readText($element: cheerio.Cheerio<AnyNode>, number = ""): string {
+    const $clone = $element.clone();
+    $clone.find("note, app, rdg, lem, sic, orig, abbr").remove();
+
+    const text = $clone.text().trim();
+    return this.libraryService
+      .formatLineNumber(text && number ? `**${number}** ${text}` : text)
+      .replaceAll(/\s+/g, " ");
   }
 
   /**

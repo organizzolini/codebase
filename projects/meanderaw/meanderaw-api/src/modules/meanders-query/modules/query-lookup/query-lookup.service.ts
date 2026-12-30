@@ -4,6 +4,7 @@ import { GraphQLError } from "graphql";
 import { DataSource } from "typeorm";
 
 import { QueryRootsService } from "@codebase/interface";
+import { AttributeValueType } from "@codebase/interface/attributes";
 import { AnalyticalIngestService } from "@codebase/persistence";
 
 import {
@@ -175,11 +176,6 @@ export class QueryLookupService {
     return Number.isFinite(number) ? number : undefined;
   }
 
-  /** A number's heading, whose slug may hold no dot. */
-  public headingSlug(number: number): string {
-    return String(number).replace(".", "-");
-  }
-
   /**
    * Matches an attribute row that is a picked value, or a picked field's value.
    */
@@ -205,7 +201,7 @@ export class QueryLookupService {
 
   /**
    * The attributes among `slugs` that exist, every required one, a root's
-   * fields, and each category's values; in menu order.
+   * fields, and each one's values, a number's apart; in menu order.
    */
   public async readAttributes(
     slugs: readonly string[],
@@ -217,41 +213,57 @@ export class QueryLookupService {
     if (slugged.length > 0) {
       const any = `(${slugged.join(" or ")})`;
       terms.push(
-        // A category's values, or a root's fields.
-        `parent_id in (select id from attributes where (value_type = 'category' or value_type is null) and ${any})`,
-        // The values of the categories under a root.
-        `parent_id in (select id from attributes where value_type = 'category' and parent_id in (select id from attributes where value_type is null and ${any}))`,
+        // An attribute's values, or a root's fields.
+        `parent_id in (select id from attributes where ${any})`,
+        // The values of the attributes under a root.
+        `parent_id in (select id from attributes where parent_id in (select id from attributes where ${any}))`,
       );
     }
     const rows = await this.analyticalIngestService.query<NamedAttributeRow>(
       this.dataSource,
       {
         sort: ["rank", `"value"`, "slug", "id"],
-        sql: `select id, slug, "name", note, parent_id, is_filterable, is_filter_required, is_groupable, is_selectable, is_sortable, value_type, ${ATTRIBUTE_LEVEL_SQL} as level
+        sql: `select id, slug, "name", note, parent_id, is_filterable, is_filter_required, is_groupable, is_selectable, is_sortable, "value", value_type, ${ATTRIBUTE_LEVEL_SQL} as level
 from attributes where ${terms.join(" or ")}`,
         threads: ANALYTICAL_QUERY_THREADS,
       },
       named,
     );
-    const attributes = rows.map((row): NamedAttribute => ({
-      id: row.id,
-      isFilterable: row.is_filterable,
-      isGroupable: row.is_groupable,
-      isRequired: row.is_filter_required,
-      isSelectable: row.is_selectable,
-      isSortable: row.is_sortable,
-      level: row.level,
-      name: row.name,
-      note: row.note,
-      parentId: row.parent_id,
-      slug: row.slug,
-      valueType: row.value_type,
-    }));
+    const numbers = new Map(
+      rows.flatMap(({ id, value_type }) =>
+        value_type === AttributeValueType.NUMBER
+          ? [[id, new Map<string, number>()] as const]
+          : [],
+      ),
+    );
+    const attributes: NamedAttribute[] = [];
+
+    for (const row of rows) {
+      numbers.get(row.parent_id ?? "")?.set(row.id, row.value ?? 0);
+      // A number is compared, so its values are not named but by themselves.
+      if (!numbers.has(row.parent_id ?? "") || named.includes(row.slug)) {
+        attributes.push({
+          id: row.id,
+          isFilterable: row.is_filterable,
+          isGroupable: row.is_groupable,
+          isRequired: row.is_filter_required,
+          isSelectable: row.is_selectable,
+          isSortable: row.is_sortable,
+          level: row.level,
+          name: row.name,
+          note: row.note,
+          parentId: row.parent_id,
+          slug: row.slug,
+          valueType: row.value_type,
+        });
+      }
+    }
 
     return {
       bySlug: new Map(
         attributes.map((attribute) => [attribute.slug, attribute]),
       ),
+      numbers,
       required: attributes.filter(({ isRequired }) => isRequired),
     };
   }

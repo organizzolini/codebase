@@ -1,10 +1,10 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import {
-  FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  startFixtureDatabase,
+  uriConnection,
 } from "../../../../../testing/fixtures/fixture-persistence";
+import { useFixtureDatabasePair } from "../../../../../testing/mocks";
 import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
@@ -16,23 +16,14 @@ import { PostgresqlMergeSqlService } from "./modules/postgresql-merge-sql/postgr
 import { PostgresMergeError } from "./postgresql-merge.constants";
 import { PostgresqlMergeService } from "./postgresql-merge.service";
 
-import type { FixtureDatabase } from "../../../../../testing/fixtures/fixture-persistence";
-import type { PostgresUriConnection } from "../../../postgresql-utilities/postgresql-utilities.types";
 import type { PostgresMergeResult } from "./postgresql-merge.types";
 
 const WIDGET_ONE = "019a0000-0000-7000-8000-000000000001";
 const WIDGET_TWO = "019a0000-0000-7000-8000-000000000002";
 const PART_ONE = "019a0000-0000-7000-8000-0000000000a1";
 
-/** The connection a service call takes, from a fixture database's. */
-function connectionOf({ connection }: FixtureDatabase): PostgresUriConnection {
-  const { database, host, password, port, username } = connection;
-  return { database, host, password, port, username };
-}
-
 describe(PostgresqlMergeService, () => {
-  let source: FixtureDatabase;
-  let target: FixtureDatabase;
+  const { source, target } = useFixtureDatabasePair();
   const sql = new PostgresqlMergeSqlService();
   const service = new PostgresqlMergeService(
     new PostgresqlMergeCatalogService(new PostgresqlTablesService()),
@@ -41,13 +32,6 @@ describe(PostgresqlMergeService, () => {
     new PostgresqlMergeLinksService(sql),
     new PostgresqlMergeRowsService(sql),
   );
-
-  beforeAll(async () => {
-    [source, target] = await Promise.all([
-      startFixtureDatabase(),
-      startFixtureDatabase(),
-    ]);
-  }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     for (const database of [source, target]) {
@@ -64,10 +48,6 @@ describe(PostgresqlMergeService, () => {
     }
   });
 
-  afterAll(async () => {
-    await Promise.all([source.close(), target.close()]);
-  });
-
   /** Merges `tables` from the source into the target. */
   async function merge(
     tables: readonly string[],
@@ -77,9 +57,9 @@ describe(PostgresqlMergeService, () => {
     return service.merge({
       dryRun,
       pageRows,
-      source: connectionOf(source),
+      source: uriConnection(source.connection),
       tables,
-      target: connectionOf(target),
+      target: uriConnection(target.connection),
     });
   }
 

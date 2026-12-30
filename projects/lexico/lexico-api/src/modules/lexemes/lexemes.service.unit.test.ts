@@ -334,39 +334,4 @@ describe(LexemesService, () => {
       });
     });
   });
-
-  describe("toTranslationType", () => {
-    it("leaves out the lexeme join and the full-text search vector", () => {
-      expect.hasAssertions();
-
-      const translation = Object.assign(new Translation("rose", new Lexeme()), {
-        id: "translation-2",
-        translationFullTextSearch: "'rose':1",
-      });
-      const mapped = service.toTranslationType(translation);
-      const part = service.toPrincipalPartType(
-        Object.assign(new PrincipalPart(), {
-          id: "part-2",
-          name: "nominative",
-          text: ["rosa"],
-        }),
-      );
-      const pronunciation = service.toPronunciationType(
-        Object.assign(new Pronunciation(), {
-          id: "pronunciation-2",
-          phonemes: null,
-          phonemic: "/ˈro.sa/",
-          phonetic: null,
-          variant: "classical",
-        }),
-      );
-
-      expect(part).toBeInstanceOf(PrincipalPartType);
-      expect(pronunciation).toBeInstanceOf(PronunciationType);
-      expect(mapped).toBeInstanceOf(TranslationType);
-      expect(mapped).toMatchObject({ data: "rose", id: "translation-2" });
-      expect(mapped).not.toHaveProperty("lexeme");
-      expect(mapped).not.toHaveProperty("translationFullTextSearch");
-    });
-  });
 });

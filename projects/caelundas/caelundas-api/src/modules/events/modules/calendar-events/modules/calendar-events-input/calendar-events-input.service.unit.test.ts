@@ -1,8 +1,12 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 
-import { QueryRootsService, SortOrder } from "@codebase/interface";
-import { QuerySqlFilterService } from "@codebase/persistence";
+import {
+  FILTER_MAXIMUM_NODES,
+  QueryRootsService,
+  SortOrder,
+} from "@codebase/interface";
+import { QuerySqlFilteringService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -120,7 +124,7 @@ function providers(): Provider[] {
     EventFilterMapService,
     EventFilterTimeKeysService,
     FilteringService,
-    QuerySqlFilterService,
+    QuerySqlFilteringService,
     GroupingService,
     PaginationService,
     SelectionService,
@@ -171,15 +175,30 @@ describe(CalendarEventsInputService, () => {
       const index = await createAttributeIndex(ATTRIBUTES);
       const parse = (query: unknown): unknown =>
         service.parse({ query } as never, index, createSeedCatalog());
-      const many = Array.from({ length: 64 }, () => on("hour", "is", "4"));
+      const many = Array.from({ length: FILTER_MAXIMUM_NODES }, () =>
+        on("hour", "is", "4"),
+      );
 
       expect(() => parse({})).toThrow(BadRequestException);
       expect(() =>
         parse({ filtering: { root: { and: many } }, pagination: PAGE }),
-      ).toThrow(/64 nodes/u);
+      ).toThrow(`${FILTER_MAXIMUM_NODES} nodes`);
       expect(() => parse({ pagination: { page: 1, size: 1001 } })).toThrow(
         BadRequestException,
       );
+      // Groups are small, so a page holds more of them.
+      expect(
+        parse({
+          grouping: { levels: ["month"] },
+          pagination: { page: 1, size: 25_000 },
+        }),
+      ).toMatchObject({ page: { page: 1, size: 25_000 } });
+      expect(() =>
+        parse({
+          grouping: { levels: ["month"] },
+          pagination: { page: 1, size: 25_001 },
+        }),
+      ).toThrow(BadRequestException);
       expect(() => parse({ pagination: PAGE, path: ["month/other"] })).toThrow(
         /deeper/u,
       );

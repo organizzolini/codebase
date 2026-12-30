@@ -98,7 +98,19 @@ describe("postgresql-import --clean", () => {
     expect(restoresOf(spawned)).toStrictEqual([]);
   });
 
+  it("says nothing changed when it cannot look up the views to put back", async () => {
+    mockProcesses({ list: { stdout: LISTING } });
+    mockDataSource().mockRejectedValue(new Error("connection lost"));
+
+    const result = await run(argv("--clean"));
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr).toContain("connection lost");
+    expect(result.stderr).toContain("was left unchanged");
+  });
+
   it("says a failed clean restore rolled back", async () => {
+    mockDataSource();
     mockProcesses({
       error: processFailure(1),
       list: { stdout: LISTING },

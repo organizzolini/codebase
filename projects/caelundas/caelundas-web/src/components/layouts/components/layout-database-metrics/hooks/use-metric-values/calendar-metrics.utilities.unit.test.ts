@@ -90,7 +90,7 @@ describe("calendar metrics", () => {
           sort: [
             { field: "count", order: "ASCENDING" },
             { field: "unique-names", order: "DESCENDING" },
-            { field: "event-subtype", order: "ASCENDING" },
+            { field: "event-type", order: "ASCENDING" },
             { field: "name", order: "ASCENDING" },
           ],
         }),
@@ -236,8 +236,8 @@ describe("calendar metrics", () => {
             { field: "events", value: 4 },
             { field: "total-duration", value: 120 },
           ]),
+          whole([{ field: "events", value: 1 }]),
         ),
-        toReadResponse(whole([{ field: "events", value: 1 }])),
       );
 
       const loaded = await readLayoutMetrics(

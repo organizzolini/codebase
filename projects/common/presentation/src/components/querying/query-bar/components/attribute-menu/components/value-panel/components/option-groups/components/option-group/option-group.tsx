@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 
 import { useQueryCatalog } from "../../../../../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useAttributeIndex } from "../../../../../attribute-index/hooks/use-attribute-index/use-attribute-index";
+import { PickedCount } from "../../../../../attribute-row/components/picked-count/picked-count";
 import { AttributeTree } from "../../../../../attribute-tree/attribute-tree";
 
 import type {
@@ -71,11 +72,7 @@ export function OptionGroup(
   const facts = (
     <>
       <span className="min-w-0 flex-1 break-words">{name}</span>
-      {picked === 0 ? null : (
-        <span className="text-muted-foreground shrink-0 text-xs font-normal">
-          {picked} picked
-        </span>
-      )}
+      <PickedCount beneath={picked === 0 ? undefined : picked} />
     </>
   );
 

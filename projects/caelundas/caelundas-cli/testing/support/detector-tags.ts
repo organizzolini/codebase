@@ -40,9 +40,9 @@ import {
   symbolByMartianPhase,
 } from "../../src/modules/perfective/symbol-perfective.constants";
 
-/** Tag sets one kind of detector emits, with the subtype and type of each. */
+/** Tag sets a kind of detector emits, its name and Event Type. */
 export type DetectorTags = readonly [
-  subtype: string,
+  kind: string,
   type: string,
   tagSets: readonly (readonly string[])[],
 ];
@@ -167,7 +167,7 @@ export const DETECTOR_TAGS: readonly DetectorTags[] = [
     ],
   ],
   [
-    "Solar Apsis",
+    "Solar Apsides",
     "Solar",
     ["Aphelion", "Perihelion", "Advancing", "Retreating"].map((name) => [
       ...solar,
@@ -180,7 +180,7 @@ export const DETECTOR_TAGS: readonly DetectorTags[] = [
     each(["Monthly Lunar Cycle", "Lunar", "Moon"], lunarPhases),
   ],
   [
-    "Lunar Apsis",
+    "Lunar Apsides",
     "Lunar",
     ["Apogee", "Perigee", "Advancing", "Retreating"].map((name) => [
       "Lunar Apsides",

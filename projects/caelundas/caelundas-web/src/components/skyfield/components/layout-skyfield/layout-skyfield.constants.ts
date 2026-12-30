@@ -181,57 +181,60 @@ export const SKYFIELD_DIGNITY_STYLES: Readonly<
   peregrine: { color: "#fff176", name: "Peregrine", reason: "no dignity in" },
 };
 
-/** Each synodic stage's polygon and words, momentary stages before spans. */
+/** Each synodic stage's phases, polygon and words, momentary stages before spans. */
 export const SKYFIELD_SYNODIC_STYLES: readonly SkyfieldSynodicStyle[] = [
   {
     name: "Brightest",
+    phases: ["eastern-brightest", "western-brightest"],
     points: "0,-10.7 8.4,-6.7 10.4,2.4 4.6,9.7 -4.6,9.7 -10.4,2.4 -8.4,-6.7",
     reason: "shining its strongest",
-    slug: "brightest",
   },
   {
     name: "Elongation",
+    phases: ["eastern-elongation", "western-elongation"],
     points: "5.5,-9.5 11,0 5.5,9.5 -5.5,9.5 -11,0 -5.5,-9.5",
     reason: "farthest from the Sun",
-    slug: "elongation",
   },
   {
     name: "Opposition",
+    phases: ["solar-opposition"],
     points: "5.5,-9.5 11,0 5.5,9.5 -5.5,9.5 -11,0 -5.5,-9.5",
     reason: "opposite the Sun",
-    slug: "opposition",
   },
   {
     name: "Conjunction",
+    phases: [
+      "inferior-conjunction",
+      "solar-conjunction",
+      "superior-conjunction",
+    ],
     points: "0,-13.4 10.8,0 0,13.4 -10.8,0",
     reason: "lined up with the Sun",
-    slug: "conjunction",
   },
   {
     name: "Rise or set",
+    phases: ["evening-rise", "evening-set", "morning-rise", "morning-set"],
     points: "8.9,-8.9 8.9,8.9 -8.9,8.9 -8.9,-8.9",
     reason: "entering or leaving view beside the Sun",
-    slug: "rise-and-set",
   },
   {
     name: "Widening",
+    phases: ["evening-widening", "morning-widening"],
     points: "0,-11.5 10.9,-3.6 6.8,9.3 -6.8,9.3 -10.9,-3.6",
     reason: "moving away from the Sun",
-    slug: "widening",
   },
   {
     name: "Closing",
+    phases: ["evening-closing", "morning-closing"],
     points: "4,-9.7 9.7,-4 9.7,4 4,9.7 -4,9.7 -9.7,4 -9.7,-4 -4,-9.7",
     reason: "moving toward the Sun",
-    slug: "closing",
   },
 ];
 
 /** Attribute prefixes that attach motion and synodic details to bodies. */
 export const SKYFIELD_BODY_EVENT_PREFIXES = [
   ["direction-", "motion"],
-  ["station-", "motion"],
-  ["synodic-stage-", "synodic"],
+  ["synodic-phase-", "synodic"],
 ] as const;
 
 /** Attribute prefixes read while an event lasts, which adds dignity. */
@@ -251,26 +254,24 @@ export const SKYFIELD_ECLIPSE_BODY_SLUGS = [
 /** Default reference body slugs seeded by eclipse, lunar, and synodic filter hints. */
 export const SKYFIELD_DOMAIN_BODY_SLUGS = [
   ["eclipse", SKYFIELD_ECLIPSE_BODY_SLUGS],
-  ["event-subtype-eclipse", SKYFIELD_ECLIPSE_BODY_SLUGS],
-  ["moon-phase", ["sun", "moon"]],
-  ["lunar-apsis", ["sun", "moon"]],
-  ["event-subtype-lunar-apsis", ["sun", "moon"]],
-  ["event-subtype-lunar-phase", ["sun", "moon"]],
+  ["event-type-eclipse", SKYFIELD_ECLIPSE_BODY_SLUGS],
+  ["event-type-lunar", ["sun", "moon"]],
+  ["lunar-apsides", ["sun", "moon"]],
+  ["lunar-phase", ["sun", "moon"]],
   ["synodic-", ["sun", "mercury", "venus", "mars"]],
-  ["event-subtype-synodic-phase", ["sun", "mercury", "venus", "mars"]],
 ] as const;
 
-/** Wheel of the Year tokens unlocked by each year division attribute. */
+/** Wheel of the Year tokens unlocked by each year attribute. */
 export const SKYFIELD_WHEEL_ATTRIBUTE_TOKENS = [
   ["year-division-eighths", ["eighths"]],
-  ["year-division-hexadecans", ["eighths", "hexadecans"]],
-  ["year-division-wheel-sixteenths", ["eighths", "hexadecans", "intervals"]],
-  ["year-division-wheel-eighths", ["eighths"]],
+  ["year-division-sixteenths", ["eighths", "hexadecans"]],
+  ["year-event-post-", ["intervals"]],
+  ["year-event-pre-", ["intervals"]],
 ] as const;
 
 /** Matches an attribute key that belongs to the Wheel of the Year. */
 export const SKYFIELD_YEAR_PATTERN =
-  /^(?:year-|season|solar-apsis|event-subtype-solar-(?:apsis|year))/u;
+  /^(?:year-|season|solar-apsides|event-type-solar$)/u;
 
 /** Wheel of the Year tokens seeded from year filter hints. */
 export const SKYFIELD_YEARLY_HINT_PATTERNS = [
@@ -280,5 +281,5 @@ export const SKYFIELD_YEARLY_HINT_PATTERNS = [
   ],
   [/(?:hexadecan|sixteenths|event-(?:pre|post)-)/u, "hexadecans"],
   [/(?:sixteenths|event-(?:pre|post)-)/u, "intervals"],
-  [/solar-apsis/u, "helios"],
+  [/^(?:solar-apsides|event-type-solar$)/u, "helios"],
 ] as const;

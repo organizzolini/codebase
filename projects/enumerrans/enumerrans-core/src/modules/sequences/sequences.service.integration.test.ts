@@ -1,9 +1,8 @@
-import { readFileSync } from "node:fs";
-
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { readRows } from "../../../testing/classify.fixtures";
 import { DivisorsService } from "../divisors/divisors.service";
 import { SievesService } from "../sieves/sieves.service";
 
@@ -55,17 +54,6 @@ function nextTerm(term: number, kind: SequenceKind): number {
     term -
     (kind === "aliquot" ? 0 : 1)
   );
-}
-
-/** The number of each line of a checked-in OEIS fixture, header lines aside. */
-function readFixture(name: string): number[][] {
-  return readFileSync(
-    new URL(`../../../testing/fixtures/sequences/${name}`, import.meta.url),
-    "utf8",
-  )
-    .split("\n")
-    .filter((line) => line !== "" && !line.startsWith("#"))
-    .map((line) => line.split(" ").map(Number));
 }
 
 /** The terms of n's sequence by plain walking, and where a cycle starts in them. */
@@ -143,7 +131,7 @@ describe(SequencesService, () => {
     it(
       "agrees with OEIS A115350 to 12572, apart from where the 10^50 stop differs",
       () => {
-        const rows = readFixture("a115350.txt");
+        const rows = readRows("sequences/a115350.txt");
         const differences = rows
           .map(([n = 0, end = 0]) => ({
             computed: service.sequenceFateOf(fates, "aliquot", n).tag,
@@ -167,7 +155,7 @@ describe(SequencesService, () => {
     );
 
     it("leaves every A131884 member unresolved", () => {
-      const members = readFixture("a131884.txt").flat();
+      const members = readRows("sequences/a131884.txt").flat();
 
       expect(members).toHaveLength(45);
       expect(

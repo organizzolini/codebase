@@ -54,6 +54,24 @@ describe(LayoutsSkeleton, () => {
     },
   );
 
+  it("heads a timeline of the link's year with its halves and quarters", () => {
+    render(
+      <LayoutsSkeleton
+        layout="timeline"
+        rules={[
+          {
+            field: "date",
+            operator: "IS",
+            values: ["2026-01-01", "2026-12-31"],
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("H2 2026")).toBeDefined();
+    expect(screen.getByText("Q4 2026")).toBeDefined();
+  });
+
   it("draws a chart for the Charts and a card for each Totals metric", () => {
     const { rerender } = render(<LayoutsSkeleton layout="charts" />);
 
@@ -96,6 +114,35 @@ describe(LayoutsSkeleton, () => {
 
     expect(onRecoverableError).not.toHaveBeenCalled();
     expect(screen.getByRole("status").dataset["view"]).toBe("table");
+  });
+
+  it.each([
+    ["calendar-year", "March"],
+    ["calendar-month", "Tue 10"],
+    ["calendar-week", "Tue 10"],
+    ["calendar-day", "Sun 8"],
+    ["timeline", "Tue 10"],
+  ] as const)("writes the link's dates in the %s", (layout, date) => {
+    render(
+      <LayoutsSkeleton
+        layout={layout}
+        rules={[
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-08", "2026-03-14"],
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole("status").textContent).toContain(date);
+  });
+
+  it("writes no date in the shell the build draws, whose day is not the reader's", () => {
+    expect(renderToString(<LayoutsSkeleton />)).not.toMatch(
+      /(Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d|Week \d/u,
+    );
   });
 
   it("is a busy status with a hidden label and nothing to press", () => {

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { createApiReader } from "@codebase/presentation";
 
+import type { ApiAttributes } from "./meanders-page.types";
 import type { QueryCatalogOption } from "@codebase/presentation";
 
 // 🔐 Private Constants
@@ -18,7 +19,7 @@ export const DEFAULT_LAYOUT = "list";
 
 /** The layouts the results can be drawn in. */
 export const LAYOUTS: readonly QueryCatalogOption[] = [
-  { name: "Cards", slug: "list" },
+  { name: "List", slug: "list" },
   { name: "Table", slug: "table" },
 ];
 
@@ -36,3 +37,15 @@ export const queryApi = createApiReader({
     .catch(DEFAULT_MEANDERAW_API_URL)
     .parse(environment["VITE_MEANDERAW_API_URL"]),
 });
+
+/** What stands for the API's answer until it is read. */
+export const EMPTY_ATTRIBUTES: ApiAttributes = {
+  attributes: [],
+  limits: {
+    filterNodes: Number.POSITIVE_INFINITY,
+    groupingLevels: Number.POSITIVE_INFINITY,
+    selectingAttributes: Number.POSITIVE_INFINITY,
+    sortingAttributes: Number.POSITIVE_INFINITY,
+    sortingLevels: Number.POSITIVE_INFINITY,
+  },
+};

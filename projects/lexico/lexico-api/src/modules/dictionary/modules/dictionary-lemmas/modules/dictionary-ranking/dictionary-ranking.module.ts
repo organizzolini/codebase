@@ -3,7 +3,7 @@ import { Module } from "@nestjs/common";
 import { Lexeme, TypeOrmModule } from "@codebase/lexico-db";
 import {
   AnalyticalIngestModule,
-  QuerySqlPageModule,
+  QuerySqlPaginationModule,
 } from "@codebase/persistence";
 
 import { DictionaryFilteringModule } from "../../../dictionary-filtering/dictionary-filtering.module";
@@ -20,7 +20,7 @@ import { DictionaryRankingService } from "./dictionary-ranking.service";
     DictionaryFilteringModule,
     TypeOrmModule.forFeature([Lexeme]),
     AnalyticalIngestModule,
-    QuerySqlPageModule,
+    QuerySqlPaginationModule,
   ],
   providers: [DictionaryRankingService],
 })

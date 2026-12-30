@@ -1,14 +1,16 @@
 import { useCallback } from "react";
 
-import { toRelativeRange } from "@codebase/presentation";
+import { readDates, toRelativeRange } from "@codebase/presentation";
 
 import { CALENDAR_PERIODS } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/use-layout.constants";
-import { isYearBounded } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import { DEFAULT_TIMELINE_SCALE } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
+import { isDatabaseLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { MAXIMUM_DAYS } from "../../../../../query-bar/query-string.constants";
 
 import { OFFSET_FORMATS, WEEK_DAYS } from "./calendar-days.constants";
 import {
   addCalendarDays,
+  fitScale,
   formatCalendarDate,
   framedDay,
   getTimelineDays,
@@ -17,12 +19,12 @@ import {
 } from "./calendar-days.utilities";
 
 import type { DateSpan } from "../../../../../calendar-frame/events-api.types";
-import type { LinkDays } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/use-layout.types";
 import type {
   LayoutName,
   TimelineScale,
 } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { UseCalendarDaysResult } from "./use-calendar-days.types";
+import type { LinkDays, QueryFilterRule } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -83,6 +85,7 @@ export function useCalendarDays(): UseCalendarDaysResult {
     getZonedMidnight,
     isWholeMonth,
     periodDates,
+    readTimelineScale,
     snapDates,
     snapLinkDays,
   };
@@ -128,6 +131,15 @@ function periodDates(
   return toDays(span);
 }
 
+/** The timeline's scale over the link's days. */
+function readTimelineScale(
+  filter: readonly QueryFilterRule[] | undefined,
+): TimelineScale {
+  const dates = readDates(filter);
+
+  return dates === undefined ? DEFAULT_TIMELINE_SCALE : fitScale(dates);
+}
+
 /**
  * The dates a layout shows of a range: a calendar's period, else the range itself, the table's, Charts' and Totals' at most 366 days.
  */
@@ -147,7 +159,7 @@ function snapDates(
   const [first, last] = dates;
   const limit = addCalendarDays(first, MAXIMUM_DAYS - 1);
 
-  return isYearBounded(layout) && last > limit ? [first, limit] : dates;
+  return isDatabaseLayout(layout) && last > limit ? [first, limit] : dates;
 }
 
 /** A link's days as a layout draws them: a word kept where it draws that period. */

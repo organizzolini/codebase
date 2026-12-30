@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   ATTRIBUTES_PROVIDERS,
   createAttributes,
+  createAttributesService,
 } from "../../../testing/attributes/attribute-index";
 
 import { AttributesService } from "./attributes.service";
@@ -35,21 +36,29 @@ const SECRET: AttributeSpec = {
 };
 const LUNAR: AttributeSpec = {
   children: [
-    { id: "lunar-advancing", key: "lunar-apsis_advancing", name: "Advancing" },
+    {
+      id: "lunar-advancing",
+      key: "lunar-apsides_advancing",
+      name: "Advancing",
+    },
   ],
-  id: "lunar-apsis",
-  name: "Lunar Apsis",
+  id: "lunar-apsides",
+  name: "Lunar Apsides",
   rank: 4,
-  slug: "lunar-apsis",
+  slug: "lunar-apsides",
 };
 const SOLAR: AttributeSpec = {
   children: [
-    { id: "solar-advancing", key: "solar-apsis_advancing", name: "Advancing" },
+    {
+      id: "solar-advancing",
+      key: "solar-apsides_advancing",
+      name: "Advancing",
+    },
   ],
-  id: "solar-apsis",
-  name: "Solar Apsis",
+  id: "solar-apsides",
+  name: "Solar Apsides",
   rank: 5,
-  slug: "solar-apsis",
+  slug: "solar-apsides",
 };
 const TWILIGHT: AttributeSpec = {
   children: [{ id: "civil", key: "twilight_civil", name: "Twilight" }],
@@ -93,6 +102,57 @@ describe(AttributesService, () => {
     });
   });
 
+  it("builds the index once a snapshot, shared by the reads in between", async () => {
+    expect.hasAssertions();
+
+    let builds = 0;
+    let snapshot = "1";
+    const service = await createAttributesService(
+      async () => {
+        await Promise.resolve();
+        builds += 1;
+
+        return [];
+      },
+      () => snapshot,
+    );
+    const [first, second] = await Promise.all([
+      service.index(),
+      service.index(),
+    ]);
+
+    expect(second).toBe(first);
+    expect(builds).toBe(1);
+
+    snapshot = "2";
+    await service.index();
+
+    expect(builds).toBe(2);
+  });
+
+  it("keeps no index whose build failed", async () => {
+    expect.hasAssertions();
+
+    let isDown = true;
+    const service = await createAttributesService(async () => {
+      await Promise.resolve();
+
+      if (isDown) throw new Error("The database is down.");
+
+      return [];
+    });
+
+    // Requests that arrive together share the build, and its error.
+    const together = [service.index(), service.index()];
+
+    await expect(together[0]).rejects.toThrow("The database is down.");
+    await expect(together[1]).rejects.toThrow("The database is down.");
+
+    isDown = false;
+
+    await expect(service.index()).resolves.toMatchObject({ roots: [] });
+  });
+
   it("counts no root as a field or a value, but names each field's section for it", async () => {
     expect.hasAssertions();
 
@@ -121,9 +181,11 @@ describe(AttributesService, () => {
     expect(
       [...index.idByKey.keys()].filter((key) => key.includes("_")),
     ).toStrictEqual([]);
-    expect(index.idByKey.get("lunar-apsis-advancing")).toBe("lunar-advancing");
+    expect(index.idByKey.get("lunar-apsides-advancing")).toBe(
+      "lunar-advancing",
+    );
     expect(index.nodes.get("lunar-advancing")?.key).toBe(
-      "lunar-apsis-advancing",
+      "lunar-apsides-advancing",
     );
   });
 
@@ -159,8 +221,8 @@ describe(AttributesService, () => {
         (id) => index.nodes.get(id)?.label,
       ),
     ).toStrictEqual([
-      "Lunar Apsis Advancing",
-      "Solar Apsis Advancing",
+      "Lunar Apsides Advancing",
+      "Solar Apsides Advancing",
       "Twilight",
       "Twilight",
     ]);

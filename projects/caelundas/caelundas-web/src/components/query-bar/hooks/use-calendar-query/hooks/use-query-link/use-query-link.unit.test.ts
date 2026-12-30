@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { readDates, readRules } from "@codebase/presentation";
+
 import {
   facet,
   facetValue,
@@ -18,10 +20,7 @@ import {
 } from "../../../../query-string.utilities";
 import { calendarSearchSchema } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import { createEventGroupFields } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import {
-  readDates,
-  readRules,
-} from "../../../use-layout-parameters/hooks/use-layout/date-rules.utilities";
+import { listKnownViews } from "../../use-calendar-query.utilities";
 import { VIEWS } from "../use-calendar-catalog/calendar-views.constants";
 
 import { useQueryLink } from "./use-query-link";
@@ -54,6 +53,7 @@ const CONTEXT = {
   attributes: [],
   fields: FIELDS,
   metricCatalog: CATALOG,
+  views: listKnownViews(FIELDS),
 };
 
 const { toCalendarQuery, toColumnsSearch, toQueryString } = renderHook(() =>
@@ -99,6 +99,7 @@ function viewOf(search: Readonly<ViewSearch>): string | undefined {
     ...CONTEXT,
     fields: VIEW_FIELDS,
     layout: "table",
+    views: listKnownViews(VIEW_FIELDS),
   }).viewing?.view;
 }
 
@@ -355,6 +356,7 @@ describe(useQueryLink, () => {
       fields: groups,
       layout: "table" as const,
       metricCatalog: CATALOG,
+      views: listKnownViews(groups),
     };
     it("reads the levels as the link holds them", () => {
       const grouping = {
@@ -414,8 +416,7 @@ describe(useQueryLink, () => {
       ["colors", "table"],
       ["compare", "charts"],
       ["emojis", "skyfield"],
-      ["all-day-contracted", "calendar-month"],
-      ["all-day-expanded", "calendar-week"],
+      ["icons", "calendar-month"],
     ] as const)("writes %s back as it was read", (slug, layout) => {
       const previous: CalendarSearch = { display: [slug] };
       const shown = read(previous, layout).display;
@@ -435,7 +436,7 @@ describe(useQueryLink, () => {
 
     it("offers a layout only its own, keeping what another reads", () => {
       const previous: CalendarSearch = {
-        display: ["colors", "compare", "all-day-expanded"],
+        display: ["colors", "compare", "icons"],
       };
 
       expect(read(previous, "table").display).toStrictEqual(["colors"]);
@@ -443,23 +444,9 @@ describe(useQueryLink, () => {
       expect(write(previous, "skyfield", ["emojis"])).toStrictEqual([
         "colors",
         "compare",
-        "all-day-expanded",
+        "icons",
         "emojis",
       ]);
-    });
-
-    it("clears one all-day state for the other", () => {
-      const previous: CalendarSearch = {
-        display: ["colors", "all-day-contracted"],
-      };
-
-      expect(
-        write(previous, "calendar-week", [
-          "colors",
-          "all-day-contracted",
-          "all-day-expanded",
-        ]),
-      ).toStrictEqual(["colors", "all-day-expanded"]);
     });
 
     it("ticks no comparison while grouped by dates, the link keeping it", () => {
@@ -645,7 +632,7 @@ describe(useQueryLink, () => {
 
     it("takes an attribute field's sort away with its column", () => {
       expect(sortsLeft(["body"], ["name"])).toBeUndefined();
-      expect(sortsLeft(["event-subtype"], ["name"])).toBeUndefined();
+      expect(sortsLeft(["event-type"], ["name"])).toBeUndefined();
       expect(sortsLeft(["body", "sign"], ["body"])).toStrictEqual(["body"]);
     });
 

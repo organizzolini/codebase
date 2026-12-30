@@ -1,3 +1,15 @@
+import {
+  ArrowUpDown,
+  Eye,
+  Filter,
+  Layers,
+  LayoutDashboard,
+  ListTree,
+  MousePointer2,
+  SlidersHorizontal,
+} from "lucide-react";
+
+import type { QueryMenuOptions } from "../query-strip/query-strip.types";
 import type {
   Attribute,
   AttributeStrip,
@@ -105,6 +117,55 @@ export const VALUE_MAXIMUM_LENGTH = 256;
 
 /** The name the search box's rules share. */
 export const SEARCH_EITHER = "search";
+
+/** The icon each strip's opener draws, on a phone too. */
+export const STRIP_ICONS = {
+  display: SlidersHorizontal,
+  filter: Filter,
+  group: ListTree,
+  layout: LayoutDashboard,
+  page: Layers,
+  select: MousePointer2,
+  sort: ArrowUpDown,
+  view: Eye,
+} satisfies QueryBarIcons;
+
+/** How the picking strips' menus search, unless a caller says otherwise. */
+export const STRIP_MENUS = {
+  display: {
+    noteBranches: true,
+    pickOnEnter: true,
+    placeholder: "Search displays…",
+  },
+  layout: {
+    noteBranches: true,
+    pickOnEnter: true,
+    placeholder: "Search layouts…",
+  },
+  select: {
+    noteBranches: true,
+    pickOnEnter: true,
+    placeholder: "Select…",
+    revealPicks: true,
+  },
+  view: {
+    noteBranches: true,
+    pickOnEnter: true,
+    placeholder: "Search views…",
+  },
+} as const satisfies Record<string, QueryMenuOptions>;
+
+/** Every strip in a desktop's order, which a phone's bar reverses. */
+export const STRIP_ORDER: readonly (keyof typeof STRIP_ICONS)[] = [
+  "layout",
+  "display",
+  "view",
+  "select",
+  "group",
+  "sort",
+  "filter",
+  "page",
+];
 
 /** What each strip's search box says while empty. */
 export const STRIP_PLACEHOLDERS: Readonly<

@@ -37,6 +37,7 @@
       "!{projectRoot}/.cspell/**",
       "!{projectRoot}/conformetry-templates/**",
       "!{projectRoot}/cspell.config.yaml",
+      "!{projectRoot}/documentation/{callidescope,codependix,codometer}.md",
       "{projectRoot}/**/*",
       "shared-globals"
     ],

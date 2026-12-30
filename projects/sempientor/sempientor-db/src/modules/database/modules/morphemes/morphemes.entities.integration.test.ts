@@ -1,12 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-
 import {
-  DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-} from "../../data-source.constants";
-import { DatabaseModule } from "../../database.module";
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../testing/sempientor-database.fixture";
 import { Word } from "../lexicon/lexicon.entities";
 
 import {
@@ -16,9 +13,6 @@ import {
 } from "./morphemes.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 /**
  * Round-trips morpheme forms, their parts of speech and the word splits through
@@ -43,14 +37,8 @@ describe("morphemes entities", () => {
   }
 
   beforeAll(async () => {
-    database = await startDatabaseTestingModule({
-      database: DatabaseModule,
-      entities: [...DATABASE_ENTITIES],
-      extensions: ["vector"],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+    database = await startSempientorDatabase();
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
@@ -60,7 +48,7 @@ describe("morphemes entities", () => {
 
   afterAll(async () => {
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("round-trips a morpheme form with its defaults", async () => {
     expect.hasAssertions();

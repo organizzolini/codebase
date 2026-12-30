@@ -9,6 +9,7 @@ import { ExecutionService } from "@codebase/processes";
 import { PostgresqlCredentialsService } from "./modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlDumpService } from "./modules/postgresql-dump/postgresql-dump.service";
 import { PostgresqlTablesService } from "./modules/postgresql-tables/postgresql-tables.service";
+import { PostgresqlViewsService } from "./modules/postgresql-views/postgresql-views.service";
 import {
   POSTGRES_CLIENT_MAJOR_VERSION,
   POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES,
@@ -23,12 +24,12 @@ import {
   PostgresClientToolError,
   PostgresListTablesError,
   PostgresReferencedTablesError,
-  PostgresTriggersError,
   PostgresTruncateError,
 } from "./postgresql-utilities.constants";
 
 import type {
   PostgresClientOutput,
+  PostgresClientRun,
   PostgresClientTool,
   PostgresDumpEntry,
   PostgresDumpOptions,
@@ -54,6 +55,7 @@ export class PostgresqlUtilitiesService {
     private readonly dumps: PostgresqlDumpService,
     private readonly execution: ExecutionService,
     private readonly tableNames: PostgresqlTablesService,
+    private readonly views: PostgresqlViewsService,
   ) {}
 
   // 🔐 Private Fields
@@ -72,6 +74,72 @@ export class PostgresqlUtilitiesService {
       typeof error.code === "string"
       ? error.code
       : undefined;
+  }
+
+  /**
+   * The tool runs that recreate `tables`, their scripts written: one psql
+   * transaction, since pg_restore runs no SQL but its dump's.
+   * @throws PostgresViewsError.
+   */
+  private async recreatingRuns(
+    { clean, connection, contents, tables }: PostgresRestoreOptions,
+    directory: string,
+    flags: readonly string[],
+  ): Promise<PostgresClientRun[]> {
+    const views =
+      clean === true
+        ? await this.views.readingViews({ connection, tables })
+        : [];
+    const drop = path.join(directory, "drop-views.sql");
+    const restore = path.join(directory, "restore-tables.sql");
+    const recreate = path.join(directory, "recreate-views.sql");
+    const trigger = path.join(directory, "run-triggers.sql");
+
+    await fs.writeFile(drop, views.map((view) => view.drop).join("\n"));
+    await fs.writeFile(recreate, "");
+    // A view or sequence can be selected too, and takes no delete.
+    const dumped = this.dumps.dumpedTables(contents, "table");
+    // The restore's script empties the search_path, which a trigger may need.
+    const triggers = ["RESET search_path;"];
+    for (const table of tables) {
+      if (!dumped.has(table)) continue;
+      const quoted = this.tableNames.quotePostgresTable(table);
+      // Deleting no row still runs the statement triggers created after the rows.
+      triggers.push(`DELETE FROM ${quoted} WHERE false;`);
+    }
+    await fs.writeFile(trigger, triggers.join("\n"));
+
+    const dumpViews: PostgresClientRun = {
+      args: [
+        `--file=${recreate}`,
+        "--no-password",
+        "--strict-names",
+        ...views.map(({ name }) => `--table=${name}`),
+      ],
+      connection,
+      tool: "pg_dump",
+    };
+    return [
+      { args: [`--file=${restore}`, ...flags], tool: "pg_restore" },
+      // Naming no view would dump the whole database. Not schema-only: a
+      // materialized view's rows are its REFRESH.
+      ...(views.length > 0 ? [dumpViews] : []),
+      {
+        args: [
+          "--no-password",
+          "--no-psqlrc",
+          "--quiet",
+          "--set=ON_ERROR_STOP=1",
+          "--single-transaction",
+          `--file=${drop}`,
+          `--file=${restore}`,
+          `--file=${recreate}`,
+          `--file=${trigger}`,
+        ],
+        connection,
+        tool: "psql",
+      },
+    ];
   }
 
   /**
@@ -101,34 +169,16 @@ export class PostgresqlUtilitiesService {
     });
   }
 
-  /**
-   * Deletes no row from each table, running the statement triggers a restore
-   * created after the rows. @throws PostgresTriggersError.
-   */
-  private async runTableTriggers({
-    connection,
-    tables,
-  }: Pick<PostgresRestoreOptions, "connection" | "tables">): Promise<void> {
-    const dataSource = this.credentials.dataSource(connection);
-    const statements: string[] = [];
-    for (const table of tables) {
-      statements.push(
-        `DELETE FROM ${this.tableNames.quotePostgresTable(table)} WHERE false`,
-      );
-    }
-
-    try {
-      await dataSource.initialize();
-      for (const statement of statements) await dataSource.query(statement);
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error);
-      throw new PostgresTriggersError(
-        this.credentials.maskPostgresCredentials(detail, connection.password),
-        statements,
-      );
-    } finally {
-      if (dataSource.isInitialized) await dataSource.destroy();
-    }
+  /** Writes the dump entries to restore for `tables`, resolving the file. */
+  private async writeRestoreList(
+    directory: string,
+    contents: readonly PostgresDumpEntry[],
+    tables: readonly string[],
+  ): Promise<string> {
+    const list = path.join(directory, "restore.list");
+    const ids = this.dumps.selectPostgresDumpEntries(contents, tables);
+    await fs.writeFile(list, ids.map((id) => `${String(id)};\n`).join(""));
+    return list;
   }
 
   // 🌎 Public Methods
@@ -244,57 +294,46 @@ export class PostgresqlUtilitiesService {
   }
 
   /**
-   * Restores `tables` in one transaction, `--use-list` keeping their indexes,
-   * then runs recreated tables' triggers. @throws PostgresClientError,
-   * PostgresTriggersError.
+   * Restores `tables` in one transaction. Recreating them keeps their indexes and
+   * the views reading them, and runs their triggers.
+   * @throws PostgresClientError, PostgresViewsError.
    */
-  async restore({
-    clean = false,
-    connection,
-    content,
-    contents,
-    file,
-    tables,
-  }: PostgresRestoreOptions): Promise<void> {
+  async restore(options: PostgresRestoreOptions): Promise<void> {
+    const { clean, connection, content, contents, file, tables } = options;
     const directory = await fs.mkdtemp(
       path.join(os.tmpdir(), "database-import-"),
     );
-    const list = path.join(directory, "restore.list");
 
     try {
-      await fs.writeFile(
-        list,
-        this.dumps
-          .selectPostgresDumpEntries(contents, tables)
-          .map((id) => `${String(id)};\n`)
-          .join(""),
-      );
-      await this.run(
-        "pg_restore",
-        [
+      const list = await this.writeRestoreList(directory, contents, tables);
+      const flags = [
+        "--no-owner",
+        "--no-privileges",
+        ...(clean === true && content.ddl ? ["--clean", "--if-exists"] : []),
+        ...this.dumps.postgresContentFlags(content),
+        `--use-list=${list}`,
+        file,
+      ];
+      const rows: PostgresClientRun = {
+        args: [
           `--dbname=${connection.database}`,
           "--no-password",
           "--single-transaction",
           "--exit-on-error",
-          "--no-owner",
-          "--no-privileges",
-          ...(clean && content.ddl ? ["--clean", "--if-exists"] : []),
-          ...this.dumps.postgresContentFlags(content),
-          `--use-list=${list}`,
-          file,
+          ...flags,
         ],
         connection,
-      );
+        tool: "pg_restore",
+      };
+      const runs = content.ddl
+        ? await this.recreatingRuns(options, directory, flags)
+        : [rows];
+      for (const run of runs) {
+        await this.run(run.tool, run.args, run.connection);
+      }
     } finally {
       await fs.rm(directory, { force: true, recursive: true });
     }
-    if (!content.ddl) return;
-    // A view or sequence can be selected too, and takes no delete.
-    const dumped = this.dumps.dumpedTables(contents, "table");
-    await this.runTableTriggers({
-      connection,
-      tables: tables.filter((table) => dumped.has(table)),
-    });
   }
 
   /**

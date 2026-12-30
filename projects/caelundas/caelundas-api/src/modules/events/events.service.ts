@@ -131,11 +131,11 @@ export class EventsService {
     index: AttributeIndex,
   ): Promise<Map<string, number>> {
     const rows = await this.query<{ attribute_id: string; count: string }>(
-      await this.eventsQueryService.compileAttributeCounts(
+      await this.eventsQueryService.compileAttributeCounts({
         dates,
         filter,
         index,
-      ),
+      }),
     );
 
     return new Map(

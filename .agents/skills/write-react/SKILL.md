@@ -75,7 +75,9 @@ section: its parent renders `tr` and `td`, and the component draws what is
 inside the cell. A folder holding only constants, types, or utilities matches no
 template, so put those files in the hook or component that owns them. Folder breadth is gated by codometer: no folder
 holds more than eight entries, unless the project declares its own higher
-number, which may only descend.
+number, which may only descend. It gates depth too, at 12 folders, so count the
+new path before planning to nest a component that has children of its own. When
+it does not fit, leave the component beside its user.
 
 The workspace's size and complexity limits — `max-lines`, `max-lines-per-function`,
 `max-statements`, `max-depth`, `max-nested-callbacks`, three parameters, and a
@@ -241,7 +243,7 @@ import { Button, Card, Input, Label, cn } from "@codebase/presentation";
 // ❌ WRONG: Copying component code into lexico
 ```
 
-Never modify files in `projects/common/presentation/src/components/ui/` (shadcn-generated). Compose custom components in `projects/common/presentation/src/components/` instead.
+Never modify files in `projects/common/presentation/src/components/ui/` (shadcn-generated). Compose custom components in `projects/common/presentation/src/components/` instead. When one is sized or styled wrongly, first look for an override of the primitive's own rule and remove it, rather than adding another.
 
 ## Styling with Tailwind CSS
 
@@ -280,6 +282,18 @@ import { cn } from "@codebase/presentation";
     className,
   )}
 >
+```
+
+### Negative Margins
+
+Take a negative margin that cancels a container's padding from the container's own variable, with a fallback of zero, so the component also fits where that container is absent:
+
+```typescript
+// ✅ CORRECT: Edge to edge in a card, flush anywhere else
+<Frame className="-mx-(--card-spacing,0px)">
+
+// ❌ AVOID: Overflows, and scrolls sideways, outside a card
+<Frame className="-mx-3">
 ```
 
 ## TanStack Start Routes
@@ -357,6 +371,10 @@ function handler that grows past a few lines moves its logic to
 | Server/fetched data    | TanStack Router loaders |
 | Expensive computations | `useMemo`               |
 | Stable callbacks       | `useCallback`           |
+
+**Look in what the page has already loaded before adding a read.** A count or a
+name is often in the loader's answer or a query's `page.total`; a second request
+for it costs a round trip and can disagree with what is drawn.
 
 ## Common Patterns
 

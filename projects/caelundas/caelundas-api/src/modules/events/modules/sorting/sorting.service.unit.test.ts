@@ -230,22 +230,27 @@ describe(SortingService, () => {
     });
   });
 
-  describe("compilePlaces", () => {
+  describe("placesOf", () => {
     it("places each value of a sort's field in rank order, once", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
       const index = await createAttributeIndex([SIGN]);
       const level = asc("attribute", "sign");
-      const { places, selected } = service.compilePlaces(
-        [asc("name"), level, level],
-        index,
-      );
 
-      expect([...places]).toStrictEqual([["sign", "place0"]]);
-      expect(selected).toStrictEqual([
-        "min(case when l.attribute_id = cast('aries' as uuid) then cast(0 as bigint) when l.attribute_id = cast('taurus' as uuid) then cast(1 as bigint) end) as place0",
-      ]);
+      expect(
+        service.placesOf([asc("name"), level, level], index),
+      ).toStrictEqual(
+        new Map([
+          [
+            "sign",
+            new Map([
+              ["aries", 0],
+              ["taurus", 1],
+            ]),
+          ],
+        ]),
+      );
     });
 
     it("places nothing for a value or an unknown attribute", async () => {
@@ -255,11 +260,11 @@ describe(SortingService, () => {
       const index = await createAttributeIndex([SIGN]);
 
       expect(
-        service.compilePlaces(
+        service.placesOf(
           [asc("attribute", "aries"), asc("attribute", "nobody")],
           index,
         ),
-      ).toStrictEqual({ places: new Map(), selected: [] });
+      ).toStrictEqual(new Map());
     });
   });
 });

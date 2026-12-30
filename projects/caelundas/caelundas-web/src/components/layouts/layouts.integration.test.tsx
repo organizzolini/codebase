@@ -79,7 +79,11 @@ function readGroup(): unknown {
  * The names of the Group strip's buttons, once it is drawn.
  */
 async function readGroupNames(): Promise<string[]> {
-  const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+  const strip = await screen.findByRole(
+    "group",
+    { name: "Group" },
+    BUILDER_WAIT,
+  );
 
   return within(strip)
     .getAllByRole("button")
@@ -160,6 +164,20 @@ describe("calendar views", () => {
     }, BUILDER_WAIT);
   });
 
+  // A percentage of a phone's height, a minimum alone, is nothing to touch.
+  it("takes touches over the whole screen of a phone's skyfield", async () => {
+    setViewportWidth(375);
+    await renderCalendarRoute("/?layout=skyfield");
+    const surface = await screen.findByTestId("skyfield-explorer-surface");
+
+    expect(surface.className).toContain("fixed inset-0");
+    expect(surface.className).not.toContain("size-full");
+
+    await resizeTo(1280);
+
+    expect(surface.className).toContain("relative size-full");
+  });
+
   it("opens on the table on a phone and on the month wider", async () => {
     setViewportWidth(375);
     await renderCalendarRoute(`/?${dateParameter("2026-03-04")}`);
@@ -198,13 +216,8 @@ describe("calendar views", () => {
     await renderCalendarRoute(`/?${dateParameter("2026-03-04")}`);
 
     fireEvent.click(
-      await screen.findByRole(
-        "button",
-        { name: /more: Layout/u },
-        BUILDER_WAIT,
-      ),
+      await screen.findByRole("button", { name: "Layout" }, BUILDER_WAIT),
     );
-    fireEvent.click(await screen.findByRole("button", { name: /^Layout/u }));
     fireEvent.click(await findLayoutRow("calendar-month"));
     fireEvent.click(
       await screen.findByRole("button", { name: /^(Close|Show)/u }),

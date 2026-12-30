@@ -131,3 +131,20 @@ export const SEARCH_CATALOG: QueryCatalog = {
   ],
   search: [{ field: "title", operator: "MATCHES" }],
 };
+
+/** A query as a router writes it into a link, one parameter per part. */
+export function writeQuery(
+  query: Partial<QueryState>,
+): Record<string, unknown> {
+  const written = new URLSearchParams();
+
+  for (const [key, part] of Object.entries<unknown>(query)) {
+    written.set(key, JSON.stringify(part));
+  }
+
+  return Object.fromEntries(
+    [...new URLSearchParams(written.toString())].map(
+      ([key, text]): [string, unknown] => [key, JSON.parse(text)],
+    ),
+  );
+}

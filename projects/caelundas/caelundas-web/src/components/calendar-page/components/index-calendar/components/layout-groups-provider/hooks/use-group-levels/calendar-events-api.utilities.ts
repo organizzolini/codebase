@@ -1,4 +1,4 @@
-import { toQueryInput } from "@codebase/presentation";
+import { DATE_FIELD, readRules, toQueryInput } from "@codebase/presentation";
 
 import {
   CALENDAR_EVENT_COLUMNS,
@@ -11,8 +11,6 @@ import {
 } from "../../../../../../../calendar-frame/events-api.constants";
 import { DEFAULT_PAGE_SIZE } from "../../../../../../../layouts/components/layout-sections/calendar-reads.constants";
 import { ALL_ATTRIBUTES_FIELD } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
-import { readRules } from "../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
-import { DATE_FIELD } from "../../../../../../../query-bar/query-string.constants";
 
 import type {
   CalendarEventsResultFieldsFragment,
@@ -212,12 +210,12 @@ function mapEventPage(
   return { events, page: toPageData(rawEventPage) };
 }
 
-/** Maps one raw group: its level's key and label, any period, and values by the web's names. */
+/** Maps one raw group: its level's key and label, any periods, and values by the web's names. */
 function mapGroup({
   levels,
   values,
 }: CalendarGroupFieldsFragment): CalendarGroupRead {
-  const [level, periodLevel] = levels;
+  const [level, ...edges] = levels;
   const mapped: MetricValue[] = [];
 
   for (const { field, value } of values) {
@@ -225,7 +223,7 @@ function mapGroup({
   }
 
   return {
-    ...toPeriodPart(periodLevel),
+    ...toPeriodPart(edges),
     key: level?.key ?? null,
     label: level?.label ?? "",
     values: mapped,
@@ -335,15 +333,17 @@ function toPagination(query: CalendarEventsInputQuery): PageQuery {
   return { page: raw.page ?? 1, size: raw.size ?? DEFAULT_PAGE_SIZE };
 }
 
-/** The day or month of a group read by one, null for an open edge; none on any other read. */
-function toPeriodPart(
-  level: CalendarGroupFieldsFragment["levels"][number] | undefined,
-): Pick<CalendarGroupRead, "period"> {
-  if (level === undefined) return {};
-
-  const { key } = level;
+/** The days or months a count read's group starts and ends in, open at an edge with no key; none on any other read. */
+function toPeriodPart([
+  start,
+  end,
+]: CalendarGroupFieldsFragment["levels"]): Pick<CalendarGroupRead, "periods"> {
+  if (start === undefined || end === undefined) return {};
 
   return {
-    period: key === null ? null : key.replace(PERIOD_KEY_PREFIX, ""),
+    periods: {
+      end: end.key?.replace(PERIOD_KEY_PREFIX, "") ?? null,
+      start: start.key?.replace(PERIOD_KEY_PREFIX, "") ?? "",
+    },
   };
 }

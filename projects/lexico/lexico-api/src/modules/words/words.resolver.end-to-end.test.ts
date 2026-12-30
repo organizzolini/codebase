@@ -63,7 +63,7 @@ describe("words resolver end-to-end suite", () => {
     it("resolves a word's forms and lexeme through the schema", async () => {
       expect.hasAssertions();
 
-      const response = await application.query(WORD_QUERY, { data: "rosae" });
+      const response = await application.execute(WORD_QUERY, { data: "rosae" });
 
       expect(response.errors).toBeUndefined();
       expect(response.data).toMatchObject({
@@ -97,7 +97,7 @@ describe("words resolver end-to-end suite", () => {
     it("resolves each form interface to its concrete type", async () => {
       expect.hasAssertions();
 
-      const response = await application.query(WORD_QUERY, { data: "rosae" });
+      const response = await application.execute(WORD_QUERY, { data: "rosae" });
 
       expect(response.data).toMatchObject({
         word: {
@@ -140,7 +140,7 @@ describe("words resolver end-to-end suite", () => {
     it("resolves a lexeme's forms to their concrete type", async () => {
       expect.hasAssertions();
 
-      const response = await application.query(WORD_QUERY, { data: "rosae" });
+      const response = await application.execute(WORD_QUERY, { data: "rosae" });
 
       expect(response.data).toMatchObject({
         word: {
@@ -169,7 +169,7 @@ describe("words resolver end-to-end suite", () => {
     it("resolves every lexeme an ambiguous word can represent", async () => {
       expect.hasAssertions();
 
-      const response = await application.query(WORD_QUERY, { data: "est" });
+      const response = await application.execute(WORD_QUERY, { data: "est" });
 
       expect(response.errors).toBeUndefined();
       expect(response.data).toHaveProperty("word.wordForms.edges.length", 2);
@@ -210,7 +210,7 @@ describe("words resolver end-to-end suite", () => {
     it("answers null, without errors, for an unknown word", async () => {
       expect.hasAssertions();
 
-      const response = await application.query(WORD_QUERY, { data: "rosis" });
+      const response = await application.execute(WORD_QUERY, { data: "rosis" });
 
       expect(response).toStrictEqual({ data: { word: null } });
     });
@@ -218,7 +218,7 @@ describe("words resolver end-to-end suite", () => {
     it("answers null for a soft-deleted word", async () => {
       expect.hasAssertions();
 
-      const response = await application.query(WORD_QUERY, {
+      const response = await application.execute(WORD_QUERY, {
         data: "rosarum",
       });
 
@@ -228,7 +228,7 @@ describe("words resolver end-to-end suite", () => {
     it("rejects a query without the data argument", async () => {
       expect.hasAssertions();
 
-      const response = await application.query("{ word { data } }");
+      const response = await application.execute("{ word { data } }");
 
       expect(response.data).toBeUndefined();
       expect(response.errors?.[0]?.message).toMatch(
@@ -241,7 +241,7 @@ describe("words resolver end-to-end suite", () => {
     it("answers in request order, once per word, omitting misses", async () => {
       expect.hasAssertions();
 
-      const response = await application.query(WORDS_QUERY, {
+      const response = await application.execute(WORDS_QUERY, {
         data: ["est", "rosis", "rosae", "rosarum", "est"],
       });
 
@@ -253,7 +253,7 @@ describe("words resolver end-to-end suite", () => {
     it("resolves relations for every word in the batch", async () => {
       expect.hasAssertions();
 
-      const response = await application.query(
+      const response = await application.execute(
         `query Words($data: [String!]!) { words(data: $data) { ${WORD_FIELDS} } }`,
         { data: ["rosae", "est"] },
       );
@@ -276,7 +276,7 @@ describe("words resolver end-to-end suite", () => {
     it("answers an empty list for an empty batch", async () => {
       expect.hasAssertions();
 
-      const response = await application.query(WORDS_QUERY, { data: [] });
+      const response = await application.execute(WORDS_QUERY, { data: [] });
 
       expect(response).toStrictEqual({ data: { words: [] } });
     });
@@ -284,7 +284,7 @@ describe("words resolver end-to-end suite", () => {
     it("rejects a null entry in the batch", async () => {
       expect.hasAssertions();
 
-      const response = await application.query(WORDS_QUERY, {
+      const response = await application.execute(WORDS_QUERY, {
         data: ["est", null],
       });
 

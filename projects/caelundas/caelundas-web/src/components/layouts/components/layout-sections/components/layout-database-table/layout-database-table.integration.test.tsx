@@ -189,7 +189,7 @@ describe("table layout", () => {
     it("sends no grouped event read of its own, and takes the strip's totals from the top level", async () => {
       await renderCalendarRoute(levelsLink());
 
-      const strip = await screen.findByTestId("page-strip");
+      const strip = await screen.findByRole("group", { name: "Page" });
 
       await within(screen.getByTestId("layout-database-table")).findByRole(
         "button",
@@ -305,7 +305,7 @@ describe("table layout", () => {
         { api: { delay: 400, events: MANY_DAYS } },
       );
 
-      const strip = await screen.findByTestId("page-strip");
+      const strip = await screen.findByRole("group", { name: "Page" });
       const before = strip.textContent;
 
       await within(screen.getByTestId("layout-database-table")).findAllByRole(
@@ -317,11 +317,15 @@ describe("table layout", () => {
       fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
 
       // The next top level is still pending: the strip stays, with the last totals.
-      expect(screen.getByTestId("page-strip").textContent).toBe(before);
+      expect(screen.getByRole("group", { name: "Page" }).textContent).toBe(
+        before,
+      );
       expect(screen.queryByTestId("layout-empty")).toBeNull();
 
       await waitFor(() => {
-        expect(screen.getByTestId("page-strip").textContent).not.toBe(before);
+        expect(
+          screen.getByRole("group", { name: "Page" }).textContent,
+        ).not.toBe(before);
       });
     });
 
@@ -453,7 +457,7 @@ describe("table layout", () => {
       ).toBe(true);
     });
 
-    it("shows the groups a link holds open, read with the first level", async () => {
+    it("shows the groups a link holds open, read once the first level shows", async () => {
       await renderCalendarRoute(levelsLink([year]));
 
       const table = await screen.findByTestId("layout-database-table");
@@ -465,13 +469,10 @@ describe("table layout", () => {
           .getByRole("button", { name: /^2026$/u })
           .getAttribute("aria-expanded"),
       ).toBe("true");
-      expect(readServedApi().requests.calendarEvents).toHaveLength(3);
       expect(
-        readServedApi()
-          .requests.calendarEvents.filter(
-            (call) => !isCalendarEventsDatasetCall(call),
-          )
-          .map((call) => readCalendarEventsOpenKeys(call.filtering)),
+        readServedApi().requests.calendarEvents.map((call) =>
+          readCalendarEventsOpenKeys(call.filtering),
+        ),
       ).toStrictEqual([[], ["year-2026"]]);
     });
   });

@@ -644,10 +644,8 @@ describe(
             "Personal",
             "Planet",
             "Positive",
-            "Sign Transit",
             "Sign",
             "Whole",
-            "Whole Sign",
           ]),
         );
         expect(fields).toStrictEqual([
@@ -703,9 +701,9 @@ describe(
         );
 
         await expect(
-          attributes.findOneByOrFail({ key: "event-subtype_compound-aspect" }),
+          attributes.findOneByOrFail({ key: "aspect-type_compound" }),
         ).resolves.toMatchObject({
-          slug: "compound-aspect",
+          slug: "compound",
         });
       });
 
@@ -783,9 +781,10 @@ describe(
 
         expect(keys).toContain("root_event");
         expect(keys).toContain("event-type_eclipse");
-        expect(keys).toContain("sign-division_whole-sign");
+        expect(keys).toContain("sign-portion_whole");
+        expect(keys).not.toContain("event-subtype");
         expect(keys).toContain("compound-size_12-bodies");
-        expect(keys).toContain("eclipse-type_penumbral");
+        expect(keys).toContain("eclipse-type_penumbral-lunar");
         expect(keys).toContain("body_north-lunar-node");
         expect(keys).not.toContain("body_south-lunar-node");
         await expect(
@@ -803,7 +802,8 @@ describe(
         // It only writes the flat tags where old ones are stored, so store one and run it again.
         await database.dataSource.query(`delete from attributes`);
         await database.dataSource.query(`delete from calendar_events`);
-        // The levels, the rename, the body links, the section column, the event move.
+        // The merges, the levels, the rename, the body links, the section column, the event move.
+        await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();

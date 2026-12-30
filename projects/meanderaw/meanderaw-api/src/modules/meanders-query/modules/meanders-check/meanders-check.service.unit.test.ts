@@ -64,6 +64,7 @@ const ATTRIBUTES = [
 
 const CATALOG: AttributeCatalog = {
   bySlug: new Map(ATTRIBUTES.map((found) => [found.slug, found])),
+  numbers: new Map(),
   required: [ROWS],
 };
 
@@ -205,18 +206,5 @@ describe(MeandersCheckService, () => {
         ],
       }),
     ).toStrictEqual(["rows", "4", "pattern", "arcade"]);
-  });
-
-  it("lists the tree's conditions, in the order written", async () => {
-    const service = await build();
-
-    expect(
-      service.conditionsOf({
-        or: [{ not: when("rows", IS, "4") }, when("pattern", ANY)],
-      }),
-    ).toStrictEqual([
-      { field: "rows", operator: IS, values: ["4"] },
-      { field: "pattern", operator: ANY, values: [] },
-    ]);
   });
 });

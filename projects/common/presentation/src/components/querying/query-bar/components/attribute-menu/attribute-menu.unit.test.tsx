@@ -2,7 +2,10 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createElement, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { QUERY_MENU_CUT_REASON } from "../../../query-menu-tree/query-menu-tree.constants";
+import {
+  QUERY_MENU_CUT_REASON,
+  QUERY_MENU_LOADING_REASON,
+} from "../../../query-menu-tree/query-menu-tree.constants";
 import { BARE_ATTRIBUTE } from "../../query-bar.constants";
 
 import { AttributeMenu } from "./attribute-menu";
@@ -71,6 +74,16 @@ function open(options: Options = {}): {
   };
 }
 
+/** A filterable category as a query names it, before it is read. */
+const named = (slug: string, parent?: string): Attribute => ({
+  ...BARE_ATTRIBUTE,
+  isFilterable: true,
+  name: slug,
+  parents: parent === undefined ? [] : [{ order: 0, slug: parent }],
+  slug,
+  valueType: parent === undefined ? null : "CATEGORY",
+});
+
 const row = (name: string): HTMLElement =>
   screen.getByRole("treeitem", { name });
 
@@ -107,6 +120,13 @@ const search = (text: string): void => {
     target: { value: text },
   });
 };
+
+/** The label of each column shown, in order. */
+function trees(): (null | string)[] {
+  return screen
+    .getAllByRole("tree")
+    .map((tree) => tree.getAttribute("aria-label"));
+}
 
 describe(AttributeMenu, () => {
   it("lists the roots, then a root's attributes in menu order", () => {
@@ -220,6 +240,117 @@ describe(AttributeMenu, () => {
 
     expect(row("red").textContent).toContain("7");
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  describe("what it opens on", () => {
+    const rule = { operator: "IS", values: ["north"] } as const;
+
+    it("shows every column over the first root and attribute", () => {
+      const onOpen = vi.fn<(slug: string) => void>();
+      open({ onOpen });
+
+      expect(trees()).toStrictEqual(["Filter by", "look", "color"]);
+      expect(onOpen.mock.calls).toStrictEqual([["color"]]);
+    });
+
+    it.each([
+      ["group" as const, "Group by"],
+      ["sort" as const, "Sort by"],
+    ])("shows both columns in %s", (strip, label) => {
+      open({ strip });
+
+      expect(trees()).toStrictEqual([label, "look"]);
+    });
+
+    it.each([
+      [
+        "filter" as const,
+        { filtering: { rules: [{ ...rule, field: "place" }] } },
+        ["Filter by", "origin", "place"],
+      ],
+      [
+        "group" as const,
+        { grouping: { levels: ["place", "color"] } },
+        ["Group by", "origin"],
+      ],
+      [
+        "sort" as const,
+        {
+          sorting: {
+            levels: [{ field: "origin", order: "ASCENDING" as const }],
+          },
+        },
+        ["Sort by", "origin"],
+      ],
+    ])("starts from the first pick in %s", (strip, picked, expected) => {
+      open({ query: { ...EMPTY, ...picked }, strip });
+
+      expect(trees()).toStrictEqual(expected);
+    });
+
+    it("starts from its own or's filter, not another's", () => {
+      open({
+        either: "a",
+        query: {
+          ...EMPTY,
+          filtering: {
+            rules: [
+              { field: "color", operator: "IS", values: ["red"] },
+              { ...rule, either: "a", field: "place" },
+            ],
+          },
+        },
+      });
+
+      expect(trees()).toStrictEqual(["Filter by", "origin", "place"]);
+    });
+
+    it("starts from the first root when the pick is not offered", () => {
+      open({
+        query: { ...EMPTY, grouping: { levels: ["gone"] } },
+        strip: "group",
+      });
+
+      expect(trees()).toStrictEqual(["Group by", "look"]);
+    });
+
+    it("starts from the first root when the strip offers its pick no more", () => {
+      open({
+        attributes: SAMPLE_ATTRIBUTES.map((attribute) => ({
+          ...attribute,
+          isSortable: attribute.isSortable && attribute.slug !== "place",
+        })),
+        query: {
+          ...EMPTY,
+          sorting: { levels: [{ field: "place", order: "ASCENDING" }] },
+        },
+        strip: "sort",
+      });
+
+      expect(trees()).toStrictEqual(["Sort by", "look"]);
+    });
+
+    it("starts from the first root holding what the strip offers", () => {
+      const [first] = SAMPLE_ATTRIBUTES;
+      open({
+        attributes: SAMPLE_ATTRIBUTES.map((attribute) => ({
+          ...attribute,
+          isSortable:
+            attribute.isSortable &&
+            !attribute.parents.some(({ slug }) => slug === first?.slug),
+        })),
+        strip: "sort",
+      });
+
+      expect(first?.isSortable).toBe(true);
+      expect(trees()).toStrictEqual(["Sort by", "origin"]);
+    });
+
+    it("draws nothing beside no attributes", () => {
+      open({ attributes: [] });
+
+      expect(trees()).toStrictEqual(["Filter by"]);
+    });
   });
 
   it("opens on the attribute asked for", () => {
@@ -507,5 +638,39 @@ describe(AttributeMenu, () => {
     search("tone");
 
     expect(screen.getByText(QUERY_MENU_CUT_REASON)).toBeDefined();
+  });
+
+  it("says the rest is loading, then opens where it would have, its search kept", () => {
+    const { rerender } = open({ attributes: [], isLoading: true });
+
+    expect(screen.getByText(QUERY_MENU_LOADING_REASON)).toBeDefined();
+    expect(screen.queryAllByRole("treeitem")).toHaveLength(0);
+
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "color" },
+    });
+    expect(screen.queryByText("No attributes match.")).toBeNull();
+
+    rerender({ attributes: ATTRIBUTES });
+
+    expect(screen.queryByText(QUERY_MENU_LOADING_REASON)).toBeNull();
+    expect(screen.getAllByRole("treeitem").length).toBeGreaterThan(0);
+
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "" },
+    });
+    expect(document.querySelectorAll("[data-level]")).toHaveLength(3);
+  });
+
+  it("keeps the attribute it was open on as the rest are read", () => {
+    const { rerender } = open({
+      attributes: [named("root-named"), named("color", "root-named")],
+      isLoading: true,
+      opensOn: "color",
+    });
+
+    rerender({ attributes: ATTRIBUTES });
+
+    expect(row("color").getAttribute("aria-expanded")).toBe("true");
   });
 });

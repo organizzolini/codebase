@@ -2,6 +2,7 @@ import { readQuery } from "@codebase/presentation";
 
 import { AttributesDocument } from "../../graphql/generated/operations";
 
+import { toQueryCatalog } from "./components/numbers-query-bar/numbers-catalog.utilities";
 import {
   COUNT_SORT,
   DEFAULT_LAYOUT,
@@ -9,22 +10,25 @@ import {
   queryApi,
 } from "./numbers-page.constants";
 
-import type { ApiAttributes } from "./numbers-page.types";
-import type { QueryState } from "@codebase/presentation";
-import type { QueryClient } from "@tanstack/react-query";
+import type { ApiAttributes, NumbersCatalog } from "./numbers-page.types";
+import type { CatalogQueryOptions, QueryState } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
-/** Every attribute, limit and metric, which the client asks for once. */
-export async function readAttributes(
-  queryClient: QueryClient,
-): Promise<ApiAttributes> {
-  const { attributes } = await queryClient.query({
-    queryFn: async ({ signal }) => queryApi(AttributesDocument, {}, { signal }),
-    queryKey: ["attributes"],
-  });
+/** How the query bar's catalog is read, which the client asks for once. */
+export function toCatalogOptions(): CatalogQueryOptions<
+  ApiAttributes,
+  NumbersCatalog
+> {
+  return {
+    queryFn: async ({ signal }) => {
+      const { attributes } = await queryApi(AttributesDocument, {}, { signal });
 
-  return attributes;
+      return attributes;
+    },
+    queryKey: ["attributes"],
+    select: toQueryCatalog,
+  };
 }
 
 /**

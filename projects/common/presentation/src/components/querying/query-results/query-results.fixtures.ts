@@ -2,18 +2,31 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { createElement, Fragment } from "react";
 
 import { BARE_ATTRIBUTE } from "../query-bar/query-bar.constants";
-import { toQueryInput } from "../query-bar/query-bar.utilities";
+import {
+  toDefaultPageSize,
+  toQueryInput,
+} from "../query-bar/query-bar.utilities";
 import { createQueryClient } from "../query-client/query-client.utilities";
+import { toLevelPage } from "../query-link/query-link.utilities";
 
+import {
+  toLevelRead,
+  toRowsRead,
+} from "./hooks/use-query-read/use-query-read.utilities";
 import { toRequest } from "./query-results.utilities";
 
 import type { QueryCatalog, QueryState } from "../query-bar/query-bar.types";
+import type {
+  QueryPageRead,
+  QueryReadSettings,
+} from "./hooks/use-query-read/use-query-read.types";
 import type {
   QueryHeading,
   QueryLevelAnswer,
   QueryResultsMemory,
   QueryResultsSettings,
   QueryResultsShared,
+  QueryRowsAnswer,
 } from "./query-results.types";
 import type { QueryClient } from "@tanstack/react-query";
 import type { ReactElement, ReactNode } from "react";
@@ -144,9 +157,39 @@ export function serveReads(): FakeReads {
   };
 }
 
+/** Reads one page of the headings at a path as the drawn results do. */
+export function toLevelOptions(
+  settings: Readonly<
+    Pick<QueryResultsShared<never>, "readLevel"> & QueryReadSettings
+  >,
+  path: readonly string[],
+): QueryPageRead<QueryLevelAnswer> {
+  const defaultPageSize = toDefaultPageSize(settings.pageSizes);
+  const request = toRequest(toQueryInput(settings.value));
+
+  const level = toLevelPage(settings.value, path, defaultPageSize);
+
+  return toLevelRead(level, { ...settings, request }, path);
+}
+
 /** An empty memory of one page of results. */
 export function toMemory(): QueryResultsMemory {
-  return { drawn: new Map(), kept: new Set() };
+  return { drawn: new Map(), kept: new Set(), opened: new Set() };
+}
+
+/** Reads one page of the rows at a path as the drawn results do. */
+export function toRowsOptions<TRow>(
+  settings: Readonly<
+    Pick<QueryResultsShared<TRow>, "readRows"> & QueryReadSettings
+  >,
+  path: readonly string[],
+): QueryPageRead<QueryRowsAnswer<TRow>> {
+  const defaultPageSize = toDefaultPageSize(settings.pageSizes);
+  const request = toRequest(toQueryInput(settings.value));
+
+  const level = toLevelPage(settings.value, path, defaultPageSize);
+
+  return toRowsRead(level, { ...settings, request }, path);
 }
 
 /** What a level is drawn with, over fake reads. */
@@ -157,6 +200,7 @@ export function toSettings(
   const value = overrides.value ?? { display: [], layout: "list" };
 
   return {
+    columnCount: COLUMNS.length + (overrides.detail === undefined ? 0 : 1),
     columns: COLUMNS,
     defaultPageSize: 50,
     depth: 0,

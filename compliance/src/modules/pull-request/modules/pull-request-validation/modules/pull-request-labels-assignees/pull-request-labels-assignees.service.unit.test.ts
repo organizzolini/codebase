@@ -280,16 +280,4 @@ describe(PullRequestLabelsAssigneesService, () => {
       ).toStrictEqual(["gh pr edit <number> --add-assignee @me"]);
     });
   });
-
-  describe("describeError", () => {
-    it("reads an Error's message", () => {
-      expect.hasAssertions();
-      expect(service.describeError(new Error("broken"))).toBe("broken");
-    });
-
-    it("stringifies anything else", () => {
-      expect.hasAssertions();
-      expect(service.describeError("broken")).toBe("broken");
-    });
-  });
 });

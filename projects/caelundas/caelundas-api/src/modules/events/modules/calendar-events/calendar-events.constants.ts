@@ -3,7 +3,7 @@ import { z } from "zod";
 import { queryInputSchema } from "@codebase/interface";
 
 import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
-import { MAXIMUM_PAGE_SIZE } from "../pagination/pagination.constants";
+import { MAXIMUM_GROUP_PAGE_SIZE } from "../pagination/pagination.constants";
 
 // 🔐 Private Constants
 
@@ -20,13 +20,17 @@ export const CALENDAR_EVENTS_QUERY_DESCRIPTION =
 export const CALENDAR_EVENTS_METRICS_DESCRIPTION =
   "Metric slugs to measure: each group's, or the whole set's when ungrouped.";
 
+/** GraphQL description for the zone of an answer. */
+export const TIMEZONE_DESCRIPTION =
+  "The IANA time zone every answer is in: always America/New_York.";
+
 /** GraphQL description for the filtering argument of attributes. */
 export const ATTRIBUTES_FILTERING_DESCRIPTION = "The events each value counts.";
 
 /** The query the API answers, within its limits. */
 export const CALENDAR_QUERY_SCHEMA = queryInputSchema({
   groupingLevels: MAXIMUM_GROUP_LEVELS,
-  pageSize: MAXIMUM_PAGE_SIZE,
+  pageSize: MAXIMUM_GROUP_PAGE_SIZE,
   pathLength: MAXIMUM_GROUP_LEVELS,
 });
 

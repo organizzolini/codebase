@@ -5,7 +5,10 @@ import {
   dateRule,
   periodRule,
 } from "../../../../../../../testing/event-filters";
-import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
+import {
+  createSearchWrapper,
+  watchScroll,
+} from "../../../../../../../testing/render-with-search";
 
 import { useLayoutQuery } from "./use-layout-query";
 
@@ -18,8 +21,9 @@ import type { UseLayoutQueryResult } from "./use-layout-query.types";
  */
 async function setup(
   search: Parameters<typeof createSearchWrapper>[0] = {},
+  hasScroll = false,
 ): Promise<SearchWrapper & { result: { current: UseLayoutQueryResult } }> {
-  const harness = await createSearchWrapper(search);
+  const harness = await createSearchWrapper(search, { hasScroll });
   const hook = renderHook(() => useLayoutQuery(), {
     wrapper: harness.wrapper,
   });
@@ -113,8 +117,10 @@ describe(useLayoutQuery, () => {
     expect(getSearch()).toHaveProperty(["skyfield.lines"], false);
   });
 
-  it("writes in place when asked to replace", async () => {
-    const { getHistoryLength, getSearch, result } = await setup();
+  it("writes in place when asked to replace, the page staying where it is scrolled", async () => {
+    const scrollTo = watchScroll();
+    const { getHistoryLength, getSearch, result } = await setup({}, true);
+    scrollTo.mockClear();
     const before = getHistoryLength();
 
     await act(async () => {
@@ -124,6 +130,7 @@ describe(useLayoutQuery, () => {
 
     expect(getSearch().display).toStrictEqual(["compare"]);
     expect(getHistoryLength()).toBe(before);
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 
   it("drops the date groups a layout cannot draw as the layout changes", async () => {
@@ -146,7 +153,7 @@ describe(useLayoutQuery, () => {
       sorting: {
         levels: [
           { field: "unique-names", order: "ASCENDING" },
-          { field: "event-subtype", order: "ASCENDING" },
+          { field: "event-type", order: "ASCENDING" },
         ],
       },
     });
@@ -157,7 +164,7 @@ describe(useLayoutQuery, () => {
     });
 
     expect(getSearch().sorting?.levels).toStrictEqual([
-      { field: "event-subtype", order: "ASCENDING" },
+      { field: "event-type", order: "ASCENDING" },
     ]);
   });
 

@@ -1,5 +1,4 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { getDataSourceToken } from "@nestjs/typeorm";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { PostgresqlConnectionService } from "@codebase/persistence";
@@ -11,10 +10,8 @@ import { AttributeTree } from "./modules/facets/facets.entities";
 import type { EntityManager } from "typeorm";
 
 describe(DatabaseService, () => {
-  const dataSource = { isInitialized: true };
   const postgresqlConnectionService = createMock<PostgresqlConnectionService>();
   const providers = [
-    { provide: getDataSourceToken(), useValue: dataSource },
     {
       provide: PostgresqlConnectionService,
       useValue: postgresqlConnectionService,
@@ -34,18 +31,6 @@ describe(DatabaseService, () => {
     });
 
     expect(instance).toBeInstanceOf(DatabaseService);
-  });
-
-  it("reports an initialized data source as connected", () => {
-    dataSource.isInitialized = true;
-
-    expect(service.isConnected()).toBe(true);
-  });
-
-  it("reports an uninitialized data source as disconnected", () => {
-    dataSource.isInitialized = false;
-
-    expect(service.isConnected()).toBe(false);
   });
 
   it("refreshes the attribute trees through the manager it is given", async () => {

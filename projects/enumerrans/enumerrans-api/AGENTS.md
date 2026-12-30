@@ -18,7 +18,7 @@
 - A row's tags are those `number_tags` links, plus, for each branch selected, the children `tag_trees` puts the number under.
 - A root as a grouping level stands for its groupable attributes, and a number attribute for its first bucket set, once, in `RequestsService`.
 - `requests`: the query's validation. Views are the web's alone, so `viewing` is refused. `ANY` on a root is rewritten by `QueryRootsService.expandRootFilters` once parsed, so the limits count the tree as sent. `cors`: the allowed browser origins.
-- `numbers-query`: SQL over the tags, through `QuerySqlLevelService` and `QuerySqlPageService` of `@codebase/persistence`. `NumbersQueryService` compiles a level of headings and a page of numbers, one statement each. `numbers-check` refuses a bad request in the query's own words; `numbers-map` is the attribute map over the numbers (an attribute's values as `flags`, bucket sets and ranges as `custom`, ranges comparing exact fractions); `numbers-paging` is its `paging`.
+- `numbers-query`: SQL over the tags, through `QuerySqlGroupingService` and `QuerySqlPaginationService` of `@codebase/persistence`. `NumbersQueryService` compiles a level of headings and a page of numbers, one statement each. `numbers-check` refuses a bad request in the query's own words; `numbers-map` is the attribute map over the numbers (an attribute's values as `flags`, bucket sets and ranges as `custom`, ranges comparing exact fractions); `numbers-paging` is its `paging`.
 
 ## Analytical SQL
 

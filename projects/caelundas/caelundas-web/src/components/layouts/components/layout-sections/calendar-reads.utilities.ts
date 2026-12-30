@@ -1,11 +1,8 @@
 import { ZodError } from "zod";
 
-import {
-  findEventPage,
-  toEventSelectInput,
-} from "../../../calendar-frame/events-api.utilities";
-import { keepOpenGroups } from "../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-groups.utilities";
-import { listReadGroups } from "../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { readDates, readRules } from "@codebase/presentation";
+
+import { findEventPage } from "../../../calendar-frame/events-api.utilities";
 import {
   countSentNodes,
   listClauses,
@@ -17,15 +14,12 @@ import {
 } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { isLinkComparing } from "../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { createEventGroupFields } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import {
-  readDates,
-  readDateView,
-  readRules,
-} from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
+import { readDateView } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import {
   isEdgesLayout,
   isMetricLayout,
+  isPagedLayout,
 } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { FILTER_NODE_LIMIT } from "../../../query-bar/query-string.constants";
 import {
@@ -34,6 +28,7 @@ import {
   isDefaultGroup,
   readDisplay,
   readSelectedColumns,
+  toEventSelectInput,
 } from "../../../query-bar/query-string.utilities";
 import {
   keepEdgeEvents,
@@ -41,7 +36,7 @@ import {
 } from "../layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 import { dropMetricSorts } from "../layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 
-import { CALENDAR_PAGE_SIZE, DRAWN_PLACES } from "./calendar-reads.constants";
+import { CALENDAR_PAGE_SIZE } from "./calendar-reads.constants";
 import { resolveColumns } from "./components/layout-database-table/hooks/use-table/hooks/use-table-columns/use-table-columns.utilities";
 import { GROUP_COLUMN } from "./components/layout-database-table/layout-database-table.constants";
 
@@ -69,7 +64,7 @@ import type { QueryClient } from "@tanstack/react-query";
 // 🌎 Public Functions
 
 /**
- * Reads the period's events: the table's page, or every page of a flat layout; none for a grouped or metric one.
+ * Reads the period's events: the table's or list's page, or every page of a flat layout; none for a grouped or metric one.
  */
 export async function readEvents(
   client: QueryClient,
@@ -92,14 +87,11 @@ export async function readEvents(
   }
 
   // A layout that reads groups, and the metric layouts, load no events: their groups, or their numbers, are what they draw.
-  if (
-    isGroupedLayout(search, context.grouping) ||
-    isMetricLayout(search.layout)
-  ) {
+  if (isLoadedWithoutEvents(search, context.grouping)) {
     return { events: [], page: null };
   }
 
-  if (search.layout === "table") {
+  if (isPagedLayout(search.layout)) {
     return findEventPage(
       client,
       {
@@ -181,7 +173,7 @@ export function resolveQueries(
 }
 
 /**
- * What every layout's tree is planned from: the days, the open groups and the table's inputs, with the metrics chosen.
+ * What every layout's tree is planned from: the days and the table's inputs, with the metrics chosen.
  */
 export function resolveTreeInputs(
   search: CalendarSearch,
@@ -203,12 +195,6 @@ export function resolveTreeInputs(
     ...toDayInputs(search, anchor),
     filter,
     grouping,
-    open: [
-      ...listReadGroups(
-        new Set(keepOpenGroups(search.open ?? [])),
-        DRAWN_PLACES[search.layout ?? "calendar-month"],
-      ),
-    ],
     // The client orders the groups of a metric layout by its metric sorts.
     sort: dropMetricSorts(catalog, search.sorting?.levels ?? []),
     table: resolveTableInputs(search, facets),
@@ -217,20 +203,28 @@ export function resolveTreeInputs(
 
 // 🔏 Private Functions
 
-/** Whether the layout draws a tree of groups the loader read: table, timeline, month, year, charts, totals. */
+/** Whether the layout draws a tree of groups the loader read: all but the week, day and skyfield. */
 function isGroupedLayout(
   search: CalendarSearch,
   grouping: LevelsGrouping,
 ): boolean {
   return (
     (search.layout === undefined ||
-      search.layout === "table" ||
+      isPagedLayout(search.layout) ||
       search.layout === "timeline" ||
       search.layout === "calendar-month" ||
       search.layout === "calendar-year" ||
       isMetricLayout(search.layout)) &&
     grouping.levels.length > 0
   );
+}
+
+/** Whether the layout loads no events, drawing groups or metrics. */
+function isLoadedWithoutEvents(
+  search: CalendarSearch,
+  grouping: LevelsGrouping,
+): boolean {
+  return isGroupedLayout(search, grouping) || isMetricLayout(search.layout);
 }
 
 /** Refuses a level naming an earlier level's attribute, as one of its values does. */
@@ -330,7 +324,7 @@ function toQueriedGrouping(
 ): LevelsGrouping {
   const { grouping, isDefaultGrouping, layout } = context;
   const isSectioned =
-    layout === "timeline" || layout === "table" || isMetricLayout(layout);
+    layout === "timeline" || isPagedLayout(layout) || isMetricLayout(layout);
 
   return isDefaultGrouping && layout !== undefined && !isSectioned
     ? { levels: grouping.levels.slice(0, 1) }
@@ -358,13 +352,12 @@ function toQueries(
     filter: context.filter,
     grouping: toQueriedGrouping(context),
     // The table selects its columns and their values, and every attribute when colors read them; other layouts select nothing.
-    select:
-      search.layout === "table"
-        ? toEventSelectInput(
-            readSelectedColumns(search.selecting),
-            readDisplay(search.display).colors,
-          )
-        : undefined,
+    select: isPagedLayout(search.layout)
+      ? toEventSelectInput(
+          readSelectedColumns(search.selecting),
+          readDisplay(search.display).colors,
+        )
+      : undefined,
     sort: sort.length > 0 ? sort : undefined,
   };
 }

@@ -24,6 +24,7 @@ describe(CalendarAttributesResolver, () => {
       attributes: [],
       limits: CALENDAR_LIMITS,
       metrics: [],
+      timezone: "America/New_York",
     };
     const read = vi
       .fn<CalendarAttributesService["read"]>()

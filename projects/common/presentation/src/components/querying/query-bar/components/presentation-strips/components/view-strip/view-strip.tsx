@@ -1,11 +1,13 @@
-import { Eye } from "lucide-react";
-
 import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useQuerySlices } from "../../../../../query-link/hooks/use-query-slices/use-query-slices";
 import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
 import { useMenuKeys } from "../../../../../query-menu-tree/hooks/use-menu-keys/use-menu-keys";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
-import { CUSTOM_VIEW } from "../../../../query-bar.constants";
+import {
+  CUSTOM_VIEW,
+  STRIP_ICONS,
+  STRIP_MENUS,
+} from "../../../../query-bar.constants";
 
 import { useShownView } from "./hooks/use-shown-view/use-shown-view";
 
@@ -21,9 +23,9 @@ import type { ReactNode } from "react";
 /** The strip's properties, and where a view's row links. */
 export interface ViewStripProperties extends QueryBarStripProperties {
   /**
-   * The link to the query picking a view sets; none leaves its row plain.
+   * The link to the query picking a view sets, asked for as the menu opens.
    */
-  toHref?: ((next: QueryState) => string | undefined) | undefined;
+  toHref?: ((next: QueryState) => string) | undefined;
 }
 
 // 🧩 Component
@@ -37,7 +39,7 @@ export function ViewStrip(
   const {
     catalog,
     className,
-    icon = Eye,
+    icon = STRIP_ICONS.view,
     onChange,
     toHref,
     value,
@@ -107,7 +109,7 @@ export function ViewStrip(
     <QueryStrip
       added={properties.facets}
       className={className}
-      menus={properties.menus}
+      menus={{ ...STRIP_MENUS.view, ...properties.menus }}
       model={{
         closeOnPick: true,
         facets: [

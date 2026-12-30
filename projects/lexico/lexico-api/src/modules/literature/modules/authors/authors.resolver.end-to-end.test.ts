@@ -1,11 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
-  type AuthorTextApplication,
-  startAuthorTextApplication,
-} from "../../../../../testing/applications/author-text-application";
+  type SeededApplication,
+  startSeededApplication,
+} from "../../../../../testing/applications/seeded-application";
 import { DATABASE_TIMEOUT_MILLISECONDS } from "../../../../../testing/database";
-import { AUTHOR_NAMES_IN_ORDER } from "../../../../../testing/fixtures/author-text-catalog";
+import {
+  AUTHOR_NAMES_IN_ORDER,
+  type AuthorTextCatalog,
+  seedAuthorTextCatalog,
+} from "../../../../../testing/fixtures/author-text-catalog";
 import {
   type ConnectionPage,
   nodesOf,
@@ -60,35 +64,20 @@ const AUTHORS = `
  * them, over HTTP against the whole Lexico API and a real database.
  */
 describe("authors resolver end-to-end suite", () => {
-  let application: AuthorTextApplication;
-
-  /** Executes an operation expected to succeed and returns its data. */
-  async function query<Data>(
-    document: string,
-    variables?: Record<string, unknown>,
-  ): Promise<Data> {
-    const body = await application.execute(document, variables);
-
-    expect(body.errors).toBeUndefined();
-
-    if (!body.data) {
-      throw new Error("GraphQL returned no data");
-    }
-    return body.data as Data;
-  }
+  let application: SeededApplication<AuthorTextCatalog>;
 
   /** Fetches one page of the `authors` connection. */
   async function authorsPage(
     variables: Record<string, unknown>,
   ): Promise<ConnectionPage<{ name: string; slug: string }>> {
-    const { authors } = await query<{
+    const { authors } = await application.query<{
       authors: ConnectionPage<{ name: string; slug: string }>;
     }>(AUTHORS, variables);
     return authors;
   }
 
   beforeAll(async () => {
-    application = await startAuthorTextApplication();
+    application = await startSeededApplication(seedAuthorTextCatalog);
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
@@ -99,9 +88,12 @@ describe("authors resolver end-to-end suite", () => {
     it("finds an author by id with every text they wrote", async () => {
       expect.hasAssertions();
 
-      const { author } = await query<{ author: AuthorNode }>(AUTHOR, {
-        id: application.catalog.vergil.id,
-      });
+      const { author } = await application.query<{ author: AuthorNode }>(
+        AUTHOR,
+        {
+          id: application.seeded.vergil.id,
+        },
+      );
 
       expect(author.slug).toBe("vergil");
       expect(author.texts.totalCount).toBe(5);
@@ -120,9 +112,12 @@ describe("authors resolver end-to-end suite", () => {
     it("resolves each listed text's parent", async () => {
       expect.hasAssertions();
 
-      const { author } = await query<{ author: AuthorNode }>(AUTHOR, {
-        slug: "vergil",
-      });
+      const { author } = await application.query<{ author: AuthorNode }>(
+        AUTHOR,
+        {
+          slug: "vergil",
+        },
+      );
 
       expect(
         Object.fromEntries(
@@ -143,23 +138,26 @@ describe("authors resolver end-to-end suite", () => {
     it("finds an author by slug or through the lookup input", async () => {
       expect.hasAssertions();
 
-      const bySlug = await query<{ author: AuthorNode }>(AUTHOR, {
+      const bySlug = await application.query<{ author: AuthorNode }>(AUTHOR, {
         slug: "caesar",
       });
-      const byLookup = await query<{ author: AuthorNode }>(AUTHOR, {
-        lookup: { id: application.catalog.caesar.id },
+      const byLookup = await application.query<{ author: AuthorNode }>(AUTHOR, {
+        lookup: { id: application.seeded.caesar.id },
       });
 
-      expect(bySlug.author.id).toBe(application.catalog.caesar.id);
+      expect(bySlug.author.id).toBe(application.seeded.caesar.id);
       expect(byLookup.author.name).toBe("Caesar");
     });
 
     it("resolves an empty text list for an author who wrote none", async () => {
       expect.hasAssertions();
 
-      const { author } = await query<{ author: AuthorNode }>(AUTHOR, {
-        lookup: { slug: "cicero" },
-      });
+      const { author } = await application.query<{ author: AuthorNode }>(
+        AUTHOR,
+        {
+          lookup: { slug: "cicero" },
+        },
+      );
 
       expect(author.texts).toMatchObject({ edges: [], totalCount: 0 });
     });
@@ -167,15 +165,21 @@ describe("authors resolver end-to-end suite", () => {
     it("returns null without errors when neither an id nor a slug is given", async () => {
       expect.hasAssertions();
 
-      await expect(query(AUTHOR)).resolves.toStrictEqual({ author: null });
-      await expect(query(AUTHOR, { lookup: {} })).resolves.toStrictEqual({
+      await expect(application.query(AUTHOR)).resolves.toStrictEqual({
+        author: null,
+      });
+      await expect(
+        application.query(AUTHOR, { lookup: {} }),
+      ).resolves.toStrictEqual({
         author: null,
       });
     });
 
     it("returns null for a slug no author has", async () => {
       expect.hasAssertions();
-      await expect(query(AUTHOR, { slug: "horace" })).resolves.toStrictEqual({
+      await expect(
+        application.query(AUTHOR, { slug: "horace" }),
+      ).resolves.toStrictEqual({
         author: null,
       });
     });
