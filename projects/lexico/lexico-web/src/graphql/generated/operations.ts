@@ -787,11 +787,11 @@ export type Query = {
   authors: AuthorConnection;
   /** One page of headings: the options of the facet the path opens, with how many lemmas each holds. */
   dictionaryFacet: FacetPage;
-  /** What `dictionaryFacet` answers for each opened path, in the paths' order: 1 to 32 different ones, all equally deep, with no `path` in the query. Several take at most 3,200 rows in all, their number times the page's size. */
+  /** What `dictionaryFacet` answers for each opened path, in the paths' order: 1 to 32 different ones, all equally deep, with no `path` in the query. Several take at most 25,000 rows in all, their number times the page's size. */
   dictionaryFacetByPath: Array<FacetPage>;
   /** One page of the lemmas at the query's path, in the order of its sorts, with the parts selected. */
   dictionaryLemmas: DictionaryLemmaPage;
-  /** What `dictionaryLemmas` answers for each opened path, in the paths' order: 1 to 32 different ones, all equally deep, with no `path` in the query. Several take at most 3,200 rows in all, their number times the page's size. */
+  /** What `dictionaryLemmas` answers for each opened path, in the paths' order: 1 to 32 different ones, all equally deep, with no `path` in the query. Several take at most 25,000 rows in all, their number times the page's size. */
   dictionaryLemmasByPath: Array<DictionaryLemmaPage>;
   /** Returns true if the GraphQL API service is running and healthy. */
   health: Scalars['Boolean']['output'];
