@@ -498,12 +498,12 @@ describe("dictionary lemmas integration suite", () => {
 
     it.each<[string, object, string[][]]>([
       [
-        "two paths alike and one holding nothing",
+        "three paths, one holding nothing",
         { grouping },
         [
           ["part-of-speech/noun"],
           ["part-of-speech/adverb"],
-          ["part-of-speech/noun"],
+          ["part-of-speech/verb"],
         ],
       ],
       [
@@ -541,11 +541,14 @@ describe("dictionary lemmas integration suite", () => {
       expect(alone.some(({ lemmas: found }) => found.length > 0)).toBe(true);
     });
 
-    it("refuses paths of several depths", async () => {
+    it.each([
+      ["of several depths", ["part-of-speech/noun", "gender/other"]],
+      ["alike", ["part-of-speech/noun"]],
+    ])("refuses paths %s", async (_name, path) => {
       await expect(
         service.lemmasByPath(query({ grouping }), [
           ["part-of-speech/noun"],
-          ["part-of-speech/noun", "gender/other"],
+          path,
         ]),
       ).rejects.toMatchObject({ extensions: { code: "BAD_USER_INPUT" } });
     });

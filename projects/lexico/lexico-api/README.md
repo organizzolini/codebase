@@ -59,8 +59,9 @@ parts `dictionaryLemmas` returns; without it, all of them.
 
 `dictionaryFacetByPath` and `dictionaryLemmasByPath` answer the same for several
 opened headings at once, from one statement: `paths` holds 1 to 32 paths, all
-equally deep, the query then has no `path`, and the answers come in the order of
-the paths.
+different and equally deep, the query then has no `path`, and the answers come in
+the order of the paths. Several paths times the page's size come to at most 3,200
+rows.
 
 `sorting` takes `lemma`, the default without a ranked filter and alphabetical,
 `frequency`, `relevance` and, for headings, `count`. A root there stands for
