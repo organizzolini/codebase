@@ -5,10 +5,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Author, Text, textCollection } from "@codebase/lexico-db";
 
 import {
-  type LibraryApplication,
-  startLibraryApplication,
-} from "../../../../../../../testing/applications/library-application";
+  type SeededApplication,
+  startSeededApplication,
+} from "../../../../../../../testing/applications/seeded-application";
 import { DATABASE_TIMEOUT_MILLISECONDS } from "../../../../../../../testing/database";
+import { seedLibraryCatalog } from "../../../../../../../testing/fixtures/library-catalog";
 
 import { LibrarySortDirection, LibrarySortField } from "./sort.entities";
 
@@ -92,7 +93,7 @@ function directed(
  * seeded for the suite and removed after it.
  */
 describe("library sort end-to-end suite", () => {
-  let application: LibraryApplication;
+  let application: SeededApplication;
   const authorIds: string[] = [];
   const textIds: string[] = [];
 
@@ -100,11 +101,11 @@ describe("library sort end-to-end suite", () => {
   async function library(
     variables: Record<string, unknown>,
   ): Promise<SortedPage> {
-    const body = await application.execute(LIBRARY, variables);
-
-    expect(body.errors).toBeUndefined();
-
-    return (body.data as { library: SortedPage }).library;
+    const data = await application.query<{ library: SortedPage }>(
+      LIBRARY,
+      variables,
+    );
+    return data.library;
   }
 
   /** Seeds authors with distinct eras and years, and one with no attributes. */
@@ -226,7 +227,7 @@ describe("library sort end-to-end suite", () => {
   }
 
   beforeAll(async () => {
-    application = await startLibraryApplication();
+    application = await startSeededApplication(seedLibraryCatalog);
     await seedAuthors();
     await seedTexts();
     await seedTies();

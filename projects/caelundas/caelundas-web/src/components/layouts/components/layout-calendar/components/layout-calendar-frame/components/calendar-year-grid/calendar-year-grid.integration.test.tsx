@@ -170,7 +170,7 @@ describe("the year draws the groups the API counted", () => {
     expect(readEventDays()).toStrictEqual([["2026-02-01", "2026-02-28"]]);
   });
 
-  it("is picked beside the month, opens a month from its name, and steps whole years", async () => {
+  it("is picked beside the month, opens a month from its menu, and steps whole years", async () => {
     await renderCalendarRoute(
       `/?layout=calendar-month&${dateParameter("2026-05-08")}&grouping=${BODY_GROUPING}`,
       { api: { events: EVENTS } },
@@ -181,7 +181,10 @@ describe("the year draws the groups the API counted", () => {
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     await screen.findByRole("grid", { name: "2027" }, BUILDER_WAIT);
 
-    fireEvent.click(screen.getByRole("button", { name: "Open March 2027" }));
+    fireEvent.contextMenu(screen.getByRole("button", { name: /^March 2027/u }));
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Open month" }),
+    );
 
     await expect(
       screen.findByRole("grid", { name: "March 2027" }, BUILDER_WAIT),

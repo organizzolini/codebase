@@ -1,9 +1,12 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import _ from "lodash";
 
 import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { symbolByBody } from "../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
-import { PHASE_WORD_PATTERN } from "../../../../aspects.constants";
+import {
+  PHASE_SUFFIX_PATTERN,
+  PHASE_WORD_PATTERN,
+} from "../../../../aspects.constants";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
 import type { Body } from "../../../../../../../ephemeris/ephemeris.types";
@@ -19,6 +22,7 @@ export class AspectEventFormattingService {
   // 🏗 Dependency Injection
 
   constructor(
+    @Inject(EphemerisConstantsService)
     private readonly ephemerisConstantsService: EphemerisConstantsService,
   ) {}
 
@@ -127,35 +131,62 @@ export class AspectEventFormattingService {
   }
 
   /**
-   * Builds one progressive compound event from a forming and dissolving pair.
+   * Builds the event of a compound aspect forming or dissolving, its symbols in
+   * the order `bodies` gives.
    */
-  buildProgressiveCompoundEvent(args: {
-    descriptionCaseInsensitive?: boolean;
-    dissolving: DetectedCalendarEvent;
-    forming: DetectedCalendarEvent;
+  buildCompoundBoundaryEvent(args: {
+    bodies: readonly Body[];
+    focalBody?: Body | undefined;
+    name: string;
+    phase: AspectPhase;
+    symbol: string;
+    tags: readonly string[];
+    timestamp: Moment;
   }): DetectedCalendarEvent {
-    const { descriptionCaseInsensitive = false, dissolving, forming } = args;
-    const descriptionPattern = descriptionCaseInsensitive
-      ? / (forming|exact|dissolving)$/i
-      : / (forming|exact|dissolving)$/;
+    const { bodies, focalBody, name, phase, symbol, tags, timestamp } = args;
+    const bodyNames = _.sortBy(
+      bodies.map((body) =>
+        this.ephemerisConstantsService.bodyDisplayName(body),
+      ),
+    );
+    const focalName =
+      focalBody && this.ephemerisConstantsService.bodyDisplayName(focalBody);
+    const focalNote = focalName ? ` (${focalName} focal)` : "";
+    const title = `${bodyNames.join(", ")} ${name}`;
+    const symbols = bodies.map((body) => symbolByBody[body]).join("");
 
     return {
-      description: forming.description.replace(descriptionPattern, ""),
-      end: dissolving.start,
-      start: forming.start,
-      summary: this.spanTitle(forming.summary),
-      tags: forming.tags.filter(
-        (tag) =>
-          tag !== "Forming" && tag !== "Perfective" && tag !== "Dissolving",
-      ),
+      description: `${title} ${phase}${focalNote}`,
+      end: timestamp,
+      start: timestamp,
+      summary: `${symbol}${symbols} ${title}${focalNote}`,
+      tags: [
+        "Astronomy",
+        "Astrology",
+        "Compound Aspect",
+        ...tags,
+        _.startCase(phase),
+        ...bodyNames,
+        ...(focalName ? [`${focalName} Focal`] : []),
+      ],
     };
   }
 
   /**
-   * Turns a boundary title into its span's title, stripping any phase word the
-   * boundary still carries.
+   * Builds one progressive compound event from a forming and dissolving pair.
    */
-  spanTitle(boundarySummary: string): string {
-    return boundarySummary.replace(PHASE_WORD_PATTERN, "");
+  buildProgressiveCompoundEvent(args: {
+    dissolving: DetectedCalendarEvent;
+    forming: DetectedCalendarEvent;
+  }): DetectedCalendarEvent {
+    const { dissolving, forming } = args;
+
+    return {
+      description: forming.description.replace(PHASE_SUFFIX_PATTERN, ""),
+      end: dissolving.start,
+      start: forming.start,
+      summary: forming.summary,
+      tags: forming.tags.filter((tag) => tag !== "Forming"),
+    };
   }
 }

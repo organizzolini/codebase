@@ -14,6 +14,7 @@ import type {
   PagedLayoutName,
   TimelineScale,
 } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { DayOpener } from "../layout-calendar/layout-calendar.types";
 import type {
   DateRangeNavigation,
   DateRangeValue,
@@ -41,6 +42,7 @@ export interface LayoutSectionsProperties {
   onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
   onDateChange: (date: Date) => void;
   onNavigationChange: (navigation: DateRangeNavigation) => void;
+  onOpenDay?: DayOpener | undefined;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   onSortChange?: SortWrite | undefined;
   scale?: TimelineScale | undefined;
@@ -74,6 +76,7 @@ export function LayoutSections(
     onColumnsChange,
     onDateChange,
     onNavigationChange,
+    onOpenDay,
     onRangeChange,
     onSortChange,
     scale = "month",
@@ -129,6 +132,7 @@ export function LayoutSections(
         <LayoutTimeline
           {...shared}
           compact={compact}
+          onOpenDay={onOpenDay}
           scale={scale}
         />
       ) : null}

@@ -9,7 +9,7 @@ import { LayoutCalendar } from "./layout-calendar";
 
 import type { CalendarEventRecord } from "../../../calendar-frame/events-api.types";
 import type { GridLayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
-import type { DayOpener } from "./components/time-label/time-label.types";
+import type { DayOpener } from "./layout-calendar.types";
 import type { DateRangeNavigation } from "@codebase/presentation";
 
 const GROUPING = { facets: ["id"] };
@@ -18,7 +18,6 @@ function renderGrid(
   properties: {
     events?: readonly CalendarEventRecord[];
     layout?: GridLayoutName;
-    onAllDayModeChange?: (mode: "contracted" | "expanded" | "grouped") => void;
     onOpenDay?: DayOpener;
   } = {},
 ): { onNavigationChange: (navigation: DateRangeNavigation) => void } {
@@ -31,7 +30,6 @@ function renderGrid(
       events={properties.events ?? []}
       grouping={GROUPING}
       layout={properties.layout ?? "calendar-month"}
-      onAllDayModeChange={properties.onAllDayModeChange}
       onDateChange={vi.fn<(date: Date) => void>()}
       onNavigationChange={onNavigationChange}
       onOpenDay={properties.onOpenDay}
@@ -86,44 +84,14 @@ describe(LayoutCalendar, () => {
     expect(screen.getByTestId("layout-calendar-month")).toBeDefined();
   });
 
-  it("opens the week from a month's day", () => {
+  it("opens the week from the menu of a month's day", () => {
     const onOpenDay = vi.fn<DayOpener>();
 
     renderGrid({ onOpenDay });
-    fireEvent.click(
-      screen.getByRole("button", { name: "Open the week of 2026-03-12" }),
-    );
+    fireEvent.contextMenu(screen.getByRole("button", { name: /^Thu 12, /u }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Open week" }));
 
     expect(onOpenDay).toHaveBeenCalledWith("week", "2026-03-12");
-  });
-
-  it("opens a day from the week's day heading, and no heading elsewhere", () => {
-    const onOpenDay = vi.fn<DayOpener>();
-
-    renderGrid({ layout: "calendar-week", onOpenDay });
-    fireEvent.click(screen.getByRole("button", { name: "Open 2026-03-04" }));
-
-    expect(onOpenDay).toHaveBeenCalledWith("day", "2026-03-04");
-  });
-
-  it("draws the week's all-day row grouped, with a control that asks for the next state", () => {
-    const onAllDayModeChange = vi.fn<(mode: string) => void>();
-
-    renderGrid({
-      events: [
-        createRecord("long", "2026-03-02T08:00:00Z", "2026-03-06T08:00:00Z"),
-      ],
-      layout: "calendar-week",
-      onAllDayModeChange,
-    });
-
-    expect(
-      screen.getByTestId("calendar-all-day").matches("[data-mode=grouped]"),
-    ).toBe(true);
-
-    fireEvent.click(screen.getByRole("button", { name: /^Mar 1-7: Name/u }));
-
-    expect(onAllDayModeChange).toHaveBeenCalledWith("expanded");
   });
 
   it("draws a long event's start and end as blocks on their days, with no arrows", () => {

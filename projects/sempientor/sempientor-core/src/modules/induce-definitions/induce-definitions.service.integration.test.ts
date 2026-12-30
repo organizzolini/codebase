@@ -1,39 +1,26 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { Readable } from "node:stream";
-
 import { createMock } from "@golevelup/ts-vitest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
 import {
-  CheckpointerModule,
   DailyQuotaExhaustedError,
   GraphRunsService,
 } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  type DataSource,
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
-import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { directionOf, vectorOf } from "../../../testing/controlled-directions";
 import {
   clusterAffixSenses,
   splitWordsByAffix,
-} from "../../../testing/affixes";
+} from "../../../testing/database/affixes";
+import { placeSenses } from "../../../testing/database/embeddings";
+import { forgetRuns } from "../../../testing/database/forget-runs";
+import { ingestLines } from "../../../testing/database/lexicon";
 import {
-  directionOf,
-  vectorOf,
-  WIDTH,
-} from "../../../testing/controlled-directions";
-import { forgetRuns } from "../../../testing/forget-runs";
-import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../testing/database/sempientor-database";
+import { readFixtureLines, removeLineFiles } from "../../../testing/line-files";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
-import { IngestionService } from "../core/modules/ingestion/ingestion.service";
-import { VectorsService } from "../embed-senses/modules/vectors/vectors.service";
 import { NO_USAGE } from "../model/model.constants";
 import { MissingCapturedResponseError } from "../model/modules/deterministic-model/deterministic-model.constants";
 import { DeterministicModelService } from "../model/modules/deterministic-model/deterministic-model.service";
@@ -47,6 +34,7 @@ import type { Model, ModelResult } from "../model/model.types";
 import type { AffixEvidence } from "./induce-definitions.types";
 import type { InferenceTier } from "@codebase/inference";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+import type { DataSource } from "@codebase/sempientor-db";
 import type { z } from "zod";
 
 /**
@@ -136,15 +124,6 @@ const prompts = new InduceDefinitionsService(
   createMock<ClusterAffixSensesService>(),
 );
 
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The genuine entries of nine words that bear `un-` or `-er`. */
-const FIXTURE = path.join(
-  import.meta.dirname,
-  "../../../testing/fixtures/wiktionary/affix-sense-lexicon.jsonl",
-);
-
 /** The model the controlled vectors claim to come from. */
 const EMBEDDING_MODEL = "test/controlled-directions";
 
@@ -164,18 +143,11 @@ interface Stored {
 }
 
 describe(InduceDefinitionsService, () => {
-  let vectorsService: VectorsService;
-
   let database: DatabaseTestingModule;
   let evidence: { negative: AffixEvidence; reversive: AffixEvidence };
   let lines: string[];
   let responses: Record<string, unknown>;
   let senseIds: { id: string; lemma: string; position: number }[];
-
-  /** The stream of fixture lines. */
-  function stream(): Readable {
-    return Readable.from(lines.map((line) => `${line}\n`));
-  }
 
   /** The genuine evidence for an `un-` sense: its words with the gloss of the sense each used. */
   async function evidenceFor(
@@ -287,58 +259,25 @@ describe(InduceDefinitionsService, () => {
   }
 
   beforeAll(async () => {
-    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
-
-    const text = await readFile(FIXTURE, "utf8");
-
-    lines = text.split("\n").filter(Boolean);
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        IngestionModule,
-        ClusterAffixSensesModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+    lines = await readFixtureLines("wiktionary/affix-sense-lexicon.jsonl");
+    database = await startSempientorDatabase(
+      IngestionModule,
+      ClusterAffixSensesModule,
+    );
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
       "truncate table senses, pronunciations, words cascade",
     );
     await forgetRuns(database);
-    await database.module
-      .get(IngestionService)
-      .ingestFile(await writeStreamFile(stream(), "jsonl"));
+    await ingestLines(database, lines);
     await splitWordsByAffix(database.dataSource, [
       ["un", "prefix"],
       ["er", "suffix"],
     ]);
-    senseIds = await database.dataSource.query<
-      { id: string; lemma: string; position: number }[]
-    >(
-      `select s.id, w.lemma, s.position from senses s join words w on w.id = s.word_id
-        order by w.lemma, s.position`,
-    );
-
-    // Hand-built vectors are the disclosed test input that makes two clusters.
-    await database.dataSource.query(
-      `update senses set embedding = v.vector::halfvec(${WIDTH}),
-              embedding_model = $3, embedding_dimensions = ${WIDTH}, embedding_version = 'test'
-         from unnest($1::uuid[], $2::text[]) as v(id, vector) where senses.id = v.id`,
-      [
-        senseIds.map(({ id }) => id),
-        senseIds.map(({ lemma, position }) =>
-          vectorsService.vectorLiteral(
-            vectorOf(directionOf(lemma, position), position),
-          ),
-        ),
-        EMBEDDING_MODEL,
-      ],
+    senseIds = await placeSenses(database, EMBEDDING_MODEL, (lemma, position) =>
+      vectorOf(directionOf(lemma, position), position),
     );
     await clusterAffixSenses(database.module.get(ClusterAffixSensesService), {
       embeddingModel: EMBEDDING_MODEL,
@@ -355,7 +294,7 @@ describe(InduceDefinitionsService, () => {
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("starts from two undefined senses of un-", async () => {
     expect.hasAssertions();

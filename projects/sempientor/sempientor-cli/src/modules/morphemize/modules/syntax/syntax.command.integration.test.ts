@@ -1,84 +1,24 @@
-import { Test } from "@nestjs/testing";
-import { CommandRunnerModule, CommandRunnerService } from "nest-commander";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  SEMPIENTOR_MODEL,
-  SempientorDeterministicModelService,
-} from "@codebase/sempientor-core";
-import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
+import { SempientorDeterministicModelService } from "@codebase/sempientor-core";
 
-import { captureStandardOutput } from "../../../../../testing/standard-output";
+import {
+  runCommand,
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorCli,
+} from "../../../../../testing/run-command";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { Type } from "@nestjs/common";
 
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
 /** The application module, imported after the environment is set. */
-let SempientorCliModule: Type<unknown>;
+let applicationModule: Type<unknown>;
 let database: DatabaseTestingModule;
-
-/** What one command run printed and what its service error handler received. */
-interface CommandResult {
-  /** What nest-commander handed its service error handler, which `main` turns into exit code 1. */
-  readonly failures: readonly Error[];
-
-  /** Everything the command wrote to standard output. */
-  readonly output: string;
-}
-
-/**
- * Runs a command through the real application module and runner, capturing its
- * output; the model, if given, replaces the one bound to OpenRouter.
- */
-async function runCommand(
-  argumentsList: readonly string[],
-  model?: SempientorDeterministicModelService,
-): Promise<CommandResult> {
-  const failures: Error[] = [];
-  const builder = Test.createTestingModule({
-    imports: [
-      CommandRunnerModule.forModule(SempientorCliModule, {
-        abortOnError: false,
-        errorHandler: (error: Error) => {
-          failures.push(error);
-        },
-        serviceErrorHandler: (error: Error) => {
-          failures.push(error);
-        },
-      }),
-    ],
-  });
-  const compiled = await (
-    model === undefined
-      ? builder
-      : builder.overrideProvider(SEMPIENTOR_MODEL).useValue(model)
-  ).compile();
-  const application = await compiled.init();
-
-  try {
-    const output = await captureStandardOutput(async () =>
-      application
-        .get(CommandRunnerService)
-        .run(["node", "sempientor-cli", ...argumentsList]),
-    );
-
-    return { failures, output };
-  } finally {
-    await application.close();
-  }
-}
 
 /** Runs `syntax` through the real application over an empty lexicon, with the deterministic model. */
 async function syntax(argumentsList: string[]): ReturnType<typeof runCommand> {
   return runCommand(
+    applicationModule,
     ["syntax", ...argumentsList],
     new SempientorDeterministicModelService(),
   );
@@ -87,16 +27,8 @@ async function syntax(argumentsList: string[]): ReturnType<typeof runCommand> {
 // The ranking of a known query is tested over the genuine fixtures in the core service's integration test.
 describe("sempientor-cli syntax", () => {
   beforeAll(async () => {
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
-    ({ SempientorCliModule } =
-      await import("../../../../sempientor-cli.module"));
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+    ({ applicationModule, database } = await startSempientorCli());
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
     await database.close();
@@ -188,7 +120,10 @@ describe("sempientor-cli syntax", () => {
     vi.stubEnv("OPENROUTER_MODEL", undefined);
 
     try {
-      const { failures, output } = await runCommand(["syntax", "kind"]);
+      const { failures, output } = await runCommand(applicationModule, [
+        "syntax",
+        "kind",
+      ]);
 
       expect(failures.map((error) => error.message)).toStrictEqual([
         expect.stringContaining(

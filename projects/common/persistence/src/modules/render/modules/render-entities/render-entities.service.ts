@@ -12,6 +12,7 @@ import { postgresDataSourceOptions } from "../../../postgresql/modules/postgresq
 import { RenderOptionsColumnsService } from "../render-options/modules/render-options-columns/render-options-columns.service";
 
 import { RenderEntitiesGeneratedService } from "./modules/render-entities-generated/render-entities-generated.service";
+import { withGeneratedEdges } from "./modules/render-entities-generated/render-entities-generated.utilities";
 import {
   classChain,
   edgeDeclarationsOf,
@@ -234,7 +235,7 @@ export class RenderEntitiesService {
   ): DataSource {
     return new DataSource(
       postgresDataSourceOptions(connection, {
-        entities: this.generated.withGeneratedEdges(entities),
+        entities: withGeneratedEdges(entities),
         migrations: [],
       }),
     );

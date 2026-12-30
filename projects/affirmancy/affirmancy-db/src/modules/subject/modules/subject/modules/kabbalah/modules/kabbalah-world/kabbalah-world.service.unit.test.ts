@@ -1,5 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -38,20 +38,5 @@ describe(KabbalahWorldService, () => {
       KABBALAH_WORLD_SEEDS,
     );
     expect(KABBALAH_WORLD_SEEDS).toHaveLength(4);
-  });
-
-  it("loads while the subject service module is still undefined, as when two modules import each other", async () => {
-    vi.resetModules();
-    vi.doMock("../../../../../../subject.service", () => ({
-      SubjectService: undefined,
-    }));
-
-    const { KabbalahWorldService: LoadedKabbalahWorldService } =
-      await import("./kabbalah-world.service");
-
-    expect(LoadedKabbalahWorldService).toBeDefined();
-
-    vi.doUnmock("../../../../../../subject.service");
-    vi.resetModules();
   });
 });

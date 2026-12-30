@@ -292,11 +292,12 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   the symbols facet, the layout's locked facets, the strips a layout has no use for
   (`useHiddenStrips`) and `SkyfieldStrips`. What a strip lacks is added there, not here.
 - **History.** Through the bar, a new layout, view, selection, filter, grouping, sort, page or range of
-  days is a history entry, and `display` is written in place. The View menu's links are built as it opens
+  days is a history entry, and `display` is written in place. A change that leaves the reader on the same
+  events (`open`, `display`, the columns, the sky's keys) also passes `resetScroll: false`, as the router
+  otherwise scrolls the page to its top. The View menu's links are built as it opens
   (`toHref`), so the bar never subscribes to the sky's keys.
 - **The Display strip** `display` names what is ticked
-  (`colors`, `compare`, `emojis`, `all-day-contracted`, `all-day-expanded`, never both
-  all-day ones), absent for colors alone and `[]` for none. Each layout offers its own
+  (`colors`, `compare`, `emojis`, `icons`), absent for colors alone and `[]` for none. Each layout offers its own
   (`OFFERED_DISPLAYS`) and keeps the rest in the link; the sky's rows write `skyfield.*`.
   Its one facet names the symbols drawn, Glyphs or Emojis, and a press switches them.
 - **Attribute glyphs.** An attribute with an astrological symbol leads with it, from
@@ -358,7 +359,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - The month is drawn by the app (`LayoutCalendarMonth`), not the vendored calendar,
   which is handed no events for it. An "All month" bar above the weekday
   header draws the groups of the events running through every day of the drawn grid, its first cell to its last; the
-  day cells do not repeat them. An All week bar above each week draws those running through its whole Sunday to Saturday, less the month's, which its day cells do not repeat either (a month-long event is in All month alone, and a week with none has no bar). The bars and cells read no events while closed: every figure is a `spanCounts` entry of the month's group reads (`toMonthSpans`: the grid and its weeks). One count read gives them all: the same groups by the `day` and the `end-day` of their events (`toCountCalls`). A day's or a span's events are those started by its first day and not ended before its last (`countSpans`). It goes out with the facet's read. "Runs through A and B" covers the first day of A to the last of B, an event ending at a midnight counting that day, as the API does. So the month bar counts the grid; a week bar the week's span less the grid's (`toSpanView`); and a day cell its `periodCounts` entry less the week bar's figure (`toCellView`), which holds the month bar's. An open group in a bar lists only the events that run through its span. While the month's counts are unread, the grid is `aria-busy` and each bar and each day cell draws three silent placeholder pills (`SkeletonPills`), and a bar with nothing in it then disappears. A day's pill (`CalendarDayName`) writes its weekday in two letters below 768 pixels, where three are cut off. The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one all-day state in `display` is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
+  day cells do not repeat them. An All week bar above each week draws those running through its whole Sunday to Saturday, less the month's, which its day cells do not repeat either (a month-long event is in All month alone, and a week with none has no bar). The bars and cells read no events while closed: every figure is a `spanCounts` entry of the month's group reads (`toMonthSpans`: the grid and its weeks). One count read gives them all: the same groups by the `day` and the `end-day` of their events (`toCountCalls`). A day's or a span's events are those started by its first day and not ended before its last (`countSpans`). It goes out with the facet's read. "Runs through A and B" covers the first day of A to the last of B, an event ending at a midnight counting that day, as the API does. So the month bar counts the grid; a week bar the week's span less the grid's (`toSpanView`); and a day cell its `periodCounts` entry less the week bar's figure (`toCellView`), which holds the month bar's. An open group in a bar lists only the events that run through its span. While the month's counts are unread, the grid is `aria-busy` and each bar and each day cell draws three silent placeholder pills (`SkeletonPills`), and a bar with nothing in it then disappears. A day's button (`CalendarDayName`) writes its weekday in two letters below 768 pixels, where three are cut off. The weeks share the height there is, each cell scrolling inside itself rather than into the next; each bar's button is the all-day row's, and each day's date is that button too, over its own cell. The week
   and day views keep the vendored time grid and replace its all-day row
   (`CalendarAllDay`) and day headings through its render props.
 - The year is drawn by the app too (`LayoutCalendarYear`): three columns by four rows of months, with
@@ -407,18 +408,11 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   own day's. The read covers groups open everywhere, in a column or in the All week row, never those open only in an hour-grid block.
   While the top facet is unread each column, and the All week row, draws three placeholder pills, and an open group's card draws one for its
   unread contents, as a month cell does.
-  The row
-  has three states, kept in the link's `display` (`all-day-contracted` Icon, one slim row of
-  icon and count pills; neither Name, pills with icon, name and count; `all-day-expanded` Card,
-  every group open as a card), which the Display strip also ticks, a reload ignores and a change of layout drops, so every layout opens in Name. The days' button names them (`Dec 13-19`,
-  `Dec 15` in the day view) and sets that state; the All week row's names the week (`W51`) and sets a state of its own, which starts as the
-  link's, follows the Display strip, and is not in the link (`useAllDayModes`). A button
-  draws the icon of the state its row is in; a click steps to the next (Icon to
-  Name to Card and back), a right click lists the three with the current one
-  checked, and its label says both; on a month or year bar, and in a week with both rows, the menu also has "Set all to" Icon, Name or Card, which sets every bar or row of the layout at once. A click or a menu pick resets every card of its bar (`usePlaceMode`), open in Card and closed in Icon and Name, whatever was opened one by one; a bar that arrives in Card, from a link or a step to another week, opens only the places with no choice of their own. In Icon a pill that is pressed opens its
-  group one facet, as in Name (`CalendarOpenGroups` with `initialOpen`), the row
-  staying Icon; pills that do not fit the column end in a "+N" button whose
-  popover lists them the same way (`useLayoutCalendarFittingCount`, `getFittingCount`). Nested
+  A closed card is a pill of its icon, name and count, or with `icons` in `display` of its icon and count alone, on every calendar
+  layout, the hour grid's blocks included (`EventGroupCalendarCard`); an open one always shows its name, and a month's cell of icons has no cap. The days' button names its days (`Dec 13-19`,
+  `Dec 15` in the day view) and the All week row's names the week (`W51`). A click on a button
+  opens every group of its row, subgroups too, or closes them all when each is open already, so one partly open opens the rest. A button holds no state: it reads the link's `open`
+  (`usePlaceOpening`), so a card opened by hand, Expand all and Collapse all move it too. Nested
   subgroup cards flow inline and wrap, an open card sized to its content and never wider than about six 14rem columns of subgroup cards (`getCardClassName`), so only the outermost list is a container a pill hides its name by; every open card, group block card and pill
   shares one outline, the foreground at 22% alpha (`getEventOutline`), so the
   starfield shows through it in light and dark, while its fill keeps its color. A group
@@ -488,9 +482,14 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   on the day before. The blocks replace the event, which the grid is never handed beside
   them, however short it is. The days between show it in the all-day row alone. The
   clipped side of a block is squared off, with no marker.
-- Only a day's number or a month's name opens the view below it: a year's month name opens its month,
-  a month's day number its week, a week's day heading its day (`onDayOpen`), keeping every other link
-  parameter; the day view's heading opens its week.
+- Every date is the row button above (`CalendarPeriodButton`) for its own groups: a month's day, a year's month
+  and a week's or day's heading (`CalendarDayHeading`), which opens its all-day column.
+- Every date's and every bar's or row's menu ends in Open day, week, month and year (`OpenLayoutOptions`), less the
+  one on screen, at its first day, or a month's first week at the month's (`onDayOpen`), keeping every other link parameter. The timeline's dates have the same menu
+  (`TimelineDateMenu`), which stays in the timeline and changes its scale; a click there does nothing, as its groups open by
+  row and not by date. The Gantt has no slot for its dates, so `useAxisDay` reads the day under the pointer from its axis.
+- The timeline's header stacks each period under the one that holds it: days under weeks under months at the week and month
+  scales, and months under quarters under halves under the year at the year's. The Gantt draws the lower two, so `TimelinePeriodRow` adds the rest to its header; the day scale has none.
 - Each load reads only the days the view shows plus a day either side
   (a week's or day's events excepted, which start or end on the days shown alone; `getLayoutDays` in `src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities.ts`), each read
   kept by what it sends. The table, List, Charts and Totals show the date rule's days,

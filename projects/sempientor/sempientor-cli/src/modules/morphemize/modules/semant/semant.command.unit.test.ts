@@ -6,9 +6,8 @@ import {
   SempientorSelectReadingsService,
   SempientorSemantService,
 } from "@codebase/sempientor-core";
+import { captureStandardOutput } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
-
-import { captureStandardOutput } from "../../../../../testing/standard-output";
 
 import { SemantCommand } from "./semant.command";
 

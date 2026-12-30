@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { InferenceService } from "@codebase/inference";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { graphState } from "../../../../../testing/graph-state";
 import { writtenFacetsSchema } from "../../../prompt/prompt.constants";
 import { PromptService } from "../../../prompt/prompt.service";
 
@@ -13,6 +14,7 @@ import type {
   AffirmationGraphState,
   AffirmationGraphUpdate,
 } from "../../affirmation-graph-node.types";
+import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 
 const moduleOptions = {
   mocks: [InferenceService],
@@ -25,10 +27,7 @@ async function assignWith(
   assignments: readonly { facetLabels: number[]; grammarLabel: number }[],
   grammarCount = 2,
 ): Promise<number[][]> {
-  const { instance, mock } = await buildTestingModule(
-    FacetAssignmentService,
-    moduleOptions,
-  );
+  const { instance, mock } = await build();
 
   mock(InferenceService).generateStructured.mockResolvedValueOnce({
     output: { assignments },
@@ -40,6 +39,11 @@ async function assignWith(
   );
 
   return numbersOf(update);
+}
+
+/** The service with a mocked model. */
+async function build(): Promise<BuiltTestingModule<FacetAssignmentService>> {
+  return buildTestingModule(FacetAssignmentService, moduleOptions);
 }
 
 /** The facets `facet 1` to `facet <count>`. */
@@ -66,13 +70,8 @@ function stateOf(
   grammarCount: number,
   facets: readonly Facet[],
 ): AffirmationGraphState {
-  return {
-    clashGroups: [],
-    distinctnessRounds: 0,
-    document: "",
-    documentAnalysis: "",
+  return graphState({
     facets,
-    grammarFacets: [],
     grammars: Array.from({ length: grammarCount }, (_, index) => ({
       emoji: "1",
       examples: [],
@@ -80,23 +79,7 @@ function stateOf(
       name: `Grammar ${index + 1}`,
       note: "note",
     })),
-    judgedAffirmations: [],
-    knownRepeats: [],
-    modelCalls: [],
-    outcomes: [],
-    query: "",
-    reviews: [],
-    rewrittenCount: 0,
-    sourceAnalysis: "",
-    sources: "",
-    storedAffirmations: [],
-    subject: { name: "Head", typeName: "Color" },
-    subjectId: "subject-1",
-    subjectType: "color",
-    threadId: "thread-1",
-    tokenUsage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
-    validationFailures: [],
-  };
+  });
 }
 
 describe(FacetAssignmentService, () => {
@@ -112,10 +95,7 @@ describe(FacetAssignmentService, () => {
   it("asks the analytical tier for facets numbered with whole numbers", async () => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(
-      FacetAssignmentService,
-      moduleOptions,
-    );
+    const { instance, mock } = await build();
 
     mock(InferenceService).generateStructured.mockResolvedValueOnce({
       output: { assignments: [] },
@@ -142,10 +122,7 @@ describe(FacetAssignmentService, () => {
   it("assignFacets turns a valid answer into grammarFacets in grammar order and records the call", async () => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(
-      FacetAssignmentService,
-      moduleOptions,
-    );
+    const { instance, mock } = await build();
 
     mock(InferenceService).generateStructured.mockResolvedValueOnce({
       output: {
@@ -247,10 +224,7 @@ describe(FacetAssignmentService, () => {
   it("assignFacets reuses the least-used facet first when the list is short", async () => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(
-      FacetAssignmentService,
-      moduleOptions,
-    );
+    const { instance, mock } = await build();
 
     mock(InferenceService).generateStructured.mockResolvedValueOnce({
       output: { assignments: [] },
@@ -268,10 +242,7 @@ describe(FacetAssignmentService, () => {
   it("assignFacets repeats the least-used facet when the grammar has every facet already", async () => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(
-      FacetAssignmentService,
-      moduleOptions,
-    );
+    const { instance, mock } = await build();
 
     mock(InferenceService).generateStructured.mockResolvedValueOnce({
       output: { assignments: [{ facetLabels: [2], grammarLabel: 1 }] },
@@ -286,10 +257,7 @@ describe(FacetAssignmentService, () => {
   it("assignFacets falls back to round-robin and records the failure when the call fails", async () => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(
-      FacetAssignmentService,
-      moduleOptions,
-    );
+    const { instance, mock } = await build();
 
     mock(InferenceService).generateStructured.mockRejectedValueOnce(
       new Error("boom"),
@@ -310,10 +278,7 @@ describe(FacetAssignmentService, () => {
   it("assignFacets gives every affirmation its own facet in the fallback when there are as many facets as affirmations", async () => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(
-      FacetAssignmentService,
-      moduleOptions,
-    );
+    const { instance, mock } = await build();
 
     mock(InferenceService).generateStructured.mockRejectedValueOnce(
       new Error("boom"),
@@ -328,10 +293,7 @@ describe(FacetAssignmentService, () => {
   it("assignFacets rethrows when the run was aborted", async () => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(
-      FacetAssignmentService,
-      moduleOptions,
-    );
+    const { instance, mock } = await build();
     const controller = new AbortController();
 
     mock(InferenceService).generateStructured.mockImplementationOnce(
@@ -350,10 +312,7 @@ describe(FacetAssignmentService, () => {
   it('throws "There are no facets to assign" in the fallback when there are no facets', async () => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(
-      FacetAssignmentService,
-      moduleOptions,
-    );
+    const { instance, mock } = await build();
 
     mock(InferenceService).generateStructured.mockRejectedValueOnce(
       new Error("boom"),
@@ -374,10 +333,7 @@ describe(FacetAssignmentService, () => {
     it("takes the least-used facet, the first listed among ties, and counts each as one more use", async () => {
       expect.hasAssertions();
 
-      const { instance } = await buildTestingModule(
-        FacetAssignmentService,
-        moduleOptions,
-      );
+      const { instance } = await build();
 
       expect(instance.reserveFacets(usage, 4)).toStrictEqual([
         "b",
@@ -391,10 +347,7 @@ describe(FacetAssignmentService, () => {
     it("never takes an excluded facet", async () => {
       expect.hasAssertions();
 
-      const { instance } = await buildTestingModule(
-        FacetAssignmentService,
-        moduleOptions,
-      );
+      const { instance } = await build();
 
       expect(instance.reserveFacets(usage, 2, ["b"])).toStrictEqual(["c", "a"]);
     });
@@ -402,10 +355,7 @@ describe(FacetAssignmentService, () => {
     it("returns nothing for a slot when every facet is excluded", async () => {
       expect.hasAssertions();
 
-      const { instance } = await buildTestingModule(
-        FacetAssignmentService,
-        moduleOptions,
-      );
+      const { instance } = await build();
 
       expect(instance.reserveFacets(usage, 1, ["a", "b", "c"])).toStrictEqual([
         undefined,

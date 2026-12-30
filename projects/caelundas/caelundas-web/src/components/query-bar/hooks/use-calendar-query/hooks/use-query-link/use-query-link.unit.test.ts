@@ -416,8 +416,7 @@ describe(useQueryLink, () => {
       ["colors", "table"],
       ["compare", "charts"],
       ["emojis", "skyfield"],
-      ["all-day-contracted", "calendar-month"],
-      ["all-day-expanded", "calendar-week"],
+      ["icons", "calendar-month"],
     ] as const)("writes %s back as it was read", (slug, layout) => {
       const previous: CalendarSearch = { display: [slug] };
       const shown = read(previous, layout).display;
@@ -437,7 +436,7 @@ describe(useQueryLink, () => {
 
     it("offers a layout only its own, keeping what another reads", () => {
       const previous: CalendarSearch = {
-        display: ["colors", "compare", "all-day-expanded"],
+        display: ["colors", "compare", "icons"],
       };
 
       expect(read(previous, "table").display).toStrictEqual(["colors"]);
@@ -445,23 +444,9 @@ describe(useQueryLink, () => {
       expect(write(previous, "skyfield", ["emojis"])).toStrictEqual([
         "colors",
         "compare",
-        "all-day-expanded",
+        "icons",
         "emojis",
       ]);
-    });
-
-    it("clears one all-day state for the other", () => {
-      const previous: CalendarSearch = {
-        display: ["colors", "all-day-contracted"],
-      };
-
-      expect(
-        write(previous, "calendar-week", [
-          "colors",
-          "all-day-contracted",
-          "all-day-expanded",
-        ]),
-      ).toStrictEqual(["colors", "all-day-expanded"]);
     });
 
     it("ticks no comparison while grouped by dates, the link keeping it", () => {

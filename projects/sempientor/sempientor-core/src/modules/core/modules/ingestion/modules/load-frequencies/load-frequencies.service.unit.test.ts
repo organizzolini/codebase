@@ -1,21 +1,18 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
-import { GraphRunsService } from "@codebase/inference";
-import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { FileImportService } from "../../../file-import/file-import.service";
 
 import { LoadFrequenciesService } from "./load-frequencies.service";
 
-const service = new LoadFrequenciesService(
-  createMock<DataSource>(),
-  createMock<GraphRunsService>(),
-);
+const service = new LoadFrequenciesService(createMock<FileImportService>());
 
 describe(LoadFrequenciesService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LoadFrequenciesService, {
-      mocks: [DataSource, GraphRunsService],
+      mocks: [FileImportService],
     });
 
     expect(instance).toBeInstanceOf(LoadFrequenciesService);
@@ -56,22 +53,6 @@ describe(LoadFrequenciesService, () => {
       ])("calls a line with %s malformed", (_reason, line) => {
         expect(service.parseFrequencyLine(line)).toStrictEqual({
           kind: "malformed",
-        });
-      });
-    });
-
-    describe("addLoadSummaries", () => {
-      it("adds the counts and keeps the first resume point", () => {
-        expect(
-          service.addLoadSummaries(
-            { linesRead: 2, malformed: 1, resumedFrom: 5, rowsWritten: 1 },
-            { linesRead: 3, malformed: 0, resumedFrom: 0, rowsWritten: 3 },
-          ),
-        ).toStrictEqual({
-          linesRead: 5,
-          malformed: 1,
-          resumedFrom: 5,
-          rowsWritten: 4,
         });
       });
     });

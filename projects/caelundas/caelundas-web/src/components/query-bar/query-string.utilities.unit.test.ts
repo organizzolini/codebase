@@ -42,17 +42,15 @@ describe("query string", () => {
   describe(readDisplay, () => {
     it("reads what the page draws", () => {
       expect(readDisplay()).toStrictEqual({
-        allDayMode: undefined,
         colors: true,
         compare: false,
+        icons: false,
         symbols: "glyphs",
       });
-      expect(
-        readDisplay(["emojis", "compare", "all-day-expanded"]),
-      ).toStrictEqual({
-        allDayMode: "expanded",
+      expect(readDisplay(["emojis", "compare", "icons"])).toStrictEqual({
         colors: false,
         compare: true,
+        icons: true,
         symbols: "emojis",
       });
     });

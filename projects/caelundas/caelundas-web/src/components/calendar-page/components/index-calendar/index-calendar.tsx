@@ -101,7 +101,6 @@ export function IndexCalendar(
           valuedAttributes={loaded.valuedAttributes}
         >
           <Layouts
-            allDayMode={derived.allDayMode}
             anchor={derived.anchor}
             className="min-h-0 flex-1"
             colors={derived.colors}
@@ -124,12 +123,12 @@ export function IndexCalendar(
             )}
             firstPosition={derived.firstPosition}
             grouping={loaded.grouping}
+            icons={derived.icons}
             // The sky draws itself, with or without the events.
             isLoading={isLoading && layout !== "skyfield"}
             lastDay={view.lastDay}
             layout={layout}
             loadedMetrics={shown.metrics}
-            onAllDayModeChange={layoutHandlers.handleAllDayModeChange}
             onColumnsChange={query.onColumnsChange}
             onDateChange={layoutHandlers.handleDateChange}
             onDayOpen={layoutHandlers.handleDayOpen}

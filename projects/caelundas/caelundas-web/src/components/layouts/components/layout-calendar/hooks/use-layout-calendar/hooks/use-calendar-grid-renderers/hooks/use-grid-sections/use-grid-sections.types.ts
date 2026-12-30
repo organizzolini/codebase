@@ -1,24 +1,27 @@
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { AllDayMode } from "../../../../../../components/calendar-all-day/calendar-all-day.types";
+import type { DayOpener } from "../../../../../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
 
 /**
- * What the all-day row and the "+N more" lists draw from.
+ * What the all-day row, headings and "+N more" lists draw from.
  */
 export interface UseGridSectionsProperties {
-  allDayMode: AllDayMode;
   events: readonly CalendarEventRecord[];
   groupColors: ReadonlyMap<string, string> | undefined;
-  onAllDayModeChange: ((mode: AllDayMode) => void) | undefined;
+  onOpenDay: DayOpener | undefined;
   timeZone: string;
 }
 
 /**
- * The functions drawing the all-day row and "+N more" lists.
+ * The functions drawing the all-day row, headings and "+N more" lists.
  */
 export interface UseGridSectionsResult {
   renderAllDaySection: (section: { days: Date[] }) => ReactNode;
+  /**
+   * A week's or day's heading; nothing for any other, which the calendar draws itself.
+   */
+  renderDayHeader: (heading: { day: Date; view: string }) => ReactNode;
   renderMoreContent: (properties: { day: Date }) => ReactNode;
 }

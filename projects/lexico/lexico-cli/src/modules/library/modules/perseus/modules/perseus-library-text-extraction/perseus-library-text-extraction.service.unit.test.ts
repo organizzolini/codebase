@@ -1,5 +1,5 @@
 import * as cheerio from "cheerio";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -8,398 +8,114 @@ import { LibraryService } from "../../../../library.service";
 import { PerseusLibraryTextExtractionService } from "./perseus-library-text-extraction.service";
 
 import type { TeiText } from "../../../tei-sources/tei-sources.types";
-import type { AnyNode } from "domhandler";
 
 describe(PerseusLibraryTextExtractionService, () => {
+  let service: PerseusLibraryTextExtractionService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(
+      PerseusLibraryTextExtractionService,
+      { providers: [LibraryService] },
+    ));
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       PerseusLibraryTextExtractionService,
-      {
-        mocks: [LibraryService],
-      },
+      { mocks: [LibraryService] },
     );
 
     expect(instance).toBeInstanceOf(PerseusLibraryTextExtractionService);
   });
 
-  const perseusLibraryTextExtractionProvider =
-    new PerseusLibraryTextExtractionService(new LibraryService());
-
-  it("should skip text parts for known excluded keywords", () => {
-    const shouldSkipTextPart = (
-      perseusLibraryTextExtractionProvider as unknown as {
-        shouldSkipTextPart: (subtype: string, n: string) => boolean;
-      }
-    ).shouldSkipTextPart.bind(perseusLibraryTextExtractionProvider);
-
-    expect(shouldSkipTextPart("front", "1")).toBe(true);
-    expect(shouldSkipTextPart("section", "index")).toBe(true);
-    expect(shouldSkipTextPart("book", "1")).toBe(false);
-  });
-
-  it("should build descriptor for supported child text parts", () => {
-    const page = cheerio.load(
-      `<div type="textpart" subtype="book" n="1"></div>`,
-    );
-    const child = page("div").first();
-
-    const getTextPartDescriptor = (
-      perseusLibraryTextExtractionProvider as unknown as {
-        getTextPartDescriptor: (childElement: cheerio.Cheerio<AnyNode>) =>
-          | undefined
-          | {
-              element: cheerio.Cheerio<AnyNode>;
-              partName: string;
-              partTitle: string;
-            };
-      }
-    ).getTextPartDescriptor.bind(perseusLibraryTextExtractionProvider);
-
-    const descriptor = getTextPartDescriptor(child);
-
-    expect(descriptor).toStrictEqual(
-      expect.objectContaining({
-        partName: "book-1",
-        partTitle: "Book 1",
-      }),
-    );
-  });
-
-  it("should build descriptor with default subtype when attributes are missing", () => {
-    const page = cheerio.load(`<div type="textpart"></div>`);
-    const child = page("div").first();
-
-    const descriptor = (
-      perseusLibraryTextExtractionProvider as unknown as {
-        getTextPartDescriptor: (childElement: cheerio.Cheerio<AnyNode>) =>
-          | undefined
-          | {
-              element: cheerio.Cheerio<AnyNode>;
-              partName: string;
-              partTitle: string;
-            };
-      }
-    ).getTextPartDescriptor(child);
-
-    expect(descriptor).toStrictEqual(
-      expect.objectContaining({
-        partName: "section",
-        partTitle: "Section",
-      }),
-    );
-  });
-
-  it("should return undefined descriptor for skipped child text parts", () => {
-    const page = cheerio.load(
-      `<div type="textpart" subtype="front" n="1"></div>`,
-    );
-    const child = page("div").first();
-
-    const descriptor = (
-      perseusLibraryTextExtractionProvider as unknown as {
-        getTextPartDescriptor: (childElement: cheerio.Cheerio<AnyNode>) =>
-          | undefined
-          | {
-              element: cheerio.Cheerio<AnyNode>;
-              partName: string;
-              partTitle: string;
-            };
-      }
-    ).getTextPartDescriptor(child);
-
-    expect(descriptor).toBeUndefined();
-  });
-
-  it("should collect and normalize paragraphs from p and l elements", () => {
-    const page = cheerio.load(`
-      <div>
-        <p n="1">arma <note>ignored</note> virumque</p>
-        <l>cano</l>
-      </div>
-    `);
-
-    const collectParagraphsFromElements = (
-      perseusLibraryTextExtractionProvider as unknown as {
-        collectParagraphsFromElements: (
-          elements: cheerio.Cheerio<AnyNode>,
-          page: cheerio.CheerioAPI,
-        ) => string[];
-      }
-    ).collectParagraphsFromElements.bind(perseusLibraryTextExtractionProvider);
-
-    const paragraphs = collectParagraphsFromElements(page("p, l"), page);
-
-    expect(paragraphs).toStrictEqual(["**1** arma virumque", "cano"]);
-  });
-
-  it("should skip empty paragraphs after cleanup", () => {
-    const page = cheerio.load(`
-      <div>
-        <p><note>ignored</note></p>
-        <p>arma virumque</p>
-      </div>
-    `);
-
-    const collectParagraphsFromElements = (
-      perseusLibraryTextExtractionProvider as unknown as {
-        collectParagraphsFromElements: (
-          elements: cheerio.Cheerio<AnyNode>,
-          page: cheerio.CheerioAPI,
-        ) => string[];
-      }
-    ).collectParagraphsFromElements.bind(perseusLibraryTextExtractionProvider);
-
-    const paragraphs = collectParagraphsFromElements(page("p"), page);
-
-    expect(paragraphs).toStrictEqual(["arma virumque"]);
-  });
-
-  it("should process leaf text part and push markdown file", () => {
-    const page = cheerio.load(`<div><p n="2">litora multum</p></div>`);
-
+  /** The texts of a work called Aeneid. */
+  const extract = (html: string, currentPath = ["aeneid"]): TeiText[] => {
+    const $ = cheerio.load(html);
     const texts: TeiText[] = [];
-
-    (
-      perseusLibraryTextExtractionProvider as unknown as {
-        processLeafTextPart: (args: {
-          $: cheerio.CheerioAPI;
-          $element: cheerio.Cheerio<AnyNode>;
-          currentPath: string[];
-          currentTitle: string;
-          rawTitle: string;
-          texts: TeiText[];
-        }) => void;
-      }
-    ).processLeafTextPart({
-      $: page,
-      $element: page("div").first(),
-      currentPath: ["aeneid", "book-1"],
+    service.extractTextNodes({
+      $,
+      $element: $("body"),
+      currentPath,
       currentTitle: "Book 1",
       rawTitle: "Aeneid",
       texts,
     });
+    return texts;
+  };
 
-    expect(texts).toStrictEqual([
-      {
-        content: "**2** litora multum",
-        path: "aeneid/book-1",
-        title: "Book 1",
-      },
+  /** A part of a work, holding one numbered paragraph. */
+  const part = (attributes: string): string =>
+    `<div type="textpart" ${attributes}><p n="1">arma virumque</p></div>`;
+
+  const index = {
+    content: "**0** proemium",
+    path: "aeneid/index",
+    title: "Aeneid",
+  };
+  const book = {
+    content: "**1** arma virumque",
+    path: "aeneid/book-1",
+    title: "Book 1",
+  };
+
+  it.each<[string, string, string[]]>([
+    [
+      "p and l elements, without their notes",
+      '<p n="1">arma <note>ignored</note> virumque</p><l>cano</l>',
+      ["**1** arma virumque", "cano"],
+    ],
+    [
+      "paragraphs, dropping an empty one",
+      "<p><note>ignored</note></p><p>arma virumque</p>",
+      ["arma virumque"],
+    ],
+    ["text outside paragraphs", "line  10 <note>ignored</note>", ["line 10"]],
+  ])("reads %s", (_kind, html, paragraphs) => {
+    expect(extract(html)).toStrictEqual([
+      { content: paragraphs.join("\n\n"), path: "aeneid", title: "Aeneid" },
     ]);
   });
 
-  it("should process leaf text fallback when no p or l nodes exist", () => {
-    const page = cheerio.load(`<div>line 10</div>`);
+  it.each([
+    ["only numbers", "<p>12345</p>"],
+    ["nothing", ""],
+    ["only a note", "<note>ignored</note>"],
+    ["only a skipped part", part('subtype="front" n="1"')],
+    ["only a part numbered as an index", part('n="index"')],
+  ])("writes no text for %s", (_kind, html) => {
+    expect(extract(html)).toStrictEqual([]);
+  });
 
-    const texts: TeiText[] = [];
+  it.each([
+    ["a part", part('subtype="book" n="1"'), [book]],
+    [
+      "a part without a kind or number",
+      part(""),
+      [{ ...book, path: "aeneid/section", title: "Section" }],
+    ],
+    [
+      "a part and the paragraph beside it",
+      `${part('subtype="book" n="1"')}<p n="0">proemium</p>`,
+      [book, index],
+    ],
+    [
+      "a part, but not a number beside it",
+      `${part('subtype="book" n="1"')}<p>12345</p>`,
+      [book],
+    ],
+  ])("splits off %s", (_kind, html, expected) => {
+    expect(extract(html)).toStrictEqual(expected);
+  });
 
-    (
-      perseusLibraryTextExtractionProvider as unknown as {
-        processLeafTextPart: (args: {
-          $: cheerio.CheerioAPI;
-          $element: cheerio.Cheerio<AnyNode>;
-          currentPath: string[];
-          currentTitle: string;
-          rawTitle: string;
-          texts: TeiText[];
-        }) => void;
-      }
-    ).processLeafTextPart({
-      $: page,
-      $element: page("div").first(),
-      currentPath: ["aeneid", "book-2"],
-      currentTitle: "Book 2",
-      rawTitle: "Aeneid",
-      texts,
-    });
+  it("titles a nested index and leaf after their own part", () => {
+    const path = ["aeneid", "book-1"];
 
-    expect(texts).toStrictEqual([
-      {
-        content: "line 10",
-        path: "aeneid/book-2",
-        title: "Book 2",
-      },
+    expect(
+      extract(`${part('n="2"')}<p n="0">proemium</p>`, path),
+    ).toStrictEqual([
+      { ...book, path: "aeneid/book-1/section-2", title: "Section 2" },
+      { ...index, path: "aeneid/book-1/index", title: "Book 1" },
     ]);
-  });
-
-  it("should process children and include direct paragraph index file", () => {
-    const page = cheerio.load(`
-      <div>
-        <div type="textpart" subtype="book" n="1">
-          <p n="1">arma virumque</p>
-        </div>
-        <p n="0">proemium</p>
-      </div>
-    `);
-
-    const texts: TeiText[] = [];
-
-    perseusLibraryTextExtractionProvider.extractTextNodes({
-      $: page,
-      $element: page("div").first(),
-      currentPath: ["aeneid"],
-      currentTitle: "Aeneid",
-      rawTitle: "Aeneid",
-      texts,
-    });
-
-    expect(texts.some((file) => file.path === "aeneid/book-1")).toBe(true);
-    expect(texts.some((file) => file.path === "aeneid/index")).toBe(true);
-  });
-
-  it("should use current title for nested index files", () => {
-    const page = cheerio.load(`
-      <div>
-        <div type="textpart" subtype="book" n="1">
-          <p n="1">arma virumque</p>
-        </div>
-        <p n="0">proemium</p>
-      </div>
-    `);
-
-    const texts: TeiText[] = [];
-
-    (
-      perseusLibraryTextExtractionProvider as unknown as {
-        processTextPartChildren: (args: {
-          $: cheerio.CheerioAPI;
-          $element: cheerio.Cheerio<AnyNode>;
-          children: cheerio.Cheerio<AnyNode>;
-          currentPath: string[];
-          currentTitle: string;
-          rawTitle: string;
-          texts: TeiText[];
-        }) => void;
-      }
-    ).processTextPartChildren({
-      $: page,
-      $element: page("div").first(),
-      children: page("div").first().children("div[type='textpart']"),
-      currentPath: ["aeneid", "book-0"],
-      currentTitle: "Book 0",
-      rawTitle: "Aeneid",
-      texts,
-    });
-
-    expect(texts).toStrictEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          path: "aeneid/book-0/index",
-          title: "Book 0",
-        }),
-      ]),
-    );
-  });
-
-  it("should skip child extraction when descriptor is undefined", () => {
-    const page = cheerio.load(`
-      <div>
-        <div type="textpart" subtype="front" n="1"><p>ignored</p></div>
-      </div>
-    `);
-
-    const extractTextNodesSpy = vi.spyOn(
-      perseusLibraryTextExtractionProvider as unknown as {
-        extractTextNodes: (args: {
-          $: cheerio.CheerioAPI;
-          $element: cheerio.Cheerio<AnyNode>;
-          currentPath: string[];
-          currentTitle: string;
-          rawTitle: string;
-          texts: TeiText[];
-        }) => void;
-      },
-      "extractTextNodes",
-    );
-
-    (
-      perseusLibraryTextExtractionProvider as unknown as {
-        extractChildTextParts: (args: {
-          $: cheerio.CheerioAPI;
-          children: cheerio.Cheerio<AnyNode>;
-          currentPath: string[];
-          rawTitle: string;
-          texts: TeiText[];
-        }) => void;
-      }
-    ).extractChildTextParts({
-      $: page,
-      children: page("div").first().children("div[type='textpart']"),
-      currentPath: ["aeneid"],
-      rawTitle: "Aeneid",
-      texts: [],
-    });
-
-    expect(extractTextNodesSpy).not.toHaveBeenCalled();
-  });
-
-  it("should use raw title when current path has one segment", () => {
-    const page = cheerio.load(`<div><p n="2">litora multum</p></div>`);
-    const texts: TeiText[] = [];
-
-    (
-      perseusLibraryTextExtractionProvider as unknown as {
-        processLeafTextPart: (args: {
-          $: cheerio.CheerioAPI;
-          $element: cheerio.Cheerio<AnyNode>;
-          currentPath: string[];
-          currentTitle: string;
-          rawTitle: string;
-          texts: TeiText[];
-        }) => void;
-      }
-    ).processLeafTextPart({
-      $: page,
-      $element: page("div").first(),
-      currentPath: ["aeneid"],
-      currentTitle: "Book 1",
-      rawTitle: "Aeneid",
-      texts,
-    });
-
-    expect(texts).toStrictEqual(
-      expect.arrayContaining([expect.objectContaining({ title: "Aeneid" })]),
-    );
-  });
-
-  it("should process child text parts but skip index file for invalid direct paragraphs", () => {
-    const page = cheerio.load(`
-      <div>
-        <div type="textpart" subtype="book" n="1">
-          <p n="1">arma virumque</p>
-        </div>
-        <p>12345</p>
-      </div>
-    `);
-
-    const texts: TeiText[] = [];
-
-    perseusLibraryTextExtractionProvider.extractTextNodes({
-      $: page,
-      $element: page("div").first(),
-      currentPath: ["aeneid"],
-      currentTitle: "Aeneid",
-      rawTitle: "Aeneid",
-      texts,
-    });
-
-    expect(texts.some((file) => file.path === "aeneid/book-1")).toBe(true);
-    expect(texts.some((file) => file.path === "aeneid/index")).toBe(false);
-  });
-
-  it("should skip writing leaf files with invalid textual content", () => {
-    const page = cheerio.load(`<div><p>12345</p></div>`);
-    const texts: TeiText[] = [];
-
-    perseusLibraryTextExtractionProvider.extractTextNodes({
-      $: page,
-      $element: page("div").first(),
-      currentPath: ["numbers-only"],
-      currentTitle: "Numbers",
-      rawTitle: "Numbers",
-      texts,
-    });
-
-    expect(texts).toHaveLength(0);
+    expect(extract('<p n="1">arma virumque</p>', path)).toStrictEqual([book]);
   });
 });

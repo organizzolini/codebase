@@ -1,4 +1,5 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
+import _ from "lodash";
 
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
 import {
@@ -32,7 +33,7 @@ import type { Moment } from "moment-timezone";
 export class AspectsUtilitiesService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly mathService: MathService) {}
+  constructor(@Inject(MathService) private readonly mathService: MathService) {}
 
   // 🔐 Private Fields
 
@@ -294,18 +295,14 @@ export class AspectsUtilitiesService {
     } = args;
     const previousMinute = minute.clone().subtract(1, "minute");
     const nextMinute = minute.clone().add(1, "minute");
-    const windowByBody = new Map(
-      bodies.map((body) => [
-        body,
-        getLongitudesWindow({ body, minute, nextMinute, previousMinute }),
-      ]),
+    const getWindow = _.memoize((body: Body) =>
+      getLongitudesWindow({ body, minute, nextMinute, previousMinute }),
     );
     return AspectsUtilitiesService.scanUniqueBodyPairs({
       bodies,
       getValue: ({ body1, body2 }): AspectBodies | null => {
-        const window1 = windowByBody.get(body1);
-        const window2 = windowByBody.get(body2);
-        if (!window1 || !window2) return null;
+        const window1 = getWindow(body1);
+        const window2 = getWindow(body2);
         const aspect = aspectsToCheck.find((candidate) =>
           ACTIVE_LONGITUDES_INSTANTS.every((instant) =>
             this.isAspect({

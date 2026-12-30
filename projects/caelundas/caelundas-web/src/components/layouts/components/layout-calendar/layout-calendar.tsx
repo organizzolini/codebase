@@ -41,6 +41,7 @@ export function LayoutCalendar(
     colorOf,
     groupColors,
     grouping = NO_GROUPING,
+    icons = false,
     layout,
     tree,
     valuedAttributes = NO_VALUED_ATTRIBUTES,
@@ -61,6 +62,7 @@ export function LayoutCalendar(
     groupColors,
     grouping,
     groups: facets.groups,
+    icons,
     spans: tree?.query.extras?.spans,
     valuedAttributes,
   });

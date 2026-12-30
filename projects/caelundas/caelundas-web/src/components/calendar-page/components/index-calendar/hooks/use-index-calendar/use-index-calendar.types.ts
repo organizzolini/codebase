@@ -8,7 +8,6 @@ import type {
   SortWrite,
   ValuedAttribute,
 } from "../../../../../calendar-frame/events-api.types";
-import type { AllDayMode } from "../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { UseCalendarQueryResult } from "../../../../../query-bar/hooks/use-calendar-query/use-calendar-query.types";
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { CalendarSearch } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
@@ -34,7 +33,6 @@ export interface UseIndexCalendarOptions {
  * Derived display state and sort handlers for `IndexCalendar`.
  */
 export interface UseIndexCalendarResult {
-  allDayMode: AllDayMode | undefined;
   anchor: Date;
   colors: boolean;
   compare: boolean;
@@ -45,6 +43,7 @@ export interface UseIndexCalendarResult {
   handleFilterClear: () => void;
   handleGroupingChange: GroupingWrite;
   handleSortChange: SortWrite;
+  icons: boolean;
   sort: readonly SortingFacetInput[] | undefined;
   symbols: CalendarSymbols;
 }

@@ -33,8 +33,7 @@ import type {
   LayoutName,
   TimelineScale,
 } from "../query-bar/hooks/use-layout-parameters/layout-names.types";
-import type { AllDayMode } from "./components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
-import type { DayOpener } from "./components/layout-calendar/components/time-label/time-label.types";
+import type { DayOpener } from "./components/layout-calendar/layout-calendar.types";
 import type { LoadedMetrics } from "./components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type {
   DateRangeValue,
@@ -49,10 +48,6 @@ import type { ReactNode } from "react";
  * The events, opening day, and display zone.
  */
 export interface LayoutsProperties {
-  /**
-   * How much of the week and day's all-day row shows; the groups when absent.
-   */
-  allDayMode?: AllDayMode | undefined;
   anchor: Date;
   className?: string;
   /**
@@ -89,6 +84,10 @@ export interface LayoutsProperties {
    */
   grouping: FacetsGrouping;
   /**
+   * Whether the calendar shows closed cards as icons; as names when absent.
+   */
+  icons?: boolean;
+  /**
    * Draws the layout's skeleton in its place; the skyfield has none.
    */
   isLoading?: boolean;
@@ -105,10 +104,6 @@ export interface LayoutsProperties {
    */
   loadedMetrics: LoadedMetrics | null;
   /**
-   * Called with the all-day row's new state.
-   */
-  onAllDayModeChange?: ((mode: AllDayMode) => void) | undefined;
-  /**
    * Called with the table's new columns.
    */
   onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
@@ -117,7 +112,7 @@ export interface LayoutsProperties {
    */
   onDateChange: (date: Date) => void;
   /**
-   * Called when a month's day or a week's day heading opens the layout below it.
+   * Called when a button's menu opens its day in another layout.
    */
   onDayOpen?: DayOpener | undefined;
   /**
@@ -246,6 +241,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             layout={layout}
             layoutClassName={layoutClassName}
             onColumnsChange={properties.onColumnsChange}
+            onOpenDay={properties.onDayOpen}
             onSortChange={properties.onSortChange}
             scale={scale}
             tree={tree}
@@ -265,11 +261,10 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
           <LayoutCalendar
             {...listed}
             {...groups}
-            allDayMode={properties.allDayMode}
             compact={compact}
             events={events}
+            icons={properties.icons}
             layout={layout}
-            onAllDayModeChange={properties.onAllDayModeChange}
             onOpenDay={properties.onDayOpen}
             tree={tree}
           />

@@ -25,6 +25,8 @@ export interface CalendarGroupsHarnessProperties {
   /** The facets the groups are read by. */
   grouping?: FacetsGrouping;
   groups: null | readonly LoadedGroup[];
+  /** Whether closed cards show as icons. */
+  icons?: boolean;
   /** The ids open to begin with. */
   open?: readonly string[];
   /** The spans the groups count the events running through. */
@@ -54,6 +56,7 @@ export function CalendarGroupsHarness(
     fields = NO_FIELDS,
     grouping = NO_GROUPING,
     groups,
+    icons = false,
     open = [],
     spans,
   } = properties;
@@ -61,12 +64,10 @@ export function CalendarGroupsHarness(
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(
     () => new Set(open),
   );
-  // Stable, as the layout's is, or what opens a bar's places on a change would open them again.
+  // Stable, as the layout's is.
   const changePlaces = useCallback(
-    (places: readonly string[], isOpen: boolean, isFilling?: boolean) => {
-      setExpanded((previous) =>
-        setPlaces(previous, places, { isFilling, isOpen }),
-      );
+    (places: readonly string[], isOpen: boolean) => {
+      setExpanded((previous) => setPlaces(previous, places, isOpen));
     },
     [setPlaces],
   );
@@ -79,6 +80,7 @@ export function CalendarGroupsHarness(
       groupColors: undefined,
       grouping,
       groups,
+      icons,
       setPlaces: changePlaces,
       spans,
       toggle: (place: string, id: string) => {
@@ -87,7 +89,7 @@ export function CalendarGroupsHarness(
         );
       },
     }),
-    [expanded, fields, grouping, groups, changePlaces, setOpenAt, spans],
+    [expanded, fields, grouping, groups, icons, changePlaces, setOpenAt, spans],
   );
 
   return (

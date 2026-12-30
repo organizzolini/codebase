@@ -75,7 +75,9 @@ section: its parent renders `tr` and `td`, and the component draws what is
 inside the cell. A folder holding only constants, types, or utilities matches no
 template, so put those files in the hook or component that owns them. Folder breadth is gated by codometer: no folder
 holds more than eight entries, unless the project declares its own higher
-number, which may only descend.
+number, which may only descend. It gates depth too, at 12 folders, so count the
+new path before planning to nest a component that has children of its own. When
+it does not fit, leave the component beside its user.
 
 The workspace's size and complexity limits — `max-lines`, `max-lines-per-function`,
 `max-statements`, `max-depth`, `max-nested-callbacks`, three parameters, and a
@@ -280,6 +282,18 @@ import { cn } from "@codebase/presentation";
     className,
   )}
 >
+```
+
+### Negative Margins
+
+Take a negative margin that cancels a container's padding from the container's own variable, with a fallback of zero, so the component also fits where that container is absent:
+
+```typescript
+// ✅ CORRECT: Edge to edge in a card, flush anywhere else
+<Frame className="-mx-(--card-spacing,0px)">
+
+// ❌ AVOID: Overflows, and scrolls sideways, outside a card
+<Frame className="-mx-3">
 ```
 
 ## TanStack Start Routes

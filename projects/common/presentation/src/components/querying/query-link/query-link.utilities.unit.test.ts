@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { writeQuery } from "../query-bar/query-bar.fixtures";
 import { hasScoredRule } from "../query-bar/query-bar.utilities";
 
 import { fitOpen, readQuery, toFacetPage } from "./query-link.utilities";
@@ -10,21 +11,6 @@ import type { QueryReadOptions } from "./query-link.types";
 const OPTIONS: QueryReadOptions = { layout: "grid", layouts: ["grid", "rows"] };
 
 const NOTHING_OPEN: QueryState = { display: [], layout: "grid" };
-
-/** A query as a router writes it into a link, one parameter per part. */
-function writeQuery(query: Partial<QueryState>): Record<string, unknown> {
-  const written = new URLSearchParams();
-
-  for (const [key, part] of Object.entries<unknown>(query)) {
-    written.set(key, JSON.stringify(part));
-  }
-
-  return Object.fromEntries(
-    [...new URLSearchParams(written.toString())].map(
-      ([key, text]): [string, unknown] => [key, JSON.parse(text)],
-    ),
-  );
-}
 
 describe("query-link utilities", () => {
   describe(toFacetPage, () => {

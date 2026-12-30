@@ -73,7 +73,7 @@ describe(useOpenPlaces, () => {
 
   describe(setPlaces, () => {
     it("opens every group of the places alone, one closing on its own after", () => {
-      const open = setPlaces(new Set(), [DAY], { isOpen: true });
+      const open = setPlaces(new Set(), [DAY], true);
 
       expect(isOpenAt(open, DAY, SATURN)).toBe(true);
       expect(isOpenAt(open, OTHER_DAY, SATURN)).toBe(false);
@@ -84,24 +84,13 @@ describe(useOpenPlaces, () => {
       const open = setPlaces(
         new Set([`${DAY}${SATURN}`, `${OTHER_DAY}${SATURN}`, ARIES]),
         [DAY],
-        {
-          isOpen: false,
-        },
+        false,
       );
 
       expect(isOpenAt(open, DAY, ARIES)).toBe(false);
       expect(isOpenAt(open, DAY, SATURN)).toBe(false);
       expect(isOpenAt(open, OTHER_DAY, ARIES)).toBe(true);
       expect(isOpenAt(open, OTHER_DAY, SATURN)).toBe(true);
-    });
-
-    it("fills only the places with no choice of their own", () => {
-      const open = setPlaces(new Set([`!${DAY}${ARIES}`]), [OTHER_DAY, DAY], {
-        isFilling: true,
-        isOpen: true,
-      });
-
-      expect([...open]).toStrictEqual([`!${DAY}${ARIES}`, `${OTHER_DAY}/*`]);
     });
   });
 

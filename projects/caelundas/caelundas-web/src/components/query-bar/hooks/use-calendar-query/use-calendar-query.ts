@@ -75,10 +75,14 @@ export function useCalendarQuery(
 
   // 💪 Handlers
   // A new view, selection, filter, grouping or sort is a history entry; a look
-  // is not.
+  // is not, and keeps the page where it is scrolled.
   const onChange: UseCalendarQueryResult["onChange"] = (next, edit) => {
+    const isLook =
+      JSON.stringify(toEntry(next)) === JSON.stringify(toEntry(value));
+
     void navigate({
-      replace: JSON.stringify(toEntry(next)) === JSON.stringify(toEntry(value)),
+      replace: isLook,
+      resetScroll: !isLook,
       search: (previous) =>
         toQueryString(next, {
           ...edit,
@@ -116,6 +120,7 @@ export function useCalendarQuery(
   ) => {
     void navigate({
       replace: false,
+      resetScroll: false,
       search: (previous) => toColumnsSearch(previous, columns, metricCatalog),
     });
   };

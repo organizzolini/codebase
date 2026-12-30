@@ -12,6 +12,7 @@ import {
   FULL_QUERY,
   REQUIRED_CATALOG,
   ROWS,
+  writeQuery,
 } from "../../../query-bar/query-bar.fixtures";
 import { toQueryInput } from "../../../query-bar/query-bar.utilities";
 import { readQuery } from "../../query-link.utilities";
@@ -69,21 +70,6 @@ function toSample(slug: string, facts: Partial<Attribute> = {}): Attribute {
     slug,
     ...facts,
   };
-}
-
-/** A query as a router writes it into a link, one parameter per part. */
-function writeQuery(query: Partial<QueryState>): Record<string, unknown> {
-  const written = new URLSearchParams();
-
-  for (const [key, part] of Object.entries<unknown>(query)) {
-    written.set(key, JSON.stringify(part));
-  }
-
-  return Object.fromEntries(
-    [...new URLSearchParams(written.toString())].map(
-      ([key, text]): [string, unknown] => [key, JSON.parse(text)],
-    ),
-  );
 }
 
 describe("query-link utilities", () => {

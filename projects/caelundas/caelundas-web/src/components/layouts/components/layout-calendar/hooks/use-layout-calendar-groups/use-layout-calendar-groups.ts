@@ -23,6 +23,7 @@ export function useLayoutCalendarGroups(
     failed,
     groupColors,
     grouping,
+    icons,
     spans,
     valuedAttributes,
   } = properties;
@@ -35,8 +36,8 @@ export function useLayoutCalendarGroups(
     [valuedAttributes],
   );
   const setPlaces = useCallback(
-    (places: readonly string[], isOpen: boolean, isFilling = false): void => {
-      dispatch({ isFilling, isOpen, places, type: "place" });
+    (places: readonly string[], isOpen: boolean): void => {
+      dispatch({ isOpen, places, type: "place" });
     },
     [dispatch],
   );
@@ -55,6 +56,7 @@ export function useLayoutCalendarGroups(
       groupColors,
       grouping,
       groups,
+      icons,
       setPlaces,
       spans,
       toggle,
@@ -67,6 +69,7 @@ export function useLayoutCalendarGroups(
       groupColors,
       grouping,
       groups,
+      icons,
       setPlaces,
       spans,
       toggle,

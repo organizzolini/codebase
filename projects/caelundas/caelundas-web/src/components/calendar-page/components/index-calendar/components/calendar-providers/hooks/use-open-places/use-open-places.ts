@@ -116,30 +116,23 @@ function setOpenAt(
 }
 
 /**
- * The open ids once whole places open or close, which drops their groups' own choices; only places with none when filling.
+ * The open ids once whole places open or close, which drops their groups' own choices.
  */
 function setPlaces(
   open: ReadonlySet<string>,
   places: readonly string[],
-  options: Readonly<{ isFilling?: boolean | undefined; isOpen: boolean }>,
+  isOpen: boolean,
 ): Set<string> {
-  const chosen = new Set<string>();
   const next = new Set<string>();
 
   for (const id of open) {
-    const place = id.replace(OPEN_ENTRY, "$2");
-
-    chosen.add(place);
-
-    if (options.isFilling === true || !places.includes(place)) {
+    if (!places.includes(id.replace(OPEN_ENTRY, "$2"))) {
       next.add(id);
     }
   }
 
   for (const place of places) {
-    if (options.isFilling !== true || !chosen.has(place)) {
-      next.add(`${options.isOpen ? "" : CLOSED_PREFIX}${place}${EVERY_GROUP}`);
-    }
+    next.add(`${isOpen ? "" : CLOSED_PREFIX}${place}${EVERY_GROUP}`);
   }
 
   return next;

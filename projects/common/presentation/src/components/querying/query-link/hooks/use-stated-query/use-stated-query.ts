@@ -101,24 +101,13 @@ function toStatedSelecting(
 
 /** The display options with a layout's ticks in place of those it shows. */
 function toTickedDisplay<TSlug extends string>({
-  exclusive,
   linked,
   shown,
   ticked,
 }: Readonly<{
-  exclusive: ReadonlySet<string>;
   linked: readonly TSlug[];
   shown: readonly TSlug[];
   ticked: readonly TSlug[];
 }>): TSlug[] {
-  const isNewlyTicked = ticked.some(
-    (slug) => exclusive.has(slug) && !shown.includes(slug),
-  );
-  const isCleared = (slug: TSlug): boolean =>
-    isNewlyTicked && exclusive.has(slug);
-
-  return [
-    ...linked.filter((slug) => !shown.includes(slug) && !isCleared(slug)),
-    ...ticked.filter((slug) => !(isCleared(slug) && shown.includes(slug))),
-  ];
+  return [...linked.filter((slug) => !shown.includes(slug)), ...ticked];
 }

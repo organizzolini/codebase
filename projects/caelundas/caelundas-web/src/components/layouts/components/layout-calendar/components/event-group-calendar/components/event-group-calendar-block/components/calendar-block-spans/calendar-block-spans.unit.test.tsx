@@ -70,6 +70,7 @@ describe(CalendarBlockSpans, () => {
           groupColors: undefined,
           grouping: { facets: [] },
           groups: null,
+          icons: false,
           setPlaces: () => {},
           spans: undefined,
           toggle,

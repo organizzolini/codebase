@@ -19,15 +19,14 @@ import { SUBJECT_ENTITIES } from "../src/modules/subject/subject.constants";
 
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  SCHEMA_NAME,
+  seedServices,
   startAffirmancyDatabase,
 } from "./affirmancy-database.fixture";
 import { toTitleCase } from "./title-case";
 
 import type { SubjectType } from "../src/modules/subject/modules/subject/subject-type.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { EntityManager } from "typeorm";
-
-const SCHEMA_NAME = "affirmancy";
 
 let database: DatabaseTestingModule;
 
@@ -44,23 +43,21 @@ async function countSubjects(): Promise<number> {
 
 /** Seeds every module in the documented order, in one transaction, as the seed command does. */
 async function seedEveryModule(): Promise<void> {
-  await database.dataSource.transaction(
-    async (entityManager: EntityManager) => {
-      await database.module.get(KabbalahWorldService).seed(entityManager);
-      await database.module.get(ElementService).seed(entityManager);
-      await database.module.get(AstrologyService).seed(entityManager);
-      await database.module.get(SolfeggioService).seed(entityManager);
-      await database.module.get(ChakraService).seed(entityManager);
-      await database.module.get(KabbalahService).seed(entityManager);
-      await database.module.get(RuneService).seed(entityManager);
-      await database.module.get(CardService).seed(entityManager);
-      await database.module.get(BodyService).seed(entityManager);
-      await database.module.get(HandService).seed(entityManager);
-      await database.module.get(ChristianityService).seed(entityManager);
-      await database.module.get(MusicService).seed(entityManager);
-      await database.module.get(GrammarService).seed(entityManager);
-    },
-  );
+  await seedServices(database, [
+    KabbalahWorldService,
+    ElementService,
+    AstrologyService,
+    SolfeggioService,
+    ChakraService,
+    KabbalahService,
+    RuneService,
+    CardService,
+    BodyService,
+    HandService,
+    ChristianityService,
+    MusicService,
+    GrammarService,
+  ]);
 }
 
 /** Subjects whose stated slug differs from their name's slug. */
@@ -251,6 +248,14 @@ describe("seeding every module", () => {
   afterAll(async (): Promise<void> => {
     await database.close();
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
+
+  it("builds the schema from the migrations alone, leaving nothing for the entities to change", async () => {
+    const pending = await database.dataSource.driver
+      .createSchemaBuilder()
+      .log();
+
+    expect(pending.upQueries.map(({ query }) => query)).toStrictEqual([]);
+  });
 
   it("fails naming the sign when the body regions are seeded before astrology, leaving nothing behind", async () => {
     await expect(

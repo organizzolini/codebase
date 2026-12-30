@@ -9,11 +9,8 @@ import { MONTH_CLASS_NAME } from "../layout-calendar-frame/components/layout-cal
 import { toGridSpan, toWeekSpan } from "./calendar-month-grid.utilities";
 import { CalendarMonthCell } from "./components/calendar-month-cell/calendar-month-cell";
 import { CalendarPeriodBand } from "./components/calendar-period-band/calendar-period-band";
-import { useBarPlaces } from "./hooks/use-bar-places/use-bar-places";
-import { usePeriodBands } from "./hooks/use-period-bands/use-period-bands";
 
-import type { AllDayMode } from "../calendar-all-day/calendar-all-day.types";
-import type { DayOpener } from "../time-label/time-label.types";
+import type { DayOpener } from "../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -28,10 +25,6 @@ export interface CalendarMonthGridProperties {
    */
   className?: string;
   groupColors: ReadonlyMap<string, string> | undefined;
-  /**
-   * The state a bar starts in, until its own button sets it; the groups when absent.
-   */
-  mode?: AllDayMode | undefined;
   onOpenDay?: DayOpener | undefined;
   timeZone: string;
 }
@@ -48,7 +41,6 @@ export function CalendarMonthGrid(
     anchor,
     className = MONTH_CLASS_NAME,
     groupColors,
-    mode = "grouped",
     onOpenDay,
     timeZone,
   } = properties;
@@ -65,8 +57,6 @@ export function CalendarMonthGrid(
     [grid],
   );
   const { isUnread } = useSpanGroups({ groupColors, timeZone });
-  const { places } = useBarPlaces(month, weeks);
-  const { getBarMode, setAll, setBarMode } = usePeriodBands(mode, places);
 
   // 🏗 Setup
   const today = formatCalendarDate(new Date(), timeZone);
@@ -77,6 +67,7 @@ export function CalendarMonthGrid(
     ...monthOptions,
     year: "numeric",
   });
+
   // 💪 Handlers
 
   // ♻️ Lifecycle
@@ -97,10 +88,8 @@ export function CalendarMonthGrid(
         groupColors={groupColors}
         kind="month"
         label={monthName}
-        mode={getBarMode("month")}
-        onModeChange={setBarMode("month")}
-        onSetAll={setAll}
         span={month}
+        target={{ current: "month", day: grid.firstDay, onOpenDay }}
         timeZone={timeZone}
       />
       {weeks.map(({ days, span }) => {
@@ -117,10 +106,13 @@ export function CalendarMonthGrid(
               kind="week"
               label={`Week ${String(getWeekNumber(sunday))}`}
               leftOut={month}
-              mode={getBarMode(sunday)}
-              onModeChange={setBarMode(sunday)}
-              onSetAll={setAll}
               span={span}
+              target={{
+                current: "month",
+                // The week's first day of this month, so a year's first week opens its own year.
+                day: days.find((day) => day >= grid.firstDay) ?? sunday,
+                onOpenDay,
+              }}
               timeZone={timeZone}
             />
             <div

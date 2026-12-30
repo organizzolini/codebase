@@ -17,11 +17,8 @@ variables {
   sempientor_guardrail_allowed_models = [
     "google/gemma-4-31b-it-20260402:free",
     "nvidia/nemotron-3-ultra-550b-a55b-20260604:free",
-    "nvidia/nemotron-3.5-embed-8b:free",
     "nvidia/nemotron-3.5-embed-8b-20261021:free",
-    "nvidia/nemotron-3.5-embed-1b:free",
     "nvidia/nemotron-3.5-embed-1b-20261021:free",
-    "google/gemma-4-26b-a4b-it:free",
     "google/gemma-4-26b-a4b-it-20260403:free",
   ]
   sempientor_limit_usd = 5
@@ -73,13 +70,13 @@ run "sempientor_gets_its_own_guardrail_key_and_preset" {
   }
 
   assert {
-    condition     = contains(openrouter_guardrail.sempientor.allowed_models, "google/gemma-4-31b-it:free") && contains(openrouter_guardrail.sempientor.allowed_models, "google/gemma-4-31b-it-20260402:free") && contains(openrouter_guardrail.sempientor.allowed_models, "nvidia/nemotron-3-ultra-550b-a55b:free") && contains(openrouter_guardrail.sempientor.allowed_models, "nvidia/nemotron-3-ultra-550b-a55b-20260604:free")
-    error_message = "The sempientor guardrail must allow its preset models, dated and undated."
+    condition     = contains(openrouter_guardrail.sempientor.allowed_models, "google/gemma-4-31b-it-20260402:free") && contains(openrouter_guardrail.sempientor.allowed_models, "nvidia/nemotron-3-ultra-550b-a55b-20260604:free")
+    error_message = "The sempientor guardrail must allow its preset models."
   }
 
   assert {
-    condition     = contains(openrouter_guardrail.sempientor.allowed_models, "nvidia/nemotron-3.5-embed-8b:free") && contains(openrouter_guardrail.sempientor.allowed_models, "nvidia/nemotron-3.5-embed-8b-20261021:free")
-    error_message = "The sempientor guardrail must allow the embedding model, dated and undated."
+    condition     = contains(openrouter_guardrail.sempientor.allowed_models, "nvidia/nemotron-3.5-embed-8b-20261021:free")
+    error_message = "The sempientor guardrail must allow the embedding model."
   }
 
   assert {
@@ -96,4 +93,14 @@ run "a_non_free_sempientor_model_is_refused" {
   }
 
   expect_failures = [var.sempientor_models]
+}
+
+run "a_sempientor_guardrail_model_without_a_date_is_refused" {
+  command = plan
+
+  variables {
+    sempientor_guardrail_allowed_models = ["google/gemma-4-31b-it:free"]
+  }
+
+  expect_failures = [var.sempientor_guardrail_allowed_models]
 }

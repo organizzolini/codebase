@@ -26,13 +26,15 @@ export const FIXTURE_TAGS: [TagSlug, string][] = [
   ["quasi-untouchable", "records/a048995.txt"],
 ];
 
-/** Reads the OEIS values of a fixture, skipping its header. */
-export function readValues(fixture: string): number[] {
-  return readFileSync(
-    new URL(`fixtures/classify/${fixture}`, import.meta.url),
-    "utf8",
-  )
+/** The numbers on each line of a checked-in OEIS fixture, header lines aside. */
+export function readRows(fixture: string): number[][] {
+  return readFileSync(new URL(`fixtures/${fixture}`, import.meta.url), "utf8")
     .split("\n")
     .filter((line) => line !== "" && !line.startsWith("#"))
-    .flatMap((line) => line.split(" ").map(Number));
+    .map((line) => line.split(" ").map(Number));
+}
+
+/** Every number of a classify fixture. */
+export function readValues(fixture: string): number[] {
+  return readRows(`classify/${fixture}`).flat();
 }

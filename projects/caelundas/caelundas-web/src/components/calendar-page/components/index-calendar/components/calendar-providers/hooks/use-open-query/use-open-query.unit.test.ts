@@ -1,7 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { createSearchWrapper } from "../../../../../../../../../testing/render-with-search";
+import {
+  createSearchWrapper,
+  watchScroll,
+} from "../../../../../../../../../testing/render-with-search";
 
 import { useOpenQuery } from "./use-open-query";
 
@@ -59,6 +62,28 @@ describe(useOpenQuery, () => {
       open: ["/0:Type"],
       pagination: { page: 2, size: 100 },
     });
+  });
+
+  it("keeps the page where it is scrolled", async () => {
+    const scrollTo = watchScroll();
+    const { getSearch, wrapper } = await createSearchWrapper(
+      {},
+      { hasScroll: true },
+    );
+    const { result } = renderHook(() => useOpenQuery(), { wrapper });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+    scrollTo.mockClear();
+
+    await act(async () => {
+      result.current.onChange(["/0:Type"]);
+      await Promise.resolve();
+    });
+
+    expect(getSearch().open).toStrictEqual(["/0:Type"]);
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 
   it("leaves the key out when no group is open", async () => {

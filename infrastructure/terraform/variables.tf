@@ -146,22 +146,19 @@ variable "sempientor_models" {
 }
 
 variable "sempientor_guardrail_allowed_models" {
-  description = "Models the sempientor guardrail permits beside sempientor_models: the dated slugs of its text models, the free embedding model nvidia/nemotron-3.5-embed-8b:free (4096 native dimensions), the 1b embedding model, and gemma-4-26b, in dated and undated slugs."
+  description = "Free models the sempientor guardrail permits, as OpenRouter stores them: the dated slugs of the models in sempientor_models, of the embedding models and of gemma-4-26b. A dated slug also permits calls by the undated name."
   type        = list(string)
   default = [
     "google/gemma-4-31b-it-20260402:free",
     "nvidia/nemotron-3-ultra-550b-a55b-20260604:free",
-    "nvidia/nemotron-3.5-embed-8b:free",
     "nvidia/nemotron-3.5-embed-8b-20261021:free",
-    "nvidia/nemotron-3.5-embed-1b:free",
     "nvidia/nemotron-3.5-embed-1b-20261021:free",
-    "google/gemma-4-26b-a4b-it:free",
     "google/gemma-4-26b-a4b-it-20260403:free",
   ]
 
   validation {
-    condition     = alltrue([for model in var.sempientor_guardrail_allowed_models : endswith(model, ":free")])
-    error_message = "List only :free models, so requests stay free."
+    condition     = alltrue([for model in var.sempientor_guardrail_allowed_models : can(regex("-[0-9]{8}:free$", model))])
+    error_message = "List only dated :free slugs, so requests stay free and applies change nothing."
   }
 }
 
@@ -172,7 +169,7 @@ variable "sempientor_limit_usd" {
 }
 
 variable "sempientor_embedding_model" {
-  description = "Free embedding model sempientor calls through /api/v1/embeddings. It must be in sempientor_guardrail_allowed_models, or the guardrail answers 404 model-ignored-by-guardrail."
+  description = "Free embedding model sempientor calls through /api/v1/embeddings. Its dated slug must be in sempientor_guardrail_allowed_models, or the guardrail answers 404 model-ignored-by-guardrail."
   type        = string
   default     = "nvidia/nemotron-3.5-embed-8b:free"
 

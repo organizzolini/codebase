@@ -138,7 +138,9 @@ describe("the link's grouping", () => {
         screen.findByTestId("layout-timeline"),
       ).resolves.toBeDefined();
 
-      await expect(readGrouping()).resolves.toBe("GroupStartWeekdayMonthDay");
+      await expect(readGrouping()).resolves.toBe(
+        "GroupStartWeekdayMonthWeekDay",
+      );
     });
 
     it.each(["Charts", "Totals"])(
