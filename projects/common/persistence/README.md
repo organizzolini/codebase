@@ -1068,7 +1068,7 @@ pnpm exec nx run caelundas-db:sync -- --source staging --target production
 `<project>_production` and `<project>_staging` at the host, port and login of
 the `<PROJECT>_POSTGRES_*` variables, so both ends use the project's own role,
 and neither may be `local`. Each deployed `*-cli` carries the command for this,
-and [`promote-data`](../../../infrastructure/README.md#ingest-and-copy-data-in-the-cluster)
+and [`copy-data`](../../../infrastructure/README.md#ingest-and-copy-data-in-the-cluster)
 starts the Job.
 
 `--filter` copies part of a table, such as one month of a large one:
