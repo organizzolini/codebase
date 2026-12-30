@@ -1,7 +1,7 @@
 import { LexemeForms } from "../../../../../lexeme-card/components/lexeme-forms/lexeme-forms";
 import { useLexemeHeader } from "../../../../../lexeme-card/components/lexeme-header/hooks/use-lexeme-header/use-lexeme-header";
-import { LexemePronunciations } from "../../../../../lexeme-card/components/lexeme-pronunciations/lexeme-pronunciations";
-import { LexemeTranslations } from "../../../../../lexeme-card/components/lexeme-translations/lexeme-translations";
+import { LexemePronunciations } from "../../../../../lexeme-card/components/lexeme-sections/components/lexeme-pronunciations/lexeme-pronunciations";
+import { LexemeTranslations } from "../../../../../lexeme-card/components/lexeme-sections/components/lexeme-translations/lexeme-translations";
 import { useFormLoader } from "../../../../hooks/use-form-loader/use-form-loader";
 
 import type { LexemeResult } from "../../../../../lexeme-card/lexeme-card.types";

@@ -38,9 +38,7 @@ export function LemmaEntry(
   const { loadForms } = useFormLoader();
 
   // 🏗 Setup
-  // A card draws no translations section for a lemma that has none.
   const parts = new Set(columns);
-  if (result.translations.length === 0) parts.delete("translations");
 
   // 💪 Handlers
 
