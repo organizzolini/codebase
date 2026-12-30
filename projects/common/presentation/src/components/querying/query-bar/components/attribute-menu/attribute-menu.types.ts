@@ -167,6 +167,8 @@ export interface AttributeView {
   either: string | undefined;
   failed: ReadonlySet<string>;
   index: AttributeIndex;
+  /** Whether the rest of the attributes are on their way. */
+  isLoading?: boolean | undefined;
   limits: QueryCatalogLimits | undefined;
   loading: ReadonlySet<string>;
   picked: ReadonlySet<string>;

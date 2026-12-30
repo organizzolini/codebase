@@ -947,4 +947,22 @@ describe(QueryResults, () => {
       "color/red",
     ]);
   });
+
+  it.each([
+    ["rows", {}, "rows"],
+    ["headings", GROUPED, "headings"],
+    ["cards", { layout: "list" }, "cards"],
+  ])(
+    "holds the place of %s, reading nothing, until its catalog is read",
+    async (_, state, shape) => {
+      const catalog = { ...CATALOG, isLoading: true };
+      const reads = renderPage(state, serveReads(), { catalog });
+      await settle();
+
+      expect(countSkeletons(shape)).toBeGreaterThan(0);
+      expect(isBusy()).toBe(true);
+      expect(countAnnounced()).toBe(1);
+      expect([...reads.levelRequests, ...reads.rowRequests]).toHaveLength(0);
+    },
+  );
 });

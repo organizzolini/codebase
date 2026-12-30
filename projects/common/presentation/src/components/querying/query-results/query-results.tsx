@@ -7,6 +7,7 @@ import {
 } from "../query-bar/query-bar.utilities";
 
 import { HeadingLevel } from "./components/heading-level/heading-level";
+import { LevelSkeleton } from "./components/level-footer/components/level-skeleton/level-skeleton";
 import { ResultsTable } from "./components/results-table/results-table";
 import { ResultsView } from "./components/results-view/results-view";
 import { toRequest } from "./query-results.utilities";
@@ -22,7 +23,7 @@ import type { ReactNode } from "react";
 
 /** The catalog and query, and how their results are read and drawn. */
 export interface QueryResultsProperties<TRow> extends QueryResultsShared<TRow> {
-  /** Only its page sizes and metrics are read. */
+  /** Only its page sizes and metrics are read, and nothing at all while it loads. */
   catalog: QueryCatalog;
   className?: string | undefined;
   /** Told the total once read, from `useResults`, for the Page strip. */
@@ -47,7 +48,8 @@ export function QueryResults<TRow>(
   });
 
   // 🏗 Setup
-  const isReading = reads > 0;
+  const isWaiting = catalog.isLoading === true;
+  const isReading = isWaiting || reads > 0;
   const isGrouped = shared.depth > 0;
   const settings: QueryResultsSettings<TRow> = {
     ...shared,
@@ -57,7 +59,16 @@ export function QueryResults<TRow>(
     pageSizes: catalog.pageSizes,
     request: toRequest(toQueryInput(shared.value)),
   };
-  const content = isGrouped ? (
+  const content = isWaiting ? (
+    <LevelSkeleton
+      cardMinimumWidth={settings.cardMinimumWidth}
+      columnCount={settings.columns.length}
+      depth={0}
+      holds={isGrouped ? "headings" : "rows"}
+      layout={settings.layout}
+      size={shared.value.pagination?.size ?? settings.defaultPageSize}
+    />
+  ) : isGrouped ? (
     <HeadingLevel
       onTotal={onTotal}
       path={[]}

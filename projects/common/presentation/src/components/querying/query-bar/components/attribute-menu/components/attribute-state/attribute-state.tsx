@@ -1,3 +1,7 @@
+import {
+  QUERY_MENU_CUT_REASON,
+  QUERY_MENU_LOADING_REASON,
+} from "../../../../../query-menu-tree/query-menu-tree.constants";
 import { useAttributePicks } from "../../hooks/use-attribute-picks/use-attribute-picks";
 import { useLevelToggle } from "../../hooks/use-level-toggle/use-level-toggle";
 
@@ -27,6 +31,8 @@ export interface AttributeStateProperties {
   /** Starts each match's id. */
   idPrefix: string;
   index: AttributeIndex;
+  /** Whether the rest of the attributes are on their way. */
+  isLoading?: boolean | undefined;
   limits?: QueryCatalogLimits | undefined;
   loadingAttributes?: readonly string[] | undefined;
   onChange: (query: QueryState) => void;
@@ -40,6 +46,8 @@ export interface AttributeStateValue {
   found: ReturnType<UseAttributeMatchesResult["listMatches"]>;
   ids: readonly string[];
   onTick: (row: AttributeRowModel) => void;
+  /** Why not every row is listed, or empty. */
+  reason: string;
   view: AttributeView;
 }
 
@@ -51,7 +59,8 @@ export interface AttributeStateValue {
 export function AttributeState(
   properties: Readonly<AttributeStateProperties>,
 ): ReactNode {
-  const { either, idPrefix, index, onChange, query, strip } = properties;
+  const { either, idPrefix, index, isLoading, onChange, query, strip } =
+    properties;
 
   // 🪝 Hooks
   const { listMatches } = useAttributeMatches();
@@ -63,6 +72,7 @@ export function AttributeState(
     either,
     failed: new Set(properties.failedAttributes),
     index,
+    isLoading,
     limits: properties.limits,
     loading: new Set(properties.loadingAttributes),
     picked: pickedSlugs(index, query, { either, strip }),
@@ -72,6 +82,9 @@ export function AttributeState(
   };
   const found = listMatches(view, properties.search);
   const ids = found.paths.map(({ path }) => `${idPrefix}-${path.join("-")}`);
+
+  const unread = isLoading === true ? QUERY_MENU_LOADING_REASON : "";
+  const reason = found.isCut ? QUERY_MENU_CUT_REASON : unread;
 
   // 💪 Handlers
   const onTick = ({ path }: AttributeRowModel): void => {
@@ -88,5 +101,5 @@ export function AttributeState(
   // 🏁 Early Returns
 
   // 🎨 Markup
-  return properties.children({ found, ids, onTick, view });
+  return properties.children({ found, ids, onTick, reason, view });
 }
