@@ -5,8 +5,8 @@ import type { RenderHookOptions } from "@testing-library/react";
 // 🌎 Public Functions
 
 /**
- * The members of a hook's result that a rerender with the same inputs
- * replaces or drops. A hook that keeps its result stable gives none.
+ * The members of a hook's result that a rerender with equal inputs
+ * replaces or drops. A stable hook gives none.
  */
 export function readChangedMembers(
   useHook: () => object,
