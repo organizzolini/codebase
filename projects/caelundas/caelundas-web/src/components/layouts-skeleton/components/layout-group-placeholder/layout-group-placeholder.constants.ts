@@ -16,3 +16,9 @@ export const SHAPE_CLASS_NAMES: Record<LayoutGroupPlaceholderShape, string> = {
   pill: "h-6 w-28 max-w-full rounded-md",
   row: "h-[2.1875rem] w-full",
 };
+
+/**
+ * Lays out a place's unread groups, clipped rather than scrolled.
+ */
+export const PENDING_GROUPS_CLASS_NAME =
+  "flex min-h-0 min-w-0 flex-wrap gap-1 overflow-hidden";

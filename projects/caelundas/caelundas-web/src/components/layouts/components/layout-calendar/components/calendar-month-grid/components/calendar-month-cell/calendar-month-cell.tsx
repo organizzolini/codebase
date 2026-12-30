@@ -42,7 +42,7 @@ export interface CalendarMonthCellProperties {
 // 🧩 Component
 
 /**
- * Renders a day cell: its number, which alone opens its week, and its events as groups that open in place, or placeholders until they are counted.
+ * Renders a day cell: its number, which alone opens its week, and its events as groups that open in place, placeholders until counted.
  */
 export function CalendarMonthCell(
   properties: Readonly<CalendarMonthCellProperties>,

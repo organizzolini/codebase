@@ -36,7 +36,7 @@ export interface CalendarYearCellProperties {
 // 🧩 Component
 
 /**
- * Renders a month of the year: its name, which opens it, over all its groups, which open in place and scroll, or placeholders until they are counted.
+ * Renders a month of the year: its name, which opens it, over all its groups, which open in place and scroll, placeholders until counted.
  */
 export function CalendarYearCell(
   properties: Readonly<CalendarYearCellProperties>,

@@ -182,15 +182,17 @@ describe("index", () => {
     expect(screen.queryByText("Outside the data")).toBeNull();
   });
 
-  it("shows a skeleton while the API answers", async () => {
+  it("shows the link's dates over a skeleton while the API answers", async () => {
     await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`, {
       api: { hang: true },
       waitForLoad: false,
     });
 
-    await expect(
-      screen.findByRole("status", { name: "Loading events" }),
-    ).resolves.toBeDefined();
+    const skeleton = await screen.findByRole("status", {
+      name: "Loading events",
+    });
+
+    expect(skeleton.textContent).toContain("MarchWeek 10Sun 1Mon 2");
   });
 
   it("shows an error that retries when the API fails", async () => {

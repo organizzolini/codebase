@@ -3,6 +3,7 @@ import { use } from "react";
 import { isOpenAt } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import { PENDING_GROUP_COUNT } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
 import { LayoutGroupPlaceholder } from "../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder";
+import { PENDING_GROUPS_CLASS_NAME } from "../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder.constants";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
 import { EventGroupCalendar } from "../event-group-calendar/event-group-calendar";
 
@@ -44,7 +45,7 @@ export interface CalendarOpenGroupsProperties {
 // 🧩 Component
 
 /**
- * Draws a day's groups as pills; an open one, by its place's own state, is a tinted card holding its events or subgroups. Unread, it draws placeholders.
+ * Draws a day's groups as pills, placeholders while unread; an open one, by its place's state, is a tinted card of what it holds.
  */
 export function CalendarOpenGroups(
   properties: Readonly<CalendarOpenGroupsProperties>,
@@ -85,7 +86,7 @@ export function CalendarOpenGroups(
         style={{ display: "contents" }}
       >
         <LayoutGroupPlaceholder
-          className="flex min-w-0 flex-wrap gap-1"
+          className={PENDING_GROUPS_CLASS_NAME}
           count={PENDING_GROUP_COUNT}
           shape="pill"
         />
