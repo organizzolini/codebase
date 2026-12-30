@@ -9,9 +9,9 @@ import {
   type QuerySqlNode,
 } from "@codebase/persistence";
 
+import { QueryErrorsService } from "../../../queries/modules/query-errors/query-errors.service";
 import { OTHER_HEADING } from "../attributes/attributes.constants";
 import { AttributesService } from "../attributes/attributes.service";
-import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 
 import { DictionaryMapService } from "./modules/dictionary-map/dictionary-map.service";
 import { TEXT_SOURCES } from "./modules/dictionary-text/dictionary-text.constants";
@@ -36,8 +36,8 @@ export class DictionaryFilteringService {
   public constructor(
     @Inject(AttributesService)
     private readonly attributesService: AttributesService,
-    @Inject(DictionaryErrorsService)
-    private readonly dictionaryErrorsService: DictionaryErrorsService,
+    @Inject(QueryErrorsService)
+    private readonly queryErrorsService: QueryErrorsService,
     @Inject(DictionaryMapService)
     private readonly mapService: DictionaryMapService,
     @Inject(DictionaryTextService)
@@ -85,10 +85,9 @@ export class DictionaryFilteringService {
       .findAll()
       .attributes.find(({ slug }) => slug === field);
 
-    if (!attribute)
-      throw this.dictionaryErrorsService.notFound("attribute", field);
+    if (!attribute) throw this.queryErrorsService.notFound("attribute", field);
     if (!attribute.operators.includes(operator)) {
-      throw this.dictionaryErrorsService.badInput(
+      throw this.queryErrorsService.badInput(
         `${operator} does not apply to ${field}.`,
       );
     }
@@ -138,7 +137,7 @@ export class DictionaryFilteringService {
       return read && { condition: read };
     }
 
-    throw this.dictionaryErrorsService.badInput(
+    throw this.queryErrorsService.badInput(
       "A filter node sets none of and, or, not or condition.",
     );
   }
@@ -162,7 +161,7 @@ export class DictionaryFilteringService {
         throw this.attributesService.refusalOf(
           value,
           `${value} is not a value of ${field}.`,
-          this.dictionaryErrorsService.notFound(
+          this.queryErrorsService.notFound(
             "group or filter",
             `${field}/${value}`,
           ),

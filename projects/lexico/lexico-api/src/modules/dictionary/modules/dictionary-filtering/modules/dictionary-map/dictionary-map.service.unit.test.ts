@@ -7,8 +7,8 @@ import {
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { QueryErrorsService } from "../../../../../queries/modules/query-errors/query-errors.service";
 import { DICTIONARY_ATTRIBUTES } from "../../../attributes/attributes.constants";
-import { DictionaryErrorsService } from "../../../dictionary-errors/dictionary-errors.service";
 
 import { DictionaryMapService } from "./dictionary-map.service";
 
@@ -19,7 +19,7 @@ import type {
   QuerySqlStorage,
 } from "@codebase/persistence";
 
-const PROVIDERS = [DictionaryErrorsService];
+const PROVIDERS = [QueryErrorsService];
 
 /** The condition an attribute's flags put on a value. */
 function flag(map: QuerySqlMap, field: string, value: string): string {

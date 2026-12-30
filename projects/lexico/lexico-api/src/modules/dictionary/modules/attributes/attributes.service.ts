@@ -9,7 +9,7 @@ import {
   SORTING_MAXIMUM_FACETS,
 } from "@codebase/interface";
 
-import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
+import { QueryErrorsService } from "../../../queries/modules/query-errors/query-errors.service";
 
 import {
   ATTRIBUTE_ROWS,
@@ -31,8 +31,8 @@ export class AttributesService {
 
   public constructor(
     @Inject(ConfigService) private readonly configuration: ConfigService,
-    @Inject(DictionaryErrorsService)
-    private readonly dictionaryErrorsService: DictionaryErrorsService,
+    @Inject(QueryErrorsService)
+    private readonly queryErrorsService: QueryErrorsService,
   ) {}
 
   // 🔐 Private Fields
@@ -87,10 +87,9 @@ export class AttributesService {
     misuse: string,
     missing: GraphQLError,
   ): GraphQLError {
-    const isKnown =
-      slug === OTHER_HEADING.slug ||
-      ATTRIBUTE_ROWS.some((row) => row.slug === slug);
-
-    return isKnown ? this.dictionaryErrorsService.badInput(misuse) : missing;
+    return this.queryErrorsService.refusalOf(slug, misuse, {
+      attributes: ATTRIBUTE_ROWS,
+      missing,
+    });
   }
 }

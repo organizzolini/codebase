@@ -1,11 +1,11 @@
-import type { DictionarySort } from "../../../dictionary-requests/dictionary-requests.types";
+import type { QuerySort } from "../../../../../queries/queries.types";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
 /** The order when a query chooses none; without scores it orders nothing. */
-export const DEFAULT_SORTS: readonly DictionarySort[] = [
+export const DEFAULT_SORTS: readonly QuerySort[] = [
   { field: "relevance", order: "descending" },
 ];
 

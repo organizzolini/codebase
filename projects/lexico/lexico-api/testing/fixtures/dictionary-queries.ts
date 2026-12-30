@@ -25,7 +25,6 @@ import {
 } from "@codebase/persistence";
 
 import { AttributesService } from "../../src/modules/dictionary/modules/attributes/attributes.service";
-import { DictionaryErrorsService } from "../../src/modules/dictionary/modules/dictionary-errors/dictionary-errors.service";
 import { DictionaryFilteringService } from "../../src/modules/dictionary/modules/dictionary-filtering/dictionary-filtering.service";
 import { DictionaryMapService } from "../../src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-map/dictionary-map.service";
 import { DictionaryTextService } from "../../src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/dictionary-text.service";
@@ -41,6 +40,8 @@ import { FormsService } from "../../src/modules/lexemes/modules/forms/forms.serv
 import { InflectionsService } from "../../src/modules/lexemes/modules/inflections/inflections.service";
 import { LexemeDetailsService } from "../../src/modules/lexemes/modules/lexeme-details/lexeme-details.service";
 import { LexemeQueriesService } from "../../src/modules/lexemes/modules/lexeme-queries/lexeme-queries.service";
+import { QueryErrorsService } from "../../src/modules/queries/modules/query-errors/query-errors.service";
+import { QueriesService } from "../../src/modules/queries/queries.service";
 
 import type { Provider } from "@nestjs/common";
 
@@ -48,7 +49,7 @@ import type { Provider } from "@nestjs/common";
 export const DICTIONARY_PROVIDERS: Provider[] = [
   AnalyticalIngestService,
   AttributesService,
-  DictionaryErrorsService,
+  QueryErrorsService,
   DictionaryFilteringService,
   DictionaryMapService,
   DictionaryRankingService,
@@ -63,6 +64,7 @@ export const DICTIONARY_PROVIDERS: Provider[] = [
   LexemesService,
   MacronsService,
   MeaningService,
+  QueriesService,
   QueryPathsService,
   QueryRootsService,
   QuerySqlEntityService,

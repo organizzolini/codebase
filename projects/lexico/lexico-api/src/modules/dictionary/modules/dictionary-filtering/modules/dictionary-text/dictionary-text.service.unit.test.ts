@@ -9,7 +9,7 @@ import { Lexeme, type Repository } from "@codebase/lexico-db";
 import { QuerySqlBinder } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DictionaryErrorsService } from "../../../dictionary-errors/dictionary-errors.service";
+import { QueryErrorsService } from "../../../../../queries/modules/query-errors/query-errors.service";
 import { MacronsService } from "../../../macrons/macrons.service";
 import { SearchMatchingService } from "../../../search-matching/search-matching.service";
 
@@ -41,7 +41,7 @@ async function serviceWith(
           },
         }),
       },
-      DictionaryErrorsService,
+      QueryErrorsService,
       DictionaryTiersService,
     ],
   });
@@ -59,7 +59,7 @@ describe(DictionaryTextService, () => {
           provide: getRepositoryToken(Lexeme),
           useValue: createMock<Repository<Lexeme>>(),
         },
-        DictionaryErrorsService,
+        QueryErrorsService,
         DictionaryTiersService,
       ],
     });

@@ -16,8 +16,8 @@ import {
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { QueryErrorsService } from "../../../queries/modules/query-errors/query-errors.service";
 import { AttributesService } from "../attributes/attributes.service";
-import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 import { DictionaryFilteringService } from "../dictionary-filtering/dictionary-filtering.service";
 import { DictionaryMapService } from "../dictionary-filtering/modules/dictionary-map/dictionary-map.service";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
@@ -56,7 +56,7 @@ describe(DictionaryFacetsService, () => {
         REPOSITORY,
         ...PERSISTENCE,
         AttributesService,
-        DictionaryErrorsService,
+        QueryErrorsService,
         QueryPathsService,
         { provide: ConfigService, useValue: new ConfigService({}) },
       ],
@@ -83,7 +83,7 @@ describe(DictionaryFacetsService, () => {
         REPOSITORY,
         ...PERSISTENCE,
         AttributesService,
-        DictionaryErrorsService,
+        QueryErrorsService,
         QueryPathsService,
         { provide: ConfigService, useValue: new ConfigService({}) },
       ],
@@ -105,7 +105,7 @@ describe(DictionaryFacetsService, () => {
       {
         providers: [
           AttributesService,
-          DictionaryErrorsService,
+          QueryErrorsService,
           { provide: ConfigService, useValue: new ConfigService({}) },
         ],
       },
@@ -140,7 +140,7 @@ describe(DictionaryFacetsService, () => {
         REPOSITORY,
         ...PERSISTENCE,
         AttributesService,
-        DictionaryErrorsService,
+        QueryErrorsService,
         QueryPathsService,
         { provide: ConfigService, useValue: new ConfigService({}) },
       ],

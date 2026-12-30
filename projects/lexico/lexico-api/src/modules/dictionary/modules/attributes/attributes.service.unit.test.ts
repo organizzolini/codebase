@@ -19,7 +19,7 @@ import {
 } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
+import { QueryErrorsService } from "../../../queries/modules/query-errors/query-errors.service";
 
 import { DICTIONARY_ATTRIBUTES } from "./attributes.constants";
 import { AttributesService } from "./attributes.service";
@@ -81,7 +81,7 @@ describe(AttributesService, () => {
 
   const service = new AttributesService(
     new ConfigService({}),
-    new DictionaryErrorsService(),
+    new QueryErrorsService(),
   );
   const { attributes } = service.findAll();
   const slugs = attributes.map(({ slug }) => slug);
@@ -115,7 +115,7 @@ describe(AttributesService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(AttributesService, {
       providers: [
-        DictionaryErrorsService,
+        QueryErrorsService,
         { provide: ConfigService, useValue: new ConfigService({}) },
       ],
     });
@@ -336,7 +336,7 @@ describe(AttributesService, () => {
   ])("offers means on translation alone, given %o: %s", (values, offered) => {
     const configured = new AttributesService(
       new ConfigService(values),
-      new DictionaryErrorsService(),
+      new QueryErrorsService(),
     );
     const withMeans = configured
       .findAll()
@@ -361,12 +361,9 @@ describe(AttributesService, () => {
   });
 
   describe("refusalOf", () => {
-    let missing: ReturnType<DictionaryErrorsService["notFound"]>;
+    let missing: ReturnType<QueryErrorsService["notFound"]>;
     beforeAll(() => {
-      missing = new DictionaryErrorsService().notFound(
-        "group or filter",
-        "shade",
-      );
+      missing = new QueryErrorsService().notFound("group or filter", "shade");
     });
 
     it("blames the query for a known slug used wrongly", () => {

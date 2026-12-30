@@ -11,7 +11,7 @@ import {
   WordLexeme,
 } from "@codebase/lexico-db";
 
-import { DictionaryErrorsService } from "../../../dictionary-errors/dictionary-errors.service";
+import { QueryErrorsService } from "../../../../../queries/modules/query-errors/query-errors.service";
 import { MacronsService } from "../../../macrons/macrons.service";
 import { SearchMatchingService } from "../../../search-matching/search-matching.service";
 
@@ -48,7 +48,7 @@ export class DictionaryTextService {
     @Inject(MacronsService) private readonly macronsService: MacronsService,
     @Inject(SearchMatchingService)
     private readonly matchingService: SearchMatchingService,
-    private readonly dictionaryErrorsService: DictionaryErrorsService,
+    private readonly queryErrorsService: QueryErrorsService,
     private readonly dictionaryTiersService: DictionaryTiersService,
   ) {}
 
@@ -183,7 +183,7 @@ export class DictionaryTextService {
     } catch (error) {
       // Postgres's code for a cancelled statement.
       if (error instanceof Error && "code" in error && error.code === "57014") {
-        throw this.dictionaryErrorsService.badInput(
+        throw this.queryErrorsService.badInput(
           "This search takes too long. Try longer or fewer texts.",
         );
       }
@@ -323,7 +323,7 @@ export class DictionaryTextService {
   /** A text condition's values as searched, each once, blanks dropped. */
   public queriesOf(values: readonly string[]): string[] {
     if (values.some((value) => value.includes("\0"))) {
-      throw this.dictionaryErrorsService.badInput(
+      throw this.queryErrorsService.badInput(
         "A filter value holds a null character.",
       );
     }
