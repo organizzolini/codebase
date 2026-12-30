@@ -231,7 +231,7 @@ describe(useSkyfieldAlmanac, () => {
 
     const { signs } = scanSkyfieldCalendarEvents([], NOON, { filter });
 
-    expect(signs).toStrictEqual(["leo", "second_half"]);
+    expect(new Set(signs)).toStrictEqual(new Set(["leo", "second_half"]));
   });
 
   it("takes no hint from a rule that excludes what it names", () => {
