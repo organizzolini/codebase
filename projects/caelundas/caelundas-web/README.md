@@ -186,7 +186,7 @@ The list of all 88 constellations in the Display menu is a constant in
 `skyfield.constants.ts`.
 
 The stars are the [HYG star database](https://github.com/astronexus/HYG-Database)
-v4.1, stored to magnitude 6.5 at declination -45 degrees or north, plus any
+v4.1, stored from pole to pole to magnitude 6.5, plus any
 fainter star a figure joins. HYG is licensed
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and the stored
 catalog is a derived work, so it carries the same license and credit to David

@@ -154,7 +154,7 @@ layout's own arrives (`carrySkyfield` in `use-skyfield-queue`), and publishing a
 `SkyfieldCanvas` projects and paints it, and hover and click read the published view.
 The `use-skyfield-projection` hook alone holds the projection. The stars are the HYG star database v4.1 (CC BY-SA 4.0, David Nash
 and the HYG contributors, <https://github.com/astronexus/HYG-Database>), stored
-to magnitude 6.5 and declination -45 degrees or north; the stored catalog is a
+from pole to pole to magnitude 6.5; the stored catalog is a
 derived work under the same license, so keep this credit wherever it is
 documented. The figures and borders are d3-celestial's (BSD-3-Clause, Olaf Frohn,
 <https://github.com/ofrohn/d3-celestial>). The 88 constellations the menu
