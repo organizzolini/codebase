@@ -10,7 +10,7 @@
 nx run deployment:start:ingest-data --output-style=static -- --project <project> --target staging -- <command>
 ```
 
-The [README](README.md#ingest-and-copy-data-in-the-cluster) covers ingesting, and copying staging onto production.
+The [README](README.md#ingest-and-copy-data-in-the-cluster) covers ingesting, and copying between staging and production.
 
 ### Terraform
 
@@ -152,7 +152,7 @@ nx run <project>-db:sync -- --source production --target local
 
 The default `--mode merge` inserts the rows the target lacks and updates the ones that differ, deleting nothing, and the source always wins; `--mode replace` drops the tables and creates them again from the source. Use `--table` to move only some tables. Through the forward a merge moves about 6,000 rows a second, against 60,000 on one machine. Never start one, dry or real, while a release is deploying: a migration in the starting API waits for the merge's locks and blocks readers behind it, and a Postgres restart rolls the merge back. For millions of rows, rehearse against a restored copy of the target instead of a dry run. The target needs `kubectl` pointed at the cluster; the [persistence README](../projects/common/persistence/README.md#syncing-with-the-cluster) lists every option.
 
-**Copy between staging and production** inside the cluster with `copy-data`, or the workflow of that name, which needs no forward. Agents may start it onto production alone: the [README](README.md#ingest-and-copy-data-in-the-cluster) covers it. `nx run <project>-db:sync -- --source staging --target production` does the same over one forward, with the project's write login.
+**Copy between staging and production** inside the cluster with `copy-data`, or the workflow of that name, which needs no forward. The policy lets the agents' account start it onto production alone, and does not limit the workflow, which runs with the `KUBECONFIG` secret: the [README](README.md#ingest-and-copy-data-in-the-cluster) covers it. `nx run <project>-db:sync -- --source staging --target production` does the same over one forward, with the project's write login.
 
 A project whose data must not be merged says so in its CLI's `AGENTS.md`, and is filled by running its Job there instead.
 
