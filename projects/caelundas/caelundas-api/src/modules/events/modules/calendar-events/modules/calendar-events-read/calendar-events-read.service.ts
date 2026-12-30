@@ -67,27 +67,24 @@ export class CalendarEventsReadService {
   ): Promise<NonNullable<CalendarEventsAnswer["eventPage"]>[]> {
     const { index, parsed } = options;
     // A page with no event still answers one row, its id null.
-    const ids = paths.map((rows) =>
-      rows.flatMap(({ id }) => (id === null ? [] : [String(id)])),
-    );
+    const pages = paths.map((rows) => ({
+      ids: rows.flatMap(({ id }) => (id === null ? [] : [String(id)])),
+      total: Number(rows[0]?.["total"] ?? 0),
+    }));
     const records = await this.eventsService.findRecords(
-      [...new Set(ids.flat())],
+      [...new Set(pages.flatMap(({ ids }) => ids))],
       index,
     );
     const byId = new Map(records.map((record) => [record.id, record]));
 
-    return paths.map((rows, at) => {
-      const total = Number(rows[0]?.["total"] ?? 0);
-
-      return {
-        nodes: this.selectionService.apply(
-          (ids[at] ?? []).flatMap((id) => byId.get(id) ?? []),
-          parsed.selection.eventSelection,
-        ),
-        pageInfo: this.paginationService.place(total, parsed.page).info,
-        totalCount: total,
-      };
-    });
+    return pages.map(({ ids, total }) => ({
+      nodes: this.selectionService.apply(
+        ids.flatMap((id) => byId.get(id) ?? []),
+        parsed.selection.eventSelection,
+      ),
+      pageInfo: this.paginationService.place(total, parsed.page).info,
+      totalCount: total,
+    }));
   }
 
   /** The page of groups of a path's rows, named and measured. */
