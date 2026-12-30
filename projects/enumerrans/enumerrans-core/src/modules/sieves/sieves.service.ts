@@ -227,7 +227,7 @@ export class SievesService {
   }
 
   /** The entry at index of a table that every caller keeps in range. */
-  valueAt(table: ArrayLike<number>, index: number): number {
+  public valueAt(table: ArrayLike<number>, index: number): number {
     const entry = table[index];
     if (entry === undefined) {
       throw new RangeError(`index ${index} is outside the table`);
