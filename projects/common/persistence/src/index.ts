@@ -111,6 +111,7 @@ export type {
   QuerySqlCondition,
   QuerySqlHeading,
   QuerySqlLevelQuery,
+  QuerySqlLinkTable,
   QuerySqlMap,
   QuerySqlMeasure,
   QuerySqlMetric,

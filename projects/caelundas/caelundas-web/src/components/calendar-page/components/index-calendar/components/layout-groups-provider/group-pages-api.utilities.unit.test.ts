@@ -72,6 +72,16 @@ function readBody(stub: ReturnType<typeof stubFetch>, at = 0): string {
 
 const client = createTestQueryClient();
 
+const NO_EVENTS = {
+  eventPage: {
+    nodes: [],
+    pageInfo: { count: 0, page: 1, size: 100 },
+    totalCount: 0,
+  },
+  groupPage: null,
+  timezone: "UTC",
+};
+
 describe("group pages api", () => {
   beforeEach(() => {
     client.clear();
@@ -211,12 +221,14 @@ describe("group pages api", () => {
   });
 
   describe(readGroupBatch, () => {
-    it("asks one query a request, each far below the API's body limit, with many groups open", async () => {
+    it("sends at most ten reads a request, far below the API's body limit, with many groups open", async () => {
       expect.hasAssertions();
 
-      // A response's body is read once, so each request needs its own.
+      // 39 groups and their counts: seven full requests, then the last eight reads.
       const stub = stubFetch(
-        ...Array.from({ length: 1000 }, () => toReadResponse(groups([]))),
+        ...[10, 10, 10, 10, 10, 10, 10, 8].map((length) =>
+          toReadResponse(...Array.from({ length }, () => groups([]))),
+        ),
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
@@ -242,13 +254,12 @@ describe("group pages api", () => {
         },
       );
 
-      expect(stub.mock.calls.length).toBeGreaterThanOrEqual(39);
+      expect(stub).toHaveBeenCalledTimes(8);
 
       for (const [at] of stub.mock.calls.entries()) {
         const body = readBody(stub, at);
 
-        expect(body.match(/calendarEvents\(/gu)).toHaveLength(1);
-        expect(new TextEncoder().encode(body).length).toBeLessThan(10_240);
+        expect(new TextEncoder().encode(body).length).toBeLessThan(102_400);
       }
     });
   });
@@ -257,7 +268,7 @@ describe("group pages api", () => {
     it("reads the events of a year's month alone", async () => {
       expect.hasAssertions();
 
-      const stub = stubFetch(toReadResponse(groups([])));
+      const stub = stubFetch(toReadResponse(NO_EVENTS));
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       await readGroupBatch(client, YEAR_ASPECTS, {
@@ -275,7 +286,7 @@ describe("group pages api", () => {
     it("reads for a bar only the events overlapping both ends of its span", async () => {
       expect.hasAssertions();
 
-      const stub = stubFetch(toReadResponse(groups([])));
+      const stub = stubFetch(toReadResponse(NO_EVENTS));
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       await readGroupBatch(client, YEAR_ASPECTS, {

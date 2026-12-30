@@ -8,19 +8,17 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   callidescope_cli["callidescope-cli"]
-  callidescope_configuration["callidescope-configuration"]
   callidescope_core["callidescope-core"]
+  callidescope_interface["callidescope-interface"]
   callidescope_nx["callidescope-nx"]
   callidescope_output["callidescope-output"]
-  callidescope_trace["callidescope-trace"]
   configuration["configuration"]
   observability["observability"]
   testing["testing"]
   callidescope_cli --> callidescope_output
+  callidescope_core --> callidescope_output
   callidescope_nx --> callidescope_output
-  callidescope_output --> callidescope_configuration
-  callidescope_output --> callidescope_core
-  callidescope_output --> callidescope_trace
+  callidescope_output --> callidescope_interface
   callidescope_output --> configuration
   callidescope_output --> observability
   callidescope_output --> testing
@@ -35,37 +33,18 @@ graph LR
 ```mermaid
 flowchart LR
   AddressReportModule
-  CallablesModule
-  ClassesModule
-  DocumentationModule
-  EdgesModule
-  GraphModule
   LoggerModule([LoggerModule])
+  MermaidReportModule
   OutputJsonModule
   OutputMarkdownModule
-  ProgramModule
   ProjectReportsModule
   ReportFindingsModule
   ReportModule
-  SignaturesModule
-  TagsModule
-  WorkspaceModule
+  WorkspaceReportModule
   WriteDestinationsModule
   AddressReportModule --> ReportModule
-  CallablesModule --> ProgramModule
-  CallablesModule --> WorkspaceModule
-  EdgesModule --> CallablesModule
-  EdgesModule --> ClassesModule
-  EdgesModule --> ProgramModule
-  EdgesModule --> WorkspaceModule
-  GraphModule --> CallablesModule
-  GraphModule --> DocumentationModule
-  GraphModule --> EdgesModule
-  GraphModule --> SignaturesModule
-  GraphModule --> TagsModule
-  ProgramModule --> WorkspaceModule
-  ProjectReportsModule --> GraphModule
-  ProjectReportsModule --> SignaturesModule
+  ReportModule --> MermaidReportModule
+  ReportModule --> WorkspaceReportModule
   WriteDestinationsModule --> OutputJsonModule
   WriteDestinationsModule --> OutputMarkdownModule
   WriteDestinationsModule --> ReportModule
@@ -100,7 +79,6 @@ graph LR
   file_src_modules_output_markdown_output_markdown_service_ts["src/modules/output-markdown/output-markdown.service.ts"]
   file_src_modules_output_markdown_output_markdown_service_unit_test_ts["src/modules/output-markdown/output-markdown.service.unit.test.ts"]
   file_src_modules_output_markdown_output_markdown_types_ts["src/modules/output-markdown/output-markdown.types.ts"]
-  file_src_modules_project_reports_project_reports_constants_ts["src/modules/project-reports/project-reports.constants.ts"]
   file_src_modules_project_reports_project_reports_module_ts["src/modules/project-reports/project-reports.module.ts"]
   file_src_modules_project_reports_project_reports_service_ts["src/modules/project-reports/project-reports.service.ts"]
   file_src_modules_project_reports_project_reports_service_unit_test_ts["src/modules/project-reports/project-reports.service.unit.test.ts"]
@@ -111,15 +89,21 @@ graph LR
   file_src_modules_report_findings_report_findings_types_ts["src/modules/report-findings/report-findings.types.ts"]
   file_src_modules_report_markdown_report_service_ts["src/modules/report/markdown-report.service.ts"]
   file_src_modules_report_markdown_report_service_unit_test_ts["src/modules/report/markdown-report.service.unit.test.ts"]
-  file_src_modules_report_mermaid_report_service_ts["src/modules/report/mermaid-report.service.ts"]
-  file_src_modules_report_mermaid_report_service_unit_test_ts["src/modules/report/mermaid-report.service.unit.test.ts"]
+  file_src_modules_report_modules_mermaid_report_mermaid_report_constants_ts["src/modules/report/modules/mermaid-report/mermaid-report.constants.ts"]
+  file_src_modules_report_modules_mermaid_report_mermaid_report_module_ts["src/modules/report/modules/mermaid-report/mermaid-report.module.ts"]
+  file_src_modules_report_modules_mermaid_report_mermaid_report_service_ts["src/modules/report/modules/mermaid-report/mermaid-report.service.ts"]
+  file_src_modules_report_modules_mermaid_report_mermaid_report_service_unit_test_ts["src/modules/report/modules/mermaid-report/mermaid-report.service.unit.test.ts"]
+  file_src_modules_report_modules_mermaid_report_mermaid_report_types_ts["src/modules/report/modules/mermaid-report/mermaid-report.types.ts"]
+  file_src_modules_report_modules_workspace_report_workspace_report_constants_ts["src/modules/report/modules/workspace-report/workspace-report.constants.ts"]
+  file_src_modules_report_modules_workspace_report_workspace_report_module_ts["src/modules/report/modules/workspace-report/workspace-report.module.ts"]
+  file_src_modules_report_modules_workspace_report_workspace_report_service_ts["src/modules/report/modules/workspace-report/workspace-report.service.ts"]
+  file_src_modules_report_modules_workspace_report_workspace_report_service_unit_test_ts["src/modules/report/modules/workspace-report/workspace-report.service.unit.test.ts"]
+  file_src_modules_report_modules_workspace_report_workspace_report_types_ts["src/modules/report/modules/workspace-report/workspace-report.types.ts"]
   file_src_modules_report_report_constants_ts["src/modules/report/report.constants.ts"]
   file_src_modules_report_report_module_ts["src/modules/report/report.module.ts"]
   file_src_modules_report_report_service_ts["src/modules/report/report.service.ts"]
   file_src_modules_report_report_service_unit_test_ts["src/modules/report/report.service.unit.test.ts"]
   file_src_modules_report_report_types_ts["src/modules/report/report.types.ts"]
-  file_src_modules_report_workspace_report_service_ts["src/modules/report/workspace-report.service.ts"]
-  file_src_modules_report_workspace_report_service_unit_test_ts["src/modules/report/workspace-report.service.unit.test.ts"]
   file_src_modules_write_destinations_write_destinations_constants_ts["src/modules/write-destinations/write-destinations.constants.ts"]
   file_src_modules_write_destinations_write_destinations_module_ts["src/modules/write-destinations/write-destinations.module.ts"]
   file_src_modules_write_destinations_write_destinations_service_ts["src/modules/write-destinations/write-destinations.service.ts"]
@@ -130,11 +114,11 @@ graph LR
   file_src_modules_address_report_address_report_module_ts --> file_src_modules_address_report_address_report_service_ts
   file_src_modules_address_report_address_report_module_ts --> file_src_modules_report_report_module_ts
   file_src_modules_address_report_address_report_service_ts --> file_src_modules_address_report_address_report_types_ts
-  file_src_modules_address_report_address_report_service_ts --> file_src_modules_report_mermaid_report_service_ts
+  file_src_modules_address_report_address_report_service_ts --> file_src_modules_report_modules_mermaid_report_mermaid_report_service_ts
   file_src_modules_address_report_address_report_service_ts --> file_src_modules_report_report_service_ts
   file_src_modules_address_report_address_report_service_ts --> file_src_modules_report_report_types_ts
   file_src_modules_address_report_address_report_service_unit_test_ts --> file_src_modules_address_report_address_report_service_ts
-  file_src_modules_address_report_address_report_service_unit_test_ts --> file_src_modules_report_mermaid_report_service_ts
+  file_src_modules_address_report_address_report_service_unit_test_ts --> file_src_modules_report_modules_mermaid_report_mermaid_report_service_ts
   file_src_modules_address_report_address_report_service_unit_test_ts --> file_src_modules_report_report_service_ts
   file_src_modules_address_report_address_report_service_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_output_json_output_json_module_ts --> file_src_modules_output_json_output_json_service_ts
@@ -147,50 +131,56 @@ graph LR
   file_src_modules_output_markdown_output_markdown_service_ts --> file_src_modules_output_markdown_output_markdown_types_ts
   file_src_modules_output_markdown_output_markdown_service_unit_test_ts --> file_src_modules_output_markdown_output_markdown_constants_ts
   file_src_modules_output_markdown_output_markdown_service_unit_test_ts --> file_src_modules_output_markdown_output_markdown_service_ts
+  file_src_modules_output_markdown_output_markdown_service_unit_test_ts --> file_src_modules_output_markdown_output_markdown_types_ts
   file_src_modules_output_markdown_output_markdown_service_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_output_markdown_output_markdown_service_unit_test_ts --> file_testing_modules_ts
   file_src_modules_project_reports_project_reports_module_ts --> file_src_modules_project_reports_project_reports_service_ts
-  file_src_modules_project_reports_project_reports_service_ts --> file_src_modules_project_reports_project_reports_constants_ts
   file_src_modules_project_reports_project_reports_service_ts --> file_src_modules_project_reports_project_reports_types_ts
   file_src_modules_project_reports_project_reports_service_unit_test_ts --> file_src_modules_project_reports_project_reports_service_ts
   file_src_modules_project_reports_project_reports_service_unit_test_ts --> file_src_modules_project_reports_project_reports_types_ts
-  file_src_modules_project_reports_project_reports_service_unit_test_ts --> file_testing_mocks_ts
-  file_src_modules_project_reports_project_reports_service_unit_test_ts --> file_testing_modules_ts
   file_src_modules_report_findings_report_findings_module_ts --> file_src_modules_report_findings_report_findings_service_ts
   file_src_modules_report_findings_report_findings_service_ts --> file_src_modules_report_findings_report_findings_types_ts
   file_src_modules_report_findings_report_findings_service_unit_test_ts --> file_src_modules_report_findings_report_findings_service_ts
   file_src_modules_report_findings_report_findings_service_unit_test_ts --> file_src_modules_report_findings_report_findings_types_ts
   file_src_modules_report_findings_report_findings_service_unit_test_ts --> file_testing_mocks_ts
-  file_src_modules_report_markdown_report_service_ts --> file_src_modules_report_mermaid_report_service_ts
+  file_src_modules_report_markdown_report_service_ts --> file_src_modules_project_reports_project_reports_types_ts
+  file_src_modules_report_markdown_report_service_ts --> file_src_modules_report_modules_mermaid_report_mermaid_report_service_ts
+  file_src_modules_report_markdown_report_service_ts --> file_src_modules_report_modules_workspace_report_workspace_report_service_ts
   file_src_modules_report_markdown_report_service_ts --> file_src_modules_report_report_constants_ts
   file_src_modules_report_markdown_report_service_ts --> file_src_modules_report_report_service_ts
   file_src_modules_report_markdown_report_service_ts --> file_src_modules_report_report_types_ts
-  file_src_modules_report_markdown_report_service_ts --> file_src_modules_report_workspace_report_service_ts
+  file_src_modules_report_markdown_report_service_unit_test_ts --> file_src_modules_project_reports_project_reports_types_ts
   file_src_modules_report_markdown_report_service_unit_test_ts --> file_src_modules_report_markdown_report_service_ts
   file_src_modules_report_markdown_report_service_unit_test_ts --> file_src_modules_report_report_constants_ts
   file_src_modules_report_markdown_report_service_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_report_markdown_report_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_report_mermaid_report_service_ts --> file_src_modules_report_report_constants_ts
-  file_src_modules_report_mermaid_report_service_ts --> file_src_modules_report_report_types_ts
-  file_src_modules_report_mermaid_report_service_unit_test_ts --> file_src_modules_report_mermaid_report_service_ts
-  file_src_modules_report_mermaid_report_service_unit_test_ts --> file_src_modules_report_report_constants_ts
-  file_src_modules_report_mermaid_report_service_unit_test_ts --> file_testing_mocks_ts
-  file_src_modules_report_mermaid_report_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_report_modules_mermaid_report_mermaid_report_module_ts --> file_src_modules_report_modules_mermaid_report_mermaid_report_service_ts
+  file_src_modules_report_modules_mermaid_report_mermaid_report_service_ts --> file_src_modules_report_modules_mermaid_report_mermaid_report_constants_ts
+  file_src_modules_report_modules_mermaid_report_mermaid_report_service_ts --> file_src_modules_report_modules_mermaid_report_mermaid_report_types_ts
+  file_src_modules_report_modules_mermaid_report_mermaid_report_service_ts --> file_src_modules_report_report_types_ts
+  file_src_modules_report_modules_mermaid_report_mermaid_report_service_unit_test_ts --> file_src_modules_report_modules_mermaid_report_mermaid_report_constants_ts
+  file_src_modules_report_modules_mermaid_report_mermaid_report_service_unit_test_ts --> file_src_modules_report_modules_mermaid_report_mermaid_report_service_ts
+  file_src_modules_report_modules_mermaid_report_mermaid_report_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_report_modules_mermaid_report_mermaid_report_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_report_modules_workspace_report_workspace_report_module_ts --> file_src_modules_report_modules_workspace_report_workspace_report_service_ts
+  file_src_modules_report_modules_workspace_report_workspace_report_service_ts --> file_src_modules_project_reports_project_reports_types_ts
+  file_src_modules_report_modules_workspace_report_workspace_report_service_ts --> file_src_modules_report_modules_workspace_report_workspace_report_constants_ts
+  file_src_modules_report_modules_workspace_report_workspace_report_service_ts --> file_src_modules_report_modules_workspace_report_workspace_report_types_ts
+  file_src_modules_report_modules_workspace_report_workspace_report_service_unit_test_ts --> file_src_modules_report_modules_workspace_report_workspace_report_constants_ts
+  file_src_modules_report_modules_workspace_report_workspace_report_service_unit_test_ts --> file_src_modules_report_modules_workspace_report_workspace_report_service_ts
+  file_src_modules_report_modules_workspace_report_workspace_report_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_report_modules_workspace_report_workspace_report_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_report_modules_workspace_report_workspace_report_types_ts --> file_src_modules_project_reports_project_reports_types_ts
   file_src_modules_report_report_module_ts --> file_src_modules_report_markdown_report_service_ts
-  file_src_modules_report_report_module_ts --> file_src_modules_report_mermaid_report_service_ts
+  file_src_modules_report_report_module_ts --> file_src_modules_report_modules_mermaid_report_mermaid_report_module_ts
+  file_src_modules_report_report_module_ts --> file_src_modules_report_modules_workspace_report_workspace_report_module_ts
   file_src_modules_report_report_module_ts --> file_src_modules_report_report_service_ts
-  file_src_modules_report_report_module_ts --> file_src_modules_report_workspace_report_service_ts
   file_src_modules_report_report_service_ts --> file_src_modules_report_report_constants_ts
   file_src_modules_report_report_service_unit_test_ts --> file_src_modules_report_report_service_ts
   file_src_modules_report_report_service_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_report_report_service_unit_test_ts --> file_testing_modules_ts
   file_src_modules_report_report_types_ts --> file_src_modules_project_reports_project_reports_types_ts
-  file_src_modules_report_workspace_report_service_ts --> file_src_modules_report_report_constants_ts
-  file_src_modules_report_workspace_report_service_ts --> file_src_modules_report_report_types_ts
-  file_src_modules_report_workspace_report_service_unit_test_ts --> file_src_modules_report_report_constants_ts
-  file_src_modules_report_workspace_report_service_unit_test_ts --> file_src_modules_report_workspace_report_service_ts
-  file_src_modules_report_workspace_report_service_unit_test_ts --> file_testing_mocks_ts
-  file_src_modules_report_workspace_report_service_unit_test_ts --> file_testing_modules_ts
+  file_src_modules_write_destinations_write_destinations_constants_ts --> file_src_modules_write_destinations_write_destinations_types_ts
   file_src_modules_write_destinations_write_destinations_module_ts --> file_src_modules_output_json_output_json_module_ts
   file_src_modules_write_destinations_write_destinations_module_ts --> file_src_modules_output_markdown_output_markdown_module_ts
   file_src_modules_write_destinations_write_destinations_module_ts --> file_src_modules_report_report_module_ts
@@ -202,13 +192,19 @@ graph LR
   file_src_modules_write_destinations_write_destinations_service_ts --> file_src_modules_write_destinations_write_destinations_types_ts
   file_src_modules_write_destinations_write_destinations_service_unit_test_ts --> file_src_modules_output_json_output_json_service_ts
   file_src_modules_write_destinations_write_destinations_service_unit_test_ts --> file_src_modules_output_markdown_output_markdown_service_ts
+  file_src_modules_write_destinations_write_destinations_service_unit_test_ts --> file_src_modules_output_markdown_output_markdown_types_ts
+  file_src_modules_write_destinations_write_destinations_service_unit_test_ts --> file_src_modules_project_reports_project_reports_types_ts
   file_src_modules_write_destinations_write_destinations_service_unit_test_ts --> file_src_modules_report_markdown_report_service_ts
-  file_src_modules_write_destinations_write_destinations_service_unit_test_ts --> file_src_modules_report_mermaid_report_service_ts
+  file_src_modules_write_destinations_write_destinations_service_unit_test_ts --> file_src_modules_report_modules_mermaid_report_mermaid_report_service_ts
+  file_src_modules_write_destinations_write_destinations_service_unit_test_ts --> file_src_modules_report_modules_workspace_report_workspace_report_service_ts
   file_src_modules_write_destinations_write_destinations_service_unit_test_ts --> file_src_modules_report_report_service_ts
-  file_src_modules_write_destinations_write_destinations_service_unit_test_ts --> file_src_modules_report_workspace_report_service_ts
   file_src_modules_write_destinations_write_destinations_service_unit_test_ts --> file_src_modules_write_destinations_write_destinations_service_ts
   file_src_modules_write_destinations_write_destinations_service_unit_test_ts --> file_src_modules_write_destinations_write_destinations_types_ts
   file_src_modules_write_destinations_write_destinations_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_write_destinations_write_destinations_types_ts --> file_src_modules_output_json_output_json_types_ts
+  file_src_modules_write_destinations_write_destinations_types_ts --> file_src_modules_output_markdown_output_markdown_types_ts
+  file_src_modules_write_destinations_write_destinations_types_ts --> file_src_modules_project_reports_project_reports_types_ts
+  file_testing_mocks_ts --> file_src_modules_project_reports_project_reports_types_ts
   file_testing_modules_ts --> file_src_modules_output_json_output_json_module_ts
   file_testing_modules_ts --> file_src_modules_output_markdown_output_markdown_module_ts
   file_testing_modules_ts --> file_src_modules_project_reports_project_reports_module_ts

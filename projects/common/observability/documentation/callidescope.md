@@ -6,7 +6,7 @@ Call stacks traced through `projects/common/observability`, deepest first. Each 
 
 | Measure | Value |
 | --- | --- |
-| Callables | 28 |
+| Callables | 26 |
 | Files | 13 |
 | Calls traced | 5 |
 | Call stacks | 1 |

@@ -65,6 +65,11 @@ const SORTED: readonly (readonly [string[], readonly number[]])[] = [
   // Wood, oak, metal, cloth.
   [["material"], [1, 2, 3, 5, 10, 4, 6, 7, 8, 9, 11, 12]],
   [["-material"], [4, 1, 2, 3, 5, 10, 6, 7, 8, 9, 11, 12]],
+  [["hardness"], [2, 3, 4, 7, 8, 9, 11, 12, 1, 5, 10, 6]],
+  [
+    ["-hardness", "-material"],
+    [6, 1, 5, 10, 4, 2, 3, 7, 8, 9, 11, 12],
+  ],
   [["initial"], [5, 1, 2, 7, 8, 3, 12, 11, 4, 10, 6, 9]],
   [["-initial"], [6, 4, 10, 11, 12, 3, 1, 2, 7, 8, 5, 9]],
   [

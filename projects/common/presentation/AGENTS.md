@@ -129,6 +129,12 @@ client around them, so a test or page needs a `QueryClientProvider`. A read's
 answer may depend only on what an API is sent of the query, its metrics and the
 path, which are its query key.
 
+With a `detail`, a table's row opens into a second row under it, by its caret at
+the row's end or a press anywhere on it. `useResults` remembers which are open,
+by heading and `rowKey`, through a re-sort or page turn, and `renderCells` is
+told. A row whose `detail.render` gives `undefined` does not open. Cards ignore
+`detail`, and without it a table has no end column.
+
 A level or page of rows with no answer yet draws `Skeleton`s in its shape, as
 many as its page size and 12 at most, hidden from assistive technology; the
 results are `aria-busy` and say Loading once. Only the total outlasts a page
@@ -272,6 +278,11 @@ its helpers are leaves that loop rather than take callbacks, as a row's are.
 `FacetActions`, `FacetOperator` or `RowActions` calls `indexAttributes` once and
 passes the index.
 
+The menu's columns have a fixed width, so whatever stands beside a row's note
+narrows it and makes it wrap. Only the box, the "⋮" and the arrow do, centered on
+the row; the icon, the facts and `PickedCount` go on the name's line. Judge a change
+to the row by the row heights with values picked, a number filter set and a "⋮" shown.
+
 **Facet actions.** `useFacetEdits` gives what each action does (`moveLevel`,
 `keepOnly`, `removeFacet`, `reverseLevel`, `joinWithOr`), which gives the query
 itself where it can do nothing; `useOperatorChoices`' `listChoices` lists the
@@ -289,6 +300,14 @@ ends once no rule carries it, and a drawer keeps the Escapes of its page.
 `AttributeState` works out what `AttributeMenu` and the sheet draw from, and
 writes their ticks.
 
+**The sheet's order.** `STRIP_ORDER` is a desktop's order and a phone reverses it,
+in the bar and in the list alike (`useSheetRows`), so Filter and Sort come first
+there. The ellipsis lists every strip, those with a button included. A phone's
+buttons show an icon in place of the name, or the name with `icons={false}`, and
+share the width; Select and Page are listed alone (`isListedOnly`), as the bar has
+no room for more. An entry with `keepsPage` leaves the page in view and in use
+beside it, with a Close button in its corner.
+
 **Values and ranges under the inputs.** A typed attribute that lists values of
 its own (its children in the index) has them ticked under its inputs, headed
 Values (`ValuePanel`, so the sheet too). Their ticks are the tree's: one `IS`
@@ -305,8 +324,16 @@ step, never in the index.
 ### Query Client
 
 `querying/query-client/` is how a web application reads a GraphQL API:
-`createApiReader({ url })` makes `queryApi(document, variables, { schema?,
-signal? })`, which throws an `ApiError` with `message`, `code` and `status`.
+`createApiReader({ name?, url })` makes `queryApi(document, variables, {
+isBatched?, schema?, signal? })`, which throws an `ApiError` with `message`,
+`code` and `status`; `name` is what a reader is told is unavailable.
+
+Reads with `isBatched` that start within a few milliseconds of each other share
+one request, each keeping its own answer, error and cancellation, up to 10 reads
+or 90 KB. All are answered when the slowest is, so batch only what is shown
+together. Ten groups of Meanderaw, whose API reads them in turn, finished no
+sooner in one request (1.6 s), and the first showed after 1.6 s, not 0.35 s.
+
 `createQueryClient` makes a TanStack Query client that keeps each read and sends a
 network failure, a status of 500 or above, or an `INTERNAL_SERVER_ERROR` twice
 more, never what the API refuses. `isPassingFailure(error)` is that rule, for code

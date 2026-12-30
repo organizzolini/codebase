@@ -91,12 +91,14 @@ describe(useSkyfieldNavigation, () => {
     );
 
     expect(result.current).toStrictEqual({
+      formatZoom: expect.any(Function) as unknown,
       playbackStrip: expect.objectContaining({ title: "Play" }) as unknown,
       strips: [
         expect.objectContaining({ title: "Altitude" }),
         expect.objectContaining({ title: "Longitude" }),
         expect.objectContaining({ title: "Zoom" }),
       ],
+      timestamp: "2026-12-01 00:00",
     });
     expect(
       [result.current.playbackStrip, ...result.current.strips].map((strip) =>

@@ -12,12 +12,6 @@ import type { CalendarEventRecord } from "../../../../../calendar-frame/events-a
 import type { GroupTree } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 
 const SETTLE = {
-  dataset: {
-    count: 3,
-    end: new Date("2026-03-31T00:00:00.000Z"),
-    start: new Date("2026-03-01T00:00:00.000Z"),
-    timezone: "UTC",
-  },
   filter: null,
   filtered: false,
   visible: {
@@ -36,6 +30,10 @@ const RUNS_THROUGH = {
   start: "2026-03-01T12:00:00.000Z",
   timezone: "America/New_York",
 };
+// Data on both sides of the shown days, and none in them.
+const AROUND = ["2026-03-05T17:00:00.000Z", "2026-03-25T17:00:00.000Z"].map(
+  (at) => ({ ...RUNS_THROUGH, end: at, id: at, start: at }),
+);
 const INSIDE: CalendarEventRecord = {
   attributes: [],
   color: null,
@@ -120,7 +118,7 @@ describe(describeLoad, () => {
   });
 
   it("explains empty events from the events themselves when no tree is read", async () => {
-    serveCalendarApi({ events: [] });
+    serveCalendarApi({ events: AROUND });
 
     await expect(
       describeLoad(
@@ -196,7 +194,7 @@ describe(describeLoad, () => {
   });
 
   it("names a match for a day with no event of any kind, not even one running through it", async () => {
-    serveCalendarApi({ events: [] });
+    serveCalendarApi({ events: AROUND });
 
     await expect(
       describeLoad(
@@ -209,6 +207,81 @@ describe(describeLoad, () => {
         },
       ),
     ).resolves.toStrictEqual({ kind: "match" });
+  });
+
+  it("reads the span of the data only when nothing is shown", async () => {
+    const api = serveCalendarApi();
+    const load = {
+      ...SETTLE,
+      events: Promise.resolve({ events: [] }),
+    };
+
+    await describeLoad(
+      client,
+      { layout: "table" },
+      { ...load, groups: Promise.resolve(createTree(2)) },
+    );
+
+    expect(api.requests.calendarEvents).toStrictEqual([]);
+
+    await describeLoad(
+      client,
+      { layout: "table" },
+      { ...load, groups: Promise.resolve(createTree(0)) },
+    );
+
+    expect(api.requests.calendarEvents).toStrictEqual([
+      {
+        pagination: { page: 1, size: 1 },
+        selection: ["events", "first-start", "last-start"],
+      },
+    ]);
+  });
+
+  it("names the database when it holds nothing", async () => {
+    serveCalendarApi({ events: [] });
+
+    await expect(
+      describeLoad(
+        client,
+        { layout: "table" },
+        {
+          ...SETTLE,
+          events: Promise.resolve({ events: [] }),
+          groups: Promise.resolve(createTree(0)),
+        },
+      ),
+    ).resolves.toStrictEqual({ kind: "database" });
+  });
+
+  it.each([
+    ["before", "2026-03-25T17:00:00.000Z"],
+    ["after", "2026-03-05T17:00:00.000Z"],
+  ])("offers the nearest day of data for days %s all of it", async (_, at) => {
+    serveCalendarApi({
+      events: [{ ...RUNS_THROUGH, end: at, start: at }],
+    });
+
+    await expect(
+      describeLoad(
+        client,
+        { layout: "table" },
+        {
+          ...SETTLE,
+          events: Promise.resolve({ events: [] }),
+          groups: Promise.resolve(createTree(0)),
+        },
+      ),
+    ).resolves.toStrictEqual({
+      dataset: {
+        count: 1,
+        end: new Date(at),
+        start: new Date(at),
+        timezone: "America/New_York",
+      },
+      jumpTo: new Date(at),
+      kind: "range",
+    });
   });
 
   it("rejects when the events or the groups could not be read", async () => {

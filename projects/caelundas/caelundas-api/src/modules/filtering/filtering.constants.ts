@@ -1,5 +1,5 @@
 import type { DateRange } from "./filtering.types";
-import type { QuerySqlOperator } from "@codebase/persistence";
+import type { QuerySqlMap } from "@codebase/persistence";
 
 // 🔐 Private Constants
 
@@ -71,19 +71,6 @@ export const NUMBER_PATTERN = /^-?\d+(?:\.\d+)?$/u;
 /** The first and last day an open end of a date range reaches. */
 export const OPEN_DAYS: DateRange = ["0001-01-01", "9999-12-31"];
 
-/** Each comparison with one number, as SQL and over an attribute's number. */
-export const COMPARISONS: Partial<
-  Record<
-    QuerySqlOperator,
-    { sql: string; test: (value: number, operand: number) => boolean }
-  >
-> = {
-  "at-least": { sql: ">=", test: (value, operand) => value >= operand },
-  "at-most": { sql: "<=", test: (value, operand) => value <= operand },
-  "greater-than": { sql: ">", test: (value, operand) => value > operand },
-  "less-than": { sql: "<", test: (value, operand) => value < operand },
-};
-
 /** An event's whole minutes; none with an open edge, whose epoch is null. */
 export const toMinutesSql = (alias: string): string =>
   `floor((extract(epoch from ${alias}."end") - extract(epoch from ${alias}.start)) / 60)`;
@@ -104,3 +91,9 @@ export const EVENT_COLUMNS_SQL = `e.id, e.name, e.start, e."end", e.start_local_
 /** The links `l` of events `e`; `start` skips other years' files. */
 export const EVENT_LINKS_SQL =
   "join calendar_event_attributes l on l.calendar_event_id = e.id and l.start = e.start";
+
+/** The events a filter keeps, as `e`. */
+export const EVENTS_MAP: Omit<QuerySqlMap, "read"> = {
+  items: { from: "events e", id: "e.id" },
+  ties: ["e.id"],
+};

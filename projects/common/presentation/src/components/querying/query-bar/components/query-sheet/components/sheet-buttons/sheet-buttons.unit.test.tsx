@@ -1,15 +1,34 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Filter } from "lucide-react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-
-import { NO_ICONS, STRIP_ICONS } from "../../../../query-bar.constants";
 
 import { SheetButtons } from "./sheet-buttons";
 
-const COUNTS = { filter: 0, group: 2, sort: 0 };
+import type { SheetButtonsProperties } from "./sheet-buttons";
 
-/** How many icons the buttons draw. */
-function countIcons(): number {
-  return screen.getByTestId("sheet-buttons").querySelectorAll("svg").length;
+const FILTER = {
+  count: 2,
+  icon: Filter,
+  name: "Filter",
+  view: { menu: "filter" },
+} as const;
+const SORT = { count: 0, name: "Sort", view: { menu: "sort" } } as const;
+
+/** The buttons of Filter, which has an icon, and Sort, which has none. */
+function draw(
+  properties: Partial<SheetButtonsProperties> = {},
+): ReturnType<typeof vi.fn<SheetButtonsProperties["onPick"]>> {
+  const onPick = vi.fn<SheetButtonsProperties["onPick"]>();
+  render(
+    <SheetButtons
+      current="Filter"
+      onPick={onPick}
+      rows={[FILTER, SORT]}
+      {...properties}
+    />,
+  );
+
+  return onPick;
 }
 
 describe(SheetButtons, () => {
@@ -18,68 +37,45 @@ describe(SheetButtons, () => {
   });
 
   it("applies its class name", () => {
-    render(
-      <SheetButtons
-        className="sheet-buttons"
-        counts={COUNTS}
-        current={undefined}
-        onPick={vi.fn<() => void>()}
-      />,
-    );
+    draw({ className: "sheet-buttons" });
 
     expect(screen.getByTestId("sheet-buttons").className).toBe("sheet-buttons");
   });
 
   it("counts on each button and tells which was pressed", () => {
-    const onPick = vi.fn<(strip: string, button: HTMLElement) => void>();
-    render(
-      <SheetButtons
-        counts={COUNTS}
-        current="group"
-        onPick={onPick}
-      />,
-    );
-    const group = screen.getByRole("button", { name: /^Group/u });
+    const onPick = draw();
+    const filter = screen.getByRole("button", { name: /^Filter/u });
 
-    fireEvent.click(group);
+    fireEvent.click(filter);
 
-    expect(group.textContent).toBe("Group2");
-    expect(group.getAttribute("aria-expanded")).toBe("true");
-    expect(onPick).toHaveBeenCalledWith("group", group);
+    expect(filter.textContent).toBe("Filter2");
+    expect(filter.getAttribute("aria-expanded")).toBe("true");
+    expect(onPick).toHaveBeenCalledExactlyOnceWith(FILTER, filter);
   });
 
-  it("draws each strip's icon, or none", () => {
-    const { rerender } = render(
-      <SheetButtons
-        counts={COUNTS}
-        current={undefined}
-        icons={STRIP_ICONS}
-        onPick={vi.fn<() => void>()}
-      />,
-    );
-    expect(countIcons()).toBe(3);
+  it.each([
+    [undefined, ["Filter", "Sort"]],
+    [true, ["Sort"]],
+  ])(
+    "fitted %s, shows the name of each button without an icon in its place",
+    (isFitted, shown) => {
+      draw({ isFitted });
 
-    rerender(
-      <SheetButtons
-        counts={COUNTS}
-        current={undefined}
-        icons={NO_ICONS}
-        onPick={vi.fn<() => void>()}
-      />,
-    );
-
-    expect(countIcons()).toBe(0);
-  });
+      expect(
+        ["Filter", "Sort"].filter(
+          (name) => screen.getByText(name).className !== "sr-only",
+        ),
+      ).toStrictEqual(shown);
+      // Hidden from sight alone.
+      expect(screen.getByRole("button", { name: /^Filter/u })).toBeDefined();
+      expect(
+        screen.getByTestId("sheet-buttons").querySelectorAll("svg"),
+      ).toHaveLength(1);
+    },
+  );
 
   it("says which tab is shown", () => {
-    render(
-      <SheetButtons
-        counts={COUNTS}
-        current="sort"
-        onPick={vi.fn<() => void>()}
-        isTabs
-      />,
-    );
+    draw({ current: "Sort", isTabs: true });
 
     expect(
       screen.getByRole("button", { name: "Sort" }).getAttribute("aria-pressed"),

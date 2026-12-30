@@ -189,13 +189,15 @@ describe("calendar timeline", () => {
       `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${NESTED_GROUPING}${openGroups("/0:simple-aspect-conjunct", "/0:simple-aspect-conjunct/1:body-mars")}`,
     );
 
-    await expect(findTimelineRows()).resolves.toStrictEqual([
-      "Conjunct1",
-      "Venus1",
-      "Mars1",
-      "",
-      "Other3",
-    ]);
+    await waitFor(async () => {
+      await expect(findTimelineRows()).resolves.toStrictEqual([
+        "Conjunct1",
+        "Venus1",
+        "Mars1",
+        "",
+        "Other3",
+      ]);
+    }, BUILDER_WAIT);
   });
 
   it("collapses and expands a group", async () => {
@@ -635,11 +637,13 @@ describe("calendar timeline", () => {
 
     // The events that overlap in time are drawn in a second lane beneath,
     // a row with no title.
-    await expect(findTimelineRows()).resolves.toStrictEqual([
-      "Retrograde4",
-      "",
-      "",
-    ]);
+    await waitFor(async () => {
+      await expect(findTimelineRows()).resolves.toStrictEqual([
+        "Retrograde4",
+        "",
+        "",
+      ]);
+    }, BUILDER_WAIT);
   });
 
   describe("the date groups the timeline offers", () => {

@@ -60,11 +60,8 @@ export class GroupingMapService {
 
         return id === undefined ? [] : [id];
       },
-      item: "calendar_event_id",
       kind: "link",
-      table: binder.name(known),
-      type: "uuid",
-      value: "attribute_id",
+      table: binder.links,
       values: known.flatMap((id) => index.keyById.get(id) ?? []),
     };
   }

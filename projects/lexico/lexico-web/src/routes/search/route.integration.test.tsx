@@ -82,7 +82,10 @@ describe("route", () => {
 
     expect(
       screen.getAllByRole("columnheader").map((cell) => cell.textContent),
-    ).toStrictEqual(["Lemma", "Translations", "Principal parts", "Origin"]);
+    ).toStrictEqual(["Lemma", "Translations", "Details"]);
+    expect(api.lemmaRequests[0]?.query.selecting).toStrictEqual({
+      attributes: ["translations", "principal-parts", "etymology"],
+    });
     expect(
       screen.getByRole("button", { name: "Sorted by Relevance, descending" }),
     ).toBeDefined();
