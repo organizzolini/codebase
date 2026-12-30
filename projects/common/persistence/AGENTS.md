@@ -43,6 +43,7 @@ src/
       postgresql.types.ts
       modules/base-entities/        # identifiable → creatable → updatable → deletable
       modules/analytical-ingest/    # AnalyticalIngestService: a migration's DuckLake path, change triggers, ingest procedure, and pg_cron job, and the queries on the copies
+        modules/analytical-answers/  # AnalyticalAnswersService: keeps an answer from the copies until they change, built as the application starts
       modules/postgresql-connection/  # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
       modules/shared-columns/       # shared-columns.entities.ts holds Nameable, Sluggable, Emotable, Describable, Sortable, Symbolizable: column mixins beside their check constants
     postgresql-erd/                 # The postgresql-erd command and module

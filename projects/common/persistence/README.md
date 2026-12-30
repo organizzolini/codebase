@@ -136,6 +136,9 @@ Key exports and responsibilities:
 - `AnalyticalIngestService.readSnapshot`: The id of the database's latest DuckLake snapshot, which
   moves whenever a copy changes, so an answer built from the copies can be kept
   until it does. One catalog covers every schema of a database
+- `AnalyticalAnswersService.keep`, from `AnalyticalAnswersModule`: Wraps the build of such
+  an answer into its reader, which builds again only once the copies change. Each is also
+  built as the application starts, so no visitor waits for it. Call it in a constructor
 - `SET_DUCKLAKE_MEMORY_LIMIT_SQL`: Caps a session's DuckLake queries at
   `duckdb.max_memory`
 

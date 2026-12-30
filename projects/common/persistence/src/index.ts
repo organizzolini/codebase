@@ -20,6 +20,8 @@ export type {
 export { SET_DUCKLAKE_MEMORY_LIMIT_SQL } from "./modules/postgresql/modules/analytical-ingest/analytical-ingest.constants";
 export { AnalyticalIngestModule } from "./modules/postgresql/modules/analytical-ingest/analytical-ingest.module";
 export { AnalyticalIngestService } from "./modules/postgresql/modules/analytical-ingest/analytical-ingest.service";
+export { AnalyticalAnswersModule } from "./modules/postgresql/modules/analytical-ingest/modules/analytical-answers/analytical-answers.module";
+export { AnalyticalAnswersService } from "./modules/postgresql/modules/analytical-ingest/modules/analytical-answers/analytical-answers.service";
 export {
   PostgresqlCreatableEntity,
   PostgresqlDeletableEntity,
