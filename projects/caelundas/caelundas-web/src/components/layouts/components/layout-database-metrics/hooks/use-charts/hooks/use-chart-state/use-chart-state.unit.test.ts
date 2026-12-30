@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useChartState } from "./use-chart-state";
 
 import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
@@ -23,16 +25,7 @@ describe(useChartState, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useChartState());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.cycleMetricSort).toBe(first.cycleMetricSort);
-    expect(result.current.findMetricSortDirection).toBe(
-      first.findMetricSortDirection,
-    );
-    expect(result.current.isMetricSort).toBe(first.isMetricSort);
+    expect(readChangedMembers(() => useChartState())).toStrictEqual([]);
   });
 
   describe(isMetricSort, () => {

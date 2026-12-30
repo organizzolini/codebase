@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { FILES_BY_COMPOSITE_SYMBOL } from "../../use-event-icons.constants";
 
 import { useSymbolIcons } from "./use-symbol-icons";
@@ -21,14 +23,7 @@ describe(useSymbolIcons, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useSymbolIcons());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.readSymbol).toBe(first.readSymbol);
-    expect(result.current.findSymbolFiles).toBe(first.findSymbolFiles);
-    expect(result.current.toIcons).toBe(first.toIcons);
+    expect(readChangedMembers(() => useSymbolIcons())).toStrictEqual([]);
   });
 
   describe(findSymbolFiles, () => {

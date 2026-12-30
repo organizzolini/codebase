@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useCollapsedGroups } from "./use-collapsed-groups";
 
 const IDS = ["a", "b", "c"];
@@ -36,16 +38,8 @@ describe(useCollapsedGroups, () => {
   it("keeps its handler and list across a rerender", () => {
     const expanded = new Set(["a"]);
     const dispatch = vi.fn();
-    const { rerender, result } = renderHook(() =>
-      useCollapsedGroups(IDS, expanded, dispatch),
-    );
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.collapsedGroups).toBe(first.collapsedGroups);
-    expect(result.current.onCollapsedGroupsChange).toBe(
-      first.onCollapsedGroupsChange,
-    );
+    expect(
+      readChangedMembers(() => useCollapsedGroups(IDS, expanded, dispatch)),
+    ).toStrictEqual([]);
   });
 });

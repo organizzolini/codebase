@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import {
   facet,
   facetValue,
@@ -60,14 +62,9 @@ describe(useClusterInput, () => {
   });
 
   it("keeps its members the same across renders", () => {
-    const { rerender, result } = renderHook(() => useClusterInput(OPTIONS));
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.all).toBe(first.all);
-    expect(result.current.edges).toBe(first.edges);
-    expect(result.current.groupOf).toBe(first.groupOf);
+    expect(readChangedMembers(() => useClusterInput(OPTIONS))).toStrictEqual(
+      [],
+    );
   });
 
   it("names the event's first group of the first level", () => {

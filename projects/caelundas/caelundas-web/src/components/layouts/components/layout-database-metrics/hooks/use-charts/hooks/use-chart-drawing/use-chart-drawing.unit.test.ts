@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { createChartBar } from "../../../../../../../../../testing/metrics/chart-bars";
 
 import { useChartDrawing } from "./use-chart-drawing";
@@ -35,15 +37,7 @@ describe(useChartDrawing, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useChartDrawing());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.findPreviousPaint).toBe(first.findPreviousPaint);
-    expect(result.current.findSeriesPaint).toBe(first.findSeriesPaint);
-    expect(result.current.isMonochrome).toBe(first.isMonochrome);
-    expect(result.current.truncateChartLabel).toBe(first.truncateChartLabel);
+    expect(readChangedMembers(() => useChartDrawing())).toStrictEqual([]);
   });
 
   describe(findSeriesPaint, () => {

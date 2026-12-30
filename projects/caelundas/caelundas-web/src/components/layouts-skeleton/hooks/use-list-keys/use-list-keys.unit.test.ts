@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useListKeys } from "./use-list-keys";
 
 describe(useListKeys, () => {
@@ -23,12 +25,7 @@ describe(useListKeys, () => {
   });
 
   it("returns the same keys across a rerender with the same inputs", () => {
-    const { rerender, result } = renderHook(() => useListKeys("row", 3));
-    const first = result.current.keys;
-
-    rerender();
-
-    expect(result.current.keys).toBe(first);
+    expect(readChangedMembers(() => useListKeys("row", 3))).toStrictEqual([]);
   });
 
   it("names the items afresh when the count changes", () => {

@@ -248,3 +248,22 @@ export function createDailyEvents(
     return { ...event, end: at, start: at };
   });
 }
+
+/**
+ * An event of Mars, its times New York's, where 05:00 UTC is midnight in winter.
+ */
+export function createMarsEvent(
+  name: string,
+  start: string,
+  end: string,
+): FixtureEvent {
+  return {
+    attributeIds: ["body-mars"],
+    end,
+    id: `event-${name}`,
+    name,
+    note: name,
+    start,
+    timezone: "America/New_York",
+  };
+}

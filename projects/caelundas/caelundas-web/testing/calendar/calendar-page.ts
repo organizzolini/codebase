@@ -220,6 +220,19 @@ export function queryMonthEvents(name: RegExp): HTMLElement[] {
 }
 
 /**
+ * The table rows holding cells of a test id, each once however many of its columns do.
+ */
+export function queryTableRows(testId: string): HTMLElement[] {
+  return [
+    ...new Set(
+      screen
+        .queryAllByTestId(testId)
+        .flatMap((cell) => cell.closest("tr") ?? []),
+    ),
+  ];
+}
+
+/**
  * What the toolbar's Layout pill says is shown, such as "Week".
  */
 export async function readCalendarLayout(): Promise<string> {

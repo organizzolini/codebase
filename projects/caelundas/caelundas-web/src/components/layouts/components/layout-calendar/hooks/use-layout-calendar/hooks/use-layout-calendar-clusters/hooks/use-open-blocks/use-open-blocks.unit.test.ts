@@ -2,6 +2,8 @@ import { act, renderHook } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { createRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
 import { useOpenPlaces } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
 import { isOpenAt } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
@@ -84,14 +86,9 @@ describe(useOpenBlocks, () => {
   });
 
   it("keeps each member of its result across a rerender", () => {
-    const { rerender, result } = renderHook(() => useOpenBlocks(PROPERTIES));
-    const first = result.current;
-
-    rerender();
-
-    for (const key of Object.keys(first) as (keyof typeof first)[]) {
-      expect(result.current[key]).toBe(first[key]);
-    }
+    expect(readChangedMembers(() => useOpenBlocks(PROPERTIES))).toStrictEqual(
+      [],
+    );
   });
 
   it("opens a pressed cluster and grows its block, and closes it when pressed again", () => {
