@@ -2,10 +2,10 @@ import {
   PICKING_OPERATORS,
   RELEVANCE_OPTION,
   RELEVANCE_SORT,
-  VALUE_OPTIONAL_OPERATORS,
 } from "../../../query-bar/query-bar.constants";
 import { PATH_SEPARATOR, SCORING_OPERATORS } from "../../query-link.constants";
 import { toPathKey, withOpenPaths } from "../../query-link.utilities";
+import { isRequiredRule, listMissingRules } from "../../query-rules.utilities";
 
 import type { Attribute } from "../../../query-bar/components/attribute-menu/attribute-menu.types";
 import type {
@@ -68,7 +68,7 @@ function findRequired(
   const only = new Map<string, QueryFilterRule | undefined>();
 
   for (const rule of rules) {
-    if (isRequiredRule(rule, catalog)) {
+    if (isRequiredRule(rule, catalog.attributes)) {
       required.add(rule);
       only.set(rule.field, only.has(rule.field) ? undefined : rule);
     }
@@ -117,27 +117,6 @@ function isRanked({ sorting }: QueryState): boolean {
   const [first, ...others] = sorting?.levels ?? [];
 
   return first?.field === RELEVANCE_SORT && others.length === 0;
-}
-
-/**
- * Whether a rule meets a required filter: on its attribute, no alternative, finished.
- */
-function isRequiredRule(
-  rule: QueryFilterRule,
-  { attributes }: QueryCatalog,
-): boolean {
-  const { either, field, operator, values } = rule;
-  const isUnfinished =
-    !VALUE_OPTIONAL_OPERATORS.has(operator) && values.join("").trim() === "";
-
-  if (either !== undefined || isUnfinished) return false;
-
-  // Loops rather than callbacks keep these call stacks shallow.
-  for (const { isFilteringRequired, slug } of attributes) {
-    if (slug === field && isFilteringRequired) return true;
-  }
-
-  return false;
 }
 
 /** The groups the grouping names, and the attributes the rules pick or compare. */
@@ -366,20 +345,7 @@ function withRequiredFilters(
       ?.filtering,
   } = state;
   const rules = filtering?.rules ?? [];
-  const met = new Set<string>();
-  const missing: QueryFilterRule[] = [];
-
-  for (const rule of rules) {
-    if (isRequiredRule(rule, catalog)) met.add(rule.field);
-  }
-
-  for (const attribute of catalog.attributes) {
-    const { defaultFilter, isFilteringRequired, slug } = attribute;
-
-    if (isFilteringRequired && defaultFilter && !met.has(slug)) {
-      missing.push({ field: slug, ...defaultFilter });
-    }
-  }
+  const missing = listMissingRules(rules, catalog.attributes);
 
   return missing.length === 0
     ? state

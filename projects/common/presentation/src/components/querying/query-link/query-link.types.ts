@@ -1,3 +1,4 @@
+import type { Attribute } from "../query-bar/components/attribute-menu/attribute-menu.types";
 import type { QueryState } from "../query-bar/query-bar.types";
 
 // 🏷️ Types
@@ -45,3 +46,9 @@ export interface QueryUnknownSlug {
   kind: string;
   slug: string;
 }
+
+/** What of an attribute says whether its filter is required. */
+export type RequiredFilter = Pick<
+  Attribute,
+  "defaultFilter" | "isFilteringRequired" | "slug"
+>;

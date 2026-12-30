@@ -133,7 +133,8 @@ An attribute with `isFilteringRequired` requires its filter, which starts as its
 ahead of the other rules, else returns `state` itself. A link that names a view
 and no filter starts from the view's rules, since a query's own filter replaces
 its view's. Call it on the query read from the link, before anything reads by it:
-`useResults`, `QueryResults` and the bar.
+`useResults`, `QueryResults` and the bar. Where no hook runs,
+`listMissingRules(rules, attributes)` gives the defaults alone.
 
 A rule meets the requirement when it is on the attribute, is finished and names no
 `either`, so it holds for every result; `negated` or not. While only one rule does, its
