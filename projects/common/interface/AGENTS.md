@@ -10,7 +10,7 @@ bootstrap enables; `graphql-server`
 holds the Relay connection, edge, and page info types, offset cursor and
 relation-mapping helpers, and the type contract that ties a GraphQL object to
 its TypeORM entity; `query-roots` reads a root in a grouping or sorting as its
-attributes; `graphql-client` holds the code generation configuration web
+attributes, and its `query-paths` several opened paths as one query; `graphql-client` holds the code generation configuration web
 clients share. A fifth, `graphql-schema`, is a command line the APIs' `schema`
 targets run by path to write or check each API's committed `src/schema.gql`.
 See the [README](README.md) for the exports.
@@ -44,6 +44,7 @@ src/
     query-inputs/                   # The QueryInput shape and its Zod schema
     query-outputs/                  # Heading, level page and catalog object types; attributes (./attributes entry)
     query-roots/                    # QueryRootsService: a root in a grouping or sorting as its attributes
+      modules/query-paths/          # QueryPathsService: a query of several opened paths, and their rows
     graphql-client/
       graphql-client.constants.ts   # Scalar map and generated paths
       graphql-client.types.ts       # GraphqlCodegenOptions
