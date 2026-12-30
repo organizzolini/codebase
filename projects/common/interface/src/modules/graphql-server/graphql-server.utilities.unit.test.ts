@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { NumberedPageInfo, PageInfo } from "./graphql-server.entities";
-import { createContext, Numbered, Paginated } from "./graphql-server.utilities";
+import { Numbered, Paginated } from "./graphql-server.utilities";
 
 import type { Connection } from "./graphql-server.types";
 
@@ -70,25 +70,6 @@ class TestNumberedResolver {
 }
 
 describe("graphql server utilities suite", () => {
-  describe(createContext, () => {
-    it.each([
-      ["one operation", { query: "{ health }" }],
-      ["a list of ten", Array.from({ length: 10 })],
-    ])("takes %s", (_name, body) => {
-      expect(createContext({ request: { body }, response: {} })).toStrictEqual(
-        {},
-      );
-    });
-
-    it("refuses a longer list", () => {
-      expect(() =>
-        createContext({ request: { body: Array.from({ length: 11 }) } }),
-      ).toThrow(
-        "One request may list 10 operations. Send the rest in another.",
-      );
-    });
-  });
-
   describe("paginated mixin factory", () => {
     it("generates a connection class for a given object type", () => {
       expect.hasAssertions();

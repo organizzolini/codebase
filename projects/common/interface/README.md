@@ -25,7 +25,7 @@ From `@codebase/interface`, for an API built on `@nestjs/graphql`:
 
 | Export                                                                                                       | What it is                                                        |
 | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| `GRAPHQL_SERVER_OPTIONS`                                                                                     | Options every API shares; a request may list ten queries at most  |
+| `GRAPHQL_SERVER_OPTIONS`                                                                                     | Options every API serves GraphQL with                             |
 | `PageInfo`                                                                                                   | Relay page info object type                                       |
 | `Paginated`, `createEdgeType`                                                                                | Mixins that build a node's Relay connection and edge object types |
 | `NumberedPageInfo`                                                                                           | Numbered page info object type                                    |
