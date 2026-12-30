@@ -50,6 +50,7 @@ describe(SkyfieldPanel, () => {
     fireEvent.click(screen.getByRole("button", { name: "Focus: Skyfield" }));
 
     expect(screen.queryByRole("slider")).toBeNull();
+    expect(screen.getByRole("tree").className).toBe("p-1");
 
     fireEvent.change(screen.getByRole("combobox", { name: "Focus" }), {
       target: { value: "aries" },

@@ -85,6 +85,8 @@ export function SkyfieldPanel(
           <QueryMenuTree
             {...menu}
             label="Focus"
+            // The sheet scrolls, so its choices must not.
+            listClassName="p-1"
             onValueChange={(next) => {
               menu.onValueChange(next);
               closeChoices();
