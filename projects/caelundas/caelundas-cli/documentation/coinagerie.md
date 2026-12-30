@@ -25,7 +25,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **aspect**: A fixed angular relationship between two bodies, such as conjunct or trine, detected by the aspects module and stored as calendar events.
 - **asteroid**: One of the tracked minor planets, such as Ceres or Juno, grouped as Main Belt, Centaur or Trans-Neptunian and included as bodies in aspect and ephemeris calculations.
 - **astraea**: The main-belt minor planet Astraea, tracked as a body in the ephemeris and the attribute tree.
-- **astronomical**: The celestial-event domain of the project, and the twilight kind for dawn and dusk, alongside civil and nautical.
+- **astronomical**: The celestial-event domain of the project, and the darkest twilight stage, alongside civil and nautical.
 - **attractor**: A mass that pulls the Local Group, as in the Great Attractor and Shapley Attractor deep-sky points.
 - **autumnal**: The autumnal equinox event, built by the annual solar cycle events service with the title Autumnal Equinox.
 - **azalt**: Swiss Ephemeris azalt function that converts ecliptic positions to azimuth and altitude in the horizon ephemeris service.
@@ -43,7 +43,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **celestial**: From d3-celestial, the project whose constellation names, figures and borders the skyfield command downloads.
 - **century**:
 - **chiron**: The body Chiron, tracked alongside the planets in aspects and listed in the caelundas body constants.
-- **civil**: First of three twilight kinds, with nautical and astronomical, that the twilight module emits to mark dawn and dusk.
+- **civil**: First of three twilight stages, with nautical and astronomical, that the twilight module emits to mark dawn and dusk.
 - **cmb**: The cosmic microwave background, whose dipole apex is a deep-sky point.
 - **conjunct**: The zero-degree aspect, written as an adjective the way every aspect is named, as in Sun conjunct Moon; conjunction is the noun.
 - **conjunction**: The zero-degree alignment of two bodies, the aspect that every pair in a stellium must satisfy within the orb.
@@ -133,7 +133,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **jupiter**: Fifth planet from the Sun, the largest body in the ephemeris, tracked for aspects, retrogrades, and ingresses like the others.
 - **kite**: Quadruple aspect pattern: a grand trine with a fourth body opposite one trine body, named in calendar event summaries.
 - **knot**: A fixed (day, longitude) point a test body's motion is drawn between in a straight line, to stand in for an ephemeris.
-- **lammas**: The August cross-quarter day in the annual solar cycle, built by the Lammas event builder.
+- **lammas**: The August cross-quarter day in the annual solar cycle, one of the sixteen points in SOLAR_YEAR_POINTS.
 - **largest**: Names a stellium of more than twelve bodies with the duodecuple symbol, the largest one caelundas has.
 - **latitude**: Angle north or south of the reference plane in degrees, also the observer's LATITUDE setting from -90 to 90.
 - **leap**: A search probe that jumps ahead by the time a body provably cannot cross a boundary in, bounded by its top speed.

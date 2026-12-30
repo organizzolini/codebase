@@ -2,12 +2,12 @@ import type { SolarYearPoint, SolarYearSpan } from "./annual-solar-cycle.types";
 
 // 🔐 Private Constants
 
-/** The season each equinox or solstice begins, with its symbol. */
+/** The season each equinox or solstice begins. */
 const SEASON_BY_SEASON_START = [
-  { season: "Spring", start: "Vernal Equinox", symbol: "🌸" },
-  { season: "Summer", start: "Summer Solstice", symbol: "🌞" },
-  { season: "Autumn", start: "Autumnal Equinox", symbol: "🍂" },
-  { season: "Winter", start: "Winter Solstice", symbol: "☃️" },
+  { season: "Spring", start: "Vernal Equinox" },
+  { season: "Summer", start: "Summer Solstice" },
+  { season: "Autumn", start: "Autumnal Equinox" },
+  { season: "Winter", start: "Winter Solstice" },
 ] as const;
 
 /** The halves of the year by light: longer or shorter days. */
@@ -19,6 +19,26 @@ const HALVES_OF_THE_YEAR = [
 ] as const;
 
 // 🔑 Public Constants
+
+/** The symbol of each point of the year. */
+export const SYMBOL_BY_SOLAR_YEAR_POINT: Record<SolarYearPoint, string> = {
+  "Autumnal Equinox": "🍂",
+  Beltane: "🌼",
+  "Eleventh Hexadecan": "🧤",
+  "Fifteenth Hexadecan": "🌨️",
+  "Fifth Hexadecan": "⛱️",
+  "First Hexadecan": "🌳",
+  Imbolc: "🐑",
+  Lammas: "🌾",
+  "Ninth Hexadecan": "🍁",
+  Samhain: "🎃",
+  "Seventh Hexadecan": "🎑",
+  "Summer Solstice": "🌞",
+  "Third Hexadecan": "🌻",
+  "Thirteenth Hexadecan": "❄️",
+  "Vernal Equinox": "🌸",
+  "Winter Solstice": "☃️",
+};
 
 export const ANNUAL_SOLAR_CYCLE_BASE_TAGS = [
   "Astronomy",
@@ -87,26 +107,6 @@ export const SOLAR_YEAR_POINTS = [
   "Fifteenth Hexadecan",
 ] as const;
 
-/** The symbol of each point of the year. */
-export const SYMBOL_BY_SOLAR_YEAR_POINT: Record<SolarYearPoint, string> = {
-  "Autumnal Equinox": "🍂",
-  Beltane: "🌼",
-  "Eleventh Hexadecan": "🧤",
-  "Fifteenth Hexadecan": "🌨️",
-  "Fifth Hexadecan": "⛱️",
-  "First Hexadecan": "🌳",
-  Imbolc: "🐑",
-  Lammas: "🌾",
-  "Ninth Hexadecan": "🍁",
-  Samhain: "🎃",
-  "Seventh Hexadecan": "🎑",
-  "Summer Solstice": "🌞",
-  "Third Hexadecan": "🌻",
-  "Thirteenth Hexadecan": "❄️",
-  "Vernal Equinox": "🌸",
-  "Winter Solstice": "☃️",
-};
-
 /** The sixteen pre- and post- intervals between the points, in year order. */
 export const SOLAR_INTERVAL_NAMES: readonly string[] = SOLAR_YEAR_POINTS.map(
   (point, index) =>
@@ -132,11 +132,11 @@ export const SOLAR_LIGHT_NAMES = HALVES_OF_THE_YEAR.map(([name]) => name);
 
 /** Every span of the Sun's year between two of its points. */
 export const SOLAR_YEAR_SPANS: readonly SolarYearSpan[] = [
-  ...SEASON_BY_SEASON_START.map(({ season, start, symbol }, index) => ({
+  ...SEASON_BY_SEASON_START.map(({ season, start }, index) => ({
     description: season,
     from: start,
     name: season,
-    symbol,
+    symbol: SYMBOL_BY_SOLAR_YEAR_POINT[start],
     tags: [season],
     to: SEASON_BY_SEASON_START[(index + 1) % 4]?.start ?? start,
   })),

@@ -63,7 +63,7 @@ export class TwilightsService {
   }
 
   /**
-   * Generates span events for the six twilight periods, daylight and night.
+   * Generates span events for the four twilights, daylight and night.
    */
   detectProgressive(
     detectedEvents: DetectedCalendarEvent[],

@@ -126,7 +126,7 @@ describe(IngressesService, () => {
 
   describe("getIngressEvents", () => {
     const minute = moment.utc("2024-03-20T03:06:00.000Z");
-    /** The ingresses of bodies moving over one minute; the rest have no data. */
+    /** Ingresses of bodies moving for a minute; others have no data. */
     const detectMoves = (
       moves: Partial<
         Record<Body, readonly [previous: number, current: number]>

@@ -13,7 +13,7 @@ const solarTags = [
   "Sun",
 ];
 
-/** Each point of the year with its symbol and the Sun's longitude at it. */
+/** Each year point with its symbol and solar longitude. */
 const POINTS = [
   ["Vernal Equinox", "🌸", 0],
   ["First Hexadecan", "🌳", 22.5],
