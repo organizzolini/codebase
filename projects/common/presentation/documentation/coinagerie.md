@@ -43,10 +43,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **observer**: Browser instance created to react when DOM children or subtrees change, used to re-measure layout after updates.
 - **pager**: The joined step back, rows shown and step on that move through pages, opening the page sizes and every page.
 - **parity**: Whether a count is odd or even, the filter group and grouping that the query bar's test fixtures stand in for.
-- **predicate**: The test a TanStack Query cache filter runs on each query, by which `scrollBackWhenRead` finds level and row reads still pending.
+- **predicate**: The test a TanStack Query cache filter runs on each query, by which `scrollBackWhenRead` finds facet and row reads still pending.
 - **prime**: A sample option and tag in the query bar's test catalog, `CATALOG` in `query-bar.fixtures.ts`, standing in for any caller's own.
 - **qualifier**: Adjective such as last or next in a relative date phrase, parsed from weekday text by the filters date parser.
 - **quarter**: A three-month calendar period, one of the period choices for date filters and the quarter string value.
+- **race**: To settle with whichever comes first, the answer to a batched read or its cancellation, as `createBatch` does.
 - **radius**: Corner rounding value, such as rounded-lg in the shadcn components, which the theme tokens scale per style variant.
 - **reconnect**: A browser coming back online, after which `refetchOnReconnect` says whether to read again.
 - **recoverable**: An error React gets past by drawing again, told to `onRecoverableError` while it hydrates.

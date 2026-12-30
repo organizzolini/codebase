@@ -7,16 +7,16 @@ import { EventsBinder } from "../../../../../filtering/modules/events-binder/eve
 
 import { GroupingMapService } from "./grouping-map.service";
 
-import type { EventGroupLevel } from "../../grouping.types";
+import type { EventGroupFacet } from "../../grouping.types";
 import type { QuerySqlStorage } from "@codebase/persistence";
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000001";
 const MARS = "0199b1a0-0000-7000-8000-000000000002";
 const MOON = "0199b1a0-0000-7000-8000-000000000003";
 
-/** How the map says a level is stored. */
+/** How the map says a facet is stored. */
 async function read(
-  level: EventGroupLevel,
+  facet: EventGroupFacet,
   binder = new EventsBinder(null),
 ): Promise<QuerySqlStorage | undefined> {
   const { instance } = await buildTestingModule(GroupingMapService);
@@ -32,7 +32,7 @@ async function read(
     },
   ]);
 
-  return instance.mapOf([level], index, binder).read(level.field);
+  return instance.mapOf([facet], index, binder).read(facet.field);
 }
 
 describe(GroupingMapService, () => {
@@ -44,7 +44,7 @@ describe(GroupingMapService, () => {
     expect(instance).toBeInstanceOf(GroupingMapService);
   });
 
-  it("heads events by the attributes a level names, over the links it has read", async () => {
+  it("heads events by the attributes a facet names, over the events' links", async () => {
     expect.hasAssertions();
 
     const binder = new EventsBinder(null);
@@ -58,7 +58,7 @@ describe(GroupingMapService, () => {
 
     expect(storage).toMatchObject({
       kind: "link",
-      table: "links",
+      table: { table: "calendar_event_attributes" },
       values: ["body-moon", "body-mars"],
     });
 
@@ -66,9 +66,6 @@ describe(GroupingMapService, () => {
 
     expect(storage.idsOf("body-mars")).toStrictEqual([MARS]);
     expect(storage.idsOf("nothing")).toStrictEqual([]);
-    expect(binder.expressions[1]).toContain(
-      `(values (cast('${MOON}' as uuid)), (cast('${MARS}' as uuid)))`,
-    );
   });
 
   it.each([
@@ -97,7 +94,7 @@ describe(GroupingMapService, () => {
     },
   );
 
-  it("knows no level that names nothing", async () => {
+  it("knows no facet that names nothing", async () => {
     expect.hasAssertions();
 
     await expect(

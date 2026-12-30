@@ -2,24 +2,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { preparedDocument } from "../../../testing/documents";
+
 import { LanguagesModule } from "./languages.module";
 import { LanguagesService } from "./languages.service";
-
-import type { PreparedValidationDocument } from "../template-discovery/template-discovery.types";
-
-function createDocument(args: {
-  filename: string;
-  instance: string;
-  renderedTemplate: string;
-}): PreparedValidationDocument {
-  return {
-    filename: args.filename,
-    instance: args.instance,
-    instanceFilePath: `/instance/${args.filename}`,
-    renderedTemplate: args.renderedTemplate,
-    templateFilePath: `/template/${args.filename}`,
-  };
-}
 
 function readNames(validators: { descriptor: { name: string } }[]): string[] {
   return validators.map((validator) => {
@@ -118,8 +104,7 @@ describe(LanguagesService, () => {
   it("compares an unclaimed extension through the text language", () => {
     const [fallback] = service.resolveValidators({ extensions: [".toml"] });
     const result = fallback?.validateDocument(
-      createDocument({
-        filename: "settings.toml",
+      preparedDocument("settings.toml", {
         instance: "port = 8080\n",
         renderedTemplate: "port = 8080\nhost = localhost\n",
       }),

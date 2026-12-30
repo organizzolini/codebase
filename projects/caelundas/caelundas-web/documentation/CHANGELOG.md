@@ -1,3 +1,50 @@
+## 0.0.112 (2026-12-30)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ open a date's cards on a click and stack timeline periods ([#4340](https://github.com/organizzolini/codebase/pull/4340), [#4332](https://github.com/organizzolini/codebase/issues/4332))
+
+### 💅 Refactors
+
+- **interface:** ♻️ start every api from one shared bootstrap ([#4436](https://github.com/organizzolini/codebase/pull/4436), [#4432](https://github.com/organizzolini/codebase/issues/4432))
+- **interface,presentation,caelundas:** ♻️ call what a query groups and sorts by its facets ([#4388](https://github.com/organizzolini/codebase/pull/4388), [#4387](https://github.com/organizzolini/codebase/issues/4387))
+- **caelundas,testing:** ♻️ share the website's event menu, date groups and test helpers ([#4403](https://github.com/organizzolini/codebase/pull/4403), [#4401](https://github.com/organizzolini/codebase/issues/4401))
+
+## 0.0.111 (2026-12-30)
+
+### 🚀 Features
+
+- **presentation,caelundas,lexico:** ✨ keep the query bar while entities load ([#4402](https://github.com/organizzolini/codebase/pull/4402), [#4386](https://github.com/organizzolini/codebase/issues/4386))
+- **caelundas:** ✨ show dates and per-day placeholders while events load ([#4372](https://github.com/organizzolini/codebase/pull/4372), [#4337](https://github.com/organizzolini/codebase/issues/4337))
+
+## 0.0.110 (2026-12-30)
+
+### 🚀 Features
+
+- **presentation,caelundas:** ✨ show every query strip on a phone and rebuild its skyfield controls ([#4368](https://github.com/organizzolini/codebase/pull/4368), [#4334](https://github.com/organizzolini/codebase/issues/4334))
+- **presentation,caelundas:** ✨ let any site send reads that start together as one request ([#4331](https://github.com/organizzolini/codebase/pull/4331), [#4327](https://github.com/organizzolini/codebase/issues/4327))
+- **persistence,caelundas,meanderaw:** ✨ answer up to 256 filter rules in one read ([#4325](https://github.com/organizzolini/codebase/pull/4325), [#4315](https://github.com/organizzolini/codebase/issues/4315))
+
+### 🩹 Fixes
+
+- **presentation,caelundas:** 🐛 let the phone sheet alone scroll its menus ([#4375](https://github.com/organizzolini/codebase/pull/4375), [#4371](https://github.com/organizzolini/codebase/issues/4371))
+
+### 🔥 Performance
+
+- **caelundas:** ⚡️ read open groups after the page loads, in shared requests ([#4308](https://github.com/organizzolini/codebase/pull/4308), [#4296](https://github.com/organizzolini/codebase/issues/4296))
+
+## 0.0.109 (2026-12-30)
+
+### 🩹 Fixes
+
+- **presentation:** 🐛 keep the picked count on its name's line in attribute menus ([#4363](https://github.com/organizzolini/codebase/pull/4363), [#4338](https://github.com/organizzolini/codebase/issues/4338))
+
+## 0.0.108 (2026-12-30)
+
+### 💅 Refactors
+
+- **caelundas,presentation:** ♻️ share the rules for a link's query ([#4314](https://github.com/organizzolini/codebase/pull/4314), [#4274](https://github.com/organizzolini/codebase/issues/4274))
+
 ## 0.0.107 (2026-12-29)
 
 ### 🚀 Features

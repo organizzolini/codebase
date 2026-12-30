@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useEventAttributeChanges } from "./use-event-attribute-changes";
 
 describe(useEventAttributeChanges, () => {
@@ -56,11 +58,8 @@ describe(useEventAttributeChanges, () => {
   });
 
   it("returns the same function across renders", () => {
-    const { rerender, result } = renderHook(() => useEventAttributeChanges());
-    const first = result.current.toEventAttributeChanges;
-
-    rerender();
-
-    expect(result.current.toEventAttributeChanges).toBe(first);
+    expect(readChangedMembers(() => useEventAttributeChanges())).toStrictEqual(
+      [],
+    );
   });
 });

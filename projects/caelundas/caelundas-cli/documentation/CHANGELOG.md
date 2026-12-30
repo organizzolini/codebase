@@ -1,3 +1,41 @@
+## 0.0.101 (2026-12-30)
+
+### 🚀 Features
+
+- **codometer,integration:** ✨ standardize codometer's targets and comment its comparison ([#4091](https://github.com/organizzolini/codebase/pull/4091), [#4049](https://github.com/organizzolini/codebase/issues/4049), [#4062](https://github.com/organizzolini/codebase/issues/4062))
+
+### 💅 Refactors
+
+- **testing:** ♻️ share the command-line main tests and terminal stand-in ([#4446](https://github.com/organizzolini/codebase/pull/4446), [#4444](https://github.com/organizzolini/codebase/issues/4444))
+- **caelundas:** ♻️ build solar, daily, twilight and ingress events from tables ([#4389](https://github.com/organizzolini/codebase/pull/4389), [#4380](https://github.com/organizzolini/codebase/issues/4380))
+- **caelundas:** ♻️ detect every compound aspect from one table of shapes ([#4377](https://github.com/organizzolini/codebase/pull/4377), [#4376](https://github.com/organizzolini/codebase/issues/4376))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.40
+
+## 0.0.100 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.39
+
+## 0.0.99 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.38
+
+## 0.0.98 (2026-12-30)
+
+### 💅 Refactors
+
+- **caelundas,sempientor,lexico:** 🔥 remove code only tests call ([#4294](https://github.com/organizzolini/codebase/pull/4294), [#4277](https://github.com/organizzolini/codebase/issues/4277))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.37
+
 ## 0.0.97 (2026-12-29)
 
 ### 🚀 Features

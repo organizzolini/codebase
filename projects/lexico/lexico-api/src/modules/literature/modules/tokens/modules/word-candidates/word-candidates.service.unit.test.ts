@@ -9,7 +9,6 @@ import {
   GerundForm,
   InfinitiveForm,
   Lexeme,
-  NominalForm,
   ParticipleForm,
   SupineForm,
   Token,
@@ -20,6 +19,7 @@ import {
 } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createNominalForm } from "../../../../../../../testing/fixtures/forms";
 import { createRepositoryMock } from "../../../../../../../testing/mocks";
 
 import { WordCandidatesService } from "./word-candidates.service";
@@ -40,17 +40,6 @@ function link(form: Form, entry: Lexeme): WordForm {
   const wordForm = new WordForm();
   wordForm.form = form;
   return wordForm;
-}
-
-/** Builds a nominal form for the given case and number. */
-function nominal(
-  case_: NominalForm["case"],
-  number: NominalForm["number"],
-): NominalForm {
-  const form = new NominalForm();
-  form.case = case_;
-  form.number = number;
-  return form;
 }
 
 describe(WordCandidatesService, () => {
@@ -177,7 +166,7 @@ describe(WordCandidatesService, () => {
 
   describe("describing a form", () => {
     it("describes a nominal form by case and number", () => {
-      expect(describeForm(nominal("ablative", "singular"))).toBe(
+      expect(describeForm(createNominalForm("ablative", "singular"))).toBe(
         "ablative singular",
       );
     });
@@ -251,8 +240,8 @@ describe(WordCandidatesService, () => {
     it("maps each word-form link to a candidate with its lexeme and first translation", () => {
       const arma = lexeme("arma", "arms");
       const candidates = instance.toWordCandidates([
-        link(nominal("nominative", "plural"), arma),
-        link(nominal("accusative", "plural"), arma),
+        link(createNominalForm("nominative", "plural"), arma),
+        link(createNominalForm("accusative", "plural"), arma),
       ]);
 
       expect(candidates).toMatchObject([
@@ -278,7 +267,7 @@ describe(WordCandidatesService, () => {
       arma.translations?.push(new Translation("weapons", arma));
 
       const candidates = instance.toWordCandidates([
-        link(nominal("nominative", "plural"), arma),
+        link(createNominalForm("nominative", "plural"), arma),
       ]);
 
       expect(candidates[0]?.translations).toStrictEqual(["arms", "weapons"]);
@@ -286,7 +275,7 @@ describe(WordCandidatesService, () => {
 
     it("returns a null definition when the lexeme has no translation", () => {
       const candidates = instance.toWordCandidates([
-        link(nominal("genitive", "singular"), lexeme("rosa", null)),
+        link(createNominalForm("genitive", "singular"), lexeme("rosa", null)),
       ]);
 
       expect(candidates[0]?.definition).toBeNull();
@@ -301,7 +290,7 @@ describe(WordCandidatesService, () => {
 
       expect(
         instance.toWordCandidates([
-          link(nominal("genitive", "singular"), rosa),
+          link(createNominalForm("genitive", "singular"), rosa),
         ]),
       ).toMatchObject([unknown]);
       expect(instance.toHeadwordCandidates([headword], [])).toMatchObject([
@@ -342,7 +331,7 @@ describe(WordCandidatesService, () => {
 
     it("leaves out a lexeme one of the word's forms already names", () => {
       const entry = lexeme("arma", "arms");
-      const forms = [link(nominal("nominative", "plural"), entry)];
+      const forms = [link(createNominalForm("nominative", "plural"), entry)];
 
       expect(
         instance.toHeadwordCandidates([headword(entry)], forms),

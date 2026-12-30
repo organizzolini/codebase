@@ -6,9 +6,9 @@ import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
 import {
-  facet,
-  facetValue,
+  attributeValue,
   SAMPLE_ROWS,
+  valuedAttribute,
 } from "../../../../../../../testing/calendar/calendar-builders";
 import {
   CATALOG,
@@ -105,11 +105,11 @@ const slug = (name: string): string =>
 /** The hook's catalog of the sample rows, under a metric catalog. */
 function toCatalog(
   {
-    facets = [],
     grouping,
     layout = "timeline",
     selected,
     sorting,
+    valuedAttributes = [],
   }: Readonly<
     Partial<UseCalendarCatalogProperties> & { selected?: readonly string[] }
   > = {},
@@ -119,11 +119,11 @@ function toCatalog(
     () =>
       useCalendarCatalog({
         attributes: SAMPLE_ROWS,
-        facets,
         grouping,
         layout,
         selecting: selected && { attributes: [], metrics: selected },
         sorting,
+        valuedAttributes,
       }),
     {
       wrapper: ({ children }: PropsWithChildren) =>
@@ -143,7 +143,11 @@ describe(useCalendarCatalog, () => {
     const { wrapper } = await createSearchWrapper();
     const { result } = renderHook(
       () =>
-        useCalendarCatalog({ attributes: [], facets: [], layout: "timeline" }),
+        useCalendarCatalog({
+          attributes: [],
+          layout: "timeline",
+          valuedAttributes: [],
+        }),
       { wrapper },
     );
 
@@ -177,8 +181,8 @@ describe(useCalendarCatalog, () => {
           ...rules,
           ["temporality", "not IS", ["temporality-boundary"]],
         ]);
-        expect(search?.grouping?.levels).toStrictEqual(fields);
-        expect(search?.sorting?.levels).toStrictEqual(
+        expect(search?.grouping?.facets).toStrictEqual(fields);
+        expect(search?.sorting?.facets).toStrictEqual(
           sort.map((field) => ({ field, order: "ASCENDING" })),
         );
       },
@@ -298,7 +302,7 @@ describe(useCalendarCatalog, () => {
 
     it("offers the layout's displays, comparing disabled while grouped by dates", () => {
       const compare = toCatalog({
-        grouping: { levels: ["end-day"] },
+        grouping: { facets: ["end-day"] },
         layout: "charts",
       }).displays[2];
 
@@ -309,23 +313,23 @@ describe(useCalendarCatalog, () => {
   describe("its view options", () => {
     it("writes what a view holds, leaving out a filter of no rules", () => {
       const [eclipses, everything] = toCatalog({
-        facets: [
-          facet({
+        valuedAttributes: [
+          valuedAttribute({
             id: "event-type",
             name: "Event Type",
             values: [
-              facetValue({
+              attributeValue({
                 count: 1,
                 id: "event-type-eclipse",
                 name: "Eclipse",
               }),
             ],
           }),
-          facet({
+          valuedAttribute({
             id: "eclipse-type",
             name: "Eclipse Type",
             values: [
-              facetValue({
+              attributeValue({
                 count: 1,
                 id: "eclipse-type-total-solar",
                 name: "Total Solar",
@@ -342,7 +346,7 @@ describe(useCalendarCatalog, () => {
       });
       expect(everything?.query).not.toHaveProperty("filtering");
       expect(eclipses).toMatchObject({
-        query: { grouping: { levels: ["eclipse-type"] } },
+        query: { grouping: { facets: ["eclipse-type"] } },
         slug: "eclipses",
       });
     });

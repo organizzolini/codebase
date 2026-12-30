@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import _ from "lodash";
 
 import { LoggerService } from "@codebase/observability";
@@ -16,7 +16,7 @@ import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.t
 export class ProgressiveUtilitiesService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
+  constructor(@Inject(LoggerService) private readonly logger: LoggerService) {
     this.logger.setContext(ProgressiveUtilitiesService.name);
   }
 

@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { runCliCommandLine } from "../../../testing/command-line-runner";
+import { runWithoutConnection } from "../../../testing/command-line-runner";
+import { DEFAULT_LOCAL_CONNECTION } from "../../../testing/fixtures/fixture-persistence";
 import { PostgresqlTablesService } from "../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
 import { PostgresqlTransferService } from "./modules/postgresql-transfer/postgresql-transfer.service";
@@ -16,34 +17,12 @@ const moduleOptions = {
   providers: [PostgresqlTablesService],
 };
 
-/** The local database a project's default variables describe. */
-const DEFAULT_LOCAL = {
-  database: "fixture_development",
-  host: "localhost",
-  password: "fixture_password",
-  port: 5432,
-  schema: "fixture",
-  username: "fixture_username",
-};
-
 /** Runs `postgresql-sync` with `argv` and a clean `FIXTURE_POSTGRES_*` environment. */
-async function runSync(
+const runSync = async (
   argv: readonly string[],
-  env: Readonly<Record<string, string | undefined>> = {},
-): ReturnType<typeof runCliCommandLine> {
-  return runCliCommandLine({
-    argv: ["postgresql-sync", ...argv],
-    env: {
-      FIXTURE_POSTGRES_DATABASE: undefined,
-      FIXTURE_POSTGRES_HOST: undefined,
-      FIXTURE_POSTGRES_PASSWORD: undefined,
-      FIXTURE_POSTGRES_PORT: undefined,
-      FIXTURE_POSTGRES_SCHEMA: undefined,
-      FIXTURE_POSTGRES_USERNAME: undefined,
-      ...env,
-    },
-  });
-}
+  env?: Readonly<Record<string, string | undefined>>,
+): ReturnType<typeof runWithoutConnection> =>
+  runWithoutConnection(["postgresql-sync", ...argv], env);
 
 /** Stands in for the transfer, so no command reaches a cluster. */
 function stubTransfer(): MockInstance<PostgresqlTransferService["run"]> {
@@ -88,7 +67,7 @@ describe(PostgresqlSyncCommand, () => {
     expect(transfer).toHaveBeenCalledExactlyOnceWith({
       dryRun: false,
       filters: new Map<string, string>(),
-      local: DEFAULT_LOCAL,
+      local: DEFAULT_LOCAL_CONNECTION,
       mode: "merge",
       project: "fixture",
       refreshViews: false,
@@ -126,7 +105,7 @@ describe(PostgresqlSyncCommand, () => {
     expect(transfer).toHaveBeenCalledExactlyOnceWith({
       dryRun: true,
       filters: new Map<string, string>(),
-      local: { ...DEFAULT_LOCAL, port: 5433 },
+      local: { ...DEFAULT_LOCAL_CONNECTION, port: 5433 },
       mode: "replace",
       project: "fixture",
       refreshViews: true,

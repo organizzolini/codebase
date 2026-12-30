@@ -1,6 +1,7 @@
 # API timings at the full draw's size
 
-Measured on 2026-12-25: `meanderaw-api` requests over HTTP, one at a time, each statement
+Measured on 2026-12-25, before each statement read its links once (that took 21 conditions on
+values from 1.50 s to 0.35 s on 2026-12-29, and 1,000 answer in 7 to 9 s): `meanderaw-api` requests over HTTP, one at a time, each statement
 through `AnalyticalIngestService.query` at 2 DuckDB threads. Times are the median and the slowest of 5 runs,
 and of 3 for `attributes`.
 
@@ -38,10 +39,10 @@ A `meanders` page is 100 rows and filters by `rows`, every value unless it says 
 | Every measure selected, sorted by dot count       | 4.57 s | 4.66 s  |
 | The last page                                     | 0.40 s | 0.42 s  |
 | The last page, sorted by dot count                | 1.22 s | 1.29 s  |
-| The last page, eight sort levels                  | 3.75 s | 4.21 s  |
-| Eight sort levels and 29 ORed values, a late page | 5.19 s | 5.25 s  |
-| Eight sort levels over `rows` 8, a late page      | 2.23 s | 2.39 s  |
-| Eight sort levels over pattern `arcade`           | 2.12 s | 2.22 s  |
+| The last page, eight sort facets                  | 3.75 s | 4.21 s  |
+| Eight sort facets and 29 ORed values, a late page | 5.19 s | 5.25 s  |
+| Eight sort facets over `rows` 8, a late page      | 2.23 s | 2.39 s  |
+| Eight sort facets over pattern `arcade`           | 2.12 s | 2.22 s  |
 | Sorted by a root of nine fields                   | 1.33 s | 3.12 s  |
 | Sorted by the largest root, of twelve fields      | 9.49 s | 9.95 s  |
 | `attributes`, the first after the copies change   | 0.99 s | 1.17 s  |

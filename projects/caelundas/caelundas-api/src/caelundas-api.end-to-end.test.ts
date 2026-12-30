@@ -1,14 +1,18 @@
-import { ApolloDriver, type ApolloDriverConfig } from "@nestjs/apollo";
 import { GraphQLModule } from "@nestjs/graphql";
 import { Test } from "@nestjs/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { CorsModule, CorsService } from "@codebase/interface";
+import {
+  ApiBootstrapModule,
+  ApiBootstrapService,
+  GRAPHQL_SERVER_OPTIONS,
+} from "@codebase/interface";
 
 import { environmentSchema } from "./caelundas-api.constants";
 import { HealthModule } from "./modules/health/health.module";
 
+import type { ApolloDriverConfig } from "@nestjs/apollo";
 import type { INestApplication } from "@nestjs/common";
 import type { Server } from "node:http";
 
@@ -53,18 +57,16 @@ describe("caelundas-api end-to-end suite", () => {
     beforeAll(async () => {
       const module = await Test.createTestingModule({
         imports: [
-          GraphQLModule.forRoot<ApolloDriverConfig>({
-            autoSchemaFile: true,
-            driver: ApolloDriver,
-            playground: false,
-          }),
-          CorsModule,
+          GraphQLModule.forRoot<ApolloDriverConfig>(GRAPHQL_SERVER_OPTIONS),
+          ApiBootstrapModule,
           HealthModule,
         ],
       }).compile();
 
       application = module.createNestApplication<INestApplication<Server>>();
-      application.enableCors(module.get(CorsService).getOptions([webOrigin]));
+      application.enableCors(
+        module.get(ApiBootstrapService).getCorsOptions([webOrigin]),
+      );
       await application.listen(0);
       url = `${await application.getUrl()}/graphql`;
     });
@@ -113,6 +115,38 @@ describe("caelundas-api end-to-end suite", () => {
       expect(healthResponseSchema.parse(await response.json())).toStrictEqual({
         data: { health: true },
       });
+    });
+
+    it("answers each of several queries sent as one request, a bad one alone", async () => {
+      expect.hasAssertions();
+
+      const response = await fetch(url, {
+        body: JSON.stringify([{ query: "{ health }" }, { query: "{ nope }" }]),
+        headers: { "content-type": "application/json" },
+        method: "POST",
+      });
+
+      await expect(response.json()).resolves.toStrictEqual([
+        { data: { health: true } },
+        expect.objectContaining({ errors: [expect.anything()] }),
+      ]);
+    });
+
+    it.each([
+      [10, 200],
+      [11, 400],
+    ])("answers a list of %i with status %i", async (length, status) => {
+      expect.hasAssertions();
+
+      const response = await fetch(url, {
+        body: JSON.stringify(
+          Array.from({ length }, () => ({ query: "{ health }" })),
+        ),
+        headers: { "content-type": "application/json" },
+        method: "POST",
+      });
+
+      expect(response.status).toBe(status);
     });
 
     it("withholds the cross-origin headers from an origin that is not allowed", async () => {

@@ -1,14 +1,14 @@
 import { Module } from "@nestjs/common";
 
-import { TypeOrmModule, Word, WordForm, WordLexeme } from "@codebase/lexico-db";
+import { TypeOrmModule, Word } from "@codebase/lexico-db";
 
 import { WordLookupsService } from "./word-lookups.service";
 
-/** Provides repository lookup queries for surface words and their junction rows. */
+/** Provides repository lookup queries for surface words. */
 @Module({
   controllers: [],
   exports: [WordLookupsService],
-  imports: [TypeOrmModule.forFeature([Word, WordForm, WordLexeme])],
+  imports: [TypeOrmModule.forFeature([Word])],
   providers: [WordLookupsService],
 })
 export class WordLookupsModule {}

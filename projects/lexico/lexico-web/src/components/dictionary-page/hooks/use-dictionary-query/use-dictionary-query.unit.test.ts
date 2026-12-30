@@ -32,9 +32,7 @@ describe(useDictionaryQuery, () => {
       handleChange: result.current.handleChange,
       headers: [
         { name: "Lemma", slug: "lemma" },
-        { name: "Principal parts", slug: "principal-parts" },
         { name: "Translations", slug: "translations" },
-        { name: "Inflection", slug: "inflection" },
       ],
       notice: undefined,
       onTotal: result.current.onTotal,
@@ -51,7 +49,7 @@ describe(useDictionaryQuery, () => {
   });
 
   it("counts a root's attributes in the depth of the results", () => {
-    const value = { ...VALUE, grouping: { levels: ["inflections", "word"] } };
+    const value = { ...VALUE, grouping: { facets: ["inflections", "word"] } };
     const { result } = renderHook(
       () =>
         useDictionaryQuery({

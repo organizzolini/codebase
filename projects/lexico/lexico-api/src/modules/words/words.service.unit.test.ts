@@ -28,14 +28,10 @@ import { WordLookupsService } from "./modules/word-lookups/word-lookups.service"
 import { WordType } from "./modules/word-queries/word-queries.entities";
 import { WordsService } from "./words.service";
 
-/** Builds a `WordsService` over mocked word, form, and lexeme repositories. */
-function createService(
-  wordRepo = createRepositoryMock<Word>(),
-  formRepo = createRepositoryMock<WordForm>(),
-  lexemeRepo = createRepositoryMock<WordLexeme>(),
-): WordsService {
+/** Builds a `WordsService` over a mocked word repository. */
+function createService(wordRepo = createRepositoryMock<Word>()): WordsService {
   return new WordsService(
-    new WordLookupsService(wordRepo, formRepo, lexemeRepo),
+    new WordLookupsService(wordRepo),
     createWordFormsMapper(),
     createWordLexemesMapper(),
     new GraphqlServerService(),
@@ -173,85 +169,7 @@ describe(WordsService, () => {
     const service = createService(wordRepo);
 
     await expect(service.findByDataList([])).resolves.toStrictEqual([]);
-    await expect(service.findByIds([])).resolves.toStrictEqual([]);
     expect(findSpy).not.toHaveBeenCalled();
-  });
-
-  it("returns linked forms and lexeme junction rows for a word surface", async () => {
-    expect.hasAssertions();
-
-    const mockWord = new Word();
-    mockWord.wordForms = [new WordForm()];
-    mockWord.wordLexemes = [new WordLexeme()];
-
-    const wordRepo = createRepositoryMock<Word>();
-    vi.spyOn(wordRepo, "findOne")
-      .mockResolvedValueOnce(mockWord)
-      .mockResolvedValueOnce(mockWord)
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce(null);
-
-    const service = createService(wordRepo);
-
-    await expect(service.findFormsByData("amo")).resolves.toStrictEqual(
-      mockWord.wordForms,
-    );
-    await expect(service.findLexemeLinksByData("amo")).resolves.toStrictEqual(
-      mockWord.wordLexemes,
-    );
-    await expect(service.findFormsByData("unknown")).resolves.toStrictEqual([]);
-    await expect(
-      service.findLexemeLinksByData("unknown"),
-    ).resolves.toStrictEqual([]);
-  });
-
-  it("loads rows by ids and nested form and lexeme rows by word id", async () => {
-    expect.hasAssertions();
-
-    const wordRepo = createRepositoryMock<Word>();
-    const formRepo = createRepositoryMock<WordForm>();
-    const lexemeRepo = createRepositoryMock<WordLexeme>();
-
-    const words: Word[] = [new Word()];
-    const [firstWord] = words;
-    if (!firstWord) {
-      throw new Error("Expected a test word");
-    }
-    firstWord.id = "word-1";
-    vi.spyOn(wordRepo, "find").mockResolvedValue(words);
-
-    const formRows = [new WordForm()];
-    const lexemeRows = [new WordLexeme()];
-    vi.spyOn(formRepo, "find").mockResolvedValue(formRows);
-    vi.spyOn(lexemeRepo, "find").mockResolvedValue(lexemeRows);
-
-    const service = createService(wordRepo, formRepo, lexemeRepo);
-
-    await expect(service.findByIds(["word-1"])).resolves.toStrictEqual(words);
-    await expect(service.findFormRowsByWordId("word-1")).resolves.toStrictEqual(
-      formRows,
-    );
-    await expect(
-      service.findLexemeRowsByWordId("word-1"),
-    ).resolves.toStrictEqual(lexemeRows);
-
-    expect(wordRepo.find).toHaveBeenCalledWith({
-      relations: {
-        wordForms: {
-          form: true,
-        },
-        wordLexemes: {
-          lexeme: {
-            forms: true,
-            inflection: true,
-            principalParts: true,
-            pronunciations: true,
-            translations: true,
-          },
-        },
-      },
-      where: { id: In(["word-1"]) },
-    });
   });
 
   describe("toWordType", () => {

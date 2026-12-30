@@ -163,28 +163,6 @@ describe(NumbersMapService, () => {
     });
   });
 
-  describe("bucketKeyOf", () => {
-    it.each([
-      ["abundancy-by-0-1", "1-3", 13],
-      ["abundancy-by-1", "2", 20],
-      ["divisor-count-by-10", "20", 20],
-      ["aliquot-sum-by-magnitude", "below-1", 0],
-      ["aliquot-sum-by-magnitude", "101", 101],
-    ])("keys %s from %s", (slug, start, key) => {
-      expect(service.bucketKeyOf(bucket(slug), start)).toBe(key);
-    });
-  });
-
-  describe("an invalid start", () => {
-    it("is refused rather than keyed as another bucket", () => {
-      expect(() =>
-        service.bucketKeyOf(bucket("divisor-count-by-10"), "15"),
-      ).toThrow(
-        new RangeError("No bucket of divisor-count-by-10 starts at 15."),
-      );
-    });
-  });
-
   describe("bucketStorage", () => {
     it("keeps its buckets short of their ends, and other as no value", async () => {
       expect.hasAssertions();
@@ -254,7 +232,7 @@ describe(NumbersMapService, () => {
       );
     });
 
-    it("reads each value's own column outside its attribute's level", () => {
+    it("reads each value's own column outside its attribute's facet", () => {
       const storage = service.valuesStorage(
         "perfection-type",
         ["divisor-averages"],

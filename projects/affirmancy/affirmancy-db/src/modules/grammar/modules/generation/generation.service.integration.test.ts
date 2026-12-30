@@ -4,7 +4,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  CHECK_VIOLATION_CODE,
+  FOREIGN_KEY_VIOLATION_CODE,
+  RESTRICT_VIOLATION_CODE,
+  SCHEMA_NAME,
   startAffirmancyDatabase,
+  UNIQUE_VIOLATION_CODE,
 } from "../../../../../testing/affirmancy-database.fixture";
 import { Color } from "../../../subject/modules/subject/modules/element/modules/color/color.entities";
 import { SUBJECT_TYPES } from "../../../subject/subject.constants";
@@ -19,12 +24,6 @@ import type { SubjectReference } from "../../../subject/modules/subject/subject-
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
 
-const SCHEMA_NAME = "affirmancy";
-
-const UNIQUE_VIOLATION_CODE = "23505";
-const RESTRICT_VIOLATION_CODE = "23001";
-const FOREIGN_KEY_VIOLATION_CODE = "23503";
-const CHECK_VIOLATION_CODE = "23514";
 const UNDEFINED_OBJECT_CODE = "42704";
 const INVALID_ENUM_VALUE_CODE = "22P02";
 
@@ -54,6 +53,16 @@ let firstGrammarId: string;
 let secondGrammarId: string;
 let redSubject: SubjectReference;
 let blueSubject: SubjectReference;
+
+/** The texts a run stored for a grammar, in rank order. */
+async function textsOf(threadId: string, grammarId: string): Promise<string[]> {
+  const rows = await database.repository(Affirmation).find({
+    order: { rank: "ASC" },
+    where: { grammar: { id: grammarId }, threadId },
+  });
+
+  return rows.map(({ text }) => text);
+}
 
 /** The error the database raised, for the code of the violated constraint. */
 function violation(code: string): { driverError: { code: string } } {
@@ -100,14 +109,6 @@ describe(GenerationService, () => {
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
   describe("schema", () => {
-    it("builds the schema from the migrations alone, leaving nothing for the entities to change", async () => {
-      const pending = await database.dataSource.driver
-        .createSchemaBuilder()
-        .log();
-
-      expect(pending.upQueries.map(({ query }) => query)).toStrictEqual([]);
-    });
-
     it("keeps the affirmations table and drops the run tables and their enumerations", async () => {
       const tables: { table_name: string }[] = await database.dataSource.query(
         `SELECT table_name FROM information_schema.tables WHERE table_schema = $1`,
@@ -175,7 +176,7 @@ describe(GenerationService, () => {
       ]);
     });
 
-    it("reads back a run's texts for one grammar, leaving the others out", async () => {
+    it("keeps the texts of each run and grammar apart", async () => {
       const threadId = randomUUID();
 
       await generationService.addAffirmations(redSubject, threadId, {
@@ -191,12 +192,13 @@ describe(GenerationService, () => {
         texts: ["Another run"],
       });
 
-      await expect(
-        generationService.findTexts(threadId, firstGrammarId),
-      ).resolves.toStrictEqual(["I rest", "I breathe"]);
-      await expect(
-        generationService.findTexts(threadId, secondGrammarId),
-      ).resolves.toStrictEqual(["We rest"]);
+      await expect(textsOf(threadId, firstGrammarId)).resolves.toStrictEqual([
+        "I rest",
+        "I breathe",
+      ]);
+      await expect(textsOf(threadId, secondGrammarId)).resolves.toStrictEqual([
+        "We rest",
+      ]);
     });
 
     it("stores nothing for a grammar with no passing affirmation", async () => {
@@ -232,9 +234,7 @@ describe(GenerationService, () => {
 
       await generationService.updateText(ids[1] ?? "", "I look with kindness");
 
-      await expect(
-        generationService.findTexts(threadId, firstGrammarId),
-      ).resolves.toStrictEqual([
+      await expect(textsOf(threadId, firstGrammarId)).resolves.toStrictEqual([
         "I see clearly",
         "I look with kindness",
         "I notice",

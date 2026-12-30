@@ -16,14 +16,18 @@ describe(FriendlinessService, () => {
   let classifyService: ClassifyService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(FriendlinessService));
+    ({ instance: service } = await buildTestingModule(FriendlinessService, {
+      providers: [DivisorsService, SievesService],
+    }));
     ({ instance: classifyService } = await buildTestingModule(ClassifyService, {
       providers: [DivisorsService, SievesService],
     }));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(FriendlinessService);
+    const { instance } = await buildTestingModule(FriendlinessService, {
+      providers: [DivisorsService, SievesService],
+    });
 
     expect(instance).toBeInstanceOf(FriendlinessService);
   });

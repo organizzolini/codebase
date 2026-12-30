@@ -109,12 +109,12 @@ async function openDisplayMenu(): Promise<HTMLElement> {
 
 /** Opens the list of the rest, and one of its entries. */
 async function openEntry(label: string): Promise<HTMLElement> {
-  fireEvent.click(screen.getByRole("button", { name: / more: / }));
-  const list = await screen.findByTestId("sheet-rest");
+  fireEvent.click(screen.getByRole("button", { name: "All options" }));
+  const list = await screen.findByTestId("sheet-list");
   const entry = list.querySelector<HTMLElement>(`[data-entry="${label}"]`);
   fireEvent.click(entry ?? list);
 
-  return screen.getByTestId("sheet-rest");
+  return screen.getByTestId("sheet-list");
 }
 
 /** Opens a facet's menu and returns its tree; Select's is under Replace. */
@@ -177,13 +177,6 @@ function renderBar(
   );
 
   return onChange;
-}
-
-/** The labels of the rest, as its button says them. */
-function rest(): null | string {
-  return screen
-    .getByRole("button", { name: / more: / })
-    .getAttribute("aria-label");
 }
 
 describe(QueryBar, () => {
@@ -757,7 +750,7 @@ describe(QueryBar, () => {
       views: [
         {
           name: "Evens",
-          query: { grouping: { levels: ["parity"] } },
+          query: { grouping: { facets: ["parity"] } },
           slug: "evens",
         },
       ],
@@ -770,7 +763,7 @@ describe(QueryBar, () => {
 
       expect(changed(onChange)).toStrictEqual({
         ...EMPTY_QUERY,
-        grouping: { levels: ["parity"] },
+        grouping: { facets: ["parity"] },
         viewing: { view: "evens" },
       });
     });
@@ -783,7 +776,7 @@ describe(QueryBar, () => {
 
       press(await openFacet("View", "Custom"), "Evens");
 
-      expect(changed(onChange).grouping).toStrictEqual({ levels: ["parity"] });
+      expect(changed(onChange).grouping).toStrictEqual({ facets: ["parity"] });
     });
   });
 
@@ -1104,7 +1097,7 @@ describe(QueryBar, () => {
         filtering: {
           rules: [{ field: "color", operator: "IS", values: ["red"] }],
         },
-        grouping: { levels: ["color"] },
+        grouping: { facets: ["color"] },
       };
 
       it("draws them among the strips", async () => {
@@ -1163,7 +1156,7 @@ describe(QueryBar, () => {
 
         fireEvent.click(
           screen.getByRole("button", {
-            name: "4 more: Layout, Display, View, Sky",
+            name: "All options",
           }),
         );
         fireEvent.click(await screen.findByRole("button", { name: /^Sky/ }));
@@ -1349,7 +1342,7 @@ describe(QueryBar, () => {
           total={1}
         />,
       );
-      fireEvent.click(screen.getByRole("button", { name: / more: / }));
+      fireEvent.click(screen.getByRole("button", { name: "All options" }));
 
       expect(
         screen.getByRole("button", { name: "Show 1 result" }),
@@ -1365,21 +1358,22 @@ describe(QueryBar, () => {
         />,
       );
 
-      expect(rest()).toBe("5 more: Layout, Display, View, Select, Page");
-
-      fireEvent.click(screen.getByRole("button", { name: / more: / }));
-      const list = await screen.findByTestId("sheet-rest");
+      fireEvent.click(screen.getByRole("button", { name: "All options" }));
+      const list = await screen.findByTestId("sheet-list");
 
       expect(
         within(list)
           .getAllByRole("button")
           .map((button) => button.textContent),
       ).toStrictEqual([
-        "LayoutTable",
-        "DisplayIcons",
-        "ViewCustom",
-        "SelectDefault",
         "PagePage 1",
+        "FilterNone",
+        "SortNone",
+        "GroupNone",
+        "SelectDefault",
+        "ViewCustom",
+        "DisplayIcons",
+        "LayoutTable",
       ]);
       expect(
         screen.getByRole("button", { name: "Show 1,234 results" }),
@@ -1387,17 +1381,17 @@ describe(QueryBar, () => {
 
       const press = async (label: string, name: RegExp): Promise<void> => {
         fireEvent.click(
-          within(screen.getByTestId("sheet-rest")).getByRole("button", {
+          within(screen.getByTestId("sheet-list")).getByRole("button", {
             name: "All options",
           }),
         );
         fireEvent.click(
-          within(screen.getByTestId("sheet-rest")).getByRole("button", {
+          within(screen.getByTestId("sheet-list")).getByRole("button", {
             name: new RegExp(`^${label}`),
           }),
         );
         fireEvent.click(
-          await within(screen.getByTestId("sheet-rest")).findByRole(
+          await within(screen.getByTestId("sheet-list")).findByRole(
             "treeitem",
             { name },
           ),
@@ -1406,7 +1400,7 @@ describe(QueryBar, () => {
 
       fireEvent.click(within(list).getByRole("button", { name: /^Layout/ }));
       fireEvent.click(
-        within(screen.getByTestId("sheet-rest")).getByRole("treeitem", {
+        within(screen.getByTestId("sheet-list")).getByRole("treeitem", {
           name: /^Cards/,
         }),
       );
@@ -1423,7 +1417,7 @@ describe(QueryBar, () => {
 
       await press("Select", /^look/);
       fireEvent.click(
-        within(screen.getByTestId("sheet-rest")).getByRole("treeitem", {
+        within(screen.getByTestId("sheet-list")).getByRole("treeitem", {
           name: /^shape/,
         }),
       );
@@ -1431,12 +1425,12 @@ describe(QueryBar, () => {
       expect(emitted.at(-1)?.selecting?.attributes).toStrictEqual(["shape"]);
 
       fireEvent.click(
-        within(screen.getByTestId("sheet-rest")).getByRole("button", {
+        within(screen.getByTestId("sheet-list")).getByRole("button", {
           name: "All options",
         }),
       );
       fireEvent.click(
-        within(screen.getByTestId("sheet-rest")).getByRole("button", {
+        within(screen.getByTestId("sheet-list")).getByRole("button", {
           name: /^Page/,
         }),
       );
@@ -1458,7 +1452,13 @@ describe(QueryBar, () => {
         />,
       );
 
-      expect(rest()).toBe("1 more: Page");
+      fireEvent.click(screen.getByRole("button", { name: "All options" }));
+
+      expect(
+        within(screen.getByTestId("sheet-list"))
+          .getAllByRole("button")
+          .map((button) => button.textContent),
+      ).toStrictEqual(["PagePage 1", "FilterNone", "SortNone", "GroupNone"]);
     });
 
     it("edits Group, Sort and Filter as the strips do", async () => {
@@ -1469,7 +1469,7 @@ describe(QueryBar, () => {
             ...shared,
             defaultSort: { field: "place", order: "ASCENDING" },
           }}
-          initial={{ ...compact, grouping: { levels: ["look", "place"] } }}
+          initial={{ ...compact, grouping: { facets: ["look", "place"] } }}
           onExpandAll={onExpandAll}
         />,
       );
@@ -1487,7 +1487,7 @@ describe(QueryBar, () => {
         await screen.findByRole("menuitem", { name: "Expand all" }),
       );
 
-      // Look stands for its four attributes, a level each.
+      // Look stands for its four attributes, a facet each.
       expect(onExpandAll).toHaveBeenCalledExactlyOnceWith(4);
       expect(emitted).toStrictEqual([]);
 
@@ -1504,7 +1504,7 @@ describe(QueryBar, () => {
         }),
       );
 
-      expect(emitted.at(-1)?.sorting?.levels).toStrictEqual([
+      expect(emitted.at(-1)?.sorting?.facets).toStrictEqual([
         { field: "color", order: "ASCENDING" },
       ]);
     });

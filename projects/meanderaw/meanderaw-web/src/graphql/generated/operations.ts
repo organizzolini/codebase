@@ -49,13 +49,13 @@ export type FilterNodeInput = {
 };
 
 export type FilteringInput = {
-  /** The root of the tree, at most 8 deep and 64 nodes, each condition value one more (a BETWEEN's none). */
+  /** The root of the tree, at most 8 deep and 256 nodes, each condition value one more (a BETWEEN's none). */
   root: FilterNodeInput;
 };
 
 export type GroupingInput = {
   /** Group slugs, outermost first; at most 8. */
-  levels: Array<string>;
+  facets: Array<string>;
 };
 
 export type PaginationInput = {
@@ -69,7 +69,7 @@ export type QueryInput = {
   filtering?: FilteringInput | null | undefined;
   grouping?: GroupingInput | null | undefined;
   pagination: PaginationInput;
-  /** Filter slugs of the opened heading, from the top down; at most 8, and no more than the grouping levels. */
+  /** Filter slugs of the opened heading, from the top down; at most 8, and no more than the grouping facets. */
   path?: Array<string> | null | undefined;
   selecting?: SelectingInput | null | undefined;
   sorting?: SortingInput | null | undefined;
@@ -81,21 +81,21 @@ export type SelectingInput = {
   attributes: Array<string>;
 };
 
-export type SortLevelInput = {
+/** Which way a sort facet orders. */
+export type SortOrder =
+  | 'ASCENDING'
+  | 'DESCENDING';
+
+export type SortingFacetInput = {
   /** The slug to order by. */
   field: string;
   /** Which way to order. */
   order: SortOrder;
 };
 
-/** Which way a sort level orders. */
-export type SortOrder =
-  | 'ASCENDING'
-  | 'DESCENDING';
-
 export type SortingInput = {
-  /** Sort levels, most significant first; at most 8. */
-  levels: Array<SortLevelInput>;
+  /** Sort facets, most significant first; at most 8. */
+  facets: Array<SortingFacetInput>;
 };
 
 export type ViewingInput = {
@@ -106,14 +106,14 @@ export type ViewingInput = {
 export type AttributesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AttributesQuery = { attributes: { attributes: Array<{ count: number | null, isDisabled: boolean, isFilterable: boolean, isFilteringRequired: boolean, isGroupable: boolean, isGroupingDefault: boolean, isMultivalued: boolean, isSelectable: boolean, isSelectingDefault: boolean, isSortable: boolean, isSortingDefault: boolean, link: string | null, name: string, note: string, operators: Array<ConditionOperator>, slug: string, valueType: AttributeValueType | null, defaultFilter: { operator: ConditionOperator, values: Array<string> } | null, parents: Array<{ order: number, slug: string }> }>, limits: { filterNodes: number, groupingLevels: number, selectingAttributes: number, sortingAttributes: number | null, sortingLevels: number } } };
+export type AttributesQuery = { attributes: { attributes: Array<{ count: number | null, isDisabled: boolean, isFilterable: boolean, isFilteringRequired: boolean, isGroupable: boolean, isGroupingDefault: boolean, isMultivalued: boolean, isSelectable: boolean, isSelectingDefault: boolean, isSortable: boolean, isSortingDefault: boolean, link: string | null, name: string, note: string, operators: Array<ConditionOperator>, slug: string, valueType: AttributeValueType | null, defaultFilter: { operator: ConditionOperator, values: Array<string> } | null, parents: Array<{ order: number, slug: string }> }>, limits: { filterNodes: number, groupingFacets: number, selectingAttributes: number, sortingAttributes: number | null, sortingFacets: number } } };
 
-export type LevelQueryVariables = Exact<{
+export type FacetQueryVariables = Exact<{
   query: QueryInput;
 }>;
 
 
-export type LevelQuery = { meanders: { groups: { headings: Array<{ count: number, filter: string, name: string, metrics: Array<{ slug: string, value: number | null }> }>, pageInfo: { total: number } } | null } };
+export type FacetQuery = { meanders: { groups: { headings: Array<{ count: number, filter: string, name: string, metrics: Array<{ slug: string, value: number | null }> }>, pageInfo: { total: number } } | null } };
 
 export type MeanderRowsQueryVariables = Exact<{
   query: QueryInput;
@@ -123,6 +123,6 @@ export type MeanderRowsQueryVariables = Exact<{
 export type MeanderRowsQuery = { meanders: { meanders: Array<{ code: string, columns: number, id: string, repeats: number, rows: number, svg: string, attributes: Array<{ slug: string, values: Array<string> }> }> | null, pageInfo: { total: number } } };
 
 
-export const AttributesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"Attributes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"attributes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"attributes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"count"}},{"kind":"Field","name":{"kind":"Name","value":"defaultFilter"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"operator"}},{"kind":"Field","name":{"kind":"Name","value":"values"}}]}},{"kind":"Field","name":{"kind":"Name","value":"isDisabled"}},{"kind":"Field","name":{"kind":"Name","value":"isFilterable"}},{"kind":"Field","name":{"kind":"Name","value":"isFilteringRequired"}},{"kind":"Field","name":{"kind":"Name","value":"isGroupable"}},{"kind":"Field","name":{"kind":"Name","value":"isGroupingDefault"}},{"kind":"Field","name":{"kind":"Name","value":"isMultivalued"}},{"kind":"Field","name":{"kind":"Name","value":"isSelectable"}},{"kind":"Field","name":{"kind":"Name","value":"isSelectingDefault"}},{"kind":"Field","name":{"kind":"Name","value":"isSortable"}},{"kind":"Field","name":{"kind":"Name","value":"isSortingDefault"}},{"kind":"Field","name":{"kind":"Name","value":"link"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"note"}},{"kind":"Field","name":{"kind":"Name","value":"operators"}},{"kind":"Field","name":{"kind":"Name","value":"parents"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"order"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}}]}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"valueType"}}]}},{"kind":"Field","name":{"kind":"Name","value":"limits"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"filterNodes"}},{"kind":"Field","name":{"kind":"Name","value":"groupingLevels"}},{"kind":"Field","name":{"kind":"Name","value":"selectingAttributes"}},{"kind":"Field","name":{"kind":"Name","value":"sortingAttributes"}},{"kind":"Field","name":{"kind":"Name","value":"sortingLevels"}}]}}]}}]}}]} as unknown as DocumentNode<AttributesQuery, AttributesQueryVariables>;
-export const LevelDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"Level"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"query"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"QueryInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"meanders"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"query"},"value":{"kind":"Variable","name":{"kind":"Name","value":"query"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"groups"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"headings"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"count"}},{"kind":"Field","name":{"kind":"Name","value":"filter"}},{"kind":"Field","name":{"kind":"Name","value":"metrics"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}},{"kind":"Field","name":{"kind":"Name","value":"pageInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"total"}}]}}]}}]}}]}}]} as unknown as DocumentNode<LevelQuery, LevelQueryVariables>;
+export const AttributesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"Attributes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"attributes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"attributes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"count"}},{"kind":"Field","name":{"kind":"Name","value":"defaultFilter"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"operator"}},{"kind":"Field","name":{"kind":"Name","value":"values"}}]}},{"kind":"Field","name":{"kind":"Name","value":"isDisabled"}},{"kind":"Field","name":{"kind":"Name","value":"isFilterable"}},{"kind":"Field","name":{"kind":"Name","value":"isFilteringRequired"}},{"kind":"Field","name":{"kind":"Name","value":"isGroupable"}},{"kind":"Field","name":{"kind":"Name","value":"isGroupingDefault"}},{"kind":"Field","name":{"kind":"Name","value":"isMultivalued"}},{"kind":"Field","name":{"kind":"Name","value":"isSelectable"}},{"kind":"Field","name":{"kind":"Name","value":"isSelectingDefault"}},{"kind":"Field","name":{"kind":"Name","value":"isSortable"}},{"kind":"Field","name":{"kind":"Name","value":"isSortingDefault"}},{"kind":"Field","name":{"kind":"Name","value":"link"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"note"}},{"kind":"Field","name":{"kind":"Name","value":"operators"}},{"kind":"Field","name":{"kind":"Name","value":"parents"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"order"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}}]}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"valueType"}}]}},{"kind":"Field","name":{"kind":"Name","value":"limits"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"filterNodes"}},{"kind":"Field","name":{"kind":"Name","value":"groupingFacets"}},{"kind":"Field","name":{"kind":"Name","value":"selectingAttributes"}},{"kind":"Field","name":{"kind":"Name","value":"sortingAttributes"}},{"kind":"Field","name":{"kind":"Name","value":"sortingFacets"}}]}}]}}]}}]} as unknown as DocumentNode<AttributesQuery, AttributesQueryVariables>;
+export const FacetDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"Facet"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"query"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"QueryInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"meanders"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"query"},"value":{"kind":"Variable","name":{"kind":"Name","value":"query"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"groups"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"headings"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"count"}},{"kind":"Field","name":{"kind":"Name","value":"filter"}},{"kind":"Field","name":{"kind":"Name","value":"metrics"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}},{"kind":"Field","name":{"kind":"Name","value":"pageInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"total"}}]}}]}}]}}]}}]} as unknown as DocumentNode<FacetQuery, FacetQueryVariables>;
 export const MeanderRowsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"MeanderRows"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"query"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"QueryInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"meanders"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"query"},"value":{"kind":"Variable","name":{"kind":"Name","value":"query"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"meanders"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"attributes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"values"}}]}},{"kind":"Field","name":{"kind":"Name","value":"code"}},{"kind":"Field","name":{"kind":"Name","value":"columns"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"repeats"}},{"kind":"Field","name":{"kind":"Name","value":"rows"}},{"kind":"Field","name":{"kind":"Name","value":"svg"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"repeats"},"value":{"kind":"IntValue","value":"1"}}]}]}},{"kind":"Field","name":{"kind":"Name","value":"pageInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"total"}}]}}]}}]}}]} as unknown as DocumentNode<MeanderRowsQuery, MeanderRowsQueryVariables>;

@@ -70,9 +70,9 @@ const CATALOG_FIELDS = `
   }
   limits {
     filterNodes
-    groupingLevels
+    groupingFacets
     selectingAttributes
-    sortingLevels
+    sortingFacets
   }
   metrics { icon name note slug }
   timezone
@@ -193,10 +193,10 @@ describe("attributes resolver end-to-end suite", { timeout: 60_000 }, () => {
     );
     expect(timezone).toBe("America/New_York");
     expect(limits).toStrictEqual({
-      filterNodes: 64,
-      groupingLevels: 16,
+      filterNodes: 256,
+      groupingFacets: 16,
       selectingAttributes: 128,
-      sortingLevels: 8,
+      sortingFacets: 8,
     });
     expect(metrics.map(({ slug }) => slug)).toContain("events");
     expect(attributes.find(({ slug }) => slug === "body-mars")).toMatchObject({
@@ -269,9 +269,9 @@ describe("attributes resolver end-to-end suite", { timeout: 60_000 }, () => {
       filtered(on(blockedAttribute.slug, "IS", blockedAttribute.slug)),
       filtered(on("attribute:body", "IS", "body-mars")),
       filtered(on("unknown-field", "IS", "body-mars")),
-      asked({ levels: [blockedAttribute.slug] }),
-      asked({ levels: ["attribute:body"] }),
-      asked({ levels: ["unknown-attribute"] }),
+      asked({ facets: [blockedAttribute.slug] }),
+      asked({ facets: ["attribute:body"] }),
+      asked({ facets: ["unknown-attribute"] }),
       sorted(unsortableAttribute.slug),
       sorted("attribute:body"),
       sorted("unknown-attribute"),

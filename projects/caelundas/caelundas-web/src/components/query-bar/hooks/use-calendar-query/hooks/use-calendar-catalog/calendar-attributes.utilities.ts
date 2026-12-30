@@ -2,8 +2,8 @@
  * Utilities because the calendar route's loader calls them (`calendar-loader.utilities`), where no hook can run.
  */
 
-import { getSelectedColumnIds } from "../../../../../calendar-frame/events-api.utilities";
 import { NAME_COLUMN, ROOT_PREFIX } from "../../../../query-string.constants";
+import { getSelectedColumnIds } from "../../../../query-string.utilities";
 import { isOfferedGroup } from "../../../use-group-query/event-group-layouts.utilities";
 import {
   isMetricLayout,

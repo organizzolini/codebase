@@ -1,6 +1,5 @@
 {
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "implicitDependencies": ["codometer-cli"],
   "name": "integration",
   "projectType": "application",
   "sourceRoot": "integration",
@@ -24,7 +23,7 @@
         }
       },
       "defaultConfiguration": "check",
-      "description": "Keeps a `CLAUDE.md` symlink beside every project's `AGENTS.md`, so Claude Code loads the project's instructions. A `guard-code` dependency; `check` runs on a pull request and `write` on the default branch's release.",
+      "description": "Keeps a `CLAUDE.md` symlink beside every project's `AGENTS.md`, so Claude Code loads the project's instructions. A `guard-code` dependency; `check` runs on a pull request and `write` in 🧝 Continuous Reporting.",
       "executor": "nx:run-commands",
       "inputs": [
         "{projectRoot}/**/*.ts",
@@ -64,6 +63,14 @@
       },
       "outputs": []
     },
+    "codometer-comment": {
+      "cache": false,
+      "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register integration/src/integration.main.ts comment-comparison codometer",
+      "description": "Comments what codometer's comparison found on the pull request `PULL_REQUEST` names; it runs `configuration:codometer-compare` itself. Uncached because it writes to GitHub.",
+      "options": {
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "conventional-config": {
       "cache": true,
       "configurations": {
@@ -75,7 +82,7 @@
         }
       },
       "defaultConfiguration": "check",
-      "description": "Reconciles derived conventional-commit configuration against `configuration/repository/conventional.config.cjs`. `check` runs on a pull request; `write` runs on the default branch's release.",
+      "description": "Reconciles derived conventional-commit configuration against `configuration/repository/conventional.config.cjs`. `check` runs on a pull request; `write` runs in 🧝 Continuous Reporting.",
       "executor": "nx:run-commands",
       "inputs": [
         "{projectRoot}/**/*.ts",
@@ -106,7 +113,7 @@
         }
       },
       "defaultConfiguration": "check",
-      "description": "Reconciles the cloud devcontainer configuration's synced fields against the local one. `check` runs on a pull request; `write` runs on the default branch's release.",
+      "description": "Reconciles the cloud devcontainer configuration's synced fields against the local one. `check` runs on a pull request; `write` runs in 🧝 Continuous Reporting.",
       "executor": "nx:run-commands",
       "inputs": [
         "{projectRoot}/**/*.ts",
@@ -294,7 +301,7 @@
         }
       },
       "defaultConfiguration": "check",
-      "description": "Reconciles the installed-skill exclusion lists against `skills-lock.json`. `check` runs on a pull request; `write` runs on the default branch's release.",
+      "description": "Reconciles the installed-skill exclusion lists against `skills-lock.json`. `check` runs on a pull request; `write` runs in 🧝 Continuous Reporting.",
       "executor": "nx:run-commands",
       "inputs": [
         "{projectRoot}/**/*.ts",
@@ -333,9 +340,6 @@
         },
         "merge-task-cache": {
           "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register integration/src/integration.main.ts merge-task-cache"
-        },
-        "report-codometer-changes": {
-          "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register integration/src/integration.main.ts report-codometer-changes"
         },
         "run-affected": {
           "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register integration/src/integration.main.ts run-affected"

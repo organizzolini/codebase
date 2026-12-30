@@ -14,6 +14,7 @@ import { OversizedTileError } from "./enumeration.constants";
 import { TileEnumerationService } from "./tile-enumeration.service";
 
 import type { Environment } from "./enumeration.types";
+import type { Directions, Tile } from "@codebase/meanderaw-core";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 /** Builds a fresh {@link TileEnumerationService} against a configured environment, defaulting to today's unconfigured values. */
@@ -27,6 +28,21 @@ async function createService(
   );
 
   return instance;
+}
+
+/** How many of a point's four direction bits are set. */
+function degree({ east, north, south, west }: Directions): number {
+  return [east, north, south, west].filter(Boolean).length;
+}
+
+/** Whether every point touches at most one edge, a wrapped edge of a single column counting once: the old exact-cover rule. */
+function isMatching(tile: Tile): boolean {
+  return tile.points
+    .flat()
+    .every(
+      (point) =>
+        degree(point) - (tile.columns === 1 && point.east ? 1 : 0) <= 1,
+    );
 }
 
 /** What the service is built with: its collaborators, and a configuration that answers `get` as `read` does. */
@@ -71,7 +87,6 @@ describe(TileEnumerationService, () => {
   let service: TileEnumerationService;
   let codeService: CodeService;
   let symmetryService: SymmetryService;
-  let tileService: TileService;
 
   beforeAll(async () => {
     const environment = environmentSchema.parse({});
@@ -83,8 +98,16 @@ describe(TileEnumerationService, () => {
     service = built.instance;
     codeService = await built.module.resolve(CodeService);
     symmetryService = await built.module.resolve(SymmetryService);
-    tileService = await built.module.resolve(TileService);
   });
+
+  /** Every distinct tile of a shape, each folded as the draw run folds it. */
+  function enumerate(rows: number, columns: number): Tile[] {
+    return service
+      .orbitMinima(rows, columns)
+      .map((mask) =>
+        symmetryService.canonicalTile(service.tile({ columns, rows }, mask)),
+      );
+  }
 
   it("resolves with its dependencies", async () => {
     const environment = environmentSchema.parse({});
@@ -140,7 +163,7 @@ describe(TileEnumerationService, () => {
      */
     it("refuses a shape past the budget rather than enumerating it slowly", () => {
       expect(service.isAdmitted({ columns: 2, rows: 7 })).toBe(false);
-      expect(() => service.enumerate(7, 2)).toThrow(OversizedTileError);
+      expect(() => service.orbitMinima(7, 2)).toThrow(OversizedTileError);
     });
   });
 
@@ -167,7 +190,7 @@ describe(TileEnumerationService, () => {
     it("names the configured budget rather than today's default in a refusal", async () => {
       const configured = await createService({ DRAW_EDGE_BUDGET: 10 });
 
-      expect(() => configured.enumerate(2, 4)).toThrow(
+      expect(() => configured.orbitMinima(2, 4)).toThrow(
         /past the budget of 10/u,
       );
     });
@@ -187,19 +210,17 @@ describe(TileEnumerationService, () => {
     });
   });
 
-  describe("enumerate", () => {
+  describe("the walk", () => {
     it("reaches every one of the sixteen direction-bit patterns a point can carry", () => {
       const seen = new Set(
-        service
-          .enumerate(3, 3)
-          .flatMap((tile) =>
-            tile.points.flatMap((row) =>
-              row.map(
-                ({ east, north, south, west }) =>
-                  `${Number(north)}${Number(south)}${Number(east)}${Number(west)}`,
-              ),
+        enumerate(3, 3).flatMap((tile) =>
+          tile.points.flatMap((row) =>
+            row.map(
+              ({ east, north, south, west }) =>
+                `${Number(north)}${Number(south)}${Number(east)}${Number(west)}`,
             ),
           ),
+        ),
       );
 
       // Three rows and three columns is the smallest shape a crossing fits
@@ -219,46 +240,26 @@ describe(TileEnumerationService, () => {
     it.each(ADMITTED_SHAPES)(
       "draws a T-junction and a crossing somewhere in the space at $rows rows and $columns columns",
       ({ columns, rows }) => {
-        const degrees = service
-          .enumerate(rows, columns)
-          .flatMap((tile) =>
-            tile.points.flatMap((row) =>
-              row.map((point) => tileService.degree(point)),
-            ),
-          );
+        const degrees = enumerate(rows, columns).flatMap((tile) =>
+          tile.points.flatMap((row) => row.map((point) => degree(point))),
+        );
 
         expect(Math.max(...degrees)).toBeGreaterThanOrEqual(3);
       },
     );
 
     it("returns one tile per symmetry class, never two that draw the same pattern", () => {
-      const tiles = service.enumerate(3, 2);
-      const identifiers = tiles.map((tile) => codeService.spellCanonical(tile));
+      const tiles = enumerate(3, 2);
+      const identifiers = tiles.map((tile) => codeService.spell(tile));
 
       expect(new Set(identifiers).size).toBe(tiles.length);
     });
 
-    it("orders tiles by the key it folds on, so a draw run is stable across runs", () => {
-      const keys = service
-        .enumerate(4, 1)
-        .map((tile) => symmetryService.edgeKey(tile));
-
-      expect(keys).toStrictEqual(keys.toSorted());
-    });
-
-    it("returns the representative of each class rather than whichever member the walk reached first", () => {
-      for (const tile of service.enumerate(4, 2)) {
-        expect(symmetryService.canonicalTile(tile)).toStrictEqual(tile);
-      }
-    });
-
     it("includes the three named members of the space at 5 rows", () => {
-      const singleColumn = service
-        .enumerate(5, 1)
-        .map((tile) => codeService.spellCanonical(tile));
-      const twoColumn = service
-        .enumerate(4, 2)
-        .map((tile) => codeService.spellCanonical(tile));
+      const singleColumn = enumerate(5, 1).map((tile) =>
+        codeService.spell(tile),
+      );
+      const twoColumn = enumerate(4, 2).map((tile) => codeService.spell(tile));
 
       // `dots` is a bare point on every row, so `0` throughout;
       // `lines` is the single column's wrapped rule on every row, so `3`
@@ -270,9 +271,9 @@ describe(TileEnumerationService, () => {
     });
 
     it("finds only the dot and the line at the smallest tile there is", () => {
-      const identifiers = service
-        .enumerate(3, 1)
-        .map((tile) => codeService.spellCanonical(tile));
+      const identifiers = enumerate(3, 1).map((tile) =>
+        codeService.spell(tile),
+      );
 
       // Three rows, one column. Every point bare, every point on
       // the wrapped rule, and a southward edge over the lower two rows —
@@ -306,22 +307,12 @@ describe(TileEnumerationService, () => {
         }
 
         expect(
-          service
-            .enumerate(rows, columns)
-            .map((tile) => symmetryService.edgeKey(tile)),
-        ).toStrictEqual(
-          [...everyClass].toSorted((first, second) =>
-            first.localeCompare(second),
-          ),
-        );
+          enumerate(rows, columns)
+            .map((tile) => symmetryService.edgeKey(tile))
+            .toSorted(),
+        ).toStrictEqual([...everyClass].toSorted());
       },
     );
-
-    it("keeps one bitmask per symmetry class, which is how many tiles a shape enumerates", () => {
-      expect(service.orbitMinima(3, 3)).toHaveLength(
-        service.enumerate(3, 3).length,
-      );
-    });
 
     it("reads a bitmask's set bits as the edges of a tile, in edge-key order", () => {
       expect(
@@ -334,14 +325,14 @@ describe(TileEnumerationService, () => {
     it.each(ADMITTED_SHAPES)(
       "enumerates $tiles distinct tiles at $rows rows and $columns columns",
       ({ columns, rows, tiles }) => {
-        expect(service.enumerate(rows, columns)).toHaveLength(tiles);
+        expect(enumerate(rows, columns)).toHaveLength(tiles);
       },
     );
 
     it("enumerates 8,551 tiles across the whole space the budget admits", () => {
       const total = ADMITTED_SHAPES.reduce(
         (running, { columns, rows }) =>
-          running + service.enumerate(rows, columns).length,
+          running + enumerate(rows, columns).length,
         0,
       );
 
@@ -361,28 +352,12 @@ describe(TileEnumerationService, () => {
     it.each(ADMITTED_SHAPES)(
       "still finds the $matchings tiles the old exact-cover rule found at $rows rows and $columns columns",
       ({ columns, matchings, rows }) => {
-        const covers = service
-          .enumerate(rows, columns)
-          .filter((tile) => service.isMatching(tile));
+        const covers = enumerate(rows, columns).filter((tile) =>
+          isMatching(tile),
+        );
 
         expect(covers).toHaveLength(matchings);
       },
     );
-
-    it("returns tiles whose direction bits agree, so every one of them denotes a drawing", () => {
-      const tiles = service.enumerate(3, 3);
-      const malformed = tiles.filter((tile) => {
-        try {
-          tileService.assertWellFormed(tile);
-
-          return tile.points.length !== tile.rows;
-        } catch {
-          return true;
-        }
-      });
-
-      expect(tiles.length).toBeGreaterThan(0);
-      expect(malformed).toStrictEqual([]);
-    });
   });
 });

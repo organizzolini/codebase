@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { queryInputSchema } from "@codebase/interface";
 
-import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
+import { MAXIMUM_GROUP_FACETS } from "../grouping/grouping.constants";
 import { MAXIMUM_GROUP_PAGE_SIZE } from "../pagination/pagination.constants";
 
 // 🔐 Private Constants
@@ -29,9 +29,9 @@ export const ATTRIBUTES_FILTERING_DESCRIPTION = "The events each value counts.";
 
 /** The query the API answers, within its limits. */
 export const CALENDAR_QUERY_SCHEMA = queryInputSchema({
-  groupingLevels: MAXIMUM_GROUP_LEVELS,
+  groupingFacets: MAXIMUM_GROUP_FACETS,
   pageSize: MAXIMUM_GROUP_PAGE_SIZE,
-  pathLength: MAXIMUM_GROUP_LEVELS,
+  pathLength: MAXIMUM_GROUP_FACETS,
 });
 
 /** The metric slugs a query asks for. */

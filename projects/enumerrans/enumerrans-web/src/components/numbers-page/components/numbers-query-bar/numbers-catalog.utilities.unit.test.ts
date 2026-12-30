@@ -14,10 +14,10 @@ describe("numbers-catalog utilities", () => {
     const api = {
       attributes: [],
       limits: {
-        filterNodes: 64,
-        groupingLevels: 8,
+        filterNodes: 256,
+        groupingFacets: 8,
         selectingAttributes: 128,
-        sortingLevels: 8,
+        sortingFacets: 8,
       },
       metrics: [],
     };

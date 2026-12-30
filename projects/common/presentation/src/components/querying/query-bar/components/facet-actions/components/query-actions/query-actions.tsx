@@ -50,28 +50,28 @@ export function QueryActions(
   const { at, className, index, isSheet, query, strip, trigger } = properties;
 
   // 🪝 Hooks
-  const { keepRequired, toLevels } = useAttributePicks();
+  const { keepRequired, toFacets } = useAttributePicks();
   const {
     dropStanding,
     joinWithOr,
     keepOnly,
-    moveLevel,
+    moveFacet,
     removeFacet,
-    reverseLevel,
+    reverseFacet,
   } = useFacetEdits();
 
   // 🏗 Setup
-  const place = { at, strip, toLevels };
-  // A standing default is no level to move past, keep alone or remove.
+  const place = { at, strip, toFacets };
+  // A standing default is no facet to move past, keep alone or remove.
   const own = strip === "sort" ? dropStanding(index, query) : query;
   const changes = {
-    earlier: moveLevel(own, { ...place, step: -1 }),
-    later: moveLevel(own, { ...place, step: 1 }),
+    earlier: moveFacet(own, { ...place, step: -1 }),
+    later: moveFacet(own, { ...place, step: 1 }),
     only: keepOnly(index, own, place),
     own,
     removed: removeFacet(index, own, { ...place, keepRequired }),
   };
-  const items = toItems(properties, changes, { joinWithOr, reverseLevel });
+  const items = toItems(properties, changes, { joinWithOr, reverseFacet });
 
   // 💪 Handlers
 
@@ -98,8 +98,8 @@ function toItems(
   { earlier, later, only, own, removed }: Changes,
   {
     joinWithOr,
-    reverseLevel,
-  }: Pick<UseFacetEditsResult, "joinWithOr" | "reverseLevel">,
+    reverseFacet,
+  }: Pick<UseFacetEditsResult, "joinWithOr" | "reverseFacet">,
 ): (FacetMenuItem | undefined)[] {
   const { at, index, isSheet, onChange } = properties;
   const onCollapseAll =
@@ -118,9 +118,9 @@ function toItems(
         };
   const isRequired = removed === own;
   const standing = index.attributes.get(
-    (strip === "sort" && query.sorting?.levels[at]?.field) || "",
+    (strip === "sort" && query.sorting?.facets[at]?.field) || "",
   )?.standing;
-  const isAscending = query.sorting?.levels[at]?.order === "ASCENDING";
+  const isAscending = query.sorting?.facets[at]?.order === "ASCENDING";
   const rule = query.filtering?.rules[at];
   const moves =
     strip === "filter"
@@ -139,7 +139,7 @@ function toItems(
             standing?.canReverse === false
               ? undefined
               : () => {
-                  onChange(reverseLevel(query, at));
+                  onChange(reverseFacet(query, at));
                 },
         }
       : undefined;

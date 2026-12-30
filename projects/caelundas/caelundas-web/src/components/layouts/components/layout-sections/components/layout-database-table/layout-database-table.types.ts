@@ -1,12 +1,12 @@
-import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type { SortingFacetInput } from "../../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
-  FacetFieldsFragment,
-  LevelsGrouping,
+  FacetsGrouping,
   PendingContents,
   SortWrite,
+  ValuedAttribute,
 } from "../../../../../calendar-frame/events-api.types";
-import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 import type { EventGroupNode } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   DateRangeNavigation,
@@ -87,7 +87,6 @@ export interface TableLayoutProperties {
    */
   columns?: readonly string[] | undefined;
   events: readonly CalendarEventRecord[];
-  facets: readonly FacetFieldsFragment[];
   /**
    * The place of the first event of the page when the table is not grouped, from 1; the first when absent.
    */
@@ -96,7 +95,7 @@ export interface TableLayoutProperties {
    * Colors by attribute key for the group pills; none when colors are off.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping: LevelsGrouping;
+  grouping: FacetsGrouping;
   /**
    * The last day the table lists, as `YYYY-MM-DD`; the date's whole month when absent.
    */
@@ -105,12 +104,13 @@ export interface TableLayoutProperties {
   onNavigationChange: (navigation: DateRangeNavigation) => void;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   onSortChange?: SortWrite | undefined;
-  sort?: readonly SortLevelInput[] | undefined;
+  sort?: readonly SortingFacetInput[] | undefined;
   timeZone: string;
   /**
    * The groups the load read for the grouped table; none before it lands, and for an ungrouped table.
    */
   tree: GroupTree | null;
+  valuedAttributes: readonly ValuedAttribute[];
 }
 
 /**

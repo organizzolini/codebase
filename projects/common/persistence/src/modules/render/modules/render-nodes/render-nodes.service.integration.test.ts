@@ -1,22 +1,11 @@
 import path from "node:path";
 
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import {
-  FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
-  INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  startFixtureDatabase,
-} from "../../../../../testing/fixtures/fixture-persistence";
+import { INTEGRATION_TEST_TIMEOUT_MILLISECONDS } from "../../../../../testing/fixtures/fixture-persistence";
+import { useFixtureDatabase } from "../../../../../testing/mocks";
 import { RenderEntitiesModule } from "../render-entities/render-entities.module";
 import { RenderEntitiesService } from "../render-entities/render-entities.service";
 import { RenderOptionsModule } from "../render-options/render-options.module";
@@ -24,7 +13,6 @@ import { RenderOptionsService } from "../render-options/render-options.service";
 
 import { RenderNodesService } from "./render-nodes.service";
 
-import type { FixtureDatabase } from "../../../../../testing/fixtures/fixture-persistence";
 import type { GraphEntity } from "../render-entities/render-entities.types";
 import type { DataSource } from "typeorm";
 
@@ -42,7 +30,11 @@ const GLOBS = [
 const STATION_COUNT = 1200;
 
 describe("render nodes service, reading labels", () => {
-  let source: FixtureDatabase;
+  const source = useFixtureDatabase([
+    "DROP TABLE IF EXISTS stations CASCADE",
+    "CREATE TABLE stations (number integer PRIMARY KEY, title text)",
+    `INSERT INTO stations (number, title) SELECT n, CASE WHEN n = 3 THEN NULL ELSE 'Station ' || n END FROM generate_series(1, ${String(STATION_COUNT)}) AS n`,
+  ]);
   let renderEntities: RenderEntitiesService;
   let renderOptions: RenderOptionsService;
   let renderNodes: RenderNodesService;
@@ -54,8 +46,7 @@ describe("render nodes service, reading labels", () => {
     renderNodes = instance;
     renderEntities = module.get(RenderEntitiesService, { strict: false });
     renderOptions = module.get(RenderOptionsService, { strict: false });
-    source = await startFixtureDatabase();
-  }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
+  });
 
   /** Runs `read` over a data source for the station entity, then closes it. */
   async function withStations<Result>(
@@ -77,20 +68,6 @@ describe("render nodes service, reading labels", () => {
       await dataSource.destroy();
     }
   }
-
-  beforeEach(async () => {
-    await source.query("DROP TABLE IF EXISTS stations CASCADE");
-    await source.query(
-      "CREATE TABLE stations (number integer PRIMARY KEY, title text)",
-    );
-    await source.query(
-      `INSERT INTO stations (number, title) SELECT n, CASE WHEN n = 3 THEN NULL ELSE 'Station ' || n END FROM generate_series(1, ${String(STATION_COUNT)}) AS n`,
-    );
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
-
-  afterAll(async () => {
-    await source.close();
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
 
   it(
     "reads only the labels asked for, a batch of ids per query",

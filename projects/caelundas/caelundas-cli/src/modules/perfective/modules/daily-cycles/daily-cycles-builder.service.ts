@@ -12,6 +12,7 @@ import type {
   AzimuthElevationEphemeris,
   AzimuthElevationEphemerisBody,
 } from "../../../ephemeris/ephemeris.types";
+import type { DailyCyclePoint, MoonSpan } from "./daily-cycles.types";
 import type { Moment } from "moment-timezone";
 
 /** Event building and elevation detection helpers for {@link DailyCyclesService}. */
@@ -29,25 +30,18 @@ export class DailyCyclesBuilderService {
 
   // 🔐 Private Fields
 
-  private static readonly lunarTags = [
-    "Astronomy",
-    "Astrology",
-    "Daily Lunar Cycle",
-    "Lunar",
-    "Moon",
-  ];
-  private static readonly solarTags = [
-    "Astronomy",
-    "Astrology",
-    "Daily Solar Cycle",
-    "Solar",
-    "Sun",
-  ];
   /**
    * Conventional Sun semidiameter, 16′; with refraction, gives −0.8333° at sunrise.
    */
   private static readonly sunSemidiameterDegrees =
     16 / MathService.arcminutesPerDegree;
+  private static readonly tagsByBody: Record<
+    AzimuthElevationEphemerisBody,
+    readonly string[]
+  > = {
+    moon: ["Astronomy", "Astrology", "Daily Lunar Cycle", "Lunar", "Moon"],
+    sun: ["Astronomy", "Astrology", "Daily Solar Cycle", "Solar", "Sun"],
+  };
 
   // 🔑 Public Fields
 
@@ -74,146 +68,33 @@ export class DailyCyclesBuilderService {
 
   // 🌎 Public Methods
 
-  /**
-   * Creates the lunar nadir event at the Moon's lowest point below the horizon
-   * (anti-culmination).
-   */
-  buildLunarNadirEvent(date: Moment): DetectedCalendarEvent {
-    const description = "Lunar Nadir";
-    const summary = `🌙⏬ ${description}`;
+  /** Builds the span between two of the Moon's horizon crossings. */
+  buildMoonSpanEvent(
+    span: MoonSpan,
+    beginning: DetectedCalendarEvent,
+    ending: DetectedCalendarEvent,
+  ): DetectedCalendarEvent {
+    const { from, name, symbol, to } = span;
 
-    return this.calendarService.buildInstantEvent({
-      date,
-      description,
-      logger: this.logger,
-      summary,
-      tags: [...DailyCyclesBuilderService.lunarTags, "Lunar Nadir"],
-      timezone: "America/New_York",
-    });
+    return {
+      description: `${name} (${from} to ${to})`,
+      end: ending.start,
+      start: beginning.start,
+      summary: `${symbol} ${name}`,
+      tags: [...DailyCyclesBuilderService.tagsByBody.moon, name],
+    };
   }
 
-  /**
-   * Creates the lunar zenith event, the Moon's highest point above the horizon
-   * (meridian transit).
-   */
-  buildLunarZenithEvent(date: Moment): DetectedCalendarEvent {
-    const description = "Lunar Zenith";
-    const summary = `🌙⏫ ${description}`;
+  /** Builds the event of one point of a body's day. */
+  buildPointEvent(point: DailyCyclePoint, date: Moment): DetectedCalendarEvent {
+    const { body, name, symbol } = point;
 
     return this.calendarService.buildInstantEvent({
       date,
-      description,
+      description: name,
       logger: this.logger,
-      summary,
-      tags: [...DailyCyclesBuilderService.lunarTags, "Lunar Zenith"],
-      timezone: "America/New_York",
-    });
-  }
-
-  /**
-   * Creates the moonrise event, when the Moon's upper limb appears above the
-   * horizon, allowing for its ~16 arcminute radius.
-   */
-  buildMoonriseEvent(date: Moment): DetectedCalendarEvent {
-    const description = "Moonrise";
-    const summary = `🌙🔼 ${description}`;
-
-    return this.calendarService.buildInstantEvent({
-      date,
-      description,
-      logger: this.logger,
-      summary,
-      tags: [...DailyCyclesBuilderService.lunarTags, "Moonrise"],
-      timezone: "America/New_York",
-    });
-  }
-
-  /**
-   * Creates the moonset event, when the Moon's upper limb dips below the
-   * horizon, allowing for its radius.
-   */
-  buildMoonsetEvent(date: Moment): DetectedCalendarEvent {
-    const description = "Moonset";
-    const summary = `🌙🔽 ${description}`;
-
-    return this.calendarService.buildInstantEvent({
-      date,
-      description,
-      logger: this.logger,
-      summary,
-      tags: [...DailyCyclesBuilderService.lunarTags, "Moonset"],
-      timezone: "America/New_York",
-    });
-  }
-
-  /**
-   * Creates the solar nadir event: solar midnight, the Sun's lowest point below
-   * the horizon.
-   */
-  buildSolarNadirEvent(date: Moment): DetectedCalendarEvent {
-    const description = "Solar Nadir";
-    const summary = `☀️⏬ ${description}`;
-
-    return this.calendarService.buildInstantEvent({
-      date,
-      description,
-      logger: this.logger,
-      summary,
-      tags: [...DailyCyclesBuilderService.solarTags, "Solar Nadir"],
-      timezone: "America/New_York",
-    });
-  }
-
-  /**
-   * Creates the solar zenith event: solar noon, the Sun's highest point in the
-   * sky.
-   */
-  buildSolarZenithEvent(date: Moment): DetectedCalendarEvent {
-    const description = "Solar Zenith";
-    const summary = `☀️⏫ ${description}`;
-
-    return this.calendarService.buildInstantEvent({
-      date,
-      description,
-      logger: this.logger,
-      summary,
-      tags: [...DailyCyclesBuilderService.solarTags, "Solar Zenith"],
-      timezone: "America/New_York",
-    });
-  }
-
-  /**
-   * Creates the sunrise event, when the Sun's center crosses the geometric
-   * horizon upward (no refraction).
-   */
-  buildSunriseEvent(date: Moment): DetectedCalendarEvent {
-    const description = "Sunrise";
-    const summary = `☀️🔼 ${description}`;
-
-    return this.calendarService.buildInstantEvent({
-      date,
-      description,
-      logger: this.logger,
-      summary,
-      tags: [...DailyCyclesBuilderService.solarTags, "Sunrise"],
-      timezone: "America/New_York",
-    });
-  }
-
-  /**
-   * Creates the sunset event, when the Sun's center crosses the geometric
-   * horizon downward (no refraction).
-   */
-  buildSunsetEvent(date: Moment): DetectedCalendarEvent {
-    const description = "Sunset";
-    const summary = `☀️🔽 ${description}`;
-
-    return this.calendarService.buildInstantEvent({
-      date,
-      description,
-      logger: this.logger,
-      summary,
-      tags: [...DailyCyclesBuilderService.solarTags, "Sunset"],
+      summary: `${symbol} ${name}`,
+      tags: [...DailyCyclesBuilderService.tagsByBody[body], name],
       timezone: "America/New_York",
     });
   }
@@ -288,38 +169,6 @@ export class DailyCyclesBuilderService {
       current: clearanceAt(minute),
       next: clearanceAt(minute.clone().add(1, "minute")),
       previous: clearanceAt(minute.clone().subtract(1, "minute")),
-    };
-  }
-
-  /**
-   * Builds the span the Moon is below the horizon, from moonset to moonrise.
-   */
-  getMoonDownDurationEvent(
-    beginning: DetectedCalendarEvent,
-    ending: DetectedCalendarEvent,
-  ): DetectedCalendarEvent {
-    return {
-      description: "Moon Down (Moonset to Moonrise)",
-      end: ending.start,
-      start: beginning.start,
-      summary: "🌑 Moon Down",
-      tags: [...DailyCyclesBuilderService.lunarTags, "Moon Down"],
-    };
-  }
-
-  /**
-   * Builds the span the Moon is above the horizon, from moonrise to moonset.
-   */
-  getMoonUpDurationEvent(
-    beginning: DetectedCalendarEvent,
-    ending: DetectedCalendarEvent,
-  ): DetectedCalendarEvent {
-    return {
-      description: "Moon Up (Moonrise to Moonset)",
-      end: ending.start,
-      start: beginning.start,
-      summary: "🌙 Moon Up",
-      tags: [...DailyCyclesBuilderService.lunarTags, "Moon Up"],
     };
   }
 

@@ -7,6 +7,12 @@ import type { ReactNode } from "react";
 
 // 🏷️ Types
 
+/** One page of headings, and how many there are. */
+export interface QueryFacetAnswer {
+  headings: readonly QueryHeading[];
+  total: number;
+}
+
 /** What an application says of a failure in place of the defaults. */
 export interface QueryFailureDescription {
   /** What the reader can do about it, such as a link. */
@@ -14,7 +20,7 @@ export interface QueryFailureDescription {
   title?: string | undefined;
 }
 
-/** One heading of a level. */
+/** One heading of a facet. */
 export interface QueryHeading {
   count: number;
   /** Its `group/filter` reference, which paths are made of. */
@@ -26,28 +32,36 @@ export interface QueryHeading {
   name: string;
 }
 
-/** One page of headings, and how many there are. */
-export interface QueryLevelAnswer {
-  headings: readonly QueryHeading[];
-  total: number;
-}
-
 /** What a read is given beside what it asks. */
 export interface QueryReadContext {
   /** Aborted once nothing waits for the answer. */
   signal: AbortSignal;
 }
 
+/** What a table's rows open into. */
+export interface QueryResultsDetail<TRow> {
+  /** What a row's caret calls it. */
+  nameOf: (row: TRow) => string;
+  /** What an open row shows, or undefined for one that does not open. */
+  render: (row: TRow) => ReactNode;
+  /** Drawn at the row's end, before the caret. */
+  renderEnd?: ((row: TRow) => ReactNode) | undefined;
+}
+
 /** What one page of results remembers. */
 export interface QueryResultsMemory {
-  /** Drawn headings' path keys, by their level's path key. */
+  /** Drawn headings' path keys, by their facet's path key. */
   drawn: Map<string, readonly string[]>;
   /** A resized heading's path key, until it is back in view. */
   kept: Set<string>;
+  /** The rows open into a detail, by their path and `rowKey` as a path key. */
+  opened: Set<string>;
 }
 
-/** What every level of the results is read and drawn with. */
+/** What every facet of the results is read and drawn with. */
 export interface QueryResultsSettings<TRow> extends QueryResultsShared<TRow> {
+  /** How many columns a table has beside its carets', the end column included. */
+  columnCount: number;
   /** Rows per page while the query names none, from the catalog's sizes. */
   defaultPageSize: number;
   /** Whether results are table rows or cards. */
@@ -60,18 +74,20 @@ export interface QueryResultsSettings<TRow> extends QueryResultsShared<TRow> {
   request: string;
 }
 
-/** What the application gives, which every level takes unchanged. */
+/** What the application gives, which every facet takes unchanged. */
 export interface QueryResultsShared<TRow> {
   /** The narrowest a card may be, as a CSS length; 12rem unnamed. */
   cardMinimumWidth?: string | undefined;
   /** All the table's columns after the carets', the first included. */
   columns: readonly QueryCatalogOption[];
-  /** How many levels headings nest by; 0 draws rows alone. */
+  /** How many facets headings nest by; 0 draws rows alone. */
   depth: number;
   /** Retitles a failure, or adds an action to it. */
   describeFailure?:
     | ((error: Error) => QueryFailureDescription | undefined)
     | undefined;
+  /** What a table's rows open into; cards ignore it. */
+  detail?: QueryResultsDetail<TRow> | undefined;
   /** What is listed, in the plural, as in "The items could not be read". */
   noun: string;
   /**
@@ -80,14 +96,14 @@ export interface QueryResultsShared<TRow> {
    */
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void;
   /**
-   * Reads one level's headings. The answer may depend only on what the API is
+   * Reads one facet's headings. The answer may depend only on what the API is
    * sent of the query, its selected metrics and the path.
    */
-  readLevel: (
+  readFacet: (
     query: QueryState,
     path: readonly string[],
     read: QueryReadContext,
-  ) => Promise<QueryLevelAnswer>;
+  ) => Promise<QueryFacetAnswer>;
   /**
    * Reads one page of rows. The answer may depend only on what the API is sent
    * of the query and the path.
@@ -100,7 +116,7 @@ export interface QueryResultsShared<TRow> {
   /** One row as a whole card. */
   renderCard: (row: TRow) => ReactNode;
   /** A cell for each column, the first a `th` with `scope="row"`. */
-  renderCells: (row: TRow) => ReactNode;
+  renderCells: (row: TRow, isOpen: boolean) => ReactNode;
   /** From `useResults`. */
   results: QueryResultsMemory;
   rowKey: (row: TRow) => string;

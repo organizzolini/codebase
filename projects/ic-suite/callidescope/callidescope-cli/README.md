@@ -169,7 +169,7 @@ Those two configurations are the whole target — there is no third one for the
 release, because nothing forwards a configuration to it. `lint-code` does
 not depend on `callidescope`: Nx forwards an explicit configuration down
 `dependsOn`, so if it did, `lint-code --configuration=write` would publish
-the report from a branch. `configuration:codometer` sits outside that list for the
+the report from a branch. `configuration:codometer-measure` sits outside that list for the
 same reason. The depth gate is therefore named directly, alongside
 `lint-code` and inside the same `nx affected` invocation, in both places
 that gate: the
@@ -297,7 +297,7 @@ fact about the document rather than about the run.
 Under `--check reports` a stale section fails and names every file that drifted,
 rather than stopping at the first. This repository does not run that on a pull
 request: `nx run configuration:callidescope:write` writes the sections on the
-default branch, and the release commits them.
+default branch, and a reporting workflow commits them.
 
 Narrowing with `--directories` is the difference between a whole-workspace
 analysis and a check that finishes in seconds, because each project needs its

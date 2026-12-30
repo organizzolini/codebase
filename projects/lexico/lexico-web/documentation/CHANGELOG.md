@@ -1,3 +1,37 @@
+## 0.0.17 (2026-12-30)
+
+### 🚀 Features
+
+- **codometer,integration:** ✨ standardize codometer's targets and comment its comparison ([#4091](https://github.com/organizzolini/codebase/pull/4091), [#4049](https://github.com/organizzolini/codebase/issues/4049), [#4062](https://github.com/organizzolini/codebase/issues/4062))
+
+### 💅 Refactors
+
+- **interface,presentation,caelundas:** ♻️ call what a query groups and sorts by its facets ([#4388](https://github.com/organizzolini/codebase/pull/4388), [#4387](https://github.com/organizzolini/codebase/issues/4387))
+- **lexico-cli,lexico:** ♻️ build word forms, searches and tests from shared code ([#4399](https://github.com/organizzolini/codebase/pull/4399), [#4398](https://github.com/organizzolini/codebase/issues/4398))
+
+## 0.0.16 (2026-12-30)
+
+### 🚀 Features
+
+- **presentation,caelundas,lexico:** ✨ keep the query bar while entities load ([#4402](https://github.com/organizzolini/codebase/pull/4402), [#4386](https://github.com/organizzolini/codebase/issues/4386))
+- **lexico,presentation:** ✨ open dictionary table rows into the lexeme card ([#4400](https://github.com/organizzolini/codebase/pull/4400), [#4382](https://github.com/organizzolini/codebase/issues/4382))
+
+## 0.0.15 (2026-12-30)
+
+### 🚀 Features
+
+- **persistence,caelundas,meanderaw:** ✨ answer up to 256 filter rules in one read ([#4325](https://github.com/organizzolini/codebase/pull/4325), [#4315](https://github.com/organizzolini/codebase/issues/4315))
+
+## 0.0.14 (2026-12-30)
+
+This was a version bump only for lexico-web to align it with other projects, there were no code changes.
+
+## 0.0.13 (2026-12-30)
+
+### 💅 Refactors
+
+- **caelundas,sempientor,lexico:** 🔥 remove code only tests call ([#4294](https://github.com/organizzolini/codebase/pull/4294), [#4277](https://github.com/organizzolini/codebase/issues/4277))
+
 ## 0.0.12 (2026-12-29)
 
 ### 🚀 Features

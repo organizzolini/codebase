@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import {
   SCROLLING_GEOMETRY,
   WEEK_GEOMETRY,
@@ -26,13 +28,8 @@ describe(useLayoutCalendarWeek, () => {
   });
 
   it("keeps each member of its result across a rerender", () => {
-    const { rerender, result } = renderHook(() => useLayoutCalendarWeek(false));
-    const first = result.current;
-
-    rerender();
-
-    for (const key of Object.keys(first) as (keyof typeof first)[]) {
-      expect(result.current[key]).toBe(first[key]);
-    }
+    expect(
+      readChangedMembers(() => useLayoutCalendarWeek(false)),
+    ).toStrictEqual([]);
   });
 });

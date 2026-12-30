@@ -9,7 +9,7 @@ import type {
   GraphGeneratedEdge,
 } from "../../render-entities.types";
 
-/** Resolves generated edge records and expands generated graph entities up the class chain. */
+/** Resolves the generated edge record of an entity or a class it extends. */
 @Injectable()
 export class RenderEntitiesGeneratedService {
   // 🏗 Dependency Injection
@@ -31,21 +31,5 @@ export class RenderEntitiesGeneratedService {
       if (generated !== undefined) return generated;
     }
     return undefined;
-  }
-
-  /** Returns `entities` plus the edge, node, and graph entities each generated edge adds, once each. */
-  withGeneratedEdges(entities: readonly GraphEntity[]): GraphEntity[] {
-    const listed = new Set(entities);
-    const added: GraphEntity[] = [];
-    for (const entity of entities) {
-      const generated = this.generatedEdge(entity);
-      if (generated === undefined) continue;
-      for (const extra of [generated.edge, generated.nodes, generated.graph]) {
-        if (listed.has(extra)) continue;
-        listed.add(extra);
-        added.push(extra);
-      }
-    }
-    return [...entities, ...added];
   }
 }

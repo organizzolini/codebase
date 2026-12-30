@@ -122,9 +122,10 @@ Key exports and responsibilities:
 - `AnalyticalIngestService`, from `AnalyticalIngestModule`: `install` and
   `uninstall` keep a project's [analytical tables](#analytical-ingest) in step
   with its transactional ones
-- `QuerySqlFilterService`, `QuerySqlLevelService`, `QuerySqlPageService`, each
-  from its module: Turn a query into [SQL](#query-sql) over a project's
-  attribute map
+- `QuerySqlFilteringService`, `QuerySqlGroupingService`,
+  `QuerySqlPaginationService`, `QuerySqlSelectingService`,
+  `QuerySqlSortingService`, each from its module: Turn a part of a query into
+  [SQL](#query-sql) over a project's attribute map
 - `AnalyticalIngestService.query`: Reads the analytical tables at the memory cap, one query
   at a time per process, so an API's two replicas run two at once, each statement
   bounded at 30 s. It then frees the query's memory, since each pooled session would
@@ -676,50 +677,79 @@ with a letter, so it can prefix a variable and name a database unquoted.
 
 ## Query SQL
 
-Import `QuerySqlFilterModule`, `QuerySqlLevelModule` or `QuerySqlPageModule`
-and inject its service.
+One service writes each part of a query. Import its module and inject it:
 
-`QuerySqlFilterService.compileFilter(root, map, binder)` turns a filter tree into one condition that
-is true or false, never null, so a record with no value never matches a plain
-comparison and always matches its `not`. The `map` says where the records are
-(`items`), what breaks sorting's ties (`ties`), and how each attribute is
-stored (`read`):
+| Service                     | Writes                                                  |
+| --------------------------- | ------------------------------------------------------- |
+| `QuerySqlFilteringService`  | Which records a filter and an opened path keep          |
+| `QuerySqlGroupingService`   | A page of headings, with their counts and metrics       |
+| `QuerySqlPaginationService` | A page of records                                       |
+| `QuerySqlSelectingService`  | The columns, measures and metrics those two pages read  |
+| `QuerySqlSortingService`    | The terms a page of records is sorted by, ties included |
+
+A site needs the first three; the other two are what the pages are built from.
+
+`QuerySqlFilteringService.compileFilter(root, map, binder)` turns a filter tree
+into one condition that is true or false, never null, so a record with no value
+never matches a plain comparison and always matches its `not`. The `map` says
+where the records are (`items`), what breaks sorting's ties (`ties`), and how
+each attribute is stored (`read`):
 
 | `kind`   | Stored as                                          | Operators                                                   |
 | -------- | -------------------------------------------------- | ----------------------------------------------------------- |
 | `column` | One column of a `type`                             | `is`, `all-of`, `any`, ranges if ordered, text ones if text |
-| `link`   | A link table of each record's value ids, each once | `is`, `all-of`, `any`                                       |
+| `link`   | A link table of each record's value ids, each once | `is`, `all-of`, `any`, ranges over its `numbers`            |
+| `number` | A link table, each value standing for a number     | `is`, `all-of`, `any`, ranges                               |
 | `flags`  | A boolean column per value                         | `is`, `all-of`, `any`                                       |
 | `custom` | The project's own `filter`                         | Whatever `filter` takes                                     |
 
 The values of `any` are its exceptions. For `link` and `flags`, `is` also takes
-`other`: holding none of the values. An unknown field, an operator the storage
+`other`: holding none of the values. A `link` may give the `numbers` its values
+stand for, which `is` and the ranges then compare. A `number` is `absent`, such
+as 0, for a record holding none of its values. An unknown field, an operator the storage
 does not take, or a value not of its type throws a `RangeError`.
 
 `binder` binds every value, so none reaches the SQL text. Pass its
 `parameters` to `AnalyticalIngestService.query` with the statement. `compileHeading` gives the
-condition of one opened heading.
+condition of one opened heading, and `compileKeptCondition` that of a `filter` and
+a `path` of them together, which the facet and page statements both read.
+
+**A statement reads a link table once**, whatever it asks. `binder.holds(table, ids)`
+is whether a record holds any of the ids, a bit of one `bit_or`, and
+`binder.least(table, numbers)` the least number of those it holds. Both are null
+for a record holding nothing asked for. `binder.joins(id)` is the pass that
+answers them all, joined to each record's `id`: write it after every condition
+and term, and after the records' `from`. `compileFacet` and `compilePage` do so.
 
 ```ts
 const binder = new QuerySqlBinder();
-const condition = await querySqlFilterService.compileFilter(
+const condition = await querySqlFilteringService.compileFilter(
   filtering?.root,
   map,
   binder,
 );
+const { from, id } = map.items;
+const sql = `select ${id} from ${from}${binder.joins(id)} where ${condition}`;
 ```
 
-`QuerySqlLevelService.compileLevel(query, map, binder)` is a page of the headings of `query.field`
-among the records `filter` and `path` keep. Its statement's rows hold `total`
-(headings with records), `items` (records kept), `slug`, `count` and one column
-per metric; a page with no heading keeps one row, its `slug` and `count` null.
+A column per rule, or a subquery per rule, runs DuckDB out of memory near 64
+rules over 20 million links; the bits answer 1,000 in under a second. The pass
+names its ids twice, joined and in a `where`, as the join alone reads every file.
+
+`QuerySqlGroupingService.compileFacet(query, map, binder)` is a page of the
+headings of `query.field` among the records `filter` and `path` keep. Its
+statement's rows hold `total` (headings with records), `items` (records kept),
+`slug`, `count` and one column per metric; a page with no heading keeps one row,
+its `slug` and `count` null.
 
 - A `flags` or `link` attribute lists its `values` in menu order; a `column` or
   `custom` one its keys in their own order, `slug` being the key as text (a
   whole double without `.0`). A `custom` storage is grouped by its `headings`
   term, its `slug` writing a key otherwise; a text key collates itself `"C"`.
-- A `flags` level groups the records by the columns its terms read, so write
-  each as `alias."column"`, without subqueries or string literals of that shape.
+- A `number` lists its numbers, `absent` among them, so it has no `other`. Its
+  `slug` writes a key otherwise.
+- A `flags` or `link` facet groups the records by the columns its terms read, so
+  write each `flags` term as `alias."column"`, without subqueries or string literals of that shape.
 - `headings` lists only those, in the order given. `order` sorts by count first.
   `other`, holding no value, comes last.
 - A record under several headings counts once in each.
@@ -730,7 +760,7 @@ per metric; a page with no heading keeps one row, its `slug` and `count` null.
 
 ```ts
 const binder = new QuerySqlBinder();
-const statement = await querySqlLevelService.compileLevel(
+const statement = await querySqlGroupingService.compileFacet(
   { field: "color", page: { limit: 50, offset: 0 } },
   map,
   binder,
@@ -742,22 +772,23 @@ const rows = await analyticalIngestService.query(
 );
 ```
 
-`QuerySqlLevelService.compileHeadingJoin(field, { alias, binder, map })` is the headings of `field` beside
-each of the map's `items`, for a statement that groups by several levels or its
-own measures: `join` follows the records' `from`, and `slug` and `rank` are the
-terms to group and order by. A record has a row for each heading, or one of
-nulls. A `flags` attribute is refused, as it is grouped by `compileLevel` alone.
+`QuerySqlGroupingService.compileHeadingJoin(field, { alias, binder, map })` is
+the headings of `field` beside each of the map's `items`, for a statement that
+groups by several facets or its own measures: `join` follows the records'
+`from`, and `slug` and `rank` are the terms to group and order by. Those of a
+`number` read `binder.joins`. A record has a row for each heading, or one of
+nulls. A `flags` attribute is refused, as it is grouped by `compileFacet` alone.
 
-`QuerySqlPageService.compilePage(query, map, binder)` is a page of the records `filter` and `path`
-keep, ordered by each level of `sorting`, then by `ties`. Its rows hold `total`,
-`id` and one column per entry of `columns`; a page with no record keeps one row,
-its `id` and `columns` null.
+`QuerySqlPaginationService.compilePage(query, map, binder)` is a page of the
+records `filter` and `path` keep, ordered by each facet of `sorting`, then by
+`ties`. Its rows hold `total`, `id` and one column per entry of `columns`; a
+page with no record keeps one row, its `id` and `columns` null.
 
 - `columns` maps each name to a term over a record, built from the `binder` after
   the filter. Name and SQL come from constants. A term that is also a sort key is
   computed once. Terms are computed for every kept record, not only the page's.
 - A `column` sorts by its value, text by its bytes; `flags` and `link` by the
-  first value held in menu order; `custom` by its `sortKey` term. Records with
+  first value held in menu order; `number` by its number; `custom` by its `sortKey` term. Records with
   no value come last both ways.
 - A map's `paging` replaces the plain offset. It gets `source`, the expression
   of each kept record's `id` and sort keys, the `keys` (their names, directions

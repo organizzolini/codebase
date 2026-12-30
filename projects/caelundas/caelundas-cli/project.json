@@ -47,7 +47,7 @@
       },
       "outputs": ["{workspaceRoot}/dist/caelundas-cli"]
     },
-    "codometer-weigh": {
+    "codometer-measure-build": {
       "dependsOn": ["...", "bundle"]
     },
     "dependency-cruiser": {},

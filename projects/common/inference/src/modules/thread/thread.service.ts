@@ -15,7 +15,6 @@ import {
 import type {
   ListThreadsOptions,
   ReadThreadOptions,
-  RenderThreadOptions,
   ThreadDetails,
   ThreadRow,
   ThreadStatus,
@@ -26,9 +25,8 @@ import type { CheckpointTuple } from "@langchain/langgraph";
 
 /**
  * Reads the threads an application's graphs saved: lists them, gets one, lists
- * its steps (the nodes that ran and the messages they added), gets the whole
- * thread, and renders it as JSON or formatted markdown. It knows nothing about
- * what the graphs are for.
+ * its steps (the nodes that ran and the messages they added), and gets the
+ * whole thread. It knows nothing about what the graphs are for.
  */
 @Injectable()
 export class ThreadService {
@@ -69,15 +67,6 @@ export class ThreadService {
     );
   }
 
-  /** One step as markdown: its number and nodes, then its messages. */
-  private stepToMarkdown({ messages, nodes, step }: ThreadStep): string {
-    const heading = `### Step ${step}${nodes.length === 0 ? "" : ` (${nodes.join(", ")})`}`;
-
-    return [heading, ...messages.map((message) => this.fenced(message))].join(
-      "\n\n",
-    );
-  }
-
   /** A row with its newest checkpoint's status and state. */
   private async summarize(row: ThreadRow): Promise<ThreadSummary> {
     const saver = await this.checkpointer.saver();
@@ -100,31 +89,6 @@ export class ThreadService {
       threadId: row.thread_id,
       values: this.stateValuesOf(tuple),
     };
-  }
-
-  /** A thread as markdown: header, metadata, state, then each step. */
-  private toMarkdown(thread: ThreadDetails): string {
-    const rows = [
-      `- **Status:** ${thread.status}`,
-      `- **Started:** ${thread.startedAt.toISOString()}`,
-      `- **Steps:** ${thread.stepCount}`,
-      ...(thread.errorMessage === undefined
-        ? []
-        : [`- **Error:** ${thread.errorMessage}`]),
-    ];
-
-    const state = Object.entries(thread.values).map(
-      ([channel, value]) => `### ${channel}\n\n${this.fenced(value)}`,
-    );
-    const steps = thread.steps.map((step) => this.stepToMarkdown(step));
-
-    return [
-      `# Thread ${thread.threadId}`,
-      rows.join("\n"),
-      `## Metadata\n\n${this.fenced(thread.metadata)}`,
-      ...(state.length === 0 ? [] : ["## State", ...state]),
-      ...(steps.length === 0 ? [] : ["## Steps", ...steps]),
-    ].join("\n\n");
   }
 
   // 🌎 Public Methods
@@ -247,18 +211,6 @@ export class ThreadService {
           ? [START_CHANNEL]
           : (TRIGGER_CHANNEL_PATTERN.exec(channel)?.groups?.["node"] ?? []),
     );
-  }
-
-  /** The whole thread written as JSON or formatted markdown. */
-  async renderThread(
-    threadId: string,
-    { format, ...options }: RenderThreadOptions,
-  ): Promise<string> {
-    const thread = await this.getWholeThread(threadId, options);
-
-    return format === "json"
-      ? JSON.stringify(thread, undefined, 2)
-      : this.toMarkdown(thread);
   }
 
   /** The state without LangGraph's own channels. */

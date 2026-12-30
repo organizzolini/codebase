@@ -1,6 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { QuerySqlBinder, QuerySqlFilterService } from "@codebase/persistence";
+import {
+  QuerySqlBinder,
+  QuerySqlFilteringService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DICTIONARY_ATTRIBUTES } from "../../../attributes/attributes.constants";
@@ -25,11 +28,11 @@ function flag(map: QuerySqlMap, field: string, value: string): string {
 }
 
 describe(DictionaryMapService, () => {
-  let querySqlFilterService: QuerySqlFilterService;
+  let querySqlFilteringService: QuerySqlFilteringService;
 
   beforeAll(async () => {
-    ({ instance: querySqlFilterService } = await buildTestingModule(
-      QuerySqlFilterService,
+    ({ instance: querySqlFilteringService } = await buildTestingModule(
+      QuerySqlFilteringService,
     ));
   });
 
@@ -107,8 +110,8 @@ describe(DictionaryMapService, () => {
     );
     const binder = new QuerySqlBinder();
     const filtered = [
-      await querySqlFilterService.compileFilter({ condition }, map, binder),
-      await querySqlFilterService.compileFilter(
+      await querySqlFilteringService.compileFilter({ condition }, map, binder),
+      await querySqlFilteringService.compileFilter(
         { condition: first },
         map,
         binder,

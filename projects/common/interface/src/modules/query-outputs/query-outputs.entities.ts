@@ -33,8 +33,8 @@ export class CatalogLimits {
   })
   filterNodes!: number;
 
-  @Field(() => Int, { description: "Levels in a grouping." })
-  groupingLevels!: number;
+  @Field(() => Int, { description: "Facets in a grouping." })
+  groupingFacets!: number;
 
   @Field(() => Int, { description: "Attributes a selection returns." })
   selectingAttributes!: number;
@@ -46,8 +46,21 @@ export class CatalogLimits {
   })
   sortingAttributes?: null | number | undefined;
 
-  @Field(() => Int, { description: "Levels in a sorting." })
-  sortingLevels!: number;
+  @Field(() => Int, { description: "Facets in a sorting." })
+  sortingFacets!: number;
+}
+
+/** Where a page sits among the pages of a facet or of an opened heading. */
+@ObjectType("FacetPageInfo")
+export class FacetPageInfo {
+  @Field(() => Int)
+  page!: number;
+
+  @Field(() => Int)
+  size!: number;
+
+  @Field(() => Int, { description: "How many headings the facet holds." })
+  total!: number;
 }
 
 /** A metric's value over a heading's items. */
@@ -63,7 +76,7 @@ export class HeadingMetric {
   value?: null | number;
 }
 
-/** One heading of a level: a filter, its name, its note and how many items it holds. */
+/** One heading of a facet: a filter, its name, its note and how many items it holds. */
 @ObjectType("Heading")
 export class Heading {
   @Field(() => Int, { description: "The heading's count of items." })
@@ -84,25 +97,12 @@ export class Heading {
   note?: null | string;
 }
 
-/** Where a page sits among the pages of a level or of an opened heading. */
-@ObjectType("LevelPageInfo")
-export class LevelPageInfo {
-  @Field(() => Int)
-  page!: number;
-
-  @Field(() => Int)
-  size!: number;
-
-  @Field(() => Int, { description: "How many headings the level holds." })
-  total!: number;
-}
-
-/** One page of a level's headings. */
-@ObjectType("LevelPage")
-export class LevelPage {
+/** One page of a facet's headings. */
+@ObjectType("FacetPage")
+export class FacetPage {
   @Field(() => [Heading])
   headings!: Heading[];
 
-  @Field(() => LevelPageInfo)
-  pageInfo!: GraphQLData<LevelPageInfo>;
+  @Field(() => FacetPageInfo)
+  pageInfo!: GraphQLData<FacetPageInfo>;
 }

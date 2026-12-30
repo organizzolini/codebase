@@ -53,6 +53,20 @@ async function openDataSource(
   return dataSource;
 }
 
+/** The rows `sql` returns to a project's own role. */
+async function rowsAs(
+  connection: PostgresConnection,
+  sql: string,
+): Promise<unknown[]> {
+  const dataSource = await openDataSource(connection);
+  try {
+    const rows: unknown[] = await dataSource.query(sql);
+    return rows;
+  } finally {
+    await dataSource.destroy();
+  }
+}
+
 // 🧪 Tests
 
 describe("compose init script", () => {
@@ -123,20 +137,12 @@ describe("compose init script", () => {
   });
 
   it("lets Lexico's role schedule its own pg_cron job", async () => {
-    const dataSource = await openDataSource({
-      ...connection,
-      database: "cron",
-    });
-
-    try {
-      await expect(
-        dataSource.query<{ scheduled: boolean }[]>(
-          "SELECT cron.schedule_in_database('sample', '0 0 * * *', 'SELECT 1', 'lexico_development') > 0 AS scheduled",
-        ),
-      ).resolves.toStrictEqual([{ scheduled: true }]);
-    } finally {
-      await dataSource.destroy();
-    }
+    await expect(
+      rowsAs(
+        { ...connection, database: "cron" },
+        "SELECT cron.schedule_in_database('sample', '0 0 * * *', 'SELECT 1', 'lexico_development') > 0 AS scheduled",
+      ),
+    ).resolves.toStrictEqual([{ scheduled: true }]);
   });
 
   it("adds a project with DuckLake to a volume that already has the cron database", async () => {
@@ -148,57 +154,44 @@ describe("compose init script", () => {
 
     expect(result).toMatchObject({ exitCode: 0 });
 
-    const dataSource = await openDataSource({
-      ...connection,
-      database: "cron",
-    });
+    await expect(
+      rowsAs(
+        { ...connection, database: "cron" },
+        "SELECT has_schema_privilege('sample_username', 'cron', 'usage') AS granted",
+      ),
+    ).resolves.toStrictEqual([{ granted: true }]);
 
-    try {
-      await expect(
-        dataSource.query<{ granted: boolean }[]>(
-          "SELECT has_schema_privilege('sample_username', 'cron', 'usage') AS granted",
-        ),
-      ).resolves.toStrictEqual([{ granted: true }]);
-    } finally {
-      await dataSource.destroy();
-    }
+    const sample = { ...connection, database: "sample_development" };
 
-    const sample = await openDataSource({
-      ...connection,
-      database: "sample_development",
-    });
-
-    try {
-      await expect(
-        sample.query<{ extension: string }[]>(
-          "SELECT extname AS extension FROM pg_extension WHERE extname IN ('pg_duckdb', 'pg_ducklake') ORDER BY extname",
-        ),
-      ).resolves.toStrictEqual([
-        { extension: "pg_duckdb" },
-        { extension: "pg_ducklake" },
-      ]);
-      await expect(
-        sample.query<{ member: boolean }[]>(
-          "SELECT pg_has_role('sample_username', 'ducklake_superuser', 'member') AS member",
-        ),
-      ).resolves.toStrictEqual([{ member: true }]);
-    } finally {
-      await sample.destroy();
-    }
+    await expect(
+      rowsAs(
+        sample,
+        "SELECT extname AS extension FROM pg_extension WHERE extname IN ('pg_duckdb', 'pg_ducklake') ORDER BY extname",
+      ),
+    ).resolves.toStrictEqual([
+      { extension: "pg_duckdb" },
+      { extension: "pg_ducklake" },
+    ]);
+    await expect(
+      rowsAs(
+        sample,
+        "SELECT pg_has_role('sample_username', 'ducklake_superuser', 'member') AS member",
+      ),
+    ).resolves.toStrictEqual([{ member: true }]);
   });
 
   it("recreates one project's database, and no other", async () => {
+    /** The connection of `project`'s own role to its own database. */
+    const connectionFor = (project: string): PostgresConnection => ({
+      ...postgresConnection({ environment: {}, project }),
+      host: connection.host,
+      port: connection.port,
+    });
     for (const project of ["enumerrans", "caelundas"]) {
-      const dataSource = await openDataSource({
-        ...postgresConnection({ environment: {}, project }),
-        host: connection.host,
-        port: connection.port,
-      });
-      try {
-        await dataSource.query(`CREATE TABLE ${project}.kept (id integer)`);
-      } finally {
-        await dataSource.destroy();
-      }
+      await rowsAs(
+        connectionFor(project),
+        `CREATE TABLE ${project}.kept (id integer)`,
+      );
     }
 
     const result = await container.exec([
@@ -211,18 +204,10 @@ describe("compose init script", () => {
 
     const tables: Record<string, unknown> = {};
     for (const project of ["enumerrans", "caelundas"]) {
-      const dataSource = await openDataSource({
-        ...postgresConnection({ environment: {}, project }),
-        host: connection.host,
-        port: connection.port,
-      });
-      try {
-        tables[project] = await dataSource.query(
-          `SELECT to_regclass('${project}.kept') IS NOT NULL AS kept, count(*)::integer AS extensions FROM pg_extension WHERE extname IN ('pg_duckdb', 'pg_ducklake')`,
-        );
-      } finally {
-        await dataSource.destroy();
-      }
+      tables[project] = await rowsAs(
+        connectionFor(project),
+        `SELECT to_regclass('${project}.kept') IS NOT NULL AS kept, count(*)::integer AS extensions FROM pg_extension WHERE extname IN ('pg_duckdb', 'pg_ducklake')`,
+      );
     }
 
     expect(tables).toStrictEqual({
@@ -267,19 +252,11 @@ describe("compose init script", () => {
 
     expect(result).toMatchObject({ exitCode: 0 });
 
-    const dataSource = await openDataSource({
-      ...connection,
-      database: "cron",
-    });
-
-    try {
-      await expect(
-        dataSource.query<{ installed: boolean }[]>(
-          "SELECT count(*) = 1 AS installed FROM pg_extension WHERE extname = 'pg_cron'",
-        ),
-      ).resolves.toStrictEqual([{ installed: true }]);
-    } finally {
-      await dataSource.destroy();
-    }
+    await expect(
+      rowsAs(
+        { ...connection, database: "cron" },
+        "SELECT count(*) = 1 AS installed FROM pg_extension WHERE extname = 'pg_cron'",
+      ),
+    ).resolves.toStrictEqual([{ installed: true }]);
   });
 });

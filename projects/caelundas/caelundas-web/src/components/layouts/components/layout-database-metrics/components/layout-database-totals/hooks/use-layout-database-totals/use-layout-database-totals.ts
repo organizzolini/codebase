@@ -14,7 +14,7 @@ import type {
 export function useLayoutDatabaseTotals(
   data: Readonly<UseLayoutDatabaseTotalsData>,
 ): UseLayoutDatabaseTotalsResult {
-  const { grouped, levels, read } = data;
+  const { facets, grouped, read } = data;
   const { expanded, groups, toggle } = grouped;
 
   // 🪝 Hooks
@@ -34,7 +34,7 @@ export function useLayoutDatabaseTotals(
     data: read.data,
     expanded,
     groups,
-    readError: levels.error,
+    readError: facets.error,
     toggle,
   };
 }

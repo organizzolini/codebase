@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { QuerySqlFilterModule } from "@codebase/persistence";
+import { QuerySqlFilteringModule } from "@codebase/persistence";
 
 import { MeandersMapService } from "./meanders-map.service";
 
@@ -10,7 +10,7 @@ import { MeandersMapService } from "./meanders-map.service";
 @Module({
   controllers: [],
   exports: [MeandersMapService],
-  imports: [QuerySqlFilterModule],
+  imports: [QuerySqlFilteringModule],
   providers: [MeandersMapService],
 })
 export class MeandersMapModule {}

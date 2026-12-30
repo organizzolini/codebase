@@ -1,9 +1,10 @@
 import { HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { serveGraphqlApi } from "@codebase/interface/testing";
-
-import { caelundasApi } from "../../../testing/api/caelundas-api";
+import {
+  caelundasApi,
+  serveCaelundasApi,
+} from "../../../testing/api/caelundas-api";
 import { createTestQueryClient } from "../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../testing/calendar/calendar-api/calendar-api";
 import { FIXTURE_ATTRIBUTES } from "../../../testing/calendar/calendar-fixture";
@@ -12,11 +13,10 @@ import {
   SkyfieldDocument,
 } from "../../graphql/generated/operations";
 
+import { queryApi } from "./events-api.constants";
 import {
-  describeDataset,
   findEventPage,
-  findFacets,
-  queryApi,
+  findValuedAttributes,
   readCalendarEvents,
 } from "./events-api.utilities";
 
@@ -28,7 +28,7 @@ import type { FilterNodeInput } from "../../graphql/generated/operations";
 import type { CalendarEventsCall } from "./events-api.types";
 
 const PAGE = { flat: true, page: 1, size: 10 };
-const period = { end: "2026-02-01T00:00:00Z", start: "2026-01-01T00:00:00Z" };
+const period = { start: "2026-01-01T00:00:00Z" };
 const DAYS = ["2026-01-01", "2026-01-31"] as const;
 
 const client = createTestQueryClient();
@@ -50,11 +50,11 @@ function asks({
   }
 
   if (grouping) {
-    query.grouping = { levels: grouping.map(([level = ""]) => level) };
+    query.grouping = { facets: grouping.map(([facet = ""]) => facet) };
   }
 
   if (selection) query.selecting = { attributes: selection };
-  if (sorting) query.sorting = { levels: sorting };
+  if (sorting) query.sorting = { facets: sorting };
 
   return { query };
 }
@@ -86,9 +86,13 @@ describe("events api", () => {
   it("reads the attributes", async () => {
     expect.hasAssertions();
 
-    serveGraphqlApi(
+    serveCaelundasApi(
       caelundasApi.query(AttributesDocument, () =>
-        HttpResponse.json({ data: { attributes: { attributes: [] } } }),
+        HttpResponse.json({
+          data: {
+            attributes: { attributes: [], timezone: "America/New_York" },
+          },
+        }),
       ),
     );
 
@@ -105,7 +109,7 @@ describe("events api", () => {
         },
       }),
     ).resolves.toStrictEqual({
-      attributes: { attributes: [] },
+      attributes: { attributes: [], timezone: "America/New_York" },
     });
   });
 
@@ -113,7 +117,7 @@ describe("events api", () => {
     expect.hasAssertions();
 
     const skyfield = {};
-    serveGraphqlApi(
+    serveCaelundasApi(
       caelundasApi.query(SkyfieldDocument, () =>
         HttpResponse.json({ data: { skyfield } }),
       ),
@@ -122,51 +126,6 @@ describe("events api", () => {
     await expect(
       queryApi(SkyfieldDocument, { input: {} }),
     ).resolves.toStrictEqual({ skyfield });
-  });
-
-  it("reads the dataset's span as dates via calendarEvents with no date rule, or nothing for no data", async () => {
-    expect.hasAssertions();
-
-    const api = serveCalendarApi({
-      events: [
-        {
-          attributeIds: [],
-          end: "2026-01-10T00:00:00.000Z",
-          id: "e1",
-          name: "First",
-          note: "",
-          start: period.start,
-          timezone: "America/Chicago",
-        },
-        {
-          attributeIds: [],
-          end: "2026-02-15T00:00:00.000Z",
-          id: "e2",
-          name: "Last",
-          note: "",
-          start: period.end,
-          timezone: "America/Chicago",
-        },
-      ],
-    });
-
-    await expect(describeDataset(client)).resolves.toStrictEqual({
-      count: 2,
-      end: new Date(period.end),
-      start: new Date(period.start),
-      timezone: "America/Chicago",
-    });
-    expect(api.requests.calendarEvents).toStrictEqual([
-      {
-        pagination: { page: 1, size: 1 },
-        selection: ["events", "first-start", "last-start"],
-      },
-    ]);
-
-    serveCalendarApi({ events: [] });
-    client.clear();
-
-    await expect(describeDataset(client)).resolves.toBeNull();
   });
 
   it("asks for the events of the days with the filter through ungrouped calendarEvents, and reads their instants as dates", async () => {
@@ -191,7 +150,7 @@ describe("events api", () => {
     } = await findEventPage(client, {
       days: DAYS,
       filter: null,
-      grouping: { levels: ["month"] },
+      grouping: { facets: ["month"] },
       page: PAGE,
     });
 
@@ -244,7 +203,7 @@ describe("events api", () => {
 
     await findEventPage(client, {
       days: DAYS,
-      grouping: { levels: ["month"] },
+      grouping: { facets: ["month"] },
       page: PAGE,
       sort: [{ field: "name" as const, order: "DESCENDING" as const }],
     });
@@ -258,21 +217,25 @@ describe("events api", () => {
     ]);
   });
 
-  it("reads the facets over the days through attributes, or over every event without them", async () => {
+  it("reads the attributes over the days, or over every event without them", async () => {
     expect.hasAssertions();
 
     const received: { query: string; variables: Record<string, unknown> }[] =
       [];
-    serveGraphqlApi(
+    serveCaelundasApi(
       caelundasApi.operation(({ query, variables }) => {
         received.push({ query, variables });
 
-        return HttpResponse.json({ data: { attributes: { attributes: [] } } });
+        return HttpResponse.json({
+          data: {
+            attributes: { attributes: [], timezone: "America/New_York" },
+          },
+        });
       }),
     );
 
-    await findFacets(client, DAYS);
-    await findFacets(client);
+    await findValuedAttributes(client, DAYS);
+    await findValuedAttributes(client);
 
     expect(received.every((entry) => /\battributes\b/u.test(entry.query))).toBe(
       true,
@@ -542,7 +505,7 @@ describe("events api", () => {
       ]),
     ).rejects.toThrow('Unknown attribute "unknown_attribute"');
 
-    // Finding 2: grouping validates every level (empty level, attribute: prefix, unknown attribute, isGroupable)
+    // Finding 2: grouping validates every facet (empty facet, attribute: prefix, unknown attribute, isGroupable)
     await expect(
       readCalendarEvents(client, [
         asks({ grouping: [["body"], ["attribute:sign"]] }),

@@ -69,9 +69,10 @@ export class DailyCyclesEdgesService implements EdgeEventsFinder {
   findEdgeEvents(window: SweepWindow, input: Input): DetectedCalendarEvent[] {
     return this.boundarySearchService.findEdgeEvents({
       detectAt: (minute) =>
-        this.dailyCyclesService.getDailyLunarCycleEvents({
+        this.dailyCyclesService.getBodyEvents({
+          body: "moon",
+          ephemeris: this.getMoonHorizon(input, minute),
           minute,
-          moonAzimuthElevationEphemeris: this.getMoonHorizon(input, minute),
         }),
       isBoundary: (event) =>
         event.tags.includes("Moonrise") || event.tags.includes("Moonset"),

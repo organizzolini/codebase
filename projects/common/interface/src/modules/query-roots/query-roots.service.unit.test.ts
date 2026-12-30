@@ -53,7 +53,7 @@ describe(QueryRootsService, () => {
       ],
       ["orders ties as listed", ["what"], ["shared", "body", "sign"]],
       [
-        "keeps the order of the levels",
+        "keeps the order of the facets",
         ["plain", "when", "body"],
         ["plain", "year", "day", "shared", "body"],
       ],
@@ -61,7 +61,7 @@ describe(QueryRootsService, () => {
       ["leaves an attribute with values alone", ["body"], ["body"]],
       ["leaves an unknown slug alone", ["unknown"], ["unknown"]],
       [
-        "drops an attribute a level already listed",
+        "drops an attribute a facet already listed",
         ["day", "when"],
         ["day", "year", "shared"],
       ],
@@ -70,10 +70,10 @@ describe(QueryRootsService, () => {
         ["what", "when"],
         ["shared", "body", "sign", "year", "day"],
       ],
-    ])("%s", (_case, levels, expected) => {
+    ])("%s", (_case, facets, expected) => {
       expect.hasAssertions();
 
-      expect(service.expandRoots(levels, ATTRIBUTES)).toStrictEqual(expected);
+      expect(service.expandRoots(facets, ATTRIBUTES)).toStrictEqual(expected);
     });
   });
 

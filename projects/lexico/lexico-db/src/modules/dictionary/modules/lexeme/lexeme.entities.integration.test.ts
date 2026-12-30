@@ -4,6 +4,7 @@ import "reflect-metadata";
 import { createDataSource } from "@codebase/persistence";
 import { startPostgresContainer } from "@codebase/persistence/testing";
 
+import { undoMigrations } from "../../../../../testing/undo-migrations";
 import {
   DATABASE_ENTITIES,
   LEXICO_DATABASE_MIGRATIONS,
@@ -25,7 +26,7 @@ import type { DataSource } from "typeorm";
 /** Starting Postgres and running every migration takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
-let container: StartedPostgresContainer | undefined;
+let container: StartedPostgresContainer;
 let dataSource: DataSource;
 let author: Author;
 let line: Line;
@@ -108,7 +109,7 @@ describe("lexeme first letter, sort key and frequency columns", () => {
 
   afterAll(async (): Promise<void> => {
     await dataSource.destroy();
-    await container?.stop();
+    await container.stop();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
   it.each([
@@ -148,11 +149,7 @@ describe("lexeme first letter, sort key and frequency columns", () => {
     await dataSource.getRepository(Token).softDelete(deleted.id);
 
     // Newest first: the sort key, ingestion tables, meaning vectors, analytical copies, the columns.
-    await dataSource.undoLastMigration();
-    await dataSource.undoLastMigration();
-    await dataSource.undoLastMigration();
-    await dataSource.undoLastMigration();
-    await dataSource.undoLastMigration();
+    await undoMigrations(container, dataSource, 5);
     await expect(
       dataSource.query<{ column_name: string }[]>(
         `SELECT column_name FROM information_schema.columns WHERE table_name = 'lexemes' AND column_name IN ('first_letter', 'frequency')`,

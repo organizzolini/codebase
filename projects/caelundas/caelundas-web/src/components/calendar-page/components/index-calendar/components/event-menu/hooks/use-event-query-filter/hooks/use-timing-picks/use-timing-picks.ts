@@ -1,8 +1,7 @@
+import { DATE_FIELD } from "@codebase/presentation";
+
 import { OPEN_EDGE_TIMES } from "../../../../../../../../../calendar-frame/events-api.constants";
-import {
-  DATE_FIELD,
-  WEEKDAYS,
-} from "../../../../../../../../../query-bar/query-string.constants";
+import { WEEKDAYS } from "../../../../../../../../../query-bar/query-string.constants";
 import { useCalendarDays } from "../../../../../../hooks/use-calendar-days/use-calendar-days";
 import { useEventFormat } from "../../../../../../hooks/use-event-format/use-event-format";
 import { useEventQueryMenu } from "../../../use-event-query-menu/use-event-query-menu";

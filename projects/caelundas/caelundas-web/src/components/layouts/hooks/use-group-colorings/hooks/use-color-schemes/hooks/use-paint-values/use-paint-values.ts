@@ -13,7 +13,7 @@ import { useEventGroupLabels } from "./hooks/use-event-group-labels/use-event-gr
 import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   ColorLegendEntry,
-  LevelPainter,
+  FacetPainter,
 } from "../../../../calendar-color-schemes.types";
 import type { UsePaintValuesResult } from "./use-paint-values.types";
 
@@ -94,7 +94,7 @@ export function usePaintValues(): UsePaintValuesResult {
    * Colors a derived field by value, computing keys on the client.
    */
   const paintValues = useCallback(
-    (field: EventGroupField): LevelPainter => {
+    (field: EventGroupField): FacetPainter => {
       const legend = listValues(field);
       return {
         colorOf: (event) => {

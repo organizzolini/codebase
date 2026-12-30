@@ -18,7 +18,7 @@ src/
   setup.ts          # @codebase/testing/setup: the shared Vitest setup file
   end-to-end.ts     # @codebase/testing/end-to-end: tarball sandbox and Verdaccio runners (processes, Verdaccio)
   file-system.ts    # @codebase/testing/file-system: mockFileSystem, for a vi.mock factory
-  nestjs.ts         # @codebase/testing/nestjs: module builder, module assertions, Nx tree
+  nestjs.ts         # @codebase/testing/nestjs: module builder, module assertions, main checks, Nx tree
   react.ts          # @codebase/testing/react: route render and matchMedia stand-in
   react-setup.ts    # @codebase/testing/react/setup: the shared jsdom setup
   modules/          # Domain modules and nested modules, each helper with its unit test
@@ -54,9 +54,11 @@ testing/            # Shared fixtures and entry-level unit tests
 - **Command**: `buildTestingModule`, `answerPrompts` (the setup already mocks
   `prompts`), `captureOutput`, `captureExitCode`, `mockProcessExit`,
   `expectProcessExitOne`, `mockFileSystem`.
+- **Command main**: `describeCommandMain`.
 - **Module**: `bootModule`.
 - **Integration**: `createFileTree`, `createTemporaryDirectory`,
-  `useWorkingDirectory`, `overrideEnvironment`, `mockDates`.
+  `useWorkingDirectory`, `overrideEnvironment`, `loadTypescriptInChildren`,
+  `mockDates`.
 - **End-to-end CLI**: `runSourceCommand` over a `createFileTree` root (core
   stays free of `@codebase/processes`, so it lives in `/end-to-end`).
 - **Utilities**: `mockPartially`, `stubFetch`, `loadFixture`.

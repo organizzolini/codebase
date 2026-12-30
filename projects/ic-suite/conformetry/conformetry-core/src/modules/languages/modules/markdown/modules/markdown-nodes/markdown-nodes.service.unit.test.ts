@@ -65,19 +65,19 @@ describe(MarkdownNodesService, () => {
     });
   });
 
-  describe("matches", () => {
+  describe("capture", () => {
     it("rejects nodes of different types", () => {
       expect(
-        service.matches({
+        service.capture({
           instanceNode: { type: "code" },
           templateNode: { type: "paragraph" },
         }),
-      ).toBe(false);
+      ).toBeUndefined();
     });
 
     it("accepts nodes with the same rendered text", () => {
       expect(
-        service.matches({
+        service.capture({
           instanceNode: {
             children: [{ type: "text", value: "hello" }],
             type: "paragraph",
@@ -87,11 +87,11 @@ describe(MarkdownNodesService, () => {
             type: "paragraph",
           },
         }),
-      ).toBe(true);
+      ).toStrictEqual({});
     });
   });
 
-  describe("matches, by node type", () => {
+  describe("capture, by node type", () => {
     const CELL: MarkdownNode = { type: "tableCell" };
 
     /** Node pairs the walk rarely reaches, so comparators run directly. */
@@ -160,47 +160,47 @@ describe(MarkdownNodesService, () => {
 
     it.each(PAIRS)("pairs an identical $template.type", (pair) => {
       expect(
-        service.matches({
+        service.capture({
           instanceNode: pair.matching,
           templateNode: pair.template,
         }),
-      ).toBe(true);
+      ).toStrictEqual({});
     });
 
     it.each(PAIRS)("rejects a $template.type that drifted", (pair) => {
       expect(
-        service.matches({
+        service.capture({
           instanceNode: pair.differing,
           templateNode: pair.template,
         }),
-      ).toBe(false);
+      ).toBeUndefined();
     });
 
     it("counts an empty table as having no columns", () => {
       expect(
-        service.matches({
+        service.capture({
           instanceNode: { children: [], type: "table" },
           templateNode: { children: [], type: "table" },
         }),
-      ).toBe(true);
+      ).toStrictEqual({});
     });
 
     it("treats a missing field as empty on both sides", () => {
       expect(
-        service.matches({
+        service.capture({
           instanceNode: { type: "text" },
           templateNode: { type: "text" },
         }),
-      ).toBe(true);
+      ).toStrictEqual({});
     });
 
     it("rejects two nodes of different types outright", () => {
       expect(
-        service.matches({
+        service.capture({
           instanceNode: { type: "text", value: "a" },
           templateNode: { type: "html", value: "a" },
         }),
-      ).toBe(false);
+      ).toBeUndefined();
     });
   });
 });

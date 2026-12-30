@@ -98,29 +98,35 @@ export type {
   PostgresqlModuleOptions,
   PostgresqlOptions,
 } from "./modules/postgresql/postgresql.types";
-export { QuerySqlFilterModule } from "./modules/query-sql/modules/query-sql-filter/query-sql-filter.module";
-export { QuerySqlFilterService } from "./modules/query-sql/modules/query-sql-filter/query-sql-filter.service";
-export { QuerySqlLevelModule } from "./modules/query-sql/modules/query-sql-level/query-sql-level.module";
-export { QuerySqlLevelService } from "./modules/query-sql/modules/query-sql-level/query-sql-level.service";
-export { QuerySqlPageModule } from "./modules/query-sql/modules/query-sql-page/query-sql-page.module";
-export { QuerySqlPageService } from "./modules/query-sql/modules/query-sql-page/query-sql-page.service";
+export { QuerySqlFilteringModule } from "./modules/query-sql/modules/query-sql-filtering/query-sql-filtering.module";
+export { QuerySqlFilteringService } from "./modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service";
+export { QuerySqlGroupingModule } from "./modules/query-sql/modules/query-sql-grouping/query-sql-grouping.module";
+export { QuerySqlGroupingService } from "./modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service";
+export { QuerySqlPaginationModule } from "./modules/query-sql/modules/query-sql-pagination/query-sql-pagination.module";
+export { QuerySqlPaginationService } from "./modules/query-sql/modules/query-sql-pagination/query-sql-pagination.service";
+export { QuerySqlSelectingModule } from "./modules/query-sql/modules/query-sql-selecting/query-sql-selecting.module";
+export { QuerySqlSelectingService } from "./modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service";
+export { QuerySqlSortingModule } from "./modules/query-sql/modules/query-sql-sorting/query-sql-sorting.module";
+export { QuerySqlSortingService } from "./modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service";
 export { QUERY_SQL_OTHER } from "./modules/query-sql/query-sql.constants";
 export { QuerySqlBinder } from "./modules/query-sql/query-sql.entities";
 export { QuerySqlModule } from "./modules/query-sql/query-sql.module";
 export type {
   QuerySqlCondition,
+  QuerySqlGroupingQuery,
   QuerySqlHeading,
-  QuerySqlLevelQuery,
+  QuerySqlLinkTable,
   QuerySqlMap,
   QuerySqlMeasure,
   QuerySqlMetric,
   QuerySqlNode,
   QuerySqlOperator,
-  QuerySqlPageQuery,
+  QuerySqlPaginationQuery,
   QuerySqlPaging,
   QuerySqlPagingRequest,
   QuerySqlSorting,
   QuerySqlSortKey,
+  QuerySqlSortTerm,
   QuerySqlStorage,
   QuerySqlType,
 } from "./modules/query-sql/query-sql.types";

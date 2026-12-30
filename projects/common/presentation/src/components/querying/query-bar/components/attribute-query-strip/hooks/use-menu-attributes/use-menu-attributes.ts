@@ -3,7 +3,7 @@ import {
   RELEVANCE_OPTION,
   RELEVANCE_SORT,
 } from "../../../../query-bar.constants";
-import { expandLevels } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
+import { expandFacets } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 import { RESULTS_ROOT } from "../../attribute-query-strip.constants";
 
 import type {
@@ -37,22 +37,22 @@ export function useMenuAttributes(): UseMenuAttributesResult {
 
 // 🔏 Private Functions
 
-/** The attribute the default grouping's one level is, or is a step of. */
+/** The attribute the default grouping's one facet is, or is a step of. */
 function toLoneDefault(
   attributes: readonly Attribute[],
   grouped: QueryDrawing["grouped"],
 ): string | undefined {
   if (grouped?.length !== 1) return undefined;
 
-  const [level] = grouped;
+  const [facet] = grouped;
 
   for (const attribute of attributes) {
     for (const step of attribute.groupingSteps ?? []) {
-      if (step.slug === level) return attribute.slug;
+      if (step.slug === facet) return attribute.slug;
     }
   }
 
-  return level;
+  return facet;
 }
 
 /**
@@ -65,16 +65,16 @@ function toMenuAttributes(
 ): readonly MenuAttribute[] {
   const listed = toWithResults(catalog, isScored);
   const sets = catalog.exclusiveSorts ?? [];
-  const { sortingAttributes, sortingLevels = Infinity } = catalog.limits ?? {};
-  const drawn = query.sorting?.levels ?? [];
-  const reached = expandLevels(
+  const { sortingAttributes, sortingFacets = Infinity } = catalog.limits ?? {};
+  const drawn = query.sorting?.facets ?? [];
+  const reached = expandFacets(
     listed,
     drawn.map(({ field }) => field),
     "sort",
   ).length;
-  // Reversing writes every level drawn, which the limits must take.
+  // Reversing writes every facet drawn, which the limits must take.
   const canReverse =
-    drawn.length <= sortingLevels && reached <= (sortingAttributes ?? Infinity);
+    drawn.length <= sortingFacets && reached <= (sortingAttributes ?? Infinity);
   const headings = new Set<string>();
   const replaces = new Map<string, readonly string[]>();
 

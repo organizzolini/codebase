@@ -37,25 +37,13 @@ export class TextQueriesService {
     id?: null | string,
     slug?: null | string,
   ): Promise<null | Text> {
-    if (id) {
-      return this.textRepository.findOne({
-        relations: {
-          author: true,
-          parentText: true,
-        },
-        where: { id },
-      });
-    }
-    if (slug) {
-      return this.textRepository.findOne({
-        relations: {
-          author: true,
-          parentText: true,
-        },
-        where: { slug },
-      });
-    }
-    return null;
+    const where = (id && { id }) || (slug && { slug });
+    return where
+      ? this.textRepository.findOne({
+          relations: { author: true, parentText: true },
+          where,
+        })
+      : null;
   }
 
   /** Searches texts by title or slug with optional author filter. */
@@ -64,28 +52,15 @@ export class TextQueriesService {
     authorId?: null | string,
     pagination?: PaginationParameters,
   ): Promise<Connection<Text>> {
-    const clean = query.trim();
-    if (clean.length === 0) {
-      return this.paginationService.createEmptyConnection<Text>();
-    }
-
-    return this.paginationService.paginateQuery(
+    return this.paginationService.paginateSearch(
       {
-        filter: () => {
-          const texts = this.textRepository
-            .createQueryBuilder("text")
-            .where(
-              "(LOWER(text.title) LIKE :query OR LOWER(text.slug) LIKE :query)",
-              { query: `%${clean.toLowerCase()}%` },
-            );
-          if (authorId) {
-            texts.andWhere("text.author_id = :authorId", { authorId });
-          }
-          return texts;
-        },
+        columns: ["text.title", "text.slug"],
         load: async (ids) => this.textRepository.findBy({ id: In(ids) }),
+        parent: { id: authorId, key: "text.author_id" },
+        rows: () => this.textRepository.createQueryBuilder("text"),
         sortKey: "text.title",
       },
+      query,
       pagination,
     );
   }

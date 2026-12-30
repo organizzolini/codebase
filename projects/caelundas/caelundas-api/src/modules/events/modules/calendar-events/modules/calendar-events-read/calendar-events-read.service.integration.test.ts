@@ -63,7 +63,7 @@ const CALENDAR_EVENTS = `
   query ($query: QueryInput!, $metrics: [String!]) {
     calendarEvents(query: $query, metrics: $metrics) {
       timezone
-      groupPage { totalCount pageInfo { count limit: size page } nodes { levels { key label } values { field value } } }
+      groupPage { totalCount pageInfo { count limit: size page } nodes { facets { key label } values { field value } } }
       eventPage { totalCount pageInfo { count limit: size page } nodes { name start end durationMinutes startLocalDay startLocalHour note timezone attributes { id name path depth slug } } }
     }
   }
@@ -81,7 +81,7 @@ const groupsSchema = z.object({
     groupPage: z.object({
       nodes: z.array(
         z.object({
-          levels: z.array(z.object({ key: z.string().nullable() })),
+          facets: z.array(z.object({ key: z.string().nullable() })),
           values: z.array(z.object({ field: z.string(), value: z.number() })),
         }),
       ),
@@ -308,7 +308,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     const read = async (): Promise<string[]> => {
       const body = await application.query(CALENDAR_EVENTS, {
         query: query({
-          sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
+          sorting: { facets: [{ field: "name", order: "ASCENDING" }] },
         }),
       });
 
@@ -331,7 +331,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
   // Its events sit in their own year, so no answer above reads them.
   it.each(["body", "simple-aspect", "month", "end-month"])(
     "counts the days of each %s group by grouping by day too, as opening it does",
-    async (level) => {
+    async (facet) => {
       expect.hasAssertions();
 
       seeded ??= seedDays(application.database, attributes);
@@ -345,28 +345,28 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
           metrics: ["events"],
           query: query({
             filtering: { root: window },
-            grouping: { levels: grouping },
+            grouping: { facets: grouping },
             path,
           }),
         });
 
-      const groups = await read([level]);
-      const pairs = await read([level, "day"]);
+      const groups = await read([facet]);
+      const pairs = await read([facet, "day"]);
 
       expect(groups.length).toBeGreaterThan(0);
 
-      for (const { levels: heading } of groups) {
+      for (const { facets: heading } of groups) {
         const key = heading[0]?.key ?? null;
         const opened = await read(
-          [level, "day"],
-          [`${level}/${key ?? "other"}`],
+          [facet, "day"],
+          [`${facet}/${key ?? "other"}`],
         );
 
         expect(
           pairs
-            .filter((pair) => pair.levels[0]?.key === key)
-            .map((pair) => [pair.levels[1]?.key, pair.values]),
-        ).toStrictEqual(opened.map((day) => [day.levels[0]?.key, day.values]));
+            .filter((pair) => pair.facets[0]?.key === key)
+            .map((pair) => [pair.facets[1]?.key, pair.values]),
+        ).toStrictEqual(opened.map((day) => [day.facets[0]?.key, day.values]));
       }
     },
   );

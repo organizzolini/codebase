@@ -1,25 +1,22 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { Readable } from "node:stream";
-
 import { createMock } from "@golevelup/ts-vitest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { CheckpointerModule } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  DataSource,
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
+import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
+import { ingestLines } from "../../../testing/database/lexicon";
+import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../testing/database/sempientor-database";
+import {
+  readFixtureLines,
+  removeLineFiles,
+  writeLinesFile,
+} from "../../../testing/line-files";
 import { AssaySurveyService } from "../compose-coinages/modules/assay-survey/assay-survey.service";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
-import { IngestionService } from "../core/modules/ingestion/ingestion.service";
 import { PronunciationBackfillModule } from "../core/modules/pronunciation-backfill/pronunciation-backfill.module";
 import { PronunciationBackfillService } from "../core/modules/pronunciation-backfill/pronunciation-backfill.service";
 
@@ -40,12 +37,6 @@ import type {
 import type { GraphRunsService } from "@codebase/inference";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The genuine lexicon and CMU dictionary fixtures. */
-const FIXTURES = path.join(import.meta.dirname, "../../../testing/fixtures");
-
 /** The fixtures are tiny, so every row the corpus shows counts. */
 const SHOWN = { minimumCount: 1 };
 
@@ -64,18 +55,6 @@ describe(SurveyPhonotacticService, () => {
 
   let database: DatabaseTestingModule;
   let survey: SurveyPhonotacticService;
-
-  /** A stream of a fixture file's lines. */
-  async function streamOf(file: string): Promise<Readable> {
-    const text = await readFile(path.join(FIXTURES, file), "utf8");
-
-    return Readable.from(
-      text
-        .split("\n")
-        .filter(Boolean)
-        .map((line) => `${line}\n`),
-    );
-  }
 
   /** Runs the survey over the learned fixtures. */
   async function run(
@@ -107,19 +86,15 @@ describe(SurveyPhonotacticService, () => {
 
   /** Ingests the fixtures and learns their phonotactics. */
   async function learnFixtures(): Promise<void> {
-    await database.module
-      .get(IngestionService)
-      .ingestFile(
-        await writeStreamFile(
-          await streamOf("wiktionary/english-lexicon.jsonl"),
-          "jsonl",
-        ),
-      );
+    await ingestLines(
+      database,
+      await readFixtureLines("wiktionary/english-lexicon.jsonl"),
+    );
     await database.module
       .get(PronunciationBackfillService)
       .backfillFile(
-        await writeStreamFile(
-          await streamOf("pronunciation-dictionary.dict"),
+        await writeLinesFile(
+          await readFixtureLines("pronunciation-dictionary.dict"),
           "dict",
         ),
       );
@@ -135,23 +110,15 @@ describe(SurveyPhonotacticService, () => {
       TranscriptionsService,
     ));
 
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        IngestionModule,
-        LearnPhonotacticsModule,
-        PronunciationBackfillModule,
-        ScoreWordlikenessModule,
-        SurveyPhonotacticModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    database = await startSempientorDatabase(
+      IngestionModule,
+      LearnPhonotacticsModule,
+      PronunciationBackfillModule,
+      ScoreWordlikenessModule,
+      SurveyPhonotacticModule,
+    );
     survey = database.module.get(SurveyPhonotacticService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
@@ -162,7 +129,7 @@ describe(SurveyPhonotacticService, () => {
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("fails before anything is learned", async () => {
     expect.hasAssertions();
@@ -231,7 +198,9 @@ describe(SurveyPhonotacticService, () => {
     expect(found.has("/pæt/")).toBe(true);
     expect(found.get("/pæt/")).toBeNull();
     expect(gap?.score).toBe(
-      scoreWordlikenessService.scoreTranscription(model, "/pæt/").score,
+      scoreWordlikenessService.scoreSyllables(model, [
+        { coda: ["t"], nucleus: ["æ"], onset: ["p"] },
+      ]).score,
     );
     expect(gap?.unseen).toBe(0);
     expect(summary.coinagesGap).toBe(summary.gaps.length);

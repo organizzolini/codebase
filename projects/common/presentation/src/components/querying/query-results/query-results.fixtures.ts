@@ -2,18 +2,31 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { createElement, Fragment } from "react";
 
 import { BARE_ATTRIBUTE } from "../query-bar/query-bar.constants";
-import { toQueryInput } from "../query-bar/query-bar.utilities";
+import {
+  toDefaultPageSize,
+  toQueryInput,
+} from "../query-bar/query-bar.utilities";
 import { createQueryClient } from "../query-client/query-client.utilities";
+import { toFacetPage } from "../query-link/query-link.utilities";
 
+import {
+  toFacetRead,
+  toRowsRead,
+} from "./hooks/use-query-read/use-query-read.utilities";
 import { toRequest } from "./query-results.utilities";
 
 import type { QueryCatalog, QueryState } from "../query-bar/query-bar.types";
 import type {
+  QueryPageRead,
+  QueryReadSettings,
+} from "./hooks/use-query-read/use-query-read.types";
+import type {
+  QueryFacetAnswer,
   QueryHeading,
-  QueryLevelAnswer,
   QueryResultsMemory,
   QueryResultsSettings,
   QueryResultsShared,
+  QueryRowsAnswer,
 } from "./query-results.types";
 import type { QueryClient } from "@tanstack/react-query";
 import type { ReactElement, ReactNode } from "react";
@@ -22,13 +35,13 @@ import type { ReactElement, ReactNode } from "react";
 export interface FakeReads {
   /** How many headings a group has instead of its own, and rows there are. */
   counts: { headings?: number; rows: number };
+  facetRequests: FakeRequest[];
   fail: (message: string) => void;
   /** Holds every read asked from now until the returned function is called. */
   hold: () => () => void;
-  levelRequests: FakeRequest[];
   /** Lets reads asked from now through, those held still held. */
   pass: () => void;
-  readLevel: QueryResultsShared<Item>["readLevel"];
+  readFacet: QueryResultsShared<Item>["readFacet"];
   readRows: QueryResultsShared<Item>["readRows"];
   recover: () => void;
   rowRequests: FakeRequest[];
@@ -88,7 +101,7 @@ export function renderCells(item: Item): ReactElement {
 
 /** A read of headings and rows, which can be held back or made to fail. */
 export function serveReads(): FakeReads {
-  const levelRequests: FakeRequest[] = [];
+  const facetRequests: FakeRequest[] = [];
   const rowRequests: FakeRequest[] = [];
   const counts: FakeReads["counts"] = { rows: 3 };
   let gate = Promise.resolve();
@@ -104,10 +117,10 @@ export function serveReads(): FakeReads {
     return given;
   }
 
-  const readLevel: FakeReads["readLevel"] = async (query, path, { signal }) => {
-    levelRequests.push({ path, query, signal });
+  const readFacet: FakeReads["readFacet"] = async (query, path, { signal }) => {
+    facetRequests.push({ path, query, signal });
 
-    return answer(toLevel(query, path, counts.headings));
+    return answer(toFacet(query, path, counts.headings));
   };
   const readRows: FakeReads["readRows"] = async (query, path, { signal }) => {
     rowRequests.push({ path, query, signal });
@@ -117,6 +130,7 @@ export function serveReads(): FakeReads {
 
   return {
     counts,
+    facetRequests,
     fail: (message) => {
       failure = message;
     },
@@ -131,11 +145,10 @@ export function serveReads(): FakeReads {
         open?.();
       };
     },
-    levelRequests,
     pass: () => {
       gate = Promise.resolve();
     },
-    readLevel,
+    readFacet,
     readRows,
     recover: () => {
       failure = undefined;
@@ -144,12 +157,42 @@ export function serveReads(): FakeReads {
   };
 }
 
-/** An empty memory of one page of results. */
-export function toMemory(): QueryResultsMemory {
-  return { drawn: new Map(), kept: new Set() };
+/** Reads one page of the headings at a path as the drawn results do. */
+export function toFacetOptions(
+  settings: Readonly<
+    Pick<QueryResultsShared<never>, "readFacet"> & QueryReadSettings
+  >,
+  path: readonly string[],
+): QueryPageRead<QueryFacetAnswer> {
+  const defaultPageSize = toDefaultPageSize(settings.pageSizes);
+  const request = toRequest(toQueryInput(settings.value));
+
+  const facet = toFacetPage(settings.value, path, defaultPageSize);
+
+  return toFacetRead(facet, { ...settings, request }, path);
 }
 
-/** What a level is drawn with, over fake reads. */
+/** An empty memory of one page of results. */
+export function toMemory(): QueryResultsMemory {
+  return { drawn: new Map(), kept: new Set(), opened: new Set() };
+}
+
+/** Reads one page of the rows at a path as the drawn results do. */
+export function toRowsOptions<TRow>(
+  settings: Readonly<
+    Pick<QueryResultsShared<TRow>, "readRows"> & QueryReadSettings
+  >,
+  path: readonly string[],
+): QueryPageRead<QueryRowsAnswer<TRow>> {
+  const defaultPageSize = toDefaultPageSize(settings.pageSizes);
+  const request = toRequest(toQueryInput(settings.value));
+
+  const facet = toFacetPage(settings.value, path, defaultPageSize);
+
+  return toRowsRead(facet, { ...settings, request }, path);
+}
+
+/** What a facet is drawn with, over fake reads. */
 export function toSettings(
   reads: FakeReads,
   overrides: Partial<QueryResultsSettings<Item>> = {},
@@ -157,6 +200,7 @@ export function toSettings(
   const value = overrides.value ?? { display: [], layout: "list" };
 
   return {
+    columnCount: COLUMNS.length + (overrides.detail === undefined ? 0 : 1),
     columns: COLUMNS,
     defaultPageSize: 50,
     depth: 0,
@@ -164,7 +208,7 @@ export function toSettings(
     metrics: CATALOG.metrics ?? [],
     noun: "items",
     onChange: () => {},
-    readLevel: reads.readLevel,
+    readFacet: reads.readFacet,
     readRows: reads.readRows,
     renderCard,
     renderCells,
@@ -185,12 +229,12 @@ export function withClient(
 }
 
 /** One page of the headings at a path. */
-function toLevel(
+function toFacet(
   query: QueryState,
   path: readonly string[],
   headingCount: number | undefined,
-): QueryLevelAnswer {
-  const group = query.grouping?.levels[path.length] ?? "";
+): QueryFacetAnswer {
+  const group = query.grouping?.facets[path.length] ?? "";
   const names = [...(GROUPS[group] ?? [])];
   const { page, size } = query.pagination ?? { page: 1, size: 50 };
   const headings: QueryHeading[] = [];

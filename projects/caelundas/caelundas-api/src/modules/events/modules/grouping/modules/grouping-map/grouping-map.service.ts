@@ -7,11 +7,11 @@ import { DAY_PERIODS } from "./grouping-map.constants";
 
 import type { AttributeIndex } from "../../../../../attributes/attributes.types";
 import type { EventsBinder } from "../../../../../filtering/modules/events-binder/events-binder.entities";
-import type { EventGroupLevel } from "../../grouping.types";
+import type { EventGroupFacet } from "../../grouping.types";
 import type { QuerySqlMap, QuerySqlStorage } from "@codebase/persistence";
 
 /**
- * Says how each grouping level is stored, for the shared query builder: an
+ * Says how each grouping facet is stored, for the shared query builder: an
  * attribute by its links, and a time period as a key of the event's days.
  */
 @Injectable()
@@ -46,9 +46,9 @@ export class GroupingMapService {
     return `'${prefix}${period}-' || ${value[period]}`;
   }
 
-  /** The events carrying each attribute the level names. */
+  /** The events carrying each attribute the facet names. */
   private toLinked(
-    { attributes }: EventGroupLevel,
+    { attributes }: EventGroupFacet,
     index: AttributeIndex,
     binder: EventsBinder,
   ): QuerySqlStorage {
@@ -60,11 +60,8 @@ export class GroupingMapService {
 
         return id === undefined ? [] : [id];
       },
-      item: "calendar_event_id",
       kind: "link",
-      table: binder.name(known),
-      type: "uuid",
-      value: "attribute_id",
+      table: binder.links,
       values: known.flatMap((id) => index.keyById.get(id) ?? []),
     };
   }
@@ -96,20 +93,20 @@ export class GroupingMapService {
 
   // 🌎 Public Methods
 
-  /** The map of a grouping's levels over `filtering e`, each by its field. */
+  /** The map of a grouping's facets over `filtering e`, each by its field. */
   public mapOf(
-    grouping: readonly EventGroupLevel[],
+    grouping: readonly EventGroupFacet[],
     index: AttributeIndex,
     binder: EventsBinder,
   ): QuerySqlMap {
     return {
       items: { from: "filtering e", id: "e.id" },
       read: (field) => {
-        const level = grouping.find((candidate) => candidate.field === field);
+        const facet = grouping.find((candidate) => candidate.field === field);
 
-        return level === undefined || level.attributes.length === 0
+        return facet === undefined || facet.attributes.length === 0
           ? this.toTimeKey(field)
-          : this.toLinked(level, index, binder);
+          : this.toLinked(facet, index, binder);
       },
       ties: ["e.id"],
     };

@@ -8,14 +8,12 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   codometer_cli["codometer-cli"]
-  codometer_configuration["codometer-configuration"]
-  codometer_core["codometer-core"]
   codometer_examples["codometer-examples"]
+  codometer_interface["codometer-interface"]
   configuration["configuration"]
   testing["testing"]
   codometer_examples -.-> codometer_cli
-  codometer_examples --> codometer_configuration
-  codometer_examples --> codometer_core
+  codometer_examples --> codometer_interface
   codometer_examples --> configuration
   codometer_examples --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
@@ -36,6 +34,7 @@ graph LR
   file_configuration_coinagerie_config_ts["configuration/coinagerie.config.ts"]
   file_configuration_eslint_config_ts["configuration/eslint.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
+  file_examples_changes_codometer_config_ts["examples/changes/codometer.config.ts"]
   file_examples_compression_brotli_config_ts["examples/compression/brotli.config.ts"]
   file_examples_compression_gzip_config_ts["examples/compression/gzip.config.ts"]
   file_examples_compression_none_config_ts["examples/compression/none.config.ts"]
@@ -67,6 +66,7 @@ graph LR
   file_examples_targets_ignored_config_ts["examples/targets/ignored.config.ts"]
   file_examples_targets_reordered_config_ts["examples/targets/reordered.config.ts"]
   file_examples_write_check_codometer_config_ts["examples/write-check/codometer.config.ts"]
+  file_testing_changes_integration_test_ts["testing/changes.integration.test.ts"]
   file_testing_codometer_ts["testing/codometer.ts"]
   file_testing_corpus_integration_test_ts["testing/corpus.integration.test.ts"]
   file_testing_documentation_integration_test_ts["testing/documentation.integration.test.ts"]
@@ -77,6 +77,7 @@ graph LR
   file_testing_run_examples_ts["testing/run-examples.ts"]
   file_testing_write_check_integration_test_ts["testing/write-check.integration.test.ts"]
   file_testing_written_reports_integration_test_ts["testing/written-reports.integration.test.ts"]
+  file_testing_changes_integration_test_ts --> file_testing_codometer_ts
   file_testing_corpus_integration_test_ts --> file_testing_codometer_ts
   file_testing_documentation_integration_test_ts --> file_testing_codometer_ts
   file_testing_examples_integration_test_ts --> file_testing_codometer_ts

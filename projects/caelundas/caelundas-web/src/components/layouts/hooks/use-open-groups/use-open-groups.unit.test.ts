@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useOpenGroups } from "./use-open-groups";
 
 describe(useOpenGroups, () => {
@@ -15,16 +17,7 @@ describe(useOpenGroups, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useOpenGroups());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.getCalendarCardStyle).toBe(
-      first.getCalendarCardStyle,
-    );
-    expect(result.current.getCardClassName).toBe(first.getCardClassName);
-    expect(result.current.getCardStyle).toBe(first.getCardStyle);
+    expect(readChangedMembers(() => useOpenGroups())).toStrictEqual([]);
   });
 
   it("tints an open card and a subgroup's span, and leaves a closed pill and a whole block to what is around them", () => {

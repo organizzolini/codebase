@@ -31,6 +31,7 @@ export const TIMELINE_ROWS: readonly LayoutTimelineSkeletonRow[] = Array.from(
 );
 
 /**
- * How many days the time scale names.
+ * The pill a header of the timeline is written in.
  */
-export const SCALE_COUNT = 14;
+export const HEADER_PILL_CLASS_NAME =
+  "bg-background text-foreground rounded-md border px-2 py-0.5";

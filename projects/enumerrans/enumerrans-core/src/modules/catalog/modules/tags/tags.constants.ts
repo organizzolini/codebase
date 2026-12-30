@@ -28,22 +28,6 @@ export const FRIENDLINESS_TAG: Record<
   unknown: "friendliness-unknown",
 };
 
-/** Tags with no member known anywhere; each note says none are known. */
-export const NO_KNOWN_MEMBERS: readonly CatalogTagSlug[] = [
-  "quasi-aspiring",
-  "quasi-perfect",
-];
-
-/** Tags no stored number carries; members may lie beyond. */
-export const NO_MEMBERS_IN_RANGE: readonly CatalogTagSlug[] = [
-  "magnitude-10001-100000",
-  "magnitude-100001-1000000",
-  "quad-perfect",
-  "quasi-sociable",
-  "quasi-unresolved",
-  "sociable",
-];
-
 /** Every tag, ordered by rank. */
 export const TAGS: readonly TagDefinition[] = Object.values(
   TAG_DEFINITIONS,
@@ -56,19 +40,6 @@ export const CARRIED_BRANCHES: readonly string[] = [
   "prime",
   "superabundant",
 ];
-
-/** Every tag's ancestors: its parents, theirs, and on up. */
-export const TAG_ANCESTORS: ReadonlyMap<string, ReadonlySet<string>> = new Map(
-  TAGS.map(({ parents, slug }) => {
-    const above = new Set(parents);
-    // A set also walks what is added to it on the way.
-    for (const ancestor of above) {
-      for (const parent of TAG_DEFINITIONS[ancestor].parents) above.add(parent);
-    }
-
-    return [slug, above];
-  }),
-);
 
 /** The slugs of a tag's direct children, in rank order. */
 export const childrenOf = (branch: string): string[] =>

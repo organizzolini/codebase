@@ -29,6 +29,7 @@ export function useSkyfieldParameters(): UseSkyfieldParametersResult {
     (next: Partial<SkyfieldParameters>): void => {
       void navigate({
         replace: true,
+        resetScroll: false,
         search: (previous) => {
           const pose = getSkyfieldCameraPose();
 

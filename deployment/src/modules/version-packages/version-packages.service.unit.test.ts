@@ -43,7 +43,7 @@ describe(VersionPackagesService, () => {
     scriptCommands(fake, { "env *": { status: releaseStatus } });
     vi.mocked(configuration.get).mockReturnValue("value");
     vi.mocked(mainTip.head).mockReturnValue("abc");
-    vi.mocked(mainTip.hasMovedFrom).mockReturnValue(false);
+    vi.mocked(mainTip.fetchTip).mockReturnValue("abc");
     vi.mocked(module.get(TagPackagesService).run).mockResolvedValue(0);
 
     return {

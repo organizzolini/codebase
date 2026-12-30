@@ -1,6 +1,7 @@
+import { DURATION_SQL } from "../../../../../filtering/filtering.constants";
 import { toClampedOffsetSql } from "../../events-query.constants";
 
-import type { QuerySqlMap } from "@codebase/persistence";
+import type { QuerySqlMap, QuerySqlStorage } from "@codebase/persistence";
 
 // 🔐 Private Constants
 
@@ -13,6 +14,26 @@ export const EVENT_TIES: QuerySqlMap["ties"] = [
   'e.name collate "C"',
   "e.id",
 ];
+
+/** What a sort field's name starts with: no filter's slug holds a slash. */
+export const SORTED_PREFIX = "sorted/";
+
+/** The event's columns a sort orders by. */
+export const SORTED_COLUMNS: ReadonlyMap<string, QuerySqlStorage> = new Map([
+  [
+    `${SORTED_PREFIX}duration`,
+    { kind: "column", sql: DURATION_SQL, type: "double precision" },
+  ],
+  [
+    `${SORTED_PREFIX}end`,
+    { kind: "column", sql: `e."end"`, type: "timestamptz" },
+  ],
+  [`${SORTED_PREFIX}name`, { kind: "column", sql: "e.name", type: "text" }],
+  [
+    `${SORTED_PREFIX}start`,
+    { kind: "column", sql: "e.start", type: "timestamptz" },
+  ],
+]);
 
 /** The builder's paging, but that a page past the last reads as the last. */
 export const toEventPaging: NonNullable<QuerySqlMap["paging"]> = ({

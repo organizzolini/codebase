@@ -1,21 +1,20 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
+
 import { EventCalendarGrid } from "./event-calendar-grid";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
-const RECORD: CalendarEventRecord = {
-  attributes: [],
-  color: null,
+const RECORD: CalendarEventRecord = createEventRecord({
   durationMinutes: 600,
   end: new Date("2026-03-03T20:00:00.000Z"),
   id: "event-moon-in-sagittarius",
   name: "Moon in Sagittarius",
-  note: "",
   start: new Date("2026-03-03T10:00:00.000Z"),
   timezone: "America/New_York",
-};
+});
 
 describe(EventCalendarGrid, () => {
   it("applies its class name", () => {

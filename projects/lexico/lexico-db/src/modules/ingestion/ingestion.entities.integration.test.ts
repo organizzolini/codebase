@@ -4,6 +4,7 @@ import "reflect-metadata";
 import { createDataSource } from "@codebase/persistence";
 import { startPostgresContainer } from "@codebase/persistence/testing";
 
+import { undoMigrations } from "../../../testing/undo-migrations";
 import {
   DATABASE_ENTITIES,
   LEXICO_DATABASE_MIGRATIONS,
@@ -97,8 +98,7 @@ describe("ingestion tables", { timeout: 60_000 }, () => {
       );
 
     // The sort key's migration is newer.
-    await owner.undoLastMigration();
-    await owner.undoLastMigration();
+    await undoMigrations(container, owner, 2);
 
     await expect(exist()).resolves.toStrictEqual([
       { pages: false, sources: false, texts: false },

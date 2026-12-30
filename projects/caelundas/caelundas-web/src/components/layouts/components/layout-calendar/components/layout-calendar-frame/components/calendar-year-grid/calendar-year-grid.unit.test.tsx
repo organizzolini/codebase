@@ -28,7 +28,7 @@ function GroupsWrapper({
 }: Readonly<{ children: ReactNode }>): ReactNode {
   return (
     <CalendarGroupsHarness
-      grouping={{ levels: ["id-Aspect"] }}
+      grouping={{ facets: ["id-Aspect"] }}
       groups={GROUPS}
       spans={toYearSpans(ANCHOR)}
     >
@@ -59,6 +59,31 @@ describe(CalendarYearGrid, () => {
     expect(screen.getByTestId("calendar-year-grid").className).toBe(
       "calendar-year-grid",
     );
+  });
+
+  it("is busy until its year is counted", () => {
+    const grid = (
+      <CalendarYearGrid
+        anchor={ANCHOR}
+        groupColors={undefined}
+        timeZone="UTC"
+      />
+    );
+    const { unmount } = render(grid, { wrapper: GroupsWrapper });
+
+    expect(screen.getByRole("grid").ariaBusy).toBe("false");
+
+    unmount();
+    render(
+      <CalendarGroupsHarness
+        grouping={{ facets: ["id-Aspect"] }}
+        groups={null}
+      >
+        {grid}
+      </CalendarGroupsHarness>,
+    );
+
+    expect(screen.getByRole("grid").ariaBusy).toBe("true");
   });
 
   it("draws the twelve months in four rows of three", () => {
@@ -149,7 +174,7 @@ describe(CalendarYearGrid, () => {
     expect(screen.queryByLabelText("H2")).toBeNull();
   });
 
-  it("sets every bar from one bar's menu", async () => {
+  it("opens one bar alone from its button", () => {
     render(
       <CalendarYearGrid
         anchor={ANCHOR}
@@ -160,15 +185,12 @@ describe(CalendarYearGrid, () => {
         wrapper: GroupsWrapper,
       },
     );
-
-    fireEvent.contextMenu(screen.getByRole("button", { name: /^H1:/u }));
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Icon" }));
+    fireEvent.click(screen.getByRole("button", { name: /^H1\. /u }));
 
     expect(
-      ["year", "half", "quarter"].map(
-        (kind) =>
-          screen.getByTestId(`calendar-all-${kind}-bar`).dataset["mode"],
-      ),
-    ).toStrictEqual(["contracted", "contracted", "contracted"]);
+      screen
+        .getAllByTestId("calendar-group-pill")
+        .map((pill) => pill.getAttribute("aria-expanded")),
+    ).toStrictEqual(["false", "true", "false", "false"]);
   });
 });

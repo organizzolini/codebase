@@ -1,27 +1,23 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { Readable } from "node:stream";
-
 import { createMock } from "@golevelup/ts-vitest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { CheckpointerModule } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
-import { buildTestingModule } from "@codebase/testing/nestjs";
-
+  clearSenses,
+  placeSense,
+} from "../../../../../testing/database/embeddings";
+import { ingestLines, senseIds } from "../../../../../testing/database/lexicon";
 import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../testing/database/sempientor-database";
+import {
+  readFixtureLines,
   removeLineFiles,
-  writeStreamFile,
 } from "../../../../../testing/line-files";
+import { sparse } from "../../../../../testing/vectors";
 import { AssaySurveyService } from "../../../compose-coinages/modules/assay-survey/assay-survey.service";
 import { IngestionModule } from "../../../core/modules/ingestion/ingestion.module";
-import { IngestionService } from "../../../core/modules/ingestion/ingestion.service";
 import { VectorsService } from "../../../embed-senses/modules/vectors/vectors.service";
 import { DeterministicModelService } from "../../../model/modules/deterministic-model/deterministic-model.service";
 import { SimilarSensesService } from "../../similar-senses.service";
@@ -39,21 +35,6 @@ import type { AxisInput } from "./modules/reduce-domain/reduce-domain.types";
 import type { SurveySemanticInput } from "./survey-semantic.types";
 import type { GraphRunsService } from "@codebase/inference";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The genuine lexicon slice whose senses are placed. */
-const FIXTURE = path.join(
-  import.meta.dirname,
-  "../../../../../testing/fixtures/wiktionary/english-lexicon.jsonl",
-);
-
-/** The model every healthy embedding carries. */
-const BASE_MODEL = "deterministic/text-hash";
-
-/** The width of the stored vectors. */
-const WIDTH = 4096;
 
 /** The empty cells of the square, best first. */
 const SQUARE_CELLS = [
@@ -90,20 +71,7 @@ function at(x: number, y: number): number[] {
   });
 }
 
-/** The vector with these dimensions set and every other zero. */
-function sparse(components: Record<number, number>): number[] {
-  const vector = Array.from({ length: WIDTH }, () => 0);
-
-  for (const [dimension, value] of Object.entries(components)) {
-    vector[Number(dimension)] = value;
-  }
-
-  return vector;
-}
-
 describe(SurveySemanticService, () => {
-  let vectorsService: VectorsService;
-
   let database: DatabaseTestingModule;
   let ids: string[];
   let survey: SurveySemanticService;
@@ -132,28 +100,16 @@ describe(SurveySemanticService, () => {
     };
   }
 
-  /** Gives a sense this vector, as the model that made it. */
-  async function place(
-    id: string | undefined,
-    vector: number[],
-  ): Promise<void> {
-    await database.dataSource.query(
-      `update senses set embedding = $2::halfvec(4096), embedding_model = $3,
-              embedding_dimensions = $4, embedding_version = 'test' where id = $1`,
-      [id, vectorsService.vectorLiteral(vector), BASE_MODEL, WIDTH],
-    );
-  }
-
   /** Places four poles and four interior senses: eight of the sixteen cells are occupied. */
   async function placeSquare(): Promise<void> {
-    await place(ids[0], at(1, 0));
-    await place(ids[1], at(-1, 0));
-    await place(ids[2], at(0, 1));
-    await place(ids[3], at(0, -1));
-    await place(ids[4], at(0.6, 0.6));
-    await place(ids[5], at(-0.6, -0.6));
-    await place(ids[6], at(-0.6, 0.6));
-    await place(ids[7], at(0.3, -0.3));
+    await placeSense(database, ids[0], at(1, 0));
+    await placeSense(database, ids[1], at(-1, 0));
+    await placeSense(database, ids[2], at(0, 1));
+    await placeSense(database, ids[3], at(0, -1));
+    await placeSense(database, ids[4], at(0.6, 0.6));
+    await placeSense(database, ids[5], at(-0.6, -0.6));
+    await placeSense(database, ids[6], at(-0.6, 0.6));
+    await placeSense(database, ids[7], at(0.3, -0.3));
   }
 
   /** A survey's gap cells, labelled as the survey ranked them, best cell first. */
@@ -182,36 +138,12 @@ describe(SurveySemanticService, () => {
   }
 
   beforeAll(async () => {
-    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
+    database = await startSempientorDatabase(IngestionModule);
 
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        IngestionModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    const lines = await readFixtureLines("wiktionary/english-lexicon.jsonl");
 
-    const text = await readFile(FIXTURE, "utf8");
-    const lines = text.split("\n").filter(Boolean);
-
-    await database.module
-      .get(IngestionService)
-      .ingestFile(
-        await writeStreamFile(
-          Readable.from(lines.map((line) => `${line}\n`)),
-          "jsonl",
-        ),
-      );
-    const rows = await database.dataSource.query<{ id: string }[]>(
-      "select id from senses order by id",
-    );
-
-    ids = rows.map(({ id }) => id);
+    await ingestLines(database, lines);
+    ids = await senseIds(database);
     const model = new DeterministicModelService();
     const similar = new SimilarSensesService(
       database.dataSource,
@@ -233,21 +165,18 @@ describe(SurveySemanticService, () => {
         similar,
       ),
     );
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(`truncate table coinages, surveys cascade`);
-    await database.dataSource.query(
-      `update senses set embedding = null, embedding_model = null,
-              embedding_dimensions = null, embedding_version = null`,
-    );
+    await clearSenses(database);
     await placeSquare();
   });
 
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("records the empty cells as gap rows in rank order and none of the occupied ones", async () => {
     expect.hasAssertions();
@@ -392,7 +321,7 @@ describe(SurveySemanticService, () => {
     const first = await survey.surveySemantic(input());
 
     // The sense in cell 3/2 moves into the best empty cell, 2/2.
-    await place(ids[7], at(-0.25, -0.25));
+    await placeSense(database, ids[7], at(-0.25, -0.25));
 
     const second = await survey.surveySemantic(input());
     const forms = await formsOf(first.surveyId);

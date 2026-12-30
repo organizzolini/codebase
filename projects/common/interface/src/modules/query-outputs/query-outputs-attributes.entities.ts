@@ -51,7 +51,7 @@ export class AttributeGroupingStep {
   @Field(() => String, { description: "What it is called." })
   name!: string;
 
-  @Field(() => String, { description: "The grouping level it is." })
+  @Field(() => String, { description: "The grouping facet it is." })
   slug!: string;
 }
 

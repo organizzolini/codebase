@@ -22,7 +22,7 @@ export interface UseDictionaryQueryResult
   extends Omit<UseOpenPathsResult, "changeQuery">, UseResultsResult {
   /** The selected parts, in the selection's order. */
   columns: readonly string[];
-  /** The levels of headings, a root's counted apart. */
+  /** The facets of headings, a root's counted apart. */
   depth: number;
   handleChange: (next: QueryState, options?: QueryNavigationOptions) => void;
   /** The table's columns after the carets'. */

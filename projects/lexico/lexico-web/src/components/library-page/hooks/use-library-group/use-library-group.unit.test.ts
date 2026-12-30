@@ -64,7 +64,7 @@ describe(useLibraryGroup, () => {
   });
 
   describe(toggleGroup, () => {
-    it("adds a level, and removes it again", () => {
+    it("adds a facet, and removes it again", () => {
       expect(toggleGroup([], LibraryGroupField.Era)).toStrictEqual([
         LibraryGroupField.Era,
       ]);
@@ -75,7 +75,7 @@ describe(useLibraryGroup, () => {
   });
 
   describe(reorderGroups, () => {
-    it("keeps the levels the order names, dropping what is unknown", () => {
+    it("keeps the facets the order names, dropping what is unknown", () => {
       expect(
         reorderGroups([LibraryGroupField.Era], ["nonsense", "ERA"]),
       ).toStrictEqual([LibraryGroupField.Era]);

@@ -19,7 +19,7 @@ import type {
   QueryCatalogOption,
   QueryOperator,
   QuerySliceKey,
-  QuerySortLevel,
+  QuerySortFacet,
 } from "./query-bar.types";
 
 // 🔐 Private Constants
@@ -97,7 +97,7 @@ export const PAGE_SIZES = [25, 50, 100] as const;
 export const RELEVANCE_SORT = "relevance";
 
 /** How results order while a scored rule has a value. */
-export const RELEVANCE_DEFAULT: QuerySortLevel = {
+export const RELEVANCE_DEFAULT: QuerySortFacet = {
   field: RELEVANCE_SORT,
   order: "DESCENDING",
 };
@@ -154,6 +154,18 @@ export const STRIP_MENUS = {
     placeholder: "Search views…",
   },
 } as const satisfies Record<string, QueryMenuOptions>;
+
+/** Every strip in a desktop's order, which a phone's bar reverses. */
+export const STRIP_ORDER: readonly (keyof typeof STRIP_ICONS)[] = [
+  "layout",
+  "display",
+  "view",
+  "select",
+  "group",
+  "sort",
+  "filter",
+  "page",
+];
 
 /** What each strip's search box says while empty. */
 export const STRIP_PLACEHOLDERS: Readonly<

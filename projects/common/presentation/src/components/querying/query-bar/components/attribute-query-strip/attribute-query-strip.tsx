@@ -29,7 +29,7 @@ export interface AttributeQueryStripProperties extends Omit<
   QueryBarStripProperties,
   "menus"
 > {
-  /** Whether a level has headings to close; offered without it. */
+  /** Whether a facet has headings to close; offered without it. */
   canCollapse?: ((level: number) => boolean) | undefined;
   canExpand?: ((level: number) => boolean) | undefined;
   catalog: QueryCatalog;
@@ -37,7 +37,7 @@ export interface AttributeQueryStripProperties extends Omit<
   failedAttributes?: readonly string[] | undefined;
   /** The opener's tooltip. */
   hint?: string | undefined;
-  /** Told the place of a level's first expanded one. */
+  /** Told the place of a facet's first expanded one. */
   onCollapseAll?: ((level: number) => void) | undefined;
   onExpandAll?: ((level: number) => void) | undefined;
   /** Told of an attribute opened in Filter, to read its values. */
@@ -96,6 +96,7 @@ export function AttributeQueryStrip(
       attributes={attributes}
       either={edited?.either}
       failedAttributes={properties.failedAttributes}
+      isLoading={catalog.isLoading}
       limits={catalog.limits}
       onChange={handleChange}
       onClose={close}

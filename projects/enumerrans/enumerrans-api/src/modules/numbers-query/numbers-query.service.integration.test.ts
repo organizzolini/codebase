@@ -43,8 +43,8 @@ const ALL = Array.from({ length: INGESTED_MAXIMUM }, (_, index) => index + 1);
 /** A page holding every number or heading. */
 const EVERYTHING = { limit: INGESTED_MAXIMUM, offset: 0 };
 
-/** A row of the level statement, with a key per metric asked. */
-interface LevelRow {
+/** A row of the facet statement, with a key per metric asked. */
+interface FacetRow {
   readonly count: null | number;
   readonly [metric: string]: null | number | string;
   readonly slug: null | string;
@@ -137,26 +137,26 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
     return analytical;
   }
 
-  /** The level's rows, without the numbers its path holds. */
-  async function level(
+  /** The facet's rows, without the numbers its path holds. */
+  async function facet(
     request: Partial<NumbersQueryRequest>,
-  ): Promise<LevelRow[]> {
-    const rows = await levelWithItems(request);
+  ): Promise<FacetRow[]> {
+    const rows = await facetWithItems(request);
 
     return rows.map(
       (row) =>
         Object.fromEntries(
           Object.entries(row).filter(([column]) => column !== "items"),
-        ) as LevelRow,
+        ) as FacetRow,
     );
   }
 
-  /** The level statement's rows, whole. */
-  async function levelWithItems(
+  /** The facet statement's rows, whole. */
+  async function facetWithItems(
     request: Partial<NumbersQueryRequest>,
-  ): Promise<(LevelRow & { readonly items: number })[]> {
+  ): Promise<(FacetRow & { readonly items: number })[]> {
     return run(async (relation) =>
-      service.compileLevel({ page: EVERYTHING, ...request }, relation),
+      service.compileFacet({ page: EVERYTHING, ...request }, relation),
     );
   }
 
@@ -164,7 +164,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
   async function headings(
     request: Partial<NumbersQueryRequest>,
   ): Promise<[string, number][]> {
-    const rows = await level(request);
+    const rows = await facet(request);
 
     return rows.flatMap(({ count, slug }): [string, number][] =>
       slug === null || count === null ? [] : [[slug, count]],
@@ -278,13 +278,13 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       async (slug) => {
         expect.hasAssertions();
 
-        const found = await headings({ levels: [slug] });
+        const found = await headings({ facets: [slug] });
 
         expect(found.length).toBeGreaterThan(0);
 
         for (const [heading, count] of found) {
           const opened = await numbers({
-            levels: [slug],
+            facets: [slug],
             path: [`${slug}/${heading}`],
           });
 
@@ -326,7 +326,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
         }),
       ).resolves.toStrictEqual({ total: 1, values: [6] });
       await expect(
-        headings({ filter, levels: ["perfection-type"] }),
+        headings({ facets: ["perfection-type"], filter }),
       ).resolves.toStrictEqual([
         ["exact-ratio", 1],
         ["chosen-divisors", 1],
@@ -342,13 +342,13 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
     it("follows the catalog rank, and keeps other last by count", async () => {
       expect.hasAssertions();
 
-      const ranked = await headings({ levels: ["perfection-type"] });
+      const ranked = await headings({ facets: ["perfection-type"] });
       const sorted = await headings({
-        levels: ["perfection-type"],
+        facets: ["perfection-type"],
         sorting: [{ field: "count", order: "ascending" }],
       });
       const reversed = await headings({
-        levels: ["perfection-type"],
+        facets: ["perfection-type"],
         sorting: [{ field: "count", order: "descending" }],
       });
       const slugs = ranked.map(([slug]) => slug);
@@ -374,7 +374,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       expect.hasAssertions();
 
       const found = await headings({
-        levels: ["aliquot-length-by-10"],
+        facets: ["aliquot-length-by-10"],
         sorting: [{ field: "count", order: "ascending" }],
       });
 
@@ -387,14 +387,14 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
         expect.hasAssertions();
 
         const request = {
+          facets: ["perfection-type"],
           filter: between("divisor-sum", "12", "12"),
-          levels: ["perfection-type"],
           sorting: [{ field: "count", order }],
         };
-        const paged: LevelRow[] = [];
+        const paged: FacetRow[] = [];
         for (let offset = 0; offset < 4; offset += 1) {
           paged.push(
-            ...(await level({ ...request, page: { limit: 1, offset } })),
+            ...(await facet({ ...request, page: { limit: 1, offset } })),
           );
         }
 
@@ -413,23 +413,23 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
     it("never heads a disabled tag", async () => {
       expect.hasAssertions();
 
-      const found = await headings({ levels: ["near-miss-type"] });
+      const found = await headings({ facets: ["near-miss-type"] });
 
       expect(found.map(([heading]) => heading)).not.toContain("quasi-perfect");
     });
 
-    it("groups only the level the path has reached", async () => {
+    it("groups only the facet the path has reached", async () => {
       expect.hasAssertions();
 
-      const levels = ["primality", "abundance"];
+      const facets = ["primality", "abundance"];
 
       await expect(
-        headings({ levels, path: ["primality/prime"] }),
+        headings({ facets, path: ["primality/prime"] }),
       ).resolves.toStrictEqual([["deficient", 62]]);
       await expect(
-        level({ levels, path: ["primality/prime", "abundance/deficient"] }),
+        facet({ facets, path: ["primality/prime", "abundance/deficient"] }),
       ).resolves.toStrictEqual([{ count: null, slug: null, total: 0 }]);
-      await expect(level({})).resolves.toStrictEqual([
+      await expect(facet({})).resolves.toStrictEqual([
         { count: null, slug: null, total: 0 },
       ]);
     });
@@ -438,38 +438,38 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       expect.hasAssertions();
 
       await expect(
-        level({
+        facet({
+          facets: ["primality"],
           filter: between("divisor-count", "99999", ""),
-          levels: ["primality"],
         }),
       ).resolves.toStrictEqual([{ count: null, slug: null, total: 0 }]);
     });
 
     it.each<[string, Partial<NumbersQueryRequest>]>([
-      ["a branch", { levels: ["primality"] }],
-      ["a bucket set", { levels: ["divisor-count-by-10"] }],
+      ["a branch", { facets: ["primality"] }],
+      ["a bucket set", { facets: ["divisor-count-by-10"] }],
       [
         "an opened path under a filter",
         {
+          facets: ["primality", "abundance"],
           filter: between("divisor-sum", "0", "300"),
-          levels: ["primality", "abundance"],
           path: ["primality/composite"],
         },
       ],
       [
         "a page past the end",
-        { levels: ["primality"], page: { limit: 10, offset: 90 } },
+        { facets: ["primality"], page: { limit: 10, offset: 90 } },
       ],
     ])(
       "counts the path's numbers beside the headings of %s",
       async (_what, request) => {
         expect.hasAssertions();
 
-        const [row] = await levelWithItems(request);
+        const [row] = await facetWithItems(request);
         const { filter, path } = request;
         const listed = await numbers({
           ...(filter === undefined ? {} : { filter }),
-          ...(path === undefined ? {} : { levels: request.levels, path }),
+          ...(path === undefined ? {} : { facets: request.facets, path }),
         });
 
         expect(row?.items).toBe(listed.total);
@@ -481,7 +481,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       expect.hasAssertions();
 
       await expect(
-        level({ levels: ["primality"], page: { limit: 10, offset: 10 } }),
+        facet({ facets: ["primality"], page: { limit: 10, offset: 10 } }),
       ).resolves.toStrictEqual([{ count: null, slug: null, total: 3 }]);
     });
   });
@@ -500,7 +500,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       );
 
       await expect(
-        headings({ levels: ["abundancy-by-0-1"] }),
+        headings({ facets: ["abundancy-by-0-1"] }),
       ).resolves.toStrictEqual(expected);
     });
 
@@ -516,7 +516,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       });
 
       await expect(
-        headings({ levels: ["aliquot-sum-by-magnitude"] }),
+        headings({ facets: ["aliquot-sum-by-magnitude"] }),
       ).resolves.toStrictEqual(
         ["below-1", "1", "11", "101"].map((slug) => [
           slug,
@@ -533,7 +533,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       ).toSorted(([a], [b]) => Number(a) - Number(b));
 
       await expect(
-        headings({ levels: ["divisor-count-by-10"] }),
+        headings({ facets: ["divisor-count-by-10"] }),
       ).resolves.toStrictEqual(expected);
     });
   });
@@ -542,8 +542,8 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
     it("measures each heading over its own numbers", async () => {
       expect.hasAssertions();
 
-      const rows = await level({
-        levels: ["primality"],
+      const rows = await facet({
+        facets: ["primality"],
         metrics: ["mean-divisor-sum", "mean-aliquot-sum", "mean-divisor-sum"],
       });
       const primes = ALL.filter((value) => divisorsOf(value).length === 2);
@@ -562,7 +562,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       expect.hasAssertions();
 
       await expect(
-        level({ metrics: ["mean-aliquot-sum"] }),
+        facet({ metrics: ["mean-aliquot-sum"] }),
       ).resolves.toStrictEqual([
         { count: null, "mean-aliquot-sum": null, slug: null, total: 0 },
       ]);
@@ -721,13 +721,13 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
     const page = EVERYTHING;
 
     it.each([
-      [{ levels: ["composite"] }, "composite cannot be grouped by."],
+      [{ facets: ["composite"] }, "composite cannot be grouped by."],
       [
         { sorting: [{ field: "primality", order: "ascending" as const }] },
         "primality cannot be sorted by.",
       ],
       [{ metrics: ["composite"] }, "composite is not a metric."],
-      [{ levels: ["divisor-count"] }, "divisor-count cannot be grouped by."],
+      [{ facets: ["divisor-count"] }, "divisor-count cannot be grouped by."],
       [
         {
           sorting: [
@@ -735,7 +735,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
             { field: "count", order: "descending" as const },
           ],
         },
-        "A sorting takes at most one count level and one field level.",
+        "A sorting takes at most one count facet and one field facet.",
       ],
       [
         {
@@ -744,14 +744,14 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
             { field: "divisor-sum", order: "ascending" as const },
           ],
         },
-        "A sorting takes at most one count level and one field level.",
+        "A sorting takes at most one count facet and one field facet.",
       ],
     ])("refuses %j as a bad input", async (request, message) => {
       expect.hasAssertions();
 
       const error = new RangeError(message);
 
-      await expect(service.compileLevel({ page, ...request })).rejects.toThrow(
+      await expect(service.compileFacet({ page, ...request })).rejects.toThrow(
         error,
       );
       await expect(
@@ -760,14 +760,14 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
     });
 
     it.each([
-      { levels: ["primality", "nothing"] },
+      { facets: ["primality", "nothing"] },
       { path: ["primality/nothing"] },
       { metrics: ["nothing"] },
       { sorting: [{ field: "nothing", order: "ascending" as const }] },
     ])("finds nothing named in %j", async (request) => {
       expect.hasAssertions();
 
-      await expect(service.compileLevel({ page, ...request })).rejects.toThrow(
+      await expect(service.compileFacet({ page, ...request })).rejects.toThrow(
         GraphQLError,
       );
     });

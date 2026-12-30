@@ -4,8 +4,8 @@ import * as z from "zod/mini";
 import { toQueryInput } from "@codebase/presentation";
 
 import {
+  DictionaryFacetDocument,
   DictionaryLemmasDocument,
-  DictionaryLevelDocument,
 } from "../../../../graphql/generated/operations";
 import { useLexemeResults } from "../../../lexeme-card/hooks/use-lexeme-results/use-lexeme-results";
 import { READ_TIME_LIMIT } from "../../../lexeme-card/lexeme-card.constants";
@@ -17,10 +17,10 @@ import type {
   LexemeResult,
   ResultNode,
 } from "../../../lexeme-card/lexeme-card.types";
-import type { ApiLemma, DictionaryCatalog } from "../../dictionary-page.types";
+import type { ApiLemma } from "../../dictionary-page.types";
 import type { UseDictionaryReadsResult } from "./use-dictionary-reads.types";
 import type {
-  QueryLevelAnswer,
+  QueryFacetAnswer,
   QueryRowsAnswer,
   QueryState,
 } from "@codebase/presentation";
@@ -53,28 +53,24 @@ export function useDictionaryReads(): UseDictionaryReadsResult {
     },
     [toLexemeResult],
   );
-  const toRowsReader = useCallback(
-    (
-      catalog: Pick<DictionaryCatalog, "search">,
-    ): ((
+  const readRows = useCallback(
+    async (
       query: QueryState,
       path: readonly string[],
-      read?: Readonly<{ signal?: AbortSignal }>,
-    ) => Promise<QueryRowsAnswer<LexemeResult>>) => {
-      return async (query, path, read = {}) => {
-        const { dictionaryLemmas } = await readApi(
-          DictionaryLemmasDocument,
-          { query: toApiQuery(query, path) },
-          { signal: read.signal, timeLimit: READ_TIME_LIMIT },
-        );
-        const search = findSearch(catalog, query).toLowerCase();
+      read: Readonly<{ signal?: AbortSignal }> = {},
+    ): Promise<QueryRowsAnswer<LexemeResult>> => {
+      const { dictionaryLemmas } = await readApi(
+        DictionaryLemmasDocument,
+        { query: toApiQuery(query, path) },
+        { signal: read.signal, timeLimit: READ_TIME_LIMIT },
+      );
+      const search = findSearch(query).toLowerCase();
 
-        return {
-          rows: dictionaryLemmas.lemmas.map((lemma) =>
-            toLemmaResult(lemma, search),
-          ),
-          total: dictionaryLemmas.pageInfo.total,
-        };
+      return {
+        rows: dictionaryLemmas.lemmas.map((lemma) =>
+          toLemmaResult(lemma, search),
+        ),
+        total: dictionaryLemmas.pageInfo.total,
       };
     },
     [toLemmaResult],
@@ -83,26 +79,26 @@ export function useDictionaryReads(): UseDictionaryReadsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { readLevel, toRowsReader };
+  return { readFacet, readRows };
 }
 
 // 🔏 Private Functions
 
 /** One page of the headings at a path. */
-async function readLevel(
+async function readFacet(
   query: QueryState,
   path: readonly string[],
   read: Readonly<{ signal?: AbortSignal }> = {},
-): Promise<QueryLevelAnswer> {
-  const { dictionaryLevel } = await readApi(
-    DictionaryLevelDocument,
+): Promise<QueryFacetAnswer> {
+  const { dictionaryFacet } = await readApi(
+    DictionaryFacetDocument,
     { query: toApiQuery(query, path) },
     { signal: read.signal, timeLimit: READ_TIME_LIMIT },
   );
 
   return {
-    headings: dictionaryLevel.headings,
-    total: dictionaryLevel.pageInfo.total,
+    headings: dictionaryFacet.headings,
+    total: dictionaryFacet.pageInfo.total,
   };
 }
 

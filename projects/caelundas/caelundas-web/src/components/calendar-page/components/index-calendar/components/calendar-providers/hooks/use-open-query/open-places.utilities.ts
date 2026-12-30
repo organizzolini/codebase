@@ -1,5 +1,6 @@
-import { DATE_FIELD } from "../../../../../../../query-bar/query-string.constants";
-import { listClauses } from "../../../layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
+import { DATE_FIELD } from "@codebase/presentation";
+
+import { listClauses } from "../../../layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities";
 
 import {
   CLOSED_PREFIX,
@@ -12,14 +13,14 @@ import {
 } from "./use-open-query.constants";
 
 import type { EventSpan } from "../../../../../../../calendar-frame/events-api.types";
-import type { GroupLevelsQuery } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupFacetsQuery } from "../../../layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 import type { DrawnPlaces, OpenEntry } from "./use-open-query.types";
 import type { QueryFilterNode } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
 /**
- * Whether a group is open in a place: by its own choice there, else its level's, else the whole place's, else everywhere's.
+ * Whether a group is open in a place: by its own choice there, else its facet's, else the whole place's, else everywhere's.
  */
 export function isOpenAt(
   open: ReadonlySet<string>,
@@ -135,7 +136,7 @@ export function toMonthsSpan(month: string, count: number): EventSpan {
 export function toPlacedRead(
   place: string,
   filter: null | QueryFilterNode | undefined,
-): Partial<Pick<GroupLevelsQuery, "days" | "filter">> {
+): Partial<Pick<GroupFacetsQuery, "days" | "filter">> {
   if (place === "") {
     return {};
   }

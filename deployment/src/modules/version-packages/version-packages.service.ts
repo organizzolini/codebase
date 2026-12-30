@@ -98,7 +98,7 @@ export class VersionPackagesService {
 
     const base = this.mainTipService.head();
 
-    if (this.mainTipService.hasMovedFrom(base)) {
+    if (this.mainTipService.fetchTip() !== base) {
       this.mainTipService.stepAsideFrom(base);
 
       return 0;

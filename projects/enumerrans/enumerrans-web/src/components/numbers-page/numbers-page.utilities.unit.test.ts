@@ -51,7 +51,7 @@ describe("numbers-page utilities", () => {
       answerWith({ data: null });
 
       await expect(queryApi(AttributesDocument, {})).rejects.toThrow(
-        "The API answered without data.",
+        "The API did not answer as expected (200).",
       );
     });
 
@@ -76,7 +76,7 @@ describe("numbers-page utilities", () => {
             (slug) => [slug, "select"] as const,
           ),
           // `count` sorts headings by their size, and is no attribute.
-          ...(view.sorting?.levels ?? [])
+          ...(view.sorting?.facets ?? [])
             .filter(({ field }) => field !== "count")
             .map(({ field }) => [field, "sort"] as const),
         ];
@@ -106,8 +106,8 @@ describe("numbers-page utilities", () => {
       "quasi-aliquot-sum",
       "quasi-aliquot-length",
     ];
-    /** Each former level, by the attribute splitting it now. */
-    const levels = {
+    /** Each former facet, by the attribute splitting it now. */
+    const facets = {
       abundance: "abundance",
       abundant: "abundant-type",
       "aliquot-fate": "aliquot-fate",
@@ -159,7 +159,7 @@ describe("numbers-page utilities", () => {
     ];
     it.each([
       ["filter", [...picked, ...fields]],
-      ["group", Object.values(levels)],
+      ["group", Object.values(facets)],
       ["select", [...columns, ...fields]],
       ["sort", ["magnitude", "abundance", "quasi-abundance", ...fields]],
     ])("is still offered by %s", (strip, slugs) => {
@@ -199,11 +199,11 @@ describe("numbers-page utilities", () => {
             { field: "digit-sum", operator: "BETWEEN", values: ["", "9"] },
           ],
         },
-        grouping: { levels: ["parity"] },
+        grouping: { facets: ["parity"] },
         layout: "table",
         pagination: { page: 2, size: 25 },
         selecting: { attributes: ["digit-sum", "prime"] },
-        sorting: { levels: [{ field: "digit-sum", order: "DESCENDING" }] },
+        sorting: { facets: [{ field: "digit-sum", order: "DESCENDING" }] },
         viewing: { view: "by-parity" },
       };
 
@@ -276,7 +276,7 @@ describe("numbers-page utilities", () => {
     it("keeps the latest field sort and the latest count sort of a link", () => {
       const search = validateNumbersSearch({
         sorting: {
-          levels: [
+          facets: [
             { field: "digit-sum", order: "ASCENDING" },
             { field: "count", order: "ASCENDING" },
             { field: "value", order: "DESCENDING" },
@@ -285,7 +285,7 @@ describe("numbers-page utilities", () => {
         },
       });
 
-      expect(search.sorting?.levels).toStrictEqual([
+      expect(search.sorting?.facets).toStrictEqual([
         { field: "value", order: "DESCENDING" },
         { field: "count", order: "DESCENDING" },
       ]);

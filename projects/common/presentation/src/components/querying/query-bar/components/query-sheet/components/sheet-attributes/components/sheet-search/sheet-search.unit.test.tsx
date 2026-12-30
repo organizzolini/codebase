@@ -14,7 +14,7 @@ const show = (query: string): void => {
       onChange={onChange}
       onKeyDown={vi.fn<() => void>()}
       query={query}
-      isCut
+      reason="Cut."
     />,
   );
 };

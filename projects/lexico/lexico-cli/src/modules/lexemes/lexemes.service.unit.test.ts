@@ -638,7 +638,7 @@ describe(LexemesService, () => {
     );
   });
 
-  it("should ingest pronunciations and skip forms ingestion when no forms exist", async () => {
+  it("should ingest pronunciations and clear earlier forms when the page gives none", async () => {
     const lexeme = new Lexeme();
     lexeme.forms = [];
     lexeme.principalParts = [];
@@ -655,7 +655,11 @@ describe(LexemesService, () => {
     expect(
       pronunciationService.ingestLexemePronunciations,
     ).toHaveBeenCalledWith(savedLexeme, [], undefined);
-    expect(formsService.ingestLexemeForms).not.toHaveBeenCalled();
+    expect(formsService.ingestLexemeForms).toHaveBeenCalledWith(
+      [],
+      savedLexeme,
+      undefined,
+    );
   });
 
   it("should merge participle translation into parsed translations during enrichment", async () => {

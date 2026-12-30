@@ -69,7 +69,7 @@ export class AttributeDefinitionsService {
       defaultValue: null,
       expression: this.expressionsService.expression(key) ?? null,
       key,
-      level: isFlag ? "value" : "attribute",
+      kind: isFlag ? "value" : "attribute",
       link: ("link" in metadata ? metadata.link : undefined) ?? null,
       name: name.replace(/^Is /u, ""),
       note: description,
@@ -90,7 +90,7 @@ export class AttributeDefinitionsService {
         defaultValue: null,
         expression: null,
         key: null,
-        level: "root",
+        kind: "root",
         link: null,
         name,
         note,
@@ -114,7 +114,7 @@ export class AttributeDefinitionsService {
         defaultValue,
         expression: null,
         key,
-        level: "attribute",
+        kind: "attribute",
         link: null,
         name,
         note: description,
@@ -132,7 +132,7 @@ export class AttributeDefinitionsService {
         defaultValue: null,
         expression: null,
         key: null,
-        level: "attribute",
+        kind: "attribute",
         link: null,
         name,
         note: description,
@@ -178,7 +178,7 @@ export class AttributeDefinitionsService {
       defaultValue: null,
       expression: null,
       key: null,
-      level: "attribute",
+      kind: "attribute",
       link: null,
       name: letter.name,
       note: letter.note,
@@ -225,7 +225,7 @@ export class AttributeDefinitionsService {
     );
 
     return definitions.map((definition) => {
-      if (definition.level !== "attribute") return definition;
+      if (definition.kind !== "attribute") return definition;
 
       const place = places.get(definition.slug);
       if (place === undefined) {
@@ -251,7 +251,7 @@ export class AttributeDefinitionsService {
       defaultValue: null,
       expression: null,
       key,
-      level: "value",
+      kind: "value",
       link: null,
       name,
       note: description,
@@ -274,7 +274,7 @@ export class AttributeDefinitionsService {
       defaultValue: null,
       expression: null,
       key: null,
-      level: "value",
+      kind: "value",
       link: null,
       name: String(value),
       note: null,
@@ -310,7 +310,7 @@ export class AttributeDefinitionsService {
 
     if (definition === undefined) throw new UnplacedAttributeError(key);
     if (value === false || value === 0) return undefined;
-    if (definition.level === "value") return definition.slug;
+    if (definition.kind === "value") return definition.slug;
 
     return this.valueSlug(definition, Number(value));
   }

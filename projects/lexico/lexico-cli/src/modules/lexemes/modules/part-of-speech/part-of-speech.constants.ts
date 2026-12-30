@@ -10,50 +10,23 @@ import {
 
 // 🔐 Private Constants
 
-const isCompactStringArray = (
-  values: readonly (number | string)[] | Readonly<Record<string, never>>,
-): values is readonly (number | string)[] => Array.isArray(values);
-
-const compactStringValues = (
-  values: readonly (number | string)[] | Readonly<Record<string, never>>,
-): string[] => {
-  if (!isCompactStringArray(values)) {
-    return [];
-  }
-
-  return values.filter(
-    (value): value is string => typeof value === "string" && value.length > 0,
-  );
-};
-
-const adjectiveDeclensionValueList = compactStringValues(
-  adjectiveDeclensionValues,
-);
-const adjectiveDegreeValueList = compactStringValues(adjectiveDegreeValues);
-const nounDeclensionValueList = compactStringValues(nounDeclensionValues);
-const nounGenderValueList = compactStringValues(nounGenders);
-const prepositionCaseValueList = compactStringValues(prepositionCases);
-const verbConjugationValueList = compactStringValues(verbConjugationValues);
+/** Matches any of an attribute's values, leaving out a blank one. */
+const matchAny = (values: readonly string[]): RegExp =>
+  new RegExp(values.filter((value) => value !== "").join("|"));
 
 // 🔑 Public Constants
 
 // ♟️ POS regex constants
-export const nounDeclensionRegex = new RegExp(
-  nounDeclensionValueList.join("|"),
-);
-export const genderRegex = new RegExp(nounGenderValueList.join("|"));
-export const adjectiveDeclensionRegex = new RegExp(
-  adjectiveDeclensionValueList.join("|"),
-);
-export const adjectiveDegreeRegex = new RegExp(
-  adjectiveDegreeValueList.join("|"),
-);
-export const verbConjugationRegex = new RegExp(
-  verbConjugationValueList.join("|"),
-);
-export const prepositionCaseRegex = new RegExp(
-  prepositionCaseValueList.join("|"),
-);
+export const nounDeclensionRegex = matchAny(nounDeclensionValues);
+export const genderRegex = matchAny(nounGenders);
+export const adjectiveDeclensionRegex = matchAny(adjectiveDeclensionValues);
+export const adjectiveDegreeRegex = matchAny(adjectiveDegreeValues);
+export const verbConjugationRegex = matchAny(verbConjugationValues);
+export const prepositionCaseRegex = matchAny(prepositionCases);
+
+/** Matches the case or mood headings of an inflection table. */
+export const inflectionHeadingRegex =
+  /\b(?:ablative|accusative|dative|genitive|imperative|indicative|infinitives?|locative|nominative|subjunctive|vocative)\b/i;
 
 // ♟️ First principal part name per POS
 export const firstPrincipalPartNames: Partial<Record<PartOfSpeech, string>> = {

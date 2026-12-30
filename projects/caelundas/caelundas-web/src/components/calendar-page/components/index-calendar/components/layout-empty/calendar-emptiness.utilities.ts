@@ -1,4 +1,8 @@
-import { readCalendarEvents } from "../../../../../calendar-frame/events-api.utilities";
+import {
+  calendarEventsOptions,
+  readCalendarEvents,
+  readShared,
+} from "../../../../../calendar-frame/events-api.utilities";
 import {
   isEdgesLayout,
   isMetricLayout,
@@ -10,13 +14,14 @@ import {
 import {
   listClauses,
   toCalendarEventsInput,
-} from "../layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
-import { TOP_LEVEL } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
+} from "../layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities";
+import { TOP_FACET } from "../layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.constants";
 
 import type {
   CalendarEventRecord,
   CalendarEventsRead,
   DateSpan,
+  EventsDataset,
 } from "../../../../../calendar-frame/events-api.types";
 import type { CalendarSearch } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type {
@@ -25,15 +30,15 @@ import type {
 } from "../../calendar-loader.types";
 import type {
   GroupTree,
-  LoadedLevel,
-} from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+  LoadedFacet,
+} from "../layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 import type { QueryFilterNode } from "@codebase/presentation";
 import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
 
 /**
- * Explains why the load's days hold no events: from the top level's total on a grouped layout, from the events on another.
+ * Explains why the load's days hold no events: from the top facet's total on a grouped layout, from the events on another.
  */
 export async function describeLoad(
   client: QueryClient,
@@ -60,7 +65,7 @@ export async function describeLoad(
       {
         eventDays,
         layout: search.layout,
-        top: groups.store.levels.get(TOP_LEVEL),
+        top: groups.store.facets.get(TOP_FACET),
       },
       context.visible,
     )
@@ -84,9 +89,41 @@ export async function describeLoad(
 
 // 🔏 Private Functions
 
+/** Reads the span and zone of the whole dataset through `calendarEvents`, or nothing when empty. */
+async function describeDataset(
+  client: QueryClient,
+  signal?: AbortSignal,
+): Promise<EventsDataset | null> {
+  const answer = await readShared(
+    client,
+    calendarEventsOptions({
+      metrics: ["events", "first-start", "last-start"],
+      query: { pagination: { page: 1, size: 1 } },
+    }),
+    signal,
+  );
+  const values = new Map(
+    answer.values.map((item) => [item.metric, item.value]),
+  );
+  const count = values.get("events");
+  const firstStart = values.get("first-start");
+  const lastStart = values.get("last-start");
+
+  return typeof count === "number" &&
+    count > 0 &&
+    typeof firstStart === "number" &&
+    typeof lastStart === "number"
+    ? {
+        count,
+        end: new Date(lastStart),
+        start: new Date(firstStart),
+        timezone: answer.timezone,
+      }
+    : null;
+}
+
 /**
- * Explains why the view's days hold no events. A one-row probe runs only when
- * a filter emptied them.
+ * Explains why the view's days hold no events, from the span of all the data, and a one-row probe when filtered.
  */
 async function describeEmptiness(
   client: QueryClient,
@@ -94,12 +131,14 @@ async function describeEmptiness(
     eventDays: readonly (readonly [string, string])[];
   },
 ): Promise<CalendarEmptiness | null> {
-  const { dataset, eventDays, filtered, signal, visible } = data;
+  const { eventDays, filtered, signal, visible } = data;
   const days = toDays(visible);
 
   if (hasShown(eventDays, days)) {
     return null;
   }
+
+  const dataset = await describeDataset(client, signal);
 
   if (dataset === null) {
     return { kind: "database" };
@@ -142,7 +181,7 @@ function hasGroupedEvents(
   load: Readonly<{
     eventDays: readonly (readonly [string, string])[];
     layout: CalendarSearch["layout"];
-    top: LoadedLevel | undefined;
+    top: LoadedFacet | undefined;
   }>,
   visible: DateSpan,
 ): boolean {
@@ -151,14 +190,14 @@ function hasGroupedEvents(
     return hasShown(load.eventDays, toDays(visible)) || hasRunThrough(load.top);
   }
 
-  // A top level without groups lists no events, as for any empty load.
+  // A top facet without groups lists no events, as for any empty load.
   return load.top?.page.total !== 0;
 }
 
 /**
  * Whether a top-level group counts an event running through a shown day, by a span count above none.
  */
-function hasRunThrough(top: LoadedLevel | undefined): boolean {
+function hasRunThrough(top: LoadedFacet | undefined): boolean {
   // A loop rather than a callback keeps the call stacks shallow.
   for (const node of top?.nodes ?? []) {
     if (node.spanCounts?.some((count) => count > 0)) {

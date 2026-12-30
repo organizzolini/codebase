@@ -12,16 +12,15 @@ graph LR
   caelundas_api["caelundas-api"]
   caelundas_cli["caelundas-cli"]
   callidescope_cli["callidescope-cli"]
+  callidescope_core["callidescope-core"]
   callidescope_nx["callidescope-nx"]
   callidescope_output["callidescope-output"]
-  callidescope_trace["callidescope-trace"]
   codependix_cli["codependix-cli"]
+  codependix_core["codependix-core"]
   codependix_examples["codependix-examples"]
-  codependix_nestjs_modules["codependix-nestjs-modules"]
   codependix_output["codependix-output"]
   codometer_cli["codometer-cli"]
-  codometer_languages["codometer-languages"]
-  codometer_measurement["codometer-measurement"]
+  codometer_core["codometer-core"]
   codometer_output["codometer-output"]
   coinagerie_cli["coinagerie-cli"]
   compliance["compliance"]
@@ -29,7 +28,8 @@ graph LR
   conformetry_cli["conformetry-cli"]
   conformetry_nx["conformetry-nx"]
   deployment["deployment"]
-  documentation["documentation"]
+  enumerrans_api["enumerrans-api"]
+  enumerrans_cli["enumerrans-cli"]
   inference["inference"]
   installation["installation"]
   integration["integration"]
@@ -40,29 +40,30 @@ graph LR
   meanderaw_cli["meanderaw-cli"]
   observability["observability"]
   persistence["persistence"]
+  sempientor_cli["sempientor-cli"]
   testing["testing"]
   affirmancy_cli --> observability
   affirmancy_core --> observability
   caelundas_api --> observability
   caelundas_cli --> observability
   callidescope_cli --> observability
+  callidescope_core --> observability
   callidescope_nx --> observability
   callidescope_output --> observability
-  callidescope_trace --> observability
   codependix_cli --> observability
+  codependix_core --> observability
   codependix_examples --> observability
-  codependix_nestjs_modules --> observability
   codependix_output --> observability
   codometer_cli --> observability
-  codometer_languages --> observability
-  codometer_measurement --> observability
+  codometer_core --> observability
   codometer_output --> observability
   coinagerie_cli --> observability
   compliance --> observability
   conformetry_cli --> observability
   conformetry_nx --> observability
   deployment --> observability
-  documentation --> observability
+  enumerrans_api --> observability
+  enumerrans_cli --> observability
   inference --> observability
   installation --> observability
   integration --> observability
@@ -73,6 +74,7 @@ graph LR
   meanderaw_cli --> observability
   observability --> configuration
   persistence --> observability
+  sempientor_cli --> observability
   testing --> observability
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class observability subject
@@ -106,7 +108,6 @@ graph LR
   file_src_lib_no_enum_eslint_rule_unit_test_ts["src/lib/no-enum.eslint-rule.unit.test.ts"]
   file_src_modules_logger_logger_constants_ts["src/modules/logger/logger.constants.ts"]
   file_src_modules_logger_logger_module_ts["src/modules/logger/logger.module.ts"]
-  file_src_modules_logger_logger_module_unit_test_ts["src/modules/logger/logger.module.unit.test.ts"]
   file_src_modules_logger_logger_service_ts["src/modules/logger/logger.service.ts"]
   file_src_modules_logger_logger_service_unit_test_ts["src/modules/logger/logger.service.unit.test.ts"]
   file_src_modules_logger_logger_types_ts["src/modules/logger/logger.types.ts"]
@@ -118,8 +119,6 @@ graph LR
   file_src_lib_conventional_log_message_eslint_rule_unit_test_ts --> file_src_lib_conventional_log_message_eslint_rule_ts
   file_src_lib_no_enum_eslint_rule_unit_test_ts --> file_src_lib_no_enum_eslint_rule_ts
   file_src_modules_logger_logger_module_ts --> file_src_modules_logger_logger_service_ts
-  file_src_modules_logger_logger_module_unit_test_ts --> file_src_modules_logger_logger_module_ts
-  file_src_modules_logger_logger_module_unit_test_ts --> file_src_modules_logger_logger_service_ts
   file_src_modules_logger_logger_service_ts --> file_src_modules_logger_logger_constants_ts
   file_src_modules_logger_logger_service_ts --> file_src_modules_logger_logger_types_ts
   file_src_modules_logger_logger_service_unit_test_ts --> file_src_modules_logger_logger_service_ts

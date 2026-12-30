@@ -1,8 +1,10 @@
-import { ApolloDriver, type ApolloDriverConfig } from "@nestjs/apollo";
 import { GraphQLModule } from "@nestjs/graphql";
 import { z } from "zod";
 
-import { CorsService } from "@codebase/interface";
+import {
+  ApiBootstrapService,
+  GRAPHQL_SERVER_OPTIONS,
+} from "@codebase/interface";
 import {
   MEANDERAW_DATABASE_ENTITIES,
   MEANDERAW_DATABASE_MIGRATIONS,
@@ -20,6 +22,7 @@ import {
 } from "../src/meanderaw-api.constants";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+import type { ApolloDriverConfig } from "@nestjs/apollo";
 import type { INestApplication, Type } from "@nestjs/common";
 import type { Server } from "node:http";
 
@@ -69,9 +72,7 @@ export async function startMeanderawApplication(
     entities: [...MEANDERAW_DATABASE_ENTITIES],
     imports: [
       GraphQLModule.forRoot<ApolloDriverConfig>({
-        autoSchemaFile: true,
-        driver: ApolloDriver,
-        playground: false,
+        ...GRAPHQL_SERVER_OPTIONS,
         validationRules: [singleScanRule],
       }),
       ...modules,
@@ -86,7 +87,7 @@ export async function startMeanderawApplication(
       database.module.createNestApplication<INestApplication<Server>>();
 
     if (origins !== undefined) {
-      application.enableCors(new CorsService().getOptions(origins));
+      application.enableCors(new ApiBootstrapService().getCorsOptions(origins));
     }
 
     await application.listen(0, "127.0.0.1");

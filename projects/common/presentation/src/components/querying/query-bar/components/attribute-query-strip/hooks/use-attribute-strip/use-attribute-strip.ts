@@ -2,8 +2,8 @@ import {
   RELEVANCE_DEFAULT,
   RELEVANCE_SORT,
 } from "../../../../query-bar.constants";
-import { hasScoredRule, listSortLevels } from "../../../../query-bar.utilities";
-import { expandLevels } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
+import { hasScoredRule, listSortFacets } from "../../../../query-bar.utilities";
+import { expandFacets } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
 import type { UseQueryCatalogResult } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
 import type { UseQuerySlicesResult } from "../../../../../query-link/hooks/use-query-slices/use-query-slices.types";
@@ -14,7 +14,7 @@ import type {
 import type {
   QueryCatalog,
   QueryFilterRule,
-  QuerySortLevel,
+  QuerySortFacet,
   QueryState,
 } from "../../../../query-bar.types";
 import type {
@@ -54,29 +54,29 @@ export function useAttributeStrip(): UseAttributeStripResult {
 
 // 🔏 Private Functions
 
-/** The levels chosen beside a default that stands, or none once it is replaced. */
+/** The facets chosen beside a default that stands, or none once it is replaced. */
 function toChosenBeside(
-  levels: readonly QuerySortLevel[],
-  { field, order }: QuerySortLevel,
+  facets: readonly QuerySortFacet[],
+  { field, order }: QuerySortFacet,
   sets: readonly (readonly string[])[],
-): QuerySortLevel[] | undefined {
-  const chosen: QuerySortLevel[] = [];
+): QuerySortFacet[] | undefined {
+  const chosen: QuerySortFacet[] = [];
   let exclusive: readonly string[] | undefined;
 
   // A loop rather than a callback keeps the call stacks shallow.
   for (const set of sets) if (set.includes(field)) exclusive ??= set;
 
-  for (const [index, level] of levels.entries()) {
-    if (level.field === field && level.order === order) {
+  for (const [index, facet] of facets.entries()) {
+    if (facet.field === field && facet.order === order) {
       // Written last it still stands; ahead of others it was chosen.
-      if (index === levels.length - 1) continue;
+      if (index === facets.length - 1) continue;
 
       return undefined;
     }
 
-    if (!exclusive || exclusive.includes(level.field)) return undefined;
+    if (!exclusive || exclusive.includes(facet.field)) return undefined;
 
-    chosen.push(level);
+    chosen.push(facet);
   }
 
   return chosen;
@@ -84,7 +84,7 @@ function toChosenBeside(
 
 /**
  * Collapse all and Expand all, which only a grouping's headings take. Results
- * nest a root's attributes, so a level's place counts them.
+ * nest a root's attributes, so a facet's place counts them.
  */
 function toCollapseHandlers(
   {
@@ -103,9 +103,9 @@ function toCollapseHandlers(
   const toHandler =
     <Result>(handle: (level: number) => Result) =>
     (at: number): Result => {
-      const before = query.grouping?.levels.slice(0, at) ?? [];
+      const before = query.grouping?.facets.slice(0, at) ?? [];
 
-      return handle(expandLevels(attributes, before).length);
+      return handle(expandFacets(attributes, before).length);
     };
   const { canCollapse, canExpand, onCollapseAll, onExpandAll } = handlers;
 
@@ -117,7 +117,7 @@ function toCollapseHandlers(
   };
 }
 
-/** What is drawn of a query: the standing default sort among its levels. */
+/** What is drawn of a query: the standing default sort among its facets. */
 function toDrawing(
   catalog: QueryCatalog,
   value: QueryState,
@@ -128,22 +128,22 @@ function toDrawing(
     catalog.isRanked !== false &&
     canScore(catalog.attributes) &&
     hasScoredRule(value);
-  const written = value.sorting?.levels ?? [];
-  const levels = listSortLevels(written, isScored);
+  const written = value.sorting?.facets ?? [];
+  const facets = listSortFacets(written, isScored);
   // Relevance orders by default while scored, whatever set holds what.
   const fallback = isScored ? RELEVANCE_DEFAULT : defaultSort;
   const chosen =
     fallback &&
-    toChosenBeside(levels, fallback, isScored ? [] : exclusiveSorts);
+    toChosenBeside(facets, fallback, isScored ? [] : exclusiveSorts);
   const standing = chosen && fallback;
-  const drawn = standing ? [...chosen, standing] : levels;
+  const drawn = standing ? [...chosen, standing] : facets;
   const isAsWritten = !standing && drawn.length === written.length;
-  const sorted = isAsWritten ? value : { ...value, sorting: { levels: drawn } };
+  const sorted = isAsWritten ? value : { ...value, sorting: { facets: drawn } };
   const standard = catalog.defaultGroup ?? [];
   const grouped =
     value.grouping === undefined && standard.length > 0 ? standard : undefined;
-  const query = grouped ? { ...sorted, grouping: { levels: grouped } } : sorted;
-  const chosenSorts = chosen ?? levels;
+  const query = grouped ? { ...sorted, grouping: { facets: grouped } } : sorted;
+  const chosenSorts = chosen ?? facets;
 
   return { catalog, chosen: chosenSorts, grouped, isScored, query, standing };
 }
@@ -179,8 +179,8 @@ function toFacetOrder(
     strip === "filter"
       ? (filtering?.rules ?? [])
       : strip === "sort"
-        ? (sorting?.levels ?? [])
-        : (grouping?.levels ?? []);
+        ? (sorting?.facets ?? [])
+        : (grouping?.facets ?? []);
   const groups = new Map<number | string, number[]>();
 
   for (const [at, item] of items.entries()) {
@@ -215,9 +215,9 @@ function toFacets({
 
   for (const [position, at] of places.entries()) {
     const rule = strip === "filter" ? rules[at] : undefined;
-    const level = strip === "sort" ? query.sorting?.levels[at] : undefined;
+    const facet = strip === "sort" ? query.sorting?.facets[at] : undefined;
     const field =
-      rule?.field ?? level?.field ?? query.grouping?.levels[at] ?? "";
+      rule?.field ?? facet?.field ?? query.grouping?.facets[at] ?? "";
     const { name = field } = names[at] ?? {};
     const previous = rules[places[position - 1] ?? -1];
     const isJoined =
@@ -228,7 +228,7 @@ function toFacets({
       { ...context, query, source, strip },
     );
 
-    // A group level may be a step of its attribute.
+    // A group facet may be a step of its attribute.
     const slug =
       strip === "group" ? (source.index.steps.get(field) ?? field) : field;
     const attribute = source.index.attributes.get(slug);
@@ -239,7 +239,7 @@ function toFacets({
       join: rule === undefined || isFirst ? undefined : isJoined ? "or" : "and",
       key: field,
       label: name,
-      order: level?.order,
+      order: facet?.order,
       segments,
     });
   }
@@ -247,26 +247,42 @@ function toFacets({
   return facets;
 }
 
-/** A change's sort levels, less the standing default; a new ranking's, best first. */
-function toNextLevels(
+/** A change's sort facets, less the standing default; a new ranking's, best first. */
+function toNextFacets(
   { sorting }: QueryState,
   { query, standing }: Pick<QueryDrawing, "query" | "standing">,
-): QuerySortLevel[] {
+): QuerySortFacet[] {
   const drawn = new Set<string>();
 
-  for (const { field } of query.sorting?.levels ?? []) drawn.add(field);
+  for (const { field } of query.sorting?.facets ?? []) drawn.add(field);
 
-  const own: QuerySortLevel[] = [];
+  const own: QuerySortFacet[] = [];
 
-  for (const level of sorting?.levels ?? []) {
-    const { field, order } = level;
+  for (const facet of sorting?.facets ?? []) {
+    const { field, order } = facet;
 
     if (field === standing?.field && order === standing.order) continue;
 
     // Relevance, newly picked, reads best first.
     const isNewRanking = field === RELEVANCE_SORT && !drawn.has(field);
 
-    own.push(isNewRanking ? RELEVANCE_DEFAULT : level);
+    own.push(isNewRanking ? RELEVANCE_DEFAULT : facet);
+  }
+
+  return own;
+}
+
+/** A query's sort facets, less the standing default as it stands. */
+function toOwnFacets(
+  { sorting }: QueryState,
+  standing: QuerySortFacet | undefined,
+): QuerySortFacet[] {
+  const own: QuerySortFacet[] = [];
+
+  for (const facet of sorting?.facets ?? []) {
+    const { field, order } = facet;
+
+    if (field !== standing?.field || order !== standing.order) own.push(facet);
   }
 
   return own;
@@ -283,32 +299,16 @@ function toOwnGrouping(
   const added: string[] = [];
 
   // A loop rather than a filter callback keeps the call stacks shallow.
-  for (const level of grouping?.levels ?? []) {
-    if (!standard.includes(level)) added.push(level);
+  for (const facet of grouping?.facets ?? []) {
+    if (!standard.includes(facet)) added.push(facet);
   }
 
-  if (added.length > 0) return { levels: added };
+  if (added.length > 0) return { facets: added };
 
   const isStandard =
-    JSON.stringify(grouping?.levels) === JSON.stringify(standard);
+    JSON.stringify(grouping?.facets) === JSON.stringify(standard);
 
   return isStandard ? undefined : grouping;
-}
-
-/** A query's sort levels, less the standing default as it stands. */
-function toOwnLevels(
-  { sorting }: QueryState,
-  standing: QuerySortLevel | undefined,
-): QuerySortLevel[] {
-  const own: QuerySortLevel[] = [];
-
-  for (const level of sorting?.levels ?? []) {
-    const { field, order } = level;
-
-    if (field !== standing?.field || order !== standing.order) own.push(level);
-  }
-
-  return own;
 }
 
 /** A facet's operator, and a filter's values, each of which opens its own. */
@@ -395,17 +395,17 @@ function toWritten(
 
   if (next.sorting === query.sorting) return written;
 
-  const own = toNextLevels(next, { query, standing });
+  const own = toNextFacets(next, { query, standing });
   // Less a default that stands there anyway.
   const fallback = isScored ? RELEVANCE_DEFAULT : catalog.defaultSort;
   const sets = isScored ? [] : (catalog.exclusiveSorts ?? []);
   const chosen = (fallback && toChosenBeside(own, fallback, sets)) ?? own;
 
-  if (JSON.stringify(chosen) === JSON.stringify(toOwnLevels(value, standing))) {
+  if (JSON.stringify(chosen) === JSON.stringify(toOwnFacets(value, standing))) {
     return written;
   }
 
-  const sorting = chosen.length === 0 ? undefined : { levels: chosen };
+  const sorting = chosen.length === 0 ? undefined : { facets: chosen };
 
   return setSlice(written, "sorting", sorting);
 }
