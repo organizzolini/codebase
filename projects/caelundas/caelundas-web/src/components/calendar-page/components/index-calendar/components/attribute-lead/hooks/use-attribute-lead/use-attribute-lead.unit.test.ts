@@ -77,6 +77,11 @@ describe(useAttributeLead, () => {
     },
   );
 
+  it("leads the Earth among the bodies by its globe, not the element's symbol", () => {
+    expect(leadOf("earth", "Body / Earth")).toMatchObject({ value: "🌍" });
+    expect(leadOf("earth", "Element / Earth")).toMatchObject({ value: "🜃" });
+  });
+
   it("names no lucide icon for two attributes", () => {
     const icons = Object.values(ICON_BY_ATTRIBUTE_NAME);
 
