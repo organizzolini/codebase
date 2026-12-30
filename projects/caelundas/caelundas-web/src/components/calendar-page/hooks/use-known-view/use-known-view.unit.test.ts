@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 
 import { findFixtureFacets } from "../../../../../testing/calendar/calendar-facets";
 import { dateRule } from "../../../../../testing/event-filters";
-import { createSearchWrapper } from "../../../../../testing/render-with-search";
+import {
+  createSearchWrapper,
+  watchScroll,
+} from "../../../../../testing/render-with-search";
 import { VIEWS } from "../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
 
 import { useKnownView } from "./use-known-view";
@@ -29,8 +32,11 @@ describe(useKnownView, () => {
         rules: [dateRule("2026-03-01"), ...(SIGNS.filtering?.rules ?? [])],
       },
     };
-    const { getHistoryLength, getSearch, wrapper } =
-      await createSearchWrapper(search);
+    const scrollTo = watchScroll();
+    const { getHistoryLength, getSearch, wrapper } = await createSearchWrapper(
+      search,
+      { hasScroll: true },
+    );
     const facets = await findFixtureFacets();
     const known = facets.filter(({ id }) => id === "body");
     const before = getHistoryLength();
@@ -45,5 +51,6 @@ describe(useKnownView, () => {
       dateRule("2026-03-01"),
     ]);
     expect(getHistoryLength()).toBe(before);
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 });

@@ -524,7 +524,8 @@ describe("index", () => {
     fireEvent.keyDown(document.activeElement ?? document.body, {
       key: "Escape",
     });
-    fireEvent.contextMenu(await findPillTrigger());
+    const unsortedPill = await findPillTrigger();
+    fireEvent.contextMenu(unsortedPill);
     fireEvent.click(await screen.findByRole("menuitem", { name: "Sort by" }));
     fireEvent.click(
       await screen.findByRole("menuitemcheckbox", { name: /^Duration/u }),
@@ -537,7 +538,9 @@ describe("index", () => {
       ]);
     });
     // The sorted groups replace the pills once read, which would close the menu.
-    await readServedApi().settle();
+    await waitFor(() => {
+      expect(unsortedPill.isConnected).toBe(false);
+    }, BUILDER_WAIT);
 
     fireEvent.contextMenu(await findPillTrigger());
     fireEvent.click(await screen.findByRole("menuitem", { name: "Group by" }));

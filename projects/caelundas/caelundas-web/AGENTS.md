@@ -292,7 +292,9 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   the symbols facet, the layout's locked levels, the strips a layout has no use for
   (`useHiddenStrips`) and `SkyfieldStrips`. What a strip lacks is added there, not here.
 - **History.** Through the bar, a new layout, view, selection, filter, grouping, sort, page or range of
-  days is a history entry, and `display` is written in place. The View menu's links are built as it opens
+  days is a history entry, and `display` is written in place. A change that leaves the reader on the same
+  events (`open`, `display`, the columns, the sky's keys) also passes `resetScroll: false`, as the router
+  otherwise scrolls the page to its top. The View menu's links are built as it opens
   (`toHref`), so the bar never subscribes to the sky's keys.
 - **The Display strip** `display` names what is ticked
   (`colors`, `compare`, `emojis`, `icons`), absent for colors alone and `[]` for none. Each layout offers its own

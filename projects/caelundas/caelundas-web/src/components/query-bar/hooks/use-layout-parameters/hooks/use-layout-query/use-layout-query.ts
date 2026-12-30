@@ -62,6 +62,7 @@ export function useLayoutQuery(): UseLayoutQueryResult {
 
     void navigate({
       replace,
+      resetScroll: !replace,
       search: (previous) => ({
         ...(scale === undefined || day !== undefined
           ? toDaysSearch(
