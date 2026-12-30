@@ -2,8 +2,10 @@ import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 
 import {
-  QuerySqlFilterService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -31,8 +33,10 @@ const PROVIDERS = [
   EventFilterMapService,
   EventFilterTimeKeysService,
   EventFilterValuesService,
-  QuerySqlFilterService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
 ];
 
 const TEXT = {

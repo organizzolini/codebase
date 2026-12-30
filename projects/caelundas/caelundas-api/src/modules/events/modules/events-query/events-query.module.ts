@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { QuerySqlLevelModule } from "@codebase/persistence";
+import { QuerySqlGroupingModule } from "@codebase/persistence";
 
 import { FilteringModule } from "../../../filtering/filtering.module";
 import { MeasuresModule } from "../../../metrics/modules/measures/measures.module";
@@ -27,7 +27,7 @@ import { GroupOrderModule } from "./modules/group-order/group-order.module";
     GroupOrderModule,
     MeasuresModule,
     MeasureSqlModule,
-    QuerySqlLevelModule,
+    QuerySqlGroupingModule,
     SortingModule,
   ],
   providers: [EventsQueryService],

@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { QuerySqlFilterModule } from "@codebase/persistence";
+import { QuerySqlFilteringModule } from "@codebase/persistence";
 
 import { EventFilterTimeKeysModule } from "../event-filter-time-keys/event-filter-time-keys.module";
 import { EventFilterValuesModule } from "../event-filter-values/event-filter-values.module";
@@ -16,7 +16,7 @@ import { EventFilterMapService } from "./event-filter-map.service";
   imports: [
     EventFilterTimeKeysModule,
     EventFilterValuesModule,
-    QuerySqlFilterModule,
+    QuerySqlFilteringModule,
   ],
   providers: [EventFilterMapService],
 })
