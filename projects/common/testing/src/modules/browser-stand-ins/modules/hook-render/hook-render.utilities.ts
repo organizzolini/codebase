@@ -6,7 +6,7 @@ import type { RenderHookOptions } from "@testing-library/react";
 
 /**
  * The members of a hook's result that a rerender with the same inputs
- * replaces. A hook that keeps its result stable gives none.
+ * replaces or drops. A hook that keeps its result stable gives none.
  */
 export function readChangedMembers(
   useHook: () => object,
@@ -17,8 +17,10 @@ export function readChangedMembers(
 
   rerender();
 
-  return Object.keys(result.current).filter(
-    (name) => Reflect.get(result.current, name) !== first.get(name),
+  const next = new Map<string, unknown>(Object.entries(result.current));
+
+  return [...new Set([...first.keys(), ...next.keys()])].filter(
+    (name) => next.get(name) !== first.get(name),
   );
 }
 
