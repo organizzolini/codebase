@@ -210,6 +210,9 @@ export async function startQuerySqlFixture(): Promise<QuerySqlFixture> {
     }),
   );
   await dataSource.initialize();
+  const analyticalIngestService = new AnalyticalIngestService(
+    new LoggerService(),
+  );
 
   return {
     select: async <Row extends object>(
@@ -217,12 +220,9 @@ export async function startQuerySqlFixture(): Promise<QuerySqlFixture> {
       sort: readonly [...string[], string],
       parameters: readonly unknown[],
     ): Promise<Row[]> =>
-      new AnalyticalIngestService(new LoggerService()).query<Row>(
-        dataSource,
-        { sort, sql },
-        parameters,
-      ),
+      analyticalIngestService.query<Row>(dataSource, { sort, sql }, parameters),
     stop: async (): Promise<void> => {
+      await analyticalIngestService.onApplicationShutdown();
       await dataSource.destroy();
       await container.stop();
     },
