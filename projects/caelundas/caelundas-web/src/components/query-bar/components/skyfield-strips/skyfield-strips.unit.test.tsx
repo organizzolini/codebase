@@ -156,6 +156,29 @@ describe(SkyfieldStrips, () => {
     }
   });
 
+  it("leaves a sheet beside the sky its own Escapes, and clears on the page's", async () => {
+    const { getSearch } = await renderStrips({ "skyfield.focus": "body:mars" });
+    const sheet = document.createElement("div");
+    const popup = document.createElement("div");
+
+    sheet.dataset["modal"] = "false";
+    popup.setAttribute("role", "dialog");
+    sheet.append(popup);
+    document.body.append(sheet);
+    pressEscape(popup);
+    await act(async () => {});
+
+    expect(getSearch()["skyfield.focus"]).toBe("body:mars");
+
+    pressEscape();
+
+    await waitFor(() => {
+      expect(getSearch()["skyfield.focus"]).toBeUndefined();
+    });
+
+    sheet.remove();
+  });
+
   it("keeps the keyboard in the strip when Escape clears the focus from ×", async () => {
     const { getSearch } = await renderStrips({ "skyfield.focus": "body:mars" });
     const clearButton = focusStrip().getByRole("button", {

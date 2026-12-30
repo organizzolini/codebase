@@ -1,3 +1,19 @@
+## 0.0.110 (2026-12-30)
+
+### 🚀 Features
+
+- **presentation,caelundas:** ✨ show every query strip on a phone and rebuild its skyfield controls ([#4368](https://github.com/organizzolini/codebase/pull/4368), [#4334](https://github.com/organizzolini/codebase/issues/4334))
+- **presentation,caelundas:** ✨ let any site send reads that start together as one request ([#4331](https://github.com/organizzolini/codebase/pull/4331), [#4327](https://github.com/organizzolini/codebase/issues/4327))
+- **persistence,caelundas,meanderaw:** ✨ answer up to 256 filter rules in one read ([#4325](https://github.com/organizzolini/codebase/pull/4325), [#4315](https://github.com/organizzolini/codebase/issues/4315))
+
+### 🩹 Fixes
+
+- **presentation,caelundas:** 🐛 let the phone sheet alone scroll its menus ([#4375](https://github.com/organizzolini/codebase/pull/4375), [#4371](https://github.com/organizzolini/codebase/issues/4371))
+
+### 🔥 Performance
+
+- **caelundas:** ⚡️ read open groups after the page loads, in shared requests ([#4308](https://github.com/organizzolini/codebase/pull/4308), [#4296](https://github.com/organizzolini/codebase/issues/4296))
+
 ## 0.0.109 (2026-12-30)
 
 ### 🩹 Fixes

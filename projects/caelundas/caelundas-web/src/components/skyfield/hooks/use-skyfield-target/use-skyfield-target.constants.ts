@@ -56,7 +56,7 @@ export const SKYFIELD_DIVISIONS: readonly {
 
 /** Menus and dialogs that are open, which take Escape and clicks first. */
 export const OPEN_OVERLAY_SELECTOR =
-  ':is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]):not([data-closed])';
+  ':is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]):not([data-closed], [data-modal="false"] *)';
 
 /** Vertical fields of view by kind; other kinds are fitted. */
 export const SKYFIELD_TARGET_FIELDS_OF_VIEW: Readonly<
