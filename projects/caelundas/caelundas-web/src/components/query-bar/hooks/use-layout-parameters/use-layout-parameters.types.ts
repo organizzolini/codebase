@@ -1,4 +1,3 @@
-import type { AllDayMode } from "../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "../../../layouts/components/layout-calendar/layout-calendar.types";
 import type { DISPLAY_SLUGS } from "../../query-string.constants";
 import type { QueryParameters } from "./hooks/use-layout-query/calendar-search.types";
@@ -28,7 +27,6 @@ export interface LayoutParameters {
  * What the layout controls write to the link.
  */
 export interface UseLayoutParametersResult {
-  handleAllDayModeChange: (mode: AllDayMode) => void;
   handleDateChange: (date: Date) => void;
   handleDayOpen: DayOpener;
   handleLayoutChange: (layout: LayoutName) => void;

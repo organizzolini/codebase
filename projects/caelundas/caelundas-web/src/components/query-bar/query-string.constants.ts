@@ -29,34 +29,24 @@ export const DISPLAY_SLUGS = [
   "colors",
   "compare",
   "emojis",
-  "all-day-contracted",
-  "all-day-expanded",
+  "icons",
   "compact",
 ] as const;
-
-/** The all-day names, of which a link holds one at most. */
-export const ALL_DAY_SLUGS: ReadonlySet<string> = new Set<DisplaySlug>([
-  "all-day-contracted",
-  "all-day-expanded",
-]);
 
 /** The displays the month, week and day offer. */
 const CALENDAR_DISPLAYS: readonly DisplaySlug[] = [
   "emojis",
   "colors",
-  "all-day-contracted",
-  "all-day-expanded",
+  "icons",
   "compact",
 ];
 
-/** The link's `display`: each name once, and one all-day state at most. */
+/** The link's `display`: each name once. */
 export const displaySchema = z
   .array(z.enum(DISPLAY_SLUGS))
   .refine(
-    (slugs) =>
-      new Set(slugs).size === slugs.length &&
-      slugs.filter((slug) => ALL_DAY_SLUGS.has(slug)).length <= 1,
-    "Each display once, and one all-day state at most.",
+    (slugs) => new Set(slugs).size === slugs.length,
+    "Each display once.",
   );
 
 /** The displays each layout offers. */
@@ -98,15 +88,9 @@ export const DISPLAY_OPTIONS = [
   },
   {
     icon: "shapes",
-    name: "All-day icons",
-    note: "Shrink the all-day rows to one row of icons.",
-    slug: "all-day-contracted",
-  },
-  {
-    icon: "rectangle-horizontal",
-    name: "All-day cards",
-    note: "Open every event of the all-day rows as a card.",
-    slug: "all-day-expanded",
+    name: "Icons",
+    note: "Show closed cards as icons instead of names.",
+    slug: "icons",
   },
 ] as const;
 

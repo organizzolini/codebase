@@ -90,16 +90,14 @@ describe(CalendarMonthGrid, () => {
     }
   });
 
-  it("steps one date alone, and sets every date and bar from any menu", () => {
+  it("opens one date alone from its button", () => {
     render(
       <CalendarGroupsHarness
         grouping={GROUPING}
         groups={[
           createLoadedGroup("Aspect", {
             days: { "2026-03-03": 1, "2026-03-05": 1 },
-            spanCounts: SPAN_COUNTS.map((count, index) =>
-              index === 2 ? count : 0,
-            ),
+            spanCounts: SPAN_COUNTS.map(() => 0),
           }),
         ]}
         spans={SPANS}
@@ -111,31 +109,13 @@ describe(CalendarMonthGrid, () => {
         />
       </CalendarGroupsHarness>,
     );
+    fireEvent.click(screen.getByRole("button", { name: /^Tue 3, /u }));
 
-    const readIcons = (): (string | undefined)[] =>
+    expect(
       screen
-        .getAllByTestId("calendar-month-cell")
-        .filter((cell) =>
-          cell.querySelector("[data-testid=calendar-all-day-icons]"),
-        )
-        .map((cell) => cell.dataset["day"]);
-    const date = /^Tue 3, March 2026: /u;
-
-    fireEvent.click(screen.getByRole("button", { name: date }));
-    fireEvent.click(screen.getByRole("button", { name: date }));
-
-    expect(readIcons()).toStrictEqual(["2026-03-03"]);
-    expect(
-      screen.getByRole("button", { name: /^Week 11: Name/u }),
-    ).toBeDefined();
-
-    fireEvent.contextMenu(screen.getByRole("button", { name: date }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Icon" }));
-
-    expect(readIcons()).toHaveLength(35);
-    expect(
-      screen.getByRole("button", { name: /^Week 11: Icon/u }),
-    ).toBeDefined();
+        .getAllByRole("button", { name: "Aspect, 1 events" })
+        .map((pill) => pill.getAttribute("aria-expanded")),
+    ).toStrictEqual(["true", "false"]);
   });
 
   it("opens the month's first day from its bar, and a week's from its own", () => {
@@ -155,7 +135,7 @@ describe(CalendarMonthGrid, () => {
       </CalendarGroupsHarness>,
     );
 
-    for (const name of [/^April: /u, /^Week 14: /u, /^Week 15: /u]) {
+    for (const name of [/^April\. /u, /^Week 14\. /u, /^Week 15\. /u]) {
       fireEvent.contextMenu(screen.getByRole("button", { name }));
       fireEvent.click(screen.getByRole("menuitem", { name: "Open week" }));
     }
@@ -183,15 +163,12 @@ describe(CalendarMonthGrid, () => {
         <CalendarMonthGrid
           anchor={MARCH}
           groupColors={undefined}
-          mode="expanded"
           timeZone="UTC"
         />
       </CalendarGroupsHarness>,
     );
 
-    expect(screen.getByTestId("calendar-all-month-bar").dataset["mode"]).toBe(
-      "expanded",
-    );
+    expect(screen.getByTestId("calendar-all-month-bar")).toBeDefined();
     expect(screen.getAllByTestId("calendar-all-week-bar")).toHaveLength(1);
 
     // Bars draw both events on the tenth, so its cell has no group; only the month's runs the whole week of the seventeenth.
@@ -225,49 +202,5 @@ describe(CalendarMonthGrid, () => {
         .getAllByTestId("layout-group-placeholder")
         .map((placeholder) => placeholder.children.length),
     ).toStrictEqual([3, 3, 3, 3, 3, 3]);
-  });
-
-  it("sets every bar from the menu, a group opened by hand closing with the rest", () => {
-    render(
-      <CalendarGroupsHarness
-        grouping={GROUPING}
-        groups={[
-          createLoadedGroup("Aspect", {
-            events: [],
-            spanCounts: SPAN_COUNTS,
-          }),
-        ]}
-        spans={SPANS}
-      >
-        <CalendarMonthGrid
-          anchor={MARCH}
-          groupColors={undefined}
-          timeZone="UTC"
-        />
-      </CalendarGroupsHarness>,
-    );
-
-    const read = (): (null | string)[] =>
-      screen
-        .getAllByRole("button", { name: "Aspect, 1 events" })
-        .map((pill) => pill.getAttribute("aria-expanded"));
-    const setAllTo = (name: string): void => {
-      fireEvent.contextMenu(screen.getByRole("button", { name: /^March: /u }));
-      fireEvent.click(screen.getByRole("menuitem", { name }));
-    };
-
-    fireEvent.click(
-      screen.getAllByRole("button", { name: "Aspect, 1 events" })[0] as Element,
-    );
-
-    expect(read()).toStrictEqual(["true", "false"]);
-
-    setAllTo("Name");
-
-    expect(read()).toStrictEqual(["false", "false"]);
-
-    setAllTo("Card");
-
-    expect(read()).toStrictEqual(["true", "true"]);
   });
 });

@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 
 import {
   CalendarGroupsHarness,
@@ -53,8 +53,7 @@ function createProperties(
     groupColors: undefined,
     kind: "month",
     label: "March",
-    mode: "contracted",
-    onModeChange: vi.fn<CalendarPeriodBandProperties["onModeChange"]>(),
+    opening: { current: "month", day: MONTH.first, onOpenDay: undefined },
     span: MONTH,
     timeZone: "UTC",
     ...overrides,
@@ -91,13 +90,12 @@ describe(CalendarPeriodBand, () => {
     );
   });
 
-  it("names its bar for its label and kind, and holds the state it is given", () => {
+  it("names its bar for its label and kind", () => {
     render(
       <Band
         {...createProperties({
           kind: "week",
           label: "Week 11",
-          mode: "grouped",
         })}
       />,
     );
@@ -105,7 +103,6 @@ describe(CalendarPeriodBand, () => {
     const bar = screen.getByTestId("calendar-all-week-bar");
 
     expect(bar.getAttribute("aria-label")).toBe("Week 11");
-    expect(bar.dataset["mode"]).toBe("grouped");
   });
 
   it("draws nothing when nothing runs through its span", () => {
@@ -155,18 +152,6 @@ describe(CalendarPeriodBand, () => {
     expect(screen.queryByTestId("calendar-all-month-bar")).toBeNull();
   });
 
-  it("draws the groups as icons when slim, and as open groups otherwise", () => {
-    const { rerender } = render(<Band {...createProperties()} />);
-
-    expect(screen.getByTestId("calendar-all-day-icons")).toBeDefined();
-    expect(screen.queryByTestId("calendar-open-groups")).toBeNull();
-
-    rerender(<Band {...createProperties({ mode: "expanded" })} />);
-
-    expect(screen.getByTestId("calendar-open-groups")).toBeDefined();
-    expect(screen.queryByTestId("calendar-all-day-icons")).toBeNull();
-  });
-
   it("opens a group in its bar alone, the same group closed in another", () => {
     render(
       <CalendarGroupsHarness
@@ -174,10 +159,8 @@ describe(CalendarPeriodBand, () => {
         groups={GROUPS}
         spans={[MONTH]}
       >
-        <CalendarPeriodBand {...createProperties({ mode: "grouped" })} />
-        <CalendarPeriodBand
-          {...createProperties({ kind: "week", mode: "grouped" })}
-        />
+        <CalendarPeriodBand {...createProperties()} />
+        <CalendarPeriodBand {...createProperties({ kind: "week" })} />
       </CalendarGroupsHarness>,
     );
 
@@ -192,8 +175,9 @@ describe(CalendarPeriodBand, () => {
     ).toStrictEqual(["true", "false"]);
   });
 
-  it("closes one group of a bar whose every group is open", () => {
-    render(<Band {...createProperties({ mode: "expanded" })} />);
+  it("opens every group from its button, each then closing on its own", () => {
+    render(<Band {...createProperties()} />);
+    fireEvent.click(screen.getByRole("button", { name: /^March\. /u }));
 
     const pill = screen.getByRole("button", { name: "Aspect, 2 events" });
 
@@ -206,18 +190,5 @@ describe(CalendarPeriodBand, () => {
         .getByRole("button", { name: "Aspect, 2 events" })
         .getAttribute("aria-expanded"),
     ).toBe("false");
-  });
-
-  it("asks for the next state when its button is clicked", () => {
-    const onModeChange = vi.fn<CalendarPeriodBandProperties["onModeChange"]>();
-
-    render(<Band {...createProperties({ onModeChange })} />);
-    fireEvent.click(
-      within(screen.getByTestId("calendar-all-day-control")).getByRole(
-        "button",
-      ),
-    );
-
-    expect(onModeChange).toHaveBeenCalledExactlyOnceWith("grouped");
   });
 });

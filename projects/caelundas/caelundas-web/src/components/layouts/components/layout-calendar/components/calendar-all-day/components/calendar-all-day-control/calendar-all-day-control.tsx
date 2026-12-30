@@ -1,33 +1,22 @@
+import { ChevronDown, ChevronRight } from "lucide-react";
+
 import {
   Button,
   ContextMenu,
   ContextMenuContent,
-  ContextMenuGroup,
-  ContextMenuItem,
-  ContextMenuLabel,
-  ContextMenuRadioGroup,
-  ContextMenuRadioItem,
-  ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@codebase/presentation";
 
 import { OpenLayoutOptions } from "../../../open-layout-options/open-layout-options";
-import {
-  ALL_DAY_LABELS,
-  ALL_DAY_MODE_ICONS,
-  ALL_DAY_MODES,
-  ALL_DAY_NAME,
-} from "../../calendar-all-day.constants";
-import { useAllDay } from "../../hooks/use-all-day/use-all-day";
+import { ALL_DAY_NAME } from "../../calendar-all-day.constants";
 
 import type { LayoutOpening } from "../../../../layout-calendar.types";
-import type { AllDayMode } from "../../calendar-all-day.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * A bar's or date's state, and where to ask for another.
+ * What a bar's or date's button opens, and its name.
  */
 export interface CalendarAllDayControlProperties {
   className?: string;
@@ -36,51 +25,49 @@ export interface CalendarAllDayControlProperties {
    */
   isCurrent?: boolean | undefined;
   /**
+   * Whether every group it heads is open; undefined with none to open.
+   */
+  isOpen: boolean | undefined;
+  /**
    * What the button says and its label names; "All day" when absent.
    */
   label?: string | undefined;
-  mode: AllDayMode;
   /**
    * Its full name in the tooltip; the label when absent.
    */
   name?: string | undefined;
-  onModeChange: (mode: AllDayMode) => void;
-  /**
-   * Sets every bar to a state; its items are in the menu only when given.
-   */
-  onSetAll?: ((mode: AllDayMode) => void) | undefined;
+  onToggle: () => void;
   /**
    * The day its menu opens in the other layouts.
    */
-  opening?: LayoutOpening | undefined;
+  opening: LayoutOpening;
 }
 
 // 🧩 Component
 
 /**
- * A bar's or date's button: a click steps to the next state, a right click lists all three and the other layouts.
+ * A bar's or date's button: a click opens or closes every group it heads, a right click lists the other layouts.
  */
 export function CalendarAllDayControl(
   properties: Readonly<CalendarAllDayControlProperties>,
 ): ReactNode {
   const {
     className,
-    isCurrent = false,
+    isCurrent,
+    isOpen,
     label = ALL_DAY_NAME,
-    mode,
     name = label,
-    onModeChange,
-    onSetAll,
+    onToggle,
     opening,
   } = properties;
 
   // 🪝 Hooks
-  const { getNextAllDayMode } = useAllDay();
 
   // 🏗 Setup
-  const next = getNextAllDayMode(mode);
-  const Icon = ALL_DAY_MODE_ICONS[mode];
-  const description = `${name}: ${ALL_DAY_LABELS[mode]}. Click for ${ALL_DAY_LABELS[next]}. Right-click to choose.`;
+  const Icon = isOpen === true ? ChevronDown : ChevronRight;
+  const action =
+    isOpen === undefined ? "" : `Click to ${isOpen ? "close" : "open"}. `;
+  const description = `${name}. ${action}Right-click for other layouts.`;
 
   // 💪 Handlers
 
@@ -94,22 +81,23 @@ export function CalendarAllDayControl(
       className={className}
       data-testid="calendar-all-day-control"
     >
-      <ContextMenu>
+      <ContextMenu disabled={opening.onOpenDay === undefined}>
         <ContextMenuTrigger render={<span className="block w-full" />}>
           <Button
+            aria-expanded={isOpen}
             aria-label={description}
-            className="h-auto min-h-6 w-full min-w-0 cursor-pointer justify-center gap-1.5 px-1.5 py-0.5 text-xs whitespace-normal"
-            onClick={() => {
-              onModeChange(next);
-            }}
+            className="h-auto min-h-6 w-full min-w-0 justify-center gap-1 px-1.5 py-0.5 text-xs whitespace-normal [&[aria-expanded]]:cursor-pointer"
+            onClick={onToggle}
             size="sm"
             title={description}
-            variant={isCurrent ? "default" : "outline"}
+            variant={isCurrent === true ? "default" : "outline"}
           >
-            <Icon
-              aria-hidden="true"
-              className="size-3 shrink-0"
-            />
+            {isOpen === undefined ? null : (
+              <Icon
+                aria-hidden="true"
+                className="size-3 shrink-0"
+              />
+            )}
             <span className="text-center">{label}</span>
           </Button>
         </ContextMenuTrigger>
@@ -117,61 +105,7 @@ export function CalendarAllDayControl(
           align="start"
           side="bottom"
         >
-          <ContextMenuRadioGroup
-            onValueChange={(value: unknown) => {
-              const picked = ALL_DAY_MODES.find(
-                (candidate) => candidate === value,
-              );
-
-              if (picked !== undefined) {
-                onModeChange(picked);
-              }
-            }}
-            value={mode}
-          >
-            {ALL_DAY_MODES.map((state) => {
-              const StateIcon = ALL_DAY_MODE_ICONS[state];
-
-              return (
-                <ContextMenuRadioItem
-                  key={state}
-                  value={state}
-                >
-                  <StateIcon aria-hidden="true" />
-                  {ALL_DAY_LABELS[state]}
-                </ContextMenuRadioItem>
-              );
-            })}
-          </ContextMenuRadioGroup>
-          {onSetAll === undefined ? null : (
-            <>
-              <ContextMenuSeparator />
-              <ContextMenuGroup>
-                <ContextMenuLabel>Set all to</ContextMenuLabel>
-                {ALL_DAY_MODES.map((state) => {
-                  const StateIcon = ALL_DAY_MODE_ICONS[state];
-
-                  return (
-                    <ContextMenuItem
-                      key={state}
-                      onClick={() => {
-                        onSetAll(state);
-                      }}
-                    >
-                      <StateIcon aria-hidden="true" />
-                      {ALL_DAY_LABELS[state]}
-                    </ContextMenuItem>
-                  );
-                })}
-              </ContextMenuGroup>
-            </>
-          )}
-          {opening?.onOpenDay === undefined ? null : (
-            <>
-              <ContextMenuSeparator />
-              <OpenLayoutOptions {...opening} />
-            </>
-          )}
+          <OpenLayoutOptions {...opening} />
         </ContextMenuContent>
       </ContextMenu>
     </div>

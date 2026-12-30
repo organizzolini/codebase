@@ -32,7 +32,6 @@ import type {
   LayoutName,
   TimelineScale,
 } from "../query-bar/hooks/use-layout-parameters/layout-names.types";
-import type { AllDayMode } from "./components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "./components/layout-calendar/layout-calendar.types";
 import type { LoadedMetrics } from "./components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type {
@@ -48,10 +47,6 @@ import type { ReactNode } from "react";
  * The events, opening day, and display zone.
  */
 export interface LayoutsProperties {
-  /**
-   * How much of the week and day's all-day row shows; the groups when absent.
-   */
-  allDayMode?: AllDayMode | undefined;
   anchor: Date;
   className?: string;
   /**
@@ -92,6 +87,10 @@ export interface LayoutsProperties {
    */
   grouping: LevelsGrouping;
   /**
+   * Whether the calendar shows closed cards as icons; as names when absent.
+   */
+  icons?: boolean;
+  /**
    * The last day the table and metric layouts show, as `YYYY-MM-DD`; the date's whole month when absent.
    */
   lastDay?: string | undefined;
@@ -103,10 +102,6 @@ export interface LayoutsProperties {
    * What the load read for the metric layout; none until it lands.
    */
   loadedMetrics: LoadedMetrics | null;
-  /**
-   * Called with the all-day row's new state.
-   */
-  onAllDayModeChange?: ((mode: AllDayMode) => void) | undefined;
   /**
    * Called with the table's new columns.
    */
@@ -253,14 +248,13 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         ) : (
           <LayoutCalendar
             {...listed}
-            allDayMode={properties.allDayMode}
             compact={compact}
             events={events}
             facets={facets}
             groupColors={groupColors}
             grouping={grouping}
+            icons={properties.icons}
             layout={layout}
-            onAllDayModeChange={properties.onAllDayModeChange}
             onOpenDay={properties.onDayOpen}
             tree={tree}
           />

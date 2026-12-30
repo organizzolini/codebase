@@ -26,7 +26,6 @@ describe(CalendarAllDayCell, () => {
         {...CELL}
         className="calendar-all-day-cell"
         groups={GROUPS}
-        mode="grouped"
       />,
     );
 
@@ -40,7 +39,6 @@ describe(CalendarAllDayCell, () => {
       <CalendarAllDayCell
         {...CELL}
         groups={null}
-        mode="contracted"
       />,
     );
 
@@ -49,26 +47,14 @@ describe(CalendarAllDayCell, () => {
     ).toHaveLength(3);
   });
 
-  it("draws icon pills when contracted, and named ones otherwise", () => {
-    const { rerender } = render(
+  it("draws its groups as pills once they are read", () => {
+    render(
       <CalendarAllDayCell
         {...CELL}
         groups={GROUPS}
-        mode="contracted"
       />,
     );
 
-    expect(screen.getByTestId("calendar-all-day-icons")).toBeDefined();
-
-    rerender(
-      <CalendarAllDayCell
-        {...CELL}
-        groups={GROUPS}
-        mode="grouped"
-      />,
-    );
-
-    expect(screen.queryByTestId("calendar-all-day-icons")).toBeNull();
     expect(screen.getByTestId("calendar-group-pill")).toBeDefined();
   });
 });

@@ -21,7 +21,6 @@ import {
   readSelectedMetrics,
 } from "../../../../query-string.utilities";
 import { PERIODS_BY_SLUG } from "../../../use-group-query/event-groups.constants";
-import { useDisplayLink } from "../../../use-layout-parameters/hooks/use-displaying/hooks/use-display-link/use-display-link";
 import {
   readDates,
   readRules,
@@ -34,17 +33,19 @@ import {
 import { listKnownViews } from "../../use-calendar-query.utilities";
 import { toLayoutAttributes } from "../use-calendar-catalog/calendar-attributes.utilities";
 
+import { useDisplayLink } from "./hooks/use-display-link/use-display-link";
+
 import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
 import type { UseCalendarDaysResult } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.types";
 import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { EventGroupField } from "../../../use-group-query/event-groups.types";
-import type { UseDisplayLinkResult } from "../../../use-layout-parameters/hooks/use-displaying/hooks/use-display-link/use-display-link.types";
 import type { CalendarSearch } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { UseDateRulesResult } from "../../../use-layout-parameters/hooks/use-layout/hooks/use-date-rules/use-date-rules.types";
 import type { LinkDays } from "../../../use-layout-parameters/hooks/use-layout/use-layout.types";
 import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
 import type { ViewLink } from "../use-calendar-catalog/use-calendar-catalog.types";
+import type { UseDisplayLinkResult } from "./hooks/use-display-link/use-display-link.types";
 import type { UseQueryLinkResult } from "./use-query-link.types";
 import type {
   QueryCatalogOption,

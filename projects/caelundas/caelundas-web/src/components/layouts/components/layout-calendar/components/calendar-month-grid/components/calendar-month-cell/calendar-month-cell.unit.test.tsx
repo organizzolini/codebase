@@ -11,7 +11,6 @@ import { CalendarMonthCell } from "./calendar-month-cell";
 
 import type { LoadedGroup } from "../../../../../../../calendar-frame/events-api.types";
 import type { DayOpener } from "../../../../layout-calendar.types";
-import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";
 
 const DAY = "2026-03-10";
@@ -39,8 +38,7 @@ function GroupsWrapper({
 function renderCell(
   properties: Partial<{ isOutside: boolean; isToday: boolean }> & {
     groups?: null | readonly LoadedGroup[];
-    mode?: AllDayMode;
-    onModeChange?: (mode: AllDayMode) => void;
+    icons?: boolean;
     onOpenDay?: DayOpener | undefined;
     open?: readonly string[];
   } = {},
@@ -48,6 +46,7 @@ function renderCell(
   render(
     <CalendarGroupsHarness
       groups={properties.groups === undefined ? GROUPS : properties.groups}
+      icons={properties.icons ?? false}
       open={properties.open ?? []}
     >
       <CalendarMonthCell
@@ -55,8 +54,6 @@ function renderCell(
         groupColors={undefined}
         isOutside={properties.isOutside ?? false}
         isToday={properties.isToday ?? false}
-        mode={properties.mode ?? "grouped"}
-        onModeChange={properties.onModeChange ?? (() => {})}
         onOpenDay={properties.onOpenDay}
         timeZone="UTC"
         week={WEEK}
@@ -74,8 +71,6 @@ describe(CalendarMonthCell, () => {
         groupColors={undefined}
         isOutside={false}
         isToday={false}
-        mode="grouped"
-        onModeChange={() => {}}
         timeZone="UTC"
         week={WEEK}
       />,
@@ -97,7 +92,7 @@ describe(CalendarMonthCell, () => {
     expect(
       screen.getAllByRole("button").map((button) => button.ariaLabel),
     ).toStrictEqual([
-      "Tue 10, March 2026: Name. Click for Card. Right-click to choose.",
+      "Tue 10, March 2026. Click to open. Right-click for other layouts.",
       "Aspect, 2 events",
       "Sign, 1 events",
     ]);
@@ -119,32 +114,15 @@ describe(CalendarMonthCell, () => {
     expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
   });
 
-  it("steps its state from the date alone, opening its groups with Card and closing them with Icon", () => {
-    const onModeChange = vi.fn<(mode: AllDayMode) => void>();
+  it("opens and closes every group from the date", () => {
+    renderCell();
+    fireEvent.click(screen.getByRole("button", { name: /^Tue 10/u }));
 
-    renderCell({ onModeChange });
-
-    fireEvent.click(screen.getByTestId("calendar-month-cell"));
-
-    expect(onModeChange).not.toHaveBeenCalled();
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(2);
 
     fireEvent.click(screen.getByRole("button", { name: /^Tue 10/u }));
 
-    expect(onModeChange).toHaveBeenCalledExactlyOnceWith("expanded");
-    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(2);
-
-    fireEvent.contextMenu(screen.getByRole("button", { name: /^Tue 10/u }));
-    fireEvent.click(screen.getByRole("menuitemradio", { name: "Icon" }));
-
-    expect(onModeChange).toHaveBeenLastCalledWith("contracted");
     expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
-  });
-
-  it("draws its groups as one row of icons in Icon", () => {
-    renderCell({ mode: "contracted" });
-
-    expect(screen.getByTestId("calendar-all-day-icons")).toBeDefined();
-    expect(screen.getAllByTestId("pill-count")).toHaveLength(2);
   });
 
   it("opens the day in another layout from the date's menu", () => {
@@ -193,5 +171,16 @@ describe(CalendarMonthCell, () => {
 
     expect(screen.getByText("Root10")).toBeDefined();
     expect(screen.getByText("Root11")).toBeDefined();
+  });
+
+  it("shows every group as an icon, which needs no cap", () => {
+    const many = Array.from({ length: 12 }, (_, index) =>
+      createLoadedGroup(`Root${String(index)}`, { days: { [DAY]: 1 } }),
+    );
+
+    renderCell({ groups: many, icons: true });
+
+    expect(screen.getAllByTestId("calendar-group-pill")).toHaveLength(12);
+    expect(screen.queryByText("Root0")).toBeNull();
   });
 });

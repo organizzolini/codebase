@@ -9,7 +9,6 @@ import {
 import { CalendarYearCell } from "./calendar-year-cell";
 
 import type { DayOpener } from "../../../../../../layout-calendar.types";
-import type { AllDayMode } from "../../../../../calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";
 
 const QUARTER = { first: "2026-01-01", last: "2026-03-31" };
@@ -38,8 +37,6 @@ function GroupsWrapper({
 function renderCell(
   properties: Partial<{
     isCurrent: boolean;
-    mode: AllDayMode;
-    onModeChange: (mode: AllDayMode) => void;
     onOpenDay: DayOpener;
   }> = {},
 ): void {
@@ -47,9 +44,7 @@ function renderCell(
     <CalendarYearCell
       groupColors={undefined}
       isCurrent={properties.isCurrent ?? false}
-      mode={properties.mode ?? "grouped"}
       month="2026-03"
-      onModeChange={properties.onModeChange ?? (() => {})}
       onOpenDay={properties.onOpenDay}
       quarter={QUARTER}
       timeZone="UTC"
@@ -65,9 +60,7 @@ describe(CalendarYearCell, () => {
         className="calendar-year-cell"
         groupColors={undefined}
         isCurrent={false}
-        mode="grouped"
         month="2026-03"
-        onModeChange={() => {}}
         quarter={QUARTER}
         timeZone="UTC"
       />,
@@ -90,28 +83,21 @@ describe(CalendarYearCell, () => {
     ).toStrictEqual(["Aspect, 2 events"]);
   });
 
-  it("steps its state from its name, and opens its first day from the menu", () => {
-    const onModeChange = vi.fn<(mode: AllDayMode) => void>();
+  it("opens its groups from its name, and opens its first day from the menu", () => {
     const onOpenDay = vi.fn<DayOpener>();
 
-    renderCell({ onModeChange, onOpenDay });
+    renderCell({ onOpenDay });
 
-    const name = screen.getByRole("button", { name: /^March 2026: Name/u });
+    const name = screen.getByRole("button", { name: /^March 2026\. /u });
 
     fireEvent.click(name);
 
-    expect(onModeChange).toHaveBeenCalledExactlyOnceWith("expanded");
+    expect(name.getAttribute("aria-expanded")).toBe("true");
 
     fireEvent.contextMenu(name);
     fireEvent.click(screen.getByRole("menuitem", { name: "Open month" }));
 
     expect(onOpenDay).toHaveBeenCalledExactlyOnceWith("month", "2026-03-01");
-  });
-
-  it("draws its groups as one row of icons in Icon", () => {
-    renderCell({ mode: "contracted" });
-
-    expect(screen.getByTestId("calendar-all-day-icons")).toBeDefined();
   });
 
   it("marks the month holding today", () => {

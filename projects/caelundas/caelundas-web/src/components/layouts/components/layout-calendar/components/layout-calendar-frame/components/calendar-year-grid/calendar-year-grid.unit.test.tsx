@@ -149,7 +149,7 @@ describe(CalendarYearGrid, () => {
     expect(screen.queryByLabelText("H2")).toBeNull();
   });
 
-  it("sets every bar and month from one bar's menu", async () => {
+  it("opens one bar alone from its button", () => {
     render(
       <CalendarYearGrid
         anchor={ANCHOR}
@@ -160,18 +160,12 @@ describe(CalendarYearGrid, () => {
         wrapper: GroupsWrapper,
       },
     );
-
-    fireEvent.contextMenu(screen.getByRole("button", { name: /^H1:/u }));
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Icon" }));
+    fireEvent.click(screen.getByRole("button", { name: /^H1\. /u }));
 
     expect(
-      ["year", "half", "quarter"].map(
-        (kind) =>
-          screen.getByTestId(`calendar-all-${kind}-bar`).dataset["mode"],
-      ),
-    ).toStrictEqual(["contracted", "contracted", "contracted"]);
-    expect(
-      screen.getAllByRole("button", { hidden: true, name: /2026: Icon\./u }),
-    ).toHaveLength(13);
+      screen
+        .getAllByTestId("calendar-group-pill")
+        .map((pill) => pill.getAttribute("aria-expanded")),
+    ).toStrictEqual(["false", "true", "false", "false"]);
   });
 });

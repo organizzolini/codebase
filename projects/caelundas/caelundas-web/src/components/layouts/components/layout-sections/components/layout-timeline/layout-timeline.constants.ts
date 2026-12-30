@@ -40,9 +40,15 @@ export const QUIET_LABELS = "[&_[data-slot=gantt-bar-label]]:hidden";
 export const DAY_VIEW_CLASS = "min-h-0 flex-1 border-t";
 
 /**
+ * Room in the Gantt's header for `TimelinePeriodRow`, a third 2rem row.
+ */
+export const PERIOD_ROW_CLASS =
+  "[&_[data-slot=gantt-timeline-header]]:flex [&_[data-slot=gantt-timeline-header]]:flex-col [&_[data-slot=gantt-tree-header]]:h-24 [&_[data-slot=gantt-timeline-pane]_[data-slot=scroll-area]>[data-orientation=vertical]]:top-[97px]!";
+
+/**
  * The timeline body's classes at a coarser scale, with no bar titles.
  */
-export const QUIET_VIEW_CLASS = `${DAY_VIEW_CLASS} ${QUIET_LABELS}`;
+export const QUIET_VIEW_CLASS = `${DAY_VIEW_CLASS} ${QUIET_LABELS} ${PERIOD_ROW_CLASS}`;
 
 // The column widths the clusters are sized by, handed to the Gantt rather
 // than left to its defaults, so the two always agree.

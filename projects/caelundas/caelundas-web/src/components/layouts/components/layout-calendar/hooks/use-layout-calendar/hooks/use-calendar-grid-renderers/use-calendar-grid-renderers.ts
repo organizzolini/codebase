@@ -5,7 +5,6 @@ import { EventCalendar } from "../../../../components/event-calendar/event-calen
 import { EventGroupCalendar } from "../../../../components/event-group-calendar/event-group-calendar";
 import { useWeekEdges } from "../use-week-edges/use-week-edges";
 
-import { useDayHeadings } from "./hooks/use-day-headings/use-day-headings";
 import { useGridSections } from "./hooks/use-grid-sections/use-grid-sections";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
@@ -24,14 +23,11 @@ export function useCalendarGridRenderers(
   properties: Readonly<UseCalendarGridRenderersProperties>,
 ): UseCalendarGridRenderersResult {
   const {
-    allDayMode,
     clustered,
     events,
     fields,
     groupColors,
     grouping,
-    layout,
-    onAllDayModeChange,
     onOpenDay,
     timeZone,
   } = properties;
@@ -40,22 +36,8 @@ export function useCalendarGridRenderers(
   // 🪝 Hooks
   const { describeEvent } = useEventFormat();
   const { isEdgeId } = useWeekEdges();
-  const { changeRowMode, getDayMode, renderDayHeader } = useDayHeadings({
-    allDayMode,
-    layout,
-    onAllDayModeChange,
-    onOpenDay,
-    timeZone,
-  });
-  const { renderAllDaySection, renderMoreContent } = useGridSections({
-    allDayMode,
-    events,
-    getDayMode,
-    groupColors,
-    onAllDayModeChange: changeRowMode,
-    onOpenDay,
-    timeZone,
-  });
+  const { renderAllDaySection, renderDayHeader, renderMoreContent } =
+    useGridSections({ events, groupColors, onOpenDay, timeZone });
   // A pill's label holds only title and time; its attributes are spelled out inside.
   const renderEvent = useCallback(
     (eventProperties: EventCalendarRenderEventProps<CalendarEventRecord>) => {

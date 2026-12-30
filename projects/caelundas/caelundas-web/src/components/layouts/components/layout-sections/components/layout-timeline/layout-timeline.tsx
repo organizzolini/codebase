@@ -13,6 +13,7 @@ import { LayoutTimelineSkeleton } from "../../../../../layouts-skeleton/componen
 
 import { TimelineDateMenu } from "./components/timeline-date-menu/timeline-date-menu";
 import { TimelineNavigation } from "./components/timeline-navigation/timeline-navigation";
+import { TimelinePeriodRow } from "./components/timeline-period-row/timeline-period-row";
 import { useLayoutTimelineRows } from "./hooks/use-layout-timeline-rows/use-layout-timeline-rows";
 import { useLayoutTimelineTree } from "./hooks/use-layout-timeline-tree/use-layout-timeline-tree";
 import { useLayoutTimeline } from "./hooks/use-layout-timeline/use-layout-timeline";
@@ -199,6 +200,10 @@ export function LayoutTimeline(
         >
           <GanttView
             className={scale === "day" ? DAY_VIEW_CLASS : QUIET_VIEW_CLASS}
+          />
+          <TimelinePeriodRow
+            scale={scale}
+            timeZone={timeZone}
           />
         </TimelineDateMenu>
       </Gantt>

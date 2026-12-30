@@ -25,14 +25,11 @@ function render(
 ): ReturnType<typeof useCalendarGridRenderers> {
   return renderHook(() =>
     useCalendarGridRenderers({
-      allDayMode: "grouped",
       clustered: CLUSTERED,
       events: [],
       fields: [],
       groupColors: undefined,
       grouping: { levels: [] },
-      layout: "calendar-week",
-      onAllDayModeChange: undefined,
       onOpenDay,
       timeZone: "UTC",
     }),
@@ -43,14 +40,11 @@ describe(useCalendarGridRenderers, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
       useCalendarGridRenderers({
-        allDayMode: "grouped",
         clustered: CLUSTERED,
         events: [],
         fields: [],
         groupColors: undefined,
         grouping: { levels: [] },
-        layout: "calendar-week",
-        onAllDayModeChange: undefined,
         onOpenDay: undefined,
         timeZone: "UTC",
       }),

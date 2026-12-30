@@ -6,11 +6,8 @@ import { useGridSections } from "./use-grid-sections";
 import type { UseGridSectionsProperties } from "./use-grid-sections.types";
 
 const PROPERTIES: UseGridSectionsProperties = {
-  allDayMode: "grouped",
   events: [],
-  getDayMode: () => "grouped",
   groupColors: undefined,
-  onAllDayModeChange: () => {},
   onOpenDay: undefined,
   timeZone: "UTC",
 };
@@ -21,6 +18,7 @@ describe(useGridSections, () => {
 
     expect(result.current).toStrictEqual({
       renderAllDaySection: expect.any(Function),
+      renderDayHeader: expect.any(Function),
       renderMoreContent: expect.any(Function),
     });
   });
@@ -32,6 +30,7 @@ describe(useGridSections, () => {
     rerender();
 
     expect(result.current.renderAllDaySection).toBe(first.renderAllDaySection);
+    expect(result.current.renderDayHeader).toBe(first.renderDayHeader);
     expect(result.current.renderMoreContent).toBe(first.renderMoreContent);
   });
 });

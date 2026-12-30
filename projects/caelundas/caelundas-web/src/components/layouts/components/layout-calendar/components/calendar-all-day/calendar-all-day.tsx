@@ -1,3 +1,4 @@
+import { usePlaceOpening } from "../../hooks/use-place-opening/use-place-opening";
 import { useSpanGroups } from "../../hooks/use-span-groups/use-span-groups";
 
 import {
@@ -8,28 +9,20 @@ import {
 import { CalendarAllDayCell } from "./components/calendar-all-day-cell/calendar-all-day-cell";
 import { CalendarAllDayControl } from "./components/calendar-all-day-control/calendar-all-day-control";
 import { useAllDayColumns } from "./hooks/use-all-day-columns/use-all-day-columns";
-import { useAllDayModes } from "./hooks/use-all-day-modes/use-all-day-modes";
 import { useAllDay } from "./hooks/use-all-day/use-all-day";
 
 import type { DayOpener } from "../../layout-calendar.types";
-import type { AllDayMode } from "./calendar-all-day.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * The all-day row's days, and how much to show.
+ * The all-day row's days, and what colors their groups.
  */
 export interface CalendarAllDayProperties {
   className?: string;
   days: readonly Date[];
-  /**
-   * How much of one day's column shows, which its date sets apart from the row.
-   */
-  getDayMode: (day: string) => AllDayMode;
   groupColors: ReadonlyMap<string, string> | undefined;
-  mode: AllDayMode;
-  onModeChange: (mode: AllDayMode) => void;
   onOpenDay?: DayOpener | undefined;
   timeZone: string;
 }
@@ -45,10 +38,7 @@ export function CalendarAllDay(
   const {
     className = ALL_DAY_CLASS_NAME,
     days,
-    getDayMode,
     groupColors,
-    mode,
-    onModeChange,
     onOpenDay,
     timeZone,
   } = properties;
@@ -57,12 +47,8 @@ export function CalendarAllDay(
   const { formatAllDayLabel, formatAllWeekLabel } = useAllDay();
   const { toSpanGroups } = useSpanGroups({ groupColors, timeZone });
   const { columns, week } = useAllDayColumns({ days, timeZone, toSpanGroups });
-  const { changeDaysMode, changeWeekMode, setAll, weekMode } = useAllDayModes({
-    columns,
-    mode,
-    onModeChange,
-    week,
-  });
+  const allDays = usePlaceOpening(columns);
+  const allWeek = usePlaceOpening(week === null ? [] : [week]);
 
   // 🏗 Setup
   const dates = columns.map((column) => column.day);
@@ -82,30 +68,26 @@ export function CalendarAllDay(
   return (
     <div
       className={className}
-      data-mode={mode}
       data-testid="calendar-all-day"
     >
       {week === null ? null : (
         <div
           aria-label={ALL_WEEK_NAME}
           className="flex min-h-9 min-w-0 border-b"
-          data-mode={weekMode}
           role="group"
         >
           <div className={`${ALL_DAY_GUTTER_CLASS_NAME} py-1.5`}>
             <CalendarAllDayControl
               className="w-full"
+              isOpen={allWeek.isOpen}
               label={formatAllWeekLabel(dates)}
-              mode={weekMode}
-              onModeChange={changeWeekMode}
-              onSetAll={setAll}
+              onToggle={allWeek.toggle}
               opening={opening}
             />
           </div>
           <CalendarAllDayCell
             className="min-w-0 flex-1 overflow-y-auto p-1"
             groups={week.groups}
-            mode={weekMode}
             place={week.place}
             timeZone={timeZone}
           />
@@ -118,10 +100,9 @@ export function CalendarAllDay(
         >
           <CalendarAllDayControl
             className="w-full"
+            isOpen={allDays.isOpen}
             label={formatAllDayLabel(dates)}
-            mode={mode}
-            onModeChange={changeDaysMode}
-            onSetAll={week === null ? undefined : setAll}
+            onToggle={allDays.toggle}
             opening={opening}
           />
         </div>
@@ -140,7 +121,6 @@ export function CalendarAllDay(
               <CalendarAllDayCell
                 className="contents"
                 groups={column.groups}
-                mode={getDayMode(column.day)}
                 place={column.place}
                 timeZone={timeZone}
               />

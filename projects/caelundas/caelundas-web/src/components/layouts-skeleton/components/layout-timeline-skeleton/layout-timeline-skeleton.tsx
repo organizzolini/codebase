@@ -51,7 +51,7 @@ export function LayoutTimelineSkeleton(
       data-testid="layout-timeline-skeleton"
     >
       <div className="w-40 shrink-0 border-e sm:w-80">
-        <div className="flex h-16 items-end justify-between border-b px-2 pb-2">
+        <div className="flex h-24 items-start justify-between border-b px-2 pt-2">
           <Skeleton className="h-4 w-14" />
           <Skeleton className="h-4 w-10" />
         </div>
@@ -70,7 +70,8 @@ export function LayoutTimelineSkeleton(
         ))}
       </div>
       <div className="min-w-0 flex-1 overflow-hidden">
-        <div className="flex h-16 flex-col justify-between border-b px-2 py-2">
+        <div className="flex h-24 flex-col justify-between border-b px-2 py-2">
+          <Skeleton className="h-4 w-28" />
           <Skeleton className="h-4 w-32" />
           <div className="flex gap-4 overflow-hidden">
             {scaleKeys.map((key) => (

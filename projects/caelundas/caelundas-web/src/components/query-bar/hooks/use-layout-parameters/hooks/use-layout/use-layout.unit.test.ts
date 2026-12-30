@@ -71,7 +71,6 @@ describe(useLayout, () => {
     expect(readWritten()).toStrictEqual({
       replace: false,
       search: {
-        display: undefined,
         filtering: { rules: [dateRule("2026-03-08", "2026-03-14")] },
         layout: "calendar-week",
         pagination: undefined,

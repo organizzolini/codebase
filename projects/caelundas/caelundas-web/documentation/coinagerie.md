@@ -155,7 +155,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hygiea**: The event glyph for the minor planet Hygiea, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **illumination**:
 - **imbolc**: The cross-quarter festival of early February, mapped to its SVG icon in the event glyph table.
-- **inert**:
 - **inferior**: Describes the conjunction where Mercury or Venus passes between Earth and the Sun, the new phase of its synodic cycle.
 - **ingress**: A planet's entry into a new zodiac sign, tagged under `sign_transit` so the calendar can color and filter it; in Terraform's `ingress_rules`, a tunnel route into the cluster.
 - **inspect**:

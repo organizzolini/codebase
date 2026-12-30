@@ -1158,7 +1158,7 @@ describe(loadCalendar, () => {
       await loadCalendar(client, TOTALS);
       await loadCalendar(client, {
         ...TOTALS,
-        display: ["colors", "all-day-expanded"],
+        display: ["colors", "icons"],
       });
 
       expect(

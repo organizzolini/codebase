@@ -17,7 +17,6 @@ import {
   isMetricLayout,
   readOpeningLayout,
 } from "../../layout-names.utilities";
-import { useDisplayLink } from "../use-displaying/hooks/use-display-link/use-display-link";
 import { readDates } from "../use-layout/date-rules.utilities";
 import { useDateRules } from "../use-layout/hooks/use-date-rules/use-date-rules";
 
@@ -47,7 +46,6 @@ export function useLayoutQuery(): UseLayoutQueryResult {
   const { toFirstPage } = useQueryCatalog();
   const { readLinkDays, toDatesSearch } = useDateRules();
   const { periodDates, snapLinkDays } = useCalendarDays();
-  const { toAllDayDisplay } = useDisplayLink();
   const value = useSearch({
     from: "/",
     select: ({ display, filtering, layout }) =>
@@ -72,11 +70,7 @@ export function useLayoutQuery(): UseLayoutQueryResult {
             )
           : toScaleSearch(previous, scale, { periodDates, toDatesSearch })),
         pagination: toFirstPage(previous.pagination, DEFAULT_PAGE_SIZE),
-        // A layout opens with its all-day rows as they come.
-        ...("layout" in change
-          ? { display: toAllDayDisplay(previous.display, "grouped") }
-          : {}),
-        // And without what it cannot draw: periods and metric sorts.
+        // A layout opens without what it cannot draw: periods and metric sorts.
         ...(change.layout === undefined
           ? {}
           : toLayoutDrawing(previous, change.layout, catalog)),

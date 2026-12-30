@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
-import { usePlaceMode } from "../../../../hooks/use-place-mode/use-place-mode";
+import { usePlaceOpening } from "../../../../hooks/use-place-opening/use-place-opening";
 import { useSpanGroups } from "../../../../hooks/use-span-groups/use-span-groups";
 import { CalendarAllDayCell } from "../../../calendar-all-day/components/calendar-all-day-cell/calendar-all-day-cell";
 import { CalendarAllDayControl } from "../../../calendar-all-day/components/calendar-all-day-control/calendar-all-day-control";
@@ -11,7 +11,6 @@ import type {
   BandKind,
   LayoutOpening,
 } from "../../../../layout-calendar.types";
-import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -33,18 +32,9 @@ export interface CalendarPeriodBandProperties {
    */
   leftOut?: EventSpan | undefined;
   /**
-   * The state every bar, and the all-day row, shares.
-   */
-  mode: AllDayMode;
-  onModeChange: (mode: AllDayMode) => void;
-  /**
-   * Sets every bar of the layout to a state, from the button's menu.
-   */
-  onSetAll?: ((mode: AllDayMode) => void) | undefined;
-  /**
    * The day the button's menu opens in the other layouts.
    */
-  opening?: LayoutOpening | undefined;
+  opening: LayoutOpening;
   /**
    * The period, whose first day names the place its groups open in.
    */
@@ -66,9 +56,6 @@ export function CalendarPeriodBand(
     kind,
     label,
     leftOut,
-    mode,
-    onModeChange,
-    onSetAll,
     opening,
     span,
     timeZone,
@@ -82,12 +69,7 @@ export function CalendarPeriodBand(
     () => toSpanGroups({ leftOut, place, span }),
     [leftOut, place, span, toSpanGroups],
   );
-  // A span nothing runs through draws no bar, so it has nothing to open.
-  const { changeMode } = usePlaceMode({
-    mode,
-    onModeChange,
-    places: groups === null || groups.length === 0 ? [] : [place],
-  });
+  const { isOpen, toggle } = usePlaceOpening([{ groups, place }]);
 
   // 🏗 Setup
 
@@ -110,22 +92,19 @@ export function CalendarPeriodBand(
       <div
         aria-label={label}
         className="flex shrink-0 gap-2 border-b p-1"
-        data-mode={mode}
         data-testid={`calendar-all-${kind}-bar`}
         role="row"
       >
         <CalendarAllDayControl
           className="w-24 shrink-0"
+          isOpen={isOpen}
           label={label}
-          mode={mode}
-          onModeChange={changeMode}
-          onSetAll={onSetAll}
+          onToggle={toggle}
           opening={opening}
         />
         <CalendarAllDayCell
           className="max-h-[30vh] min-w-0 flex-1 overflow-y-auto"
           groups={groups}
-          mode={mode}
           place={place}
           timeZone={timeZone}
         />

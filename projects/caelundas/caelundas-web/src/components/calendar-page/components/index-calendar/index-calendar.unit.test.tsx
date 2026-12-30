@@ -12,7 +12,6 @@ import type { UseLayoutParametersResult } from "../../../query-bar/hooks/use-lay
 import type { CalendarData } from "./calendar-loader.types";
 
 const HANDLERS: UseLayoutParametersResult = {
-  handleAllDayModeChange: () => {},
   handleDateChange: () => {},
   handleDayOpen: () => {},
   handleLayoutChange: () => {},

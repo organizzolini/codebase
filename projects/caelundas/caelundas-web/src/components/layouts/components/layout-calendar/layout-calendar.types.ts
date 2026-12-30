@@ -11,7 +11,6 @@ import type {
   GridLayoutName,
   TimelineScale,
 } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
-import type { AllDayMode } from "./components/calendar-all-day/calendar-all-day.types";
 import type { DateRangeNavigation } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -54,13 +53,13 @@ export interface CalendarGroupsValue {
    */
   groups: null | readonly LoadedGroup[];
   /**
-   * Opens or closes whole places; only those with no choice when filling.
+   * Whether closed cards show as icons rather than names.
    */
-  setPlaces: (
-    places: readonly string[],
-    isOpen: boolean,
-    isFilling?: boolean,
-  ) => void;
+  icons: boolean;
+  /**
+   * Opens or closes every group of some places.
+   */
+  setPlaces: (places: readonly string[], isOpen: boolean) => void;
   /**
    * The spans the groups' `spanCounts` count, in order; none unless read.
    */
@@ -75,10 +74,6 @@ export interface CalendarGroupsValue {
  * Events and layout to draw, and a navigation reporter.
  */
 export interface CalendarLayoutProperties {
-  /**
-   * How much of the week's all-day row shows; the groups when absent.
-   */
-  allDayMode?: AllDayMode | undefined;
   anchor: Date;
   /**
    * Colors an event of an open group as the loaded ones are; they stay uncolored when absent.
@@ -98,8 +93,11 @@ export interface CalendarLayoutProperties {
    * The levels the groups nest by, whose first colors the hour grid's blocks.
    */
   grouping?: LevelsGrouping;
+  /**
+   * Whether closed cards show as icons; as names when absent.
+   */
+  icons?: boolean | undefined;
   layout: GridLayoutName;
-  onAllDayModeChange?: ((mode: AllDayMode) => void) | undefined;
   onDateChange: (date: Date) => void;
   onNavigationChange: (navigation: DateRangeNavigation) => void;
   /**
