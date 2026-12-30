@@ -18,17 +18,22 @@ pnpm add --filter <project> --save-dev @codependix/cli
 ```
 
 ```bash
-codependix map --write --config configuration/ic-suite/codependix.config.ts
+codependix measure --config configuration/ic-suite/codependix.config.ts
 ```
 
 ## Usage
 
-One command, `map`, and no per-graph-type subcommand. Which graphs run for a
+Three commands, and no per-graph-type subcommand: `measure` measures and judges the
+graphs, [`compare`](#compare-two-refs) reports what a branch changed in them,
+and [`path`](#find-a-path) traces between two nodes. Naming none, or one there
+is none of, prints the help to standard error and fails. Which graphs run for a
 project, where its export lands, and which rules judge it is entirely a
-function of the configuration file, which every run names with `--config`
+function of the configuration file, which every command names with `--config`
 because nothing searches for it and there is no default; see
 [`configuration/ic-suite/codependix.config.ts`](../../../configuration/codependix.config.ts)
 for this repository's own.
+
+`measure` takes no positional arguments, and these flags.
 
 | Flag                                 | Meaning                                                                                                                                                                                                                                                                                                                                       |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -48,8 +53,8 @@ for this repository's own.
 | `--no-nestjs-modules`                | Skip the `nestjsModules` graph type for this run                                                                                                                                                                                                                                                                                              |
 | `--nx-projects`                      | Build, check, and write the `nxProjects` graph type for this run                                                                                                                                                                                                                                                                              |
 | `--no-nx-projects`                   | Skip the `nxProjects` graph type for this run                                                                                                                                                                                                                                                                                                 |
-| `--projects [projects]`              | Comma-separated project names or roots to export for, as globs, beyond those `include` already selects. Also narrows the Workspace Graph to the named set, and `--check boundaries` to failing only on findings charged to it                                                                                                                 |
-| `--tags [tags]`                      | Comma-separated Nx tags to export for, beyond what `include` already selects. Narrows the Workspace Graph and `--check boundaries` to the tagged projects, as `--projects` does                                                                                                                                                               |
+| `--projects [projects]`              | Comma-separated project names or roots, as globs: only these get per-project graphs, instead of those `include` selects. The `workspace` destinations are neither written nor checked; a printed Workspace Graph is narrowed to them, and `--check boundaries` fails only on findings charged to them                                         |
+| `--tags [tags]`                      | Comma-separated Nx tags: only the tagged projects get per-project graphs, instead of those `include` selects. Leaves the `workspace` destinations alone and narrows the run to them, as `--projects` does                                                                                                                                     |
 | `--write`                            | Writes every configured export                                                                                                                                                                                                                                                                                                                |
 
 ### The two `--check` names
@@ -105,29 +110,53 @@ judges nothing.
 
 ### When no mode is named
 
-Naming neither `--check` nor `--write` is asked about, as a three-item menu —
-`boundaries`, `reports`, `write`.
+A bare `measure` is `--check boundaries`. It never checks `reports`: a
+committed graph is written on the default branch, so it is always stale on a
+branch. `--write` alone writes and judges nothing.
 
-There is no flag that turns the prompt off, because there is nothing to turn
-off where it cannot be answered: a run whose stdin is not a terminal fails
-immediately, naming the flag it wanted, rather than drawing a menu. That
-refusal is load-bearing rather than defensive — `prompts` does not fail on a
-non-terminal stdin. It renders the menu, never resolves, and lets the process
-exit 0, which would turn a scripted run that forgot its mode flag into a
-silent success that wrote nothing. Dismissing the menu at a terminal is
-reported the same way, as a rejected command line rather than a crash.
-
-No mode is ever inferred, which is the rule `codometer`'s and
-`callidescope`'s flags follow too.
-
-In an Nx workspace the gate is a per-project `codependix-bound` target, and
-publishing is the one workspace-wide `write` run. This repository's `guard-code`
-reaches the first on every pull request, and its reporting workflow runs
-the second on the default branch:
+## Compare two refs
 
 ```bash
-nx run <project>:codependix-bound
-nx run configuration:codependix:write
+codependix compare --config configuration/ic-suite/codependix.config.ts --base origin/main
+```
+
+Both refs are written out and measured, each with the after side's copy of the
+configuration (the working tree's unless `--head` is given), and only what changed is printed as markdown: the Nx, NestJS module, and file
+import dependencies added and removed, and the cycles that are new, changed, or
+gone. Nothing changed prints one sentence. It exits `0` whatever changed, and
+fails only when it cannot compare. The workspace must be in a git repository
+with its packages installed. A positional argument, and an `--output` in a
+folder that does not exist, are refused before anything is compared.
+
+| Flag                   | Meaning                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `--config <config>`    | **Required**, as for `measure`. The after side's copy configures both refs        |
+| `--base <ref>`         | Compares with where the branch left this ref: `main`, else `origin/main`          |
+| `--head <ref>`         | Compared instead of the working tree                                              |
+| `--projects <names>`   | Comma-separated project names or roots, as globs. Every project when omitted      |
+| `--tags <tags>`        | Comma-separated Nx tags whose projects to compare                                 |
+| `--maximum-characters` | The most the markdown may hold, reached by leaving rows out                       |
+| `--output [file]`      | Writes the markdown to a file, empty when nothing changed, instead of printing it |
+
+`--projects` and `--tags` select as `measure`'s do, on each side: a project
+either ref selects is compared on both, and one only the base has can be named.
+An entry neither ref matches is refused.
+
+## Find a path
+
+`codependix path <from> <to> --config <config>` prints the shortest directed
+path between two nodes at each graph level.
+
+## In an Nx workspace
+
+In an Nx workspace the gate is a per-project `codependix-measure` target, and
+publishing is the one workspace-wide `write` run. This repository's CI
+runs the first on every pull request, and its reporting workflow runs the
+second on the default branch:
+
+```bash
+nx run <project>:codependix-measure
+nx run configuration:codependix-measure:write
 ```
 
 One project failing — a missing anchor, or a NestJS project that fails to
@@ -139,15 +168,17 @@ every other one.
 
 `--check boundaries --projects <name>` is a gate for one project, and needs no
 task runner. [`@codependix/nx`](../codependix-nx/README.md) infers it for an
-Nx workspace as a cached `codependix-bound` target on every project but the
-workspace root, so `nx affected -t codependix-bound` selects the projects a
+Nx workspace as a cached `codependix-measure` target on every project but the
+workspace root, so `nx affected -t codependix-measure` selects the projects a
 change touched and a failure names the project it is charged to rather than
-one workspace-wide task. The target declares no configurations, so
-`guard-code --configuration=check` falls through to its defaults.
+one workspace-wide task. Its `check` configuration is the default, and its
+`write` publishes that project's own graph files, so no aggregator may depend on
+it.
 
 Publishing stays workspace-wide: one `--write` run produces every project's
-anchor blocks, which must reflect one commit, so `configuration:codependix` is
-`write`-only and is not part of `guard-code`.
+anchor blocks, which must reflect one commit, so it is the `write` of the
+project holding the workspace configuration,
+`configuration:codependix-measure:write`.
 
 ### Where the output goes
 
@@ -194,17 +225,17 @@ and [a container that cannot boot](../codependix-examples/examples/boundary-boot
 | [`@codependix/core`](../codependix-core/README.md)         | Builds each level's graph for a workspace (file imports, NestJS modules, and Nx projects), judges it against the declared rules, and reports what breaks them. `--check boundaries` delegates to it wholesale |
 | [`@codependix/input`](../codependix-input/README.md)       | Reads `codependix.config.ts` and resolves per-project export destinations and boundary rules                                                                                                                  |
 | [`@codependix/examples`](../codependix-examples/README.md) | Twenty-one subjects built to be graphed, each with the guide codependix renders from it                                                                                                                       |
-| [`@codependix/nx`](../codependix-nx/README.md)             | Nx plugin: infers a per-project `codependix-bound` target that runs `--check boundaries` over the project and its Nx dependencies                                                                             |
+| [`@codependix/nx`](../codependix-nx/README.md)             | Nx plugin: infers per-project `codependix-measure` and `codependix-compare` targets                                                                                                                           |
 
 ## Agent skills
 
 Agent skills for coding agents working with codependix are published in
 [`@codependix/agents`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents):
 
-| Skill                                                                                                                                              | Description                                                                                |
-| -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [`codependix-map`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-map)       | Run the map and its checks, answer what-depends-on-what, fix a failed run, configure rules |
-| [`codependix-review`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-review) | Review a change's new dependency edges for sense                                           |
+| Skill                                                                                                                                                | Description                                                                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [`codependix-measure`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-measure) | Run the measure and its checks, compare a branch, answer what-depends-on-what, configure rules |
+| [`codependix-review`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-review)   | Review a change's new dependency edges for sense                                               |
 
 ## Examples
 

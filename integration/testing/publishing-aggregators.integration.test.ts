@@ -10,8 +10,11 @@ import type { ProjectGraph } from "nx/src/config/project-graph";
 
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../..");
 
-/** The target whose `write` publishes reports, which no branch may. */
-const PUBLISHING_TARGET = "callidescope-measure";
+/** The targets whose `write` publishes reports, which no branch may. */
+const PUBLISHING_TARGETS: readonly string[] = [
+  "callidescope-measure",
+  "codependix-measure",
+];
 
 /** Targets meant to run a publishing one, each as `project:target`. */
 const PUBLISHERS: readonly string[] = [];
@@ -35,8 +38,8 @@ function listPublishingDependents(graph: ProjectGraph): string[] {
     {},
   );
   const publishes = (id: string): boolean =>
-    tasks[id]?.target.target === PUBLISHING_TARGET &&
-    tasks[id].target.configuration === "write";
+    PUBLISHING_TARGETS.includes(tasks[id]?.target.target ?? "") &&
+    tasks[id]?.target.configuration === "write";
   const listDependencies = (id: string): string[] =>
     (dependencies[id] ?? []).map((edge) => edge.id);
   const reaches = (from: string): boolean => {
@@ -59,7 +62,8 @@ function listPublishingDependents(graph: ProjectGraph): string[] {
 
   return Object.values(tasks)
     .filter(
-      ({ id, target }) => target.target !== PUBLISHING_TARGET && reaches(id),
+      ({ id, target }) =>
+        !PUBLISHING_TARGETS.includes(target.target) && reaches(id),
     )
     .map(({ target }) => `${target.project}:${target.target}`)
     .toSorted();
@@ -81,9 +85,12 @@ describe("running any target with --configuration=write", () => {
   it("publishes through no dependency, but for the listed publishers", () => {
     const graph = readProjectGraph();
 
-    expect(
-      graph.nodes["configuration"]?.data.targets?.[PUBLISHING_TARGET],
-    ).toHaveProperty("configurations.write");
+    for (const target of PUBLISHING_TARGETS) {
+      expect(
+        graph.nodes["configuration"]?.data.targets?.[target],
+      ).toHaveProperty("configurations.write");
+    }
+
     expect(listPublishingDependents(graph)).toStrictEqual(PUBLISHERS);
   }, 120_000);
 });

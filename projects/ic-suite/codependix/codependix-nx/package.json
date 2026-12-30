@@ -13,10 +13,12 @@
     "@nx/devkit": "catalog:",
     "@swc-node/register": "catalog:",
     "@swc/core": "catalog:",
-    "reflect-metadata": "catalog:"
+    "reflect-metadata": "catalog:",
+    "zod": "catalog:"
   },
-  "description": "Nx plugin inferring a per-project codependix boundary gate, judged over each project's Nx dependency closure",
+  "description": "Nx plugin that checks codependix boundaries per project and compares dependencies between refs",
   "devDependencies": {
+    "@codebase/processes": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",

@@ -1,11 +1,9 @@
-import {
-  BranchComparisonService,
-  ComparisonDeliveryService,
-} from "@callidescope/core";
+import { BranchComparisonService } from "@callidescope/core";
 import { ComparisonReportService } from "@callidescope/output";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { ComparisonDeliveryService } from "@codebase/processes";
 import { captureOutput } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 

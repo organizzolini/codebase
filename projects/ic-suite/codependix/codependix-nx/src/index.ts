@@ -12,20 +12,9 @@ import type {
   CreateNodesResultArray,
 } from "@nx/devkit";
 
-export { MainModule } from "./codependix-nx.module";
-export { GateModule } from "./modules/gate/gate.module";
-export { GateService } from "./modules/gate/gate.service";
-export type { GateOptions, GateSelection } from "./modules/gate/gate.types";
-export { resolvePluginService } from "./modules/plugin/plugin-context.utilities";
-export {
-  CODEPENDIX_NX_PLUGIN_NAME,
-  DEFAULT_GATE_TARGET_NAME,
-} from "./modules/plugin/plugin.constants";
-export { PluginModule } from "./modules/plugin/plugin.module";
-export { PluginService } from "./modules/plugin/plugin.service";
 export type { CodependixPluginOptions } from "./modules/plugin/plugin.types";
 
-/** Infers the gate per non-root project, reading options once. */
+/** Infers the targets of each non-root project, reading options once. */
 const createNodes: CreateNodes = [
   PROJECT_CONFIGURATION_GLOB,
   async (
@@ -34,7 +23,7 @@ const createNodes: CreateNodes = [
     context: CreateNodesContext,
   ): Promise<CreateNodesResultArray> => {
     const pluginService = await resolvePluginService();
-    const targetsByProjectRoot = pluginService.inferTargets({
+    const targetsByProjectRoot = await pluginService.inferTargets({
       logger,
       options,
       projectConfigurationFiles,

@@ -47,39 +47,31 @@ export class NeighborhoodService {
 
   // 🌎 Public Methods
 
-  /**
-   * Builds every project's neighborhood from one read of the graph. The workspace root is
-   * left out, as it contains every project.
-   */
-  buildNeighborhoods(
+  /** One project's neighborhood among the projects, which leave out the workspace root. */
+  buildNeighborhood(
     graph: NxProjectGraph,
     projects: NxProject[],
-  ): Map<string, Neighborhood> {
-    const neighborhoods = new Map<string, Neighborhood>();
+    projectName: string,
+  ): Neighborhood {
     const knownNames = new Set(projects.map((project) => project.name));
+    const edges = this.collectEdges(graph, knownNames, projectName);
 
-    for (const project of projects) {
-      const edges = this.collectEdges(graph, knownNames, project.name);
-
-      neighborhoods.set(project.name, {
-        dependencies: this.sortNames(
-          edges
-            .filter((edge) => edge.source === project.name)
-            .map((edge) => edge.target),
-        ),
-        dependents: this.sortNames(
-          edges
-            .filter((edge) => edge.target === project.name)
-            .map((edge) => edge.source),
-        ),
-        edges: edges.toSorted((first, second) =>
-          this.compareEdges(first, second),
-        ),
-        projectName: project.name,
-      });
-    }
-
-    return neighborhoods;
+    return {
+      dependencies: this.sortNames(
+        edges
+          .filter((edge) => edge.source === projectName)
+          .map((edge) => edge.target),
+      ),
+      dependents: this.sortNames(
+        edges
+          .filter((edge) => edge.target === projectName)
+          .map((edge) => edge.source),
+      ),
+      edges: edges.toSorted((first, second) =>
+        this.compareEdges(first, second),
+      ),
+      projectName,
+    };
   }
 
   /**

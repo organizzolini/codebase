@@ -24,7 +24,7 @@ export const projectDefaults = {
    * was published between it and #857.
    *
    * So rename here and re-splice every README in the same commit, and let
-   * `configuration:codependix:write` prove it: run it and read the diff for a
+   * `configuration:codependix-measure:write` prove it: run it and read the diff for a
    * block that was replaced, not appended. Nothing runs it on a pull
    * request, so a pull request cannot catch this.
    */
@@ -274,7 +274,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["layer:cli"] },
         kind: "allow",
         message:
-          "The cli layer is a thin wrapper that composes the interface, input, output, and core layers and implements none of them. It never reaches the nx layer beside it: the two wrap the same four packages and neither delegates to the other.",
+          "The cli layer is a thin wrapper that composes the interface, input, output, and core layers, delivers a comparison's report through the shared processes package, and implements none of them. It never reaches the nx layer beside it: the two wrap the same four packages and neither delegates to the other.",
         name: "cli-layer-reaches-spine",
         to: {
           tags: [
@@ -284,6 +284,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "layer:output",
             "name:configuration",
             "name:observability",
+            "name:processes",
             "name:testing",
           ],
         },
@@ -368,7 +369,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:callidescope-cli"] },
         kind: "allow",
         message:
-          "The callidescope chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`: interface is the contracts leaf, input resolves the file and the flags, output renders from the contracts alone, core analyzes and runs, the command-line host composes them, and the Nx plugin sits beside it so `@nx/devkit` never reaches a package that traces.",
+          "The callidescope chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`: interface is the contracts leaf, input resolves the file and the flags, output renders from the contracts alone, core analyzes and runs, the command-line host composes them, delivering a comparison's report through processes, and the Nx plugin sits beside it so `@nx/devkit` never reaches a package that traces.",
         name: "callidescope-cli-layer",
         to: {
           tags: [
@@ -378,6 +379,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:callidescope-core",
             "name:callidescope-output",
             "name:observability",
+            "name:processes",
             "name:testing",
           ],
         },
@@ -428,7 +430,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codependix-core"] },
         kind: "allow",
         message:
-          "codependix-core holds every analysis and the whole run behind `map` and `path`: the three graph builders, the boundary check that reads them, and the passes that hand each result to the renderer. It reads the interface, the input, and the output package it delivers through, is called by a host rather than calling one, and may never reach the host above it.",
+          "codependix-core holds every analysis and the whole run behind `measure` and `path`: the three graph builders, the boundary check that reads them, and the passes that hand each result to the renderer. It reads the interface, the input, and the output package it delivers through, starts each side of a comparison through processes, is called by a host rather than calling one, and may never reach the host above it.",
         name: "codependix-core-layer",
         to: {
           tags: [
@@ -438,6 +440,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:codependix-interface",
             "name:codependix-output",
             "name:observability",
+            "name:processes",
             "name:testing",
           ],
         },
@@ -461,7 +464,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codependix-cli"] },
         kind: "allow",
         message:
-          "The codependix chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`: interface is the contracts leaf, input resolves the config file and the command line, core runs the whole map and path, and the command-line host only parses options, prints, logs, and sets the exit code.",
+          "The codependix chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`: interface is the contracts leaf, input resolves the config file and the command line, core runs the whole map and path, and the command-line host only parses options, prints, logs, sets the exit code, and delivers a comparison's report through the shared processes package.",
         name: "codependix-cli-layer",
         to: {
           tags: [
@@ -471,6 +474,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:codependix-interface",
             "name:codependix-output",
             "name:observability",
+            "name:processes",
             "name:testing",
           ],
         },
@@ -479,7 +483,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codependix-nx"] },
         kind: "allow",
         message:
-          "The codependix Nx plugin sits beside the command line on top of `interface <- input, output <- core`, and runs core in-process, so `@nx/devkit` never reaches a package that builds or judges a graph. It never reaches codependix-cli, and nothing in the chain may depend back on it.",
+          "The codependix Nx plugin sits beside the command line on top of `interface <- input, output <- core`, runs core in-process, and lists affected projects through the shared processes package, so `@nx/devkit` never reaches a package that builds or judges a graph. It never reaches codependix-cli, and nothing in the chain may depend back on it.",
         name: "codependix-nx-layer",
         to: {
           tags: [
@@ -488,6 +492,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:codependix-input",
             "name:codependix-interface",
             "name:codependix-output",
+            "name:processes",
             "name:testing",
           ],
         },

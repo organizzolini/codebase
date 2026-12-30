@@ -1,9 +1,8 @@
-import {
-  BranchComparisonService,
-  ComparisonDeliveryService,
-} from "@callidescope/core";
+import { BranchComparisonService, NOTHING_CHANGED } from "@callidescope/core";
 import { ComparisonReportService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
+
+import { ComparisonDeliveryService } from "@codebase/processes";
 
 import { OptionsService } from "../options/options.service";
 import { NO_AFFECTED_PROJECTS } from "../plugin/plugin.constants";
@@ -107,6 +106,7 @@ export class CompareTaskService {
           selection,
           workingDirectory: args.context.root,
         }),
+        nothingChanged: NOTHING_CHANGED,
       });
     }
 

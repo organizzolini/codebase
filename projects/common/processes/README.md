@@ -22,13 +22,15 @@ const branch = snapshotsService.open({
 });
 
 try {
+  // A repository of its own, then the checkout's installed packages.
+  snapshotsService.prepare({ directory: branch.after.directory, root: branch.root });
   compare(branch);
 } finally {
   snapshotsService.remove(branch);
 }
 ```
 
-`SidesService.exchange` runs a Node script for each side at once, giving each a request file and reading its output file. Its callbacks get the side's snapshot and its name, `before` or `after`. `nodeFlags` adds Node flags to each side, such as a heap limit; this process's own flags win, and an option `NODE_OPTIONS` sets is left out. A `.ts` script gets SWC's ESM loader, resolved from the working folder, when this process names none.
+`SidesService.exchange` runs a Node script for each side at once, giving each a request file and reading its output file. Its callbacks get the side's snapshot and its name, `before` or `after`. `nodeFlags` adds Node flags to each side, such as a heap limit; this process's own flags win, and an option `NODE_OPTIONS` sets is left out. Sides start without the variables a git hook sets, such as `GIT_DIR`; `environmentFor` then makes each side's variables from the rest, and may remove any. A `.ts` script gets SWC's ESM loader, resolved from the working folder, when this process names none.
 
 ```ts
 const { after, before } = await sidesService.exchange({
@@ -39,6 +41,8 @@ const { after, before } = await sidesService.exchange({
   script: fileURLToPath(import.meta.resolve("my-tool/side")),
 });
 ```
+
+`ComparisonDeliveryService` delivers a comparison's report: `readDestination` checks the `--output` file and `--maximum-characters` limit before anything is compared, and `deliver` writes or prints the report, or the caller's `nothingChanged` sentence.
 
 `NxService.listAffected({ base, head, target })` names the projects, with their folders, whose `target` task `nx affected` would run. Without `head`, uncommitted work counts. Every command runs the Nx installed in the workspace with `node`, so none assumes a package manager.
 

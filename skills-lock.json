@@ -17,13 +17,13 @@
       "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-review",
       "sourceType": "local"
     },
-    "codependix-map": {
-      "computedHash": "c790c3f6fa3db043105a1d2695d92b7839c0516ab55397aa136292e9c59d5664",
-      "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-map",
+    "codependix-measure": {
+      "computedHash": "c386dcad1cb0e5682bc9a5a9f38de12bd823a579a6cba74f1741814fb981c8b1",
+      "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-measure",
       "sourceType": "local"
     },
     "codependix-review": {
-      "computedHash": "82b980cae7c28c08bd7d86a52d0d42d39e1f286d5c9e23973841cc64e99f6d01",
+      "computedHash": "838e7b9be69c7eabc7ed5dcfbe913d64881949b3bd2aaa13a895a97c6d4e98b6",
       "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-review",
       "sourceType": "local"
     },

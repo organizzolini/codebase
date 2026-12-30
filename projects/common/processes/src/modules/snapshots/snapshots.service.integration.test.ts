@@ -27,6 +27,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 // The package's surface, which callers name these from.
 import {
   GIT_LOCATION_VARIABLES,
+  HeadNotCheckedOutError,
   InvalidPrefixError,
   NoSharedCommitError,
   NotARepositoryError,
@@ -34,10 +35,11 @@ import {
 } from "../../index";
 import { ExecutionService } from "../execution/execution.service";
 
+import { LinksService } from "./modules/links/links.service";
 import { ScratchService } from "./modules/scratch/scratch.service";
 import { SnapshotsService } from "./snapshots.service";
 
-import type { Branch, ChangedFile } from "./snapshots.types";
+import type { Branch, ChangedFile, Deletions } from "./snapshots.types";
 
 /** Ten lines, so one edit still reads as a rename. */
 const LINES = "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n";
@@ -51,7 +53,7 @@ const readRoot = (branch: Branch): string => branch.root;
 /** The service, over the real execution service. */
 async function build(): Promise<SnapshotsService> {
   const { instance } = await buildTestingModule(SnapshotsService, {
-    providers: [ExecutionService, ScratchService],
+    providers: [ExecutionService, LinksService, ScratchService],
   });
 
   return instance;
@@ -502,6 +504,38 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
     expect(paths).toStrictEqual(["a.txt"]);
   });
 
+  it("readies a side: its own repository, then the installed links", async () => {
+    expect.hasAssertions();
+
+    const root = createRepository({ ".gitignore": "*.log\n", "a.txt": "a\n" });
+    git(root, "add", "--force", ".gitignore");
+    const service = await build();
+    const branch = service.open({
+      base: "main",
+      prefix: PREFIX,
+      workingDirectory: root,
+    });
+    writeFileSync(path.join(branch.after.directory, "kept.log"), "log\n");
+    writeFileTree(root, { "node_modules/installed/index.js": "" });
+    const index = readFileSync(path.join(root, ".git/index"));
+    overrideEnvironment({
+      GIT_DIR: path.join(root, ".git"),
+      GIT_INDEX_FILE: path.join(root, ".git/index"),
+      GIT_WORK_TREE: root,
+    });
+
+    service.prepare({ directory: branch.after.directory, root });
+    const listed = git(branch.after.directory, "ls-files");
+
+    expect(listed).toBe(".gitignore\na.txt\nkept.log\n");
+    expect(
+      existsSync(path.join(branch.after.directory, "node_modules/installed")),
+    ).toBe(true);
+    expect(readFileSync(path.join(root, ".git/index"))).toStrictEqual(index);
+
+    service.remove(branch);
+  });
+
   it("removes both folders when their reader throws", async () => {
     expect.hasAssertions();
 
@@ -602,7 +636,6 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
       expect(service.listDeletions({ workingDirectory: root })).toStrictEqual({
         base: "main",
         deleted: ["moved.ts", "one/committed.ts", "uncommitted.ts"],
-        isHeadCheckedOut: true,
       });
     });
 
@@ -629,21 +662,21 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
       ).toStrictEqual({
         base: "main",
         deleted: ["committed.ts"],
-        isHeadCheckedOut: true,
       });
     });
 
-    it("says when the head is not the checked-out commit", async () => {
+    it("refuses a head that is not the checked-out commit", async () => {
       const root = createRepository({ "a.txt": "a\n" });
       git(root, "switch", "--create", "elsewhere");
       writeFileTree(root, { "b.txt": "b\n" });
       commit(root);
       git(root, "switch", "main");
       const service: SnapshotsService = await build();
+      const list = (): Deletions =>
+        service.listDeletions({ head: "elsewhere", workingDirectory: root });
 
-      expect(
-        service.listDeletions({ head: "elsewhere", workingDirectory: root }),
-      ).toMatchObject({ isHeadCheckedOut: false });
+      expect(list).toThrow(HeadNotCheckedOutError);
+      expect(list).toThrow("--head elsewhere is not the checked-out commit");
     });
   });
 

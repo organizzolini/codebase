@@ -4,10 +4,13 @@ import { ConfigurationService } from "@callidescope/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { NxService, SnapshotsService } from "@codebase/processes";
+import {
+  HeadNotCheckedOutError,
+  NxService,
+  SnapshotsService,
+} from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { HeadNotCheckedOutError } from "./affected-projects.constants";
 import { AffectedProjectsService } from "./affected-projects.service";
 
 import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
@@ -58,7 +61,6 @@ describe(AffectedProjectsService, () => {
     built.mock(SnapshotsService).listDeletions.mockReturnValue({
       base: "origin/main",
       deleted,
-      isHeadCheckedOut: true,
     });
     built
       .mock(NxService)
@@ -97,10 +99,8 @@ describe(AffectedProjectsService, () => {
   });
 
   it("refuses a head that is not checked out, before asking Nx", async () => {
-    built.mock(SnapshotsService).listDeletions.mockReturnValue({
-      base: "origin/main",
-      deleted: [],
-      isHeadCheckedOut: false,
+    built.mock(SnapshotsService).listDeletions.mockImplementationOnce(() => {
+      throw new HeadNotCheckedOutError("feature");
     });
 
     await expect(

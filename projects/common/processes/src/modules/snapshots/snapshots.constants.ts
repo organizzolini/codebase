@@ -5,6 +5,13 @@ const STORED_LINE_ENDINGS = ["-c", "core.autocrlf=false", "-c", "core.eol=lf"];
 
 // 🔑 Public Constants
 
+/** Makes a snapshot its own repository, listing every file it holds. */
+export const INDEX_COMMANDS: readonly (readonly string[])[] = [
+  ["init", "--quiet"],
+  // Records the paths alone, hashing nothing.
+  ["add", "--all", "--force", "--intent-to-add"],
+];
+
 /** Arguments of `checkout-index`, ahead of its `--prefix`. */
 export const CHECKOUT_ARGUMENTS = [
   ...STORED_LINE_ENDINGS,
@@ -76,6 +83,16 @@ export const MAXIMUM_OUTPUT_BYTES = 1024 * 1024 * 1024;
 export const SUBMODULE_MODE = "160000";
 
 // 🚨 Errors
+
+/** Raised for a head whose projects the checked-out files may not list. */
+export class HeadNotCheckedOutError extends Error {
+  constructor(head: string) {
+    super(
+      `--head ${head} is not the checked-out commit. A workspace comparison takes its projects from the checked-out files, so it could miss one. Check ${head} out and run it again, or compare one project with that project's own compare target.`,
+    );
+    this.name = "HeadNotCheckedOutError";
+  }
+}
 
 /** Raised when two commits have no history in common, as in a shallow clone. */
 export class NoSharedCommitError extends Error {

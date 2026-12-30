@@ -179,7 +179,7 @@ describe(CommentComparisonService, () => {
     expect(outcome).toStrictEqual({
       exitCode: 1,
       lines: [
-        "❌ unknown is no tool with a comparison to comment; name one of: codometer, callidescope",
+        "❌ unknown is no tool with a comparison to comment; name one of: codometer, callidescope, codependix",
       ],
     });
     expect(commands).toStrictEqual([]);
@@ -550,31 +550,34 @@ describe(CommentComparisonService, () => {
     expect(body.endsWith(`too long._\n\n${NO_BASELINE}`)).toBe(true);
   });
 
-  it("asks callidescope only to fit, with no baseline, links or old section", async () => {
-    expect.hasAssertions();
+  it.each(["callidescope", "codependix"])(
+    "asks %s only to fit, with no baseline, links or old section",
+    async (tool) => {
+      expect.hasAssertions();
 
-    const { bodies, commands, compared, output } = await comment(
-      {},
-      {
-        environment: { COMPARISON_BUILD_OUTCOME: "failure" },
-        tool: "callidescope",
-      },
-    );
-    const marker = "<!-- callidescope-compare -->";
+      const { bodies, commands, compared, output } = await comment(
+        {},
+        {
+          environment: { COMPARISON_BUILD_OUTCOME: "failure" },
+          tool,
+        },
+      );
+      const marker = `<!-- ${tool}-compare -->`;
 
-    expect(compared).toStrictEqual([
-      ...NX,
-      "run",
-      "configuration:callidescope-compare",
-      "--base=HEAD^1",
-      "--head=HEAD",
-      `--output=${output}`,
-      `--maximumCharacters=${String(65_536 - marker.length - 1)}`,
-    ]);
-    expect(bodies).toStrictEqual([`${marker}\n## Report`]);
-    expect(commands.join("\n")).not.toContain("artifacts");
-    expect(commands).not.toContain(DESCRIPTION);
-  });
+      expect(compared).toStrictEqual([
+        ...NX,
+        "run",
+        `configuration:${tool}-compare`,
+        "--base=HEAD^1",
+        "--head=HEAD",
+        `--output=${output}`,
+        `--maximumCharacters=${String(65_536 - marker.length - 1)}`,
+      ]);
+      expect(bodies).toStrictEqual([`${marker}\n## Report`]);
+      expect(commands.join("\n")).not.toContain("artifacts");
+      expect(commands).not.toContain(DESCRIPTION);
+    },
+  );
 
   it.each([
     [{ [ARTIFACTS]: failed("no token", 1) }, "no token"],

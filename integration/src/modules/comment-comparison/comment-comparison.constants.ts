@@ -45,6 +45,12 @@ export const COMPARISON_TOOLS: readonly ComparisonTool[] = [
     name: "callidescope",
     target: "configuration:callidescope-compare",
   },
+  {
+    hasLink: false,
+    hasOldSection: false,
+    name: "codependix",
+    target: "configuration:codependix-compare",
+  },
 ];
 
 /** The login comments are posted as in a workflow. */

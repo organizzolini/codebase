@@ -324,6 +324,7 @@ const MODULE_BOUNDARIES = {
         "layer:output",
         "name:configuration",
         "name:observability",
+        "name:processes",
         "name:testing",
       ],
       sourceTag: "layer:cli",
@@ -379,6 +380,7 @@ const MODULE_BOUNDARIES = {
         "name:callidescope-core",
         "name:callidescope-output",
         "name:observability",
+        "name:processes",
         "name:testing",
       ],
       sourceTag: "name:callidescope-cli",
@@ -400,7 +402,7 @@ const MODULE_BOUNDARIES = {
     },
     // Codependix package graph, on the ic-suite spine:
     // `interface <- input, output <- core <- cli, nx`. The Nx plugin wraps the
-    // run in-process and never reaches the cli.
+    // run in-process, lists affected projects through processes, and never reaches the cli.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
       sourceTag: "name:codependix-interface",
@@ -416,6 +418,7 @@ const MODULE_BOUNDARIES = {
         "name:codependix-interface",
         "name:codependix-output",
         "name:observability",
+        "name:processes",
         "name:testing",
       ],
       sourceTag: "name:codependix-core",
@@ -435,6 +438,7 @@ const MODULE_BOUNDARIES = {
         "name:codependix-interface",
         "name:codependix-output",
         "name:observability",
+        "name:processes",
         "name:testing",
       ],
       sourceTag: "name:codependix-cli",
@@ -445,6 +449,7 @@ const MODULE_BOUNDARIES = {
         "name:codependix-input",
         "name:codependix-interface",
         "name:codependix-output",
+        "name:processes",
         "name:testing",
       ],
       sourceTag: "name:codependix-nx",
@@ -1872,7 +1877,7 @@ export default [
 
   // 🕸️ codependix graph JSON files
   // Their array order follows each source's discovery order, not alphabetical. Enforcing
-  // order here would make every `codependix map --write` fail its own `--check`, the same
+  // order here would make every `codependix measure --write` fail its own `--check`, the same
   // conflict `configuration/lint/.oxfmtignore` solves for `oxfmt` and `.conformetry/**`.
   {
     files: ["**/codependix-*graph.json"],

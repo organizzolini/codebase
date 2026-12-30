@@ -42,14 +42,6 @@ The first result is what `--check` reports for an export nothing has moved. The 
 ]
 ```
 
-## A command line naming no mode at all
-
-At a terminal, a command line naming neither `--check` nor `--write` is asked which was meant, as a three-item menu — `boundaries`, `reports`, `write`. Where stdin is not a terminal the run fails with this instead: `prompts` would otherwise draw a menu nobody can answer, never resolve, and let the process exit 0 having done nothing.
-
-```text
-A run mode (--check or --write) is required, and stdin is not a terminal so it cannot be asked for.
-```
-
 ## A `--check` carrying no value
 
 `--check` names which finding fails the run, so a bare one is a mistake rather than a shorthand. Read as "gate nothing" it would be a gate that cannot fail — `--check "$GATES"` with the variable unset would pass forever over a workspace whose every rule was broken, which is worse than no gate at all because it looks like protection. A value of only separators is refused the same way.

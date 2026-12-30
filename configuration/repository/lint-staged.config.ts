@@ -158,8 +158,8 @@ const config = {
   // `dependsOn`: it also publishes on the default branch, and an explicit configuration
   // forwarded down `dependsOn` would let `lint-code --configuration=write` publish from a branch.
 
-  // `callidescope-measure` and `codependix-bound` are not run on commit: each is its own
-  // leg of continuous integration. `configuration:codependix` is write-only. The
+  // `callidescope-measure` and `codependix-measure` are not run on commit: each is its own
+  // leg of continuous integration, holding a `write` no aggregator may forward. The
   // glossary check is in `ANALYSIS_TARGETS`: it writes nothing, so its `write` configuration repairs.
 
   // There is no aggregate `synchronize` target to name instead: each

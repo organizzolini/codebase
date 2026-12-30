@@ -4,6 +4,7 @@ import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {
+  findUndeclaredImports,
   installedVersion,
   usePackedRegistry,
 } from "@codebase/testing/end-to-end";
@@ -98,7 +99,7 @@ describe("the codependix plugin installed from a registry", () => {
   it("passes the gate of a project that breaks no boundary", async () => {
     expect.hasAssertions();
 
-    const result = await runTarget("b:codependix-bound");
+    const result = await runTarget("b:codependix-measure");
 
     expect(result.exitCode).toBe(0);
   });
@@ -106,9 +107,23 @@ describe("the codependix plugin installed from a registry", () => {
   it("fails the gate of a project that crosses a forbidden boundary", async () => {
     expect.hasAssertions();
 
-    const result = await runTarget("a:codependix-bound");
+    const result = await runTarget("a:codependix-measure");
 
     expect(result.exitCode).not.toBe(0);
     expect(result.stdout + result.stderr).toContain("a-is-a-leaf");
+  });
+
+  it("declares every package its published code imports", () => {
+    // pnpm links only the plugin at the root; its packages sit in its store.
+    const packages = fs.globSync(
+      "node_modules/.pnpm/@codependix+*/node_modules/@codependix/*",
+      { cwd: workspace.directory },
+    );
+    const undeclared = packages.flatMap((directory) =>
+      findUndeclaredImports(path.join(workspace.directory, directory)),
+    );
+
+    expect(packages).not.toStrictEqual([]);
+    expect(undeclared).toStrictEqual([]);
   });
 });

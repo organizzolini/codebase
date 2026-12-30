@@ -273,20 +273,37 @@ describe(ReportingService, () => {
 
   describe("reportEmptySelection", () => {
     it("stays quiet when at least one project was selected", () => {
-      service.reportEmptySelection(1);
+      service.reportEmptySelection(1, {});
 
       expect(loggerService.warn).not.toHaveBeenCalled();
     });
 
-    it("warns when no project was selected", () => {
-      service.reportEmptySelection(0);
+    it("points at include when nothing was selected on the command line", () => {
+      service.reportEmptySelection(0, {});
 
       expect(loggerService.warn).toHaveBeenCalledWith(
         "🕸️ Selected no project to export",
         undefined,
-        expect.objectContaining({ hint: expect.any(String) as unknown }),
+        {
+          hint: "name the projects that participate in the configuration's include list",
+        },
       );
     });
+
+    it.each([{ projects: "a" }, { tags: "scope:a" }])(
+      "does not point at include under the selection %o, which ignores it",
+      (selection) => {
+        service.reportEmptySelection(0, selection);
+
+        expect(loggerService.warn).toHaveBeenCalledWith(
+          "🕸️ Selected no project to export",
+          undefined,
+          {
+            hint: "the selected projects have no export configured or are excluded; the workspace's files are written only without --projects or --tags",
+          },
+        );
+      },
+    );
   });
 
   describe("reportFailure", () => {

@@ -4,6 +4,7 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
+- **former**: Where a project was before the branch: `formerDirectories` of `CompareReferencesArguments` (`codependix-core`, `branch-comparison.types.ts`) names the folders a `project.json` was deleted from.
 - **gamma**: Placeholder project name for a third fixture task, as in an alpha-beta-gamma chain in tests.
 - **transpiler**:
 - **unregister**:

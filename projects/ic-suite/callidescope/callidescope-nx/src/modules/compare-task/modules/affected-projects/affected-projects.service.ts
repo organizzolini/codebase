@@ -6,13 +6,10 @@ import { Injectable } from "@nestjs/common";
 
 import { NxService, SnapshotsService } from "@codebase/processes";
 
-import { HeadNotCheckedOutError } from "./affected-projects.constants";
-
 import type {
   AffectedProjects,
   ListAffectedProjectsArguments,
 } from "./affected-projects.types";
-import type { Deletions } from "@codebase/processes";
 
 /**
  * Lists the projects a branch affects, for one comparison to cover them all. Nx names those the branch kept or added, git those it deleted.
@@ -33,21 +30,6 @@ export class AffectedProjectsService {
 
   // 🔏 Private Methods
 
-  /** The base and the deleted files, refusing a head Nx cannot list projects for. */
-  private listDeletions(args: ListAffectedProjectsArguments): Deletions {
-    const deletions = this.snapshotsService.listDeletions({
-      base: args.base,
-      head: args.head,
-      workingDirectory: args.workspaceRoot,
-    });
-
-    if (args.head !== undefined && !deletions.isHeadCheckedOut) {
-      throw new HeadNotCheckedOutError(args.head);
-    }
-
-    return deletions;
-  }
-
   /** Where each project keeps its tsconfig, which marks a directory as holding a program. */
   private async readProgramPath(configurationPath: string): Promise<string> {
     const { configuration } =
@@ -67,7 +49,11 @@ export class AffectedProjectsService {
   public async list(
     args: ListAffectedProjectsArguments,
   ): Promise<AffectedProjects> {
-    const { base, deleted } = this.listDeletions(args);
+    const { base, deleted } = this.snapshotsService.listDeletions({
+      base: args.base,
+      head: args.head,
+      workingDirectory: args.workspaceRoot,
+    });
     const affected = this.nxService.listAffected({
       base,
       head: args.head,
