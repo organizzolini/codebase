@@ -6,21 +6,21 @@ import { AnalyticalIngestModule } from "@codebase/persistence";
 import { NumbersQueryModule } from "../numbers-query/numbers-query.module";
 import { RequestsModule } from "../requests/requests.module";
 
-import { LevelsService } from "./levels.service";
+import { FacetsService } from "./facets.service";
 
 /**
- * Levels module: the grouped headings of a query, counted over the tags and
+ * Facets module: the grouped headings of a query, counted over the tags and
  * measured by metrics.
  */
 @Module({
   controllers: [],
-  exports: [LevelsService],
+  exports: [FacetsService],
   imports: [
     NumbersQueryModule,
     BucketsModule,
     RequestsModule,
     AnalyticalIngestModule,
   ],
-  providers: [LevelsService],
+  providers: [FacetsService],
 })
-export class LevelsModule {}
+export class FacetsModule {}

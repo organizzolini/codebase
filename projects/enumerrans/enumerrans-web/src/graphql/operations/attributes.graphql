@@ -31,9 +31,9 @@ query Attributes {
     }
     limits {
       filterNodes
-      groupingLevels
+      groupingFacets
       selectingAttributes
-      sortingLevels
+      sortingFacets
     }
     metrics {
       name

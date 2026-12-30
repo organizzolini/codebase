@@ -12,19 +12,19 @@ import {
 } from "../requests/requests.constants";
 import { RequestsService } from "../requests/requests.service";
 
-import type { LevelRow } from "../numbers-query/numbers-query.types";
+import type { FacetRow } from "../numbers-query/numbers-query.types";
 import type {
   MetricDefinition,
   QueryRequest,
 } from "../requests/requests.types";
-import type { GraphQLData, Heading, LevelPage } from "@codebase/interface";
+import type { FacetPage, GraphQLData, Heading } from "@codebase/interface";
 
 /**
- * Reads a query's level for `numbers`: the headings the opened path leads to,
+ * Reads a query's facet for `numbers`: the headings the opened path leads to,
  * counted and measured by one analytical statement, and named from the catalog.
  */
 @Injectable()
-export class LevelsService {
+export class FacetsService {
   // 🏗 Dependency Injection
 
   constructor(
@@ -43,12 +43,12 @@ export class LevelsService {
 
   /** A heading's name and note: its tag's, its bucket's bounds, or Other. */
   private labelsOf(
-    level: string,
+    facet: string,
     slug: string,
   ): { name: string; note: null | string }[] {
     if (slug === OTHER) return [{ name: "Other", note: null }];
 
-    const bucket = BUCKETS.find((candidate) => candidate.slug === level);
+    const bucket = BUCKETS.find((candidate) => candidate.slug === facet);
 
     return bucket === undefined
       ? TAGS.filter((tag) => tag.slug === slug).map(({ name, note }) => ({
@@ -65,10 +65,10 @@ export class LevelsService {
 
   // 🌎 Public Methods
 
-  /** A level's rows as headings, named from its bucket set or branch. */
+  /** A facet's rows as headings, named from its bucket set or branch. */
   public headingsOf(
-    rows: readonly (Partial<LevelRow> & Pick<LevelRow, "count" | "slug">)[],
-    level: string,
+    rows: readonly (Partial<FacetRow> & Pick<FacetRow, "count" | "slug">)[],
+    facet: string,
     metrics: readonly MetricDefinition[],
   ): GraphQLData<Heading>[] {
     return rows.flatMap((row) => {
@@ -76,9 +76,9 @@ export class LevelsService {
       if (slug === null || count === null) return [];
 
       // A heading the catalog does not name is left out.
-      return this.labelsOf(level, slug).map((label) => ({
+      return this.labelsOf(facet, slug).map((label) => ({
         count,
-        filter: `${level}/${slug}`,
+        filter: `${facet}/${slug}`,
         metrics: metrics.map((metric) => {
           const value = row[metric.slug];
 
@@ -94,26 +94,26 @@ export class LevelsService {
 
   /**
    * The headings a validated query opens, and how many numbers its path holds.
-   * @throws as `compileLevel` does.
+   * @throws as `compileFacet` does.
    */
   public async page({ pagination, request }: QueryRequest): Promise<{
-    groups: GraphQLData<LevelPage>;
+    groups: GraphQLData<FacetPage>;
     items: number;
   }> {
     const { parameters, sort, sql } =
-      await this.numbersQueryService.compileLevel(request);
-    const rows = await this.analyticalIngestService.query<LevelRow>(
+      await this.numbersQueryService.compileFacet(request);
+    const rows = await this.analyticalIngestService.query<FacetRow>(
       this.dataSource,
       { ...ANALYTICAL_QUERY_SETTINGS, sort, sql },
       parameters,
     );
-    const { levels = [], metrics = [], path = [] } = request;
+    const { facets = [], metrics = [], path = [] } = request;
 
     return {
       groups: {
         headings: this.headingsOf(
           rows,
-          levels[path.length] ?? "",
+          facets[path.length] ?? "",
           this.requestsService.metricsOf(metrics),
         ),
         pageInfo: {

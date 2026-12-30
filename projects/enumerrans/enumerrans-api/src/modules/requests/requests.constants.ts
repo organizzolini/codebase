@@ -23,7 +23,7 @@ export const CATEGORY_ATTRIBUTE_OPERATORS: readonly ConditionOperator[] = [
   ConditionOperator.ANY,
 ];
 
-/** The roots, and the attributes each stands for as a grouping level. */
+/** The roots, and the attributes each stands for as a grouping facet. */
 export const ROOT_ROWS = [
   ...ROOTS.map(({ slug }) => ({ parents: [], slug })),
   ...ATTRIBUTES.filter(

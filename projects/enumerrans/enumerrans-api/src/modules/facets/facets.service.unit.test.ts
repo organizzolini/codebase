@@ -9,9 +9,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
 import { RequestsService } from "../requests/requests.service";
 
-import { LevelsService } from "./levels.service";
+import { FacetsService } from "./facets.service";
 
-import type { LevelRow } from "../numbers-query/numbers-query.types";
+import type { FacetRow } from "../numbers-query/numbers-query.types";
 
 const statement = vi.fn<(sql: string, parameters?: unknown[]) => unknown>();
 
@@ -31,7 +31,7 @@ const runner = {
   startTransaction: vi.fn<() => void>(),
 };
 
-const compileLevel = vi.fn<NumbersQueryService["compileLevel"]>();
+const compileFacet = vi.fn<NumbersQueryService["compileFacet"]>();
 /** Every row repeats its statement's total. */
 const totalOf = vi.fn<NumbersQueryService["totalOf"]>(
   (rows) => rows[0]?.total ?? 0,
@@ -42,10 +42,10 @@ const dataSource = {
   options: { schema: "enumerrans", type: "postgres" },
 };
 
-const build = async (): Promise<LevelsService> => {
-  const { instance } = await buildTestingModule(LevelsService, {
+const build = async (): Promise<FacetsService> => {
+  const { instance } = await buildTestingModule(FacetsService, {
     providers: [
-      { provide: NumbersQueryService, useValue: { compileLevel, totalOf } },
+      { provide: NumbersQueryService, useValue: { compileFacet, totalOf } },
       { provide: getDataSourceToken(), useValue: dataSource },
       BucketsService,
       RequestsService,
@@ -59,7 +59,7 @@ const build = async (): Promise<LevelsService> => {
 
 const PAGE = { pagination: { page: 2, size: 5 } };
 
-const row = (slug: null | string, extra: Partial<LevelRow> = {}): LevelRow => ({
+const row = (slug: null | string, extra: Partial<FacetRow> = {}): FacetRow => ({
   count: 4,
   items: 9,
   slug,
@@ -67,9 +67,9 @@ const row = (slug: null | string, extra: Partial<LevelRow> = {}): LevelRow => ({
   ...extra,
 });
 
-describe(LevelsService, () => {
+describe(FacetsService, () => {
   let requestsService: RequestsService;
-  let service: LevelsService;
+  let service: FacetsService;
 
   beforeAll(async () => {
     ({ instance: requestsService } = await buildTestingModule(RequestsService, {
@@ -81,8 +81,8 @@ describe(LevelsService, () => {
   beforeEach(() => {
     statement.mockReset();
     setting.mockReset();
-    compileLevel.mockReset();
-    compileLevel.mockResolvedValue({
+    compileFacet.mockReset();
+    compileFacet.mockResolvedValue({
       parameters: [1],
       sort: ["position"],
       sql: "statement",
@@ -90,7 +90,7 @@ describe(LevelsService, () => {
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(LevelsService, {
+    const { instance } = await buildTestingModule(FacetsService, {
       providers: [
         { provide: NumbersQueryService, useValue: {} },
         { provide: getDataSourceToken(), useValue: {} },
@@ -101,10 +101,10 @@ describe(LevelsService, () => {
       ],
     });
 
-    expect(instance).toBeInstanceOf(LevelsService);
+    expect(instance).toBeInstanceOf(FacetsService);
   });
 
-  it("runs the level's one statement and names its headings", async () => {
+  it("runs the facet's one statement and names its headings", async () => {
     statement.mockReturnValue([
       {
         count: 4,
@@ -120,7 +120,7 @@ describe(LevelsService, () => {
         requestsService.toQueryRequest(
           {
             ...PAGE,
-            grouping: { levels: ["abundance", "primality"] },
+            grouping: { facets: ["abundance", "primality"] },
             path: ["abundance/abundant"],
           },
           ["mean-divisor-sum"],
@@ -144,7 +144,7 @@ describe(LevelsService, () => {
       "statement\norder by position",
       [1],
     );
-    expect(compileLevel).toHaveBeenCalledExactlyOnceWith(
+    expect(compileFacet).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         metrics: ["mean-divisor-sum"],
         page: { limit: 5, offset: 5 },

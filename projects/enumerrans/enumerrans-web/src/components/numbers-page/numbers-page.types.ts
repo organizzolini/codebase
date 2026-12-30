@@ -22,7 +22,7 @@ export interface Columns {
 /** One number as the API lists it. */
 export type NumberRow = NonNullable<NumbersQuery["numbers"]["numbers"]>[number];
 
-/** The query bar's catalog, its views knowing their levels. */
+/** The query bar's catalog, its views knowing their facets. */
 export interface NumbersCatalog extends QueryCatalog {
   /** What a query that names no selection selects. */
   defaultSelecting: NonNullable<QueryState["selecting"]>;
@@ -42,7 +42,7 @@ export interface NumbersCatalogView extends QueryCatalogOption {
 
 /** What a query takes from the catalog when it names nothing. */
 export interface QueryDefaults {
-  /** How many levels headings nest by. */
+  /** How many facets headings nest by. */
   depth: number;
   /** What is selected when the reader chooses nothing. */
   selecting: NonNullable<QueryState["selecting"]>;

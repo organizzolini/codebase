@@ -1,4 +1,4 @@
-query Level($metrics: [String!], $query: QueryInput!) {
+query Facet($metrics: [String!], $query: QueryInput!) {
   numbers(metrics: $metrics, query: $query) {
     groups {
       headings {
