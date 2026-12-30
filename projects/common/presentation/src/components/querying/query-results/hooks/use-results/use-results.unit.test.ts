@@ -13,6 +13,7 @@ import {
   renderCells,
   serveReads,
   toLevelOptions,
+  toMemory,
   toRowsOptions,
   withClient,
 } from "../../query-results.fixtures";
@@ -84,7 +85,7 @@ describe(useResults, () => {
       "results",
       "total",
     ]);
-    expect([results.drawn.size, results.kept.size]).toStrictEqual([0, 0]);
+    expect(results).toStrictEqual(toMemory());
 
     rerender();
 

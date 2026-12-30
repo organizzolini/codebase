@@ -174,7 +174,7 @@ export function toLevelOptions(
 
 /** An empty memory of one page of results. */
 export function toMemory(): QueryResultsMemory {
-  return { drawn: new Map(), kept: new Set() };
+  return { drawn: new Map(), kept: new Set(), opened: new Set() };
 }
 
 /** Reads one page of the rows at a path as the drawn results do. */
@@ -200,6 +200,7 @@ export function toSettings(
   const value = overrides.value ?? { display: [], layout: "list" };
 
   return {
+    columnCount: COLUMNS.length + (overrides.detail === undefined ? 0 : 1),
     columns: COLUMNS,
     defaultPageSize: 50,
     depth: 0,

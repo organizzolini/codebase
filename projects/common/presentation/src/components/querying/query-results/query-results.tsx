@@ -49,8 +49,10 @@ export function QueryResults<TRow>(
   // 🏗 Setup
   const isReading = reads > 0;
   const isGrouped = shared.depth > 0;
+  const hasDetail = shared.detail !== undefined;
   const settings: QueryResultsSettings<TRow> = {
     ...shared,
+    columnCount: shared.columns.length + (hasDetail ? 1 : 0),
     defaultPageSize: toDefaultPageSize(catalog.pageSizes),
     layout: shared.value.layout === "table" ? "table" : "list",
     metrics: catalog.metrics ?? [],
@@ -92,7 +94,8 @@ export function QueryResults<TRow>(
       >
         {settings.layout === "table" ? (
           <ResultsTable
-            columns={settings.columns}
+            columns={shared.columns}
+            hasDetail={hasDetail}
             isGrouped={isGrouped}
           >
             {content}
