@@ -134,8 +134,8 @@ export interface QuerySqlMap {
 
 /** One aggregate of a heading's records, a metric's part. */
 export interface QuerySqlMeasure {
-  /** How records' values are combined. */
-  readonly aggregate: "max" | "min" | "sum";
+  /** How records' values are combined; `flags` refuse a distinct count. */
+  readonly aggregate: "count-distinct" | "max" | "min" | "sum";
 
   /** The name the metric's formula reads. */
   readonly name: string;

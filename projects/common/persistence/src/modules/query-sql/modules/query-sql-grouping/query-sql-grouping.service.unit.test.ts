@@ -248,6 +248,29 @@ describe(QuerySqlGroupingService, () => {
       },
     );
 
+    it("refuses a distinct count over flags", async () => {
+      expect.hasAssertions();
+
+      const measures = [
+        { aggregate: "sum", name: "total", sql: `n."rank"` },
+        { aggregate: "count-distinct", name: "ranks", sql: `n."rank"` },
+      ] as const;
+
+      await expect(
+        service.compileFacet(
+          {
+            field: "color",
+            metrics: [{ measures, slug: "ranks", sql: `"ranks"` }],
+            page: { limit: 1, offset: 0 },
+          },
+          facetMap(),
+          new QuerySqlBinder(),
+        ),
+      ).rejects.toThrow(
+        new RangeError("color cannot count the distinct values of ranks."),
+      );
+    });
+
     it.each([
       ["SQL", { aggregate: "sum", name: "part", sql: `n."id"` }],
       ["aggregate", { aggregate: "max", name: "part", sql: `n."rank"` }],

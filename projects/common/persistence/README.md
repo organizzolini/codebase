@@ -787,9 +787,12 @@ keeps one row, its `slug` and `count` null.
   `RangeError`, so pass only the entries that act on this facet.
 - A record under several headings counts once in each.
 - A metric is a formula over its measures' quoted names and `"count"`, each
-  measure a `sum`, `min` or `max` over a record's term. Guard divisions with
-  `nullif` and divide doubles. One measure name means one SQL and aggregate.
-  Names and SQL come from constants.
+  measure a `sum`, `min`, `max` or `count-distinct` over a record's term. Guard
+  divisions with `nullif` and divide doubles. One measure name means one SQL and
+  aggregate. Names and SQL come from constants.
+- A `count-distinct` counts a heading's different values, 0 when its records hold
+  none. A `flags` facet refuses it with a `RangeError`. A `link` facet groups the
+  records by the counted term too, since partial counts would count a value again.
 - `properties` reads what each heading stands for, whatever the filter. The
   map's `entityOf` gives an attribute's entity: its table (`from`), the `key`
   matching a heading's slug, and each property's terms (`termsOf`), one or two for

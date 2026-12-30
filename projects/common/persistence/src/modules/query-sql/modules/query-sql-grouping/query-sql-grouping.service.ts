@@ -10,7 +10,11 @@ import { QUERY_SQL_ITEM_COLUMN } from "./query-sql-grouping.constants";
 
 import type { AnalyticalStatement } from "../../../postgresql/postgresql.types";
 import type { QuerySqlBinder } from "../../query-sql.entities";
-import type { QuerySqlGroupingQuery, QuerySqlMap } from "../../query-sql.types";
+import type {
+  QuerySqlGroupingQuery,
+  QuerySqlMap,
+  QuerySqlMeasure,
+} from "../../query-sql.types";
 import type { HeadingKey } from "../query-sql-entity/query-sql-entity.types";
 import type { ValuesContext } from "../query-sql-filtering/query-sql-filtering.types";
 import type {
@@ -42,6 +46,24 @@ export class QuerySqlGroupingService {
   // 🔏 Private Methods
 
   /**
+   * Refuses a distinct count of an attribute stored as flags.
+   * @throws RangeError for a distinct count.
+   */
+  private assertMeasures(
+    field: string,
+    measures: readonly QuerySqlMeasure[],
+  ): void {
+    const distinct = measures.find(
+      ({ aggregate }) => aggregate === "count-distinct",
+    );
+    if (distinct) {
+      throw new RangeError(
+        `${field} cannot count the distinct values of ${distinct.name}.`,
+      );
+    }
+  }
+
+  /**
    * The records kept, counted and measured per path and key.
    */
   private groupingSql(
@@ -64,6 +86,9 @@ export class QuerySqlGroupingService {
   private headedSql(field: string, context: GroupingContext): string[] {
     const { binder, map } = context;
     const storage = map.read(field);
+    if (storage?.kind === "flags") {
+      this.assertMeasures(field, context.measures);
+    }
     if (storage?.kind === "flags" || storage?.kind === "link") {
       return this.valuesHeaded(storage, context);
     }
@@ -131,42 +156,30 @@ export class QuerySqlGroupingService {
   /** The statement: metrics over the headings, ordered and paged a path. */
   private pagedFacet(
     clauses: readonly string[],
-    { metrics, page, paths = [[]] }: QuerySqlGroupingQuery,
-    { binder, properties, terms }: GroupingOrder & { binder: QuerySqlBinder },
+    query: QuerySqlGroupingQuery,
+    context: GroupingOrder & { binder: QuerySqlBinder },
   ): AnalyticalStatement {
-    const formulas = this.querySqlSelectingService.compileMetrics(metrics);
-    const statements = [...binder.expressions, ...clauses];
-    let source = `"headed"`;
-    if (formulas.size > 0) {
-      source = `"metrics"`;
-      statements.push(
-        `"metrics" as (select "path", "slug", "rank", "count", ${[...formulas.values()].join(", ")} from "headed")`,
-      );
-    }
+    const { binder, properties, terms } = context;
+    const formulas = this.querySqlSelectingService.compileMetrics(
+      query.metrics,
+    );
     const own = ["slug", "count", ...formulas.keys()].map(
       (slug) => `"${slug}"`,
     );
-    const held = [...own, `"rank"`];
-    // Entities are read for the pages alone, unless one orders the headings.
-    const isOrdering = properties !== undefined && properties.keys.size > 0;
-    if (isOrdering) {
-      statements.push(properties.describe(source));
-      source = `"described"`;
-      held.push(...properties.names);
-    }
-    const paged = `order by ${terms.join(", ")} limit ${binder.bind(page.limit, "bigint")} offset ${binder.bind(page.offset, "bigint")}`;
-    const pages = paths.map((_path, at) => {
-      const kept = `where "path" = ${String(at)}`;
-
-      return `(select ${String(at)} as "path", t."total", k."items", h.* from (select count(*)::integer as "total" from ${source} ${kept}) as t cross join (select coalesce(sum("count"), 0)::integer as "items" from "grouping" ${kept}) as k left join (select ${held.join(", ")} from ${source} ${kept} ${paged}) as h on true)`;
+    const { names, source, statements } = this.sourceSql(formulas, properties);
+    const pages = this.pagesSql(query, {
+      binder,
+      columns: [...own, `"rank"`, ...names],
+      source,
+      terms,
     });
-    let last = `(${pages.join("\nunion all ")})`;
-    if (properties && !isOrdering) {
+    // Entities are read for the pages alone, unless one orders the headings.
+    const isDescribedLast = properties !== undefined && names.length === 0;
+    if (isDescribedLast) {
       statements.push(
-        `"pagination" as ${last}`,
+        `"pagination" as ${pages}`,
         properties.describe(`"pagination"`),
       );
-      last = `"described"`;
     }
     const columns = [
       ...[`"path"`, `"total"`, `"items"`, ...own].map((name) => `p.${name}`),
@@ -176,10 +189,34 @@ export class QuerySqlGroupingService {
 
     return {
       sort: [`p."path"`, first, ...rest, `p."slug"`],
-      sql: `with ${statements.join(",\n")}
+      sql: `with ${[...binder.expressions, ...clauses, ...statements].join(",\n")}
 select ${columns.join(", ")}
-from ${last} as p`,
+from ${isDescribedLast ? `"described"` : pages} as p`,
     };
+  }
+
+  /** Each path's page of the source's headings, beside its totals. */
+  private pagesSql(
+    { page, paths = [[]] }: QuerySqlGroupingQuery,
+    {
+      binder,
+      columns,
+      source,
+      terms,
+    }: Pick<GroupingOrder, "terms"> & {
+      binder: QuerySqlBinder;
+      columns: readonly string[];
+      source: string;
+    },
+  ): string {
+    const paged = `order by ${terms.join(", ")} limit ${binder.bind(page.limit, "bigint")} offset ${binder.bind(page.offset, "bigint")}`;
+    const pages = paths.map((_path, at) => {
+      const kept = `where "path" = ${String(at)}`;
+
+      return `(select ${String(at)} as "path", t."total", k."items", h.* from (select count(*)::integer as "total" from ${source} ${kept}) as t cross join (select coalesce(sum("count"), 0)::integer as "items" from "grouping" ${kept}) as k left join (select ${columns.join(", ")} from ${source} ${kept} ${paged}) as h on true)`;
+    });
+
+    return `(${pages.join("\nunion all ")})`;
   }
 
   /** A heading's row of `values`: its bound slug and rank, `other` having none. */
@@ -187,6 +224,27 @@ from ${last} as p`,
     const rank = slug === QUERY_SQL_OTHER ? "null::integer" : String(index);
 
     return `(${bound}::varchar, ${rank})`;
+  }
+
+  /** What the pages read: the headings, with metrics, and entities that order them. */
+  private sourceSql(
+    formulas: ReadonlyMap<string, string>,
+    properties: GroupingOrder["properties"],
+  ): { names: readonly string[]; source: string; statements: string[] } {
+    const statements: string[] = [];
+    let source = `"headed"`;
+    if (formulas.size > 0) {
+      source = `"metrics"`;
+      statements.push(
+        `"metrics" as (select "path", "slug", "rank", "count", ${[...formulas.values()].join(", ")} from "headed")`,
+      );
+    }
+    if (properties === undefined || properties.keys.size === 0) {
+      return { names: [], source, statements };
+    }
+    statements.push(properties.describe(source));
+
+    return { names: properties.names, source: `"described"`, statements };
   }
 
   /**
@@ -200,14 +258,16 @@ from ${last} as p`,
     const { binder, measures } = context;
     const listed = [...storage.values, QUERY_SQL_OTHER];
     const keys = new Map<string, string>();
+    /** A term's grouped column, which the records are then grouped by. */
+    const keyOf = (term: string): string => {
+      const key = keys.get(term) ?? `"key_${String(keys.size + 1)}"`;
+      keys.set(term, key);
+
+      return key;
+    };
     /** A term over a record, reading the grouped columns instead. */
     const overKeys = (term: string): string =>
-      term.replaceAll(QUERY_SQL_ITEM_COLUMN, (column) => {
-        const key = keys.get(column) ?? `"key_${String(keys.size + 1)}"`;
-        keys.set(column, key);
-
-        return key;
-      });
+      term.replaceAll(QUERY_SQL_ITEM_COLUMN, (column) => keyOf(column));
     const ranked: string[] = [];
     const cases: string[] = [];
     for (const [index, slug] of listed.entries()) {
@@ -226,11 +286,18 @@ from ${last} as p`,
       `h."slug"`,
       `h."rank"`,
       `sum(g."count")::integer as "count"`,
-      ...this.querySqlSelectingService.compileMeasureTotals(measures, "g"),
+      ...this.querySqlSelectingService.compileMeasureTotals(
+        measures,
+        "g",
+        keyOf,
+      ),
     ];
+    const added = measures.filter(
+      ({ aggregate }) => aggregate !== "count-distinct",
+    );
 
     return [
-      this.groupingSql(keys, context),
+      this.groupingSql(keys, { ...context, measures: added }),
       `"headed" as (select ${columns.join(", ")} from "grouping" as g join (values ${ranked.join(", ")}) as h("slug", "rank") on case h."slug" ${cases.join(" ")} end group by g."path", h."slug", h."rank")`,
     ];
   }

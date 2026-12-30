@@ -27,6 +27,13 @@ export class QuerySqlSelectingService {
 
   // 🔏 Private Methods
 
+  /** A measure's aggregate of a term. */
+  private aggregateSql({ aggregate }: QuerySqlMeasure, term: string): string {
+    return aggregate === "count-distinct"
+      ? `count(distinct ${term})`
+      : `${aggregate}(${term})`;
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -102,19 +109,26 @@ export class QuerySqlSelectingService {
   /** Each measure over the records, as its name. */
   public compileMeasures(measures: readonly QuerySqlMeasure[]): string[] {
     return measures.map(
-      ({ aggregate, name, sql }) => `${aggregate}(${sql}) as "${name}"`,
+      (measure) =>
+        `${this.aggregateSql(measure, measure.sql)} as "${measure.name}"`,
     );
   }
 
-  /** Each measure over `source`'s column of its name, as a double. */
+  /**
+   * Each measure over `source`'s column of its name, as a double; a distinct
+   * count, which does not add up, over its term's key.
+   */
   public compileMeasureTotals(
     measures: readonly QuerySqlMeasure[],
     source: string,
+    keyOf: (term: string) => string,
   ): string[] {
-    return measures.map(
-      ({ aggregate, name }) =>
-        `${aggregate}(${source}."${name}")::double precision as "${name}"`,
-    );
+    return measures.map((measure) => {
+      const { aggregate, name, sql } = measure;
+      const column = aggregate === "count-distinct" ? keyOf(sql) : `"${name}"`;
+
+      return `${this.aggregateSql(measure, `${source}.${column}`)}::double precision as "${name}"`;
+    });
   }
 
   /** Each metric's formula over its measures, by slug. */

@@ -91,6 +91,29 @@ const PARTIAL: QuerySqlMetric = {
   sql: `nullif("rank_sum", 8)`,
 };
 
+/** The distinct first letters, no value for a record with no name. */
+const INITIALS = {
+  aggregate: "count-distinct",
+  name: "initials",
+  sql: `lower(substr(n."name", 1, 1))`,
+} as const;
+
+/** The distinct ranks, no value for two records. */
+const RANKS = {
+  aggregate: "count-distinct",
+  name: "ranks",
+  sql: `n."rank"`,
+} as const;
+
+/** Distinct counts of a text and of a number. */
+const DISTINCT: readonly QuerySqlMetric[] = [INITIALS, RANKS].map(
+  (measure) => ({
+    measures: [measure],
+    slug: measure.name,
+    sql: `"${measure.name}"`,
+  }),
+);
+
 /** What orders a facet, and its headings both ways. */
 const SORTED: readonly (readonly [
   string,
@@ -141,6 +164,15 @@ const SORTED: readonly (readonly [
     {
       ascending: ["green", "red", "blue", "other"],
       descending: ["red", "green", "blue", "other"],
+    },
+  ],
+  [
+    "a distinct count",
+    { field: "material", metrics: DISTINCT },
+    "initials",
+    {
+      ascending: ["metal", "oak", "wood", "other"],
+      descending: ["wood", "oak", "metal", "other"],
     },
   ],
   [
@@ -699,6 +731,97 @@ describe(QuerySqlGroupingService, () => {
           rows.map((row) => [row.slug, row["mean"], row["per-spread"]]),
         ).toStrictEqual(expected);
       });
+
+      it.each([
+        [
+          "material",
+          [
+            ["wood", 5, 4, 5],
+            ["oak", 3, 3, 3],
+            ["metal", 3, 2, 3],
+            ["other", 6, 4, 4],
+          ],
+        ],
+        [
+          "active",
+          [
+            ["false", 6, 4, 5],
+            ["true", 4, 3, 4],
+            ["other", 2, 1, 0],
+          ],
+        ],
+      ])(
+        "counts a value once under each %s heading, and no value not at all",
+        async (field, expected) => {
+          expect.hasAssertions();
+
+          const rows = await facet(map, { field, metrics: DISTINCT });
+
+          expect(
+            rows.map((row) => [
+              row.slug,
+              row.count,
+              row["initials"],
+              row["ranks"],
+            ]),
+          ).toStrictEqual(expected);
+        },
+      );
+
+      it.each(
+        // Two of `name`'s headings read `other`, so opening one is ambiguous.
+        FIELDS.flatMap((field) =>
+          field === "name" || map.read(field)?.kind === "flags"
+            ? []
+            : ([
+                [field, "unfiltered", undefined, []],
+                [field, "under a filter", LOW_RANKS, []],
+                [
+                  field,
+                  "in a path",
+                  undefined,
+                  [{ field: "color", value: "green" }],
+                ],
+              ] as const),
+        ),
+      )(
+        "agrees with a plain distinct count under each %s heading %s",
+        async (field, _kept, filter, path) => {
+          expect.hasAssertions();
+
+          const rows = await facet(map, {
+            field,
+            filter,
+            metrics: DISTINCT,
+            paths: [path],
+          });
+
+          for (const { initials, ranks, slug } of rows) {
+            const binder = new QuerySqlBinder();
+            const conditions = [
+              await querySqlFilteringService.compileFilter(filter, map, binder),
+            ];
+            for (const heading of [...path, { field, value: slug ?? "" }]) {
+              conditions.push(
+                await querySqlFilteringService.compileHeading(
+                  heading,
+                  map,
+                  binder,
+                ),
+              );
+            }
+            const plain = await fixture.select(
+              `select count(distinct ${INITIALS.sql})::integer as "initials", count(distinct ${RANKS.sql})::integer as "ranks" from ${map.items.from}${binder.joins(map.items.id)} where ${conditions.join(" and ")}`,
+              [`"initials"`],
+              binder.parameters,
+            );
+
+            expect(plain).toStrictEqual([{ initials, ranks }]);
+          }
+
+          expect(rows.length).toBeGreaterThan(0);
+        },
+      );
 
       it("gives null for a division by zero", async () => {
         expect.hasAssertions();
