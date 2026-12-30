@@ -4,12 +4,8 @@ import numberToWords from "number-to-words";
 import { Repository } from "typeorm";
 
 import {
-  AdjectivalForm,
   AdjectiveInflection,
   type Form,
-  formCaseValues,
-  formGenderValues,
-  formNumberValues,
   Lexeme,
   NounInflection,
   PrincipalPart,
@@ -18,17 +14,20 @@ import {
 } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
+import { FormsBuilderService } from "../lexemes/modules/forms/modules/forms-builder/forms-builder.service";
+import { FormsTransientWordsService } from "../lexemes/modules/forms/modules/forms-transient-words/forms-transient-words.service";
 import { WordsService } from "../lexemes/modules/words/words.service";
 import { NumeralsService } from "../numerals/numerals.service";
 
 import {
-  MANUAL_FORM_WORDS,
+  MANUAL_DECLINED_LEXEMES,
   MANUAL_LEXEMES_TO_DELETE,
   PRAENOMEN_ABBREVIATIONS,
 } from "./manual.constants";
 
 import type {
-  ManualAdjectivalForms,
+  ManualDeclinedLexeme,
+  ManualLexemeParts,
   ManualPraenomenAbbreviation,
 } from "./manual.types";
 
@@ -44,6 +43,8 @@ export class ManualService {
     private readonly lexemesRepository: Repository<Lexeme>,
     private readonly wordsService: WordsService,
     private readonly numeralsService: NumeralsService,
+    private readonly formsBuilderService: FormsBuilderService,
+    private readonly transientWordsService: FormsTransientWordsService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(ManualService.name);
@@ -55,242 +56,70 @@ export class ManualService {
 
   // 🔏 Private Methods
 
-  /**
-   * Builds gendered principal parts for manual lexeme ingestion.
-   */
-  private buildGenderedPrincipalParts(
-    masculine: string,
-    feminine: string,
-    neuter: string,
-  ): PrincipalPart[] {
-    const masculinePrincipalPart = new PrincipalPart();
-    masculinePrincipalPart.name = "masculine";
-    masculinePrincipalPart.text = [masculine];
-
-    const femininePrincipalPart = new PrincipalPart();
-    femininePrincipalPart.name = "feminine";
-    femininePrincipalPart.text = [feminine];
-
-    const neuterPrincipalPart = new PrincipalPart();
-    neuterPrincipalPart.name = "neuter";
-    neuterPrincipalPart.text = [neuter];
-
-    return [masculinePrincipalPart, femininePrincipalPart, neuterPrincipalPart];
-  }
-
-  /**
-   * Creates a manual pronoun template for `hic` with predefined declension forms,
-   * principal parts, and canonical translations.
-   */
-  private buildHicTemplate(): Lexeme {
-    const lexeme = new Lexeme();
-    lexeme.lemma = "hic";
-
-    lexeme.disambiguator = 100;
-    lexeme.partOfSpeech = "pronoun";
-
-    const inflection = new AdjectiveInflection();
-    inflection.declension = "first/second";
-    inflection.degree = "positive";
-    lexeme.inflection = inflection;
-
-    lexeme.principalParts = this.buildGenderedPrincipalParts(
-      "hic",
-      "haec",
-      "hoc",
-    );
-
-    lexeme.translations = [
-      new Translation("he, she, it; ", lexeme),
-      new Translation("this (thing); these (things)", lexeme),
-    ];
-
-    lexeme.forms = this.buildAdjectivalForms({
-      feminine: {
-        ablative: { plural: ["hīs"], singular: ["hāc"] },
-        accusative: { plural: ["hās"], singular: ["hanc"] },
-        dative: { plural: ["hīs"], singular: ["huic"] },
-        genitive: { plural: ["hārum"], singular: ["huius", "hujus"] },
-        nominative: { plural: ["hae"], singular: ["haec"] },
-      },
-      masculine: {
-        ablative: { plural: ["hīs"], singular: ["hōc"] },
-        accusative: { plural: ["hōs"], singular: ["hunc"] },
-        dative: { plural: ["hīs"], singular: ["huic"] },
-        genitive: { plural: ["hōrum"], singular: ["huius", "hujus"] },
-        nominative: { plural: ["hī"], singular: ["hic"] },
-      },
-      neuter: {
-        ablative: { plural: ["hīs"], singular: ["hōc"] },
-        accusative: { plural: ["haec"], singular: ["hoc"] },
-        dative: { plural: ["hīs"], singular: ["huic"] },
-        genitive: { plural: ["hōrum"], singular: ["huius", "hujus"] },
-        nominative: { plural: ["haec"], singular: ["hoc"] },
-      },
-    });
-
-    return lexeme;
-  }
-
-  /**
-   * Creates a manual pronoun template for `ille` with predefined declension forms,
-   * principal parts, and canonical translations.
-   */
-  private buildIlleTemplate(): Lexeme {
-    const lexeme = new Lexeme();
-    lexeme.lemma = "ille";
-
-    lexeme.disambiguator = 100;
-    lexeme.partOfSpeech = "pronoun";
-
-    const inflection = new AdjectiveInflection();
-    inflection.declension = "first/second";
-    inflection.degree = "positive";
-    lexeme.inflection = inflection;
-
-    lexeme.principalParts = this.buildGenderedPrincipalParts(
-      "ille",
-      "illa",
-      "illud",
-    );
-
-    lexeme.translations = [
-      new Translation("that (thing); those (things)", lexeme),
-      new Translation(
-        "(Vulgar Latin) he, she, it (third-person personal pronoun)",
-        lexeme,
+  /** Builds a curated pronoun or adjective with its declined forms. */
+  private buildDeclinedLexeme(declined: ManualDeclinedLexeme): Lexeme {
+    const { declension, forms, lemma, partOfSpeech, translations } = declined;
+    const lexeme = this.buildLexeme({
+      inflection: Object.assign(new AdjectiveInflection(), {
+        declension,
+        degree: "positive" as const,
+      }),
+      lemma,
+      partOfSpeech,
+      principalParts: (["masculine", "feminine", "neuter"] as const).map(
+        (gender) => [gender, forms[gender].nominative.singular[0]],
       ),
-    ];
-
-    lexeme.forms = this.buildAdjectivalForms({
-      feminine: {
-        ablative: { plural: ["illīs"], singular: ["illā"] },
-        accusative: { plural: ["illās"], singular: ["illam"] },
-        dative: { plural: ["illīs"], singular: ["illī"] },
-        genitive: { plural: ["illārum"], singular: ["illīus"] },
-        nominative: { plural: ["illae"], singular: ["illa"] },
-      },
-      masculine: {
-        ablative: { plural: ["illīs"], singular: ["illō"] },
-        accusative: { plural: ["illōs"], singular: ["illum"] },
-        dative: { plural: ["illīs"], singular: ["illī"] },
-        genitive: { plural: ["illōrum"], singular: ["illīus"] },
-        nominative: { plural: ["illī"], singular: ["ille"] },
-      },
-      neuter: {
-        ablative: { plural: ["illīs"], singular: ["illōc"] },
-        accusative: { plural: ["illa"], singular: ["illud"] },
-        dative: { plural: ["illīs"], singular: ["illī"] },
-        genitive: { plural: ["illōrum"], singular: ["illīus"] },
-        nominative: { plural: ["illa"], singular: ["illud"] },
-      },
+      translations,
     });
-
-    return lexeme;
-  }
-
-  /**
-   * Creates a manual adjective template for `omnis` with third-declension forms
-   * and normalized translation text.
-   */
-  private buildOmnisTemplate(): Lexeme {
-    const lexeme = new Lexeme();
-    lexeme.lemma = "omnis";
-
-    lexeme.disambiguator = 100;
-    lexeme.partOfSpeech = "adjective";
-
-    const inflection = new AdjectiveInflection();
-    inflection.declension = "third";
-    inflection.degree = "positive";
-    lexeme.inflection = inflection;
-
-    lexeme.principalParts = this.buildGenderedPrincipalParts(
-      "omnis",
-      "omnis",
-      "omne",
+    lexeme.forms = this.formsBuilderService.buildFormsForPartOfSpeech(
+      "adjective",
+      forms,
+      lexeme,
     );
-
-    lexeme.translations = [new Translation("every (sg), all (pl)", lexeme)];
-
-    lexeme.forms = this.buildAdjectivalForms({
-      feminine: {
-        ablative: { plural: ["omnibus"], singular: ["omnī"] },
-        accusative: { plural: ["omnēs", "omnīs"], singular: ["omnem"] },
-        dative: { plural: ["omnibus"], singular: ["omnī"] },
-        genitive: { plural: ["omnium"], singular: ["omnis"] },
-        nominative: { plural: ["omnēs"], singular: ["omnis"] },
-        vocative: { plural: ["omnēs"], singular: ["omnis"] },
-      },
-      masculine: {
-        ablative: { plural: ["omnibus"], singular: ["omnī"] },
-        accusative: { plural: ["omnēs", "omnīs"], singular: ["omnem"] },
-        dative: { plural: ["omnibus"], singular: ["omnī"] },
-        genitive: { plural: ["omnium"], singular: ["omnis"] },
-        nominative: { plural: ["omnēs"], singular: ["omnis"] },
-        vocative: { plural: ["omnēs"], singular: ["omnis"] },
-      },
-      neuter: {
-        ablative: { plural: ["omnibus"], singular: ["omnī"] },
-        accusative: { plural: ["omnia"], singular: ["omne"] },
-        dative: { plural: ["omnibus"], singular: ["omnī"] },
-        genitive: { plural: ["omnium"], singular: ["omnis"] },
-        nominative: { plural: ["omnia"], singular: ["omne"] },
-        vocative: { plural: ["omnia"], singular: ["omne"] },
-      },
-    });
-
     return lexeme;
   }
 
-  /**
-   * Builds praenomen lexeme for manual lexeme ingestion.
-   */
+  /** Builds a lexeme under the disambiguator kept for manual entries. */
+  private buildLexeme(parts: ManualLexemeParts): Lexeme {
+    const { inflection, lemma, partOfSpeech } = parts;
+    const lexeme = Object.assign(new Lexeme(), {
+      disambiguator: 100,
+      inflection,
+      lemma,
+      partOfSpeech,
+    });
+    lexeme.principalParts = parts.principalParts.map(([name, text]) =>
+      Object.assign(new PrincipalPart(), { name, text: [text] }),
+    );
+    lexeme.translations = parts.translations.map(
+      (translation) => new Translation(translation, lexeme),
+    );
+    return lexeme;
+  }
+
+  /** Builds the noun a praenomen abbreviation stands for. */
   private buildPraenomenLexeme(
     abbreviation: string,
     praenomen: ManualPraenomenAbbreviation,
   ): Lexeme {
-    const lexeme = this.buildPraenomenAbbreviationTemplate();
-    lexeme.lemma = abbreviation;
-    if (lexeme.principalParts[0]) {
-      lexeme.principalParts[0].text = [abbreviation];
-    }
-    if (lexeme.principalParts[1]) {
-      lexeme.principalParts[1].text = [`${abbreviation}.`];
-    }
-    lexeme.translations = this.buildPraenomenTranslations(praenomen, lexeme);
-    const inflection = lexeme.inflection;
-    if (inflection && "gender" in inflection) {
-      inflection.gender = this.resolvePraenomenGender(praenomen);
-    }
-    return lexeme;
-  }
-
-  /**
-   * Builds praenomen translations for manual lexeme ingestion.
-   */
-  private buildPraenomenTranslations(
-    praenomen: ManualPraenomenAbbreviation,
-    lexeme: Lexeme,
-  ): Translation[] {
-    const translations: Translation[] = [];
-    if (praenomen.masculine) {
-      translations.push(
-        new Translation(
-          `Praenomen abbreviation: ${praenomen.masculine} (male)`,
-          lexeme,
-        ),
-      );
-    }
-    if (praenomen.feminine) {
-      translations.push(
-        new Translation(
-          `Praenomen abbreviation: ${praenomen.feminine} (female)`,
-          lexeme,
-        ),
-      );
-    }
-    return translations;
+    const { feminine, masculine } = praenomen;
+    const names = [
+      ...(masculine ? [`${masculine} (male)`] : []),
+      ...(feminine ? [`${feminine} (female)`] : []),
+    ];
+    return this.buildLexeme({
+      inflection: Object.assign(new NounInflection(), {
+        declension: "" as const,
+        gender: this.resolvePraenomenGender(praenomen),
+      }),
+      lemma: abbreviation,
+      partOfSpeech: "noun",
+      principalParts: [
+        ["letters", abbreviation],
+        ["period", `${abbreviation}.`],
+      ],
+      translations: names.map((name) => `Praenomen abbreviation: ${name}`),
+    });
   }
 
   /**
@@ -316,18 +145,17 @@ export class ManualService {
     const total = 3999;
     for (let index = 1; index < 4000; index++) {
       const roman = this.numeralsService.toRoman(index).toLowerCase();
-      const lexeme = this.buildRomanNumeralTemplate();
-      lexeme.lemma = roman;
-      if (lexeme.principalParts[0]) {
-        lexeme.principalParts[0].text = [roman];
-      }
-      lexeme.translations = [
-        new Translation(
-          `Roman numeral: ${index} (${numberToWords.toWords(index)})`,
-          lexeme,
-        ),
-      ];
-      await this.createManual(lexeme);
+      await this.createManual(
+        this.buildLexeme({
+          inflection: new UninflectedInflection(),
+          lemma: roman,
+          partOfSpeech: "numeral",
+          principalParts: [["masculine", roman]],
+          translations: [
+            `Roman numeral: ${index} (${numberToWords.toWords(index)})`,
+          ],
+        }),
+      );
       if (index % 500 === 0) {
         this.logger.debug("🔢 Ingesting Roman numerals", undefined, {
           current: index,
@@ -345,7 +173,7 @@ export class ManualService {
   ): Promise<void> {
     const formsByWord = new Map<string, Set<Form>>();
     for (const form of forms ?? []) {
-      for (const word of MANUAL_FORM_WORDS.get(form) ?? []) {
+      for (const word of this.transientWordsService.getTransientWords(form)) {
         const plain = word.normalize("NFD").replaceAll(/[\u0300-\u036F]/gu, "");
         formsByWord.set(plain, (formsByWord.get(plain) ?? new Set()).add(form));
       }
@@ -358,83 +186,15 @@ export class ManualService {
   /**
    * Resolves praenomen gender for manual lexeme ingestion.
    */
-  private resolvePraenomenGender(praenomen: {
-    feminine?: string;
-    masculine?: string;
-  }): string {
+  private resolvePraenomenGender(
+    praenomen: ManualPraenomenAbbreviation,
+  ): string {
     if (praenomen.masculine && !praenomen.feminine) return "masculine";
     if (!praenomen.masculine && praenomen.feminine) return "feminine";
     return "neuter";
   }
 
   // 🌎 Public Methods
-
-  /**
-   * Builds adjectival forms for manual lexeme ingestion.
-   */
-  public buildAdjectivalForms(
-    rawForms: ManualAdjectivalForms,
-  ): AdjectivalForm[] {
-    return formGenderValues.flatMap((gender) => {
-      return formCaseValues.flatMap((caseName) => {
-        return formNumberValues.flatMap((number) => {
-          const values = rawForms[gender]?.[caseName]?.[number] ?? [];
-          if (values.length === 0) {
-            return [];
-          }
-
-          const form = new AdjectivalForm();
-          form.gender = gender;
-          form.case = caseName;
-          form.number = number;
-          MANUAL_FORM_WORDS.set(form, values);
-          return [form];
-        });
-      });
-    });
-  }
-
-  /**
-   * Creates a reusable noun template used to expand praenomen abbreviations.
-   */
-  public buildPraenomenAbbreviationTemplate(): Lexeme {
-    const lexeme = new Lexeme();
-    lexeme.disambiguator = 100;
-    lexeme.partOfSpeech = "noun";
-
-    const inflection = new NounInflection();
-    inflection.declension = "";
-    lexeme.inflection = inflection;
-
-    const lettersPrincipalPart = new PrincipalPart();
-    lettersPrincipalPart.name = "letters";
-
-    const periodPrincipalPart = new PrincipalPart();
-    periodPrincipalPart.name = "period";
-
-    lexeme.principalParts = [lettersPrincipalPart, periodPrincipalPart];
-
-    return lexeme;
-  }
-
-  /**
-   * Creates a reusable numeral template for manual Roman numeral entries.
-   */
-  public buildRomanNumeralTemplate(): Lexeme {
-    const lexeme = new Lexeme();
-    lexeme.disambiguator = 100;
-    lexeme.partOfSpeech = "numeral";
-
-    const inflection = new UninflectedInflection();
-    lexeme.inflection = inflection;
-
-    const principalPart = new PrincipalPart();
-    principalPart.name = "masculine";
-
-    lexeme.principalParts = [principalPart];
-
-    return lexeme;
-  }
 
   /** Replaces any row with the same lemma and disambiguator, then saves `manual`. The reload is kept: cascaded forms need the generated id. */
   async createManual(manual: Lexeme): Promise<void> {
@@ -475,9 +235,9 @@ export class ManualService {
       await this.deleteManual(lemma, disambiguator);
     }
 
-    await this.createManual(this.buildHicTemplate());
-    await this.createManual(this.buildIlleTemplate());
-    await this.createManual(this.buildOmnisTemplate());
+    for (const declined of MANUAL_DECLINED_LEXEMES) {
+      await this.createManual(this.buildDeclinedLexeme(declined));
+    }
 
     await this.ingestPraenomenAbbreviations();
     await this.ingestRomanNumerals();

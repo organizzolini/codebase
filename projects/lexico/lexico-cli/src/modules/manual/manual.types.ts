@@ -1,14 +1,24 @@
-import type { FormCase, FormGender, FormNumber } from "@codebase/lexico-db";
+import type {
+  AdjectiveInflection,
+  FormCase,
+  FormGender,
+  FormNumber,
+  Lexeme,
+} from "@codebase/lexico-db";
 
 // 🏷️ Types
 
-/** Words of a manual lexeme's forms, by gender, case, and number. */
-export type ManualAdjectivalForms = Partial<
-  Record<
+/** A curated lexeme declined by gender, case, and number. */
+export interface ManualDeclinedLexeme {
+  readonly declension: AdjectiveInflection["declension"];
+  readonly forms: Record<
     FormGender,
-    Partial<Record<FormCase, Partial<Record<FormNumber, string[]>>>>
-  >
->;
+    Partial<Record<FormCase, ManualFormWords>> & { nominative: ManualFormWords }
+  >;
+  readonly lemma: string;
+  readonly partOfSpeech: Lexeme["partOfSpeech"];
+  readonly translations: readonly string[];
+}
 
 /**
  * A stale manual lexeme entry to remove before re-ingesting curated content.
@@ -16,6 +26,21 @@ export type ManualAdjectivalForms = Partial<
 export interface ManualDeletionLexeme {
   readonly disambiguator: number;
   readonly lemma: string;
+}
+
+/** The words of one case, by number. */
+export type ManualFormWords = Record<
+  FormNumber,
+  readonly [string, ...string[]]
+>;
+
+/** What a manual lexeme is built from; its principal parts are name and text pairs. */
+export interface ManualLexemeParts extends Pick<
+  Lexeme,
+  "inflection" | "lemma" | "partOfSpeech"
+> {
+  readonly principalParts: readonly (readonly [name: string, text: string])[];
+  readonly translations: readonly string[];
 }
 
 /**
