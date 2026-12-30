@@ -4,7 +4,7 @@ import { serveGraphqlApi } from "@codebase/interface/testing";
 
 import {
   AttributesDocument,
-  LevelDocument,
+  FacetDocument,
   MeanderRowsDocument,
 } from "../src/graphql/generated/operations";
 
@@ -17,9 +17,9 @@ import type { QueryInput } from "../src/graphql/generated/operations";
 /** What the site asked the API. */
 export interface MeandersPageApi {
   attributeReads: number;
+  facets: QueryInput[];
   /** Whether nothing matches. */
   isEmpty: boolean;
-  levels: QueryInput[];
   rows: QueryInput[];
 }
 
@@ -42,8 +42,8 @@ export const MEANDER: MeanderRow = {
 export function serveMeandersPageApi(): MeandersPageApi {
   const api: MeandersPageApi = {
     attributeReads: 0,
+    facets: [],
     isEmpty: false,
-    levels: [],
     rows: [],
   };
 
@@ -53,8 +53,8 @@ export function serveMeandersPageApi(): MeandersPageApi {
 
       return HttpResponse.json({ data: { attributes: API_ATTRIBUTES } });
     }),
-    meanderawApi.query(LevelDocument, ({ variables }) => {
-      api.levels.push(variables.query);
+    meanderawApi.query(FacetDocument, ({ variables }) => {
+      api.facets.push(variables.query);
 
       return HttpResponse.json({
         data: {

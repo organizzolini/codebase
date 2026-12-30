@@ -1,4 +1,4 @@
-query Level($query: QueryInput!) {
+query Facet($query: QueryInput!) {
   meanders(query: $query) {
     groups {
       headings {

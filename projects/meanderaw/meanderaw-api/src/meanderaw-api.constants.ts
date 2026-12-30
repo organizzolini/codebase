@@ -61,7 +61,7 @@ export const NUMBER_OPERATORS: readonly ConditionOperator[] = [
 ];
 
 /** More than every attribute, so a root always fits once written out. */
-export const EXPANDED_MAXIMUM_LEVELS = 256;
+export const EXPANDED_MAXIMUM_FACETS = 256;
 
 /** The longest slug the database holds. */
 export const SLUG_MAXIMUM_LENGTH = 128;

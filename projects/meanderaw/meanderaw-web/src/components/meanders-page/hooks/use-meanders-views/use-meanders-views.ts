@@ -33,7 +33,7 @@ function toViewAttribute({
   attributes,
   defaults,
 }: MeandersCatalog): Attribute | undefined {
-  const [grouped] = defaults.grouping.levels;
+  const [grouped] = defaults.grouping.facets;
 
   return attributes.find(({ slug }) => slug === grouped);
 }

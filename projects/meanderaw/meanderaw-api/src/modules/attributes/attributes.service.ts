@@ -5,9 +5,9 @@ import { DataSource } from "typeorm";
 import {
   ConditionOperator,
   FILTER_MAXIMUM_NODES,
-  GROUPING_MAXIMUM_LEVELS,
+  GROUPING_MAXIMUM_FACETS,
   SELECTING_MAXIMUM_ATTRIBUTES,
-  SORTING_MAXIMUM_LEVELS,
+  SORTING_MAXIMUM_FACETS,
 } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
 import { AnalyticalIngestService } from "@codebase/persistence";
@@ -123,10 +123,10 @@ export class AttributesService {
       ),
       limits: {
         filterNodes: FILTER_MAXIMUM_NODES,
-        groupingLevels: GROUPING_MAXIMUM_LEVELS,
+        groupingFacets: GROUPING_MAXIMUM_FACETS,
         selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
         sortingAttributes: SORTING_MAXIMUM_ATTRIBUTES,
-        sortingLevels: SORTING_MAXIMUM_LEVELS,
+        sortingFacets: SORTING_MAXIMUM_FACETS,
       },
       metrics: [],
     };

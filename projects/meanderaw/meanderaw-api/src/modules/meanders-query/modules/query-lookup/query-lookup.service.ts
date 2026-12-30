@@ -44,16 +44,16 @@ export class QueryLookupService {
   // 🔏 Private Methods
 
   /**
-   * Each root's fields that can be grouped or sorted, in its place; levels naming
+   * Each root's fields that can be grouped or sorted, in its place; facets naming
    * no root are kept, repeats and all.
    */
-  private expandedLevels(
-    levels: readonly string[],
+  private expandedFacets(
+    facets: readonly string[],
     { bySlug }: AttributeCatalog,
     can: "isGroupable" | "isSortable",
   ): string[] {
-    if (levels.every((slug) => bySlug.get(slug)?.kind !== "root")) {
-      return [...levels];
+    if (facets.every((slug) => bySlug.get(slug)?.kind !== "root")) {
+      return [...facets];
     }
     const rows = [...bySlug.values()];
     const slugOf = new Map(rows.map(({ id, slug }) => [id, slug]));
@@ -66,7 +66,7 @@ export class QueryLookupService {
       return [{ parents: [{ order, slug: parent }], slug: row.slug }];
     });
 
-    return this.queryRootsService.expandRoots(levels, offered);
+    return this.queryRootsService.expandRoots(facets, offered);
   }
 
   // 🌎 Public Methods
@@ -143,15 +143,15 @@ export class QueryLookupService {
       ...(grouping && {
         grouping: {
           ...grouping,
-          levels: this.expandedLevels(grouping.levels, catalog, "isGroupable"),
+          facets: this.expandedFacets(grouping.facets, catalog, "isGroupable"),
         },
       }),
       ...(sorting && {
         sorting: {
           // A field sorted by again orders nothing its first place left.
-          levels: sorting.levels
+          facets: sorting.facets
             .flatMap(({ field, order }) =>
-              this.expandedLevels([field], catalog, "isSortable").map(
+              this.expandedFacets([field], catalog, "isSortable").map(
                 (each) => ({
                   field: each,
                   order,
@@ -160,7 +160,7 @@ export class QueryLookupService {
             )
             .filter(
               ({ field }, index, all) =>
-                all.findIndex((level) => level.field === field) === index,
+                all.findIndex((facet) => facet.field === field) === index,
             ),
         },
       }),

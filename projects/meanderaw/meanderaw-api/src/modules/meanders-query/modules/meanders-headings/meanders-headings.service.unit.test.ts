@@ -109,16 +109,16 @@ describe(MeandersHeadingsService, () => {
 
   it("opens Other as the meanders holding no value of the field", async () => {
     const service = await build();
-    const { level, opened } = service.plan(
+    const { facet, opened } = service.plan(
       {
-        grouping: { levels: ["letter", "trait"] },
+        grouping: { facets: ["letter", "trait"] },
         pagination,
         path: ["letter/other"],
       },
       CATALOG,
     );
 
-    expect(level?.slug).toBe("trait");
+    expect(facet?.slug).toBe("trait");
     expect(opened).toStrictEqual([{ field: "letter", value: "other" }]);
   });
 
@@ -129,7 +129,7 @@ describe(MeandersHeadingsService, () => {
   ])("opens %s as the number %s", async (step, number) => {
     const service = await build();
     const { opened } = service.plan(
-      { grouping: { levels: ["count"] }, pagination, path: [step] },
+      { grouping: { facets: ["count"] }, pagination, path: [step] },
       CATALOG,
     );
 
@@ -140,7 +140,7 @@ describe(MeandersHeadingsService, () => {
     "refuses %s as a number's heading",
     async (heading) => {
       const service = await build();
-      const grouping = { levels: ["count"] };
+      const grouping = { facets: ["count"] };
 
       expect(() =>
         service.plan(
@@ -151,26 +151,26 @@ describe(MeandersHeadingsService, () => {
     },
   );
 
-  it("groups by the level's field while the path has not reached it", async () => {
+  it("groups by the facet's field while the path has not reached it", async () => {
     const service = await build();
-    const { level } = service.plan(
-      { grouping: { levels: ["letter"] }, pagination },
+    const { facet } = service.plan(
+      { grouping: { facets: ["letter"] }, pagination },
       CATALOG,
     );
 
-    expect(level).toStrictEqual(LETTER);
+    expect(facet).toStrictEqual(LETTER);
   });
 
   it.each<[string, readonly string[], string]>([
     ["a field not to group by", ["mute"], "mute cannot be grouped by."],
-    ["a value as a level", ["alef"], "alef cannot be grouped by."],
-    ["a root as a level", ["size"], "size cannot be grouped by."],
-    ["an unknown level", ["nope"], "nope"],
-  ])("refuses %s", async (_case, levels, message) => {
+    ["a value as a facet", ["alef"], "alef cannot be grouped by."],
+    ["a root as a facet", ["size"], "size cannot be grouped by."],
+    ["an unknown facet", ["nope"], "nope"],
+  ])("refuses %s", async (_case, facets, message) => {
     const service = await build();
 
     expect(() =>
-      service.plan({ grouping: { levels: [...levels] }, pagination }, CATALOG),
+      service.plan({ grouping: { facets: [...facets] }, pagination }, CATALOG),
     ).toThrow(message);
   });
 

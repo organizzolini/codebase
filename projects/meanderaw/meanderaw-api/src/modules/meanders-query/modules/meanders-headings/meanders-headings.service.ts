@@ -20,7 +20,7 @@ import type {
 import type { QuerySqlHeading } from "@codebase/persistence";
 
 /**
- * Reads a grouping by fields: a level's headings are a number, or a category's
+ * Reads a grouping by fields: a facet's headings are a number, or a category's
  * values then `other` for the meanders holding none of them.
  */
 @Injectable()
@@ -37,10 +37,10 @@ export class MeandersHeadingsService {
 
   /** The grouping's fields, each of which must be one to group by. */
   private fieldsOf(
-    levels: readonly string[],
+    facets: readonly string[],
     catalog: AttributeCatalog,
   ): NamedAttribute[] {
-    return levels.map((slug) => {
+    return facets.map((slug) => {
       const field = this.queryLookupService.attributeOf(catalog, slug);
       if (!field.isGroupable || field.kind !== "attribute") {
         throw this.queryLookupService.badInput(`${slug} cannot be grouped by.`);
@@ -75,18 +75,18 @@ export class MeandersHeadingsService {
     };
   }
 
-  /** What a `level/value` heading keeps, its value as a filter reads it. */
+  /** What a `facet/value` heading keeps, its value as a filter reads it. */
   private openedOf(
-    level: NamedAttribute,
+    facet: NamedAttribute,
     value: string,
     catalog: AttributeCatalog,
   ): QuerySqlHeading {
-    const { slug } = level;
+    const { slug } = facet;
     const refusal = this.queryLookupService.badInput(
       `${value} is not a heading of ${slug}.`,
     );
 
-    if (level.valueType === AttributeValueType.NUMBER) {
+    if (facet.valueType === AttributeValueType.NUMBER) {
       const number = this.queryLookupService.headingNumber(value);
       if (number === undefined) throw refusal;
 
@@ -95,7 +95,7 @@ export class MeandersHeadingsService {
     if (
       value !== QUERY_SQL_OTHER &&
       this.queryLookupService.attributeOf(catalog, value, "value").parentId !==
-        level.id
+        facet.id
     ) {
       throw refusal;
     }
@@ -133,35 +133,35 @@ export class MeandersHeadingsService {
   }
 
   /**
-   * The level a query reaches and what its path keeps.
+   * The facet a query reaches and what its path keeps.
    * @throws NOT_FOUND for an unknown slug, or BAD_USER_INPUT for a bad one.
    */
   public plan(
     { grouping, path }: QueryInputValue,
     catalog: AttributeCatalog,
   ): GroupingPlan {
-    const fields = this.fieldsOf(grouping?.levels ?? [], catalog);
+    const fields = this.fieldsOf(grouping?.facets ?? [], catalog);
 
     const opened = (path ?? []).map((step, index): QuerySqlHeading => {
       const [group = "", value = ""] = step.split("/");
-      const level = fields[index];
+      const facet = fields[index];
 
-      if (level?.slug !== group) {
+      if (facet?.slug !== group) {
         if (!catalog.bySlug.has(group))
           throw this.queryLookupService.notFound(group, "attribute");
         throw this.queryLookupService.badInput(
-          `${step} is not a heading of ${String(level?.slug)}.`,
+          `${step} is not a heading of ${String(facet?.slug)}.`,
         );
       }
 
-      return this.openedOf(level, value, catalog);
+      return this.openedOf(facet, value, catalog);
     });
-    const level = fields[opened.length];
+    const facet = fields[opened.length];
 
-    return { ...(level && { level }), opened };
+    return { ...(facet && { facet }), opened };
   }
 
-  /** The slugs `level/value` headings name, not yet checked. */
+  /** The slugs `facet/value` headings name, not yet checked. */
   public slugsOf(headings: readonly string[]): string[] {
     return headings
       .flatMap((heading) => heading.split("/", 2))

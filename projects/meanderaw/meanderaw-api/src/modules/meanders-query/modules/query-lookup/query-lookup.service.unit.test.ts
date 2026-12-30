@@ -237,17 +237,17 @@ describe(QueryLookupService, () => {
     expect(
       service.expandedQuery(
         {
-          grouping: { levels: ["trait", "size"] },
+          grouping: { facets: ["trait", "size"] },
           path: ["trait/loop"],
-          sorting: { levels: [{ field: "size", order: SortOrder.DESCENDING }] },
+          sorting: { facets: [{ field: "size", order: SortOrder.DESCENDING }] },
         },
         ROOTED,
       ),
     ).toStrictEqual({
-      grouping: { levels: ["trait", "width", "area"] },
+      grouping: { facets: ["trait", "width", "area"] },
       path: ["trait/loop"],
       sorting: {
-        levels: [
+        facets: [
           { field: "height", order: SortOrder.DESCENDING },
           { field: "area", order: SortOrder.DESCENDING },
         ],
@@ -256,16 +256,16 @@ describe(QueryLookupService, () => {
   });
 
   it("sorts by each field once, in its first place", () => {
-    const levels = ["area", "size"].map((slug) => ({
+    const facets = ["area", "size"].map((slug) => ({
       field: slug,
       order: SortOrder.ASCENDING,
     }));
 
     expect(
-      service.expandedQuery({ sorting: { levels } }, ROOTED),
+      service.expandedQuery({ sorting: { facets } }, ROOTED),
     ).toStrictEqual({
       sorting: {
-        levels: [
+        facets: [
           { field: "area", order: SortOrder.ASCENDING },
           { field: "height", order: SortOrder.ASCENDING },
         ],
@@ -273,13 +273,13 @@ describe(QueryLookupService, () => {
     });
   });
 
-  it("leaves levels naming no root as they are, repeats and all", () => {
-    const levels = ["trait", "trait", "nope"];
+  it("leaves facets naming no root as they are, repeats and all", () => {
+    const facets = ["trait", "trait", "nope"];
 
     expect(
-      service.expandedQuery({ grouping: { levels } }, ROOTED),
+      service.expandedQuery({ grouping: { facets } }, ROOTED),
     ).toStrictEqual({
-      grouping: { levels },
+      grouping: { facets },
     });
   });
 });

@@ -72,10 +72,10 @@ function toDefaults({ attributes }: ApiAttributes): MeandersDefaults {
   ): string[] => fields.filter((field) => field[flag]).map(({ slug }) => slug);
 
   return {
-    grouping: { levels: slugsOf("isGroupingDefault") },
+    grouping: { facets: slugsOf("isGroupingDefault") },
     selecting: { attributes: slugsOf("isSelectingDefault") },
     sorting: {
-      levels: slugsOf("isSortingDefault").map((field) => ({
+      facets: slugsOf("isSortingDefault").map((field) => ({
         field,
         order: "ASCENDING" as const,
       })),
