@@ -11,10 +11,10 @@ const environment: Record<string, unknown> = import.meta.env;
 
 // 🔑 Public Constants
 
-/** The sort level that orders headings by count. */
+/** The sort facet that orders headings by count. */
 export const COUNT_SORT = "count";
 
-/** The sort level that orders numbers by their own value. */
+/** The sort facet that orders numbers by their own value. */
 export const VALUE_SORT = "value";
 
 /** The sorts the API takes beside the catalog's fields. */
@@ -48,7 +48,7 @@ export const VIEWS: readonly NumbersCatalogView[] = [
     name: "Perfect family",
     note: "The perfect, near-perfect and multi-perfect identities, biggest set first.",
     slug: "perfect-family",
-    sorting: { levels: [{ field: COUNT_SORT, order: "DESCENDING" }] },
+    sorting: { facets: [{ field: COUNT_SORT, order: "DESCENDING" }] },
   },
   {
     grouping: ["aliquot-fate", "aliquot-length-by-10"],
@@ -72,9 +72,9 @@ export const EMPTY_ATTRIBUTES: ApiAttributes = {
   attributes: [],
   limits: {
     filterNodes: Number.POSITIVE_INFINITY,
-    groupingLevels: Number.POSITIVE_INFINITY,
+    groupingFacets: Number.POSITIVE_INFINITY,
     selectingAttributes: Number.POSITIVE_INFINITY,
-    sortingLevels: Number.POSITIVE_INFINITY,
+    sortingFacets: Number.POSITIVE_INFINITY,
   },
   metrics: [],
 };

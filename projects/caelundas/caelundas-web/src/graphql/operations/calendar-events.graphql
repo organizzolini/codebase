@@ -27,7 +27,7 @@ fragment CalendarEventsResultFields on CalendarEventsResult {
 }
 
 fragment CalendarGroupFields on CalendarGroup {
-  levels {
+  facets {
     key
     label
   }

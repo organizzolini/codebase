@@ -73,7 +73,7 @@ describe(AttributeLead, () => {
     ).not.toBeNull();
   });
 
-  it("prefers the symbol to the icon the facets or the caller give", () => {
+  it("prefers the symbol to the icon the catalog or the caller give", () => {
     render(
       <CalendarSymbolsContext value="emojis">
         <AttributeIconsContext value={new Map([["venus", "heart"]])}>
@@ -89,7 +89,7 @@ describe(AttributeLead, () => {
     expect(screen.getByTestId("attribute-lead").textContent).toBe("♀");
   });
 
-  it("falls back to the icon from the facets, then the caller's, then the generic attribute icon", () => {
+  it("falls back to the icon from the catalog, then the caller's, then the generic attribute icon", () => {
     const { rerender } = render(
       <AttributeIconsContext value={new Map([["a", "orbit"]])}>
         <AttributeLead

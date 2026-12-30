@@ -20,9 +20,9 @@ export interface ColorScheme {
 }
 
 /**
- * How one grouping level colors events.
+ * How one grouping facet colors events.
  */
-export interface LevelPainter {
+export interface FacetPainter {
   colorOf: (event: CalendarEventRecord) => null | string;
   legend: ColorLegendEntry[];
   tops: number;

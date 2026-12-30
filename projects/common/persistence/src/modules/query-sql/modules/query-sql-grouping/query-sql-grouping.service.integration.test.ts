@@ -22,7 +22,7 @@ import type {
 
 // 🏷️ Types
 
-/** A level and the headings it lists, with their counts. */
+/** A facet and the headings it lists, with their counts. */
 type Case = readonly [
   string,
   Partial<QuerySqlGroupingQuery> & Pick<QuerySqlGroupingQuery, "field">,
@@ -30,7 +30,7 @@ type Case = readonly [
   number,
 ];
 
-/** One row of a level. */
+/** One row of a facet. */
 interface Row {
   readonly count: null | number;
   readonly items: number;
@@ -284,7 +284,7 @@ const LISTED: readonly Case[] = [
   ],
 ];
 
-/** Every attribute a level can group by. */
+/** Every attribute a facet can group by. */
 const FIELDS = [
   "active",
   "born",
@@ -314,7 +314,7 @@ describe(QuerySqlGroupingService, () => {
 
   // 🧪 Tests
 
-  describe("compileLevel", () => {
+  describe("compileFacet", () => {
     let fixture: QuerySqlFixture;
 
     beforeAll(async () => {
@@ -325,13 +325,13 @@ describe(QuerySqlGroupingService, () => {
       await fixture.stop();
     });
 
-    /** A level's rows. */
-    async function level(
+    /** A facet's rows. */
+    async function facet(
       map: QuerySqlMap,
       query: Case[1] & Pick<Partial<QuerySqlGroupingQuery>, "page">,
     ): Promise<Row[]> {
       const binder = new QuerySqlBinder();
-      const { sort, sql } = await service.compileLevel(
+      const { sort, sql } = await service.compileFacet(
         { page: PAGE, ...query },
         map,
         binder,
@@ -350,7 +350,7 @@ describe(QuerySqlGroupingService, () => {
 
           const total = headings.length;
 
-          await expect(level(map, query)).resolves.toStrictEqual(
+          await expect(facet(map, query)).resolves.toStrictEqual(
             headings.map(([slug, count]) => ({ count, items, slug, total })),
           );
         },
@@ -366,7 +366,7 @@ describe(QuerySqlGroupingService, () => {
         async (field, _filtered, filter) => {
           expect.hasAssertions();
 
-          const rows = await level(map, { field, filter });
+          const rows = await facet(map, { field, filter });
 
           for (const { count, slug } of rows) {
             const binder = new QuerySqlBinder();
@@ -392,7 +392,7 @@ describe(QuerySqlGroupingService, () => {
       );
 
       it.each(FIELDS.filter((field) => map.read(field)?.kind !== "flags"))(
-        "joins to each record the %s headings its level lists",
+        "joins to each record the %s headings its facet lists",
         async (field) => {
           expect.hasAssertions();
 
@@ -408,7 +408,7 @@ describe(QuerySqlGroupingService, () => {
             [`"slug"`, `"count"`],
             binder.parameters,
           );
-          const listed = await level(map, { field });
+          const listed = await facet(map, { field });
 
           expect(
             joined
@@ -428,7 +428,7 @@ describe(QuerySqlGroupingService, () => {
           expect.hasAssertions();
 
           await expect(
-            level(map, { field, filter: NOTHING, metrics: METRICS }),
+            facet(map, { field, filter: NOTHING, metrics: METRICS }),
           ).resolves.toStrictEqual([
             {
               count: null,
@@ -449,11 +449,11 @@ describe(QuerySqlGroupingService, () => {
       ])("pages %s headings", async (field, slugs) => {
         expect.hasAssertions();
 
-        const second = await level(map, {
+        const second = await facet(map, {
           field,
           page: { limit: 2, offset: 1 },
         });
-        const past = await level(map, {
+        const past = await facet(map, {
           field,
           page: { limit: 2, offset: 50 },
         });
@@ -494,7 +494,7 @@ describe(QuerySqlGroupingService, () => {
       ])("measures each %s heading", async (field, expected) => {
         expect.hasAssertions();
 
-        const rows = await level(map, { field, metrics: METRICS });
+        const rows = await facet(map, { field, metrics: METRICS });
 
         expect(
           rows.map((row) => [row.slug, row["mean"], row["per-spread"]]),
@@ -504,7 +504,7 @@ describe(QuerySqlGroupingService, () => {
       it("gives null for a division by zero", async () => {
         expect.hasAssertions();
 
-        const [first] = await level(map, { field: "rank", metrics: METRICS });
+        const [first] = await facet(map, { field: "rank", metrics: METRICS });
 
         expect(first).toStrictEqual({
           count: 1,
@@ -531,7 +531,7 @@ describe(QuerySqlGroupingService, () => {
           }),
         };
 
-        await expect(level(own, { field: "mood" })).resolves.toStrictEqual([
+        await expect(facet(own, { field: "mood" })).resolves.toStrictEqual([
           { count: 6, items: 12, slug: "warm", total: 3 },
           { count: 1, items: 12, slug: "cool", total: 3 },
           { count: 5, items: 12, slug: "other", total: 3 },
@@ -552,7 +552,7 @@ describe(QuerySqlGroupingService, () => {
         };
 
         await expect(
-          level(own, { field: "any", page: { limit: 2, offset: 0 } }),
+          facet(own, { field: "any", page: { limit: 2, offset: 0 } }),
         ).resolves.toStrictEqual([
           { count: 1, items: 12, slug: "r1", total: 10 },
           { count: 2, items: 12, slug: "r2", total: 10 },
@@ -573,7 +573,7 @@ describe(QuerySqlGroupingService, () => {
           },
         };
 
-        await expect(level(own, { field: "material" })).resolves.toStrictEqual([
+        await expect(facet(own, { field: "material" })).resolves.toStrictEqual([
           { count: 12, items: 12, slug: "other", total: 1 },
         ]);
       });
@@ -591,7 +591,7 @@ describe(QuerySqlGroupingService, () => {
           }),
         };
 
-        await expect(level(own, { field: "any" })).resolves.toStrictEqual([
+        await expect(facet(own, { field: "any" })).resolves.toStrictEqual([
           { count: 12, items: 12, slug: "all", total: 1 },
         ]);
       });

@@ -54,6 +54,24 @@ describe(LayoutsSkeleton, () => {
     },
   );
 
+  it("heads a timeline of the link's year with its halves and quarters", () => {
+    render(
+      <LayoutsSkeleton
+        layout="timeline"
+        rules={[
+          {
+            field: "date",
+            operator: "IS",
+            values: ["2026-01-01", "2026-12-31"],
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("H2 2026")).toBeDefined();
+    expect(screen.getByText("Q4 2026")).toBeDefined();
+  });
+
   it("draws a chart for the Charts and a card for each Totals metric", () => {
     const { rerender } = render(<LayoutsSkeleton layout="charts" />);
 

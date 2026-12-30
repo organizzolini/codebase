@@ -39,8 +39,8 @@ const collectRootFields = (
 
 // 🔑 Public Constants
 
-/** An `attributes` row's level, from its own columns alone. */
-export const ATTRIBUTE_LEVEL_SQL = `case when parent_id is null then 'root' when value_type is not null then 'attribute' else 'value' end`;
+/** An `attributes` row's kind, from its own columns alone. */
+export const ATTRIBUTE_KIND_SQL = `case when parent_id is null then 'root' when value_type is not null then 'attribute' else 'value' end`;
 
 /** What a filter on a category's values may compare with. */
 export const CATEGORY_OPERATORS: readonly ConditionOperator[] = [
@@ -61,7 +61,7 @@ export const NUMBER_OPERATORS: readonly ConditionOperator[] = [
 ];
 
 /** More than every attribute, so a root always fits once written out. */
-export const EXPANDED_MAXIMUM_LEVELS = 256;
+export const EXPANDED_MAXIMUM_FACETS = 256;
 
 /** The longest slug the database holds. */
 export const SLUG_MAXIMUM_LENGTH = 128;

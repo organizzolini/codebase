@@ -1,5 +1,5 @@
 import { isPagedLayout } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
-import { TOP_LEVEL } from "../../components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
+import { TOP_FACET } from "../../components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.constants";
 
 import type { PageData } from "../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
@@ -39,7 +39,7 @@ function findLoadedFor(
 }
 
 /**
- * Where the table stands among its pages: its events' page, or its top level's when it is grouped and the load was for it.
+ * Where the table stands among its pages: its events' page, or its top facet's when it is grouped and the load was for it.
  */
 function findPagePlace(
   loaded: Readonly<Pick<CalendarData, "groups" | "layout" | "page">>,
@@ -51,12 +51,12 @@ function findPagePlace(
 
   // A load that was for another layout holds that layout's groups, which are not the page the table stands on.
   return isPagedLayout(layout) && loaded.layout === layout
-    ? (loaded.groups?.store.levels.get(TOP_LEVEL)?.page ?? null)
+    ? (loaded.groups?.store.facets.get(TOP_FACET)?.page ?? null)
     : null;
 }
 
 /**
- * How many results the layout draws: its top level's groups, else its events; none for a load that was for another layout.
+ * How many results the layout draws: its top facet's groups, else its events; none for a load that was for another layout.
  */
 function findTotal(
   loaded: Readonly<Pick<CalendarData, "events" | "groups" | "layout" | "page">>,
@@ -64,7 +64,7 @@ function findTotal(
 ): number | undefined {
   if (loaded.layout !== layout) return undefined;
 
-  const page = loaded.page ?? loaded.groups?.store.levels.get(TOP_LEVEL)?.page;
+  const page = loaded.page ?? loaded.groups?.store.facets.get(TOP_FACET)?.page;
 
   return page?.total ?? loaded.events.length;
 }

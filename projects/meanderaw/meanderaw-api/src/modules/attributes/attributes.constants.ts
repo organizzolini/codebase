@@ -1,4 +1,4 @@
-import { ATTRIBUTE_LEVEL_SQL } from "../../meanderaw-api.constants";
+import { ATTRIBUTE_KIND_SQL } from "../../meanderaw-api.constants";
 
 // 🔐 Private Constants
 
@@ -35,7 +35,7 @@ select attribute.slug, attribute."name", attribute.note, attribute.icon, attribu
   attribute.is_group_default, attribute.is_selectable, attribute.is_selected_default,
   attribute.is_sortable, attribute.is_sorted_default,
   counts.count,
-  ${ATTRIBUTE_LEVEL_SQL} as level
+  ${ATTRIBUTE_KIND_SQL} as kind
 from attributes as attribute
 left join (select id, slug, rank, parent_id as root_id from attributes) as field
   on field.id = attribute.parent_id

@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { getMetric } from "../../../../../../../testing/metrics/metric-catalog";
 import { EMPTY_VALUE } from "../../layout-database-metrics.constants";
 
@@ -20,14 +22,7 @@ describe(useMetricValues, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useMetricValues());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current).toStrictEqual(first);
-    expect(result.current.formatMetricChange).toBe(first.formatMetricChange);
-    expect(result.current.formatMetricValue).toBe(first.formatMetricValue);
+    expect(readChangedMembers(() => useMetricValues())).toStrictEqual([]);
   });
 
   it("writes a value and a change from the previous period", () => {

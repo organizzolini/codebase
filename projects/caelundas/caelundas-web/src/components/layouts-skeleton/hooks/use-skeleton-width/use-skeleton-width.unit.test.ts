@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useSkeletonWidth } from "./use-skeleton-width";
 
 describe(useSkeletonWidth, () => {
@@ -13,12 +15,7 @@ describe(useSkeletonWidth, () => {
   });
 
   it("returns the same function across a rerender", () => {
-    const { rerender, result } = renderHook(() => useSkeletonWidth());
-    const first = result.current.isWideOnServer;
-
-    rerender();
-
-    expect(result.current.isWideOnServer).toBe(first);
+    expect(readChangedMembers(() => useSkeletonWidth())).toStrictEqual([]);
   });
 
   it("assumes a wide page where there is no window", () => {

@@ -8,7 +8,7 @@ import {
 
 import { CalendarYearCell } from "./calendar-year-cell";
 
-import type { DayOpener } from "../../../../../time-label/time-label.types";
+import type { DayOpener } from "../../../../../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 const QUARTER = { first: "2026-01-01", last: "2026-03-31" };
@@ -35,7 +35,10 @@ function GroupsWrapper({
 }
 
 function renderCell(
-  properties: Partial<{ isCurrent: boolean; onOpenDay: DayOpener }> = {},
+  properties: Partial<{
+    isCurrent: boolean;
+    onOpenDay: DayOpener;
+  }> = {},
 ): void {
   render(
     <CalendarYearCell
@@ -83,7 +86,7 @@ describe(CalendarYearCell, () => {
   it("draws placeholders under its name until its quarter is counted", () => {
     render(
       <CalendarGroupsHarness
-        grouping={{ levels: ["body"] }}
+        grouping={{ facets: ["body"] }}
         groups={GROUPS}
         spans={[{ first: "2025-01-01", last: "2025-03-31" }]}
       >
@@ -102,11 +105,19 @@ describe(CalendarYearCell, () => {
     expect(screen.queryAllByTestId("calendar-group-pill")).toHaveLength(0);
   });
 
-  it("opens the month from its name", () => {
+  it("opens its groups from its name, and opens its first day from the menu", () => {
     const onOpenDay = vi.fn<DayOpener>();
 
     renderCell({ onOpenDay });
-    fireEvent.click(screen.getByRole("button", { name: "Open March 2026" }));
+
+    const name = screen.getByRole("button", { name: /^March 2026\. /u });
+
+    fireEvent.click(name);
+
+    expect(name.getAttribute("aria-expanded")).toBe("true");
+
+    fireEvent.contextMenu(name);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Open month" }));
 
     expect(onOpenDay).toHaveBeenCalledExactlyOnceWith("month", "2026-03-01");
   });
@@ -117,6 +128,8 @@ describe(CalendarYearCell, () => {
     expect(screen.getByTestId("calendar-year-cell").dataset["today"]).toBe(
       "true",
     );
-    expect(screen.getByText("March").className).toContain("bg-primary");
+    expect(
+      screen.getByRole("button", { name: /^March 2026/u }).className,
+    ).toContain("bg-primary");
   });
 });

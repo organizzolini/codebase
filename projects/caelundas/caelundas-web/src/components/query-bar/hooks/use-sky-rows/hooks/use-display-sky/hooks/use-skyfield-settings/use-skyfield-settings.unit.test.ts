@@ -63,21 +63,4 @@ describe(useSkyfieldSettings, () => {
       "skyfield.top": undefined,
     });
   });
-
-  it("drops the old sky keys a link still carries when it writes", () => {
-    const { result } = renderHook(() => useSkyfieldSettings());
-
-    act(() => {
-      result.current.change({ "skyfield.lat": 60 });
-    });
-
-    const [options] = router.navigate.mock.lastCall ?? [];
-
-    const previous = { sky: "off", "sky.lat": 10, "skyfield.lon": 5 };
-
-    expect(options?.search(previous)).toStrictEqual({
-      "skyfield.lat": 60,
-      "skyfield.lon": 5,
-    });
-  });
 });

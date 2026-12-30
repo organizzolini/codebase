@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useDurationSpan } from "./use-duration-span";
 
 import type { DurationSpanOptions } from "./use-duration-span.types";
@@ -108,12 +110,6 @@ describe(useDurationSpan, () => {
   });
 
   it("keeps its function across a rerender", () => {
-    const { rerender, result } = renderHook(() => useDurationSpan());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current).toStrictEqual(first);
-    expect(result.current.formatDurationSpan).toBe(first.formatDurationSpan);
+    expect(readChangedMembers(() => useDurationSpan())).toStrictEqual([]);
   });
 });

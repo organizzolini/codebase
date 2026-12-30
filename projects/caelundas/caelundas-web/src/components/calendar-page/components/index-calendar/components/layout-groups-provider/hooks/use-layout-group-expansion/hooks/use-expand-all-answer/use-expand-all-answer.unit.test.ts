@@ -13,7 +13,7 @@ describe(useExpandAllAnswer, () => {
           .fn<(depth: number, signal: AbortSignal) => Promise<string[]>>()
           .mockResolvedValue([]),
         expansion: null,
-        levelCount: 0,
+        facetCount: 0,
         open: vi.fn<(ids: readonly string[]) => void>(),
       }),
     );
@@ -21,14 +21,14 @@ describe(useExpandAllAnswer, () => {
     expect(result.current).toStrictEqual({});
   });
 
-  it("asks once, with the depth of every level beneath the top, and opens the ids of the asked levels", async () => {
+  it("asks once, with the depth of every facet beneath the top, and opens the ids of the asked facets", async () => {
     const expandAll = vi
       .fn<(depth: number, signal: AbortSignal) => Promise<string[]>>()
       .mockResolvedValue(["/0:a", "/0:a/1:x", "/0:a/1:x/2:q"]);
     const open = vi.fn<(ids: readonly string[]) => void>();
     const { rerender } = renderHook(
       ({ expansion }: { expansion: ExpansionRequest | null }) => {
-        useExpandAllAnswer({ expandAll, expansion, levelCount: 3, open });
+        useExpandAllAnswer({ expandAll, expansion, facetCount: 3, open });
       },
       { initialProps: { expansion: null as ExpansionRequest | null } },
     );
@@ -52,19 +52,19 @@ describe(useExpandAllAnswer, () => {
       .mockResolvedValue([]);
     const open = vi.fn<(ids: readonly string[]) => void>();
     const { rerender } = renderHook(
-      (shown: { expansion: ExpansionRequest | null; levelCount: number }) => {
+      (shown: { expansion: ExpansionRequest | null; facetCount: number }) => {
         useExpandAllAnswer({ expandAll, open, ...shown });
       },
       {
         initialProps: {
           expansion: null as ExpansionRequest | null,
-          levelCount: 0,
+          facetCount: 0,
         },
       },
     );
 
-    rerender({ expansion: { levels: [0], serial: 1 }, levelCount: 0 });
-    rerender({ expansion: { levels: [0], serial: 1 }, levelCount: 2 });
+    rerender({ expansion: { levels: [0], serial: 1 }, facetCount: 0 });
+    rerender({ expansion: { levels: [0], serial: 1 }, facetCount: 2 });
 
     expect(expandAll).not.toHaveBeenCalled();
   });
@@ -78,7 +78,7 @@ describe(useExpandAllAnswer, () => {
       useExpandAllAnswer({
         expandAll,
         expansion: { levels: [0], serial: 3 },
-        levelCount: 2,
+        facetCount: 2,
         open: vi.fn(),
       });
     });
@@ -86,7 +86,7 @@ describe(useExpandAllAnswer, () => {
     expect(expandAll).not.toHaveBeenCalled();
   });
 
-  it("stops the read, and opens nothing, once every level asked is collapsed or it unmounts", async () => {
+  it("stops the read, and opens nothing, once every facet asked is collapsed or it unmounts", async () => {
     const signals: AbortSignal[] = [];
     const expandAll = vi
       .fn<(depth: number, signal: AbortSignal) => Promise<string[]>>()
@@ -101,7 +101,7 @@ describe(useExpandAllAnswer, () => {
     const open = vi.fn<(ids: readonly string[]) => void>();
     const { rerender, unmount } = renderHook(
       ({ expansion }: { expansion: ExpansionRequest | null }) => {
-        useExpandAllAnswer({ expandAll, expansion, levelCount: 2, open });
+        useExpandAllAnswer({ expandAll, expansion, facetCount: 2, open });
       },
       { initialProps: { expansion: null as ExpansionRequest | null } },
     );

@@ -17,7 +17,7 @@ import type { UseLayoutOpenResult } from "./use-layout-open.types";
 // 🧩 Hook
 
 /**
- * A layout's open groups, shared or its own, those to read (a drawn kind of place's too), and what drops ids no level holds.
+ * A layout's open groups, shared or its own, those to read (a drawn kind of place's too), and what drops ids no facet holds.
  */
 export function useLayoutOpen(drawn?: DrawnPlaces): UseLayoutOpenResult {
   // 🪝 Hooks
@@ -58,7 +58,7 @@ export function useLayoutOpen(drawn?: DrawnPlaces): UseLayoutOpenResult {
         }
       }
 
-      // The levels were given the groups to read, so only one of those they left out goes, in every place.
+      // The facets were given the groups to read, so only one of those they left out goes, in every place.
       for (const id of expanded) {
         const { groupId } = readOpenEntry(id);
 

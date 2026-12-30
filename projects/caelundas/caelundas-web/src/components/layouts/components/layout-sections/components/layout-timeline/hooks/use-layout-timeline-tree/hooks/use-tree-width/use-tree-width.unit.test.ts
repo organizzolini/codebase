@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useTreeWidth } from "./use-tree-width";
 
 import type { GanttResource } from "@codebase/presentation";
@@ -91,15 +93,7 @@ describe(useTreeWidth, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useTreeWidth());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.getMaximumNameWidth).toBe(first.getMaximumNameWidth);
-    expect(result.current.measureTreePanel).toBe(first.measureTreePanel);
-    expect(result.current.measureTreeWidths).toBe(first.measureTreeWidths);
-    expect(result.current.toTreePaneStyle).toBe(first.toTreePaneStyle);
+    expect(readChangedMembers(() => useTreeWidth())).toStrictEqual([]);
   });
 
   it("returns its result", () => {

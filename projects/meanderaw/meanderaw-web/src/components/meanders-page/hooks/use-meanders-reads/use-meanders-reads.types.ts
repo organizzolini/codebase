@@ -1,6 +1,6 @@
 import type { MeanderRow } from "../../meanders-page.types";
 import type {
-  QueryLevelAnswer,
+  QueryFacetAnswer,
   QueryRowsAnswer,
   QueryState,
 } from "@codebase/presentation";
@@ -9,12 +9,12 @@ import type {
 
 /** The meanders' page reads. */
 export interface UseMeandersReadsResult {
-  /** Read level. */
-  readLevel: (
+  /** Read facet. */
+  readFacet: (
     query: QueryState,
     path: readonly string[],
     read?: Readonly<{ signal?: AbortSignal }>,
-  ) => Promise<QueryLevelAnswer>;
+  ) => Promise<QueryFacetAnswer>;
   /** Read rows. */
   readRows: (
     query: QueryState,

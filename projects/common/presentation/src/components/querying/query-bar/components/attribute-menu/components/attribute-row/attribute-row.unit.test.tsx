@@ -152,8 +152,8 @@ describe(AttributeRow, () => {
 
   it.each([
     [4, ""],
-    [3, "Grouping limit reached: levels 3."],
-  ])("counts a root's levels against a limit of %i", (limit, reason) => {
+    [3, "Grouping limit reached: facets 3."],
+  ])("counts a root's facets against a limit of %i", (limit, reason) => {
     render(
       createElement(AttributeRow, {
         onOpen: vi.fn<() => void>(),
@@ -165,7 +165,7 @@ describe(AttributeRow, () => {
           path: ["look"],
           trail: undefined,
         },
-        view: { ...VIEW, limits: { groupingLevels: limit }, strip: "group" },
+        view: { ...VIEW, limits: { groupingFacets: limit }, strip: "group" },
       }),
     );
 

@@ -1,14 +1,14 @@
 import { HttpResponse } from "msw";
 
 import { serveGraphqlApi } from "@codebase/interface/testing";
-import { expandLevels } from "@codebase/presentation";
+import { expandFacets } from "@codebase/presentation";
 
 import {
   AttributesDocument,
   AttributeValueType,
   ConditionOperator,
+  DictionaryFacetDocument,
   DictionaryLemmasDocument,
-  DictionaryLevelDocument,
   LexemeCardDocument,
   SearchMatchSource,
 } from "../src/graphql/generated/operations";
@@ -17,9 +17,9 @@ import { lexicoApi } from "./lexico-api";
 
 import type {
   AttributesQuery,
+  DictionaryFacetQueryVariables,
   DictionaryLemmasQuery,
   DictionaryLemmasQueryVariables,
-  DictionaryLevelQueryVariables,
 } from "../src/graphql/generated/operations";
 
 /** A root, attribute or value as the API lists it. */
@@ -188,9 +188,9 @@ export const DICTIONARY_ATTRIBUTES: AttributesQuery["attributes"] = {
   ],
   limits: {
     filterNodes: 256,
-    groupingLevels: 8,
+    groupingFacets: 8,
     selectingAttributes: 128,
-    sortingLevels: 8,
+    sortingFacets: 8,
   },
 };
 
@@ -198,16 +198,16 @@ export const DICTIONARY_ATTRIBUTES: AttributesQuery["attributes"] = {
 export interface DictionaryApi {
   /** The attribute rows the API lists. */
   attributes: Attribute[];
+  facetRequests: DictionaryFacetQueryVariables[];
   /** Answers every read with the error. */
   fail: (message: string, code: string) => void;
-  /** The headings of each level, by its attribute. */
+  /** The headings of each facet, by its attribute. */
   headings: Record<string, readonly string[]>;
   /** Holds the next read, of attributes or lemmas, until released. */
   hold: () => () => void;
   lemmaRequests: DictionaryLemmasQueryVariables[];
   /** What a page of lemmas holds. */
   lemmas: Lemma[];
-  levelRequests: DictionaryLevelQueryVariables[];
   /** Answers the reads again. */
   recover: () => void;
 }
@@ -233,7 +233,7 @@ export function toLemma(lemma: string, parts: Partial<Lemma> = {}): Lemma {
   };
 }
 
-/** The headings of each level, by its attribute. */
+/** The headings of each facet, by its attribute. */
 const HEADINGS: Readonly<Record<string, readonly string[]>> = {
   conjugation: ["first-conjugation", "other"],
   "first-letter": ["a", "r"],
@@ -248,6 +248,7 @@ export function serveDictionaryApi(): DictionaryApi {
 
   const api: DictionaryApi = {
     attributes: DICTIONARY_ATTRIBUTES.attributes,
+    facetRequests: [],
     fail: (message, code) => {
       failure = { code, message };
     },
@@ -262,7 +263,6 @@ export function serveDictionaryApi(): DictionaryApi {
     },
     lemmaRequests: [],
     lemmas: [toLemma("rosa")],
-    levelRequests: [],
     recover: () => {
       failure = undefined;
     },
@@ -315,15 +315,15 @@ export function serveDictionaryApi(): DictionaryApi {
             },
           });
     }),
-    lexicoApi.query(DictionaryLevelDocument, ({ variables }) => {
-      api.levelRequests.push(variables);
+    lexicoApi.query(DictionaryFacetDocument, ({ variables }) => {
+      api.facetRequests.push(variables);
       const { grouping, path = [] } = variables.query;
       // As the API, a root in Group is the attributes it groups by.
-      const levels = expandLevels(api.attributes, grouping?.levels ?? []);
-      const level = levels[path?.length ?? 0] ?? "";
-      const headings = (api.headings[level] ?? []).map((option) => ({
+      const facets = expandFacets(api.attributes, grouping?.facets ?? []);
+      const facet = facets[path?.length ?? 0] ?? "";
+      const headings = (api.headings[facet] ?? []).map((option) => ({
         count: 1,
-        filter: `${level}/${option}`,
+        filter: `${facet}/${option}`,
         metrics: [],
         name: `${option.charAt(0).toUpperCase()}${option.slice(1)}`,
       }));
@@ -332,7 +332,7 @@ export function serveDictionaryApi(): DictionaryApi {
         ? toError()
         : HttpResponse.json({
             data: {
-              dictionaryLevel: {
+              dictionaryFacet: {
                 headings,
                 pageInfo: { total: headings.length },
               },

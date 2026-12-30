@@ -25,7 +25,6 @@ export function useLayoutCalendar(
   properties: Readonly<UseLayoutCalendarProperties>,
 ): UseLayoutCalendarResult {
   const {
-    allDayMode = "grouped",
     anchor,
     attributes,
     compact,
@@ -34,7 +33,6 @@ export function useLayoutCalendar(
     groupColors,
     grouping = NO_GROUPING,
     layout,
-    onAllDayModeChange,
     onOpenDay,
     opening,
     timeZone,
@@ -56,13 +54,11 @@ export function useLayoutCalendar(
     timeZone,
   });
   const renderers = useCalendarGridRenderers({
-    allDayMode,
     clustered,
     events,
     fields,
     groupColors,
     grouping,
-    onAllDayModeChange,
     onOpenDay,
     timeZone,
   });

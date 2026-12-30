@@ -56,7 +56,8 @@ testing/            # Shared fixtures and entry-level unit tests
   `expectProcessExitOne`, `mockFileSystem`.
 - **Module**: `bootModule`.
 - **Integration**: `createFileTree`, `createTemporaryDirectory`,
-  `useWorkingDirectory`, `overrideEnvironment`, `mockDates`.
+  `useWorkingDirectory`, `overrideEnvironment`, `loadTypescriptInChildren`,
+  `mockDates`.
 - **End-to-end CLI**: `runSourceCommand` over a `createFileTree` root (core
   stays free of `@codebase/processes`, so it lives in `/end-to-end`).
 - **Utilities**: `mockPartially`, `stubFetch`, `loadFixture`.

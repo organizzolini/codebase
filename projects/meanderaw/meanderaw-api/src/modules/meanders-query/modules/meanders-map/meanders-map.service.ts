@@ -68,7 +68,7 @@ export class MeandersMapService {
       return { kind: "column", sql: `"meander"."${slug}"`, type: "bigint" };
     }
     const attribute = catalog.bySlug.get(slug);
-    if (attribute?.level !== "attribute") return undefined;
+    if (attribute?.kind !== "attribute") return undefined;
 
     return attribute.valueType === AttributeValueType.NUMBER
       ? this.numberOf(attribute.id, catalog)

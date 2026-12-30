@@ -19,7 +19,7 @@ export interface FacetName {
   values: string | undefined;
 }
 
-/** A level or filter, by strip and list place. */
+/** A facet or filter, by strip and list place. */
 export interface FacetPlace {
   at: number;
   strip: "filter" | "group" | "sort";
@@ -30,15 +30,15 @@ export type FacetSource = QueryFacetSource | { strip: "select" };
 
 /** A facet of Group, Sort or Filter, and what its actions tell. */
 export interface QueryFacetSource extends FacetPlace {
-  /** Whether the level has anything open to close; offered without it. */
+  /** Whether the facet has anything open to close; offered without it. */
   canCollapse?: ((at: number) => boolean) | undefined;
-  /** Whether the level has anything to open; offered without it. */
+  /** Whether the facet has anything to open; offered without it. */
   canExpand?: ((at: number) => boolean) | undefined;
   index: AttributeIndex;
   onChange: (query: QueryState) => void;
-  /** Collapse all, shown only when given, and told the level's place. */
+  /** Collapse all, shown only when given, and told the facet's place. */
   onCollapseAll?: ((at: number) => void) | undefined;
-  /** Expand all, shown only when given, and told the level's place. */
+  /** Expand all, shown only when given, and told the facet's place. */
   onExpandAll?: ((at: number) => void) | undefined;
   /** Told that Only is leaving this facet alone, to move the focus. */
   onOnly?: (() => void) | undefined;

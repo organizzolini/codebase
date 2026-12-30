@@ -1,4 +1,4 @@
-import type { FacetFieldsFragment } from "../../../calendar-frame/events-api.types";
+import type { ValuedAttribute } from "../../../calendar-frame/events-api.types";
 import type { ViewSearch } from "../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.types";
 import type { CalendarSearch } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 
@@ -8,9 +8,9 @@ import type { CalendarSearch } from "../../../query-bar/hooks/use-layout-paramet
  * The link, and the attributes the database has.
  */
 export interface UseKnownViewOptions {
-  /** None while they are unread. */
-  facets: readonly FacetFieldsFragment[] | undefined;
   search: CalendarSearch;
+  /** None while they are unread. */
+  valuedAttributes: readonly ValuedAttribute[] | undefined;
 }
 
 /**

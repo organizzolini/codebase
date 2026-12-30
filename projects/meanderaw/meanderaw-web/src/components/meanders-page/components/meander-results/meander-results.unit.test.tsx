@@ -50,7 +50,7 @@ describe(MeanderResults, () => {
       <MeanderResults
         query={queryOf({
           display: [],
-          grouping: { levels: [] },
+          grouping: { facets: [] },
           layout: "table",
         })}
       />,
@@ -81,6 +81,6 @@ describe(MeanderResults, () => {
     await expect(
       screen.findByText("No view is named nope."),
     ).resolves.toBeDefined();
-    expect(api.levels).toHaveLength(0);
+    expect(api.facets).toHaveLength(0);
   });
 });

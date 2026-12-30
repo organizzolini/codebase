@@ -11,7 +11,7 @@ import type {
  */
 export interface UseExpandedGroupChangesResult {
   /**
-   * What can be done to the groups at some levels.
+   * What can be done to the groups at some facets.
    */
   getCollapseActions: (
     state: Pick<LayoutGroupsState, "expanded" | "groupIds" | "groupLevels">,
@@ -26,9 +26,9 @@ export interface UseExpandedGroupChangesResult {
     added?: PickedGroup,
   ) => readonly PickedGroup[];
   /**
-   * The state after the groups at some levels are all closed or opened.
+   * The state after the groups at some facets are all closed or opened.
    */
-  setLevelsExpanded: (
+  setFacetsExpanded: (
     state: LayoutGroupsState,
     action: Extract<
       LayoutGroupsAction,

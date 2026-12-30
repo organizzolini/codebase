@@ -1,4 +1,4 @@
-import { useEventFormat } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
+import { useDayFormat } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-day-format/use-day-format";
 
 import type { ReactNode } from "react";
 
@@ -24,7 +24,7 @@ export function CalendarDayName(
   const { className = "contents", day } = properties;
 
   // 🪝 Hooks
-  const { formatDayHeading } = useEventFormat();
+  const { formatDayHeading } = useDayFormat();
 
   // 🏗 Setup
   const heading = formatDayHeading(new Date(`${day}T12:00:00.000Z`), "UTC");

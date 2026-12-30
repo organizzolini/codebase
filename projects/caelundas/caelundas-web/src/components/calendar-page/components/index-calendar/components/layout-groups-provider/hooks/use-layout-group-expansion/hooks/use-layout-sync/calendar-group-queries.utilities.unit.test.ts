@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { filterRule } from "../../../../../../../../../../../testing/event-filters";
 import { toSpanningFilter } from "../../../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 import { GROUP_COLUMN } from "../../../../../../../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
-import { toEventFilterInput } from "../../../use-group-levels/calendar-events-api.utilities";
+import { toEventFilterInput } from "../../../use-group-facets/calendar-events-api.utilities";
 
 import {
   toCalendarInputQuery,
@@ -15,12 +15,12 @@ import {
 import type { ToTableQueryOptions } from "./calendar-group-queries.types";
 
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
-const GROUPING = { levels: ["year"] };
+const GROUPING = { facets: ["year"] };
 const METRIC_OPTIONS = {
   compare: false,
   days: ["2026-03-01", "2026-03-31"],
   filter: null,
-  grouping: { levels: ["year", "month"] },
+  grouping: { facets: ["year", "month"] },
   readMetrics: ["events", "duration"],
   sort: undefined,
 } as const;
@@ -32,7 +32,7 @@ const NAME_COLUMN = {
 } as const;
 const TABLE_OPTIONS: ToTableQueryOptions = {
   anchor: new Date("2026-03-15T12:00:00.000Z"),
-  grouping: { levels: ["year"] },
+  grouping: { facets: ["year"] },
   hasColors: true,
   shown: [GROUP_COLUMN, NAME_COLUMN],
 };
@@ -200,7 +200,7 @@ describe("calendar group queries utilities", () => {
       expect(toMetricInputQuery(METRIC_OPTIONS)).toMatchObject({
         days: ["2026-03-01", "2026-03-31"],
         extras: { compareToPrevious: false, metrics: ["events", "duration"] },
-        grouping: { levels: ["year", "month"] },
+        grouping: { facets: ["year", "month"] },
         select: undefined,
       });
     });
@@ -213,7 +213,7 @@ describe("calendar group queries utilities", () => {
       });
     });
 
-    it("reads pages as large as a calendar's, so no group of a level is cut off", () => {
+    it("reads pages as large as a calendar's, so no group of a facet is cut off", () => {
       expect(toMetricInputQuery(METRIC_OPTIONS).pageSize).toBe(500);
     });
   });
@@ -224,7 +224,7 @@ describe("calendar group queries utilities", () => {
         days: ["2026-03-01", "2026-03-31"],
         extras: { columns: ["group", NAME_COLUMN.id] },
         filter: toEventFilterInput(undefined),
-        grouping: { levels: ["year"] },
+        grouping: { facets: ["year"] },
         page: 1,
         pageSize: 100,
         select: { columns: ["name", "start", "end"] },
@@ -279,14 +279,14 @@ describe("calendar group queries utilities", () => {
       expect(
         toTimelineInputQuery({
           anchor: ANCHOR,
-          grouping: { levels: ["year"] },
+          grouping: { facets: ["year"] },
           scale: "month",
         }),
       ).toStrictEqual({
         days: ["2026-02-28", "2026-04-01"],
         extras: undefined,
         filter: null,
-        grouping: { levels: ["year"] },
+        grouping: { facets: ["year"] },
         page: 1,
         pageSize: 500,
         select: undefined,
@@ -297,7 +297,7 @@ describe("calendar group queries utilities", () => {
     it("reads the days around the month the timeline shows", () => {
       const query = toTimelineInputQuery({
         anchor: ANCHOR,
-        grouping: { levels: ["year"] },
+        grouping: { facets: ["year"] },
         scale: "month",
       });
 
@@ -308,7 +308,7 @@ describe("calendar group queries utilities", () => {
       const days = (scale: "day" | "week" | "year"): unknown =>
         toTimelineInputQuery({
           anchor: ANCHOR,
-          grouping: { levels: ["year"] },
+          grouping: { facets: ["year"] },
           scale,
         }).days;
 
@@ -320,7 +320,7 @@ describe("calendar group queries utilities", () => {
     it("reads no counts or selection, and as many rows a page as a calendar's", () => {
       const query = toTimelineInputQuery({
         anchor: ANCHOR,
-        grouping: { levels: ["year"] },
+        grouping: { facets: ["year"] },
         scale: "month",
       });
 

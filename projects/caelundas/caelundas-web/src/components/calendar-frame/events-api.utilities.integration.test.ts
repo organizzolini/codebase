@@ -16,7 +16,7 @@ import {
 import { queryApi } from "./events-api.constants";
 import {
   findEventPage,
-  findFacets,
+  findValuedAttributes,
   readCalendarEvents,
 } from "./events-api.utilities";
 
@@ -50,11 +50,11 @@ function asks({
   }
 
   if (grouping) {
-    query.grouping = { levels: grouping.map(([level = ""]) => level) };
+    query.grouping = { facets: grouping.map(([facet = ""]) => facet) };
   }
 
   if (selection) query.selecting = { attributes: selection };
-  if (sorting) query.sorting = { levels: sorting };
+  if (sorting) query.sorting = { facets: sorting };
 
   return { query };
 }
@@ -150,7 +150,7 @@ describe("events api", () => {
     } = await findEventPage(client, {
       days: DAYS,
       filter: null,
-      grouping: { levels: ["month"] },
+      grouping: { facets: ["month"] },
       page: PAGE,
     });
 
@@ -203,7 +203,7 @@ describe("events api", () => {
 
     await findEventPage(client, {
       days: DAYS,
-      grouping: { levels: ["month"] },
+      grouping: { facets: ["month"] },
       page: PAGE,
       sort: [{ field: "name" as const, order: "DESCENDING" as const }],
     });
@@ -217,7 +217,7 @@ describe("events api", () => {
     ]);
   });
 
-  it("reads the facets over the days through attributes, or over every event without them", async () => {
+  it("reads the attributes over the days, or over every event without them", async () => {
     expect.hasAssertions();
 
     const received: { query: string; variables: Record<string, unknown> }[] =
@@ -234,8 +234,8 @@ describe("events api", () => {
       }),
     );
 
-    await findFacets(client, DAYS);
-    await findFacets(client);
+    await findValuedAttributes(client, DAYS);
+    await findValuedAttributes(client);
 
     expect(received.every((entry) => /\battributes\b/u.test(entry.query))).toBe(
       true,
@@ -505,7 +505,7 @@ describe("events api", () => {
       ]),
     ).rejects.toThrow('Unknown attribute "unknown_attribute"');
 
-    // Finding 2: grouping validates every level (empty level, attribute: prefix, unknown attribute, isGroupable)
+    // Finding 2: grouping validates every facet (empty facet, attribute: prefix, unknown attribute, isGroupable)
     await expect(
       readCalendarEvents(client, [
         asks({ grouping: [["body"], ["attribute:sign"]] }),

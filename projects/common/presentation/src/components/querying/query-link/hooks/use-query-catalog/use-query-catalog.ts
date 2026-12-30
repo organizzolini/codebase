@@ -1,4 +1,4 @@
-import { expandLevels } from "../../../query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities";
+import { expandFacets } from "../../../query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities";
 import {
   DEFAULT_PAGE_SIZE,
   PAGE_KEEPING_SLICES,
@@ -7,7 +7,7 @@ import {
 } from "../../../query-bar/query-bar.constants";
 import {
   hasScoredRule,
-  listSortLevels,
+  listSortFacets,
   toSentValues,
 } from "../../../query-bar/query-bar.utilities";
 
@@ -53,7 +53,7 @@ export function useQueryCatalog(): UseQueryCatalogResult {
     toFirstPage,
     toOverReason,
     toRankedQuery,
-    toStatedLevels,
+    toStatedFacets,
   };
 }
 
@@ -225,8 +225,8 @@ function toCaps(
 ): { maximum: number | undefined; reach: number | undefined } {
   const maximum = {
     filter: limits?.filterNodes,
-    group: limits?.groupingLevels,
-    sort: limits?.sortingLevels,
+    group: limits?.groupingFacets,
+    sort: limits?.sortingFacets,
   }[strip];
   const reached = strip === "sort" ? limits?.sortingAttributes : undefined;
 
@@ -275,29 +275,29 @@ function toOverReason(
 
   const attributes = [...index.attributes.values()];
   const name = strip === "group" ? "Grouping" : "Sorting";
-  // A root in Group is as many levels in the results; in Sort it is one.
-  let count = next.sorting?.levels.length ?? 0;
-  let before = query.sorting?.levels.length ?? 0;
+  // A root in Group is as many facets in the results; in Sort it is one.
+  let count = next.sorting?.facets.length ?? 0;
+  let before = query.sorting?.facets.length ?? 0;
 
   if (strip === "group") {
-    count = expandLevels(attributes, next.grouping?.levels ?? []).length;
-    before = expandLevels(attributes, query.grouping?.levels ?? []).length;
+    count = expandFacets(attributes, next.grouping?.facets ?? []).length;
+    before = expandFacets(attributes, query.grouping?.facets ?? []).length;
   }
 
   if (count > maximum && count > before) {
-    return `${name} limit reached: levels ${maximum}.`;
+    return `${name} limit reached: facets ${maximum}.`;
   }
 
   if (reach === undefined) return undefined;
 
-  const after = expandLevels(
+  const after = expandFacets(
     attributes,
-    (next.sorting?.levels ?? []).map(({ field }) => field),
+    (next.sorting?.facets ?? []).map(({ field }) => field),
     "sort",
   ).length;
-  const current = expandLevels(
+  const current = expandFacets(
     attributes,
-    (query.sorting?.levels ?? []).map(({ field }) => field),
+    (query.sorting?.facets ?? []).map(({ field }) => field),
     "sort",
   ).length;
 
@@ -312,20 +312,20 @@ function toRankedQuery(next: QueryState): QueryState {
 
   if (sorting === undefined || hasScoredRule(next)) return next;
 
-  const levels = listSortLevels(sorting.levels, false);
+  const facets = listSortFacets(sorting.facets, false);
 
-  if (levels.length === sorting.levels.length) return next;
+  if (facets.length === sorting.facets.length) return next;
 
-  return levels.length === 0 ? unsorted : { ...next, sorting: { levels } };
+  return facets.length === 0 ? unsorted : { ...next, sorting: { facets } };
 }
 
-/** A grouping or sort as a link states it: none for no level, or for the default's. */
-function toStatedLevels<TLevel>(
-  levels: readonly TLevel[] = [],
-  standard: readonly TLevel[] = [],
-): undefined | { levels: TLevel[] } {
-  return levels.length === 0 ||
-    JSON.stringify(levels) === JSON.stringify(standard)
+/** A grouping or sort as a link states it: none for no facet, or for the default's. */
+function toStatedFacets<TFacet>(
+  facets: readonly TFacet[] = [],
+  standard: readonly TFacet[] = [],
+): undefined | { facets: TFacet[] } {
+  return facets.length === 0 ||
+    JSON.stringify(facets) === JSON.stringify(standard)
     ? undefined
-    : { levels: [...levels] };
+    : { facets: [...facets] };
 }

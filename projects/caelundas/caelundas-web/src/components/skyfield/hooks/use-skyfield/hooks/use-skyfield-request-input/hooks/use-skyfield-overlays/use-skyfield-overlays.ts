@@ -1,7 +1,7 @@
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
-  findFacets,
+  findValuedAttributes,
   readCalendarEvents,
 } from "../../../../../../../calendar-frame/events-api.utilities";
 import { PAGE_KEY } from "../../../../../../../calendar-page/calendar-page-query.constants";
@@ -9,7 +9,7 @@ import {
   listClauses,
   toCalendarEventsInput,
   toEventFilterInput,
-} from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
+} from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities";
 import { addCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { readEveryEvent } from "../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 import { CALENDAR_PAGE_SIZE } from "../../../../../../../layouts/components/layout-sections/calendar-reads.constants";
@@ -62,7 +62,7 @@ export function useSkyfieldOverlays(
 
         const sent = toEventFilterInput(filter);
         // The page has read these, so they are answered at once.
-        const facets = await findFacets(client, days, signal);
+        const attributes = await findValuedAttributes(client, days, signal);
         const [plotted, [answer]] = await Promise.all([
           // The sky is drawn at a midnight of UTC, which other zones have a day either side.
           readEveryEvent(
@@ -75,8 +75,8 @@ export function useSkyfieldOverlays(
             [
               toCalendarEventsInput({
                 days,
-                filter: withoutHorizon(sent, facets),
-                grouping: { levels: ["body"] },
+                filter: withoutHorizon(sent, attributes),
+                grouping: { facets: ["body"] },
                 pagination: { page: 1, size: CALENDAR_PAGE_SIZE },
               }),
             ],
@@ -125,9 +125,9 @@ function listBodySlugs(groups: readonly CalendarGroupRead[] = []): string[] {
 /** A filter that also leaves out horizon events, by the attributes the database has: the API refuses others. */
 function withoutHorizon(
   filter: null | QueryFilterNode,
-  facets: Parameters<typeof listAttributeKeys>[0],
+  attributes: Parameters<typeof listAttributeKeys>[0],
 ): QueryFilterNode {
-  const known = listAttributeKeys(facets);
+  const known = listAttributeKeys(attributes);
   const horizon: QueryFilterNode[] = [];
 
   for (const field of HORIZON_FIELDS) {

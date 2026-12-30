@@ -5,7 +5,7 @@ import {
   getVisibleDays,
   toDays,
 } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { useEventFormat } from "../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
+import { useDayFormat } from "../../../../../calendar-page/components/index-calendar/hooks/use-day-format/use-day-format";
 import { ALL_DAY_GUTTER_CLASS_NAME } from "../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.constants";
 import { useAllDay } from "../../../../../layouts/components/layout-calendar/components/calendar-all-day/hooks/use-all-day/use-all-day";
 import { PENDING_GROUPS_CLASS_NAME } from "../../../layout-group-placeholder/layout-group-placeholder.constants";
@@ -51,7 +51,7 @@ export function SkeletonColumns(
   } = properties;
 
   // 🪝 Hooks
-  const { formatDayHeading } = useEventFormat();
+  const { formatDayHeading } = useDayFormat();
   const { formatAllDayLabel, formatAllWeekLabel } = useAllDay();
   const days = useMemo(() => {
     const [first] = toDays(getVisibleDays(layout, anchor));

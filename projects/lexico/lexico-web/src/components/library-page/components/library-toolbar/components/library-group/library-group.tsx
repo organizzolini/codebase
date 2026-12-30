@@ -28,7 +28,7 @@ export interface LibraryGroupProperties {
 // 🧩 Component
 
 /**
- * The Group button with its searchable checklist of attributes, joined to a chip for each active level in order. Checking an attribute adds a level; a chip's menu moves it left or right, or removes it.
+ * The Group button with its searchable checklist of attributes, joined to a chip for each active facet in order. Checking an attribute adds a facet; a chip's menu moves it left or right, or removes it.
  */
 export function LibraryGroup(
   properties: Readonly<LibraryGroupProperties>,

@@ -1,6 +1,6 @@
 import type { AttributeIndex } from "../../../../../attributes/attributes.types";
-import type { EventGroupLevel } from "../../../grouping/grouping.types";
-import type { OrderKey, SortLevel } from "../../../sorting/sorting.types";
+import type { EventGroupFacet } from "../../../grouping/grouping.types";
+import type { OrderKey, SortFacet } from "../../../sorting/sorting.types";
 
 // 🏷️ Types
 
@@ -9,6 +9,14 @@ export interface AttributePlace {
   key: string;
   own: number;
   word: number;
+}
+
+/** A facet's placed attribute groups, and every word a label starts with. */
+export interface FacetHeadings {
+  attributes: readonly AttributePlace[];
+  /** Each month's number and name. */
+  months: readonly (readonly [number, string])[];
+  words: ReadonlyMap<string, number>;
 }
 
 /** The order of a read's groups. */
@@ -20,17 +28,9 @@ export interface GroupOrder {
 
 /** What the order of a read's groups compiles from. */
 export interface GroupOrderOptions {
-  grouping: readonly EventGroupLevel[];
+  grouping: readonly EventGroupFacet[];
   index: AttributeIndex;
   /** Each sort attribute's column of the group's least place. */
   places: ReadonlyMap<string, string>;
-  sort: readonly SortLevel[];
-}
-
-/** A level's placed attribute groups, and every word a label starts with. */
-export interface LevelHeadings {
-  attributes: readonly AttributePlace[];
-  /** Each month's number and name. */
-  months: readonly (readonly [number, string])[];
-  words: ReadonlyMap<string, number>;
+  sort: readonly SortFacet[];
 }

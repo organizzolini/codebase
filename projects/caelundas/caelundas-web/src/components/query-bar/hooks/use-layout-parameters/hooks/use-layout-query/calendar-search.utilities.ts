@@ -16,8 +16,8 @@ import {
 import { calendarSearchSchema } from "./calendar-search.schemas";
 
 import type {
-  FacetFieldsFragment,
-  FacetValueFieldsFragment,
+  AttributeValue,
+  ValuedAttribute,
 } from "../../../../../calendar-frame/events-api.types";
 import type {
   EventFilterOption,
@@ -32,16 +32,20 @@ import type { ReactNode } from "react";
  * Lists a field's offered values as options in rank order, searchable by field and headings.
  */
 export function createAttributeOptions(
-  facet: FacetFieldsFragment,
-  offered: readonly FacetValueFieldsFragment[],
+  valuedAttribute: ValuedAttribute,
+  offered: readonly AttributeValue[],
 ): EventFilterOption[] {
   const options: EventFilterOption[] = [];
 
   for (const value of offered) {
-    const fullName = `${facet.name}${NAME_SEPARATOR}${value.name}`;
-    const keywords = [value.name, fullName, `${facet.name} ${value.name}`];
+    const fullName = `${valuedAttribute.name}${NAME_SEPARATOR}${value.name}`;
+    const keywords = [
+      value.name,
+      fullName,
+      `${valuedAttribute.name} ${value.name}`,
+    ];
 
-    for (const heading of [facet.section, value.section]) {
+    for (const heading of [valuedAttribute.section, value.section]) {
       if (typeof heading === "string") {
         keywords.push(heading);
       }
@@ -73,28 +77,28 @@ export function createAttributeOptions(
 }
 
 /**
- * The fields events group by: one per attribute field in facet order, then the start's and the end's periods, derived from each event.
+ * The fields events group by: one per attribute in catalog order, then the start's and the end's periods, derived from each event.
  */
 export function createEventGroupFields(
-  facets: readonly FacetFieldsFragment[],
+  valuedAttributes: readonly ValuedAttribute[],
 ): EventGroupField[] {
   const attributeFields: EventGroupField[] = [];
   const derivedFields: EventGroupField[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const facet of facets) {
-    if (facet.isDerived) {
+  for (const valuedAttribute of valuedAttributes) {
+    if (valuedAttribute.isDerived) {
       derivedFields.push({
-        description: describeField(facet),
-        eventField: facet.eventField,
-        icon: createFieldIcon(facet),
-        id: facet.id,
+        description: describeField(valuedAttribute),
+        eventField: valuedAttribute.eventField,
+        icon: createFieldIcon(valuedAttribute),
+        id: valuedAttribute.id,
         isDerived: true,
-        label: facet.name,
-        menuLabel: facet.periodName,
-        menus: toMenus(facet),
+        label: valuedAttribute.name,
+        menuLabel: valuedAttribute.periodName,
+        menus: toMenus(valuedAttribute),
         options: [],
-        period: facet.period,
+        period: valuedAttribute.period,
         values: [],
       });
 
@@ -102,17 +106,19 @@ export function createEventGroupFields(
     }
 
     attributeFields.push({
-      description: describeField(facet),
-      ...(facet.eventField && { eventField: facet.eventField }),
-      icon: createFieldIcon(facet),
-      id: facet.id,
-      isDefault: facet.isDefaultGroup,
+      description: describeField(valuedAttribute),
+      ...(valuedAttribute.eventField && {
+        eventField: valuedAttribute.eventField,
+      }),
+      icon: createFieldIcon(valuedAttribute),
+      id: valuedAttribute.id,
+      isDefault: valuedAttribute.isDefaultGroup,
       isDerived: false,
-      label: facet.name,
-      menus: toMenus(facet),
-      options: createAttributeOptions(facet, facet.values),
-      section: facet.section,
-      values: facet.values,
+      label: valuedAttribute.name,
+      menus: toMenus(valuedAttribute),
+      options: createAttributeOptions(valuedAttribute, valuedAttribute.values),
+      section: valuedAttribute.section,
+      values: valuedAttribute.values,
     });
   }
 
@@ -122,18 +128,21 @@ export function createEventGroupFields(
 /**
  * The icon of an attribute field, drawn beside its field's name.
  */
-export function createFieldIcon(facet: FacetFieldsFragment): ReactNode {
+export function createFieldIcon(valuedAttribute: ValuedAttribute): ReactNode {
   return createElement(AttributeLead, {
-    icon: facet.icon ?? undefined,
-    label: facet.name,
+    icon: valuedAttribute.icon ?? undefined,
+    label: valuedAttribute.name,
   });
 }
 
 /**
  * What an attribute field means: its note from the attribute data, or one derived from its name for a field with none.
  */
-export function describeField(facet: FacetFieldsFragment): string {
-  return facet.note ?? `The ${facet.name.toLowerCase()} of the event`;
+export function describeField(valuedAttribute: ValuedAttribute): string {
+  return (
+    valuedAttribute.note ??
+    `The ${valuedAttribute.name.toLowerCase()} of the event`
+  );
 }
 
 /**
@@ -190,11 +199,11 @@ export function validateCalendarSearch(
 /**
  * The menus a field's own flags offer it in.
  */
-function toMenus(facet: FacetFieldsFragment): EventGroupField["menus"] {
+function toMenus(valuedAttribute: ValuedAttribute): EventGroupField["menus"] {
   return {
-    isFilterable: facet.isFilterable,
-    isGroupable: facet.isGroupable,
-    isSelectable: facet.isSelectable,
-    isSortable: facet.isSortable,
+    isFilterable: valuedAttribute.isFilterable,
+    isGroupable: valuedAttribute.isGroupable,
+    isSelectable: valuedAttribute.isSelectable,
+    isSortable: valuedAttribute.isSortable,
   };
 }

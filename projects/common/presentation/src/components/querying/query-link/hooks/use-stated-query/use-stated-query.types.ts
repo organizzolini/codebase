@@ -1,5 +1,5 @@
 import type {
-  QuerySortLevel,
+  QuerySortFacet,
   QueryState,
 } from "../../../query-bar/query-bar.types";
 
@@ -23,7 +23,7 @@ export type StatedColumnsParts<TSize extends number> = Pick<
 export interface StatedQueryDefaults<TSize extends number> {
   grouping: readonly string[];
   pageSize: TSize;
-  sorting: readonly QuerySortLevel[];
+  sorting: readonly QuerySortFacet[];
 }
 
 /** What a changed result turns on, and its page. */
@@ -54,8 +54,6 @@ export interface UseStatedQueryResult {
   ) => StatedQueryParts<TSize>;
   /** The display options after a layout's ticks, those it hides kept. */
   toTickedDisplay: <TSlug extends string>(options: {
-    /** Options of which one is ticked at most. */
-    exclusive: ReadonlySet<string>;
     linked: readonly TSlug[];
     shown: readonly TSlug[];
     ticked: readonly TSlug[];

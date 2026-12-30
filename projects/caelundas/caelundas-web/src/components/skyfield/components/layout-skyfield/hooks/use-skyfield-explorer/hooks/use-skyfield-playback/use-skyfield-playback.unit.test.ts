@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 import { useSkyfieldStore } from "../../../../../../hooks/use-skyfield-store/use-skyfield-store";
 
 import { useSkyfieldPlayback } from "./use-skyfield-playback";
@@ -103,17 +104,12 @@ describe(useSkyfieldPlayback, () => {
 
     expect(
       isEventActiveAt(
-        {
-          attributes: [],
-          color: null,
-          durationMinutes: 0,
+        createEventRecord({
           end: toDate(endHour),
           id: "event",
           name: "Event",
-          note: "",
           start: toDate(startHour),
-          timezone: "UTC",
-        },
+        }),
         toDate(activeHour).getTime(),
       ),
     ).toBe(expected);

@@ -212,9 +212,11 @@ describe(PluginService, () => {
       options: Record<string, unknown> = OPTIONS,
     ): InferredTargets | undefined {
       const { root } = build({
+        "codometer.workspace.ts": "",
         "packages/alpha/codometer.config.ts": "",
         "packages/alpha/configuration/codometer.config.ts": "",
         "packages/alpha/project.json": "{}",
+        "tools/codometer.ts": "",
       });
 
       return service
@@ -226,27 +228,24 @@ describe(PluginService, () => {
         .get("packages/alpha");
     }
 
-    it("infers a source limit target that checks the source tree, needs no build and writes nothing", () => {
+    it("infers a source-only measure target that checks, needs no build and writes nothing", () => {
       expect.hasAssertions();
 
-      const target = inferAlpha()?.["codometer-limit"];
-
-      expect(target).toMatchObject({
+      expect(inferAlpha()?.["codometer-measure"]).toStrictEqual({
         cache: true,
+        configurations: { check: {} },
+        defaultConfiguration: "check",
         executor: "@codometer/nx:measure",
-        options: {
-          check: "limits",
-          config: "codometer.config.ts",
-        },
+        inputs: ["default"],
+        options: { check: "limits", config: "codometer.config.ts" },
         outputs: [],
       });
-      expect(target?.dependsOn).toBeUndefined();
     });
 
-    it("infers a packaged-size weigh target that waits for the build and keeps the report", () => {
+    it("infers a build measure target that alone waits for the build, and keeps the report", () => {
       expect.hasAssertions();
 
-      expect(inferAlpha()?.["codometer-weigh"]).toStrictEqual({
+      expect(inferAlpha()?.["codometer-measure-build"]).toStrictEqual({
         cache: true,
         configurations: {
           check: { check: "weigh" },
@@ -260,10 +259,7 @@ describe(PluginService, () => {
           "^production",
           "!{projectRoot}/codometer-report.json",
         ],
-        options: {
-          config: "codometer.config.ts",
-          outputJson: true,
-        },
+        options: { config: "codometer.config.ts", outputJson: true },
         outputs: [
           "{projectRoot}/codometer-report.json",
           "{projectRoot}/documentation/codometer.md",
@@ -271,15 +267,33 @@ describe(PluginService, () => {
       });
     });
 
-    it("judges every project file for the limit target", () => {
+    it("infers no compare target without a workspace configuration", () => {
       expect.hasAssertions();
 
-      expect(inferAlpha()?.["codometer-limit"]?.inputs).toStrictEqual([
-        "default",
+      expect(Object.keys(inferAlpha() ?? {})).toStrictEqual([
+        "codometer-measure-build",
+        "codometer-measure",
       ]);
     });
 
-    it("adds every declared input after the ones it always names, to both targets", () => {
+    it("infers an uncached compare target of the project alone, waiting for nothing", () => {
+      expect.hasAssertions();
+
+      expect(
+        inferAlpha({ ...OPTIONS, configurationPath: "tools/codometer.ts" })?.[
+          "codometer-compare"
+        ],
+      ).toStrictEqual({
+        cache: false,
+        executor: "@codometer/nx:compare",
+        options: {
+          config: "tools/codometer.ts",
+          projectDirectory: "packages/alpha",
+        },
+      });
+    });
+
+    it("adds every declared input after the ones it always names, to both measure targets", () => {
       expect.hasAssertions();
 
       const targets = inferAlpha({
@@ -287,8 +301,8 @@ describe(PluginService, () => {
         inputs: ["{workspaceRoot}/a.json", "{workspaceRoot}/a/b.json"],
       });
 
-      for (const name of ["codometer-limit", "codometer-weigh"]) {
-        expect(targets?.[name]?.inputs.slice(-2)).toStrictEqual([
+      for (const name of ["codometer-measure", "codometer-measure-build"]) {
+        expect(targets?.[name]?.inputs?.slice(-2)).toStrictEqual([
           "{workspaceRoot}/a.json",
           "{workspaceRoot}/a/b.json",
         ]);
@@ -299,15 +313,147 @@ describe(PluginService, () => {
       expect.hasAssertions();
 
       const targets = inferAlpha({
-        limitTargetName: "fast",
+        compareTargetName: "diff",
+        configurationPath: "codometer.workspace.ts",
+        measureBuildTargetName: "heavy",
+        measureTargetName: "fast",
         projectConfigurationPath: "configuration/codometer.config.ts",
-        weighTargetName: "heavy",
       });
 
-      expect(Object.keys(targets ?? {})).toStrictEqual(["fast", "heavy"]);
+      expect(Object.keys(targets ?? {})).toStrictEqual([
+        "heavy",
+        "fast",
+        "diff",
+      ]);
       expect(targets?.["fast"]?.options).toMatchObject({
         config: "configuration/codometer.config.ts",
       });
+    });
+  });
+
+  describe("the workspace configuration project", () => {
+    /** The registration naming a workspace configuration. */
+    const WORKSPACE_OPTIONS = {
+      ...OPTIONS,
+      configurationPath: "tools/shared/codometer.workspace.ts",
+    };
+
+    /** Infers over a repository whose `tools` project holds the workspace configuration. */
+    function infer(
+      files: Record<string, string>,
+      projectFiles: string[],
+    ): Map<string, InferredTargets> {
+      const { root } = build(files);
+
+      return service.inferTargets({
+        options: WORKSPACE_OPTIONS,
+        projectFiles,
+        workspaceRoot: root,
+      });
+    }
+
+    it("gets a compare target of the whole repository, and nothing else", () => {
+      expect.hasAssertions();
+
+      const targets = infer(
+        {
+          "tools/project.json": "{}",
+          "tools/shared/codometer.workspace.ts": "",
+        },
+        ["tools/project.json"],
+      );
+
+      expect(targets.get("tools")).toStrictEqual({
+        "codometer-compare": {
+          cache: false,
+          executor: "@codometer/nx:compare",
+          options: { config: "tools/shared/codometer.workspace.ts" },
+        },
+      });
+    });
+
+    it.each([
+      ["outermost first", ["package.json", "tools/project.json"]],
+      ["deepest first", ["tools/project.json", "package.json"]],
+    ])(
+      "is the deepest project holding the file, listed %s",
+      (_description, projectFiles) => {
+        expect.hasAssertions();
+
+        const targets = infer(
+          {
+            "package.json": '{"name":"root"}',
+            "tools/project.json": "{}",
+            "tools/shared/codometer.workspace.ts": "",
+          },
+          projectFiles,
+        );
+
+        expect([...targets.keys()]).toStrictEqual(["tools"]);
+      },
+    );
+
+    it("reads a configuration path written with a leading ./", () => {
+      expect.hasAssertions();
+
+      const { root } = build({
+        "tools/project.json": "{}",
+        "tools/shared/codometer.workspace.ts": "",
+      });
+      const targets = service.inferTargets({
+        options: {
+          ...OPTIONS,
+          configurationPath: "./tools/shared/codometer.workspace.ts",
+        },
+        projectFiles: ["tools/project.json"],
+        workspaceRoot: root,
+      });
+
+      expect(
+        targets.get("tools")?.["codometer-compare"]?.options,
+      ).toStrictEqual({ config: "tools/shared/codometer.workspace.ts" });
+    });
+
+    it("fails the graph when the configuration path names a folder", () => {
+      expect.hasAssertions();
+
+      expect(() =>
+        infer(
+          {
+            "tools/project.json": "{}",
+            "tools/shared/codometer.workspace.ts/index.ts": "",
+          },
+          ["tools/project.json"],
+        ),
+      ).toThrow("which is not a file of the workspace.");
+    });
+
+    it("may be the workspace root, which keeps its own measure targets", () => {
+      expect.hasAssertions();
+
+      const targets = infer(
+        {
+          "codometer.config.ts": "",
+          "package.json": '{"name":"root"}',
+          "tools/shared/codometer.workspace.ts": "",
+        },
+        ["package.json"],
+      );
+
+      expect(targets.get(".")?.["codometer-compare"]?.options).toStrictEqual({
+        config: "tools/shared/codometer.workspace.ts",
+      });
+      expect(targets.get(".")).toHaveProperty("codometer-measure");
+    });
+
+    it("fails the graph when the configuration path names no file", () => {
+      expect.hasAssertions();
+
+      expect(() =>
+        infer({ "tools/project.json": "{}" }, ["tools/project.json"]),
+      ).toThrow(
+        'The @codometer/nx plugin option configurationPath names "tools/shared/codometer.workspace.ts", which is not a file of the workspace.',
+      );
     });
   });
 });

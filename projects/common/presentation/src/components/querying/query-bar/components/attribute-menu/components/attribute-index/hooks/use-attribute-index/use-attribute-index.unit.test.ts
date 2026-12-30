@@ -6,7 +6,7 @@ import { SAMPLE_ATTRIBUTES } from "../../../../attribute-menu.fixtures";
 
 import { useAttributeIndex } from "./use-attribute-index";
 
-const { indexAttributes, splitLevels, toReferences } = renderHook(() =>
+const { indexAttributes, splitFacets, toReferences } = renderHook(() =>
   useAttributeIndex(),
 ).result.current;
 
@@ -41,7 +41,7 @@ describe("attribute index", () => {
     });
   });
 
-  describe(splitLevels, () => {
+  describe(splitFacets, () => {
     it.each([
       // A root holding the pick is written out; the pick stays for the writer.
       ["shape", ["color", "shape", "finish", "weight-by-ten", "record"]],
@@ -55,13 +55,13 @@ describe("attribute index", () => {
       ["nothing", ["look", "record"]],
     ])("writes out only the roots holding %s", (field, expected) => {
       expect(
-        splitLevels(SAMPLE_ATTRIBUTES, ["look", "record"], { field }),
+        splitFacets(SAMPLE_ATTRIBUTES, ["look", "record"], { field }),
       ).toStrictEqual(expected);
     });
 
     it("writes out a sort's root by what it sorts", () => {
       expect(
-        splitLevels(SAMPLE_ATTRIBUTES, ["record", "color"], {
+        splitFacets(SAMPLE_ATTRIBUTES, ["record", "color"], {
           field: "label",
           strip: "sort",
         }),

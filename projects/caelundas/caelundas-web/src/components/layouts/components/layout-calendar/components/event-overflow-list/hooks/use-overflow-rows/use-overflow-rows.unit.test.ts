@@ -1,6 +1,10 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
+
 import { useOverflowRows } from "./use-overflow-rows";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
@@ -12,17 +16,12 @@ function event(
   start: string,
   end = start,
 ): CalendarEventRecord {
-  return {
-    attributes: [],
-    color: null,
-    durationMinutes: 0,
+  return createEventRecord({
     end: new Date(end),
     id,
     name,
-    note: "",
     start: new Date(start),
-    timezone: "UTC",
-  };
+  });
 }
 
 function listDayEvents(
@@ -39,12 +38,7 @@ function listDayEvents(
 
 describe(useOverflowRows, () => {
   it("returns the same functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useOverflowRows());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.listDayEvents).toBe(first.listDayEvents);
+    expect(readChangedMembers(() => useOverflowRows())).toStrictEqual([]);
   });
 
   it("returns its result", () => {
