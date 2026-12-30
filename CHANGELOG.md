@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.25.0](https://github.com/organizzolini/codebase/compare/v8.24.0...v8.25.0) (2026-12-30)
+
+### ✨ Features
+
+* **callidescope,integration:** ✨ measure and compare call stacks ([#4156](https://github.com/organizzolini/codebase/issues/4156)) ([26ca5a7](https://github.com/organizzolini/codebase/commit/26ca5a7e5b31532f6463c639fe1ea6b7b624845b)), closes [#4050](https://github.com/organizzolini/codebase/issues/4050), references [#4091](https://github.com/organizzolini/codebase/issues/4091) [#4189](https://github.com/organizzolini/codebase/issues/4189) [#4189](https://github.com/organizzolini/codebase/issues/4189) [#4374](https://github.com/organizzolini/codebase/issues/4374) [#4046](https://github.com/organizzolini/codebase/issues/4046) [#4091](https://github.com/organizzolini/codebase/issues/4091)
+
 ## [8.24.0](https://github.com/organizzolini/codebase/compare/v8.23.0...v8.24.0) (2026-12-30)
 
 ### ✨ Features

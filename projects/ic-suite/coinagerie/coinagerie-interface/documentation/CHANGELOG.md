@@ -1,3 +1,7 @@
+## 0.0.98 (2026-12-30)
+
+This was a version bump only for coinagerie-interface to align it with other projects, there were no code changes.
+
 ## 0.0.97 (2026-12-30)
 
 This was a version bump only for coinagerie-interface to align it with other projects, there were no code changes.
