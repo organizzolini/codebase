@@ -27,7 +27,7 @@ const COPIES = {
   inflections:
     'id, lexeme_id, "type", declension::text, conjugation::text, gender::text, degree::text, adverb_type::text, "case"::text, other',
   lexemes:
-    "id, created_at, created_by, updated_at, updated_by, deleted_at, deleted_by, disambiguator, etymology, lemma, part_of_speech::text, first_letter, frequency",
+    "id, created_at, created_by, updated_at, updated_by, deleted_at, deleted_by, disambiguator, etymology, lemma, part_of_speech::text, first_letter, frequency, alphabetical",
 } as const;
 
 // 🧪 Tests
@@ -101,8 +101,9 @@ describe("analytical tables", { timeout: 60_000 }, () => {
     await owner.query(job?.command ?? "missing job");
   }
 
-  /** Reverses the ingestion tables' migration, the meaning vectors', then the copies'. */
+  /** Reverses the sort key's migration, the ingestion tables', the meaning vectors', then the copies'. */
   async function undoCopies(): Promise<void> {
+    await owner.undoLastMigration();
     await owner.undoLastMigration();
     await owner.undoLastMigration();
     await owner.undoLastMigration();
@@ -228,6 +229,17 @@ describe("analytical tables", { timeout: 60_000 }, () => {
         "SELECT count(*)::int AS n FROM lexico_analytical.lexemes",
       ),
     ).resolves.toStrictEqual([{ n: 2 }]);
+  });
+
+  it("fills the copies' sort key when it is added, before any ingest", async () => {
+    await owner.undoLastMigration();
+    await owner.runMigrations({ transaction: "each" });
+    await deactivateJob();
+
+    const [copied, source] = await compare("lexemes");
+
+    expect(copied).not.toHaveLength(0);
+    expect(copied).toStrictEqual(source);
   });
 
   it("runs again after failing once its job is scheduled", async () => {

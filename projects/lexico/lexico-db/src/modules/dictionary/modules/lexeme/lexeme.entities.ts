@@ -1,3 +1,5 @@
+/* cspell:words ltrim */
+
 import { Column, Entity, Index, OneToMany, OneToOne, Unique } from "typeorm";
 
 import { PostgresqlDeletableEntity } from "@codebase/persistence";
@@ -24,6 +26,19 @@ import { Translation } from "./translation.entities";
 })
 @Unique("lexemes_natural_key", ["lemma", "disambiguator"])
 export class Lexeme extends PostgresqlDeletableEntity {
+  /** The lemma as lists sort it: without case, macrons, ligatures or a leading hyphen. */
+  // VIRTUAL, like `firstLetter` below.
+  @Column({
+    asExpression:
+      "ltrim(replace(replace(translate(lower(lemma), 'āēīōūȳăĕĭŏŭäëïöüÿ', 'aeiouyaeiouaeiouy'), 'æ', 'ae'), 'œ', 'oe'), '-')",
+    comment:
+      "Lemma as lists sort it: lower case, without macrons or a leading hyphen",
+    generatedType: "STORED",
+    nullable: true,
+    type: "text",
+  })
+  alphabetical!: null | string;
+
   @Column("bigint", {
     comment:
       "Disambiguation index when multiple entries share the same lemma (0-based)",
