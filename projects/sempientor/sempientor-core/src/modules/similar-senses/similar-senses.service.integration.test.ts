@@ -22,10 +22,10 @@ import { VectorsService } from "../embed-senses/modules/vectors/vectors.service"
 import { DeterministicModelService } from "../model/modules/deterministic-model/deterministic-model.service";
 
 import {
+  buildSimilarSensesSql,
   CANDIDATE_COUNT,
   SEARCH_SETTINGS_SQL,
   SenseNotEmbeddedError,
-  SIMILAR_SENSES_SQL,
 } from "./similar-senses.constants";
 import { SimilarSensesService } from "./similar-senses.service";
 
@@ -417,7 +417,7 @@ describe(SimilarSensesService, () => {
             }
 
             const rows = await manager.query<{ senseId: string }[]>(
-              SIMILAR_SENSES_SQL,
+              buildSimilarSensesSql(CANDIDATE_COUNT, false),
               parameters,
             );
 
@@ -462,7 +462,7 @@ describe(SimilarSensesService, () => {
       await manager.query("set local enable_seqscan = off");
 
       return manager.query<Record<string, unknown>[]>(
-        `explain (format json) ${SIMILAR_SENSES_SQL}`,
+        `explain (format json) ${buildSimilarSensesSql(CANDIDATE_COUNT, false)}`,
         [vectorsService.vectorLiteral(fan(0)), BASE_MODEL, WIDTH, null, 5],
       );
     });

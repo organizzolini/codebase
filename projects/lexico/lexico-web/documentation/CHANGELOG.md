@@ -1,3 +1,9 @@
+## 0.0.13 (2026-12-30)
+
+### 💅 Refactors
+
+- **caelundas,sempientor,lexico:** 🔥 remove code only tests call ([#4294](https://github.com/organizzolini/codebase/pull/4294), [#4277](https://github.com/organizzolini/codebase/issues/4277))
+
 ## 0.0.12 (2026-12-29)
 
 ### 🚀 Features

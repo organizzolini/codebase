@@ -11,7 +11,6 @@ import {
   formSupineCaseValueList,
   formTenseValueList,
   formVoiceValueList,
-  partOfSpeechValueList,
 } from "../../forms.constants";
 
 import type { FormGender } from "../../forms.types";
@@ -25,7 +24,6 @@ import type {
   formSupineCaseValues,
   FormTense,
   formVoiceValues,
-  PartOfSpeech,
 } from "@codebase/lexico-db";
 
 /**
@@ -106,13 +104,6 @@ export class FormsBuilderGuardsService {
    */
   isGerundCase(value: string): value is (typeof formGerundCaseValues)[number] {
     return formGerundCaseValueList.includes(value);
-  }
-
-  /**
-   * Narrows a string to a supported supine case value.
-   */
-  isPartOfSpeech(value: unknown): value is PartOfSpeech {
-    return typeof value === "string" && partOfSpeechValueList.includes(value);
   }
 
   /**

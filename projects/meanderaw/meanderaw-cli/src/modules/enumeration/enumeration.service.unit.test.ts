@@ -1,11 +1,7 @@
 import { ConfigService } from "@nestjs/config";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import {
-  CodeService,
-  SymmetryService,
-  TileService,
-} from "@codebase/meanderaw-core";
+import { SymmetryService, TileService } from "@codebase/meanderaw-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { environmentSchema } from "../../meanderaw-cli.constants";
@@ -35,7 +31,6 @@ function moduleOptions(
 ): TestingModuleOptions {
   return {
     providers: [
-      CodeService,
       SymmetryService,
       TileEnumerationService,
       TileService,
@@ -177,55 +172,6 @@ describe(EnumerationService, () => {
       );
 
       expect(unset.shapes()).toStrictEqual(service.shapes());
-    });
-  });
-
-  describe("enumerate", () => {
-    // 🎯 The counts the `mosaic` half of the corpus is committed at, which
-    // this enumeration reproduces exactly — the same walk over the same
-    // space, folded by the same symmetry group, now run across the whole
-    // lattice rather than for one generator.
-    it.each([
-      { columns: 1, count: 6, rows: 2 },
-      { columns: 2, count: 21, rows: 2 },
-      { columns: 3, count: 74, rows: 2 },
-      { columns: 1, count: 20, rows: 3 },
-      { columns: 1, count: 72, rows: 4 },
-      { columns: 1, count: 272, rows: 5 },
-    ])(
-      "finds $count distinct meanders at $rows rows and $columns columns",
-      ({ columns, count, rows }) => {
-        expect(service.enumerate({ columns, rows })).toHaveLength(count);
-      },
-    );
-
-    // 🎯 The whole space at its smallest shape: two dots, a vertical bar, a
-    // wrapped rule, a bar beside a rule, and two rules (the `lines` region),
-    // and every edge there is (`mesh`). Canonical edge-key order keeps the
-    // draw run stable across runs.
-    it("spells each one by its Code, at the shape it was enumerated at", () => {
-      expect(service.enumerate({ columns: 1, rows: 2 })).toStrictEqual([
-        { code: "01x02y00", columns: 1, rows: 2 },
-        { code: "01x02y48", columns: 1, rows: 2 },
-        { code: "01x02y03", columns: 1, rows: 2 },
-        { code: "01x02y4b", columns: 1, rows: 2 },
-        { code: "01x02y33", columns: 1, rows: 2 },
-        { code: "01x02y7b", columns: 1, rows: 2 },
-      ]);
-    });
-
-    it("produces no two meanders sharing a Code, since a Code is a meander's whole identity", () => {
-      const codes = service
-        .enumerate({ columns: 2, rows: 3 })
-        .map(({ code }) => code);
-
-      expect(new Set(codes).size).toBe(codes.length);
-    });
-
-    it("refuses a shape the budget does not admit, rather than walking it slowly", () => {
-      expect(() => service.enumerate({ columns: 3, rows: 5 })).toThrow(
-        /past the budget/u,
-      );
     });
   });
 

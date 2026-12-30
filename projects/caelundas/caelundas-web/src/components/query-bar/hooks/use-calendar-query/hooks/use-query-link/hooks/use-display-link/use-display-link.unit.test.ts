@@ -1,10 +1,14 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { useStatedQuery } from "@codebase/presentation";
+
 import { useDisplayLink } from "./use-display-link";
 
 const { toDisplaySearch, toShownDisplay } = renderHook(() => useDisplayLink())
   .result.current;
+
+const { toTickedDisplay } = renderHook(() => useStatedQuery()).result.current;
 
 describe(useDisplayLink, () => {
   it("returns its result", () => {
@@ -29,6 +33,7 @@ describe(useDisplayLink, () => {
       toDisplaySearch({ display: [...previous.display] }, ["colors"], {
         attributes: [],
         layout: "table",
+        toTickedDisplay,
       }),
     ).toStrictEqual(["colors", "compare"]);
   });

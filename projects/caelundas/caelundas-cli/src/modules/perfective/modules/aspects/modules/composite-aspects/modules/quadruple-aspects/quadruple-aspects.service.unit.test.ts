@@ -1,4 +1,3 @@
-import _ from "lodash";
 import moment from "moment-timezone";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -883,64 +882,6 @@ describe(QuadrupleAspectsService, () => {
     );
 
     expect(instance).toBeInstanceOf(QuadrupleAspectsService);
-  });
-
-  describe("involvesBody", () => {
-    it("returns true when body1 matches", () => {
-      const edge: AspectBodies = {
-        aspect: "conjunct",
-        bodies: ["sun", "moon"],
-      };
-
-      expect(service.involvesBody(edge, "sun")).toBe(true);
-    });
-
-    it("returns true when body2 matches", () => {
-      const edge: AspectBodies = {
-        aspect: "conjunct",
-        bodies: ["sun", "moon"],
-      };
-
-      expect(service.involvesBody(edge, "moon")).toBe(true);
-    });
-
-    it("returns false when neither body matches", () => {
-      const edge: AspectBodies = {
-        aspect: "conjunct",
-        bodies: ["sun", "moon"],
-      };
-
-      expect(service.involvesBody(edge, "mars")).toBe(false);
-    });
-  });
-
-  describe("getOtherBody", () => {
-    it("returns body2 when body1 is provided", () => {
-      const edge: AspectBodies = {
-        aspect: "conjunct",
-        bodies: ["sun", "moon"],
-      };
-
-      expect(service.getOtherBody(edge, "sun")).toBe("moon");
-    });
-
-    it("returns body1 when body2 is provided", () => {
-      const edge: AspectBodies = {
-        aspect: "conjunct",
-        bodies: ["sun", "moon"],
-      };
-
-      expect(service.getOtherBody(edge, "moon")).toBe("sun");
-    });
-
-    it("returns null when body is not in edge", () => {
-      const edge: AspectBodies = {
-        aspect: "conjunct",
-        bodies: ["sun", "moon"],
-      };
-
-      expect(service.getOtherBody(edge, "mars")).toBeNull();
-    });
   });
 
   describe("detect guard branches", () => {

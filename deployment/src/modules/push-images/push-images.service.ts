@@ -395,7 +395,7 @@ export class PushImagesService {
     if (this.configService.get("DRY_RUN") !== "1") {
       const base = this.mainTipService.head();
 
-      if (this.mainTipService.hasMovedFrom(base)) {
+      if (this.mainTipService.fetchTip() !== base) {
         this.mainTipService.stepAsideFrom(base);
 
         return 0;

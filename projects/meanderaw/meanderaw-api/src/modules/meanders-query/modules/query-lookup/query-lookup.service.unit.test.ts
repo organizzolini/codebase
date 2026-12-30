@@ -164,9 +164,7 @@ describe(QueryLookupService, () => {
     );
   });
 
-  it("writes a number as a heading's slug, and reads it back", () => {
-    expect(service.headingSlug(4)).toBe("4");
-    expect(service.headingSlug(0.125)).toBe("0-125");
+  it("reads a heading's slug as its number", () => {
     expect(service.headingNumber("0-125")).toBe(0.125);
     expect(service.headingNumber("4")).toBe(4);
     expect(service.headingNumber("rows-4")).toBeUndefined();

@@ -78,9 +78,6 @@ export const buildSimilarSensesSql = (
    limit $5`;
 };
 
-/** The funnel over the default pool, with no filter. */
-export const SIMILAR_SENSES_SQL = buildSimilarSensesSql(CANDIDATE_COUNT, false);
-
 /** A sense that has no embedding by the configured model and dimensions. */
 export class SenseNotEmbeddedError extends Error {
   constructor(senseId: string) {

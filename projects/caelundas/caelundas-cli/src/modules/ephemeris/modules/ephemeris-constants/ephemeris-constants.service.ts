@@ -135,13 +135,6 @@ export class EphemerisConstantsService {
   }
 
   /**
-   * Narrows an arbitrary string to the `Body` union at runtime.
-   */
-  public isBody(body: string): body is Body {
-    return (bodies as readonly string[]).includes(body);
-  }
-
-  /**
    * Checks whether a body string is a calculated point: a node, apsis, focus, or deep-sky point.
    */
   public isCalculatedPoint(body: string): body is CalculatedPoint {

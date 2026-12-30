@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
 import {
-  CAPITAL_LETTER_PATTERN,
   COMBINING_MARKS_PATTERN,
   DIPHTHONG_PATTERN,
 } from "./literature-word-normalization.constants";
@@ -20,17 +19,6 @@ export class LiteratureWordNormalizationService {
   // 🔏 Private Methods
 
   // 🌎 Public Methods
-
-  /**
-   * Escapes capitals as an underscore and the lowercase letter, matching how
-   * the dictionary stores words whose case is meaningful.
-   */
-  public escapeCapitals(word: string): string {
-    return word.replaceAll(
-      CAPITAL_LETTER_PATTERN,
-      (character) => `_${character.toLowerCase()}`,
-    );
-  }
 
   /** Spells a word so u/v, i/j and æ/œ variants agree: u for v, i for j, ae and oe for the ligatures. */
   public fold(word: string): string {

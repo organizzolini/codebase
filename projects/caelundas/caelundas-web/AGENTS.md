@@ -314,7 +314,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   anything reads levels or sorts, so the API never sees a root there, and sends at most 8 sorts. The event
   menu, column headers and chart sort buttons instead change the link's own levels (`GroupingWrite`,
   `SortWrite`), writing out only a root that holds the pick (`useAttributeIndex`'s `splitLevels`). Filter sends a root as it is.
-- Unselecting a table column also drops the sorts that need it (`dropHiddenSorts`), and, like a new range, takes the page
+- Unselecting a table column also drops the sorts that need it (presentation's `useStatedQuery`), and, like a new range, takes the page
   back to the first.
 - **The bar and the sheet.** Below 768 pixels, and on a desktop with Compact query controls (`display`
   `compact`), the shared bar draws its sheet: Group, Filter and Sort, with the date range
@@ -678,10 +678,10 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   strip, holds the picker and the arrows: the shared bar's, from `date`. `calendarEvents` and `attributes` receive the visible
   window, a day wider either side, as a `date` condition first in `filtering`.
   The date rule's `values` may instead be one word (`this-week`, `this-month`,
-  `this-year`). `readDates` (`date-rules.utilities.ts`) turns it into days around the
+  `this-year`). `readDates` (presentation) turns it into days around the
   reader's local day (never the dataset's zone), so layouts, the loader, query keys and
   the API only see days; read the link's days through it. A writer that leaves the days
-  alone keeps the word (`useDateRules`' `readLinkDays`, `useCalendarDays`' `snapLinkDays`): strips, the event menu, views,
+  alone keeps the word (presentation's `useDateRules`, `useCalendarDays`' `snapLinkDays`): strips, the event menu, views,
   and a layout that draws the same period. A calendar layout that does not draw the word
   (week draws `this-week`, month `this-month`, year `this-year`, day none) writes fixed days.
 - The `filtering` search parameter holds the shared query's rules, validated

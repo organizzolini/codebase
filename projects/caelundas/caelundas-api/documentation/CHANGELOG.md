@@ -1,3 +1,17 @@
+## 0.0.100 (2026-12-30)
+
+### 🔥 Performance
+
+- **caelundas,persistence:** ⚡️ read the events and their links once in each query ([#4301](https://github.com/organizzolini/codebase/pull/4301), [#4295](https://github.com/organizzolini/codebase/issues/4295))
+
+### 💅 Refactors
+
+- **caelundas,sempientor,lexico:** 🔥 remove code only tests call ([#4294](https://github.com/organizzolini/codebase/pull/4294), [#4277](https://github.com/organizzolini/codebase/issues/4277))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.37
+
 ## 0.0.99 (2026-12-29)
 
 ### 🚀 Features

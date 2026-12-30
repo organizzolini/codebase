@@ -41,7 +41,7 @@ Loading a related entity inside a field resolver without batching is the N+1 pro
 
 ## Lists Are Connections or Numbered Pages
 
-A list query returns one of two shapes from `@codebase/interface`. An infinite list returns a Relay connection: `Paginated` and `createEdgeType` build the node's connection and edge types, and `createConnection`, `createEdge`, and `mapConnection` build and map the page, with opaque cursors (`toCursor`, `fromCursor`). A table with page numbers and a total returns a numbered page: `Numbered` builds the node's `<Name>Page` type, and the API's input extends the abstract `NumberedPageInput`; `totalCount` counts the rows of the whole list, and `pageInfo.count` the pages. The [README](../../../../projects/common/interface/README.md#graphql-server) lists every export, and `@codebase/interface/testing` has the oracle for checking a SQL-backed page.
+A list query returns one of two shapes from `@codebase/interface`. An infinite list returns a Relay connection: `Paginated` and `createEdgeType` build the node's connection and edge types, and `createConnection`, `createEdge`, and `mapConnection` build and map the page, with opaque cursors (`toCursor`, `fromCursor`). A table with page numbers and a total returns a numbered page: `Numbered` builds the node's `<Name>Page` type, and the API's input declares its own `page` and `size`; `totalCount` counts the rows of the whole list, and `pageInfo.count` the pages. The [README](../../../../projects/common/interface/README.md#graphql-server) lists every export, and `@codebase/interface/testing` has the oracle for checking a SQL-backed page.
 
 ## When the Schema Will Not Generate
 

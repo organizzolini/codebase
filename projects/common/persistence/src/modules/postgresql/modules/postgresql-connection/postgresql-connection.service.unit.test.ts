@@ -31,25 +31,6 @@ describe(PostgresqlConnectionService, () => {
     expect(instance).toBeInstanceOf(PostgresqlConnectionService);
   });
 
-  it("reads a project's connection from its prefixed variables", async () => {
-    const { instance } = await buildTestingModule(PostgresqlConnectionService);
-
-    expect(
-      instance.connection({
-        environment: {
-          FIXTURE_POSTGRES_HOST: "database.internal",
-          POSTGRES_HOST: "ignored.internal",
-        },
-        project: "fixture",
-      }),
-    ).toMatchObject({
-      database: "fixture_development",
-      host: "database.internal",
-      schema: "fixture",
-      username: "fixture_username",
-    });
-  });
-
   it("reads a project's connection through a variable reader callback", async () => {
     const { instance } = await buildTestingModule(PostgresqlConnectionService);
     const values: Record<string, unknown> = {
