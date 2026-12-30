@@ -1,0 +1,5 @@
+apiVersion: v2
+name: cluster-jobs
+description: What lets the agents' account start each project's command line as a Job, and nothing else
+version: 0.1.0
+appVersion: "1.0"

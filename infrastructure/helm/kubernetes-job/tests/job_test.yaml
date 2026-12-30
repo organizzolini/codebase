@@ -1,8 +1,6 @@
 suite: kubernetes-job
 templates:
-  - templates/configmap.yaml
   - templates/job.yaml
-  - templates/NOTES.txt
 values:
   - ../values/base.yaml
   - ../../../../projects/caelundas/caelundas-cli/infrastructure/helm-values.yaml
@@ -156,7 +154,8 @@ tests:
   - it: meanderaw-cli values draw into production when the workflow names it
     set:
       database: meanderaw_production
-      edgeBudget: "24"
+      settings:
+        DRAW_EDGE_BUDGET: "24"
     values:
       - ../values/base.yaml
       - ../../../../projects/meanderaw/meanderaw-cli/infrastructure/helm-values.yaml
@@ -325,57 +324,6 @@ tests:
       - notExists:
           path: spec.template.spec.containers[0].command
 
-  - it: renders no ConfigMap, volume or mount without envFile
-    asserts:
-      - template: templates/configmap.yaml
-        hasDocuments:
-          count: 0
-      - template: templates/job.yaml
-        notContains:
-          path: spec.template.spec.volumes
-          content:
-            name: env-file
-
-  - it: renders a ConfigMap, volume and read-only file mount when envFile is set
-    release:
-      name: ingest
-    set:
-      envFile: "START_DATE=\"2026-07-01\"\nEND_DATE=\"2026-07-31\"\n"
-      envFileMountPath: /app/configuration/.env
-    asserts:
-      - template: templates/configmap.yaml
-        equal:
-          path: metadata.name
-          value: ingest-kubernetes-job-env
-      - template: templates/configmap.yaml
-        equal:
-          path: data[".env"]
-          value: "START_DATE=\"2026-07-01\"\nEND_DATE=\"2026-07-31\"\n"
-      - template: templates/job.yaml
-        contains:
-          path: spec.template.spec.volumes
-          content:
-            name: env-file
-            configMap:
-              name: ingest-kubernetes-job-env
-      - template: templates/job.yaml
-        contains:
-          path: spec.template.spec.containers[0].volumeMounts
-          content:
-            name: env-file
-            mountPath: /app/configuration/.env
-            subPath: .env
-            readOnly: true
-
-  - it: requires envFileMountPath when envFile is set
-    set:
-      envFile: A=1
-      envFileMountPath: ""
-    template: templates/job.yaml
-    asserts:
-      - failedTemplate:
-          errorMessage: envFileMountPath is required with envFile
-
   - it: caelundas-cli requests 1Gi against a 1536Mi limit
     template: templates/job.yaml
     asserts:
@@ -394,18 +342,33 @@ tests:
       - notExists:
           path: spec.template.spec.containers[0].resources.limits.cpu
 
-  - it: prints the follow and cleanup commands for the release
-    release:
-      name: ingest-1900-1902
-      namespace: organizzolini
-    template: templates/NOTES.txt
+  - it: adds the settings a run gives to the environment, as text
+    set:
+      args: [main.js, caelundas]
+      settings:
+        DRAW_EDGE_BUDGET: 16
+        START_DATE: "2026-07-01"
+    template: templates/job.yaml
     asserts:
-      - matchRegex:
-          path: raw
-          pattern: kubectl get jobs -n organizzolini
-      - matchRegex:
-          path: raw
-          pattern: kubectl logs -n organizzolini -l job-name=ingest-1900-1902-kubernetes-job --prefix --tail=50
-      - matchRegex:
-          path: raw
-          pattern: helm uninstall ingest-1900-1902 -n organizzolini
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DRAW_EDGE_BUDGET
+            value: "16"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: START_DATE
+            value: "2026-07-01"
+
+  - it: never expands a setting as a template
+    set:
+      settings:
+        DRAW_EDGE_BUDGET: "{{ .Values.database }}"
+    template: templates/job.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DRAW_EDGE_BUDGET
+            value: "{{ .Values.database }}"

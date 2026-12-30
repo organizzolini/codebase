@@ -21,7 +21,10 @@ buildx
 bullmq
 burstable
 bytea
+cgroupv
 classoid
+clusterrole
+clusterrolebinding
 configmap
 confkey
 confrelid
@@ -122,6 +125,7 @@ plup
 pooler
 postgrest
 preemptible
+priorityclass
 projectcalico
 proname
 pronamespace
@@ -157,6 +161,7 @@ SEARCHPATH
 seccomp
 sendgrid
 seqscan
+serviceaccount
 setconfig
 setdatabase
 setrole

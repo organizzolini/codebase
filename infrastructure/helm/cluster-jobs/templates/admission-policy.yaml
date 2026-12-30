@@ -1,0 +1,101 @@
+{{- /* Holds a Job the account creates to the project's released image, a listed command, and the project's own database.
+Without it, creating a Job would mean running any image with any Secret of the namespace. */ -}}
+{{- range $project := .Values.projects }}
+{{- $prefix := printf "%s_POSTGRES" (upper $project.name) }}
+{{- $database := dict
+  (printf "%s_HOST" $prefix) (list $.Values.postgresHost)
+  (printf "%s_PORT" $prefix) (list "5432")
+  (printf "%s_DATABASE" $prefix) (list (printf "%s_production" $project.name) (printf "%s_staging" $project.name))
+  (printf "%s_SCHEMA" $prefix) (list $project.name)
+  (printf "%s_USERNAME" $prefix) (list (printf "%s_username" $project.name))
+  "PGOPTIONS" (list (printf "-c search_path=%s" $project.name))
+}}
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: {{ $.Values.account.name }}-{{ $project.name }}-jobs
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [batch]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [jobs]
+  matchConditions:
+    - name: account
+      expression: request.userInfo.username == 'system:serviceaccount:{{ $.Values.account.namespace }}:{{ $.Values.account.name }}'
+  variables:
+    - name: pod
+      expression: object.spec.template.spec
+    - name: container
+      expression: variables.pod.containers[0]
+    - name: arguments
+      expression: 'has(variables.container.args) ? variables.container.args : []'
+    - name: environment
+      expression: 'has(variables.container.env) ? variables.container.env : []'
+    - name: database
+      expression: '{{ toJson $database }}'
+    - name: settings
+      expression: '{{ toJson $project.settings }}'
+  validations:
+    - message: The Job must be named {{ include "cluster-jobs.job" $project }}, so that one runs at a time.
+      expression: object.metadata.name == '{{ include "cluster-jobs.job" $project }}' && object.spec.parallelism == 1
+    - message: The pod may hold one container and scratch volumes, at batch-low priority, with the cluster's own name lookups and nothing of the node's.
+      expression: >-
+        variables.pod.containers.size() == 1
+        && !has(variables.pod.initContainers)
+        && variables.pod.?volumes.orValue([]).all(volume, has(volume.emptyDir))
+        && variables.pod.?serviceAccountName.orValue('default') == 'default'
+        && variables.pod.?priorityClassName.orValue('') == 'batch-low'
+        && !has(variables.pod.hostAliases)
+        && !has(variables.pod.dnsConfig)
+        && !variables.pod.?hostNetwork.orValue(false)
+        && !variables.pod.?hostPID.orValue(false)
+        && !variables.pod.?hostIPC.orValue(false)
+        && !variables.container.?securityContext.privileged.orValue(false)
+    - message: The Job must run a release of ghcr.io/organizzolini/{{ $project.name }}-cli, by its entry file alone.
+      expression: >-
+        variables.container.image.matches('^ghcr[.]io/organizzolini/{{ $project.name }}-cli:[0-9]+[.][0-9]+[.][0-9]+$')
+        && !has(variables.container.command)
+        && !has(variables.container.workingDir)
+        && !has(variables.container.lifecycle)
+        && !has(variables.container.livenessProbe)
+        && !has(variables.container.readinessProbe)
+        && !has(variables.container.startupProbe)
+    - message: 'The arguments must be main.js, then one of: {{ join ", " $project.commands }}.'
+      expression: >-
+        variables.arguments.size() >= 2
+        && variables.arguments[0] == 'main.js'
+        && variables.arguments[1] in {{ toJson $project.commands }}
+        && variables.arguments.all(argument, !argument.contains('{{ $prefix }}_PASSWORD'))
+    - message: 'The environment may name only the project''s database, its password, and these settings: {{ join ", " $project.settings | default "none" }}.'
+      expression: >-
+        !has(variables.container.envFrom)
+        && variables.environment.all(entry,
+          entry.name == '{{ $prefix }}_PASSWORD'
+            ? entry.?valueFrom.secretKeyRef.name.orValue('') == '{{ $project.name }}-postgres'
+              && entry.valueFrom.secretKeyRef.key == 'password'
+            : !has(entry.valueFrom)
+              && (entry.name in variables.database
+                ? entry.?value.orValue('') in variables.database[entry.name]
+                : entry.name in variables.settings
+                  && !entry.?value.orValue('').contains('{{ $prefix }}_PASSWORD')))
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: {{ $.Values.account.name }}-{{ $project.name }}-jobs
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  policyName: {{ $.Values.account.name }}-{{ $project.name }}-jobs
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: {{ $project.name }}
+{{- end }}

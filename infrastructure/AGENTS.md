@@ -7,9 +7,10 @@
 ### Helm (Batch Jobs)
 
 ```bash
-helm upgrade --install <release-name> infrastructure/helm/kubernetes-job/ \
-  --values infrastructure/helm/kubernetes-job/values/base.yaml
+nx run deployment:start:ingest-data --output-style=static -- --project <project> --target staging -- <command>
 ```
+
+The [README](README.md#ingest-and-copy-data-in-the-cluster) covers ingesting, and copying staging onto production.
 
 ### Terraform
 
@@ -28,6 +29,7 @@ infrastructure/
 ├── helm/
 │   ├── argocd/ # Argo CD app-of-apps tree and the batch-low PriorityClass
 │   ├── cloudflared/         # Cloudflare Tunnel connector, routing held in Cloudflare
+│   ├── cluster-jobs/        # The Jobs the agents' account may start: its role and admission policies
 │   ├── kubernetes-deployment/  # Reusable chart for long-running services
 │   ├── kubernetes-job/      # Reusable chart for K8s Jobs
 │   └── postgres/            # Shared PostgreSQL as CloudNativePG resources
@@ -38,7 +40,7 @@ infrastructure/
     ├── variables.tf         # Root variables
     ├── modules/             # Platform child modules instantiated by the root
     │   ├── cloudflare/      # Zone, Cloudflare Tunnel, and its routing
-    │   ├── cluster-reader/  # Read-only service account, its role bindings, and its kubeconfig
+    │   ├── cluster-reader/  # Agents' service account, its role bindings, and its kubeconfig
     │   ├── database/        # A project's namespace, database logins, and their Secrets
     │   │   └── modules/image-pull-secret/ # The ghcr-pull Secret in a given namespace
     │   ├── github/          # Repository settings, main ruleset, Actions variables and secrets, KUBECONFIG
@@ -68,7 +70,9 @@ Each application owns its values: `projects/<domain>/<project>/infrastructure/he
 
 **Purpose**: Run one container image to completion as a Job, such as a CLI that fills its database, and leave nothing on disk. Use a Deployment for anything that serves requests continuously.
 
-The chart is the smallest correct Job: the image (`image.tag` is required, so an empty tag fails the render with `image.tag is required (no release of <repository> yet)` instead of pulling `repository:`), `args`, `env`, `resources`, `backoffLimit`, `ttlSecondsAfterFinished`, and an optional `priorityClassName`. The pod runs as uid 10001 under the `RuntimeDefault` seccomp profile with a read-only root filesystem, no privilege escalation and all capabilities dropped, with an `emptyDir` at `/tmp`. `envFile` and `envFileMountPath` hold the text of a dotenv file (`--set-file envFile=my.env`) and where it appears: `configmap.yaml` renders the ConfigMap `<fullname>-env`, and the Job mounts it read-only at the path through `subPath`. `env` is rendered as a template, so an entry can read a value a release sets. A ConfigMap is not private, so it is never for secrets: a password stays a Secret reference in `env`. `envFile` without a mount path fails the render.
+The chart is the smallest correct Job: the image (`image.tag` is required, so an empty tag fails the render with `image.tag is required (no release of <repository> yet)` instead of pulling `repository:`), `args`, `env`, `resources`, `backoffLimit`, `ttlSecondsAfterFinished`, and an optional `priorityClassName`. The pod runs as uid 10001 under the `RuntimeDefault` seccomp profile with a read-only root filesystem, no privilege escalation and all capabilities dropped, with an `emptyDir` at `/tmp`. `env` is rendered as a template, so an entry can read a value a run sets, such as `database`. `settings` maps more variable names to plain values, never templates, so a run can add one without restating the list. Both are readable by anyone who can read the Job, so a password stays a Secret reference in `env`.
+
+Nothing installs this chart as a release: `ingest-data` and `promote-data` (`deployment/src/modules/helm-releases/modules/cluster-jobs`) render it and create the Job with `kubectl`, since a release record is a Secret the agents' account may not write. Every Job of a project renders to one name, `<project>-cli-kubernetes-job`, so the API server itself refuses a second while one runs. Keep that name fixed: the lock and the agents' `delete` rule both rest on it.
 
 Each CLI owns its values the same way, in `projects/<domain>/<project>-cli/infrastructure/helm-values.yaml`. How to start, follow and size a project's Job is in that CLI's own `AGENTS.md`: only what every Job shares belongs here.
 
@@ -77,7 +81,7 @@ Each CLI owns its values the same way, in `projects/<domain>/<project>-cli/infra
 **Terraform root**: `infrastructure/terraform` is the one root for all of this repository's infrastructure, in one state (`organizzolini.tfstate`); it replaces the former `openrouter`, `github`, `linode`, and `organizzolini` roots, so no root reads another's state and there is no apply order to keep. `main.tf` holds only the backend, exact provider pins, kubeconfig provider wiring, `import` blocks, and module calls (`modules/linode`, `modules/cloudflare`, `modules/openrouter`, `modules/github`, `modules/kubernetes`, `modules/cluster-reader`, and each deployed project's own Terraform folders). What it holds and how to run it are in the [README](README.md#the-cluster-in-the-terraform-root), and Key Files below maps each file. Its conventions:
 
 - **Central root composes; platform and shared modules live under `terraform/modules/`, and each project keeps its own Terraform folders.** The root calls nested modules under `infrastructure/terraform/modules/<module>/` (`linode`, `cloudflare`, `github`, `openrouter`, `kubernetes`, `cluster-reader`, `database`, its nested `database/modules/image-pull-secret`, the `ghcr-pull` Secret in the namespace it is given, and `public-address`, a project's proxied CNAME and tunnel routes, which the root hands to `cloudflare` in order) and project-owned modules under `projects/<domain>/<project>/infrastructure/terraform/<module>/` (`main.tf`, `variables.tf`, `outputs.tf`, and a `tests/` folder of mock-provider tests): `postgres-backups-bucket` and `postgres-backups-secret` in persistence, `database` in caelundas-db, enumerrans-db, meanderaw-db and lexico-db, and `address` in caelundas-web, enumerrans-web, lexico-web and meanderaw-web. The `database` and `address` folders call the shared module with their project's own values. `database` takes a `project` name and owns that project's namespace, which its `*-api`, `*-web` and `*-cli` share, the `ghcr-pull` Secret on the namespace's default service account, the `<project>_username` role's password and Secrets, and the read-only `<project>_reader` role's password and Secret, which only `organizzolini` holds. The root calls it once per deployed project, through that project's folder, so every database is set up the same way. `modules/kubernetes` calls `database`'s `image-pull-secret` again for `organizzolini`. Only the root pins exact provider versions; child modules declare compatible `~>` ranges so routine minor and patch provider upgrades touch only the root, while Dependabot's `group-by: dependency-name` keeps any major bump atomic across directories.
-- **To add a deployed project**, give its `*-db` an `infrastructure/terraform/database/` folder and, if it has a public host, its `*-web` an `infrastructure/terraform/address/` folder, copied from a deployed project's with its own `project` and `hostname` in the copy and its test. In `main.tf`, call each (the address also needs `providers = { cloudflare = cloudflare }`, because the folder declares that provider to name its source), add its `ingress_rules` to `module.cloudflare`'s, and add its `namespace` and `reader_secret_name` to `module.cluster_reader`'s two lists. List each project in `implicitDependencies`, and add the name to the postgres chart's `projects`. Add the project to the root's test suite in `terraform/tests/` first, and afterwards to the lists of projects, namespaces and readers that this file and the [README](README.md#the-cluster-in-the-terraform-root) write out by hand. A new project needs no `moved` block.
+- **To add a deployed project**, give its `*-db` an `infrastructure/terraform/database/` folder and, if it has a public host, its `*-web` an `infrastructure/terraform/address/` folder, copied from a deployed project's with its own `project` and `hostname` in the copy and its test. In `main.tf`, call each (the address also needs `providers = { cloudflare = cloudflare }`, because the folder declares that provider to name its source), add its `ingress_rules` to `module.cloudflare`'s, and add its `namespace` and `reader_secret_name` to `module.cluster_reader`'s two lists. If its `*-cli` runs in the cluster, add it to the [cluster-jobs chart](#cluster-jobs-chart)'s `projects`. List each project in `implicitDependencies`, and add the name to the postgres chart's `projects`. Add the project to the root's test suite in `terraform/tests/` first, and afterwards to the lists of projects, namespaces and readers that this file and the [README](README.md#the-cluster-in-the-terraform-root) write out by hand. A new project needs no `moved` block.
 - **`infrastructure` is `type:infrastructure`, not `type:package`, so it may depend on any project, applications included.** The `packages-do-not-depend-on-applications` codependix rule and its `@nx/enforce-module-boundaries` twin both select `type:package`, and an `allow` cannot exempt a source from a `forbid`; typing the project apart is how the owner's rule stays one tag instead of an exception list. Keep `implicitDependencies` listing every project that holds a module.
 - A live resource that moves from the root into a module needs a `moved` block in the root, or a plan destroys and recreates it. Changing only the live `name` can do the same to what refers to it, because some providers then plan a new `id`: renaming an OpenRouter guardrail recreates its key assignment, which leaves the key without its cap meanwhile. Keep the live name, and read the plan comment for re-creates. The `terraform-format`, `terraform-validate`, `tflint`, and `trivy-config` targets, the CI and CD path filters, and Dependabot read `infrastructure/terraform/modules`, modules nested at `modules/*/modules/*`, and `projects/*/*/infrastructure/terraform`, and `infrastructure` depends on the projects that hold modules, so `nx affected` runs them when a module changes.
 - The kubernetes and helm providers are configured from `module.linode.kubeconfig_base64` in `main.tf` and inherited by `modules/kubernetes` and the project modules, which order after the cluster through `module.linode.cluster_ready_id` (and `module.kubernetes.platform_namespace` for application database modules). The known caveats are in the README.
@@ -88,13 +92,22 @@ Each CLI owns its values the same way, in `projects/<domain>/<project>-cli/infra
 
 **Terraform tests**: `tests/` holds the `terraform test` suites written in HCL, which run against `mock_provider` blocks, so they need no credentials. `nx run infrastructure:terraform-validate` initializes the root and each project module with `-backend=false`, validates it, and runs its tests when it has a `tests/` folder. A mock provider cannot import, so the root's suite overrides each imported resource.
 
-**Read-only cluster access**: `modules/cluster-reader` creates the `cluster-reader` service account in `organizzolini`, whose kubeconfig goes to cloud agents ([README](README.md#read-only-access-for-agents) covers extracting and rotating it). It holds the built-in `view` role, reads cluster-scoped and operator resources, forwards ports in `organizzolini` and each deployed project's namespace, and reads each project's `<project>-postgres-reader` Secret, by name. The root passes those names from each project's `module.<project>_database`, and the module refuses an empty set, which RBAC would read as every Secret. Keep it that narrow:
+**Agents' cluster access**: `modules/cluster-reader` creates the `cluster-reader` service account in `organizzolini`, whose kubeconfig goes to cloud agents ([README](README.md#agents-access) covers extracting and rotating it). It holds the built-in `view` role, reads cluster-scoped and operator resources, forwards ports in `organizzolini` and each deployed project's namespace, and reads each project's `<project>-postgres-reader` Secret, by name. The root passes those names from each project's `module.<project>_database`, and the module refuses an empty set, which RBAC would read as every Secret. Keep it that narrow:
 
 - **The Postgres chart must not go back to in-tree `barmanObjectStore` backups.** Port forwarding reaches the CloudNativePG instance manager's unauthenticated `localhost:8010`, which returns the WAL storage credentials for that setup. Keep the Barman Cloud plugin.
-- **A ConfigMap must never hold a secret.** `view` reads every ConfigMap in every namespace, including the one `kubernetes-job` stores `envFile` in.
+- **A ConfigMap must never hold a secret.** `view` reads every ConfigMap in every namespace, and every Job's `settings`.
 - No rule may name `pods/exec`, `pods/*`, or a wildcard on the core group: Kubernetes can authorize a WebSocket exec as a `get`.
 - `view` is aggregated: a chart or operator whose ClusterRole carries `rbac.authorization.k8s.io/aggregate-to-view` widens this account. Read such a role before installing it, and never let one grant Secrets. Today only cert-manager's does, for its certificate resources.
 - The `postgresql.cnpg.io`, `barmancloud.cnpg.io`, `argoproj.io` and `metrics.k8s.io` rules cover every resource in those groups, so an Argo CD `Application` must not carry a secret in its Helm values.
+
+### cluster-jobs Chart
+
+**Purpose**: Let the agents' account, `cluster-reader`, start each project's `*-cli` Job and nothing else. For each entry of `projects` it renders a Role (create Jobs, delete the project's one Job by name), its binding, and a `ValidatingAdmissionPolicy` with its binding.
+
+- RBAC cannot limit a `create` to an image, a name or a Secret, so the policy does. It applies to that account alone, fails closed, and syncs in the waves before the role.
+- **A new ingestion command, or a setting it reads, must be added to `projects`** before an agent can use it. Leave out a command that empties a database or needs a key the Job is not given: `clear` and `embeddings` are out.
+- What a Job may carry is listed, not what it may not. When `kubernetes-job` gains a field that reaches the pod, check that the policy allows it, and never widen the policy to a field that can name a Secret, run another program or redirect the database's host.
+- The policy is proven on a real API server by `deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.integration.test.ts`: add each new rule's refusal there. `tests/cluster-jobs_test.yaml` asserts on the rendered YAML only.
 
 ### cloudflared Chart
 
@@ -138,7 +151,7 @@ nx run <project>-db:sync -- --source production --target local
 
 The default `--mode merge` inserts the rows the target lacks and updates the ones that differ, deleting nothing, and the source always wins; `--mode replace` drops the tables and creates them again from the source. Use `--table` to move only some tables. Through the forward a merge moves about 6,000 rows a second, against 60,000 on one machine. Never start one, dry or real, while a release is deploying: a migration in the starting API waits for the merge's locks and blocks readers behind it, and a Postgres restart rolls the merge back. For millions of rows, rehearse against a restored copy of the target instead of a dry run. The target needs `kubectl` pointed at the cluster; the [persistence README](../projects/common/persistence/README.md#syncing-with-the-cluster) lists every option.
 
-**Copy staging to production**: `nx run <project>-db:sync -- --source staging --target production`, with `--dry-run` first. Both databases are reached over the one forward.
+**Copy staging to production** inside the cluster with `promote-data`, which needs no forward and which agents may run: the [README](README.md#ingest-and-copy-data-in-the-cluster) covers it. `nx run <project>-db:sync -- --source staging --target production` does the same over one forward, with the project's write login.
 
 A project whose data must not be merged says so in its CLI's `AGENTS.md`, and is filled by running its Job there instead.
 
@@ -153,7 +166,7 @@ Merge such a change away from the daily backup at 03:00 UTC, and say in the pull
 
 ### argocd Chart
 
-**Purpose**: The Argo CD app-of-apps tree (this repository's `helm/argocd` chart, not the upstream `argo-cd` chart that Terraform installs as the `argocd` release). Each `applications` entry renders one `Application` in the `argocd` namespace, ordered by `argocd.argoproj.io/sync-wave` (0 cert-manager, 1 cloudnative-pg, 2 plugin-barman-cloud, 3 postgres, 4 cloudflared, 5 the applications). The chart also renders the `batch-low` PriorityClass (value -10, `preemptionPolicy: Never`, not global), which batch Jobs use.
+**Purpose**: The Argo CD app-of-apps tree (this repository's `helm/argocd` chart, not the upstream `argo-cd` chart that Terraform installs as the `argocd` release). Each `applications` entry renders one `Application` in the `argocd` namespace, ordered by `argocd.argoproj.io/sync-wave` (0 cert-manager, 1 cloudnative-pg, 2 plugin-barman-cloud, 3 postgres, 4 cloudflared and cluster-jobs, 5 the applications). The chart also renders the `batch-low` PriorityClass (value -10, `preemptionPolicy: Never`, not global), which batch Jobs use.
 
 - Upstream entries (`chart`) pin an exact `version`, never a range. `cert-manager` installs its CRDs through a Helm parameter and uses `ServerSideApply=true`; the two operator namespaces set `CreateNamespace=true`.
 - Repository entries (`path`) take `valueFiles` relative to the chart path; an entry starting with `$values/` is a path in the repository (a project's own `helm-values.yaml`), which makes the Application multi-source with a `ref: values` source (Argo CD 2.6 or later; the pinned chart installs 3.x). `organizzolini` and the projects' namespaces come from Terraform, so their apps do not set `CreateNamespace`.
@@ -188,6 +201,9 @@ For a web application, open the changed page too, since an API that answers does
 - Chart metadata: [helm/kubernetes-job/Chart.yaml](helm/kubernetes-job/Chart.yaml)
 - Base values: [helm/kubernetes-job/values/base.yaml](helm/kubernetes-job/values/base.yaml)
 - Templates: [helm/kubernetes-job/templates/](helm/kubernetes-job/templates/)
+- Chart metadata: [helm/cluster-jobs/Chart.yaml](helm/cluster-jobs/Chart.yaml)
+- Base values: [helm/cluster-jobs/values/base.yaml](helm/cluster-jobs/values/base.yaml)
+- Templates: [helm/cluster-jobs/templates/](helm/cluster-jobs/templates/)
 - Chart metadata: [helm/cloudflared/Chart.yaml](helm/cloudflared/Chart.yaml)
 - Base values: [helm/cloudflared/values/base.yaml](helm/cloudflared/values/base.yaml)
 - Templates: [helm/cloudflared/templates/](helm/cloudflared/templates/)
@@ -223,7 +239,7 @@ A failure prints the tool's own message with the file and line; the rendered fil
 
 ## Key Files
 
-- `../.github/workflows/<project>-cli.yml`: On-demand workflow that runs a CLI's Job
+- `../.github/workflows/<project>-cli.yml`: On-demand workflow that starts a CLI's Job through `ingest-data`
 - [helm/kubernetes-job/templates/job.yaml](helm/kubernetes-job/templates/job.yaml): Job template
 - [helm/kubernetes-job/templates/\_helpers.tpl](helm/kubernetes-job/templates/_helpers.tpl): Helpers
 - [terraform/main.tf](terraform/main.tf): Backend, exact provider pins, kubeconfig provider wiring, imports, and module calls

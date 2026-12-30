@@ -18,10 +18,9 @@ args: []
 # release sets, such as "{{ .Values.database }}".
 env: []
 
-# The text of a dotenv file, such as `--set-file envFile=my.env`. It becomes a ConfigMap, mounted read-only at
-# envFileMountPath (required with envFile). A ConfigMap is not private, so never put a secret in it; reference a Secret through env.
-envFile: ""
-envFileMountPath: ""
+# The settings of one run, as environment variables by name. A release or a run merges its own over these. They show in
+# the Job, so never put a secret here; reference a Secret through env.
+settings: {}
 
 resources:
   requests:
