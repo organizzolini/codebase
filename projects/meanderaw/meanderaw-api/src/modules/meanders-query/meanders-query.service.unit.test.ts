@@ -24,6 +24,8 @@ import { MeandersHeadingsService } from "./modules/meanders-headings/meanders-he
 import { MeandersMapService } from "./modules/meanders-map/meanders-map.service";
 import { QueryLookupService } from "./modules/query-lookup/query-lookup.service";
 
+import type { AnalyticalStatement } from "@codebase/persistence";
+
 /** A lookup row for a field, or a value of `parent_id`. */
 const lookup = (slug: string, overrides: object = {}): object => ({
   id: slug,
@@ -88,19 +90,16 @@ const answerTo = (sql: string): object[] => {
 };
 
 const query =
-  vi.fn<(sql: string, parameters?: unknown[]) => object[]>(answerTo);
+  vi.fn<(sql: string, parameters: readonly unknown[]) => object[]>(answerTo);
 
-const runner = {
-  commitTransaction: vi.fn<() => void>(),
-  query,
-  release: vi.fn<() => void>(),
-  startTransaction: vi.fn<() => void>(),
-};
-
-const dataSource = {
-  createQueryRunner: (): typeof runner => runner,
-  options: { schema: "meanderaw", type: "postgres" },
-  query: vi.fn<() => object[]>(() => [{ snapshot: "1" }]),
+/** Answers each statement as `AnalyticalIngestService.query` sends it, sorted. */
+const analyticalIngestService = {
+  query: (
+    _dataSource: unknown,
+    { sort, sql }: AnalyticalStatement,
+    parameters: readonly unknown[],
+  ): object[] => query(`${sql}\norder by ${sort.join(", ")}`, parameters),
+  readSnapshot: (): string => "1",
 };
 
 const ROWS = {
@@ -119,8 +118,8 @@ const providers = [
   MeandersHeadingsService,
   MeandersMapService,
   QueryLookupService,
-  { provide: getDataSourceToken(), useValue: dataSource },
-  AnalyticalIngestService,
+  { provide: getDataSourceToken(), useValue: {} },
+  { provide: AnalyticalIngestService, useValue: analyticalIngestService },
   QuerySqlGroupingService,
   QuerySqlFilteringService,
   QuerySqlPaginationService,
@@ -173,8 +172,8 @@ describe(MeandersQueryService, () => {
     await service.meanders({ ...paged, grouping: { facets: ["dot-count"] } });
     const attributes = await buildTestingModule(AttributesService, {
       providers: [
-        { provide: getDataSourceToken(), useValue: dataSource },
-        AnalyticalIngestService,
+        { provide: getDataSourceToken(), useValue: {} },
+        { provide: AnalyticalIngestService, useValue: analyticalIngestService },
       ],
     });
     await attributes.instance.findAll();
