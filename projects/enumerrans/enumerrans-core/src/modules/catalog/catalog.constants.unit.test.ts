@@ -2,6 +2,11 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import {
+  NO_KNOWN_MEMBERS,
+  NO_MEMBERS_IN_RANGE,
+} from "../../../testing/empty-tags";
+
 import { MEASURES, METRICS } from "./catalog-measures.constants";
 import { BUCKETS } from "./modules/buckets/buckets.constants";
 import { FIELD_DEFINITIONS, FIELDS } from "./modules/fields/fields.constants";
@@ -9,9 +14,6 @@ import { OEIS_SEQUENCES } from "./modules/tags/oeis.constants";
 import {
   CARRIED_BRANCHES,
   childrenOf,
-  NO_KNOWN_MEMBERS,
-  NO_MEMBERS_IN_RANGE,
-  TAG_ANCESTORS,
   TAG_DEFINITIONS,
   TAGS,
 } from "./modules/tags/tags.constants";
@@ -129,16 +131,6 @@ describe("catalog", () => {
       expect(done.size).toBe(TAGS.length);
     });
 
-    it.each([
-      ["weird", ["abundant", "abundance", "aliquot"]],
-      ["mersenne-prime", ["prime", "primality"]],
-      ["amicable", ["in-a-loop", "aliquot-fate", "aliquot"]],
-    ] as const)("puts %s below every tag above it", (slug, above) => {
-      expect([...(TAG_ANCESTORS.get(slug) ?? [])].toSorted()).toStrictEqual(
-        [...above].toSorted(),
-      );
-    });
-
     it("answers children in rank order", () => {
       expect(childrenOf("abundant")).toStrictEqual([
         "primitive-abundant",
@@ -151,12 +143,6 @@ describe("catalog", () => {
       expect(
         CARRIED_BRANCHES.filter((slug) => childrenOf(slug).length === 0),
       ).toStrictEqual([]);
-    });
-
-    it("follows every parent of a tag with several", () => {
-      expect([...(TAG_ANCESTORS.get("perfect") ?? [])]).toStrictEqual(
-        expect.arrayContaining(["perfection", "abundance", "aliquot-fate"]),
-      );
     });
 
     it("draws each branch's children in the spec's order", () => {

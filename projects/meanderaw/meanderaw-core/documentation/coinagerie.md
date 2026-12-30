@@ -7,7 +7,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **arm**:
 - **border**:
 - **coordinate**:
-- **degree**:
 - **horizontal**:
 - **ink**: What a Code draws on the canvas: the stroked edges and the filled dot squares of its bare points.
 - **north**:

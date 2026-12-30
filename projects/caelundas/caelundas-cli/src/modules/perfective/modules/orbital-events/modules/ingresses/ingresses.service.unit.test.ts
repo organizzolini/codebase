@@ -23,6 +23,7 @@ import {
   ingressBodies as signIngressBodies,
 } from "../../../../perfective.constants";
 
+import { TROPICAL_SIGNS } from "./ingresses.constants";
 import { IngressesService } from "./ingresses.service";
 import { IngressStaysService } from "./modules/ingress-stays/ingress-stays.service";
 import { IngressesComposerService } from "./modules/ingresses-composer/ingresses-composer.service";
@@ -91,7 +92,7 @@ describe(IngressesService, () => {
 
   describe("getSignIngressEvent", () => {
     it("creates a sign ingress event for Sun entering Aries", () => {
-      const event = service.buildSignIngressEvent({
+      const event = helperService.buildSignIngressEvent({
         body: "sun",
         date: moment.utc("2024-03-20T03:06:00.000Z"),
         longitude: 0, // 0° = Aries
@@ -113,7 +114,7 @@ describe(IngressesService, () => {
     });
 
     it("creates a sign ingress event for Moon entering Taurus", () => {
-      const event = service.buildSignIngressEvent({
+      const event = helperService.buildSignIngressEvent({
         body: "moon",
         date: moment.utc("2024-03-15T12:30:00.000Z"),
         longitude: 30, // 30° = Taurus
@@ -192,7 +193,7 @@ describe(IngressesService, () => {
 
   describe("getDecanIngressEvent", () => {
     it("creates a decan ingress event", () => {
-      const event = service.buildDecanIngressEvent({
+      const event = helperService.buildDecanIngressEvent({
         body: "venus",
         date: moment.utc("2024-04-05T10:00:00.000Z"),
         longitude: 10.5, // Decan 2 of Aries
@@ -209,7 +210,7 @@ describe(IngressesService, () => {
     });
 
     it("leaves the plain ingress arrow out of its symbols", () => {
-      const event = service.buildDecanIngressEvent({
+      const event = helperService.buildDecanIngressEvent({
         body: "venus",
         date: moment.utc("2024-04-05T10:00:00.000Z"),
         longitude: 10.5,
@@ -284,7 +285,7 @@ describe(IngressesService, () => {
 
   describe("getPeakIngressEvent", () => {
     it("creates a peak ingress event", () => {
-      const event = service.buildPeakIngressEvent({
+      const event = helperService.buildPeakIngressEvent({
         body: "mars",
         date: moment.utc("2024-06-15T16:00:00.000Z"),
         longitude: 135, // 15° Leo (120° + 15°)
@@ -300,7 +301,7 @@ describe(IngressesService, () => {
     });
 
     it("leaves the plain ingress arrow out of its symbols", () => {
-      const event = service.buildPeakIngressEvent({
+      const event = helperService.buildPeakIngressEvent({
         body: "mars",
         date: moment.utc("2024-06-15T16:00:00.000Z"),
         longitude: 135,
@@ -378,12 +379,12 @@ describe(IngressesService, () => {
   describe("getSignIngressProgressiveEvents", () => {
     it("creates progressive events for consecutive sign ingresses", () => {
       const events = [
-        service.buildSignIngressEvent({
+        helperService.buildSignIngressEvent({
           body: "sun",
           date: moment.utc("2024-03-20T03:06:00.000Z"),
           longitude: 0,
         }),
-        service.buildSignIngressEvent({
+        helperService.buildSignIngressEvent({
           body: "sun",
           date: moment.utc("2024-04-19T15:00:00.000Z"),
           longitude: 30,
@@ -577,7 +578,7 @@ describe(IngressesService, () => {
       longitude: number,
       iso: string,
     ): DetectedCalendarEvent =>
-      service.buildSignIngressEvent({
+      helperService.buildSignIngressEvent({
         body,
         date: moment.utc(iso),
         longitude,
@@ -720,7 +721,7 @@ describe(IngressesService, () => {
     });
 
     it("adds the decan and half stays of the window to the sign stays", () => {
-      const stay = service.buildSignIngressEvent({
+      const stay = helperService.buildSignIngressEvent({
         body: "sun",
         date: moment.utc("2026-03-02T00:00:00.000Z"),
         longitude: 30,
@@ -742,110 +743,21 @@ describe(IngressesService, () => {
       vi.restoreAllMocks();
     });
 
-    describe("degreeRangeBySign", () => {
-      it("has correct ranges for all signs", () => {
-        expect(IngressesService.degreeRangeBySign.aries).toStrictEqual({
-          maximum: 30,
-          minimum: 0,
-        });
-        expect(IngressesService.degreeRangeBySign.taurus).toStrictEqual({
-          maximum: 60,
-          minimum: 30,
-        });
-        expect(IngressesService.degreeRangeBySign.gemini).toStrictEqual({
-          maximum: 90,
-          minimum: 60,
-        });
-        expect(IngressesService.degreeRangeBySign.cancer).toStrictEqual({
-          maximum: 120,
-          minimum: 90,
-        });
-        expect(IngressesService.degreeRangeBySign.leo).toStrictEqual({
-          maximum: 150,
-          minimum: 120,
-        });
-        expect(IngressesService.degreeRangeBySign.virgo).toStrictEqual({
-          maximum: 180,
-          minimum: 150,
-        });
-        expect(IngressesService.degreeRangeBySign.libra).toStrictEqual({
-          maximum: 210,
-          minimum: 180,
-        });
-        expect(IngressesService.degreeRangeBySign.scorpio).toStrictEqual({
-          maximum: 240,
-          minimum: 210,
-        });
-        expect(IngressesService.degreeRangeBySign.sagittarius).toStrictEqual({
-          maximum: 270,
-          minimum: 240,
-        });
-        expect(IngressesService.degreeRangeBySign.capricorn).toStrictEqual({
-          maximum: 300,
-          minimum: 270,
-        });
-        expect(IngressesService.degreeRangeBySign.aquarius).toStrictEqual({
-          maximum: 330,
-          minimum: 300,
-        });
-        expect(IngressesService.degreeRangeBySign.pisces).toStrictEqual({
-          maximum: 360,
-          minimum: 330,
-        });
-      });
-    });
+    describe("the sign of a longitude", () => {
+      it.each([...TROPICAL_SIGNS.entries()])(
+        "holds sign %i, %s, from its first degree up to the next sign",
+        (index, sign) => {
+          for (const degrees of [0, 15, 29.99]) {
+            const { tags } = helperService.buildSignIngressEvent({
+              body: "sun",
+              date: moment.utc("2024-03-20T03:06:00.000Z"),
+              longitude: index * 30 + degrees,
+            });
 
-    describe("getSign", () => {
-      it("returns correct sign for start of each sign", () => {
-        expect(IngressesService.getSign(0)).toBe("aries");
-        expect(IngressesService.getSign(30)).toBe("taurus");
-        expect(IngressesService.getSign(60)).toBe("gemini");
-        expect(IngressesService.getSign(90)).toBe("cancer");
-        expect(IngressesService.getSign(120)).toBe("leo");
-        expect(IngressesService.getSign(150)).toBe("virgo");
-        expect(IngressesService.getSign(180)).toBe("libra");
-        expect(IngressesService.getSign(210)).toBe("scorpio");
-        expect(IngressesService.getSign(240)).toBe("sagittarius");
-        expect(IngressesService.getSign(270)).toBe("capricorn");
-        expect(IngressesService.getSign(300)).toBe("aquarius");
-        expect(IngressesService.getSign(330)).toBe("pisces");
-      });
-
-      it("returns correct sign for middle of each sign", () => {
-        expect(IngressesService.getSign(15)).toBe("aries");
-        expect(IngressesService.getSign(45)).toBe("taurus");
-        expect(IngressesService.getSign(75)).toBe("gemini");
-        expect(IngressesService.getSign(105)).toBe("cancer");
-        expect(IngressesService.getSign(135)).toBe("leo");
-        expect(IngressesService.getSign(165)).toBe("virgo");
-        expect(IngressesService.getSign(195)).toBe("libra");
-        expect(IngressesService.getSign(225)).toBe("scorpio");
-        expect(IngressesService.getSign(255)).toBe("sagittarius");
-        expect(IngressesService.getSign(285)).toBe("capricorn");
-        expect(IngressesService.getSign(315)).toBe("aquarius");
-        expect(IngressesService.getSign(345)).toBe("pisces");
-      });
-
-      it("returns correct sign for end of each sign (exclusive)", () => {
-        expect(IngressesService.getSign(29.99)).toBe("aries");
-        expect(IngressesService.getSign(59.99)).toBe("taurus");
-        expect(IngressesService.getSign(89.99)).toBe("gemini");
-        expect(IngressesService.getSign(119.99)).toBe("cancer");
-        expect(IngressesService.getSign(149.99)).toBe("leo");
-        expect(IngressesService.getSign(179.99)).toBe("virgo");
-        expect(IngressesService.getSign(209.99)).toBe("libra");
-        expect(IngressesService.getSign(239.99)).toBe("scorpio");
-        expect(IngressesService.getSign(269.99)).toBe("sagittarius");
-        expect(IngressesService.getSign(299.99)).toBe("capricorn");
-        expect(IngressesService.getSign(329.99)).toBe("aquarius");
-        expect(IngressesService.getSign(359.99)).toBe("pisces");
-      });
-
-      it("throws for longitude outside 0-360 range", () => {
-        expect(() => IngressesService.getSign(360)).toThrow(/longitude/i);
-        expect(() => IngressesService.getSign(-1)).toThrow(/longitude/i);
-        expect(() => IngressesService.getSign(400)).toThrow(/longitude/i);
-      });
+            expect(tags).toContain(_.startCase(sign));
+          }
+        },
+      );
     });
 
     describe("composer edge cases", () => {

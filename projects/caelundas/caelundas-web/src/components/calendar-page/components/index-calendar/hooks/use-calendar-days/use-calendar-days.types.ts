@@ -1,8 +1,8 @@
-import type { LinkDays } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/use-layout.types";
 import type {
   LayoutName,
   TimelineScale,
 } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { LinkDays, QueryFilterRule } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -30,6 +30,10 @@ export interface UseCalendarDaysResult {
     day: string,
     scale?: TimelineScale,
   ) => readonly [string, string];
+  /** The timeline's scale over the link's days. */
+  readTimelineScale: (
+    filter: readonly QueryFilterRule[] | undefined,
+  ) => TimelineScale;
   /**
    * The dates a layout shows of a range.
    */

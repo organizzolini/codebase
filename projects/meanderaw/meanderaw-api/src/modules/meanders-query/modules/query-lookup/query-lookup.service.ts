@@ -176,11 +176,6 @@ export class QueryLookupService {
     return Number.isFinite(number) ? number : undefined;
   }
 
-  /** A number's heading, whose slug may hold no dot. */
-  public headingSlug(number: number): string {
-    return String(number).replace(".", "-");
-  }
-
   /**
    * Matches an attribute row that is a picked value, or a picked field's value.
    */

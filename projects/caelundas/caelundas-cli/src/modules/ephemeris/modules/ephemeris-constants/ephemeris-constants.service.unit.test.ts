@@ -59,14 +59,12 @@ describe(EphemerisConstantsService, () => {
 
   describe("celestial name guards", () => {
     it("recognizes valid celestial keys", () => {
-      expect(service.isBody("sun")).toBe(true);
       expect(service.isDecan("1")).toBe(true);
       expect(service.isLunarPhase("full")).toBe(true);
       expect(service.isSign("aries")).toBe(true);
     });
 
     it("rejects invalid celestial keys", () => {
-      expect(service.isBody("not-a-body")).toBe(false);
       expect(service.isDecan("4")).toBe(false);
       expect(service.isLunarPhase("not-a-phase")).toBe(false);
       expect(service.isSign("not-a-sign")).toBe(false);
@@ -222,7 +220,7 @@ describe(EphemerisConstantsService, () => {
         "sedna",
         "typhon",
       ]) {
-        expect(service.isBody(body)).toBe(true);
+        expect(bodies).toContain(body);
       }
     });
   });
@@ -299,7 +297,7 @@ describe(EphemerisConstantsService, () => {
       "galactic center",
       "crab nebula",
     ])("treats %s as a calculated point", (body) => {
-      expect(service.isBody(body)).toBe(true);
+      expect(bodies).toContain(body);
       expect(service.isCalculatedPoint(body)).toBe(true);
     });
   });

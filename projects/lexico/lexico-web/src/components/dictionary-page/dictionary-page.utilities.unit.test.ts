@@ -2,12 +2,7 @@ import { renderHook } from "@testing-library/react";
 /* cspell:words rosarum */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  ApiError,
-  createQueryClient,
-  toLevelOptions,
-  toRowsOptions,
-} from "@codebase/presentation";
+import { ApiError, createQueryClient } from "@codebase/presentation";
 
 import {
   DICTIONARY_ATTRIBUTES,
@@ -24,6 +19,7 @@ import { useDictionaryReads } from "./hooks/use-dictionary-reads/use-dictionary-
 import { useFormLoader } from "./hooks/use-form-loader/use-form-loader";
 import { useResultsShape } from "./hooks/use-results-shape/use-results-shape";
 
+import type { QueryState } from "@codebase/presentation";
 import type { QueryClient } from "@tanstack/react-query";
 import type { MockInstance } from "vitest";
 
@@ -254,21 +250,31 @@ describe("dictionary-page utilities", () => {
     ]);
   });
 
-  const settings = {
-    noun: "lemmas",
-    readLevel,
-    readRows: toRowsReader(toQueryCatalog(DICTIONARY_ATTRIBUTES)),
-    value: { display: [], grouping: { levels: ["gender"] }, layout: "table" },
+  const value: QueryState = {
+    display: [],
+    grouping: { levels: ["gender"] },
+    layout: "table",
   };
 
   describe.each([
     [
       "rows",
-      async (client: QueryClient) => client.query(toRowsOptions(settings, [])),
+      async (client: QueryClient) =>
+        client.query({
+          queryFn: async ({ signal }) =>
+            toRowsReader(toQueryCatalog(DICTIONARY_ATTRIBUTES))(value, [], {
+              signal,
+            }),
+          queryKey: ["lemmas", "rows"],
+        }),
     ],
     [
       "headings",
-      async (client: QueryClient) => client.query(toLevelOptions(settings, [])),
+      async (client: QueryClient) =>
+        client.query({
+          queryFn: async ({ signal }) => readLevel(value, [], { signal }),
+          queryKey: ["lemmas", "levels"],
+        }),
     ],
   ])("a page of %s read through the client", (_kind, read) => {
     it("is asked again after a crash", async () => {

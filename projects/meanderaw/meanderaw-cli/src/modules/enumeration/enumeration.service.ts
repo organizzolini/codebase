@@ -1,31 +1,27 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { CodeService } from "@codebase/meanderaw-core";
-
 import {
   DRAW_MAXIMUM_SINGLE_COLUMN_ROWS,
   DRAW_MINIMUM_ROWS,
 } from "./enumeration.constants";
 import { TileEnumerationService } from "./tile-enumeration.service";
 
-import type { EnumeratedMeander, Environment } from "./enumeration.types";
+import type { Environment } from "./enumeration.types";
 import type { MeanderShape } from "@codebase/meanderaw-db";
 
 /**
- * Enumerates the lattice's whole unit space: every structurally distinct
- * repeat the edge budget admits, spelled as a Code.
+ * Names the lattice's whole unit space: every shape the edge budget admits, and
+ * how many structurally distinct repeats each holds.
  *
  * **There is one unit space, and no filter.** Every repeat within budget is
- * produced; what a meander is gets measured afterwards.
+ * drawn; what a meander is gets measured afterwards.
  */
 @Injectable()
 export class EnumerationService {
   // 🏗 Dependency Injection
 
   constructor(
-    @Inject(CodeService)
-    private readonly codeService: CodeService,
     @Inject(TileEnumerationService)
     private readonly tileEnumerationService: TileEnumerationService,
     @Inject(ConfigService)
@@ -52,23 +48,9 @@ export class EnumerationService {
 
   // 🌎 Public Methods
 
-  /** How many meanders `enumerate` finds for a shape, without walking them. */
+  /** How many structurally distinct meanders a shape holds, without walking them. */
   count(shape: MeanderShape): number {
     return this.tileEnumerationService.count(shape);
-  }
-
-  /**
-   * Every structurally distinct meander of one shape, one per symmetry class,
-   * each spelled by its canonical representative's Code.
-   */
-  enumerate(shape: MeanderShape): EnumeratedMeander[] {
-    const { columns, rows } = shape;
-
-    return this.tileEnumerationService.enumerate(rows, columns).map((tile) => ({
-      code: this.codeService.spell(tile),
-      columns,
-      rows,
-    }));
   }
 
   /** Whether the budget admits a shape, which is the only thing that decides whether the draw run walks it. */

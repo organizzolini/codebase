@@ -38,9 +38,6 @@ export class TileEnumerationService {
    */
   private readonly edgeBudget: number;
 
-  /** Enumerations by `rows x columns`, kept since they are pure. */
-  private readonly tilesByShape = new Map<string, Tile[]>();
-
   // 🔑 Public Fields
 
   // 🔏 Private Methods
@@ -146,56 +143,9 @@ export class TileEnumerationService {
     return shape.columns * (2 * shape.rows - 1);
   }
 
-  /**
-   * Every distinct tile of the given size, one per symmetry class, in canonical
-   * edge-key order. Refuses an over-budget shape.
-   */
-  enumerate(rows: number, columns: number): Tile[] {
-    const shape: TileShape = { columns, rows };
-
-    if (!this.isAdmitted(shape)) {
-      throw new OversizedTileError(shape, this.edges(shape), this.edgeBudget);
-    }
-
-    const cached = this.tilesByShape.get(`${rows}x${columns}`);
-
-    if (cached !== undefined) {
-      return [...cached];
-    }
-
-    const tiles = this.orbitMinima(rows, columns)
-      .map((mask) => {
-        const tile = this.symmetryService.canonicalTile(this.tile(shape, mask));
-
-        return { key: this.symmetryService.edgeKey(tile), tile };
-      })
-      .toSorted((first, second) => first.key.localeCompare(second.key))
-      .map(({ tile }) => tile);
-
-    this.tilesByShape.set(`${rows}x${columns}`, tiles);
-
-    return [...tiles];
-  }
-
   /** Whether a shape is small enough to enumerate, which is the only thing that decides it. */
   isAdmitted(shape: TileShape): boolean {
     return this.edges(shape) <= this.edgeBudget;
-  }
-
-  /**
-   * Whether every point of a tile touches at most one edge (the retired
-   * `mosaic` exact-cover rule). Kept to assert old counts.
-   */
-  isMatching(tile: Tile): boolean {
-    for (const [row, pointsRow] of tile.points.entries()) {
-      for (const [column] of pointsRow.entries()) {
-        if (this.tileService.incidentEdges(tile, row, column) > 1) {
-          return false;
-        }
-      }
-    }
-
-    return true;
   }
 
   /**

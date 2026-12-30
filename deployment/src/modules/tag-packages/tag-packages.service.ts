@@ -82,7 +82,7 @@ export class TagPackagesService {
       return "continue";
     }
 
-    if (!this.mainTipService.hasMovedFrom(base)) {
+    if (this.mainTipService.fetchTip() === base) {
       throw new Error("❌ git push origin HEAD:refs/heads/main was rejected");
     }
 

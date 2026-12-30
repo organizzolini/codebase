@@ -8,7 +8,6 @@ import { QuadrupleAspectsComposerService } from "./modules/quadruple-aspects-com
 import { QUADRUPLE_SHAPES } from "./quadruple-aspects.constants";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
-import type { Body } from "../../../../../../../ephemeris/ephemeris.types";
 import type { AspectBodies } from "../../../../aspects.types";
 import type { Moment } from "moment-timezone";
 
@@ -89,21 +88,5 @@ export class QuadrupleAspectsService {
     }
 
     return progressiveEvents;
-  }
-
-  /**
-   * Returns the other body in an aspect edge relative to the given body.
-   *
-   */
-  getOtherBody(edge: AspectBodies, body: Body): Body | null {
-    return this.quadrupleAspectsBaseService.getOtherBody(edge, body);
-  }
-
-  /**
-   * Returns `true` if the given aspect edge involves the specified celestial body.
-   *
-   */
-  involvesBody(edge: AspectBodies, body: Body): boolean {
-    return edge.bodies[0] === body || edge.bodies[1] === body;
   }
 }

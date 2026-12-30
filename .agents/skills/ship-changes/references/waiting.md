@@ -31,4 +31,6 @@ echo TIMEOUT
 
 Take `since` again on every enqueue: failed runs from an earlier attempt stay listed, and without it a second attempt reads as `EJECTED` at once.
 
-Set `WATCH_GREEN=1` only while waiting to enqueue; once queued, a clean head is expected and the watcher must keep waiting for `MERGED` or `EJECTED`. Also arm `subscribe_pr_activity` on the pull request, which delivers review comments and queue events the watcher does not read. After a release, watch the tip's runs with `gh run list --branch main` rather than the pull request.
+Set `WATCH_GREEN=1` only while waiting to enqueue; once queued, a clean head is expected and the watcher must keep waiting for `MERGED` or `EJECTED`. Also arm `subscribe_pr_activity` on the pull request, which delivers review comments and queue events the watcher does not read.
+
+Wait for a release by its tag, never by a run: a deployment run ends green without releasing when `main` moved during it. In the background, loop on `git fetch -q --tags origin main; git tag --contains <merge sha> 'v*'` until it prints a tag, or until a Continuous Deployment run on `main` created after the merge fails.

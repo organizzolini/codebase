@@ -2,6 +2,8 @@ import { noop, QueryClient, QueryObserver } from "@tanstack/react-query";
 import { print } from "graphql";
 import { z } from "zod";
 
+import { DATE_FIELD } from "@codebase/presentation";
+
 import {
   AttributesDocument,
   CalendarEventsDocument,
@@ -17,7 +19,6 @@ import {
   EVENT_TIME_LOOKS,
   PERIODS_BY_SLUG,
 } from "../query-bar/hooks/use-group-query/event-groups.constants";
-import { DATE_FIELD } from "../query-bar/query-string.constants";
 
 import {
   BATCH_MILLISECONDS,
