@@ -47,9 +47,7 @@ describe(TimelineDateMenu, () => {
         current="month"
         onOpenDay={undefined}
         timeZone="UTC"
-      >
-        Row
-      </TimelineDateMenu>,
+      />,
     );
 
     expect(screen.getByTestId("timeline-date-menu").className).toBe(

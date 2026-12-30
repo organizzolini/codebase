@@ -1,12 +1,11 @@
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
-import type { UseDayFormatResult } from "./hooks/use-day-format/use-day-format.types";
 
 // 🏷️ Types
 
 /**
  * What event format gives.
  */
-export interface UseEventFormatResult extends UseDayFormatResult {
+export interface UseEventFormatResult {
   /**
    * Spells out an event's attribute paths and its duration.
    */

@@ -189,7 +189,7 @@ function toOfferedGrouping(
   return offered.length === 0 ? undefined : { levels: offered };
 }
 
-/** The link showing the period of a day that the layout, else the one shown, takes; a timeline's at a scale, else at its own. */
+/** The link showing a day's period in the layout given, else the one shown, at a timeline scale when given. */
 function toPeriodSearch(
   previous: CalendarSearch,
   day: string,

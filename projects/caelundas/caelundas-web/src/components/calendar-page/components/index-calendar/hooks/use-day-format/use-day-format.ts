@@ -33,7 +33,7 @@ export function useDayFormat(): UseDayFormatResult {
   );
 
   /**
-   * Writes a day's heading with its month and year, such as "Wed 25, March 2026".
+   * Writes a day in full, such as "Wed 25, March 2026".
    */
   const formatDayName = useCallback(
     (day: Date, timeZone: string): string =>

@@ -4,7 +4,7 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useEventFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
+import { useDayFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-day-format/use-day-format";
 import { usePlaceMode } from "../../../../hooks/use-place-mode/use-place-mode";
 import { CalendarAllDayControl } from "../../../calendar-all-day/components/calendar-all-day-control/calendar-all-day-control";
 import { CalendarAllDayIcons } from "../../../calendar-all-day/components/calendar-all-day-icons/calendar-all-day-icons";
@@ -71,7 +71,7 @@ export function CalendarMonthCell(
   } = properties;
 
   // 🪝 Hooks
-  const { formatDayHeading, formatDayName } = useEventFormat();
+  const { formatDayHeading, formatDayName } = useDayFormat();
   const { groups } = useCellGroups({
     groupColors,
     leftOut: week,

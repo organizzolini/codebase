@@ -44,7 +44,16 @@ function readGroups(period: string): ReturnType<typeof useCellGroups> {
 
 describe(useCellGroups, () => {
   it("returns its result", () => {
-    expect(readGroups("2026-05-01")).toStrictEqual({ groups: [] });
+    const { result } = renderHook(() =>
+      useCellGroups({
+        groupColors: undefined,
+        leftOut: WEEK,
+        period: DAY,
+        timeZone: "UTC",
+      }),
+    );
+
+    expect(result.current).toStrictEqual({ groups: [] });
   });
 
   it("counts a day's events less those the bar around it draws", () => {

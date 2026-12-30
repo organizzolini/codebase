@@ -8,7 +8,6 @@ import {
   MINUTES_PER_YEAR,
   NAMED_DURATIONS,
 } from "./calendar-format.constants";
-import { useDayFormat } from "./hooks/use-day-format/use-day-format";
 import { useEventStamps } from "./hooks/use-event-stamps/use-event-stamps";
 
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
@@ -17,11 +16,10 @@ import type { UseEventFormatResult } from "./use-event-format.types";
 // 🧩 Hook
 
 /**
- * Writes event times, ranges, spans and durations, day headings, and the full description screen readers get.
+ * Writes event times, ranges, spans and durations, and the full description screen readers get.
  */
 export function useEventFormat(): UseEventFormatResult {
   // 🪝 Hooks
-  const { formatDayHeading, formatDayName } = useDayFormat();
   const { formatEventStamp, formatEventTime, readYear } = useEventStamps();
 
   // 🏗 Setup
@@ -116,8 +114,6 @@ export function useEventFormat(): UseEventFormatResult {
   // 🎁 Result
   return {
     describeEvent,
-    formatDayHeading,
-    formatDayName,
     formatDuration,
     formatEventRange,
     formatEventSpan,

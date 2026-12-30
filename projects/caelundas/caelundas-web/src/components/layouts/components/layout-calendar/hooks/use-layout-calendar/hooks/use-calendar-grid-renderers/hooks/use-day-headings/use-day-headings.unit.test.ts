@@ -34,7 +34,16 @@ function renderHeadings(): {
 
 describe(useDayHeadings, () => {
   it("returns its result", () => {
-    expect(renderHeadings().result.current).toStrictEqual({
+    const { result } = renderHook(() =>
+      useDayHeadings({
+        allDayMode: "grouped",
+        onAllDayModeChange: undefined,
+        onOpenDay: undefined,
+        timeZone: "UTC",
+      }),
+    );
+
+    expect(result.current).toStrictEqual({
       changeRowMode: expect.any(Function),
       getDayMode: expect.any(Function),
       renderDayHeader: expect.any(Function),

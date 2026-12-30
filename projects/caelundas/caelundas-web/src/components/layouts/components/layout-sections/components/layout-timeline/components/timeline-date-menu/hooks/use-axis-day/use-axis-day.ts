@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 
 import { useCalendarDays } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
-import { useEventFormat } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
+import { useDayFormat } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-day-format/use-day-format";
 
 import type { UseAxisDayResult } from "./use-axis-day.types";
 import type { PointerEvent } from "react";
@@ -14,7 +14,7 @@ import type { PointerEvent } from "react";
 export function useAxisDay(timeZone: string): UseAxisDayResult {
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
-  const { formatDayName } = useEventFormat();
+  const { formatDayName } = useDayFormat();
   const [pressed, setPressed] = useState<Date | undefined>();
 
   // 🏗 Setup

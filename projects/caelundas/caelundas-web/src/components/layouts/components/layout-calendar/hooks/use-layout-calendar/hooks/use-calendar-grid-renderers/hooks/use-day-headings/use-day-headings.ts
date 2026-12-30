@@ -2,7 +2,7 @@ import { createElement, use, useCallback } from "react";
 
 import { useOpenPlaces } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
 import { useCalendarDays } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
-import { useEventFormat } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
+import { useDayFormat } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-day-format/use-day-format";
 import { CalendarAllDayControl } from "../../../../../../components/calendar-all-day/components/calendar-all-day-control/calendar-all-day-control";
 import { usePeriodBands } from "../../../../../../components/calendar-month-grid/hooks/use-period-bands/use-period-bands";
 import { CalendarGroupsContext } from "../../../../../../layout-calendar.constants";
@@ -26,7 +26,7 @@ export function useDayHeadings(
 
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
-  const { formatDayHeading, formatDayName } = useEventFormat();
+  const { formatDayHeading, formatDayName } = useDayFormat();
   const { setPlaces } = use(CalendarGroupsContext);
   const { toPlace } = useOpenPlaces();
   // The row's own button opens and closes its days' places, so none is named here.

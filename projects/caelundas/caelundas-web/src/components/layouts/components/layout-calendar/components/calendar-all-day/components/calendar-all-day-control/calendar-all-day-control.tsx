@@ -41,7 +41,7 @@ export interface CalendarAllDayControlProperties {
   label?: string | undefined;
   mode: AllDayMode;
   /**
-   * What a screen reader and the tooltip call it, such as a date in full; the label when absent.
+   * Its full name in the tooltip; the label when absent.
    */
   name?: string | undefined;
   onModeChange: (mode: AllDayMode) => void;

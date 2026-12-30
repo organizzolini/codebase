@@ -18,7 +18,7 @@ import type { ReactNode } from "react";
 export interface OpenLayoutOptionsProperties extends LayoutOpening {
   className?: string;
   /**
-   * Names the day, where what was clicked does not; no heading when absent.
+   * Heads the items with the day's name, when given.
    */
   label?: string | undefined;
 }

@@ -103,7 +103,7 @@ export interface CalendarLayoutProperties {
   onDateChange: (date: Date) => void;
   onNavigationChange: (navigation: DateRangeNavigation) => void;
   /**
-   * Opens a day in another layout, from the menu of any date or bar button.
+   * Opens a day in another layout, from any button's menu.
    */
   onOpenDay?: DayOpener | undefined;
   timeZone: string;

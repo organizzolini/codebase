@@ -17,7 +17,7 @@ import type { ReactNode } from "react";
  * The timeline, its scale, and what opens a day at another.
  */
 export interface TimelineDateMenuProperties extends Omit<LayoutOpening, "day"> {
-  children: ReactNode;
+  children?: ReactNode;
   className?: string;
   timeZone: string;
 }

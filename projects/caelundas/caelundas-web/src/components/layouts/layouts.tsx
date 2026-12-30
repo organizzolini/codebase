@@ -116,7 +116,7 @@ export interface LayoutsProperties {
    */
   onDateChange: (date: Date) => void;
   /**
-   * Called when a date's or bar's menu opens its day in another layout.
+   * Called when a button's menu opens its day in another layout.
    */
   onDayOpen?: DayOpener | undefined;
   /**

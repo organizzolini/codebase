@@ -4,16 +4,16 @@ import type { EventGroupNode } from "../../../../../../../query-bar/hooks/use-gr
 // 🏷️ Types
 
 /**
- * A day or month cell, and what its groups leave to a bar.
+ * A cell, and what its groups leave to a bar.
  */
 export interface UseCellGroupsProperties {
   groupColors: ReadonlyMap<string, string> | undefined;
   /**
-   * The span around it whose events through all of it a bar draws.
+   * The span whose events throughout it a bar draws.
    */
   leftOut: EventSpan;
   /**
-   * The day, or the month as `YYYY-MM`, which names where its groups open.
+   * The day or `YYYY-MM` month its groups open in.
    */
   period: string;
   timeZone: string;
