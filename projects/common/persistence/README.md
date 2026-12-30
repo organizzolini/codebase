@@ -668,7 +668,8 @@ it, first calls `pauseCronJob(container.admin, jobName)`: a run in progress
 conflicts with the first and deadlocks with the second. It pauses the job, which makes pg_cron
 cancel a run in progress up to a second later, waits until no run is still
 executing or committing, and throws after 30 s or for a job that is not
-scheduled.
+scheduled. DuckLake's own upkeep, which would conflict too, is off in every
+container.
 
 The entry lives under `testing/` rather than `src/`: dependency-cruiser's
 `no-test-imports-in-app` lets only a `testing/` path import test tooling, so
