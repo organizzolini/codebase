@@ -26,6 +26,12 @@ const DELETE =
 
 const RENDER = "helm template";
 
+/** What the cluster says to a Job whose name is taken. */
+const TAKEN = {
+  status: 1,
+  stderr: `Error from server (AlreadyExists): error when creating "STDIN": jobs.batch "lexico-cli-kubernetes-job" already exists`,
+};
+
 const INGESTION: ClusterJob = {
   arguments: ["dictionary", "--start=a"],
   project: "lexico",
@@ -46,6 +52,7 @@ describe(ClusterJobsService, () => {
   const prepare = async (
     job: ClusterJob = INGESTION,
     script: Readonly<Record<string, Partial<ExecutionResult>>> = {},
+    isNameTaken = false,
   ): Promise<{
     calls: ProcessesFake["execution"]["calls"];
     run: () => string;
@@ -56,8 +63,11 @@ describe(ClusterJobsService, () => {
     } = await buildProcessesTestingModule(ClusterJobsService, {
       providers: [HelmReleasesService],
     });
+    let isTaken = isNameTaken;
     execution.respond((command) => {
       const line = execution.commandLine(command);
+      if (line === DELETE) isTaken = false;
+      if (line === CREATE && isTaken) return TAKEN;
 
       return line.startsWith(RENDER)
         ? { stdout: "kind: Job", ...script[RENDER] }
@@ -100,7 +110,6 @@ describe(ClusterJobsService, () => {
 
     expect(calls.map(({ command }) => command.join(" "))).toStrictEqual([
       expect.stringContaining("helm template lexico-cli "),
-      GET,
       CREATE,
     ]);
     expect(calls.at(-1)?.options?.input).toBe("kind: Job");
@@ -152,15 +161,17 @@ describe(ClusterJobsService, () => {
     async (type) => {
       expect.hasAssertions();
 
-      const { calls, run } = await prepare(INGESTION, {
-        [GET]: { stdout: held([{ status: "True", type }]) },
-      });
+      const { calls, run } = await prepare(
+        INGESTION,
+        { [GET]: { stdout: held([{ status: "True", type }]) } },
+        true,
+      );
       run();
 
       expect(
         calls.slice(1).map(({ command }) => command.join(" ")),
-      ).toStrictEqual([GET, DELETE, CREATE]);
-      expect(JSON.parse(String(calls[2]?.options?.input))).toHaveProperty(
+      ).toStrictEqual([CREATE, GET, DELETE, CREATE]);
+      expect(JSON.parse(String(calls[3]?.options?.input))).toHaveProperty(
         "preconditions",
         {
           uid: "uid-1",
@@ -176,12 +187,14 @@ describe(ClusterJobsService, () => {
   ])("refuses to start while a Job %s", async (_state, conditions) => {
     expect.hasAssertions();
 
-    const { calls, run } = await prepare(INGESTION, {
-      [GET]: { stdout: held(conditions) },
-    });
+    const { calls, run } = await prepare(
+      INGESTION,
+      { [GET]: { stdout: held(conditions) } },
+      true,
+    );
 
     expect(run).toThrow("is still running, and a project runs one Job");
-    expect(calls.map(({ command }) => command.join(" "))).not.toContain(CREATE);
+    expect(calls.map(({ command }) => command.join(" "))).not.toContain(DELETE);
   });
 
   it("names the projects that run in the cluster when given another", async () => {
@@ -195,14 +208,15 @@ describe(ClusterJobsService, () => {
     expect(calls).toStrictEqual([]);
   });
 
-  it("fails with what the cluster said when it refuses the Job", async () => {
+  it("keeps the finished Job when the cluster refuses the next", async () => {
     expect.hasAssertions();
 
-    const { run } = await prepare(INGESTION, {
+    const { calls, run } = await prepare(INGESTION, {
       [CREATE]: { status: 1, stderr: "forbidden by policy" },
     });
 
     expect(run).toThrow("forbidden by policy");
+    expect(calls.map(({ command }) => command.join(" "))).not.toContain(DELETE);
   });
 
   it("starts nothing when helm cannot render the Job", async () => {

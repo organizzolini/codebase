@@ -45,6 +45,7 @@ const manifestSchema = z.looseObject({
   spec: z.looseObject({
     parallelism: z.number().optional(),
     template: z.looseObject({
+      metadata: z.looseObject({ labels: z.record(z.string(), z.string()) }),
       spec: z.looseObject({
         containers: z.array(
           z.looseObject({
@@ -206,11 +207,17 @@ describe("cluster jobs as the agents' account", () => {
         ]),
       ),
     );
+    // The labels the cluster adds name the Job it was, which another may not carry.
+    const labels = Object.fromEntries(
+      Object.entries(spec.template.metadata.labels).filter(([label]) =>
+        label.startsWith("app.kubernetes.io/"),
+      ),
+    );
     allowed = JSON.stringify({
       apiVersion: "batch/v1",
       kind: "Job",
       metadata: { name: metadata.name },
-      spec: { template: { spec: spec.template.spec } },
+      spec: { template: { metadata: { labels }, spec: spec.template.spec } },
     });
   }, CLUSTER_TIMEOUT_MILLISECONDS);
 
@@ -247,7 +254,17 @@ describe("cluster jobs as the agents' account", () => {
       expect(
         service.start(
           {
-            arguments: ["postgresql-sync", "--direct"],
+            arguments: [
+              "postgresql-sync",
+              `--project=${project}`,
+              "--source=staging",
+              "--target=production",
+              "--mode=merge",
+              "--direct",
+              "--refresh-views",
+              "--table=words",
+              "--dry-run",
+            ],
             project,
             target: "production",
           },
@@ -349,6 +366,34 @@ describe("cluster jobs as the agents' account", () => {
       },
     ],
     [
+      "the pods of another workload",
+      "must be named",
+      (_container, { spec }) => {
+        spec["manualSelector"] = true;
+        spec["selector"] = {
+          matchLabels: spec.template.metadata.labels,
+        };
+      },
+    ],
+    [
+      "the labels a Service sends requests to",
+      "must carry the labels",
+      (_container, { spec }) => {
+        spec.template.metadata.labels = {
+          "app.kubernetes.io/component": "server",
+          "app.kubernetes.io/instance": "lexico-api",
+          "app.kubernetes.io/name": "kubernetes-deployment",
+        };
+      },
+    ],
+    [
+      "an annotation for the node's plugins",
+      "must carry the labels",
+      (_container, { spec }) => {
+        spec.template.metadata["annotations"] = { address: "10.0.0.1" };
+      },
+    ],
+    [
       "a second container",
       "one container",
       (container, { spec }) => {
@@ -415,6 +460,52 @@ describe("cluster jobs as the agents' account", () => {
       },
     ],
     [
+      "a chosen node",
+      "one container",
+      (_container, { spec }) => {
+        spec.template.spec["nodeName"] = "node";
+      },
+    ],
+    [
+      "the password in a mount's path",
+      "may mount /tmp alone",
+      (container) => {
+        container["volumeMounts"] = [
+          {
+            mountPath: "/tmp",
+            name: "tmp",
+            subPathExpr: "$(LEXICO_POSTGRES_PASSWORD)",
+          },
+        ];
+      },
+    ],
+    [
+      "a mount over the program",
+      "may mount /tmp alone",
+      (container) => {
+        container["volumeMounts"] = [{ mountPath: "/app", name: "tmp" }];
+      },
+    ],
+    [
+      "the root user",
+      "security settings",
+      (container) => {
+        container["securityContext"] = {
+          allowPrivilegeEscalation: false,
+          capabilities: { drop: ["ALL"] },
+          readOnlyRootFilesystem: true,
+          runAsUser: 0,
+        };
+      },
+    ],
+    [
+      "no security settings",
+      "security settings",
+      (container) => {
+        delete container["securityContext"];
+      },
+    ],
+    [
       "another image",
       "must run a release",
       (container) => {
@@ -471,6 +562,20 @@ describe("cluster jobs as the agents' account", () => {
       },
     ],
     [
+      "a condition for a copy to run as SQL",
+      "may be told only",
+      (container) => {
+        container.args = ["main.js", "postgresql-sync", "--filter=words=true"];
+      },
+    ],
+    [
+      "a copy from production onto staging",
+      "may be told only",
+      (container) => {
+        container.args = ["main.js", "postgresql-sync", "--source=production"];
+      },
+    ],
+    [
       "a whole Secret as its environment",
       "environment may name only",
       (container) => {
@@ -518,6 +623,26 @@ describe("cluster jobs as the agents' account", () => {
     expect.hasAssertions();
 
     expect(request(change)).toContain(message);
+  });
+
+  it("lets skyfield read the pinned sources alone", () => {
+    expect.hasAssertions();
+
+    const start = (...options: string[]): string =>
+      service.start(
+        {
+          arguments: ["skyfield", ...options],
+          project: "caelundas",
+          target: "staging",
+        },
+        ROOT,
+      );
+    asAdministrator(["delete", "jobs", "--all", "--namespace=caelundas"]);
+
+    expect(() => start("--stars=https://example.com/stars.json")).toThrow(
+      "take no options here: skyfield",
+    );
+    expect(start()).toContain("which writes `caelundas_staging`");
   });
 
   it("refuses one project's Job in another's namespace", () => {

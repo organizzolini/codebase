@@ -16,6 +16,7 @@ import {
 
 import type { HelmRelease } from "../../helm-releases.types";
 import type { ClusterJob } from "./cluster-jobs.types";
+import type { Command } from "@codebase/processes";
 
 /**
  * Starts a project's command line as a Job, with `kubectl` alone. Every Job of
@@ -76,6 +77,29 @@ export class ClusterJobsService {
         }),
       },
     );
+  }
+
+  /**
+   * Creates the Job. A finished one goes only when its name is taken, so a
+   * refused Job costs no logs.
+   */
+  private create(job: string, namespace: string, manifest: string): void {
+    const command: Command = [
+      "kubectl",
+      "create",
+      "--namespace",
+      namespace,
+      "--filename",
+      "-",
+    ];
+    const first = this.execution.execute(command, { input: manifest });
+    if (first.status === 0) return;
+    if (!first.stderr.includes("(AlreadyExists)")) {
+      this.execution.requireSuccess(first, this.execution.commandLine(command));
+    }
+
+    this.clearFinished(job, namespace);
+    this.execution.executeOrThrow(command, { input: manifest });
   }
 
   /** Renders the Job's manifest from the shared chart and the project's values. */
@@ -149,11 +173,7 @@ export class ClusterJobsService {
       this.helmReleases.chartArguments(root, release),
     );
 
-    this.clearFinished(name, project);
-    this.execution.executeOrThrow(
-      ["kubectl", "create", "--namespace", project, "--filename", "-"],
-      { input: manifest },
-    );
+    this.create(name, project, manifest);
 
     return startedJobMessage(name, project, database);
   }
