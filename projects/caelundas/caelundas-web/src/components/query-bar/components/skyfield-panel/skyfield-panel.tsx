@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef as useReference, useState } from "react";
 
 import { QueryMenuTree } from "@codebase/presentation";
 
@@ -30,15 +30,21 @@ export function SkyfieldPanel(
   const { className } = properties;
 
   // 🪝 Hooks
-  const { camera, focus, formatZoom, playback, timestamp, viewed } =
-    useSkyfieldStrips();
+  const strips = useSkyfieldStrips();
+  const { camera, focus, formatZoom, viewed } = strips;
   const { dials } = useSkyfieldDials({ camera, formatZoom, viewed });
   const [isChoosing, setIsChoosing] = useState(false);
+  const panel = useReference<HTMLDivElement>(null);
 
   // 🏗 Setup
   const { menu } = focus;
 
   // 💪 Handlers
+  // The choices take the focus with them, so the button that opened them has it.
+  const closeChoices = (): void => {
+    setIsChoosing(false);
+    panel.current?.querySelector<HTMLElement>("[aria-expanded]")?.focus();
+  };
 
   // ♻️ Lifecycle
 
@@ -47,6 +53,7 @@ export function SkyfieldPanel(
   // 🎨 Markup
   return (
     <div
+      ref={panel}
       className={className}
       data-testid="skyfield-panel"
     >
@@ -65,21 +72,33 @@ export function SkyfieldPanel(
         />
       </div>
       {isChoosing && menu ? (
-        <QueryMenuTree
-          {...menu}
-          label="Focus"
-          onValueChange={(next) => {
-            menu.onValueChange(next);
-            setIsChoosing(false);
+        <div
+          onKeyDown={(event) => {
+            // The choices are the innermost thing open.
+            if (event.key === "Escape") {
+              event.stopPropagation();
+              closeChoices();
+            }
           }}
-          focusSearch
-        />
+          role="presentation"
+        >
+          <QueryMenuTree
+            {...menu}
+            label="Focus"
+            onValueChange={(next) => {
+              menu.onValueChange(next);
+              closeChoices();
+            }}
+            focusSearch
+          />
+        </div>
       ) : (
         <>
           <SkyfieldPlayer
             className="flex items-center gap-1"
-            playback={playback}
-            timestamp={timestamp}
+            playback={strips.playback}
+            strip={strips.playbackStrip}
+            timestamp={strips.timestamp}
           />
           {dials.map((dial) => (
             <SkyfieldDial

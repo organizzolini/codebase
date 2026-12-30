@@ -64,6 +64,7 @@ export function useSkyfieldStrips(): UseSkyfieldStripsResult {
     focus,
     formatZoom,
     playback,
+    playbackStrip,
     strips: [...camera, focus, playbackStrip],
     timestamp,
     viewed,

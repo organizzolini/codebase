@@ -31,8 +31,8 @@ export function useSkyfieldDials(
   // 🪝 Hooks
   const { wrapLongitude } = useSkyfieldGeometry();
   const { target } = useSkyfieldTarget();
-  const { stateReference, toCameraPose, writeViewPosition } =
-    useSkyfieldPendingWrite(viewed, target);
+  const { stateReference, toCameraPose, writePending, writeViewPosition } =
+    useSkyfieldPendingWrite(target);
   const { preview } = useSkyfieldGesturePreview(toCameraPose);
 
   // 🏗 Setup
@@ -44,7 +44,10 @@ export function useSkyfieldDials(
       { panned: true, state, writeViewPosition },
     );
   };
-  const sliders: Omit<SkyfieldDialModel, "strip">[] = [
+  const onRelease = (): void => {
+    writePending(stateReference.current, writeViewPosition);
+  };
+  const sliders: Omit<SkyfieldDialModel, "onRelease" | "strip">[] = [
     {
       maximum: MAXIMUM_ALTITUDE_OFFSET_DEGREES + CENTER_ALTITUDE_OFFSET_DEGREES,
       minimum: MINIMUM_ALTITUDE_OFFSET_DEGREES + CENTER_ALTITUDE_OFFSET_DEGREES,
@@ -56,8 +59,9 @@ export function useSkyfieldDials(
       value: viewed.bottomAltitudeDegrees + CENTER_ALTITUDE_OFFSET_DEGREES,
     },
     // Panning right lowers the longitude, so the slider runs backwards.
+    // Its ends would be the same place, so it stops a degree short of one.
     {
-      maximum: 180,
+      maximum: 179,
       minimum: -180,
       onValueChange: (value) => {
         pan({ longitudeDegrees: wrapLongitude(-value) });
@@ -91,7 +95,7 @@ export function useSkyfieldDials(
     dials: sliders.flatMap((slider, index) => {
       const strip = camera[index];
 
-      return strip ? [{ ...slider, strip }] : [];
+      return strip ? [{ ...slider, onRelease, strip }] : [];
     }),
   };
 }

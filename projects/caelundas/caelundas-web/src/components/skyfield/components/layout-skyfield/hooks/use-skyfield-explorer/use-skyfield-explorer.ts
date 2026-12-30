@@ -28,7 +28,7 @@ export function useSkyfieldExplorer(
     }) => readSkyfieldOverrides(state.location.search),
     structuralSharing: true,
   });
-  const pendingWrite = useSkyfieldPendingWrite(settings, targeting.target);
+  const pendingWrite = useSkyfieldPendingWrite(targeting.target);
   const hover = useSkyfieldHover({
     constellationCards: settings.constellationCards,
     readHit,

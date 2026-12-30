@@ -7,6 +7,8 @@ import type { QueryStripModel } from "@codebase/presentation";
 export interface SkyfieldDialModel {
   maximum: number;
   minimum: number;
+  /** Writes where the slider was let go, without its wait. */
+  onRelease: () => void;
   onValueChange: (value: number) => void;
   step: number;
   /** The strip whose steps and name it has. */

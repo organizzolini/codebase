@@ -71,7 +71,7 @@ async function openDisplay(): Promise<void> {
 /** Opens the list of every strip, and gives their names. */
 async function openRest(): Promise<string[]> {
   fireEvent.click(screen.getByRole("button", { name: "All options" }));
-  const rest = await screen.findByTestId("sheet-rest");
+  const rest = await screen.findByTestId("sheet-list");
 
   return [...rest.querySelectorAll<HTMLElement>("[data-entry]")].map(
     (entry) => entry.dataset["entry"] ?? "",

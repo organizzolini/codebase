@@ -8,7 +8,7 @@ import type { QueryStripModel } from "@codebase/presentation";
 /** Ordered strip models for the Skyfield toolbar. */
 export interface UseSkyfieldStripsResult extends Pick<
   UseSkyfieldNavigationResult,
-  "formatZoom" | "timestamp"
+  "formatZoom" | "playbackStrip" | "timestamp"
 > {
   /** The Altitude, Longitude, and Zoom strips. */
   camera: readonly QueryStripModel[];

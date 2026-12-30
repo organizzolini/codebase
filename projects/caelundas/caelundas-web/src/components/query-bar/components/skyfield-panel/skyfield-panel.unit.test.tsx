@@ -70,4 +70,16 @@ describe(SkyfieldPanel, () => {
       expect(Object.values(getSearch()).length).toBeLessThan(focused);
     });
   });
+
+  it("closes the focus choices on Escape, back to their button", async () => {
+    await draw();
+    const button = screen.getByRole("button", { name: "Focus: Skyfield" });
+    fireEvent.click(button);
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Focus" }), {
+      key: "Escape",
+    });
+
+    expect(screen.getAllByRole("slider")).toHaveLength(3);
+    expect(document.activeElement).toBe(button);
+  });
 });

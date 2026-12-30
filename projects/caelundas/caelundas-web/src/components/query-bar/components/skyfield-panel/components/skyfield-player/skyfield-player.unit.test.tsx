@@ -5,24 +5,28 @@ import {
   renderHook,
   screen,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useSkyfieldPlayback } from "../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
 
 import { SkyfieldPlayer } from "./skyfield-player";
 
-const {
-  getSkyfieldPlayback,
-  setSkyfieldPlaybackRange,
-  setSkyfieldPlaybackSpeed,
-} = renderHook(() => useSkyfieldPlayback()).result.current;
+import type { QueryStripModel } from "@codebase/presentation";
+
+const { getSkyfieldPlayback, setSkyfieldPlaybackSpeed } = renderHook(() =>
+  useSkyfieldPlayback(),
+).result.current;
+
+const reset = vi.fn<() => void>();
+const toggle = vi.fn<() => void>();
 
 /** The player as playback now is. */
-function draw(): void {
+function draw(onReset?: () => void): void {
   cleanup();
   render(
     <SkyfieldPlayer
       playback={getSkyfieldPlayback()}
+      strip={toStrip(onReset)}
       timestamp="2026-12-01 00:00"
     />,
   );
@@ -32,10 +36,28 @@ function press(name: string): void {
   fireEvent.click(screen.getByRole("button", { name }));
 }
 
+/** The Play strip, with its reset if the time may go back. */
+function toStrip(onReset?: () => void): QueryStripModel {
+  return {
+    facets: [
+      {
+        key: "play",
+        label: "Play range",
+        onPress: toggle,
+        segments: [
+          { key: "value", label: "1d/s" },
+          { key: "next", label: "Reset to range start", onPress: onReset },
+        ],
+      },
+    ],
+    icon: null,
+    title: "Play",
+  };
+}
+
 describe(SkyfieldPlayer, () => {
   // The playback store is module-level, so it would reach later test files.
   afterEach(() => {
-    setSkyfieldPlaybackRange(0, 0);
     setSkyfieldPlaybackSpeed("1d");
   });
 
@@ -45,6 +67,7 @@ describe(SkyfieldPlayer, () => {
       <SkyfieldPlayer
         className="skyfield-player"
         playback={getSkyfieldPlayback()}
+        strip={toStrip()}
         timestamp="2026-12-01 00:00"
       />,
     );
@@ -56,17 +79,13 @@ describe(SkyfieldPlayer, () => {
     expect(screen.getByText("00:00")).toBeDefined();
   });
 
-  it("plays and pauses", () => {
-    setSkyfieldPlaybackRange(1, 1000);
-    draw();
+  it("plays and resets by its strip", () => {
+    draw(reset);
     press("Play range");
+    press("Reset to range start");
 
-    expect(getSkyfieldPlayback().playing).toBe(true);
-
-    draw();
-    press("Pause playback");
-
-    expect(getSkyfieldPlayback().playing).toBe(false);
+    expect(toggle).toHaveBeenCalledTimes(1);
+    expect(reset).toHaveBeenCalledTimes(1);
   });
 
   it("sets the speed and the loop", () => {

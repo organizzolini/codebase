@@ -6,10 +6,12 @@ import { SkyfieldDial } from "./skyfield-dial";
 import type { SkyfieldDialModel } from "../../hooks/use-skyfield-dials/use-skyfield-dials.types";
 
 const onPress = vi.fn<() => void>();
+const onRelease = vi.fn<() => void>();
 const onValueChange = vi.fn<(value: number) => void>();
 const DIAL: SkyfieldDialModel = {
   maximum: 135,
   minimum: -45,
+  onRelease,
   onValueChange,
   step: 1,
   strip: {
@@ -75,5 +77,25 @@ describe(SkyfieldDial, () => {
     rerender(<SkyfieldDial dial={DIAL} />);
 
     expect(toRead()).toBe("45°");
+  });
+
+  it("stays under the finger while the sky catches up, and writes once let go", () => {
+    const { rerender } = render(<SkyfieldDial dial={DIAL} />);
+    const slider = screen.getByRole("slider");
+    fireEvent.pointerDown(slider);
+    fireEvent.change(slider, { target: { value: "60" } });
+    rerender(<SkyfieldDial dial={{ ...DIAL, value: 52 }} />);
+
+    expect(toRead()).toBe("60°");
+    expect(onRelease).not.toHaveBeenCalled();
+
+    fireEvent.pointerUp(slider);
+
+    expect(onRelease).toHaveBeenCalledTimes(1);
+    expect(toRead()).toBe("60°");
+
+    rerender(<SkyfieldDial dial={{ ...DIAL, value: 30 }} />);
+
+    expect(toRead()).toBe("30°");
   });
 });

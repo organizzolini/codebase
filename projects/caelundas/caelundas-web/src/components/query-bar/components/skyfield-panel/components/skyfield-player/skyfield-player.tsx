@@ -1,11 +1,13 @@
-import { Pause, Play, Repeat, RotateCcw } from "lucide-react";
+import { Repeat } from "lucide-react";
 
 import { Button } from "@codebase/presentation";
 
 import { useSkyfieldPlayback } from "../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
 import { SKYFIELD_PLAYBACK_SPEEDS } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
+import { StripStep } from "../strip-step/strip-step";
 
 import type { SkyfieldPlaybackState } from "../../../../../skyfield/hooks/use-skyfield/skyfield.types";
+import type { QueryStripModel } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -14,6 +16,8 @@ import type { ReactNode } from "react";
 export interface SkyfieldPlayerProperties {
   className?: string;
   playback: Readonly<SkyfieldPlaybackState>;
+  /** The Play strip, whose first and last buttons it has. */
+  strip: QueryStripModel;
   timestamp: string;
 }
 
@@ -25,18 +29,15 @@ export interface SkyfieldPlayerProperties {
 export function SkyfieldPlayer(
   properties: Readonly<SkyfieldPlayerProperties>,
 ): ReactNode {
-  const { className, playback, timestamp } = properties;
+  const { className, playback, strip, timestamp } = properties;
 
   // 🪝 Hooks
-  const {
-    resetSkyfieldPlayback,
-    setSkyfieldPlaybackSpeed,
-    toggleSkyfieldPlayback,
-    toggleSkyfieldPlaybackLoop,
-  } = useSkyfieldPlayback();
+  const { setSkyfieldPlaybackSpeed, toggleSkyfieldPlaybackLoop } =
+    useSkyfieldPlayback();
 
   // 🏗 Setup
-  const { loop, playing, speed } = playback;
+  const { loop, speed } = playback;
+  const [toggle] = strip.facets;
 
   // 💪 Handlers
 
@@ -47,19 +48,16 @@ export function SkyfieldPlayer(
   // 🎨 Markup
   return (
     <div
-      aria-label="Play"
+      aria-label={strip.title}
       className={className}
       data-testid="skyfield-player"
       role="group"
     >
-      <Button
-        aria-label={playing ? "Pause playback" : "Play range"}
-        className="size-11 shrink-0"
-        onClick={toggleSkyfieldPlayback}
+      <StripStep
+        className="shrink-0"
+        step={toggle}
         variant="outline"
-      >
-        {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-      </Button>
+      />
       {/* The date and the time each stay whole on the narrowest phone. */}
       <span className="flex min-w-0 flex-1 flex-wrap gap-x-1 text-xs whitespace-nowrap tabular-nums">
         {timestamp.split(" ").map((part) => (
@@ -96,15 +94,10 @@ export function SkyfieldPlayer(
       >
         <Repeat aria-hidden="true" />
       </Button>
-      <Button
-        aria-label="Reset to range start"
-        className="size-11 shrink-0"
-        disabled={playback.currentTimeMs <= playback.rangeStartMs}
-        onClick={resetSkyfieldPlayback}
-        variant="ghost"
-      >
-        <RotateCcw aria-hidden="true" />
-      </Button>
+      <StripStep
+        className="shrink-0"
+        step={toggle?.segments?.at(-1)}
+      />
     </div>
   );
 }

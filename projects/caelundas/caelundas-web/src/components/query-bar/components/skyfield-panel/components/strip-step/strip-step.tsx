@@ -5,19 +5,22 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** The strip's segment that steps the setting. */
-export interface DialStepProperties {
+/** The strip's segment drawn, and how loudly. */
+export interface StripStepProperties {
   className?: string;
   step: QueryFacetSegmentModel | undefined;
+  variant?: "ghost" | "outline";
 }
 
 // 🧩 Component
 
 /**
- * Renders one step of a camera setting, disabled at its end.
+ * Renders one of a strip's buttons, disabled when it has nowhere to go.
  */
-export function DialStep(properties: Readonly<DialStepProperties>): ReactNode {
-  const { className, step } = properties;
+export function StripStep(
+  properties: Readonly<StripStepProperties>,
+): ReactNode {
+  const { className, step, variant = "ghost" } = properties;
 
   // 🪝 Hooks
 
@@ -33,14 +36,14 @@ export function DialStep(properties: Readonly<DialStepProperties>): ReactNode {
   return (
     <div
       className={className}
-      data-testid="dial-step"
+      data-testid="strip-step"
     >
       <Button
         aria-label={step?.label}
         className="size-11"
         disabled={step?.onPress === undefined}
         onClick={step?.onPress}
-        variant="ghost"
+        variant={variant}
       >
         {step?.icon}
       </Button>

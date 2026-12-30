@@ -15,6 +15,7 @@ describe(useSkyfieldStrips, () => {
       focus: result.current.strips[3],
       formatZoom: expect.any(Function) as unknown,
       playback: expect.objectContaining({ playing: false }) as unknown,
+      playbackStrip: expect.objectContaining({ title: "Play" }) as unknown,
       strips: expect.any(Array) as unknown,
       timestamp: expect.any(String) as unknown,
       viewed: expect.objectContaining({
