@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readDates, readRules } from "@codebase/presentation";
 
 import {
+  attributeRow,
   attributeValue,
   valuedAttribute,
 } from "../../../../../../../testing/calendar/calendar-builders";
@@ -28,7 +29,7 @@ import { useQueryLink } from "./use-query-link";
 import type { CalendarSearch } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
 import type { ViewSearch } from "../use-calendar-catalog/use-calendar-catalog.types";
-import type { QueryState } from "@codebase/presentation";
+import type { QueryFilterRule, QueryState } from "@codebase/presentation";
 
 const FIELDS = createEventGroupFields([
   valuedAttribute({
@@ -53,7 +54,7 @@ const CONTEXT = {
   attributes: [],
   fields: FIELDS,
   metricCatalog: CATALOG,
-  views: listKnownViews(FIELDS),
+  views: listKnownViews(FIELDS, []),
 };
 
 const { toCalendarQuery, toColumnsSearch, toQueryString } = renderHook(() =>
@@ -99,7 +100,7 @@ function viewOf(search: Readonly<ViewSearch>): string | undefined {
     ...CONTEXT,
     fields: VIEW_FIELDS,
     layout: "table",
-    views: listKnownViews(VIEW_FIELDS),
+    views: listKnownViews(VIEW_FIELDS, []),
   }).viewing?.view;
 }
 
@@ -123,6 +124,42 @@ describe(useQueryLink, () => {
     expect(result.current.toCalendarQuery).toBe(first.toCalendarQuery);
     expect(result.current.toColumnsSearch).toBe(first.toColumnsSearch);
     expect(result.current.toQueryString).toBe(first.toQueryString);
+  });
+
+  it("keeps a required filter, however the rules are changed", () => {
+    const previous = {
+      filtering: {
+        rules: [
+          dateRule("2026-03-01"),
+          filterRule("body", "IS", ["body-venus"]),
+        ],
+      },
+    };
+    const write = (rules: QueryFilterRule[]): unknown =>
+      toQueryString(
+        { ...read(previous, "table"), filtering: { rules } },
+        {
+          ...CONTEXT,
+          attributes: [
+            attributeRow({
+              defaultFilter: { operator: "IS", values: ["body-sun"] },
+              isFilteringRequired: true,
+              name: "Body",
+              slug: "body",
+            }),
+          ],
+          layout: "table",
+          previous,
+        },
+      ).filtering;
+    const mars = filterRule("body", "IS", ["body-mars"]);
+
+    expect(write([])).toStrictEqual({
+      rules: [filterRule("body", "IS", ["body-sun"]), dateRule("2026-03-01")],
+    });
+    expect(write([mars])).toStrictEqual({
+      rules: [mars, dateRule("2026-03-01")],
+    });
   });
 
   describe("viewing", () => {
@@ -356,7 +393,7 @@ describe(useQueryLink, () => {
       fields: groups,
       layout: "table" as const,
       metricCatalog: CATALOG,
-      views: listKnownViews(groups),
+      views: listKnownViews(groups, []),
     };
     it("reads the facets as the link holds them", () => {
       const grouping = {

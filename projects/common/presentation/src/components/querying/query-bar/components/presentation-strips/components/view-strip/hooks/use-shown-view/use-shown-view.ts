@@ -74,6 +74,25 @@ function isSame(
   return true;
 }
 
+/** The required rules on attributes a view has no rule of its own on. */
+function listOwnRules(
+  { filtering }: NonNullable<QueryCatalogOption["query"]>,
+  required: ReadonlySet<QueryFilterRule>,
+): QueryFilterRule[] {
+  const named = new Set<string>();
+  const own: QueryFilterRule[] = [];
+
+  for (const { either, field } of filtering?.rules ?? []) {
+    if (either === undefined) named.add(field);
+  }
+
+  for (const rule of required) {
+    if (!named.has(rule.field)) own.push(rule);
+  }
+
+  return own;
+}
+
 /** A filtering of some rules, or none without any. */
 function toFiltering(
   rules: readonly QueryFilterRule[] | undefined,
@@ -171,37 +190,23 @@ function toShownView(
   const { pagination: _pagination, viewing: _viewing, ...sets } = query;
   const keys = new Set([...VIEW_SLICES, ...Object.keys(sets)]);
 
-  const fields = new Set<string>();
-
-  for (const { field } of required) fields.add(field);
-
-  // Required rules are the reader's under any view, so neither side counts.
-  const isShown =
-    required.size === 0
-      ? isSame(value, sets, keys)
-      : isSame(
-          {
-            ...value,
-            filtering: toFiltering(
-              value.filtering?.rules.filter((rule) => !required.has(rule)),
-            ),
-          },
-          {
-            ...sets,
-            filtering: toFiltering(
-              sets.filtering?.rules.filter(
-                ({ either, field }) =>
-                  either !== undefined || !fields.has(field),
-              ),
-            ),
-          },
-          keys,
-        );
+  // A required rule the view names none of is the reader's, so it does not count.
+  const own = new Set(listOwnRules(query, required));
+  const isShown = isSame(
+    {
+      ...value,
+      filtering: toFiltering(
+        value.filtering?.rules.filter((rule) => !own.has(rule)),
+      ),
+    },
+    { ...sets, filtering: toFiltering(sets.filtering?.rules) },
+    keys,
+  );
 
   return isShown ? picked : undefined;
 }
 
-/** The query with a view's slices in place of all but its required rules. */
+/** The query with a view's slices in place of its own, but for required rules the view names none of. */
 function toViewed(
   value: QueryState,
   view: QueryCatalogOption | undefined,
@@ -218,20 +223,14 @@ function toViewed(
     ...kept
   } = value;
   const viewed = { ...kept, ...view.query };
+  const own = listOwnRules(view.query, required);
 
-  if (required.size === 0) return viewed;
-
-  const rules = [...required];
-  const fields = new Set<string>();
-
-  for (const { field } of required) fields.add(field);
-
-  // The reader's own rule on a required attribute wins over the view's.
-  for (const rule of view.query.filtering?.rules ?? []) {
-    if (rule.either !== undefined || !fields.has(rule.field)) rules.push(rule);
-  }
-
-  return { ...viewed, filtering: { rules } };
+  return own.length === 0
+    ? viewed
+    : {
+        ...viewed,
+        filtering: { rules: [...own, ...(view.query.filtering?.rules ?? [])] },
+      };
 }
 
 /** A link whose address is worked out as the menu draws it, not before. */

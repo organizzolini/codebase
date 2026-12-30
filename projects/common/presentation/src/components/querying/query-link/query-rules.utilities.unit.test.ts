@@ -3,6 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   findCountFailure,
   findOrderFailure,
+  isRequiredRule,
+  listChosenRules,
+  listMissingRules,
   readDates,
   readRules,
   toKnownQuery,
@@ -26,7 +29,50 @@ const days = (...values: readonly string[]): QueryFilterRule => ({
 
 const MARCH = days("2026-03-04", "2026-03-20");
 
+/** A required attribute starting on the Sun, and an optional one. */
+const ATTRIBUTES = [
+  {
+    defaultFilter: { operator: "IS", values: ["body_sun"] },
+    isFilteringRequired: true,
+    slug: "body",
+  },
+  { defaultFilter: null, isFilteringRequired: false, slug: "sign" },
+] as const;
+
 describe("query rules utilities", () => {
+  describe(isRequiredRule, () => {
+    it("is met by a finished rule on the attribute, negated or not", () => {
+      expect(isRequiredRule(RULE, ATTRIBUTES)).toBe(true);
+      expect(isRequiredRule({ ...RULE, negated: true }, ATTRIBUTES)).toBe(true);
+      expect(isRequiredRule({ ...RULE, field: "sign" }, ATTRIBUTES)).toBe(
+        false,
+      );
+      expect(isRequiredRule({ ...RULE, values: [] }, ATTRIBUTES)).toBe(false);
+      expect(isRequiredRule({ ...RULE, either: "a" }, ATTRIBUTES)).toBe(false);
+    });
+  });
+
+  describe(listMissingRules, () => {
+    it("gives the default of a required filter the rules lack", () => {
+      expect(listMissingRules([MARCH], ATTRIBUTES)).toStrictEqual([RULE]);
+      expect(listMissingRules([MARCH, RULE], ATTRIBUTES)).toStrictEqual([]);
+      expect(listMissingRules([], [])).toStrictEqual([]);
+    });
+  });
+
+  describe(listChosenRules, () => {
+    it("leaves out a required filter's rule still on its default", () => {
+      const edited = { ...RULE, values: ["body_moon"] };
+      const negated = { ...RULE, negated: true };
+
+      expect(listChosenRules([RULE, MARCH], ATTRIBUTES)).toStrictEqual([MARCH]);
+      expect(listChosenRules([edited, negated], ATTRIBUTES)).toStrictEqual([
+        edited,
+        negated,
+      ]);
+    });
+  });
+
   describe(findCountFailure, () => {
     it("takes two values between, and one otherwise", () => {
       expect(

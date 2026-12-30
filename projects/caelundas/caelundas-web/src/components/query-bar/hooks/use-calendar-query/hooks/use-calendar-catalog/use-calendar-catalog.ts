@@ -69,9 +69,11 @@ export function useCalendarCatalog(
 
     return {
       standing: defaultGroup(fields).facets,
-      views: toViewOptions(isUnread ? VIEWS : listKnownViews(fields)),
+      views: toViewOptions(
+        isUnread ? VIEWS : listKnownViews(fields, attributes),
+      ),
     };
-  }, [valuedAttributes, isUnread]);
+  }, [attributes, valuedAttributes, isUnread]);
   const offered = useMemo(
     () =>
       toLayoutAttributes(attributes, {
