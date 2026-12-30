@@ -389,7 +389,7 @@ describe(CalendarAllDay, () => {
 
       expect(
         screen
-          .getAllByTestId("calendar-all-day-control")
+          .getAllByTestId("calendar-period-button")
           .map((control) => control.textContent),
       ).toStrictEqual(["W10", "Mar 3-4"]);
     });
@@ -412,7 +412,7 @@ describe(CalendarAllDay, () => {
 
       expect(
         screen
-          .getAllByTestId("calendar-all-day-control")
+          .getAllByTestId("calendar-period-button")
           .map((control) =>
             within(control).getByRole("button").getAttribute("aria-expanded"),
           ),

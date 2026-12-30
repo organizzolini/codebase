@@ -1,16 +1,13 @@
 import { useMemo } from "react";
 
-import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
-import {
-  addCalendarDays,
-  listThroughSpans,
-} from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { addCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useDayFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-day-format/use-day-format";
 import { usePlaceOpening } from "../../../../hooks/use-place-opening/use-place-opening";
 import { useSpanGroups } from "../../../../hooks/use-span-groups/use-span-groups";
-import { CalendarAllDayControl } from "../calendar-all-day-control/calendar-all-day-control";
+import { useDayColumn } from "../../hooks/use-all-day-columns/hooks/use-day-column/use-day-column";
+import { CalendarPeriodButton } from "../calendar-period-button/calendar-period-button";
 
-import type { LayoutOpening } from "../../../../layout-calendar.types";
+import type { LayoutTarget } from "../../../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -18,7 +15,7 @@ import type { ReactNode } from "react";
 /**
  * A day of the week or day view, and its menu.
  */
-export interface CalendarDayHeadingProperties extends LayoutOpening {
+export interface CalendarDayHeadingProperties extends LayoutTarget {
   className?: string;
   timeZone: string;
 }
@@ -35,27 +32,19 @@ export function CalendarDayHeading(
 
   // 🪝 Hooks
   const { formatDayHeading, formatDayName } = useDayFormat();
-  const { toPlace } = useOpenPlaces();
   const { toSpanGroups } = useSpanGroups({ groupColors: undefined, timeZone });
-  const place = toPlace("all-day", day);
+  const { toColumn } = useDayColumn({ toSpanGroups });
   const date = useMemo(() => new Date(`${day}T12:00:00.000Z`), [day]);
-  const groups = useMemo(() => {
-    const weekday = current === "week" ? date.getUTCDay() : 0;
-    const first = addCalendarDays(day, -weekday);
-    const last = current === "week" ? addCalendarDays(first, 6) : first;
-    // The spans the load counted: each day's, then the week's, which one day has not.
-    const spans = listThroughSpans([first, last]);
-    const [span] = spans.slice(weekday);
+  const column = useMemo(() => {
+    if (current === "day") {
+      return toColumn(day, { first: day, last: day });
+    }
 
-    return span === undefined
-      ? null
-      : toSpanGroups({
-          leftOut: current === "week" ? spans.at(-1) : undefined,
-          place,
-          span,
-        });
-  }, [current, date, day, place, toSpanGroups]);
-  const { isOpen, toggle } = usePlaceOpening([{ groups, place }]);
+    const first = addCalendarDays(day, -date.getUTCDay());
+
+    return toColumn(day, { first, last: addCalendarDays(first, 6) });
+  }, [current, date, day, toColumn]);
+  const { isOpen, toggle } = usePlaceOpening([column]);
 
   // 🏗 Setup
 
@@ -71,12 +60,12 @@ export function CalendarDayHeading(
       className={className}
       data-testid="calendar-day-heading"
     >
-      <CalendarAllDayControl
+      <CalendarPeriodButton
         isOpen={isOpen}
         label={formatDayHeading(date, "UTC")}
         name={formatDayName(date, "UTC")}
         onToggle={toggle}
-        opening={{ current, day, onOpenDay }}
+        target={{ current, day, onOpenDay }}
       />
     </div>
   );

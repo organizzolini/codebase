@@ -9,7 +9,7 @@ import {
 import { useDayFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-day-format/use-day-format";
 import { usePlaceOpening } from "../../../../hooks/use-place-opening/use-place-opening";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
-import { CalendarAllDayControl } from "../../../calendar-all-day/components/calendar-all-day-control/calendar-all-day-control";
+import { CalendarPeriodButton } from "../../../calendar-all-day/components/calendar-period-button/calendar-period-button";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
 import {
   MONTH_CELL_CLASS_NAME,
@@ -92,14 +92,14 @@ export function CalendarMonthCell(
       data-today={isToday || undefined}
       role="gridcell"
     >
-      <CalendarAllDayControl
+      <CalendarPeriodButton
         className="max-md:[&_svg]:hidden max-w-full self-end"
         isCurrent={isToday}
         isOpen={isOpen}
         label={formatDayHeading(date, "UTC")}
         name={formatDayName(date, "UTC")}
         onToggle={toggle}
-        opening={{ current: "month", day, onOpenDay }}
+        target={{ current: "month", day, onOpenDay }}
       />
       <CalendarOpenGroups
         groups={groups.slice(0, cap)}

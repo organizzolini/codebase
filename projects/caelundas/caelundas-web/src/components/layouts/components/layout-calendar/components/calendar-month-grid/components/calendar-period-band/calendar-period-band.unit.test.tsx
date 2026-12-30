@@ -53,8 +53,8 @@ function createProperties(
     groupColors: undefined,
     kind: "month",
     label: "March",
-    opening: { current: "month", day: MONTH.first, onOpenDay: undefined },
     span: MONTH,
+    target: { current: "month", day: MONTH.first, onOpenDay: undefined },
     timeZone: "UTC",
     ...overrides,
   };

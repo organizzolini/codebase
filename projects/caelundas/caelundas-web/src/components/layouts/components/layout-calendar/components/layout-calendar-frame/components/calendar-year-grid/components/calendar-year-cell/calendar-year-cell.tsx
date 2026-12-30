@@ -1,5 +1,5 @@
 import { usePlaceOpening } from "../../../../../../hooks/use-place-opening/use-place-opening";
-import { CalendarAllDayControl } from "../../../../../calendar-all-day/components/calendar-all-day-control/calendar-all-day-control";
+import { CalendarPeriodButton } from "../../../../../calendar-all-day/components/calendar-period-button/calendar-period-button";
 import { useCellGroups } from "../../../../../calendar-month-grid/hooks/use-cell-groups/use-cell-groups";
 import { CalendarOpenGroups } from "../../../../../calendar-open-groups/calendar-open-groups";
 import { MONTH_CELL_CLASS_NAME } from "../../../layout-calendar-month/layout-calendar-month.constants";
@@ -79,14 +79,14 @@ export function CalendarYearCell(
       data-today={isCurrent || undefined}
       role="gridcell"
     >
-      <CalendarAllDayControl
+      <CalendarPeriodButton
         className="max-w-full self-end"
         isCurrent={isCurrent}
         isOpen={isOpen}
         label={title.replace(/ \d+$/u, "")}
         name={title}
         onToggle={toggle}
-        opening={{ current: "year", day: firstDay, onOpenDay }}
+        target={{ current: "year", day: firstDay, onOpenDay }}
       />
       <CalendarOpenGroups
         groups={groups}

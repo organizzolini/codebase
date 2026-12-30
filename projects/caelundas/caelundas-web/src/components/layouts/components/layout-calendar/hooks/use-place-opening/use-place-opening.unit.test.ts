@@ -88,6 +88,27 @@ describe(usePlaceOpening, () => {
     expect(expanded()).toStrictEqual([`${DAY}/*`]);
   });
 
+  it("opens the subgroups of a card opened by hand", () => {
+    const parent = groupNode({
+      children: [groupNode({ id: "/0:Aries/1:Mars", label: "Mars" })],
+      id: ARIES.id,
+      label: "Aries",
+    });
+    const { expanded, opening } = renderOpening(
+      [`${DAY}${ARIES.id}`],
+      [{ groups: [parent], place: DAY }],
+    );
+
+    expect(opening().isOpen).toBe(false);
+
+    act(() => {
+      opening().toggle();
+    });
+
+    expect(expanded()).toStrictEqual([`${DAY}/*`]);
+    expect(opening().isOpen).toBe(true);
+  });
+
   it.each([[[]], [null]])("has nothing to open in a place of %j", (groups) => {
     const { expanded, opening } = renderOpening([], [{ groups, place: DAY }]);
 

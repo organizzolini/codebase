@@ -17,7 +17,7 @@ import type { EventCalendarRenderEventProps } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Makes the functions the event calendar draws its events, its all-day row, its week's day headings and its "+N more" lists with.
+ * Makes the functions the event calendar draws its events, its all-day row, its day headings and its "+N more" lists with.
  */
 export function useCalendarGridRenderers(
   properties: Readonly<UseCalendarGridRenderersProperties>,

@@ -10,7 +10,7 @@ import {
 import { OpenLayoutOptions } from "../../../open-layout-options/open-layout-options";
 import { ALL_DAY_NAME } from "../../calendar-all-day.constants";
 
-import type { LayoutOpening } from "../../../../layout-calendar.types";
+import type { LayoutTarget } from "../../../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -18,7 +18,7 @@ import type { ReactNode } from "react";
 /**
  * What a bar's or date's button opens, and its name.
  */
-export interface CalendarAllDayControlProperties {
+export interface CalendarPeriodButtonProperties {
   className?: string;
   /**
    * Whether it is the period holding today, which is drawn filled.
@@ -40,7 +40,7 @@ export interface CalendarAllDayControlProperties {
   /**
    * The day its menu opens in the other layouts.
    */
-  opening: LayoutOpening;
+  target: LayoutTarget;
 }
 
 // 🧩 Component
@@ -48,8 +48,8 @@ export interface CalendarAllDayControlProperties {
 /**
  * A bar's or date's button: a click opens or closes every group it heads, a right click lists the other layouts.
  */
-export function CalendarAllDayControl(
-  properties: Readonly<CalendarAllDayControlProperties>,
+export function CalendarPeriodButton(
+  properties: Readonly<CalendarPeriodButtonProperties>,
 ): ReactNode {
   const {
     className,
@@ -58,7 +58,7 @@ export function CalendarAllDayControl(
     label = ALL_DAY_NAME,
     name = label,
     onToggle,
-    opening,
+    target,
   } = properties;
 
   // 🪝 Hooks
@@ -79,9 +79,9 @@ export function CalendarAllDayControl(
   return (
     <div
       className={className}
-      data-testid="calendar-all-day-control"
+      data-testid="calendar-period-button"
     >
-      <ContextMenu disabled={opening.onOpenDay === undefined}>
+      <ContextMenu disabled={target.onOpenDay === undefined}>
         <ContextMenuTrigger render={<span className="block w-full" />}>
           <Button
             aria-expanded={isOpen}
@@ -105,7 +105,7 @@ export function CalendarAllDayControl(
           align="start"
           side="bottom"
         >
-          <OpenLayoutOptions {...opening} />
+          <OpenLayoutOptions {...target} />
         </ContextMenuContent>
       </ContextMenu>
     </div>

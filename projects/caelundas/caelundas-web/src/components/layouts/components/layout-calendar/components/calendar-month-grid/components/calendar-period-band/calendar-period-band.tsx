@@ -4,13 +4,10 @@ import { useOpenPlaces } from "../../../../../../../calendar-page/components/ind
 import { usePlaceOpening } from "../../../../hooks/use-place-opening/use-place-opening";
 import { useSpanGroups } from "../../../../hooks/use-span-groups/use-span-groups";
 import { CalendarAllDayCell } from "../../../calendar-all-day/components/calendar-all-day-cell/calendar-all-day-cell";
-import { CalendarAllDayControl } from "../../../calendar-all-day/components/calendar-all-day-control/calendar-all-day-control";
+import { CalendarPeriodButton } from "../../../calendar-all-day/components/calendar-period-button/calendar-period-button";
 
 import type { EventSpan } from "../../../../../../../calendar-frame/events-api.types";
-import type {
-  BandKind,
-  LayoutOpening,
-} from "../../../../layout-calendar.types";
+import type { BandKind, LayoutTarget } from "../../../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -32,13 +29,13 @@ export interface CalendarPeriodBandProperties {
    */
   leftOut?: EventSpan | undefined;
   /**
-   * The day the button's menu opens in the other layouts.
-   */
-  opening: LayoutOpening;
-  /**
    * The period, whose first day names the place its groups open in.
    */
   span: EventSpan;
+  /**
+   * The day the button's menu opens in the other layouts.
+   */
+  target: LayoutTarget;
   timeZone: string;
 }
 
@@ -56,8 +53,8 @@ export function CalendarPeriodBand(
     kind,
     label,
     leftOut,
-    opening,
     span,
+    target,
     timeZone,
   } = properties;
 
@@ -95,12 +92,12 @@ export function CalendarPeriodBand(
         data-testid={`calendar-all-${kind}-bar`}
         role="row"
       >
-        <CalendarAllDayControl
+        <CalendarPeriodButton
           className="w-24 shrink-0"
           isOpen={isOpen}
           label={label}
           onToggle={toggle}
-          opening={opening}
+          target={target}
         />
         <CalendarAllDayCell
           className="max-h-[30vh] min-w-0 flex-1 overflow-y-auto"

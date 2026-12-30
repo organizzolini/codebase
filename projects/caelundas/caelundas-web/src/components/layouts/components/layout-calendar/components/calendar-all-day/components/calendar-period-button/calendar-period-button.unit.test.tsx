@@ -1,18 +1,18 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { CalendarAllDayControl } from "./calendar-all-day-control";
+import { CalendarPeriodButton } from "./calendar-period-button";
 
 import type { DayOpener } from "../../../../layout-calendar.types";
-import type { CalendarAllDayControlProperties } from "./calendar-all-day-control";
+import type { CalendarPeriodButtonProperties } from "./calendar-period-button";
 
 function createProperties(
-  overrides: Partial<CalendarAllDayControlProperties> = {},
-): CalendarAllDayControlProperties {
+  overrides: Partial<CalendarPeriodButtonProperties> = {},
+): CalendarPeriodButtonProperties {
   return {
     isOpen: false,
     onToggle: vi.fn<() => void>(),
-    opening: {
+    target: {
       current: "week",
       day: "2026-06-21",
       onOpenDay: vi.fn<DayOpener>(),
@@ -21,17 +21,17 @@ function createProperties(
   };
 }
 
-describe(CalendarAllDayControl, () => {
+describe(CalendarPeriodButton, () => {
   it("applies its class name", () => {
     render(
-      <CalendarAllDayControl
+      <CalendarPeriodButton
         {...createProperties()}
-        className="calendar-all-day-control"
+        className="calendar-period-button"
       />,
     );
 
-    expect(screen.getByTestId("calendar-all-day-control").className).toBe(
-      "calendar-all-day-control",
+    expect(screen.getByTestId("calendar-period-button").className).toBe(
+      "calendar-period-button",
     );
   });
 
@@ -44,7 +44,7 @@ describe(CalendarAllDayControl, () => {
       const onToggle = vi.fn<() => void>();
 
       render(
-        <CalendarAllDayControl {...createProperties({ isOpen, onToggle })} />,
+        <CalendarPeriodButton {...createProperties({ isOpen, onToggle })} />,
       );
 
       const button = screen.getByRole("button", { name });
@@ -59,7 +59,7 @@ describe(CalendarAllDayControl, () => {
 
   it("offers no click with no groups to open", () => {
     render(
-      <CalendarAllDayControl {...createProperties({ isOpen: undefined })} />,
+      <CalendarPeriodButton {...createProperties({ isOpen: undefined })} />,
     );
 
     const button = screen.getByRole("button", {
@@ -72,7 +72,7 @@ describe(CalendarAllDayControl, () => {
 
   it("is named by its date in full, which its short label begins", () => {
     render(
-      <CalendarAllDayControl
+      <CalendarPeriodButton
         {...createProperties({ label: "Sun 21", name: "Sun 21, June 2026" })}
         isCurrent
       />,
@@ -90,9 +90,9 @@ describe(CalendarAllDayControl, () => {
     const onOpenDay = vi.fn<DayOpener>();
 
     render(
-      <CalendarAllDayControl
+      <CalendarPeriodButton
         {...createProperties({
-          opening: { current: "week", day: "2026-06-21", onOpenDay },
+          target: { current: "week", day: "2026-06-21", onOpenDay },
         })}
       />,
     );
@@ -110,9 +110,9 @@ describe(CalendarAllDayControl, () => {
 
   it("has no menu with nothing to open the layouts", () => {
     render(
-      <CalendarAllDayControl
+      <CalendarPeriodButton
         {...createProperties({
-          opening: { current: "week", day: "2026-06-21", onOpenDay: undefined },
+          target: { current: "week", day: "2026-06-21", onOpenDay: undefined },
         })}
       />,
     );

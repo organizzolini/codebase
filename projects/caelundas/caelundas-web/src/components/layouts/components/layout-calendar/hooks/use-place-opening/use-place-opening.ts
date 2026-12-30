@@ -25,8 +25,12 @@ export function usePlaceOpening(
 
   // Loops rather than callbacks keep the call stacks shallow.
   for (const { groups, place } of drawn) {
-    for (const group of groups ?? []) {
+    const unchecked = [...(groups ?? [])];
+
+    // An open card's own cards count too, so one opened by hand opens the rest.
+    for (const group of unchecked) {
       isEveryOpen &&= isOpenAt(expanded, place, group.id);
+      unchecked.push(...group.children);
     }
 
     if (groups !== null && groups.length > 0) {

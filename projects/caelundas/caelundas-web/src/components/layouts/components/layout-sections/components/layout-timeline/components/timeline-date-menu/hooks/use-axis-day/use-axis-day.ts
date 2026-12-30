@@ -40,7 +40,7 @@ export function useAxisDay(timeZone: string): UseAxisDayResult {
 // 🔏 Private Functions
 
 /**
- * The moment under a press on the Gantt's two rows of dates; undefined for a press anywhere else.
+ * The moment under a press on the timeline's dates; undefined for a press anywhere else.
  */
 function readAxisDate({
   clientX,

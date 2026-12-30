@@ -59,7 +59,7 @@ function readOpenStates(): Set<null | string> {
   return new Set(
     [
       ...document.querySelectorAll(
-        "[data-testid=calendar-group-pill], [data-testid=calendar-all-day-control] [aria-expanded]",
+        "[data-testid=calendar-group-pill], [data-testid=calendar-period-button] [aria-expanded]",
       ),
     ].map((opener) => opener.getAttribute("aria-expanded")),
   );

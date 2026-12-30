@@ -83,8 +83,8 @@ export function CalendarMonthGrid(
         groupColors={groupColors}
         kind="month"
         label={monthName}
-        opening={{ current: "month", day: grid.firstDay, onOpenDay }}
         span={month}
+        target={{ current: "month", day: grid.firstDay, onOpenDay }}
         timeZone={timeZone}
       />
       {weeks.map(({ dates, span }) => {
@@ -101,13 +101,13 @@ export function CalendarMonthGrid(
               kind="week"
               label={`Week ${String(getWeekNumber(sunday))}`}
               leftOut={month}
-              opening={{
+              span={span}
+              target={{
                 current: "month",
                 // The week's first day of this month, so a year's first week opens its own year.
                 day: dates.find((day) => day >= grid.firstDay) ?? sunday,
                 onOpenDay,
               }}
-              span={span}
               timeZone={timeZone}
             />
             <div

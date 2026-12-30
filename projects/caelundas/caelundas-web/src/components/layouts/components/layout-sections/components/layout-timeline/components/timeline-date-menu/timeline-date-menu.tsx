@@ -8,7 +8,7 @@ import { OpenLayoutOptions } from "../../../../../layout-calendar/components/ope
 
 import { useAxisDay } from "./hooks/use-axis-day/use-axis-day";
 
-import type { LayoutOpening } from "../../../../../layout-calendar/layout-calendar.types";
+import type { LayoutTarget } from "../../../../../layout-calendar/layout-calendar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
 /**
  * The timeline, its scale, and what opens a day at another.
  */
-export interface TimelineDateMenuProperties extends Omit<LayoutOpening, "day"> {
+export interface TimelineDateMenuProperties extends Omit<LayoutTarget, "day"> {
   children?: ReactNode;
   className?: string;
   timeZone: string;

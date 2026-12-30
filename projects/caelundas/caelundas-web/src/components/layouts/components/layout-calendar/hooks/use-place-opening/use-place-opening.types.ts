@@ -18,7 +18,7 @@ export interface DrawnPlace {
  */
 export interface UsePlaceOpeningResult {
   /**
-   * Whether every group is open; undefined with none to open.
+   * Whether every group read is open, at every level; undefined with none to open.
    */
   isOpen: boolean | undefined;
   /**

@@ -7,7 +7,7 @@ import {
 import { LAYOUT_ICONS } from "../../../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants";
 import { TIMELINE_SCALES } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 
-import type { LayoutOpening } from "../../layout-calendar.types";
+import type { LayoutTarget } from "../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -15,7 +15,7 @@ import type { ReactNode } from "react";
 /**
  * The day to open, and what the options are headed with.
  */
-export interface OpenLayoutOptionsProperties extends LayoutOpening {
+export interface OpenLayoutOptionsProperties extends LayoutTarget {
   className?: string;
   /**
    * Heads the items with the day's name, when given.

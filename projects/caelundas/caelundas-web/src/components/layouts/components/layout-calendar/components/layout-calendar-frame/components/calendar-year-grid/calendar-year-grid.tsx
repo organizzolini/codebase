@@ -56,8 +56,8 @@ export function CalendarYearGrid(
   ): Omit<CalendarPeriodBandProperties, "kind"> => ({
     groupColors,
     label: period.label,
-    opening: { current: "year", day: period.span.first, onOpenDay },
     span: period.span,
+    target: { current: "year", day: period.span.first, onOpenDay },
     timeZone,
   });
 

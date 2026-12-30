@@ -7,7 +7,7 @@ import {
   ALL_WEEK_NAME,
 } from "./calendar-all-day.constants";
 import { CalendarAllDayCell } from "./components/calendar-all-day-cell/calendar-all-day-cell";
-import { CalendarAllDayControl } from "./components/calendar-all-day-control/calendar-all-day-control";
+import { CalendarPeriodButton } from "./components/calendar-period-button/calendar-period-button";
 import { useAllDayColumns } from "./hooks/use-all-day-columns/use-all-day-columns";
 import { useAllDay } from "./hooks/use-all-day/use-all-day";
 
@@ -52,7 +52,7 @@ export function CalendarAllDay(
 
   // 🏗 Setup
   const dates = columns.map((column) => column.day);
-  const opening = {
+  const target = {
     current: days.length > 1 ? "week" : "day",
     day: dates[0] ?? "",
     onOpenDay,
@@ -77,12 +77,12 @@ export function CalendarAllDay(
           role="group"
         >
           <div className={`${ALL_DAY_GUTTER_CLASS_NAME} py-1.5`}>
-            <CalendarAllDayControl
+            <CalendarPeriodButton
               className="w-full"
               isOpen={allWeek.isOpen}
               label={formatAllWeekLabel(dates)}
               onToggle={allWeek.toggle}
-              opening={opening}
+              target={target}
             />
           </div>
           <CalendarAllDayCell
@@ -98,12 +98,12 @@ export function CalendarAllDay(
           className={`${ALL_DAY_GUTTER_CLASS_NAME} py-1.5`}
           data-testid="calendar-all-day-gutter"
         >
-          <CalendarAllDayControl
+          <CalendarPeriodButton
             className="w-full"
             isOpen={allDays.isOpen}
             label={formatAllDayLabel(dates)}
             onToggle={allDays.toggle}
-            opening={opening}
+            target={target}
           />
         </div>
         <div

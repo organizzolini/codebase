@@ -146,7 +146,7 @@ export interface LayoutCalendarGeometry {
 /**
  * What a button's menu opens in the other layouts.
  */
-export interface LayoutOpening {
+export interface LayoutTarget {
   /**
    * The span on screen, which the menu leaves out.
    */
