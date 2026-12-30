@@ -1,3 +1,9 @@
+## 0.0.101 (2026-12-30)
+
+### 🚀 Features
+
+- **ic-suite:** ✨ measure any workspace, not only this one ([#4312](https://github.com/organizzolini/codebase/pull/4312), [#4233](https://github.com/organizzolini/codebase/issues/4233))
+
 ## 0.0.100 (2026-12-30)
 
 ### 🚀 Features

@@ -1,3 +1,9 @@
+## 0.0.116 (2026-12-30)
+
+### 🚀 Features
+
+- **caelundas:** ✨ draw the glyphs of the decans and halves filtered for ([#4439](https://github.com/organizzolini/codebase/pull/4439), [#4427](https://github.com/organizzolini/codebase/issues/4427))
+
 ## 0.0.115 (2026-12-30)
 
 ### 🚀 Features
