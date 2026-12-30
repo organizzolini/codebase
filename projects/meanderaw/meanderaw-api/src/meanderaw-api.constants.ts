@@ -1,7 +1,7 @@
 import { GraphQLError, Kind } from "graphql";
 import { z } from "zod";
 
-import { ConditionOperator } from "@codebase/interface";
+import { ConditionOperator, corsOriginsSchema } from "@codebase/interface";
 import { postgresEnvironmentSchema } from "@codebase/persistence";
 
 import type {
@@ -75,15 +75,7 @@ export const ANALYTICAL_QUERY_THREADS = 2;
 // 🌱 Add environment schema fields here
 export const environmentSchema = z.object({
   ...postgresEnvironmentSchema({ project: "meanderaw" }),
-  MEANDERAW_API_CORS_ORIGINS: z
-    .string()
-    .default("*")
-    .transform((origins) =>
-      origins
-        .split(",")
-        .map((origin) => origin.trim())
-        .filter((origin) => origin.length > 0),
-    ),
+  MEANDERAW_API_CORS_ORIGINS: corsOriginsSchema("*"),
   MEANDERAW_API_LIGHTSHIP_PORT: z.coerce.number().default(9000),
   MEANDERAW_API_PORT: z.coerce.number().default(8367),
 });
