@@ -640,7 +640,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   the three differ from every view. A link with none of `filtering`, `grouping` and
   `sorting` redirects in place to Signs inside the route's `beforeLoad` (`readOpeningView`),
   which waits for no read: while the attributes are unread the link takes the whole view, the loader reads what
-  the database has of it (`toKnownView`), and `useKnownView` then rewrites the link in place. An omitted `filtering` when `grouping` or
+  the database has of it (`toKnownView`), and `useKnownView` then rewrites the link in place. A link edited before then is the reader's own and is not trimmed, so it is refused where it names an attribute the database lacks. An omitted `filtering` when `grouping` or
   `sorting` is set means unfiltered.
 - A link holds keys, a root's, an attribute's or a value's, everywhere (filter fields and
   values, `grouping`, `sorting` `field`, `selecting` and `open` group ids), and display
