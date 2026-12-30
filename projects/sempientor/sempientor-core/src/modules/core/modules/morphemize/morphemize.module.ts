@@ -1,7 +1,5 @@
 import { Module } from "@nestjs/common";
 
-import { SempientorDatabaseModule } from "@codebase/sempientor-db";
-
 import { FileImportModule } from "../file-import/file-import.module";
 
 import { ReadDecompositionsModule } from "./modules/read-decompositions/read-decompositions.module";
@@ -14,11 +12,7 @@ import { MorphemizeService } from "./morphemize.service";
 @Module({
   controllers: [],
   exports: [MorphemizeService],
-  imports: [
-    FileImportModule,
-    SempientorDatabaseModule,
-    ReadDecompositionsModule,
-  ],
+  imports: [FileImportModule, ReadDecompositionsModule],
   providers: [MorphemizeService],
 })
 export class MorphemizeModule {}

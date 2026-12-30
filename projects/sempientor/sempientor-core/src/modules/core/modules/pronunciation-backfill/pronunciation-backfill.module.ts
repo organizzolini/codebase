@@ -1,7 +1,5 @@
 import { Module } from "@nestjs/common";
 
-import { SempientorDatabaseModule } from "@codebase/sempientor-db";
-
 import { FileImportModule } from "../file-import/file-import.module";
 
 import { PronunciationBackfillService } from "./pronunciation-backfill.service";
@@ -13,7 +11,7 @@ import { PronunciationBackfillService } from "./pronunciation-backfill.service";
 @Module({
   controllers: [],
   exports: [PronunciationBackfillService],
-  imports: [FileImportModule, SempientorDatabaseModule],
+  imports: [FileImportModule],
   providers: [PronunciationBackfillService],
 })
 export class PronunciationBackfillModule {}

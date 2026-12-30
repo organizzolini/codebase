@@ -1,7 +1,5 @@
 import { Module } from "@nestjs/common";
 
-import { SempientorDatabaseModule } from "@codebase/sempientor-db";
-
 import { FileImportModule } from "../file-import/file-import.module";
 
 import { IngestionService } from "./ingestion.service";
@@ -13,7 +11,7 @@ import { IngestionService } from "./ingestion.service";
 @Module({
   controllers: [],
   exports: [IngestionService],
-  imports: [FileImportModule, SempientorDatabaseModule],
+  imports: [FileImportModule],
   providers: [IngestionService],
 })
 export class IngestionModule {}

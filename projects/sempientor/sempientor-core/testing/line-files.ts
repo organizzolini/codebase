@@ -58,30 +58,10 @@ export async function writeLinesFile(
   return writeTextFile(lines.map((line) => `${line}\n`).join(""), extension);
 }
 
-/**
- * Writes a stream of text or bytes to a new file, as `writeLinesFile` does,
- * and returns its path.
- */
-export async function writeStreamFile(
-  stream: AsyncIterable<string | Uint8Array, void, undefined>,
-  extension = "jsonl",
-): Promise<string> {
-  const chunks: (string | Uint8Array)[] = [];
-
-  for await (const chunk of stream) {
-    chunks.push(chunk);
-  }
-
-  return writeTextFile(
-    Buffer.concat(chunks.map((chunk) => Buffer.from(chunk))),
-    extension,
-  );
-}
-
 /** Writes `content` exactly as given to a new uniquely named file and returns its path. */
-export async function writeTextFile(
-  content: string | Uint8Array,
-  extension = "jsonl",
+async function writeTextFile(
+  content: string,
+  extension: string,
 ): Promise<string> {
   const directory = await mkdtemp(path.join(tmpdir(), "sempientor-lines-"));
 
