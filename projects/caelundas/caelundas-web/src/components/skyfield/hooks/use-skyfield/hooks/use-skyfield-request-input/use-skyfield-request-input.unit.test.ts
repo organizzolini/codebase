@@ -23,6 +23,7 @@ describe(useSkyfieldRequestInput, () => {
       () =>
         useSkyfieldRequestInput({
           currentTimeMs: 0,
+          hasSky: false,
           hidden: true,
           options: createSkyfieldOptions({ interactive: false }),
         }),
@@ -48,6 +49,7 @@ describe(useSkyfieldRequestInput, () => {
       () =>
         useSkyfieldRequestInput({
           currentTimeMs: 0,
+          hasSky: false,
           hidden: false,
           options,
         }),
@@ -82,7 +84,12 @@ describe(useSkyfieldRequestInput, () => {
 
     const { result } = renderHook(
       () =>
-        useSkyfieldRequestInput({ currentTimeMs: 0, hidden: false, options }),
+        useSkyfieldRequestInput({
+          currentTimeMs: 0,
+          hasSky: false,
+          hidden: false,
+          options,
+        }),
       { wrapper: createQueryWrapper(client) },
     );
 

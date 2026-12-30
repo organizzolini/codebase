@@ -108,8 +108,8 @@ only says how events nest; `filtering` alone narrows them. `sorting` is
 ## Skyfield link parameters
 
 The backdrop reads these from the page link; a value that does not parse shows
-the error screen. The toolbar's Display menu sets every one of them
-but `skyfield.debug`, reading the link and writing it back as a control moves, and
+the error screen. The toolbar's Display menu sets those the layout
+draws by, reading the link and writing it back as a control moves, and
 removes a key set back to its default. Its Default button removes them all
 but `skyfield.debug`. Colors are text of three or six hexadecimal digits,
 with or without the `#`. Write the `#` as `%23`, for example `skyfield.top=%23102040`:
@@ -117,17 +117,16 @@ the router reads an all-digit value such as `123456` or `1e5` as a number,
 which cannot be told from the color it was meant to be, so a number is refused.
 
 - `skyfield=off` removes the backdrop.
-- `skyfield.lat` and `skyfield.lon` move the observer, the north pole (90) and New
-  York's longitude by default; a latitude of 0 or below draws nothing. The
-  view faces north, and at the pole altitude is declination.
-- `skyfield.vFov` sets the degrees of altitude shown, 90 by default, and
-  `skyfield.altBottom` the altitude at the bottom edge, from -45 to 89 and 0 by
-  default, so the default view, the whole sky above the horizon from the
-  pole, holds the northern half of the ecliptic and the northern zodiac's
-  figures as they turn past; a bottom below the horizon reaches further south. The pole
-  stays a degree above the top edge, so a field of view that would show it is
-  cut to fit, 89° at the defaults, and a cut of more than that degree is
-  warned of once.
+- Behind a layout the sky follows the link's filter, as the Skyfield layout does: its
+  bodies, signs, aspects and eclipses, on the first day of the date rule, or of the
+  layout's period without one. The view keeps to the ecliptic and opens on the Sun, or on
+  the first body kept when the filter leaves the Sun out.
+- `skyfield.lon` turns the sky about its pole, -74 (New York's longitude) by default,
+  which leaves the backdrop on its opening point. `skyfield.lat` is accepted and does
+  nothing.
+- `skyfield.vFov` sets how much sky is shown, 90 by default, which is the backdrop's
+  30 degrees from top to bottom; half of it draws the sky twice as close.
+  `skyfield.altBottom` sets the lowest altitude of the Skyfield layout alone.
 - `skyfield.pixelsPerSecond` sets the drift speed in on-screen pixels per second,
   3 by default.
 - `skyfield.maxMag` sets the faintest magnitude drawn, and `skyfield.starScale`
@@ -141,9 +140,7 @@ which cannot be told from the color it was meant to be, so a number is refused.
   `skyfield.constellations=zodiac,ursa_major`. Absent, it draws the zodiac's; `all`
   draws all 88, and `none`,
   or an empty value (`skyfield.constellations=`), draws none. A name it does not know
-  is left out, with one console warning. Facing north from mid-northern
-  latitudes the zodiac lies below the window, so its figures show there only
-  with a lower `skyfield.altBottom`.
+  is left out, with one console warning.
 - `skyfield.lineColor`, `skyfield.lineOpacity` and `skyfield.lineWidth` stroke the figures:
   a color like `skyfield.top`'s, `ffffff` by default; an opacity from 0 to 1,
   `0.24` by default; and a width in on-screen pixels from 0 to 10, `0.8` by
@@ -157,9 +154,7 @@ which cannot be told from the color it was meant to be, so a number is refused.
 - The ecliptic, the Sun's yearly path and the line the zodiac lies along, is
   drawn as a dashed path beneath the stars; `skyfield.ecliptic=false` hides it.
   `skyfield.eclipticColor`, `skyfield.eclipticOpacity` and `skyfield.eclipticWidth` stroke it
-  like the figures' keys, `ffffff`, `0.12` and `1` by default. It lies within
-  23.44° of the celestial equator, so it shows only where the window reaches
-  that far south; the default band holds its northern half.
+  like the figures' keys, `ffffff`, `0.12` and `1` by default.
 - In the Skyfield layout the nine named Pleiades stars are tinted and outlined.
   Those fainter than `skyfield.maxMag` are not drawn, nor any with `skyfield.stars=false`;
   `skyfield.starCards=true` names a star under the pointer.

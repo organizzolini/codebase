@@ -76,11 +76,11 @@ export const SKY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "skyfield.lineColor": "The color of the figures' lines.",
   "skyfield.lineOpacity": "How see-through the figures' lines are.",
   "skyfield.lineWidth": "How thick the figures' lines are.",
-  "skyfield.lon": "The longitude the sky is viewed from.",
+  "skyfield.lon": "How far the sky is turned about its pole.",
   "skyfield.maxMag": "The dimmest stars drawn.",
   "skyfield.opacity": "How see-through the whole sky is.",
   "skyfield.pixelsPerSecond": "How fast the stars drift across the sky.",
   "skyfield.starScale": "How large the stars are drawn.",
   "skyfield.top": "The color at the top of the sky.",
-  "skyfield.vFov": "How much of the sky fits the height of the view.",
+  "skyfield.vFov": "How close the sky is drawn.",
 };

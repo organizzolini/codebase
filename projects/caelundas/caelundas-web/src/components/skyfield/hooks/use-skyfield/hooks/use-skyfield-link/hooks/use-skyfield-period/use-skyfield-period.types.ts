@@ -7,7 +7,7 @@ import type { LayoutName } from "../../../../../../../query-bar/hooks/use-layout
  */
 export interface SkyfieldPeriod {
   /**
-   * The first and last day the layout's events are on.
+   * The first and last day of the layout's window.
    */
   days: readonly [string, string];
   /**

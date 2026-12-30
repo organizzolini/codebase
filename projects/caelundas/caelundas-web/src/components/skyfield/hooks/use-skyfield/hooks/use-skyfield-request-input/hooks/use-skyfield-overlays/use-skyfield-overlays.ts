@@ -1,6 +1,9 @@
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { readCalendarEvents } from "../../../../../../../calendar-frame/events-api.utilities";
+import {
+  findFacets,
+  readCalendarEvents,
+} from "../../../../../../../calendar-frame/events-api.utilities";
 import { PAGE_KEY } from "../../../../../../../calendar-page/calendar-page-query.constants";
 import {
   listClauses,
@@ -10,6 +13,7 @@ import {
 import { addCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { readEveryEvent } from "../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 import { CALENDAR_PAGE_SIZE } from "../../../../../../../layouts/components/layout-sections/calendar-reads.constants";
+import { listAttributeKeys } from "../../../../../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
 import { SKYFIELD_BODY_SLUGS } from "../../../../../../components/layout-skyfield/layout-skyfield.constants";
 
 import {
@@ -19,7 +23,10 @@ import {
 
 import type { CalendarGroupRead } from "../../../../../../../calendar-frame/events-api.types";
 import type { SkyfieldOptions } from "../../../../use-skyfield.types";
-import type { UseSkyfieldOverlaysResult } from "./use-skyfield-overlays.types";
+import type {
+  SkyfieldOverlays,
+  UseSkyfieldOverlaysResult,
+} from "./use-skyfield-overlays.types";
 import type { QueryFilterNode } from "@codebase/presentation";
 
 // 🧩 Hook
@@ -35,24 +42,27 @@ export function useSkyfieldOverlays(
   // 🪝 Hooks
   const client = useQueryClient();
   const isPageLoading = useIsFetching({ queryKey: [PAGE_KEY] }) > 0;
-  const { data: { bodySlugs, events } = EMPTY_OVERLAYS } =
-    useQuery<UseSkyfieldOverlaysResult>({
-      enabled:
-        !interactive &&
-        !off &&
-        !isPageLoading &&
-        client
-          .getQueriesData({ queryKey: [PAGE_KEY] })
-          .some(([, page]) => page !== undefined),
+  const isBackdrop = !interactive && !off;
+  const isEnabled =
+    isBackdrop &&
+    !isPageLoading &&
+    client
+      .getQueriesData({ queryKey: [PAGE_KEY] })
+      .some(([, page]) => page !== undefined);
+  const { data: { bodySlugs, events } = EMPTY_OVERLAYS, isPending } =
+    useQuery<SkyfieldOverlays>({
+      enabled: isEnabled,
       // Another filter's bodies are not this one's; another day's stay until its own arrive.
       placeholderData: (last, query) =>
         JSON.stringify(query?.queryKey[1]) === JSON.stringify(filter)
           ? last
           : undefined,
-      queryFn: async ({ signal }): Promise<UseSkyfieldOverlaysResult> => {
+      queryFn: async ({ signal }): Promise<SkyfieldOverlays> => {
         if (days === undefined || skyDate === undefined) return EMPTY_OVERLAYS;
 
         const sent = toEventFilterInput(filter);
+        // The page has read these, so they are answered at once.
+        const facets = await findFacets(client, days, signal);
         const [plotted, [answer]] = await Promise.all([
           // The sky is drawn at a midnight of UTC, which other zones have a day either side.
           readEveryEvent(
@@ -65,7 +75,7 @@ export function useSkyfieldOverlays(
             [
               toCalendarEventsInput({
                 days,
-                filter: withoutHorizon(sent),
+                filter: withoutHorizon(sent, facets),
                 grouping: { levels: ["body"] },
                 pagination: { page: 1, size: CALENDAR_PAGE_SIZE },
               }),
@@ -89,7 +99,12 @@ export function useSkyfieldOverlays(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { bodySlugs, events };
+  return {
+    bodySlugs,
+    events,
+    // Only while an answer is coming: a page that failed asks for none.
+    isUnread: isBackdrop && isPending && (isPageLoading || isEnabled),
+  };
 }
 
 // 🔏 Private Functions
@@ -107,13 +122,21 @@ function listBodySlugs(groups: readonly CalendarGroupRead[] = []): string[] {
   return slugs;
 }
 
-/** A filter that also leaves out the events tied to the horizon. */
-function withoutHorizon(filter: null | QueryFilterNode): QueryFilterNode {
+/** A filter that also leaves out horizon events, by the attributes the database has: the API refuses others. */
+function withoutHorizon(
+  filter: null | QueryFilterNode,
+  facets: Parameters<typeof listAttributeKeys>[0],
+): QueryFilterNode {
+  const known = listAttributeKeys(facets);
   const horizon: QueryFilterNode[] = [];
 
   for (const field of HORIZON_FIELDS) {
-    horizon.push({ condition: { field, operator: "ANY", values: [] } });
+    if (known.has(field)) {
+      horizon.push({
+        not: { condition: { field, operator: "ANY", values: [] } },
+      });
+    }
   }
 
-  return { and: [...listClauses(filter), { not: { or: horizon } }] };
+  return { and: [...listClauses(filter), ...horizon] };
 }

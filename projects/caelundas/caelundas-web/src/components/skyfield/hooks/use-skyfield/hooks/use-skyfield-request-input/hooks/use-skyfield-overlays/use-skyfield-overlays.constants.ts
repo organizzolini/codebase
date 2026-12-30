@@ -1,11 +1,11 @@
-import type { UseSkyfieldOverlaysResult } from "./use-skyfield-overlays.types";
+import type { SkyfieldOverlays } from "./use-skyfield-overlays.types";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
 /** The overlays of a sky whose events are unread. */
-export const EMPTY_OVERLAYS: UseSkyfieldOverlaysResult = {
+export const EMPTY_OVERLAYS: SkyfieldOverlays = {
   bodySlugs: [],
   events: [],
 };

@@ -39,7 +39,11 @@ describe(useSkyfieldOverlays, () => {
       wrapper: createQueryWrapper(),
     });
 
-    expect(result.current).toStrictEqual({ bodySlugs: [], events: [] });
+    expect(result.current).toStrictEqual({
+      bodySlugs: [],
+      events: [],
+      isUnread: false,
+    });
   });
 
   it("reads the events about the sky's midnight and the days' bodies once the page has loaded", async () => {
@@ -101,7 +105,26 @@ describe(useSkyfieldOverlays, () => {
     options = { ...OPTIONS, filter: undefined };
     rerender();
 
-    expect(result.current.bodySlugs).toHaveLength(0);
+    expect(result.current).toMatchObject({ bodySlugs: [], isUnread: true });
+  });
+
+  it("reads the bodies of a database with no horizon events", async () => {
+    serveCalendarApi({ attributes: SKY_ATTRIBUTES, events: SKY_EVENTS });
+
+    const client = createTestQueryClient();
+
+    client.setQueryData([PAGE_KEY, "month"], "a page");
+
+    const { result } = renderHook(() => useSkyfieldOverlays(OPTIONS), {
+      wrapper: createQueryWrapper(client),
+    });
+
+    await waitFor(() => {
+      expect(result.current).toMatchObject({
+        bodySlugs: ["venus", "mars"],
+        isUnread: false,
+      });
+    });
   });
 
   it.each([{ interactive: true }, { off: true }])(

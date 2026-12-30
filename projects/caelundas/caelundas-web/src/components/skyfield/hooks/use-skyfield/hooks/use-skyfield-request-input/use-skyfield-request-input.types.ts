@@ -13,6 +13,10 @@ export interface SkyfieldRequestInputParameters {
    */
   currentTimeMs: number;
   /**
+   * Whether a sky has arrived.
+   */
+  hasSky: boolean;
+  /**
    * Whether no sky is drawn.
    */
   hidden: boolean;

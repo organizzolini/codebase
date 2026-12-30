@@ -190,8 +190,9 @@ sky from top to bottom, and opens on the Sun, or on the first body kept when the
 A new date or first body glides it back there, and `skyfield.lon` turns it at once. `useSkyfieldOverlays` reads
 the events its lines come from, and the period's bodies, once the page's own query has settled, so the
 backdrop never slows a page. The Display strip shows both layouts the same star, constellation, ecliptic and
-color rows; the backdrop adds its switch, Opacity, Star drift speed, Longitude and Zoom. `skyfield.lat` in an
-old link does nothing.
+color rows; the backdrop adds its switch, Opacity, Star drift speed, Longitude and Zoom. `skyfield.lat`
+does nothing anywhere, and `skyfield.altBottom` nothing behind a layout. While a filter that names no body
+waits for those of its events, the last sky stays, so the view never swings to the Sun in between.
 
 **Focus.** `skyfield.focus` in the link (`body:mars`, `star:32349`,
 `aspect:trine:mars:venus`) is the only record of what the view is centered on;

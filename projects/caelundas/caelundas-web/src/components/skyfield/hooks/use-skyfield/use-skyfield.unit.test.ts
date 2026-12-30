@@ -6,11 +6,19 @@ import {
   caelundasApi,
   serveCaelundasApi,
 } from "../../../../../testing/api/caelundas-api";
-import { createQueryWrapper } from "../../../../../testing/api/query-client";
+import {
+  createQueryWrapper,
+  createTestQueryClient,
+} from "../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
-import { createBareSky } from "../../../../../testing/calendar/calendar-api/calendar-sky";
+import {
+  createBareSky,
+  SKY_ATTRIBUTES,
+  SKY_EVENTS,
+} from "../../../../../testing/calendar/calendar-api/calendar-sky";
 import { dateRule, filterRule } from "../../../../../testing/event-filters";
 import { SkyfieldDocument } from "../../../../graphql/generated/operations";
+import { PAGE_KEY } from "../../../calendar-page/calendar-page-query.constants";
 import { useSkyfieldPlayback } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
 
 import { useSkyfield } from "./use-skyfield";
@@ -259,6 +267,53 @@ describe(useSkyfield, () => {
 
     expect(defaultApi.requests.skyfield[0]).toMatchObject({
       wheel: ["quarters", "eighths", "helios"],
+    });
+  });
+
+  it("keeps the last sky until the bodies of a new filter that names none are read", async () => {
+    const api = serveCalendarApi({
+      attributes: SKY_ATTRIBUTES,
+      events: SKY_EVENTS,
+    });
+    const client = createTestQueryClient();
+    const days = dateRule("2026-03-04", "2026-03-05");
+
+    client.setQueryData([PAGE_KEY, "month"], "a page");
+    router.search = {
+      filtering: {
+        rules: [days, filterRule("event-type", "IS", ["event-type-aspect"])],
+      },
+    };
+    router.previous = undefined;
+
+    const { rerender } = renderHook(() => useSkyfield(), {
+      wrapper: createQueryWrapper(client),
+    });
+    const findAskedBodies = (): unknown[] =>
+      api.requests.skyfield.map(({ bodies }) => bodies);
+
+    await waitFor(() => {
+      expect(findAskedBodies()).toStrictEqual([["none"], ["mars", "venus"]]);
+    });
+
+    router.search = {
+      filtering: {
+        rules: [
+          days,
+          filterRule("simple-aspect", "IS", ["simple-aspect-trine"]),
+        ],
+      },
+      "skyfield.maxMag": 4,
+    };
+    rerender();
+
+    // Never for no bodies in between, which would swing the view to the Sun.
+    await waitFor(() => {
+      expect(findAskedBodies()).toStrictEqual([
+        ["none"],
+        ["mars", "venus"],
+        ["mars", "venus"],
+      ]);
     });
   });
 

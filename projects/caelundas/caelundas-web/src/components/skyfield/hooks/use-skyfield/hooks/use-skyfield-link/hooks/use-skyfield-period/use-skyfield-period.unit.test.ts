@@ -21,38 +21,64 @@ describe(useSkyfieldPeriod, () => {
   });
 
   it.each([
-    ["calendar-month", ["2026-11-29", "2027-01-02"], "2026-12-01"],
-    ["calendar-week", ["2026-12-13", "2026-12-19"], "2026-12-13"],
-    ["table", ["2026-12-10", "2026-12-20"], "2026-12-10"],
-    ["timeline", ["2026-12-10", "2026-12-20"], "2026-12-10"],
+    [
+      "calendar-month",
+      ["2026-11-29", "2027-01-02"],
+      ["2026-11-24", "2027-01-14"],
+      "2026-12-01",
+    ],
+    [
+      "calendar-week",
+      ["2026-12-13", "2026-12-19"],
+      ["2026-12-13", "2026-12-19"],
+      "2026-12-13",
+    ],
+    [
+      "calendar-day",
+      ["2026-12-01", "2026-12-31"],
+      ["2026-12-01", "2026-12-01"],
+      "2026-12-01",
+    ],
+    [
+      "table",
+      ["2026-12-10", "2026-12-20"],
+      ["2026-12-10", "2026-12-20"],
+      "2026-12-10",
+    ],
+    [
+      "timeline",
+      ["2026-12-10", "2026-12-20"],
+      ["2026-12-01", "2026-12-31"],
+      "2026-12-10",
+    ],
   ] as const)(
     "starts the %s's sky on the first filtered day",
-    (layout, dates, skyDate) => {
+    (layout, dates, days, skyDate) => {
       const { result } = renderHook(() => useSkyfieldPeriod());
 
       expect(result.current.readSkyfieldPeriod(dates, layout)).toStrictEqual({
-        days: dates,
+        days,
         skyDate,
       });
     },
   );
 
   it.each([
-    [undefined, ["2026-12-01", "2026-12-31"]],
-    ["calendar-day", ["2026-12-16", "2026-12-16"]],
-    ["calendar-month", ["2026-12-01", "2026-12-31"]],
-    ["calendar-week", ["2026-12-13", "2026-12-19"]],
-    ["calendar-year", ["2026-01-01", "2026-12-31"]],
-    ["table", ["2026-12-01", "2026-12-31"]],
-    ["timeline", ["2026-12-01", "2026-12-31"]],
+    [undefined, ["2026-11-24", "2027-01-14"], "2026-12-01"],
+    ["calendar-day", ["2026-12-16", "2026-12-16"], "2026-12-16"],
+    ["calendar-month", ["2026-11-24", "2027-01-14"], "2026-12-01"],
+    ["calendar-week", ["2026-12-13", "2026-12-19"], "2026-12-13"],
+    ["calendar-year", ["2026-01-01", "2026-12-31"], "2026-01-01"],
+    ["table", ["2026-12-01", "2026-12-31"], "2026-12-01"],
+    ["timeline", ["2026-12-01", "2026-12-31"], "2026-12-01"],
   ] as const)(
     "starts the %s's sky on the first day it shows with no days filtered",
-    (layout, days) => {
+    (layout, days, skyDate) => {
       const { result } = renderHook(() => useSkyfieldPeriod());
 
       expect(
         result.current.readSkyfieldPeriod(undefined, layout),
-      ).toStrictEqual({ days, skyDate: days[0] });
+      ).toStrictEqual({ days, skyDate });
     },
   );
 });

@@ -5,6 +5,7 @@ import {
   toDays,
 } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { readDateView } from "../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
+import { readOpeningLayout } from "../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 
 import type { LayoutName } from "../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type {
@@ -32,24 +33,23 @@ export function useSkyfieldPeriod(): UseSkyfieldPeriodResult {
 
 // 🔏 Private Functions
 
-/** The filtered days, else those the layout shows today; the sky is their first, a month grid's being the month's. */
+/** The window the page reads, and the first day filtered, else of the period: a month's own, not its grid's. */
 function readSkyfieldPeriod(
   dates: readonly [string, string] | undefined,
-  layout: LayoutName | undefined,
+  linkLayout: LayoutName | undefined,
 ): SkyfieldPeriod {
-  if (dates !== undefined) {
-    const { day = dates[0] } = readDateView(dates, layout);
-
-    return { days: dates, skyDate: day };
-  }
-
-  const today = parseCalendarDate(undefined, new Date());
-  // Both widths open on a month, whose grid shows days of its neighbors.
+  // The one the page opens on, so the two read the same days.
+  const layout = readOpeningLayout(linkLayout);
+  const { day, lastDay, scale } = readDateView(dates, layout);
+  const anchor = parseCalendarDate(day, new Date());
   const days = toDays(
-    layout === undefined || layout === "calendar-month"
-      ? getRangeDays(today)
-      : getLayoutDays(layout, today).visible,
+    getLayoutDays(layout, anchor, { lastDay, scale }).visible,
   );
+  // A month's grid shows days of its neighbors.
+  const isMonth = layout === undefined || layout === "calendar-month";
 
-  return { days, skyDate: days[0] };
+  return {
+    days,
+    skyDate: day ?? (isMonth ? toDays(getRangeDays(anchor)) : days)[0],
+  };
 }

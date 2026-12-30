@@ -22,12 +22,12 @@ import type {
 export function useSkyfieldRequestInput(
   parameters: Readonly<SkyfieldRequestInputParameters>,
 ): UseSkyfieldRequestInputResult {
-  const { currentTimeMs, hidden, options } = parameters;
+  const { currentTimeMs, hasSky, hidden, options } = parameters;
 
   // 🪝 Hooks
   const { getEmptySkyfieldEvents, getSkyfieldEvents, subscribeSkyfieldEvents } =
     useSkyfieldStore();
-  const { bodySlugs, events } = useSkyfieldOverlays(options);
+  const { bodySlugs, events, isUnread } = useSkyfieldOverlays(options);
   const { scanSkyfieldCalendarEvents } = useSkyfieldAlmanac();
   const calendarEvents = useSyncExternalStore(
     subscribeSkyfieldEvents,
@@ -54,6 +54,11 @@ export function useSkyfieldRequestInput(
           focusBodySlugs: bodySlugs,
         });
 
+    // The last sky stays until the bodies are read, so the view never swings to the Sun between two.
+    if (hasSky && isUnread && nextAlmanac.bodies.length === 0) {
+      return { almanac: undefined, baseInput: undefined };
+    }
+
     return {
       almanac: nextAlmanac,
       baseInput: toSkyfieldInput(options, nextAlmanac),
@@ -63,7 +68,9 @@ export function useSkyfieldRequestInput(
     calendarEvents,
     currentTimeMs,
     events,
+    hasSky,
     hidden,
+    isUnread,
     options,
     scanSkyfieldCalendarEvents,
   ]);

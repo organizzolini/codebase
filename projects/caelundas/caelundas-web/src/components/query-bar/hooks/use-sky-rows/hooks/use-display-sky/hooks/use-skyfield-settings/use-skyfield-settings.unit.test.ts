@@ -40,14 +40,9 @@ describe(useSkyfieldSettings, () => {
 
     expect(result.current).toStrictEqual({
       change: expect.any(Function),
-      constellations: expect.any(Array),
       settings: expect.objectContaining({ longitudeDegrees: 51.5 }),
     });
     expect(result.current.settings.constellations).toStrictEqual(["all"]);
-    expect(result.current.constellations).toHaveLength(88);
-    expect(
-      result.current.constellations.filter(({ zodiac }) => zodiac),
-    ).toHaveLength(12);
   });
 
   it("writes a change over the link, replacing its history entry", () => {

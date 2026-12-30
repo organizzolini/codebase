@@ -40,7 +40,12 @@ export function useSkyfield(): UseSkyfieldResult {
   const { interactive, off, skyDate } = options;
   const hidden = !interactive && off;
   const { almanac, baseInput, resolveSkyfieldTimeMs } = useSkyfieldRequestInput(
-    { currentTimeMs: playback.currentTimeMs, hidden, options },
+    {
+      currentTimeMs: playback.currentTimeMs,
+      hasSky: lastSky !== null,
+      hidden,
+      options,
+    },
   );
 
   // 🏗 Setup
@@ -73,7 +78,7 @@ export function useSkyfield(): UseSkyfieldResult {
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  // Kept as the Skyfield layout draws it, so leaving early turns it to now again.
+  // Kept as the Skyfield layout draws it, so its angle holds until its own sky arrives.
   useEffect(() => {
     if (sky?.interactive === true && sky !== lastSky) {
       commitSky(sky);

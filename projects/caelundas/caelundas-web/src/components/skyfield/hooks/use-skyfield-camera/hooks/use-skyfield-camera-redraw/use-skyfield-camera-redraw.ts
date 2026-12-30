@@ -199,6 +199,27 @@ function isNewView(
   );
 }
 
+/** Opens the backdrop on its sky's angle, or holds where it has drifted while that is the same. */
+function openBackdrop(
+  { readBodyTargets, resetMotionState }: Readonly<IncomingReads>,
+  motion: SkyfieldMotionState,
+  sky: SkyfieldCommitted | undefined,
+): void {
+  const bodies = sky?.bodies ?? [];
+  const opening = sky?.sky.localSiderealDegrees;
+  const { currentSidereal, initialized, options, targetSidereal } = motion;
+  // The motion is initialized only by the Skyfield layout, which was then left.
+  const isHeld = !initialized && targetSidereal === opening;
+
+  resetMotionState(motion);
+  motion.currentBodies = readBodyTargets(bodies);
+  motion.currentSidereal =
+    isHeld || opening === undefined || options === undefined
+      ? currentSidereal
+      : opening + options.longitudeDegrees - DEFAULT_OBSERVER.longitudeDegrees;
+  motion.targetSidereal = opening;
+}
+
 /** Starts newly plotted bodies at their targets, and drops the filtered out. */
 function seedNewBodies(motion: SkyfieldMotionState): void {
   motion.currentSidereal ??= motion.targetSidereal;
@@ -234,7 +255,7 @@ function takeSky(
   motion.bodyDetails = new Map(bodies.map((body) => [body.slug, body]));
 
   if (!target.active) {
-    turnBackdrop(reads, motion, sky);
+    openBackdrop(reads, motion, sky);
 
     return true;
   }
@@ -267,27 +288,6 @@ function takeSky(
     (shouldAnimate && !playback.playing) ||
     reads.followedTarget(motion) !== undefined
   );
-}
-
-/** Opens the backdrop on its sky's angle, or holds where it has drifted while that is the same. */
-function turnBackdrop(
-  { readBodyTargets, resetMotionState }: Readonly<IncomingReads>,
-  motion: SkyfieldMotionState,
-  sky: SkyfieldCommitted | undefined,
-): void {
-  const bodies = sky?.bodies ?? [];
-  const opening = sky?.sky.localSiderealDegrees;
-  const { currentSidereal, initialized, options, targetSidereal } = motion;
-  // The motion is initialized only by the Skyfield layout, which was then left.
-  const isHeld = !initialized && targetSidereal === opening;
-
-  resetMotionState(motion);
-  motion.currentBodies = readBodyTargets(bodies);
-  motion.currentSidereal =
-    isHeld || opening === undefined || options === undefined
-      ? currentSidereal
-      : opening + options.longitudeDegrees - DEFAULT_OBSERVER.longitudeDegrees;
-  motion.targetSidereal = opening;
 }
 
 /** The backdrop's angle once the link's longitude moves. */
