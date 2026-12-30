@@ -1,10 +1,13 @@
 import { Inject, Injectable } from "@nestjs/common";
+import _ from "lodash";
 
+import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
 import {
   COMPOSITE_ASPECT_DETECTORS_TOKEN,
-  COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
   COMPOUND_ASPECT_BODIES,
+  PHASE_WORD_PATTERN,
 } from "../../aspects.constants";
+import { AspectEventFormattingService } from "../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
 import type { Body } from "../../../../../ephemeris/ephemeris.types";
@@ -12,12 +15,11 @@ import type {
   AspectBodies,
   CompositeAspectDetector,
   CompositeAspectDetectorArguments,
-  ProgressiveAspectDetector,
 } from "../../aspects.types";
 
 /**
- * Orchestrates multi-body composite aspect detection and progressive pairing
- * across triple, quadruple, polygram and stellium detectors.
+ * Runs the compound pattern and stellium detectors, and pairs the boundaries
+ * they find into spans.
  */
 @Injectable()
 export class CompositeAspectsService {
@@ -26,8 +28,8 @@ export class CompositeAspectsService {
   constructor(
     @Inject(COMPOSITE_ASPECT_DETECTORS_TOKEN)
     private readonly compositeAspectDetectors: CompositeAspectDetector[],
-    @Inject(COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN)
-    private readonly progressiveAspectDetectors: ProgressiveAspectDetector[],
+    private readonly aspectEventFormattingService: AspectEventFormattingService,
+    private readonly progressiveUtilitiesService: ProgressiveUtilitiesService,
   ) {}
 
   // 🔐 Private Fields
@@ -101,10 +103,22 @@ export class CompositeAspectsService {
     return [...eventsByKey.values()];
   }
 
-  /** Pairs forming and dissolving composite boundaries into progressive spans. */
+  /** Pairs each compound's forming and dissolving into a span. */
   detectProgressive(events: DetectedCalendarEvent[]): DetectedCalendarEvent[] {
-    return this.progressiveAspectDetectors.flatMap((detector) =>
-      detector.detectProgressive(events),
+    const boundariesByTitle = _.groupBy(
+      events.filter(({ tags }) => tags.includes("Compound Aspect")),
+      ({ description }) => description.replace(PHASE_WORD_PATTERN, ""),
+    );
+
+    return Object.entries(boundariesByTitle).flatMap(([title, boundaries]) =>
+      this.progressiveUtilitiesService
+        .pairCompoundBoundaries(boundaries, title)
+        .map(([forming, dissolving]) =>
+          this.aspectEventFormattingService.buildProgressiveCompoundEvent({
+            dissolving,
+            forming,
+          }),
+        ),
     );
   }
 }

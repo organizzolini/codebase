@@ -1,13 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
-import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
-import { symbolByBody } from "../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
-import { ProgressiveUtilitiesService } from "../../../../../../../progressive-utilities/progressive-utilities.service";
-import {
-  PHASE_WORD_PATTERN,
-  aspectBodies as stelliumBodies,
-} from "../../../../aspects.constants";
 import { symbolByStellium } from "../../../../symbol-aspects.constants";
 import { AspectEventFormattingService } from "../../../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
@@ -20,7 +13,10 @@ import {
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
 import type { Body } from "../../../../../../../ephemeris/ephemeris.types";
-import type { Aspect, AspectBodies } from "../../../../aspects.types";
+import type {
+  AspectBodies,
+  CompositeAspectDetectorArguments,
+} from "../../../../aspects.types";
 import type { StelliumPhase } from "./stellium.types";
 import type { Moment } from "moment-timezone";
 
@@ -38,8 +34,6 @@ export class StelliumService {
   constructor(
     private readonly aspectGraphService: AspectGraphService,
     private readonly aspectEventFormattingService: AspectEventFormattingService,
-    private readonly progressiveUtilitiesService: ProgressiveUtilitiesService,
-    private readonly ephemerisConstantsService: EphemerisConstantsService,
   ) {}
 
   // 🔐 Private Fields
@@ -63,83 +57,26 @@ export class StelliumService {
     return neighbors;
   }
 
-  /**
-   * Builds progressive stellium event.
-   */
-  private buildProgressiveStelliumEvent(
-    forming: DetectedCalendarEvent,
-    dissolving: DetectedCalendarEvent,
+  /** Builds the event of a stellium forming or dissolving. */
+  private buildStelliumEvent(
+    bodies: Body[],
+    phase: StelliumPhase,
+    timestamp: Moment,
   ): DetectedCalendarEvent {
-    return this.aspectEventFormattingService.buildProgressiveCompoundEvent({
-      descriptionCaseInsensitive: true,
-      dissolving,
-      forming,
-    });
-  }
-
-  /**
-   * Composes stelliums, maximal cliques of 4+ bodies all in conjunction. A stellium forms when its clique appears and dissolves when it breaks.
-   */
-  private composeStelliums(args: {
-    currentAspectBodies: AspectBodies[];
-    minute: Moment;
-    previousAspectBodies: AspectBodies[];
-  }): DetectedCalendarEvent[] {
-    const { currentAspectBodies, minute, previousAspectBodies } = args;
-    const previousStelliums = this.findStelliumsByKey(previousAspectBodies);
-    const currentStelliums = this.findStelliumsByKey(currentAspectBodies);
-    const boundaries = [
-      ...this.missingFrom(currentStelliums, previousStelliums).map(
-        (bodies) => ({ bodies, phase: "forming" as const }),
-      ),
-      ...this.missingFrom(previousStelliums, currentStelliums).map(
-        (bodies) => ({ bodies, phase: "dissolving" as const }),
-      ),
-    ];
-    return boundaries.map(({ bodies, phase }) =>
-      this.createStelliumEvent({ bodies, phase, timestamp: minute }),
-    );
-  }
-
-  /**
-   * Create a stellium event.
-   */
-  private createStelliumEvent(parameters: {
-    bodies: Body[];
-    phase: StelliumPhase;
-    timestamp: Moment;
-  }): DetectedCalendarEvent {
-    const { bodies, phase, timestamp } = parameters;
-    const bodiesCapitalized = bodies.map((b) =>
-      this.ephemerisConstantsService.bodyDisplayName(b),
-    );
-    const bodySymbols = bodies.map((b) => symbolByBody[b]);
     const namedSize = Math.min(bodies.length, LARGEST_NAMED_STELLIUM);
-    const stelliumType = `${namedSize}-body`;
     const stelliumName = stelliumNameBySize[namedSize];
     if (stelliumName === undefined) {
       throw new Error(`No stellium symbol for ${bodies.length} bodies`);
     }
-    const stelliumSymbol = symbolByStellium[stelliumName];
 
-    const description = `${_.sortBy([...bodiesCapitalized]).join(", ")} stellium ${phase}`;
-    const summary = `${stelliumSymbol}${bodySymbols.join("")} ${description.replace(PHASE_WORD_PATTERN, "")}`;
-
-    return {
-      description,
-      end: timestamp,
-      start: timestamp,
-      summary,
-      tags: [
-        "Astronomy",
-        "Astrology",
-        "Compound Aspect",
-        "Stellium",
-        _.startCase(stelliumType),
-        _.startCase(phase),
-        ...bodiesCapitalized,
-      ],
-    };
+    return this.aspectEventFormattingService.buildCompoundBoundaryEvent({
+      bodies,
+      name: "stellium",
+      phase,
+      symbol: symbolByStellium[stelliumName],
+      tags: ["Stellium", `${namedSize} Body`],
+      timestamp,
+    });
   }
 
   /**
@@ -205,10 +142,9 @@ export class StelliumService {
   private findStelliumsByKey(
     aspectBodies: AspectBodies[],
   ): Map<string, Body[]> {
-    const conjunctions =
-      this.groupAspectsByType(
-        this.aspectGraphService.unionAspectBodies(aspectBodies, []),
-      ).get("conjunct") ?? [];
+    const conjunctions = this.aspectGraphService
+      .unionAspectBodies(aspectBodies, [])
+      .filter(({ aspect }) => aspect === "conjunct");
     if (conjunctions.length < MINIMUM_STELLIUM_BODIES) return new Map();
     return new Map(
       this.findStelliumCliques(conjunctions).map((bodies) => [
@@ -216,15 +152,6 @@ export class StelliumService {
         bodies,
       ]),
     );
-  }
-
-  /**
-   * Groups aspects by type.
-   */
-  private groupAspectsByType<T extends AspectBodies>(
-    edges: T[],
-  ): Map<Aspect, T[]> {
-    return this.aspectGraphService.groupAspectsByType(edges);
   }
 
   /**
@@ -239,69 +166,24 @@ export class StelliumService {
       .map(([, bodies]) => bodies);
   }
 
-  /**
-   * Handles stellium group key.
-   */
-  private stelliumGroupKey(event: DetectedCalendarEvent): string {
-    const planets = _.sortBy(
-      event.tags.filter((tag) =>
-        stelliumBodies
-          .map((b) => this.ephemerisConstantsService.bodyDisplayName(b))
-          .includes(tag),
-      ),
-    );
-    const stelliumType = event.tags.find(
-      (tag) => tag.includes("Body") && tag !== "Stellium",
-    );
-    return `${planets.join("-")}_${stelliumType}`;
-  }
-
   // 🌎 Public Methods
 
   /**
-   * Detects stellium patterns from stored 2-body aspect events: maximal cliques of three or more conjunct bodies.
-   * @see {@link composeStelliums} for stellium detection logic
+   * The stelliums, maximal cliques of three or more bodies all in conjunction,
+   * that formed or dissolved between two snapshots of the aspects.
    */
-  detect(args: {
-    currentAspectBodies: AspectBodies[];
-    minute: Moment;
-    previousAspectBodies: AspectBodies[];
-  }): DetectedCalendarEvent[] {
+  detect(args: CompositeAspectDetectorArguments): DetectedCalendarEvent[] {
     const { currentAspectBodies, minute, previousAspectBodies } = args;
+    const previous = this.findStelliumsByKey(previousAspectBodies);
+    const current = this.findStelliumsByKey(currentAspectBodies);
+
     return [
-      ...this.composeStelliums({
-        currentAspectBodies,
-        minute,
-        previousAspectBodies,
-      }),
+      ...this.missingFrom(current, previous).map((bodies) =>
+        this.buildStelliumEvent(bodies, "forming", minute),
+      ),
+      ...this.missingFrom(previous, current).map((bodies) =>
+        this.buildStelliumEvent(bodies, "dissolving", minute),
+      ),
     ];
-  }
-
-  /**
-   * Converts instantaneous stellium events into progressive events spanning each stellium's active period.
-   */
-  detectProgressive(events: DetectedCalendarEvent[]): DetectedCalendarEvent[] {
-    const stelliumEvents = events.filter((event) =>
-      event.tags.includes("Stellium"),
-    );
-
-    const groupedEvents = _.groupBy(stelliumEvents, (event) =>
-      this.stelliumGroupKey(event),
-    );
-
-    const progressiveEvents: DetectedCalendarEvent[] = [];
-    for (const [groupKey, group] of Object.entries(groupedEvents)) {
-      const pairs = this.progressiveUtilitiesService.pairCompoundBoundaries(
-        group,
-        `Stellium ${groupKey}`,
-      );
-      for (const [forming, dissolving] of pairs) {
-        progressiveEvents.push(
-          this.buildProgressiveStelliumEvent(forming, dissolving),
-        );
-      }
-    }
-
-    return progressiveEvents;
   }
 }

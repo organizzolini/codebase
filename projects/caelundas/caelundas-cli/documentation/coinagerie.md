@@ -198,7 +198,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pluto**: Dwarf planet in the caelundas body list, tracked for aspects, ingresses, and stellium detection.
 - **polarity**: Positive or negative classification of each element, with fire and air signs positive and earth and water negative.
 - **pole**: The north pole of the Milky Way's plane, a deep-sky point in Coma Berenices.
-- **polygram**: Star pattern whose aspects draw a many-pointed figure, a pentagram or a hexagram, detected by the polygram-aspects module.
 - **portion**: The part of a sign a stay covers, the Sign Portion field: Whole, a decan, or the first or second half.
 - **precess**: Carry a deep-sky point's J2000 position forward to the ecliptic of date.
 - **precession**: The slow drift of the equinoxes, which carries a deep-sky point's J2000 position to the ecliptic of date.

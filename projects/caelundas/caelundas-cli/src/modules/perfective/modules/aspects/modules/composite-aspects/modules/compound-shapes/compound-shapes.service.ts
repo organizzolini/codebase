@@ -55,7 +55,7 @@ export class CompoundShapesService {
     adjacency: Adjacency;
     assigned: readonly Body[];
     position: number;
-    shape: CompoundShape<string>;
+    shape: CompoundShape;
   }): Body[] {
     const { adjacency, assigned, position, shape } = args;
     const anchor = shape.edges.find(
@@ -76,7 +76,7 @@ export class CompoundShapesService {
   /** Whether every edge among the placed positions is in the adjacency. */
   private holdsUpTo(
     adjacency: Adjacency,
-    shape: CompoundShape<string>,
+    shape: CompoundShape,
     assigned: readonly Body[],
   ): boolean {
     return shape.edges.every(([from, to, aspect]) => {
@@ -92,7 +92,7 @@ export class CompoundShapesService {
 
   /** One key per body set and focal body, so a symmetric shape is found once. */
   private placementKey(
-    shape: CompoundShape<string>,
+    shape: CompoundShape,
     assigned: readonly Body[],
   ): string {
     const focal = assigned.filter((_body, index) => index === shape.focal);
@@ -100,10 +100,7 @@ export class CompoundShapesService {
   }
 
   /** Every placement of `shape` in a prebuilt adjacency, once per body set. */
-  private placementsOf(
-    shape: CompoundShape<string>,
-    adjacency: Adjacency,
-  ): Body[][] {
+  private placementsOf(shape: CompoundShape, adjacency: Adjacency): Body[][] {
     const found = new Map<string, Body[]>();
     this.placeNextPosition({ adjacency, assigned: [], found, shape });
     return [...found.values()];
@@ -114,7 +111,7 @@ export class CompoundShapesService {
     adjacency: Adjacency;
     assigned: Body[];
     found: Map<string, Body[]>;
-    shape: CompoundShape<string>;
+    shape: CompoundShape;
   }): void {
     const { adjacency, assigned, found, shape } = args;
     const position = assigned.length;
@@ -147,12 +144,12 @@ export class CompoundShapesService {
    * The shapes that formed or dissolved at `minute`, from the edges of the
    * minute before and the minute itself.
    */
-  detect<Name extends string>(args: {
+  detect<Shape extends CompoundShape>(args: {
     currentAspectBodies: AspectBodies[];
     minute: Moment;
     previousAspectBodies: AspectBodies[];
-    shapes: readonly CompoundShape<Name>[];
-  }): ShapeBoundary<Name>[] {
+    shapes: readonly Shape[];
+  }): ShapeBoundary<Shape>[] {
     const { currentAspectBodies, minute, previousAspectBodies, shapes } = args;
     const unionEdges = this.aspectGraphService.unionAspectBodies(
       currentAspectBodies,
@@ -185,8 +182,8 @@ export class CompoundShapesService {
           {
             bodies: this.aspectGraphService.canonicalBodyOrder(placement),
             ...(focalBody === undefined ? {} : { focalBody }),
-            name: shape.name,
             phase: result.phase,
+            shape,
             timestamp: result.eventMinute,
           },
         ];
