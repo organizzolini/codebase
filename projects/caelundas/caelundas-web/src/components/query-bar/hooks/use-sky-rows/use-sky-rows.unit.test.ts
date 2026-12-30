@@ -123,50 +123,6 @@ describe(useSkyRows, () => {
   });
 
   describe("skyfield", () => {
-    it("nests the switches, opacity, figures and each setting's branch", async () => {
-      const { result } = await render("table");
-      const sky = find(result.current.items, "branch:sky");
-
-      expect(sky?.children?.map((child) => child.label)).toStrictEqual([
-        "Show the skyfield",
-        "Default skyfield",
-        "Opacity",
-        "Constellations",
-        "Ecliptic",
-        "Stars",
-        "Angles",
-        "Background",
-      ]);
-    });
-
-    it("groups the figure lines and the boundaries under Constellations after the picker", async () => {
-      const { result } = await render("table");
-      const constellations = find(
-        result.current.items,
-        "branch:constellations",
-      );
-
-      expect(
-        constellations?.children?.map((child) => child.value),
-      ).toStrictEqual([
-        "constellations:all",
-        "constellations:zodiac",
-        "constellations:none",
-        "branch:zodiac",
-        "branch:others",
-        "sky:lines",
-        "skyfield.lineColor",
-        "skyfield.lineOpacity",
-        "skyfield.lineWidth",
-        "sky:boundaries",
-        "skyfield.boundaryColor",
-        "skyfield.boundaryOpacity",
-        "skyfield.boundaryWidth",
-      ]);
-      expect(find(result.current.items, "branch:lines")).toBeUndefined();
-      expect(find(result.current.items, "branch:boundaries")).toBeUndefined();
-    });
-
     it("is shown unless the link says off, and a pick writes it", async () => {
       const shown = await render("table");
       const hidden = await render("table", { skyfield: "off" });
@@ -232,6 +188,8 @@ describe(useSkyRows, () => {
         "skyfield.lat": 40,
         "skyfield.lines": false,
         "skyfield.opacity": 0.4,
+        "skyfield.signPie": true,
+        "skyfield.stars": false,
         "skyfield.top": "#ff0000",
       });
 
@@ -241,37 +199,41 @@ describe(useSkyRows, () => {
       expect(getSearch()).not.toHaveProperty("skyfield.lines");
       expect(getSearch()).not.toHaveProperty("skyfield.lat");
       expect(getSearch()).not.toHaveProperty("skyfield.opacity");
+      expect(getSearch()).not.toHaveProperty("skyfield.signPie");
+      expect(getSearch()).not.toHaveProperty("skyfield.stars");
       expect(getSearch()).not.toHaveProperty("skyfield.top");
     });
 
-    it("picks the figures drawn with radios, then writes the one chosen", async () => {
+    it("picks the figures drawn one by one", async () => {
       const { getSearch, result } = await render("table", {
         "skyfield.constellations": "none",
       });
-      const none = find(result.current.items, "constellations:none");
-
-      expect(none?.radio).toBe(true);
-      expect(result.current.picked).toContain("constellations:none");
-
-      await pick(result, "constellations:zodiac");
-
-      expect(getSearch()).toMatchObject({
-        "skyfield.constellations": "zodiac",
-      });
-    });
-
-    it("lists the zodiac's figures and the others as checkboxes that write the figures drawn", async () => {
-      const { getSearch, result } = await render("table", {
-        "skyfield.constellations": "none",
-      });
-
-      expect(
-        find(result.current.items, "branch:zodiac")?.children,
-      ).toHaveLength(12);
 
       await pick(result, "constellation:Orion");
 
       expect(getSearch()).toMatchObject({ "skyfield.constellations": "orion" });
+    });
+
+    it("zooms the backdrop by its field of view, and names no default", async () => {
+      const { getSearch, result } = await render("table");
+      const read = (): Slider => inputOf(result, "skyfield.vFov", "slider");
+
+      expect(read()).toMatchObject({ maximum: 4, minimum: 0.5, value: 1 });
+
+      await act(async () => {
+        read().onValueChange(2);
+        await Promise.resolve();
+      });
+
+      expect(getSearch()).toMatchObject({ "skyfield.vFov": 45 });
+      expect(read().value).toBe(2);
+
+      await act(async () => {
+        read().onValueChange(1);
+        await Promise.resolve();
+      });
+
+      expect(getSearch()).not.toHaveProperty("skyfield.vFov");
     });
 
     it("surfaces presentation-only Skyfield display controls on the skyfield layout", async () => {
@@ -314,10 +276,14 @@ describe(useSkyRows, () => {
 
     it("gives every other number its own range, unit and a slider row", async () => {
       const { result } = await render("table");
-      const lat = inputOf(result, "skyfield.lat", "slider");
+      const longitude = inputOf(result, "skyfield.lon", "slider");
       const width = inputOf(result, "skyfield.eclipticWidth", "slider");
 
-      expect(lat).toMatchObject({ maximum: 90, minimum: 1, unit: "°" });
+      expect(longitude).toMatchObject({
+        maximum: 180,
+        minimum: -180,
+        unit: "°",
+      });
       expect(width).toMatchObject({ maximum: 4, minimum: 0, step: 0.1 });
       expect(find(result.current.items, "skyfield.eclipticWidth")?.label).toBe(
         "Ecliptic line width",

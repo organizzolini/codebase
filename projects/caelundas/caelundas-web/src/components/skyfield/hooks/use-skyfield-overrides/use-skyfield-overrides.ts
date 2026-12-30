@@ -68,11 +68,6 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
       DEFAULT_OPTIONS.faintestMagnitude,
     ),
     ...readStrokes(search),
-    latitudeDegrees: readNumber(
-      search["skyfield.lat"],
-      z.number().min(-90).max(90),
-      DEFAULT_OBSERVER.latitudeDegrees,
-    ),
     lines: z
       .boolean()
       .catch(DEFAULT_OPTIONS.lines)

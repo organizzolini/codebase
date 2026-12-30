@@ -157,22 +157,18 @@ function driftBackdrop(
     return true;
   }
 
+  const siderealDegrees =
+    motion.currentSidereal ?? sky.sky.localSiderealDegrees;
   const { center, pole } = computeBackdropView(
-    { ...options, siderealDegrees: 0 },
+    { ...options, siderealDegrees },
     viewport,
   );
-  // The speed is at the window's middle, which a pole below it has no turn for.
-  const distance = center.y - pole.y;
-
-  if (distance <= 0) {
-    return true;
-  }
-
+  // The speed is at the window's middle.
   const degrees =
-    ((options.pixelsPerSecond / distance) * seconds) / RADIANS_PER_DEGREE;
+    ((options.pixelsPerSecond / (center.y - pole.y)) * seconds) /
+    RADIANS_PER_DEGREE;
 
-  motion.currentSidereal =
-    ((motion.currentSidereal ?? sky.sky.localSiderealDegrees) + degrees) % 360;
+  motion.currentSidereal = (siderealDegrees + degrees) % 360;
 
   return false;
 }

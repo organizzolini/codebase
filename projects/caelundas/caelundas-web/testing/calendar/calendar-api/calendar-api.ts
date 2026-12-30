@@ -632,7 +632,7 @@ function createAttributes(
 
 /** A bare sky. */
 function drawBareSky(): SkyfieldQuery["skyfield"] {
-  return { sky: createBareSky(0) };
+  return { bodies: [], sky: createBareSky(0) };
 }
 
 /**

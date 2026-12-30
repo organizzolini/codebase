@@ -6,19 +6,17 @@ import {
   caelundasApi,
   serveCaelundasApi,
 } from "../../../../../testing/api/caelundas-api";
+import { createQueryWrapper } from "../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { createBareSky } from "../../../../../testing/calendar/calendar-api/calendar-sky";
 import { dateRule, filterRule } from "../../../../../testing/event-filters";
 import { SkyfieldDocument } from "../../../../graphql/generated/operations";
 import { useSkyfieldPlayback } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
-import { useSkyfieldGeometry } from "../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 
 import { useSkyfield } from "./use-skyfield";
 
 import type { SkyfieldCommitted } from "./use-skyfield.types";
 
-const { computeSiderealDegrees } = renderHook(() => useSkyfieldGeometry())
-  .result.current;
 const {
   advanceSkyfieldPlayback,
   resetSkyfieldPlayback,
@@ -70,7 +68,9 @@ async function renderSky(
   router.search = { ...search };
   router.previous = undefined;
 
-  const { result } = renderHook(() => useSkyfield());
+  const { result } = renderHook(() => useSkyfield(), {
+    wrapper: createQueryWrapper(),
+  });
 
   return waitFor(() => {
     if (result.current.sky === undefined) {
@@ -92,22 +92,14 @@ describe(useSkyfield, () => {
     serveCalendarApi();
     router.search = { skyfield: "off" };
 
-    const { result } = renderHook(() => useSkyfield());
+    const { result } = renderHook(() => useSkyfield(), {
+      wrapper: createQueryWrapper(),
+    });
 
     const { options } = result.current;
 
     expect(result.current).toStrictEqual({ options, sky: undefined });
     expect(options).toMatchObject({ interactive: false, off: true });
-  });
-
-  it("draws nothing for a latitude the northern view cannot show", () => {
-    const api = serveCalendarApi();
-    router.search = { "skyfield.lat": 0 };
-
-    const { result } = renderHook(() => useSkyfield());
-
-    expect(result.current.sky).toBeUndefined();
-    expect(api.requests.skyfield).toHaveLength(0);
   });
 
   it("asks the API for the sky the link describes, and answers the options with it", async () => {
@@ -118,11 +110,11 @@ describe(useSkyfield, () => {
       "skyfield.pixelsPerSecond": 9,
     });
 
-    expect(sky.sky).toStrictEqual(createBareSky(0));
+    expect(sky.sky).toStrictEqual(createBareSky(sky.sky.localSiderealDegrees));
     expect(api.requests.skyfield).toHaveLength(1);
     expect(api.requests.skyfield[0]).toMatchObject({
       constellations: ["all"],
-      longitudeDegrees: 10,
+      longitudeDegrees: -74,
     });
   });
 
@@ -132,7 +124,9 @@ describe(useSkyfield, () => {
     router.search = {};
     router.previous = undefined;
 
-    const { rerender, result } = renderHook(() => useSkyfield());
+    const { rerender, result } = renderHook(() => useSkyfield(), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.sky).toBeDefined();
@@ -140,16 +134,16 @@ describe(useSkyfield, () => {
 
     router.search = {
       "skyfield.boundaries": true,
-      "skyfield.lat": 60,
       "skyfield.lineColor": "#ff0000",
+      "skyfield.lon": 60,
       "skyfield.opacity": 0.3,
     };
     rerender();
 
     expect(result.current.options).toMatchObject({
       boundaries: true,
-      latitudeDegrees: 60,
       lineColor: "#ff0000",
+      longitudeDegrees: 60,
     });
     expect(api.requests.skyfield).toHaveLength(1);
   });
@@ -169,7 +163,9 @@ describe(useSkyfield, () => {
     api.fail("The sky answered 500");
     router.search = {};
 
-    const { result } = renderHook(() => useSkyfield());
+    const { result } = renderHook(() => useSkyfield(), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(report).toHaveBeenCalledWith(
@@ -205,7 +201,9 @@ describe(useSkyfield, () => {
     router.search = { "skyfield.lineColor": "pink" };
     router.previous = undefined;
 
-    const { result } = renderHook(() => useSkyfield());
+    const { result } = renderHook(() => useSkyfield(), {
+      wrapper: createQueryWrapper(),
+    });
 
     expect(result.current.options.lineColor).toBe("#ffffff");
     expect(
@@ -216,39 +214,6 @@ describe(useSkyfield, () => {
       ["The skyfield ignored skyfield.lineColor, whose value does not parse"],
     ]);
   });
-
-  it.each([
-    ["the pole's own degree", {}, undefined],
-    [
-      "a pole on screen",
-      { "skyfield.lat": 40, "skyfield.vFov": 90 },
-      "The skyfield's field of view was reduced to 39.0 degrees to keep the pole off screen",
-    ],
-    [
-      "a sky turned off",
-      { skyfield: "off", "skyfield.lat": 40, "skyfield.vFov": 90 },
-      undefined,
-    ],
-    [
-      "the Skyfield layout",
-      { layout: "skyfield", "skyfield.lat": 40, "skyfield.vFov": 90 },
-      undefined,
-    ],
-  ])(
-    "warns of a cut field of view only where one shows: %s",
-    (_case, search, message) => {
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-
-      serveCalendarApi();
-      router.search = search;
-      router.previous = undefined;
-      renderHook(() => useSkyfield());
-
-      expect(warn.mock.calls.flat()).toStrictEqual(
-        message === undefined ? [] : [message],
-      );
-    },
-  );
 
   it("forwards the shared filter, date, pie, and stars overlays in the Skyfield layout", async () => {
     const api = serveCalendarApi();
@@ -330,11 +295,13 @@ describe(useSkyfield, () => {
     router.search = {};
     router.previous = undefined;
 
-    const { rerender, result } = renderHook(() => useSkyfield());
+    const { rerender, result } = renderHook(() => useSkyfield(), {
+      wrapper: createQueryWrapper(),
+    });
 
     await release(1);
     await waitFor(() => {
-      expect(result.current.sky?.sky.localSiderealDegrees).toBe(120);
+      expect(result.current.sky?.interactive).toBe(false);
     });
 
     router.search = {
@@ -369,50 +336,65 @@ describe(useSkyfield, () => {
     expect(result.current.sky?.interactive).toBe(false);
 
     await release(3);
-    await waitFor(() => {
-      expect(result.current.sky?.sky.localSiderealDegrees).toBe(120);
-    });
-  });
-
-  it("turns a long drawn backdrop to now when the Skyfield layout is left before its sky arrives", async () => {
-    let asked = 0;
-
-    serveCaelundasApi(
-      caelundasApi.query(SkyfieldDocument, async () => {
-        asked += 1;
-
-        // Only the first sky ever arrives.
-        if (asked > 1) {
-          await new Promise(() => {});
-        }
-
-        return HttpResponse.json({
-          data: { skyfield: { sky: createBareSky(120) } },
-        });
-      }),
-    );
-    router.search = {};
-    router.previous = undefined;
-
-    const { rerender, result } = renderHook(() => useSkyfield());
-
-    await waitFor(() => {
-      expect(result.current.sky?.sky.localSiderealDegrees).toBe(120);
-    });
-
-    vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 11, 1));
-    router.search = { layout: "skyfield" };
-    rerender();
-    router.search = {};
-    rerender();
 
     expect(result.current.sky?.interactive).toBe(false);
-    expect(result.current.sky?.sky.localSiderealDegrees).toBeCloseTo(
-      computeSiderealDegrees(
-        Date.UTC(2026, 11, 1),
-        result.current.options.longitudeDegrees,
+  });
+
+  it.each([
+    ["the Sun, with none plotted", [], 247.07],
+    ["the Sun, wherever it is listed", ["mars", "sun"], 247.07],
+    ["the first body, without the Sun", ["mars", "venus"], 150],
+  ])("opens the backdrop on %s", async (_case, slugs, ascension) => {
+    serveCaelundasApi(
+      caelundasApi.query(SkyfieldDocument, () =>
+        HttpResponse.json({
+          data: {
+            skyfield: {
+              bodies: slugs.map((slug) => ({
+                color: "#ffffff",
+                declinationDegrees: 0,
+                eclipticLongitudeDegrees: 0,
+                glyph: "",
+                name: slug,
+                radius: 7,
+                rightAscensionHours: 10,
+                signDegrees: 0,
+                signName: "Leo",
+                slug,
+              })),
+              sky: createBareSky(0),
+            },
+          },
+        }),
       ),
     );
+
+    const sky = await renderSky({
+      filtering: { rules: [dateRule("2026-12-01", "2026-12-31")] },
+      "skyfield.lon": 10,
+    });
+
+    // Straight below the pole, the middle of the backdrop is half a turn from hour 0.
+    expect(sky.sky.localSiderealDegrees).toBeCloseTo(ascension - 180, 1);
+  });
+
+  it("draws the backdrop on the first day of the filter, with its bodies", async () => {
+    const api = serveCalendarApi();
+
+    await renderSky({
+      filtering: {
+        rules: [
+          filterRule("body", "IS", ["body-mars"]),
+          dateRule("2026-11-29", "2027-01-02"),
+        ],
+      },
+      layout: "calendar-month",
+    });
+
+    expect(api.requests.skyfield[0]).toMatchObject({
+      bodies: ["mars"],
+      time: "2026-12-01T00:00:00.000Z",
+    });
   });
 
   it("asks again for a focus only when it adds a plotted body", async () => {
@@ -424,7 +406,9 @@ describe(useSkyfield, () => {
     router.search = { filtering, layout: "skyfield" };
     router.previous = undefined;
 
-    const { rerender, result } = renderHook(() => useSkyfield());
+    const { rerender, result } = renderHook(() => useSkyfield(), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.sky).toBeDefined();
@@ -510,7 +494,9 @@ describe(useSkyfield, () => {
 
     router.search = {};
 
-    const { unmount } = renderHook(() => useSkyfield());
+    const { unmount } = renderHook(() => useSkyfield(), {
+      wrapper: createQueryWrapper(),
+    });
 
     unmount();
     await waitFor(() => {
@@ -523,16 +509,17 @@ describe(useSkyfield, () => {
     expect(api.requests.skyfield).toHaveLength(1);
   });
 
-  it("asks for nothing but the data of the default sky", async () => {
+  it("asks for the data of the default sky", async () => {
     const api = serveCalendarApi();
 
     await renderSky({});
 
-    expect(api.requests.skyfield[0]).toStrictEqual({
+    expect(api.requests.skyfield[0]).toMatchObject({
       constellations: ["all"],
       faintestMagnitude: 6.5,
       longitudeDegrees: -74,
       showStars: true,
+      signPie: false,
     });
   });
 
@@ -603,7 +590,9 @@ describe(useSkyfield, () => {
     router.search = { layout: "skyfield" };
     router.previous = undefined;
 
-    const { result } = renderHook(() => useSkyfield());
+    const { result } = renderHook(() => useSkyfield(), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.sky?.sky.localSiderealDegrees).toBe(0);

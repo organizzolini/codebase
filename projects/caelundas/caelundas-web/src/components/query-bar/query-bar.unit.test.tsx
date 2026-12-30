@@ -498,7 +498,7 @@ describe(QueryBar, () => {
           .getAttribute("step"),
       ).toBe("0.05");
 
-      fireEvent.click(row(/^Background/u));
+      fireEvent.click(row(/^Sky colors/u));
 
       expect(
         within(

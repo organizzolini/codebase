@@ -346,7 +346,7 @@ export type SkyfieldQueryVariables = Exact<{
 
 export type SkyfieldQuery = {
   skyfield: {
-    bodies?: Array<{
+    bodies: Array<{
       color: string;
       declinationDegrees: number;
       eclipticLongitudeDegrees: number;
@@ -1689,22 +1689,6 @@ export const SkyfieldDocument = {
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "bodies" },
-                  directives: [
-                    {
-                      kind: "Directive",
-                      name: { kind: "Name", value: "include" },
-                      arguments: [
-                        {
-                          kind: "Argument",
-                          name: { kind: "Name", value: "if" },
-                          value: {
-                            kind: "Variable",
-                            name: { kind: "Name", value: "includeDetails" },
-                          },
-                        },
-                      ],
-                    },
-                  ],
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [

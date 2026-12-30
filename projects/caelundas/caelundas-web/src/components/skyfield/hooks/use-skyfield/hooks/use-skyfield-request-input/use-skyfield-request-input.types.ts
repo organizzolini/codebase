@@ -39,6 +39,6 @@ export interface UseSkyfieldRequestInputResult {
    */
   resolveSkyfieldTimeMs: (
     skyDate: string | undefined,
-    playbackTimeMs: number | undefined,
+    playbackTimeMs?: number,
   ) => number;
 }

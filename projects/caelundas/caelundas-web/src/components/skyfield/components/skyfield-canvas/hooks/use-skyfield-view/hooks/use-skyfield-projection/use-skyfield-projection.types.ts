@@ -20,12 +20,10 @@ export interface UseSkyfieldProjectionResult {
     to: SkyfieldFrame,
   ) => SkyfieldFrame;
   /**
-   * The backdrop's view, pole above.
+   * The backdrop's view, along the ecliptic.
    */
   computeBackdropView: (
     settings: Readonly<{
-      bottomAltitudeDegrees: number;
-      latitudeDegrees: number;
       siderealDegrees: number;
       verticalFieldOfViewDegrees: number;
     }>,
