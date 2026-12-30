@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { MoreThanOrEqual } from "typeorm";
 
 import {
@@ -37,7 +37,9 @@ import type { EntityManager } from "typeorm";
 export class IngestionService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly fileImport: FileImportService) {}
+  constructor(
+    @Inject(FileImportService) private readonly fileImport: FileImportService,
+  ) {}
 
   // 🔐 Private Fields
 

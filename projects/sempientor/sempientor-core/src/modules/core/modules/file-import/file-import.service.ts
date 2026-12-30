@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
 import { GraphRunsService } from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
@@ -14,8 +14,8 @@ export class FileImportService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly dataSource: DataSource,
-    private readonly graphRuns: GraphRunsService,
+    @Inject(DataSource) private readonly dataSource: DataSource,
+    @Inject(GraphRunsService) private readonly graphRuns: GraphRunsService,
   ) {}
 
   // 🔐 Private Fields

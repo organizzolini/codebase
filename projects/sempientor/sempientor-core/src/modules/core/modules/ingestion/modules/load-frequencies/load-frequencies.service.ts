@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
 import { FileImportService } from "../../../file-import/file-import.service";
 
@@ -24,7 +24,9 @@ import type { EntityManager } from "typeorm";
 export class LoadFrequenciesService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly fileImport: FileImportService) {}
+  constructor(
+    @Inject(FileImportService) private readonly fileImport: FileImportService,
+  ) {}
 
   // 🔐 Private Fields
 
