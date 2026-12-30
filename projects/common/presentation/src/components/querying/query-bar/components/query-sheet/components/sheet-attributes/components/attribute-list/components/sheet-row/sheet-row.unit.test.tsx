@@ -53,7 +53,7 @@ describe(SheetRow, () => {
     expect(onTick).toHaveBeenCalledTimes(1);
     expect(onOpen).toHaveBeenCalledTimes(1);
     expect(box.getAttribute("aria-checked")).toBe("mixed");
-    expect(name.textContent).toContain("Its outlinePlace 21 picked");
+    expect(name.textContent).toContain("Its outlinePlace 2");
     expect([box.className, name.className].join(" ")).toContain("min-h-11");
     expect(screen.getByTestId("sheet-row").className).toContain("sheet-row");
   });
@@ -72,6 +72,41 @@ describe(SheetRow, () => {
 
     expect(onTick).toHaveBeenCalledTimes(1);
     expect(pick.textContent).toContain("Place 2");
+  });
+
+  it("draws what is picked right before its arrow, past any link, and says it", () => {
+    render(
+      <SheetRow
+        kind="open"
+        onOpen={onOpen}
+        onTick={onTick}
+        row={{
+          ...ROW,
+          attribute: { ...ROW.attribute, link: "https://example.com/shape" },
+        }}
+      />,
+    );
+    const count = screen.getByTestId("picked-count");
+    const name = screen.getByRole("button", { name: "shape, values" });
+
+    fireEvent.click(count);
+
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("sheet-row-arrow").firstElementChild).toBe(count);
+    expect(name.getAttribute("aria-describedby")).toContain(count.id);
+    expect(count.textContent).toBe("1 picked");
+  });
+
+  it("draws what is picked beneath a heading", () => {
+    render(
+      <SheetRow
+        kind="heading"
+        onTick={onTick}
+        row={ROW}
+      />,
+    );
+
+    expect(screen.getByTestId("picked-count").textContent).toBe("1 picked");
   });
 
   it("has no box where there is nothing to tick", () => {

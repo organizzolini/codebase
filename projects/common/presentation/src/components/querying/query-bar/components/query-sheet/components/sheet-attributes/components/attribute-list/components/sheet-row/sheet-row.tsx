@@ -58,17 +58,11 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
       />
     );
   const text = toText(row, baseId, kind === "heading");
-  const facts = (
-    <>
-      <RowFacts
-        id={`${baseId}-facts`}
-        row={row}
-      />
-      <PickedCount
-        beneath={row.beneath}
-        id={`${baseId}-picked`}
-      />
-    </>
+  const picked = (
+    <PickedCount
+      beneath={row.beneath}
+      id={`${baseId}-picked`}
+    />
   );
   const described = `${baseId}-note ${baseId}-blocked ${baseId}-facts ${baseId}-picked`;
 
@@ -105,7 +99,6 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
           </span>
           {icon}
           {text}
-          {facts}
         </button>
       ) : (
         <>
@@ -132,7 +125,7 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
             <div className="flex min-w-0 flex-1 items-center gap-2">
               {icon}
               {text}
-              {facts}
+              {picked}
             </div>
           ) : (
             <button
@@ -150,14 +143,13 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
             >
               {icon}
               {text}
-              {facts}
             </button>
           )}
         </>
       )}
       {toReferences(attribute).map((reference): ReactNode => toLink(reference))}
       {kind === "open"
-        ? toArrow(Chevron, isDisabled ? undefined : onOpen)
+        ? toArrow(Chevron, picked, isDisabled ? undefined : onOpen)
         : null}
     </div>
   );
@@ -165,21 +157,23 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
 
 // 🔏 Private Functions
 
-/** Past any link, so arrows keep one edge; the name's button is what a key or reader presses. */
+/** What is picked and its arrow, past any link; the name's button is what a key or reader presses. */
 function toArrow(
   Chevron: typeof ChevronDown,
+  picked: ReactNode,
   onOpen: (() => void) | undefined,
 ): ReactNode {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "flex w-8 shrink-0 items-center justify-center",
+        "flex min-w-8 shrink-0 items-center justify-end gap-2 px-2",
         onOpen && "cursor-pointer",
       )}
       data-testid="sheet-row-arrow"
       onClick={onOpen}
     >
+      {picked}
       <Chevron className="text-muted-foreground size-4" />
     </span>
   );
@@ -208,38 +202,46 @@ function toLink({
   );
 }
 
-/** A row's name, a root's being the heading, then its note and why it is blocked. */
+/** A row's name, a root's being the heading, its note, why it is blocked, then its facts. */
 function toText(
-  { attribute: { name, note }, blocked }: AttributeRowModel,
+  row: AttributeRowModel,
   baseId: string,
   isHeading: boolean,
 ): ReactNode {
+  const { attribute, blocked } = row;
+  const { name, note } = attribute;
   const Name = isHeading ? "h3" : "span";
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col text-left">
-      <Name
-        className="focus-visible:ring-ring rounded-sm break-words outline-none focus-visible:ring-2"
-        data-target={isHeading ? "" : undefined}
-        id={`${baseId}-name`}
-        tabIndex={isHeading ? -1 : undefined}
-      >
-        {name}
-      </Name>
-      <span
-        className="text-muted-foreground text-xs font-normal break-words"
-        id={`${baseId}-note`}
-      >
-        {note}
-      </span>
-      {blocked === undefined ? null : (
+    <>
+      <div className="flex min-w-0 flex-1 flex-col text-left">
+        <Name
+          className="focus-visible:ring-ring rounded-sm break-words outline-none focus-visible:ring-2"
+          data-target={isHeading ? "" : undefined}
+          id={`${baseId}-name`}
+          tabIndex={isHeading ? -1 : undefined}
+        >
+          {name}
+        </Name>
         <span
           className="text-muted-foreground text-xs font-normal break-words"
-          id={`${baseId}-blocked`}
+          id={`${baseId}-note`}
         >
-          {blocked}
+          {note}
         </span>
-      )}
-    </div>
+        {blocked === undefined ? null : (
+          <span
+            className="text-muted-foreground text-xs font-normal break-words"
+            id={`${baseId}-blocked`}
+          >
+            {blocked}
+          </span>
+        )}
+      </div>
+      <RowFacts
+        id={`${baseId}-facts`}
+        row={row}
+      />
+    </>
   );
 }
