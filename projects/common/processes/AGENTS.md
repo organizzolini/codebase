@@ -27,3 +27,5 @@ Run every child process through `ExecutionService`, so a test replaces one class
 `ProcessesModule` imports every module and exports them, so an importer gets each service.
 
 A published package cannot depend on this private one: it declares it a devDependency and lists it in its Vite `bundledPackages`, which takes the types from this project's `build`.
+
+After changing this package, run the unit tests of the projects that depend on it, not only its own: their fakes and bundles hold copies of its behavior. Then run `callidescope-examples:examples:write`, since the committed reports trace calls into it, and build each published dependent before its `codometer-measure`, which weighs the bundle.
