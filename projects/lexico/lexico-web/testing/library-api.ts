@@ -17,7 +17,6 @@ import { lexicoApi, toReads } from "./lexico-api";
 import type {
   ApiLibraryAttributes,
   LibraryText,
-  LibraryTextRow,
 } from "../src/components/library-page/library-page.types";
 import type {
   LibraryFacetQuery,
@@ -201,29 +200,6 @@ export interface LibraryApi {
   total: number | undefined;
   /** The property that no heading has a value of. */
   unknown: string | undefined;
-}
-
-/** A text row with a title and, optionally, children. */
-export function row(title: string, childCount = 0): LibraryTextRow {
-  return {
-    childCount,
-    matches: [],
-    text: {
-      collection: null,
-      edition: null,
-      editors: null,
-      findSpot: null,
-      id: title,
-      inscriptionType: null,
-      lineCount: null,
-      material: null,
-      province: null,
-      slug: title.toLowerCase().replaceAll(" ", "-"),
-      title,
-      type: "text",
-      wordCount: null,
-    },
-  };
 }
 
 /** Serves the library's reads. */

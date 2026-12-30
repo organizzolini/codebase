@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 
-import { ERA_LABELS } from "../../../../../library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.constants";
 import { useLibraryValues } from "../../../../../library-page/hooks/use-library-values/use-library-values";
+
+import { ERA_LABELS } from "./use-reader-header.constants";
 
 import type { ReaderText } from "../../../../reader.types";
 import type { ReaderFact } from "../../reader-header.types";
