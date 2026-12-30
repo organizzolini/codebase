@@ -83,7 +83,7 @@ import "@codebase/presentation/styles/globals.css";
 
 - **Button**: Primary action buttons with variants
 - **Button Group**: Grouped button controls
-- **Navigation Menu**: Multi-facet navigation menus
+- **Navigation Menu**: Multi-level navigation menus
 - **Breadcrumb**: Hierarchical path display
 - **Dropdown Menu**: Context menus with actions
 - **Command**: Cmd+K style command palette
@@ -492,7 +492,7 @@ The config holds the theme and plugins, not a list of files. Tailwind finds an a
 
 ## Accessibility
 
-All components follow WCAG 2.1 Facet AA standards:
+All components follow WCAG 2.1 Level AA standards:
 
 - ✅ Keyboard navigation (Tab, Enter, Space, Arrow keys)
 - ✅ Focus management (visible focus indicators)
