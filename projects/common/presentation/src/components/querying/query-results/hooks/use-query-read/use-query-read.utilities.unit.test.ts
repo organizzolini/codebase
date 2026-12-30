@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   serveReads,
-  toLevelOptions,
+  toFacetOptions,
   toRowsOptions,
 } from "../../query-results.fixtures";
 
@@ -12,23 +12,23 @@ import type { QueryResultsShared } from "../../query-results.types";
 
 const VALUE: QueryState = {
   display: [],
-  grouping: { levels: ["color"] },
+  grouping: { facets: ["color"] },
   layout: "list",
 };
 
-/** The settings of a level or page of rows, over fake reads. */
+/** The settings of a facet or page of rows, over fake reads. */
 function toRead(
   value: QueryState = VALUE,
   noun = "items",
-): Pick<QueryResultsShared<Item>, "noun" | "readLevel" | "readRows" | "value"> {
-  const { readLevel, readRows } = serveReads();
+): Pick<QueryResultsShared<Item>, "noun" | "readFacet" | "readRows" | "value"> {
+  const { readFacet, readRows } = serveReads();
 
-  return { noun, readLevel, readRows, value };
+  return { noun, readFacet, readRows, value };
 }
 
 describe("use-query-read utilities", () => {
   describe.each([
-    ["levels", toLevelOptions],
+    ["facets", toFacetOptions],
     ["rows", toRowsOptions],
   ] as const)("a key of %s", (kind, toOptions) => {
     const { queryKey } = toOptions(toRead(), []);
@@ -43,7 +43,7 @@ describe("use-query-read utilities", () => {
     it("is the same for what no request holds, in any order", () => {
       const other: QueryState = {
         display: ["large"],
-        grouping: { levels: ["color"] },
+        grouping: { facets: ["color"] },
         layout: "table",
         open: { "color/red": 2 },
       };
@@ -70,8 +70,8 @@ describe("use-query-read utilities", () => {
     };
     const plain = { ...VALUE, selecting: { attributes: [] } };
 
-    expect(toLevelOptions(toRead(value), []).queryKey).not.toStrictEqual(
-      toLevelOptions(toRead(plain), []).queryKey,
+    expect(toFacetOptions(toRead(value), []).queryKey).not.toStrictEqual(
+      toFacetOptions(toRead(plain), []).queryKey,
     );
     expect(toRowsOptions(toRead(value), []).queryKey).toStrictEqual(
       toRowsOptions(toRead(plain), []).queryKey,
@@ -83,10 +83,10 @@ describe("use-query-read utilities", () => {
     const { signal } = new AbortController();
     const settings = { ...reads, noun: "items", pageSizes: [10], value: VALUE };
 
-    await toLevelOptions(settings, []).queryFn({ signal });
+    await toFacetOptions(settings, []).queryFn({ signal });
     await toRowsOptions(settings, ["color/red"]).queryFn({ signal });
 
-    expect(reads.levelRequests[0]).toMatchObject({
+    expect(reads.facetRequests[0]).toMatchObject({
       path: [],
       query: { pagination: { page: 1, size: 10 } },
       signal,
@@ -101,17 +101,17 @@ describe("use-query-read utilities", () => {
   it("hands a reader the signal and nothing else of the client's", async () => {
     const { signal } = new AbortController();
     const context = { meta: undefined, queryKey: ["items"], signal };
-    const { readLevel, readRows } = serveReads();
+    const { readFacet, readRows } = serveReads();
     const settings = {
       ...toRead(),
-      readLevel: vi.fn(readLevel),
+      readFacet: vi.fn(readFacet),
       readRows: vi.fn(readRows),
     };
 
-    await toLevelOptions(settings, []).queryFn(context);
+    await toFacetOptions(settings, []).queryFn(context);
     await toRowsOptions(settings, []).queryFn(context);
 
-    expect(settings.readLevel.mock.calls[0]?.[2]).toStrictEqual({ signal });
+    expect(settings.readFacet.mock.calls[0]?.[2]).toStrictEqual({ signal });
     expect(settings.readRows.mock.calls[0]?.[2]).toStrictEqual({ signal });
   });
 });

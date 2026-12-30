@@ -1,5 +1,5 @@
 import type {
-  QuerySortLevel,
+  QuerySortFacet,
   QueryState,
 } from "../../../query-bar/query-bar.types";
 
@@ -23,7 +23,7 @@ export type StatedColumnsParts<TSize extends number> = Pick<
 export interface StatedQueryDefaults<TSize extends number> {
   grouping: readonly string[];
   pageSize: TSize;
-  sorting: readonly QuerySortLevel[];
+  sorting: readonly QuerySortFacet[];
 }
 
 /** What a changed result turns on, and its page. */

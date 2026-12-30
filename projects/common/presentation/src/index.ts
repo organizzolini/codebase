@@ -5,8 +5,8 @@ export type {
   ValuePanelBinding,
 } from "./components/querying/query-bar/components/attribute-menu/attribute-menu.types";
 export {
+  expandFacets,
   expandGrouping,
-  expandLevels,
   expandSorting,
 } from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities";
 export * from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
@@ -84,7 +84,7 @@ export type {
 } from "./components/querying/query-menu-tree/query-menu-tree.types";
 export * from "./components/querying/query-pager/query-pager";
 export { COUNT_FORMAT } from "./components/querying/query-pager/query-pager.constants";
-export * from "./components/querying/query-results/components/heading-level/components/heading-item/heading-item";
+export * from "./components/querying/query-results/components/heading-facet/components/heading-item/heading-item";
 export * from "./components/querying/query-results/components/open-notice-region/open-notice-region";
 export * from "./components/querying/query-results/components/query-failure/query-failure";
 export * from "./components/querying/query-results/hooks/use-result-format/use-result-format";

@@ -6,7 +6,7 @@ import {
   toQueryInput,
 } from "../query-bar/query-bar.utilities";
 
-import { HeadingLevel } from "./components/heading-level/heading-level";
+import { HeadingFacet } from "./components/heading-facet/heading-facet";
 import { ResultsTable } from "./components/results-table/results-table";
 import { ResultsView } from "./components/results-view/results-view";
 import { toRequest } from "./query-results.utilities";
@@ -40,10 +40,10 @@ export function QueryResults<TRow>(
   const { catalog, className, onTotal, ...shared } = properties;
 
   // 🪝 Hooks
-  // The levels and pages of rows being read, which this counts.
+  // The facets and pages of rows being read, which this counts.
   const reads = useIsFetching({
     predicate: ({ queryKey: [noun, kind] }) =>
-      noun === shared.noun && (kind === "levels" || kind === "rows"),
+      noun === shared.noun && (kind === "facets" || kind === "rows"),
   });
 
   // 🏗 Setup
@@ -58,7 +58,7 @@ export function QueryResults<TRow>(
     request: toRequest(toQueryInput(shared.value)),
   };
   const content = isGrouped ? (
-    <HeadingLevel
+    <HeadingFacet
       onTotal={onTotal}
       path={[]}
       settings={settings}

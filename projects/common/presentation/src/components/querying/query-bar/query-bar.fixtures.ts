@@ -102,11 +102,11 @@ export const FULL_QUERY: QueryState = {
   filtering: {
     rules: [{ field: "parity", operator: "IS", values: ["even"] }],
   },
-  grouping: { levels: ["parity"] },
+  grouping: { facets: ["parity"] },
   layout: "table",
   pagination: { page: 3, size: 25 },
   selecting: { attributes: ["digits", "prime"] },
-  sorting: { levels: [{ field: "digits", order: "ASCENDING" }] },
+  sorting: { facets: [{ field: "digits", order: "ASCENDING" }] },
   viewing: { view: "overview" },
 };
 

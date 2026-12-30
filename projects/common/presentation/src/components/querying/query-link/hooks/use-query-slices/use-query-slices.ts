@@ -129,7 +129,7 @@ function listFilterSlugs(value: QueryState): {
   picked: string[];
   ranged: string[];
 } {
-  const grouped = value.grouping?.levels ?? [];
+  const grouped = value.grouping?.facets ?? [];
   const picked: string[] = [];
   const ranged: string[] = [];
 
@@ -160,7 +160,7 @@ function listNamedSlugs(
   // Relevance is the strips' own sort, which no catalog need list.
   if (canScore(catalog.attributes)) offered.sort.push(RELEVANCE_OPTION);
 
-  for (const { field } of value.sorting?.levels ?? []) sorted.push(field);
+  for (const { field } of value.sorting?.facets ?? []) sorted.push(field);
 
   return [
     { kind: "field", known: offered.select, slugs: selected.attributes },
@@ -176,7 +176,7 @@ function listNamedSlugs(
   ];
 }
 
-/** A changed query less the defaults drawn with it; a view's removed sort becomes no levels. */
+/** A changed query less the defaults drawn with it; a view's removed sort becomes no facets. */
 function toChosen(
   next: QueryState,
   previous: QueryState,
@@ -199,7 +199,7 @@ function toChosen(
   };
 }
 
-/** The grouping the reader chose; no levels says they removed the default, and lasts as long as the view. */
+/** The grouping the reader chose; no facets says they removed the default, and lasts as long as the view. */
 function toChosenGrouping(
   { grouping, viewing }: QueryState,
   previous: QueryState,
@@ -209,11 +209,11 @@ function toChosenGrouping(
 
   // Absent would bring the default back, unless another view asks for it.
   return grouping === undefined && viewing?.view === previous.viewing?.view
-    ? { levels: [] }
+    ? { facets: [] }
     : grouping;
 }
 
-/** The sort the reader chose; no levels says they removed the view's, and lasts as long as the view. */
+/** The sort the reader chose; no facets says they removed the view's, and lasts as long as the view. */
 function toChosenSorting(
   next: QueryState,
   previous: QueryState,
@@ -221,18 +221,18 @@ function toChosenSorting(
 ): QueryState["sorting"] {
   const { sorting, viewing } = next;
 
-  if (sorting !== undefined && sorting.levels.length > 0) {
+  if (sorting !== undefined && sorting.facets.length > 0) {
     return sorting === viewSorting ? undefined : sorting;
   }
 
   // Relevance stands in for the view's sort, which returns once it is gone.
-  const [first, ...others] = previous.sorting?.levels ?? [];
+  const [first, ...others] = previous.sorting?.facets ?? [];
   const wasRanked = first?.field === RELEVANCE_SORT && others.length === 0;
 
   if (sorting === undefined && wasRanked) return undefined;
 
   return viewSorting && viewing?.view === previous.viewing?.view
-    ? { levels: [] }
+    ? { facets: [] }
     : undefined;
 }
 

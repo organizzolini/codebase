@@ -1,6 +1,6 @@
 import type {
   QueryCatalog,
-  QuerySortLevel,
+  QuerySortFacet,
   QueryState,
 } from "../../query-bar.types";
 import type { AttributeStrip } from "../attribute-menu/attribute-menu.types";
@@ -12,7 +12,7 @@ import type { ReactElement } from "react";
 
 // 🏷️ Types
 
-/** What closes and opens a level's headings. */
+/** What closes and opens a facet's headings. */
 export interface CollapseHandlers {
   canCollapse?: ((level: number) => boolean) | undefined;
   canExpand?: ((level: number) => boolean) | undefined;
@@ -52,13 +52,13 @@ export interface QueryDrawing {
   /** What it was drawn from. */
   catalog: QueryCatalog;
   /** The sorts chosen beside the standing default. */
-  chosen: readonly QuerySortLevel[];
-  /** The default levels, while they stand for a grouping of none. */
+  chosen: readonly QuerySortFacet[];
+  /** The default facets, while they stand for a grouping of none. */
   grouped: readonly string[] | undefined;
   /** Whether something is scored, so relevance sorts. */
   isScored: boolean;
   /** The query, with the standing defaults written in. */
   query: QueryState;
   /** The default sort while it orders the results. */
-  standing: QuerySortLevel | undefined;
+  standing: QuerySortFacet | undefined;
 }

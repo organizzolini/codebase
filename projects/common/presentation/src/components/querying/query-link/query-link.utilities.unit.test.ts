@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { hasScoredRule } from "../query-bar/query-bar.utilities";
 
-import { fitOpen, readQuery, toLevelPage } from "./query-link.utilities";
+import { fitOpen, readQuery, toFacetPage } from "./query-link.utilities";
 
 import type { QueryFilterRule, QueryState } from "../query-bar/query-bar.types";
 import type { QueryReadOptions } from "./query-link.types";
@@ -27,14 +27,14 @@ function writeQuery(query: Partial<QueryState>): Record<string, unknown> {
 }
 
 describe("query-link utilities", () => {
-  describe(toLevelPage, () => {
+  describe(toFacetPage, () => {
     const paged: QueryState = {
       ...NOTHING_OPEN,
       pagination: { page: 4, size: 25 },
     };
 
     it("takes the query's page at the top", () => {
-      expect(toLevelPage(paged, [], 50)).toStrictEqual({
+      expect(toFacetPage(paged, [], 50)).toStrictEqual({
         page: 4,
         query: paged,
         size: 25,
@@ -42,25 +42,25 @@ describe("query-link utilities", () => {
     });
 
     it("starts an opened heading at page 1 with the query's size", () => {
-      const level = toLevelPage(paged, ["color/red"], 50);
+      const facet = toFacetPage(paged, ["color/red"], 50);
 
-      expect(level.page).toBe(1);
-      expect(level.query.pagination).toStrictEqual({ page: 1, size: 25 });
+      expect(facet.page).toBe(1);
+      expect(facet.query.pagination).toStrictEqual({ page: 1, size: 25 });
     });
 
     it("reads an opened heading's page from the query, by its path", () => {
       const open = { ...paged, open: { "color/red>shape/round": 3 } };
 
-      expect(toLevelPage(open, ["color/red", "shape/round"], 50).page).toBe(3);
+      expect(toFacetPage(open, ["color/red", "shape/round"], 50).page).toBe(3);
     });
 
     it.each([[[]], [["color/red"]]])(
       "names the default size at %j when the query names none",
       (path) => {
-        const level = toLevelPage(NOTHING_OPEN, path, 10);
+        const facet = toFacetPage(NOTHING_OPEN, path, 10);
 
-        expect(level.size).toBe(10);
-        expect(level.query.pagination).toStrictEqual({ page: 1, size: 10 });
+        expect(facet.size).toBe(10);
+        expect(facet.query.pagination).toStrictEqual({ page: 1, size: 10 });
       },
     );
   });
@@ -117,12 +117,12 @@ describe("query-link utilities", () => {
             { field: "title", operator: "CONTAINS", values: [] },
           ],
         },
-        grouping: { levels: ["color"] },
+        grouping: { facets: ["color"] },
         layout: "rows",
         open: { "color/red>shape/round": 3 },
         pagination: { page: 2, size: 25 },
         selecting: { attributes: ["weight"], metrics: ["mean"] },
-        sorting: { levels: [{ field: "weight", order: "DESCENDING" }] },
+        sorting: { facets: [{ field: "weight", order: "DESCENDING" }] },
         viewing: { view: "by-color" },
       };
 
@@ -260,7 +260,7 @@ describe("query-link utilities", () => {
       const query = readQuery(
         {
           sorting: {
-            levels: [
+            facets: [
               { field: "weight", order: "ASCENDING" },
               { field: "count", order: "ASCENDING" },
               { field: "title", order: "DESCENDING" },
@@ -271,21 +271,21 @@ describe("query-link utilities", () => {
         { ...OPTIONS, exclusiveSorts: [["weight", "title"]] },
       );
 
-      expect(query.sorting?.levels).toStrictEqual([
+      expect(query.sorting?.facets).toStrictEqual([
         { field: "title", order: "DESCENDING" },
         { field: "count", order: "DESCENDING" },
       ]);
     });
 
     it("keeps different sorts that no set holds", () => {
-      const levels = [
+      const facets = [
         { field: "weight", order: "ASCENDING" },
         { field: "title", order: "ASCENDING" },
       ];
 
       expect(
-        readQuery({ sorting: { levels } }, OPTIONS).sorting?.levels,
-      ).toStrictEqual(levels);
+        readQuery({ sorting: { facets } }, OPTIONS).sorting?.facets,
+      ).toStrictEqual(facets);
     });
 
     it("keeps the first open paths of a link over the budget", () => {

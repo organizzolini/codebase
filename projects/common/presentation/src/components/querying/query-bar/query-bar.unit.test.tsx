@@ -757,7 +757,7 @@ describe(QueryBar, () => {
       views: [
         {
           name: "Evens",
-          query: { grouping: { levels: ["parity"] } },
+          query: { grouping: { facets: ["parity"] } },
           slug: "evens",
         },
       ],
@@ -770,7 +770,7 @@ describe(QueryBar, () => {
 
       expect(changed(onChange)).toStrictEqual({
         ...EMPTY_QUERY,
-        grouping: { levels: ["parity"] },
+        grouping: { facets: ["parity"] },
         viewing: { view: "evens" },
       });
     });
@@ -783,7 +783,7 @@ describe(QueryBar, () => {
 
       press(await openFacet("View", "Custom"), "Evens");
 
-      expect(changed(onChange).grouping).toStrictEqual({ levels: ["parity"] });
+      expect(changed(onChange).grouping).toStrictEqual({ facets: ["parity"] });
     });
   });
 
@@ -1104,7 +1104,7 @@ describe(QueryBar, () => {
         filtering: {
           rules: [{ field: "color", operator: "IS", values: ["red"] }],
         },
-        grouping: { levels: ["color"] },
+        grouping: { facets: ["color"] },
       };
 
       it("draws them among the strips", async () => {
@@ -1469,7 +1469,7 @@ describe(QueryBar, () => {
             ...shared,
             defaultSort: { field: "place", order: "ASCENDING" },
           }}
-          initial={{ ...compact, grouping: { levels: ["look", "place"] } }}
+          initial={{ ...compact, grouping: { facets: ["look", "place"] } }}
           onExpandAll={onExpandAll}
         />,
       );
@@ -1487,7 +1487,7 @@ describe(QueryBar, () => {
         await screen.findByRole("menuitem", { name: "Expand all" }),
       );
 
-      // Look stands for its four attributes, a level each.
+      // Look stands for its four attributes, a facet each.
       expect(onExpandAll).toHaveBeenCalledExactlyOnceWith(4);
       expect(emitted).toStrictEqual([]);
 
@@ -1504,7 +1504,7 @@ describe(QueryBar, () => {
         }),
       );
 
-      expect(emitted.at(-1)?.sorting?.levels).toStrictEqual([
+      expect(emitted.at(-1)?.sorting?.facets).toStrictEqual([
         { field: "color", order: "ASCENDING" },
       ]);
     });

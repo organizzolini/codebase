@@ -78,7 +78,7 @@ describe(ArrangementSheet, () => {
     ["Show 14 results", { total: 14 }],
     [
       "Show 14 results",
-      { total: 14, value: { ...EMPTY, grouping: { levels: ["shape"] } } },
+      { total: 14, value: { ...EMPTY, grouping: { facets: ["shape"] } } },
     ],
     ["Show results", {}],
   ])("closes by %s, grouped or not", async (label, properties) => {
@@ -89,18 +89,18 @@ describe(ArrangementSheet, () => {
   });
 
   it("says a page's hint in the Group list alone", async () => {
-    draw({ hint: "The first level only colors." });
+    draw({ hint: "The first facet only colors." });
     fireEvent.click(screen.getByRole("button", { name: /^Group/u }));
 
     await waitFor(() => {
       expect(screen.getByTestId("picked-list").textContent).toContain(
-        "The first level only colors.",
+        "The first facet only colors.",
       );
     });
 
     fireEvent.click(screen.getByRole("button", { name: /^Sort/u }));
 
-    expect(screen.queryByText("The first level only colors.")).toBeNull();
+    expect(screen.queryByText("The first facet only colors.")).toBeNull();
   });
 
   it("leaves out the strips a page hides, and lists its own entries last", async () => {

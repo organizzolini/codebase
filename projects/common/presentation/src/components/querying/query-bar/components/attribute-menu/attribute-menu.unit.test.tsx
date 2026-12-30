@@ -135,7 +135,7 @@ describe(AttributeMenu, () => {
     fireEvent.click(row("shape"));
     fireEvent.click(row("color"));
 
-    expect(onChange.mock.lastCall?.[0].sorting?.levels).toStrictEqual([
+    expect(onChange.mock.lastCall?.[0].sorting?.facets).toStrictEqual([
       { field: "shape", order: "ASCENDING" },
       { field: "color", order: "ASCENDING" },
     ]);
@@ -150,7 +150,7 @@ describe(AttributeMenu, () => {
 
     tickBox("origin");
 
-    expect(onChange.mock.lastCall?.[0].grouping?.levels).toStrictEqual([
+    expect(onChange.mock.lastCall?.[0].grouping?.facets).toStrictEqual([
       "origin",
     ]);
     expect(row("origin").getAttribute("aria-expanded")).toBe("false");
@@ -257,14 +257,14 @@ describe(AttributeMenu, () => {
       ],
       [
         "group" as const,
-        { grouping: { levels: ["place", "color"] } },
+        { grouping: { facets: ["place", "color"] } },
         ["Group by", "origin"],
       ],
       [
         "sort" as const,
         {
           sorting: {
-            levels: [{ field: "origin", order: "ASCENDING" as const }],
+            facets: [{ field: "origin", order: "ASCENDING" as const }],
           },
         },
         ["Sort by", "origin"],
@@ -294,7 +294,7 @@ describe(AttributeMenu, () => {
 
     it("starts from the first root when the pick is not offered", () => {
       open({
-        query: { ...EMPTY, grouping: { levels: ["gone"] } },
+        query: { ...EMPTY, grouping: { facets: ["gone"] } },
         strip: "group",
       });
 
@@ -309,7 +309,7 @@ describe(AttributeMenu, () => {
         })),
         query: {
           ...EMPTY,
-          sorting: { levels: [{ field: "place", order: "ASCENDING" }] },
+          sorting: { facets: [{ field: "place", order: "ASCENDING" }] },
         },
         strip: "sort",
       });
@@ -425,10 +425,10 @@ describe(AttributeMenu, () => {
 
   it("blocks a tick past a limit, saying why", () => {
     const { onChange } = open({
-      limits: { sortingLevels: 1 },
+      limits: { sortingFacets: 1 },
       query: {
         ...EMPTY,
-        sorting: { levels: [{ field: "place", order: "ASCENDING" }] },
+        sorting: { facets: [{ field: "place", order: "ASCENDING" }] },
       },
       strip: "sort",
     });
@@ -439,7 +439,7 @@ describe(AttributeMenu, () => {
     expect(onChange).not.toHaveBeenCalled();
     expect(row("color").getAttribute("aria-disabled")).toBe("true");
     expect(row("color").textContent).toContain(
-      "Sorting limit reached: levels 1.",
+      "Sorting limit reached: facets 1.",
     );
 
     tickBox("color");
@@ -453,9 +453,9 @@ describe(AttributeMenu, () => {
   it.each([
     [{ filterNodes: 1 }, "filter" as const, "Filter limit reached: 1 parts."],
     [
-      { groupingLevels: 0 },
+      { groupingFacets: 0 },
       "group" as const,
-      "Grouping limit reached: levels 0.",
+      "Grouping limit reached: facets 0.",
     ],
   ])("applies %o", (limits, strip, reason) => {
     open({ limits, strip });
@@ -543,7 +543,7 @@ describe(AttributeMenu, () => {
 
   // Search
 
-  it("lists matches from every level with their path, picking them", () => {
+  it("lists matches from every facet with their path, picking them", () => {
     const { onChange } = open();
 
     search("gol");
