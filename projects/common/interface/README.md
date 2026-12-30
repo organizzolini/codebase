@@ -157,10 +157,12 @@ The catalog behind the query above holds, among others:
 
 ## query-paths
 
-`QueryPathsService`, from `QueryPathsModule` (which `QueryRootsModule` exports), reads the paths a reader opened together
+`QueryPathsService`, from `QueryPathsModule`, reads the paths a reader opened together
 as one query. `queriesOf(query, paths)` gives the query once for each path, for the API to
-check as it does any other: 1 to 32 paths (`PATHS_MAXIMUM_LENGTH`), all equally deep, and
-no `path` in the query beside them. The statements of `@codebase/persistence` read every
+check as it does any other: 1 to 32 paths (`PATHS_MAXIMUM_LENGTH`), all different and equally deep, and
+no `path` in the query beside them. Several paths times the page's size come to at most
+3,200 rows (`PATHS_MAXIMUM_ROWS`, every path's shared page of 100); one path keeps the
+API's own page limit. The statements of `@codebase/persistence` read every
 path at once and say each row's place by `path`; `rowsOf(rows, count)` gives each path its
 rows. `firstOf(parts)` is the first path's part, all there is for a query of one path, so an API's field that takes
 one path and its `ByPath` sibling run the same code.

@@ -1,7 +1,10 @@
 import { Injectable } from "@nestjs/common";
 import { GraphQLError } from "graphql";
 
-import { PATHS_MAXIMUM_LENGTH } from "../../../query-inputs/query-inputs.constants";
+import {
+  PATHS_MAXIMUM_LENGTH,
+  PATHS_MAXIMUM_ROWS,
+} from "../../../query-inputs/query-inputs.constants";
 
 import type { GraphQLData } from "../../../graphql-server/graphql-server.types";
 import type { QueryInput } from "../../../query-inputs/query-inputs.entities";
@@ -24,7 +27,7 @@ export class QueryPathsService {
 
   /** Why the paths are refused, or undefined. */
   private findProblem(
-    { path }: GraphQLData<QueryInput>,
+    { pagination, path }: GraphQLData<QueryInput>,
     paths: readonly (readonly string[])[],
   ): string | undefined {
     if (path) return "A query takes its path or paths, not both.";
@@ -32,8 +35,20 @@ export class QueryPathsService {
       return `A query opens 1 to ${String(PATHS_MAXIMUM_LENGTH)} paths.`;
     }
 
-    return new Set(paths.map(({ length }) => length)).size > 1
-      ? "A query's paths must be equally deep."
+    if (new Set(paths.map(({ length }) => length)).size > 1) {
+      return "A query's paths must be equally deep.";
+    }
+
+    if (
+      new Set(paths.map((opened) => JSON.stringify(opened))).size < paths.length
+    ) {
+      return "A query's paths must differ.";
+    }
+
+    // One path keeps the page limit of the API's own.
+    return paths.length > 1 &&
+      paths.length * pagination.size > PATHS_MAXIMUM_ROWS
+      ? `A query of several paths answers at most ${String(PATHS_MAXIMUM_ROWS)} rows, their number times the page's size.`
       : undefined;
   }
 

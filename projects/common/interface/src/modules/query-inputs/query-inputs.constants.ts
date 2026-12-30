@@ -72,6 +72,9 @@ export const PATHS_MAXIMUM_LENGTH = 32;
 /** The most rows a page may hold. */
 export const PAGE_MAXIMUM_SIZE = 100;
 
+/** The most rows several paths answer: every path's shared page. */
+export const PATHS_MAXIMUM_ROWS = PATHS_MAXIMUM_LENGTH * PAGE_MAXIMUM_SIZE;
+
 /** The operators comparing with one number. */
 const NUMBER_OPERATORS: ReadonlySet<string> = new Set([
   CONDITION_OPERATORS.AT_LEAST,
