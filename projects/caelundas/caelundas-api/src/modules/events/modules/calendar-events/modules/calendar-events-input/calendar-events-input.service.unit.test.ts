@@ -180,6 +180,19 @@ describe(CalendarEventsInputService, () => {
       expect(() => parse({ pagination: { page: 1, size: 1001 } })).toThrow(
         BadRequestException,
       );
+      // Groups are small, so a page holds more of them.
+      expect(
+        parse({
+          grouping: { levels: ["month"] },
+          pagination: { page: 1, size: 25_000 },
+        }),
+      ).toMatchObject({ page: { page: 1, size: 25_000 } });
+      expect(() =>
+        parse({
+          grouping: { levels: ["month"] },
+          pagination: { page: 1, size: 25_001 },
+        }),
+      ).toThrow(BadRequestException);
       expect(() => parse({ pagination: PAGE, path: ["month/other"] })).toThrow(
         /deeper/u,
       );

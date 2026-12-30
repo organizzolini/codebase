@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { QuerySqlBinder } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { EventsBinder } from "../../../../../filtering/modules/events-binder/events-binder.entities";
 
 import { FIRST_DAY_SQL, LAST_DAY_SQL } from "./events-span.constants";
 import { EventsSpanService } from "./events-span.service";
@@ -26,13 +27,9 @@ describe(EventsSpanService, () => {
     expect.hasAssertions();
 
     const service = await create();
-    const binder = new QuerySqlBinder();
-    const bounded = service.compileDays(
-      ["2026-03-01", "2026-03-02"],
-      "filtering",
-      binder,
-    );
-    const inferred = service.compileDays(null, "filtering", binder);
+    const binder = new EventsBinder(null);
+    const bounded = service.compileDays(["2026-03-01", "2026-03-02"], binder);
+    const inferred = service.compileDays(null, binder);
 
     expect(bounded).toContain("$1::text::date as first_day");
     expect(bounded).not.toContain("filtering");

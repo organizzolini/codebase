@@ -12,6 +12,7 @@ import {
   createSeedCatalog,
 } from "../../../../../testing/metrics/metric-catalog";
 import { AttributesService } from "../../../attributes/attributes.service";
+import { EventsBinder } from "../../../filtering/modules/events-binder/events-binder.entities";
 import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
 
 import { RESERVED_SORT_FIELDS } from "./sorting.constants";
@@ -237,15 +238,16 @@ describe(SortingService, () => {
       const { service } = await create();
       const index = await createAttributeIndex([SIGN]);
       const level = asc("attribute", "sign");
-      const { places, selected } = service.compilePlaces(
+      const { joined, places } = service.compilePlaces(
         [asc("name"), level, level],
         index,
+        new EventsBinder(null),
       );
 
       expect([...places]).toStrictEqual([["sign", "place0"]]);
-      expect(selected).toStrictEqual([
-        "min(case when l.attribute_id = cast('aries' as uuid) then cast(0 as bigint) when l.attribute_id = cast('taurus' as uuid) then cast(1 as bigint) end) as place0",
-      ]);
+      expect(joined).toBe(
+        " left join (select l.calendar_event_id, min(v.value) as place0 from links l join (values (cast('aries' as uuid), 0), (cast('taurus' as uuid), 1)) as v(attribute_id, value) on v.attribute_id = l.attribute_id group by 1) as p0 on p0.calendar_event_id = e.id",
+      );
     });
 
     it("places nothing for a value or an unknown attribute", async () => {
@@ -258,8 +260,9 @@ describe(SortingService, () => {
         service.compilePlaces(
           [asc("attribute", "aries"), asc("attribute", "nobody")],
           index,
+          new EventsBinder(null),
         ),
-      ).toStrictEqual({ places: new Map(), selected: [] });
+      ).toStrictEqual({ joined: "", places: new Map() });
     });
   });
 });

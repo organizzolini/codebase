@@ -2,12 +2,9 @@ import { Injectable } from "@nestjs/common";
 
 import { QuerySqlPageService } from "@codebase/persistence";
 
-import {
-  toDurationSql,
-  toLinkWindowSql,
-  toOverlapSql,
-} from "../../../../../filtering/filtering.constants";
+import { DURATION_SQL } from "../../../../../filtering/filtering.constants";
 import { FilteringService } from "../../../../../filtering/filtering.service";
+import { EventsBinder } from "../../../../../filtering/modules/events-binder/events-binder.entities";
 import { NO_PLACE } from "../../../sorting/sorting.constants";
 import { SortingService } from "../../../sorting/sorting.service";
 
@@ -58,37 +55,30 @@ export class EventPageService {
   }
 
   /**
-   * The events the days touch, beside each sort attribute's place, and the
-   * term each sort field orders by. A field with no term orders nothing.
+   * The events beside each sort attribute's place, and the term each sort field
+   * orders by. A field with no term orders nothing.
    */
-  private toSource({ dates, index, sort }: EventsQuery): EventPageSource {
-    const { places, selected } = this.sortingService.compilePlaces(sort, index);
+  private toSource(
+    { index, sort }: EventsQuery,
+    binder: EventsBinder,
+  ): EventPageSource {
+    const { joined, places } = this.sortingService.compilePlaces(
+      sort,
+      index,
+      binder,
+    );
     const terms = new Map([
-      ["duration", toDurationSql("e")],
+      ["duration", DURATION_SQL],
       ["end", `e."end"`],
       ["name", `e.name collate "C"`],
       ["start", "e.start"],
       ...[...places].map(
         ([attribute, column]) =>
-          [attribute, `coalesce(p.${column}, ${String(NO_PLACE)})`] as const,
+          [attribute, `coalesce(${column}, ${String(NO_PLACE)})`] as const,
       ),
     ]);
-    // Plain, ahead of the filter, so DuckLake skips the files outside the days.
-    const events =
-      dates === null
-        ? "calendar_events e"
-        : `(select * from calendar_events e where ${toOverlapSql("e", dates)}) as e`;
 
-    if (selected.length === 0) return { from: events, terms };
-
-    const bounds = toLinkWindowSql(
-      dates === null ? undefined : toOverlapSql("b", dates),
-    );
-
-    return {
-      from: `${events} left join (select l.calendar_event_id as id, ${selected.join(", ")} from calendar_event_attributes l${bounds} group by 1) as p on p.id = e.id`,
-      terms,
-    };
+    return { from: `events e${joined}`, terms };
   }
 
   // 🌎 Public Methods
@@ -96,7 +86,8 @@ export class EventPageService {
   /** One statement: `total`, and the `id` of each event of the page. */
   public async compile(query: EventsQuery): Promise<EventsStatement> {
     const { dates, filter, index, page, sort } = query;
-    const source = this.toSource(query);
+    const binder = new EventsBinder(dates);
+    const source = this.toSource(query, binder);
     const sorting = sort.flatMap((level): QuerySqlSorting[] => {
       const field = level.kind === "attribute" ? level.attribute : level.kind;
 
@@ -113,20 +104,17 @@ export class EventPageService {
       (page.page - 1) * page.size,
       Number.MAX_SAFE_INTEGER,
     );
-    const { binder, built } = await this.filteringService.build(
-      { dates, index },
-      async (map, binding) =>
+    const { sort: order, sql } = await this.filteringService.build(
+      index,
+      binder,
+      async (map) =>
         this.querySqlPageService.compilePage(
           { filter, page: { limit: page.size, offset }, sorting },
           this.toMap(map, source),
-          binding,
+          binder,
         ),
     );
 
-    return {
-      parameters: [...binder.parameters],
-      sort: built.sort,
-      sql: built.sql,
-    };
+    return { parameters: [...binder.parameters], sort: order, sql };
   }
 }

@@ -5,7 +5,7 @@ import { toMinutesSql } from "../../../../../filtering/filtering.constants";
 import { FIRST_DAY_SQL, LAST_DAY_SQL } from "./events-span.constants";
 
 import type { DateRange } from "../../../../../filtering/filtering.types";
-import type { QuerySqlBinder } from "@codebase/persistence";
+import type { EventsBinder } from "../../../../../filtering/modules/events-binder/events-binder.entities";
 
 /**
  * Compiles the span events are measured over: the read's days.
@@ -36,20 +36,16 @@ export class EventsSpanService {
 
   /**
    * One row of the read's `first_day` and `last_day`: the dates, else the days
-   * the events of `events` cover.
+   * the events of `filtering` cover.
    */
-  public compileDays(
-    dates: DateRange | null,
-    events: string,
-    binder: QuerySqlBinder,
-  ): string {
-    const [first, last] =
-      dates === null
-        ? [FIRST_DAY_SQL, LAST_DAY_SQL]
-        : dates.map((day) => binder.bind(day, "date"));
-    const from = dates === null ? ` from ${events} m` : "";
+  public compileDays(dates: DateRange | null, binder: EventsBinder): string {
+    if (dates === null) {
+      return `(select ${FIRST_DAY_SQL} as first_day, ${LAST_DAY_SQL} as last_day from filtering m)`;
+    }
 
-    return `(select ${first} as first_day, ${last} as last_day${from})`;
+    const [first, last] = dates.map((day) => binder.bind(day, "date"));
+
+    return `(select ${String(first)} as first_day, ${String(last)} as last_day)`;
   }
 
   /** An event's instants and whole minutes; an open edge gives none. */

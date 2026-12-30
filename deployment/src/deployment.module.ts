@@ -7,6 +7,7 @@ import { LoggerModule } from "@codebase/observability";
 import { environmentSchema } from "./deployment.constants";
 import { HelmLintModule } from "./modules/helm-releases/modules/helm-lint/helm-lint.module";
 import { HelmRenderModule } from "./modules/helm-releases/modules/helm-render/helm-render.module";
+import { LandCommitModule } from "./modules/land-commit/land-commit.module";
 import { PushImagesModule } from "./modules/push-images/push-images.module";
 import { LinkPackagesModule } from "./modules/release-group/modules/link-packages/link-packages.module";
 import { PublishPackagesModule } from "./modules/release-group/modules/publish-packages/publish-packages.module";
@@ -29,6 +30,7 @@ import { VersionPackagesModule } from "./modules/version-packages/version-packag
     LoggerModule,
     HelmLintModule,
     HelmRenderModule,
+    LandCommitModule,
     LinkPackagesModule,
     PublishPackagesModule,
     TagCodebaseModule,

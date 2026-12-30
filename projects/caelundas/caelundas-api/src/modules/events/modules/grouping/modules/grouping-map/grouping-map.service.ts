@@ -1,16 +1,13 @@
 import { Injectable } from "@nestjs/common";
 
-import {
-  END_HOUR_SQL,
-  toAttributeLinksSql,
-} from "../../../../../filtering/filtering.constants";
+import { END_HOUR_SQL } from "../../../../../filtering/filtering.constants";
 import { CALENDAR_GROUP_IDS, END_FIELD_PREFIX } from "../../grouping.constants";
 
 import { DAY_PERIODS } from "./grouping-map.constants";
 
 import type { AttributeIndex } from "../../../../../attributes/attributes.types";
+import type { EventsBinder } from "../../../../../filtering/modules/events-binder/events-binder.entities";
 import type { EventGroupLevel } from "../../grouping.types";
-import type { GroupingMapOptions } from "./grouping-map.types";
 import type { QuerySqlMap, QuerySqlStorage } from "@codebase/persistence";
 
 /**
@@ -49,12 +46,14 @@ export class GroupingMapService {
     return `'${prefix}${period}-' || ${value[period]}`;
   }
 
-  /** The events carrying each attribute the level names, or one beneath it. */
+  /** The events carrying each attribute the level names. */
   private toLinked(
     { attributes }: EventGroupLevel,
     index: AttributeIndex,
-    links: string,
+    binder: EventsBinder,
   ): QuerySqlStorage {
+    const known = attributes.filter((id) => index.keyById.has(id));
+
     return {
       idsOf: (key) => {
         const id = index.idByKey.get(key);
@@ -63,10 +62,10 @@ export class GroupingMapService {
       },
       item: "calendar_event_id",
       kind: "link",
-      table: links,
+      table: binder.name(known),
       type: "uuid",
       value: "attribute_id",
-      values: attributes.flatMap((id) => index.keyById.get(id) ?? []),
+      values: known.flatMap((id) => index.keyById.get(id) ?? []),
     };
   }
 
@@ -97,23 +96,20 @@ export class GroupingMapService {
 
   // 🌎 Public Methods
 
-  /** The map of a grouping's levels, each by its field. */
-  public mapOf({
-    events,
-    grouping,
-    index,
-    links,
-  }: GroupingMapOptions): QuerySqlMap {
-    const attributed = toAttributeLinksSql(undefined, links);
-
+  /** The map of a grouping's levels over `filtering e`, each by its field. */
+  public mapOf(
+    grouping: readonly EventGroupLevel[],
+    index: AttributeIndex,
+    binder: EventsBinder,
+  ): QuerySqlMap {
     return {
-      items: { from: `${events} e`, id: "e.id" },
+      items: { from: "filtering e", id: "e.id" },
       read: (field) => {
         const level = grouping.find((candidate) => candidate.field === field);
 
         return level === undefined || level.attributes.length === 0
           ? this.toTimeKey(field)
-          : this.toLinked(level, index, attributed);
+          : this.toLinked(level, index, binder);
       },
       ties: ["e.id"],
     };

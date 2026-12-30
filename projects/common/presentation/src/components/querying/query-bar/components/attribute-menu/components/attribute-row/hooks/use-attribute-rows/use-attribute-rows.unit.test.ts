@@ -8,7 +8,10 @@ import { useAttributeIndex } from "../../../attribute-index/hooks/use-attribute-
 import { useAttributeRows } from "./use-attribute-rows";
 
 import type { QueryState } from "../../../../../../query-bar.types";
-import type { AttributeView } from "../../../../attribute-menu.types";
+import type {
+  AttributeRowModel,
+  AttributeView,
+} from "../../../../attribute-menu.types";
 
 const { indexAttributes } = renderHook(() => useAttributeIndex()).result
   .current;
@@ -40,7 +43,7 @@ describe("toRows", () => {
     } as const;
     const beneath = (
       rules: NonNullable<QueryState["filtering"]>["rules"],
-    ): (string | undefined)[] =>
+    ): AttributeRowModel["beneath"][] =>
       toRows(
         {
           ...VIEW,
@@ -51,12 +54,12 @@ describe("toRows", () => {
         [],
       ).map((row) => row.beneath);
 
-    expect(beneath([ranges])).toStrictEqual(["2 picked", "2 picked"]);
+    expect(beneath([ranges])).toStrictEqual([2, 2]);
     expect(beneath([{ ...typed, operator: "AT_LEAST" }, ranges])).toStrictEqual(
-      ["3 picked", "3 picked"],
+      [3, 3],
     );
     expect(beneath([{ ...typed, operator: "AT_LEAST" }])).toStrictEqual([
-      "1 picked",
+      1,
       "Set",
     ]);
   });
@@ -80,7 +83,7 @@ describe("toRows", () => {
     const typed = { field: "weight", operator: "IS", values: ["90"] } as const;
     const beneath = (
       rules: NonNullable<QueryState["filtering"]>["rules"],
-    ): (string | undefined)[] =>
+    ): AttributeRowModel["beneath"][] =>
       toRows(
         {
           ...VIEW,
@@ -92,9 +95,9 @@ describe("toRows", () => {
         [],
       ).map((row) => row.beneath);
 
-    expect(beneath([picked])).toStrictEqual(["1 picked", "1 picked"]);
-    expect(beneath([picked, typed])).toStrictEqual(["2 picked", "2 picked"]);
-    expect(beneath([typed])).toStrictEqual(["1 picked", "Set"]);
+    expect(beneath([picked])).toStrictEqual([1, 1]);
+    expect(beneath([picked, typed])).toStrictEqual([2, 2]);
+    expect(beneath([typed])).toStrictEqual([1, "Set"]);
   });
 
   it("draws what is picked beneath and what values are waiting on", () => {
@@ -113,7 +116,7 @@ describe("toRows", () => {
       })),
     ).toStrictEqual([
       {
-        beneath: "1 picked",
+        beneath: 1,
         blocked: undefined,
         box: "partial",
         isExpanded: true,

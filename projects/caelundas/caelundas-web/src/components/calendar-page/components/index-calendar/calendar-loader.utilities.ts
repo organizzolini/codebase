@@ -1,4 +1,8 @@
-import { expandGrouping, expandSorting } from "@codebase/presentation";
+import {
+  expandGrouping,
+  expandSorting,
+  readDates,
+} from "@codebase/presentation";
 
 import {
   describeDataset,
@@ -24,10 +28,7 @@ import {
 import { BASE_COLUMNS } from "../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 import { toLayoutAttributes } from "../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
 import { listAttributeKeys } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
-import {
-  readDates,
-  readDateView,
-} from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
+import { readDateView } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import {
   isMetricLayout,
   readOpeningLayout,

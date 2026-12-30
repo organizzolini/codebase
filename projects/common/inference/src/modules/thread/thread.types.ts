@@ -16,12 +16,6 @@ export interface ReadThreadOptions {
   readonly messagesChannel?: string;
 }
 
-/** What `renderThread` reads and how it writes. */
-export interface RenderThreadOptions extends ReadThreadOptions {
-  /** The text to produce. */
-  readonly format: ThreadFormat;
-}
-
 /** A thread read whole: its summary and every step. */
 export interface ThreadDetails extends ThreadSummary {
   /** Each step, oldest first. */

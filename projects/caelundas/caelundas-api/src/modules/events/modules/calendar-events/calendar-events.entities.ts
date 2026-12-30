@@ -5,6 +5,8 @@ import { Numbered } from "@codebase/interface";
 import { MetricValueEntity } from "../../../metrics/metrics.entities";
 import { EventPageEntity } from "../pagination/event-page.entities";
 
+import { TIMEZONE_DESCRIPTION } from "./calendar-events.constants";
+
 // 🧬 Entities
 
 /**
@@ -79,9 +81,6 @@ export class CalendarEventsResultEntity {
   })
   groupPage?: CalendarGroupPageEntity | null;
 
-  @Field(() => String, {
-    description:
-      "The IANA time zone every answer is in: always America/New_York.",
-  })
+  @Field(() => String, { description: TIMEZONE_DESCRIPTION })
   timezone!: string;
 }

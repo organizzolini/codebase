@@ -1,7 +1,7 @@
 import type { TimelineScale } from "../../layout-names.types";
 import type { LayoutParameters } from "../../use-layout-parameters.types";
-import type { LinkDays } from "../use-layout/use-layout.types";
 import type { QueryParameters } from "./calendar-search.types";
+import type { LinkDays } from "@codebase/presentation";
 
 // 🏷️ Types
 

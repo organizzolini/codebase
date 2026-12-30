@@ -2,7 +2,6 @@ export { CorsModule } from "./modules/cors/cors.module";
 export { CorsService } from "./modules/cors/cors.service";
 export {
   NumberedPageInfo,
-  NumberedPageInput,
   PageInfo,
 } from "./modules/graphql-server/graphql-server.entities";
 export { GraphqlServerModule } from "./modules/graphql-server/graphql-server.module";

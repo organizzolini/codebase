@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { QuerySqlBinder, QuerySqlFilterService } from "@codebase/persistence";
+import { QuerySqlFilterService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createAttributeIndex } from "../../../../../testing/attributes/attribute-index";
 import { EventFilterTimeKeysService } from "../event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
+import { EventsBinder } from "../events-binder/events-binder.entities";
 
 import { EventFilterMapService } from "./event-filter-map.service";
 
@@ -51,11 +52,11 @@ async function compile(
   operator: QuerySqlOperator,
   ...operands: string[]
 ): Promise<{ parameters: readonly unknown[]; sql: string }> {
-  const binder = new QuerySqlBinder();
+  const binder = new EventsBinder(null);
   const index = await createAttributeIndex(ATTRIBUTES);
   const sql = await querySqlFilterService.compileFilter(
     { condition: { field, operator, values: operands } },
-    service.mapOf(index),
+    service.mapOf(index, binder),
     binder,
   );
 
@@ -75,7 +76,12 @@ describe(EventFilterMapService, () => {
 
   it.each<[string, QuerySqlOperator, string[], string[]]>([
     ["body", "is", ["body-mars"], ["id-mars"]],
-    ["body", "all-of", ["body-mars", "body"], ["id-mars", "id-body"]],
+    [
+      "body",
+      "all-of",
+      ["body-mars", "body"],
+      ["id-mars", "id-body", "id-mars"],
+    ],
     ["body", "any", [], ["id-body", "id-mars"]],
     ["body-mars", "is", ["body-mars"], ["id-mars"]],
     ["harmonic", "is", ["6"], ["id-6"]],
@@ -86,13 +92,15 @@ describe(EventFilterMapService, () => {
     ["lonely", "is", ["lonely"], ["id-lonely"]],
   ])(
     "finds %s %s %j by its links",
-    async (field, operator, operands, bound) => {
+    async (field, operator, operands, linked) => {
       expect.hasAssertions();
 
-      const { parameters, sql } = await compile(field, operator, ...operands);
+      const { sql } = await compile(field, operator, ...operands);
 
-      expect(sql).toContain("e.id in (select l.calendar_event_id");
-      expect(parameters).toStrictEqual(bound);
+      expect(sql).toContain("e.id in (select l.calendar_event_id from links l");
+      expect(
+        [...sql.matchAll(/cast\('([^']+)' as uuid\)/gu)].map(([, id]) => id),
+      ).toStrictEqual(linked);
     },
   );
 

@@ -1,9 +1,10 @@
+import { DATE_FIELD } from "@codebase/presentation";
+
 import {
   COUNT_PAGE_SIZE,
   PERIOD_READ_LEVELS,
 } from "../../../../../../../../../calendar-frame/events-api.constants";
 import { isPagedLayout } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
-import { DATE_FIELD } from "../../../../../../../../../query-bar/query-string.constants";
 import {
   toCalendarInputQuery,
   toMetricInputQuery,

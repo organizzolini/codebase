@@ -32,8 +32,8 @@ export type SortLevel =
 
 /** The columns an attribute sort places events by. */
 export interface SortPlaces {
+  /** The joins giving those columns to events `e`, or nothing. */
+  joined: string;
   /** Each sort attribute's column of an event's least place under it. */
   places: ReadonlyMap<string, string>;
-  /** The select items giving those columns, over links `l`. */
-  selected: readonly string[];
 }

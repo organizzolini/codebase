@@ -9,6 +9,7 @@ import { QuerySqlFilterService } from "../query-sql-filter/query-sql-filter.serv
 import { QuerySqlLevelService } from "./query-sql-level.service";
 
 import type { QuerySqlMap, QuerySqlStorage } from "../../query-sql.types";
+import type { HeadingSql } from "./query-sql-level.types";
 
 const PROVIDERS = [QuerySqlFilterService];
 
@@ -81,10 +82,10 @@ describe(QuerySqlLevelService, () => {
       });
     });
 
-    it("joins nothing for a link whose values have no ids", () => {
-      const map = levelMap();
+    /** The headings of a link attribute whose one value has the ids. */
+    const headLink = (ids: readonly string[]): HeadingSql => {
       const storage: QuerySqlStorage = {
-        idsOf: () => [],
+        idsOf: () => ids,
         item: "item",
         kind: "link",
         table: "links",
@@ -93,13 +94,20 @@ describe(QuerySqlLevelService, () => {
         values: ["oak"],
       };
 
-      expect(
-        service.compileHeadingJoin("material", {
-          alias: `"g"`,
-          binder: new QuerySqlBinder(),
-          map: { ...map, read: () => storage },
-        }),
-      ).toStrictEqual({
+      return service.compileHeadingJoin("material", {
+        alias: `"g"`,
+        binder: new QuerySqlBinder(),
+        map: { ...levelMap(), read: () => storage },
+      });
+    };
+
+    it("drops a record's repeats only where a heading has several ids", () => {
+      expect(headLink(["one", "two"]).join).toContain("(select distinct n.");
+      expect(headLink(["one"]).join).toContain("(select n.");
+    });
+
+    it("joins nothing for a link whose values have no ids", () => {
+      expect(headLink([])).toStrictEqual({
         join: "",
         rank: "null::integer",
         slug: "null::varchar",

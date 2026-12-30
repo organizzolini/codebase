@@ -4,6 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createAttributeIndex } from "../../../../../../../testing/attributes/attribute-index";
 import { createSeedCatalog } from "../../../../../../../testing/metrics/metric-catalog";
+import { EventsBinder } from "../../../../../filtering/modules/events-binder/events-binder.entities";
 
 import { MeasureSqlService } from "./measure-sql.service";
 
@@ -29,10 +30,10 @@ async function compile(
 
   return instance.compile({
     attributes: [],
+    binder: new EventsBinder(null),
     columns: [],
     index: await createAttributeIndex(roots),
     keys: ["k0"],
-    links: "calendar_event_attributes",
     measures: [...createSeedCatalog().measures.values()],
     places: new Map(),
     sorts: new Set(),
@@ -87,18 +88,16 @@ describe(MeasureSqlService, () => {
     const { instance } = await buildTestingModule(MeasureSqlService);
     const progressive = instance.compileProgressive(
       await createAttributeIndex([TEMPORALITY]),
-      "calendar_event_attributes",
+      new EventsBinder(null),
     );
     const without = instance.compileProgressive(
       await createAttributeIndex([]),
-      "calendar_event_attributes",
+      new EventsBinder(null),
     );
 
-    expect(progressive).toContain(
-      "l.attribute_id = cast('progressive' as uuid)",
-    );
+    expect(progressive).toContain("(cast('progressive' as uuid), 0)");
     expect(progressive).not.toContain("boundary");
-    expect(without).toContain("where false) as progressive");
+    expect(without).toBe("false as progressive");
   });
 
   it("counts every column, attribute and place", async () => {
@@ -125,7 +124,7 @@ describe(MeasureSqlService, () => {
     expect(sql).toContain("min(e.place0)");
     // The distinct values of a counted field, numbered.
     expect(sql).toContain(
-      "(values (cast('boundary' as uuid), 0), (cast('progressive' as uuid), 1)) as p(attribute_id, path)",
+      "(values (cast('boundary' as uuid), 0), (cast('progressive' as uuid), 1)) as v(attribute_id, value)",
     );
   });
 

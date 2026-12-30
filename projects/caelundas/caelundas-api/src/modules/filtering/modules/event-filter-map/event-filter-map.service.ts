@@ -9,7 +9,6 @@ import {
   NUMBER_PATTERN,
   OPEN_DAYS,
   TIME_PERIOD_IDS,
-  toAttributeLinksSql,
   WEEKDAYS,
 } from "../../filtering.constants";
 import { EventFilterTimeKeysService } from "../event-filter-time-keys/event-filter-time-keys.service";
@@ -19,12 +18,8 @@ import type {
   AttributeIndex,
   AttributeNode,
 } from "../../../attributes/attributes.types";
-import type { AttributeSource } from "./event-filter-map.types";
-import type {
-  QuerySqlBinder,
-  QuerySqlCondition,
-  QuerySqlMap,
-} from "@codebase/persistence";
+import type { EventsBinder } from "../events-binder/events-binder.entities";
+import type { QuerySqlCondition, QuerySqlMap } from "@codebase/persistence";
 
 /**
  * Says how each field of a calendar filter is stored, for the shared query
@@ -50,22 +45,25 @@ export class EventFilterMapService {
   /** Some value of the attribute, or itself, but none of the keys. */
   private compileAny(
     condition: QuerySqlCondition,
-    attributes: AttributeSource & { nodes: readonly AttributeNode[] },
-    binder: QuerySqlBinder,
+    {
+      index,
+      nodes,
+    }: { index: AttributeIndex; nodes: readonly AttributeNode[] },
+    binder: EventsBinder,
   ): string {
     const { values } = condition;
-    const keys = attributes.nodes.map(({ key }) => key);
+    const keys = new Set(nodes.map(({ key }) => key));
 
     // Dropped unsaid, a foreign exception would hide less than asked.
-    if (!values.every((value) => keys.includes(value))) {
+    if (!values.every((value) => keys.has(value))) {
       throw this.refuse(condition, "takes its own values as exceptions");
     }
 
-    const held = this.compileCarried(keys, attributes, binder);
+    const held = this.compileCarried([condition.field], index, binder);
 
     return values.length === 0
       ? held
-      : `(${held} and not ${this.compileCarried(values, attributes, binder)})`;
+      : `(${held} and not ${this.compileCarried(values, index, binder)})`;
   }
 
   /**
@@ -74,10 +72,9 @@ export class EventFilterMapService {
    */
   private compileAttribute(
     condition: QuerySqlCondition,
-    attributes: AttributeSource,
-    binder: QuerySqlBinder,
+    index: AttributeIndex,
+    binder: EventsBinder,
   ): string {
-    const { index } = attributes;
     const id = index.idByKey.get(condition.field);
 
     if (id === undefined) {
@@ -90,12 +87,12 @@ export class EventFilterMapService {
     const { operator, values } = this.toNumbered(condition, nodes);
 
     if (operator === "is") {
-      return this.compileCarried(values, attributes, binder);
+      return this.compileCarried(values, index, binder);
     }
 
     if (operator === "all-of") {
       const each = values.map((value) =>
-        this.compileCarried([value], attributes, binder),
+        this.compileCarried([value], index, binder),
       );
 
       return `(${each.join(" and ")})`;
@@ -103,34 +100,32 @@ export class EventFilterMapService {
 
     if (operator !== "any") throw this.refuseOperator(condition);
 
-    return this.compileAny(condition, { ...attributes, nodes }, binder);
+    return this.compileAny(condition, { index, nodes }, binder);
   }
 
-  /** The events carrying any of the attributes, or one beneath them. */
+  /** The events carrying any of the attributes, a field by any of its values. */
   private compileCarried(
     keys: readonly string[],
-    attributes: AttributeSource,
-    binder: QuerySqlBinder,
+    index: AttributeIndex,
+    binder: EventsBinder,
   ): string {
-    const terms = keys.flatMap((key) => {
-      const id = attributes.index.idByKey.get(key);
+    const ids = keys.flatMap((key) => {
+      const id = index.idByKey.get(key);
 
-      return id === undefined
-        ? []
-        : [`l.attribute_id = ${binder.bind(id, "uuid")}`];
+      return id === undefined ? [] : [id, ...(index.children.get(id) ?? [])];
     });
 
-    // Not `exists`, which DuckDB runs slower here; nor `in (...)`, an array.
-    return terms.length === 0
+    // Not `exists`, which DuckDB runs slower here.
+    return ids.length === 0
       ? "false"
-      : `e.id in (select l.calendar_event_id from ${attributes.links} as l where ${terms.join(" or ")})`;
+      : `e.id in (select l.calendar_event_id from ${binder.link(ids)})`;
   }
 
   /** A column compared with a number, or within the numbers of a range. */
   private compileComparison(
     column: string,
     condition: QuerySqlCondition,
-    binder: QuerySqlBinder,
+    binder: EventsBinder,
   ): string {
     const terms = this.readBounds(condition).map(
       ([{ sql }, operand]) =>
@@ -143,7 +138,7 @@ export class EventFilterMapService {
   /** A range of local days the event overlaps, as dates so files prune. */
   private compileDate(
     condition: QuerySqlCondition,
-    binder: QuerySqlBinder,
+    binder: EventsBinder,
   ): string {
     const { operator, values } = condition;
     const first = values[0] || OPEN_DAYS[0];
@@ -161,13 +156,13 @@ export class EventFilterMapService {
   /** Minutes compared with numbers; the `duration` attribute's keys otherwise. */
   private compileDuration(
     condition: QuerySqlCondition,
-    attributes: AttributeSource,
-    binder: QuerySqlBinder,
+    index: AttributeIndex,
+    binder: EventsBinder,
   ): string {
     const { operator, values } = condition;
 
     if (operator === "any" || operator === "all-of") {
-      return this.compileAttribute(condition, attributes, binder);
+      return this.compileAttribute(condition, index, binder);
     }
 
     if (operator !== "is") {
@@ -176,14 +171,14 @@ export class EventFilterMapService {
 
     return values.every((value) => NUMBER_PATTERN.test(value))
       ? this.compileEquals(DURATION_SQL, values, binder)
-      : this.compileAttribute(condition, attributes, binder);
+      : this.compileAttribute(condition, index, binder);
   }
 
   /** A column equal to any of the numbers. */
   private compileEquals(
     column: string,
     values: readonly string[],
-    binder: QuerySqlBinder,
+    binder: EventsBinder,
   ): string {
     const terms = values.map(
       (value) =>
@@ -196,15 +191,15 @@ export class EventFilterMapService {
   /** The SQL of one condition: a column of the event, else an attribute. */
   private compileField(
     condition: QuerySqlCondition,
-    attributes: AttributeSource,
-    binder: QuerySqlBinder,
+    index: AttributeIndex,
+    binder: EventsBinder,
   ): string {
     switch (condition.field) {
       case CALENDAR_FIELDS.date: {
         return this.compileDate(condition, binder);
       }
       case CALENDAR_FIELDS.duration: {
-        return this.compileDuration(condition, attributes, binder);
+        return this.compileDuration(condition, index, binder);
       }
       case CALENDAR_FIELDS.hour: {
         return this.compileHour(condition, binder);
@@ -218,7 +213,7 @@ export class EventFilterMapService {
       default: {
         return this.timePeriods.has(condition.field)
           ? this.compileTimeKeys(condition, binder)
-          : this.compileAttribute(condition, attributes, binder);
+          : this.compileAttribute(condition, index, binder);
       }
     }
   }
@@ -226,7 +221,7 @@ export class EventFilterMapService {
   /** The hour an event starts in, as numbers, a range of them, or time keys. */
   private compileHour(
     condition: QuerySqlCondition,
-    binder: QuerySqlBinder,
+    binder: EventsBinder,
   ): string {
     const { operator, values } = condition;
 
@@ -249,7 +244,7 @@ export class EventFilterMapService {
   /** Text found in an event's name or note, whatever its case. */
   private compileText(
     condition: QuerySqlCondition,
-    binder: QuerySqlBinder,
+    binder: EventsBinder,
   ): string {
     const { operator, values } = condition;
     const [text] = values;
@@ -268,7 +263,7 @@ export class EventFilterMapService {
   /** Any of the time keys, each naming a period of the event's start or end. */
   private compileTimeKeys(
     condition: QuerySqlCondition,
-    binder: QuerySqlBinder,
+    binder: EventsBinder,
   ): string {
     const { operator, values } = condition;
 
@@ -303,7 +298,7 @@ export class EventFilterMapService {
   /** The weekdays of the start day, from Sunday as 0, or time keys. */
   private compileWeekday(
     condition: QuerySqlCondition,
-    binder: QuerySqlBinder,
+    binder: EventsBinder,
   ): string {
     const { operator, values } = condition;
 
@@ -434,20 +429,15 @@ export class EventFilterMapService {
 
   // 🌎 Public Methods
 
-  /**
-   * The map over `calendar_events e`; a `window` over `b` bounds the attribute
-   * links read to its events'.
-   */
-  public mapOf(index: AttributeIndex, window?: string): QuerySqlMap {
-    const attributes = { index, links: toAttributeLinksSql(window) };
-
+  /** The map over `events e`, reading attributes through the binder's links. */
+  public mapOf(index: AttributeIndex, binder: EventsBinder): QuerySqlMap {
     return {
-      items: { from: "calendar_events e", id: "e.id" },
+      items: { from: "events e", id: "e.id" },
       read: () => ({
-        filter: async (condition, binder) => {
+        filter: async (condition) => {
           await Promise.resolve();
 
-          return this.compileField(condition, attributes, binder);
+          return this.compileField(condition, index, binder);
         },
         kind: "custom",
       }),

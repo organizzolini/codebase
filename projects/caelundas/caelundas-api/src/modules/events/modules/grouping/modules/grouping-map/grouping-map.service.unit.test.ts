@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createAttributeIndex } from "../../../../../../../testing/attributes/attribute-index";
+import { EventsBinder } from "../../../../../filtering/modules/events-binder/events-binder.entities";
 
 import { GroupingMapService } from "./grouping-map.service";
 
@@ -16,6 +17,7 @@ const MOON = "0199b1a0-0000-7000-8000-000000000003";
 /** How the map says a level is stored. */
 async function read(
   level: EventGroupLevel,
+  binder = new EventsBinder(null),
 ): Promise<QuerySqlStorage | undefined> {
   const { instance } = await buildTestingModule(GroupingMapService);
   const index = await createAttributeIndex([
@@ -30,9 +32,7 @@ async function read(
     },
   ]);
 
-  return instance
-    .mapOf({ events: "filtering", grouping: [level], index, links: "links" })
-    .read(level.field);
+  return instance.mapOf([level], index, binder).read(level.field);
 }
 
 describe(GroupingMapService, () => {
@@ -44,16 +44,21 @@ describe(GroupingMapService, () => {
     expect(instance).toBeInstanceOf(GroupingMapService);
   });
 
-  it("heads events by the attributes a level names, over the links given", async () => {
+  it("heads events by the attributes a level names, over the links it has read", async () => {
     expect.hasAssertions();
 
-    const storage = await read({
-      attributes: [MOON, MARS, "nothing"],
-      field: `attribute:${ROOT}`,
-    });
+    const binder = new EventsBinder(null);
+    const storage = await read(
+      {
+        attributes: [MOON, MARS, "nothing"],
+        field: `attribute:${ROOT}`,
+      },
+      binder,
+    );
 
     expect(storage).toMatchObject({
       kind: "link",
+      table: "links",
       values: ["body-moon", "body-mars"],
     });
 
@@ -61,7 +66,9 @@ describe(GroupingMapService, () => {
 
     expect(storage.idsOf("body-mars")).toStrictEqual([MARS]);
     expect(storage.idsOf("nothing")).toStrictEqual([]);
-    expect(storage.table).toContain("from links l join attribute_trees");
+    expect(binder.expressions[1]).toContain(
+      `(values (cast('${MOON}' as uuid)), (cast('${MARS}' as uuid)))`,
+    );
   });
 
   it.each([

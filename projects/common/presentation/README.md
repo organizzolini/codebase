@@ -203,7 +203,8 @@ Replace, the moves, Only and Remove.
 `AttributeMenu`, in `querying/query-bar/components/attribute-menu/`, draws the
 attributes as columns (roots, attributes and, for Filter, values or number, text
 and date inputs), with search, and writes the `QueryState`. A name opens, a box
-picks, and a dash is partly picked. Values that share a `section` sit under its
+picks, and a dash is partly picked. A pill at the end of a row's name counts what is
+picked beneath it. Values that share a `section` sit under its
 heading, here and in the query sheet. Arrows move within and between columns, Enter
 opens or picks, Space ticks and Escape calls `onClose`.
 
@@ -224,14 +225,11 @@ the first row of Filter, and `entries` draw the rest.
 ### Reading
 
 The results read through the TanStack Query client around them, so a page needs a
-`QueryClientProvider`, such as over `createQueryClient()`. `toLevelOptions` and
-`toRowsOptions`, each over `({ noun, pageSizes, readLevel | readRows, value }, path)`,
-give the query options one level or page of rows is read by; keys start with
+`QueryClientProvider`, such as over `createQueryClient()`. Keys start with the
 `noun`, then `"levels"` or `"rows"`. Each read is given a `signal`, aborted once
 nothing waits for its answer.
 
-An answer already in the client is drawn while the page renders, on a server too,
-so a page reads ahead by asking the client for these options before drawing.
+An answer already in the client is drawn while the page renders, on a server too.
 `useResults(noun, value)` then counts the total from the first drawing.
 
 A catalog that lists no views draws no View strip.

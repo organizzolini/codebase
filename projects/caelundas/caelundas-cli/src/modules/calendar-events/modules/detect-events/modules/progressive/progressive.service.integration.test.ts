@@ -12,7 +12,7 @@ import { inputSchema } from "../../../../../input/input.constants";
 import { AspectEventFormattingService } from "../../../../../perfective/modules/aspects/modules/aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 import { DeclinationAspectsService } from "../../../../../perfective/modules/aspects/modules/declination-aspects/declination-aspects.service";
 import { RetrogradesService } from "../../../../../perfective/modules/orbital-events/modules/retrogrades/retrogrades.service";
-import { TwilightsService } from "../../../../../perfective/modules/twilights/twilights.service";
+import { TwilightsBuilderService } from "../../../../../perfective/modules/twilights/modules/twilights-builder/twilights-builder.service";
 import { detectorFamilies } from "../../../../../perfective/perfective.constants";
 
 import { ProgressiveModule } from "./progressive.module";
@@ -35,7 +35,7 @@ describe("progressiveService span pairing", () => {
   let aspectEventFormattingService: AspectEventFormattingService;
   let retrogradesService: RetrogradesService;
   let ephemerisService: EphemerisService;
-  let twilightsService: TwilightsService;
+  let twilightsBuilderService: TwilightsBuilderService;
   let declinationAspectsService: DeclinationAspectsService;
 
   const at = (iso: string): moment.Moment => moment.utc(iso);
@@ -106,19 +106,35 @@ describe("progressiveService span pairing", () => {
         strict: false,
       },
     );
-    twilightsService = await module.resolve(TwilightsService, undefined, {
-      strict: false,
-    });
+    twilightsBuilderService = await module.resolve(
+      TwilightsBuilderService,
+      undefined,
+      {
+        strict: false,
+      },
+    );
   });
 
   it("runs each night from tonight's astronomical dusk to tomorrow's dawn", () => {
     const perfective = [
-      twilightsService.buildAstronomicalDawnEvent(at("2026-03-19T09:35:00Z")),
-      twilightsService.buildAstronomicalDuskEvent(at("2026-03-20T00:43:00Z")),
-      twilightsService.buildAstronomicalDawnEvent(at("2026-03-20T09:33:00Z")),
-      twilightsService.buildAstronomicalDuskEvent(at("2026-03-21T00:44:00Z")),
-      twilightsService.buildAstronomicalDawnEvent(at("2026-03-21T09:32:00Z")),
-      twilightsService.buildAstronomicalDuskEvent(at("2026-03-22T00:45:00Z")),
+      twilightsBuilderService.buildAstronomicalDawnEvent(
+        at("2026-03-19T09:35:00Z"),
+      ),
+      twilightsBuilderService.buildAstronomicalDuskEvent(
+        at("2026-03-20T00:43:00Z"),
+      ),
+      twilightsBuilderService.buildAstronomicalDawnEvent(
+        at("2026-03-20T09:33:00Z"),
+      ),
+      twilightsBuilderService.buildAstronomicalDuskEvent(
+        at("2026-03-21T00:44:00Z"),
+      ),
+      twilightsBuilderService.buildAstronomicalDawnEvent(
+        at("2026-03-21T09:32:00Z"),
+      ),
+      twilightsBuilderService.buildAstronomicalDuskEvent(
+        at("2026-03-22T00:45:00Z"),
+      ),
     ];
 
     const progressive = progressiveService.detect(perfective);
@@ -249,10 +265,18 @@ describe("progressiveService span pairing", () => {
 
   it("keeps evening astronomical twilight forward when it ends after local midnight", () => {
     const perfective = [
-      twilightsService.buildAstronomicalDuskEvent(at("2026-06-19T22:28:00Z")),
-      twilightsService.buildNauticalDuskEvent(at("2026-06-20T21:34:00Z")),
-      twilightsService.buildAstronomicalDuskEvent(at("2026-06-20T22:29:00Z")),
-      twilightsService.buildNauticalDuskEvent(at("2026-06-21T21:34:00Z")),
+      twilightsBuilderService.buildAstronomicalDuskEvent(
+        at("2026-06-19T22:28:00Z"),
+      ),
+      twilightsBuilderService.buildNauticalDuskEvent(
+        at("2026-06-20T21:34:00Z"),
+      ),
+      twilightsBuilderService.buildAstronomicalDuskEvent(
+        at("2026-06-20T22:29:00Z"),
+      ),
+      twilightsBuilderService.buildNauticalDuskEvent(
+        at("2026-06-21T21:34:00Z"),
+      ),
     ];
 
     const progressive = progressiveService.detect(perfective);

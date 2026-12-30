@@ -141,9 +141,9 @@ describe(EventPageService, () => {
     );
 
     expect(sql.split("as place0")).toHaveLength(2);
-    expect(sql).toContain(`coalesce(p.place0, ${Number.MAX_SAFE_INTEGER})`);
+    expect(sql).toContain(`coalesce(place0, ${Number.MAX_SAFE_INTEGER})`);
     // The links of the days alone, so other years' files are skipped.
-    expect(sql).toContain("where l.start >= (select min(b.start)");
+    expect(sql).toContain("from events e join calendar_event_attributes l");
   });
 
   it("reads every event's links for an attribute sort over no days", async () => {
@@ -157,7 +157,7 @@ describe(EventPageService, () => {
     );
 
     expect(sql).toContain("place0");
-    expect(sql).not.toContain("min(b.start)");
+    expect(sql).toContain("from calendar_event_attributes l where");
   });
 
   it("leaves out a sort by a value, which places no event", async () => {
@@ -182,7 +182,7 @@ describe(EventPageService, () => {
     );
 
     expect(sql).toContain(
-      "from (select * from calendar_events e where e.end_local_day >= cast('2026-03-01' as date) and e.start_local_day <= cast('2026-03-31' as date)) as e where coalesce(",
+      "from calendar_events e where e.end_local_day >= cast('2026-03-01' as date) and e.start_local_day <= cast('2026-03-31' as date))",
     );
     expect(parameters).toContain("'; drop");
     expect(sql).not.toContain("drop");

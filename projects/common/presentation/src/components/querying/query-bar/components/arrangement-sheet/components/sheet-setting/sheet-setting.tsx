@@ -48,6 +48,8 @@ export function SheetSetting(
         <QueryMenuTree
           {...menu}
           label={`Search ${title}`}
+          // The sheet scrolls, so its menu must not.
+          listClassName="p-1"
         />
       )}
     </div>

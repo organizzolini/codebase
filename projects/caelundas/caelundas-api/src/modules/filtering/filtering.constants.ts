@@ -98,25 +98,9 @@ export const DURATION_SQL = toDurationSql("e");
 /** The hour an event ends in, in its own zone; none for an open end. */
 export const END_HOUR_SQL = `extract(hour from timezone(e.timezone, e."end"))`;
 
-/**
- * The events of `alias` touching the days, which the file statistics prune by.
- * The days are checked calendar days, so they are written in.
- */
-export const toOverlapSql = (alias: string, [first, last]: DateRange): string =>
-  `${alias}.end_local_day >= cast('${first}' as date) and ${alias}.start_local_day <= cast('${last}' as date)`;
+/** The event columns read, but the note only text filters read. */
+export const EVENT_COLUMNS_SQL = `e.id, e.name, e.start, e."end", e.start_local_day, e.end_local_day, e.start_local_hour, e.timezone`;
 
-/**
- * The `where` keeping links `l` to the starts of the events `window`, over `b`,
- * holds, so other years' files are skipped; nothing without one.
- */
-export const toLinkWindowSql = (window?: string): string =>
-  window === undefined
-    ? ""
-    : ` where l.start >= (select min(b.start) from calendar_events b where ${window}) and l.start <= (select max(b.start) from calendar_events b where ${window})`;
-
-/** The attribute links of `links`, each attribute under every one above it. */
-export const toAttributeLinksSql = (
-  window?: string,
-  links = "calendar_event_attributes",
-): string =>
-  `(select l.calendar_event_id, t.ancestor_id as attribute_id from ${links} l join attribute_trees t on t.descendant_id = l.attribute_id${toLinkWindowSql(window)})`;
+/** The links `l` of events `e`; `start` skips other years' files. */
+export const EVENT_LINKS_SQL =
+  "join calendar_event_attributes l on l.calendar_event_id = e.id and l.start = e.start";

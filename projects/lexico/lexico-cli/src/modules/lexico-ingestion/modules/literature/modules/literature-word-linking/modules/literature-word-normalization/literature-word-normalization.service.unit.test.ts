@@ -21,16 +21,6 @@ describe(LiteratureWordNormalizationService, () => {
     expect(instance).toBeInstanceOf(LiteratureWordNormalizationService);
   });
 
-  describe("escapeCapitals", () => {
-    it("replaces each capital with an underscore and its lowercase form", () => {
-      expect(service.escapeCapitals("CaesarAugustus")).toBe("_caesar_augustus");
-    });
-
-    it("leaves an already lowercase word alone", () => {
-      expect(service.escapeCapitals("caesar")).toBe("caesar");
-    });
-  });
-
   describe("normalize", () => {
     it("strips diacritics and lowercases", () => {
       expect(service.normalize("  Rōmā  ")).toBe("roma");

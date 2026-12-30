@@ -231,7 +231,9 @@ describe(SurveyPhonotacticService, () => {
     expect(found.has("/pæt/")).toBe(true);
     expect(found.get("/pæt/")).toBeNull();
     expect(gap?.score).toBe(
-      scoreWordlikenessService.scoreTranscription(model, "/pæt/").score,
+      scoreWordlikenessService.scoreSyllables(model, [
+        { coda: ["t"], nucleus: ["æ"], onset: ["p"] },
+      ]).score,
     );
     expect(gap?.unseen).toBe(0);
     expect(summary.coinagesGap).toBe(summary.gaps.length);

@@ -110,6 +110,40 @@ describe(PartOfSpeechFormsService, () => {
       },
     );
 
+    it.each([
+      "adjective",
+      "participle",
+      "numeral",
+      "pronoun",
+      "determiner",
+    ] as const)(
+      "gives a %s column shared by two genders to both",
+      (partOfSpeech) => {
+        const cell = (word: string): string =>
+          `<td><span class="Latn">${word}</span></td>`;
+        const { $, element } = loadCheerioElement(
+          `<p id="entry">omnis</p><div><table><tr><th></th><th colspan="2">Singular</th><th colspan="2">Plural</th></tr><tr><th></th><th>Masc./Fem.</th><th>Neuter</th><th>Masc./Fem.</th><th>Neuter</th></tr><tr><th>Accusative</th>${cell("omnem")}${cell("omne")}${cell("omnēs, omnīs")}${cell("omnia")}</tr></table></div>`,
+          "#entry",
+        );
+
+        const forms = service.parseGenericForms({
+          $,
+          elt: element,
+          lexeme: Object.assign(new Lexeme(), { partOfSpeech }),
+        });
+
+        const shared = {
+          accusative: { plural: ["omnēs", "omnīs"], singular: ["omnem"] },
+        };
+
+        expect(forms).toStrictEqual({
+          feminine: shared,
+          masculine: shared,
+          neuter: { accusative: { plural: ["omnia"], singular: ["omne"] } },
+        });
+      },
+    );
+
     it("skips non-latin content cells", () => {
       const parserWithPrivates = service as unknown as {
         parseFormTable: (
@@ -159,6 +193,54 @@ describe(PartOfSpeechFormsService, () => {
       expect(forms).toStrictEqual({
         nominative: ["bonus"],
       });
+    });
+  });
+
+  describe("choosing the table of an entry", () => {
+    const heading = (text: string): string =>
+      `<div class="mw-heading"><h3>${text}</h3></div>`;
+    const headword = (id: string): string =>
+      `<p id="${id}"><strong class="Latn headword">amō</strong></p>`;
+    const cell = (word: string): string =>
+      `<td><span class="Latn">${word}</span></td>`;
+    const conjugation = `<div><table><tr><th></th><th></th><th>singular</th></tr><tr><th></th><th></th><th>first</th></tr><tr><th>active</th><th>present</th>${cell("amō")}</tr><tr><th>indicative</th><th></th><th></th></tr></table></div>`;
+    const declension = `<div><table class="inflection-table"><tr><th></th><th>Singular</th></tr><tr><th>Nominative</th>${cell("amō")}</tr><tr><th>Genitive</th>${cell("amōris")}</tr></table></div>`;
+    const labels = `<div><table class="inflection-table"><tr><td><span class="Latn">oculus</span></td></tr></table></div>`;
+    const parseTable = (html: string, id: string): null | string[][] => {
+      const { $, element } = loadCheerioElement(html, `#${id}`);
+      return (
+        service as unknown as {
+          parseFormTable: ($: CheerioAPI, elt: AnyNode) => null | string[][];
+        }
+      ).parseFormTable($, element);
+    };
+
+    it("keeps a verb's own table when a noun of the same spelling follows", () => {
+      const html = `${heading("Verb")}${headword("verb")}${heading("Conjugation")}${conjugation}${heading("Noun")}${headword("noun")}${heading("Declension")}${declension}`;
+
+      expect(JSON.stringify(parseTable(html, "verb"))).toContain("indicative");
+      expect(JSON.stringify(parseTable(html, "noun"))).toContain("amōris");
+    });
+
+    it("gives an entry without a table none of the next entry's", () => {
+      const html = `${heading("Verb")}${headword("verb")}${heading("Noun")}${headword("noun")}${declension}`;
+
+      expect(parseTable(html, "verb")).toBeNull();
+    });
+
+    it("shares a table between headwords of one section", () => {
+      const html = `${heading("Noun")}${headword("first")}${headword("second")}${heading("Declension")}${declension}`;
+
+      expect(parseTable(html, "first")).toStrictEqual(
+        parseTable(html, "second"),
+      );
+      expect(parseTable(html, "first")).not.toBeNull();
+    });
+
+    it("skips tables without grammatical headings, whatever their class", () => {
+      const html = `${headword("verb")}${labels}${conjugation}${labels}`;
+
+      expect(JSON.stringify(parseTable(html, "verb"))).toContain("indicative");
     });
   });
 
@@ -319,7 +401,7 @@ describe(PartOfSpeechFormsService, () => {
           index_: number;
           lexeme: Lexeme;
           table_: string[][];
-        }) => string[];
+        }) => string[][];
       };
 
       const table = [
@@ -341,11 +423,10 @@ describe(PartOfSpeechFormsService, () => {
         table_: table,
       });
 
-      expect(adjectiveIdentifiers).toStrictEqual(
-        expect.arrayContaining(["nominative", "neuter"]),
-      );
-      expect(["plural", "singular"]).toContain(adjectiveIdentifiers[0]);
-      expect(nounIdentifiers.length).toBeGreaterThan(0);
+      expect(adjectiveIdentifiers).toStrictEqual([
+        ["singular", "nominative", "neuter"],
+      ]);
+      expect(nounIdentifiers).toHaveLength(1);
     });
 
     it("uses empty defaults for missing adjective number and case identifiers", () => {
@@ -360,7 +441,7 @@ describe(PartOfSpeechFormsService, () => {
           index_: number;
           lexeme: Lexeme;
           table_: string[][];
-        }) => string[];
+        }) => string[][];
       };
 
       vi.spyOn(parserWithPrivates, "collectTableIdentifiers").mockReturnValue(
@@ -374,7 +455,7 @@ describe(PartOfSpeechFormsService, () => {
         table_: [[""]],
       });
 
-      expect(identifiers).toStrictEqual(["masculine"]);
+      expect(identifiers).toStrictEqual([["masculine"]]);
     });
 
     it("finds and normalizes verb identifiers", () => {
@@ -673,27 +754,7 @@ describe(PartOfSpeechFormsService, () => {
       expect(table?.length).toBeGreaterThan(0);
     });
 
-    it("prefers the inflection table over an earlier picture label table", () => {
-      const parserWithPrivates = service as unknown as {
-        parseFormTable: (
-          $: cheerio.CheerioAPI,
-          elt: AnyNode,
-        ) => null | string[][];
-      };
-      const $ = cheerio.load(
-        '<p id="entry">entry</p><div><table><tr><td>Click on labels</td></tr></table></div><div><table class="inflection-table"><tr><th>Singular</th></tr><tr><td><span class="Latn">oculus</span></td></tr></table></div>',
-      );
-      const entryNode = $("#entry").get(0);
-      if (!entryNode) {
-        throw new Error("Expected entry node");
-      }
-
-      const table = parserWithPrivates.parseFormTable($, entryNode);
-
-      expect(JSON.stringify(table)).toContain("oculus");
-    });
-
-    it("parses empty html tables into an empty matrix", () => {
+    it("finds no form table in an empty html table", () => {
       const parserWithPrivates = service as unknown as {
         parseFormTable: (
           $: cheerio.CheerioAPI,
@@ -711,7 +772,7 @@ describe(PartOfSpeechFormsService, () => {
 
       const table = parserWithPrivates.parseFormTable($, entryNode);
 
-      expect(table).toStrictEqual([]);
+      expect(table).toBeNull();
     });
 
     it("fills sparse transposed table cells with empty strings", () => {
@@ -723,7 +784,7 @@ describe(PartOfSpeechFormsService, () => {
       };
 
       const $ = cheerio.load(
-        '<p id="entry">entry</p><div><table><tr><th>A</th><th>B</th></tr><tr><td>x</td></tr></table></div>',
+        '<p id="entry">entry</p><div><table><tr><th>Nominative</th><th>B</th></tr><tr><td>x</td></tr></table></div>',
       );
       const entryNode = $("#entry").get(0);
       if (!entryNode) {
@@ -733,7 +794,7 @@ describe(PartOfSpeechFormsService, () => {
       const table = parserWithPrivates.parseFormTable($, entryNode);
 
       expect(table).toStrictEqual([
-        ["A", "B"],
+        ["Nominative", "B"],
         ["x", ""],
       ]);
     });
