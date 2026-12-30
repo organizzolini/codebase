@@ -37,7 +37,7 @@ export class FilteringService {
 
   // 🔏 Private Methods
 
-  /** The conditions every event must meet: the top level of the tree. */
+  /** The conditions every event must meet: the top facet of the tree. */
   private listTopConditions(root: null | QuerySqlNode): QuerySqlCondition[] {
     const nodes = root?.and ?? (root ? [root] : []);
 
@@ -99,7 +99,7 @@ export class FilteringService {
 
   /**
    * The days of the filter's date range, else of its first time keys that bound
-   * some; both from the top level alone.
+   * some; both from the top facet alone.
    */
   public readDates(root: null | QuerySqlNode): ReadDates {
     const conditions = this.listTopConditions(root);

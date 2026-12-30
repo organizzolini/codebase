@@ -51,7 +51,7 @@ function written({ keys }: ReturnType<GroupOrderService["compile"]>): string {
   return keys.map(({ expression }) => expression).join("\n");
 }
 
-/** A level over attributes. */
+/** A facet over attributes. */
 const BY_BODY = [{ attributes: ["ten", "two"], field: "attribute:body" }];
 
 describe(GroupOrderService, () => {
@@ -79,7 +79,7 @@ describe(GroupOrderService, () => {
     expect(order.labelled).toStrictEqual([]);
   });
 
-  it("orders every level by its own order, the first level first", async () => {
+  it("orders every facet by its own order, the first facet first", async () => {
     expect.hasAssertions();
 
     const order = await compile({
