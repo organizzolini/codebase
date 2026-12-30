@@ -129,6 +129,12 @@ client around them, so a test or page needs a `QueryClientProvider`. A read's
 answer may depend only on what an API is sent of the query, its metrics and the
 path, which are its query key.
 
+With a `detail`, a table's row opens into a second row under it, by its caret at
+the row's end or a press anywhere on it. `useResults` remembers which are open,
+by heading and `rowKey`, through a re-sort or page turn, and `renderCells` is
+told. A row whose `detail.render` gives `undefined` does not open. Cards ignore
+`detail`, and without it a table has no end column.
+
 A level or page of rows with no answer yet draws `Skeleton`s in its shape, as
 many as its page size and 12 at most, hidden from assistive technology; the
 results are `aria-busy` and say Loading once. Only the total outlasts a page

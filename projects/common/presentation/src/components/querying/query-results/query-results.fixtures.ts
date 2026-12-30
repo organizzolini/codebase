@@ -174,7 +174,7 @@ export function toLevelOptions(
 
 /** An empty memory of one page of results. */
 export function toMemory(): QueryResultsMemory {
-  return { drawn: new Map(), kept: new Set() };
+  return { drawn: new Map(), kept: new Set(), opened: new Set() };
 }
 
 /** Reads one page of the rows at a path as the drawn results do. */

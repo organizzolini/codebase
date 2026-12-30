@@ -55,4 +55,21 @@ describe(ResultsTable, () => {
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toStrictEqual(["Open", "Item", "Weight"]);
   });
+
+  it("ends with a column, its header hidden, for the details rows open into", () => {
+    render(
+      <ResultsTable
+        columns={COLUMNS}
+        hasDetail
+      />,
+    );
+    const headers = screen.getAllByRole("columnheader");
+
+    expect(headers.map((header) => header.textContent)).toStrictEqual([
+      "Item",
+      "Weight",
+      "Details",
+    ]);
+    expect(screen.getByText("Details").className).toBe("sr-only");
+  });
 });
