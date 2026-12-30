@@ -2,7 +2,6 @@ import {
   isRelativePeriod,
   toRelativeRange,
 } from "../query-bar/components/date-facet/components/date-picker/date-picker.utilities";
-
 import { VALUE_OPTIONAL_OPERATORS } from "../query-bar/query-bar.constants";
 
 import { DATE_FIELD } from "./query-link.constants";
