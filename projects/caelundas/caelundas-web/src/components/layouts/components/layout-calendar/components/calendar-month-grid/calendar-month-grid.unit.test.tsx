@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -140,7 +140,7 @@ describe(CalendarMonthGrid, () => {
     expect(pills).toStrictEqual([["2026-03-17", "Aspect, 1 events"]]);
   });
 
-  it("draws every bar, holding placeholder pills, while the month's counts are unread", () => {
+  it("draws every bar and day, holding placeholder pills, while the month's counts are unread", () => {
     render(
       <CalendarGroupsHarness
         grouping={GROUPING}
@@ -154,11 +154,16 @@ describe(CalendarMonthGrid, () => {
       </CalendarGroupsHarness>,
     );
 
-    expect(
-      screen
-        .getAllByTestId("layout-group-placeholder")
-        .map((placeholder) => placeholder.children.length),
-    ).toStrictEqual([3, 3, 3, 3, 3, 3]);
+    const counts = [
+      ...screen.getAllByRole("row", { name: /^(March|Week \d+)$/ }),
+      ...screen.getAllByTestId("calendar-month-cell"),
+    ].map(
+      (place) =>
+        within(place).getByTestId("layout-group-placeholder").children.length,
+    );
+
+    // The month's bar, five weeks' bars, and their days.
+    expect(counts).toStrictEqual(Array.from({ length: 1 + 5 + 35 }, () => 3));
   });
 
   it("sets every bar from the menu, a group opened by hand closing with the rest", () => {

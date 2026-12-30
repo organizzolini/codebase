@@ -13,6 +13,6 @@ export const SHAPE_CLASS_NAMES: Record<LayoutGroupPlaceholderShape, string> = {
   group: "h-6 w-full rounded-md",
   // Both table rows (event-row, row) stand a pixel short: the row's bottom border adds it.
   "event-row": "h-[2.625rem] w-full",
-  pill: "h-6 w-28 rounded-md",
+  pill: "h-6 w-28 max-w-full rounded-md",
   row: "h-[2.1875rem] w-full",
 };

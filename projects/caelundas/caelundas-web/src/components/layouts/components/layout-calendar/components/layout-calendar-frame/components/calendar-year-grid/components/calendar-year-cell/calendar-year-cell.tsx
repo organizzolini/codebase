@@ -1,9 +1,7 @@
-import { use, useMemo } from "react";
+import { useMemo } from "react";
 
-import { CalendarGroupsContext } from "../../../../../../layout-calendar.constants";
-import { useGridViews } from "../../../../../calendar-month-grid/hooks/use-grid-views/use-grid-views";
+import { useSpanGroups } from "../../../../../../hooks/use-span-groups/use-span-groups";
 import { CalendarOpenGroups } from "../../../../../calendar-open-groups/calendar-open-groups";
-import { usePlacedGroups } from "../../../../../calendar-open-groups/hooks/use-placed-groups/use-placed-groups";
 import { TimeLabel } from "../../../../../time-label/time-label";
 import {
   DAY_PILL_CLASS_NAME,
@@ -38,7 +36,7 @@ export interface CalendarYearCellProperties {
 // 🧩 Component
 
 /**
- * Renders a month of the year: its name, which opens it, over all its groups, which open in place and scroll.
+ * Renders a month of the year: its name, which opens it, over all its groups, which open in place and scroll, or placeholders until they are counted.
  */
 export function CalendarYearCell(
   properties: Readonly<CalendarYearCellProperties>,
@@ -54,42 +52,10 @@ export function CalendarYearCell(
   } = properties;
 
   // 🪝 Hooks
-  const {
-    colorOf,
-    expanded,
-    failed,
-    groups: loaded,
-    spans,
-  } = use(CalendarGroupsContext);
-  const { toCellView } = useGridViews();
-  const { toPlacedGroups } = usePlacedGroups();
+  const { toCellGroups } = useSpanGroups({ groupColors, timeZone });
   const groups = useMemo(
-    () =>
-      toPlacedGroups(
-        loaded ?? [],
-        toCellView(month, {
-          colorOf,
-          colors: groupColors,
-          expanded,
-          failed,
-          leftOut: quarter,
-          spans,
-          timeZone,
-        }),
-      ),
-    [
-      colorOf,
-      expanded,
-      failed,
-      groupColors,
-      loaded,
-      month,
-      quarter,
-      spans,
-      timeZone,
-      toCellView,
-      toPlacedGroups,
-    ],
+    () => toCellGroups(month, quarter),
+    [month, quarter, toCellGroups],
   );
 
   // 🏗 Setup

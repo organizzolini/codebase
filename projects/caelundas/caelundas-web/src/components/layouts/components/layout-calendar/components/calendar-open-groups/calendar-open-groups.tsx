@@ -1,6 +1,7 @@
 import { use } from "react";
 
 import { isOpenAt } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { PENDING_GROUP_COUNT } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
 import { LayoutGroupPlaceholder } from "../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
 import { EventGroupCalendar } from "../event-group-calendar/event-group-calendar";
@@ -18,9 +19,9 @@ import type { ReactNode } from "react";
 export interface CalendarOpenGroupsProperties {
   className?: string;
   /**
-   * The groups to draw; an open one nests its own children as cards.
+   * The groups to draw, an open one nesting its children as cards; null while they are still to be read.
    */
-  groups: readonly EventGroupNode[];
+  groups: null | readonly EventGroupNode[];
   /**
    * Whether the list sits inside an open card.
    */
@@ -43,7 +44,7 @@ export interface CalendarOpenGroupsProperties {
 // 🧩 Component
 
 /**
- * Draws a day's groups as pills; an open one, by its place's own state, is a tinted card holding its events or subgroups.
+ * Draws a day's groups as pills; an open one, by its place's own state, is a tinted card holding its events or subgroups. Unread, it draws placeholders.
  */
 export function CalendarOpenGroups(
   properties: Readonly<CalendarOpenGroupsProperties>,
@@ -67,7 +68,7 @@ export function CalendarOpenGroups(
   // A loop rather than a mapping callback keeps the call stack shallow.
   const cards: { group: EventGroupNode; isOpen: boolean }[] = [];
 
-  for (const group of groups) {
+  for (const group of groups ?? []) {
     cards.push({ group, isOpen: isOpenAt(expanded, place, group.id) });
   }
 
@@ -76,6 +77,21 @@ export function CalendarOpenGroups(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  if (groups === null) {
+    return (
+      <div
+        className={className}
+        data-testid="calendar-open-groups"
+        style={{ display: "contents" }}
+      >
+        <LayoutGroupPlaceholder
+          className="flex min-w-0 flex-wrap gap-1"
+          count={PENDING_GROUP_COUNT}
+          shape="pill"
+        />
+      </div>
+    );
+  }
 
   // 🎨 Markup
   return (

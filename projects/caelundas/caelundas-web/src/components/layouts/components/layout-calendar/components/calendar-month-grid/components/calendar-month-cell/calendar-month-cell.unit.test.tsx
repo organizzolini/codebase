@@ -9,7 +9,10 @@ import { createRecord } from "../../../../../../../../../testing/calendar/calend
 
 import { CalendarMonthCell } from "./calendar-month-cell";
 
-import type { LoadedGroup } from "../../../../../../../calendar-frame/events-api.types";
+import type {
+  LevelsGrouping,
+  LoadedGroup,
+} from "../../../../../../../calendar-frame/events-api.types";
 import type { DayOpener } from "../../../time-label/time-label.types";
 import type { ReactNode } from "react";
 
@@ -37,6 +40,7 @@ function GroupsWrapper({
 
 function renderCell(
   properties: Partial<{ isOutside: boolean; isToday: boolean }> & {
+    grouping?: LevelsGrouping;
     groups?: null | readonly LoadedGroup[];
     onOpenDay?: DayOpener | undefined;
     open?: readonly string[];
@@ -44,6 +48,7 @@ function renderCell(
 ): void {
   render(
     <CalendarGroupsHarness
+      grouping={properties.grouping ?? { levels: [] }}
       groups={properties.groups === undefined ? GROUPS : properties.groups}
       open={properties.open ?? []}
     >
@@ -92,9 +97,13 @@ describe(CalendarMonthCell, () => {
     ).toStrictEqual(["Aspect, 2 events", "Sign, 1 events"]);
   });
 
-  it("draws no pills while the groups load", () => {
-    renderCell({ groups: null });
+  it("draws placeholders under its number while the groups load", () => {
+    renderCell({ grouping: { levels: ["body"] }, groups: null });
 
+    expect(screen.getByText("Tue 10")).toBeDefined();
+    expect(
+      screen.getByTestId("layout-group-placeholder").children,
+    ).toHaveLength(3);
     expect(screen.queryAllByTestId("calendar-group-pill")).toHaveLength(0);
   });
 

@@ -80,6 +80,30 @@ describe(CalendarYearCell, () => {
     ).toStrictEqual(["Aspect, 2 events"]);
   });
 
+  it("draws placeholders under its name until its quarter is counted", () => {
+    render(
+      <CalendarGroupsHarness
+        grouping={{ levels: ["body"] }}
+        groups={GROUPS}
+        spans={[{ first: "2025-01-01", last: "2025-03-31" }]}
+      >
+        <CalendarYearCell
+          groupColors={undefined}
+          isCurrent={false}
+          month="2026-03"
+          quarter={QUARTER}
+          timeZone="UTC"
+        />
+      </CalendarGroupsHarness>,
+    );
+
+    expect(screen.getByText("March")).toBeDefined();
+    expect(
+      screen.getByTestId("layout-group-placeholder").children,
+    ).toHaveLength(3);
+    expect(screen.queryAllByTestId("calendar-group-pill")).toHaveLength(0);
+  });
+
   it("opens the month from its name", () => {
     const onOpenDay = vi.fn<DayOpener>();
 

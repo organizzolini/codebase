@@ -24,7 +24,12 @@ function renderSpanGroups(
       createElement(CalendarGroupsHarness, {
         children,
         grouping: { levels: ["body"] },
-        groups: [createLoadedGroup("Mars", { spanCounts: [1, 3] })],
+        groups: [
+          createLoadedGroup("Mars", {
+            days: { "2026-03-10": 5 },
+            spanCounts: [1, 3],
+          }),
+        ],
         spans,
       }),
   }).result.current;
@@ -35,6 +40,7 @@ describe(useSpanGroups, () => {
     const { result } = renderHook(() => useSpanGroups(OPTIONS));
 
     expect(result.current).toStrictEqual({
+      toCellGroups: expect.any(Function),
       toSpanGroups: expect.any(Function),
     });
     expect(
@@ -56,5 +62,19 @@ describe(useSpanGroups, () => {
 
     expect(toSpanGroups(band)).not.toBeNull();
     expect(toSpanGroups({ ...band, leftOut: MONTH })).toBeNull();
+  });
+
+  it("draws a cell's groups, less those of the bar above it", () => {
+    const { toCellGroups } = renderSpanGroups([MONTH, WEEK]);
+
+    expect(toCellGroups("2026-03-10", WEEK)).toMatchObject([
+      { count: 2, label: "Mars" },
+    ]);
+  });
+
+  it("gives null for a cell until the bar above it is counted", () => {
+    expect(
+      renderSpanGroups([MONTH]).toCellGroups("2026-03-10", WEEK),
+    ).toBeNull();
   });
 });
