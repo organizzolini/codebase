@@ -144,13 +144,13 @@ describe("group pages api", () => {
   });
 
   describe(readGroupBatch, () => {
-    it("asks every group open together in few requests, far below the API's body limit, with many groups open", async () => {
+    it("asks the groups open together in few requests, and each one's counts alone, far below the API's body limit", async () => {
       expect.hasAssertions();
 
-      // 39 groups and their counts, at 32 paths a request.
+      // 39 groups at 32 paths a request, and 39 pages of counts, each too large to share one.
       const stub = stubFetch(
-        ...[32, 32, 7, 7].map((length) =>
-          toReadResponse(...Array.from({ length }, () => groups([]))),
+        ...Array.from({ length: 2 + 39 }, () =>
+          toReadResponse(...Array.from({ length: 32 }, () => groups([]))),
         ),
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
@@ -177,7 +177,7 @@ describe("group pages api", () => {
         },
       );
 
-      expect(stub).toHaveBeenCalledTimes(4);
+      expect(stub).toHaveBeenCalledTimes(2 + 39);
 
       for (const [at] of stub.mock.calls.entries()) {
         const body = readBody(stub, at);
