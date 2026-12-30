@@ -24,6 +24,7 @@ export function useLayoutCalendarGroups(
     failed,
     groupColors,
     grouping,
+    icons,
     spans,
   } = properties;
 
@@ -32,8 +33,8 @@ export function useLayoutCalendarGroups(
   const { groups } = useKeptGroups(properties.groups);
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
   const setPlaces = useCallback(
-    (places: readonly string[], isOpen: boolean, isFilling = false): void => {
-      dispatch({ isFilling, isOpen, places, type: "place" });
+    (places: readonly string[], isOpen: boolean): void => {
+      dispatch({ isOpen, places, type: "place" });
     },
     [dispatch],
   );
@@ -52,6 +53,7 @@ export function useLayoutCalendarGroups(
       groupColors,
       grouping,
       groups,
+      icons,
       setPlaces,
       spans,
       toggle,
@@ -64,6 +66,7 @@ export function useLayoutCalendarGroups(
       groupColors,
       grouping,
       groups,
+      icons,
       setPlaces,
       spans,
       toggle,

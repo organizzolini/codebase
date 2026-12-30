@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { use, useMemo } from "react";
 
 import {
   Popover,
@@ -6,20 +6,21 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import { useDayFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-day-format/use-day-format";
+import { usePlaceOpening } from "../../../../hooks/use-place-opening/use-place-opening";
 import { useSpanGroups } from "../../../../hooks/use-span-groups/use-span-groups";
+import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
+import { CalendarPeriodButton } from "../../../calendar-all-day/components/calendar-period-button/calendar-period-button";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
 import {
-  DAY_PILL_CLASS_NAME,
   MONTH_CELL_CLASS_NAME,
   MONTH_GROUP_CAP,
-  TODAY_PILL_CLASS_NAME,
 } from "../../../layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
-import { TimeLabel } from "../../../time-label/time-label";
 
 import { CalendarDayName } from "./components/calendar-day-name/calendar-day-name";
 
 import type { EventSpan } from "../../../../../../../calendar-frame/events-api.types";
-import type { DayOpener } from "../../../time-label/time-label.types";
+import type { DayOpener } from "../../../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -44,7 +45,7 @@ export interface CalendarMonthCellProperties {
 // 🧩 Component
 
 /**
- * Renders a day cell: its number, which alone opens its week, and its events as groups that open in place, placeholders until counted.
+ * Renders a day cell: its date, a button opening and closing its groups, over those groups, which open in place, placeholders until counted.
  */
 export function CalendarMonthCell(
   properties: Readonly<CalendarMonthCellProperties>,
@@ -61,25 +62,23 @@ export function CalendarMonthCell(
   } = properties;
 
   // 🪝 Hooks
+  const { formatDayName } = useDayFormat();
   const { toCellGroups } = useSpanGroups({ groupColors, timeZone });
-  const { hidden, shown } = useMemo(() => {
-    const groups = toCellGroups(day, week);
+  const { icons } = use(CalendarGroupsContext);
+  const { groups, hidden, shown } = useMemo(() => {
+    const cellGroups = toCellGroups(day, week);
+    // Icons are small enough to all show.
+    const cap = icons ? Infinity : MONTH_GROUP_CAP;
 
     return {
-      hidden: groups?.slice(MONTH_GROUP_CAP) ?? [],
-      shown: groups?.slice(0, MONTH_GROUP_CAP) ?? null,
+      groups: cellGroups,
+      hidden: cellGroups?.slice(cap) ?? [],
+      shown: cellGroups?.slice(0, cap) ?? null,
     };
-  }, [day, week, toCellGroups]);
+  }, [day, icons, week, toCellGroups]);
+  const { isOpen, toggle } = usePlaceOpening([{ groups, place: day }]);
 
   // 🏗 Setup
-  const number = (
-    <div
-      className={`${DAY_PILL_CLASS_NAME} ${isToday ? TODAY_PILL_CLASS_NAME : ""}`}
-      data-slot="event-calendar-month-day-number"
-    >
-      <CalendarDayName day={day} />
-    </div>
-  );
 
   // 💪 Handlers
 
@@ -97,20 +96,16 @@ export function CalendarMonthCell(
       data-today={isToday || undefined}
       role="gridcell"
     >
-      <div className="flex justify-end">
-        {onOpenDay === undefined ? (
-          number
-        ) : (
-          <TimeLabel
-            day={day}
-            label={`Open the week of ${day}`}
-            level="month"
-            opener={onOpenDay}
-          >
-            {number}
-          </TimeLabel>
-        )}
-      </div>
+      <CalendarPeriodButton
+        className="max-md:[&_button]:px-1 max-md:[&_svg]:hidden max-[22rem]:[&_button]:px-0 max-w-full self-end"
+        isCurrent={isToday}
+        isOpen={isOpen}
+        label={formatDayName(new Date(`${day}T12:00:00.000Z`), "UTC")}
+        onToggle={toggle}
+        target={{ current: "month", day, onOpenDay }}
+      >
+        <CalendarDayName day={day} />
+      </CalendarPeriodButton>
       <CalendarOpenGroups
         groups={shown}
         place={day}

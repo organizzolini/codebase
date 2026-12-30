@@ -1,25 +1,25 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { Readable } from "node:stream";
-
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { CheckpointerModule } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
-import { buildTestingModule } from "@codebase/testing/nestjs";
-
+  clearSenses,
+  placeSense,
+} from "../../../../../../../../../testing/database/embeddings";
 import {
+  ingestLines,
+  senseIdOf,
+  senseIds,
+} from "../../../../../../../../../testing/database/lexicon";
+import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../../../../../testing/database/sempientor-database";
+import {
+  readFixtureLines,
   removeLineFiles,
-  writeStreamFile,
 } from "../../../../../../../../../testing/line-files";
+import { sparse } from "../../../../../../../../../testing/vectors";
 import { IngestionModule } from "../../../../../../../core/modules/ingestion/ingestion.module";
-import { IngestionService } from "../../../../../../../core/modules/ingestion/ingestion.service";
 import { VectorsService } from "../../../../../../../embed-senses/modules/vectors/vectors.service";
 import { DeterministicModelService } from "../../../../../../../model/modules/deterministic-model/deterministic-model.service";
 import { SenseNotEmbeddedError } from "../../../../../../similar-senses.constants";
@@ -35,21 +35,6 @@ import { ProbePointsService } from "./probe-points.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The genuine lexicon slice whose senses are probed. */
-const FIXTURE = path.join(
-  import.meta.dirname,
-  "../../../../../../../../../testing/fixtures/wiktionary/english-lexicon.jsonl",
-);
-
-/** The model every healthy embedding carries. */
-const BASE_MODEL = "deterministic/text-hash";
-
-/** The width of the stored vectors. */
-const WIDTH = 4096;
-
 /** Cosine distance, computed here and not by the database. */
 function cosineDistance(left: number[], right: number[]): number {
   const dot = left.reduce(
@@ -60,17 +45,6 @@ function cosineDistance(left: number[], right: number[]): number {
   return 1 - dot / (Math.hypot(...left) * Math.hypot(...right));
 }
 
-/** The vector with these dimensions set and every other zero. */
-function sparse(components: Record<number, number>): number[] {
-  const vector = Array.from({ length: WIDTH }, () => 0);
-
-  for (const [dimension, value] of Object.entries(components)) {
-    vector[Number(dimension)] = value;
-  }
-
-  return vector;
-}
-
 /** The vector scaled to unit length. */
 function unit(vector: number[]): number[] {
   const length = Math.hypot(...vector);
@@ -79,71 +53,17 @@ function unit(vector: number[]): number[] {
 }
 
 describe(ProbePointsService, () => {
-  let vectorsService: VectorsService;
-
   let database: DatabaseTestingModule;
   let ids: string[];
   let probe: ProbePointsService;
 
-  /** Gives a sense this vector, as the model that made it. */
-  async function place(
-    id: string | undefined,
-    vector: number[],
-    model = BASE_MODEL,
-  ): Promise<void> {
-    await database.dataSource.query(
-      `update senses set embedding = $2::halfvec(4096), embedding_model = $3,
-              embedding_dimensions = $4, embedding_version = 'test' where id = $1`,
-      [id, vectorsService.vectorLiteral(vector), model, WIDTH],
-    );
-  }
-
-  /** The id of the sense a lemma, part of speech and position name. */
-  async function senseOf(
-    lemma: string,
-    partOfSpeech: string,
-    position: number,
-  ): Promise<string> {
-    const [row] = await database.dataSource.query<{ id: string }[]>(
-      `select s.id from senses s join words w on w.id = s.word_id
-        where w.lemma = $1 and w.part_of_speech = $2 and s.position = $3`,
-      [lemma, partOfSpeech, position],
-    );
-
-    return row?.id ?? "";
-  }
-
   beforeAll(async () => {
-    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
+    database = await startSempientorDatabase(IngestionModule);
 
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        IngestionModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    const lines = await readFixtureLines("wiktionary/english-lexicon.jsonl");
 
-    const text = await readFile(FIXTURE, "utf8");
-    const lines = text.split("\n").filter(Boolean);
-
-    await database.module
-      .get(IngestionService)
-      .ingestFile(
-        await writeStreamFile(
-          Readable.from(lines.map((line) => `${line}\n`)),
-          "jsonl",
-        ),
-      );
-    const rows = await database.dataSource.query<{ id: string }[]>(
-      "select id from senses order by id",
-    );
-
-    ids = rows.map(({ id }) => id);
+    await ingestLines(database, lines);
+    ids = await senseIds(database);
     const model = new DeterministicModelService();
 
     probe = new ProbePointsService(
@@ -156,30 +76,27 @@ describe(ProbePointsService, () => {
       ),
       new ProbeExpressionsService(),
     );
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
-    await database.dataSource.query(
-      `update senses set embedding = null, embedding_model = null,
-              embedding_dimensions = null, embedding_version = null`,
-    );
+    await clearSenses(database);
   });
 
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("finds the sense constructed halfway between two, ahead of decoys", async () => {
     expect.hasAssertions();
 
     const middle = unit(sparse({ 0: 1, 1: 1 }));
 
-    await place(ids[0], sparse({ 0: 1 }));
-    await place(ids[1], sparse({ 1: 1 }));
-    await place(ids[2], sparse({ 2: 1 }));
-    await place(ids[3], middle);
-    await place(ids[4], unit(sparse({ 0: 1, 1: 0.2 })));
+    await placeSense(database, ids[0], sparse({ 0: 1 }));
+    await placeSense(database, ids[1], sparse({ 1: 1 }));
+    await placeSense(database, ids[2], sparse({ 2: 1 }));
+    await placeSense(database, ids[3], middle);
+    await placeSense(database, ids[4], unit(sparse({ 0: 1, 1: 0.2 })));
 
     const matches = await probe.probe({
       count: 3,
@@ -206,11 +123,11 @@ describe(ProbePointsService, () => {
       ),
     );
 
-    await place(ids[0], man);
-    await place(ids[1], woman);
-    await place(ids[2], king);
-    await place(ids[3], queen);
-    await place(ids[4], sparse({ 3: 1 }));
+    await placeSense(database, ids[0], man);
+    await placeSense(database, ids[1], woman);
+    await placeSense(database, ids[2], king);
+    await placeSense(database, ids[3], queen);
+    await placeSense(database, ids[4], sparse({ 3: 1 }));
 
     const [best] = await probe.probe({
       operands: [
@@ -227,9 +144,9 @@ describe(ProbePointsService, () => {
   it("leaves operands out by default and ranks them when asked", async () => {
     expect.hasAssertions();
 
-    await place(ids[0], sparse({ 0: 1 }));
-    await place(ids[1], unit(sparse({ 0: 1, 1: 0.5 })));
-    await place(ids[2], unit(sparse({ 0: 1, 2: 1 })));
+    await placeSense(database, ids[0], sparse({ 0: 1 }));
+    await placeSense(database, ids[1], unit(sparse({ 0: 1, 1: 0.5 })));
+    await placeSense(database, ids[2], unit(sparse({ 0: 1, 2: 1 })));
 
     const operands = [{ sense: ids[0] ?? "" }];
     const without = await probe.probe({ count: 1, operands });
@@ -260,7 +177,7 @@ describe(ProbePointsService, () => {
 
     // Placed out of order so insertion or id order cannot pass as distance order.
     for (const rank of [3, 0, 4, 2, 1]) {
-      await place(ids[rank], vectors[rank] ?? []);
+      await placeSense(database, ids[rank], vectors[rank] ?? []);
     }
 
     const matches = await probe.probe({
@@ -300,10 +217,10 @@ describe(ProbePointsService, () => {
   it("breaks equal distances by sense id", async () => {
     expect.hasAssertions();
 
-    await place(ids[0], sparse({ 0: 1 }));
-    await place(ids[1], sparse({ 1: 1 }));
-    await place(ids[2], sparse({ 1: 1 }));
-    await place(ids[3], sparse({ 1: 1 }));
+    await placeSense(database, ids[0], sparse({ 0: 1 }));
+    await placeSense(database, ids[1], sparse({ 1: 1 }));
+    await placeSense(database, ids[2], sparse({ 1: 1 }));
+    await placeSense(database, ids[3], sparse({ 1: 1 }));
 
     const matches = await probe.probe({
       operands: [{ sense: ids[0] ?? "" }],
@@ -317,7 +234,7 @@ describe(ProbePointsService, () => {
   it("refuses operands that cancel", async () => {
     expect.hasAssertions();
 
-    await place(ids[0], sparse({ 0: 1 }));
+    await placeSense(database, ids[0], sparse({ 0: 1 }));
 
     await expect(
       probe.probe({
@@ -332,7 +249,7 @@ describe(ProbePointsService, () => {
   it("refuses an unknown sense and a sense with no embedding", async () => {
     expect.hasAssertions();
 
-    await place(ids[0], sparse({ 0: 1 }));
+    await placeSense(database, ids[0], sparse({ 0: 1 }));
 
     await expect(
       probe.probe({
@@ -367,18 +284,24 @@ describe(ProbePointsService, () => {
     it("resolves lemma#pos#position and a bare lemma, and an analogy by words equals the one by ids", async () => {
       expect.hasAssertions();
 
-      const word = await senseOf("word", "verb", 0);
-      const swap = await senseOf("swap", "noun", 0);
-      const encyclopaedia = await senseOf("encyclopaedia", "noun", 0);
-      const target = await senseOf("able", "verb", 1);
+      const word = await senseIdOf(database, "word", "verb", 0);
+      const swap = await senseIdOf(database, "swap", "noun", 0);
+      const encyclopaedia = await senseIdOf(
+        database,
+        "encyclopaedia",
+        "noun",
+        0,
+      );
+      const target = await senseIdOf(database, "able", "verb", 1);
       const man = sparse({ 0: 1 });
       const woman = unit(sparse({ 0: 1, 1: 1 }));
       const king = sparse({ 2: 1 });
 
-      await place(word, man);
-      await place(swap, woman);
-      await place(encyclopaedia, king);
-      await place(
+      await placeSense(database, word, man);
+      await placeSense(database, swap, woman);
+      await placeSense(database, encyclopaedia, king);
+      await placeSense(
+        database,
         target,
         unit(
           king.map(
@@ -439,9 +362,9 @@ describe(ProbePointsService, () => {
   it("probes a duplicated operand as one sense counted twice", async () => {
     expect.hasAssertions();
 
-    await place(ids[0], sparse({ 0: 1 }));
-    await place(ids[1], unit(sparse({ 0: 1, 1: 0.5 })));
-    await place(ids[2], unit(sparse({ 0: 1, 2: 1 })));
+    await placeSense(database, ids[0], sparse({ 0: 1 }));
+    await placeSense(database, ids[1], unit(sparse({ 0: 1, 1: 0.5 })));
+    await placeSense(database, ids[2], unit(sparse({ 0: 1, 2: 1 })));
 
     const once = await probe.probe({
       count: 2,
@@ -459,7 +382,9 @@ describe(ProbePointsService, () => {
   it("ignores a sense another model embedded", async () => {
     expect.hasAssertions();
 
-    await place(ids[0], sparse({ 0: 1 }), "other/model");
+    await placeSense(database, ids[0], sparse({ 0: 1 }), {
+      model: "other/model",
+    });
 
     await expect(
       probe.probe({ operands: [{ sense: ids[0] ?? "" }] }),
@@ -469,10 +394,10 @@ describe(ProbePointsService, () => {
   it("weighs operands by direction, not raw length", async () => {
     expect.hasAssertions();
 
-    await place(ids[0], sparse({ 0: 100 }));
-    await place(ids[1], sparse({ 1: 0.01 }));
-    await place(ids[2], unit(sparse({ 0: 1, 1: 1 })));
-    await place(ids[3], sparse({ 0: 1 }));
+    await placeSense(database, ids[0], sparse({ 0: 100 }));
+    await placeSense(database, ids[1], sparse({ 1: 0.01 }));
+    await placeSense(database, ids[2], unit(sparse({ 0: 1, 1: 1 })));
+    await placeSense(database, ids[3], sparse({ 0: 1 }));
 
     const [best] = await probe.probe({
       operands: [{ sense: ids[0] ?? "" }, { sense: ids[1] ?? "" }],
@@ -485,8 +410,8 @@ describe(ProbePointsService, () => {
   it("refuses operands that cancel to within the stored precision", async () => {
     expect.hasAssertions();
 
-    await place(ids[0], sparse({ 0: 1 }));
-    await place(ids[1], unit(sparse({ 0: 1, 1: 0.0002 })));
+    await placeSense(database, ids[0], sparse({ 0: 1 }));
+    await placeSense(database, ids[1], unit(sparse({ 0: 1, 1: 0.0002 })));
 
     await expect(
       probe.probe({

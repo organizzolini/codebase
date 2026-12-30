@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  QuerySqlFilterService,
-  QuerySqlLevelService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlGroupingService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -41,9 +43,11 @@ const PROVIDERS = [
   GroupingService,
   GroupOrderService,
   EventPageService,
-  QuerySqlFilterService,
-  QuerySqlLevelService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlGroupingService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
   { provide: MeasuresService, useValue: createMeasuresService() },
   {
     provide: FilteringService,

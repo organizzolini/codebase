@@ -1,15 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ExecutionService } from "@codebase/processes";
 import { createTemporaryDirectory } from "@codebase/testing";
@@ -18,17 +10,14 @@ import { runCliCommandLine } from "../../command-line-runner";
 import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  startFixtureDatabase,
 } from "../../fixtures/fixture-persistence";
-
-import type { FixtureDatabase } from "../../fixtures/fixture-persistence";
+import { useFixtureDatabasePair } from "../../mocks";
 
 /** Every client tool the commands start, still run for real. */
 const executions = vi.spyOn(ExecutionService.prototype, "executeAsync");
 
 describe("--schema across export and import", () => {
-  let source: FixtureDatabase;
-  let target: FixtureDatabase;
+  const { source, target } = useFixtureDatabasePair();
   let directory: string;
 
   /** Runs the command line with `argv`. */
@@ -82,10 +71,6 @@ describe("--schema across export and import", () => {
   }
 
   beforeAll(async () => {
-    [source, target] = await Promise.all([
-      startFixtureDatabase(),
-      startFixtureDatabase(),
-    ]);
     const [widget] = await source.query<{ id: string }>(
       "INSERT INTO widgets (display_name) VALUES ('sprocket'), ('lever') RETURNING id",
     );
@@ -99,10 +84,6 @@ describe("--schema across export and import", () => {
     directory = createTemporaryDirectory("fixture-schema");
     executions.mockClear();
     await target.query("TRUNCATE widgets, parts");
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
-
-  afterAll(async () => {
-    await Promise.all([source.close(), target.close()]);
   }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
 
   it(

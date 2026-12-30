@@ -78,6 +78,7 @@ export interface UseLayoutCalendarGroupsProperties {
   groupColors: CalendarGroupsValue["groupColors"];
   grouping: CalendarGroupsValue["grouping"];
   groups: CalendarGroupsValue["groups"];
+  icons: CalendarGroupsValue["icons"];
   spans: CalendarGroupsValue["spans"];
 }
 

@@ -1,10 +1,5 @@
 import { Skeleton } from "@codebase/presentation";
 
-import {
-  DAY_PILL_CLASS_NAME,
-  TODAY_PILL_CLASS_NAME,
-} from "../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
-
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -51,7 +46,7 @@ export function SkeletonDate(
         <Skeleton className="h-6 w-14 max-w-full" />
       ) : (
         <div
-          className={`${DAY_PILL_CLASS_NAME} ${isToday ? TODAY_PILL_CLASS_NAME : ""}`}
+          className={`inline-flex h-6 items-center rounded-md border px-1.5 text-xs font-medium whitespace-nowrap max-md:px-1 max-[22rem]:px-0 ${isToday ? "bg-primary text-primary-foreground border-transparent" : "bg-background"}`}
         >
           {label}
         </div>

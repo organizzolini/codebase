@@ -11,6 +11,7 @@ import { InferenceService } from "@codebase/inference";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { graphState } from "../../../testing/graph-state";
 import {
   distinctnessVerdictSchema,
   facetAssignmentSchema,
@@ -53,31 +54,7 @@ const moduleOptions = {
 
 /** A thread state with nothing in it. */
 function emptyState(): AffirmationGraphState {
-  return {
-    clashGroups: [],
-    distinctnessRounds: 0,
-    document: "",
-    documentAnalysis: "THE BRIEF",
-    facets: [],
-    grammarFacets: [],
-    grammars: [],
-    judgedAffirmations: [],
-    knownRepeats: [],
-    modelCalls: [],
-    outcomes: [],
-    query: "",
-    reviews: [],
-    rewrittenCount: 0,
-    sourceAnalysis: "",
-    sources: "",
-    storedAffirmations: [],
-    subject: { name: "Head", typeName: "Color" },
-    subjectId: "subject-1",
-    subjectType: "color",
-    threadId: "thread-1",
-    tokenUsage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
-    validationFailures: [],
-  };
+  return graphState({ documentAnalysis: "THE BRIEF" });
 }
 
 /** A grammar row with every axis value empty, as the database returns it. */

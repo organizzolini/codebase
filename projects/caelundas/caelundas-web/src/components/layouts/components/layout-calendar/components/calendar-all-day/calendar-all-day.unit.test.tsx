@@ -1,5 +1,4 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -14,7 +13,7 @@ import type {
   LevelsGrouping,
   LoadedGroup,
 } from "../../../../../calendar-frame/events-api.types";
-import type { AllDayMode } from "./calendar-all-day.types";
+import type { DayOpener } from "../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 const DAY = new Date("2026-03-03T00:00:00Z");
@@ -95,52 +94,36 @@ function readPlaceholders(): (number | undefined)[] {
   );
 }
 
-function renderAllDay(
-  mode: AllDayMode,
-  onModeChange = vi.fn<(mode: AllDayMode) => void>(),
-): void {
-  render(ui({ mode, onModeChange }));
-}
-
-function renderNested(mode: AllDayMode): void {
-  render(ui({ groups: NESTED, mode }));
-}
-
-/** The row keeping the state its button sets, as the link does. */
-function Stepped({ days = [DAY] }: Readonly<{ days?: Date[] }>): ReactNode {
-  const [mode, setMode] = useState<AllDayMode>("grouped");
-
-  return ui({
-    days,
-    groups: days.length > 1 ? SHARED : GROUPS,
-    mode,
-    onModeChange: setMode,
-  });
-}
-
 /** The all-day row under the layout's shared groups, which it opens through. */
 function ui(
   properties: Readonly<{
     days?: readonly Date[];
     grouping?: LevelsGrouping;
     groups?: null | readonly LoadedGroup[];
-    mode: AllDayMode;
-    onModeChange?: (mode: AllDayMode) => void;
-  }>,
+    icons?: boolean;
+    onOpenDay?: DayOpener;
+    open?: readonly string[];
+  }> = {},
 ): ReactNode {
-  const { grouping = FLAT, groups = GROUPS } = properties;
+  const {
+    grouping = FLAT,
+    groups = GROUPS,
+    icons = false,
+    open = [],
+  } = properties;
 
   return (
     <CalendarGroupsHarness
       grouping={grouping}
       groups={groups}
+      icons={icons}
+      open={open}
       spans={SPANS}
     >
       <CalendarAllDay
         days={properties.days ?? [DAY]}
         groupColors={undefined}
-        mode={properties.mode}
-        onModeChange={properties.onModeChange ?? (() => {})}
+        onOpenDay={properties.onOpenDay}
         timeZone="UTC"
       />
     </CalendarGroupsHarness>
@@ -154,8 +137,6 @@ describe(CalendarAllDay, () => {
         className="calendar-all-day"
         days={[DAY]}
         groupColors={undefined}
-        mode="grouped"
-        onModeChange={vi.fn<(mode: AllDayMode) => void>()}
         timeZone="UTC"
       />,
       { wrapper: CalendarGroupsWrapper },
@@ -167,7 +148,7 @@ describe(CalendarAllDay, () => {
   });
 
   it("keeps every column's width equal, the last one's border transparent", () => {
-    render(ui({ days: [DAY, NEXT], groups: [], mode: "grouped" }));
+    render(ui({ days: [DAY, NEXT], groups: [] }));
 
     const cells = document.querySelectorAll(
       '[data-slot="event-calendar-all-day-cell"]',
@@ -178,7 +159,7 @@ describe(CalendarAllDay, () => {
   });
 
   it("groups the day's events, each group closed", () => {
-    renderAllDay("grouped");
+    render(ui());
 
     expect(screen.getAllByTestId("calendar-group-pill")).toHaveLength(2);
     expect(screen.queryByTestId("calendar-group-list")).toBeNull();
@@ -192,7 +173,6 @@ describe(CalendarAllDay, () => {
           createLoadedGroup("Aspect", { spanCounts: [2, 0] }),
           createLoadedGroup("Sign", { spanCounts: [0, 3] }),
         ],
-        mode: "grouped",
       }),
     );
 
@@ -213,7 +193,7 @@ describe(CalendarAllDay, () => {
     render(
       ui({
         groups: [createLoadedGroup("Aspect", { events, spanCounts: [1, 0] })],
-        mode: "expanded",
+        open: ["/0:Aspect"],
       }),
     );
 
@@ -227,7 +207,6 @@ describe(CalendarAllDay, () => {
     render(
       ui({
         groups: [createLoadedGroup("Aspect", { spanCounts: [2, 0] })],
-        mode: "grouped",
       }),
     );
     fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
@@ -235,30 +214,27 @@ describe(CalendarAllDay, () => {
     expect(readPlaceholders()).toStrictEqual([1]);
   });
 
-  it.each(["contracted", "grouped", "expanded"] as const)(
-    "draws three placeholders in each column while the groups first load, when %s",
-    (mode) => {
-      render(ui({ days: [DAY, NEXT], groups: null, mode }));
+  it("draws three placeholders in each column while the groups first load", () => {
+    render(ui({ days: [DAY, NEXT], groups: null }));
 
-      expect(readPlaceholders()).toStrictEqual([3, 3]);
-    },
-  );
+    expect(readPlaceholders()).toStrictEqual([3, 3]);
+  });
 
   it("draws placeholders for a day the groups read did not count", () => {
-    render(ui({ days: [new Date("2026-03-05T00:00:00Z")], mode: "grouped" }));
+    render(ui({ days: [new Date("2026-03-05T00:00:00Z")] }));
 
     expect(readPlaceholders()).toStrictEqual([3]);
     expect(screen.getByTestId("calendar-all-day").ariaBusy).toBe("true");
   });
 
   it("draws nothing to wait for with no grouping", () => {
-    render(ui({ grouping: { levels: [] }, groups: null, mode: "grouped" }));
+    render(ui({ grouping: { levels: [] }, groups: null }));
 
     expect(readPlaceholders()).toStrictEqual([undefined]);
   });
 
   it("opens a group in place and closes it again", () => {
-    renderAllDay("grouped");
+    render(ui());
 
     const pill = screen.getByRole("button", { name: "Aspect, 1 events" });
 
@@ -272,12 +248,14 @@ describe(CalendarAllDay, () => {
     expect(screen.queryByTestId("calendar-group-list")).toBeNull();
   });
 
-  it("opens every group as a card of its events when expanded, each closing from its header", () => {
-    renderAllDay("expanded");
+  it("opens every group open everywhere as a card of its events, each closing from its header", () => {
+    render(ui({ open: ["/0:Aspect", "/0:Sign"] }));
 
     expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(2);
 
-    const [header] = screen.getAllByRole("button", { name: /events$/u });
+    const [header] = screen.getAllByRole("button", {
+      name: /^(?:Aspect|Sign), 1 events$/u,
+    });
 
     expect(header?.getAttribute("aria-expanded")).toBe("true");
 
@@ -288,150 +266,53 @@ describe(CalendarAllDay, () => {
     expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(1);
   });
 
-  it("is one slim row of counts when contracted", () => {
-    renderAllDay("contracted");
+  it("shows closed cards as icons when the display asks, an open one by its name", () => {
+    render(ui({ icons: true }));
 
-    expect(screen.getAllByTestId("pill-count")).toHaveLength(2);
-    expect(screen.queryByTestId("calendar-group-list")).toBeNull();
+    const readPills = (): (null | string)[] =>
+      screen
+        .getAllByTestId("calendar-group-pill")
+        .map((pill) => pill.textContent);
+
+    expect(readPills()).toStrictEqual(["1", "1"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
+
+    expect(readPills()).toStrictEqual(["Aspect1", "1"]);
   });
 
-  it("steps to the next state on a click", () => {
-    const onModeChange = vi.fn<(mode: AllDayMode) => void>();
+  it("opens and closes every card of its days from its button, one opened by hand too", () => {
+    render(ui());
+    fireEvent.click(screen.getByRole("button", { name: "Sign, 1 events" }));
 
-    renderAllDay("grouped", onModeChange);
-
-    const control = screen.getByRole("button", {
-      name: "Mar 3: Name. Click for Card. Right-click to choose.",
+    const button = screen.getByRole("button", {
+      name: "Mar 3. Click to open. Right-click for other layouts.",
     });
 
-    fireEvent.click(control);
+    expect(button.textContent).toBe("Mar 3");
 
-    expect(onModeChange).toHaveBeenCalledWith("expanded");
+    fireEvent.click(button);
+
+    expect(opened("Aspect, 1 events")).toStrictEqual(["true"]);
+    expect(opened("Sign, 1 events")).toStrictEqual(["true"]);
+    expect(button.ariaLabel).toContain("Click to close.");
+
+    fireEvent.click(button);
+
+    expect(opened("Aspect, 1 events")).toStrictEqual(["false"]);
+    expect(opened("Sign, 1 events")).toStrictEqual(["false"]);
   });
 
-  it("is one button of the state the row is in, saying what a click and a right click do", () => {
-    renderAllDay("expanded");
-
-    const control = screen.getByTestId("calendar-all-day-control");
-
-    expect(control.textContent).toBe("Mar 3");
-    expect(screen.queryByText("Name")).toBeNull();
-    expect(
-      screen.getByRole("button", {
-        name: "Mar 3: Card. Click for Icon. Right-click to choose.",
-      }),
-    ).toBeDefined();
-  });
-
-  it("lists the three states on a right click, the current one checked, to pick one directly", () => {
-    const onModeChange = vi.fn<(mode: AllDayMode) => void>();
-
-    renderAllDay("grouped", onModeChange);
-    fireEvent.contextMenu(
-      screen.getByRole("button", { name: /^Mar 3: Name/u }),
-    );
-
-    const items = screen.getAllByRole("menuitemradio");
-
-    expect(items.map((item) => item.textContent)).toStrictEqual([
-      "Icon",
-      "Name",
-      "Card",
-    ]);
-    expect(items[1]?.getAttribute("aria-checked")).toBe("true");
-
-    fireEvent.click(items[2] as Element);
-
-    expect(onModeChange).toHaveBeenCalledWith("expanded");
-  });
-
-  it("opens one level of a pill's group, as the Name state does, its subgroups closed", () => {
-    renderNested("contracted");
-    fireEvent.click(
-      screen.getAllByRole("button", { name: "Aspect, 2 events" })[0] as Element,
-    );
+  it("opens one level of a pill's group, its subgroups closed", () => {
+    render(ui({ groups: NESTED }));
+    fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
 
     expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(3);
     expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
   });
 
-  it("opens the group of a slim row's pill that is clicked in place, the row staying Icon and the other groups pills", () => {
-    const onModeChange = vi.fn<(mode: AllDayMode) => void>();
-
-    renderAllDay("contracted", onModeChange);
-    fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
-
-    expect(onModeChange).not.toHaveBeenCalled();
-    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(1);
-    expect(
-      screen.getByRole("button", { name: "Sign, 1 events" }),
-    ).toBeDefined();
-    expect(
-      screen
-        .getAllByRole("button", { name: "Aspect, 1 events" })[0]
-        ?.getAttribute("aria-expanded"),
-    ).toBe("true");
-  });
-
-  it("closes an opened group from its header, back to a pill in the row", () => {
-    renderAllDay("contracted");
-    fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
-    fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
-
-    expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
-  });
-
-  it("ends a slim row too narrow for its pills with a +N button listing the rest, each opening its group in place", () => {
-    const onModeChange = vi.fn<(mode: AllDayMode) => void>();
-
-    const offset = vi
-      .spyOn(HTMLElement.prototype, "offsetWidth", "get")
-      .mockReturnValue(40);
-    const client = vi
-      .spyOn(HTMLElement.prototype, "clientWidth", "get")
-      .mockReturnValue(70);
-
-    try {
-      renderAllDay("contracted", onModeChange);
-
-      const more = screen.getByTestId("calendar-all-day-more");
-
-      expect(more.textContent).toBe("+2");
-
-      fireEvent.click(more);
-      fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
-
-      expect(onModeChange).not.toHaveBeenCalled();
-      expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(1);
-    } finally {
-      offset.mockRestore();
-      client.mockRestore();
-    }
-  });
-
-  it("offers no +N button when every pill fits", () => {
-    renderAllDay("contracted");
-
-    expect(screen.queryByTestId("calendar-all-day-more")).toBeNull();
-  });
-
-  it("opens every group on Card, and closes them all on the next state, one opened by hand too", () => {
-    render(<Stepped />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Sign, 1 events" }));
-    fireEvent.click(screen.getByRole("button", { name: /^Mar 3: Name/u }));
-
-    expect(opened("Aspect, 1 events")).toStrictEqual(["true"]);
-    expect(opened("Sign, 1 events")).toStrictEqual(["true"]);
-
-    fireEvent.click(screen.getByRole("button", { name: /^Mar 3: Card/u }));
-
-    expect(opened("Aspect, 1 events")).toStrictEqual([null]);
-    expect(opened("Sign, 1 events")).toStrictEqual([null]);
-  });
-
   it("opens a group on one day alone, the same group closed on the next", () => {
-    render(ui({ days: [DAY, NEXT], mode: "grouped" }));
+    render(ui({ days: [DAY, NEXT] }));
     fireEvent.click(
       screen.getAllByRole("button", { name: "Aspect, 1 events" })[0] as Element,
     );
@@ -439,11 +320,27 @@ describe(CalendarAllDay, () => {
     expect(opened("Aspect, 1 events")).toStrictEqual(["true", "false"]);
   });
 
+  it("opens the first day in another layout from both buttons", () => {
+    const onOpenDay = vi.fn<DayOpener>();
+
+    render(ui({ days: [DAY, NEXT], groups: SHARED, onOpenDay }));
+
+    for (const name of [/^W10\. /u, /^Mar 3-4\. /u]) {
+      fireEvent.contextMenu(screen.getByRole("button", { name }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Open day" }));
+    }
+
+    expect(onOpenDay.mock.calls).toStrictEqual([
+      ["day", "2026-03-03"],
+      ["day", "2026-03-03"],
+    ]);
+  });
+
   describe("the All week row", () => {
     const DAYS = [DAY, NEXT];
 
     it("draws what runs through every day once, above columns that leave it out", () => {
-      render(ui({ days: DAYS, groups: SHARED, mode: "grouped" }));
+      render(ui({ days: DAYS, groups: SHARED }));
 
       const week = screen.getByRole("group", { name: "All week" });
 
@@ -457,17 +354,17 @@ describe(CalendarAllDay, () => {
     });
 
     it("is absent when nothing runs through the week, and for a day alone", () => {
-      const { rerender } = render(ui({ days: DAYS, mode: "grouped" }));
+      const { rerender } = render(ui({ days: DAYS }));
 
       expect(screen.queryByRole("group", { name: "All week" })).toBeNull();
 
-      rerender(ui({ groups: SHARED, mode: "grouped" }));
+      rerender(ui({ groups: SHARED }));
 
       expect(screen.queryByRole("group", { name: "All week" })).toBeNull();
     });
 
     it("draws placeholders while the groups first load", () => {
-      render(ui({ days: DAYS, groups: null, mode: "grouped" }));
+      render(ui({ days: DAYS, groups: null }));
 
       expect(
         within(screen.getByRole("group", { name: "All week" })).getByTestId(
@@ -477,7 +374,7 @@ describe(CalendarAllDay, () => {
     });
 
     it("opens a group in its own row alone", () => {
-      render(ui({ days: DAYS, groups: SHARED, mode: "grouped" }));
+      render(ui({ days: DAYS, groups: SHARED }));
 
       const [week, day] = screen.getAllByRole("button", {
         name: "Aspect, 1 events",
@@ -490,50 +387,38 @@ describe(CalendarAllDay, () => {
     });
 
     it("has a button named for the week, and the days' row one named for its days", () => {
-      render(ui({ days: DAYS, groups: SHARED, mode: "grouped" }));
+      render(ui({ days: DAYS, groups: SHARED }));
 
       expect(
         screen
-          .getAllByTestId("calendar-all-day-control")
+          .getAllByTestId("calendar-period-button")
           .map((control) => control.textContent),
       ).toStrictEqual(["W10", "Mar 3-4"]);
     });
 
-    it("changes the state of its own row alone from its button", () => {
-      render(<Stepped days={DAYS} />);
-      fireEvent.click(screen.getByRole("button", { name: /^W10: Name/u }));
+    it("opens its own row alone from its button, as the days' does theirs", () => {
+      render(ui({ days: DAYS, groups: SHARED }));
+      fireEvent.click(screen.getByRole("button", { name: /^W10\. /u }));
 
-      expect(screen.getByRole("button", { name: /^W10: Card/u })).toBeDefined();
-      expect(
-        screen.getByRole("button", { name: /^Mar 3-4: Name/u }),
-      ).toBeDefined();
       expect(opened("Aspect, 1 events")).toStrictEqual(["true", "false"]);
 
-      fireEvent.click(screen.getByRole("button", { name: /^Mar 3-4: Name/u }));
+      fireEvent.click(screen.getByRole("button", { name: /^Mar 3-4\. /u }));
 
       expect(opened("Aspect, 1 events")).toStrictEqual(["true", "true"]);
-
-      fireEvent.click(screen.getByRole("button", { name: /^Mar 3-4: Card/u }));
-
-      expect(screen.getByRole("button", { name: /^W10: Card/u })).toBeDefined();
     });
 
-    it("sets both rows from either button's menu", () => {
-      render(<Stepped days={DAYS} />);
-      fireEvent.contextMenu(screen.getByRole("button", { name: /^W10: /u }));
-      fireEvent.click(screen.getByRole("menuitem", { name: "Icon" }));
+    it("draws both buttons open when every group is open everywhere", () => {
+      render(
+        ui({ days: DAYS, groups: SHARED, open: ["/0:Aspect", "/0:Sign"] }),
+      );
 
-      expect(screen.getByRole("button", { name: /^W10: Icon/u })).toBeDefined();
       expect(
-        screen.getByRole("button", { name: /^Mar 3-4: Icon/u }),
-      ).toBeDefined();
-    });
-
-    it("opens as cards with the columns when the row arrives expanded", () => {
-      render(ui({ days: DAYS, groups: SHARED, mode: "expanded" }));
-
-      expect(opened("Aspect, 1 events")).toStrictEqual(["true", "true"]);
-      expect(opened("Sign, 1 events")).toStrictEqual(["true"]);
+        screen
+          .getAllByTestId("calendar-period-button")
+          .map((control) =>
+            within(control).getByRole("button").getAttribute("aria-expanded"),
+          ),
+      ).toStrictEqual(["true", "true"]);
     });
   });
 });

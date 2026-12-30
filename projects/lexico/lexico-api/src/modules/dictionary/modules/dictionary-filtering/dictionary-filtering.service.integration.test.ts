@@ -24,7 +24,7 @@ import {
 import {
   AnalyticalIngestService,
   QuerySqlBinder,
-  QuerySqlFilterService,
+  QuerySqlFilteringService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -171,7 +171,7 @@ const EVERY_LEMMA = SEEDS.map(({ lemma }) => lemma).filter(
  * Runs the SQL the service compiles against a real `lexico_testing` database.
  */
 describe("dictionary filtering integration suite", () => {
-  let querySqlFilterService: QuerySqlFilterService;
+  let querySqlFilteringService: QuerySqlFilteringService;
   let analyticalIngestService: AnalyticalIngestService;
 
   let database: DatabaseTestingModule;
@@ -222,7 +222,7 @@ describe("dictionary filtering integration suite", () => {
     );
     const { filter, map } = prepared;
     const score = prepared[column];
-    const condition = await querySqlFilterService.compileFilter(
+    const condition = await querySqlFilteringService.compileFilter(
       filter,
       map,
       binder,
@@ -253,8 +253,8 @@ describe("dictionary filtering integration suite", () => {
   }
 
   beforeAll(async () => {
-    ({ instance: querySqlFilterService } = await buildTestingModule(
-      QuerySqlFilterService,
+    ({ instance: querySqlFilteringService } = await buildTestingModule(
+      QuerySqlFilteringService,
     ));
     ({ instance: analyticalIngestService } = await buildTestingModule(
       AnalyticalIngestService,

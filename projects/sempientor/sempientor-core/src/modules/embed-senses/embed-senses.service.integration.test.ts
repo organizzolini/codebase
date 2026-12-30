@@ -1,7 +1,3 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { Readable } from "node:stream";
-
 import {
   afterAll,
   beforeAll,
@@ -13,22 +9,20 @@ import {
 } from "vitest";
 
 import {
-  CheckpointerModule,
   DailyQuotaExhaustedError,
   GraphRunsService,
 } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { forgetRuns } from "../../../testing/forget-runs";
-import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
+import { BASE_MODEL } from "../../../testing/database/embeddings";
+import { forgetRuns } from "../../../testing/database/forget-runs";
+import { ingestLines } from "../../../testing/database/lexicon";
+import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../testing/database/sempientor-database";
+import { readFixtureLines, removeLineFiles } from "../../../testing/line-files";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
-import { IngestionService } from "../core/modules/ingestion/ingestion.service";
 import { MODEL } from "../model/model.constants";
 import { DeterministicModelService } from "../model/modules/deterministic-model/deterministic-model.service";
 import { RetrievalQualityService } from "../model/modules/retrieval-quality/retrieval-quality.service";
@@ -42,20 +36,8 @@ import type { InferenceTier } from "@codebase/inference";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { z } from "zod";
 
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The genuine lexicon slice whose senses the run embeds. */
-const FIXTURE = path.join(
-  import.meta.dirname,
-  "../../../testing/fixtures/wiktionary/english-lexicon.jsonl",
-);
-
 /** The senses per request that makes the fixture take several requests. */
 const SMALL_BATCH = 10;
-
-/** The model every healthy run embeds with. */
-const BASE_MODEL = "deterministic/text-hash";
 
 /** How a scripted model departs from the deterministic one it wraps. */
 interface Script {
@@ -237,21 +219,11 @@ describe(EmbedSensesService, () => {
       DeterministicModelService,
     ));
 
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        IngestionModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    database = await startSempientorDatabase(IngestionModule);
     base = new DeterministicModelService();
     graphRuns = database.module.get(GraphRunsService);
     embedSenses = serviceWith(base);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
@@ -259,17 +231,9 @@ describe(EmbedSensesService, () => {
     );
     await forgetRuns(database);
 
-    const text = await readFile(FIXTURE, "utf8");
-    const lines = text.split("\n").filter(Boolean);
+    const lines = await readFixtureLines("wiktionary/english-lexicon.jsonl");
 
-    await database.module
-      .get(IngestionService)
-      .ingestFile(
-        await writeStreamFile(
-          Readable.from(lines.map((line) => `${line}\n`)),
-          "jsonl",
-        ),
-      );
+    await ingestLines(database, lines);
     const stored = await storedSenses();
 
     senseCount = stored.size;
@@ -278,7 +242,7 @@ describe(EmbedSensesService, () => {
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("embeds every sense from its word, part of speech and gloss and records what made the vector", async () => {
     expect.hasAssertions();

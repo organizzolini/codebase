@@ -78,12 +78,12 @@ describe("the Group strip's locked facets", () => {
       link: `layout=timeline&${yearParameter("2026-03-04")}`,
     },
     {
-      facets: ["Body", "Month", "Day"],
+      facets: ["Body", "Month", "Week", "Day"],
       link: `layout=timeline&${monthParameter("2026-03-04")}`,
     },
-    { facets: ["Body", "Month", "Day"], link: "layout=timeline" },
+    { facets: ["Body", "Month", "Week", "Day"], link: "layout=timeline" },
     {
-      facets: ["Body", "Week", "Day"],
+      facets: ["Body", "Month", "Week", "Day"],
       link: `layout=timeline&${weekParameter("2026-03-04")}`,
     },
     {

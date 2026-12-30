@@ -38,27 +38,15 @@ export class LineQueriesService {
     textId?: null | string,
     pagination?: PaginationParameters,
   ): Promise<Connection<Line>> {
-    const clean = query.trim();
-    if (clean.length === 0) {
-      return this.paginationService.createEmptyConnection<Line>();
-    }
-
-    return this.paginationService.paginateQuery(
+    return this.paginationService.paginateSearch(
       {
-        filter: () => {
-          const lines = this.lineRepository
-            .createQueryBuilder("line")
-            .where("LOWER(line.data) LIKE :query", {
-              query: `%${clean.toLowerCase()}%`,
-            });
-          if (textId) {
-            lines.andWhere("line.text_id = :textId", { textId });
-          }
-          return lines;
-        },
+        columns: ["line.data"],
         load: async (ids) => this.lineRepository.findBy({ id: In(ids) }),
+        parent: { id: textId, key: "line.text_id" },
+        rows: () => this.lineRepository.createQueryBuilder("line"),
         sortKey: "line.index",
       },
+      query,
       pagination,
     );
   }

@@ -4,7 +4,7 @@ import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
 import {
   AnalyticalIngestService,
   QuerySqlBinder,
-  QuerySqlPageService,
+  QuerySqlPaginationService,
 } from "@codebase/persistence";
 
 import { DictionaryFilteringService } from "../../../dictionary-filtering/dictionary-filtering.service";
@@ -31,7 +31,7 @@ export class DictionaryRankingService {
     @Inject(DictionaryFilteringService)
     private readonly filteringService: DictionaryFilteringService,
     private readonly analyticalIngestService: AnalyticalIngestService,
-    private readonly querySqlPageService: QuerySqlPageService,
+    private readonly querySqlPaginationService: QuerySqlPaginationService,
   ) {}
 
   // 🔐 Private Fields
@@ -56,7 +56,7 @@ export class DictionaryRankingService {
         binder,
         path.map(({ field }) => field),
       );
-    const statement = await this.querySqlPageService.compilePage(
+    const statement = await this.querySqlPaginationService.compilePage(
       {
         columns: { latin_score: () => latinScore, score: () => score },
         filter,

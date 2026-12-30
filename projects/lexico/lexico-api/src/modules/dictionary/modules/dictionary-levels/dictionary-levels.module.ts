@@ -3,7 +3,7 @@ import { Module } from "@nestjs/common";
 import { Lexeme, TypeOrmModule } from "@codebase/lexico-db";
 import {
   AnalyticalIngestModule,
-  QuerySqlLevelModule,
+  QuerySqlGroupingModule,
 } from "@codebase/persistence";
 
 import { AttributesModule } from "../attributes/attributes.module";
@@ -25,7 +25,7 @@ import { DictionaryLevelsService } from "./dictionary-levels.service";
     TypeOrmModule.forFeature([Lexeme]),
     AttributesModule,
     AnalyticalIngestModule,
-    QuerySqlLevelModule,
+    QuerySqlGroupingModule,
   ],
   providers: [DictionaryLevelsResolver, DictionaryLevelsService],
 })

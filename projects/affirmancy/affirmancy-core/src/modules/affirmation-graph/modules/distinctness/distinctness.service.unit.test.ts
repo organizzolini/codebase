@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { InferenceService } from "@codebase/inference";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { graphState } from "../../../../../testing/graph-state";
 import { PromptService } from "../../../prompt/prompt.service";
 import { FacetAssignmentService } from "../facet-assignment/facet-assignment.service";
 
@@ -16,42 +17,45 @@ import type {
   IdentifiedGrammar,
   StoredAffirmation,
 } from "../../affirmation-graph.types";
+import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 
+/** A group of affirmation labels as the judge writes it. */
+interface JudgedGroup {
+  readonly affirmationLabels: readonly number[];
+  readonly keeperLabel: number;
+  readonly reason: string;
+}
+
+const FACETS = [
+  { imagery: "i0", lesson: "l0", name: "Ember" },
+  { imagery: "i1", lesson: "l1", name: "Tide" },
+  { imagery: "i2", lesson: "l2", name: "Stone" },
+];
+const GRAMMARS = [
+  { emoji: "1", examples: [], id: "one", name: "One", note: "n" },
+];
 const moduleOptions = {
   mocks: [InferenceService],
   providers: [FacetAssignmentService, PromptService],
 };
 
-/** A complete state for the distinctness check, with the given fields overridden. */
-function distinctnessState(
-  overrides: Partial<AffirmationGraphState>,
-): AffirmationGraphState {
-  return {
-    clashGroups: [],
-    distinctnessRounds: 0,
-    document: "",
-    documentAnalysis: "",
-    facets: [],
-    grammarFacets: [],
-    grammars: [],
-    judgedAffirmations: [],
-    knownRepeats: [],
-    modelCalls: [],
-    outcomes: [],
-    query: "",
-    reviews: [],
-    rewrittenCount: 0,
-    sourceAnalysis: "",
-    sources: "",
-    storedAffirmations: [],
-    subject: { name: "Head", typeName: "Color" },
-    subjectId: "subject-1",
-    subjectType: "color",
-    threadId: "thread-1",
-    tokenUsage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
-    validationFailures: [],
-    ...overrides,
-  };
+/** The service with a mocked judge. */
+async function build(): Promise<BuiltTestingModule<DistinctnessService>> {
+  return buildTestingModule(DistinctnessService, moduleOptions);
+}
+
+/** The service whose judge answers once with these groups. */
+async function buildJudged(
+  groups: readonly JudgedGroup[],
+): Promise<DistinctnessService> {
+  const { instance, mock } = await build();
+
+  mock(InferenceService).generateStructured.mockResolvedValueOnce({
+    output: { groups },
+    usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+  });
+
+  return instance;
 }
 
 /** A stored affirmation of the given grammar with the given id, rank and text. */
@@ -77,10 +81,7 @@ describe(DistinctnessService, () => {
   it("returns no groups for 48 distinct affirmations and still counts the round", async () => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(
-      DistinctnessService,
-      moduleOptions,
-    );
+    const { instance, mock } = await build();
     const usage = { inputTokens: 900, outputTokens: 40, totalTokens: 940 };
     const grammars = Array.from({ length: 16 }, (_, grammar) => ({
       emoji: "1",
@@ -104,7 +105,7 @@ describe(DistinctnessService, () => {
     });
 
     const update = await instance.checkDistinctness(
-      distinctnessState({
+      graphState({
         distinctnessRounds: 0,
         grammars,
         storedAffirmations,
@@ -126,10 +127,6 @@ describe(DistinctnessService, () => {
   it("maps the judge's groups and keeps its call", async () => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(
-      DistinctnessService,
-      moduleOptions,
-    );
     const grammars = [
       { emoji: "1", examples: [], id: "one", name: "One", note: "first" },
       { emoji: "2", examples: [], id: "two", name: "Two", note: "second" },
@@ -140,21 +137,16 @@ describe(DistinctnessService, () => {
       { grammarId: "two", id: "c", rank: 2, text: "The stone remembers" },
     ];
 
-    mock(InferenceService).generateStructured.mockResolvedValueOnce({
-      output: {
-        groups: [
-          {
-            affirmationLabels: [2, 1],
-            keeperLabel: 2,
-            reason: "same sea",
-          },
-        ],
+    const instance = await buildJudged([
+      {
+        affirmationLabels: [2, 1],
+        keeperLabel: 2,
+        reason: "same sea",
       },
-      usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
-    });
+    ]);
 
     const update = await instance.checkDistinctness(
-      distinctnessState({ grammars, storedAffirmations }),
+      graphState({ grammars, storedAffirmations }),
     );
 
     expect(update.clashGroups).toStrictEqual([
@@ -171,10 +163,6 @@ describe(DistinctnessService, () => {
   it("drops a label that names no affirmation and falls back to the first member as keeper", async () => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(
-      DistinctnessService,
-      moduleOptions,
-    );
     const grammars = [
       { emoji: "1", examples: [], id: "one", name: "One", note: "first" },
     ];
@@ -184,21 +172,16 @@ describe(DistinctnessService, () => {
       { grammarId: "one", id: "c", rank: 3, text: "The stone remembers" },
     ];
 
-    mock(InferenceService).generateStructured.mockResolvedValueOnce({
-      output: {
-        groups: [
-          {
-            affirmationLabels: [2, 9, 3],
-            keeperLabel: 0,
-            reason: "same weight",
-          },
-        ],
+    const instance = await buildJudged([
+      {
+        affirmationLabels: [2, 9, 3],
+        keeperLabel: 0,
+        reason: "same weight",
       },
-      usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
-    });
+    ]);
 
     const update = await instance.checkDistinctness(
-      distinctnessState({ grammars, storedAffirmations }),
+      graphState({ grammars, storedAffirmations }),
     );
 
     expect(update.clashGroups).toStrictEqual([
@@ -209,13 +192,10 @@ describe(DistinctnessService, () => {
   it("skips the judge with no stored affirmations and still counts the round", async () => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(
-      DistinctnessService,
-      moduleOptions,
-    );
+    const { instance, mock } = await build();
 
     const update = await instance.checkDistinctness(
-      distinctnessState({ distinctnessRounds: 2 }),
+      graphState({ distinctnessRounds: 2 }),
     );
 
     expect(mock(InferenceService).generateStructured).not.toHaveBeenCalled();
@@ -231,17 +211,14 @@ describe(DistinctnessService, () => {
   it("keeps the duplicate check's groups and records the failure when the judge call fails", async () => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(
-      DistinctnessService,
-      moduleOptions,
-    );
+    const { instance, mock } = await build();
 
     mock(InferenceService).generateStructured.mockRejectedValueOnce(
       new TypeError("fetch failed"),
     );
 
     const update = await instance.checkDistinctness(
-      distinctnessState({
+      graphState({
         storedAffirmations: [
           { grammarId: "one", id: "a", rank: 1, text: "I hold the sea" },
           { grammarId: "one", id: "b", rank: 2, text: "I hold the sea" },
@@ -262,10 +239,7 @@ describe(DistinctnessService, () => {
   it("rethrows a failed judge call once the run has aborted", async () => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(
-      DistinctnessService,
-      moduleOptions,
-    );
+    const { instance, mock } = await build();
     const controller = new AbortController();
 
     controller.abort();
@@ -275,7 +249,7 @@ describe(DistinctnessService, () => {
 
     await expect(
       instance.checkDistinctness(
-        distinctnessState({
+        graphState({
           storedAffirmations: [
             { grammarId: "one", id: "a", rank: 1, text: "I hold the sea" },
           ],
@@ -288,18 +262,10 @@ describe(DistinctnessService, () => {
   it("leaves the groups out of the known repeats while rewrites remain", async () => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(
-      DistinctnessService,
-      moduleOptions,
-    );
-
-    mock(InferenceService).generateStructured.mockResolvedValueOnce({
-      output: { groups: [] },
-      usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
-    });
+    const instance = await buildJudged([]);
 
     const update = await instance.checkDistinctness(
-      distinctnessState({
+      graphState({
         distinctnessRounds: 2,
         storedAffirmations: [
           { grammarId: "one", id: "a", rank: 1, text: "I hold the sea" },
@@ -315,18 +281,10 @@ describe(DistinctnessService, () => {
   it("records the groups still clashing after the last rewrite as known repeats", async () => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(
-      DistinctnessService,
-      moduleOptions,
-    );
-
-    mock(InferenceService).generateStructured.mockResolvedValueOnce({
-      output: { groups: [] },
-      usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
-    });
+    const instance = await buildJudged([]);
 
     const update = await instance.checkDistinctness(
-      distinctnessState({
+      graphState({
         distinctnessRounds: 3,
         storedAffirmations: [
           { grammarId: "one", id: "a", rank: 1, text: "I hold the sea" },
@@ -347,18 +305,10 @@ describe(DistinctnessService, () => {
       storedAffirmations: StoredAffirmation[],
       grammars: IdentifiedGrammar[] = [],
     ): Promise<unknown> {
-      const { instance, mock } = await buildTestingModule(
-        DistinctnessService,
-        moduleOptions,
-      );
-
-      mock(InferenceService).generateStructured.mockResolvedValueOnce({
-        output: { groups: [] },
-        usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
-      });
+      const instance = await buildJudged([]);
 
       const update = await instance.checkDistinctness(
-        distinctnessState({ grammars, storedAffirmations }),
+        graphState({ grammars, storedAffirmations }),
       );
 
       return update.clashGroups;
@@ -514,20 +464,12 @@ describe(DistinctnessService, () => {
       affirmationLabels: number[],
       keeperLabel: number,
     ): Promise<AffirmationGraphUpdate> {
-      const { instance, mock } = await buildTestingModule(
-        DistinctnessService,
-        moduleOptions,
-      );
-
-      mock(InferenceService).generateStructured.mockResolvedValueOnce({
-        output: {
-          groups: [{ affirmationLabels, keeperLabel, reason: "same" }],
-        },
-        usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
-      });
+      const instance = await buildJudged([
+        { affirmationLabels, keeperLabel, reason: "same" },
+      ]);
 
       return instance.checkDistinctness(
-        distinctnessState({ judgedAffirmations: before, ...state }),
+        graphState({ judgedAffirmations: before, ...state }),
       );
     }
 
@@ -591,17 +533,14 @@ describe(DistinctnessService, () => {
     it("approves nothing when the judge fails", async () => {
       expect.hasAssertions();
 
-      const { instance, mock } = await buildTestingModule(
-        DistinctnessService,
-        moduleOptions,
-      );
+      const { instance, mock } = await build();
 
       mock(InferenceService).generateStructured.mockRejectedValueOnce(
         new Error("the model timed out"),
       );
 
       const update = await instance.checkDistinctness(
-        distinctnessState({
+        graphState({
           judgedAffirmations: before,
           storedAffirmations: before,
         }),
@@ -621,18 +560,10 @@ describe(DistinctnessService, () => {
         reason: string;
       }[],
     ): Promise<unknown> {
-      const { instance, mock } = await buildTestingModule(
-        DistinctnessService,
-        moduleOptions,
-      );
-
-      mock(InferenceService).generateStructured.mockResolvedValueOnce({
-        output: { groups: judged },
-        usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
-      });
+      const instance = await buildJudged(judged);
 
       const update = await instance.checkDistinctness(
-        distinctnessState({ storedAffirmations }),
+        graphState({ storedAffirmations }),
       );
 
       return update.clashGroups;
@@ -684,23 +615,14 @@ describe(DistinctnessService, () => {
     it("gives every rewrite of a round a different least-used facet", async () => {
       expect.hasAssertions();
 
-      const { instance } = await buildTestingModule(
-        DistinctnessService,
-        moduleOptions,
-      );
+      const { instance } = await build();
       const inputs = instance.clashRewriteInputs(
-        distinctnessState({
+        graphState({
           clashGroups: [
             { keeperId: "a", memberIds: ["a", "b", "c"], reason: "same" },
           ],
-          facets: [
-            { imagery: "i0", lesson: "l0", name: "Ember" },
-            { imagery: "i1", lesson: "l1", name: "Tide" },
-            { imagery: "i2", lesson: "l2", name: "Stone" },
-          ],
-          grammars: [
-            { emoji: "1", examples: [], id: "one", name: "One", note: "n" },
-          ],
+          facets: FACETS,
+          grammars: GRAMMARS,
           storedAffirmations: [
             { ...stored("a", "one", 1, "I glow"), facetName: "Ember" },
             { ...stored("b", "one", 2, "I glow on"), facetName: "Ember" },
@@ -721,20 +643,13 @@ describe(DistinctnessService, () => {
     it("never gives a rewrite a facet another affirmation of its grammar has", async () => {
       expect.hasAssertions();
 
-      const { instance } = await buildTestingModule(
-        DistinctnessService,
-        moduleOptions,
-      );
+      const { instance } = await build();
       const inputs = instance.clashRewriteInputs(
-        distinctnessState({
+        graphState({
           clashGroups: [
             { keeperId: "d", memberIds: ["d", "a", "b"], reason: "same" },
           ],
-          facets: [
-            { imagery: "i0", lesson: "l0", name: "Ember" },
-            { imagery: "i1", lesson: "l1", name: "Tide" },
-            { imagery: "i2", lesson: "l2", name: "Stone" },
-          ],
+          facets: FACETS,
           grammars: [
             { emoji: "1", examples: [], id: "one", name: "One", note: "n" },
             { emoji: "2", examples: [], id: "two", name: "Two", note: "n" },
@@ -758,23 +673,14 @@ describe(DistinctnessService, () => {
     it("counts tagged affirmations per facet, and skips untagged ones", async () => {
       expect.hasAssertions();
 
-      const { instance } = await buildTestingModule(
-        DistinctnessService,
-        moduleOptions,
-      );
+      const { instance } = await build();
       const [input] = instance.clashRewriteInputs(
-        distinctnessState({
+        graphState({
           clashGroups: [
             { keeperId: "a", memberIds: ["a", "d"], reason: "same" },
           ],
-          facets: [
-            { imagery: "i0", lesson: "l0", name: "Ember" },
-            { imagery: "i1", lesson: "l1", name: "Tide" },
-            { imagery: "i2", lesson: "l2", name: "Stone" },
-          ],
-          grammars: [
-            { emoji: "1", examples: [], id: "one", name: "One", note: "n" },
-          ],
+          facets: FACETS,
+          grammars: GRAMMARS,
           storedAffirmations: [
             { ...stored("a", "one", 1, "I glow"), facetName: "Ember" },
             { ...stored("b", "one", 2, "I glow again"), facetName: "Ember" },
@@ -794,18 +700,13 @@ describe(DistinctnessService, () => {
     it("gives no facet when there are none", async () => {
       expect.hasAssertions();
 
-      const { instance } = await buildTestingModule(
-        DistinctnessService,
-        moduleOptions,
-      );
+      const { instance } = await build();
       const inputs = instance.clashRewriteInputs(
-        distinctnessState({
+        graphState({
           clashGroups: [
             { keeperId: "a", memberIds: ["a", "b", "c"], reason: "same" },
           ],
-          grammars: [
-            { emoji: "1", examples: [], id: "one", name: "One", note: "n" },
-          ],
+          grammars: GRAMMARS,
           storedAffirmations: [
             stored("a", "one", 1, "I glow"),
             stored("b", "one", 2, "I glow on"),
@@ -822,20 +723,15 @@ describe(DistinctnessService, () => {
     it("fails for a clash group that names an id with no stored affirmation", async () => {
       expect.hasAssertions();
 
-      const { instance } = await buildTestingModule(
-        DistinctnessService,
-        moduleOptions,
-      );
+      const { instance } = await build();
 
       expect(() =>
         instance.clashRewriteInputs(
-          distinctnessState({
+          graphState({
             clashGroups: [
               { keeperId: "a", memberIds: ["a", "gone"], reason: "same" },
             ],
-            grammars: [
-              { emoji: "1", examples: [], id: "one", name: "One", note: "n" },
-            ],
+            grammars: GRAMMARS,
             storedAffirmations: [stored("a", "one", 1, "I hold the sea")],
           }),
         ),
@@ -846,17 +742,14 @@ describe(DistinctnessService, () => {
   it("records the text of a judge failure that is not an error", async () => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(
-      DistinctnessService,
-      moduleOptions,
-    );
+    const { instance, mock } = await build();
 
     mock(InferenceService).generateStructured.mockRejectedValueOnce(
       "fetch failed",
     );
 
     const update = await instance.checkDistinctness(
-      distinctnessState({
+      graphState({
         storedAffirmations: [stored("a", "one", 1, "I hold the sea")],
       }),
     );
@@ -869,18 +762,10 @@ describe(DistinctnessService, () => {
   it("keeps affirmations apart that have no content words at all", async () => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(
-      DistinctnessService,
-      moduleOptions,
-    );
-
-    mock(InferenceService).generateStructured.mockResolvedValueOnce({
-      output: { groups: [] },
-      usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
-    });
+    const instance = await buildJudged([]);
 
     const update = await instance.checkDistinctness(
-      distinctnessState({
+      graphState({
         storedAffirmations: [
           stored("a", "one", 1, "I am"),
           stored("b", "one", 2, "You are"),
@@ -894,18 +779,13 @@ describe(DistinctnessService, () => {
   it("asks a rewrite to avoid nothing for a group member with no stored text", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(
-      DistinctnessService,
-      moduleOptions,
-    );
+    const { instance } = await build();
     const [input] = instance.clashRewriteInputs(
-      distinctnessState({
+      graphState({
         clashGroups: [
           { keeperId: "gone", memberIds: ["gone", "a"], reason: "same" },
         ],
-        grammars: [
-          { emoji: "1", examples: [], id: "one", name: "One", note: "n" },
-        ],
+        grammars: GRAMMARS,
         storedAffirmations: [stored("a", "one", 1, "I hold the sea")],
       }),
     );

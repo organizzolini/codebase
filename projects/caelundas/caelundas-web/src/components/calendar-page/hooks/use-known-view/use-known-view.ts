@@ -35,6 +35,7 @@ export function useKnownView(
 
     void navigate({
       replace: true,
+      resetScroll: false,
       search: (previous) => ({ ...previous, ...known }),
     });
   }, [known, navigate]);

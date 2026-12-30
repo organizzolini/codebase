@@ -6,7 +6,6 @@ import { MathModule } from "../../../ephemeris/modules/math/math.module";
 import { ProgressiveUtilitiesModule } from "../../../progressive-utilities/progressive-utilities.module";
 
 import { TwilightsBuilderModule } from "./modules/twilights-builder/twilights-builder.module";
-import { TwilightsComposerModule } from "./modules/twilights-composer/twilights-composer.module";
 import { TwilightsDetectorModule } from "./modules/twilights-detector/twilights-detector.module";
 import { TwilightsService } from "./twilights.service";
 
@@ -20,7 +19,6 @@ import { TwilightsService } from "./twilights.service";
   exports: [TwilightsService],
   imports: [
     TwilightsDetectorModule,
-    TwilightsComposerModule,
     TwilightsBuilderModule,
     BoundarySearchModule,
     EphemerisModule,

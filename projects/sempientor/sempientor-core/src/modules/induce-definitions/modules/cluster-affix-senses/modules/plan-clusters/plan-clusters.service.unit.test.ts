@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { seededRandom } from "../../../../../../../testing/vectors";
+
 import { CentroidsService } from "./modules/centroids/centroids.service";
 import { PlanClustersService } from "./plan-clusters.service";
 
@@ -26,17 +28,6 @@ function seededBlobs(options: {
       center.map((value) => value + next() * spread),
     ),
   );
-}
-
-/** A deterministic generator of numbers in minus one to one, from a seed. */
-function seededRandom(seed: number): () => number {
-  let state = seed;
-
-  return () => {
-    state = (state * 1_664_525 + 1_013_904_223) % 4_294_967_296;
-
-    return (state / 4_294_967_296) * 2 - 1;
-  };
 }
 
 /** Vectors of seeded noise, each shifted along the first axis by `shared`, scaled by `spread`. */

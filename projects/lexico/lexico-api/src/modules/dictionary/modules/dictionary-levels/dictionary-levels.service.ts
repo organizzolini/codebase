@@ -4,7 +4,7 @@ import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
 import {
   AnalyticalIngestService,
   QuerySqlBinder,
-  QuerySqlLevelService,
+  QuerySqlGroupingService,
 } from "@codebase/persistence";
 
 import { AttributesService } from "../attributes/attributes.service";
@@ -31,7 +31,7 @@ export class DictionaryLevelsService {
     private readonly requestsService: DictionaryRequestsService,
     private readonly attributesService: AttributesService,
     private readonly analyticalIngestService: AnalyticalIngestService,
-    private readonly querySqlLevelService: QuerySqlLevelService,
+    private readonly querySqlGroupingService: QuerySqlGroupingService,
   ) {}
 
   // 🔐 Private Fields
@@ -51,7 +51,7 @@ export class DictionaryLevelsService {
       binder,
       [level, ...path.map(({ field }) => field)],
     );
-    const statement = await this.querySqlLevelService.compileLevel(
+    const statement = await this.querySqlGroupingService.compileLevel(
       {
         field: level,
         filter,

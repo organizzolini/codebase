@@ -63,8 +63,8 @@ describe(TextQueriesService, () => {
       },
     );
     expect(builder.andWhere).toHaveBeenCalledWith(
-      "text.author_id = :authorId",
-      { authorId: "author-1" },
+      "text.author_id = :parentId",
+      { parentId: "author-1" },
     );
   });
 });

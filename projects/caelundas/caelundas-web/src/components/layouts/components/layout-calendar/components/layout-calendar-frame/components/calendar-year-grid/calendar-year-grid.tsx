@@ -3,15 +3,13 @@ import { Fragment, useMemo } from "react";
 import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { useSpanGroups } from "../../../../hooks/use-span-groups/use-span-groups";
 import { CalendarPeriodBand } from "../../../calendar-month-grid/components/calendar-period-band/calendar-period-band";
-import { usePeriodBands } from "../../../calendar-month-grid/hooks/use-period-bands/use-period-bands";
 import { useYearPeriods } from "../../hooks/use-year-periods/use-year-periods";
 import { MONTH_CLASS_NAME } from "../layout-calendar-month/layout-calendar-month.constants";
 
 import { CalendarYearCell } from "./components/calendar-year-cell/calendar-year-cell";
 
-import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
+import type { DayOpener } from "../../../../layout-calendar.types";
 import type { CalendarPeriodBandProperties } from "../../../calendar-month-grid/components/calendar-period-band/calendar-period-band";
-import type { DayOpener } from "../../../time-label/time-label.types";
 import type { YearPeriod } from "./calendar-year-grid.types";
 import type { ReactNode } from "react";
 
@@ -27,10 +25,6 @@ export interface CalendarYearGridProperties {
    */
   className?: string;
   groupColors: ReadonlyMap<string, string> | undefined;
-  /**
-   * The state a bar starts in, until its own button sets it; the groups when absent.
-   */
-  mode?: AllDayMode | undefined;
   onOpenDay?: DayOpener | undefined;
   timeZone: string;
 }
@@ -47,21 +41,15 @@ export function CalendarYearGrid(
     anchor,
     className = MONTH_CLASS_NAME,
     groupColors,
-    mode = "grouped",
     onOpenDay,
     timeZone,
   } = properties;
 
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
-  const { getYearGrid, listYearPeriods } = useYearPeriods();
+  const { getYearGrid } = useYearPeriods();
   const grid = useMemo(() => getYearGrid(anchor), [anchor, getYearGrid]);
-  const places = useMemo(
-    () => listYearPeriods(grid).map(({ place }) => place),
-    [grid, listYearPeriods],
-  );
   const { isUnread } = useSpanGroups({ groupColors, timeZone });
-  const { getBarMode, setAll, setBarMode } = usePeriodBands(mode, places);
 
   // 🏗 Setup
   const today = formatCalendarDate(new Date(), timeZone);
@@ -70,10 +58,8 @@ export function CalendarYearGrid(
   ): Omit<CalendarPeriodBandProperties, "kind"> => ({
     groupColors,
     label: period.label,
-    mode: getBarMode(period.place),
-    onModeChange: setBarMode(period.place),
-    onSetAll: setAll,
     span: period.span,
+    target: { current: "year", day: period.span.first, onOpenDay },
     timeZone,
   });
 
