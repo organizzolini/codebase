@@ -112,7 +112,7 @@ A restore with triggers disabled leaves no mark, so run `ingest-analytical-data`
 after it, which copies without needing one.
 
 **The ingest empties each copy with `DELETE`, not `TRUNCATE`.** Readers see the
-former rows until it commits, and do not wait for it. A
+former rows until it commits, and [do not wait for it](#waiting-for-an-ingest). A
 `TRUNCATE` would lock them out until the commit. Migration `1798600000000` makes
 that change to the procedure.
 
@@ -124,6 +124,8 @@ pg_ducklake's maintenance worker can commit while an ingest runs, which fails th
 run. Its marks remain, so the next minute retries.
 
 ## Measured
+
+### The dictionary
 
 A full dictionary does not exist yet, so this is a slice of real data repeated:
 1,758 scraped lexemes 28 times and 4,033 manual ones once, 53,257 lexemes and as
@@ -145,3 +147,54 @@ The mark adds about 0.1 ms to each write statement. A dictionary ingest of 4,065
 lexemes wrote 16,229 marks, about 1.6 s of its 50 to 60 s. A literature ingest
 writes to neither dictionary table until it recounts frequencies, one statement,
 but marks each write to `texts` and `authors`.
+
+### The library
+
+Measured on 2026-12-30 on a 4-core machine, in containers limited to 2 CPUs and
+3 GB. "Without" copies the dictionary's three tables, "with" all six.
+
+Much of the data is made up:
+
+- **21,655 texts**: 1,655 real ones and 20,000 made-up inscriptions.
+- **501,655 texts**: the same, with each made-up inscription repeated 24 times
+  more. That is about the size of the real inscription source, which could not be
+  reached.
+- **The dictionary**, in both: 53,000 made-up lexemes and as many inflections, with
+  no meaning vectors.
+
+One ingest, five runs each in fresh sessions, with nothing else running:
+
+| Measure | 21,655 texts, without | 21,655 texts, with | 501,655 texts, without | 501,655 texts, with |
+| --- | --- | --- | --- | --- |
+| Time | 0.32 to 0.33 s | 0.68 to 0.70 s | 0.33 to 0.38 s | 7.3 s |
+| Peak resident memory of the backend | 103 MB | 130 MB | 107 MB | 243 MB |
+
+The peak counts the shared buffers the backend touched, 133 MB of the 243.
+
+A literature import of one author, Justinian, with 51 texts and 955,605 words, ran
+twice each way at 21,655 texts, while the job ran each minute. This was measured
+when the ingest still emptied the copies with `TRUNCATE`:
+
+| Measure | Without | With |
+| --- | --- | --- |
+| The import | 82.8 and 83.4 s | 82.5 and 85.9 s |
+| One run of the job | 0.42 to 0.47 s | 0.69 to 0.76 s |
+
+So the copies did not measurably slow the import. No import was measured at 501,655
+texts: there, a job that runs each minute would spend about 7 s of it copying for
+as long as the import writes texts.
+
+#### Waiting for an ingest
+
+One connection counted the dictionary's copies over and over, and another the
+library's, while three to five ingests of all six copies ran. This is the longest
+single read in any run, before and after `DELETE` replaced `TRUNCATE`:
+
+| Longest read | 21,655 texts, before | 21,655 texts, now | 501,655 texts, before | 501,655 texts, now |
+| --- | --- | --- | --- | --- |
+| Dictionary | 579 ms | 60 ms | 7,063 ms | 54 ms |
+| Library | 399 ms | 40 ms | 6,899 ms | 41 ms |
+
+With no ingest running, a read took 7 to 13 ms at the median and 64 ms at most. So
+before, a read could wait for the whole ingest, the dictionary's too, and now no
+wait shows. A rebuild was not measured; expect its reads to wait as before.
