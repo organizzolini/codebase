@@ -42,7 +42,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Embeds the descriptions and finds each one's nearest senses of other words.
             └─> SimilarSensesService.findSimilar(input: SimilarSensesInput): Promise<SimilarSense[]> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:97]
                ↳ The `count` senses nearest the query by cosine, best first, leaving out a queried sense.
-              └─> SimilarSensesService.textToPoint(…): Promise<{ count: number; pool: number; senseId: string; partOfSpeech?: string | undefined; } | { count: number; point: number[]; pool: number; partOfSpeech?: string | undefined; }> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:74]
+              └─> SimilarSensesService.textToPoint(…): Promise<{ count: number; partOfSpeech?: string | undefined; pool: number; senseId: string; } | { count: number; partOfSpeech?: string | undefined; point: number[]; pool: number; }> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:74]
                  ↳ A text as a point, embedded before any transaction is open.
                 └─> ModelService.embed(texts: string[], options?: EmbedOptions): Promise<ModelResult<EmbeddingResult>> [projects/sempientor/sempientor-core/src/modules/model/model.service.ts:73]
                    ↳ Embeds texts with the configured model.
@@ -61,7 +61,39 @@ What this project is judged against, as declared in its own `callidescope.config
                                  ↳ Tops the bucket up for the time since the last refill.
 ```
 
-**2. `SemantCommand.run`** — depth ≥ 14 · decorated-method
+**2. `BackfillPronunciationsCommand.run`** — depth ≥ 14 · decorated-method
+
+```text
+🚀 BackfillPronunciationsCommand.run(…): Promise<void> [projects/sempientor/sempientor-cli/src/modules/backfill-pronunciations/backfill-pronunciations.command.ts:52]
+   ↳ Backfills from the dictionary and logs entries read, rows written, matches skipped and the resume point.
+  └─> PronunciationBackfillService.backfillFile(…): Promise<PronunciationBackfillSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:289]
+     ↳ Backfills from a local dictionary file after the lines already saved, skipping comments and counting malformed lines.
+    └─> FileImportService.importFile(…): Promise<Record<Count, number>> [projects/sempientor/sempientor-core/src/modules/core/modules/file-import/file-import.service.ts:33]
+       ↳ Imports a local file after the lines already saved; a changed file starts afresh.
+      └─> GraphRunsService.runFile(…): Promise<RunFileOutcome<Result>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:273]
+         ↳ Runs a command over a file's lines, a batch per checkpoint, resuming at the last byte offset.
+        └─> GraphRunsService.run(…): Promise<GraphRunOutcome<State>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:220]
+           ↳ One invocation: resumes or starts the thread with a fresh `budget`, stopping unfinished when the budget or daily quota…
+          └─> GraphRunsService.resumeOrStart({ arguments: input, command, }: GraphRunKey): Promise<GraphRun> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:195]
+             ↳ The newest unfinished thread of this command and arguments, else a new thread.
+            └─> ThreadService.listThreads(options: ListThreadsOptions): Promise<ThreadSummary[]> [projects/common/inference/src/modules/thread/thread.service.ts:182]
+               ↳ Threads whose metadata contains `metadata`, newest first.
+              └─> ThreadService.map(…)(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:185]
+                └─> ThreadService.summarize(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:71]
+                   ↳ A row with its newest checkpoint's status and state.
+                  └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
+                     ↳ The saver, set up on the first call.
+                    └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
+                       ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
+                      └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
+                         ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
+                        └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
+                           ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
+                          └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+                             ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+**3. `SemantCommand.run`** — depth ≥ 14 · decorated-method
 
 ```text
 🚀 SemantCommand.run(…): Promise<void> [projects/sempientor/sempientor-cli/src/modules/morphemize/modules/semant/semant.command.ts:121]
@@ -90,7 +122,10 @@ What this project is judged against, as declared in its own `callidescope.config
                              ↳ Joins an affix to a base, dropping a silent e or turning y to i.
 ```
 
-**3. `RenderSummariesCommand.run`** — depth 14 · decorated-method
+<details>
+<summary>23 more call stacks</summary>
+
+**4. `RenderSummariesCommand.run`** — depth 14 · decorated-method
 
 ```text
 🚀 RenderSummariesCommand.run(…): Promise<void> [projects/sempientor/sempientor-cli/src/modules/review-export/modules/render-summaries/render-summaries.command.ts:82]
@@ -99,7 +134,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The index and every survey's summary as files; no survey gives an index that says so.
     └─> RenderSummariesService.summaryFiles(surveys: readonly SurveyCounts[]): RenderedSummaries [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:251]
        ↳ The index and one summary per survey, surveys in a stable order that follows no id or time.
-      └─> RenderSummariesService.map(…)(…): { survey: SurveyCounts; name: string; order: string; text: string; } [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:253]
+      └─> RenderSummariesService.map(…)(…): { name: string; order: string; text: string; survey: SurveyCounts; } [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:253]
         └─> RenderSummariesService.fileOf(survey: SurveyCounts): { name: string; order: string; text: string; } [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:63]
            ↳ A survey's file name, text and the key that orders it.
           └─> RenderSummariesService.renderSurvey(survey: SurveyCounts): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:217]
@@ -118,10 +153,39 @@ What this project is judged against, as declared in its own `callidescope.config
                              ↳ Strings in code unit order, so the result never follows a locale.
 ```
 
-<details>
-<summary>23 more call stacks</summary>
+**5. `LoadFrequenciesCommand.run`** — depth ≥ 14 · decorated-method
 
-**4. `SurveyCommand.run`** — depth ≥ 14 · decorated-method
+```text
+🚀 LoadFrequenciesCommand.run(…): Promise<void> [projects/sempientor/sempientor-cli/src/modules/survey/modules/assay/modules/load-frequencies/load-frequencies.command.ts:60]
+   ↳ Loads the corpus and logs the lines read, rows written, lines skipped and the resume point.
+  └─> LoadFrequenciesService.loadFrequenciesFile(…): Promise<LoadFrequenciesSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.service.ts:78]
+     ↳ Loads a local corpus file after the lines already saved, skipping blank and malformed ones.
+    └─> FileImportService.importFile(…): Promise<Record<Count, number>> [projects/sempientor/sempientor-core/src/modules/core/modules/file-import/file-import.service.ts:33]
+       ↳ Imports a local file after the lines already saved; a changed file starts afresh.
+      └─> GraphRunsService.runFile(…): Promise<RunFileOutcome<Result>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:273]
+         ↳ Runs a command over a file's lines, a batch per checkpoint, resuming at the last byte offset.
+        └─> GraphRunsService.run(…): Promise<GraphRunOutcome<State>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:220]
+           ↳ One invocation: resumes or starts the thread with a fresh `budget`, stopping unfinished when the budget or daily quota…
+          └─> GraphRunsService.resumeOrStart({ arguments: input, command, }: GraphRunKey): Promise<GraphRun> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:195]
+             ↳ The newest unfinished thread of this command and arguments, else a new thread.
+            └─> ThreadService.listThreads(options: ListThreadsOptions): Promise<ThreadSummary[]> [projects/common/inference/src/modules/thread/thread.service.ts:182]
+               ↳ Threads whose metadata contains `metadata`, newest first.
+              └─> ThreadService.map(…)(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:185]
+                └─> ThreadService.summarize(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:71]
+                   ↳ A row with its newest checkpoint's status and state.
+                  └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
+                     ↳ The saver, set up on the first call.
+                    └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
+                       ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
+                      └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
+                         ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
+                        └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
+                           ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
+                          └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+                             ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+**6. `SurveyCommand.run`** — depth ≥ 14 · decorated-method
 
 ```text
 🚀 SurveyCommand.run(passedParameters: string[], options: SurveyCommandOptions): Promise<void> [projects/sempientor/sempientor-cli/src/modules/survey/survey.command.ts:234]
@@ -134,7 +198,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ The senses nearest the seeds, placed on the named axes, with a summary per axis.
         └─> SimilarSensesService.findSimilar(input: SimilarSensesInput): Promise<SimilarSense[]> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:97]
            ↳ The `count` senses nearest the query by cosine, best first, leaving out a queried sense.
-          └─> SimilarSensesService.textToPoint(…): Promise<{ count: number; pool: number; senseId: string; partOfSpeech?: string | undefined; } | { count: number; point: number[]; pool: number; partOfSpeech?: string | undefined; }> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:74]
+          └─> SimilarSensesService.textToPoint(…): Promise<{ count: number; partOfSpeech?: string | undefined; pool: number; senseId: string; } | { count: number; partOfSpeech?: string | undefined; point: number[]; pool: number; }> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:74]
              ↳ A text as a point, embedded before any transaction is open.
             └─> ModelService.embed(texts: string[], options?: EmbedOptions): Promise<ModelResult<EmbeddingResult>> [projects/sempientor/sempientor-core/src/modules/model/model.service.ts:73]
                ↳ Embeds texts with the configured model.
@@ -153,37 +217,71 @@ What this project is judged against, as declared in its own `callidescope.config
                              ↳ Tops the bucket up for the time since the last refill.
 ```
 
-**5. `BackfillPronunciationsCommand.run`** — depth ≥ 13 · decorated-method
+**7. `IngestCommand.run`** — depth ≥ 14 · decorated-method
 
 ```text
-🚀 BackfillPronunciationsCommand.run(…): Promise<void> [projects/sempientor/sempientor-cli/src/modules/backfill-pronunciations/backfill-pronunciations.command.ts:52]
-   ↳ Backfills from the dictionary and logs entries read, rows written, matches skipped and the resume point.
-  └─> PronunciationBackfillService.backfillFile(…): Promise<PronunciationBackfillSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:310]
-     ↳ Backfills from a local dictionary file after the lines already saved, skipping comments and counting malformed lines.
-    └─> GraphRunsService.runFile(…): Promise<RunFileOutcome<Result>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:273]
-       ↳ Runs a command over a file's lines, a batch per checkpoint, resuming at the last byte offset.
-      └─> GraphRunsService.run(…): Promise<GraphRunOutcome<State>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:220]
-         ↳ One invocation: resumes or starts the thread with a fresh `budget`, stopping unfinished when the budget or daily quota…
-        └─> GraphRunsService.resumeOrStart({ arguments: input, command, }: GraphRunKey): Promise<GraphRun> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:195]
-           ↳ The newest unfinished thread of this command and arguments, else a new thread.
-          └─> ThreadService.listThreads(options: ListThreadsOptions): Promise<ThreadSummary[]> [projects/common/inference/src/modules/thread/thread.service.ts:182]
-             ↳ Threads whose metadata contains `metadata`, newest first.
-            └─> ThreadService.map(…)(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:185]
-              └─> ThreadService.summarize(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:71]
-                 ↳ A row with its newest checkpoint's status and state.
-                └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
-                   ↳ The saver, set up on the first call.
-                  └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
-                     ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
-                    └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
-                       ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
-                      └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
-                         ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
-                        └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
-                           ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+🚀 IngestCommand.run(_passedParameters: string[], options: IngestCommandOptions): Promise<void> [projects/sempientor/sempientor-cli/src/modules/ingest/ingest.command.ts:51]
+   ↳ Ingests the snapshot and logs entries read, rows written, lines skipped and the resume point.
+  └─> IngestionService.ingestFile(file: string, { batchSize }?: IngestionOptions): Promise<IngestionSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:235]
+     ↳ Ingests a local snapshot after the lines already saved, skipping blank, malformed and non-English lines.
+    └─> FileImportService.importFile(…): Promise<Record<Count, number>> [projects/sempientor/sempientor-core/src/modules/core/modules/file-import/file-import.service.ts:33]
+       ↳ Imports a local file after the lines already saved; a changed file starts afresh.
+      └─> GraphRunsService.runFile(…): Promise<RunFileOutcome<Result>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:273]
+         ↳ Runs a command over a file's lines, a batch per checkpoint, resuming at the last byte offset.
+        └─> GraphRunsService.run(…): Promise<GraphRunOutcome<State>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:220]
+           ↳ One invocation: resumes or starts the thread with a fresh `budget`, stopping unfinished when the budget or daily quota…
+          └─> GraphRunsService.resumeOrStart({ arguments: input, command, }: GraphRunKey): Promise<GraphRun> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:195]
+             ↳ The newest unfinished thread of this command and arguments, else a new thread.
+            └─> ThreadService.listThreads(options: ListThreadsOptions): Promise<ThreadSummary[]> [projects/common/inference/src/modules/thread/thread.service.ts:182]
+               ↳ Threads whose metadata contains `metadata`, newest first.
+              └─> ThreadService.map(…)(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:185]
+                └─> ThreadService.summarize(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:71]
+                   ↳ A row with its newest checkpoint's status and state.
+                  └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
+                     ↳ The saver, set up on the first call.
+                    └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
+                       ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
+                      └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
+                         ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
+                        └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
+                           ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
+                          └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+                             ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
 ```
 
-**6. `RetrievalQualityCommand.run`** — depth ≥ 13 · decorated-method
+**8. `MorphemizeCommand.run`** — depth ≥ 14 · decorated-method
+
+```text
+🚀 MorphemizeCommand.run(_passedParameters: string[], options: MorphemizeCommandOptions): Promise<void> [projects/sempientor/sempientor-cli/src/modules/morphemize/morphemize.command.ts:51]
+   ↳ Morphemizes the snapshot and logs entries read, words decomposed or not, lines skipped and the resume point.
+  └─> MorphemizeService.morphemizeFile(file: string, { batchSize }?: MorphemizeOptions): Promise<MorphemizeSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:260]
+     ↳ Morphemizes a local snapshot after the lines already saved, skipping blank, malformed and non-English ones.
+    └─> FileImportService.importFile(…): Promise<Record<Count, number>> [projects/sempientor/sempientor-core/src/modules/core/modules/file-import/file-import.service.ts:33]
+       ↳ Imports a local file after the lines already saved; a changed file starts afresh.
+      └─> GraphRunsService.runFile(…): Promise<RunFileOutcome<Result>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:273]
+         ↳ Runs a command over a file's lines, a batch per checkpoint, resuming at the last byte offset.
+        └─> GraphRunsService.run(…): Promise<GraphRunOutcome<State>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:220]
+           ↳ One invocation: resumes or starts the thread with a fresh `budget`, stopping unfinished when the budget or daily quota…
+          └─> GraphRunsService.resumeOrStart({ arguments: input, command, }: GraphRunKey): Promise<GraphRun> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:195]
+             ↳ The newest unfinished thread of this command and arguments, else a new thread.
+            └─> ThreadService.listThreads(options: ListThreadsOptions): Promise<ThreadSummary[]> [projects/common/inference/src/modules/thread/thread.service.ts:182]
+               ↳ Threads whose metadata contains `metadata`, newest first.
+              └─> ThreadService.map(…)(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:185]
+                └─> ThreadService.summarize(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:71]
+                   ↳ A row with its newest checkpoint's status and state.
+                  └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
+                     ↳ The saver, set up on the first call.
+                    └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
+                       ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
+                      └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
+                         ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
+                        └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
+                           ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
+                          └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+                             ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+**9. `RetrievalQualityCommand.run`** — depth ≥ 13 · decorated-method
 
 ```text
 🚀 RetrievalQualityCommand.run(…): Promise<void> [projects/sempientor/sempientor-cli/src/modules/embed/modules/retrieval-quality/retrieval-quality.command.ts:60]
@@ -211,96 +309,6 @@ What this project is judged against, as declared in its own `callidescope.config
                          ↳ Waits for the caller before and for a free token, then spends it and records the request.
                         └─> RateLimiterService.refill(): void [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:44]
                            ↳ Tops the bucket up for the time since the last refill.
-```
-
-**7. `LoadFrequenciesCommand.run`** — depth ≥ 13 · decorated-method
-
-```text
-🚀 LoadFrequenciesCommand.run(…): Promise<void> [projects/sempientor/sempientor-cli/src/modules/survey/modules/assay/modules/load-frequencies/load-frequencies.command.ts:60]
-   ↳ Loads the corpus and logs the lines read, rows written, lines skipped and the resume point.
-  └─> LoadFrequenciesService.loadFrequenciesFile(…): Promise<LoadFrequenciesSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.service.ts:93]
-     ↳ Loads a local corpus file after the lines already saved, skipping blank and malformed ones.
-    └─> GraphRunsService.runFile(…): Promise<RunFileOutcome<Result>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:273]
-       ↳ Runs a command over a file's lines, a batch per checkpoint, resuming at the last byte offset.
-      └─> GraphRunsService.run(…): Promise<GraphRunOutcome<State>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:220]
-         ↳ One invocation: resumes or starts the thread with a fresh `budget`, stopping unfinished when the budget or daily quota…
-        └─> GraphRunsService.resumeOrStart({ arguments: input, command, }: GraphRunKey): Promise<GraphRun> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:195]
-           ↳ The newest unfinished thread of this command and arguments, else a new thread.
-          └─> ThreadService.listThreads(options: ListThreadsOptions): Promise<ThreadSummary[]> [projects/common/inference/src/modules/thread/thread.service.ts:182]
-             ↳ Threads whose metadata contains `metadata`, newest first.
-            └─> ThreadService.map(…)(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:185]
-              └─> ThreadService.summarize(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:71]
-                 ↳ A row with its newest checkpoint's status and state.
-                └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
-                   ↳ The saver, set up on the first call.
-                  └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
-                     ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
-                    └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
-                       ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
-                      └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
-                         ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
-                        └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
-                           ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
-```
-
-**8. `IngestCommand.run`** — depth ≥ 13 · decorated-method
-
-```text
-🚀 IngestCommand.run(_passedParameters: string[], options: IngestCommandOptions): Promise<void> [projects/sempientor/sempientor-cli/src/modules/ingest/ingest.command.ts:51]
-   ↳ Ingests the snapshot and logs entries read, rows written, lines skipped and the resume point.
-  └─> IngestionService.ingestFile(file: string, { batchSize }?: IngestionOptions): Promise<IngestionSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:254]
-     ↳ Ingests a local snapshot after the lines already saved, skipping blank, malformed and non-English lines.
-    └─> GraphRunsService.runFile(…): Promise<RunFileOutcome<Result>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:273]
-       ↳ Runs a command over a file's lines, a batch per checkpoint, resuming at the last byte offset.
-      └─> GraphRunsService.run(…): Promise<GraphRunOutcome<State>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:220]
-         ↳ One invocation: resumes or starts the thread with a fresh `budget`, stopping unfinished when the budget or daily quota…
-        └─> GraphRunsService.resumeOrStart({ arguments: input, command, }: GraphRunKey): Promise<GraphRun> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:195]
-           ↳ The newest unfinished thread of this command and arguments, else a new thread.
-          └─> ThreadService.listThreads(options: ListThreadsOptions): Promise<ThreadSummary[]> [projects/common/inference/src/modules/thread/thread.service.ts:182]
-             ↳ Threads whose metadata contains `metadata`, newest first.
-            └─> ThreadService.map(…)(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:185]
-              └─> ThreadService.summarize(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:71]
-                 ↳ A row with its newest checkpoint's status and state.
-                └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
-                   ↳ The saver, set up on the first call.
-                  └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
-                     ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
-                    └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
-                       ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
-                      └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
-                         ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
-                        └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
-                           ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
-```
-
-**9. `MorphemizeCommand.run`** — depth ≥ 13 · decorated-method
-
-```text
-🚀 MorphemizeCommand.run(_passedParameters: string[], options: MorphemizeCommandOptions): Promise<void> [projects/sempientor/sempientor-cli/src/modules/morphemize/morphemize.command.ts:51]
-   ↳ Morphemizes the snapshot and logs entries read, words decomposed or not, lines skipped and the resume point.
-  └─> MorphemizeService.morphemizeFile(file: string, { batchSize }?: MorphemizeOptions): Promise<MorphemizeSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:284]
-     ↳ Morphemizes a local snapshot after the lines already saved, skipping blank, malformed and non-English ones.
-    └─> GraphRunsService.runFile(…): Promise<RunFileOutcome<Result>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:273]
-       ↳ Runs a command over a file's lines, a batch per checkpoint, resuming at the last byte offset.
-      └─> GraphRunsService.run(…): Promise<GraphRunOutcome<State>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:220]
-         ↳ One invocation: resumes or starts the thread with a fresh `budget`, stopping unfinished when the budget or daily quota…
-        └─> GraphRunsService.resumeOrStart({ arguments: input, command, }: GraphRunKey): Promise<GraphRun> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:195]
-           ↳ The newest unfinished thread of this command and arguments, else a new thread.
-          └─> ThreadService.listThreads(options: ListThreadsOptions): Promise<ThreadSummary[]> [projects/common/inference/src/modules/thread/thread.service.ts:182]
-             ↳ Threads whose metadata contains `metadata`, newest first.
-            └─> ThreadService.map(…)(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:185]
-              └─> ThreadService.summarize(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:71]
-                 ↳ A row with its newest checkpoint's status and state.
-                └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
-                   ↳ The saver, set up on the first call.
-                  └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
-                     ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
-                    └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
-                       ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
-                      └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
-                         ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
-                        └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
-                           ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
 ```
 
 **10. `EmbedCommand.run`** — depth ≥ 12 · decorated-method
@@ -340,7 +348,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The `count` senses nearest the point, closest first, leaving out its operands unless asked.
     └─> SimilarSensesService.findSimilar(input: SimilarSensesInput): Promise<SimilarSense[]> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:97]
        ↳ The `count` senses nearest the query by cosine, best first, leaving out a queried sense.
-      └─> SimilarSensesService.textToPoint(…): Promise<{ count: number; pool: number; senseId: string; partOfSpeech?: string | undefined; } | { count: number; point: number[]; pool: number; partOfSpeech?: string | undefined; }> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:74]
+      └─> SimilarSensesService.textToPoint(…): Promise<{ count: number; partOfSpeech?: string | undefined; pool: number; senseId: string; } | { count: number; partOfSpeech?: string | undefined; point: number[]; pool: number; }> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:74]
          ↳ A text as a point, embedded before any transaction is open.
         └─> ModelService.embed(texts: string[], options?: EmbedOptions): Promise<ModelResult<EmbeddingResult>> [projects/sempientor/sempientor-core/src/modules/model/model.service.ts:73]
            ↳ Embeds texts with the configured model.
@@ -368,7 +376,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The senses nearest the seeds, placed on the named axes, with a summary per axis.
     └─> SimilarSensesService.findSimilar(input: SimilarSensesInput): Promise<SimilarSense[]> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:97]
        ↳ The `count` senses nearest the query by cosine, best first, leaving out a queried sense.
-      └─> SimilarSensesService.textToPoint(…): Promise<{ count: number; pool: number; senseId: string; partOfSpeech?: string | undefined; } | { count: number; point: number[]; pool: number; partOfSpeech?: string | undefined; }> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:74]
+      └─> SimilarSensesService.textToPoint(…): Promise<{ count: number; partOfSpeech?: string | undefined; pool: number; senseId: string; } | { count: number; partOfSpeech?: string | undefined; point: number[]; pool: number; }> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:74]
          ↳ A text as a point, embedded before any transaction is open.
         └─> ModelService.embed(texts: string[], options?: EmbedOptions): Promise<ModelResult<EmbeddingResult>> [projects/sempientor/sempientor-core/src/modules/model/model.service.ts:73]
            ↳ Embeds texts with the configured model.
@@ -603,7 +611,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 SemantCommand.parseFormat(value: string): SemantCommandOptions["format"] [projects/sempientor/sempientor-cli/src/modules/morphemize/modules/semant/semant.command.ts:49]
    ↳ Parses `--format`, which must be one of the formats.
-  └─> SemantCommand.find(…)(known: "markdown" | "json"): boolean [projects/sempientor/sempientor-cli/src/modules/morphemize/modules/semant/semant.command.ts:54]
+  └─> SemantCommand.find(…)(known: "json" | "markdown"): boolean [projects/sempientor/sempientor-cli/src/modules/morphemize/modules/semant/semant.command.ts:54]
 ```
 
 **25. `SyntaxCommand.parseFormat`** — depth 2 · decorated-method
@@ -611,7 +619,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 SyntaxCommand.parseFormat(value: string): SyntaxCommandOptions["format"] [projects/sempientor/sempientor-cli/src/modules/morphemize/modules/syntax/syntax.command.ts:47]
    ↳ Parses `--format`, which must be one of the formats.
-  └─> SyntaxCommand.find(…)(known: "markdown" | "json"): boolean [projects/sempientor/sempientor-cli/src/modules/morphemize/modules/syntax/syntax.command.ts:52]
+  └─> SyntaxCommand.find(…)(known: "json" | "markdown"): boolean [projects/sempientor/sempientor-cli/src/modules/morphemize/modules/syntax/syntax.command.ts:52]
 ```
 
 **26. `main`** — depth 2 · module-bootstrap

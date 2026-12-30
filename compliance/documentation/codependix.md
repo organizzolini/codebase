@@ -27,9 +27,15 @@ graph LR
 ```mermaid
 flowchart LR
   AuditFilesModule
+  ComparisonDeliveryModule
   ComplianceModule
+  ConfigurationInputsModule
+  ConfigurationSourcesModule
   DiscoveryModule
+  EntriesModule
   ExecutionModule
+  FileChangesModule
+  FileMovesModule
   GithubCliModule
   GithubModule
   GitModule
@@ -49,6 +55,7 @@ flowchart LR
   NxModule
   OrganizationProjectModule
   ProcessesModule
+  ProjectMovesModule
   PullRequestBodyModule
   PullRequestContextModule
   PullRequestDescendantIssuesModule
@@ -63,10 +70,13 @@ flowchart LR
   PullRequestTemplateModule
   PullRequestTitleModule
   PullRequestValidationModule
+  ScratchModule
   SidesModule
   SnapshotsModule
   StepSummaryModule
   SupervisorModule
+  TaskOutputsModule
+  WorkspaceProjectModule
   ComplianceModule --> AuditFilesModule
   ComplianceModule --> DiscoveryModule
   ComplianceModule --> IssueModule
@@ -74,6 +84,10 @@ flowchart LR
   ComplianceModule --> PullRequestModule
   ComplianceModule --> PullRequestStatusModule
   ComplianceModule --> PullRequestTemplateModule
+  ConfigurationInputsModule --> ConfigurationSourcesModule
+  ConfigurationInputsModule --> TaskOutputsModule
+  FileChangesModule --> SnapshotsModule
+  FileMovesModule --> ProjectMovesModule
   GithubCliModule --> ProcessesModule
   GithubModule --> ExecutionModule
   GitModule --> ExecutionModule
@@ -95,7 +109,13 @@ flowchart LR
   NxExecutorModule --> ExecutionModule
   NxModule --> ExecutionModule
   OrganizationProjectModule --> GithubCliModule
+  ProcessesModule --> ComparisonDeliveryModule
+  ProcessesModule --> ConfigurationInputsModule
+  ProcessesModule --> ConfigurationSourcesModule
+  ProcessesModule --> EntriesModule
   ProcessesModule --> ExecutionModule
+  ProcessesModule --> FileChangesModule
+  ProcessesModule --> FileMovesModule
   ProcessesModule --> GithubModule
   ProcessesModule --> GitModule
   ProcessesModule --> HelmModule
@@ -103,9 +123,13 @@ flowchart LR
   ProcessesModule --> LocatorModule
   ProcessesModule --> NxExecutorModule
   ProcessesModule --> NxModule
+  ProcessesModule --> ProjectMovesModule
+  ProcessesModule --> ScratchModule
   ProcessesModule --> SidesModule
   ProcessesModule --> SnapshotsModule
   ProcessesModule --> SupervisorModule
+  ProcessesModule --> TaskOutputsModule
+  ProcessesModule --> WorkspaceProjectModule
   PullRequestContextModule --> GithubCliModule
   PullRequestDescendantIssuesModule --> GithubCliModule
   PullRequestLabelsModule --> GithubCliModule
@@ -137,8 +161,12 @@ flowchart LR
   PullRequestValidationModule --> PullRequestReleaseSignificanceModule
   PullRequestValidationModule --> PullRequestTitleModule
   SidesModule --> ExecutionModule
+  SidesModule --> ScratchModule
   SnapshotsModule --> ExecutionModule
+  SnapshotsModule --> LinksModule
+  SnapshotsModule --> ScratchModule
   SupervisorModule --> ExecutionModule
+  TaskOutputsModule --> ExecutionModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._
@@ -298,10 +326,8 @@ graph LR
   file_src_modules_pull_request_pull_request_module_ts["src/modules/pull-request/pull-request.module.ts"]
   file_src_modules_pull_request_pull_request_types_ts["src/modules/pull-request/pull-request.types.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
-  file_src_compliance_main_end_to_end_test_ts --> file_src_compliance_constants_ts
   file_src_compliance_main_ts --> file_src_compliance_constants_ts
   file_src_compliance_main_ts --> file_src_compliance_module_ts
-  file_src_compliance_module_ts --> file_src_compliance_constants_ts
   file_src_compliance_module_ts --> file_src_modules_audit_files_audit_files_module_ts
   file_src_compliance_module_ts --> file_src_modules_issue_issue_module_ts
   file_src_compliance_module_ts --> file_src_modules_organization_project_organization_project_module_ts

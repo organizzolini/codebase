@@ -26,8 +26,14 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
+  ComparisonDeliveryModule
+  ConfigurationInputsModule
+  ConfigurationSourcesModule
   DiscoveryModule
+  EntriesModule
   ExecutionModule
+  FileChangesModule
+  FileMovesModule
   GithubModule
   GitModule
   HelmLintModule
@@ -46,16 +52,24 @@ flowchart LR
   NxExecutorModule
   NxModule
   ProcessesModule
+  ProjectMovesModule
   PublishPackagesModule
   PushImagesModule
   ReleaseGroupModule
+  ScratchModule
   SemanticReleaseModule
   SidesModule
   SnapshotsModule
   SupervisorModule
   TagCodebaseModule
   TagPackagesModule
+  TaskOutputsModule
   VersionPackagesModule
+  WorkspaceProjectModule
+  ConfigurationInputsModule --> ConfigurationSourcesModule
+  ConfigurationInputsModule --> TaskOutputsModule
+  FileChangesModule --> SnapshotsModule
+  FileMovesModule --> ProjectMovesModule
   GithubModule --> ExecutionModule
   GitModule --> ExecutionModule
   HelmLintModule --> HelmReleasesModule
@@ -83,7 +97,13 @@ flowchart LR
   MainTipModule --> ProcessesModule
   NxExecutorModule --> ExecutionModule
   NxModule --> ExecutionModule
+  ProcessesModule --> ComparisonDeliveryModule
+  ProcessesModule --> ConfigurationInputsModule
+  ProcessesModule --> ConfigurationSourcesModule
+  ProcessesModule --> EntriesModule
   ProcessesModule --> ExecutionModule
+  ProcessesModule --> FileChangesModule
+  ProcessesModule --> FileMovesModule
   ProcessesModule --> GithubModule
   ProcessesModule --> GitModule
   ProcessesModule --> HelmModule
@@ -91,9 +111,13 @@ flowchart LR
   ProcessesModule --> LocatorModule
   ProcessesModule --> NxExecutorModule
   ProcessesModule --> NxModule
+  ProcessesModule --> ProjectMovesModule
+  ProcessesModule --> ScratchModule
   ProcessesModule --> SidesModule
   ProcessesModule --> SnapshotsModule
   ProcessesModule --> SupervisorModule
+  ProcessesModule --> TaskOutputsModule
+  ProcessesModule --> WorkspaceProjectModule
   PublishPackagesModule --> ProcessesModule
   PublishPackagesModule --> ReleaseGroupModule
   PushImagesModule --> ImageInputsModule
@@ -102,7 +126,10 @@ flowchart LR
   ReleaseGroupModule --> ProcessesModule
   SemanticReleaseModule --> ProcessesModule
   SidesModule --> ExecutionModule
+  SidesModule --> ScratchModule
   SnapshotsModule --> ExecutionModule
+  SnapshotsModule --> LinksModule
+  SnapshotsModule --> ScratchModule
   SupervisorModule --> ExecutionModule
   TagCodebaseModule --> MainTipModule
   TagCodebaseModule --> ProcessesModule
@@ -110,6 +137,7 @@ flowchart LR
   TagPackagesModule --> MainTipModule
   TagPackagesModule --> ProcessesModule
   TagPackagesModule --> ReleaseGroupModule
+  TaskOutputsModule --> ExecutionModule
   VersionPackagesModule --> ImageBuildFilesModule
   VersionPackagesModule --> MainTipModule
   VersionPackagesModule --> ProcessesModule

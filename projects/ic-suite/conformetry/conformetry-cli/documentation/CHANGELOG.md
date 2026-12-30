@@ -1,3 +1,14 @@
+## 0.0.170 (2026-12-30)
+
+### 🚀 Features
+
+- **ic-suite:** ✨ measure any workspace, not only this one ([#4312](https://github.com/organizzolini/codebase/pull/4312), [#4233](https://github.com/organizzolini/codebase/issues/4233))
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-input to 0.0.168
+- Updated conformetry-core to 0.0.168
+
 ## 0.0.169 (2026-12-30)
 
 ### 🚀 Features

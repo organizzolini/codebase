@@ -1,5 +1,5 @@
-query Facet($metrics: [String!], $query: QueryInput!) {
-  numbers(metrics: $metrics, query: $query) {
+query Facet($metrics: [String!], $paths: [[String!]!]!, $query: QueryInput!) {
+  numbersByPath(metrics: $metrics, paths: $paths, query: $query) {
     groups {
       headings {
         count

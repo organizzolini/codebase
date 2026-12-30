@@ -92,6 +92,7 @@ graph LR
   file_src_components_route_not_found_route_not_found_tsx["src/components/route-not-found/route-not-found.tsx"]
   file_src_components_route_not_found_route_not_found_unit_test_tsx["src/components/route-not-found/route-not-found.unit.test.tsx"]
   file_src_graphql_generated_operations_ts["src/graphql/generated/operations.ts"]
+  file_src_router_integration_test_ts["src/router.integration.test.ts"]
   file_src_router_tsx["src/router.tsx"]
   file_src_routes___root_tsx["src/routes/__root.tsx"]
   file_src_routes_index_integration_test_tsx["src/routes/index.integration.test.tsx"]
@@ -194,6 +195,7 @@ graph LR
   file_src_components_numbers_page_numbers_page_unit_test_tsx --> file_testing_api_tag_graph_ts
   file_src_components_numbers_page_numbers_page_unit_test_tsx --> file_testing_numbers_catalog_ts
   file_src_components_numbers_page_numbers_page_unit_test_tsx --> file_testing_router_wrapper_tsx
+  file_src_components_numbers_page_numbers_page_utilities_ts --> file_src_components_numbers_page_components_numbers_query_bar_numbers_catalog_utilities_ts
   file_src_components_numbers_page_numbers_page_utilities_ts --> file_src_components_numbers_page_numbers_page_constants_ts
   file_src_components_numbers_page_numbers_page_utilities_ts --> file_src_components_numbers_page_numbers_page_types_ts
   file_src_components_numbers_page_numbers_page_utilities_ts --> file_src_graphql_generated_operations_ts
@@ -209,6 +211,8 @@ graph LR
   file_src_components_route_not_found_route_not_found_tsx --> file_src_components_numbers_page_numbers_page_constants_ts
   file_src_components_route_not_found_route_not_found_unit_test_tsx --> file_src_components_route_not_found_route_not_found_tsx
   file_src_components_route_not_found_route_not_found_unit_test_tsx --> file_testing_router_wrapper_tsx
+  file_src_router_integration_test_ts --> file_src_router_tsx
+  file_src_router_integration_test_ts --> file_testing_api_numbers_api_ts
   file_src_router_tsx --> file_src_routeTree_gen_ts
   file_src_routes___root_tsx --> file_src_components_root_not_found_root_not_found_tsx
   file_src_routes_index_integration_test_tsx --> file_src_graphql_generated_operations_ts
@@ -217,7 +221,6 @@ graph LR
   file_src_routes_index_integration_test_tsx --> file_testing_api_enumerrans_api_ts
   file_src_routes_index_integration_test_tsx --> file_testing_api_numbers_api_ts
   file_src_routes_index_integration_test_tsx --> file_testing_render_route_tsx
-  file_src_routes_index_tsx --> file_src_components_numbers_page_components_numbers_query_bar_numbers_catalog_utilities_ts
   file_src_routes_index_tsx --> file_src_components_numbers_page_numbers_page_constants_ts
   file_src_routes_index_tsx --> file_src_components_numbers_page_numbers_page_tsx
   file_src_routes_index_tsx --> file_src_components_numbers_page_numbers_page_utilities_ts

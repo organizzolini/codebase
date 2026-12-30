@@ -9,9 +9,9 @@ Call stacks traced through `projects/affirmancy/affirmancy-core`, deepest first.
 | Callables | 425 |
 | Files | 59 |
 | Calls traced | 469 |
-| Call stacks | 7 |
-| Deepest stack | 7 |
-| Stacks through recursion | 1 |
+| Call stacks | 43 |
+| Deepest stack | 15 |
+| Stacks through recursion | 2 |
 | Unfollowable calls | 21 |
 
 ### Limits
@@ -25,7 +25,257 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ### Call stacks (depth)
 
-**1. `SourceExtractionService.serializer`** — depth 7 · orphan-root
+**1. `AffirmationGraphService.run`** — depth ≥ 15 · exported
+
+```text
+🚀 AffirmationGraphService.run(…): Promise<AffirmationGraphRun> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:431]
+   ↳ Writes affirmations for each grammar as a new thread; a failure throws a `ThreadFailedError` carrying the thread id.
+  └─> AffirmationGraphService.compileGraph(checkpointer: ResearchThreadStart["checkpointer"]): CompiledAffirmationGraph [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:116]
+     ↳ Wires the nodes: facets feed one branch a grammar, then clashing affirmations are rewritten and rechecked.
+    └─> AffirmationGraphService.addNode(…)(…): Promise<ClashRewriteUpdate> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:149]
+      └─> AffirmationGraphService.takeTurn(…)(affirmations: readonly StoredAffirmation[]): Promise<ClashRewriteUpdate> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:155]
+        └─> GrammarBranchService.rewriteAffirmation(input: ClashRewriteInput): Promise<ClashRewriteUpdate> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:426]
+           ↳ Rewrites one clashing affirmation until a rewrite passes both validators, then updates its row.
+          └─> GrammarBranchService.writeUntilDone(loop: WriteLoop): Promise<WriteLoopResult> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:388]
+             ↳ Attempts until nothing is wanted, attempts run out or the run aborts; a throw becomes the failure the loop describes,…
+            └─> GrammarBranchService.writeAttempt(…): Promise<GrammarBranchAttempt> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:361]
+               ↳ One attempt, given the ones before it: generate, then have both validators judge what was kept of it.
+              └─> GrammarBranchService.reviewCandidates(…): Promise<CandidateReview[]> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:206]
+                 ↳ Has both validators judge each candidate, in order.
+                └─> CandidateReviewService.reviewCandidate(request: CandidateReviewRequest): Promise<CandidateReview> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/candidate-review/candidate-review.service.ts:81]
+                   ↳ Has both validators judge one written affirmation.
+                  └─> CandidateReviewService.validate(…): Promise<Verdict> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/candidate-review/candidate-review.service.ts:42]
+                     ↳ Asks the validator tier whether one affirmation meets one criterion.
+                    └─> PromptService.affirmationsValidateAffirmation(input: PromptValidateGrammarInput): PromptMessage[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:275]
+                       ↳ Asks whether an affirmation matches its grammar.
+                      └─> PromptService.grammarValues(grammar: PromptGrammar): Record<string, string> [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:123]
+                         ↳ The placeholders a grammar fills, as the Python prompts named them.
+                        └─> PromptService.describeGrammar(grammar: PromptGrammar): GrammarDescription [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:312]
+                           ↳ Builds the name, specifiers and rules a grammar prompt quotes; the name is the emoji and the stored grammar name.
+                          └─> PromptService.grammarRules(grammar: PromptGrammar): string[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:115]
+                             ↳ The rules a grammar sets, then its person's: the Python `specifier_descriptions`.
+                            └─> PromptService.filter(…)(rule: string | undefined): rule is string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:119]
+```
+
+**2. `ResearchGraphService.searchSources`** — depth ≥ 11 · exported
+
+```text
+🚀 ResearchGraphService.searchSources(state: ResearchState): Promise<ResearchUpdate> [projects/affirmancy/affirmancy-core/src/modules/research-graph/research-graph.service.ts:105]
+   ↳ Searches for the subject and returns the query and the rendered pages; fails with `NoSourcesError` if none could be…
+  └─> ResearchService.gatherSources(query: string): Promise<ResearchSource[]> [projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:184]
+     ↳ Returns the readable pages among the first twelve results, each cut to 32,000 characters; fails when none are left.
+    └─> ResearchService.map(…)(result: SearxngResult): Promise<ExtractedSource | undefined> [projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:187]
+      └─> ResearchService.extractResult(result: SearxngResult): Promise<ExtractedSource | undefined> [projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:48]
+         ↳ Downloads a result and extracts its text; `undefined` when either step gave nothing, the download having logged why.
+        └─> SourceDownloadService.download(url: string): Promise<string | undefined> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:314]
+           ↳ Returns the page's markup, or `undefined` after logging why the page was skipped.
+          └─> SourceDownloadService.fetchMarkup(url: string): Promise<string> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:133]
+             ↳ Returns the page's markup, or throws the reason it is not worth keeping.
+            └─> SourceDownloadService.fetchPage(url: string, signal: AbortSignal): Promise<Response> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:159]
+               ↳ Requests the address and follows redirects by hand, checking each hop before requesting it; one timeout covers all.
+              └─> SourceDownloadService.assertPublicAddress(address: string, signal: AbortSignal): Promise<void> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:48]
+                 ↳ Throws unless the address is a web address that resolves only to public IP addresses; the lookup honors the signal.
+                └─> SourceDownloadService.raceAgainstSignal<Value>(pending: Promise<Value>, signal: AbortSignal): Promise<Value> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:377]
+                   ↳ Settles like `pending`, or rejects with the signal's reason once it aborts.
+                  └─> SourceDownloadService.anonymous(…): void [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:384]
+                    └─> SourceDownloadService.addEventListener(…)(): void [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:387]
+```
+
+**3. `ThreadsService.renderThread`** — depth ≥ 11 · exported
+
+```text
+🚀 ThreadsService.renderThread(threadId: string, { format, ...options }: ThreadRenderOptions): Promise<string> [projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:362]
+   ↳ One thread written as JSON or as formatted markdown; throws `ThreadNotFoundError` like `viewThread`.
+  └─> ThreadsService.viewThread(threadId: string, options?: ThreadViewOptions): Promise<ThreadView> [projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:383]
+     ↳ One thread in full; throws `ThreadNotFoundError` when it is unknown or another application's.
+    └─> ThreadsService.loadThread(threadId: string, options: ThreadViewOptions): Promise<LoadedThread> [projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:250]
+       ↳ Reads one thread and parses it; throws `ThreadNotFoundError` when it is unknown or another application's.
+      └─> ThreadService.getWholeThread(threadId: string, options?: ReadThreadOptions): Promise<ThreadDetails> [projects/common/inference/src/modules/thread/thread.service.ts:134]
+         ↳ The whole thread: its summary and every step; throws if there is no such thread.
+        └─> ThreadService.getThread(threadId: string): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:123]
+           ↳ One thread's summary; throws if there is no such thread.
+          └─> ThreadService.selectThreads(…): Promise<ThreadRow[]> [projects/common/inference/src/modules/thread/thread.service.ts:44]
+             ↳ One row per thread, found with SQL because the saver cannot list distinct threads.
+            └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
+               ↳ The saver, set up on the first call.
+              └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
+                 ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
+                └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
+                   ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
+                  └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
+                     ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
+                    └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+                       ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+<details>
+<summary>40 more call stacks</summary>
+
+**4. `ResearchService.gatherSources`** — depth ≥ 10 · exported
+
+```text
+🚀 ResearchService.gatherSources(query: string): Promise<ResearchSource[]> [projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:184]
+   ↳ Returns the readable pages among the first twelve results, each cut to 32,000 characters; fails when none are left.
+  └─> ResearchService.map(…)(result: SearxngResult): Promise<ExtractedSource | undefined> [projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:187]
+    └─> ResearchService.extractResult(result: SearxngResult): Promise<ExtractedSource | undefined> [projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:48]
+       ↳ Downloads a result and extracts its text; `undefined` when either step gave nothing, the download having logged why.
+      └─> SourceDownloadService.download(url: string): Promise<string | undefined> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:314]
+         ↳ Returns the page's markup, or `undefined` after logging why the page was skipped.
+        └─> SourceDownloadService.fetchMarkup(url: string): Promise<string> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:133]
+           ↳ Returns the page's markup, or throws the reason it is not worth keeping.
+          └─> SourceDownloadService.fetchPage(url: string, signal: AbortSignal): Promise<Response> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:159]
+             ↳ Requests the address and follows redirects by hand, checking each hop before requesting it; one timeout covers all.
+            └─> SourceDownloadService.assertPublicAddress(address: string, signal: AbortSignal): Promise<void> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:48]
+               ↳ Throws unless the address is a web address that resolves only to public IP addresses; the lookup honors the signal.
+              └─> SourceDownloadService.raceAgainstSignal<Value>(pending: Promise<Value>, signal: AbortSignal): Promise<Value> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:377]
+                 ↳ Settles like `pending`, or rejects with the signal's reason once it aborts.
+                └─> SourceDownloadService.anonymous(…): void [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:384]
+                  └─> SourceDownloadService.addEventListener(…)(): void [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:387]
+```
+
+**5. `ThreadsService.renderThreads`** — depth ≥ 10 · exported
+
+```text
+🚀 ThreadsService.renderThreads(options: ThreadListOptions): Promise<string> [projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:374]
+   ↳ The matching threads as an aligned table, or a sentence saying none match.
+  └─> ThreadsService.listThreads({ limit, subjectSlug, }: ThreadListOptions): Promise<ThreadRow[]> [projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:346]
+     ↳ The threads matching the filters, newest first.
+    └─> ThreadService.listThreads(options: ListThreadsOptions): Promise<ThreadSummary[]> [projects/common/inference/src/modules/thread/thread.service.ts:182]
+       ↳ Threads whose metadata contains `metadata`, newest first.
+      └─> ThreadService.map(…)(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:185]
+        └─> ThreadService.summarize(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:71]
+           ↳ A row with its newest checkpoint's status and state.
+          └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
+             ↳ The saver, set up on the first call.
+            └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
+               ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
+              └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
+                 ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
+                └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
+                   ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
+                  └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+                     ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+**6. `ThreadsService.viewThread`** — depth ≥ 10 · exported
+
+```text
+🚀 ThreadsService.viewThread(threadId: string, options?: ThreadViewOptions): Promise<ThreadView> [projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:383]
+   ↳ One thread in full; throws `ThreadNotFoundError` when it is unknown or another application's.
+  └─> ThreadsService.loadThread(threadId: string, options: ThreadViewOptions): Promise<LoadedThread> [projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:250]
+     ↳ Reads one thread and parses it; throws `ThreadNotFoundError` when it is unknown or another application's.
+    └─> ThreadService.getWholeThread(threadId: string, options?: ReadThreadOptions): Promise<ThreadDetails> [projects/common/inference/src/modules/thread/thread.service.ts:134]
+       ↳ The whole thread: its summary and every step; throws if there is no such thread.
+      └─> ThreadService.getThread(threadId: string): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:123]
+         ↳ One thread's summary; throws if there is no such thread.
+        └─> ThreadService.selectThreads(…): Promise<ThreadRow[]> [projects/common/inference/src/modules/thread/thread.service.ts:44]
+           ↳ One row per thread, found with SQL because the saver cannot list distinct threads.
+          └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
+             ↳ The saver, set up on the first call.
+            └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
+               ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
+              └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
+                 ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
+                └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
+                   ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
+                  └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+                     ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+**7. `ThreadsService.listThreads`** — depth ≥ 9 · exported
+
+```text
+🚀 ThreadsService.listThreads({ limit, subjectSlug, }: ThreadListOptions): Promise<ThreadRow[]> [projects/affirmancy/affirmancy-core/src/modules/threads/threads.service.ts:346]
+   ↳ The threads matching the filters, newest first.
+  └─> ThreadService.listThreads(options: ListThreadsOptions): Promise<ThreadSummary[]> [projects/common/inference/src/modules/thread/thread.service.ts:182]
+     ↳ Threads whose metadata contains `metadata`, newest first.
+    └─> ThreadService.map(…)(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:185]
+      └─> ThreadService.summarize(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:71]
+         ↳ A row with its newest checkpoint's status and state.
+        └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
+           ↳ The saver, set up on the first call.
+          └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
+             ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
+            └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
+               ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
+              └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
+                 ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
+                └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+                   ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+**8. `SourceDownloadService.download`** — depth ≥ 7 · exported
+
+```text
+🚀 SourceDownloadService.download(url: string): Promise<string | undefined> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:314]
+   ↳ Returns the page's markup, or `undefined` after logging why the page was skipped.
+  └─> SourceDownloadService.fetchMarkup(url: string): Promise<string> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:133]
+     ↳ Returns the page's markup, or throws the reason it is not worth keeping.
+    └─> SourceDownloadService.fetchPage(url: string, signal: AbortSignal): Promise<Response> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:159]
+       ↳ Requests the address and follows redirects by hand, checking each hop before requesting it; one timeout covers all.
+      └─> SourceDownloadService.assertPublicAddress(address: string, signal: AbortSignal): Promise<void> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:48]
+         ↳ Throws unless the address is a web address that resolves only to public IP addresses; the lookup honors the signal.
+        └─> SourceDownloadService.raceAgainstSignal<Value>(pending: Promise<Value>, signal: AbortSignal): Promise<Value> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:377]
+           ↳ Settles like `pending`, or rejects with the signal's reason once it aborts.
+          └─> SourceDownloadService.anonymous(…): void [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:384]
+            └─> SourceDownloadService.addEventListener(…)(): void [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:387]
+```
+
+**9. `AffirmationGraphService.analyzeDocument`** — depth ≥ 7 · exported
+
+```text
+🚀 AffirmationGraphService.analyzeDocument(…): Promise<UpdateType<{ modelCalls: BaseChannel<readonly ModelCall[], OverwriteValue<readonly ModelCall[]> | readonly ModelCall[], unknown>; query: LastValue<string>; ... 20 more ...; validationFailures: BaseChannel<...>; }>> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:351]
+   ↳ The Python pipeline's `analyze_document`: the analysis the affirmation prompt reads.
+  └─> AffirmationGraphService.writeDocument({ messages, signal, stage, tier, }: DocumentStep): Promise<DocumentResult> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:328]
+     ↳ Calls the model for text and keeps the call.
+    └─> InferenceService.generate(…): Promise<InferenceResult<string>> [projects/common/inference/src/modules/inference/inference.service.ts:305]
+       ↳ Generates text at the tier's temperature.
+      └─> InferenceService.withRetries(…)(): Promise<{ output: string; usage: TokenUsage; }> [projects/common/inference/src/modules/inference/inference.service.ts:311]
+        └─> RateLimiterService.acquire(signal?: AbortSignal): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:93]
+           ↳ Resolves when a request may go out, in order; an aborted caller spends nothing.
+          └─> RateLimiterService.take(previous: Promise<void>, signal: AbortSignal | undefined): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:57]
+             ↳ Waits for the caller before and for a free token, then spends it and records the request.
+            └─> RateLimiterService.refill(): void [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:44]
+               ↳ Tops the bucket up for the time since the last refill.
+```
+
+**10. `AffirmationGraphService.analyzeSources`** — depth ≥ 7 · exported
+
+```text
+🚀 AffirmationGraphService.analyzeSources(…): Promise<UpdateType<{ modelCalls: BaseChannel<readonly ModelCall[], OverwriteValue<readonly ModelCall[]> | readonly ModelCall[], unknown>; query: LastValue<string>; ... 20 more ...; validationFailures: BaseChannel<...>; }>> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:373]
+   ↳ The Python pipeline's `analyze_sources`: a research brief from the pages.
+  └─> AffirmationGraphService.writeDocument({ messages, signal, stage, tier, }: DocumentStep): Promise<DocumentResult> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:328]
+     ↳ Calls the model for text and keeps the call.
+    └─> InferenceService.generate(…): Promise<InferenceResult<string>> [projects/common/inference/src/modules/inference/inference.service.ts:305]
+       ↳ Generates text at the tier's temperature.
+      └─> InferenceService.withRetries(…)(): Promise<{ output: string; usage: TokenUsage; }> [projects/common/inference/src/modules/inference/inference.service.ts:311]
+        └─> RateLimiterService.acquire(signal?: AbortSignal): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:93]
+           ↳ Resolves when a request may go out, in order; an aborted caller spends nothing.
+          └─> RateLimiterService.take(previous: Promise<void>, signal: AbortSignal | undefined): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:57]
+             ↳ Waits for the caller before and for a free token, then spends it and records the request.
+            └─> RateLimiterService.refill(): void [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:44]
+               ↳ Tops the bucket up for the time since the last refill.
+```
+
+**11. `AffirmationGraphService.generateDocument`** — depth ≥ 7 · exported
+
+```text
+🚀 AffirmationGraphService.generateDocument(…): Promise<UpdateType<{ modelCalls: BaseChannel<readonly ModelCall[], OverwriteValue<readonly ModelCall[]> | readonly ModelCall[], unknown>; query: LastValue<string>; ... 20 more ...; validationFailures: BaseChannel<...>; }>> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:409]
+   ↳ The Python pipeline's `generate_document`: the reference document, from the source analysis.
+  └─> AffirmationGraphService.writeDocument({ messages, signal, stage, tier, }: DocumentStep): Promise<DocumentResult> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:328]
+     ↳ Calls the model for text and keeps the call.
+    └─> InferenceService.generate(…): Promise<InferenceResult<string>> [projects/common/inference/src/modules/inference/inference.service.ts:305]
+       ↳ Generates text at the tier's temperature.
+      └─> InferenceService.withRetries(…)(): Promise<{ output: string; usage: TokenUsage; }> [projects/common/inference/src/modules/inference/inference.service.ts:311]
+        └─> RateLimiterService.acquire(signal?: AbortSignal): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:93]
+           ↳ Resolves when a request may go out, in order; an aborted caller spends nothing.
+          └─> RateLimiterService.take(previous: Promise<void>, signal: AbortSignal | undefined): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:57]
+             ↳ Waits for the caller before and for a free token, then spends it and records the request.
+            └─> RateLimiterService.refill(): void [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:44]
+               ↳ Tops the bucket up for the time since the last refill.
+```
+
+**12. `SourceExtractionService.serializer`** — depth 7 · orphan-root
 
 ```text
 🚀 SourceExtractionService.serializer(node: Node): string [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:89]
@@ -33,15 +283,15 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Renders a node as plain text, one line per block, so table cells, list items and headings stay apart.
     └─> SourceExtractionService.writeNode(node: Node, separator: " " | "\n"): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:113]
        ↳ What `separator` puts around a block: a newline in a page, a space in a cell.
-      └─> SourceExtractionService.writeRow(row: Element): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:146]
-         ↳ A row's cells, each flattened to one line, between bars.
-        └─> SourceExtractionService.map(…)(cell: Element): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:151]
-          └─> SourceExtractionService.map(…)(child: ChildNode): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:137]
+      └─> SourceExtractionService.map(…)(child: ChildNode): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:137]
+        └─> SourceExtractionService.writeRow(row: Element): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:146]
+           ↳ A row's cells, each flattened to one line, between bars.
+          └─> SourceExtractionService.map(…)(cell: Element): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:151]
             └─> SourceExtractionService.isText(node: Node): node is Text [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:64]
                ↳ Whether the node is a piece of text.
 ```
 
-**2. `GrammarBranchService.generate`** — depth ≥ 7 · orphan-root
+**13. `GrammarBranchService.generate`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 GrammarBranchService.generate(…): Promise<GeneratedCandidates> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:433]
@@ -58,7 +308,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> PromptService.filter(…)(rule: string | undefined): rule is string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:119]
 ```
 
-**3. `GrammarBranchService.generate`** — depth ≥ 7 · orphan-root
+**14. `GrammarBranchService.generate`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 GrammarBranchService.generate(…): Promise<GeneratedCandidates> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:478]
@@ -75,10 +325,137 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> PromptService.filter(…)(rule: string | undefined): rule is string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:119]
 ```
 
-<details>
-<summary>4 more call stacks</summary>
+**15. `SourceExtractionService.renderNodeAsText`** — depth 6 · exported
 
-**4. `AffirmationGraphService.swapFacet`** — depth ≥ 5 · orphan-root
+```text
+🚀 SourceExtractionService.renderNodeAsText(node: Node): string [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:174]
+   ↳ Renders a node as plain text, one line per block, so table cells, list items and headings stay apart.
+  └─> SourceExtractionService.writeNode(node: Node, separator: " " | "\n"): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:113]
+     ↳ What `separator` puts around a block: a newline in a page, a space in a cell.
+    └─> SourceExtractionService.map(…)(child: ChildNode): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:137]
+      └─> SourceExtractionService.writeRow(row: Element): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:146]
+         ↳ A row's cells, each flattened to one line, between bars.
+        └─> SourceExtractionService.map(…)(cell: Element): string (cycle) [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:151]
+          └─> SourceExtractionService.isText(node: Node): node is Text [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:64]
+             ↳ Whether the node is a piece of text.
+```
+
+**16. `ResearchGraphService.beginThread`** — depth ≥ 6 · exported
+
+```text
+🚀 ResearchGraphService.beginThread(subjectReference: SubjectReference): Promise<ResearchThreadStart> [projects/affirmancy/affirmancy-core/src/modules/research-graph/research-graph.service.ts:54]
+   ↳ Starts a thread: checks SearxNG, loads the subject and mints a thread id; nothing is saved until the graph is invoked.
+  └─> ResearchService.requireSearxng(): Promise<void> [projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:212]
+     ↳ Fails with an error that names `nx run infrastructure:searxng:up` unless SearxNG answers.
+    └─> SearxngService.requireReachable(): Promise<void> [projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.service.ts:58]
+       ↳ Fails naming `nx run infrastructure:searxng:up` unless the server answers; any HTTP answer proves it is up.
+      └─> SearxngService.reach(path: string, timeout: number): Promise<Response> [projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.service.ts:35]
+         ↳ Requests a path of the server; a connection failure names the fix, a timeout names the address.
+        └─> SearxngUnreachableError.constructor(host: string, cause: unknown): SearxngUnreachableError [projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.constants.ts:49]
+          └─> SearxngUnreachableError.describe(cause: unknown): string [projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.constants.ts:60]
+             ↳ The reason a connection failed: the cause's message when the error wraps one.
+```
+
+**17. `AffirmationGraphService.writeFacets`** — depth ≥ 6 · exported
+
+```text
+🚀 AffirmationGraphService.writeFacets(…): Promise<UpdateType<{ modelCalls: BaseChannel<readonly ModelCall[], OverwriteValue<readonly ModelCall[]> | readonly ModelCall[], unknown>; query: LastValue<string>; ... 20 more ...; validationFailures: BaseChannel<...>; }>> [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:472]
+   ↳ Asks the analytical tier for the subject's facets; an answer with too few counts as a miss.
+  └─> InferenceService.generateStructured(…): Promise<InferenceResult<Output>> [projects/common/inference/src/modules/inference/inference.service.ts:331]
+     ↳ Generates output that must satisfy the Zod schema; a miss is retried.
+    └─> InferenceService.withRetries(…)(): Promise<{ output: Output; usage: TokenUsage; }> [projects/common/inference/src/modules/inference/inference.service.ts:346]
+      └─> RateLimiterService.acquire(signal?: AbortSignal): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:93]
+         ↳ Resolves when a request may go out, in order; an aborted caller spends nothing.
+        └─> RateLimiterService.take(previous: Promise<void>, signal: AbortSignal | undefined): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:57]
+           ↳ Waits for the caller before and for a free token, then spends it and records the request.
+          └─> RateLimiterService.refill(): void [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:44]
+             ↳ Tops the bucket up for the time since the last refill.
+```
+
+**18. `PromptService.affirmationsAssignFacets`** — depth 5 · exported
+
+```text
+🚀 PromptService.affirmationsAssignFacets(input: PromptAssignFacetsInput): PromptMessage[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:196]
+   ↳ Asks which facets each numbered grammar should get, matched by fit and spread by form.
+  └─> PromptService.describeFacets(…): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:52]
+     ↳ Lists each facet with its number, imagery, lesson and any affirmations written from it or rejected for it, in order.
+    └─> PromptService.map(…)(facet: Facet, index: number): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:59]
+      └─> PromptService.describeWritten(name: string, affirmations: readonly PromptTaggedAffirmation[]): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:75]
+         ↳ Quotes the affirmations already written from a facet, or nothing when there are none.
+        └─> PromptService.map(…)({ text }: PromptTaggedAffirmation): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:81]
+```
+
+**19. `PromptService.affirmationsGenerateAffirmations`** — depth 5 · exported
+
+```text
+🚀 PromptService.affirmationsGenerateAffirmations(input: PromptGenerateAffirmationsInput): PromptMessage[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:212]
+   ↳ Asks for three affirmations in one grammar.
+  └─> PromptService.grammarValues(grammar: PromptGrammar): Record<string, string> [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:123]
+     ↳ The placeholders a grammar fills, as the Python prompts named them.
+    └─> PromptService.describeGrammar(grammar: PromptGrammar): GrammarDescription [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:312]
+       ↳ Builds the name, specifiers and rules a grammar prompt quotes; the name is the emoji and the stored grammar name.
+      └─> PromptService.grammarRules(grammar: PromptGrammar): string[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:115]
+         ↳ The rules a grammar sets, then its person's: the Python `specifier_descriptions`.
+        └─> PromptService.filter(…)(rule: string | undefined): rule is string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:119]
+```
+
+**20. `PromptService.affirmationsRewriteAffirmation`** — depth 5 · exported
+
+```text
+🚀 PromptService.affirmationsRewriteAffirmation(input: PromptRewriteAffirmationInput): PromptMessage[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:254]
+   ↳ Asks for one clashing affirmation rewritten, with the facets, their usage and the wording to avoid.
+  └─> PromptService.grammarValues(grammar: PromptGrammar): Record<string, string> [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:123]
+     ↳ The placeholders a grammar fills, as the Python prompts named them.
+    └─> PromptService.describeGrammar(grammar: PromptGrammar): GrammarDescription [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:312]
+       ↳ Builds the name, specifiers and rules a grammar prompt quotes; the name is the emoji and the stored grammar name.
+      └─> PromptService.grammarRules(grammar: PromptGrammar): string[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:115]
+         ↳ The rules a grammar sets, then its person's: the Python `specifier_descriptions`.
+        └─> PromptService.filter(…)(rule: string | undefined): rule is string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:119]
+```
+
+**21. `PromptService.affirmationsValidateAffirmation`** — depth 5 · exported
+
+```text
+🚀 PromptService.affirmationsValidateAffirmation(input: PromptValidateGrammarInput): PromptMessage[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:275]
+   ↳ Asks whether an affirmation matches its grammar.
+  └─> PromptService.grammarValues(grammar: PromptGrammar): Record<string, string> [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:123]
+     ↳ The placeholders a grammar fills, as the Python prompts named them.
+    └─> PromptService.describeGrammar(grammar: PromptGrammar): GrammarDescription [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:312]
+       ↳ Builds the name, specifiers and rules a grammar prompt quotes; the name is the emoji and the stored grammar name.
+      └─> PromptService.grammarRules(grammar: PromptGrammar): string[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:115]
+         ↳ The rules a grammar sets, then its person's: the Python `specifier_descriptions`.
+        └─> PromptService.filter(…)(rule: string | undefined): rule is string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:119]
+```
+
+**22. `SourceDownloadService.isBotChallenge`** — depth 5 · exported
+
+```text
+🚀 SourceDownloadService.isBotChallenge(page: string): boolean [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:333]
+   ↳ Whether the page is a bot-protection page: a known title decides it, challenge phrases only on short text.
+  └─> SourceDownloadService.visibleTextOf(lowerCaseHtml: string, html: string): string [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:272]
+     ↳ The text outside tags, `script` and `style`, in one forward pass so hostile pages cannot make it backtrack.
+    └─> SourceDownloadService.hiddenElementEnd(lowerCaseHtml: string, open: number, unclosed: Set<string>): number | undefined [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:200]
+       ↳ Where the hidden element opened at `open` ends, or `undefined`; names that never close go in `unclosed`.
+      └─> SourceDownloadService.find(…)(hidden: string): boolean [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:206]
+        └─> SourceDownloadService.endsTagName(character: string | undefined): boolean [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:123]
+           ↳ Whether the character after a tag name ends the name (`<title>`, not `<titles>`).
+```
+
+**23. `ResearchService.requireSearxng`** — depth ≥ 5 · exported
+
+```text
+🚀 ResearchService.requireSearxng(): Promise<void> [projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:212]
+   ↳ Fails with an error that names `nx run infrastructure:searxng:up` unless SearxNG answers.
+  └─> SearxngService.requireReachable(): Promise<void> [projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.service.ts:58]
+     ↳ Fails naming `nx run infrastructure:searxng:up` unless the server answers; any HTTP answer proves it is up.
+    └─> SearxngService.reach(path: string, timeout: number): Promise<Response> [projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.service.ts:35]
+       ↳ Requests a path of the server; a connection failure names the fix, a timeout names the address.
+      └─> SearxngUnreachableError.constructor(host: string, cause: unknown): SearxngUnreachableError [projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.constants.ts:49]
+        └─> SearxngUnreachableError.describe(cause: unknown): string [projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.constants.ts:60]
+           ↳ The reason a connection failed: the cause's message when the error wraps one.
+```
+
+**24. `AffirmationGraphService.swapFacet`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 AffirmationGraphService.swapFacet(stuckName: string): FacetSwap | undefined [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.service.ts:135]
@@ -90,7 +467,143 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> FacetAssignmentService.toSorted(…)(…): number [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/facet-assignment/facet-assignment.service.ts:191]
 ```
 
-**5. `reducer`** — depth 3 · orphan-root
+**25. `PromptService.affirmationsAnalyzeDocument`** — depth 4 · exported
+
+```text
+🚀 PromptService.affirmationsAnalyzeDocument(input: PromptDocumentInput): PromptMessage[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:180]
+   ↳ Analyzes a reference document into the brief affirmations are written from.
+  └─> PromptService.messages(…): Readonly<{ content: string; role: "system" | "user"; }>[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:137]
+     ↳ Renders one prompt's system and user text into messages.
+    └─> PromptService.renderTemplate(template: string, values: Readonly<Record<string, string>>): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:338]
+       ↳ Fills each `{name}` in one pass, so a value is never read as a placeholder.
+      └─> PromptService.replace(…)(_match: string, name: string): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:342]
+```
+
+**26. `PromptService.affirmationsAnalyzeSources`** — depth 4 · exported
+
+```text
+🚀 PromptService.affirmationsAnalyzeSources(input: PromptSourcesInput): PromptMessage[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:188]
+   ↳ Analyzes search results into a research brief.
+  └─> PromptService.messages(…): Readonly<{ content: string; role: "system" | "user"; }>[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:137]
+     ↳ Renders one prompt's system and user text into messages.
+    └─> PromptService.renderTemplate(template: string, values: Readonly<Record<string, string>>): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:338]
+       ↳ Fills each `{name}` in one pass, so a value is never read as a placeholder.
+      └─> PromptService.replace(…)(_match: string, name: string): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:342]
+```
+
+**27. `PromptService.affirmationsGenerateDocument`** — depth 4 · exported
+
+```text
+🚀 PromptService.affirmationsGenerateDocument(input: PromptSourceAnalysisInput): PromptMessage[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:229]
+   ↳ Writes the reference document from a research brief.
+  └─> PromptService.messages(…): Readonly<{ content: string; role: "system" | "user"; }>[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:137]
+     ↳ Renders one prompt's system and user text into messages.
+    └─> PromptService.renderTemplate(template: string, values: Readonly<Record<string, string>>): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:338]
+       ↳ Fills each `{name}` in one pass, so a value is never read as a placeholder.
+      └─> PromptService.replace(…)(_match: string, name: string): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:342]
+```
+
+**28. `PromptService.affirmationsJudgeDistinctness`** — depth 4 · exported
+
+```text
+🚀 PromptService.affirmationsJudgeDistinctness(input: PromptJudgeDistinctnessInput): PromptMessage[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:239]
+   ↳ Asks which numbered affirmations repeat one core message, and which affirmation of each group is the keeper.
+  └─> PromptService.messages(…): Readonly<{ content: string; role: "system" | "user"; }>[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:137]
+     ↳ Renders one prompt's system and user text into messages.
+    └─> PromptService.renderTemplate(template: string, values: Readonly<Record<string, string>>): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:338]
+       ↳ Fills each `{name}` in one pass, so a value is never read as a placeholder.
+      └─> PromptService.replace(…)(_match: string, name: string): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:342]
+```
+
+**29. `PromptService.affirmationsValidateAffirmationSubject`** — depth 4 · exported
+
+```text
+🚀 PromptService.affirmationsValidateAffirmationSubject(input: PromptValidateSubjectInput): PromptMessage[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:285]
+   ↳ Asks whether an affirmation is rooted in its subject's document.
+  └─> PromptService.messages(…): Readonly<{ content: string; role: "system" | "user"; }>[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:137]
+     ↳ Renders one prompt's system and user text into messages.
+    └─> PromptService.renderTemplate(template: string, values: Readonly<Record<string, string>>): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:338]
+       ↳ Fills each `{name}` in one pass, so a value is never read as a placeholder.
+      └─> PromptService.replace(…)(_match: string, name: string): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:342]
+```
+
+**30. `PromptService.affirmationsWriteFacets`** — depth 4 · exported
+
+```text
+🚀 PromptService.affirmationsWriteFacets(input: PromptWriteFacetsInput): PromptMessage[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:299]
+   ↳ Lists a subject's facets from its thematic brief, at most one per affirmation wanted.
+  └─> PromptService.messages(…): Readonly<{ content: string; role: "system" | "user"; }>[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:137]
+     ↳ Renders one prompt's system and user text into messages.
+    └─> PromptService.renderTemplate(template: string, values: Readonly<Record<string, string>>): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:338]
+       ↳ Fills each `{name}` in one pass, so a value is never read as a placeholder.
+      └─> PromptService.replace(…)(_match: string, name: string): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:342]
+```
+
+**31. `SearxngService.requireReachable`** — depth ≥ 4 · exported
+
+```text
+🚀 SearxngService.requireReachable(): Promise<void> [projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.service.ts:58]
+   ↳ Fails naming `nx run infrastructure:searxng:up` unless the server answers; any HTTP answer proves it is up.
+  └─> SearxngService.reach(path: string, timeout: number): Promise<Response> [projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.service.ts:35]
+     ↳ Requests a path of the server; a connection failure names the fix, a timeout names the address.
+    └─> SearxngUnreachableError.constructor(host: string, cause: unknown): SearxngUnreachableError [projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.constants.ts:49]
+      └─> SearxngUnreachableError.describe(cause: unknown): string [projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.constants.ts:60]
+         ↳ The reason a connection failed: the cause's message when the error wraps one.
+```
+
+**32. `SearxngService.search`** — depth ≥ 4 · exported
+
+```text
+🚀 SearxngService.search(query: string): Promise<SearxngResult[]> [projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.service.ts:65]
+   ↳ Returns the first twelve results of the query, best first.
+  └─> SearxngService.reach(path: string, timeout: number): Promise<Response> [projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.service.ts:35]
+     ↳ Requests a path of the server; a connection failure names the fix, a timeout names the address.
+    └─> SearxngUnreachableError.constructor(host: string, cause: unknown): SearxngUnreachableError [projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.constants.ts:49]
+      └─> SearxngUnreachableError.describe(cause: unknown): string [projects/affirmancy/affirmancy-core/src/modules/research/modules/searxng/searxng.constants.ts:60]
+         ↳ The reason a connection failed: the cause's message when the error wraps one.
+```
+
+**33. `PromptService.describeGrammar`** — depth 3 · exported
+
+```text
+🚀 PromptService.describeGrammar(grammar: PromptGrammar): GrammarDescription [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:312]
+   ↳ Builds the name, specifiers and rules a grammar prompt quotes; the name is the emoji and the stored grammar name.
+  └─> PromptService.grammarRules(grammar: PromptGrammar): string[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:115]
+     ↳ The rules a grammar sets, then its person's: the Python `specifier_descriptions`.
+    └─> PromptService.filter(…)(rule: string | undefined): rule is string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:119]
+```
+
+**34. `PromptService.searchSourcesQuery`** — depth 3 · exported
+
+```text
+🚀 PromptService.searchSourcesQuery(subject: PromptSubject): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:354]
+   ↳ The web search query for a subject.
+  └─> PromptService.renderTemplate(template: string, values: Readonly<Record<string, string>>): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:338]
+     ↳ Fills each `{name}` in one pass, so a value is never read as a placeholder.
+    └─> PromptService.replace(…)(_match: string, name: string): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:342]
+```
+
+**35. `SourceDownloadService.raceAgainstSignal`** — depth ≥ 3 · exported
+
+```text
+🚀 SourceDownloadService.raceAgainstSignal<Value>(pending: Promise<Value>, signal: AbortSignal): Promise<Value> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:377]
+   ↳ Settles like `pending`, or rejects with the signal's reason once it aborts.
+  └─> SourceDownloadService.anonymous(…): void [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:384]
+    └─> SourceDownloadService.addEventListener(…)(): void [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-download/source-download.service.ts:387]
+```
+
+**36. `SourceExtractionService.extract`** — depth 3 · exported
+
+```text
+🚀 SourceExtractionService.extract(page: SourcePage): Promise<ExtractedSource | undefined> [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:162]
+   ↳ Returns the page's text and title, or `undefined` for a page with neither.
+  └─> SourceExtractionService.readOrWarn(page: SourcePage): ExtractedSource | undefined [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:100]
+     ↳ Reads the page; a page that cannot be read is logged and gives nothing.
+    └─> SourceExtractionService.read(page: SourcePage): ExtractedSource | undefined [projects/affirmancy/affirmancy-core/src/modules/research/modules/source-extraction/source-extraction.service.ts:80]
+       ↳ Parses the page and renders its article, closing the window either way.
+```
+
+**37. `reducer`** — depth 3 · orphan-root
 
 ```text
 🚀 reducer(…): StoredAffirmation[] [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/affirmation-graph.constants.ts:87]
@@ -99,7 +612,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> map(…)(entry: StoredAffirmation): [string, StoredAffirmation] [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.utilities.ts:12]
 ```
 
-**6. `GrammarBranchService.wanted`** — depth 3 · orphan-root
+**38. `GrammarBranchService.wanted`** — depth 3 · orphan-root
 
 ```text
 🚀 GrammarBranchService.wanted(passed: readonly WrittenAffirmation[]): number [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:491]
@@ -108,7 +621,39 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> GrammarBranchService.map(…)({ facetIndex }: WrittenAffirmation): number [projects/affirmancy/affirmancy-core/src/modules/affirmation-graph/modules/grammar-branch/grammar-branch.service.ts:177]
 ```
 
-**7. `transform(…)`** — depth 2 · orphan-root
+**39. `PromptService.describeSubjectType`** — depth 2 · exported
+
+```text
+🚀 PromptService.describeSubjectType(subjectType: string): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:330]
+   ↳ A subject type in Title Case, as the prompts name it: `tarot-card` is `Tarot Card`.
+  └─> PromptService.map(…)(word: string): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:333]
+```
+
+**40. `PromptService.renderTemplate`** — depth 2 · exported
+
+```text
+🚀 PromptService.renderTemplate(template: string, values: Readonly<Record<string, string>>): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:338]
+   ↳ Fills each `{name}` in one pass, so a value is never read as a placeholder.
+  └─> PromptService.replace(…)(_match: string, name: string): string [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.service.ts:342]
+```
+
+**41. `ResearchService.renderSources`** — depth 2 · exported
+
+```text
+🚀 ResearchService.renderSources(sources: readonly ResearchSource[]): string [projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:199]
+   ↳ Writes the sources as the Python pipeline did, for the prompts' `sources` input.
+  └─> ResearchService.map(…)(source: ResearchSource): string [projects/affirmancy/affirmancy-core/src/modules/research/research.service.ts:202]
+```
+
+**42. `ResearchGraphService.invokeThread`** — depth ≥ 2 · exported
+
+```text
+🚀 ResearchGraphService.invokeThread<Result>(threadId: string, invocation: () => Promise<Result>): Promise<Result> [projects/affirmancy/affirmancy-core/src/modules/research-graph/research-graph.service.ts:90]
+   ↳ Runs the graph invocation; a failure leaves as a `ThreadFailedError` naming the thread, with the original as its cause.
+  └─> ThreadFailedError.constructor(threadId: string, cause: unknown): ThreadFailedError [projects/affirmancy/affirmancy-core/src/modules/research-graph/research-graph.constants.ts:20]
+```
+
+**43. `transform(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 transform(…)(texts: string[]): string[] [projects/affirmancy/affirmancy-core/src/modules/prompt/prompt.constants.ts:56]

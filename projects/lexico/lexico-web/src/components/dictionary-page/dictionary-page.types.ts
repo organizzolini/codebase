@@ -15,7 +15,7 @@ export type ApiAttributes = AttributesQuery["attributes"];
 
 /** One lemma as the API lists it. */
 export type ApiLemma =
-  DictionaryLemmasQuery["dictionaryLemmas"]["lemmas"][number];
+  DictionaryLemmasQuery["dictionaryLemmasByPath"][number]["lemmas"][number];
 
 /** The query bar's catalog, knowing the dictionary's default columns. */
 export interface DictionaryCatalog extends QueryCatalog {

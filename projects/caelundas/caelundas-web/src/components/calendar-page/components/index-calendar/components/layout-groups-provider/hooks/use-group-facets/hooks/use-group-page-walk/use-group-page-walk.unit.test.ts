@@ -255,10 +255,8 @@ describe(useGroupPageWalk, () => {
       const ended = { key: "end-month-2026-05", label: "May 2026" };
       const values = [{ field: "events", value: 3 }];
       const stub = stubFetch(
-        toReadResponse(
-          groups([{ facets: [aspect, started, ended], values }]),
-          groups([group(aspect.key, 4)]),
-        ),
+        toReadResponse(groups([{ facets: [aspect, started, ended], values }])),
+        toReadResponse(groups([group(aspect.key, 4)])),
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
@@ -277,7 +275,7 @@ describe(useGroupPageWalk, () => {
       ]);
     });
 
-    it("reads periodCounts for keyed, Other and empty-day groups in one read sent with the page", async () => {
+    it("reads periodCounts for keyed, Other and empty-day groups in one read beside the page's", async () => {
       expect.hasAssertions();
 
       const stub = stubFetch(
@@ -287,6 +285,8 @@ describe(useGroupPageWalk, () => {
             group("simple-aspect-conjunction", 1, "2026-03-06"),
             group(null, 2, "2026-03-05"),
           ]),
+        ),
+        toReadResponse(
           groups([
             group("simple-aspect-conjunction", 1),
             group(null, 2),
@@ -303,7 +303,7 @@ describe(useGroupPageWalk, () => {
         parents: [],
       });
 
-      expect(stub).toHaveBeenCalledTimes(1);
+      expect(stub).toHaveBeenCalledTimes(2);
       expect(readBody(stub)).toContain('"day","end-day"]');
       expect(pages[0]?.nodes.map((node) => node.periodCounts)).toStrictEqual([
         [
@@ -322,8 +322,8 @@ describe(useGroupPageWalk, () => {
       const stub = stubFetch(
         toReadResponse(
           groups([group("simple-aspect-conjunction", 1, "2026-03-04")], 3),
-          groups([group("simple-aspect-conjunction", 3)]),
         ),
+        toReadResponse(groups([group("simple-aspect-conjunction", 3)])),
         toReadResponse(
           groups([group("simple-aspect-conjunction", 1, "2026-03-05")], 3),
         ),
@@ -340,9 +340,9 @@ describe(useGroupPageWalk, () => {
         parents: [],
       });
 
-      expect(stub).toHaveBeenCalledTimes(3);
-      expect(readBody(stub, 1)).toContain('"page":2');
-      expect(readBody(stub, 2)).toContain('"page":3');
+      expect(stub).toHaveBeenCalledTimes(4);
+      expect(readBody(stub, 2)).toContain('"page":2');
+      expect(readBody(stub, 3)).toContain('"page":3');
       expect(
         pages[0]?.nodes[0]?.periodCounts?.map(({ period }) => period),
       ).toStrictEqual(["2026-03-04", "2026-03-05", "2026-03-06"]);
@@ -357,6 +357,8 @@ describe(useGroupPageWalk, () => {
             group("compound-aspect-yod", 1, "2026-02-20", "2026-03-07"),
             group("simple-aspect-conjunction", 2, "2026-03-02", "2026-03-20"),
           ]),
+        ),
+        toReadResponse(
           groups([
             group("simple-aspect-conjunction", 2),
             group("compound-aspect-yod", 1),
@@ -411,9 +413,9 @@ describe(useGroupPageWalk, () => {
       const stub = stubFetch(
         toReadResponse(
           groups([group("simple-aspect-conjunction", 1, "2026-03-04")]),
-          groups([group("simple-aspect-conjunction", 1)]),
-          groups([group("compound-aspect-yod", 1)]),
         ),
+        toReadResponse(groups([group("simple-aspect-conjunction", 1)])),
+        toReadResponse(groups([group("compound-aspect-yod", 1)])),
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
@@ -428,8 +430,10 @@ describe(useGroupPageWalk, () => {
         parents: [],
       });
 
-      expect(stub).toHaveBeenCalledTimes(1);
-      expect(readBody(stub).match(/day"\]/gu)).toHaveLength(1);
+      expect(stub).toHaveBeenCalledTimes(3);
+      expect(
+        [0, 1, 2].filter((at) => readBody(stub, at).includes('day"]')),
+      ).toStrictEqual([0]);
       expect(
         pages[0]?.nodes.map((node) => [
           node.key,
@@ -466,54 +470,48 @@ describe(useGroupPageWalk, () => {
       expect.hasAssertions();
 
       stubFetch(
-        toReadResponse(
-          {
-            eventPage: null,
-            groupPage: {
-              nodes: [
-                {
-                  facets: [
-                    { key: "simple-aspect-conjunction", label: "Simple" },
-                  ],
-                  values: [
-                    { field: "events", value: 2 },
-                    { field: "unique-names", value: 2 },
-                  ],
-                },
-                {
-                  facets: [{ key: null, label: "Other" }],
-                  values: [{ field: "events", value: 1 }],
-                },
-              ],
-              pageInfo: API_PAGE_INFO,
-              totalCount: 2,
-            },
-            timezone: "UTC",
+        toReadResponse({
+          eventPage: null,
+          groupPage: {
+            nodes: [
+              {
+                facets: [{ key: "simple-aspect-conjunction", label: "Simple" }],
+                values: [
+                  { field: "events", value: 2 },
+                  { field: "unique-names", value: 2 },
+                ],
+              },
+              {
+                facets: [{ key: null, label: "Other" }],
+                values: [{ field: "events", value: 1 }],
+              },
+            ],
+            pageInfo: API_PAGE_INFO,
+            totalCount: 2,
           },
-          {
-            eventPage: null,
-            groupPage: {
-              nodes: [
-                {
-                  facets: [
-                    { key: "simple-aspect-conjunction", label: "Simple" },
-                  ],
-                  values: [{ field: "events", value: 1 }],
-                },
-                {
-                  facets: [{ key: "compound-aspect-yod", label: "Compound" }],
-                  values: [
-                    { field: "events", value: 3 },
-                    { field: "unique-names", value: 2 },
-                  ],
-                },
-              ],
-              pageInfo: API_PAGE_INFO,
-              totalCount: 2,
-            },
-            timezone: "UTC",
+          timezone: "UTC",
+        }),
+        toReadResponse({
+          eventPage: null,
+          groupPage: {
+            nodes: [
+              {
+                facets: [{ key: "simple-aspect-conjunction", label: "Simple" }],
+                values: [{ field: "events", value: 1 }],
+              },
+              {
+                facets: [{ key: "compound-aspect-yod", label: "Compound" }],
+                values: [
+                  { field: "events", value: 3 },
+                  { field: "unique-names", value: 2 },
+                ],
+              },
+            ],
+            pageInfo: API_PAGE_INFO,
+            totalCount: 2,
           },
-        ),
+          timezone: "UTC",
+        }),
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 

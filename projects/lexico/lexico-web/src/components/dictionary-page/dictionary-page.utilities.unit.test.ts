@@ -28,13 +28,21 @@ const { readFacet, readRows } = renderHook(() => useDictionaryReads()).result
   .current;
 const { toShownQuery } = renderHook(() => useResultsShape()).result.current;
 
-/** Ends every read's time limit at once, returning the stand-in for `fetch`. */
+/** Ends each read's time limit once it is sent, returning the stand-in for `fetch`. */
 function runOutOfTime(): MockInstance<typeof fetch> {
-  vi.spyOn(AbortSignal, "timeout").mockReturnValue(
-    AbortSignal.abort(new DOMException("Late.", "TimeoutError")),
-  );
+  const late = new DOMException("Late.", "TimeoutError");
+  let limit = new AbortController();
+  vi.spyOn(AbortSignal, "timeout").mockImplementation(() => {
+    limit = new AbortController();
 
-  return vi.spyOn(globalThis, "fetch");
+    return limit.signal;
+  });
+
+  return vi.spyOn(globalThis, "fetch").mockImplementation(async () => {
+    limit.abort(late);
+    await Promise.resolve();
+    throw late;
+  });
 }
 
 /** A client that retries at once, calling a hook before it waits. */

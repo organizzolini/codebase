@@ -4,23 +4,23 @@
 
 ### Project
 
-![Lines of Code](https://img.shields.io/badge/Lines_of_Code-7257-22c55e?style=flat-square)
-![Repository Size](https://img.shields.io/badge/Repository_Size-468.46_kB-6b7280?style=flat-square)
+![Lines of Code](https://img.shields.io/badge/Lines_of_Code-7355-22c55e?style=flat-square)
+![Repository Size](https://img.shields.io/badge/Repository_Size-475.21_kB-6b7280?style=flat-square)
 ![Folders](https://img.shields.io/badge/Folders-23-4a4a4a?style=flat-square)
-![Source Files](https://img.shields.io/badge/Source_Files-59-3178c6?style=flat-square)
+![Source Files](https://img.shields.io/badge/Source_Files-61-3178c6?style=flat-square)
 
 ### Measured Targets
 
-![Compiled JavaScript Size](https://img.shields.io/badge/Compiled_JavaScript_Size-38.92_kB_gzip-6b7280?style=flat-square)
+![Compiled JavaScript Size](https://img.shields.io/badge/Compiled_JavaScript_Size-40.07_kB_gzip-6b7280?style=flat-square)
 
 ### TypeScript
 
-![TypeScript Files](https://img.shields.io/badge/TypeScript_Files-59-3178c6?style=flat-square)
+![TypeScript Files](https://img.shields.io/badge/TypeScript_Files-61-3178c6?style=flat-square)
 ![Interfaces](https://img.shields.io/badge/Interfaces-8-0ea5e9?style=flat-square)
 ![Generic Declarations](https://img.shields.io/badge/Generic_Declarations-2-0369a1?style=flat-square)
 ![Enums](https://img.shields.io/badge/Enums-0-f97316?style=flat-square)
-![Decorators](https://img.shields.io/badge/Decorators-226-db2777?style=flat-square)
-![Doc Comments](https://img.shields.io/badge/Doc_Comments-136-6366f1?style=flat-square)
+![Decorators](https://img.shields.io/badge/Decorators-227-db2777?style=flat-square)
+![Doc Comments](https://img.shields.io/badge/Doc_Comments-137-6366f1?style=flat-square)
 ![Static Methods](https://img.shields.io/badge/Static_Methods-0-166534?style=flat-square)
 
 ### JavaScript
@@ -28,16 +28,16 @@
 ![JavaScript Files](https://img.shields.io/badge/JavaScript_Files-0-f7df1e?style=flat-square)
 ![Test Files](https://img.shields.io/badge/Test_Files-10-10b981?style=flat-square)
 ![External Packages](https://img.shields.io/badge/External_Packages-11-8b5cf6?style=flat-square)
-![Classes](https://img.shields.io/badge/Classes-49-7c3aed?style=flat-square)
-![Functions](https://img.shields.io/badge/Functions-259-16a34a?style=flat-square)
-![Methods](https://img.shields.io/badge/Methods-34-15803d?style=flat-square)
+![Classes](https://img.shields.io/badge/Classes-50-7c3aed?style=flat-square)
+![Functions](https://img.shields.io/badge/Functions-261-16a34a?style=flat-square)
+![Methods](https://img.shields.io/badge/Methods-36-15803d?style=flat-square)
 ![Sync Functions](https://img.shields.io/badge/Sync_Functions-197-4ade80?style=flat-square)
-![Async Functions](https://img.shields.io/badge/Async_Functions-96-059669?style=flat-square)
-![Constants](https://img.shields.io/badge/Constants-205-dc2626?style=flat-square)
-![Imports](https://img.shields.io/badge/Imports-215-0284c7?style=flat-square)
-![Exported Symbols](https://img.shields.io/badge/Exported_Symbols-132-ea580c?style=flat-square)
-![Comments](https://img.shields.io/badge/Comments-208-64748b?style=flat-square)
-![Comment Lines](https://img.shields.io/badge/Comment_Lines-276-475569?style=flat-square)
+![Async Functions](https://img.shields.io/badge/Async_Functions-100-059669?style=flat-square)
+![Constants](https://img.shields.io/badge/Constants-206-dc2626?style=flat-square)
+![Imports](https://img.shields.io/badge/Imports-225-0284c7?style=flat-square)
+![Exported Symbols](https://img.shields.io/badge/Exported_Symbols-135-ea580c?style=flat-square)
+![Comments](https://img.shields.io/badge/Comments-209-64748b?style=flat-square)
+![Comment Lines](https://img.shields.io/badge/Comment_Lines-281-475569?style=flat-square)
 ![TODO Comments](https://img.shields.io/badge/TODO_Comments-5-ca8a04?style=flat-square)
 
 ### Python
@@ -58,16 +58,16 @@
 ### JSON
 
 ![JSON Files](https://img.shields.io/badge/JSON_Files-4-a16207?style=flat-square)
-![JSON Lines](https://img.shields.io/badge/JSON_Lines-182-ca8a04?style=flat-square)
-![JSON Objects](https://img.shields.io/badge/JSON_Objects-52-7c3aed?style=flat-square)
-![JSON Arrays](https://img.shields.io/badge/JSON_Arrays-11-8b5cf6?style=flat-square)
-![JSON Properties](https://img.shields.io/badge/JSON_Properties-122-0284c7?style=flat-square)
-![JSON Strings](https://img.shields.io/badge/JSON_Strings-88-16a34a?style=flat-square)
+![JSON Lines](https://img.shields.io/badge/JSON_Lines-161-ca8a04?style=flat-square)
+![JSON Objects](https://img.shields.io/badge/JSON_Objects-51-7c3aed?style=flat-square)
+![JSON Arrays](https://img.shields.io/badge/JSON_Arrays-7-8b5cf6?style=flat-square)
+![JSON Properties](https://img.shields.io/badge/JSON_Properties-110-0284c7?style=flat-square)
+![JSON Strings](https://img.shields.io/badge/JSON_Strings-72-16a34a?style=flat-square)
 ![JSON Numbers](https://img.shields.io/badge/JSON_Numbers-1-059669?style=flat-square)
-![JSON Booleans](https://img.shields.io/badge/JSON_Booleans-9-0ea5e9?style=flat-square)
+![JSON Booleans](https://img.shields.io/badge/JSON_Booleans-5-0ea5e9?style=flat-square)
 ![JSON Nulls](https://img.shields.io/badge/JSON_Nulls-0-64748b?style=flat-square)
-![JSON Items](https://img.shields.io/badge/JSON_Items-35-475569?style=flat-square)
-![JSON Nodes](https://img.shields.io/badge/JSON_Nodes-161-dc2626?style=flat-square)
+![JSON Items](https://img.shields.io/badge/JSON_Items-22-475569?style=flat-square)
+![JSON Nodes](https://img.shields.io/badge/JSON_Nodes-136-dc2626?style=flat-square)
 ![JSON Max Depth](https://img.shields.io/badge/JSON_Max_Depth-7-ea580c?style=flat-square)
 
 ### YAML
@@ -110,14 +110,14 @@
 
 ### SQL
 
-![SQL Files](https://img.shields.io/badge/SQL_Files-35-e38c00?style=flat-square)
-![SQL Lines](https://img.shields.io/badge/SQL_Lines-2191-f29111?style=flat-square)
-![SQL Statements](https://img.shields.io/badge/SQL_Statements-752-7c3aed?style=flat-square)
+![SQL Files](https://img.shields.io/badge/SQL_Files-37-e38c00?style=flat-square)
+![SQL Lines](https://img.shields.io/badge/SQL_Lines-2239-f29111?style=flat-square)
+![SQL Statements](https://img.shields.io/badge/SQL_Statements-766-7c3aed?style=flat-square)
 ![SQL Selects](https://img.shields.io/badge/SQL_Selects-101-16a34a?style=flat-square)
-![SQL Inserts](https://img.shields.io/badge/SQL_Inserts-52-22c55e?style=flat-square)
-![SQL Updates](https://img.shields.io/badge/SQL_Updates-22-0ea5e9?style=flat-square)
-![SQL Deletes](https://img.shields.io/badge/SQL_Deletes-26-dc2626?style=flat-square)
-![SQL Creates](https://img.shields.io/badge/SQL_Creates-149-0284c7?style=flat-square)
+![SQL Inserts](https://img.shields.io/badge/SQL_Inserts-53-22c55e?style=flat-square)
+![SQL Updates](https://img.shields.io/badge/SQL_Updates-23-0ea5e9?style=flat-square)
+![SQL Deletes](https://img.shields.io/badge/SQL_Deletes-27-dc2626?style=flat-square)
+![SQL Creates](https://img.shields.io/badge/SQL_Creates-150-0284c7?style=flat-square)
 ![SQL Joins](https://img.shields.io/badge/SQL_Joins-50-8b5cf6?style=flat-square)
 ![SQL CTEs](https://img.shields.io/badge/SQL_CTEs-60-059669?style=flat-square)
 ![SQL Comments](https://img.shields.io/badge/SQL_Comments-71-64748b?style=flat-square)
@@ -169,11 +169,11 @@
 ![Class JSDoc Budget](https://img.shields.io/badge/Class_JSDoc_Budget-2-16a34a?style=flat-square)
 ![Enum JSDoc Budget](https://img.shields.io/badge/Enum_JSDoc_Budget-0-ea580c?style=flat-square)
 ![File JSDoc Budget](https://img.shields.io/badge/File_JSDoc_Budget-0-db2777?style=flat-square)
-![Function JSDoc Budget](https://img.shields.io/badge/Function_JSDoc_Budget-2-0ea5e9?style=flat-square)
+![Function JSDoc Budget](https://img.shields.io/badge/Function_JSDoc_Budget-3-0ea5e9?style=flat-square)
 ![Getter JSDoc Budget](https://img.shields.io/badge/Getter_JSDoc_Budget-0-059669?style=flat-square)
 ![Interface JSDoc Budget](https://img.shields.io/badge/Interface_JSDoc_Budget-0-ca8a04?style=flat-square)
 ![Method JSDoc Budget](https://img.shields.io/badge/Method_JSDoc_Budget-0-7c3aed?style=flat-square)
-![Property JSDoc Budget](https://img.shields.io/badge/Property_JSDoc_Budget-0-0284c7?style=flat-square)
+![Property JSDoc Budget](https://img.shields.io/badge/Property_JSDoc_Budget-1-0284c7?style=flat-square)
 ![Setter JSDoc Budget](https://img.shields.io/badge/Setter_JSDoc_Budget-0-16a34a?style=flat-square)
 ![Signature JSDoc Budget](https://img.shields.io/badge/Signature_JSDoc_Budget-0-ea580c?style=flat-square)
 ![Type JSDoc Budget](https://img.shields.io/badge/Type_JSDoc_Budget-0-db2777?style=flat-square)
@@ -205,23 +205,23 @@
 ### Markdown
 
 ![Markdown Files](https://img.shields.io/badge/Markdown_Files-8-083fa1?style=flat-square)
-![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-1540-1f6feb?style=flat-square)
+![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-1552-1f6feb?style=flat-square)
 ![H1](https://img.shields.io/badge/H1-5-7c3aed?style=flat-square)
 ![H2](https://img.shields.io/badge/H2-37-8b5cf6?style=flat-square)
 ![H3](https://img.shields.io/badge/H3-14-a78bfa?style=flat-square)
 ![H4](https://img.shields.io/badge/H4-0-c4b5fd?style=flat-square)
 ![H5](https://img.shields.io/badge/H5-0-ddd6fe?style=flat-square)
 ![H6](https://img.shields.io/badge/H6-0-ede9fe?style=flat-square)
-![Paragraphs](https://img.shields.io/badge/Paragraphs-180-64748b?style=flat-square)
+![Paragraphs](https://img.shields.io/badge/Paragraphs-182-64748b?style=flat-square)
 ![Lists](https://img.shields.io/badge/Lists-10-16a34a?style=flat-square)
-![List Items](https://img.shields.io/badge/List_Items-112-22c55e?style=flat-square)
+![List Items](https://img.shields.io/badge/List_Items-114-22c55e?style=flat-square)
 ![Task List Items](https://img.shields.io/badge/Task_List_Items-0-4ade80?style=flat-square)
 ![Tables](https://img.shields.io/badge/Tables-16-0284c7?style=flat-square)
 ![Table Rows](https://img.shields.io/badge/Table_Rows-132-0ea5e9?style=flat-square)
 ![Links](https://img.shields.io/badge/Links-39-059669?style=flat-square)
 ![Images](https://img.shields.io/badge/Images-0-10b981?style=flat-square)
 ![Code Blocks](https://img.shields.io/badge/Code_Blocks-22-dc2626?style=flat-square)
-![Inline Code](https://img.shields.io/badge/Inline_Code-378-ef4444?style=flat-square)
+![Inline Code](https://img.shields.io/badge/Inline_Code-380-ef4444?style=flat-square)
 ![Block Quotes](https://img.shields.io/badge/Block_Quotes-0-ca8a04?style=flat-square)
 ![Thematic Breaks](https://img.shields.io/badge/Thematic_Breaks-0-a16207?style=flat-square)
 
@@ -234,4 +234,9 @@
 
 - `migrations/1796500000000-migration.ts:4` — measured 27
 - `src/modules/database/database.module.integration.test.ts:36` — measured 27
+- `testing/undo-migrations.ts:15` — measured 29
+
+### 📝 Property JSDoc Budget
+
+- `src/modules/dictionary/modules/lexeme/lexeme.entities.ts:31` — measured 14
 <!-- codometer:end -->

@@ -10,12 +10,14 @@ graph LR
   coinagerie_core["coinagerie-core"]
   coinagerie_input["coinagerie-input"]
   coinagerie_interface["coinagerie-interface"]
+  coinagerie_nx["coinagerie-nx"]
   configuration["configuration"]
   testing["testing"]
   coinagerie_core --> coinagerie_input
   coinagerie_input --> coinagerie_interface
   coinagerie_input --> configuration
   coinagerie_input --> testing
+  coinagerie_nx --> coinagerie_input
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class coinagerie_input subject
 ```

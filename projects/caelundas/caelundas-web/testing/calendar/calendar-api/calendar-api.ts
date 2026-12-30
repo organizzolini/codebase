@@ -2,7 +2,10 @@ import { HttpResponse } from "msw";
 
 import { settleGraphqlMockServer } from "@codebase/interface/testing";
 
-import { COUNT_PAGE_SIZE } from "../../../src/components/calendar-frame/events-api.constants";
+import {
+  COUNT_PAGE_SIZE,
+  OPENED_COUNT_PAGE_SIZE,
+} from "../../../src/components/calendar-frame/events-api.constants";
 import {
   AttributesDocument,
   CalendarEventsDocument,
@@ -30,12 +33,11 @@ import {
   listEventAttributes,
   toFlags,
 } from "./calendar-events-api";
-import { toMockCall, toMockRules } from "./calendar-request";
+import { toMockCalls, toMockRules } from "./calendar-request";
 import { createBareSky } from "./calendar-sky";
 
 import type {
   AttributesQuery,
-  CalendarEventsQueryVariables,
   CalendarEventsResultFieldsFragment,
   SkyfieldInput,
   SkyfieldQuery,
@@ -153,7 +155,9 @@ let served: CalendarApi | undefined;
  * Whether a `calendarEvents` call counts a facet's groups by day or month, beside its page's read.
  */
 export function isCalendarEventsCountCall(variables: MockCall): boolean {
-  return variables.pagination?.size === COUNT_PAGE_SIZE;
+  return [COUNT_PAGE_SIZE, OPENED_COUNT_PAGE_SIZE].includes(
+    variables.pagination?.size ?? 0,
+  );
 }
 
 /**
@@ -324,10 +328,8 @@ export function serveCalendarApi(
       : HttpResponse.json({ errors: [{ message: failure }] });
   };
   const handleCalendarEvents = async (
-    sent: CalendarEventsQueryVariables,
-  ): Promise<Response> => {
-    const variables = toMockCall(sent);
-
+    variables: MockCall,
+  ): Promise<CalendarEventsResultFieldsFragment> => {
     api.requests.calendarEvents.push(variables);
 
     const hasGrouped = isCalendarEventsGroupCall(variables);
@@ -389,44 +391,39 @@ export function serveCalendarApi(
       await new Promise(() => {});
     }
 
-    if (hasMetrics && options.metricsError !== undefined) {
-      return HttpResponse.json({
-        errors: [{ message: options.metricsError }],
-      });
-    }
+    if (hasMetrics && options.metricsError !== undefined)
+      throw new Error(options.metricsError);
 
-    if (hasGrouped && options.groupPagesError !== undefined) {
-      return HttpResponse.json({
-        errors: [{ message: options.groupPagesError }],
-      });
-    }
+    if (hasGrouped && options.groupPagesError !== undefined)
+      throw new Error(options.groupPagesError);
 
-    if (failure !== undefined) {
-      return HttpResponse.json({ errors: [{ message: failure }] });
-    }
+    if (failure !== undefined) throw new Error(failure);
 
-    try {
-      return HttpResponse.json({
-        data: {
-          calendarEvents:
-            options.groupsLikeMetrics === true &&
-            (isCalendarEventsGroupCall(variables) ||
-              isCalendarEventsTotalsCall(variables))
-              ? answerMetricCalendarEvents(variables, options)
-              : answerCalendarEvents(events, attributes, variables),
-        },
-      });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-
-      return HttpResponse.json({ errors: [{ message }] });
-    }
+    return options.groupsLikeMetrics === true &&
+      (isCalendarEventsGroupCall(variables) ||
+        isCalendarEventsTotalsCall(variables))
+      ? answerMetricCalendarEvents(variables, options)
+      : answerCalendarEvents(events, attributes, variables);
   };
 
   serveCaelundasApi(
-    caelundasApi.query(CalendarEventsDocument, async ({ variables }) =>
-      handleCalendarEvents(variables),
-    ),
+    caelundasApi.query(CalendarEventsDocument, async ({ variables }) => {
+      try {
+        return HttpResponse.json({
+          data: {
+            calendarEventsByPath: await Promise.all(
+              toMockCalls(variables).map(async (call) =>
+                handleCalendarEvents(call),
+              ),
+            ),
+          },
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+
+        return HttpResponse.json({ errors: [{ message }] });
+      }
+    }),
     caelundasApi.query(MetricsDocument, async () => {
       api.requests.catalog += 1;
 
@@ -477,12 +474,10 @@ export function serveCalendarApi(
 }
 
 /**
- * The response to one request, of one `calendarEvents` read or of several sent together.
+ * The response to one request, of one `calendarEvents` read or of several alike but for their path.
  */
 export function toReadResponse(...reads: readonly unknown[]): Response {
-  const answers = reads.map((read) => ({ data: { calendarEvents: read } }));
-
-  return Response.json(answers.length === 1 ? answers[0] : answers);
+  return Response.json({ data: { calendarEventsByPath: reads } });
 }
 
 /**

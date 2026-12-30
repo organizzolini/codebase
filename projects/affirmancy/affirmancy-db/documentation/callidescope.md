@@ -6,10 +6,10 @@ Call stacks traced through `projects/affirmancy/affirmancy-db`, deepest first. E
 
 | Measure | Value |
 | --- | --- |
-| Callables | 140 |
+| Callables | 141 |
 | Files | 174 |
-| Calls traced | 254 |
-| Call stacks | 32 |
+| Calls traced | 250 |
+| Call stacks | 42 |
 | Deepest stack | 8 |
 | Stacks through recursion | 0 |
 | Unfollowable calls | 1 |
@@ -25,7 +25,7 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ### Call stacks (depth)
 
-**1. `AstrologyService.seed`** — depth ≥ 8 · orphan-root
+**1. `AstrologyService.seed`** — depth ≥ 8 · exported
 
 ```text
 🚀 AstrologyService.seed(entityManager: EntityManager): Promise<void> [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/astrology/astrology.service.ts:229]
@@ -45,7 +45,7 @@ What this project is judged against, as declared in its own `callidescope.config
                  ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
-**2. `HandService.seed`** — depth ≥ 7 · orphan-root
+**2. `HandService.seed`** — depth ≥ 7 · exported
 
 ```text
 🚀 HandService.seed(entityManager: EntityManager): Promise<void> [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/body/modules/hand/hand.service.ts:95]
@@ -63,10 +63,10 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
-**3. `CardService.seed`** — depth ≥ 7 · orphan-root
+**3. `CardService.seed`** — depth ≥ 7 · exported
 
 ```text
-🚀 CardService.seed(entityManager: EntityManager): Promise<void> [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:194]
+🚀 CardService.seed(entityManager: EntityManager): Promise<void> [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:195]
    ↳ Loads the card subjects and lookups in the caller's transaction, after the element, astrology and kabbalah seeds.
   └─> CardService.seedCardLookups(entityManager: EntityManager, links: CardLinks): Promise<CardLookups> [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:53]
      ↳ Seeds the four lookups, each linking only to earlier rows.
@@ -82,9 +82,9 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>29 more call stacks</summary>
+<summary>39 more call stacks</summary>
 
-**4. `ChristianityService.seed`** — depth ≥ 7 · orphan-root
+**4. `ChristianityService.seed`** — depth ≥ 7 · exported
 
 ```text
 🚀 ChristianityService.seed(entityManager: EntityManager): Promise<void> [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/christianity/christianity.service.ts:89]
@@ -102,7 +102,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
-**5. `ElementService.seed`** — depth ≥ 7 · orphan-root
+**5. `ElementService.seed`** — depth ≥ 7 · exported
 
 ```text
 🚀 ElementService.seed(entityManager: EntityManager): Promise<void> [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/element/element.service.ts:159]
@@ -120,7 +120,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
-**6. `KabbalahService.seed`** — depth ≥ 7 · orphan-root
+**6. `KabbalahService.seed`** — depth ≥ 7 · exported
 
 ```text
 🚀 KabbalahService.seed(entityManager: EntityManager): Promise<void> [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/kabbalah/kabbalah.service.ts:120]
@@ -138,7 +138,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
-**7. `MusicService.seed`** — depth ≥ 7 · orphan-root
+**7. `MusicService.seed`** — depth ≥ 7 · exported
 
 ```text
 🚀 MusicService.seed(entityManager: EntityManager): Promise<void> [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/music/music.service.ts:211]
@@ -156,7 +156,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
-**8. `GrammarService.seed`** — depth 6 · orphan-root
+**8. `GrammarService.seed`** — depth 6 · exported
 
 ```text
 🚀 GrammarService.seed(entityManager: EntityManager): Promise<void> [projects/affirmancy/affirmancy-db/src/modules/grammar/grammar.service.ts:261]
@@ -172,7 +172,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Turns a name into its kebab-case slug: ASCII, lower case, hyphen separated.
 ```
 
-**9. `BodyService.seed`** — depth ≥ 6 · orphan-root
+**9. `BodyService.seed`** — depth ≥ 6 · exported
 
 ```text
 🚀 BodyService.seed(entityManager: EntityManager): Promise<void> [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/body/body.service.ts:35]
@@ -188,7 +188,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
-**10. `ChakraService.seed`** — depth ≥ 6 · orphan-root
+**10. `ChakraService.seed`** — depth ≥ 6 · exported
 
 ```text
 🚀 ChakraService.seed(entityManager: EntityManager): Promise<void> [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/body/modules/chakra/chakra.service.ts:37]
@@ -204,7 +204,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
-**11. `KabbalahWorldService.seed`** — depth ≥ 6 · orphan-root
+**11. `KabbalahWorldService.seed`** — depth ≥ 6 · exported
 
 ```text
 🚀 KabbalahWorldService.seed(entityManager: EntityManager): Promise<void> [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/kabbalah/modules/kabbalah-world/kabbalah-world.service.ts:33]
@@ -220,7 +220,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
-**12. `SolfeggioService.seed`** — depth ≥ 6 · orphan-root
+**12. `SolfeggioService.seed`** — depth ≥ 6 · exported
 
 ```text
 🚀 SolfeggioService.seed(entityManager: EntityManager): Promise<void> [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/music/modules/solfeggio/solfeggio.service.ts:34]
@@ -236,7 +236,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
-**13. `RuneService.seed`** — depth ≥ 6 · orphan-root
+**13. `RuneService.seed`** — depth ≥ 6 · exported
 
 ```text
 🚀 RuneService.seed(entityManager: EntityManager): Promise<void> [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/rune/rune.service.ts:32]
@@ -252,7 +252,112 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Reads a relation as the id of the row it points to, and any other value as itself.
 ```
 
-**14. `AstrologyService.columnsOf`** — depth 3 · orphan-root
+**14. `SubjectService.seedLookups`** — depth 5 · exported
+
+```text
+🚀 SubjectService.seedLookups(…): Promise<ReadonlyMap<string, Lookup>> [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:203]
+   ↳ Makes `lookupEntity` hold `seeds` by slug, writing only differences and never deleting; returns rows by name.
+  └─> SubjectService.updateLookup(…): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:91]
+     ↳ Writes the lookup seed onto the row; true when any value changed.
+    └─> SubjectService.differsFrom(existing: object, values: object): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:140]
+       ↳ Whether any field in `values` differs from the same field of `existing`.
+      └─> SubjectService.some(…)([field, value]: [string, unknown]): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:145]
+        └─> SubjectService.comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:43]
+           ↳ Reads a relation as the id of the row it points to, and any other value as itself.
+```
+
+**15. `SubjectService.seedSubjects`** — depth ≥ 5 · exported
+
+```text
+🚀 SubjectService.seedSubjects(…): Promise<ReadonlyMap<string, Kind>> [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:236]
+   ↳ Makes the kind's table hold `seeds` by slug, writing only differences and never deleting.
+  └─> SubjectService.update(row: Subject, seed: SubjectSeed, values: Partial<Subject>): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:65]
+     ↳ Writes the seed onto the row; true when any value changed.
+    └─> SubjectService.differsFrom(existing: object, values: object): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:140]
+       ↳ Whether any field in `values` differs from the same field of `existing`.
+      └─> SubjectService.some(…)([field, value]: [string, unknown]): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:145]
+        └─> SubjectService.comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:43]
+           ↳ Reads a relation as the id of the row it points to, and any other value as itself.
+```
+
+**16. `GenerationService.addAffirmations`** — depth 4 · exported
+
+```text
+🚀 GenerationService.addAffirmations(…): Promise<string[]> [projects/affirmancy/affirmancy-db/src/modules/grammar/modules/generation/generation.service.ts:48]
+   ↳ Stores a grammar's passing affirmations for an existing subject and run, ranked from 1, in one statement; returns the…
+  └─> GenerationService.assertSubjectExists({ subjectId, subjectType, }: SubjectReference): Promise<void> [projects/affirmancy/affirmancy-db/src/modules/grammar/modules/generation/generation.service.ts:32]
+     ↳ Throws unless the table the subject's type names holds the subject.
+    └─> SubjectService.subjectEntityOf(subjectType: SubjectType): SubjectEntity [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:269]
+       ↳ The entity whose table holds the subjects of `subjectType`.
+      └─> SubjectService.find(…)(…): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:271]
+```
+
+**17. `MusicService.deriveHexachordSyllables`** — depth 4 · exported
+
+```text
+🚀 MusicService.deriveHexachordSyllables(…): HexachordSyllable[] [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/music/music.service.ts:185]
+   ↳ Derives the hexachords a pitch sits in across the gamut, and its syllable in each.
+  └─> MusicService.flatMap(…)(…): { hexachordName: string; solfeggioName: string; }[] [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/music/music.service.ts:192]
+    └─> MusicService.listStartMidiNoteNumbers(startingPitchClass: number | undefined): number[] [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/music/music.service.ts:48]
+       ↳ The MIDI note numbers on the gamut where a hexachord on this pitch class can start.
+      └─> MusicService.filter(…)(startMidiNoteNumber: number): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/music/music.service.ts:60]
+```
+
+**18. `CardService.columnsOf`** — depth 4 · orphan-root
+
+```text
+🚀 CardService.columnsOf(…): { chakra: Relation<Chakra>; element: Relation<Element>; latinName: string; modality: Relation<Modality>; planet: null | Relation<AstrologyPlanet>; ... 6 more ...; sefirah: Sefirah; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:112]
+  └─> CardService.sharedColumns(…): Pick<TarotCard, "chakra" | "element" | "latinName" | "modality" | "planet" | "polarity" | "sign"> [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:164]
+     ↳ The columns every card has: its links and its Latin name.
+    └─> SubjectService.linkedRow<Row>(rows: ReadonlyMap<string, Row>, name: null | string): null | Row [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:167]
+       ↳ Reads the row a nullable link names, or null when the seed has none.
+      └─> SubjectService.requireRow<Row>(rows: ReadonlyMap<string, Row>, name: string): Row [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:192]
+         ↳ Reads the row a seed names, throwing when it is missing.
+```
+
+**19. `CardService.columnsOf`** — depth 4 · orphan-root
+
+```text
+🚀 CardService.columnsOf(…): { chakra: Relation<Chakra>; element: Relation<Element>; latinName: string; modality: Relation<Modality>; planet: null | Relation<AstrologyPlanet>; ... 6 more ...; suit: CardSuit; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:142]
+  └─> CardService.sharedColumns(…): Pick<TarotCard, "chakra" | "element" | "latinName" | "modality" | "planet" | "polarity" | "sign"> [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:164]
+     ↳ The columns every card has: its links and its Latin name.
+    └─> SubjectService.linkedRow<Row>(rows: ReadonlyMap<string, Row>, name: null | string): null | Row [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:167]
+       ↳ Reads the row a nullable link names, or null when the seed has none.
+      └─> SubjectService.requireRow<Row>(rows: ReadonlyMap<string, Row>, name: string): Row [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:192]
+         ↳ Reads the row a seed names, throwing when it is missing.
+```
+
+**20. `SubjectService.assertDistinct`** — depth 3 · exported
+
+```text
+🚀 SubjectService.assertDistinct(…): void [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:115]
+   ↳ Throws, naming the repeats, when two seeds of one table share a name or a slug.
+  └─> SubjectService.map(…)(seed: { readonly name: string; readonly slug?: string; }): string [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:122]
+    └─> DatabaseSeedingService.slugify(name: string): string [projects/affirmancy/affirmancy-db/src/modules/database/modules/database-seeding/database-seeding.service.ts:19]
+       ↳ Turns a name into its kebab-case slug: ASCII, lower case, hyphen separated.
+```
+
+**21. `SubjectService.differsFrom`** — depth 3 · exported
+
+```text
+🚀 SubjectService.differsFrom(existing: object, values: object): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:140]
+   ↳ Whether any field in `values` differs from the same field of `existing`.
+  └─> SubjectService.some(…)([field, value]: [string, unknown]): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:145]
+    └─> SubjectService.comparable(value: unknown): unknown [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:43]
+       ↳ Reads a relation as the id of the row it points to, and any other value as itself.
+```
+
+**22. `SubjectService.findSubject`** — depth 3 · exported
+
+```text
+🚀 SubjectService.findSubject(…): Promise<Subject> [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:151]
+   ↳ Reads the subject a reference names, throwing when its table does not hold it.
+  └─> SubjectService.subjectEntityOf(subjectType: SubjectType): SubjectEntity [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:269]
+     ↳ The entity whose table holds the subjects of `subjectType`.
+    └─> SubjectService.find(…)(…): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:271]
+```
+
+**23. `AstrologyService.columnsOf`** — depth 3 · orphan-root
 
 ```text
 🚀 AstrologyService.columnsOf(seed: AstrologyPlanetSeed): { metal: Metal | null; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/astrology/astrology.service.ts:118]
@@ -262,7 +367,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Reads the row a seed names, throwing when it is missing.
 ```
 
-**15. `AstrologyService.columnsOf`** — depth 3 · orphan-root
+**24. `AstrologyService.columnsOf`** — depth 3 · orphan-root
 
 ```text
 🚀 AstrologyService.columnsOf(…): { detrimentPlanet: AstrologyPlanet | null; domicilePlanet: AstrologyPlanet | null; element: Element | null; exaltationPlanet: AstrologyPlanet | null; fallPlanet: AstrologyPlanet | null; modality: Modality | null; polarity: Polarity | null; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/astrology/astrology.service.ts:176]
@@ -272,7 +377,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Reads the row a seed names, throwing when it is missing.
 ```
 
-**16. `HandService.columnsOf`** — depth 3 · orphan-root
+**25. `HandService.columnsOf`** — depth 3 · orphan-root
 
 ```text
 🚀 HandService.columnsOf(…): { finger: HandFinger; planet: AstrologyPlanet; position: number; sign: AstrologySign | null; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/body/modules/hand/hand.service.ts:54]
@@ -282,7 +387,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Reads the row a seed names, throwing when it is missing.
 ```
 
-**17. `HandService.columnsOf`** — depth 3 · orphan-root
+**26. `HandService.columnsOf`** — depth 3 · orphan-root
 
 ```text
 🚀 HandService.columnsOf(…): { finger: HandFinger | null; planet: AstrologyPlanet | null; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/body/modules/hand/hand.service.ts:79]
@@ -292,27 +397,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Reads the row a seed names, throwing when it is missing.
 ```
 
-**18. `CardService.columnsOf`** — depth 3 · orphan-root
-
-```text
-🚀 CardService.columnsOf(…): { asteroid: AstrologyAsteroid | null; cardRank: CardRank; chakra: Chakra; deck: CardDeck; element: Element; latinName: string; ... 5 more ...; sign: AstrologySign | null; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:112]
-  └─> SubjectService.linkedRow<Row>(rows: ReadonlyMap<string, Row>, name: null | string): null | Row [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:167]
-     ↳ Reads the row a nullable link names, or null when the seed has none.
-    └─> SubjectService.requireRow<Row>(rows: ReadonlyMap<string, Row>, name: string): Row [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:192]
-       ↳ Reads the row a seed names, throwing when it is missing.
-```
-
-**19. `CardService.columnsOf`** — depth 3 · orphan-root
-
-```text
-🚀 CardService.columnsOf(…): { cardRank: CardRank | null; chakra: Chakra; astrologySignDecan: AstrologySignDecan | null; deck: CardDeck; element: Element; ... 6 more ...; suit: CardSuit; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:154]
-  └─> SubjectService.linkedRow<Row>(rows: ReadonlyMap<string, Row>, name: null | string): null | Row [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:167]
-     ↳ Reads the row a nullable link names, or null when the seed has none.
-    └─> SubjectService.requireRow<Row>(rows: ReadonlyMap<string, Row>, name: string): Row [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:192]
-       ↳ Reads the row a seed names, throwing when it is missing.
-```
-
-**20. `ElementService.columnsOf`** — depth 3 · orphan-root
+**27. `ElementService.columnsOf`** — depth 3 · orphan-root
 
 ```text
 🚀 ElementService.columnsOf(…): { direction: Direction | null; operator: ElementOperator | null; season: Season | null; timeOfDay: TimeOfDay | null; world: KabbalahWorld | null; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/element/element.service.ts:112]
@@ -322,7 +407,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Reads the row a seed names, throwing when it is missing.
 ```
 
-**21. `KabbalahService.columnsOf`** — depth 3 · orphan-root
+**28. `KabbalahService.columnsOf`** — depth 3 · orphan-root
 
 ```text
 🚀 KabbalahService.columnsOf(…): { element: Element | null; firstSefirah: Sefirah; governs: GovernedKind; letterClass: HebrewLetterClass; pathNumber: number; planet: AstrologyPlanet | null; secondSefirah: Sefirah; sign: AstrologySign | null; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/kabbalah/kabbalah.service.ts:57]
@@ -332,7 +417,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Reads the row a seed names, throwing when it is missing.
 ```
 
-**22. `MusicService.columnsOf`** — depth 3 · orphan-root
+**29. `MusicService.columnsOf`** — depth 3 · orphan-root
 
 ```text
 🚀 MusicService.columnsOf(…): { alternatePitch: Pitch | null; handPhalanx: HandPhalanx; noteName: string; pitch: Pitch; position: number; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/music/music.service.ts:84]
@@ -342,7 +427,32 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Reads the row a seed names, throwing when it is missing.
 ```
 
-**23. `AstrologyService.columnsOf`** — depth 2 · orphan-root
+**30. `SubjectService.linkedRow`** — depth 2 · exported
+
+```text
+🚀 SubjectService.linkedRow<Row>(rows: ReadonlyMap<string, Row>, name: null | string): null | Row [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:167]
+   ↳ Reads the row a nullable link names, or null when the seed has none.
+  └─> SubjectService.requireRow<Row>(rows: ReadonlyMap<string, Row>, name: string): Row [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:192]
+     ↳ Reads the row a seed names, throwing when it is missing.
+```
+
+**31. `SubjectService.loadSubjects`** — depth 2 · exported
+
+```text
+🚀 SubjectService.loadSubjects(…): Promise<ReadonlyMap<string, Kind>> [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:178]
+   ↳ Reads every subject of `entity`'s table by name, so a seed can link to rows an earlier module seeded.
+  └─> SubjectService.map(…)(row: Kind): [string, Kind] [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:187]
+```
+
+**32. `SubjectService.subjectEntityOf`** — depth 2 · exported
+
+```text
+🚀 SubjectService.subjectEntityOf(subjectType: SubjectType): SubjectEntity [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:269]
+   ↳ The entity whose table holds the subjects of `subjectType`.
+  └─> SubjectService.find(…)(…): boolean [projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:271]
+```
+
+**33. `AstrologyService.columnsOf`** — depth 2 · orphan-root
 
 ```text
 🚀 AstrologyService.columnsOf(…): { angle: number; aspectClass: AspectClass; fractionDenominator: number; fractionNumerator: number; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/astrology/astrology.service.ts:61]
@@ -350,7 +460,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the row a seed names, throwing when it is missing.
 ```
 
-**24. `AstrologyService.columnsOf`** — depth 2 · orphan-root
+**34. `AstrologyService.columnsOf`** — depth 2 · orphan-root
 
 ```text
 🚀 AstrologyService.columnsOf(…): { astrologyDecan: AstrologyDecan; planet: AstrologyPlanet; sign: AstrologySign; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/astrology/astrology.service.ts:144]
@@ -358,7 +468,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the row a seed names, throwing when it is missing.
 ```
 
-**25. `AstrologyService.columnsOf`** — depth 2 · orphan-root
+**35. `AstrologyService.columnsOf`** — depth 2 · orphan-root
 
 ```text
 🚀 AstrologyService.columnsOf(seed: WeekdaySeed): { planet: AstrologyPlanet; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/astrology/astrology.service.ts:214]
@@ -366,7 +476,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the row a seed names, throwing when it is missing.
 ```
 
-**26. `BodyService.columnsOf`** — depth 2 · orphan-root
+**36. `BodyService.columnsOf`** — depth 2 · orphan-root
 
 ```text
 🚀 BodyService.columnsOf(seed: BodyRegionSeed): { sign: AstrologySign; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/body/body.service.ts:44]
@@ -374,7 +484,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the row a seed names, throwing when it is missing.
 ```
 
-**27. `ChakraService.columnsOf`** — depth 2 · orphan-root
+**37. `ChakraService.columnsOf`** — depth 2 · orphan-root
 
 ```text
 🚀 ChakraService.columnsOf(…): { color: Color; element: Element; petals: number; solfeggio: Solfeggio; syllable: string | null; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/body/modules/chakra/chakra.service.ts:51]
@@ -382,7 +492,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the row a seed names, throwing when it is missing.
 ```
 
-**28. `ChristianityService.columnsOf`** — depth 2 · orphan-root
+**38. `ChristianityService.columnsOf`** — depth 2 · orphan-root
 
 ```text
 🚀 ChristianityService.columnsOf(…): { angelicChoirSphere: AngelicChoirSphere; latinName: string; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/christianity/christianity.service.ts:47]
@@ -390,7 +500,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the row a seed names, throwing when it is missing.
 ```
 
-**29. `ChristianityService.columnsOf`** — depth 2 · orphan-root
+**39. `ChristianityService.columnsOf`** — depth 2 · orphan-root
 
 ```text
 🚀 ChristianityService.columnsOf(seed: SinSeed): { latinName: string; virtue: Virtue; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/christianity/christianity.service.ts:73]
@@ -398,7 +508,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the row a seed names, throwing when it is missing.
 ```
 
-**30. `ElementService.columnsOf`** — depth 2 · orphan-root
+**40. `ElementService.columnsOf`** — depth 2 · orphan-root
 
 ```text
 🚀 ElementService.columnsOf(seed: GemstoneSeed): { color: Color; month: number; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/element/element.service.ts:142]
@@ -406,7 +516,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the row a seed names, throwing when it is missing.
 ```
 
-**31. `KabbalahService.columnsOf`** — depth 2 · orphan-root
+**41. `KabbalahService.columnsOf`** — depth 2 · orphan-root
 
 ```text
 🚀 KabbalahService.columnsOf(…): { chakra: Chakra; color: Color; hebrewName: string; latinName: string; world: KabbalahWorld; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/kabbalah/kabbalah.service.ts:101]
@@ -414,7 +524,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the row a seed names, throwing when it is missing.
 ```
 
-**32. `RuneService.columnsOf`** — depth 2 · orphan-root
+**42. `RuneService.columnsOf`** — depth 2 · orphan-root
 
 ```text
 🚀 RuneService.columnsOf(seed: RuneSeed): { aett: RuneAett; letter: string; } [projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/rune/rune.service.ts:42]
@@ -433,19 +543,21 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ElementService.seed` | 6 | `SubjectService.seedLookups`, `SubjectService.loadSubjects`, `SubjectService.seedSubjects`, `ElementService.seedGemstones`, `ElementService.seedElements`, `ElementService.seedCompositions` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/element/element.service.ts:159` |
 
 <details>
-<summary>82 more callables</summary>
+<summary>83 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `GrammarService.seedAxis` | 5 | `SubjectService.assertDistinct`, `GrammarService.map(…)`, `DatabaseSeedingService.slugify`, `SubjectService.differsFrom`, `GrammarService.seedExamples` | `projects/affirmancy/affirmancy-db/src/modules/grammar/grammar.service.ts:110` |
 | `CardService.seedCardLookups` | 5 | `SubjectService.seedLookups`, `CardService.map(…)`, `CardService.map(…)`, `CardService.map(…)`, `CardService.map(…)` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:53` |
 | `HandService.seed` | 4 | `SubjectService.seedLookups`, `HandService.seedRegions`, `HandService.seedPhalanges`, `SubjectService.seedSubjects` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/body/modules/hand/hand.service.ts:95` |
-| `CardService.seed` | 4 | `SubjectService.loadSubjects`, `CardService.seedCardLookups`, `CardService.seedTarotCards`, `CardService.seedLenormandCards` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:194` |
+| `CardService.seed` | 4 | `SubjectService.loadSubjects`, `CardService.seedCardLookups`, `CardService.seedTarotCards`, `CardService.seedLenormandCards` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:195` |
 | `MusicService.seedSyllables` | 4 | `SubjectService.requireRow`, `MusicService.flatMap(…)`, `MusicService.deriveHexachordSyllables`, `SubjectService.differsFrom` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/music/music.service.ts:113` |
 | `SubjectService.assertDistinct` | 3 | `SubjectService.map(…)`, `SubjectService.map(…)`, `SubjectService.filter(…)` | `projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:115` |
 | `SubjectService.seedSubjects` | 3 | `SubjectService.assertDistinct`, `DatabaseSeedingService.slugify`, `SubjectService.update` | `projects/affirmancy/affirmancy-db/src/modules/subject/subject.service.ts:236` |
 | `GrammarService.seedGrammars` | 3 | `SubjectService.assertDistinct`, `GrammarService.map(…)`, `GrammarService.seedGrammar` | `projects/affirmancy/affirmancy-db/src/modules/grammar/grammar.service.ts:231` |
 | `GenerationService.addAffirmations` | 3 | `GenerationService.assertSubjectExists`, `GenerationService.map(…)`, `GenerationService.map(…)` | `projects/affirmancy/affirmancy-db/src/modules/grammar/modules/generation/generation.service.ts:48` |
+| `CardService.columnsOf` | 3 | `CardService.sharedColumns`, `SubjectService.linkedRow`, `SubjectService.requireRow` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:112` |
+| `CardService.columnsOf` | 3 | `CardService.sharedColumns`, `SubjectService.linkedRow`, `SubjectService.requireRow` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:142` |
 | `KabbalahService.seed` | 3 | `SubjectService.loadSubjects`, `KabbalahService.seedSefirot`, `KabbalahService.seedHebrewLetters` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/kabbalah/kabbalah.service.ts:120` |
 | `MusicService.seedGuidonianHand` | 3 | `SubjectService.loadSubjects`, `SubjectService.seedSubjects`, `MusicService.seedSyllables` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/music/music.service.ts:66` |
 | `MusicService.seed` | 3 | `SubjectService.seedSubjects`, `PitchService.buildSeeds`, `MusicService.seedGuidonianHand` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/music/music.service.ts:211` |
@@ -462,9 +574,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `HandService.columnsOf` | 2 | `SubjectService.requireRow`, `SubjectService.linkedRow` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/body/modules/hand/hand.service.ts:54` |
 | `HandService.seedRegions` | 2 | `SubjectService.loadSubjects`, `SubjectService.seedSubjects` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/body/modules/hand/hand.service.ts:67` |
 | `CardService.seedLenormandCards` | 2 | `SubjectService.requireRow`, `SubjectService.seedSubjects` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:103` |
-| `CardService.columnsOf` | 2 | `SubjectService.linkedRow`, `SubjectService.requireRow` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:112` |
-| `CardService.seedTarotCards` | 2 | `SubjectService.requireRow`, `SubjectService.seedSubjects` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:145` |
-| `CardService.columnsOf` | 2 | `SubjectService.linkedRow`, `SubjectService.requireRow` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:154` |
+| `CardService.seedTarotCards` | 2 | `SubjectService.requireRow`, `SubjectService.seedSubjects` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:133` |
+| `CardService.sharedColumns` | 2 | `SubjectService.requireRow`, `SubjectService.linkedRow` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/card/card.service.ts:164` |
 | `ChristianityService.seedChoirs` | 2 | `SubjectService.seedLookups`, `SubjectService.seedSubjects` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/christianity/christianity.service.ts:35` |
 | `ChristianityService.seed` | 2 | `ChristianityService.seedSins`, `ChristianityService.seedChoirs` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/christianity/christianity.service.ts:89` |
 | `ElementService.seedCompositions` | 2 | `SubjectService.requireRow`, `SubjectService.differsFrom` | `projects/affirmancy/affirmancy-db/src/modules/subject/modules/subject/modules/element/element.service.ts:51` |
