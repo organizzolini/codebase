@@ -5,11 +5,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Author } from "@codebase/lexico-db";
 
 import {
-  type LibraryApplication,
-  startLibraryApplication,
-} from "../../../../../testing/applications/library-application";
+  type SeededApplication,
+  startSeededApplication,
+} from "../../../../../testing/applications/seeded-application";
 import { DATABASE_TIMEOUT_MILLISECONDS } from "../../../../../testing/database";
-import { LIBRARY_INSCRIPTION_COUNT } from "../../../../../testing/fixtures/library-catalog";
+import {
+  LIBRARY_INSCRIPTION_COUNT,
+  seedLibraryCatalog,
+} from "../../../../../testing/fixtures/library-catalog";
 
 /** A library page as the `LIBRARY` query selects one. */
 interface LibraryPageNode {
@@ -93,24 +96,21 @@ const FACETS = `
  * real database seeded with the library catalog.
  */
 describe("library resolver end-to-end suite", () => {
-  let application: LibraryApplication;
+  let application: SeededApplication;
 
   /** Runs the library query with the given variables, expecting success. */
   async function library(
     variables: Record<string, unknown> = {},
   ): Promise<LibraryPageNode> {
-    const body = await application.execute(LIBRARY, variables);
-
-    expect(body.errors).toBeUndefined();
-
-    if (!body.data) {
-      throw new Error("GraphQL returned no data");
-    }
-    return (body.data as { library: LibraryPageNode }).library;
+    const data = await application.query<{ library: LibraryPageNode }>(
+      LIBRARY,
+      variables,
+    );
+    return data.library;
   }
 
   beforeAll(async () => {
-    application = await startLibraryApplication();
+    application = await startSeededApplication(seedLibraryCatalog);
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
