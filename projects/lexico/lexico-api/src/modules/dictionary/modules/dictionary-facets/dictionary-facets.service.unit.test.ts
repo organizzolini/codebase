@@ -3,6 +3,7 @@ import { ConfigService } from "@nestjs/config";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
+import { QueryPathsService } from "@codebase/interface";
 import { Lexeme, type Repository } from "@codebase/lexico-db";
 import {
   AnalyticalIngestService,
@@ -50,6 +51,7 @@ describe(DictionaryFacetsService, () => {
         ...PERSISTENCE,
         AttributesService,
         DictionaryErrorsService,
+        QueryPathsService,
         { provide: ConfigService, useValue: new ConfigService({}) },
       ],
     });
@@ -76,6 +78,7 @@ describe(DictionaryFacetsService, () => {
         ...PERSISTENCE,
         AttributesService,
         DictionaryErrorsService,
+        QueryPathsService,
         { provide: ConfigService, useValue: new ConfigService({}) },
       ],
     });
@@ -111,7 +114,7 @@ describe(DictionaryFacetsService, () => {
         }),
     );
     ANALYTICAL_INGEST.query.mockResolvedValue([
-      { count: 2, items: 2, slug: "neuter", total: 1 },
+      { count: 2, items: 2, path: 0, slug: "neuter", total: 1 },
     ]);
     const { instance } = await buildTestingModule(DictionaryFacetsService, {
       providers: [
@@ -132,6 +135,7 @@ describe(DictionaryFacetsService, () => {
         ...PERSISTENCE,
         AttributesService,
         DictionaryErrorsService,
+        QueryPathsService,
         { provide: ConfigService, useValue: new ConfigService({}) },
       ],
     });

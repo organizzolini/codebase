@@ -10,7 +10,7 @@ import {
   ROOTS,
   TAGS,
 } from "@codebase/enumerrans-core";
-import { QueryRootsService } from "@codebase/interface";
+import { QueryPathsService, QueryRootsService } from "@codebase/interface";
 
 import { FILTER_ROWS, QUERY_SCHEMA, ROOT_ROWS } from "./requests.constants";
 
@@ -34,7 +34,10 @@ import type {
 export class RequestsService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly queryRootsService: QueryRootsService) {}
+  constructor(
+    private readonly queryPathsService: QueryPathsService,
+    private readonly queryRootsService: QueryRootsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -90,8 +93,9 @@ export class RequestsService {
 
   /** A validated query's strips as the statements read them. */
   private statementRequestOf(
-    { filtering, grouping, pagination, path, sorting }: QueryInputValue,
+    { filtering, grouping, pagination, sorting }: QueryInputValue,
     metrics: readonly string[],
+    paths: readonly (readonly string[])[],
   ): NumbersQueryRequest {
     const { page, size } = pagination;
     const { facets } = grouping ?? { facets: [] };
@@ -109,7 +113,7 @@ export class RequestsService {
       facets,
       metrics,
       page: { limit: size, offset: (page - 1) * size },
-      path: path ?? [],
+      paths,
       sorting: sorting?.facets ?? [],
     };
   }
@@ -178,24 +182,31 @@ export class RequestsService {
   }
 
   /**
-   * Validates a query and maps it to the statements' request.
+   * Validates queries alike but for their paths, as the statements' one request.
    * @throws ZodError, or RangeError for a view.
    */
   public toQueryRequest(
-    input: GraphQLData<QueryInput>,
+    inputs: readonly GraphQLData<QueryInput>[],
     metrics: readonly string[] = [],
   ): QueryRequest {
-    if (input.viewing) {
+    if (inputs.some(({ viewing }) => viewing)) {
       throw new RangeError(
         "Enumerrans keeps no views: send the filtering, grouping, selecting and sorting of the query itself.",
       );
     }
 
-    const query = QUERY_SCHEMA.parse(this.asFacets(input));
+    const queries = inputs.map((input) =>
+      QUERY_SCHEMA.parse(this.asFacets(input)),
+    );
+    const query = this.queryPathsService.firstOf(queries);
 
     return {
       pagination: query.pagination,
-      request: this.statementRequestOf(query, metrics),
+      request: this.statementRequestOf(
+        query,
+        metrics,
+        queries.map(({ path }) => path ?? []),
+      ),
       ...(this.present(query.selecting) ? { selecting: query.selecting } : {}),
     };
   }

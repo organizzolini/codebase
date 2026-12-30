@@ -1,6 +1,6 @@
 # caelundas-api
 
-Serves the astronomical events `caelundas-cli` writes to the Caelundas Postgres to `caelundas-web` over GraphQL, reading them through `CaelundasDatabaseModule` from `@codebase/caelundas-db`. It answers the five queries (`calendarEvents`, `attributes`, `metrics`, `skyfield`, and `health`, and nothing else), and runs locally on `CAELUNDAS_API_PORT`; `.env.default` sets 6173.
+Serves the astronomical events `caelundas-cli` writes to the Caelundas Postgres to `caelundas-web` over GraphQL, reading them through `CaelundasDatabaseModule` from `@codebase/caelundas-db`. It answers the six queries (`calendarEvents`, `calendarEventsByPath`, `attributes`, `metrics`, `skyfield`, and `health`, and nothing else), and runs locally on `CAELUNDAS_API_PORT`; `.env.default` sets 6173.
 
 ## Stack
 
@@ -13,8 +13,8 @@ Serves the astronomical events `caelundas-cli` writes to the Caelundas Postgres 
 ## Modules
 
 - `events/` — reads the calendar's events, attribute counts and dataset summary from `caelundas_analytical` (`EventsService`): `query` runs a statement through `AnalyticalIngestService.query`, `countAttributes` counts through `EventsQueryService.compileAttributeCounts`, and `findRecords` loads one page's full records from Postgres. `events.entities.ts` holds `CalendarEvent` and `CalendarEventAttribute`. `events/modules/` holds:
-  - `events-query/` — `EventsQueryService` compiles a `calendarEvents` read (`compile`) to one statement and the attribute counts (`compileAttributeCounts`), with `event-page/` (`EventPageService`: a page of events through `compilePage`), `events-span/` (`EventsSpanService`: the zone and the span each event is measured over), and `group-order/` (`GroupOrderService`: the order of the groups).
-  - `calendar-events/` — serves `calendarEvents` (`CalendarEventsResolver`) and imports `calendar-events-read/` (`CalendarEventsReadService`) and `calendar-attributes/` (`CalendarAttributesResolver`) for `attributes`: composes `events`, `filtering`, `grouping`, `sorting`, `selection`, `pagination`, `measures`, and `attributes`, `calendar-events/modules/calendar-events-input/` (`CalendarEventsInputService`) validates the shared `query` (with `metrics`) and the `attributes` `filtering`, adds the opened `path`'s conditions to the filter tree, reads the grouping and the sorting, writes each root out as its attributes through `calendar-events-roots/` (`CalendarEventsRootsService`), and refuses a bare `start` or `end` grouping, a value used as a facet or sort, and a field filtered by; `calendar-events/modules/calendar-events-read/` (`CalendarEventsReadModule`, `CalendarEventsReadService`) runs the query: one page of events or of groups; `calendar-events/modules/calendar-attributes/` (`CalendarAttributesModule`, `CalendarAttributesResolver`, `CalendarAttributesService`) serves the `attributes` query.
+  - `events-query/` — `EventsQueryService` compiles a `calendarEvents` read of one or several opened paths (`compile`) to one statement and the attribute counts (`compileAttributeCounts`), with `event-page/` (`EventPageService`: a page of events through `compilePage`), `events-span/` (`EventsSpanService`: the zone and the span each event is measured over), and `group-order/` (`GroupOrderService`: the order of the groups).
+  - `calendar-events/` — serves `calendarEvents` and `calendarEventsByPath` (`CalendarEventsResolver`) and imports `calendar-events-read/` (`CalendarEventsReadService`) and `calendar-attributes/` (`CalendarAttributesResolver`) for `attributes`: composes `events`, `filtering`, `grouping`, `sorting`, `selection`, `pagination`, `measures`, and `attributes`, `calendar-events/modules/calendar-events-input/` (`CalendarEventsInputService`) validates the shared `query` (with `metrics`) and the `attributes` `filtering`, reads each opened `path`'s headings, reads the grouping and the sorting, writes each root out as its attributes through `calendar-events-roots/` (`CalendarEventsRootsService`), and refuses a bare `start` or `end` grouping, a value used as a facet or sort, and a field filtered by; `calendar-events/modules/calendar-events-read/` (`CalendarEventsReadModule`, `CalendarEventsReadService`) runs the query: one page of events or of groups for each path, one query being the list of one; `calendar-events/modules/calendar-attributes/` (`CalendarAttributesModule`, `CalendarAttributesResolver`, `CalendarAttributesService`) serves the `attributes` query.
   - `grouping/` — validates grouping facets, enforces `isGroupable`, and names each group key (`GroupingService`), with `grouping-map/` (`GroupingMapService`: says how each facet is stored, which `persistence`'s `QuerySqlGroupingService.compileHeadingJoin` turns into SQL).
   - `pagination/` (`PaginationService`: validates `PaginationInput` and slices top-level rows into `groupPage` when grouped or `eventPage` otherwise), `selection/` (`SelectionService`: enforces `isSelectable`, validates columns `name`, `start`, `end`, `duration`, and filters returned event columns and attributes), and `sorting/` (`SortingService`: resolves each sort facet, enforces `isSortable`, and places a field's values in rank order).
 - `filtering/` — compiles the filter tree through `QuerySqlFilteringService.compileFilter` of [`@codebase/persistence`](../../common/persistence/README.md) and reads the days that bound it (`FilteringService`: `compile`, `readDates`). `event-filter-map/` / `EventFilterMapService` says how each field is stored; `events-binder/` / `EventsBinder` binds a statement's values and says where its events and their links are read; `event-filter-time-keys/` parses time keys and `event-filter-values/` reads values. An attribute's `isFilterable` flag only shapes the Filter menu: no filter is rejected for it.
@@ -35,20 +35,26 @@ Keep the dates of a `date` rule, or of top-level time keys, as a plain condition
 
 ## Analytical SQL
 
-An `attributes` read is one statement over `caelundas_analytical`: the counts. A `calendarEvents` read is one too, always in New York's zone (`TIMEZONE`), where every ingestion observes from, compiled by `EventsQueryService`, run through `AnalyticalIngestService.query` from `@codebase/persistence`. An events page then reads its records from Postgres. A page of events is the shared builder's; every other `calendarEvents` statement is a CTE an input, leaving out any whose input asks nothing:
+An `attributes` read is one statement over `caelundas_analytical`: the counts. A `calendarEvents` read is one too, always in New York's zone (`TIMEZONE`), where every ingestion observes from, compiled by `EventsQueryService`, run through `AnalyticalIngestService.query` from `@codebase/persistence`. An events page then reads its records from Postgres. `calendarEventsByPath` reads 1 to 32 different paths, several times the page's size at most 25,000 groups or 3,200 events (`MAXIMUM_PATHS_EVENTS`, each read by its id), in that same one statement, every row carrying its path's place as `path`; one path is the list of one. A page of events is the shared builder's; every other `calendarEvents` statement is a CTE an input, leaving out any whose input asks nothing:
 
 ```sql
 with events as (select … from calendar_events e where <the days>),
 links as (select l.calendar_event_id, l.attribute_id from events e
   join calendar_event_attributes l on l.calendar_event_id = e.id and l.start = e.start
   where l.attribute_id in (…)),
-filtering as materialized (select … from events e
-  left join (<one pass over the links>) as held_1 on … where <the filter>),
+filtering as materialized (select …, "opened"."path" from events e
+  left join (<one pass over the links>) as held_1 on …
+  cross join (values (0), (1)) as "opened"("path")
+  where <the filter> and case "opened"."path" when 0 then … when 1 then … end),
 grouping as materialized (select e.*, k0, k1, … from filtering e …),
-measures as (select k0, k1, … from grouping group by k0, k1),
-metrics as (…), sorting as (…), pagination as (… limit … offset …)
-select * from pagination
+measures as (select path, k0, k1, … from grouping group by path, k0, k1),
+metrics as (…), sorting as (…)
+select * from (
+  (with kept as (select * from sorting where path = 0) select … limit … offset …)
+  union all (…)) as pages
 ```
+
+The path is the groups' first key, so the paths share every step but their page. Measuring each path in a `with` of its own instead gave the same answers, but took 20 s and ran out of memory where this takes 2 s: 32 bodies over the 1,500,000 events, with the covered measures. Only whole sets, one row a path even of no event, are measured path by path. With no date rule, a path's groups are measured over its own days.
 
 With no dates there is no `links`, and `EventsBinder.links` names `calendar_event_attributes` itself. The links are entity-attribute-value rows, so what the filter, a sort and the progressive measures ask of them is answered in the one pass of `binder.joins`, in `filtering`; a facet and a distinct count join them again. Every uuid bound is an attribute, so `EventsBinder` narrows `links` to those. An id is a value's: a field is written out as its values from the `AttributeIndex`, so no read joins `attribute_trees`. Only `unique-attributes` and the attribute counts, which read every attribute, go to `calendar_event_attributes` themselves.
 

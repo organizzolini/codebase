@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { QueryRootsModule } from "@codebase/interface";
+import { QueryPathsModule, QueryRootsModule } from "@codebase/interface";
 
 import { RequestsService } from "./requests.service";
 
@@ -10,7 +10,7 @@ import { RequestsService } from "./requests.service";
 @Module({
   controllers: [],
   exports: [RequestsService],
-  imports: [QueryRootsModule],
+  imports: [QueryPathsModule, QueryRootsModule],
   providers: [RequestsService],
 })
 export class RequestsModule {}

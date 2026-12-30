@@ -243,7 +243,7 @@ const LISTED: readonly Case[] = [
   ],
   [
     "what an opened path keeps",
-    { field: "material", path: [{ field: "color", value: "red" }] },
+    { field: "material", paths: [[{ field: "color", value: "red" }]] },
     [
       ["wood", 4],
       ["oak", 2],
@@ -255,9 +255,11 @@ const LISTED: readonly Case[] = [
     "what a path of two keeps",
     {
       field: "color",
-      path: [
-        { field: "rank", value: "other" },
-        { field: "material", value: "other" },
+      paths: [
+        [
+          { field: "rank", value: "other" },
+          { field: "material", value: "other" },
+        ],
       ],
     },
     [
@@ -273,7 +275,7 @@ const LISTED: readonly Case[] = [
       filter: {
         condition: { field: "rank", operator: "at-most", values: ["2"] },
       },
-      path: [{ field: "initial", value: "a" }],
+      paths: [[{ field: "initial", value: "a" }]],
     },
     [
       ["green", 1],
@@ -325,11 +327,11 @@ describe(QuerySqlGroupingService, () => {
       await fixture.stop();
     });
 
-    /** A facet's rows. */
-    async function facet(
+    /** The rows of each path's facet, in the paths' order. */
+    async function facets(
       map: QuerySqlMap,
       query: Case[1] & Pick<Partial<QuerySqlGroupingQuery>, "page">,
-    ): Promise<Row[]> {
+    ): Promise<Row[][]> {
       const binder = new QuerySqlBinder();
       const { sort, sql } = await service.compileFacet(
         { page: PAGE, ...query },
@@ -337,7 +339,22 @@ describe(QuerySqlGroupingService, () => {
         binder,
       );
 
-      return fixture.select<Row>(sql, sort, binder.parameters);
+      const rows = await fixture.select<Row & { path: number }>(
+        sql,
+        sort,
+        binder.parameters,
+      );
+
+      return (query.paths ?? [[]]).map((_path, at) =>
+        rows.flatMap(({ path, ...row }) => (path === at ? [row] : [])),
+      );
+    }
+
+    /** The one facet's rows. */
+    async function facet(...asked: Parameters<typeof facets>): Promise<Row[]> {
+      const [rows = []] = await facets(...asked);
+
+      return rows;
     }
 
     describe.each(QUERY_SQL_ENGINES)("on %s", (engine) => {
@@ -352,6 +369,33 @@ describe(QuerySqlGroupingService, () => {
 
           await expect(facet(map, query)).resolves.toStrictEqual(
             headings.map(([slug, count]) => ({ count, items, slug, total })),
+          );
+        },
+      );
+
+      it.each(FIELDS)(
+        "reads %s under several paths as under each alone",
+        async (field) => {
+          expect.hasAssertions();
+
+          const query = {
+            field,
+            filter: LOW_RANKS,
+            metrics: METRICS,
+            page: { limit: 2, offset: 1 },
+          };
+          const paths = [
+            [{ field: "color", value: "red" }],
+            // Shares records with the first, and holds none at all.
+            [{ field: "material", value: "wood" }],
+            [{ field: "rank", value: "12" }],
+          ];
+          const alone = await Promise.all(
+            paths.map(async (path) => facet(map, { ...query, paths: [path] })),
+          );
+
+          await expect(facets(map, { ...query, paths })).resolves.toStrictEqual(
+            alone,
           );
         },
       );

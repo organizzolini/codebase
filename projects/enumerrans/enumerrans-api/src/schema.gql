@@ -452,6 +452,11 @@ type Query {
   One page of the numbers at the query's path, in value order or ordered by a field, with the fields and tags selected; under a grouping, one page of headings, with the metrics asked for, until the path is as deep as the grouping.
   """
   numbers(metrics: [String!], query: QueryInput!): NumbersPage!
+
+  """
+  What `numbers` answers for each opened path, in the paths' order: 1 to 32 different ones, all equally deep, with no `path` in the query. Several take at most 25,000 rows in all, their number times the page's size.
+  """
+  numbersByPath(metrics: [String!], paths: [[String!]!]!, query: QueryInput!): [NumbersPage!]!
 }
 
 input QueryInput {

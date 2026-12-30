@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   ConditionOperator,
+  QueryPathsService,
   QueryRootsService,
   SortOrder,
 } from "@codebase/interface";
@@ -70,7 +71,7 @@ const MEANDERS = ["4", "9"].map((id) => ({
 const answerTo = (sql: string): object[] => {
   if (sql.includes("is_filter_required or")) return LOOKUP;
   if (sql.includes('"sorting" as')) {
-    return ["9", "4"].map((id) => ({ id, total: 2 }));
+    return ["9", "4"].map((id) => ({ id, path: 0, total: 2 }));
   }
   if (sql.includes('"meander".code, ')) return MEANDERS;
   if (sql.includes('"option"."value" from')) {
@@ -128,6 +129,7 @@ const providers = [
   QuerySqlPaginationService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
+  QueryPathsService,
   QueryRootsService,
 ];
 
@@ -235,6 +237,51 @@ describe(MeandersQueryService, () => {
     expect(page.pageInfo).toStrictEqual({ ...pagination, total: 2 });
   });
 
+  it("reads every path's page, meanders and values in one statement each", async () => {
+    const service = await build();
+    query.mockImplementation((sql) =>
+      sql.includes('"sorting" as')
+        ? [
+            { id: "9", path: 0, total: 2 },
+            { id: "4", path: 0, total: 2 },
+            { id: null, path: 1, total: 0 },
+            { id: "4", path: 2, total: 1 },
+          ]
+        : answerTo(sql),
+    );
+    const pages = await service.meandersByPath(
+      {
+        filtering: ROWS,
+        grouping: { facets: ["rows"] },
+        pagination,
+        selecting: { attributes: ["rows"] },
+      },
+      [["rows/2"], ["rows/3"], ["rows/4"]],
+    );
+    query.mockImplementation(answerTo);
+
+    expect(
+      pages.map(({ meanders, pageInfo }) => [
+        pageInfo.total,
+        meanders?.map(({ code }) => code),
+      ]),
+    ).toStrictEqual([
+      [2, ["code-9", "code-4"]],
+      [0, []],
+      [1, ["code-4"]],
+    ]);
+    // Lookup, page, meanders, selection.
+    const statements = query.mock.calls.filter(([sql]) =>
+      /^(select|with)/.test(sql),
+    );
+
+    expect(statements).toHaveLength(4);
+    // Each id a term of one list: `or` takes seconds for thousands.
+    expect(statements[3]?.[0]).toMatch(
+      /"link"\.meander_id in \(\$\d+::text::uuid, \$\d+::text::uuid\)/u,
+    );
+  });
+
   it("splits the codes of a meander's symmetrical twins", async () => {
     const service = await build();
     query.mockImplementation((sql) =>
@@ -286,7 +333,7 @@ describe(MeandersQueryService, () => {
       pagination,
     };
 
-    await expect(service.compile(grouped)).resolves.toMatchObject({
+    await expect(service.compile([grouped])).resolves.toMatchObject({
       facet: { slug: "dot-count" },
     });
     await expect(service.meanders(grouped)).resolves.toMatchObject({
@@ -294,7 +341,7 @@ describe(MeandersQueryService, () => {
       meanders: null,
     });
     await expect(
-      service.compile({ ...grouped, path: ["dot-count/other"] }),
+      service.compile([{ ...grouped, path: ["dot-count/other"] }]),
     ).resolves.toMatchObject({ facet: undefined });
   });
 
@@ -302,15 +349,17 @@ describe(MeandersQueryService, () => {
     expect.hasAssertions();
 
     const service = await build();
-    const { statement } = await service.compile({
-      filtering: ROWS,
-      grouping: { facets: ["rows"] },
-      pagination,
-      selecting: { attributes: ["dot-count"] },
-      sorting: {
-        facets: [{ field: "dot-count", order: SortOrder.ASCENDING }],
+    const { statement } = await service.compile([
+      {
+        filtering: ROWS,
+        grouping: { facets: ["rows"] },
+        pagination,
+        selecting: { attributes: ["dot-count"] },
+        sorting: {
+          facets: [{ field: "dot-count", order: SortOrder.ASCENDING }],
+        },
       },
-    });
+    ]);
 
     expect(statement.sql).not.toContain("meander_attributes");
   });
@@ -322,7 +371,7 @@ describe(MeandersQueryService, () => {
     query.mockImplementation((sql) =>
       sql.includes("is_filter_required or") ? [] : answerTo(sql),
     );
-    const { statement } = await service.compile({ pagination });
+    const { statement } = await service.compile([{ pagination }]);
 
     expect(statement.sql).toContain(`from meanders as "meander" where true`);
     query.mockImplementation(answerTo);
@@ -360,7 +409,7 @@ describe(MeandersQueryService, () => {
     const service = await build();
 
     await expect(
-      service.compile({ filtering: ROWS, pagination, ...part }),
+      service.compile([{ filtering: ROWS, pagination, ...part }]),
     ).rejects.toThrow(message);
   });
 });
