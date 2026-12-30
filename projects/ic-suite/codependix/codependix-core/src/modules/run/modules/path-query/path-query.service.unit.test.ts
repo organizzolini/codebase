@@ -4,12 +4,15 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ModuleGraphService } from "../../../module-graph/module-graph.service";
+import { NeighborhoodService } from "../../../neighborhood/neighborhood.service";
 import { NestjsProjectService } from "../../../nestjs-project/nestjs-project.service";
 import { PythonService } from "../../../python/python.service";
 import { TypescriptService } from "../../../typescript/typescript.service";
-import { WorkspaceGraphService } from "../../../workspace-graph/workspace-graph.service";
-import { FileImportsWorkspaceGraphService } from "../file-imports-workspace-graph/file-imports-workspace-graph.service";
-import { NestjsModulesWorkspaceGraphService } from "../nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
+import { createBuiltGraphs } from "../measurement/measurement.constants";
+import { MeasurementService } from "../measurement/measurement.service";
+import { FileImportsWorkspaceGraphService } from "../measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
+import { NestjsModulesWorkspaceGraphService } from "../measurement/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
+import { WorkspaceGraphService } from "../measurement/modules/workspace-graph/workspace-graph.service";
 
 import { PathQueryService } from "./path-query.service";
 
@@ -33,6 +36,7 @@ describe(PathQueryService, () => {
       buildProjects: [
         { absoluteRoot: "/root/package-a", name: "package-a", tags: [] },
       ],
+      builtGraphs: createBuiltGraphs(),
       configuration: {
         boundaries: {
           fileImports: { python: [], typescript: [] },
@@ -79,6 +83,8 @@ describe(PathQueryService, () => {
 
     ({ instance: service } = await buildTestingModule(PathQueryService, {
       providers: [
+        MeasurementService,
+        NeighborhoodService,
         { provide: WorkspaceGraphService, useValue: workspaceGraphService },
         { provide: TypescriptService, useValue: typescriptService },
         { provide: PythonService, useValue: pythonService },
@@ -155,6 +161,8 @@ describe(PathQueryService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(PathQueryService, {
       providers: [
+        MeasurementService,
+        NeighborhoodService,
         { provide: WorkspaceGraphService, useValue: workspaceGraphService },
         { provide: TypescriptService, useValue: typescriptService },
         { provide: PythonService, useValue: pythonService },

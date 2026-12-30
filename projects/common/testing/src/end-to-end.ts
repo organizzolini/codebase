@@ -22,6 +22,7 @@ export type {
   PackedSandboxOptions,
 } from "./modules/command/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.types";
 export {
+  findUndeclaredImports,
   installedVersion,
   usePackedRegistry,
   usePackedSandbox,

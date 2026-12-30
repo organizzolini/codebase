@@ -1,4 +1,3 @@
-import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -7,8 +6,11 @@ import { ModulesContainer, NestFactory } from "@nestjs/core";
 
 import { LoggerService } from "@codebase/observability";
 
+import { ProjectFilesService } from "../project-files/project-files.service";
+
 import { SyntheticRootModule } from "./nestjs-project-synthetic.module";
 import {
+  classOf,
   NESTJS_PREVIEW_CONTEXT_OPTIONS,
   NESTJS_PROJECT_IGNORED_MODULES,
   NESTJS_PROJECT_MODULE_FILE_SUFFIX,
@@ -16,6 +18,7 @@ import {
   NESTJS_PROJECT_TAG,
 } from "./nestjs-project.constants";
 
+import type { ProjectFolder } from "../project-files/project-files.types";
 import type {
   NestjsExploredModule,
   NestjsProject,
@@ -37,7 +40,10 @@ import type {
 export class NestjsProjectService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
+  constructor(
+    private readonly logger: LoggerService,
+    private readonly projectFilesService: ProjectFilesService,
+  ) {
     this.logger.setContext(NestjsProjectService.name);
   }
 
@@ -51,9 +57,7 @@ export class NestjsProjectService {
   private async buildSyntheticRootModule(
     project: NestjsProject,
   ): Promise<DynamicModule> {
-    const moduleFiles = this.findModuleFiles(
-      path.join(project.absoluteRoot, "src"),
-    );
+    const moduleFiles = this.findModuleFiles(project);
     const loadedClasses: Type<unknown>[] = [];
 
     // One file at a time: modules that share an import, as a container's
@@ -65,40 +69,6 @@ export class NestjsProjectService {
     }
 
     return SyntheticRootModule.forModules(loadedClasses);
-  }
-
-  /**
-   * Discovers declaring files for every module in a project, relative to its
-   * root.
-   */
-  private async discoverModuleDeclaringFiles(
-    project: NestjsProject,
-  ): Promise<Map<string, string>> {
-    const moduleFiles = this.findModuleFiles(
-      path.join(project.absoluteRoot, "src"),
-    );
-
-    if (
-      project.rootModuleFile !== undefined &&
-      !moduleFiles.includes(project.rootModuleFile)
-    ) {
-      moduleFiles.push(project.rootModuleFile);
-    }
-
-    const declaringFiles = new Map<string, string>();
-
-    for (const file of moduleFiles) {
-      const relativePath = path
-        .relative(project.absoluteRoot, file)
-        .replaceAll("\\", "/");
-      const loadedClasses = await this.loadModuleClasses(file);
-
-      for (const moduleClass of loadedClasses) {
-        declaringFiles.set(moduleClass.name, relativePath);
-      }
-    }
-
-    return declaringFiles;
   }
 
   /**
@@ -120,13 +90,21 @@ export class NestjsProjectService {
 
     const explored: NestjsExploredModule[] = [];
 
-    for (const { imports, name } of modules) {
+    for (const module of modules) {
+      const { imports, name } = module;
+
       if (!exploredNames.has(name)) continue;
 
+      const imported = [...imports].filter((importedModule) =>
+        exploredNames.has(importedModule.name),
+      );
+
       explored.push({
-        imports: [...imports]
-          .map((importedModule) => importedModule.name)
-          .filter((importedName) => exploredNames.has(importedName)),
+        importedClasses: imported.map((importedModule) =>
+          classOf(importedModule),
+        ),
+        imports: imported.map((importedModule) => importedModule.name),
+        moduleClass: classOf(module),
         name,
       });
     }
@@ -134,23 +112,13 @@ export class NestjsProjectService {
     return explored;
   }
 
-  /** Finds every module definition file beneath a directory. */
-  private findModuleFiles(directory: string): string[] {
-    if (!existsSync(directory)) return [];
-
-    const moduleFiles: string[] = [];
-
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
-      const target = path.join(directory, entry.name);
-
-      if (entry.isDirectory()) {
-        moduleFiles.push(...this.findModuleFiles(target));
-      } else if (entry.name.endsWith(NESTJS_PROJECT_MODULE_FILE_SUFFIX)) {
-        moduleFiles.push(target);
-      }
-    }
-
-    return moduleFiles.toSorted((first, second) => first.localeCompare(second));
+  /** Finds every module definition file in a project's sources. */
+  private findModuleFiles(project: NestjsProject): string[] {
+    return this.projectFilesService.listFiles({
+      directory: path.join(project.absoluteRoot, "src"),
+      nestedRoots: project.nestedRoots,
+      suffix: NESTJS_PROJECT_MODULE_FILE_SUFFIX,
+    });
   }
 
   /**
@@ -198,13 +166,13 @@ export class NestjsProjectService {
 
   /** Describes a project, noting whether it bootstraps a root module. */
   describeProject(
-    absoluteRoot: string,
-    name: string,
+    { absoluteRoot, name, nestedRoots }: ProjectFolder,
     rootModule?: NestjsRootModule,
   ): NestjsProject {
     return {
       absoluteRoot,
       name,
+      nestedRoots,
       rootModuleExport: rootModule?.export,
       rootModuleFile:
         rootModule === undefined
@@ -217,17 +185,13 @@ export class NestjsProjectService {
    * Keeps the Nx projects tagged `framework:nestjs`, in input order, and describes each one.
    */
   discoverProjects(
-    projects: { absoluteRoot: string; name: string; tags: string[] }[],
+    projects: (ProjectFolder & { tags: string[] })[],
     rootModules: Readonly<Record<string, NestjsRootModule>>,
   ): NestjsProject[] {
     return projects
       .filter((project) => this.isNestjsProject(project))
       .map((project) =>
-        this.describeProject(
-          project.absoluteRoot,
-          project.name,
-          rootModules[project.name],
-        ),
+        this.describeProject(project, rootModules[project.name]),
       );
   }
 
@@ -240,7 +204,11 @@ export class NestjsProjectService {
       rootModuleFile === undefined || rootModuleExport === undefined
         ? await this.buildSyntheticRootModule(project)
         : await this.loadRootModule(rootModuleFile, rootModuleExport);
-    const declaringFiles = await this.discoverModuleDeclaringFiles(project);
+    const declaringFiles = new Map(
+      [...(await this.listModuleClasses(project))].map(
+        ([moduleClass, file]) => [moduleClass.name, file],
+      ),
+    );
 
     const application = await NestFactory.createApplicationContext(
       rootModule,
@@ -272,5 +240,34 @@ export class NestjsProjectService {
   /** Reports whether a project's Nx tags mark it as a NestJS project. */
   isNestjsProject(project: { tags: string[] }): boolean {
     return project.tags.includes(NESTJS_PROJECT_TAG);
+  }
+
+  /** Each module class of a project, with its declaring file. */
+  public async listModuleClasses(
+    project: NestjsProject,
+  ): Promise<Map<Type<unknown>, string>> {
+    const moduleFiles = this.findModuleFiles(project);
+
+    if (
+      project.rootModuleFile !== undefined &&
+      !moduleFiles.includes(project.rootModuleFile)
+    ) {
+      moduleFiles.push(project.rootModuleFile);
+    }
+
+    const declaringFiles = new Map<Type<unknown>, string>();
+
+    for (const file of moduleFiles) {
+      const relativePath = path
+        .relative(project.absoluteRoot, file)
+        .replaceAll("\\", "/");
+      const loadedClasses = await this.loadModuleClasses(file);
+
+      for (const moduleClass of loadedClasses) {
+        declaringFiles.set(moduleClass, relativePath);
+      }
+    }
+
+    return declaringFiles;
   }
 }

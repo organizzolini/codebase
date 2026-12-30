@@ -50,7 +50,7 @@ const NX =
     : `sem --will-cite --id codebase-nx --jobs ${String(getSemaphoreSlots())} --fg nx`;
 
 /** Targets every commit runs; other gates run in CI instead. */
-const ANALYSIS_TARGETS = "typecheck,oxlint,oxfmt,coinagerie-check";
+const ANALYSIS_TARGETS = "typecheck,oxlint,oxfmt,coinagerie-measure";
 
 /**
  * Renders staged paths as one `--files=` flag each. One comma-separated value would
@@ -158,14 +158,13 @@ const config = {
   // `dependsOn`: it also publishes on the default branch, and an explicit configuration
   // forwarded down `dependsOn` would let `lint-code --configuration=write` publish from a branch.
 
-  // `callidescope-restrict` and `codependix-bound` are reached through `guard-code`'s
-  // `dependsOn`, not named here: each is inferred per project, and `nx affected` scopes it
-  // to the projects a commit touched. `configuration:codependix` is write-only. The
+  // `callidescope-measure` and `codependix-measure` are not run on commit: each is its own
+  // leg of continuous integration, holding a `write` no aggregator may forward. The
   // glossary check is in `ANALYSIS_TARGETS`: it writes nothing, so its `write` configuration repairs.
 
   // There is no aggregate `synchronize` target to name instead: each
   // synchronization is its own Nx target on the `integration` project, run
-  // directly the way `configuration:codometer-measure` and `configuration:callidescope` are —
+  // directly the way `configuration:codometer-measure` and `configuration:callidescope-measure` are —
   // named by whichever caller wants it rather than through a shared process
   // that loops over all of them.
 

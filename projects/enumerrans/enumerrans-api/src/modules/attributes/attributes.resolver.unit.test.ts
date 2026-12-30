@@ -17,6 +17,7 @@ import {
   QueryRootsService,
 } from "@codebase/interface";
 import {
+  AnalyticalAnswersService,
   AnalyticalIngestService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
@@ -76,6 +77,7 @@ describe(AttributesResolver, () => {
         NumbersQueryService,
         NumbersCheckService,
         NumbersPagingService,
+        AnalyticalAnswersService,
         AnalyticalIngestService,
         QuerySqlFilteringService,
         QuerySqlGroupingService,

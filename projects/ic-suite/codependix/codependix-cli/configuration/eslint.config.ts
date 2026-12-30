@@ -16,6 +16,7 @@ export default [
           // which the rule misreads as a production dependency.
           ignoredDependencies: [
             "@codebase/observability",
+            "@codebase/processes",
             "@codebase/testing",
             "pino",
             "pino-pretty",

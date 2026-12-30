@@ -31,6 +31,9 @@ const responseSchema = z.object({
         ecliptic: z.array(pointSchema),
         localSiderealDegrees: z.number(),
         signLabels: z.array(z.object({ point: pointSchema, sign: z.string() })),
+        signPortionLabels: z.array(
+          z.object({ point: pointSchema, portion: z.string() }),
+        ),
         wheelDivisions: z.array(
           z.object({
             labelPoint: pointSchema,
@@ -48,7 +51,7 @@ const errorResponseSchema = z.object({
 });
 
 const SELECTION =
-  "sky { activeSeasonArc { color } ecliptic localSiderealDegrees signLabels { sign point } wheelDivisions { slug points labelPoint } }";
+  "sky { activeSeasonArc { color } ecliptic localSiderealDegrees signLabels { sign point } signPortionLabels { portion point } wheelDivisions { slug points labelPoint } }";
 
 /**
  * The angle a sky starts at for a moment and longitude: apparent sidereal
@@ -93,7 +96,7 @@ describe("caelundas api skyfield end-to-end suite", () => {
       .overrideModule(CaelundasDatabaseModule)
       .useModule(NoDatabaseModule)
       .overrideProvider(getRepositoryToken(Attribute))
-      .useValue({})
+      .useValue({ manager: {} })
       .compile();
 
     application = module.createNestApplication<INestApplication<Server>>();
@@ -133,6 +136,15 @@ describe("caelundas api skyfield end-to-end suite", () => {
     expect(sky.ecliptic.length).toBeGreaterThan(360);
     expect(sky.signLabels).toHaveLength(24);
     expect(sky.wheelDivisions).toHaveLength(8);
+  });
+
+  it("places the glyph of a portion named with a hyphen in each sign", async () => {
+    expect.hasAssertions();
+
+    const sky = await skyOf('signs: ["all", "first-decan"]');
+
+    expect(sky.signPortionLabels).toHaveLength(12);
+    expect(sky.signPortionLabels[0]?.portion).toBe("first_decan");
   });
 
   it("starts the sky at the sidereal angle of the minute and longitude asked", async () => {

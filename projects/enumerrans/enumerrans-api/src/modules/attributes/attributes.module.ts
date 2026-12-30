@@ -1,6 +1,9 @@
 import { Module } from "@nestjs/common";
 
-import { AnalyticalIngestModule } from "@codebase/persistence";
+import {
+  AnalyticalAnswersModule,
+  AnalyticalIngestModule,
+} from "@codebase/persistence";
 
 import { FacetsModule } from "../facets/facets.module";
 import { NumbersMapModule } from "../numbers-query/modules/numbers-map/numbers-map.module";
@@ -15,7 +18,12 @@ import { AttributesService } from "./attributes.service";
 @Module({
   controllers: [],
   exports: [AttributesService],
-  imports: [FacetsModule, NumbersMapModule, AnalyticalIngestModule],
+  imports: [
+    FacetsModule,
+    NumbersMapModule,
+    AnalyticalAnswersModule,
+    AnalyticalIngestModule,
+  ],
   providers: [AttributesResolver, AttributesService],
 })
 export class AttributesModule {}

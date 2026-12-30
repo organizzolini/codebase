@@ -11,6 +11,7 @@ export type {
   BucketBounds,
   BucketDefinition,
   BucketSlug,
+  CatalogTagSlug,
   RootDefinition,
   RootSlug,
 } from "./modules/catalog/catalog.types";

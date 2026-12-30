@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { TypescriptImportGraphService } from "./modules/typescript-import-graph/typescript-import-graph.service";
 import { TypescriptProjectService } from "./modules/typescript-project/typescript-project.service";
 
+import type { ProjectFolder } from "../project-files/project-files.types";
 import type {
   TypescriptProject,
   TypescriptProjectProgram,
@@ -48,7 +49,7 @@ export class TypescriptService {
    * a tsconfig at `projectTsconfigPath` under their root, and describes each one.
    */
   discoverProjects(
-    projects: { absoluteRoot: string; name: string }[],
+    projects: ProjectFolder[],
     projectTsconfigPath: string,
   ): TypescriptProject[] {
     return this.typescriptProjectService.discoverProjects(

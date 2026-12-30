@@ -42,8 +42,11 @@ describe("every example this package ships", () => {
       const before = fs.readdirSync(staged, { recursive: true }).toSorted();
 
       const result = await runCoinagerie(staged, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
+        "--format",
+        "markdown",
       ]);
 
       expect(result.exitCode).toBe(0);
@@ -113,7 +116,7 @@ describe("every example this package ships", () => {
       const staged = stage("minimal-config");
       const before = fs.readdirSync(staged, { recursive: true }).toSorted();
 
-      const result = await runCoinagerie(staged, []);
+      const result = await runCoinagerie(staged, ["measure"]);
 
       expect(result.exitCode).toBe(1);
       expect(result.standardOutput).toBe("");
@@ -130,7 +133,7 @@ describe("every example this package ships", () => {
     it("leaves out ignored files, excluded paths, and excluded words", async () => {
       const result = await runCoinagerie(
         stage("exclusions", EXCLUSIONS_SCRATCH_FILES),
-        ["--config", "coinagerie.config.ts"],
+        ["measure", "--config", "coinagerie.config.ts", "--format", "markdown"],
       );
 
       expect(result.exitCode).toBe(0);
@@ -147,8 +150,11 @@ describe("every example this package ships", () => {
     it("leaves out every word a pattern matches, and keeps the rest", async () => {
       const staged = stage("exclusion-patterns");
       const result = await runCoinagerie(staged, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
+        "--format",
+        "markdown",
       ]);
 
       expect(result.exitCode).toBe(0);
@@ -163,8 +169,11 @@ describe("every example this package ships", () => {
   describe("folding", () => {
     it("folds forms, merges a configured family, and excludes after folding", async () => {
       const result = await runCoinagerie(stage("folding"), [
+        "measure",
         "--config",
         "coinagerie.config.ts",
+        "--format",
+        "markdown",
       ]);
 
       expect(result.exitCode).toBe(0);
@@ -185,6 +194,7 @@ describe("every example this package ships", () => {
       fs.rmSync(path.join(staged, billing));
 
       const written = await runCoinagerie(staged, [
+        "measure",
         "--config",
         "packages/billing/coinagerie.config.ts",
         "--write",
@@ -204,11 +214,13 @@ describe("every example this package ships", () => {
       );
 
       const moved = await runCoinagerie(staged, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         "--write",
       ]);
       const result = await runCoinagerie(staged, [
+        "measure",
         "--config",
         "packages/billing/coinagerie.config.ts",
         "--check",
@@ -231,11 +243,13 @@ describe("every example this package ships", () => {
       ];
 
       const first = await runCoinagerie(staged, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         "--write",
       ]);
       const second = await runCoinagerie(staged, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         "--write",
@@ -259,6 +273,7 @@ describe("every example this package ships", () => {
       );
 
       const result = await runCoinagerie(staged, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         "--write",
@@ -273,6 +288,7 @@ describe("every example this package ships", () => {
 
     it("prints the flat JSON glossary when asked", async () => {
       const result = await runCoinagerie(stage("outputs"), [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         "--format",
@@ -301,6 +317,7 @@ describe("every example this package ships", () => {
         const staged = stage("check-failures");
 
         const result = await runCoinagerie(staged, [
+          "measure",
           "--config",
           `${name}.config.ts`,
           "--check",
@@ -322,6 +339,7 @@ describe("every example this package ships", () => {
 
     it("passes a glossary whose every definition is empty", async () => {
       const result = await runCoinagerie(stage("check-failures"), [
+        "measure",
         "--config",
         "undefined.config.ts",
         "--check",
@@ -344,6 +362,7 @@ describe("every example this package ships", () => {
 
         for (const mode of ["--check", "--write"]) {
           const result = await runCoinagerie(staged, [
+            "measure",
             "--config",
             `${name}.config.ts`,
             mode,
@@ -366,6 +385,7 @@ describe("every example this package ships", () => {
       const before = fs.readFileSync(glossaryPath, "utf8");
 
       const result = await runCoinagerie(staged, [
+        "measure",
         "--config",
         "missing.config.ts",
         "--check",
@@ -390,6 +410,7 @@ describe("every example this package ships", () => {
       const staged = stage("configuration-failures");
 
       const result = await runCoinagerie(staged, [
+        "measure",
         "--config",
         `${name}.config.ts`,
         "--check",

@@ -536,6 +536,14 @@ const config: KnipConfig = {
       project: "src/**/*.ts",
     },
 
+    "projects/ic-suite/coinagerie/coinagerie-nx": {
+      // Nx loads executors by name from `executors.json`, so each is a root.
+      // `zod` is imported only by the inlined processes package.
+      entry: ["src/executors/*/executor.ts"],
+      ignoreDependencies: ["zod"],
+      project: "src/**/*.ts",
+    },
+
     // codependix packages: the examples package, whose `examples/` directory
     // holds subjects to be graphed and the guides rendered from them, neither of
     // which anything imports.
@@ -551,16 +559,15 @@ const config: KnipConfig = {
       project: "testing/**/*.ts",
     },
     "projects/ic-suite/codependix/codependix-nx": {
-      // An Nx plugin's executors are loaded by name from `executors.json`,
-      // never imported, so each is a root nothing in this workspace
-      // references. The gate spawns `@codependix/cli`'s entry under
-      // `@swc-node/register`, naming both only as strings, and `@swc/core` is
-      // that loader's peer — so no import names any of them.
+      // Nx loads executors by name from `executors.json`, so each is a root.
+      // The `ignoreDependencies` are named only as strings, or by the inlined
+      // processes package.
       entry: ["src/executors/*/executor.ts"],
       ignoreDependencies: [
         "@codependix/cli",
         "@swc-node/register",
         "@swc/core",
+        "zod",
       ],
       project: "src/**/*.ts",
     },

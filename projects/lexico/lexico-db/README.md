@@ -119,7 +119,8 @@ morphology does not fit one flat row. A form is an `AdjectivalForm`,
 `AdverbInflection`, `NounInflection`, `PrepositionInflection`,
 `VerbInflection`, or `UninflectedInflection`.
 
-`Lexeme` also holds its `firstLetter`, generated from the lemma, and its
+`Lexeme` also holds its `firstLetter` and its `alphabetical` sort key (no case,
+macrons, ligatures or leading hyphen), both generated from the lemma, and its
 `frequency`, the library tokens spelled as one of its words. `lexico-cli`'s
 `LexemeFrequencyService.refresh()` brings frequencies up to date after an import. A merging `lexico-db:sync` takes the source's counts, so recount after it:
 `nx run lexico-cli:start:literature --args="--relink"`.

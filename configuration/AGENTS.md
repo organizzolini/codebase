@@ -67,7 +67,7 @@ plural, such as `pisces`, goes in `unfoldedWords` so it is listed as written.
 No hook or pull request judges a glossary: 🧝 Continuous Reporting writes
 every glossary on the default branch, adding new words and removing stale ones, the
 way it writes the callidescope, codependix, and codometer reports. To see a
-project's words sooner, run `nx run <project>:coinagerie-check:write`.
+project's words sooner, run `nx run <project>:coinagerie-measure:write`.
 
 ## Python tooling without a Python project
 
@@ -101,7 +101,7 @@ tool configs import it. Keep that: it is true, and `nx affected` uses it.
 - **The boundary rules know it.** The project carries the `name:configuration`
   tag. Each `allow` rule in `codependix.config.ts` lists it as a permitted
   target, and the `*-is-a-leaf` rules reach every project but it. A new rule
-  must do the same, or every project's `codependix-bound` fails.
+  must do the same, or every project's `codependix-measure` fails.
 - **Releases ignore it.** A change here would otherwise patch-bump every
   package. the `deployment` project's `version-packages` command appends this folder to
   `.nxignore` for the `nx release` command and restores the file on exit. Do not
@@ -114,9 +114,9 @@ tool configs import it. Keep that: it is true, and `nx affected` uses it.
 
 ## Where each caller names these targets
 
-| Caller                       | Targets                                                                                                                                                                                                                                            |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `continuous-integration.yml` | `lint-code`, `format-code`, `deprecate-code`, `secure-code`, `codometer-measure`, and the leaves of `guard-code` (a leg each for `callidescope-restrict`, `codependix-bound` and `conformetry-validate`, the rest in Guard), through `nx affected` |
-| `continuous-reporting.yml`   | `callidescope:write`, `codependix:write`, `codometer-measure:write`                                                                                                                                                                                |
-| `lint-staged.config.ts`      | `sherif`, `syncpack` through `nx run-many`, the rest through `nx affected`                                                                                                                                                                         |
-| `.husky/*`                   | `commitlint`, `validate-branch-name`, `lint-staged`, invoked directly                                                                                                                                                                              |
+| Caller                       | Targets                                                                                                                                                                                                                                             |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `continuous-integration.yml` | `lint-code`, `format-code`, `deprecate-code`, `secure-code`, `codometer-measure`, `callidescope-measure`, and the leaves of `guard-code` (a leg each for `codependix-measure` and `conformetry-validate`, the rest in Guard), through `nx affected` |
+| `continuous-reporting.yml`   | `callidescope-measure:write`, `codependix-measure:write`, `codometer-measure:write`                                                                                                                                                                 |
+| `lint-staged.config.ts`      | `sherif`, `syncpack` through `nx run-many`, the rest through `nx affected`                                                                                                                                                                          |
+| `.husky/*`                   | `commitlint`, `validate-branch-name`, `lint-staged`, invoked directly                                                                                                                                                                               |

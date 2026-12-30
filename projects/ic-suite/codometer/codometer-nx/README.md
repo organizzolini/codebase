@@ -33,6 +33,23 @@ Register it in `nx.json`:
 }
 ```
 
+The file at `configurationPath` must exist. In a new workspace this is enough:
+
+```ts
+export default {
+  format: "json",
+  changes: {
+    projects: {
+      marker: "**/package.json",
+      configuration: "codometer.config.ts",
+    },
+    types: [
+      { label: "Module", plural: "Modules", emoji: "📦", files: "**/*.ts" },
+    ],
+  },
+};
+```
+
 A project gets the targets when it has a `project.json` or named `package.json`
 and a file at `projectConfigurationPath`, relative to its root. Nothing else is
 searched for, and a registration without the option fails the graph with
@@ -63,8 +80,13 @@ line's `--base`, `--head`, `--output`, `--markdown`, `--baseline`,
 reports only that project, with the files and declarations that moved into or out
 of it. The project holding `configurationPath`, the deepest if several do,
 reports the whole repository, deleted projects included, and needs no
-configuration of its own. Without `configurationPath`, there is no compare
-target.
+configuration of its own. A path that names no file fails the graph, naming the
+path. Without `configurationPath`, there is no compare target.
+
+A configuration outside every project, with no `project.json` or named
+`package.json` in its folder or above, leaves every project its own targets and
+infers none for the whole repository. For that one, add a `project.json` beside
+the file, or run `codometer compare` from `@codometer/cli`.
 
 `--base` defaults to `main`, else `origin/main`; without `--head` the working
 tree is compared. The two sides are measured at once, each in its own process,
@@ -72,14 +94,14 @@ and both use the packages installed in the checkout now, so a branch that change
 dependencies has its base measured against the new versions. When nothing
 changed, `--output` writes an empty file.
 
-| Option                     | Default                   | Meaning                                                                       |
-| -------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
-| `projectConfigurationPath` | required                  | Each project's configuration, relative to its root                            |
-| `configurationPath`        | none                      | The configuration declaring `changes`, from the workspace root; it must exist |
-| `measureTargetName`        | `codometer-measure`       | Name of the source-only target                                                |
-| `measureBuildTargetName`   | `codometer-measure-build` | Name of the build measure target                                              |
-| `compareTargetName`        | `codometer-compare`       | Name of the change report target                                              |
-| `inputs`                   | none                      | Extra cache inputs added to both measure targets (below)                      |
+| Option                     | Default                   | Meaning                                                        |
+| -------------------------- | ------------------------- | -------------------------------------------------------------- |
+| `projectConfigurationPath` | required                  | Each project's configuration, relative to its root             |
+| `configurationPath`        | none                      | The configuration declaring `changes`, from the workspace root |
+| `measureTargetName`        | `codometer-measure`       | Name of the source-only target                                 |
+| `measureBuildTargetName`   | `codometer-measure-build` | Name of the build measure target                               |
+| `compareTargetName`        | `codometer-compare`       | Name of the change report target                               |
+| `inputs`                   | none                      | Extra cache inputs added to both measure targets (below)       |
 
 The `limitTargetName` and `weighTargetName` options were renamed to
 `measureTargetName` and `measureBuildTargetName`; setting an old one fails,

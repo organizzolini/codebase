@@ -4,6 +4,7 @@ abestumarer
 abæstumatus
 acacesium
 aeiouāēīōūȳ
+aeiouyaeiouaeiouy
 altior
 altissimus
 amandum
@@ -406,3 +407,4 @@ hymnus
 incipiunt
 Manibus
 novus
+āēīōūȳăĕĭŏŭäëïöüÿ

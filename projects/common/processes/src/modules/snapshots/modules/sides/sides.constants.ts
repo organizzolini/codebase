@@ -121,3 +121,11 @@ export class SidesFailedError extends Error {
     return `❌ ${SIDE_NAMES[side]} was killed by ${signal}${memory}${tail && `\n${tail}`}`;
   }
 }
+
+/** Raised when a side answered, but not with what was asked of it. */
+export class UnmeasuredSideError extends Error {
+  constructor(failures: readonly string[]) {
+    super(failures.join("\n"));
+    this.name = "UnmeasuredSideError";
+  }
+}

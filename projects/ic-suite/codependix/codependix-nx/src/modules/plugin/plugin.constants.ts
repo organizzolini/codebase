@@ -10,10 +10,10 @@ export const PLUGIN_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
   logger: false,
 };
 
-/** Glob for `createNodes`; static, so it names only the project file. */
-export const PROJECT_CONFIGURATION_GLOB = "**/project.json";
+/** Glob for `createNodes`. A `package.json` project may hold the configuration. */
+export const PROJECT_CONFIGURATION_GLOB = "**/{project.json,package.json}";
 
-/** Basename that marks a matched file as an actual project description. */
+/** Basename that gives a project targets of its own. */
 export const PROJECT_CONFIGURATION_FILENAME = "project.json";
 
 /** `globalThis` key for the NestJS context, shared across reloads. */
@@ -22,8 +22,21 @@ export const PLUGIN_CONTEXT_GLOBAL_KEY = "__codependixPluginContext";
 /** Name this plugin is registered under in a workspace's `nx.json`. */
 export const CODEPENDIX_NX_PLUGIN_NAME = "@codependix/nx";
 
-/** Default inferred target name, prefixed to avoid a silent clash. */
-export const DEFAULT_GATE_TARGET_NAME = "codependix-bound";
+/** Default inferred target names, prefixed to avoid a silent clash. */
+export const DEFAULT_COMPARE_TARGET_NAME = "codependix-compare";
+
+/** Name of the inferred measure target. */
+export const DEFAULT_MEASURE_TARGET_NAME = "codependix-measure";
+
+/** Raised when the registration still sets the renamed option, which would otherwise be ignored. */
+export class OptionRenamedError extends Error {
+  constructor() {
+    super(
+      `The "gateTargetName" option was renamed to "measureTargetName" in ${CODEPENDIX_NX_PLUGIN_NAME}.`,
+    );
+    this.name = "OptionRenamedError";
+  }
+}
 
 /** Names the missing `configurationPath` in refusals; required, not defaulted. */
 export const PLUGIN_OPTION_SURFACE =
@@ -37,7 +50,16 @@ export const PROJECT_PATH_OPTION_SURFACE =
 export const PROJECT_TSCONFIG_OPTION_SURFACE =
   "`projectTsconfigPath` option on the @codependix/nx plugin's entry in nx.json";
 
-/** Workspace root project, skipped: its closure is the whole workspace. */
+/** Registration file for `configurationPath`; plugin options reach only `createNodes`. */
+export const NX_CONFIGURATION_FILENAME = "nx.json";
+
+/**
+ * What the configuration refusal names when the executor's `configuration`
+ * option is blank.
+ */
+export const EXECUTOR_OPTION_SURFACE = "`configuration` executor option";
+
+/** The workspace root's project, whose closure is the whole workspace. */
 export const WORKSPACE_PROJECT_ROOT = ".";
 
 /** The package whose code decides every gate's verdict. */

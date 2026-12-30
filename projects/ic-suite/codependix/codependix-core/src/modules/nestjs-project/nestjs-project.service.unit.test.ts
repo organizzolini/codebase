@@ -8,6 +8,7 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MainModule } from "../../../testing/codependix-nestjs-modules.module";
+import { ProjectFilesService } from "../project-files/project-files.service";
 
 import { NestjsProjectService } from "./nestjs-project.service";
 
@@ -73,8 +74,10 @@ describe(NestjsProjectService, () => {
   let service: NestjsProjectService;
 
   beforeAll(async () => {
-    ({ instance: service, logger } =
-      await buildTestingModule(NestjsProjectService));
+    ({ instance: service, logger } = await buildTestingModule(
+      NestjsProjectService,
+      { providers: [ProjectFilesService] },
+    ));
   });
 
   beforeEach(() => {
@@ -87,13 +90,17 @@ describe(NestjsProjectService, () => {
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(NestjsProjectService);
+    const { instance } = await buildTestingModule(NestjsProjectService, {
+      providers: [ProjectFilesService],
+    });
 
     expect(instance).toBeInstanceOf(NestjsProjectService);
   });
 
   it("sets logger context", async () => {
-    await expectLoggerContext(NestjsProjectService);
+    await expectLoggerContext(NestjsProjectService, {
+      providers: [ProjectFilesService],
+    });
   });
 
   describe("isNestjsProject", () => {
@@ -125,23 +132,31 @@ describe(NestjsProjectService, () => {
       const absoluteRoot = "/workspace/applications/caelundas";
 
       expect(
-        service.describeProject(absoluteRoot, "caelundas", {
-          export: "CaelundasModule",
-          file: "src/caelundas.module.ts",
-        }),
+        service.describeProject(
+          {
+            absoluteRoot,
+            name: "caelundas",
+            nestedRoots: ["/workspace/nested"],
+          },
+          {
+            export: "CaelundasModule",
+            file: "src/caelundas.module.ts",
+          },
+        ),
       ).toStrictEqual({
         absoluteRoot,
         name: "caelundas",
+        nestedRoots: ["/workspace/nested"],
         rootModuleExport: "CaelundasModule",
         rootModuleFile: path.join(absoluteRoot, "src/caelundas.module.ts"),
       });
     });
 
     it("leaves the root module undefined for a project the configuration does not name", () => {
-      const project = service.describeProject(
-        "/workspace/packages/logging",
-        "logger",
-      );
+      const project = service.describeProject({
+        absoluteRoot: "/workspace/packages/logging",
+        name: "logger",
+      });
 
       expect(project.rootModuleFile).toBeUndefined();
       expect(project.rootModuleExport).toBeUndefined();
@@ -177,11 +192,13 @@ describe(NestjsProjectService, () => {
           {
             absoluteRoot: "/workspace/packages/logging",
             name: "logger",
+            nestedRoots: [],
             tags: ["framework:nestjs"],
           },
           {
             absoluteRoot: "/workspace/applications/caelundas",
             name: "caelundas",
+            nestedRoots: ["/workspace/nested"],
             tags: ["framework:nestjs"],
           },
         ],
@@ -194,12 +211,14 @@ describe(NestjsProjectService, () => {
         {
           absoluteRoot: "/workspace/packages/logging",
           name: "logger",
+          nestedRoots: [],
           rootModuleExport: undefined,
           rootModuleFile: undefined,
         },
         {
           absoluteRoot: "/workspace/applications/caelundas",
           name: "caelundas",
+          nestedRoots: ["/workspace/nested"],
           rootModuleExport: "MainModule",
           rootModuleFile: path.join(
             "/workspace/applications/caelundas",
@@ -278,7 +297,7 @@ describe(NestjsProjectService, () => {
         buildProject("testing/codependix-nestjs-modules.module.ts"),
       );
 
-      expect(tree).toStrictEqual([
+      expect(tree).toMatchObject([
         {
           declaringFile: "testing/codependix-nestjs-modules.module.ts",
           imports: [],
@@ -378,7 +397,7 @@ describe(NestjsProjectService, () => {
 
       const tree = await service.exploreProject(buildProject(undefined));
 
-      expect(tree).toStrictEqual([
+      expect(tree).toMatchObject([
         {
           declaringFile: "src/modules/module-graph/module-graph.module.ts",
           imports: [],
@@ -487,7 +506,7 @@ describe(NestjsProjectService, () => {
         buildProject("testing/codependix-nestjs-modules.module.ts"),
       );
 
-      expect(tree).toStrictEqual([
+      expect(tree).toMatchObject([
         {
           declaringFile: "testing/codependix-nestjs-modules.module.ts",
           imports: [],

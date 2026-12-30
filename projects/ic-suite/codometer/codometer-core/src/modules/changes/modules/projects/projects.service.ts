@@ -2,6 +2,8 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
+import { ProjectMovesService } from "@codebase/processes";
+
 import { ROOT_PROJECT_NAME } from "./projects.constants";
 
 import type {
@@ -11,7 +13,7 @@ import type {
   Project,
   ProjectPair,
 } from "./projects.types";
-import type { Snapshot } from "@codebase/processes";
+import type { Branch, Moves, Snapshot } from "@codebase/processes";
 
 /**
  * Finds the projects of a tree, and which one holds a file.
@@ -20,7 +22,7 @@ import type { Snapshot } from "@codebase/processes";
 export class ProjectsService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly projectMoves: ProjectMovesService) {}
 
   // 🔐 Private Fields
 
@@ -28,16 +30,27 @@ export class ProjectsService {
 
   // 🔏 Private Methods
 
+  /** Each project's folder before the branch, to its folder now. */
+  private listMoves(branch: Branch, marker: string): Moves {
+    return this.projectMoves.pairProjects({
+      branch,
+      projectOf: (file) =>
+        path.matchesGlob(file, marker) ? path.posix.dirname(file) : undefined,
+      workingDirectory: branch.root,
+    });
+  }
+
   // 🌎 Public Methods
 
   /**
    * Says which changed files the project at `root` holds, by their paths now or before its move.
    */
   buildHoldsFile({
-    branch: { after, before, files },
+    branch,
     marker,
     root,
   }: HoldsFileArguments): (file: FilePaths) => boolean {
+    const { after, before } = branch;
     const own = { name: root, root };
     const listed = {
       after: this.list(after, marker),
@@ -55,7 +68,7 @@ export class ProjectsService {
           ? listed.before
           : [...listed.before, own],
     };
-    const rootBefore = this.pair({ files, marker, sides }).find(
+    const rootBefore = this.pair({ branch, marker, sides }).find(
       (each) => each.after.root === root,
     )?.before;
 
@@ -65,6 +78,17 @@ export class ProjectsService {
       (file.before !== undefined &&
         rootBefore !== undefined &&
         this.locate(sides.before, file.before)?.root === rootBefore);
+  }
+
+  /** Where the project a folder names is now: a folder no project is in may name one that left it. */
+  findFolderNow({ branch, marker, root }: HoldsFileArguments): string {
+    const isProject = this.list(branch.after, marker).some(
+      (project) => project.root === root,
+    );
+
+    return isProject
+      ? root
+      : (this.listMoves(branch, marker).get(root) ?? root);
   }
 
   /** A project for each folder holding a file the marker matches. */
@@ -90,32 +114,18 @@ export class ProjectsService {
     return above.toSorted((left, right) => depth(right) - depth(left))[0];
   }
 
-  /** Pairs each project of the after side with its folder before: where its marker was renamed from, else the same one. */
-  pair({ files, marker, sides }: PairArguments): ProjectPair[] {
-    const renamedFrom = new Map<string, string>();
+  /** Pairs each project of the after side with its folder before, if it had one. */
+  pair({ branch, marker, sides }: PairArguments): ProjectPair[] {
+    const moves = this.listMoves(branch, marker);
+    const held = new Set(sides.before.map(({ root }) => root));
 
-    for (const { after, before } of files) {
-      if (
-        after !== undefined &&
-        before !== undefined &&
-        path.matchesGlob(after, marker) &&
-        path.matchesGlob(before, marker) &&
-        path.posix.dirname(after) !== path.posix.dirname(before)
-      ) {
-        renamedFrom.set(path.posix.dirname(after), path.posix.dirname(before));
-      }
-    }
+    return sides.after.map((project) => {
+      const before = this.projectMoves.findFolderBefore(project.root, moves);
 
-    const sources = new Set(renamedFrom.values());
-    const stayed = new Set(
-      sides.before.map(({ root }) => root).filter((root) => !sources.has(root)),
-    );
-
-    return sides.after.map((project) => ({
-      after: project,
-      before:
-        renamedFrom.get(project.root) ??
-        (stayed.has(project.root) ? project.root : undefined),
-    }));
+      return {
+        after: project,
+        before: before !== undefined && held.has(before) ? before : undefined,
+      };
+    });
   }
 }

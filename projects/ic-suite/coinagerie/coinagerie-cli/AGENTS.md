@@ -4,5 +4,5 @@ Command-line tool that lists the vocabulary of a codebase and keeps a glossary o
 
 ## Commands
 
-- `batch` — Check or write the glossaries of every named project directory, printing a JSON verdict for each. (`src/modules/batch/batch.command.ts`)
-- `collect` — List the words the code uses, and check or write a glossary of them. (`src/modules/collect/collect.command.ts`)
+- `compare` — Report how the vocabulary of every project, or of each directory named, changed since a base ref. (`src/modules/compare/compare.command.ts`)
+- `measure` — Check or write the glossaries of the working directory, or of each directory named. (`src/modules/measure/measure.command.ts`)

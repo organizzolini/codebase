@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  PROCESSES,
   reportedRepository,
   topConfiguration,
   TWO_PROJECTS,
@@ -18,8 +19,14 @@ const MODULES = {
 /** A declaration that moves. */
 const MOVED = "export class Moved {\n  value = 'as it was';\n}\n";
 
-/** Each test runs git processes, slow on a busy machine. */
-const PROCESSES = { timeout: 30_000 };
+/** A manifest that reads as every other project's but for its name. */
+function boilerplate(name: string): string {
+  return `${JSON.stringify(
+    { name, projectType: "library", sourceRoot: "source", tags: ["shared"] },
+    undefined,
+    2,
+  )}\n`;
+}
 
 describe("the change report of one project", PROCESSES, () => {
   it("reports and measures only that project", async () => {
@@ -88,6 +95,54 @@ describe("the change report of one project", PROCESSES, () => {
     expect(
       report.items.map(({ change, path: file }) => [change, file]),
     ).toContainEqual(["deleted", "alpha/src/gone.module.ts"]);
+  });
+
+  it("reports a moved project the same by its old folder as by its new one", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository({
+      ...TWO_PROJECTS,
+      "alpha/src/gone.module.ts": "export const gone = 1;\n",
+    });
+    repository.move("alpha", "delta");
+    repository.remove("delta/src/gone.module.ts");
+    repository.write({ "delta/src/a.module.ts": "export const a = 1;\n" });
+    const byNew = await repository.report({ project: "delta" });
+    const byOld = await repository.report({ project: "alpha" });
+
+    expect(byNew.metrics.map(({ project }) => project)).toStrictEqual([
+      "delta",
+    ]);
+    expect(byOld).toStrictEqual(byNew);
+  });
+
+  it("measures nothing before for a new project with a deleted one's boilerplate", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository({
+      ...TWO_PROJECTS,
+      "alpha/project.json": boilerplate("alpha"),
+      "alpha/src/gone.module.ts": "export const gone = 'was here';\n",
+    });
+    repository.move("alpha/project.json", "delta/project.json");
+    repository.move(
+      "alpha/codometer.config.json",
+      "delta/codometer.config.json",
+    );
+    repository.remove("alpha");
+    repository.write({
+      "delta/project.json": boilerplate("delta"),
+      "delta/src/fresh.module.ts": "export class Fresh {\n  other = 5;\n}\n",
+      "delta/src/more.module.ts": "export const more = [1, 2, 3];\n",
+    });
+    const report = await repository.report({ project: "delta" });
+
+    expect(
+      report.metrics.map(({ before, project }) => [project, before]),
+    ).toStrictEqual([["delta", undefined]]);
+    expect(report.items.map(({ path: file }) => file)).not.toContain(
+      "alpha/src/gone.module.ts",
+    );
   });
 
   it("names only that project's failures, and weighs only its bundle", async () => {

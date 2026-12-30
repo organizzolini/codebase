@@ -1,14 +1,22 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { ConfigurationService } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 import { logger } from "@nx/devkit";
 
+import { WorkspaceProjectService } from "@codebase/processes";
+
+import { TargetsService } from "./modules/targets/targets.service";
 import { ToolInputsService } from "./modules/tool-inputs/tool-inputs.service";
 import { TsconfigInputsService } from "./modules/tsconfig-inputs/tsconfig-inputs.service";
 import {
   CODEPENDIX_NX_PLUGIN_NAME,
-  DEFAULT_GATE_TARGET_NAME,
+  DEFAULT_COMPARE_TARGET_NAME,
+  DEFAULT_MEASURE_TARGET_NAME,
+  EXECUTOR_OPTION_SURFACE,
+  NX_CONFIGURATION_FILENAME,
+  OptionRenamedError,
   PLUGIN_OPTION_SURFACE,
   PROJECT_CONFIGURATION_FILENAME,
   PROJECT_PATH_OPTION_SURFACE,
@@ -18,16 +26,16 @@ import {
 
 import type {
   CodependixPluginOptions,
+  InferenceLogger,
   InferredInput,
   InferredTargets,
   InferTargetsArguments,
   ResolvePluginOptionsArguments,
-  ToolInputsLogger,
 } from "./plugin.types";
 
 /**
- * Reads this plugin's registration and infers the gate from it. Every option is checked
- * before use, and an unusable gate target name falls back to its default.
+ * Reads this plugin's registration and infers its targets from it. Every option is checked
+ * before use, and an unusable target name falls back to its default.
  */
 @Injectable()
 export class PluginService {
@@ -35,8 +43,10 @@ export class PluginService {
 
   constructor(
     private readonly configurationService: ConfigurationService,
+    private readonly targetsService: TargetsService,
     private readonly toolInputsService: ToolInputsService,
     private readonly tsconfigInputsService: TsconfigInputsService,
+    private readonly workspaceProjectService: WorkspaceProjectService,
   ) {}
 
   // 🔐 Private Fields
@@ -48,6 +58,23 @@ export class PluginService {
   /** Narrows an untrusted value to an array without widening it to `any`. */
   private isUnknownArray(value: unknown): value is unknown[] {
     return Array.isArray(value);
+  }
+
+  /**
+   * Reads the workspace's `nx.json`, or nothing when it cannot be read. The caller falls back
+   * to the conventional paths.
+   */
+  private readNxConfiguration(workspaceRoot: string): unknown {
+    try {
+      return JSON.parse(
+        readFileSync(
+          path.join(workspaceRoot, NX_CONFIGURATION_FILENAME),
+          "utf8",
+        ),
+      ) as unknown;
+    } catch {
+      return undefined;
+    }
   }
 
   /** Reads a non-empty string field from an untrusted record. */
@@ -62,7 +89,7 @@ export class PluginService {
 
   /** Uses caller-supplied cache inputs, or resolves them from the workspace. */
   private resolveCacheInputs(args: {
-    logger?: ToolInputsLogger | undefined;
+    logger?: InferenceLogger | undefined;
     toolInputs?: readonly InferredInput[] | undefined;
     workspaceRoot: string;
   }): InferredInput[] {
@@ -82,20 +109,36 @@ export class PluginService {
   }
 
   /**
-   * The project roots among the files Nx matched: each `project.json`'s
-   * directory, the workspace root excepted.
+   * The `project.json` projects Nx matched, the root excepted, and the one standing for the
+   * workspace, however it is declared.
    */
   private selectProjectRoots(
     projectConfigurationFiles: readonly string[],
+    workspaceProject: string | undefined,
   ): string[] {
-    return projectConfigurationFiles
-      .filter(
-        (projectConfigurationFile) =>
-          path.basename(projectConfigurationFile) ===
-          PROJECT_CONFIGURATION_FILENAME,
-      )
-      .map((projectConfigurationFile) => path.dirname(projectConfigurationFile))
-      .filter((projectRoot) => projectRoot !== WORKSPACE_PROJECT_ROOT);
+    const roots = new Set(
+      projectConfigurationFiles.map((file) => path.dirname(file)),
+    );
+
+    return [...roots].filter(
+      (root) =>
+        root === workspaceProject ||
+        (root !== WORKSPACE_PROJECT_ROOT &&
+          projectConfigurationFiles.includes(
+            path.posix.join(root, PROJECT_CONFIGURATION_FILENAME),
+          )),
+    );
+  }
+
+  /** The registration's options, refusing the renamed one. */
+  private toCurrentRecord(options: unknown): Record<string, unknown> {
+    const record = this.toRecord(options);
+
+    if (record["gateTargetName"] !== undefined) {
+      throw new OptionRenamedError();
+    }
+
+    return record;
   }
 
   /** Copies an untrusted value into a record, or an empty one. */
@@ -105,35 +148,39 @@ export class PluginService {
 
   // 🌎 Public Methods
 
-  /**
-   * Builds the gate for every project Nx matched, keyed by project root. No `configurations` are
-   * declared, so aggregator runs fall through.
-   */
-  public inferTargets(
+  /** Builds the targets of every `project.json` project and of the workspace's, keyed by root. */
+  public async inferTargets(
     args: InferTargetsArguments,
-  ): Map<string, InferredTargets> {
+  ): Promise<Map<string, InferredTargets>> {
     const pluginOptions = this.resolvePluginOptions({
       options: args.options,
     });
     const cacheInputs = this.resolveCacheInputs(args);
-    const targets: InferredTargets = {
-      [pluginOptions.gateTargetName]: {
-        cache: true,
-        executor: `${CODEPENDIX_NX_PLUGIN_NAME}:gate`,
-        inputs: [
-          "default",
-          "^default",
-          `{workspaceRoot}/${pluginOptions.configurationPath}`,
-          `{projectRoot}/${pluginOptions.projectConfigurationPath}`,
-          `{projectRoot}/${pluginOptions.projectTsconfigPath}`,
-          ...cacheInputs,
-        ],
-        options: {},
-      },
-    };
+    const workspaceProject = this.workspaceProjectService.find({
+      configurationPath: pluginOptions.configurationPath,
+      workspaceRoot: args.workspaceRoot,
+    });
+    const projectRoots = this.selectProjectRoots(
+      args.projectConfigurationFiles,
+      workspaceProject,
+    );
+
     return new Map(
-      this.selectProjectRoots(args.projectConfigurationFiles).map(
-        (projectRoot) => [projectRoot, targets],
+      await Promise.all(
+        projectRoots.map(
+          async (projectRoot) =>
+            [
+              projectRoot,
+              await this.targetsService.buildTargets({
+                cacheInputs,
+                isWorkspace: projectRoot === workspaceProject,
+                logger: args.logger ?? logger,
+                pluginOptions,
+                projectRoot,
+                workspaceRoot: args.workspaceRoot,
+              }),
+            ] as const,
+        ),
       ),
     );
   }
@@ -157,13 +204,36 @@ export class PluginService {
   }
 
   /**
+   * Resolves the configuration path one run uses: the `configuration` option, else the path
+   * read back from `nx.json`.
+   */
+  public resolveConfigurationPath(args: {
+    configuration?: string | undefined;
+    workspaceRoot: string;
+  }): string {
+    if (args.configuration !== undefined) {
+      return this.configurationService.requireConfigurationPath(
+        args.configuration,
+        EXECUTOR_OPTION_SURFACE,
+      );
+    }
+
+    return this.resolvePluginOptions({
+      options: this.readRegisteredOptions(
+        this.readNxConfiguration(args.workspaceRoot),
+      ),
+    }).configurationPath;
+  }
+
+  /**
    * Resolves plugin options from an untrusted value. Every path option is
    * required and never searched for.
    */
   public resolvePluginOptions(
     args: ResolvePluginOptionsArguments,
   ): CodependixPluginOptions {
-    const record = this.toRecord(args.options);
+    const record = this.toCurrentRecord(args.options);
+
     const configurationPath =
       this.configurationService.requireConfigurationPath(
         this.readString({ key: "configurationPath", record }),
@@ -171,10 +241,13 @@ export class PluginService {
       );
 
     return {
-      configurationPath,
-      gateTargetName:
-        this.readString({ key: "gateTargetName", record }) ??
-        DEFAULT_GATE_TARGET_NAME,
+      compareTargetName:
+        this.readString({ key: "compareTargetName", record }) ??
+        DEFAULT_COMPARE_TARGET_NAME,
+      configurationPath: path.posix.normalize(configurationPath),
+      measureTargetName:
+        this.readString({ key: "measureTargetName", record }) ??
+        DEFAULT_MEASURE_TARGET_NAME,
       projectConfigurationPath:
         this.configurationService.requireProjectConfigurationPath(
           this.readString({ key: "projectConfigurationPath", record }),

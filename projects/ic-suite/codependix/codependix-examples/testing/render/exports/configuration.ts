@@ -270,7 +270,7 @@ async function buildPathRefusalSections(): Promise<ExampleSection[]> {
         describeError(new ConfigurationPathRequiredError("`--config` flag")),
       ),
       heading: "A run naming no configuration path",
-      note: "Reproduced by running `codependix map` or `codependix path` without `--config`: the flag is required, and nothing falls back to a default filename or searches for one. The same refusal names the `configuration` executor option of the Nx gate, or the `configurationPath` option of the `@codependix/nx` registration, when one of those is the setting left out.",
+      note: "Reproduced by running `codependix measure` or `codependix path` without `--config`: the flag is required, and nothing falls back to a default filename or searches for one. The same refusal names the `configuration` executor option of the Nx gate, or the `configurationPath` option of the `@codependix/nx` registration, when one of those is the setting left out.",
     },
     {
       body: fence(await describeLoadRefusal(MISSING_CONFIGURATION_FILE)),
@@ -360,7 +360,7 @@ async function buildResolutionSections(): Promise<ExampleSection[]> {
         configurationService.resolveForWorkspace(configuration, "nxProjects"),
       ),
       heading: "The Workspace Graph ignores both glob lists",
-      note: "It is exported once for the repository rather than once per project, so it carries no per-project override and `include`/`exclude` never apply to it. `--projects` and `--tags` are the exception: they narrow which projects are **nodes** in it, while its destination is still read from `workspace.nxProjects`.",
+      note: "It is exported once for the repository rather than once per project, so it carries no per-project override and `include`/`exclude` never apply to it. A `--projects` or `--tags` run narrows which projects are **nodes** in the printed graph, and neither writes nor checks its destination.",
     },
   ];
 }

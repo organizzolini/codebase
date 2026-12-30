@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { ProjectFilesModule } from "../../../project-files/project-files.module";
 import { PythonProjectModule } from "../python-project/python-project.module";
 
 import { PythonImportParserModule } from "./modules/python-import-parser/python-import-parser.module";
@@ -11,7 +12,7 @@ import { PythonImportGraphService } from "./python-import-graph.service";
 @Module({
   controllers: [],
   exports: [PythonImportGraphService],
-  imports: [PythonImportParserModule, PythonProjectModule],
+  imports: [ProjectFilesModule, PythonImportParserModule, PythonProjectModule],
   providers: [PythonImportGraphService],
 })
 export class PythonImportGraphModule {}

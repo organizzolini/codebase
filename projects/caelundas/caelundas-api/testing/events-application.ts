@@ -119,29 +119,13 @@ export async function attributeCalendarEvent(
   }
 }
 
-/**
- * Copies the transactional rows into the analytical tables. A pooled backend
- * that ingested before can hold DuckLake's inlined data as it was and lose the
- * commit, which a second try reads afresh; pg_cron's backends are always new.
- */
+/** Copies the transactional rows into the analytical tables. */
 export async function ingestAnalyticalData(
   database: DatabaseTestingModule,
 ): Promise<void> {
-  const ingest = async (): Promise<void> => {
-    await database.dataSource.query(
-      `call caelundas_analytical.ingest_analytical_data('caelundas', array['calendar_events', 'calendar_event_attributes', 'attributes', 'attribute_edges', 'attribute_trees'])`,
-    );
-  };
-
-  try {
-    await ingest();
-  } catch (error) {
-    if (!String(error).includes("Transaction conflict")) {
-      throw error;
-    }
-
-    await ingest();
-  }
+  await database.dataSource.query(
+    `call caelundas_analytical.ingest_analytical_data('caelundas', array['calendar_events', 'calendar_event_attributes', 'attributes', 'attribute_edges', 'attribute_trees'])`,
+  );
 }
 
 /**

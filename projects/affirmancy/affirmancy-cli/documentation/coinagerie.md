@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **affirmation**: One generated sentence that passed validation, which `generate` stores under its thread and names in its per-subject log line.
 - **db**: Short for database, in the package name `@codebase/affirmancy-db` whose seeding services `SEED_STEPS` runs; the code here never abbreviates it.

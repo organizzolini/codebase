@@ -40,8 +40,8 @@ describe("main end-to-end suite", () => {
   });
 
   describe("the streams the command writes to", () => {
-    /** Runs `map --write` over a fresh fixture, as a command line would. */
-    async function runMap(): Promise<{
+    /** Runs `measure --write` over a fresh fixture, as a command line would. */
+    async function runMeasure(): Promise<{
       standardError: string;
       standardOutput: string;
     }> {
@@ -62,7 +62,7 @@ describe("main end-to-end suite", () => {
       });
       const result = await runSourceCommand({
         args: [
-          "map",
+          "measure",
           "--config",
           path.join(workingDirectory, "codependix.config.json"),
           "--format",
@@ -79,7 +79,7 @@ describe("main end-to-end suite", () => {
     it("puts nothing but valid combined JSON on standard output", async () => {
       expect.hasAssertions();
 
-      const { standardOutput } = await runMap();
+      const { standardOutput } = await runMeasure();
 
       expect(() => {
         JSON.parse(standardOutput);
@@ -89,7 +89,7 @@ describe("main end-to-end suite", () => {
     it("puts diagnostic log messages on standard error", async () => {
       expect.hasAssertions();
 
-      const { standardError } = await runMap();
+      const { standardError } = await runMeasure();
 
       expect(standardError).toContain("ReportingService");
     }, 150_000);
@@ -129,7 +129,7 @@ describe("main end-to-end suite", () => {
       });
       const result = await runSourceCommand({
         args: [
-          "map",
+          "measure",
           "--config",
           path.join(workingDirectory, "codependix.config.json"),
           "--check",
@@ -185,6 +185,69 @@ describe("main end-to-end suite", () => {
     }, 150_000);
   });
 
+  describe("a command line it refuses", () => {
+    /** Runs a command line in a directory holding nothing to measure. */
+    async function runRefused(args: string[]): Promise<{
+      exitCode: number;
+      stderr: string;
+      stdout: string;
+    }> {
+      return runSourceCommand({
+        args,
+        directory: createFixture("codependix-cli-refusal-test", {}),
+        entry: COMMAND_PATH,
+      });
+    }
+
+    it.each([
+      ["no command", [], "error: no command named"],
+      ["map", ["map"], "error: unknown command 'map'"],
+    ])(
+      "prints the help and fails on %s",
+      async (_name, args, reason) => {
+        expect.hasAssertions();
+
+        const { exitCode, stderr, stdout } = await runRefused(args);
+
+        expect(exitCode).not.toBe(0);
+        expect(stdout).toBe("");
+        expect(stderr).toContain(reason);
+        expect(stderr).toContain("compare [options]");
+        expect(stderr).toContain("measure [options]");
+      },
+      150_000,
+    );
+
+    it.each([
+      ["measure", ["--check"], "--check needs a value"],
+      ["measure", ["reports"], "measure takes no arguments"],
+      ["compare", ["HEAD~1"], "Name the ref with --base"],
+      ["compare", ["--base"], "--base <ref>' argument missing"],
+      ["compare", ["--projects"], "--projects <projects>' argument missing"],
+      ["compare", ["--tags"], "--tags <tags>' argument missing"],
+      ["compare", ["--head"], "--head <ref>' argument missing"],
+      ["compare", ["--maximum-characters"], "argument missing"],
+    ])(
+      "refuses %s %o with a reason and no stack trace",
+      async (name, rest, reason) => {
+        expect.hasAssertions();
+
+        const { exitCode, stderr, stdout } = await runRefused([
+          name,
+          "--config",
+          "codependix.config.json",
+          ...rest,
+        ]);
+
+        expect(exitCode).not.toBe(0);
+        expect(stdout).toBe("");
+        expect(stderr).toContain(reason);
+        expect(stderr).not.toContain("    at ");
+      },
+      150_000,
+    );
+  });
+
   describe("a command line naming no configuration", () => {
     /** Runs a command with no `--config`, in a directory holding a default-named file. */
     async function runWithoutConfig(command: string[]): Promise<{
@@ -210,7 +273,8 @@ describe("main end-to-end suite", () => {
     }
 
     it.each([
-      ["map", ["map", "--check", "boundaries"]],
+      ["measure", ["measure"]],
+      ["compare", ["compare"]],
       ["path", ["path", "a", "b"]],
     ])(
       "refuses %s, naming the --config flag",

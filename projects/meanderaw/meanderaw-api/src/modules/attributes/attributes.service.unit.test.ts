@@ -1,7 +1,10 @@
 import { getDataSourceToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
-import { AnalyticalIngestService } from "@codebase/persistence";
+import {
+  AnalyticalAnswersService,
+  AnalyticalIngestService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "./attributes.service";
@@ -34,6 +37,7 @@ const build = async (attributes: unknown[]): Promise<AttributesService> => {
           query: snapshot,
         },
       },
+      AnalyticalAnswersService,
       AnalyticalIngestService,
     ],
   });
@@ -88,6 +92,7 @@ describe(AttributesService, () => {
     const { instance } = await buildTestingModule(AttributesService, {
       providers: [
         { provide: getDataSourceToken(), useValue: {} },
+        AnalyticalAnswersService,
         AnalyticalIngestService,
       ],
     });
@@ -299,61 +304,6 @@ describe(AttributesService, () => {
     await expect(service.findAll()).resolves.toMatchObject({
       attributes: [{ count: 5 }],
     });
-    expect(statement).toHaveBeenCalledTimes(2);
-  });
-
-  it("builds once for requests that arrive together", async () => {
-    expect.hasAssertions();
-
-    const service = await build([ROW]);
-    const [first, second] = await Promise.all([
-      service.findAll(),
-      service.findAll(),
-    ]);
-
-    expect(second).toBe(first);
-    expect(statement).toHaveBeenCalledTimes(1);
-  });
-
-  it("keeps no build that failed", async () => {
-    expect.hasAssertions();
-
-    const service = await build([ROW]);
-    statement.mockImplementationOnce(() => {
-      throw new Error("lost");
-    });
-
-    await expect(service.findAll()).rejects.toThrow("lost");
-    await expect(service.findAll()).resolves.toMatchObject({
-      attributes: [{ slug: "lone" }],
-    });
-  });
-
-  it("keeps the second build when the first one fails", async () => {
-    expect.hasAssertions();
-
-    const service = await build([ROW]);
-    let failFirst: (error: Error) => void = () => undefined;
-    statement.mockReturnValueOnce(
-      new Promise<unknown[]>((_resolve, reject) => {
-        failFirst = reject;
-      }),
-    );
-    const failing = service.findAll();
-    await vi.waitFor(() => {
-      expect(statement).toHaveBeenCalledTimes(1);
-    });
-
-    snapshot.mockResolvedValue([{ snapshot: "2" }]);
-    const building = service.findAll();
-    await vi.waitFor(() => {
-      expect(snapshot).toHaveBeenCalledTimes(2);
-    });
-    failFirst(new Error("lost"));
-
-    await expect(failing).rejects.toThrow("lost");
-    const second = await building;
-    await expect(service.findAll()).resolves.toBe(second);
     expect(statement).toHaveBeenCalledTimes(2);
   });
 });

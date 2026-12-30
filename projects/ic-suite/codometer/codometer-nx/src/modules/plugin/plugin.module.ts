@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { WorkspaceProjectModule } from "@codebase/processes";
+
 import { OptionsModule } from "../options/options.module";
 
 import { PluginService } from "./plugin.service";
@@ -8,7 +10,7 @@ import { PluginService } from "./plugin.service";
 @Module({
   controllers: [],
   exports: [PluginService],
-  imports: [OptionsModule],
+  imports: [OptionsModule, WorkspaceProjectModule],
   providers: [PluginService],
 })
 export class PluginModule {}

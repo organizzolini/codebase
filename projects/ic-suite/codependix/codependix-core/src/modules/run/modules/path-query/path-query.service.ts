@@ -1,19 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
-import { ModuleGraphService } from "../../../module-graph/module-graph.service";
-import { NestjsProjectService } from "../../../nestjs-project/nestjs-project.service";
-import { PythonService } from "../../../python/python.service";
-import { TypescriptService } from "../../../typescript/typescript.service";
-import { WorkspaceGraphService } from "../../../workspace-graph/workspace-graph.service";
-import { FileImportsWorkspaceGraphService } from "../file-imports-workspace-graph/file-imports-workspace-graph.service";
-import { NestjsModulesWorkspaceGraphService } from "../nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
+import { MeasurementService } from "../measurement/measurement.service";
 
-import type { GraphRunContext } from "../run-context/run-context.types";
 import type { PathQueryArguments } from "./path-query.types";
-import type {
-  CombinedPathResults,
-  NestjsModuleGraph,
-} from "@codependix/interface";
+import type { CombinedPathResults } from "@codependix/interface";
 
 /**
  * Searches for connecting paths between two nodes in codependix graphs.
@@ -22,15 +12,7 @@ import type {
 export class PathQueryService {
   // 🏗 Dependency Injection
 
-  constructor(
-    private readonly fileImportsWorkspaceGraphService: FileImportsWorkspaceGraphService,
-    private readonly moduleGraphService: ModuleGraphService,
-    private readonly nestjsModulesWorkspaceGraphService: NestjsModulesWorkspaceGraphService,
-    private readonly nestjsProjectService: NestjsProjectService,
-    private readonly pythonService: PythonService,
-    private readonly typescriptService: TypescriptService,
-    private readonly workspaceGraphService: WorkspaceGraphService,
-  ) {}
+  constructor(private readonly measurementService: MeasurementService) {}
 
   // 🔐 Private Fields
 
@@ -38,85 +20,17 @@ export class PathQueryService {
 
   // 🔏 Private Methods
 
-  /** Builds an adjacency map from directed edges with sorted targets. */
-  private buildAdjacency(
-    edges: readonly { source: string; target: string }[],
-  ): Map<string, string[]> {
-    const adjacency = new Map<string, string[]>();
-
-    for (const edge of edges) {
-      const targets = adjacency.get(edge.source) ?? [];
-      targets.push(edge.target);
-      adjacency.set(edge.source, targets);
-    }
-
-    for (const [source, targets] of adjacency) {
-      adjacency.set(source, targets.toSorted());
-    }
-
-    return adjacency;
-  }
-
-  /**
-   * Explores and builds every discovered NestJS project's module graph.
-   */
-  private async buildNestjsModuleGraphs(
-    selectedProjects: GraphRunContext["selectedProjects"],
-    rootModules: GraphRunContext["configuration"]["nestjsRootModules"],
-  ): Promise<NestjsModuleGraph[]> {
-    const nestjsProjects = this.nestjsProjectService.discoverProjects(
-      selectedProjects,
-      rootModules,
-    );
-    const moduleGraphs: NestjsModuleGraph[] = [];
-
-    for (const project of nestjsProjects) {
-      const tree = await this.nestjsProjectService.exploreProject(project);
-
-      moduleGraphs.push(this.moduleGraphService.buildGraph(tree, project.name));
-    }
-
-    return moduleGraphs;
-  }
-
-  /** Checks whether a node is present in the graph's node list or edges. */
-  private isKnownNode(
-    node: string,
-    nodes: readonly string[] | undefined,
-    edges: readonly { source: string; target: string }[],
-  ): boolean {
-    if (nodes?.includes(node) === true) {
-      return true;
-    }
-
-    return edges.some((edge) => edge.source === node || edge.target === node);
-  }
-
   /** Queries the file-imports workspace graph for a path between two files. */
   private queryFileImports(args: PathQueryArguments): null | string[] {
-    const pythonGraphs = this.pythonService
-      .discoverProjects(args.context.selectedProjects)
-      .map((project) => this.pythonService.buildGraph(project));
-    const typescriptGraphs = this.typescriptService
-      .discoverProjects(
-        args.context.selectedProjects,
-        args.context.configuration.projectTsconfigPath,
-      )
-      .map((project) =>
-        this.typescriptService.buildGraph(
-          this.typescriptService.buildProgram(project),
-        ),
-      );
-    const graph = this.fileImportsWorkspaceGraphService.buildWorkspaceGraph({
-      pythonGraphs,
-      typescriptGraphs,
-    });
+    const graph = this.measurementService.measureFileImports(
+      args.context,
+      args.context.selectedProjects,
+    );
 
     return this.findShortestPath({
+      ...args,
       edges: graph.edges,
-      from: args.from,
       nodes: graph.fileNames,
-      to: args.to,
     });
   }
 
@@ -124,33 +38,29 @@ export class PathQueryService {
   private async queryNestjsModules(
     args: PathQueryArguments,
   ): Promise<null | string[]> {
-    const moduleGraphs = await this.buildNestjsModuleGraphs(
+    const graph = await this.measurementService.measureNestjsModules(
+      args.context,
       args.context.selectedProjects,
-      args.context.configuration.nestjsRootModules,
     );
-    const graph =
-      this.nestjsModulesWorkspaceGraphService.buildWorkspaceGraph(moduleGraphs);
 
     return this.findShortestPath({
+      ...args,
       edges: graph.edges,
-      from: args.from,
       nodes: graph.moduleNames,
-      to: args.to,
     });
   }
 
   /** Queries the Nx project graph for a path between two projects. */
   private queryNxProjects(args: PathQueryArguments): null | string[] {
-    const workspaceGraph = this.workspaceGraphService.buildWorkspaceGraph(
-      args.context.graph,
+    const workspaceGraph = this.measurementService.measureNxProjects(
+      args.context,
       args.context.selectedProjects,
     );
 
     return this.findShortestPath({
+      ...args,
       edges: workspaceGraph.edges,
-      from: args.from,
       nodes: workspaceGraph.projectNames,
-      to: args.to,
     });
   }
 
@@ -158,26 +68,25 @@ export class PathQueryService {
   private searchBfs(
     from: string,
     to: string,
-    adjacency: Map<string, string[]>,
+    edges: readonly { source: string; target: string }[],
   ): null | string[] {
-    const queue: [string, string[]][] = [[from, [from]]];
-    const visited = new Set<string>([from]);
-    let currentEntry = queue.shift();
+    const outgoing = new Map<string, string[]>();
 
-    while (currentEntry !== undefined) {
-      const [current, path] = currentEntry;
-      if (current === to) {
-        return path;
+    for (const { source, target } of edges) {
+      outgoing.set(source, [...(outgoing.get(source) ?? []), target]);
+    }
+
+    // Walked as it grows: a map keeps each node in the order it was reached.
+    const paths = new Map([[from, [from]]]);
+
+    for (const [current, path] of paths) {
+      if (current === to) return path;
+
+      const targets = outgoing.get(current) ?? [];
+
+      for (const neighbor of targets.toSorted()) {
+        if (!paths.has(neighbor)) paths.set(neighbor, [...path, neighbor]);
       }
-
-      for (const neighbor of adjacency.get(current) ?? []) {
-        if (!visited.has(neighbor)) {
-          visited.add(neighbor);
-          queue.push([neighbor, [...path, neighbor]]);
-        }
-      }
-
-      currentEntry = queue.shift();
     }
 
     return null;
@@ -192,20 +101,15 @@ export class PathQueryService {
     nodes?: readonly string[] | undefined;
     to: string;
   }): null | string[] {
-    const { edges, from, nodes, to } = args;
+    const { edges, from, nodes = [], to } = args;
+    const known = new Set([
+      ...nodes,
+      ...edges.flatMap(({ source, target }) => [source, target]),
+    ]);
 
-    if (
-      !this.isKnownNode(from, nodes, edges) ||
-      !this.isKnownNode(to, nodes, edges)
-    ) {
-      return null;
-    }
+    if (!known.has(from) || !known.has(to)) return null;
 
-    if (from === to) {
-      return [from];
-    }
-
-    return this.searchBfs(from, to, this.buildAdjacency(edges));
+    return this.searchBfs(from, to, edges);
   }
 
   // 🌎 Public Methods
