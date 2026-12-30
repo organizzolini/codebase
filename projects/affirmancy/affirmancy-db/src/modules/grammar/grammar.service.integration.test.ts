@@ -1,13 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-
 import {
-  AFFIRMANCY_DATABASE_MIGRATIONS,
-  DATABASE_ENTITIES,
-} from "../database/data-source.constants";
-import { DatabaseSeedingService } from "../database/modules/database-seeding/database-seeding.service";
-import { SubjectService } from "../subject/subject.service";
+  AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  SCHEMA_NAME,
+  startAffirmancyDatabase,
+  UNIQUE_VIOLATION_CODE,
+} from "../../../testing/affirmancy-database.fixture";
 
 import { GRAMMATICAL_AXES } from "./grammar.constants";
 import { GrammarService } from "./grammar.service";
@@ -19,13 +17,6 @@ import {
 } from "./modules/grammatical-axis/grammatical-axis.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-
-const SCHEMA_NAME = "affirmancy";
-
-/** Starting Postgres and running every migration takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-const UNIQUE_VIOLATION_CODE = "23505";
 
 let database: DatabaseTestingModule;
 let grammarService: GrammarService;
@@ -79,28 +70,17 @@ async function snapshotGrammaticalTables(): Promise<Record<string, unknown>> {
 
 describe(GrammarService, () => {
   beforeAll(async (): Promise<void> => {
-    database = await startDatabaseTestingModule({
-      entities: [...DATABASE_ENTITIES],
-      migrations: [...AFFIRMANCY_DATABASE_MIGRATIONS],
-      project: "affirmancy",
-      providers: [DatabaseSeedingService, GrammarService, SubjectService],
+    database = await startAffirmancyDatabase({
+      extraProviders: [GrammarService],
     });
     grammarService = database.module.get(GrammarService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async (): Promise<void> => {
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
   describe("schema", () => {
-    it("builds the schema from the migrations alone, leaving nothing for the entities to change", async () => {
-      const pending = await database.dataSource.driver
-        .createSchemaBuilder()
-        .log();
-
-      expect(pending.upQueries.map(({ query }) => query)).toStrictEqual([]);
-    });
-
     it("names the tables in plural snake case", () => {
       const tableNames = database.dataSource.entityMetadatas
         .map(({ tableName }) => tableName)

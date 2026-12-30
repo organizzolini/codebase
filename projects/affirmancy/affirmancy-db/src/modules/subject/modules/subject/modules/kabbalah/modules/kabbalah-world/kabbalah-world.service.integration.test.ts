@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   findSubjectNamed,
+  seedServices,
   startAffirmancyDatabase,
 } from "../../../../../../../../../testing/affirmancy-database.fixture";
 
@@ -10,9 +11,6 @@ import { KabbalahWorld } from "./kabbalah-world.entities";
 import { KabbalahWorldService } from "./kabbalah-world.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { EntityManager } from "typeorm";
-
-const TABLE_NAME = "kabbalah_worlds";
 
 /** The four worlds in rank order, with their emoji. */
 const WORLDS = [
@@ -26,11 +24,7 @@ let database: DatabaseTestingModule;
 
 /** Seeds the worlds, as the seed command does. */
 async function seedAll(): Promise<void> {
-  await database.dataSource.transaction(
-    async (entityManager: EntityManager) => {
-      await database.module.get(KabbalahWorldService).seed(entityManager);
-    },
-  );
+  await seedServices(database, [KabbalahWorldService]);
 }
 
 describe(KabbalahWorldService, () => {
@@ -44,14 +38,6 @@ describe(KabbalahWorldService, () => {
   afterAll(async (): Promise<void> => {
     await database.close();
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
-
-  it("names the table in plural snake case", () => {
-    const tableNames = database.dataSource.entityMetadatas
-      .map(({ tableName }) => tableName)
-      .filter((tableName) => tableName === TABLE_NAME);
-
-    expect(tableNames).toStrictEqual([TABLE_NAME]);
-  });
 
   it.each(WORLDS)(
     "seeds %s with the slug %s and the emoji %s",
