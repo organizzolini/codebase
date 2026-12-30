@@ -4,6 +4,7 @@ import {
   findCountFailure,
   findOrderFailure,
   isRequiredRule,
+  listChosenRules,
   listMissingRules,
   readDates,
   readRules,
@@ -56,6 +57,19 @@ describe("query rules utilities", () => {
       expect(listMissingRules([MARCH], ATTRIBUTES)).toStrictEqual([RULE]);
       expect(listMissingRules([MARCH, RULE], ATTRIBUTES)).toStrictEqual([]);
       expect(listMissingRules([], [])).toStrictEqual([]);
+    });
+  });
+
+  describe(listChosenRules, () => {
+    it("leaves out a required filter's rule still on its default", () => {
+      const edited = { ...RULE, values: ["body_moon"] };
+      const negated = { ...RULE, negated: true };
+
+      expect(listChosenRules([RULE, MARCH], ATTRIBUTES)).toStrictEqual([MARCH]);
+      expect(listChosenRules([edited, negated], ATTRIBUTES)).toStrictEqual([
+        edited,
+        negated,
+      ]);
     });
   });
 

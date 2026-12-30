@@ -193,7 +193,8 @@ and `findCountFailure` and `findOrderFailure` say what is wrong with a compariso
 **Required filters.** `isFilteringRequired` with `defaultFilter`; the page applies
 `withRequiredFilters`, from `useQuerySlices`, before anything reads by the query,
 so that all share one read key. A loader, where no hook runs, takes the missing
-defaults from `listMissingRules`. A picked view with a rule on a required attribute sets it, and one
+defaults from `listMissingRules`, and a menu that adds to the rules takes those the reader chose
+from `listChosenRules`. A picked view with a rule on a required attribute sets it, and one
 without leaves the reader's. The bar never removes the last rule meeting one:
 route a new way of changing rules through `useAttributePicks`' `keepRequired`.
 

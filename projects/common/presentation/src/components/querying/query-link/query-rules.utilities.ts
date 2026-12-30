@@ -60,6 +60,27 @@ export function isRequiredRule(
   return false;
 }
 
+/** The rules a reader chose: all but a required filter's still on its default. */
+export function listChosenRules(
+  rules: readonly QueryFilterRule[],
+  attributes: readonly RequiredFilter[],
+): QueryFilterRule[] {
+  const defaults = new Set<string>();
+  const chosen: QueryFilterRule[] = [];
+
+  for (const { defaultFilter, isFilteringRequired, slug } of attributes) {
+    if (isFilteringRequired && defaultFilter) {
+      defaults.add(toRuleKey({ field: slug, ...defaultFilter }));
+    }
+  }
+
+  for (const rule of rules) {
+    if (!defaults.has(toRuleKey(rule))) chosen.push(rule);
+  }
+
+  return chosen;
+}
+
 /** The default of each required filter these rules lack. */
 export function listMissingRules(
   rules: readonly QueryFilterRule[],
@@ -173,4 +194,15 @@ function toKnownRules(
   }
 
   return kept;
+}
+
+/** What a rule asks, as one key. */
+function toRuleKey({
+  either,
+  field,
+  negated,
+  operator,
+  values,
+}: QueryFilterRule): string {
+  return JSON.stringify([field, operator, values, negated === true, either]);
 }
