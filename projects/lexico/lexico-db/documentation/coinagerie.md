@@ -64,7 +64,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **similarity**: How near a form or embedding is to what was searched, as `pg_trgm` or cosine measures it.
 - **spot**: Second word of find-spot, the place an inscription was found, recorded on the texts table.
 - **stem**: An English word reduced by Postgres full-text search, so that _loved_ matches _love_.
-- **strpo**: Part of `strpos`, the function that tells whether a translation holds the search term.
+- **strpo**: Part of `strpos`, the function with which the benchmark's queries tell whether a translation holds the search term.
 - **subscriber**: TypeORM's listener for entity events; the cron database connection is given none.
 - **tee**: The `tee` program, which `benchmark.sh` uses to print and keep its output at once.
 - **translation**: Entity for one English sense of a lexeme, held in the translations table with its full-text search column.

@@ -23,9 +23,9 @@ export class Migration1798500000000 implements MigrationInterface {
     await queryRunner.query(
       `ALTER TABLE lexico_analytical.lexemes ADD COLUMN alphabetical text`,
     );
-    // The next ingest, within a minute, fills the copy's column.
+    // Filled here, so no list sorts by an empty key until the next ingest.
     await queryRunner.query(
-      `INSERT INTO lexico_analytical.ingest_changes DEFAULT VALUES`,
+      `UPDATE lexico_analytical.lexemes SET alphabetical = ltrim(replace(replace(translate(lower(lemma), 'āēīōūȳăĕĭŏŭäëïöüÿ', 'aeiouyaeiouaeiouy'), 'æ', 'ae'), 'œ', 'oe'), '-')`,
     );
     await queryRunner.query(
       `CREATE INDEX "translations_data_trigram_index" ON "translations" USING gin ((regexp_replace(pg_catalog.normalize(lower("data"), 'NFD'), '[̀-ͯ]', '', 'g')) gin_trgm_ops)`,

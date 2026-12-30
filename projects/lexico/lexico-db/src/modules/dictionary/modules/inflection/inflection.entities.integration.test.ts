@@ -233,6 +233,17 @@ describe("analytical tables", { timeout: 60_000 }, () => {
     ).resolves.toStrictEqual([{ n: 2 }]);
   });
 
+  it("fills the copies' sort key when it is added, before any ingest", async () => {
+    await owner.undoLastMigration();
+    await owner.runMigrations({ transaction: "each" });
+    await deactivateJob();
+
+    const [copied, source] = await compare("lexemes");
+
+    expect(copied).not.toHaveLength(0);
+    expect(copied).toStrictEqual(source);
+  });
+
   it("runs again after failing once its job is scheduled", async () => {
     await undoCopies();
     const runner = owner.createQueryRunner();

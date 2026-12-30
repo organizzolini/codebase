@@ -26,7 +26,7 @@ import { Translation } from "./translation.entities";
 })
 @Unique("lexemes_natural_key", ["lemma", "disambiguator"])
 export class Lexeme extends PostgresqlDeletableEntity {
-  /** The lemma as lists sort it: lower case, without macrons or a leading hyphen. */
+  /** The lemma as lists sort it: without case, macrons, ligatures or a leading hyphen. */
   // VIRTUAL, like `firstLetter` below.
   @Column({
     asExpression:

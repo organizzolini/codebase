@@ -23,7 +23,11 @@ comment on column lexemes.alphabetical is 'Lemma as lists sort it: lower case, w
 
 alter table lexico_analytical.lexemes add column alphabetical text;
 
-insert into lexico_analytical.ingest_changes default values;
+update lexico_analytical.lexemes set
+    alphabetical
+    = ltrim(
+        replace(replace(translate(lower(lemma), 'āēīōūȳăĕĭŏŭäëïöüÿ', 'aeiouyaeiouaeiouy'), 'æ', 'ae'), 'œ', 'oe'), '-'
+    );
 
 create index translations_data_trigram_index on translations using gin (
     (regexp_replace(pg_catalog.normalize(lower("data"), 'NFD'), '[̀-ͯ]', '', 'g')) gin_trgm_ops
