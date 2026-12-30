@@ -30,7 +30,7 @@ export const MAXIMUM_BATCH_BYTES = 90_000;
 export const MAXIMUM_BATCH_PATHS = 32;
 
 /** The most rows several paths' pages hold, as an API answers. */
-export const MAXIMUM_BATCH_ROWS = 3200;
+export const MAXIMUM_BATCH_ROWS = 25_000;
 
 /** The statuses a gateway answers while the API is down or restarting. */
 export const UNAVAILABLE_STATUSES: ReadonlySet<number> = new Set([

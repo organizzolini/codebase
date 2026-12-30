@@ -346,7 +346,7 @@ schema?, signal? })`, which throws an `ApiError` with `message`, `code` and
 A read whose `variables` hold `paths` with one opened path, `[]` for the top
 level, waits a few milliseconds for others. Those alike in document, path depth
 and every other variable go as one operation listing all their paths, up to 32
-paths, 90 KB or 3,200 rows (the paths times the page's size, as the APIs count it),
+paths, 90 KB or 25,000 rows (the paths times the page's size, as the APIs count it),
 and each gets the data with every root list cut to its own path's element. Each keeps
 its own cancellation. When the API answers the operation with an error, a refusal or
 an `INTERNAL_SERVER_ERROR`, each path is read once alone, so one outdated or
