@@ -60,7 +60,7 @@ function headSections(rows: readonly AttributeRowModel[]): AttributeRowModel[] {
 function toBeneath(
   { either, index, picked, query, strip }: AttributeView,
   slug: string,
-): string | undefined {
+): AttributeRowModel["beneath"] {
   let count = 0;
 
   for (const held of index.covered[strip].get(slug) ?? []) {
@@ -91,9 +91,7 @@ function toBeneath(
 
   if (count + typed === 0) return undefined;
 
-  return index.inputs.has(slug) && count === 0
-    ? "Set"
-    : `${count + typed} picked`;
+  return index.inputs.has(slug) && count === 0 ? "Set" : count + typed;
 }
 
 /** A node's box, dimmed where it is disabled or its values are not here. */
