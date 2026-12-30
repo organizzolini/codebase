@@ -62,7 +62,7 @@ export const VALUE_TYPES: Readonly<
   [AttributeValueType.Text]: "TEXT",
 };
 
-/** The operators only a text is compared by, as each search has one of. */
+/** The operators only text takes; every search uses one. */
 export const TEXT_OPERATORS: ReadonlySet<QueryOperator> = new Set([
   "CONTAINS",
   "MATCHES",

@@ -18,7 +18,7 @@ The dictionary page reads through the shared query client of `@codebase/presenta
 
 A route whose read fails shows `route-failure`, the router's default, unless it has its own `errorComponent`; only an `ApiError`'s words reach the reader.
 
-A route with a loader has a `pendingComponent`, the centered spinner. `__root.tsx` lets it show only on the way to another page: a change within a page, such as a library search, keeps the page until the new answer arrives.
+A route whose loader waits for a read has a `pendingComponent`, the centered spinner; the dictionary's waits for none, so that its query bar always shows. `__root.tsx` lets it show only on the way to another page: a change within a page, such as a library search, keeps the page until the new answer arrives.
 
 ## Tests
 

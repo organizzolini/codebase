@@ -57,10 +57,12 @@ export function useDictionaryQuery(
     next: QueryState,
     options?: QueryNavigationOptions,
   ): void => {
-    changeQuery(
-      toChosen(next, value, { selecting: catalog.defaultSelecting }),
-      options,
-    );
+    const read =
+      catalog.isLoading === true
+        ? undefined
+        : { selecting: catalog.defaultSelecting };
+
+    changeQuery(toChosen(next, value, read), options);
   };
 
   // ♻️ Lifecycle
