@@ -200,6 +200,7 @@ export function toSettings(
   const value = overrides.value ?? { display: [], layout: "list" };
 
   return {
+    columnCount: COLUMNS.length + (overrides.detail === undefined ? 0 : 1),
     columns: COLUMNS,
     defaultPageSize: 50,
     depth: 0,

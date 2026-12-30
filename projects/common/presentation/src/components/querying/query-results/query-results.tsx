@@ -11,10 +11,7 @@ import { ResultsTable } from "./components/results-table/results-table";
 import { ResultsView } from "./components/results-view/results-view";
 import { toRequest } from "./query-results.utilities";
 
-import type {
-  QueryCatalog,
-  QueryCatalogOption,
-} from "../query-bar/query-bar.types";
+import type { QueryCatalog } from "../query-bar/query-bar.types";
 import type {
   QueryResultsSettings,
   QueryResultsShared,
@@ -52,9 +49,10 @@ export function QueryResults<TRow>(
   // 🏗 Setup
   const isReading = reads > 0;
   const isGrouped = shared.depth > 0;
+  const hasDetail = shared.detail !== undefined;
   const settings: QueryResultsSettings<TRow> = {
     ...shared,
-    columns: toSpannedColumns(shared),
+    columnCount: shared.columns.length + (hasDetail ? 1 : 0),
     defaultPageSize: toDefaultPageSize(catalog.pageSizes),
     layout: shared.value.layout === "table" ? "table" : "list",
     metrics: catalog.metrics ?? [],
@@ -97,7 +95,7 @@ export function QueryResults<TRow>(
         {settings.layout === "table" ? (
           <ResultsTable
             columns={shared.columns}
-            hasDetail={shared.detail !== undefined}
+            hasDetail={hasDetail}
             isGrouped={isGrouped}
           >
             {content}
@@ -108,16 +106,4 @@ export function QueryResults<TRow>(
       </div>
     </div>
   );
-}
-
-// 🔏 Private Functions
-
-/** The columns a row across the table spans: the details' carets have one too. */
-function toSpannedColumns<TRow>({
-  columns,
-  detail,
-}: Readonly<QueryResultsShared<TRow>>): readonly QueryCatalogOption[] {
-  return detail === undefined
-    ? columns
-    : [...columns, { name: "Details", slug: "details" }];
 }

@@ -61,7 +61,7 @@ export function LevelFooter<TRow>(
     title,
     total,
   } = properties;
-  const { columns, defaultPageSize, layout, onChange, results, value } =
+  const { columnCount, defaultPageSize, layout, onChange, results, value } =
     settings;
 
   // 🪝 Hooks
@@ -98,7 +98,7 @@ export function LevelFooter<TRow>(
   const skeleton = isLoading ? (
     <LevelSkeleton
       cardMinimumWidth={settings.cardMinimumWidth}
-      columnCount={columns.length}
+      columnCount={columnCount}
       depth={path.length}
       height={height}
       holds={holds}
@@ -151,7 +151,7 @@ export function LevelFooter<TRow>(
             depth={path.length}
             end={end}
             isGrouped={isGrouped}
-            span={columns.length}
+            span={columnCount}
           >
             {content}
           </FooterRow>

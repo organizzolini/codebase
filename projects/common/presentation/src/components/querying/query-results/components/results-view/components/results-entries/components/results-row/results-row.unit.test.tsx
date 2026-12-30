@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  COLUMNS,
   renderCells,
   serveReads,
   toSettings,
@@ -52,7 +51,6 @@ function ItemRow({
           path={path}
           row={ITEM}
           settings={toSettings(serveReads(), {
-            columns: [...COLUMNS, { name: "Details", slug: "details" }],
             detail: DETAIL,
             layout: "table",
             ...overrides,
@@ -171,6 +169,49 @@ describe(ResultsRow, () => {
     expect(isOpen()).toBe(true);
   });
 
+  it("ends a double-click as it was, though it selects a word", () => {
+    render(<ItemRow />);
+    const cell = screen.getByRole("rowheader");
+
+    for (const wasOpen of [false, true]) {
+      if (wasOpen) fireEvent.click(getCaret());
+      globalThis.getSelection()?.removeAllRanges();
+      fireEvent.click(cell, { detail: 1 });
+
+      expect(isOpen()).toBe(!wasOpen);
+
+      globalThis.getSelection()?.selectAllChildren(cell);
+      fireEvent.click(cell, { detail: 2 });
+
+      expect(isOpen()).toBe(wasOpen);
+    }
+  });
+
+  it("ends a double-click on selected text as it was", () => {
+    render(<ItemRow />);
+    const cell = screen.getByRole("rowheader");
+    globalThis.getSelection()?.selectAllChildren(cell);
+
+    fireEvent.click(cell, { detail: 1 });
+    fireEvent.click(cell, { detail: 2 });
+
+    expect(isOpen()).toBe(false);
+  });
+
+  it("ignores a triple-click's third press, whether or not it selects", () => {
+    render(<ItemRow />);
+    const cell = screen.getByRole("rowheader");
+
+    for (const detail of [1, 2, 3]) fireEvent.click(cell, { detail });
+
+    expect(isOpen()).toBe(false);
+
+    globalThis.getSelection()?.selectAllChildren(cell);
+    fireEvent.click(cell, { detail: 3 });
+
+    expect(isOpen()).toBe(false);
+  });
+
   it("takes a press while text elsewhere is selected", () => {
     render(
       <>
@@ -201,6 +242,10 @@ describe(ResultsRow, () => {
 
     expect(row.children).toHaveLength(3);
     expect(row.lastElementChild?.textContent).toBe("End of item-1");
+    // As wide as the caret, so that ends line up in every row.
+    expect(row.lastElementChild?.querySelector("span")?.className).toBe(
+      "size-6",
+    );
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getAllByRole("row")).toHaveLength(1);
   });

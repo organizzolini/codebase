@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { ChevronRight } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import { TableCell, TableRow } from "../../../../../../../../ui/table";
 import { toPathKey } from "../../../../../../../query-link/query-link.utilities";
@@ -33,7 +33,7 @@ export function ResultsRow<TRow>(
   properties: Readonly<ResultsRowProperties<TRow>>,
 ): ReactNode {
   const { path, row, settings } = properties;
-  const { columns, detail, renderCells, results, rowKey } = settings;
+  const { columnCount, detail, renderCells, results, rowKey } = settings;
 
   // 🪝 Hooks
   const { toIndent } = useResultFormat();
@@ -41,6 +41,8 @@ export function ResultsRow<TRow>(
   const openKey = toPathKey([...path, rowKey(row)]);
   // The memory outlasts the row, which skeletons replace while a page is read.
   const [isToggled, setIsToggled] = useState(() => results.opened.has(openKey));
+  // Whether the last single press toggled, which a double-click's second undoes.
+  const hasToggled = useRef(false);
 
   // 🏗 Setup
   const content = detail?.render(row);
@@ -60,7 +62,14 @@ export function ResultsRow<TRow>(
     setIsToggled(!isToggled);
   };
   const handlePress = (event: MouseEvent<HTMLElement>): void => {
-    if (canOpen && isOwnPress(event)) handleToggle();
+    // A double-click selects a word, and a triple-click its line.
+    if (event.detail > 2 || !isOwnPress(event)) return;
+
+    const toggles =
+      event.detail === 2 ? hasToggled.current : canOpen && !isSelecting(event);
+
+    hasToggled.current = toggles;
+    if (toggles) handleToggle();
   };
 
   // ♻️ Lifecycle
@@ -102,7 +111,7 @@ export function ResultsRow<TRow>(
           {headingCell}
           <TableCell
             className="ps-(--query-indent) whitespace-normal"
-            colSpan={columns.length}
+            colSpan={columnCount}
           >
             {content}
           </TableCell>
@@ -148,27 +157,34 @@ function EndCell<TRow>({
               className={`size-4 transition-transform ${isOpen ? "rotate-90" : ""}`}
             />
           </button>
-        ) : null}
+        ) : (
+          // The caret's space, so that every row's end lines up.
+          <span className="size-6" />
+        )}
       </div>
     </TableCell>
   );
 }
 
-/** Whether a press is the row's: not a link's, a button's or a text selection's. */
+/** Whether a press is the row's: not a link's or a button's. */
 function isOwnPress({
   currentTarget,
   target,
 }: MouseEvent<HTMLElement>): boolean {
-  const selection = globalThis.getSelection();
-  const isSelecting =
-    selection?.isCollapsed === false &&
-    selection.getRangeAt(0).intersectsNode(currentTarget);
-
   return (
-    !isSelecting &&
     target instanceof Element &&
     // React also sends the row the presses in a popover one of its cells opened.
     currentTarget.contains(target) &&
     target.closest("a, button") === null
+  );
+}
+
+/** Whether any of the row's text is selected, as after a drag. */
+function isSelecting({ currentTarget }: MouseEvent<HTMLElement>): boolean {
+  const selection = globalThis.getSelection();
+
+  return (
+    selection?.isCollapsed === false &&
+    selection.getRangeAt(0).intersectsNode(currentTarget)
   );
 }

@@ -60,6 +60,8 @@ export interface QueryResultsMemory {
 
 /** What every level of the results is read and drawn with. */
 export interface QueryResultsSettings<TRow> extends QueryResultsShared<TRow> {
+  /** How many columns a table has beside its carets', the end column included. */
+  columnCount: number;
   /** Rows per page while the query names none, from the catalog's sizes. */
   defaultPageSize: number;
   /** Whether results are table rows or cards. */
