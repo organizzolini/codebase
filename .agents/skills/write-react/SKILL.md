@@ -363,6 +363,8 @@ function handler that grows past a few lines moves its logic to
 `<feature>.utilities.ts` (generate it with `typescript-utilities-file`), outside
 `createServerFn`, so the logic is unit tested without the Start runtime.
 
+> ⚠️ **Warning:** A static single-page app hydrates the one page its build drew, at every path, so the browser's first render must match that page. Draw `<Outlet />` inside `ClientOnly` in `__root.tsx`, unless the build drew the same loading screen the route starts with. Otherwise a route that loads before hydration, such as one whose loader awaits nothing, is in the first render but not in that page, and React logs error 418 and draws everything again. After changing what a route waits for, build the site, serve it, and read the browser's console.
+
 ## State Management
 
 | Scenario               | Pattern                 |
