@@ -165,7 +165,7 @@ the `DEFAULT_OPTIONS` default with one console warning for a value it cannot
 read, as for an unknown constellation name; `useSkyfieldRequestInput` sends the API the few it
 answers by, and the canvas draws with the rest, so a new color or view asks for nothing. `skyfield.constellations` (the zodiac when absent, none for `none`
 or empty) selects the figures, `skyfield.lines` (drawn unless `false`, which the link
-writes when hidden) their lines, `skyfield.boundaries` (off by default) the constellation borders
+writes when hidden) their lines, `skyfield.boundaries` (likewise) the constellation borders
 with `skyfield.boundaryColor`, `skyfield.boundaryOpacity` and `skyfield.boundaryWidth`
 (`ffffff`, `0.24`, `0.8`), and `skyfield.ecliptic` with its three style keys
 the ecliptic, all drawn on the canvas. The skyfield controls (`src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/`)

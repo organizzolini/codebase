@@ -39,7 +39,7 @@ export interface SkyfieldOverrides {
   backgroundBottomColor: string;
   backgroundTopColor: string;
   bottomAltitudeDegrees: number;
-  /** `skyfield.boundaries=true` draws the constellation boundaries. */
+  /** `skyfield.boundaries=false` hides the constellation boundaries. */
   boundaries: boolean;
   boundaryColor: string;
   boundaryOpacity: number;

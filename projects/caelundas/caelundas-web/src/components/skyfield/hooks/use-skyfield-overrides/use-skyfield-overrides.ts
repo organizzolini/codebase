@@ -89,7 +89,7 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
       OPACITY_RANGE,
       DEFAULT_OPTIONS.skyOpacity,
     ),
-    starCards: z.boolean().catch(false).parse(search["skyfield.starCards"]),
+    starCards: z.boolean().catch(true).parse(search["skyfield.starCards"]),
     stars: z.boolean().catch(true).parse(search["skyfield.stars"]),
     starScale: readNumber(
       search["skyfield.starScale"],

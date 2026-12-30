@@ -153,16 +153,18 @@ describe(useSkyRows, () => {
       await pick(result, "sky:lines");
 
       expect(getSearch()).toMatchObject({ "skyfield.lines": false });
+      expect(result.current.picked).not.toContain("sky:lines");
     });
 
-    it("hides the boundaries by default and writes true to draw them", async () => {
+    it("draws the boundaries by default and writes false to hide them", async () => {
       const { getSearch, result } = await render("table");
 
-      expect(result.current.picked).not.toContain("sky:boundaries");
+      expect(result.current.picked).toContain("sky:boundaries");
 
       await pick(result, "sky:boundaries");
 
-      expect(getSearch()).toMatchObject({ "skyfield.boundaries": true });
+      expect(getSearch()).toMatchObject({ "skyfield.boundaries": false });
+      expect(result.current.picked).not.toContain("sky:boundaries");
     });
 
     it("declares the boundary width and removes it set back to its default, 0.8", async () => {
@@ -184,7 +186,7 @@ describe(useSkyRows, () => {
 
     it("puts every skyfield setting back on Default skyfield", async () => {
       const { getSearch, result } = await render("table", {
-        "skyfield.boundaries": true,
+        "skyfield.boundaries": false,
         "skyfield.lat": 40,
         "skyfield.lines": false,
         "skyfield.opacity": 0.4,
@@ -256,7 +258,11 @@ describe(useSkyRows, () => {
 
       await pick(result, "sky:starCards");
 
-      expect(getSearch()).toMatchObject({ "skyfield.starCards": true });
+      expect(getSearch()).toMatchObject({ "skyfield.starCards": false });
+
+      await pick(result, "sky:starCards");
+
+      expect(getSearch()).not.toHaveProperty("skyfield.starCards");
     });
   });
 

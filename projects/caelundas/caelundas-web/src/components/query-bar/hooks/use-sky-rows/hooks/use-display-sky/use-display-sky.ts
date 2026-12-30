@@ -78,7 +78,7 @@ function pickLeaf(leaf: string, tools: SkyTools): void {
       change(controls.toResetChange());
     },
     "sky:starCards": () => {
-      change({ "skyfield.starCards": settings.starCards ? undefined : true });
+      change({ "skyfield.starCards": settings.starCards ? false : undefined });
     },
     "sky:stars": () => {
       change({ "skyfield.stars": settings.stars ? false : undefined });

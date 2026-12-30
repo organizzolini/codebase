@@ -27,7 +27,7 @@ export const DEFAULT_OPTIONS = {
   backgroundBottomColor: "#0d1533",
   backgroundTopColor: "#04060f",
   bottomAltitudeDegrees: 0,
-  boundaries: false,
+  boundaries: true,
   boundaryColor: "#ffffff",
   boundaryOpacity: 0.24,
   boundaryWidth: 0.8,

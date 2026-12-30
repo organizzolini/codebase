@@ -119,12 +119,12 @@ describe(useSkyfieldControls, () => {
   });
 
   describe("toBoundariesChange", () => {
-    it("writes true to draw the boundaries and removes the key to hide them", () => {
+    it("removes the key to draw the boundaries and writes false to hide them", () => {
       expect(controls().toBoundariesChange(true)).toStrictEqual({
-        "skyfield.boundaries": true,
+        "skyfield.boundaries": undefined,
       });
       expect(controls().toBoundariesChange(false)).toStrictEqual({
-        "skyfield.boundaries": undefined,
+        "skyfield.boundaries": false,
       });
     });
   });
