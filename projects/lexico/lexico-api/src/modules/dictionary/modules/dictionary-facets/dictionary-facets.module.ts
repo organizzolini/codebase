@@ -10,15 +10,15 @@ import { AttributesModule } from "../attributes/attributes.module";
 import { DictionaryFilteringModule } from "../dictionary-filtering/dictionary-filtering.module";
 import { DictionaryRequestsModule } from "../dictionary-requests/dictionary-requests.module";
 
-import { DictionaryLevelsResolver } from "./dictionary-levels.resolver";
-import { DictionaryLevelsService } from "./dictionary-levels.service";
+import { DictionaryFacetsResolver } from "./dictionary-facets.resolver";
+import { DictionaryFacetsService } from "./dictionary-facets.service";
 
 /**
  * Groups the lemmas a dictionary query matches under headings.
  */
 @Module({
   controllers: [],
-  exports: [DictionaryLevelsService],
+  exports: [DictionaryFacetsService],
   imports: [
     DictionaryFilteringModule,
     DictionaryRequestsModule,
@@ -27,6 +27,6 @@ import { DictionaryLevelsService } from "./dictionary-levels.service";
     AnalyticalIngestModule,
     QuerySqlGroupingModule,
   ],
-  providers: [DictionaryLevelsResolver, DictionaryLevelsService],
+  providers: [DictionaryFacetsResolver, DictionaryFacetsService],
 })
-export class DictionaryLevelsModule {}
+export class DictionaryFacetsModule {}

@@ -51,7 +51,7 @@ interface TextSeed {
 }
 
 /**
- * Seeds a three-level library: Vergil's Aeneid holds two books, the first a proem with three lines. Lines are saved out of index order.
+ * Seeds a three-facet library: Vergil's Aeneid holds two books, the first a proem with three lines. Lines are saved out of index order.
  */
 export async function seedAuthorTextCatalog(
   database: DatabaseTestingModule,

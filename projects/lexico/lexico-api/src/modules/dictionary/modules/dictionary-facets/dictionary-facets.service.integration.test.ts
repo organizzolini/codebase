@@ -34,9 +34,9 @@ import { AttributesService } from "../attributes/attributes.service";
 import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 import { DictionaryLemmasService } from "../dictionary-lemmas/dictionary-lemmas.service";
 
-import { DictionaryLevelsService } from "./dictionary-levels.service";
+import { DictionaryFacetsService } from "./dictionary-facets.service";
 
-import type { GraphQLData, LevelPage } from "@codebase/interface";
+import type { FacetPage, GraphQLData } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** One lemma to seed. */
@@ -132,7 +132,7 @@ const SEEDS: Seed[] = [
 const DELETED = "amica";
 
 /** Each heading as `slug count`. */
-function counts({ headings }: GraphQLData<LevelPage>): string[] {
+function counts({ headings }: GraphQLData<FacetPage>): string[] {
   return headings.map(({ count, filter }) => `${filter} ${String(count)}`);
 }
 
@@ -161,10 +161,10 @@ const SEARCHES: [string, object | undefined][] = [
 /**
  * Groups lemmas against a real `lexico_testing` database.
  */
-describe("dictionary levels integration suite", () => {
+describe("dictionary facets integration suite", () => {
   let database: DatabaseTestingModule;
   let lemmas: DictionaryLemmasService;
-  let service: DictionaryLevelsService;
+  let service: DictionaryFacetsService;
 
   /** Saves a lexeme with its inflection, translations and words. */
   async function seed(entry: Seed): Promise<void> {
@@ -195,23 +195,23 @@ describe("dictionary levels integration suite", () => {
 
   /** The headings at a path, and the lemmas the same query matches. */
   async function read(
-    levels: string[],
+    facets: string[],
     {
       filtering,
       path = [],
     }: { filtering: object | undefined; path?: string[] },
-  ): Promise<{ level: GraphQLData<LevelPage>; total: number }> {
+  ): Promise<{ facet: GraphQLData<FacetPage>; total: number }> {
     const input = query({
-      grouping: { levels },
+      grouping: { facets },
       path,
       ...(filtering && { filtering: { root: filtering } }),
     });
-    const [level, page] = await Promise.all([
-      service.level(input),
+    const [facet, page] = await Promise.all([
+      service.facet(input),
       lemmas.lemmas(input),
     ]);
 
-    return { level, total: page.pageInfo.total };
+    return { facet, total: page.pageInfo.total };
   }
 
   beforeAll(async () => {
@@ -230,7 +230,7 @@ describe("dictionary levels integration suite", () => {
         useValue: database.repository(Lexeme),
       },
     ];
-    ({ instance: service } = await buildTestingModule(DictionaryLevelsService, {
+    ({ instance: service } = await buildTestingModule(DictionaryFacetsService, {
       providers,
     }));
     ({ instance: lemmas } = await buildTestingModule(DictionaryLemmasService, {
@@ -246,14 +246,14 @@ describe("dictionary levels integration suite", () => {
     it.each(GROUP_ATTRIBUTES)(
       "counts the lemmas of each %s heading, and no other",
       async (attribute) => {
-        const { level, total } = await read([attribute], { filtering });
+        const { facet, total } = await read([attribute], { filtering });
 
         expect(total).toBeGreaterThan(0);
-        expect(level.pageInfo.total).toBe(level.headings.length);
-        expect(level.headings.reduce((sum, { count }) => sum + count, 0)).toBe(
+        expect(facet.pageInfo.total).toBe(facet.headings.length);
+        expect(facet.headings.reduce((sum, { count }) => sum + count, 0)).toBe(
           total,
         );
-        for (const { count, filter } of level.headings) {
+        for (const { count, filter } of facet.headings) {
           await expect(
             read([attribute], { filtering, path: [filter] }),
           ).resolves.toMatchObject({
@@ -263,17 +263,17 @@ describe("dictionary levels integration suite", () => {
       },
     );
 
-    it("counts the lemmas at every path of three nested levels", async () => {
-      const levels = ["part-of-speech", "declension", "gender"];
+    it("counts the lemmas at every path of three nested facets", async () => {
+      const facets = ["part-of-speech", "declension", "gender"];
 
       /** Checks a path and every path under it, returning how many. */
       async function walk(path: string[], count: number): Promise<number> {
-        const { level, total } = await read(levels, { filtering, path });
-        const sum = level.headings.reduce(
+        const { facet, total } = await read(facets, { filtering, path });
+        const sum = facet.headings.reduce(
           (running, heading) => running + heading.count,
           0,
         );
-        const isDeepest = path.length === levels.length;
+        const isDeepest = path.length === facets.length;
 
         expect({ path, sum, total }).toStrictEqual({
           path,
@@ -281,7 +281,7 @@ describe("dictionary levels integration suite", () => {
           total: count,
         });
         const counted = await Promise.all(
-          level.headings.map(async (heading) =>
+          facet.headings.map(async (heading) =>
             walk([...path, heading.filter], heading.count),
           ),
         );
@@ -289,7 +289,7 @@ describe("dictionary levels integration suite", () => {
         return counted.reduce((running, paths) => running + paths, 1);
       }
 
-      const { total } = await read(levels, { filtering });
+      const { total } = await read(facets, { filtering });
 
       await expect(walk([], total)).resolves.toBeGreaterThan(5);
     });
@@ -297,34 +297,34 @@ describe("dictionary levels integration suite", () => {
 
   it.each(GROUP_ROOTS)(
     "groups by the %s root as by its attributes",
-    async (rootSlug, levels) => {
+    async (rootSlug, facets) => {
       const path: string[] = [];
 
-      for (const depth of levels.keys()) {
-        const level = await service.level(
-          query({ grouping: { levels: [rootSlug] }, path }),
+      for (const depth of facets.keys()) {
+        const facet = await service.facet(
+          query({ grouping: { facets: [rootSlug] }, path }),
         );
 
         await expect(
-          service.level(query({ grouping: { levels }, path })),
-        ).resolves.toStrictEqual(level);
+          service.facet(query({ grouping: { facets }, path })),
+        ).resolves.toStrictEqual(facet);
 
-        const filter = level.headings[0]?.filter ?? "";
+        const filter = facet.headings[0]?.filter ?? "";
 
-        expect(filter.startsWith(`${String(levels[depth])}/`)).toBe(true);
+        expect(filter.startsWith(`${String(facets[depth])}/`)).toBe(true);
         path.push(filter);
       }
       await expect(
-        lemmas.lemmas(query({ grouping: { levels: [rootSlug] }, path })),
+        lemmas.lemmas(query({ grouping: { facets: [rootSlug] }, path })),
       ).resolves.toStrictEqual(
-        await lemmas.lemmas(query({ grouping: { levels }, path })),
+        await lemmas.lemmas(query({ grouping: { facets }, path })),
       );
     },
   );
 
   it("names the headings in the attributes' order, Other last", async () => {
     await expect(
-      service.level(query({ grouping: { levels: ["gender"] } })),
+      service.facet(query({ grouping: { facets: ["gender"] } })),
     ).resolves.toStrictEqual({
       headings: [
         ["masculine", "Masculine", 1],
@@ -341,7 +341,7 @@ describe("dictionary levels integration suite", () => {
       pageInfo: { page: 1, size: 100, total: 4 },
     });
     await expect(
-      service.level(query({ grouping: { levels: ["declension"] } })),
+      service.facet(query({ grouping: { facets: ["declension"] } })),
     ).resolves.toMatchObject({
       headings: [
         { filter: "declension/first-declension" },
@@ -385,18 +385,18 @@ describe("dictionary levels integration suite", () => {
     ["adverb-type", ["descriptive 1", "other 8"]],
     ["preposition-case", ["ablative 1", "other 8"]],
     ["frequency", ["top-100 4", "other 5"]],
-  ])("counts %s by stored value, the rest Other", async (level, headings) => {
+  ])("counts %s by stored value, the rest Other", async (facet, headings) => {
     await expect(
-      service.level(query({ grouping: { levels: [level] } })).then(counts),
-    ).resolves.toStrictEqual(headings.map((heading) => `${level}/${heading}`));
+      service.facet(query({ grouping: { facets: [facet] } })).then(counts),
+    ).resolves.toStrictEqual(headings.map((heading) => `${facet}/${heading}`));
   });
 
   it("counts a lemma with no inflection or letter under Other", async () => {
     await expect(
       service
-        .level(
+        .facet(
           query({
-            grouping: { levels: ["part-of-speech", "first-letter"] },
+            grouping: { facets: ["part-of-speech", "first-letter"] },
             path: ["part-of-speech/numeral"],
           }),
         )
@@ -404,9 +404,9 @@ describe("dictionary levels integration suite", () => {
     ).resolves.toStrictEqual(["first-letter/other 1"]);
     await expect(
       service
-        .level(
+        .facet(
           query({
-            grouping: { levels: ["part-of-speech", "conjugation"] },
+            grouping: { facets: ["part-of-speech", "conjugation"] },
             path: ["part-of-speech/numeral"],
           }),
         )
@@ -417,10 +417,10 @@ describe("dictionary levels integration suite", () => {
   it("leaves a soft-deleted lemma out of every count", async () => {
     await expect(
       service
-        .level(
+        .facet(
           query({
             filtering: { root: where("translation", IS, "love") },
-            grouping: { levels: ["gender"] },
+            grouping: { facets: ["gender"] },
           }),
         )
         .then(counts),
@@ -430,9 +430,9 @@ describe("dictionary levels integration suite", () => {
   it("joins inflections once however often they group", async () => {
     await expect(
       service
-        .level(
+        .facet(
           query({
-            grouping: { levels: ["gender", "declension"] },
+            grouping: { facets: ["gender", "declension"] },
             path: ["gender/feminine"],
           }),
         )
@@ -440,10 +440,10 @@ describe("dictionary levels integration suite", () => {
     ).resolves.toStrictEqual(["declension/first-declension 2"]);
   });
 
-  it("groups once by a level named twice", async () => {
+  it("groups once by a facet named twice", async () => {
     await expect(
       service
-        .level(query({ grouping: { levels: ["frequency", "frequency"] } }))
+        .facet(query({ grouping: { facets: ["frequency", "frequency"] } }))
         .then(counts),
     ).resolves.toStrictEqual(["frequency/top-100 4", "frequency/other 5"]);
   });
@@ -458,10 +458,10 @@ describe("dictionary levels integration suite", () => {
       ["gender/feminine 2", "gender/masculine 1", "gender/neuter 1"],
     ],
   ])("sorts by count %s, ties in order, Other last", async (order, first) => {
-    const found = await service.level(
+    const found = await service.facet(
       query({
-        grouping: { levels: ["gender"] },
-        sorting: { levels: [{ field: "count", order }] },
+        grouping: { facets: ["gender"] },
+        sorting: { facets: [{ field: "count", order }] },
       }),
     );
 
@@ -474,9 +474,9 @@ describe("dictionary levels integration suite", () => {
     [3, []],
     [30_000_000, []],
   ])("pages the headings, page %i", async (page, headings) => {
-    const found = await service.level(
+    const found = await service.facet(
       query({
-        grouping: { levels: ["gender"] },
+        grouping: { facets: ["gender"] },
         pagination: { page, size: 3 },
       }),
     );
@@ -488,24 +488,24 @@ describe("dictionary levels integration suite", () => {
   it.each([where("forms", IS, "amorem"), where("text", CONTAINS, "puell")])(
     "groups the lemmas a condition does not match, %o",
     async (condition) => {
-      const { level, total } = await read(["part-of-speech"], {
+      const { facet, total } = await read(["part-of-speech"], {
         filtering: { not: condition },
       });
 
       expect(total).toBe(8);
-      expect(level.headings.reduce((sum, { count }) => sum + count, 0)).toBe(8);
+      expect(facet.headings.reduce((sum, { count }) => sum + count, 0)).toBe(8);
     },
   );
 
   it.each([
     ["no grouping", {}],
-    ["no levels", { grouping: { levels: [] } }],
+    ["no facets", { grouping: { facets: [] } }],
     [
-      "a path as deep as the levels",
-      { grouping: { levels: ["gender"] }, path: ["gender/other"] },
+      "a path as deep as the facets",
+      { grouping: { facets: ["gender"] }, path: ["gender/other"] },
     ],
-  ])("has no next level with %s", async (_, input) => {
-    await expect(service.level(query(input))).resolves.toStrictEqual({
+  ])("has no next facet with %s", async (_, input) => {
+    await expect(service.facet(query(input))).resolves.toStrictEqual({
       headings: [],
       pageInfo: { page: 1, size: 100, total: 0 },
     });
@@ -513,99 +513,99 @@ describe("dictionary levels integration suite", () => {
 
   it.each<[string, object, string, string]>([
     [
-      "an unknown level",
-      { grouping: { levels: ["color"] } },
+      "an unknown facet",
+      { grouping: { facets: ["color"] } },
       "No group or filter is named color.",
       "NOT_FOUND",
     ],
     ...["lemma", "translations", "texts", "feminine"].map(
-      (level): [string, object, string, string] => [
-        `grouping by ${level}`,
-        { grouping: { levels: [level] } },
-        `${level} cannot be grouped by.`,
+      (facet): [string, object, string, string] => [
+        `grouping by ${facet}`,
+        { grouping: { facets: [facet] } },
+        `${facet} cannot be grouped by.`,
         "BAD_USER_INPUT",
       ],
     ),
     ...["gender", "inflections", "noun"].map(
       (field): [string, object, string, string] => [
         `sorting by ${field}`,
-        { sorting: { levels: [{ field, order: "ascending" }] } },
+        { sorting: { facets: [{ field, order: "ascending" }] } },
         `${field} cannot be sorted by.`,
         "BAD_USER_INPUT",
       ],
     ),
     [
       "another attribute's value",
-      { grouping: { levels: ["gender"] }, path: ["gender/noun"] },
+      { grouping: { facets: ["gender"] }, path: ["gender/noun"] },
       "noun is not a value of gender.",
       "BAD_USER_INPUT",
     ],
     [
       "a heading of an attribute that does not group",
-      { grouping: { levels: ["gender"] }, path: ["lemma/amor"] },
+      { grouping: { facets: ["gender"] }, path: ["lemma/amor"] },
       "lemma cannot be grouped by.",
       "BAD_USER_INPUT",
     ],
     [
       "a heading of an unknown attribute",
-      { grouping: { levels: ["gender"] }, path: ["shade/noun"] },
+      { grouping: { facets: ["gender"] }, path: ["shade/noun"] },
       "No group or filter is named shade/noun.",
       "NOT_FOUND",
     ],
     [
       "an unknown sort",
-      { sorting: { levels: [{ field: "alphabetical", order: "ascending" }] } },
+      { sorting: { facets: [{ field: "alphabetical", order: "ascending" }] } },
       "No sort is named alphabetical.",
       "NOT_FOUND",
     ],
     [
       "an unknown heading on the path",
-      { grouping: { levels: ["gender"] }, path: ["gender/red"] },
+      { grouping: { facets: ["gender"] }, path: ["gender/red"] },
       "No group or filter is named gender/red.",
       "NOT_FOUND",
     ],
     [
       "the old None heading",
-      { grouping: { levels: ["gender"] }, path: ["gender/none"] },
+      { grouping: { facets: ["gender"] }, path: ["gender/none"] },
       "No group or filter is named gender/none.",
       "NOT_FOUND",
     ],
     [
       "an old value slug",
-      { grouping: { levels: ["declension"] }, path: ["declension/first"] },
+      { grouping: { facets: ["declension"] }, path: ["declension/first"] },
       "No group or filter is named declension/first.",
       "NOT_FOUND",
     ],
     [
-      "a path deeper than the levels",
-      { grouping: { levels: [] }, path: ["gender/other"] },
-      "A path cannot be deeper than the grouping levels.",
+      "a path deeper than the facets",
+      { grouping: { facets: [] }, path: ["gender/other"] },
+      "A path cannot be deeper than the grouping facets.",
       "BAD_USER_INPUT",
     ],
     [
-      "a path entry of another level",
+      "a path entry of another facet",
       {
-        grouping: { levels: ["gender", "declension"] },
+        grouping: { facets: ["gender", "declension"] },
         path: ["declension/first-declension"],
       },
-      "A path's headings must belong to the grouping levels, in order.",
+      "A path's headings must belong to the grouping facets, in order.",
       "BAD_USER_INPUT",
     ],
     [
       "several count sorts",
       {
         sorting: {
-          levels: [
+          facets: [
             { field: "count", order: "ascending" },
             { field: "count", order: "descending" },
           ],
         },
       },
-      "A sorting takes at most one count level.",
+      "A sorting takes at most one count facet.",
       "BAD_USER_INPUT",
     ],
   ])("refuses %s", async (_, input, message, code) => {
-    await expect(service.level(query(input))).rejects.toMatchObject({
+    await expect(service.facet(query(input))).rejects.toMatchObject({
       extensions: { code },
       message,
     });

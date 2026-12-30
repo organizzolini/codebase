@@ -36,8 +36,8 @@ import {
   query,
   where,
 } from "../../../../../../../testing/fixtures/dictionary-queries";
+import { DictionaryFacetsService } from "../../../dictionary-facets/dictionary-facets.service";
 import { DictionaryLemmasService } from "../../../dictionary-lemmas/dictionary-lemmas.service";
-import { DictionaryLevelsService } from "../../../dictionary-levels/dictionary-levels.service";
 
 import { MeaningService } from "./meaning.service";
 
@@ -82,7 +82,7 @@ function filtered(root: object, input: object = {}): QueryInput {
 describe("search by meaning integration suite", () => {
   let database: DatabaseTestingModule;
   let lemmas: DictionaryLemmasService;
-  let levels: DictionaryLevelsService;
+  let facets: DictionaryFacetsService;
   let fillerIds: string[];
 
   /** Saves a lexeme translated as given, with a vector when one is given. */
@@ -173,7 +173,7 @@ describe("search by meaning integration suite", () => {
     ({ instance: lemmas } = await buildTestingModule(DictionaryLemmasService, {
       providers,
     }));
-    ({ instance: levels } = await buildTestingModule(DictionaryLevelsService, {
+    ({ instance: facets } = await buildTestingModule(DictionaryFacetsService, {
       providers,
     }));
   }, DATABASE_TIMEOUT_MILLISECONDS);
@@ -243,14 +243,14 @@ describe("search by meaning integration suite", () => {
     expect.hasAssertions();
 
     const root = where("translation", MEANS, "love");
-    const grouping = { levels: ["part-of-speech"] };
-    const [level, noun, verb] = await Promise.all([
-      levels.level(filtered(root, { grouping })),
+    const grouping = { facets: ["part-of-speech"] };
+    const [facet, noun, verb] = await Promise.all([
+      facets.facet(filtered(root, { grouping })),
       read(root, { grouping, path: ["part-of-speech/noun"] }),
       read(root, { grouping, path: ["part-of-speech/verb"] }),
     ]);
 
-    expect(level.headings.map(({ count }) => count)).toStrictEqual([2, 198]);
+    expect(facet.headings.map(({ count }) => count)).toStrictEqual([2, 198]);
     expect([noun.total, verb.total]).toStrictEqual([2, 198]);
     expect(embedOnce).toHaveBeenCalledTimes(1);
   });
@@ -314,9 +314,9 @@ describe("search by meaning integration suite", () => {
     await Promise.all([
       read(where("translation", MEANS, "love")),
       read(where("translation", MEANS, "love")),
-      levels.level(
+      facets.facet(
         filtered(where("translation", MEANS, "love"), {
-          grouping: { levels: ["part-of-speech"] },
+          grouping: { facets: ["part-of-speech"] },
         }),
       ),
     ]);
@@ -347,9 +347,9 @@ describe("search by meaning integration suite", () => {
   it("asks the service nothing to check a query or name the attributes", async () => {
     expect.hasAssertions();
 
-    await levels.level(
+    await facets.facet(
       filtered(where("translation", MEANS, "love"), {
-        grouping: { levels: [] },
+        grouping: { facets: [] },
       }),
     );
 

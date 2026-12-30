@@ -1,4 +1,4 @@
-import { ApiError, expandLevels } from "@codebase/presentation";
+import { ApiError, expandFacets } from "@codebase/presentation";
 
 import type { DictionaryCatalog } from "../../dictionary-page.types";
 import type { UseResultsShapeResult } from "./use-results-shape.types";
@@ -28,7 +28,7 @@ export function useResultsShape(): UseResultsShapeResult {
 
 // 🔏 Private Functions
 
-/** The table's columns after the carets', and the levels of headings. */
+/** The table's columns after the carets', and the facets of headings. */
 function toResultsShape(
   { attributes }: DictionaryCatalog,
   { grouping, selecting }: ReturnType<typeof toShownQuery>,
@@ -38,8 +38,8 @@ function toResultsShape(
   headers: { name: string; slug: string }[];
 } {
   return {
-    // A root in Group stands for its attributes, each a level of its own.
-    depth: expandLevels(attributes, grouping?.levels ?? []).length,
+    // A root in Group stands for its attributes, each a facet of its own.
+    depth: expandFacets(attributes, grouping?.facets ?? []).length,
     headers: [
       { name: "Lemma", slug: "lemma" },
       ...selecting.attributes.map((slug) => ({

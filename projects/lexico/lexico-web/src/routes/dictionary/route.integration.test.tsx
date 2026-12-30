@@ -24,7 +24,7 @@ const SHARED = {
       },
     ],
   },
-  grouping: { levels: ["part-of-speech"] },
+  grouping: { facets: ["part-of-speech"] },
   open: { "part-of-speech/noun": 2, "part-of-speech/verb": 2 },
   pagination: { page: 1, size: 25 },
 };
@@ -145,7 +145,7 @@ describe("route", () => {
         "part-of-speech/verb page 2",
       ]),
     );
-    expect(api.levelRequests).toHaveLength(1);
+    expect(api.facetRequests).toHaveLength(1);
     expect(screen.getByRole("searchbox")).toHaveProperty("value", "rosa");
   });
 
@@ -183,12 +183,12 @@ describe("route", () => {
     const api = serveDictionaryApi();
     const router = getRouter();
 
-    await renderRoute(router, link({ grouping: { levels: ["mood"] } }));
+    await renderRoute(router, link({ grouping: { facets: ["mood"] } }));
     const back = await screen.findByRole("link", {
       name: "Back to the defaults",
     });
 
-    expect(api.levelRequests).toStrictEqual([]);
+    expect(api.facetRequests).toStrictEqual([]);
     expect(api.lemmaRequests).toStrictEqual([]);
 
     fireEvent.click(back);

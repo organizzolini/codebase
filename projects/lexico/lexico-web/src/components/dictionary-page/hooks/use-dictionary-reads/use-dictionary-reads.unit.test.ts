@@ -93,7 +93,7 @@ describe(useDictionaryReads, () => {
     const { result } = renderHook(() => useDictionaryReads());
 
     expect(result.current).toStrictEqual({
-      readLevel: expect.any(Function) as unknown,
+      readFacet: expect.any(Function) as unknown,
       toRowsReader: expect.any(Function) as unknown,
     });
   });

@@ -12,14 +12,14 @@ import { DictionaryFilteringService } from "../dictionary-filtering/dictionary-f
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
 
 import type { DictionaryRequest } from "../dictionary-requests/dictionary-requests.types";
-import type { DictionaryLevelRow } from "./dictionary-levels.types";
-import type { GraphQLData, LevelPage, QueryInput } from "@codebase/interface";
+import type { DictionaryFacetRow } from "./dictionary-facets.types";
+import type { FacetPage, GraphQLData, QueryInput } from "@codebase/interface";
 
 /**
- * Groups the lemmas a query matches under the next level's headings, in one DuckDB statement over the copies.
+ * Groups the lemmas a query matches under the next facet's headings, in one DuckDB statement over the copies.
  */
 @Injectable()
-export class DictionaryLevelsService {
+export class DictionaryFacetsService {
   // 🏗 Dependency Injection
 
   public constructor(
@@ -40,20 +40,20 @@ export class DictionaryLevelsService {
 
   // 🔏 Private Methods
 
-  /** A page of one level's headings, from one statement. */
+  /** A page of one facet's headings, from one statement. */
   private async rowsOf(
-    level: string,
+    facet: string,
     { filtering, pagination, path, sorts }: DictionaryRequest,
-  ): Promise<DictionaryLevelRow[]> {
+  ): Promise<DictionaryFacetRow[]> {
     const binder = new QuerySqlBinder();
     const { filter, map } = await this.filteringService.prepare(
       filtering,
       binder,
-      [level, ...path.map(({ field }) => field)],
+      [facet, ...path.map(({ field }) => field)],
     );
-    const statement = await this.querySqlGroupingService.compileLevel(
+    const statement = await this.querySqlGroupingService.compileFacet(
       {
-        field: level,
+        field: facet,
         filter,
         order: sorts.find(({ field }) => field === "count")?.order,
         page: {
@@ -66,7 +66,7 @@ export class DictionaryLevelsService {
       binder,
     );
 
-    return this.analyticalIngestService.query<DictionaryLevelRow>(
+    return this.analyticalIngestService.query<DictionaryFacetRow>(
       this.lexemeRepository.manager.dataSource,
       statement,
       [...binder.parameters],
@@ -79,22 +79,22 @@ export class DictionaryLevelsService {
    * A page of the headings the path opens.
    * @throws a GraphQL error for an unknown slug or invalid query.
    */
-  public async level(
+  public async facet(
     input: GraphQLData<QueryInput>,
-  ): Promise<GraphQLData<LevelPage>> {
+  ): Promise<GraphQLData<FacetPage>> {
     const request = this.requestsService.read(input);
-    const level = request.levels[request.path.length];
+    const facet = request.facets[request.path.length];
 
-    if (level === undefined) {
+    if (facet === undefined) {
       // A bad filter is refused at every depth.
       this.filteringService.check(request.filtering);
 
       return { headings: [], pageInfo: { ...request.pagination, total: 0 } };
     }
 
-    const rows = await this.rowsOf(level, request);
+    const rows = await this.rowsOf(facet, request);
 
-    const options = this.attributesService.headingOptionsOf(level);
+    const options = this.attributesService.headingOptionsOf(facet);
 
     return {
       headings: rows.flatMap(({ count, slug }) =>
@@ -102,7 +102,7 @@ export class DictionaryLevelsService {
           .filter((option) => option.slug === slug)
           .map((option) => ({
             count: Number(count),
-            filter: `${level}/${option.slug}`,
+            filter: `${facet}/${option.slug}`,
             metrics: [],
             name: option.name,
             note: option.note ?? null,

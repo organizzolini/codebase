@@ -51,7 +51,7 @@ describe(useDictionaryQuery, () => {
   });
 
   it("counts a root's attributes in the depth of the results", () => {
-    const value = { ...VALUE, grouping: { levels: ["inflections", "word"] } };
+    const value = { ...VALUE, grouping: { facets: ["inflections", "word"] } };
     const { result } = renderHook(
       () =>
         useDictionaryQuery({

@@ -18,7 +18,7 @@ import { DictionaryFilteringService } from "../dictionary-filtering/dictionary-f
 import { DictionaryMapService } from "../dictionary-filtering/modules/dictionary-map/dictionary-map.service";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
 
-import { DictionaryLevelsService } from "./dictionary-levels.service";
+import { DictionaryFacetsService } from "./dictionary-facets.service";
 
 const ANALYTICAL_INGEST = createMock<AnalyticalIngestService>();
 
@@ -34,9 +34,9 @@ const REPOSITORY = {
   useValue: createMock<Repository<Lexeme>>(),
 };
 
-describe(DictionaryLevelsService, () => {
+describe(DictionaryFacetsService, () => {
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(DictionaryLevelsService, {
+    const { instance } = await buildTestingModule(DictionaryFacetsService, {
       providers: [
         {
           provide: DictionaryFilteringService,
@@ -54,21 +54,21 @@ describe(DictionaryLevelsService, () => {
       ],
     });
 
-    expect(instance).toBeInstanceOf(DictionaryLevelsService);
+    expect(instance).toBeInstanceOf(DictionaryFacetsService);
   });
 
-  it("validates the filter, and reads nothing, when no level is left", async () => {
+  it("validates the filter, and reads nothing, when no facet is left", async () => {
     const filteringService = createMock<DictionaryFilteringService>();
     const requestsService = createMock<DictionaryRequestsService>({
       read: () => ({
+        facets: [],
         filtering: undefined,
-        levels: [],
         pagination: { page: 3, size: 5 },
         path: [],
         sorts: [],
       }),
     });
-    const { instance } = await buildTestingModule(DictionaryLevelsService, {
+    const { instance } = await buildTestingModule(DictionaryFacetsService, {
       providers: [
         { provide: DictionaryFilteringService, useValue: filteringService },
         { provide: DictionaryRequestsService, useValue: requestsService },
@@ -81,7 +81,7 @@ describe(DictionaryLevelsService, () => {
     });
 
     await expect(
-      instance.level({ pagination: { page: 3, size: 5 } }),
+      instance.facet({ pagination: { page: 3, size: 5 } }),
     ).resolves.toStrictEqual({
       headings: [],
       pageInfo: { page: 3, size: 5, total: 0 },
@@ -90,7 +90,7 @@ describe(DictionaryLevelsService, () => {
     expect(filteringService.prepare).not.toHaveBeenCalled();
   });
 
-  it("names the shared builder's rows, over every heading of the level", async () => {
+  it("names the shared builder's rows, over every heading of the facet", async () => {
     const { instance: mapService } = await buildTestingModule(
       DictionaryMapService,
       {
@@ -113,15 +113,15 @@ describe(DictionaryLevelsService, () => {
     ANALYTICAL_INGEST.query.mockResolvedValue([
       { count: 2, items: 2, slug: "neuter", total: 1 },
     ]);
-    const { instance } = await buildTestingModule(DictionaryLevelsService, {
+    const { instance } = await buildTestingModule(DictionaryFacetsService, {
       providers: [
         { provide: DictionaryFilteringService, useValue: { prepare } },
         {
           provide: DictionaryRequestsService,
           useValue: createMock<DictionaryRequestsService>({
             read: () => ({
+              facets: ["gender"],
               filtering: undefined,
-              levels: ["gender"],
               pagination: { page: 1, size: 5 },
               path: [],
               sorts: [],
@@ -137,7 +137,7 @@ describe(DictionaryLevelsService, () => {
     });
 
     await expect(
-      instance.level({ pagination: { page: 1, size: 5 } }),
+      instance.facet({ pagination: { page: 1, size: 5 } }),
     ).resolves.toStrictEqual({
       headings: [
         {
