@@ -781,6 +781,17 @@ describe(
           [null, 1],
           ["hour-12", 1],
         ]);
+
+        for (const level of ["hour", "weekday", "end-month"]) {
+          const { eventPage } = await read({
+            filtering: [DATES],
+            levels: [level],
+            path: [`${level}/other`],
+          });
+
+          expect(eventPage?.nodes.map(({ id }) => id)).toStrictEqual([open.id]);
+        }
+
         await expect(
           groups({
             attributes: ["start", "end", "duration"],

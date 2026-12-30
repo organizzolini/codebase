@@ -62,10 +62,17 @@ const PROVIDERS = [
           read: () => undefined,
           ties: ["e.id"],
         }),
-      compile: async (root: unknown): Promise<string> => {
+      compile: async ({
+        filter,
+        paths = [],
+      }: Partial<EventsQuery>): Promise<unknown> => {
         await Promise.resolve();
 
-        return root === null ? "true" : "e.name = 'Watch'";
+        return {
+          condition: filter === null ? "true" : "e.name = 'Watch'",
+          join: paths.length > 1 ? " cross join opened" : "",
+          path: paths.length > 1 ? "opened.path" : "0",
+        };
       },
     },
   },
@@ -111,6 +118,7 @@ async function query(fields: Partial<EventsQuery> = {}): Promise<EventsQuery> {
     index: await createIndex(),
     metrics: [],
     page: { page: 1, size: 10 },
+    paths: [[]],
     sort: [],
     spanDates: null,
     zone: "UTC",
@@ -169,7 +177,7 @@ describe(EventsQueryService, () => {
 
       expect(sql).toContain('"pagination" as');
       expect(sql).not.toContain("filtering");
-      expect(sort).toStrictEqual([`p."position"`, `p."id"`]);
+      expect(sort).toStrictEqual([`p."path"`, `p."position"`, `p."id"`]);
     });
 
     it("places each event once for the sort of groups, over the named links", async () => {
@@ -201,7 +209,33 @@ describe(EventsQueryService, () => {
       expect(grouped.sql).toContain("as text), 1, 7) end::text, '') as k0");
       expect(whole.sql).not.toContain("k0");
       expect(whole.sql).not.toContain("sorting as");
-      expect(whole.sql).toContain("select * from metrics");
+      expect(whole.sql).toContain("select 0 as path, * from metrics");
+    });
+
+    it("groups every path's events at once, then pages each path's own", async () => {
+      expect.hasAssertions();
+
+      const service = await create();
+      const { sql } = await service.compile(
+        await query({
+          grouping: BY_MONTH,
+          metrics: [...createSeedCatalog().metrics.values()],
+          paths: [[{ field: "body", value: "mars" }], [], []],
+        }),
+      );
+
+      expect(count(sql, "filtering as materialized")).toBe(1);
+      expect(count(sql, "grouping as materialized")).toBe(1);
+      expect(sql).toContain("opened.path as path");
+      expect(sql).toContain("from events e cross join opened where true");
+      expect(sql).toContain("group by path, k0");
+      // Each path is measured over its own days.
+      expect(sql).toContain("from filtering m group by m.path)");
+      expect(sql).toContain("as s on s.path = e.path");
+
+      for (const path of [0, 1, 2]) {
+        expect(sql).toContain(`from sorting where path = ${path})`);
+      }
     });
 
     it("sorts and pages the groups by the events' own page rule", async () => {
@@ -214,7 +248,7 @@ describe(EventsQueryService, () => {
 
       expect(sql).toContain("sorting as (");
       expect(sql).toContain(
-        "limit 3 offset cast(least(3, floor(greatest((select count(*) from sorting) - 1, 0) / 3) * 3) as bigint))",
+        "limit 3 offset cast(least(3, floor(greatest((select count(*) from kept) - 1, 0) / 3) * 3) as bigint))",
       );
       // No metric is asked, so no CTE computes one.
       expect(sql).not.toContain("metrics as");
@@ -239,7 +273,7 @@ describe(EventsQueryService, () => {
         }),
       );
 
-      expect(sql).toContain("group by k0, k1");
+      expect(sql).toContain("group by path, k0, k1");
       expect(sql).toContain("s.span_start as ss, s.span_end as se");
       expect(sql).toContain('as "place0"');
       expect(sql).toContain('as "distinct_attribute0"');
@@ -284,12 +318,13 @@ describe(EventsQueryService, () => {
     [
       "groups",
       { grouping: BY_MONTH },
-      ["o0 asc nulls last", "o1 asc nulls last", "k0"],
+      ["path", "o0 asc nulls last", "o1 asc nulls last", "k0"],
     ],
     [
       "groups of two levels",
       { grouping: [...BY_MONTH, ...BY_MONTH] },
       [
+        "path",
         "o0 asc nulls last",
         "o1 asc nulls last",
         "o2 asc nulls last",
@@ -301,7 +336,7 @@ describe(EventsQueryService, () => {
     [
       "the whole set",
       { metrics: seedMetrics(createSeedCatalog(), "events") },
-      ["1"],
+      ["path"],
     ],
   ])(
     "gives the statement of %s a final sort no two rows tie on",

@@ -22,11 +22,11 @@ import type {
   CatalogMeasure,
   CatalogMetric,
 } from "../../../metrics/modules/measures/measures.types";
-import type { MeasureSqlRelation } from "../../../metrics/modules/measures/modules/measure-sql/measure-sql.types";
 import type { Page } from "../pagination/pagination.types";
 import type { OrderKey } from "../sorting/sorting.types";
 import type {
   EventsClauses,
+  EventsNarrowing,
   EventsQuery,
   EventsStatement,
   GroupsContext,
@@ -37,7 +37,7 @@ import type { AnalyticalSort } from "@codebase/persistence";
 /**
  * Compiles a calendar events read to one statement over the analytical tables:
  * a page of events through the shared builder, else a CTE an input, filtering,
- * grouping, measures, metrics, sorting, pagination.
+ * grouping, measures, metrics, sorting, then a page a path.
  */
 @Injectable()
 export class EventsQueryService {
@@ -61,19 +61,20 @@ export class EventsQueryService {
 
   // 🔏 Private Methods
 
-  /** `filtering`: the events meeting the filter, each with the columns. */
+  /** `filtering`: the events kept under each path, each with the columns. */
   private async compileFiltering(
-    { filter, index }: Pick<EventsQuery, "filter" | "index">,
+    { index, ...query }: EventsNarrowing,
     binder: EventsBinder,
     columns: readonly string[] = [],
   ): Promise<string> {
-    const condition = await this.filteringService.compile(
-      filter,
+    const { condition, join, path } = await this.filteringService.compile(
+      query,
       index,
       binder,
     );
+    const selected = [EVENT_COLUMNS_SQL, `${path} as path`, ...columns];
 
-    return `filtering as materialized (select ${[EVENT_COLUMNS_SQL, ...columns].join(", ")} from events e${binder.joins("e.id")} where ${condition})`;
+    return `filtering as materialized (select ${selected.join(", ")} from events e${binder.joins("e.id")}${join} where ${condition})`;
   }
 
   /**
@@ -83,9 +84,9 @@ export class EventsQueryService {
   private compileGrouping(
     query: EventsQuery,
     context: GroupsContext,
-  ): { length: string; sql: string } {
+    spanned: SpannedClauses,
+  ): string {
     const { grouping, index } = query;
-    const spanned = this.compileSpanned(query, context);
     const map = this.groupingMapService.mapOf(grouping, index, context.binder);
     const headings = grouping.map(({ field }, at) =>
       this.querySqlGroupingService.compileHeadingJoin(field, {
@@ -104,52 +105,30 @@ export class EventsQueryService {
     ];
     const joins = headings.map(({ join }) => join).join("");
 
-    return {
-      length: spanned.length,
-      sql: `select ${columns.join(", ")} from ${map.items.from}${joins}${spanned.join}`,
-    };
+    return `select ${columns.join(", ")} from ${map.items.from}${joins}${spanned.join}`;
   }
 
   /**
-   * Every group, or the one of the whole set, through `grouping`, `measures`
-   * and `metrics`, then a page of them through `sorting` and `pagination`.
+   * Every path's groups, its place their first key, then a page of each path's
+   * own.
    */
   private compileGroups(
     query: EventsQuery,
     context: GroupsContext,
   ): EventsClauses {
-    const { metrics } = context;
-    const grouped = this.compileGrouping(query, context);
-    const keys = query.grouping.map((_, at) => `k${String(at)}`);
-    const measured = this.compileMeasures(query, {
-      ...context,
-      spanLength: grouped.length,
-    });
-    const relation = metrics.length > 0 ? "metrics" : "measures";
-    const clauses = [
-      `grouping as materialized (${grouped.sql})`,
-      `measures as (${measured.sql})`,
-      ...(metrics.length > 0
-        ? [
-            `metrics as (${this.compileMetrics(query, metrics, [...keys, ...measured.carried])})`,
-          ]
-        : []),
-    ];
-
-    // The whole set is one row, nothing to page: any column orders it.
-    if (keys.length === 0) {
-      return {
-        sort: ["1"],
-        sql: `${clauses.join(", ")} select * from ${relation}`,
-      };
-    }
-
-    const sorted = this.compileSorting(query, {
+    const { clauses, relation } = this.compileMeasured(query, context, null);
+    const { sort, sql } = this.compileSorting(query, {
       places: context.places,
       relation,
     });
+    const pages = query.paths.map((_path, at) =>
+      this.compilePagination(query.page, sort, at),
+    );
 
-    return { sort: sorted.sort, sql: `${clauses.join(", ")}, ${sorted.sql}` };
+    return {
+      sort: ["path", ...sort],
+      sql: `, ${[...clauses, sql].join(", ")} select * from (${pages.join(" union all ")}) as pages`,
+    };
   }
 
   /** What the sort and the measures read of each event's links, as columns. */
@@ -180,23 +159,51 @@ export class EventsQueryService {
     };
   }
 
-  /** `measures`: each group of `grouping`, measured. */
-  private compileMeasures(
+  /**
+   * `grouping`, `measures` and `metrics`: every path's groups, or with a `path`
+   * the one group of its whole set, which an empty one has too.
+   */
+  private compileMeasured(
     query: EventsQuery,
-    context: GroupsContext & Readonly<{ spanLength: string }>,
-  ): MeasureSqlRelation {
-    return this.measureSqlService.compile({
+    context: GroupsContext,
+    path: null | number,
+  ): { clauses: string[]; relation: string } {
+    const { metrics } = context;
+    const spanned = this.compileSpanned(query, context, path);
+    const grouping = this.compileGrouping(query, context, spanned);
+    const only = path === null ? "" : ` where e.path = ${String(path)}`;
+    const keys =
+      path === null
+        ? ["path", ...query.grouping.map((_, at) => `k${String(at)}`)]
+        : [];
+    const measured = this.measureSqlService.compile({
       attributes: query.attributes,
       binder: context.binder,
       columns: query.columns,
       index: query.index,
-      keys: query.grouping.map((_, at) => `k${String(at)}`),
+      keys,
       measures: context.measures,
       places: context.places,
       sorts: new Set(query.sort.map(({ kind }) => kind)),
-      spanLength: context.spanLength,
+      spanLength: spanned.length,
       zone: context.zone,
     });
+    const clauses = [
+      `grouping as materialized (${grouping}${only})`,
+      `measures as (${measured.sql})`,
+    ];
+
+    if (metrics.length === 0) return { clauses, relation: "measures" };
+
+    const columns = [...keys, ...measured.carried];
+
+    return {
+      clauses: [
+        ...clauses,
+        `metrics as (${this.compileMetrics(query, metrics, columns)})`,
+      ],
+      relation: "metrics",
+    };
   }
 
   /** `metrics`: each metric's expression over the columns of `measures`. */
@@ -219,25 +226,22 @@ export class EventsQueryService {
     return `select ${[...columns, ...expressions].join(", ")} from measures`;
   }
 
-  /**
-   * `pagination`: the asked page of `sorting` in its order, with the count of
-   * its rows.
-   */
+  /** The asked page of a path's rows of `sorting`, with the count of them. */
   private compilePagination(
     { page, size }: Page,
     sort: AnalyticalSort,
+    path: number,
   ): string {
-    const order = sort.join(", ");
     const skipped = Math.min((page - 1) * size, Number.MAX_SAFE_INTEGER);
     const offset =
       page === 1
         ? ""
-        : ` offset ${toClampedOffsetSql("sorting", String(size), String(skipped))}`;
+        : ` offset ${toClampedOffsetSql("kept", String(size), String(skipped))}`;
 
-    return `pagination as (select *, (select count(*) from sorting) as total from sorting order by ${order} limit ${String(size)}${offset}) select * from pagination`;
+    return `(with kept as (select * from sorting where path = ${String(path)}) select *, (select count(*) from kept) as total from kept order by ${sort.join(", ")} limit ${String(size)}${offset})`;
   }
 
-  /** `sorting` and `pagination` of the groups of `relation`. */
+  /** `sorting`: the groups of `relation`, with what orders them. */
   private compileSorting(
     query: EventsQuery,
     source: Readonly<{
@@ -270,17 +274,18 @@ export class EventsQueryService {
 
     return {
       sort,
-      sql: `sorting as (select *, ${columns.join(", ")} from ${from}), ${this.compilePagination(query.page, sort)}`,
+      sql: `sorting as (select *, ${columns.join(", ")} from ${from})`,
     };
   }
 
   /**
    * The measured span, when a measure reads it: the columns and join
-   * `grouping` takes, and the span's length.
+   * `grouping` takes, and the length a whole set of no event reads.
    */
   private compileSpanned(
     query: EventsQuery,
     context: GroupsContext,
+    path: null | number,
   ): SpannedClauses {
     if (
       !context.measures.some(({ aggregate }) => SPAN_AGGREGATES.has(aggregate))
@@ -290,14 +295,40 @@ export class EventsQueryService {
 
     const days = this.eventsSpanService.compileDays(
       query.spanDates,
+      path,
       context.binder,
     );
     const span = this.eventsSpanService.compileSpan(days, context.zone);
 
+    // Dates are one row for all, and so are one path's days.
+    const isShared = query.spanDates !== null || path !== null;
+
     return {
       columns: ["s.span_start as ss, s.span_end as se"],
-      join: ` cross join ${span} as s`,
-      length: `(select s.span_end - s.span_start from ${span} s)`,
+      join: isShared
+        ? ` cross join ${span} as s`
+        : ` join ${span} as s on s.path = e.path`,
+      length:
+        path === null
+          ? "0"
+          : `(select s.span_end - s.span_start from ${span} s)`,
+    };
+  }
+
+  /** Each path's whole set, one row even of no event. */
+  private compileWholes(
+    query: EventsQuery,
+    context: GroupsContext,
+  ): EventsClauses {
+    const wholes = query.paths.map((_path, at) => {
+      const measured = this.compileMeasured(query, context, at);
+
+      return `(with ${measured.clauses.join(", ")} select ${String(at)} as path, * from ${measured.relation})`;
+    });
+
+    return {
+      sort: ["path"],
+      sql: ` select * from (${wholes.join(" union all ")}) as wholes`,
     };
   }
 
@@ -317,8 +348,8 @@ export class EventsQueryService {
   // 🌎 Public Methods
 
   /**
-   * One statement: a row a group of the page, one row for the whole set when
-   * only metrics are read, or a row an event of the page.
+   * One statement, each path's rows by its `path`: a row a group of the page,
+   * one row for the whole set when only metrics are read, or a row an event.
    */
   public async compile(query: EventsQuery): Promise<EventsStatement> {
     const ungrouped = query.grouping.length === 0;
@@ -337,19 +368,22 @@ export class EventsQueryService {
     );
     const { columns, places } = this.compileLinkColumns(read, measures, binder);
     const filtering = await this.compileFiltering(query, binder, columns);
-    const { sort, sql } = this.compileGroups(read, {
+    const context: GroupsContext = {
       binder,
       measures,
       metrics,
       places,
       // DuckDB loses every column's type over a bound zone, so it is written in.
       zone: `'${query.zone.replaceAll("'", "''")}'`,
-    });
+    };
+    const { sort, sql } = ungrouped
+      ? this.compileWholes(read, context)
+      : this.compileGroups(read, context);
 
     return {
       parameters: [...binder.parameters],
       sort,
-      sql: `with ${[...binder.expressions, filtering, sql].join(", ")}`,
+      sql: `with ${[...binder.expressions, filtering].join(", ")}${sql}`,
     };
   }
 

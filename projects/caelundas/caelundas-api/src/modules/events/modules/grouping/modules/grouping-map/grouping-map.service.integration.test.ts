@@ -192,14 +192,16 @@ describe(GroupingMapService, { timeout: 60_000 }, () => {
       ]).levels,
     });
     const binder = new EventsBinder(null);
-    const condition = await module
+    const { condition } = await module
       .get(FilteringService, { strict: false })
       .compile(
         {
-          condition: {
-            field: "sign",
-            operator: "is",
-            values: ["sign-aries"],
+          filter: {
+            condition: {
+              field: "sign",
+              operator: "is",
+              values: ["sign-aries"],
+            },
           },
         },
         index,

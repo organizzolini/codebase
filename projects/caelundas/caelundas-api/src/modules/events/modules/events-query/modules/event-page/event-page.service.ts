@@ -63,9 +63,9 @@ export class EventPageService {
 
   // 🌎 Public Methods
 
-  /** One statement: `total`, and the `id` of each event of the page. */
+  /** One statement: each path's `total`, and the `id` of each event of its page. */
   public async compile(query: EventsQuery): Promise<EventsStatement> {
-    const { dates, filter, index, page, sort } = query;
+    const { dates, filter, index, page, paths, sort } = query;
     const binder = new EventsBinder(dates);
     const sorted = this.sortedBy(query, binder);
     const sorting = sort.flatMap((level): QuerySqlSorting[] => {
@@ -89,7 +89,7 @@ export class EventPageService {
       binder,
       async (map) =>
         this.querySqlPaginationService.compilePage(
-          { filter, page: { limit: page.size, offset }, sorting },
+          { filter, page: { limit: page.size, offset }, paths, sorting },
           {
             ...map,
             paging: toEventPaging,

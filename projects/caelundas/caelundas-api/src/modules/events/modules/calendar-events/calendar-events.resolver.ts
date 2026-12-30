@@ -1,6 +1,6 @@
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
-import { QueryInput } from "@codebase/interface";
+import { QueryInput, QueryPathsService } from "@codebase/interface";
 
 import {
   CALENDAR_EVENTS_METRICS_DESCRIPTION,
@@ -13,7 +13,7 @@ import type { CalendarEventsAnswer } from "./calendar-events.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Serves the calendarEvents query over the Caelundas database.
+ * Serves the calendarEvents and calendarEventsByPath queries over the Caelundas database.
  */
 @Resolver()
 export class CalendarEventsResolver {
@@ -21,6 +21,7 @@ export class CalendarEventsResolver {
 
   constructor(
     private readonly calendarEventsReadService: CalendarEventsReadService,
+    private readonly queryPathsService: QueryPathsService,
   ) {}
 
   // 🔎 Queries
@@ -46,9 +47,35 @@ export class CalendarEventsResolver {
     })
     metrics?: null | string[],
   ): Promise<CalendarEventsAnswer> {
+    return this.queryPathsService.firstOf(
+      await this.calendarEventsReadService.read({ metrics, queries: [query] }),
+    );
+  }
+
+  /** The same answer for each of several opened paths. */
+  @Query(() => [CalendarEventsResultEntity], {
+    description:
+      "What `calendarEvents` answers for each opened path, in the paths' order: 1 to 32 of them, all equally deep, with no `path` in the query.",
+    name: "calendarEventsByPath",
+  })
+  public async calendarEventsByPath(
+    @Arguments("query", {
+      description: CALENDAR_EVENTS_QUERY_DESCRIPTION,
+      type: () => QueryInput,
+    })
+    query: GraphQLData<QueryInput>,
+    @Arguments("paths", { type: () => [[String]] })
+    paths: string[][],
+    @Arguments("metrics", {
+      description: CALENDAR_EVENTS_METRICS_DESCRIPTION,
+      nullable: true,
+      type: () => [String],
+    })
+    metrics?: null | string[],
+  ): Promise<CalendarEventsAnswer[]> {
     return this.calendarEventsReadService.read({
-      ...(metrics === undefined ? {} : { metrics }),
-      query,
+      metrics,
+      queries: this.queryPathsService.queriesOf(query, paths),
     });
   }
 

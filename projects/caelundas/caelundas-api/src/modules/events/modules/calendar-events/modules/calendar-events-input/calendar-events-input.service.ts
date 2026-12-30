@@ -1,5 +1,7 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
+import { QueryPathsService } from "@codebase/interface";
+
 import { AttributesService } from "../../../../../attributes/attributes.service";
 import { FilteringService } from "../../../../../filtering/filtering.service";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
@@ -22,7 +24,6 @@ import {
   CALENDAR_QUERY_SCHEMA,
 } from "../../calendar-events.constants";
 
-import { OTHER_PATH_KEY } from "./calendar-events-input.constants";
 import { CalendarEventsRootsService } from "./modules/calendar-events-roots/calendar-events-roots.service";
 
 import type { AttributeIndex } from "../../../../../attributes/attributes.types";
@@ -32,7 +33,7 @@ import type {
   EventGroupLevelInput,
 } from "../../../grouping/grouping.types";
 import type {
-  CalendarEventsInput,
+  CalendarEventsInputs,
   ParsedCalendarEventsInput,
   ParsedSelection,
 } from "../../calendar-events.types";
@@ -41,7 +42,7 @@ import type {
   GraphQLData,
   QueryInputValue,
 } from "@codebase/interface";
-import type { QuerySqlNode } from "@codebase/persistence";
+import type { QuerySqlHeading } from "@codebase/persistence";
 
 /**
  * Validates the shared query and translates it into the filter tree,
@@ -58,6 +59,7 @@ export class CalendarEventsInputService {
     private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
     private readonly paginationService: PaginationService,
+    private readonly queryPathsService: QueryPathsService,
     private readonly selectionService: SelectionService,
     private readonly sortingService: SortingService,
   ) {}
@@ -69,6 +71,19 @@ export class CalendarEventsInputService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The first path's query, for what all share, and every path's headings. */
+  private readPaths(
+    queries: CalendarEventsInputs["queries"],
+    index: AttributeIndex,
+  ): { paths: QuerySqlHeading[][]; query: QueryInputValue } {
+    const read = queries.map((query) => this.readQuery(query, index));
+
+    return {
+      paths: read.map((query) => this.toPath(query)),
+      query: this.queryPathsService.firstOf(read),
+    };
+  }
 
   /** The query within its limits, its roots then written out. */
   private readQuery(query: unknown, index: AttributeIndex): QueryInputValue {
@@ -136,19 +151,6 @@ export class CalendarEventsInputService {
     };
   }
 
-  /**
-   * The filter tree and the opened path as one tree, the path's conditions at
-   * its top, where dates and time keys bound a read.
-   */
-  private toFilter(query: QueryInputValue): null | QuerySqlNode {
-    const root = query.filtering?.root ?? null;
-    const opened = this.toPathConditions(query);
-
-    if (opened.length === 0) return root;
-
-    return { and: [...(root?.and ?? (root ? [root] : [])), ...opened] };
-  }
-
   /** One level: a time step or an attribute. */
   private toGroupLevel(
     slug: string,
@@ -167,7 +169,7 @@ export class CalendarEventsInputService {
       : this.toFieldLevel(slug, index);
   }
 
-  /** The levels left to group: the path's are answered by the filter. */
+  /** The levels left to group: the path's are opened. */
   private toOpenGrouping(
     { grouping, path }: QueryInputValue,
     index: AttributeIndex,
@@ -177,11 +179,8 @@ export class CalendarEventsInputService {
     );
   }
 
-  /** The condition of each opened heading: its key, or no value at its level. */
-  private toPathConditions({
-    grouping,
-    path,
-  }: QueryInputValue): QuerySqlNode[] {
+  /** Each opened heading: its level, and its key. */
+  private toPath({ grouping, path }: QueryInputValue): QuerySqlHeading[] {
     return (path ?? []).map((step, at) => {
       const [level = "", key = ""] = step.split("/");
 
@@ -191,16 +190,7 @@ export class CalendarEventsInputService {
         );
       }
 
-      const isOther = key === OTHER_PATH_KEY;
-      const condition: QuerySqlNode = {
-        condition: {
-          field: level,
-          operator: "is",
-          values: [isOther ? level : key],
-        },
-      };
-
-      return isOther ? { not: condition } : condition;
+      return { field: level, value: key };
     });
   }
 
@@ -219,15 +209,15 @@ export class CalendarEventsInputService {
 
   // 🌎 Public Methods
 
-  /** Validates and parses a calendarEvents query and its metrics. */
+  /** Validates and parses calendarEvents queries, one a path, and their metrics. */
   public parse(
-    input: CalendarEventsInput,
+    input: CalendarEventsInputs,
     index: AttributeIndex,
     catalog: MetricCatalog,
   ): ParsedCalendarEventsInput {
-    const query = this.readQuery(input.query, index);
-    const filter = this.toFilter(query);
-    const { dates, spanDates } = this.filteringService.readDates(filter);
+    const { paths, query } = this.readPaths(input.queries, index);
+    const filter = query.filtering?.root ?? null;
+    const { dates, spanDates } = this.filteringService.readDates(filter, paths);
     const grouping = this.toOpenGrouping(query, index);
     const selection = this.toSelection(
       { metrics: input.metrics, selecting: query.selecting?.attributes },
@@ -253,6 +243,7 @@ export class CalendarEventsInputService {
       filter,
       grouping,
       page,
+      paths,
       selection,
       sort,
       spanDates,
@@ -268,7 +259,7 @@ export class CalendarEventsInputService {
       { filtering, pagination: { page: 1, size: 1 } },
       index,
     );
-    const filter = this.toFilter(query);
+    const filter = query.filtering?.root ?? null;
 
     return { dates: this.filteringService.readDates(filter).dates, filter };
   }

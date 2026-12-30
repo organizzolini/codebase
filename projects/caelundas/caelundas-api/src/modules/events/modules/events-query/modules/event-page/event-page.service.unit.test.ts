@@ -71,6 +71,7 @@ async function query(fields: Partial<EventsQuery> = {}): Promise<EventsQuery> {
     ]),
     metrics: [],
     page: { page: 1, size: 10 },
+    paths: [[]],
     sort: [],
     spanDates: null,
     zone: "UTC",
@@ -95,7 +96,7 @@ describe(EventPageService, () => {
     const service = await create();
     const { sort, sql } = await service.compile(await query());
 
-    expect(sort).toStrictEqual([`p."position"`, `p."id"`]);
+    expect(sort).toStrictEqual([`p."path"`, `p."position"`, `p."id"`]);
     expect(sql).toContain(
       `order by "key_1" asc nulls last, "key_2" asc nulls last, "id" asc nulls last`,
     );
@@ -203,7 +204,7 @@ describe(EventPageService, () => {
     );
 
     expect(sql).toContain(
-      `offset cast(least($2::text::bigint, floor(greatest((select count(*) from "sorting") - 1, 0) / $1::text::bigint) * $1::text::bigint) as bigint)`,
+      `offset cast(least($2::text::bigint, floor(greatest((select count(*) from "kept") - 1, 0) / $1::text::bigint) * $1::text::bigint) as bigint)`,
     );
     expect(parameters).toStrictEqual([5, 10]);
   });

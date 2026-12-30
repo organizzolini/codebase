@@ -69,6 +69,14 @@ const CALENDAR_EVENTS = `
   }
 `;
 
+const CALENDAR_EVENTS_BY_PATH = CALENDAR_EVENTS.replace(
+  "($query: QueryInput!,",
+  "($query: QueryInput!, $paths: [[String!]!]!,",
+).replace(
+  "calendarEvents(query: $query,",
+  "calendarEventsByPath(query: $query, paths: $paths,",
+);
+
 const ATTRIBUTES = `
   query ($filtering: FilteringInput) {
     attributes(filtering: $filtering) { attributes { slug count } }
@@ -196,6 +204,129 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     expect(body.data?.["calendarEvents"]).toMatchObject({
       groupPage: { nodes: [{ values: [{ value: 600 }] }] },
     });
+  });
+
+  // Mars and Moon share events, and no body holds any in 1700.
+  it.each<[string, Record<string, unknown>, string[][], string[]?]>([
+    [
+      "groups, each metric of theirs over its own days",
+      { grouping: { levels: ["body", "month"] } },
+      [["body/body-mars"], ["body/body-moon"], ["body/other"]],
+      ["events", "covered-percent", "covered-duration", "average-duration"],
+    ],
+    [
+      "groups of time keys, one with nothing",
+      {
+        grouping: { levels: ["month", "body", "sign"] },
+        selecting: { attributes: ["start", "harmonic"] },
+        sorting: { levels: [{ field: "harmonic", order: "DESCENDING" }] },
+      },
+      [["month/month-2026-03"], ["month/month-1700-01"], ["month/other"]],
+      ["events", "covered-percent", "unique-attributes"],
+    ],
+    [
+      "a second page, past the last of some",
+      {
+        grouping: { levels: ["body", "month"] },
+        pagination: { page: 3, size: 5 },
+        sorting: { levels: [{ field: "events", order: "DESCENDING" }] },
+      },
+      [["body/body-moon"], ["body/other"], ["body/body-moon"]],
+    ],
+    [
+      "events two levels deep",
+      { grouping: { levels: ["body", "year"] } },
+      [
+        ["body/body-mars", "year/year-2026"],
+        ["body/body-moon", "year/year-2026"],
+        ["body/body-moon", "year/year-1700"],
+        ["body/other", "year/year-1999"],
+      ],
+    ],
+    [
+      "a second page of events, sorted",
+      {
+        filtering: { root: on("hour", "BETWEEN", "0", "20") },
+        grouping: { levels: ["body"] },
+        pagination: { page: 2, size: 7 },
+        selecting: { attributes: ["name", "body"] },
+        sorting: { levels: [{ field: "body", order: "DESCENDING" }] },
+      },
+      [["body/body-mars"], ["body/body-moon"], ["body/other"]],
+    ],
+    [
+      "whole sets, one of no event",
+      {
+        filtering: { root: on("date", "BETWEEN", "2026-01-01", "2026-06-30") },
+        grouping: { levels: ["month"] },
+      },
+      [["month/month-2026-03"], ["month/month-1700-01"]],
+      ["events", "covered-percent", "average-duration", "unique-attributes"],
+    ],
+    [
+      "whole sets over their own days",
+      { grouping: { levels: ["end-month"] } },
+      [["end-month/end-month-2026-03"], ["end-month/end-month-1700-01"]],
+      ["events", "covered-percent", "first-start"],
+    ],
+  ])(
+    "answers the paths of %s as each alone, in one statement",
+    async (_name, parts, paths, metrics) => {
+      expect.hasAssertions();
+
+      const alone = await Promise.all(
+        paths.map(async (path) =>
+          application.query(CALENDAR_EVENTS, {
+            metrics,
+            query: query({ ...parts, path }),
+          }),
+        ),
+      );
+      const statements = vi.spyOn(
+        application.database.module.get(EventsService, { strict: false }),
+        "query",
+      );
+      const together = await application.query(CALENDAR_EVENTS_BY_PATH, {
+        metrics,
+        paths,
+        query: query(parts),
+      });
+
+      expect(statements).toHaveBeenCalledTimes(1);
+
+      statements.mockRestore();
+
+      expect(alone[0]?.errors).toBeUndefined();
+      expect(together.errors).toBeUndefined();
+      expect(together.data?.["calendarEventsByPath"]).toStrictEqual(
+        alone.map(({ data }) => data?.["calendarEvents"]),
+      );
+    },
+  );
+
+  it("refuses paths no one statement answers", async () => {
+    expect.hasAssertions();
+
+    const refuse = async (
+      paths: string[][],
+      parts: Record<string, unknown> = {},
+    ): Promise<unknown> => {
+      const body = await application.query(CALENDAR_EVENTS_BY_PATH, {
+        paths,
+        query: query({ grouping: { levels: ["body", "month"] }, ...parts }),
+      });
+
+      return body.errors?.[0]?.message;
+    };
+
+    await expect(refuse([])).resolves.toMatch(/1 to 32 paths/u);
+    await expect(refuse([["body/other"], []])).resolves.toMatch(
+      /equally deep/u,
+    );
+    await expect(refuse([[]], { path: [] })).resolves.toMatch(/not both/u);
+    await expect(refuse([["month/other"]])).resolves.toMatch(
+      /not a heading of level 1/u,
+    );
   });
 
   it("refuses a day the calendar has none of", async () => {

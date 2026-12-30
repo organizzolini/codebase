@@ -9,12 +9,20 @@ import type {
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
 import type { SortLevel } from "../sorting/sorting.types";
-import type { AnalyticalSort, QuerySqlNode } from "@codebase/persistence";
+import type {
+  AnalyticalSort,
+  QuerySqlHeading,
+  QuerySqlNode,
+} from "@codebase/persistence";
 
 // 🏷️ Types
 
 /** A statement's SQL and order, before its parameters are gathered. */
 export type EventsClauses = Pick<EventsStatement, "sort" | "sql">;
+
+/** What narrows the events a statement reads; no paths opens none. */
+export type EventsNarrowing = Partial<Pick<EventsQuery, "paths">> &
+  Pick<EventsQuery, "filter" | "index">;
 
 /** A read of the calendar's events, checked: what one statement compiles from. */
 export interface EventsQuery {
@@ -30,8 +38,10 @@ export interface EventsQuery {
   index: AttributeIndex;
   /** The metrics each group is measured by, beside the sort's. */
   metrics: readonly CatalogMetric[];
-  /** The page of groups or events. */
+  /** The page of groups or events, the same of each path. */
   page: Page;
+  /** Each opened path's headings; one with none reads every event. */
+  paths: readonly (readonly QuerySqlHeading[])[];
   /** The order of the groups, or of the events. */
   sort: readonly SortLevel[];
   /** The dates the measured span reads; none measures the matched days. */
@@ -40,8 +50,10 @@ export interface EventsQuery {
   zone: string;
 }
 
-/** A row of a statement, by column name. */
-export type EventsRow = Readonly<Record<string, null | number | string>>;
+/** A row of a statement, by column name, with its path's place. */
+export type EventsRow = Readonly<
+  Record<string, null | number | string> & { path: number }
+>;
 
 /** One statement answering a read, with its parameters. */
 export interface EventsStatement {
@@ -68,6 +80,6 @@ export interface GroupsContext {
 export interface SpannedClauses {
   columns: readonly string[];
   join: string;
-  /** The span's length, as SQL. */
+  /** The span's length, as SQL, which only a set of no event reads. */
   length: string;
 }

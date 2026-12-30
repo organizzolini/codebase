@@ -488,6 +488,22 @@ type Query {
     query: QueryInput!
   ): CalendarEventsResult!
 
+  """
+  What `calendarEvents` answers for each opened path, in the paths' order: 1 to 32 of them, all equally deep, with no `path` in the query.
+  """
+  calendarEventsByPath(
+    """
+    Metric slugs to measure: each group's, or the whole set's when ungrouped.
+    """
+    metrics: [String!]
+    paths: [[String!]!]!
+
+    """
+    Filtering, grouping, the opened path, columns and attributes, sorting and the page, as the shared query input.
+    """
+    query: QueryInput!
+  ): [CalendarEventsResult!]!
+
   """Returns true if the GraphQL API service is running and healthy."""
   health: Boolean!
 
