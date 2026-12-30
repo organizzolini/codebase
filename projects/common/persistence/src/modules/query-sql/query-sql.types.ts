@@ -15,17 +15,8 @@ export interface QuerySqlCondition {
   readonly values: readonly string[];
 }
 
-/** One heading of an opened path. */
-export interface QuerySqlHeading {
-  /** The level's attribute. */
-  readonly field: string;
-
-  /** The heading's slug. */
-  readonly value: string;
-}
-
 /** One level of headings to compile. */
-export interface QuerySqlLevelQuery {
+export interface QuerySqlGroupingQuery {
   /** The level's attribute. */
   readonly field: string;
 
@@ -43,6 +34,45 @@ export interface QuerySqlLevelQuery {
 
   /** The headings already opened. */
   readonly path?: readonly QuerySqlHeading[] | undefined;
+}
+
+/** One heading of an opened path. */
+export interface QuerySqlHeading {
+  /** The level's attribute. */
+  readonly field: string;
+
+  /** The heading's slug. */
+  readonly value: string;
+}
+
+/** One column of a pass over a link table. */
+export interface QuerySqlLinksColumn {
+  /** How a record's cells are combined. */
+  readonly aggregate: "bit_or" | "min";
+
+  /** Each id's cell, null for the others. */
+  readonly cells: ReadonlyMap<string, bigint | number>;
+
+  /** Its quoted name. */
+  readonly name: string;
+
+  /** The cells' type. */
+  readonly type: "bigint" | "double precision";
+}
+
+/** A table linking records to the values they hold. */
+export interface QuerySqlLinkTable {
+  /** Its column of the record's id. */
+  readonly item: string;
+
+  /** Its name as SQL, holding a record's id of a value once. */
+  readonly table: string;
+
+  /** The type of `value`. */
+  readonly type: QuerySqlType;
+
+  /** Its column of the value's id. */
+  readonly value: string;
 }
 
 /** Where a project's records and their attributes are stored. */
@@ -116,7 +146,7 @@ export type QuerySqlOperator =
   | "starts-with";
 
 /** One page of records to compile. */
-export interface QuerySqlPageQuery {
+export interface QuerySqlPaginationQuery {
   /** Terms over a record, by column name, built after the filter. */
   readonly columns?:
     | Readonly<Record<string, (binder: QuerySqlBinder) => string>>
@@ -178,6 +208,12 @@ export interface QuerySqlSortKey {
   readonly name: string;
 }
 
+/** One term the records are ordered by, before it is a column. */
+export interface QuerySqlSortTerm extends Omit<QuerySqlSortKey, "name"> {
+  /** What is ordered by, as SQL. */
+  readonly term: string;
+}
+
 /** How one attribute is stored. */
 export type QuerySqlStorage =
   | {
@@ -190,17 +226,22 @@ export type QuerySqlStorage =
   | {
       /** A value's ids, its own and implying ones; throws for unknown. */
       readonly idsOf: (slug: string) => readonly string[];
-      /** The link table's column of the record's id. */
-      readonly item: string;
       readonly kind: "link";
-      /** The link table. */
-      readonly table: string;
-      /** The type of `value`. */
-      readonly type: QuerySqlType;
-      /** The link table's column of the value's id. */
-      readonly value: string;
+      /** The numbers its values stand for, by slug, when they are compared. */
+      readonly numbers?: ReadonlyMap<string, number>;
+      readonly table: QuerySqlLinkTable;
       /** The values' slugs, in menu order. */
       readonly values: readonly string[];
+    }
+  | {
+      /** The number of a record holding none of the values. */
+      readonly absent: number;
+      readonly kind: "number";
+      /** Each value's number, by its id; a record holds one value at most. */
+      readonly numbers: ReadonlyMap<string, number>;
+      /** A grouped key's slug; its text when absent. */
+      readonly slug?: (key: string) => string;
+      readonly table: QuerySqlLinkTable;
     }
   | {
       /** The project's own condition. */

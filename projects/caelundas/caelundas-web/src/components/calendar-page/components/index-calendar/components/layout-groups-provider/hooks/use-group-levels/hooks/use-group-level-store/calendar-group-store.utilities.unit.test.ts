@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import {
+  EVENTS,
+  level,
+  node,
+} from "../../../../../../../../../../../testing/calendar/calendar-api/calendar-group-levels";
 import { toEventFilterInput } from "../../calendar-events-api.utilities";
 
 import {
@@ -13,42 +18,7 @@ import {
 } from "./calendar-group-store.utilities";
 
 import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
-import type {
-  EventPageRead,
-  GroupNodeRead,
-  GroupPageRead,
-} from "../../../../../../../../../calendar-frame/events-api.types";
-
-const EVENTS: EventPageRead = {
-  events: [],
-  page: { count: 1, page: 1, size: 100, total: 0 },
-};
-
-/**
- * One page of a level that holds every group it has.
- */
-function level(parent: string, nodes: GroupNodeRead[]): GroupPageRead {
-  return {
-    nodes,
-    page: { count: 1, page: 1, size: 100, total: nodes.length },
-    parent,
-  };
-}
-
-/**
- * One group as the API answers it.
- */
-function node(id: string, hasChildren: boolean, events = false): GroupNodeRead {
-  return {
-    count: 1,
-    events: events ? EVENTS : null,
-    hasChildren,
-    id,
-    key: id,
-    label: id,
-    level: 0,
-  };
-}
+import type { GroupPageRead } from "../../../../../../../../../calendar-frame/events-api.types";
 
 describe("calendar group store utilities", () => {
   describe(applyPages, () => {
@@ -153,7 +123,7 @@ describe("calendar group store utilities", () => {
 
     it("keeps the events a group arrived with", () => {
       const store = mergePages(emptyStore("k"), [
-        level("", [node("/0:a", false, true)]),
+        level("", [node("/0:a", false, EVENTS)]),
       ]);
 
       expect(store.events.get("/0:a")).toBe(EVENTS);
@@ -227,7 +197,7 @@ describe("calendar group store utilities", () => {
 
     it("reads the sort as given, and none for an empty one", () => {
       const sort: SortLevelInput[] = [
-        { field: "event-subtype", order: "DESCENDING" },
+        { field: "event-type", order: "DESCENDING" },
       ];
 
       expect(toGroupLevelsQuery({ ...base, sort }).sort).toStrictEqual(sort);

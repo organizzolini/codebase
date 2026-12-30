@@ -36,26 +36,29 @@ describe(PaginationService, () => {
 
   describe("sanitize", () => {
     it("defaults to the first page of a hundred", () => {
-      expect(service.sanitize(null)).toStrictEqual({ page: 1, size: 100 });
-      expect(service.sanitize(undefined)).toStrictEqual({
+      expect(service.sanitize(null, 1000)).toStrictEqual({
+        page: 1,
+        size: 100,
+      });
+      expect(service.sanitize(undefined, 1000)).toStrictEqual({
         page: 1,
         size: 100,
       });
     });
 
     it("keeps a page in range", () => {
-      expect(service.sanitize({ page: 3, size: 1000 })).toStrictEqual({
+      expect(service.sanitize({ page: 3, size: 1000 }, 1000)).toStrictEqual({
         page: 3,
         size: 1000,
       });
     });
 
     it("defaults whichever of the page and size is missing", () => {
-      expect(service.sanitize({ page: 2 })).toStrictEqual({
+      expect(service.sanitize({ page: 2 }, 1000)).toStrictEqual({
         page: 2,
         size: 100,
       });
-      expect(service.sanitize({ size: 5 })).toStrictEqual({
+      expect(service.sanitize({ size: 5 }, 1000)).toStrictEqual({
         page: 1,
         size: 5,
       });
@@ -67,7 +70,7 @@ describe(PaginationService, () => {
       { page: 1, size: 1001 },
       { page: 1.5, size: 10 },
     ])("rejects %j", (page) => {
-      expect(() => service.sanitize(page)).toThrow("A page starts at 1");
+      expect(() => service.sanitize(page, 1000)).toThrow("A page starts at 1");
     });
   });
 });

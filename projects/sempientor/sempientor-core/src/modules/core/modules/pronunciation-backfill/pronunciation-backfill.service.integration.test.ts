@@ -1,39 +1,29 @@
-import { appendFile, readFile } from "node:fs/promises";
-import path from "node:path";
+import { appendFile } from "node:fs/promises";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { CheckpointerModule } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-  Word,
-} from "@codebase/sempientor-db";
+import { Word } from "@codebase/sempientor-db";
 
+import { ingestLines } from "../../../../../testing/database/lexicon";
 import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../testing/database/sempientor-database";
+import {
+  fixturePath,
   healFile,
+  readFixtureLines,
   removeLineFiles,
   writeLinesFile,
 } from "../../../../../testing/line-files";
 import { IngestionModule } from "../ingestion/ingestion.module";
-import { IngestionService } from "../ingestion/ingestion.service";
 
 import { PronunciationBackfillModule } from "./pronunciation-backfill.module";
 import { PronunciationBackfillService } from "./pronunciation-backfill.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The ingestion lexicon fixture and a CMU dictionary slice. */
-const FIXTURES = path.join(
-  import.meta.dirname,
-  "../../../../../testing/fixtures",
-);
-const DICTIONARY = path.join(FIXTURES, "pronunciation-dictionary.dict");
+const DICTIONARY = fixturePath("pronunciation-dictionary.dict");
 const DICTIONARY_ENTRIES = 43;
 
 /** The rows the backfill must write, in query order. */
@@ -49,23 +39,13 @@ describe(PronunciationBackfillService, () => {
   let database: DatabaseTestingModule;
   let dictionaryLines: string[];
   let lexiconLines: string[];
-  let lexicon: IngestionService;
-
-  /** The lines of a fixture file. */
-  async function readLines(file: string): Promise<string[]> {
-    const text = await readFile(file, "utf8");
-
-    return text.split("\n").filter(Boolean);
-  }
 
   /**
    * The fixture lexicon, with the transcriptions removed from `pie` (etymology
    * 3) and `august` (noun), so two more words need a backfill besides `winter`.
    */
   async function readLexiconLines(): Promise<string[]> {
-    const lines = await readLines(
-      path.join(FIXTURES, "wiktionary/english-lexicon.jsonl"),
-    );
+    const lines = await readFixtureLines("wiktionary/english-lexicon.jsonl");
 
     return lines.map((line) => {
       const entry = JSON.parse(line) as Record<string, unknown>;
@@ -102,35 +82,26 @@ describe(PronunciationBackfillService, () => {
   }
 
   beforeAll(async () => {
-    dictionaryLines = await readLines(DICTIONARY);
+    dictionaryLines = await readFixtureLines("pronunciation-dictionary.dict");
     lexiconLines = await readLexiconLines();
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        IngestionModule,
-        PronunciationBackfillModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    database = await startSempientorDatabase(
+      IngestionModule,
+      PronunciationBackfillModule,
+    );
     backfill = database.module.get(PronunciationBackfillService);
-    lexicon = database.module.get(IngestionService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
       "truncate table pronunciations, senses, words cascade",
     );
-    await lexicon.ingestFile(await writeLinesFile(lexiconLines));
+    await ingestLines(database, lexiconLines);
   });
 
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("backfills the words the lexicon gave no pronunciation and says what it did", async () => {
     expect.hasAssertions();
@@ -333,7 +304,7 @@ describe(PronunciationBackfillService, () => {
 
     const backfilled = await pronunciations("pronunciation-dictionary");
 
-    await lexicon.ingestFile(await writeLinesFile(lexiconLines));
+    await ingestLines(database, lexiconLines);
 
     await expect(
       pronunciations("pronunciation-dictionary"),

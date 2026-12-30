@@ -1,7 +1,10 @@
 import { renderHook } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { findFixtureFacets } from "../../../../../../../testing/calendar/calendar-facets";
+import { createEventRecord } from "../../../../../../../testing/calendar/calendar-records";
 import { createEventGroupFields } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { defaultGroup } from "../../../../../query-bar/query-string.utilities";
 import { COLOR_PALETTE } from "../../calendar-color-schemes.constants";
@@ -22,7 +25,7 @@ function event(
 ): CalendarEventRecord {
   const instant = new Date(start);
 
-  return {
+  return createEventRecord({
     attributes: attributeIds.map((id) => ({
       depth: 1,
       id,
@@ -31,14 +34,10 @@ function event(
       path: id,
     })),
     color,
-    durationMinutes: 0,
-    end: instant,
     id: "event",
     name: "Event",
-    note: "",
     start: instant,
-    timezone: "UTC",
-  };
+  });
 }
 
 describe(useColorSchemes, () => {
@@ -47,12 +46,7 @@ describe(useColorSchemes, () => {
   });
 
   it("returns the same functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useColorSchemes());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.createColorScheme).toBe(first.createColorScheme);
+    expect(readChangedMembers(() => useColorSchemes())).toStrictEqual([]);
   });
 
   it("returns its result", () => {
@@ -118,15 +112,15 @@ describe(useColorSchemes, () => {
     );
   });
 
-  it("colors by Event Subtype under the default grouping", () => {
+  it("colors by Event Type under the default grouping", () => {
     const scheme = createColorScheme(defaultGroup(FIELDS), FIELDS);
 
     expect(scheme.legend.map((entry) => entry.label)).toStrictEqual([
-      "Sign Transit",
-      "Simple Aspect",
-      "Direction",
+      "Sign",
+      "Aspect",
+      "Planetary",
     ]);
-    expect(scheme.colorOf(event(["event-subtype-direction"]))).toBe(
+    expect(scheme.colorOf(event(["event-type-planetary"]))).toBe(
       COLOR_PALETTE[2],
     );
     expect(scheme.colorOf(event(["missing"]))).toBeNull();
@@ -135,9 +129,7 @@ describe(useColorSchemes, () => {
   it("keeps an event's kind color when it has no value in the field colored by, and ignores any color it carries", () => {
     const scheme = createColorScheme({ levels: ["body"] }, FIELDS);
 
-    expect(scheme.colorOf(event(["event-subtype-sign-transit"]))).toBe(
-      "#10b981",
-    );
+    expect(scheme.colorOf(event(["event-type-sign"]))).toBe("#10b981");
     expect(
       scheme.colorOf(event([], "2026-03-01T00:00:00Z", "#123456")),
     ).toBeNull();

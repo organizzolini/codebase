@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   captureExitCode,
   captureOutput,
+  captureStandardOutput,
   expectProcessExitOne,
   mockProcessExit,
   overrideEnvironment,
@@ -46,6 +47,33 @@ describe("capture", () => {
     it("hands both streams back once the test finishes, so writes reach them again", async () => {
       await expect(flushed(process.stdout)).resolves.toBeUndefined();
       await expect(flushed(process.stderr)).resolves.toBeUndefined();
+    });
+  });
+
+  describe(captureStandardOutput, () => {
+    it("returns what the action wrote to standard output, then hands the stream back", async () => {
+      const write = process.stdout.write;
+      const output = await captureStandardOutput(async () => {
+        process.stdout.write("first ");
+        process.stdout.write(Buffer.from("second"));
+        await Promise.resolve();
+      });
+
+      expect(output).toBe("first second");
+      expect(process.stdout.write).toBe(write);
+    });
+
+    it("hands the stream back when the action fails, and lets the error through", async () => {
+      const write = process.stdout.write;
+
+      await expect(
+        captureStandardOutput(async () => {
+          await Promise.resolve();
+          throw new Error("boom");
+        }),
+      ).rejects.toThrow("boom");
+
+      expect(process.stdout.write).toBe(write);
     });
   });
 

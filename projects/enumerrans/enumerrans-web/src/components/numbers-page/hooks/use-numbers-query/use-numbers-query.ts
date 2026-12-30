@@ -45,7 +45,9 @@ export function useNumbersQuery(
     next: QueryState,
     options?: QueryNavigationOptions,
   ): void => {
-    changeQuery(toChosen(next, value, defaults), options);
+    const read = catalog.isLoading === true ? undefined : defaults;
+
+    changeQuery(toChosen(next, value, read), options);
   };
 
   // ♻️ Lifecycle

@@ -1,6 +1,9 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 import { useLayoutTimelineRows } from "../use-layout-timeline-rows/use-layout-timeline-rows";
 
 import { useLayoutTimeline } from "./use-layout-timeline";
@@ -12,18 +15,9 @@ import type {
 } from "./use-layout-timeline.types";
 
 const AT = new Date("2026-03-04T10:00:00.000Z");
-const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) => ({
-  attributes: [],
-  color: null,
-  durationMinutes: 0,
-  end: AT,
-  groups: [],
-  id,
-  name: `Event ${id}`,
-  note: "",
-  start: AT,
-  timezone: "UTC",
-}));
+const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) =>
+  createEventRecord({ id, name: `Event ${id}`, start: AT }),
+);
 const ROWS_OPTIONS = {
   events: EVENTS,
   expanded: new Set<string>(),
@@ -89,14 +83,9 @@ describe(useLayoutTimeline, () => {
   });
 
   it("keeps what it gives across a rerender", () => {
-    const { rerender, result } = renderHook(() => useRowsAndTimeline(OPTIONS));
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.resources).toBe(first.resources);
-    expect(result.current.shownBars).toBe(first.shownBars);
-    expect(result.current.handleZoomChange).toBe(first.handleZoomChange);
+    expect(readChangedMembers(() => useRowsAndTimeline(OPTIONS))).toStrictEqual(
+      [],
+    );
   });
 
   it("measures the rows in view once for a body, however often it draws again", () => {
@@ -124,15 +113,5 @@ describe(useLayoutTimeline, () => {
     rerender();
 
     expect(observers).toHaveBeenCalledTimes(measured);
-  });
-
-  it("keeps its handlers across a rerender", () => {
-    const { rerender, result } = renderHook(() => useRowsAndTimeline(OPTIONS));
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.handleEventClick).toBe(first.handleEventClick);
-    expect(result.current.dialog).toBe(first.dialog);
   });
 });

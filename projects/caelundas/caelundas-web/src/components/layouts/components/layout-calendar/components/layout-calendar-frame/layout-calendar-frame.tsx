@@ -76,7 +76,6 @@ export function LayoutCalendarFrame(
           anchor={anchor}
           calendar={calendar}
           groupColors={groupColors}
-          mode={properties.allDayMode}
           onDateChange={onDateChange}
           onNavigationChange={onNavigationChange}
           onOpenDay={onOpenDay}

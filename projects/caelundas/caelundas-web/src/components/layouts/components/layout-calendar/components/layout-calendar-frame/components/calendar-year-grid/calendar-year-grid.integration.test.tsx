@@ -6,6 +6,7 @@ import {
   isCalendarEventsEventPageCall,
   readServedApi,
 } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
+import { createMarsEvent } from "../../../../../../../../../testing/calendar/calendar-fixture";
 import {
   BUILDER_WAIT,
   pickCalendarLayout,
@@ -20,28 +21,39 @@ const BODY_GROUPING = encodeURIComponent(JSON.stringify({ levels: ["body"] }));
 
 const YEAR = `/?layout=calendar-year&${dateParameter("2026-05-08")}&grouping=${BODY_GROUPING}`;
 
-/** An event of Mars, its times New York's. */
-function mars(name: string, start: string, end: string): FixtureEvent {
-  return {
-    attributeIds: ["body-mars"],
-    end,
-    id: `event-${name}`,
-    name,
-    note: name,
-    start,
-    timezone: "America/New_York",
-  };
-}
-
 const EVENTS: FixtureEvent[] = [
-  mars("Year", "2025-11-20T15:00:00.000Z", "2027-01-10T15:00:00.000Z"),
-  mars("Half", "2025-12-20T15:00:00.000Z", "2026-08-10T15:00:00.000Z"),
-  mars("Quarter", "2026-09-20T15:00:00.000Z", "2027-01-05T15:00:00.000Z"),
+  createMarsEvent(
+    "Year",
+    "2025-11-20T15:00:00.000Z",
+    "2027-01-10T15:00:00.000Z",
+  ),
+  createMarsEvent(
+    "Half",
+    "2025-12-20T15:00:00.000Z",
+    "2026-08-10T15:00:00.000Z",
+  ),
+  createMarsEvent(
+    "Quarter",
+    "2026-09-20T15:00:00.000Z",
+    "2027-01-05T15:00:00.000Z",
+  ),
   // The whole of May, which stays in May.
-  mars("Month", "2026-05-01T04:00:00.000Z", "2026-06-01T03:00:00.000Z"),
+  createMarsEvent(
+    "Month",
+    "2026-05-01T04:00:00.000Z",
+    "2026-06-01T03:00:00.000Z",
+  ),
   // Across a month's end, so in both.
-  mars("Across", "2026-05-30T15:00:00.000Z", "2026-06-02T15:00:00.000Z"),
-  mars("Day", "2026-02-03T15:00:00.000Z", "2026-02-03T18:00:00.000Z"),
+  createMarsEvent(
+    "Across",
+    "2026-05-30T15:00:00.000Z",
+    "2026-06-02T15:00:00.000Z",
+  ),
+  createMarsEvent(
+    "Day",
+    "2026-02-03T15:00:00.000Z",
+    "2026-02-03T18:00:00.000Z",
+  ),
 ];
 
 /** Opens a place's one group. */
@@ -170,7 +182,7 @@ describe("the year draws the groups the API counted", () => {
     expect(readEventDays()).toStrictEqual([["2026-02-01", "2026-02-28"]]);
   });
 
-  it("is picked beside the month, opens a month from its name, and steps whole years", async () => {
+  it("is picked beside the month, opens a month from its menu, and steps whole years", async () => {
     await renderCalendarRoute(
       `/?layout=calendar-month&${dateParameter("2026-05-08")}&grouping=${BODY_GROUPING}`,
       { api: { events: EVENTS } },
@@ -181,7 +193,10 @@ describe("the year draws the groups the API counted", () => {
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     await screen.findByRole("grid", { name: "2027" }, BUILDER_WAIT);
 
-    fireEvent.click(screen.getByRole("button", { name: "Open March 2027" }));
+    fireEvent.contextMenu(screen.getByRole("button", { name: /^March 2027/u }));
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Open month" }),
+    );
 
     await expect(
       screen.findByRole("grid", { name: "March 2027" }, BUILDER_WAIT),

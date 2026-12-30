@@ -8,9 +8,11 @@ import {
 } from "@codebase/interface";
 import {
   AnalyticalIngestService,
-  QuerySqlFilterService,
-  QuerySqlLevelService,
-  QuerySqlPageService,
+  QuerySqlFilteringService,
+  QuerySqlGroupingService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -119,9 +121,11 @@ const providers = [
   QueryLookupService,
   { provide: getDataSourceToken(), useValue: dataSource },
   AnalyticalIngestService,
-  QuerySqlLevelService,
-  QuerySqlFilterService,
-  QuerySqlPageService,
+  QuerySqlGroupingService,
+  QuerySqlFilteringService,
+  QuerySqlPaginationService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
   QueryRootsService,
 ];
 

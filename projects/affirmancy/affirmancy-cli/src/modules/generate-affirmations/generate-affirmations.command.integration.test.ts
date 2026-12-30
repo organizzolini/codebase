@@ -1,5 +1,4 @@
 import { ConfigService } from "@nestjs/config";
-import { CommandFactory, CommandRunnerService } from "nest-commander";
 import { DataSource } from "typeorm";
 import {
   afterAll,
@@ -20,34 +19,27 @@ import {
   validationResultSchema,
 } from "@codebase/affirmancy-core";
 import {
-  AFFIRMANCY_DATABASE_MIGRATIONS,
   Color,
   Grammar,
   GrammarService,
   SubjectService,
 } from "@codebase/affirmancy-db";
 import { InferenceService } from "@codebase/inference";
-import { startPostgresContainer } from "@codebase/persistence/testing";
 
-import { runCommand, threadIdsIn } from "../../../testing/run-command";
+import {
+  runCommand,
+  startAffirmancyCli,
+  STARTUP_TIMEOUT_MILLISECONDS,
+  threadIdsIn,
+  withApplication,
+} from "../../../testing/run-command";
 
-import type { StartedPostgresContainer } from "@codebase/persistence/testing";
-import type { INestApplicationContext, Type } from "@nestjs/common";
-
-type CommandWithoutRunningOptions = Readonly<
-  Extract<
-    Parameters<typeof CommandFactory.createWithoutRunning>[1],
-    { bufferLogs?: boolean }
-  >
->;
-
-const QUIET_COMMAND_OPTIONS: CommandWithoutRunningOptions = {
-  abortOnError: false,
-  logger: false,
-};
+import type {
+  AffirmancyCli,
+  CommandResult,
+} from "../../../testing/run-command";
 
 const MODEL = "test/model";
-const STARTUP_TIMEOUT_MILLISECONDS = 120_000;
 const ANALYSIS_USAGE = {
   inputTokens: 1200,
   outputTokens: 340,
@@ -79,11 +71,6 @@ const SOURCES = [
   },
 ];
 
-interface GenerateRun {
-  /** What nest-commander handed its service error handler, which `main` turns into exit code 1. */
-  readonly failures: readonly Error[];
-}
-
 /** Stands in for SearxNG and the model. */
 interface Stubs {
   readonly configuration: ConfigService;
@@ -91,84 +78,46 @@ interface Stubs {
   readonly research: ResearchService;
 }
 
-/** The application module, imported after the environment is set. */
-let AffirmancyCliModule: Type<unknown>;
-let container: StartedPostgresContainer;
-let previousEnvironment: NodeJS.ProcessEnv;
+let affirmancy: AffirmancyCli;
 let grammarId: string;
 
 /** Fails unless `threads` finds no thread at all. */
 async function expectNoRuns(): Promise<void> {
-  const { output } = await runCommand(AffirmancyCliModule, ["threads"]);
+  const { output } = await runCommand(affirmancy.applicationModule, [
+    "threads",
+  ]);
 
   expect(output).toBe("No threads match.\n");
 }
 
 /** Rows of a query against the container's database. */
 async function rows<Row>(query: string): Promise<Row[]> {
-  const application = await CommandFactory.createWithoutRunning(
-    AffirmancyCliModule,
-    QUIET_COMMAND_OPTIONS,
+  return withApplication(affirmancy.applicationModule, async (application) =>
+    application.get(DataSource).query(query),
   );
-
-  try {
-    return await application.get(DataSource).query(query);
-  } finally {
-    await application.close();
-  }
 }
 
-/**
- * Runs `generate-affirmations` through the real application module and runner; `prepare`
- * swaps SearxNG and the model for canned answers.
- */
+/** Runs `generate-affirmations`; `prepare` swaps SearxNG and the model for canned answers. */
 async function runGenerate(
   argumentsList: readonly string[],
   prepare: (stubs: Stubs) => void = succeedingStubs,
-): Promise<GenerateRun> {
-  const failures: Error[] = [];
-  const options: CommandWithoutRunningOptions = {
-    abortOnError: false,
-    logger: false,
-    serviceErrorHandler: (error: Error) => {
-      failures.push(error);
+): Promise<CommandResult> {
+  return runCommand(
+    affirmancy.applicationModule,
+    ["generate-affirmations", ...argumentsList],
+    (application) => {
+      prepare({
+        configuration: application.get(ConfigService, { strict: false }),
+        inference: application.get(InferenceService, { strict: false }),
+        research: application.get(ResearchService, { strict: false }),
+      });
     },
-  };
-  const application = await CommandFactory.createWithoutRunning(
-    AffirmancyCliModule,
-    options,
   );
-
-  try {
-    prepare({
-      configuration: application.get(ConfigService, { strict: false }),
-      inference: application.get(InferenceService, { strict: false }),
-      research: application.get(ResearchService, { strict: false }),
-    });
-    await application
-      .get(CommandRunnerService)
-      .run([
-        "node",
-        "affirmancy-cli",
-        "generate-affirmations",
-        ...argumentsList,
-      ]);
-
-    return { failures };
-  } finally {
-    await application.close();
-  }
 }
 
 /** Seeds the grammar and one subject, through an application of its own. */
 async function seedFixtures(): Promise<void> {
-  const application: INestApplicationContext =
-    await CommandFactory.createWithoutRunning(
-      AffirmancyCliModule,
-      QUIET_COMMAND_OPTIONS,
-    );
-
-  try {
+  await withApplication(affirmancy.applicationModule, async (application) => {
     const dataSource = application.get(DataSource);
 
     await dataSource.transaction(async (entityManager) => {
@@ -186,9 +135,7 @@ async function seedFixtures(): Promise<void> {
       .find({ order: { id: "ASC" }, take: 1 });
 
     grammarId = grammar?.id ?? "";
-  } finally {
-    await application.close();
-  }
+  });
 }
 
 /** SearxNG answers with one page; the model writes one affirmation and approves it twice. */
@@ -251,13 +198,7 @@ function withoutSetting(configuration: ConfigService, name: string): void {
 
 describe("affirmancy-cli generate-affirmations", () => {
   beforeAll(async () => {
-    previousEnvironment = { ...process.env };
-    container = await startPostgresContainer({
-      migrations: [...AFFIRMANCY_DATABASE_MIGRATIONS],
-      project: "affirmancy",
-    });
-    Object.assign(process.env, container.environment);
-    ({ AffirmancyCliModule } = await import("../../affirmancy-cli.module"));
+    affirmancy = await startAffirmancyCli();
 
     await seedFixtures();
   }, STARTUP_TIMEOUT_MILLISECONDS);
@@ -272,14 +213,7 @@ describe("affirmancy-cli generate-affirmations", () => {
   });
 
   afterAll(async () => {
-    for (const key of Object.keys(process.env)) {
-      if (!(key in previousEnvironment)) {
-        Reflect.deleteProperty(process.env, key);
-      }
-    }
-
-    Object.assign(process.env, previousEnvironment);
-    await container.stop();
+    await affirmancy.stop();
   });
 
   it("refuses a request with no subject flag before creating a thread", async () => {
@@ -361,7 +295,7 @@ describe("affirmancy-cli generate-affirmations", () => {
         );
       },
     );
-    const listing = await runCommand(AffirmancyCliModule, ["threads"]);
+    const listing = await runCommand(affirmancy.applicationModule, ["threads"]);
     const [threadId] = threadIdsIn(listing.output);
 
     expect(threadIdsIn(listing.output)).toHaveLength(1);
@@ -373,7 +307,7 @@ describe("affirmancy-cli generate-affirmations", () => {
       rows("SELECT id FROM affirmancy.affirmations"),
     ).resolves.toStrictEqual([]);
 
-    const view = await runCommand(AffirmancyCliModule, [
+    const view = await runCommand(affirmancy.applicationModule, [
       "thread",
       threadId ?? "",
     ]);
@@ -416,7 +350,7 @@ describe("affirmancy-cli generate-affirmations", () => {
       })),
     );
 
-    const listing = await runCommand(AffirmancyCliModule, [
+    const listing = await runCommand(affirmancy.applicationModule, [
       "threads",
       "--subject",
       "red",
@@ -429,7 +363,7 @@ describe("affirmancy-cli generate-affirmations", () => {
       ),
     );
 
-    const view = await runCommand(AffirmancyCliModule, [
+    const view = await runCommand(affirmancy.applicationModule, [
       "thread",
       threadId,
       "--messages",
@@ -448,7 +382,7 @@ describe("affirmancy-cli generate-affirmations", () => {
     expect(view.output).toContain("6860 tokens (5600 input, 1260 output)");
     expect(view.output).toContain("## Messages\n");
 
-    const json = await runCommand(AffirmancyCliModule, [
+    const json = await runCommand(affirmancy.applicationModule, [
       "thread",
       threadId,
       "--format",
@@ -465,7 +399,9 @@ describe("affirmancy-cli generate-affirmations", () => {
   it("starts a new thread each time it is invoked", async () => {
     await runGenerate(["--subject", "color/red", "--grammar", grammarId]);
 
-    const { output } = await runCommand(AffirmancyCliModule, ["threads"]);
+    const { output } = await runCommand(affirmancy.applicationModule, [
+      "threads",
+    ]);
 
     expect(output.match(/ completed /gu)).toHaveLength(2);
   });

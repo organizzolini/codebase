@@ -202,6 +202,7 @@ function toFacetOrder(
 
 /** The facets: their names, actions, operators or steps, and values. */
 function toFacets({
+  isFollowing,
   names,
   query,
   source,
@@ -218,6 +219,10 @@ function toFacets({
     const field =
       rule?.field ?? level?.field ?? query.grouping?.levels[at] ?? "";
     const { name = field } = names[at] ?? {};
+    const previous = rules[places[position - 1] ?? -1];
+    const isJoined =
+      rule?.either !== undefined && rule.either === previous?.either;
+    const isFirst = position === 0 && !isFollowing;
     const segments = toSegments(
       { at, rule, words: names[at] },
       { ...context, query, source, strip },
@@ -231,12 +236,9 @@ function toFacets({
     facets.push({
       actions: { ...source, at },
       icon: attribute && context.catalog.toIcon?.(attribute),
+      join: rule === undefined || isFirst ? undefined : isJoined ? "or" : "and",
       key: field,
-      label:
-        rule?.either !== undefined &&
-        rules[places[position - 1] ?? -1]?.either === rule.either
-          ? `or ${name}`
-          : name,
+      label: name,
       order: level?.order,
       segments,
     });
@@ -321,7 +323,7 @@ function toSegments(
       words: FacetName | undefined;
     }
   >,
-  context: Readonly<Omit<FacetsContext, "names">>,
+  context: Readonly<Omit<FacetsContext, "isFollowing" | "names">>,
 ): QueryFacetSegmentModel[] {
   const { query, source, strip } = context;
   const { operator, values } = words ?? {};

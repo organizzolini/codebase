@@ -19,7 +19,6 @@ describe(useLayoutParameters, () => {
     const { result } = renderHook(() => useLayoutParameters("UTC"));
 
     expect(result.current).toStrictEqual({
-      handleAllDayModeChange: expect.any(Function),
       handleDateChange: expect.any(Function),
       handleDayOpen: expect.any(Function),
       handleLayoutChange: expect.any(Function),

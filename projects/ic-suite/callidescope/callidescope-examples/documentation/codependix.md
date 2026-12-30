@@ -8,14 +8,14 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   callidescope_cli["callidescope-cli"]
-  callidescope_configuration["callidescope-configuration"]
-  callidescope_core["callidescope-core"]
   callidescope_examples["callidescope-examples"]
+  callidescope_input["callidescope-input"]
+  callidescope_interface["callidescope-interface"]
   configuration["configuration"]
   testing["testing"]
   callidescope_examples -.-> callidescope_cli
-  callidescope_examples --> callidescope_configuration
-  callidescope_examples --> callidescope_core
+  callidescope_examples --> callidescope_input
+  callidescope_examples --> callidescope_interface
   callidescope_examples --> configuration
   callidescope_examples --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
@@ -47,23 +47,23 @@ graph LR
   file_examples_limits_gated_leaf_gated_leaf_generated_ts["examples/limits/gated-leaf/gated-leaf.generated.ts"]
   file_examples_limits_gated_leaf_gated_leaf_ts["examples/limits/gated-leaf/gated-leaf.ts"]
   file_examples_limits_project_depth_limit_project_depth_limit_ts["examples/limits/project-depth-limit/project-depth-limit.ts"]
+  file_examples_opaque_computed_member_computed_member_ts["examples/opaque/computed-member/computed-member.ts"]
+  file_examples_opaque_implementation_fan_out_line_sink_ts["examples/opaque/implementation-fan-out/line-sink.ts"]
+  file_examples_opaque_implementation_fan_out_local_console_sink_ts["examples/opaque/implementation-fan-out/local/console-sink.ts"]
+  file_examples_opaque_implementation_fan_out_local_file_sink_ts["examples/opaque/implementation-fan-out/local/file-sink.ts"]
+  file_examples_opaque_implementation_fan_out_local_memory_sink_ts["examples/opaque/implementation-fan-out/local/memory-sink.ts"]
+  file_examples_opaque_implementation_fan_out_local_stream_sink_ts["examples/opaque/implementation-fan-out/local/stream-sink.ts"]
+  file_examples_opaque_implementation_fan_out_remote_api_sink_ts["examples/opaque/implementation-fan-out/remote/api-sink.ts"]
+  file_examples_opaque_implementation_fan_out_remote_database_sink_ts["examples/opaque/implementation-fan-out/remote/database-sink.ts"]
+  file_examples_opaque_implementation_fan_out_remote_network_sink_ts["examples/opaque/implementation-fan-out/remote/network-sink.ts"]
+  file_examples_opaque_implementation_fan_out_remote_queue_sink_ts["examples/opaque/implementation-fan-out/remote/queue-sink.ts"]
+  file_examples_opaque_implementation_fan_out_remote_telemetry_sink_ts["examples/opaque/implementation-fan-out/remote/telemetry-sink.ts"]
   file_examples_resolution_base_class_base_class_ts["examples/resolution/base-class/base-class.ts"]
   file_examples_resolution_base_class_base_task_ts["examples/resolution/base-class/base-task.ts"]
   file_examples_resolution_callback_argument_callback_argument_ts["examples/resolution/callback-argument/callback-argument.ts"]
-  file_examples_resolution_computed_member_computed_member_ts["examples/resolution/computed-member/computed-member.ts"]
   file_examples_resolution_constructed_class_constructed_class_ts["examples/resolution/constructed-class/constructed-class.ts"]
   file_examples_resolution_constructed_class_parser_ts["examples/resolution/constructed-class/parser.ts"]
   file_examples_resolution_dependency_closure_dependency_closure_ts["examples/resolution/dependency-closure/dependency-closure.ts"]
-  file_examples_resolution_implementation_fan_out_api_sink_ts["examples/resolution/implementation-fan-out/api-sink.ts"]
-  file_examples_resolution_implementation_fan_out_console_sink_ts["examples/resolution/implementation-fan-out/console-sink.ts"]
-  file_examples_resolution_implementation_fan_out_database_sink_ts["examples/resolution/implementation-fan-out/database-sink.ts"]
-  file_examples_resolution_implementation_fan_out_file_sink_ts["examples/resolution/implementation-fan-out/file-sink.ts"]
-  file_examples_resolution_implementation_fan_out_line_sink_ts["examples/resolution/implementation-fan-out/line-sink.ts"]
-  file_examples_resolution_implementation_fan_out_memory_sink_ts["examples/resolution/implementation-fan-out/memory-sink.ts"]
-  file_examples_resolution_implementation_fan_out_network_sink_ts["examples/resolution/implementation-fan-out/network-sink.ts"]
-  file_examples_resolution_implementation_fan_out_queue_sink_ts["examples/resolution/implementation-fan-out/queue-sink.ts"]
-  file_examples_resolution_implementation_fan_out_stream_sink_ts["examples/resolution/implementation-fan-out/stream-sink.ts"]
-  file_examples_resolution_implementation_fan_out_telemetry_sink_ts["examples/resolution/implementation-fan-out/telemetry-sink.ts"]
   file_examples_resolution_injected_dependency_injected_dependency_module_ts["examples/resolution/injected-dependency/injected-dependency.module.ts"]
   file_examples_resolution_injected_dependency_inventory_ts["examples/resolution/injected-dependency/inventory.ts"]
   file_examples_resolution_injected_dependency_orders_ts["examples/resolution/injected-dependency/orders.ts"]

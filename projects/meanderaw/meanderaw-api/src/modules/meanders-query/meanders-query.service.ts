@@ -7,8 +7,8 @@ import { AttributeValueType } from "@codebase/interface/attributes";
 import {
   AnalyticalIngestService,
   QuerySqlBinder,
-  QuerySqlLevelService,
-  QuerySqlPageService,
+  QuerySqlGroupingService,
+  QuerySqlPaginationService,
 } from "@codebase/persistence";
 
 import {
@@ -58,8 +58,8 @@ export class MeandersQueryService {
     private readonly queryLookupService: QueryLookupService,
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly analyticalIngestService: AnalyticalIngestService,
-    private readonly querySqlLevelService: QuerySqlLevelService,
-    private readonly querySqlPageService: QuerySqlPageService,
+    private readonly querySqlGroupingService: QuerySqlGroupingService,
+    private readonly querySqlPaginationService: QuerySqlPaginationService,
   ) {}
 
   // 🔐 Private Fields
@@ -246,23 +246,7 @@ export class MeandersQueryService {
   ): Promise<SqlStatement> {
     const root = filtering?.root;
     const binder = new QuerySqlBinder();
-    // Only what this statement reads is in the map's passes.
-    const map = await this.meandersMapService.mapOf(
-      {
-        conditions: [
-          ...(root ? this.meandersCheckService.conditionsOf(root) : []),
-          // What opening each heading compares.
-          ...opened.map(({ field, value }) => ({
-            field,
-            operator: "is" as const,
-            values: [value],
-          })),
-        ],
-        read: level ? [level.slug] : sorting.map(({ field }) => field),
-      },
-      catalog,
-      binder,
-    );
+    const map = this.meandersMapService.mapOf(catalog);
     const kept = {
       filter: root,
       page: {
@@ -272,12 +256,12 @@ export class MeandersQueryService {
       path: opened,
     };
     const statement = level
-      ? await this.querySqlLevelService.compileLevel(
+      ? await this.querySqlGroupingService.compileLevel(
           { ...kept, field: level.slug },
           map,
           binder,
         )
-      : await this.querySqlPageService.compilePage(
+      : await this.querySqlPaginationService.compilePage(
           { ...kept, sorting },
           map,
           binder,

@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
+
 import { TableBodyRows } from "./table-body-rows";
 
 import type {
@@ -19,17 +21,11 @@ const ROWS: TableRowModel[] = [
     id: "event-id",
     kind: "event",
     position: 1,
-    record: {
-      attributes: [],
-      color: null,
-      durationMinutes: 0,
-      end: AT,
+    record: createEventRecord({
       id: "event-id",
       name: "Mars Conjunct Venus",
-      note: "",
       start: AT,
-      timezone: "UTC",
-    },
+    }),
   },
   {
     depth: 0,

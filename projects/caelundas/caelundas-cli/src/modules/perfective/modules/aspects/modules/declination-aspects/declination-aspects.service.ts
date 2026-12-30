@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
@@ -31,12 +31,16 @@ export class DeclinationAspectsService {
   // 🏗 Dependency Injection
 
   constructor(
+    @Inject(AspectEventFormattingService)
     private readonly aspectEventFormattingService: AspectEventFormattingService,
+    @Inject(EphemerisCoordinateService)
     private readonly ephemerisCoordinateService: EphemerisCoordinateService,
+    @Inject(EphemerisService)
     private readonly ephemerisService: EphemerisService,
-    private readonly mathService: MathService,
+    @Inject(MathService) private readonly mathService: MathService,
+    @Inject(ProgressiveAspectService)
     private readonly progressiveAspectService: ProgressiveAspectService,
-    private readonly logger: LoggerService,
+    @Inject(LoggerService) private readonly logger: LoggerService,
   ) {
     this.logger.setContext(DeclinationAspectsService.name);
     this.pairs = this.mathService

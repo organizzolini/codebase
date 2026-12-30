@@ -1,16 +1,13 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
-import { GraphRunsService } from "@codebase/inference";
-import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { FileImportService } from "../file-import/file-import.service";
 
 import { IngestionService } from "./ingestion.service";
 
-const service = new IngestionService(
-  createMock<DataSource>(),
-  createMock<GraphRunsService>(),
-);
+const service = new IngestionService(createMock<FileImportService>());
 
 /** One kaikki-shaped English entry, with the fields a test overrides. */
 function entryLine(overrides: Record<string, unknown> = {}): string {
@@ -26,7 +23,7 @@ function entryLine(overrides: Record<string, unknown> = {}): string {
 describe(IngestionService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(IngestionService, {
-      mocks: [DataSource, GraphRunsService],
+      mocks: [FileImportService],
     });
 
     expect(instance).toBeInstanceOf(IngestionService);

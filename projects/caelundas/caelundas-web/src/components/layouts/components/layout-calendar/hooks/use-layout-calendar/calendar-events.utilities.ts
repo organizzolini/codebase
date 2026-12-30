@@ -1,3 +1,5 @@
+import { DATE_FIELD } from "@codebase/presentation";
+
 import { DAY_MILLISECONDS } from "../../../../../calendar-frame/events-api.constants";
 import { readCalendarEvents } from "../../../../../calendar-frame/events-api.utilities";
 import {
@@ -5,7 +7,6 @@ import {
   toCalendarEventsInput,
 } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
 import { toEventDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { DATE_FIELD } from "../../../../../query-bar/query-string.constants";
 
 import type {
   CalendarEventRecord,
@@ -77,16 +78,15 @@ export async function readEveryEvent(
 }
 
 /**
- * The filter narrowed to events through a whole week: those that overlap both its first and its last day.
+ * The filter an event meets by running through one of the spans: it overlaps both its first and its last day.
  */
 export function toSpanningFilter(
-  filter: null | QueryFilterNode | undefined,
-  weeks: readonly (readonly [string, string])[],
+  spans: readonly (readonly [string, string])[],
 ): QueryFilterNode {
-  const spans: QueryFilterNode[] = [];
+  const through: QueryFilterNode[] = [];
 
   // Loops rather than mapping callbacks keep the call stacks shallow.
-  for (const ends of weeks) {
+  for (const ends of spans) {
     const rules: QueryFilterNode[] = [];
 
     // One day is one rule, which the request's node cap counts.
@@ -100,10 +100,10 @@ export function toSpanningFilter(
       });
     }
 
-    spans.push(...(rules.length === 1 ? rules : [{ and: rules }]));
+    through.push(...(rules.length === 1 ? rules : [{ and: rules }]));
   }
 
-  return { and: [...listClauses(filter), { or: spans }] };
+  return { or: through };
 }
 
 // 🔏 Private Functions

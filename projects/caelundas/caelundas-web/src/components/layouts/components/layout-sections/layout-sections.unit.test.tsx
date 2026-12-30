@@ -29,6 +29,26 @@ describe(LayoutSections, () => {
     expect(screen.getByTestId("layout-database-table")).toBeDefined();
   });
 
+  it("renders the list layout when selected", () => {
+    render(
+      <LayoutSections
+        anchor={new Date("2026-03-04T12:00:00.000Z")}
+        events={[]}
+        facets={[]}
+        grouping={{ levels: [] }}
+        layout="list"
+        onDateChange={() => {}}
+        onNavigationChange={() => {}}
+        timeZone="UTC"
+        tree={null}
+      />,
+      { wrapper: createQueryWrapper() },
+    );
+
+    expect(screen.getByTestId("layout-database-list")).toBeDefined();
+    expect(screen.queryByTestId("layout-database-table")).toBeNull();
+  });
+
   it("renders the timeline layout when selected", () => {
     render(
       <LayoutSections

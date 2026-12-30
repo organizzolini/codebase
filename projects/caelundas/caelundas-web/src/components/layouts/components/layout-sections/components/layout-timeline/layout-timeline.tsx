@@ -1,3 +1,5 @@
+import { useMemo } from "react";
+
 import {
   type DateRangeNavigation,
   Gantt,
@@ -9,22 +11,24 @@ import { useGroupLevels } from "../../../../../calendar-page/components/index-ca
 import { useLayoutOpen } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutPaging } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
 import { useLayoutSync } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
+import { formatCalendarDate } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { LayoutTimelineSkeleton } from "../../../../../layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton";
 
+import { TimelineDateMenu } from "./components/timeline-date-menu/timeline-date-menu";
 import { TimelineNavigation } from "./components/timeline-navigation/timeline-navigation";
+import { TimelinePeriodRow } from "./components/timeline-period-row/timeline-period-row";
 import { useLayoutTimelineRows } from "./hooks/use-layout-timeline-rows/use-layout-timeline-rows";
 import { useLayoutTimelineTree } from "./hooks/use-layout-timeline-tree/use-layout-timeline-tree";
 import { useLayoutTimeline } from "./hooks/use-layout-timeline/use-layout-timeline";
 import {
-  DAY_VIEW_CLASS,
   GANTT_SURFACE_CLASS_NAMES,
   LANE_ROWS,
-  QUIET_VIEW_CLASS,
   renderBar,
   renderBarCard,
   renderBarMenu,
   TIMELINE_GANTT_PROPS,
   TREE_PANE_FIT,
+  VIEW_CLASSES,
 } from "./layout-timeline.constants";
 
 import type {
@@ -33,6 +37,7 @@ import type {
 } from "../../../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { TimelineScale } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { DayOpener } from "../../../layout-calendar/layout-calendar.types";
 import type { TimelineBar } from "./components/event-timeline/event-timeline.types";
 import type { ReactNode } from "react";
 
@@ -74,6 +79,10 @@ export interface LayoutTimelineProperties {
    */
   onNavigationChange: (navigation: DateRangeNavigation) => void;
   /**
+   * Shows the period of a day, from a date's menu.
+   */
+  onOpenDay?: DayOpener | undefined;
+  /**
    * The span the timeline shows at once, from a day in columns of minutes
    * to a year in months; a month when absent.
    */
@@ -103,12 +112,21 @@ export function LayoutTimeline(
     grouping,
     onDateChange,
     onNavigationChange,
+    onOpenDay,
     scale = "month",
     timeZone,
     tree,
   } = properties;
 
   // 🪝 Hooks
+  const days = useMemo(
+    () => ({
+      anchor,
+      scale,
+      today: formatCalendarDate(new Date(), timeZone),
+    }),
+    [anchor, scale, timeZone],
+  );
   // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the timeline.
   const open = useLayoutOpen();
   const levels = useGroupLevels(tree, open.read, open.prune);
@@ -138,7 +156,7 @@ export function LayoutTimeline(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  // A grouped layout is loading until the load's tree lands.
+  // A grouped layout is loading, its days known, until the load's tree lands.
   if (grouping.levels.length > 0 && tree === null) {
     return (
       <div
@@ -146,7 +164,7 @@ export function LayoutTimeline(
         className={className}
         data-testid="layout-timeline"
       >
-        <LayoutTimelineSkeleton />
+        <LayoutTimelineSkeleton days={days} />
       </div>
     );
   }
@@ -185,9 +203,17 @@ export function LayoutTimeline(
         zoomRange={timeline.zoomRange}
       >
         <TimelineNavigation onNavigationChange={onNavigationChange} />
-        <GanttView
-          className={scale === "day" ? DAY_VIEW_CLASS : QUIET_VIEW_CLASS}
-        />
+        <TimelineDateMenu
+          current={scale}
+          onOpenDay={onOpenDay}
+          timeZone={timeZone}
+        >
+          <GanttView className={VIEW_CLASSES[scale]} />
+          <TimelinePeriodRow
+            scale={scale}
+            timeZone={timeZone}
+          />
+        </TimelineDateMenu>
       </Gantt>
       {timeline.dialog}
     </div>

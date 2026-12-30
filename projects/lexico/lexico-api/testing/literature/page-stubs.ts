@@ -1,7 +1,23 @@
 import { vi } from "vitest";
 
+import { GraphqlServerService } from "@codebase/interface";
+
 import type { PageReadRow } from "../../src/modules/pagination/pagination.types";
+import type { Connection } from "@codebase/interface";
 import type { Repository } from "typeorm";
+
+/** A one-page connection holding the given nodes. */
+export function connectionOf<Node>(...nodes: Node[]): Connection<Node> {
+  const graphqlServerService = new GraphqlServerService();
+  return graphqlServerService.createConnection({
+    edges: nodes.map((node, position) =>
+      graphqlServerService.createEdge(node, String(position)),
+    ),
+    hasNextPage: false,
+    hasPreviousPage: false,
+    totalCount: nodes.length,
+  });
+}
 
 /** Stubs a repository so its next connection holds exactly these entities. */
 export function stubPage<Entity extends { id: string }>(

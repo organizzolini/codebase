@@ -37,6 +37,7 @@
       "!{projectRoot}/.cspell/**",
       "!{projectRoot}/conformetry-templates/**",
       "!{projectRoot}/cspell.config.yaml",
+      "!{projectRoot}/documentation/{callidescope,codependix,codometer}.md",
       "{projectRoot}/**/*",
       "shared-globals"
     ],
@@ -56,7 +57,10 @@
       "{workspaceRoot}/configuration/python/uv.lock"
     ],
     "python-tests": ["{projectRoot}/testing/**/*.py"],
-    "shared-globals": ["{workspaceRoot}/configuration/tsconfig.json"],
+    "shared-globals": [
+      "{workspaceRoot}/configuration/tsconfig.json",
+      "{workspaceRoot}/configuration/typescript/tsconfig.node.json"
+    ],
     "shared-types": [
       "{workspaceRoot}/configuration/typescript/types/**/*.d.ts",
       "{workspaceRoot}/projects/common/observability/src/**/!(*.test.*|*.spec.*)",

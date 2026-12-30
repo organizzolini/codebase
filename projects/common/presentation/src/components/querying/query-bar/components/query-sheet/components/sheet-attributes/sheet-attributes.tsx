@@ -64,6 +64,7 @@ export function SheetAttributes(
       failedAttributes={properties.failedAttributes}
       idPrefix={idPrefix}
       index={index}
+      isLoading={properties.isLoading}
       limits={limits}
       loadingAttributes={properties.loadingAttributes}
       onChange={onChange}
@@ -71,7 +72,7 @@ export function SheetAttributes(
       search={search}
       strip={strip}
     >
-      {({ found, ids, onTick, view }) => {
+      {({ found, ids, onTick, reason, view }) => {
         const actions: AttributeRowActions = {
           ...navigation.actions,
           // A search's match leaves the search for its place in the list.
@@ -100,7 +101,6 @@ export function SheetAttributes(
             )}
             <SheetSearch
               activeId={ids[highlighted]}
-              isCut={found.isCut}
               label="Search"
               listId={idPrefix}
               onChange={navigation.setSearch}
@@ -109,6 +109,7 @@ export function SheetAttributes(
               }}
               placeholder={STRIP_PLACEHOLDERS[strip]}
               query={search}
+              reason={reason}
             />
             <div
               ref={scroller}

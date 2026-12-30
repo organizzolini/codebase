@@ -9,7 +9,6 @@ import {
   BIPHONE_PROBABILITIES_SQL,
   modelOptionsSchema,
   SEGMENT_PROBABILITIES_SQL,
-  transcriptionSchema,
 } from "./score-wordlikeness.constants";
 
 import type { Syllable } from "../learn-phonotactics/learn-phonotactics.types";
@@ -140,23 +139,5 @@ export class ScoreWordlikenessService {
       unseen: [...segments, ...pairs].filter((value) => value === undefined)
         .length,
     };
-  }
-
-  /** Scores a phonemic transcription such as `/ˈkæt/`, splitting it into syllables as the learner does. */
-  public scoreTranscription(
-    model: WordlikenessModel,
-    transcription: string,
-  ): WordlikenessScore {
-    const syllables = this.transcriptionsService.parseTranscription(
-      transcriptionSchema.parse(transcription),
-    );
-
-    if (syllables === undefined) {
-      throw new RangeError(
-        `Not a clean phonemic transcription: ${transcription}`,
-      );
-    }
-
-    return this.scoreSyllables(model, syllables);
   }
 }

@@ -1,3 +1,23 @@
+## 0.0.161 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.157
+- Updated codometer-output to 0.0.162
+- Updated codometer-input to 0.0.160
+
+## 0.0.160 (2026-12-29)
+
+### 🚀 Features
+
+- **processes,codometer:** ✨ share branch snapshots and pull request comments ([#4087](https://github.com/organizzolini/codebase/pull/4087), [#4048](https://github.com/organizzolini/codebase/issues/4048))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.156
+- Updated codometer-output to 0.0.161
+- Updated codometer-input to 0.0.159
+
 ## 0.0.159 (2026-12-27)
 
 ### 💅 Refactors

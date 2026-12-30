@@ -7,6 +7,7 @@ import {
   serveCalendarApi,
 } from "../../../testing/calendar/calendar-api/calendar-api";
 import { readMetricTree } from "../../../testing/calendar/calendar-api/calendar-group-tree";
+import { createEventRecord } from "../../../testing/calendar/calendar-records";
 import { createLoadedMetrics } from "../../../testing/metrics/loaded-metrics";
 import { renderWithCatalog } from "../../../testing/metrics/metric-catalog";
 
@@ -21,6 +22,7 @@ describe(Layouts, () => {
         events={[]}
         facets={[]}
         grouping={{ levels: [] }}
+        layout="calendar-month"
         loadedMetrics={null}
         onDateChange={() => {}}
         timeZone="America/New_York"
@@ -173,26 +175,22 @@ describe(Layouts, () => {
   );
 
   describe("colors", () => {
-    const INGRESS = {
+    const INGRESS = createEventRecord({
       attributes: [
         {
           depth: 1,
-          id: "event-subtype-sign-transit",
-          name: "Sign Transit",
-          names: ["Event Subtype", "Sign Transit"],
-          path: "event-subtype_sign-transit",
+          id: "event-type-sign",
+          name: "Sign",
+          names: ["Event Type", "Sign"],
+          path: "event-type_sign",
         },
       ],
-      color: null,
-      durationMinutes: 0,
-      end: new Date("2026-03-20T14:46:00.000Z"),
-      groups: [],
       id: "event-ingress",
       name: "Sun Ingress Aries",
       note: "The Sun enters Aries",
       start: new Date("2026-03-20T14:46:00.000Z"),
       timezone: "America/New_York",
-    };
+    });
 
     function renderWeek(colors: boolean): void {
       renderWithCatalog(

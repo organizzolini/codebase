@@ -9,8 +9,11 @@ import { createRecord } from "../../../../../../../../../testing/calendar/calend
 
 import { CalendarMonthCell } from "./calendar-month-cell";
 
-import type { LoadedGroup } from "../../../../../../../calendar-frame/events-api.types";
-import type { DayOpener } from "../../../time-label/time-label.types";
+import type {
+  LevelsGrouping,
+  LoadedGroup,
+} from "../../../../../../../calendar-frame/events-api.types";
+import type { DayOpener } from "../../../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 const DAY = "2026-03-10";
@@ -37,14 +40,18 @@ function GroupsWrapper({
 
 function renderCell(
   properties: Partial<{ isOutside: boolean; isToday: boolean }> & {
+    grouping?: LevelsGrouping;
     groups?: null | readonly LoadedGroup[];
+    icons?: boolean;
     onOpenDay?: DayOpener | undefined;
     open?: readonly string[];
   } = {},
 ): void {
   render(
     <CalendarGroupsHarness
+      grouping={properties.grouping ?? { levels: [] }}
       groups={properties.groups === undefined ? GROUPS : properties.groups}
+      icons={properties.icons ?? false}
       open={properties.open ?? []}
     >
       <CalendarMonthCell
@@ -83,18 +90,24 @@ describe(CalendarMonthCell, () => {
   it("shows the day's number and the groups with events that day, with their counts that day", () => {
     renderCell();
 
-    expect(screen.getByText("Tue 10")).toBeDefined();
+    expect(screen.getByTestId("calendar-day-name").textContent).toBe("Tue 10");
     expect(
       screen.getAllByTestId("pill-count").map((count) => count.textContent),
     ).toStrictEqual(["2", "1"]);
     expect(
       screen.getAllByRole("button").map((button) => button.ariaLabel),
-    ).toStrictEqual(["Aspect, 2 events", "Sign, 1 events"]);
+    ).toStrictEqual([
+      "Tue 10, March 2026. Click to open. Right-click for other layouts.",
+      "Aspect, 2 events",
+      "Sign, 1 events",
+    ]);
   });
 
-  it("draws no pills while the groups load", () => {
-    renderCell({ groups: null });
+  it("draws placeholders under its number while the groups load", () => {
+    renderCell({ grouping: { levels: ["body"] }, groups: null });
 
+    expect(screen.getByTestId("calendar-day-name").textContent).toBe("Tue 10");
+    expect(screen.getByTestId("skeleton-pills").children).toHaveLength(3);
     expect(screen.queryAllByTestId("calendar-group-pill")).toHaveLength(0);
   });
 
@@ -108,31 +121,36 @@ describe(CalendarMonthCell, () => {
     expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
   });
 
-  it("opens the week from the number alone, not from the cell, a group or its events", () => {
+  it("opens and closes every group from the date", () => {
+    renderCell();
+    fireEvent.click(screen.getByRole("button", { name: /^Tue 10/u }));
+
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole("button", { name: /^Tue 10/u }));
+
+    expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
+  });
+
+  it("opens the day in another layout from the date's menu", () => {
     const onOpenDay = vi.fn<DayOpener>();
 
     renderCell({ onOpenDay });
+    fireEvent.contextMenu(screen.getByRole("button", { name: /^Tue 10/u }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Open week" }));
 
-    fireEvent.click(screen.getByTestId("calendar-month-cell"));
-    fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
-    fireEvent.click(screen.getByTestId("calendar-group-list"));
-
-    expect(onOpenDay).not.toHaveBeenCalled();
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "Open the week of 2026-03-10" }),
-    );
-
-    expect(onOpenDay).toHaveBeenCalledExactlyOnceWith("week", "2026-03-10");
+    expect(onOpenDay).toHaveBeenCalledExactlyOnceWith("week", DAY);
   });
 
-  it("is plain without a way to open a day", () => {
-    renderCell({ isOutside: true, isToday: true });
+  it("marks today, its date filled", () => {
+    renderCell({ isToday: true });
 
-    expect(screen.queryByTestId("calendar-month-cell-area")).toBeNull();
+    expect(screen.getByTestId("calendar-month-cell").dataset["today"]).toBe(
+      "true",
+    );
     expect(
-      screen.getByTestId("calendar-month-cell").matches("[data-today=true]"),
-    ).toBe(true);
+      screen.getByRole("button", { name: /^Tue 10/u }).className,
+    ).toContain("bg-primary");
   });
 
   it("dims a day outside the month through its marker", () => {
@@ -160,5 +178,16 @@ describe(CalendarMonthCell, () => {
 
     expect(screen.getByText("Root10")).toBeDefined();
     expect(screen.getByText("Root11")).toBeDefined();
+  });
+
+  it("shows every group as an icon, which needs no cap", () => {
+    const many = Array.from({ length: 12 }, (_, index) =>
+      createLoadedGroup(`Root${String(index)}`, { days: { [DAY]: 1 } }),
+    );
+
+    renderCell({ groups: many, icons: true });
+
+    expect(screen.getAllByTestId("calendar-group-pill")).toHaveLength(12);
+    expect(screen.queryByText("Root0")).toBeNull();
   });
 });

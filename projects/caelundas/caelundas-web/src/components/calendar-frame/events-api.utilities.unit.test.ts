@@ -1,47 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 import { stubFetch } from "@codebase/testing";
 
 import { createTestQueryClient } from "../../../testing/api/query-client";
 import { AttributesDocument } from "../../graphql/generated/operations";
 
-import { DEFAULT_CAELUNDAS_API_URL } from "./events-api.constants";
+import { DEFAULT_CAELUNDAS_API_URL, queryApi } from "./events-api.constants";
 import {
-  describeDataset,
   findEventPage,
   findFacets,
-  getSelectedColumnIds,
-  queryApi,
-  toEventSelectInput,
+  readCalendarEvents,
   toFacets,
 } from "./events-api.utilities";
+
+import type { CalendarEventsCall } from "./events-api.types";
 
 /**
  * Stands in for `fetch`, answering with a JSON body.
  */
 function answer(body: unknown): ReturnType<typeof stubFetch> {
   return stubFetch(Response.json(body));
-}
-
-/**
- * Stands in for `fetch`, answering each call with a new response.
- */
-function stubAnswers(
-  ...answers: (() => Response)[]
-): ReturnType<typeof vi.fn<typeof fetch>> {
-  const stub = vi.fn<typeof fetch>();
-
-  for (const next of answers) {
-    stub.mockImplementationOnce(async () => {
-      await Promise.resolve();
-
-      return next();
-    });
-  }
-
-  vi.stubGlobal("fetch", stub);
-
-  return stub;
 }
 
 /**
@@ -69,6 +48,51 @@ function stubHanging(): AbortSignal[] {
   return signals;
 }
 
+/** Stands in for the API, answering each operation of a request by its page. */
+function stubPages(): unknown[] {
+  const bodies: unknown[] = [];
+
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async (_, init) => {
+      await Promise.resolve();
+
+      const body: unknown = JSON.parse(z.string().parse(init?.body));
+      const answers = z
+        .array(pageSchema)
+        .parse([body].flat())
+        .map(({ variables }) => variables.query.pagination.page)
+        .map((page) => ({
+          data: {
+            calendarEvents: {
+              eventPage: null,
+              groupPage: null,
+              timezone: `page ${String(page)}`,
+            },
+          },
+        }));
+
+      bodies.push(body);
+
+      return Response.json(Array.isArray(body) ? answers : answers[0]);
+    }),
+  );
+
+  return bodies;
+}
+
+/** One read of a page. */
+function toPage(page: number): CalendarEventsCall {
+  return { query: { pagination: { page, size: 10 } } };
+}
+
+/** The part of an operation the stub answers by. */
+const pageSchema = z.object({
+  variables: z.object({
+    query: z.object({ pagination: z.object({ page: z.number() }) }),
+  }),
+});
+
 const client = createTestQueryClient();
 
 describe("events api", () => {
@@ -81,27 +105,28 @@ describe("events api", () => {
       vi.unstubAllEnvs();
     });
 
-    it("calls the local default address when the build variable is empty", async () => {
+    it("calls the local default address when the build variable is unset", async () => {
       expect.hasAssertions();
 
-      const stub = answer({ data: { attributes: { attributes: [] } } });
-      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+      const stub = answer({ data: {} });
 
       await queryApi(AttributesDocument, {});
 
       expect(stub).toHaveBeenCalledWith(
         DEFAULT_CAELUNDAS_API_URL,
-        expect.anything(),
+        expect.objectContaining({ method: "POST" }),
       );
     });
 
     it("calls the address the build variable gives", async () => {
       expect.hasAssertions();
 
-      const stub = answer({ data: { attributes: { attributes: [] } } });
+      const stub = answer({ data: {} });
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "https://api.example.test/graphql");
+      vi.resetModules();
+      const configured = await import("./events-api.constants");
 
-      await queryApi(AttributesDocument, {});
+      await configured.queryApi(AttributesDocument, {});
 
       expect(stub).toHaveBeenCalledWith(
         "https://api.example.test/graphql",
@@ -109,77 +134,13 @@ describe("events api", () => {
       );
     });
 
-    it("posts the printed document to the API and returns its data", async () => {
+    it("names the calendar service when it is unavailable", async () => {
       expect.hasAssertions();
 
-      const data = { attributes: { attributes: [] } };
-      const stub = answer({ data });
-      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
-
-      await expect(queryApi(AttributesDocument, {})).resolves.toStrictEqual(
-        data,
-      );
-      expect(stub).toHaveBeenCalledWith(
-        DEFAULT_CAELUNDAS_API_URL,
-        expect.objectContaining({ method: "POST" }),
-      );
-    });
-
-    it("throws the first error the API reports", async () => {
-      expect.hasAssertions();
-
-      answer({ errors: [{ message: "no window" }] });
+      stubFetch(new Response("<!DOCTYPE html>", { status: 503 }));
 
       await expect(queryApi(AttributesDocument, {})).rejects.toThrow(
-        "no window",
-      );
-    });
-
-    it.each([502, 503, 504])(
-      "says the service is unavailable when the gateway answers %i with a page",
-      async (status) => {
-        expect.hasAssertions();
-
-        stubFetch(new Response("<!DOCTYPE html>", { status }));
-
-        await expect(queryApi(AttributesDocument, {})).rejects.toThrow(
-          `The calendar service is unavailable (${status}). It may be restarting — try again in a moment.`,
-        );
-      },
-    );
-
-    it.each([
-      ["a page", 200, "<!DOCTYPE html>"],
-      ["JSON that is no GraphQL answer", 200, "[]"],
-      ["JSON with neither data nor errors", 200, "{}"],
-      ["a page", 404, "<!DOCTYPE html>"],
-      ["JSON with no GraphQL error", 404, '{"message":"Not Found"}'],
-      ["data with a failed status", 500, '{"data":{"attributes":[]}}'],
-    ])(
-      "names the status when the answer is %s (%i)",
-      async (_answer, status, body) => {
-        expect.hasAssertions();
-
-        stubFetch(new Response(body, { status }));
-
-        await expect(queryApi(AttributesDocument, {})).rejects.toThrow(
-          `The calendar service did not answer as expected (${status}).`,
-        );
-      },
-    );
-
-    it("throws the error the API reports with a failed status", async () => {
-      expect.hasAssertions();
-
-      stubFetch(
-        Response.json(
-          { errors: [{ message: "bad attribute" }] },
-          { status: 400 },
-        ),
-      );
-
-      await expect(queryApi(AttributesDocument, {})).rejects.toThrow(
-        "bad attribute",
+        "The calendar service is unavailable (503). It may be restarting — try again in a moment.",
       );
     });
 
@@ -204,68 +165,6 @@ describe("events api", () => {
             page: { page: 1, size: 10 },
           }),
         ).rejects.toThrow("Missing eventPage in calendarEvents response.");
-      });
-
-      it("returns null from describeDataset when metrics are null or empty", async () => {
-        expect.hasAssertions();
-
-        answer({
-          data: {
-            calendarEvents: {
-              eventPage: null,
-              groupPage: null,
-              timezone: "UTC",
-              values: [
-                { metric: "events", previous: null, value: null },
-                { metric: "first-start", previous: null, value: null },
-                { metric: "last-start", previous: null, value: null },
-                { metric: "other", previous: null, value: 1 },
-              ],
-            },
-          },
-        });
-
-        await expect(describeDataset(client)).resolves.toBeNull();
-
-        client.clear();
-
-        answer({
-          data: {
-            calendarEvents: {
-              eventPage: null,
-              groupPage: null,
-              timezone: "UTC",
-              values: [
-                { metric: "events", previous: null, value: 1 },
-                { metric: "first-start", previous: null, value: null },
-                { metric: "last-start", previous: null, value: 10 },
-              ],
-            },
-          },
-        });
-
-        await expect(describeDataset(client)).resolves.toBeNull();
-
-        client.clear();
-
-        answer({
-          data: {
-            calendarEvents: {
-              eventPage: null,
-              groupPage: null,
-              timezone: "UTC",
-              values: [
-                { metric: "events", previous: null, value: 1 },
-                { metric: "first-start", previous: null, value: 10 },
-                { metric: "last-start", previous: null, value: null },
-              ],
-            },
-          },
-        });
-
-        await expect(describeDataset(client)).resolves.toBeNull();
-
-        client.clear();
       });
     });
   });
@@ -503,87 +402,64 @@ describe("events api", () => {
     });
   });
 
-  describe("column scope utilities", () => {
-    describe(getSelectedColumnIds, () => {
-      it("is the columns the link names, else the defaults", () => {
-        expect(getSelectedColumnIds(["end"])).toStrictEqual(["end"]);
-        expect(getSelectedColumnIds(undefined)).toStrictEqual([
-          "name",
-          "start",
-          "end",
-        ]);
-        expect(getSelectedColumnIds([])).toStrictEqual([
-          "name",
-          "start",
-          "end",
-        ]);
-      });
-    });
-
-    describe(toEventSelectInput, () => {
-      it("splits the columns shown into event columns and attributes", () => {
-        expect(
-          toEventSelectInput(["name", "body", "venus", "duration"], false),
-        ).toStrictEqual({
-          attributes: ["body", "venus"],
-          columns: ["name", "duration"],
-        });
-      });
-
-      it("selects the default columns and no attribute when the link names none", () => {
-        expect(toEventSelectInput(undefined, false)).toStrictEqual({
-          attributes: [],
-          columns: ["name", "start", "end"],
-        });
-      });
-
-      it("leaves the attributes whole when colors are on, which read them", () => {
-        expect(toEventSelectInput(["name", "body"], true)).toStrictEqual({
-          columns: ["name"],
-        });
-      });
-    });
-  });
-
-  describe("retries", () => {
+  describe("reads made at about the same time", () => {
     afterEach(() => {
       vi.unstubAllGlobals();
     });
 
-    const down = (): Response => new Response("down", { status: 503 });
-    const lost = (): Response => {
-      throw new TypeError("Failed to fetch");
-    };
-    const attributes = (): Response =>
-      Response.json({ data: { attributes: { attributes: [] } } });
+    it("go out as one request, whoever makes them, and each gets its own answer", async () => {
+      const bodies = stubPages();
+      const [[first, second], [third]] = await Promise.all([
+        readCalendarEvents(client, [toPage(1), toPage(2)]),
+        readCalendarEvents(client, [toPage(3)]),
+      ]);
 
-    it.each([
-      ["a server error", down],
-      ["a network failure", lost],
-    ])("reads again twice after %s", async (_, failure) => {
-      const stub = stubAnswers(failure, failure, attributes);
-
-      await expect(findFacets(client)).resolves.toStrictEqual([]);
-      expect(stub).toHaveBeenCalledTimes(3);
+      expect(bodies).toHaveLength(1);
+      expect(bodies[0]).toHaveLength(3);
+      expect(
+        [first, second, third].map((read) => read?.timezone),
+      ).toStrictEqual(["page 1", "page 2", "page 3"]);
     });
 
-    it("gives up after the third server error", async () => {
-      const stub = stubAnswers(down, down, down, attributes);
-
-      await expect(findFacets(client)).rejects.toThrow(
-        "The calendar service is unavailable (503).",
+    it("leave out a read no longer wanted when the request goes", async () => {
+      const bodies = stubPages();
+      const controller = new AbortController();
+      const dropped = readCalendarEvents(
+        client,
+        [toPage(1)],
+        controller.signal,
       );
-      expect(stub).toHaveBeenCalledTimes(3);
+      const kept = readCalendarEvents(client, [toPage(2)]);
+
+      controller.abort(new Error("closed"));
+
+      await expect(dropped).rejects.toThrow("closed");
+      await expect(kept).resolves.toHaveLength(1);
+      expect(bodies).toStrictEqual([
+        expect.objectContaining({ variables: toPage(2) }),
+      ]);
     });
 
-    it("never reads again after an error the API reports", async () => {
-      const stub = stubAnswers(
-        () => Response.json({ errors: [{ message: "no window" }] }),
-        attributes,
+    it("keep their request until none of them is wanted", async () => {
+      const signals = stubHanging();
+      const controllers = [new AbortController(), new AbortController()];
+      const reads = Promise.allSettled(
+        controllers.map(async ({ signal }, at) =>
+          readCalendarEvents(client, [toPage(at + 1)], signal),
+        ),
       );
 
-      await expect(findFacets(client)).rejects.toThrow("no window");
-      expect(stub).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() => {
+        expect(signals).toHaveLength(1);
+      });
+      controllers[0]?.abort();
+
+      expect(signals[0]?.aborted).toBe(false);
+
+      controllers[1]?.abort();
+      await reads;
+
+      expect(signals[0]?.aborted).toBe(true);
     });
   });
 

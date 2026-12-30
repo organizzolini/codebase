@@ -1,23 +1,29 @@
 import { describe, expect, it } from "vitest";
 
-import { QuerySqlBinder, QuerySqlFilterService } from "@codebase/persistence";
+import { QuerySqlFilteringService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createAttributeIndex } from "../../../../../testing/attributes/attribute-index";
 import { EventFilterTimeKeysService } from "../event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
+import { EventsBinder } from "../events-binder/events-binder.entities";
 
 import { EventFilterMapService } from "./event-filter-map.service";
 
 import type { QuerySqlOperator } from "@codebase/persistence";
 
-const PROVIDERS = [EventFilterTimeKeysService, EventFilterValuesService];
+const PROVIDERS = [
+  EventFilterTimeKeysService,
+  EventFilterValuesService,
+  QuerySqlFilteringService,
+];
 
-const querySqlFilterService = new QuerySqlFilterService();
+const querySqlFilteringService = new QuerySqlFilteringService();
 const values = new EventFilterValuesService();
 const service = new EventFilterMapService(
   new EventFilterTimeKeysService(values),
   values,
+  querySqlFilteringService,
 );
 
 const ATTRIBUTES = [
@@ -45,19 +51,21 @@ const ATTRIBUTES = [
   },
 ];
 
-/** A condition as SQL, with the values its placeholders name. */
+/** A condition as SQL, with the values it and its links bind. */
 async function compile(
   field: string,
   operator: QuerySqlOperator,
   ...operands: string[]
 ): Promise<{ parameters: readonly unknown[]; sql: string }> {
-  const binder = new QuerySqlBinder();
+  const binder = new EventsBinder(null);
   const index = await createAttributeIndex(ATTRIBUTES);
-  const sql = await querySqlFilterService.compileFilter(
+  const sql = await querySqlFilteringService.compileFilter(
     { condition: { field, operator, values: operands } },
-    service.mapOf(index),
+    service.mapOf(index, binder),
     binder,
   );
+
+  binder.joins("e.id");
 
   return { parameters: binder.parameters, sql };
 }
@@ -86,13 +94,13 @@ describe(EventFilterMapService, () => {
     ["lonely", "is", ["lonely"], ["id-lonely"]],
   ])(
     "finds %s %s %j by its links",
-    async (field, operator, operands, bound) => {
+    async (field, operator, operands, linked) => {
       expect.hasAssertions();
 
       const { parameters, sql } = await compile(field, operator, ...operands);
 
-      expect(sql).toContain("e.id in (select l.calendar_event_id");
-      expect(parameters).toStrictEqual(bound);
+      expect(sql).toContain(`(held_1."bits_0" & 1) <> 0`);
+      expect(parameters).toStrictEqual(linked);
     },
   );
 
@@ -100,7 +108,7 @@ describe(EventFilterMapService, () => {
     expect.hasAssertions();
 
     await expect(compile("body", "is", "nobody")).resolves.toMatchObject({
-      sql: "coalesce(false, false)",
+      sql: "coalesce((false), false)",
     });
     await expect(compile("harmonic", "is", "7")).resolves.toMatchObject({
       sql: "coalesce(false, false)",
@@ -111,10 +119,10 @@ describe(EventFilterMapService, () => {
     expect.hasAssertions();
 
     await expect(compile("body", "is", "6")).resolves.toMatchObject({
-      sql: "coalesce(false, false)",
+      sql: "coalesce((false), false)",
     });
     await expect(compile("body", "at-least", "6")).rejects.toThrow(
-      'A filter on "body" does not take "at-least".',
+      "at-least does not apply to body.",
     );
   });
 
@@ -123,7 +131,10 @@ describe(EventFilterMapService, () => {
 
     const { sql } = await compile("body", "any", "body-mars");
 
-    expect(sql).toContain(" and not e.id in ");
+    expect(sql).toContain(` and not coalesce((held_1."bits_0" & 2) <> 0`);
+    await expect(compile("body", "any", "harmonic-2")).rejects.toThrow(
+      "harmonic-2 is not a value of body.",
+    );
   });
 
   it.each<[string, QuerySqlOperator, string[], string, string[]]>([
@@ -195,7 +206,7 @@ describe(EventFilterMapService, () => {
     [
       "duration",
       "greater-than",
-      [" 90 "],
+      ["90"],
       "'infinity'::double precision) > $1",
       ["90"],
     ],
@@ -214,7 +225,7 @@ describe(EventFilterMapService, () => {
 
   it.each<[string, QuerySqlOperator, string[], string]>([
     ["nobody", "is", ["x"], 'Unknown attribute "nobody".'],
-    ["body", "contains", ["x"], 'A filter on "body" does not take "contains".'],
+    ["body", "contains", ["x"], "contains does not apply to body."],
     ["date", "is", ["2026-03-02"], 'A filter on "date" does not take "is".'],
     [
       "date",
@@ -223,14 +234,15 @@ describe(EventFilterMapService, () => {
       "it takes two YYYY-MM-DD days in order",
     ],
     ["hour", "between", ["9", "4"], "it takes two numbers in order"],
-    ["hour", "between", ["soon", "4"], "it takes a number"],
-    ["hour", "contains", ["4"], 'A filter on "hour" does not take "contains".'],
+    ["hour", "between", ["soon", "4"], "soon is not a number."],
+    ["hour", "contains", ["4"], "contains does not apply to hour."],
+    ["hour", "any", [], 'A filter on "hour" does not take "any".'],
     ["hour", "is", ["soon"], "it takes time keys"],
     ["weekday", "is", ["7"], "it takes weekdays from 0, Sunday, to 6"],
     ["weekday", "at-least", ["1"], 'does not take "at-least"'],
     ["month", "contains", ["x"], 'does not take "contains"'],
     ["month", "is", ["body-mars"], "it takes time keys"],
-    ["duration", "between", ["2026-03-01", ""], "it takes a number"],
+    ["duration", "between", ["2026-03-01", ""], "2026-03-01 is not a number."],
     ["text", "is", ["x"], 'A filter on "text" does not take "is".'],
     ["text", "contains", [" "], "it takes one text that is not blank"],
   ])(

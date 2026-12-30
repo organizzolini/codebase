@@ -6,6 +6,7 @@ import {
   isCalendarEventsEventPageCall,
   readServedApi,
 } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
+import { createMarsEvent } from "../../../../../../../testing/calendar/calendar-fixture";
 import {
   BUILDER_WAIT,
   pickCalendarLayout,
@@ -20,29 +21,32 @@ const BODY_GROUPING = encodeURIComponent(JSON.stringify({ levels: ["body"] }));
 
 const MONTH = `/?layout=calendar-month&${dateParameter("2026-12-08")}&grouping=${BODY_GROUPING}`;
 
-/** An event of Mars, its times New York's, where 05:00 UTC is midnight in December. */
-function mars(name: string, start: string, end: string): FixtureEvent {
-  return {
-    attributeIds: ["body-mars"],
-    end,
-    id: `event-${name}`,
-    name,
-    note: name,
-    start,
-    timezone: "America/New_York",
-  };
-}
-
 // December 2026: Sunday, November 29th to Saturday, January 2nd are drawn.
 const EVENTS: FixtureEvent[] = [
   // Every day of the month, ending before midnight on its last.
-  mars("Month", "2026-12-01T05:00:00.000Z", "2027-01-01T04:00:00.000Z"),
+  createMarsEvent(
+    "Month",
+    "2026-12-01T05:00:00.000Z",
+    "2027-01-01T04:00:00.000Z",
+  ),
   // Sunday the 6th to Saturday the 12th.
-  mars("Week", "2026-12-06T06:00:00.000Z", "2026-12-12T23:00:00.000Z"),
+  createMarsEvent(
+    "Week",
+    "2026-12-06T06:00:00.000Z",
+    "2026-12-12T23:00:00.000Z",
+  ),
   // The 8th and 9th alone.
-  mars("Pair", "2026-12-08T15:00:00.000Z", "2026-12-09T15:00:00.000Z"),
+  createMarsEvent(
+    "Pair",
+    "2026-12-08T15:00:00.000Z",
+    "2026-12-09T15:00:00.000Z",
+  ),
   // Through the month from outside it on both sides.
-  mars("Across", "2026-11-20T15:00:00.000Z", "2027-01-10T15:00:00.000Z"),
+  createMarsEvent(
+    "Across",
+    "2026-11-20T15:00:00.000Z",
+    "2027-01-10T15:00:00.000Z",
+  ),
 ];
 
 /** The bars of a kind, top to bottom. */
@@ -130,11 +134,10 @@ describe("the month's bars draw the groups the API counted", () => {
     expect(
       reads.filter((call) => isCalendarEventsEventPageCall(call)),
     ).toStrictEqual([]);
-    // The groups, then the grid and its five weeks, then their days.
+    // The days the groups' events start and end on, which count every bar too, then the groups.
     expect(reads.map((call) => call.grouping)).toStrictEqual([
-      ...Array.from({ length: 7 }, () => [["body"]]),
-      [["body"], ["day"]],
-      [["body"], ["end-day"]],
+      [["body"], ["day"], ["end-day"]],
+      [["body"]],
     ]);
   });
 
@@ -220,9 +223,7 @@ describe("the month's bars draw the groups the API counted", () => {
     await waitFor(() => {
       expect(
         [...readBars("month"), ...readBars("week")].map(
-          (bar) =>
-            within(bar).queryByTestId("layout-group-placeholder")?.children
-              .length,
+          (bar) => within(bar).queryByTestId("skeleton-pills")?.children.length,
         ),
       ).toStrictEqual([3, 3, 3, 3, 3, 3]);
     }, BUILDER_WAIT);
@@ -230,7 +231,7 @@ describe("the month's bars draw the groups the API counted", () => {
     held.release();
 
     await waitFor(() => {
-      expect(screen.queryByTestId("layout-group-placeholder")).toBeNull();
+      expect(screen.queryByTestId("skeleton-pills")).toBeNull();
       expect(readBars("week")).toHaveLength(3);
     }, BUILDER_WAIT);
   });

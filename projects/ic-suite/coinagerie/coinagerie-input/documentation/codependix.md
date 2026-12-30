@@ -7,23 +7,17 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 <!-- codependix:start name="codependix-nx-projects" -->
 ```mermaid
 graph LR
-  coinagerie_cli["coinagerie-cli"]
-  coinagerie_configuration["coinagerie-configuration"]
   coinagerie_core["coinagerie-core"]
-  coinagerie_nx["coinagerie-nx"]
-  coinagerie_output["coinagerie-output"]
-  coinagerie_vocabulary["coinagerie-vocabulary"]
+  coinagerie_input["coinagerie-input"]
+  coinagerie_interface["coinagerie-interface"]
   configuration["configuration"]
   testing["testing"]
-  coinagerie_cli --> coinagerie_configuration
-  coinagerie_configuration --> coinagerie_core
-  coinagerie_configuration --> configuration
-  coinagerie_configuration --> testing
-  coinagerie_nx --> coinagerie_configuration
-  coinagerie_output --> coinagerie_configuration
-  coinagerie_vocabulary --> coinagerie_configuration
+  coinagerie_core --> coinagerie_input
+  coinagerie_input --> coinagerie_interface
+  coinagerie_input --> configuration
+  coinagerie_input --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
-  class coinagerie_configuration subject
+  class coinagerie_input subject
 ```
 <!-- codependix:end name="codependix-nx-projects" -->
 
@@ -51,19 +45,13 @@ graph LR
   file_src_index_ts["src/index.ts"]
   file_src_index_unit_test_ts["src/index.unit.test.ts"]
   file_src_modules_configuration_configuration_constants_ts["src/modules/configuration/configuration.constants.ts"]
-  file_src_modules_configuration_configuration_constants_unit_test_ts["src/modules/configuration/configuration.constants.unit.test.ts"]
   file_src_modules_configuration_configuration_module_ts["src/modules/configuration/configuration.module.ts"]
-  file_src_modules_configuration_configuration_module_unit_test_ts["src/modules/configuration/configuration.module.unit.test.ts"]
   file_src_modules_configuration_configuration_service_ts["src/modules/configuration/configuration.service.ts"]
   file_src_modules_configuration_configuration_service_unit_test_ts["src/modules/configuration/configuration.service.unit.test.ts"]
   file_src_modules_configuration_configuration_types_ts["src/modules/configuration/configuration.types.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
-  file_src_modules_configuration_configuration_constants_ts --> file_src_modules_configuration_configuration_types_ts
-  file_src_modules_configuration_configuration_constants_unit_test_ts --> file_src_modules_configuration_configuration_constants_ts
   file_src_modules_configuration_configuration_module_ts --> file_src_modules_configuration_configuration_service_ts
-  file_src_modules_configuration_configuration_module_unit_test_ts --> file_src_modules_configuration_configuration_module_ts
-  file_src_modules_configuration_configuration_module_unit_test_ts --> file_src_modules_configuration_configuration_service_ts
   file_src_modules_configuration_configuration_service_ts --> file_src_modules_configuration_configuration_constants_ts
   file_src_modules_configuration_configuration_service_ts --> file_src_modules_configuration_configuration_types_ts
   file_src_modules_configuration_configuration_service_unit_test_ts --> file_src_modules_configuration_configuration_constants_ts

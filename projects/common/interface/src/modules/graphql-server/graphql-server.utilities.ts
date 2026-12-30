@@ -1,4 +1,5 @@
 import { Field, Int, ObjectType } from "@nestjs/graphql";
+import { GraphQLError } from "graphql";
 
 import { NumberedPageInfo, PageInfo } from "./graphql-server.entities";
 
@@ -10,6 +11,27 @@ import type {
 } from "./graphql-server.types";
 
 // 🌎 Public Functions
+
+/** Makes the context a request's operations share, refusing too long a list of them. */
+export function createContext(
+  exchange: Readonly<Record<string, { body?: object | unknown[] }>>,
+): object {
+  // A list's operations all start together.
+  const maximum = 10;
+  // Of the request and the response, only the request has a list for a body.
+  const isTooLong = Object.values(exchange).some(
+    ({ body }) => Array.isArray(body) && body.length > maximum,
+  );
+
+  if (isTooLong) {
+    throw new GraphQLError(
+      `One request may list ${maximum} operations. Send the rest in another.`,
+      { extensions: { code: "BAD_REQUEST", http: { status: 400 } } },
+    );
+  }
+
+  return {};
+}
 
 /**
  * Mixin type factory producing a Relay Edge ObjectType for GraphQL schema generation,

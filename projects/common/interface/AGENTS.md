@@ -36,6 +36,7 @@ src/
   modules/
     cors/                           # CorsService: the CORS options an API's bootstrap enables
     graphql-server/
+      graphql-server.constants.ts   # GRAPHQL_SERVER_OPTIONS: how every API serves GraphQL
       graphql-server.entities.ts    # PageInfo
       graphql-server.types.ts       # Connection, Edge, GraphQLObjectOf, GraphQLFields
       graphql-server.utilities.ts   # Paginated, createEdgeType: run at class definition

@@ -8,24 +8,22 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   callidescope_cli["callidescope-cli"]
-  callidescope_configuration["callidescope-configuration"]
   callidescope_core["callidescope-core"]
   callidescope_examples["callidescope-examples"]
-  callidescope_nx["callidescope-nx"]
+  callidescope_input["callidescope-input"]
+  callidescope_interface["callidescope-interface"]
   callidescope_output["callidescope-output"]
-  callidescope_trace["callidescope-trace"]
   configuration["configuration"]
   observability["observability"]
   testing["testing"]
-  callidescope_cli --> callidescope_configuration
   callidescope_cli --> callidescope_core
+  callidescope_cli --> callidescope_input
+  callidescope_cli --> callidescope_interface
   callidescope_cli --> callidescope_output
-  callidescope_cli --> callidescope_trace
   callidescope_cli --> configuration
   callidescope_cli --> observability
   callidescope_cli --> testing
   callidescope_examples -.-> callidescope_cli
-  callidescope_nx --> callidescope_cli
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class callidescope_cli subject
 ```
@@ -41,42 +39,74 @@ flowchart LR
   AddressLookupModule
   AddressReportModule
   BreadthModule
+  CallableAddressModule
+  CallableBreadthModule
+  CallableDepthModule
+  CallableGraphModule
+  CallablePathsModule
   CallablesModule
   CallidescopeCliModule
   CallidescopeModule
+  CallSitesModule
   ClassesModule
+  ComponentChildrenModule
+  ComponentGraphModule
+  ComponentMeasurementModule
+  ComponentTemplatesModule
+  ComponentTreeModule
   ConfigModule([ConfigModule])
   ConfigurationFileModule
   ConfigurationModule
   DepthModule
   DiscoveryModule
   DocumentationModule
+  DomGraphModule
+  DomMeasurementModule
+  DomTreeModule
   EdgesModule
   EntriesModule
+  ExternalModule
   FlagResolutionModule
+  GraphDepthModule
   GraphModule
   InputModule
   LimitsModule
   LoggerModule([LoggerModule])
+  MermaidReportModule
   OutputJsonModule
   OutputMarkdownModule
   ProgramModule
+  ProjectConfigurationModule
   ProjectReportsModule
+  ReactGraphModule
+  RenderLimitsModule
+  ReportBuilderModule
   ReportFindingsModule
   ReportModule
+  RunModule
   RunPlanModule
   SignaturesModule
+  StronglyConnectedComponentsModule
+  SymbolResolutionModule
   TagsModule
   WorkspaceModule
+  WorkspaceReportModule
   WriteDestinationsModule
+  AddressLookupModule --> AddressReportModule
   AddressLookupModule --> CallablesModule
   AddressLookupModule --> CallidescopeModule
   AddressLookupModule --> ConfigurationModule
+  AddressLookupModule --> GraphModule
   AddressReportModule --> ReportModule
   BreadthModule --> AddressLookupModule
-  BreadthModule --> AddressReportModule
   BreadthModule --> ConfigurationModule
-  BreadthModule --> GraphModule
+  CallableDepthModule --> CallablePathsModule
+  CallableGraphModule --> CallableBreadthModule
+  CallableGraphModule --> GraphDepthModule
+  CallableGraphModule --> StronglyConnectedComponentsModule
+  CallablePathsModule --> DocumentationModule
+  CallablePathsModule --> SignaturesModule
+  CallablesModule --> CallableAddressModule
   CallablesModule --> ProgramModule
   CallablesModule --> WorkspaceModule
   CallidescopeCliModule --> BreadthModule
@@ -86,42 +116,73 @@ flowchart LR
   CallidescopeCliModule --> DiscoveryModule
   CallidescopeCliModule --> LimitsModule
   CallidescopeModule --> CallablesModule
+  CallidescopeModule --> CallidescopeModule
   CallidescopeModule --> ClassesModule
   CallidescopeModule --> ConfigurationModule
-  CallidescopeModule --> EdgesModule
+  CallidescopeModule --> ConfigurationModule
   CallidescopeModule --> EntriesModule
   CallidescopeModule --> GraphModule
-  CallidescopeModule --> OutputJsonModule
-  CallidescopeModule --> OutputMarkdownModule
   CallidescopeModule --> ProgramModule
   CallidescopeModule --> ProjectReportsModule
+  CallidescopeModule --> ReportBuilderModule
   CallidescopeModule --> ReportFindingsModule
-  CallidescopeModule --> ReportModule
+  CallidescopeModule --> RunModule
   CallidescopeModule --> WorkspaceModule
-  CallidescopeModule --> WriteDestinationsModule
+  ClassesModule --> ExternalModule
+  ComponentGraphModule --> GraphDepthModule
+  ComponentGraphModule --> StronglyConnectedComponentsModule
+  ComponentMeasurementModule --> ComponentGraphModule
+  ComponentMeasurementModule --> ComponentTreeModule
+  ComponentTemplatesModule --> CallablesModule
+  ComponentTemplatesModule --> TagsModule
+  ComponentTreeModule --> ComponentChildrenModule
   ConfigurationModule --> ConfigurationFileModule
   ConfigurationModule --> InputModule
+  ConfigurationModule --> ProjectConfigurationModule
   ConfigurationModule --> RunPlanModule
   DepthModule --> AddressLookupModule
-  DepthModule --> AddressReportModule
   DepthModule --> ConfigurationModule
-  DepthModule --> GraphModule
-  EdgesModule --> CallablesModule
+  DomGraphModule --> StronglyConnectedComponentsModule
+  DomMeasurementModule --> DomGraphModule
+  DomMeasurementModule --> DomTreeModule
+  DomTreeModule --> ComponentChildrenModule
+  EdgesModule --> CallSitesModule
   EdgesModule --> ClassesModule
   EdgesModule --> ProgramModule
+  EdgesModule --> SymbolResolutionModule
   EdgesModule --> WorkspaceModule
   EntriesModule --> CallablesModule
-  GraphModule --> CallablesModule
-  GraphModule --> DocumentationModule
+  GraphModule --> CallableBreadthModule
+  GraphModule --> CallableDepthModule
+  GraphModule --> CallableGraphModule
+  GraphModule --> ComponentTemplatesModule
   GraphModule --> EdgesModule
-  GraphModule --> SignaturesModule
-  GraphModule --> TagsModule
+  GraphModule --> GraphDepthModule
+  GraphModule --> ReactGraphModule
+  GraphModule --> StronglyConnectedComponentsModule
   LimitsModule --> ConfigurationModule
+  LimitsModule --> ConfigurationModule
+  LimitsModule --> LimitsModule
+  LimitsModule --> RenderLimitsModule
   LimitsModule --> WorkspaceModule
   ProgramModule --> WorkspaceModule
-  ProjectReportsModule --> GraphModule
-  ProjectReportsModule --> SignaturesModule
+  ProjectConfigurationModule --> ConfigurationFileModule
+  ReactGraphModule --> ComponentChildrenModule
+  ReactGraphModule --> ComponentGraphModule
+  ReactGraphModule --> ComponentMeasurementModule
+  ReactGraphModule --> DomGraphModule
+  ReactGraphModule --> DomMeasurementModule
+  ReportBuilderModule --> GraphModule
+  ReportBuilderModule --> SignaturesModule
+  ReportModule --> MermaidReportModule
+  ReportModule --> WorkspaceReportModule
+  RunModule --> CallablesModule
+  RunModule --> ConfigurationModule
+  RunModule --> OutputJsonModule
+  RunModule --> ReportModule
+  RunModule --> WriteDestinationsModule
   RunPlanModule --> FlagResolutionModule
+  SymbolResolutionModule --> ClassesModule
   WriteDestinationsModule --> OutputJsonModule
   WriteDestinationsModule --> OutputMarkdownModule
   WriteDestinationsModule --> ReportModule
@@ -145,17 +206,9 @@ graph LR
   file_src_callidescope_cli_constants_ts["src/callidescope-cli.constants.ts"]
   file_src_callidescope_cli_main_end_to_end_test_ts["src/callidescope-cli.main.end-to-end.test.ts"]
   file_src_callidescope_cli_main_ts["src/callidescope-cli.main.ts"]
-  file_src_callidescope_cli_main_unit_test_ts["src/callidescope-cli.main.unit.test.ts"]
   file_src_callidescope_cli_module_ts["src/callidescope-cli.module.ts"]
   file_src_callidescope_cli_repl_ts["src/callidescope-cli.repl.ts"]
-  file_src_callidescope_cli_repl_unit_test_ts["src/callidescope-cli.repl.unit.test.ts"]
   file_src_index_ts["src/index.ts"]
-  file_src_modules_address_lookup_address_lookup_constants_ts["src/modules/address-lookup/address-lookup.constants.ts"]
-  file_src_modules_address_lookup_address_lookup_constants_unit_test_ts["src/modules/address-lookup/address-lookup.constants.unit.test.ts"]
-  file_src_modules_address_lookup_address_lookup_module_ts["src/modules/address-lookup/address-lookup.module.ts"]
-  file_src_modules_address_lookup_address_lookup_service_ts["src/modules/address-lookup/address-lookup.service.ts"]
-  file_src_modules_address_lookup_address_lookup_service_unit_test_ts["src/modules/address-lookup/address-lookup.service.unit.test.ts"]
-  file_src_modules_address_lookup_address_lookup_types_ts["src/modules/address-lookup/address-lookup.types.ts"]
   file_src_modules_breadth_breadth_command_ts["src/modules/breadth/breadth.command.ts"]
   file_src_modules_breadth_breadth_command_unit_test_ts["src/modules/breadth/breadth.command.unit.test.ts"]
   file_src_modules_breadth_breadth_module_ts["src/modules/breadth/breadth.module.ts"]
@@ -163,27 +216,23 @@ graph LR
   file_src_modules_callidescope_callidescope_command_unit_test_ts["src/modules/callidescope/callidescope.command.unit.test.ts"]
   file_src_modules_callidescope_callidescope_constants_ts["src/modules/callidescope/callidescope.constants.ts"]
   file_src_modules_callidescope_callidescope_module_ts["src/modules/callidescope/callidescope.module.ts"]
-  file_src_modules_callidescope_callidescope_service_integration_test_ts["src/modules/callidescope/callidescope.service.integration.test.ts"]
-  file_src_modules_callidescope_callidescope_service_ts["src/modules/callidescope/callidescope.service.ts"]
-  file_src_modules_callidescope_callidescope_service_unit_test_ts["src/modules/callidescope/callidescope.service.unit.test.ts"]
-  file_src_modules_callidescope_callidescope_types_ts["src/modules/callidescope/callidescope.types.ts"]
   file_src_modules_depth_depth_command_ts["src/modules/depth/depth.command.ts"]
   file_src_modules_depth_depth_command_unit_test_ts["src/modules/depth/depth.command.unit.test.ts"]
   file_src_modules_depth_depth_module_ts["src/modules/depth/depth.module.ts"]
   file_src_modules_limits_limits_command_ts["src/modules/limits/limits.command.ts"]
   file_src_modules_limits_limits_command_unit_test_ts["src/modules/limits/limits.command.unit.test.ts"]
-  file_src_modules_limits_limits_constants_ts["src/modules/limits/limits.constants.ts"]
   file_src_modules_limits_limits_module_ts["src/modules/limits/limits.module.ts"]
-  file_src_modules_limits_limits_service_ts["src/modules/limits/limits.service.ts"]
-  file_src_modules_limits_limits_service_unit_test_ts["src/modules/limits/limits.service.unit.test.ts"]
   file_src_modules_limits_limits_types_ts["src/modules/limits/limits.types.ts"]
-  file_src_modules_limits_render_limits_service_ts["src/modules/limits/render-limits.service.ts"]
-  file_src_modules_limits_render_limits_service_unit_test_ts["src/modules/limits/render-limits.service.unit.test.ts"]
+  file_src_modules_limits_modules_render_limits_render_limits_constants_ts["src/modules/limits/modules/render-limits/render-limits.constants.ts"]
+  file_src_modules_limits_modules_render_limits_render_limits_module_ts["src/modules/limits/modules/render-limits/render-limits.module.ts"]
+  file_src_modules_limits_modules_render_limits_render_limits_service_ts["src/modules/limits/modules/render-limits/render-limits.service.ts"]
+  file_src_modules_limits_modules_render_limits_render_limits_service_unit_test_ts["src/modules/limits/modules/render-limits/render-limits.service.unit.test.ts"]
+  file_testing_callidescope_cli_main_unit_test_ts["testing/callidescope-cli.main.unit.test.ts"]
   file_testing_callidescope_cli_packed_test_ts["testing/callidescope-cli.packed.test.ts"]
+  file_testing_callidescope_cli_repl_unit_test_ts["testing/callidescope-cli.repl.unit.test.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
-  file_testing_modules_ts["testing/modules.ts"]
-  file_testing_programs_ts["testing/programs.ts"]
   file_src_callidescope_cli_main_end_to_end_test_ts --> file_src_callidescope_cli_constants_ts
+  file_src_callidescope_cli_main_ts --> file_src_callidescope_cli_constants_ts
   file_src_callidescope_cli_main_ts --> file_src_callidescope_cli_module_ts
   file_src_callidescope_cli_module_ts --> file_src_callidescope_cli_constants_ts
   file_src_callidescope_cli_module_ts --> file_src_modules_breadth_breadth_module_ts
@@ -191,68 +240,26 @@ graph LR
   file_src_callidescope_cli_module_ts --> file_src_modules_depth_depth_module_ts
   file_src_callidescope_cli_module_ts --> file_src_modules_limits_limits_module_ts
   file_src_callidescope_cli_repl_ts --> file_src_callidescope_cli_module_ts
-  file_src_modules_address_lookup_address_lookup_constants_unit_test_ts --> file_src_modules_address_lookup_address_lookup_constants_ts
-  file_src_modules_address_lookup_address_lookup_module_ts --> file_src_modules_address_lookup_address_lookup_service_ts
-  file_src_modules_address_lookup_address_lookup_module_ts --> file_src_modules_callidescope_callidescope_module_ts
-  file_src_modules_address_lookup_address_lookup_service_ts --> file_src_modules_address_lookup_address_lookup_constants_ts
-  file_src_modules_address_lookup_address_lookup_service_ts --> file_src_modules_address_lookup_address_lookup_types_ts
-  file_src_modules_address_lookup_address_lookup_service_ts --> file_src_modules_callidescope_callidescope_service_ts
-  file_src_modules_address_lookup_address_lookup_service_unit_test_ts --> file_src_modules_address_lookup_address_lookup_service_ts
-  file_src_modules_address_lookup_address_lookup_service_unit_test_ts --> file_src_modules_callidescope_callidescope_service_ts
-  file_src_modules_address_lookup_address_lookup_service_unit_test_ts --> file_src_modules_callidescope_callidescope_types_ts
-  file_src_modules_address_lookup_address_lookup_types_ts --> file_src_modules_callidescope_callidescope_types_ts
-  file_src_modules_breadth_breadth_command_ts --> file_src_modules_address_lookup_address_lookup_constants_ts
-  file_src_modules_breadth_breadth_command_ts --> file_src_modules_address_lookup_address_lookup_service_ts
-  file_src_modules_breadth_breadth_command_ts --> file_src_modules_address_lookup_address_lookup_types_ts
   file_src_modules_breadth_breadth_command_ts --> file_src_modules_callidescope_callidescope_constants_ts
-  file_src_modules_breadth_breadth_command_unit_test_ts --> file_src_modules_address_lookup_address_lookup_service_ts
-  file_src_modules_breadth_breadth_command_unit_test_ts --> file_src_modules_address_lookup_address_lookup_types_ts
   file_src_modules_breadth_breadth_command_unit_test_ts --> file_src_modules_breadth_breadth_command_ts
-  file_src_modules_breadth_breadth_module_ts --> file_src_modules_address_lookup_address_lookup_module_ts
   file_src_modules_breadth_breadth_module_ts --> file_src_modules_breadth_breadth_command_ts
-  file_src_modules_callidescope_callidescope_command_ts --> file_src_modules_address_lookup_address_lookup_constants_ts
   file_src_modules_callidescope_callidescope_command_ts --> file_src_modules_callidescope_callidescope_constants_ts
-  file_src_modules_callidescope_callidescope_command_ts --> file_src_modules_callidescope_callidescope_service_ts
   file_src_modules_callidescope_callidescope_command_unit_test_ts --> file_src_modules_callidescope_callidescope_command_ts
   file_src_modules_callidescope_callidescope_command_unit_test_ts --> file_src_modules_callidescope_callidescope_constants_ts
-  file_src_modules_callidescope_callidescope_command_unit_test_ts --> file_src_modules_callidescope_callidescope_service_ts
   file_src_modules_callidescope_callidescope_command_unit_test_ts --> file_testing_mocks_ts
-  file_src_modules_callidescope_callidescope_constants_ts --> file_src_modules_address_lookup_address_lookup_constants_ts
   file_src_modules_callidescope_callidescope_module_ts --> file_src_modules_callidescope_callidescope_command_ts
-  file_src_modules_callidescope_callidescope_module_ts --> file_src_modules_callidescope_callidescope_service_ts
-  file_src_modules_callidescope_callidescope_service_integration_test_ts --> file_src_modules_callidescope_callidescope_service_ts
-  file_src_modules_callidescope_callidescope_service_integration_test_ts --> file_testing_modules_ts
-  file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_callidescope_callidescope_constants_ts
-  file_src_modules_callidescope_callidescope_service_ts --> file_src_modules_callidescope_callidescope_types_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_src_modules_callidescope_callidescope_service_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_testing_modules_ts
-  file_src_modules_callidescope_callidescope_service_unit_test_ts --> file_testing_programs_ts
-  file_src_modules_depth_depth_command_ts --> file_src_modules_address_lookup_address_lookup_constants_ts
-  file_src_modules_depth_depth_command_ts --> file_src_modules_address_lookup_address_lookup_service_ts
-  file_src_modules_depth_depth_command_ts --> file_src_modules_address_lookup_address_lookup_types_ts
   file_src_modules_depth_depth_command_ts --> file_src_modules_callidescope_callidescope_constants_ts
-  file_src_modules_depth_depth_command_unit_test_ts --> file_src_modules_address_lookup_address_lookup_service_ts
-  file_src_modules_depth_depth_command_unit_test_ts --> file_src_modules_address_lookup_address_lookup_types_ts
-  file_src_modules_depth_depth_command_unit_test_ts --> file_src_modules_callidescope_callidescope_types_ts
   file_src_modules_depth_depth_command_unit_test_ts --> file_src_modules_depth_depth_command_ts
-  file_src_modules_depth_depth_module_ts --> file_src_modules_address_lookup_address_lookup_module_ts
   file_src_modules_depth_depth_module_ts --> file_src_modules_depth_depth_command_ts
   file_src_modules_limits_limits_command_ts --> file_src_modules_callidescope_callidescope_constants_ts
-  file_src_modules_limits_limits_command_ts --> file_src_modules_limits_limits_service_ts
   file_src_modules_limits_limits_command_ts --> file_src_modules_limits_limits_types_ts
-  file_src_modules_limits_limits_command_ts --> file_src_modules_limits_render_limits_service_ts
+  file_src_modules_limits_limits_command_ts --> file_src_modules_limits_modules_render_limits_render_limits_service_ts
   file_src_modules_limits_limits_command_unit_test_ts --> file_src_modules_limits_limits_command_ts
-  file_src_modules_limits_limits_command_unit_test_ts --> file_src_modules_limits_limits_service_ts
-  file_src_modules_limits_limits_command_unit_test_ts --> file_src_modules_limits_render_limits_service_ts
+  file_src_modules_limits_limits_command_unit_test_ts --> file_src_modules_limits_modules_render_limits_render_limits_service_ts
   file_src_modules_limits_limits_module_ts --> file_src_modules_limits_limits_command_ts
-  file_src_modules_limits_limits_module_ts --> file_src_modules_limits_limits_service_ts
-  file_src_modules_limits_limits_module_ts --> file_src_modules_limits_render_limits_service_ts
-  file_src_modules_limits_limits_service_ts --> file_src_modules_limits_limits_constants_ts
-  file_src_modules_limits_limits_service_ts --> file_src_modules_limits_limits_types_ts
-  file_src_modules_limits_limits_service_unit_test_ts --> file_src_modules_limits_limits_service_ts
-  file_src_modules_limits_render_limits_service_ts --> file_src_modules_limits_limits_constants_ts
-  file_src_modules_limits_render_limits_service_ts --> file_src_modules_limits_limits_types_ts
-  file_src_modules_limits_render_limits_service_unit_test_ts --> file_src_modules_limits_limits_types_ts
-  file_src_modules_limits_render_limits_service_unit_test_ts --> file_src_modules_limits_render_limits_service_ts
+  file_src_modules_limits_limits_module_ts --> file_src_modules_limits_modules_render_limits_render_limits_module_ts
+  file_src_modules_limits_modules_render_limits_render_limits_module_ts --> file_src_modules_limits_modules_render_limits_render_limits_service_ts
+  file_src_modules_limits_modules_render_limits_render_limits_service_ts --> file_src_modules_limits_modules_render_limits_render_limits_constants_ts
+  file_src_modules_limits_modules_render_limits_render_limits_service_unit_test_ts --> file_src_modules_limits_modules_render_limits_render_limits_service_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

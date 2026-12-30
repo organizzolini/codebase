@@ -12,13 +12,13 @@ import {
   startEventsApplication,
 } from "../../../testing/events-application";
 import { AttributesService } from "../attributes/attributes.service";
-import { EventsService } from "../events/events.service";
-import { EventsQueryService } from "../events/modules/events-query/events-query.service";
 
 import { FilteringService } from "./filtering.service";
+import { EventsBinder } from "./modules/events-binder/events-binder.entities";
 
 import type { EventsApplication } from "../../../testing/events-application";
 import type { AttributeIndex } from "../attributes/attributes.types";
+import type { DateRange } from "./filtering.types";
 import type { QuerySqlNode, QuerySqlOperator } from "@codebase/persistence";
 
 /** One condition of a filter tree. */
@@ -74,18 +74,21 @@ describe(FilteringService, { timeout: 60_000 }, () => {
   /** The condition a filter compiles to and the event names it keeps. */
   async function keep(
     root: QuerySqlNode,
-  ): Promise<{ condition: null | string; names: string[] }> {
+    dates: DateRange | null = null,
+  ): Promise<{ condition: string; names: string[] }> {
     const { dataSource, module } = application.database;
-    const { condition, parameters } = await module
+    const binder = new EventsBinder(dates);
+    const condition = await module
       .get(FilteringService, { strict: false })
-      .compile(root, { dates: null, index });
+      .compile(root, index, binder);
+    const joins = binder.joins("e.id");
     const rows = await analyticalIngestService.query<{ name: string }>(
       dataSource,
       {
         sort: ["e.name"],
-        sql: `select e.name from calendar_events e where ${condition ?? "true"}`,
+        sql: `with ${binder.expressions.join(", ")} select e.name from events e${joins} where ${condition}`,
       },
-      parameters,
+      [...binder.parameters],
     );
 
     return { condition, names: rows.map(({ name }) => name).toSorted() };
@@ -100,6 +103,7 @@ describe(FilteringService, { timeout: 60_000 }, () => {
       { or: [on(planet, "is", planet), on(parent, "is", sign)] },
       on(planet, "is", "nobody"),
       on(parent, "any"),
+      on(parent, "is", "other"),
       on(parent, "all-of", sign),
       {
         or: [
@@ -161,6 +165,8 @@ describe(FilteringService, { timeout: 60_000 }, () => {
         "{"not":planet is nobody}: Equinox Watch, Long Watch, Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",
         "sign any : Equinox Watch, Long Watch, Mars Retrograde, Sun Enters Aries",
         "{"not":sign any }: Moon Conjunct Mars",
+        "sign is other: Moon Conjunct Mars",
+        "{"not":sign is other}: Equinox Watch, Long Watch, Mars Retrograde, Sun Enters Aries",
         "sign all-of aries: Equinox Watch, Long Watch, Sun Enters Aries",
         "{"not":sign all-of aries}: Mars Retrograde, Moon Conjunct Mars",
         "{"or":[month is month-2026-03,week is week-2026-04-05]}: Equinox Watch, Long Watch, Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",
@@ -217,7 +223,7 @@ describe(FilteringService, { timeout: 60_000 }, () => {
   });
 
   // Last: it adds an event, which the snapshots above do not expect.
-  it("answers a queried window as without its bound on the attribute links", async () => {
+  it("answers a bounded read as an unbounded one under the same date rule", async () => {
     expect.hasAssertions();
 
     const { database } = application;
@@ -229,8 +235,6 @@ describe(FilteringService, { timeout: 60_000 }, () => {
     });
     await ingestAnalyticalData(database);
 
-    const events = database.module.get(EventsService, { strict: false });
-    const compiler = database.module.get(EventsQueryService, { strict: false });
     const dates = ["2026-03-10", "2026-03-20"] as const;
     const within = on("date", "between", ...dates);
     const filters: QuerySqlNode[] = [
@@ -242,30 +246,17 @@ describe(FilteringService, { timeout: 60_000 }, () => {
 
     for (const filter of filters) {
       const root = { and: [within, filter] };
-      const matched = await compiler.match({ dates, filter: root, index });
-      const rows = await events.query<{ name: string }>({
-        parameters: matched.parameters,
-        sort: ["e.id"],
-        sql: matched.sql,
-      });
+      const bounded = await keep(root, dates);
       const unbounded = await keep(root);
 
-      expect(matched.sql).toContain("select min(b.start)");
-      expect(rows.map(({ name }) => name).toSorted()).toStrictEqual(
-        unbounded.names,
-      );
+      expect(bounded.names).toStrictEqual(unbounded.names);
     }
 
-    const first = await keep({ and: [within, on(keys.sign, "any")] });
+    const { names } = await keep(
+      { and: [within, on(keys.sign, "any")] },
+      dates,
+    );
 
-    expect(first.names).toContain("Ancient Watch");
-
-    const all = await compiler.match({
-      dates: null,
-      filter: on(keys.sign, "any"),
-      index,
-    });
-
-    expect(all.sql).not.toContain("select min(b.start)");
+    expect(names).toContain("Ancient Watch");
   });
 });

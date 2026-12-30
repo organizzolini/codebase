@@ -7,7 +7,7 @@ import { LoggerService } from "@codebase/observability";
 
 import {
   CONFIGURATION_FLAG_SURFACE,
-  reportRejection,
+  reportListing,
 } from "../../conformetry-cli.constants.js";
 
 import type { TemplatesCommandOptions } from "./templates.types.js";
@@ -99,10 +99,6 @@ export class TemplatesCommand extends CommandRunner {
       workingDirectory: process.cwd(),
     });
 
-    if (typeof listing === "string") {
-      console.info(listing);
-    } else {
-      reportRejection(this.logger, listing.rejection);
-    }
+    reportListing(this.logger, listing);
   }
 }

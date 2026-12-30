@@ -19,6 +19,7 @@ import {
   findLevelName,
   openAttributeRow,
   openStripMenu,
+  queryTableRows,
 } from "../../../../../../../testing/calendar/calendar-page";
 import {
   dateParameter,
@@ -28,6 +29,7 @@ import {
   selectingParameter,
   sortingParameter,
 } from "../../../../../../../testing/event-filters";
+import { createLevelsLink } from "../../../../../../../testing/metrics/calendar-links";
 import {
   readOpenLink,
   renderCalendarRoute,
@@ -35,32 +37,6 @@ import {
 
 // Tested through the `/` route, as the page uses it; each test needs seconds on a loaded runner.
 vi.setConfig({ testTimeout: 30_000 });
-
-/** The table rows holding an event, which hold one cell's content for each column. */
-function eventRows(): HTMLElement[] {
-  return [
-    ...new Set(
-      screen
-        .queryAllByTestId("event-database")
-        .flatMap((cell) => cell.closest("tr") ?? []),
-    ),
-  ];
-}
-
-/**
- * The link of a table grouped by year, then month, over March 2026, with the groups it holds open.
- */
-function levelsLink(open: readonly string[] = []): string {
-  const group = encodeURIComponent(
-    JSON.stringify({ levels: ["year", "month"] }),
-  );
-  const opened =
-    open.length === 0
-      ? ""
-      : `&open=${encodeURIComponent(JSON.stringify(open))}`;
-
-  return `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&grouping=${group}${opened}`;
-}
 
 /**
  * The names of the events the table lists, in order.
@@ -76,7 +52,7 @@ async function readEventNames(): Promise<string[]> {
 
   await screen.findAllByTestId("event-database");
 
-  return eventRows().map((row) => row.textContent);
+  return queryTableRows("event-database").map((row) => row.textContent);
 }
 
 /**
@@ -165,7 +141,7 @@ describe("table layout", () => {
     const year = "/0:year-2026";
 
     it("shows the first level closed on load, with no events and no deeper level read", async () => {
-      await renderCalendarRoute(levelsLink());
+      await renderCalendarRoute(createLevelsLink("table"));
 
       const table = await screen.findByTestId("layout-database-table");
       const header = await within(table).findByRole("button", {
@@ -177,7 +153,7 @@ describe("table layout", () => {
       );
 
       expect(header.getAttribute("aria-expanded")).toBe("false");
-      expect(eventRows()).toHaveLength(0);
+      expect(queryTableRows("event-database")).toHaveLength(0);
       expect(
         within(table).queryByRole("button", { name: /March/u }),
       ).toBeNull();
@@ -187,9 +163,9 @@ describe("table layout", () => {
     });
 
     it("sends no grouped event read of its own, and takes the strip's totals from the top level", async () => {
-      await renderCalendarRoute(levelsLink());
+      await renderCalendarRoute(createLevelsLink("table"));
 
-      const strip = await screen.findByTestId("page-strip");
+      const strip = await screen.findByRole("group", { name: "Page" });
 
       await within(screen.getByTestId("layout-database-table")).findByRole(
         "button",
@@ -208,7 +184,7 @@ describe("table layout", () => {
     });
 
     it("reads every level beneath the top at once on Expand all, and opens the groups it brings in, in the link too", async () => {
-      await renderCalendarRoute(levelsLink());
+      await renderCalendarRoute(createLevelsLink("table"));
 
       const table = await screen.findByTestId("layout-database-table");
 
@@ -245,7 +221,7 @@ describe("table layout", () => {
     });
 
     it("writes Expand all and then Collapse all to the link's open groups", async () => {
-      await renderCalendarRoute(levelsLink());
+      await renderCalendarRoute(createLevelsLink("table"));
 
       const table = await screen.findByTestId("layout-database-table");
 
@@ -290,7 +266,7 @@ describe("table layout", () => {
 
       fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
       await waitFor(() => {
-        expect(eventRows()).toHaveLength(0);
+        expect(queryTableRows("event-database")).toHaveLength(0);
       });
       await within(table).findAllByRole("button", { expanded: false });
 
@@ -305,7 +281,7 @@ describe("table layout", () => {
         { api: { delay: 400, events: MANY_DAYS } },
       );
 
-      const strip = await screen.findByTestId("page-strip");
+      const strip = await screen.findByRole("group", { name: "Page" });
       const before = strip.textContent;
 
       await within(screen.getByTestId("layout-database-table")).findAllByRole(
@@ -317,11 +293,15 @@ describe("table layout", () => {
       fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
 
       // The next top level is still pending: the strip stays, with the last totals.
-      expect(screen.getByTestId("page-strip").textContent).toBe(before);
+      expect(screen.getByRole("group", { name: "Page" }).textContent).toBe(
+        before,
+      );
       expect(screen.queryByTestId("layout-empty")).toBeNull();
 
       await waitFor(() => {
-        expect(screen.getByTestId("page-strip").textContent).not.toBe(before);
+        expect(
+          screen.getByRole("group", { name: "Page" }).textContent,
+        ).not.toBe(before);
       });
     });
 
@@ -352,7 +332,7 @@ describe("table layout", () => {
     });
 
     it("reads the children of a group when it opens", async () => {
-      await renderCalendarRoute(levelsLink());
+      await renderCalendarRoute(createLevelsLink("table"));
 
       const table = await screen.findByTestId("layout-database-table");
 
@@ -376,11 +356,11 @@ describe("table layout", () => {
           )[1]?.filtering,
         ),
       ).toStrictEqual(["year-2026"]);
-      expect(eventRows()).toHaveLength(0);
+      expect(queryTableRows("event-database")).toHaveLength(0);
     });
 
     it("offers a Retry when a group's children could not be read, and Retry reads them", async () => {
-      await renderCalendarRoute(levelsLink());
+      await renderCalendarRoute(createLevelsLink("table"));
 
       const table = await screen.findByTestId("layout-database-table");
       const header = await within(table).findByRole("button", {
@@ -414,12 +394,12 @@ describe("table layout", () => {
 
       const more = await screen.findByTestId("table-more-row");
 
-      expect(eventRows()).toHaveLength(100);
+      expect(queryTableRows("event-database")).toHaveLength(100);
 
       fireEvent.click(within(more).getByRole("button"));
 
       await waitFor(() => {
-        expect(eventRows()).toHaveLength(
+        expect(queryTableRows("event-database")).toHaveLength(
           // The four fixture events that overlap March, and the busy ones.
           4 + 120,
         );
@@ -453,8 +433,8 @@ describe("table layout", () => {
       ).toBe(true);
     });
 
-    it("shows the groups a link holds open, read with the first level", async () => {
-      await renderCalendarRoute(levelsLink([year]));
+    it("shows the groups a link holds open, read once the first level shows", async () => {
+      await renderCalendarRoute(createLevelsLink("table", { open: [year] }));
 
       const table = await screen.findByTestId("layout-database-table");
 
@@ -465,13 +445,10 @@ describe("table layout", () => {
           .getByRole("button", { name: /^2026$/u })
           .getAttribute("aria-expanded"),
       ).toBe("true");
-      expect(readServedApi().requests.calendarEvents).toHaveLength(3);
       expect(
-        readServedApi()
-          .requests.calendarEvents.filter(
-            (call) => !isCalendarEventsDatasetCall(call),
-          )
-          .map((call) => readCalendarEventsOpenKeys(call.filtering)),
+        readServedApi().requests.calendarEvents.map((call) =>
+          readCalendarEventsOpenKeys(call.filtering),
+        ),
       ).toStrictEqual([[], ["year-2026"]]);
     });
   });

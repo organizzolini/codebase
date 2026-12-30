@@ -144,18 +144,21 @@ export class LiteratureCommand extends CommandRunner {
       return;
     }
     const provider = await this.resolveFilter({
+      all: options.all,
       label: "Provider",
       listChoices: () => this.getProviderChoices(library),
       message: "Select the provider",
       value: options.provider,
     });
     const author = await this.resolveFilter({
+      all: options.all,
       label: "Author",
       listChoices: () => this.getAuthorChoices(library, provider),
       message: "Select the author",
       value: options.author,
     });
     const text = await this.resolveFilter({
+      all: options.all,
       label: "Text",
       listChoices: () => this.getTextChoices(library, provider, author),
       message: "Select the text",
@@ -198,17 +201,21 @@ export class LiteratureCommand extends CommandRunner {
   }
 
   /**
-   * Resolves an optional filter: a given value must be one of `choices`; a missing one is asked for, else means "All".
+   * Resolves a filter to one of its choices. One left out is asked for, or means
+   * "All" under `--all` or without a terminal.
    */
   private async resolveFilter({
+    all,
     label,
     listChoices,
     message,
     value,
   }: LiteratureFilterArguments): Promise<string | undefined> {
     const text = this.optionsService.getOptionText(value);
-    // With no value and nothing to ask on, the choices are never read.
-    if (!text && !this.optionsService.isInteractiveTerminal()) return undefined;
+    // With no value and nothing to ask, the choices are never read.
+    if (!text && (all || !this.optionsService.isInteractiveTerminal())) {
+      return undefined;
+    }
     const choices = listChoices();
     if (text) {
       return this.optionsService.requireChoice(
@@ -257,6 +264,15 @@ export class LiteratureCommand extends CommandRunner {
   }
 
   // 🌎 Public Methods
+
+  /** Ingests everything the filters given do not rule out, asking nothing. */
+  @Option({
+    description: "Ingest all of each filter left out, without asking",
+    flags: "--all",
+  })
+  parseAll(): boolean {
+    return true;
+  }
 
   /**
    * Passes the `--author` text through to `run`, which validates it against

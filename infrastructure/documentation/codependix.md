@@ -7,10 +7,30 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 <!-- codependix:start name="codependix-nx-projects" -->
 ```mermaid
 graph LR
+  caelundas_db["caelundas-db"]
+  caelundas_web["caelundas-web"]
   configuration["configuration"]
+  enumerrans_db["enumerrans-db"]
+  enumerrans_web["enumerrans-web"]
   infrastructure["infrastructure"]
+  lexico_db["lexico-db"]
+  lexico_web["lexico-web"]
+  meanderaw_db["meanderaw-db"]
+  meanderaw_web["meanderaw-web"]
+  persistence["persistence"]
+  infrastructure -.-> caelundas_db
+  infrastructure -.-> caelundas_web
   infrastructure --> configuration
+  infrastructure -.-> enumerrans_db
+  infrastructure -.-> enumerrans_web
+  infrastructure -.-> lexico_db
+  infrastructure -.-> lexico_web
+  infrastructure -.-> meanderaw_db
+  infrastructure -.-> meanderaw_web
+  infrastructure -.-> persistence
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class infrastructure subject
 ```
+
+_Dashed edges are dependencies Nx inferred from configuration rather than from code._
 <!-- codependix:end name="codependix-nx-projects" -->

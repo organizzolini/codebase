@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { createRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 
 import { useWeekEdges } from "./use-week-edges";
@@ -230,13 +232,6 @@ describe(useWeekEdges, () => {
   });
 
   it("keeps each member the same across renders", () => {
-    const { rerender, result } = renderHook(() => useWeekEdges());
-    const first = result.current;
-
-    rerender();
-
-    for (const key of Object.keys(first) as (keyof typeof first)[]) {
-      expect(result.current[key]).toBe(first[key]);
-    }
+    expect(readChangedMembers(() => useWeekEdges())).toStrictEqual([]);
   });
 });

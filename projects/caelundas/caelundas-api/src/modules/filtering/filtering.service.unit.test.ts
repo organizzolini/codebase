@@ -1,7 +1,7 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 
-import { QuerySqlFilterService } from "@codebase/persistence";
+import { QuerySqlFilteringService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createAttributeIndex } from "../../../testing/attributes/attribute-index";
@@ -10,6 +10,7 @@ import { FilteringService } from "./filtering.service";
 import { EventFilterMapService } from "./modules/event-filter-map/event-filter-map.service";
 import { EventFilterTimeKeysService } from "./modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterValuesService } from "./modules/event-filter-values/event-filter-values.service";
+import { EventsBinder } from "./modules/events-binder/events-binder.entities";
 
 import type { QuerySqlNode, QuerySqlOperator } from "@codebase/persistence";
 
@@ -17,16 +18,17 @@ const PROVIDERS = [
   EventFilterMapService,
   EventFilterTimeKeysService,
   EventFilterValuesService,
-  QuerySqlFilterService,
+  QuerySqlFilteringService,
 ];
 
 const values = new EventFilterValuesService();
 const timeKeys = new EventFilterTimeKeysService(values);
+const querySqlFilteringService = new QuerySqlFilteringService();
 const service = new FilteringService(
-  new EventFilterMapService(timeKeys, values),
+  new EventFilterMapService(timeKeys, values, querySqlFilteringService),
   timeKeys,
   values,
-  new QuerySqlFilterService(),
+  querySqlFilteringService,
 );
 
 /** One condition of a filter tree. */
@@ -107,14 +109,14 @@ describe(FilteringService, () => {
   });
 
   describe("compile", () => {
-    it("has no condition for no filter", async () => {
+    it("keeps every event for no filter", async () => {
       expect.hasAssertions();
 
       const index = await createAttributeIndex([]);
 
       await expect(
-        service.compile(null, { dates: null, index }),
-      ).resolves.toStrictEqual({ condition: null, parameters: [] });
+        service.compile(null, index, new EventsBinder(null)),
+      ).resolves.toBe("true");
     });
 
     it("refuses a node that filters nothing, as the reader's fault", async () => {
@@ -122,9 +124,9 @@ describe(FilteringService, () => {
 
       const index = await createAttributeIndex([]);
 
-      await expect(service.compile({}, { dates: null, index })).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(
+        service.compile({}, index, new EventsBinder(null)),
+      ).rejects.toThrow(BadRequestException);
     });
   });
 });

@@ -1,21 +1,21 @@
+import { useRouter } from "@tanstack/react-router";
+import { Orbit } from "lucide-react";
+
 import {
-  DisplayStrip,
-  useCompactFocus,
-  useSheetCatalog,
+  QueryBar as SharedQueryBar,
+  useLoadingCatalog,
 } from "@codebase/presentation";
 
-import { ArrangementStrips } from "./components/arrangement-strips/arrangement-strips";
-import { CompactBar } from "./components/compact-bar/compact-bar";
-import { LayoutStrip } from "./components/layout-strip/layout-strip";
-import { PageStrip } from "./components/page-strip/page-strip";
-import { SelectStrip } from "./components/select-strip/select-strip";
+import { useLayoutNames } from "../layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
+
+import { SkyfieldPanel } from "./components/skyfield-panel/skyfield-panel";
 import { SkyfieldStrips } from "./components/skyfield-strips/skyfield-strips";
-import { ViewStrip } from "./components/view-strip/view-strip";
 import { useCalendarCatalog } from "./hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog";
 import { useCalendarQuery } from "./hooks/use-calendar-query/use-calendar-query";
 import { useGroupCapabilities } from "./hooks/use-group-capabilities/use-group-capabilities";
+import { useHiddenStrips } from "./hooks/use-hidden-strips/use-hidden-strips";
+import { useLayoutQuery } from "./hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
 import { useSkyRows } from "./hooks/use-sky-rows/use-sky-rows";
-import { DISPLAY_MENUS } from "./query-string.constants";
 
 import type { AttributeFieldsFragment } from "../../graphql/generated/operations";
 import type {
@@ -36,43 +36,78 @@ export interface QueryBarProperties {
   /** The days the layout shows, drawn as the Filter strip's date range. */
   date?: FilterDateRange | undefined;
   facets: readonly FacetFieldsFragment[];
+  /** Whether the page loads, with its attributes when there are none. */
+  isLoading?: boolean | undefined;
   layout: LayoutName;
   /** Where the table's page sits; no Page strip without it. */
   page?: null | PageData | undefined;
+  /** How many results the layout draws, which the sheet's closing button says. */
+  total?: number | undefined;
 }
 
 // 🧩 Component
 
-/** Renders the calendar's query strips, or a sheet on phones and in Compact. */
+/** Renders the shared query bar over the calendar's link, with the sky's own rows and strips. */
 export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
-  const { attributes, className, date, facets, layout, page } = properties;
+  const {
+    attributes,
+    className,
+    date,
+    facets,
+    isLoading = false,
+    layout,
+    page,
+    total,
+  } = properties;
+  const isUnread = isLoading && attributes.length === 0;
 
   // 🪝 Hooks
-  const query = useCalendarQuery({ attributes, facets, layout });
+  const query = useCalendarQuery({ attributes, facets, isUnread, layout });
   const { catalog } = useCalendarCatalog({
     attributes,
     facets,
     grouping: query.value.grouping,
+    isUnread,
     layout,
     selecting: query.value.selecting,
     sorting: query.value.sorting?.levels,
   });
+  const { toLoadingCatalog } = useLoadingCatalog();
+  const { hidden } = useHiddenStrips(layout, page, isLoading);
   const sky = useSkyRows({ layout });
   const grouping = useGroupCapabilities(layout, facets);
-  const { offered, sheet } = useSheetCatalog({
-    catalog,
-    value: query.value,
-  });
-  const { bar, follow } = useCompactFocus(query.value);
+  const { onChange: onLayoutChange } = useLayoutQuery();
+  const { readLayoutOption } = useLayoutNames();
+  const { buildLocation } = useRouter();
 
   // 🏗 Setup
+  const value = { ...query.value, pagination: query.pagination };
+  const isSkyfield = layout === "skyfield";
 
   // 💪 Handlers
-  // The bar's own change, so that turning Compact on or off keeps the focus.
+  // The link's layout and page have writers of their own.
   const handleChange = (next: QueryState): void => {
-    follow(next);
-    query.onChange(next);
+    const { pagination = query.pagination, ...rest } = next;
+
+    if (next.layout !== value.layout) {
+      onLayoutChange(readLayoutOption(next.layout));
+    } else if (
+      JSON.stringify(rest) === JSON.stringify(query.value) &&
+      JSON.stringify(pagination) !== JSON.stringify(query.pagination)
+    ) {
+      query.onPageChange(pagination);
+    } else {
+      query.onChange(next);
+    }
   };
+
+  // Asked as the View menu opens, so a sky change need not draw the bar again.
+  const toHref = (next: QueryState): string =>
+    buildLocation({
+      from: "/",
+      search: (previous) => query.toSearch(next, previous),
+      to: "/",
+    }).href;
 
   // ♻️ Lifecycle
 
@@ -81,75 +116,39 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   // 🎨 Markup
   return (
     <div
-      ref={bar}
       className={className}
       data-testid="query-bar"
     >
-      {sheet ? (
-        <CompactBar
-          catalog={offered}
-          className="contents"
-          date={date}
-          grouping={grouping}
-          layout={layout}
-          onFollow={follow}
-          page={page}
-          query={query}
-          sky={sky}
-          variant={sheet.variant}
-        />
-      ) : (
-        <>
-          <LayoutStrip
-            catalog={offered}
-            value={query.value}
-          />
-          <div
-            className="contents"
-            data-testid="display-strip"
-          >
-            <DisplayStrip
-              catalog={offered}
-              className="contents"
-              facets={{ after: [query.symbolsFacet] }}
-              items={sky.items}
-              menus={DISPLAY_MENUS}
-              onChange={handleChange}
-              onPick={sky.onPick}
-              picked={sky.picked}
-              value={query.value}
-            />
-          </div>
-          <ViewStrip
-            catalog={offered}
-            query={query}
-          />
-          {layout === "table" && page ? (
-            <PageStrip
-              catalog={offered}
-              page={page}
-              query={query}
-            />
-          ) : null}
-          <SelectStrip
-            catalog={offered}
-            layout={layout}
-            onChange={query.onChange}
-            value={query.value}
-          />
-          <ArrangementStrips
-            catalog={offered}
-            date={date}
-            grouping={grouping}
-            layout={layout}
-            onChange={query.onChange}
-            value={query.value}
-          />
-          {layout === "skyfield" ? (
-            <SkyfieldStrips className="contents" />
-          ) : null}
-        </>
-      )}
+      <SharedQueryBar
+        {...grouping}
+        catalog={isUnread ? toLoadingCatalog(catalog, query.value) : catalog}
+        className="contents"
+        data-testid="shared-query-bar"
+        date={date}
+        displayRows={{ ...sky, facets: { after: [query.symbolsFacet] } }}
+        entries={
+          isSkyfield
+            ? [
+                {
+                  icon: Orbit,
+                  keepsPage: true,
+                  label: "Skyfield",
+                  render: () => (
+                    <SkyfieldPanel className="flex flex-col gap-2" />
+                  ),
+                  value: "View, focus and play",
+                },
+              ]
+            : []
+        }
+        hidden={hidden}
+        onChange={handleChange}
+        ownStrips={isSkyfield ? <SkyfieldStrips className="contents" /> : null}
+        toHref={toHref}
+        // No count is known before the events are.
+        total={isLoading ? undefined : total}
+        value={value}
+      />
     </div>
   );
 }

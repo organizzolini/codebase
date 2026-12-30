@@ -3,7 +3,9 @@
 **The workspace's tool configuration, and the Nx targets that run it.**
 
 Every linter, formatter, scanner, git hook, and IC-suite config lives here,
-beside the base `tsconfig.json` every project extends. This project also owns
+beside the base `tsconfig.json` every project extends, and the
+`typescript/tsconfig.node.json` that gives every Node project its settings and
+source folders. This project also owns
 the Nx targets that run those tools over the repository's own files, so the root
 `project.json` is left with what concerns the repository as a whole.
 

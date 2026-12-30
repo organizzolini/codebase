@@ -9,6 +9,7 @@ import {
   PostgresClientError,
   PostgresReferencedTablesError,
   PostgresTruncateError,
+  PostgresViewsError,
 } from "../../postgresql-utilities.constants";
 import { PostgresqlUtilitiesService } from "../../postgresql-utilities.service";
 import { PostgresqlCredentialsService } from "../postgresql-credentials/postgresql-credentials.service";
@@ -81,6 +82,10 @@ export class PostgresqlImportCommand extends CommandRunner {
   }> {
     const plan = this.plan(options);
     await this.postgresClient.ensureTool("pg_restore");
+    if (plan.content.ddl) {
+      await this.postgresClient.ensureTool("pg_dump");
+      await this.postgresClient.ensureTool("psql");
+    }
     const contents = await this.postgresClient.list(plan.file);
     this.ensureContents(plan, contents);
     return { contents, plan };
@@ -190,7 +195,7 @@ export class PostgresqlImportCommand extends CommandRunner {
   /**
    * Restores the plan's tables. A failure leaves the target unchanged, or, once
    * `truncated`, the tables empty.
-   * @throws PostgresqlImportRestoreError when pg_restore fails.
+   * @throws PostgresqlImportRestoreError when the restore fails.
    */
   private async restore(
     plan: PostgresqlImportPlan,
@@ -200,7 +205,12 @@ export class PostgresqlImportCommand extends CommandRunner {
     try {
       await this.postgresClient.restore({ ...plan, contents });
     } catch (error) {
-      if (!(error instanceof PostgresClientError)) throw error;
+      if (
+        !(error instanceof PostgresClientError) &&
+        !(error instanceof PostgresViewsError)
+      ) {
+        throw error;
+      }
       throw new PostgresqlImportRestoreError(
         truncated
           ? truncatedMessage(error.message, plan.target, plan.tables)

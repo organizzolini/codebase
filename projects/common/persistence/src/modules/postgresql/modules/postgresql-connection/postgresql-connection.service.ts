@@ -14,7 +14,6 @@ import {
 
 import type {
   PostgresConnection,
-  PostgresConnectionSource,
   PostgresqlModuleOptions,
 } from "../../postgresql.types";
 import type { TypeOrmModuleOptions } from "@nestjs/typeorm";
@@ -37,14 +36,6 @@ export class PostgresqlConnectionService {
   // 🔏 Private Methods
 
   // 🌎 Public Methods
-
-  /** Reads and defaults the connection described by the project's prefixed variables. */
-  connection({
-    environment,
-    project,
-  }: PostgresConnectionSource): PostgresConnection {
-    return this.readConnection(project, (key) => environment[key]);
-  }
 
   /** Reads and defaults the project's connection through `read`, ignoring unprefixed variables. */
   readConnection(

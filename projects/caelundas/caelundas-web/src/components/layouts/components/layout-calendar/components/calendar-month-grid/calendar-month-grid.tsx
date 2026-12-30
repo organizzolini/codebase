@@ -2,17 +2,15 @@ import { useMemo } from "react";
 
 import { getMonthGrid } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
+import { useSpanGroups } from "../../hooks/use-span-groups/use-span-groups";
 import { useWeekNumber } from "../../hooks/use-week-number/use-week-number";
 import { MONTH_CLASS_NAME } from "../layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
 
 import { toGridSpan, toWeekSpan } from "./calendar-month-grid.utilities";
 import { CalendarMonthCell } from "./components/calendar-month-cell/calendar-month-cell";
 import { CalendarPeriodBand } from "./components/calendar-period-band/calendar-period-band";
-import { useBarPlaces } from "./hooks/use-bar-places/use-bar-places";
-import { usePeriodBands } from "./hooks/use-period-bands/use-period-bands";
 
-import type { AllDayMode } from "../calendar-all-day/calendar-all-day.types";
-import type { DayOpener } from "../time-label/time-label.types";
+import type { DayOpener } from "../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -27,10 +25,6 @@ export interface CalendarMonthGridProperties {
    */
   className?: string;
   groupColors: ReadonlyMap<string, string> | undefined;
-  /**
-   * The state a bar starts in, until its own button sets it; the groups when absent.
-   */
-  mode?: AllDayMode | undefined;
   onOpenDay?: DayOpener | undefined;
   timeZone: string;
 }
@@ -47,7 +41,6 @@ export function CalendarMonthGrid(
     anchor,
     className = MONTH_CLASS_NAME,
     groupColors,
-    mode = "grouped",
     onOpenDay,
     timeZone,
   } = properties;
@@ -56,13 +49,14 @@ export function CalendarMonthGrid(
   const { formatCalendarDate } = useCalendarDays();
   const { getWeekNumber } = useWeekNumber();
   const grid = useMemo(() => getMonthGrid(anchor), [anchor]);
-  const month = useMemo(() => toGridSpan(grid), [grid]);
-  const weeks = useMemo(
-    () => grid.weeks.map((days) => ({ days, span: toWeekSpan(days) })),
+  const { month, weeks } = useMemo(
+    () => ({
+      month: toGridSpan(grid),
+      weeks: grid.weeks.map((days) => ({ days, span: toWeekSpan(days) })),
+    }),
     [grid],
   );
-  const { places } = useBarPlaces(month, weeks);
-  const { getBarMode, setAll, setBarMode } = usePeriodBands(mode, places);
+  const { isUnread } = useSpanGroups({ groupColors, timeZone });
 
   // 🏗 Setup
   const today = formatCalendarDate(new Date(), timeZone);
@@ -73,6 +67,7 @@ export function CalendarMonthGrid(
     ...monthOptions,
     year: "numeric",
   });
+
   // 💪 Handlers
 
   // ♻️ Lifecycle
@@ -82,6 +77,7 @@ export function CalendarMonthGrid(
   // 🎨 Markup
   return (
     <div
+      aria-busy={isUnread([month])}
       aria-label={title}
       className={className}
       data-slot="event-calendar-month-view"
@@ -92,10 +88,8 @@ export function CalendarMonthGrid(
         groupColors={groupColors}
         kind="month"
         label={monthName}
-        mode={getBarMode("month")}
-        onModeChange={setBarMode("month")}
-        onSetAll={setAll}
         span={month}
+        target={{ current: "month", day: grid.firstDay, onOpenDay }}
         timeZone={timeZone}
       />
       {weeks.map(({ days, span }) => {
@@ -112,10 +106,13 @@ export function CalendarMonthGrid(
               kind="week"
               label={`Week ${String(getWeekNumber(sunday))}`}
               leftOut={month}
-              mode={getBarMode(sunday)}
-              onModeChange={setBarMode(sunday)}
-              onSetAll={setAll}
               span={span}
+              target={{
+                current: "month",
+                // The week's first day of this month, so a year's first week opens its own year.
+                day: days.find((day) => day >= grid.firstDay) ?? sunday,
+                onOpenDay,
+              }}
               timeZone={timeZone}
             />
             <div

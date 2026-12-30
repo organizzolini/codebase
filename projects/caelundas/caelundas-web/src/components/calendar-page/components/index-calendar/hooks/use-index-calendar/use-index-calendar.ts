@@ -1,14 +1,15 @@
 import { useMemo } from "react";
 
-import { expandSorting, useAttributeIndex } from "@codebase/presentation";
+import {
+  expandSorting,
+  readDates,
+  readRules,
+  useAttributeIndex,
+} from "@codebase/presentation";
 
 import { toLayoutAttributes } from "../../../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
 import { createEventGroupFields } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import {
-  readDates,
-  readDateView,
-  readRules,
-} from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
+import { readDateView } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { readOpeningLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { MAXIMUM_SORTED_ATTRIBUTES } from "../../../../../query-bar/query-string.constants";
 import {

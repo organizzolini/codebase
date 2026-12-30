@@ -1,10 +1,8 @@
-import { readFileSync } from "node:fs";
-
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { readValues } from "../../../testing/classify.fixtures";
+import { readRows, readValues } from "../../../testing/classify.fixtures";
 import { DivisorsService } from "../divisors/divisors.service";
 
 import { SievesService } from "./sieves.service";
@@ -14,13 +12,7 @@ const TIMEOUT = 20_000;
 
 /** The OEIS terms for n = 1 to 10,000 of a divisors fixture. */
 function readTerms(fixture: string): number[] {
-  return readFileSync(
-    new URL(`../../../testing/fixtures/divisors/${fixture}`, import.meta.url),
-    "utf8",
-  )
-    .split("\n")
-    .filter((line) => line !== "" && !line.startsWith("#"))
-    .flatMap((line) => line.split(" ").map(Number));
+  return readRows(`divisors/${fixture}`).flat();
 }
 
 /** The values from 2 to maximum that no s(m) takes. */

@@ -132,4 +132,29 @@ describe(ConnectivityService, () => {
       expect(Array.isArray(edges3)).toBe(true);
     });
   });
+
+  describe("runningPieces", () => {
+    it.each([
+      { code: "3", columns: 1, expected: 1, rows: 1, shape: "a straight line" },
+      { code: "33", columns: 1, expected: 2, rows: 2, shape: "two lines" },
+      { code: "56a9", columns: 2, expected: 1, rows: 2, shape: "a battlement" },
+      { code: "65a9", columns: 2, expected: 0, rows: 2, shape: "a square" },
+      { code: "4488", columns: 2, expected: 0, rows: 2, shape: "two bars" },
+      {
+        code: "50690a",
+        columns: 3,
+        expected: 0,
+        rows: 2,
+        shape: "a square split by the tile boundary",
+      },
+      { code: "21", columns: 2, expected: 0, rows: 1, shape: "a dash" },
+      { code: "12", columns: 2, expected: 0, rows: 1, shape: "a split dash" },
+    ])("counts $expected in $shape", ({ code, columns, expected, rows }) => {
+      const matrix = matrixService.fromCode(
+        codeService.parse(code, rows, columns),
+      );
+
+      expect(service.runningPieces(matrix)).toBe(expected);
+    });
+  });
 });

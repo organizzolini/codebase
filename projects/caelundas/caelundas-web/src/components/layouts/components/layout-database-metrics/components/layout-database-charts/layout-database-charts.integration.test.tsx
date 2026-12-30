@@ -32,31 +32,19 @@ import {
 } from "../../../../../../../testing/event-filters";
 import { createLevelsLink } from "../../../../../../../testing/metrics/calendar-links";
 import { LayoutGroupsSpy } from "../../../../../../../testing/metrics/layout-groups-spy";
-import { createLoadedMetrics } from "../../../../../../../testing/metrics/loaded-metrics";
+import {
+  createMetricLayout,
+  loadMetricLayout,
+} from "../../../../../../../testing/metrics/loaded-metrics";
 import { renderWithCatalog } from "../../../../../../../testing/metrics/metric-catalog";
 import { renderCalendarRoute } from "../../../../../../../testing/render-route";
 import { LayoutGroupsProvider } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/layout-groups-provider";
 
 import { LayoutDatabaseCharts } from "./layout-database-charts";
 
-import type { MetricLayoutProperties } from "../../layout-database-metrics.types";
-
 // Each test renders the whole route or a shared provider, which a loaded
 // continuous integration runner needs seconds for.
 vi.setConfig({ testTimeout: 30_000 });
-
-function createProperties(): MetricLayoutProperties {
-  return {
-    anchor: new Date("2026-03-01T12:00:00.000Z"),
-    compare: false,
-    grouping: { levels: ["year", "month"] },
-    loadedMetrics: createLoadedMetrics(),
-    onNavigationChange: vi.fn<() => void>(),
-    sort: undefined,
-    timeZone: "America/New_York",
-    tree: null,
-  };
-}
 
 /**
  * The first of the chart's bars as buttons that has the name, once it is drawn.
@@ -91,7 +79,7 @@ describe("charts layout", () => {
       expect(
         screen.queryAllByRole("button", { name: /^March 2026:/u }),
       ).toHaveLength(0);
-      expect(calendarEvents).toHaveLength(3);
+      expect(calendarEvents).toHaveLength(2);
       expect(groups).toHaveLength(1);
       expect(groups[0]?.grouping).toStrictEqual([["year"]]);
       expect(groups[0]?.selection).toContainEqual("events");
@@ -114,12 +102,12 @@ describe("charts layout", () => {
       );
     });
 
-    it("shows the groups a link holds open, read with the first level", async () => {
+    it("shows the groups a link holds open, read once the first level shows", async () => {
       await renderCalendarRoute(createLevelsLink("charts", { open: [year] }));
 
       await findBar("March 2026: 3");
 
-      expect(readServedApi().requests.calendarEvents).toHaveLength(4);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(3);
       expect(
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
@@ -131,11 +119,7 @@ describe("charts layout", () => {
       serveCalendarApi();
 
       const onDispatch = vi.fn<() => void>();
-      const loaded = {
-        ...createProperties(),
-        grouping: { levels: ["year", "month"] },
-      };
-      const properties = { ...loaded, tree: await readMetricTree(loaded) };
+      const properties = await loadMetricLayout();
       const { rerender } = renderWithCatalog(
         <LayoutGroupsSpy onDispatch={onDispatch}>
           <LayoutDatabaseCharts {...properties} />
@@ -218,7 +202,7 @@ describe("charts layout", () => {
         isCalendarEventsGroupCall,
       );
 
-      expect(readServedApi().requests.calendarEvents).toHaveLength(5);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(4);
       expect(groups).toHaveLength(2);
       expect(
         groups.map((call) => readCalendarEventsDays(call.filtering)),
@@ -424,7 +408,7 @@ describe("charts layout", () => {
       serveCalendarApi();
 
       // Each chart list draws a tree read for it alone, so the two lists share no tree.
-      const properties = createProperties();
+      const properties = createMetricLayout();
       const first = await readMetricTree(properties);
       const second = await readMetricTree(properties);
 

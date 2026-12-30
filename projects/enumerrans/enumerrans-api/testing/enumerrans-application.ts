@@ -1,7 +1,6 @@
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-import { ApolloDriver, type ApolloDriverConfig } from "@nestjs/apollo";
 import { GraphQLModule } from "@nestjs/graphql";
 import { z } from "zod";
 
@@ -11,6 +10,7 @@ import {
   EnumerransDatabaseModule,
 } from "@codebase/enumerrans-db";
 import { ANALYTICAL_INGEST_JOB } from "@codebase/enumerrans-db/testing";
+import { GRAPHQL_SERVER_OPTIONS } from "@codebase/interface";
 import {
   pauseCronJob,
   startDatabaseTestingModule,
@@ -22,6 +22,7 @@ import { NumberModule } from "../src/modules/number/number.module";
 import { NumbersModule } from "../src/modules/numbers/numbers.module";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+import type { ApolloDriverConfig } from "@nestjs/apollo";
 import type { INestApplication, ModuleMetadata } from "@nestjs/common";
 import type { Server } from "node:http";
 
@@ -113,11 +114,7 @@ export async function ingest(
 /** Starts the API on the database `startNumbersDatabase` fills. */
 export async function startEnumerransApplication(): Promise<EnumerransApplication> {
   const database = await startNumbersDatabase([
-    GraphQLModule.forRoot<ApolloDriverConfig>({
-      autoSchemaFile: true,
-      driver: ApolloDriver,
-      playground: false,
-    }),
+    GraphQLModule.forRoot<ApolloDriverConfig>(GRAPHQL_SERVER_OPTIONS),
     AttributesModule,
     NumberModule,
     NumbersModule,

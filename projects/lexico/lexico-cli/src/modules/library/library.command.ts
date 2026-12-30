@@ -120,19 +120,19 @@ export class LibraryCommand extends CommandRunner {
           providerChoices,
           `Provider "${providerText}" not found.`,
         )
-      : await this.optionsService.selectChoice({
-          choices: providerChoices,
-          message: "Select the provider",
-          noSelectionTitle: "All",
-        });
+      : await this.selectMissing(
+          options,
+          "Select the provider",
+          () => providerChoices,
+        );
     const author =
       this.optionsService.getOptionText(options.author) ??
-      (await this.selectStored("Select the author", async () =>
+      (await this.selectMissing(options, "Select the author", async () =>
         this.getAuthorChoices(providerName),
       ));
     const text =
       this.optionsService.getOptionText(options.text) ??
-      (await this.selectStored("Select the text", async () =>
+      (await this.selectMissing(options, "Select the text", async () =>
         this.getTextChoices(providerName, author),
       ));
     return { author, providerName, text };
@@ -190,13 +190,15 @@ export class LibraryCommand extends CommandRunner {
   }
 
   /**
-   * Asks for one of the stored choices, listing them only for a terminal.
+   * Asks for a filter left out. Under `--all`, or without a terminal, it means
+   * "All" and its choices are never listed.
    */
-  private async selectStored(
+  private async selectMissing(
+    { all }: LibraryCommandOptions,
     message: string,
-    listChoices: () => Promise<CommandOptionChoice[]>,
+    listChoices: () => CommandOptionChoice[] | Promise<CommandOptionChoice[]>,
   ): Promise<string | undefined> {
-    if (!this.optionsService.isInteractiveTerminal()) return undefined;
+    if (all || !this.optionsService.isInteractiveTerminal()) return undefined;
     return this.optionsService.selectChoice({
       choices: await listChoices(),
       message,
@@ -250,6 +252,15 @@ export class LibraryCommand extends CommandRunner {
       durationSeconds: duration,
     });
     return failed;
+  }
+
+  /** Loads everything the filters given do not rule out, asking nothing. */
+  @Option({
+    description: "Load all of each filter left out, without asking",
+    flags: "--all",
+  })
+  parseAll(): boolean {
+    return true;
   }
 
   /**

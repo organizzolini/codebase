@@ -33,7 +33,11 @@ const encode = (grouping: LevelsGrouping): string =>
 const BODY = `&grouping=${encode({ levels: ["body"] })}`;
 
 async function findLocked(label: string): Promise<HTMLElement> {
-  const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+  const strip = await screen.findByRole(
+    "group",
+    { name: "Group" },
+    BUILDER_WAIT,
+  );
 
   return within(strip).findByRole("button", { name: label }, BUILDER_WAIT);
 }
@@ -42,7 +46,11 @@ async function findLocked(label: string): Promise<HTMLElement> {
  * The names of the Group strip's facets, once drawn.
  */
 async function readFacets(count: number): Promise<string[]> {
-  const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+  const strip = await screen.findByRole(
+    "group",
+    { name: "Group" },
+    BUILDER_WAIT,
+  );
   let names: string[] = [];
 
   await waitFor(() => {
@@ -70,12 +78,12 @@ describe("the Group strip's locked facets", () => {
       link: `layout=timeline&${yearParameter("2026-03-04")}`,
     },
     {
-      facets: ["Body", "Month", "Day"],
+      facets: ["Body", "Month", "Week", "Day"],
       link: `layout=timeline&${monthParameter("2026-03-04")}`,
     },
-    { facets: ["Body", "Month", "Day"], link: "layout=timeline" },
+    { facets: ["Body", "Month", "Week", "Day"], link: "layout=timeline" },
     {
-      facets: ["Body", "Week", "Day"],
+      facets: ["Body", "Month", "Week", "Day"],
       link: `layout=timeline&${weekParameter("2026-03-04")}`,
     },
     {

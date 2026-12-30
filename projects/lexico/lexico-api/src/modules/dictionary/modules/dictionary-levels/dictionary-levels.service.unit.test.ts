@@ -6,8 +6,9 @@ import { describe, expect, it, vi } from "vitest";
 import { Lexeme, type Repository } from "@codebase/lexico-db";
 import {
   AnalyticalIngestService,
-  QuerySqlFilterService,
-  QuerySqlLevelService,
+  QuerySqlFilteringService,
+  QuerySqlGroupingService,
+  QuerySqlSelectingService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -23,8 +24,9 @@ const ANALYTICAL_INGEST = createMock<AnalyticalIngestService>();
 
 const PERSISTENCE = [
   { provide: AnalyticalIngestService, useValue: ANALYTICAL_INGEST },
-  QuerySqlFilterService,
-  QuerySqlLevelService,
+  QuerySqlFilteringService,
+  QuerySqlGroupingService,
+  QuerySqlSelectingService,
 ];
 
 const REPOSITORY = {

@@ -7,23 +7,25 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 <!-- codependix:start name="codependix-nx-projects" -->
 ```mermaid
 graph LR
-  codependix_boundaries["codependix-boundaries"]
   codependix_cli["codependix-cli"]
-  codependix_configuration["codependix-configuration"]
   codependix_core["codependix-core"]
   codependix_examples["codependix-examples"]
+  codependix_input["codependix-input"]
+  codependix_interface["codependix-interface"]
+  codependix_nx["codependix-nx"]
   codependix_output["codependix-output"]
   configuration["configuration"]
   testing["testing"]
-  codependix_boundaries --> codependix_core
-  codependix_cli --> codependix_core
-  codependix_configuration --> codependix_core
-  codependix_core --> configuration
-  codependix_core --> testing
-  codependix_examples --> codependix_core
-  codependix_output --> codependix_core
+  codependix_cli --> codependix_interface
+  codependix_core --> codependix_interface
+  codependix_examples --> codependix_interface
+  codependix_input --> codependix_interface
+  codependix_interface --> configuration
+  codependix_interface --> testing
+  codependix_nx --> codependix_interface
+  codependix_output --> codependix_interface
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
-  class codependix_core subject
+  class codependix_interface subject
 ```
 <!-- codependix:end name="codependix-nx-projects" -->
 
@@ -32,7 +34,7 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
-  CodependixCoreModule
+  CodependixInterfaceModule
 ```
 <!-- codependix:end name="codependix-nestjs-modules" -->
 
@@ -50,14 +52,18 @@ graph LR
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_index_unit_test_ts["src/index.unit.test.ts"]
-  file_src_modules_codependix_core_codependix_core_constants_ts["src/modules/codependix-core/codependix-core.constants.ts"]
-  file_src_modules_codependix_core_codependix_core_module_ts["src/modules/codependix-core/codependix-core.module.ts"]
-  file_src_modules_codependix_core_codependix_core_service_ts["src/modules/codependix-core/codependix-core.service.ts"]
-  file_src_modules_codependix_core_codependix_core_service_unit_test_ts["src/modules/codependix-core/codependix-core.service.unit.test.ts"]
-  file_src_modules_codependix_core_codependix_core_types_ts["src/modules/codependix-core/codependix-core.types.ts"]
+  file_src_modules_codependix_interface_codependix_boundary_report_types_ts["src/modules/codependix-interface/codependix-boundary-report.types.ts"]
+  file_src_modules_codependix_interface_codependix_graphs_types_ts["src/modules/codependix-interface/codependix-graphs.types.ts"]
+  file_src_modules_codependix_interface_codependix_interface_constants_ts["src/modules/codependix-interface/codependix-interface.constants.ts"]
+  file_src_modules_codependix_interface_codependix_interface_module_ts["src/modules/codependix-interface/codependix-interface.module.ts"]
+  file_src_modules_codependix_interface_codependix_interface_service_ts["src/modules/codependix-interface/codependix-interface.service.ts"]
+  file_src_modules_codependix_interface_codependix_interface_service_unit_test_ts["src/modules/codependix-interface/codependix-interface.service.unit.test.ts"]
+  file_src_modules_codependix_interface_codependix_interface_types_ts["src/modules/codependix-interface/codependix-interface.types.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
-  file_src_modules_codependix_core_codependix_core_module_ts --> file_src_modules_codependix_core_codependix_core_service_ts
-  file_src_modules_codependix_core_codependix_core_service_unit_test_ts --> file_src_modules_codependix_core_codependix_core_service_ts
+  file_src_modules_codependix_interface_codependix_graphs_types_ts --> file_src_modules_codependix_interface_codependix_interface_types_ts
+  file_src_modules_codependix_interface_codependix_interface_constants_ts --> file_src_modules_codependix_interface_codependix_interface_types_ts
+  file_src_modules_codependix_interface_codependix_interface_module_ts --> file_src_modules_codependix_interface_codependix_interface_service_ts
+  file_src_modules_codependix_interface_codependix_interface_service_unit_test_ts --> file_src_modules_codependix_interface_codependix_interface_service_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

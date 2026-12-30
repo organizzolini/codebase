@@ -55,6 +55,8 @@ The configuration is `check` for a static target. For `vitest` it is `unit`, `in
 
 Do not run the rest of the suite. CI does that on the next push.
 
+A failure that comes and goes is not proven unrelated by one passing rerun, nor by one failure on `main`. Run the single test five or more times on the branch and on `origin/main`: a branch that fails more often has made a race likelier, so find the race and fix it. Log from the failure path only, since a log or wait before it changes the timing and hides the race.
+
 ## Step 5: Report
 
 ```text

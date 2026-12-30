@@ -1,7 +1,10 @@
 import { Module } from "@nestjs/common";
 
 import { Attribute } from "@codebase/caelundas-db";
-import { GraphRepositoryModule } from "@codebase/persistence";
+import {
+  AnalyticalIngestModule,
+  GraphRepositoryModule,
+} from "@codebase/persistence";
 
 import { AttributesService } from "./attributes.service";
 import { AttributeRowsModule } from "./modules/attribute-rows/attribute-rows.module";
@@ -15,6 +18,7 @@ import { NaturalOrderModule } from "./modules/natural-order/natural-order.module
   controllers: [],
   exports: [NaturalOrderModule, AttributesService],
   imports: [
+    AnalyticalIngestModule,
     AttributeRowsModule,
     GraphRepositoryModule.forFeature([Attribute]),
     NaturalOrderModule,

@@ -62,11 +62,7 @@ export function createWordLexemesMapper(): WordLexemesService {
 /** A words service whose repositories are mocks, for its mapping alone. */
 export function createWordsMapper(): WordsService {
   return new WordsService(
-    new WordLookupsService(
-      createRepositoryMock<Word>(),
-      createRepositoryMock<WordForm>(),
-      createRepositoryMock<WordLexeme>(),
-    ),
+    new WordLookupsService(createRepositoryMock<Word>()),
     createWordFormsMapper(),
     createWordLexemesMapper(),
     new GraphqlServerService(),

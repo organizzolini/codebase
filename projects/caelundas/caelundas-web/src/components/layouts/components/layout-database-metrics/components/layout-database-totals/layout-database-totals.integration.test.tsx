@@ -15,12 +15,11 @@ import {
   readServedApi,
   serveCalendarApi,
 } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
-import { readMetricTree } from "../../../../../../../testing/calendar/calendar-api/calendar-group-tree";
 import { BUILDER_WAIT } from "../../../../../../../testing/calendar/calendar-page";
 import { signsParameters } from "../../../../../../../testing/event-filters";
 import { createLevelsLink } from "../../../../../../../testing/metrics/calendar-links";
 import { LayoutGroupsSpy } from "../../../../../../../testing/metrics/layout-groups-spy";
-import { createLoadedMetrics } from "../../../../../../../testing/metrics/loaded-metrics";
+import { loadMetricLayout } from "../../../../../../../testing/metrics/loaded-metrics";
 import {
   CATALOG,
   renderWithCatalog,
@@ -61,7 +60,7 @@ describe("totals layout", () => {
 
       expect(group.getAttribute("aria-expanded")).toBe("false");
       expect(within(events).queryByText("March 2026")).toBeNull();
-      expect(calendarEvents).toHaveLength(3);
+      expect(calendarEvents).toHaveLength(2);
       expect(groups).toHaveLength(1);
       expect(groups[0]?.grouping).toStrictEqual([["year"]]);
       expect(groups[0]?.selection).toContainEqual("events");
@@ -124,7 +123,7 @@ describe("totals layout", () => {
       ).toStrictEqual([[], ["year-2026"], ["year-2026"]]);
     });
 
-    it("shows the groups a link holds open, read with the first level", async () => {
+    it("shows the groups a link holds open, read once the first level shows", async () => {
       await renderCalendarRoute(
         createLevelsLink("totals", { metrics: ["events"], open: [year] }),
       );
@@ -137,7 +136,7 @@ describe("totals layout", () => {
 
       await within(events).findByText("March 2026", {}, BUILDER_WAIT);
 
-      expect(readServedApi().requests.calendarEvents).toHaveLength(4);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(3);
       expect(
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
@@ -149,16 +148,7 @@ describe("totals layout", () => {
       serveCalendarApi();
 
       const onDispatch = vi.fn<() => void>();
-      const loaded = {
-        anchor: new Date("2026-03-01T12:00:00.000Z"),
-        compare: false,
-        grouping: { levels: ["year", "month"] },
-        loadedMetrics: createLoadedMetrics(),
-        onNavigationChange: vi.fn<() => void>(),
-        sort: undefined,
-        timeZone: "America/New_York",
-      };
-      const properties = { ...loaded, tree: await readMetricTree(loaded) };
+      const properties = await loadMetricLayout();
       const { rerender } = renderWithCatalog(
         <LayoutGroupsSpy onDispatch={onDispatch}>
           <LayoutDatabaseTotals {...properties} />
@@ -216,7 +206,7 @@ describe("totals layout", () => {
         throw new Error("No group under Events");
       }
 
-      expect(readServedApi().requests.calendarEvents).toHaveLength(5);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(4);
       expect(
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)

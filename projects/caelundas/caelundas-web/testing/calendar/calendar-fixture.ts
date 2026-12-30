@@ -49,25 +49,25 @@ const NEW_YORK = {
 
 export const FIXTURE_ATTRIBUTES: readonly FixtureAttribute[] = [
   {
-    id: "event-subtype",
-    name: "Event Subtype",
+    id: "event-type",
+    name: "Event Type",
     parentId: null,
     section: "Event",
   },
   {
-    id: "event-subtype-sign-transit",
-    name: "Sign Transit",
-    parentId: "event-subtype",
+    id: "event-type-sign",
+    name: "Sign",
+    parentId: "event-type",
   },
   {
-    id: "event-subtype-simple-aspect",
-    name: "Simple Aspect",
-    parentId: "event-subtype",
+    id: "event-type-aspect",
+    name: "Aspect",
+    parentId: "event-type",
   },
   {
-    id: "event-subtype-direction",
-    name: "Direction",
-    parentId: "event-subtype",
+    id: "event-type-planetary",
+    name: "Planetary",
+    parentId: "event-type",
   },
   { id: "body", name: "Body", parentId: null, section: "Body" },
   { id: "body-sun", name: "Sun", parentId: "body", section: "Luminaries" },
@@ -95,6 +95,13 @@ export const FIXTURE_ATTRIBUTES: readonly FixtureAttribute[] = [
   { id: "sign-portion", name: "Sign Portion", parentId: null, section: "Sign" },
   { id: "sign-portion-whole", name: "Whole", parentId: "sign-portion" },
   {
+    id: "temporality",
+    name: "Temporality",
+    parentId: null,
+    section: "Timing",
+  },
+  { id: "temporality-boundary", name: "Boundary", parentId: "temporality" },
+  {
     id: "simple-aspect",
     name: "Simple Aspect",
     parentId: null,
@@ -119,7 +126,7 @@ export const FIXTURE_ATTRIBUTES: readonly FixtureAttribute[] = [
 export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
   {
     attributeIds: [
-      "event-subtype-direction",
+      "event-type-planetary",
       "direction-retrograde",
       "body-mercury",
       "body-type-planet",
@@ -133,7 +140,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
   },
   {
     attributeIds: [
-      "event-subtype-simple-aspect",
+      "event-type-aspect",
       "simple-aspect-conjunct",
       "body-mars",
       "body-venus",
@@ -150,7 +157,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
   },
   {
     attributeIds: [
-      "event-subtype-sign-transit",
+      "event-type-sign",
       "sign-portion-whole",
       "body-sun",
       "body-type-luminary",
@@ -166,7 +173,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
   },
   {
     attributeIds: [
-      "event-subtype-sign-transit",
+      "event-type-sign",
       "sign-portion-whole",
       "body-venus",
       "body-type-planet",
@@ -183,7 +190,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
   },
   {
     attributeIds: [
-      "event-subtype-simple-aspect",
+      "event-type-aspect",
       "simple-aspect-square",
       "body-mars",
       "body-saturn",
@@ -199,7 +206,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
   },
   {
     attributeIds: [
-      "event-subtype-sign-transit",
+      "event-type-sign",
       "sign-portion-whole",
       "body-sun",
       "body-type-luminary",
@@ -247,4 +254,23 @@ export function createDailyEvents(
 
     return { ...event, end: at, start: at };
   });
+}
+
+/**
+ * An event of Mars, its times New York's, where 05:00 UTC is midnight in winter.
+ */
+export function createMarsEvent(
+  name: string,
+  start: string,
+  end: string,
+): FixtureEvent {
+  return {
+    attributeIds: ["body-mars"],
+    end,
+    id: `event-${name}`,
+    name,
+    note: name,
+    start,
+    timezone: "America/New_York",
+  };
 }

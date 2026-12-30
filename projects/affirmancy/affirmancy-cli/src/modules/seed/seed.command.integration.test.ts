@@ -1,15 +1,16 @@
-import { CommandFactory, CommandRunnerService } from "nest-commander";
 import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import {
-  AFFIRMANCY_DATABASE_MIGRATIONS,
-  GrammarService,
-} from "@codebase/affirmancy-db";
-import { startPostgresContainer } from "@codebase/persistence/testing";
+import { GrammarService } from "@codebase/affirmancy-db";
 
-import type { StartedPostgresContainer } from "@codebase/persistence/testing";
-import type { INestApplicationContext, Type } from "@nestjs/common";
+import {
+  runCommand,
+  startAffirmancyCli,
+  withApplication,
+} from "../../../testing/run-command";
+
+import type { AffirmancyCli } from "../../../testing/run-command";
+import type { INestApplicationContext } from "@nestjs/common";
 
 const SCHEMA_NAME = "affirmancy";
 
@@ -33,49 +34,25 @@ interface SeedRun {
   readonly snapshot: Record<string, unknown[]>;
 }
 
-/** The application module, imported after the environment is set. */
-let AffirmancyCliModule: Type<unknown>;
-let container: StartedPostgresContainer;
-let previousEnvironment: NodeJS.ProcessEnv;
+let affirmancy: AffirmancyCli;
 
-/**
- * Runs `seed` through the real application module and runner, then reads every
- * table back; `beforeSeeding` can break a service.
- */
+/** Runs `seed`, then reads every table back; `beforeSeeding` can break a service. */
 async function runSeed(
-  beforeSeeding: (application: INestApplicationContext) => void = () => {},
+  beforeSeeding?: (application: INestApplicationContext) => void,
 ): Promise<SeedRun> {
-  const failures: Error[] = [];
-  const options: Readonly<
-    Extract<
-      Parameters<typeof CommandFactory.createWithoutRunning>[1],
-      { bufferLogs?: boolean }
-    >
-  > = {
-    abortOnError: false,
-    logger: false,
-    serviceErrorHandler: (error: Error) => {
-      failures.push(error);
-    },
-  };
-  const application = await CommandFactory.createWithoutRunning(
-    AffirmancyCliModule,
-    options,
+  const { failures } = await runCommand(
+    affirmancy.applicationModule,
+    ["seed"],
+    beforeSeeding,
   );
 
-  try {
-    beforeSeeding(application);
-    await application
-      .get(CommandRunnerService)
-      .run(["node", "affirmancy-cli", "seed"]);
-
-    return {
-      failures,
-      snapshot: await snapshotEveryTable(application.get(DataSource)),
-    };
-  } finally {
-    await application.close();
-  }
+  return {
+    failures,
+    snapshot: await withApplication(
+      affirmancy.applicationModule,
+      async (application) => snapshotEveryTable(application.get(DataSource)),
+    ),
+  };
 }
 
 /** Every row of every table, ordered by id, so two runs can be compared. */
@@ -95,25 +72,11 @@ async function snapshotEveryTable(
 
 describe("affirmancy-cli seed", () => {
   beforeAll(async () => {
-    previousEnvironment = { ...process.env };
-    container = await startPostgresContainer({
-      migrations: [...AFFIRMANCY_DATABASE_MIGRATIONS],
-      project: "affirmancy",
-    });
-    // No OpenRouter variables: `seed` calls no model, so it starts without them.
-    Object.assign(process.env, container.environment);
-    ({ AffirmancyCliModule } = await import("../../affirmancy-cli.module"));
+    affirmancy = await startAffirmancyCli();
   });
 
   afterAll(async () => {
-    for (const key of Object.keys(process.env)) {
-      if (!(key in previousEnvironment)) {
-        Reflect.deleteProperty(process.env, key);
-      }
-    }
-
-    Object.assign(process.env, previousEnvironment);
-    await container.stop();
+    await affirmancy.stop();
   });
 
   it("fails, and rolls every earlier module back, when the last module throws", async () => {

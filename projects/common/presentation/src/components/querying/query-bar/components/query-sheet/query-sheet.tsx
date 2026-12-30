@@ -7,19 +7,22 @@ import {
   DrawerFooter,
   DrawerTitle,
 } from "../../../../ui/drawer";
+import { ARRANGEMENT_STRIPS, STRIP_ICONS } from "../../query-bar.constants";
 import { useFacetEdits } from "../facet-actions/hooks/use-facet-edits/use-facet-edits";
 
 import { SheetAttributes } from "./components/sheet-attributes/sheet-attributes";
 import { SheetBar } from "./components/sheet-bar/sheet-bar";
-import { SheetButtons } from "./components/sheet-buttons/sheet-buttons";
-import { SheetRest } from "./components/sheet-rest/sheet-rest";
-import { usePickedCount } from "./hooks/use-picked-count/use-picked-count";
+import { SheetList } from "./components/sheet-list/sheet-list";
+import { SheetTabs } from "./components/sheet-tabs/sheet-tabs";
+import { useSheetRows } from "./hooks/use-sheet-rows/use-sheet-rows";
 import { useSheetView } from "./hooks/use-sheet-view/use-sheet-view";
 
+import type { QueryBarIcons } from "../../query-bar.types";
 import type { AttributeStrip } from "../attribute-menu/attribute-menu.types";
 import type {
   QuerySheetBinding,
   QuerySheetEntry,
+  QuerySheetRow,
   QuerySheetView,
 } from "./query-sheet.types";
 import type { DrawerRootChangeEventDetails } from "@base-ui/react/drawer";
@@ -27,11 +30,9 @@ import type { ReactNode } from "react";
 
 // 🔐 Private Constants
 
-const POPUPS = {
-  bottom:
-    "data-[swipe-axis=y]:[--drawer-content-height:90dvh] data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-1rem)]",
-  side: "data-[swipe-axis=x]:[--drawer-content-width:min(25rem,100vw)] data-[swipe-axis=x]:sm:[--drawer-content-width:25rem]",
-};
+/** The width beside a page; the drawer fits height to content. */
+const SIDE_WIDTH =
+  "data-[swipe-axis=x]:[--drawer-content-width:min(25rem,100vw)] data-[swipe-axis=x]:sm:[--drawer-content-width:25rem]";
 
 // 🔖 Type
 
@@ -40,8 +41,10 @@ export interface QuerySheetProperties extends QuerySheetBinding {
   className?: string | undefined;
   /** The words of the button that closes the sheet, such as a count of results. */
   closeLabel?: ReactNode;
-  /** The rest, listed behind the fourth button; none draws no button. */
+  /** The rest, listed with the attribute strips behind the ellipsis. */
   entries?: readonly QuerySheetEntry[] | undefined;
+  /** The buttons' icons; the strips' own without it. */
+  icons?: QueryBarIcons | undefined;
   /** The buttons drawn; all three without it. */
   strips?: readonly AttributeStrip[] | undefined;
   /** A phone's bar below a sheet, or buttons beside a drawer the page is used past. */
@@ -51,7 +54,7 @@ export interface QuerySheetProperties extends QuerySheetBinding {
 // 🧩 Component
 
 /**
- * Renders Group, Filter, Sort and the rest as buttons that open a sheet.
+ * Renders the strips as buttons that open a sheet, and an ellipsis that lists them all.
  */
 export function QuerySheet(
   properties: Readonly<QuerySheetProperties>,
@@ -60,22 +63,25 @@ export function QuerySheet(
     className = "",
     closeLabel = "Close",
     entries = [],
-    strips,
+    icons = STRIP_ICONS,
+    strips = ARRANGEMENT_STRIPS,
     variant,
     ...binding
   } = properties;
   const { onChange, query } = binding;
 
   // 🪝 Hooks
-  const { countPicked } = usePickedCount();
   const { tidyFilters } = useFacetEdits();
+  const { toRows } = useSheetRows();
   const { either, setView, view } = useSheetView(query);
   /** The button the sheet hands the focus back to. */
   const opener = useReference<HTMLElement | null>(null);
 
   // 🏗 Setup
-  const shared = { counts: countPicked(query), strips };
   const isBottom = variant === "bottom";
+  const rows = toRows({ entries, icons, isReversed: isBottom, query, strips });
+  const { entry, held } = toShown(view, rows, entries);
+  const isModal = isBottom && entry?.keepsPage !== true;
 
   // 💪 Handlers
   // Leaving an "or" makes plain whatever it left alone.
@@ -100,22 +106,20 @@ export function QuerySheet(
       data-testid="query-sheet"
     >
       <SheetBar
-        {...shared}
-        entries={entries}
-        held={view?.menu}
-        onPick={(menu, button) => {
+        held={held}
+        onPick={(next, button) => {
           opener.current = button;
-          if (view?.menu === menu) turnTo();
-          else turnTo({ menu });
+          turnTo(toShown(next, rows, entries).held === held ? undefined : next);
         }}
+        rows={rows}
         variant={variant}
       />
       <Drawer
-        disablePointerDismissal={!isBottom}
-        modal={isBottom}
+        disablePointerDismissal={!isModal}
+        modal={isModal}
         onOpenChange={(isOpen, details) => {
           // The page beside a drawer keeps its own Escape.
-          if (isOpen || (!isBottom && isPageEscape(details))) return;
+          if (isOpen || (!isModal && isPageEscape(details))) return;
 
           turnTo();
         }}
@@ -123,18 +127,20 @@ export function QuerySheet(
         swipeDirection={isBottom ? "down" : "right"}
       >
         <DrawerContent
-          className={POPUPS[variant]}
+          className={SIDE_WIDTH}
           finalFocus={opener}
         >
           <DrawerTitle className="sr-only">Query</DrawerTitle>
-          {view === undefined ? null : view.menu === "rest" ? (
-            <SheetRest
+          {view === undefined ? null : view.menu === "list" ? (
+            <SheetList
               className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3 *:shrink-0"
-              entries={entries}
-              entry={view.entry}
-              onEntry={(entry) => {
-                setView({ entry, menu: "rest" });
+              entry={entry}
+              left={view.left}
+              onClose={() => {
+                setView(undefined);
               }}
+              onView={setView}
+              rows={rows}
             />
           ) : (
             <div
@@ -148,14 +154,11 @@ export function QuerySheet(
               }}
               role="presentation"
             >
-              <SheetButtons
-                className="bg-muted/50 m-2 grid shrink-0 grid-cols-3 gap-1 rounded-lg border p-1"
-                {...shared}
-                current={view.menu}
-                onPick={(menu) => {
-                  turnTo({ menu });
-                }}
-                isTabs
+              <SheetTabs
+                className="flex shrink-0 items-center p-2"
+                current={held}
+                onView={turnTo}
+                rows={rows}
               />
               <SheetAttributes
                 key={view.menu}
@@ -168,12 +171,14 @@ export function QuerySheet(
               />
             </div>
           )}
-          <SheetFooter
-            label={closeLabel}
-            onClose={() => {
-              turnTo();
-            }}
-          />
+          {entry?.keepsPage ? null : (
+            <SheetFooter
+              label={closeLabel}
+              onClose={() => {
+                turnTo();
+              }}
+            />
+          )}
         </DrawerContent>
       </Drawer>
     </div>
@@ -211,4 +216,22 @@ function SheetFooter({
       </Button>
     </DrawerFooter>
   );
+}
+
+/** The entry a view draws, and the name of the button that opens it. */
+function toShown(
+  view: QuerySheetView | undefined,
+  rows: readonly QuerySheetRow[],
+  entries: readonly QuerySheetEntry[],
+): Readonly<{ entry?: QuerySheetEntry | undefined; held: string | undefined }> {
+  if (view === undefined) return { held: undefined };
+
+  if (view.menu !== "list") {
+    return { held: rows.find(({ strip }) => strip === view.menu)?.name };
+  }
+
+  return {
+    entry: entries.find(({ label }) => label === view.entry),
+    held: view.entry ?? "list",
+  };
 }

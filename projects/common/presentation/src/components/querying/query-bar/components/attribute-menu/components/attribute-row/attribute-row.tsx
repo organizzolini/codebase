@@ -5,6 +5,7 @@ import { useId } from "react";
 import { QueryOptionBox } from "../../../../../query-menu-tree/components/query-option/components/query-option-box/query-option-box";
 import { useAttributeIndex } from "../attribute-index/hooks/use-attribute-index/use-attribute-index";
 
+import { PickedCount } from "./components/picked-count/picked-count";
 import { RowFacts } from "./components/row-facts/row-facts";
 import { useAttributeRows } from "./hooks/use-attribute-rows/use-attribute-rows";
 import { useBlockedRow } from "./hooks/use-blocked-row/use-blocked-row";
@@ -102,7 +103,7 @@ export function AttributeRow(
     <div
       ref={itemReference}
       aria-checked={box === "partial" ? "mixed" : box && box === "on"}
-      aria-describedby={`${baseId}-about ${baseId}-facts ${baseId}-blocked`}
+      aria-describedby={`${baseId}-about ${baseId}-facts ${baseId}-picked ${baseId}-blocked`}
       aria-disabled={isDisabled || (!opens && isOff) || undefined}
       aria-expanded={isExpanded}
       aria-labelledby={`${baseId}-name`}
@@ -137,16 +138,16 @@ export function AttributeRow(
           />
         </span>
       )}
-      {icon === undefined ? null : (
+      {toText(row, { baseId, icon, tabIndex }, toReferences)}
+      {end ? (
+        // Its button's own padding is the gap on both sides.
         <span
-          aria-hidden="true"
-          className="flex shrink-0 items-center [&_svg]:size-4"
+          className="-ms-2 shrink-0 has-[button]:-me-3"
+          data-slot="attribute-end"
         >
-          {icon}
+          {end}
         </span>
-      )}
-      {toText(row, { baseId, tabIndex }, toReferences)}
-      {end ? <span data-slot="attribute-end">{end}</span> : null}
+      ) : null}
       {opens ? (
         <ChevronRight
           aria-hidden="true"
@@ -159,10 +160,14 @@ export function AttributeRow(
 
 // 🔏 Private Functions
 
-/** A row's name and facts, path and note, why it is blocked and its link. */
+/** A row's icon, name and facts, path and note, why it is blocked and its link. */
 function toText(
   row: AttributeRowModel,
-  { baseId, tabIndex }: Readonly<{ baseId: string; tabIndex: number }>,
+  {
+    baseId,
+    icon,
+    tabIndex,
+  }: Readonly<{ baseId: string; icon: ReactNode; tabIndex: number }>,
   toReferences: UseAttributeIndexResult["toReferences"],
 ): ReactNode {
   const { attribute, blocked, trail } = row;
@@ -170,18 +175,29 @@ function toText(
 
   return (
     <span className="flex min-w-0 flex-1 flex-col">
-      {/* The facts share the name's line, which leaves the note its width. */}
-      <span className="flex flex-wrap items-center gap-x-1">
+      {/* All on the name's line, which leaves the note its width. */}
+      <span className="flex items-center gap-1.5">
+        {icon === undefined ? null : (
+          <span
+            aria-hidden="true"
+            className="flex shrink-0 items-center [&_svg]:size-4"
+          >
+            {icon}
+          </span>
+        )}
         <span
-          className="min-w-0 break-words"
+          className="min-w-0 flex-1 break-words"
           id={`${baseId}-name`}
         >
           {name}
         </span>
         <RowFacts
-          className="ms-auto"
           id={`${baseId}-facts`}
           row={row}
+        />
+        <PickedCount
+          beneath={row.beneath}
+          id={`${baseId}-picked`}
         />
       </span>
       <span

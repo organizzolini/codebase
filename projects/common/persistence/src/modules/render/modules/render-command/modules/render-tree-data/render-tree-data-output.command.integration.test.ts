@@ -1,35 +1,17 @@
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { createTemporaryDirectory } from "@codebase/testing";
+
+import { INTEGRATION_TEST_TIMEOUT_MILLISECONDS } from "../../../../../../../testing/fixtures/fixture-persistence";
 import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-} from "vitest";
-
-import { runCliCommandLine } from "../../../../../../../testing/command-line-runner";
-import {
-  FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
-  INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  startFixtureDatabase,
-} from "../../../../../../../testing/fixtures/fixture-persistence";
-import { RenderMermaidFlowchartService } from "../../../render-mermaid/modules/render-mermaid-flowchart/render-mermaid-flowchart.service";
-import { RenderMermaidSectionsService } from "../../../render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service";
-import { RenderMermaidService } from "../../../render-mermaid/render-mermaid.service";
-
-import type { FixtureDatabase } from "../../../../../../../testing/fixtures/fixture-persistence";
-import type { GraphModel } from "../../../render-mermaid/render-mermaid.types";
-
-/** Draws the expected diagram the commands are compared with. */
-const renderer = new RenderMermaidService(
-  new RenderMermaidFlowchartService(),
-  new RenderMermaidSectionsService(),
-);
+  drawModel,
+  expectedDiagrams,
+  readModel,
+  useRenderCommand,
+} from "../../../../../../../testing/scenarios/render/render-command";
 
 /** The adjacency-list entity, which reads the `list_tags` table. */
 const LIST_GLOB = path.join(
@@ -37,22 +19,18 @@ const LIST_GLOB = path.join(
   "../../../../../../../testing/fixtures/trees/list-tag.entities.ts",
 );
 
-/** The fixture tree's diagram, without its final newline. */
-const DIAGRAM = [
-  "flowchart LR",
-  "    classDef root fill:#e8f0fe,stroke:#1a73e8,stroke-width:3px",
-  '    subgraph nb0["Work"]',
-  "        direction LR",
-  '        n0["Work"] --> n1["Email"] & n2["Meetings"]',
-  '        n1 --> n3["Inbox"]',
-  "    end",
-  '    subgraph nb1["Errands"]',
-  "        direction LR",
-  '        n4["Errands"]',
-  "    end",
-  "    nb0 ~~~ nb1",
-  "    class n0,n4 root",
-].join("\n");
+const { drawnDiagram, subgraph } = expectedDiagrams("LR");
+
+/** The fixture tree's diagram. */
+const DIAGRAM = drawnDiagram([
+  ...subgraph(0, "Work", [
+    'n0["Work"] --> n1["Email"] & n2["Meetings"]',
+    'n1 --> n3["Inbox"]',
+  ]),
+  ...subgraph(1, "Errands", ['n4["Errands"]']),
+  "nb0 ~~~ nb1",
+  "class n0,n4 root",
+]);
 
 /** The warning a row with a missing parent draws. */
 const STRAY_WARNING =
@@ -60,62 +38,31 @@ const STRAY_WARNING =
 
 /** A diagram written as Markdown, in one mermaid fence. */
 const markdownOf = (diagram: string): string =>
-  `\`\`\`mermaid\n${diagram}\n\`\`\`\n`;
+  `\`\`\`mermaid\n${diagram}\`\`\`\n`;
 
 /** A connection to a database that refuses every connection. */
 const UNREACHABLE_URI =
   "postgresql://fixture_user:output-fixture-secret-44d1@127.0.0.1:1/fixture_db";
 
+/** The table the entity reads, and its rows. */
+const STATEMENTS = [
+  "DROP TABLE IF EXISTS list_tags",
+  "CREATE TABLE list_tags (id integer PRIMARY KEY, name text NOT NULL, parent_id integer)",
+  "INSERT INTO list_tags (id, name, parent_id) VALUES (1, 'Work', NULL), (2, 'Email', 1), (3, 'Meetings', 1), (4, 'Inbox', 2), (5, 'Errands', NULL)",
+];
+
 describe("render-tree-data output files", () => {
-  let source: FixtureDatabase;
+  const { runRender, source } = useRenderCommand(
+    "render-tree-data",
+    STATEMENTS,
+    "--entities",
+    LIST_GLOB,
+  );
   let directory: string;
 
-  /** Runs `render-tree-data` on the list tree, resolving names in the `fixture` schema. */
-  async function runRender(
-    argv: readonly string[],
-    sourceUri: string = source.uri,
-  ): ReturnType<typeof runCliCommandLine> {
-    return runCliCommandLine({
-      argv: [
-        "render-tree-data",
-        "--source-uri",
-        sourceUri,
-        "--schema",
-        "fixture",
-        "--entities",
-        LIST_GLOB,
-        ...argv,
-      ],
-    });
-  }
-
-  /** Reads a file the run wrote, as the graph model it holds. */
-  function readModel(file: string): GraphModel {
-    return JSON.parse(fs.readFileSync(file, "utf8")) as GraphModel;
-  }
-
-  beforeAll(async () => {
-    source = await startFixtureDatabase();
-  }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
-
-  beforeEach(async () => {
-    directory = fs.mkdtempSync(path.join(os.tmpdir(), "render-tree-output-"));
-    for (const statement of [
-      "DROP TABLE IF EXISTS list_tags",
-      "CREATE TABLE list_tags (id integer PRIMARY KEY, name text NOT NULL, parent_id integer)",
-      "INSERT INTO list_tags (id, name, parent_id) VALUES (1, 'Work', NULL), (2, 'Email', 1), (3, 'Meetings', 1), (4, 'Inbox', 2), (5, 'Errands', NULL)",
-    ]) {
-      await source.query(statement);
-    }
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
-
-  afterEach(() => {
-    fs.rmSync(directory, { force: true, recursive: true });
+  beforeEach(() => {
+    directory = createTemporaryDirectory("render-output");
   });
-
-  afterAll(async () => {
-    await source.close();
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
 
   it(
     "writes the Markdown diagram alone, creating missing folders, with nothing on stdout",
@@ -170,12 +117,8 @@ describe("render-tree-data output files", () => {
       expect(result.exitCode).toBe(0);
       expect(result.stdout).toBe("");
 
-      const model = readModel(file);
-
-      expect(
-        renderer.renderGraphMermaid(model, { direction: "LR" }).diagram,
-      ).toBe(DIAGRAM);
-      expect(model.warnings).toStrictEqual([]);
+      expect(drawModel(file, "LR")).toBe(DIAGRAM);
+      expect(readModel(file).warnings).toStrictEqual([]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
@@ -196,10 +139,7 @@ describe("render-tree-data output files", () => {
       expect(result.exitCode).toBe(0);
       expect(result.stdout).toBe("");
       expect(fs.readFileSync(markdown, "utf8")).toBe(markdownOf(DIAGRAM));
-      expect(
-        renderer.renderGraphMermaid(readModel(json), { direction: "LR" })
-          .diagram,
-      ).toBe(DIAGRAM);
+      expect(drawModel(json, "LR")).toBe(DIAGRAM);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
@@ -318,20 +258,7 @@ describe("render-tree-data output files", () => {
     async () => {
       const file = path.join(directory, "tree.md");
 
-      const result = await runCliCommandLine({
-        argv: [
-          "render-tree-data",
-          "--dry-run",
-          "--source-uri",
-          source.uri,
-          "--schema",
-          "fixture",
-          "--entities",
-          LIST_GLOB,
-          "--output-markdown",
-          file,
-        ],
-      });
+      const result = await runRender(["--dry-run", "--output-markdown", file]);
 
       expect(result.exitCode).toBe(0);
       expect(result.stdout).toBe("");

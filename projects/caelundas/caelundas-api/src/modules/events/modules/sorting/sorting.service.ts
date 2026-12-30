@@ -10,7 +10,7 @@ import { RESERVED_SORT_FIELDS } from "./sorting.constants";
 
 import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type { MetricCatalog } from "../../../metrics/modules/measures/measures.types";
-import type { SortDirection, SortLevel, SortPlaces } from "./sorting.types";
+import type { SortDirection, SortLevel } from "./sorting.types";
 import type { GraphQLData, SortLevelInput } from "@codebase/interface";
 
 /**
@@ -31,16 +31,6 @@ export class SortingService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** The place of each value of a sort's field, in rank order; none for a value. */
-  private listPlaces(
-    attribute: string,
-    index: AttributeIndex,
-  ): [string, number][] {
-    const values = index.children.get(index.idByKey.get(attribute) ?? "") ?? [];
-
-    return values.map((id, place) => [id, place]);
-  }
 
   /** Why an ungrouped read cannot sort by a field. */
   private refuse(field: string, catalog: MetricCatalog): BadRequestException {
@@ -90,37 +80,23 @@ export class SortingService {
 
   // 🌎 Public Methods
 
-  /**
-   * Each attribute a sort reads, its column of an event's least place under it,
-   * and the select items that make those columns from links `l`.
-   */
-  public compilePlaces(
+  /** Each attribute a sort reads, with the place of each of its values. */
+  public placesOf(
     levels: readonly SortLevel[],
     index: AttributeIndex,
-  ): SortPlaces {
-    const places = new Map<string, string>();
-    const selected: string[] = [];
+  ): ReadonlyMap<string, ReadonlyMap<string, number>> {
+    return new Map(
+      levels.flatMap((level) => {
+        if (level.kind !== "attribute") return [];
 
-    for (const level of levels) {
-      if (level.kind !== "attribute" || places.has(level.attribute)) {
-        continue;
-      }
+        // In rank order; a value has none.
+        const id = index.idByKey.get(level.attribute) ?? "";
+        const values = index.children.get(id) ?? [];
+        const places = new Map(values.map((value, place) => [value, place]));
 
-      const pairs = this.listPlaces(level.attribute, index);
-
-      if (pairs.length > 0) {
-        const column = `place${String(places.size)}`;
-        const whens = pairs.map(
-          ([id, place]) =>
-            `when l.attribute_id = cast('${id}' as uuid) then cast(${String(place)} as bigint)`,
-        );
-
-        places.set(level.attribute, column);
-        selected.push(`min(case ${whens.join(" ")} end) as ${column}`);
-      }
-    }
-
-    return { places, selected };
+        return places.size === 0 ? [] : [[level.attribute, places] as const];
+      }),
+    );
   }
 
   /**

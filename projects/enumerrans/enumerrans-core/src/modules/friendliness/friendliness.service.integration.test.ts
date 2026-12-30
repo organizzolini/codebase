@@ -44,7 +44,9 @@ describe(FriendlinessService, () => {
     ({ instance: classifyService } = await buildTestingModule(ClassifyService, {
       providers: [DivisorsService, SievesService],
     }));
-    ({ instance: service } = await buildTestingModule(FriendlinessService));
+    ({ instance: service } = await buildTestingModule(FriendlinessService, {
+      providers: [DivisorsService, SievesService],
+    }));
   });
 
   describe("friendliness over n = 1 to 10000", () => {

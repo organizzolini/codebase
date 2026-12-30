@@ -8,6 +8,7 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   configuration["configuration"]
+  inference["inference"]
   interface["interface"]
   lexico_api["lexico-api"]
   lexico_db["lexico-db"]
@@ -15,6 +16,7 @@ graph LR
   persistence["persistence"]
   testing["testing"]
   lexico_api --> configuration
+  lexico_api --> inference
   lexico_api --> interface
   lexico_api --> lexico_db
   lexico_api --> observability
@@ -30,34 +32,199 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
+  AnalyticalIngestModule
+  AttributesModule
+  AuthorQueriesModule
+  AuthorsModule
+  CorsModule
   DatabaseModule
+  DictionaryErrorsModule
+  DictionaryFilteringModule
+  DictionaryLemmasModule
+  DictionaryLevelsModule
+  DictionaryMapModule
+  DictionaryModule
+  DictionaryRankingModule
+  DictionaryRequestsModule
+  DictionarySelectionModule
+  DictionaryTextModule
+  DictionaryTiersModule
+  EmbeddingsModule
+  FormsModule
   GraphQLModule
   GraphQLSchemaBuilderModule
+  GraphqlServerModule
   HealthModule
+  InferenceFailuresModule
+  InferenceModule
+  InflectionsModule
+  LexemeDetailsModule
+  LexemeQueriesModule
   LexemesModule
+  LexemeWordFormsModule
   LexicoApiModule
+  LibraryModule
+  LibraryQueryModule
+  LineQueriesModule
+  LinesModule
+  LiteratureMappingModule
   LiteratureModule
+  LiteratureRelationsModule
+  LiteratureRelationsPagingModule
+  LiteratureSearchModule
   LoggerModule([LoggerModule])
   MacronsModule
+  MeaningModule
+  PaginationModule
+  PostgresqlConnectionModule
   PostgresqlModule
-  SearchModule
+  QueryRootsModule
+  QuerySqlFilterModule
+  QuerySqlLevelModule
+  QuerySqlPageModule
+  RateLimiterModule
+  SearchMatchingModule
+  TextQueriesModule
+  TextsModule
+  TextsNavigationModule
+  TokenQueriesModule
+  TokensModule
   TypeOrmModule
+  WordCandidatesModule
+  WordFormsModule
+  WordLexemesModule
+  WordLookupsModule
   WordsModule
+  AttributesModule --> DictionaryErrorsModule
+  AuthorQueriesModule --> PaginationModule
+  AuthorQueriesModule --> TypeOrmModule
+  AuthorsModule --> AuthorQueriesModule
+  AuthorsModule --> PaginationModule
+  AuthorsModule --> TypeOrmModule
   DatabaseModule --> PostgresqlModule
+  DictionaryFilteringModule --> AttributesModule
+  DictionaryFilteringModule --> DictionaryErrorsModule
+  DictionaryFilteringModule --> DictionaryMapModule
+  DictionaryFilteringModule --> DictionaryTextModule
+  DictionaryFilteringModule --> MeaningModule
+  DictionaryFilteringModule --> QuerySqlFilterModule
+  DictionaryLemmasModule --> DictionaryRankingModule
+  DictionaryLemmasModule --> DictionaryRequestsModule
+  DictionaryLemmasModule --> DictionarySelectionModule
+  DictionaryLemmasModule --> DictionaryTextModule
+  DictionaryLemmasModule --> SearchMatchingModule
+  DictionaryLevelsModule --> AnalyticalIngestModule
+  DictionaryLevelsModule --> AttributesModule
+  DictionaryLevelsModule --> DictionaryFilteringModule
+  DictionaryLevelsModule --> DictionaryRequestsModule
+  DictionaryLevelsModule --> QuerySqlLevelModule
+  DictionaryLevelsModule --> TypeOrmModule
+  DictionaryMapModule --> DictionaryErrorsModule
+  DictionaryModule --> AttributesModule
+  DictionaryModule --> DictionaryLemmasModule
+  DictionaryModule --> DictionaryLevelsModule
+  DictionaryRankingModule --> AnalyticalIngestModule
+  DictionaryRankingModule --> DictionaryFilteringModule
+  DictionaryRankingModule --> QuerySqlPageModule
+  DictionaryRankingModule --> TypeOrmModule
+  DictionaryRequestsModule --> AttributesModule
+  DictionaryRequestsModule --> DictionaryErrorsModule
+  DictionaryRequestsModule --> QueryRootsModule
+  DictionarySelectionModule --> AttributesModule
+  DictionarySelectionModule --> DictionaryErrorsModule
+  DictionarySelectionModule --> LexemesModule
+  DictionarySelectionModule --> TypeOrmModule
+  DictionaryTextModule --> DictionaryErrorsModule
+  DictionaryTextModule --> DictionaryTiersModule
+  DictionaryTextModule --> MacronsModule
+  DictionaryTextModule --> SearchMatchingModule
+  DictionaryTextModule --> TypeOrmModule
+  EmbeddingsModule --> RateLimiterModule
   GraphQLModule --> GraphQLSchemaBuilderModule
-  LexemesModule --> TypeOrmModule
+  InferenceModule --> EmbeddingsModule
+  InferenceModule --> InferenceFailuresModule
+  InferenceModule --> RateLimiterModule
+  LexemeDetailsModule --> GraphqlServerModule
+  LexemeQueriesModule --> TypeOrmModule
+  LexemesModule --> FormsModule
+  LexemesModule --> GraphqlServerModule
+  LexemesModule --> InflectionsModule
+  LexemesModule --> LexemeDetailsModule
+  LexemesModule --> LexemeQueriesModule
+  LexemeWordFormsModule --> GraphqlServerModule
+  LexemeWordFormsModule --> LexemesModule
+  LexemeWordFormsModule --> TypeOrmModule
+  LexicoApiModule --> CorsModule
   LexicoApiModule --> DatabaseModule
+  LexicoApiModule --> DictionaryModule
   LexicoApiModule --> GraphQLModule
   LexicoApiModule --> HealthModule
   LexicoApiModule --> LexemesModule
   LexicoApiModule --> LiteratureModule
-  LexicoApiModule --> SearchModule
   LexicoApiModule --> WordsModule
-  LiteratureModule --> TypeOrmModule
+  LibraryModule --> LibraryQueryModule
+  LibraryModule --> TypeOrmModule
+  LibraryQueryModule --> LiteratureMappingModule
+  LineQueriesModule --> PaginationModule
+  LineQueriesModule --> TypeOrmModule
+  LinesModule --> LineQueriesModule
+  LinesModule --> PaginationModule
+  LinesModule --> TypeOrmModule
+  LiteratureMappingModule --> GraphqlServerModule
+  LiteratureMappingModule --> WordsModule
+  LiteratureModule --> AuthorsModule
+  LiteratureModule --> GraphqlServerModule
+  LiteratureModule --> LibraryModule
+  LiteratureModule --> LinesModule
+  LiteratureModule --> LiteratureMappingModule
+  LiteratureModule --> LiteratureRelationsModule
+  LiteratureModule --> LiteratureSearchModule
+  LiteratureModule --> TextsModule
+  LiteratureModule --> TokensModule
+  LiteratureRelationsModule --> GraphqlServerModule
+  LiteratureRelationsModule --> LiteratureRelationsPagingModule
+  LiteratureRelationsModule --> PaginationModule
+  LiteratureRelationsModule --> TypeOrmModule
+  LiteratureRelationsPagingModule --> GraphqlServerModule
+  LiteratureRelationsPagingModule --> PaginationModule
+  LiteratureSearchModule --> AuthorsModule
+  LiteratureSearchModule --> LinesModule
+  LiteratureSearchModule --> PaginationModule
+  LiteratureSearchModule --> TextsModule
+  MeaningModule --> InferenceModule
+  MeaningModule --> MacronsModule
+  MeaningModule --> TypeOrmModule
+  PaginationModule --> GraphqlServerModule
+  PostgresqlModule --> PostgresqlConnectionModule
   PostgresqlModule --> TypeOrmModule
-  SearchModule --> MacronsModule
-  SearchModule --> TypeOrmModule
-  WordsModule --> TypeOrmModule
+  QuerySqlLevelModule --> QuerySqlFilterModule
+  QuerySqlPageModule --> QuerySqlFilterModule
+  TextQueriesModule --> PaginationModule
+  TextQueriesModule --> TypeOrmModule
+  TextsModule --> PaginationModule
+  TextsModule --> TextQueriesModule
+  TextsModule --> TextsNavigationModule
+  TextsModule --> TypeOrmModule
+  TextsNavigationModule --> GraphqlServerModule
+  TextsNavigationModule --> LiteratureMappingModule
+  TextsNavigationModule --> LiteratureRelationsModule
+  TokenQueriesModule --> PaginationModule
+  TokenQueriesModule --> TypeOrmModule
+  TokensModule --> TokenQueriesModule
+  TokensModule --> WordCandidatesModule
+  WordCandidatesModule --> TypeOrmModule
+  WordFormsModule --> GraphqlServerModule
+  WordFormsModule --> LexemesModule
+  WordFormsModule --> TypeOrmModule
+  WordLexemesModule --> GraphqlServerModule
+  WordLexemesModule --> LexemesModule
+  WordLexemesModule --> TypeOrmModule
+  WordLookupsModule --> TypeOrmModule
+  WordsModule --> GraphqlServerModule
+  WordsModule --> LexemeWordFormsModule
+  WordsModule --> WordFormsModule
+  WordsModule --> WordLexemesModule
+  WordsModule --> WordLookupsModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._
@@ -73,697 +240,1201 @@ graph LR
   file_configuration_codometer_config_ts["configuration/codometer.config.ts"]
   file_configuration_coinagerie_config_ts["configuration/coinagerie.config.ts"]
   file_configuration_eslint_config_ts["configuration/eslint.config.ts"]
+  file_configuration_rolldown_config_ts["configuration/rolldown.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_deletable_entities_ts["src/deletable.entities.ts"]
   file_src_lexico_api_graphql_end_to_end_test_ts["src/lexico-api-graphql.end-to-end.test.ts"]
   file_src_lexico_api_constants_ts["src/lexico-api.constants.ts"]
-  file_src_lexico_api_constants_unit_test_ts["src/lexico-api.constants.unit.test.ts"]
+  file_src_lexico_api_end_to_end_test_ts["src/lexico-api.end-to-end.test.ts"]
   file_src_lexico_api_module_ts["src/lexico-api.module.ts"]
-  file_src_lexico_api_module_unit_test_ts["src/lexico-api.module.unit.test.ts"]
   file_src_lexico_api_ts["src/lexico-api.ts"]
-  file_src_lexico_api_types_unit_test_ts["src/lexico-api.types.unit.test.ts"]
-  file_src_lexico_api_unit_test_ts["src/lexico-api.unit.test.ts"]
-  file_src_lexico_api_utilities_ts["src/lexico-api.utilities.ts"]
-  file_src_lexico_api_utilities_unit_test_ts["src/lexico-api.utilities.unit.test.ts"]
-  file_src_modules_health_health_constants_ts["src/modules/health/health.constants.ts"]
+  file_src_modules_dictionary_dictionary_module_ts["src/modules/dictionary/dictionary.module.ts"]
+  file_src_modules_dictionary_dictionary_service_ts["src/modules/dictionary/dictionary.service.ts"]
+  file_src_modules_dictionary_dictionary_service_unit_test_ts["src/modules/dictionary/dictionary.service.unit.test.ts"]
+  file_src_modules_dictionary_modules_attributes_attributes_constants_ts["src/modules/dictionary/modules/attributes/attributes.constants.ts"]
+  file_src_modules_dictionary_modules_attributes_attributes_entities_ts["src/modules/dictionary/modules/attributes/attributes.entities.ts"]
+  file_src_modules_dictionary_modules_attributes_attributes_module_ts["src/modules/dictionary/modules/attributes/attributes.module.ts"]
+  file_src_modules_dictionary_modules_attributes_attributes_resolver_ts["src/modules/dictionary/modules/attributes/attributes.resolver.ts"]
+  file_src_modules_dictionary_modules_attributes_attributes_resolver_unit_test_ts["src/modules/dictionary/modules/attributes/attributes.resolver.unit.test.ts"]
+  file_src_modules_dictionary_modules_attributes_attributes_service_ts["src/modules/dictionary/modules/attributes/attributes.service.ts"]
+  file_src_modules_dictionary_modules_attributes_attributes_service_unit_test_ts["src/modules/dictionary/modules/attributes/attributes.service.unit.test.ts"]
+  file_src_modules_dictionary_modules_attributes_attributes_types_ts["src/modules/dictionary/modules/attributes/attributes.types.ts"]
+  file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_module_ts["src/modules/dictionary/modules/dictionary-errors/dictionary-errors.module.ts"]
+  file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts["src/modules/dictionary/modules/dictionary-errors/dictionary-errors.service.ts"]
+  file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_unit_test_ts["src/modules/dictionary/modules/dictionary-errors/dictionary-errors.service.unit.test.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_module_ts["src/modules/dictionary/modules/dictionary-filtering/dictionary-filtering.module.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_integration_test_ts["src/modules/dictionary/modules/dictionary-filtering/dictionary-filtering.service.integration.test.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts["src/modules/dictionary/modules/dictionary-filtering/dictionary-filtering.service.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts["src/modules/dictionary/modules/dictionary-filtering/dictionary-filtering.service.unit.test.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_types_ts["src/modules/dictionary/modules/dictionary-filtering/dictionary-filtering.types.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_constants_ts["src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-map/dictionary-map.constants.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_module_ts["src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-map/dictionary-map.module.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts["src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-map/dictionary-map.service.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_unit_test_ts["src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-map/dictionary-map.service.unit.test.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_types_ts["src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-map/dictionary-map.types.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_constants_ts["src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/dictionary-text.constants.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_module_ts["src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/dictionary-text.module.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts["src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/dictionary-text.service.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_unit_test_ts["src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/dictionary-text.service.unit.test.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_types_ts["src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/dictionary-text.types.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_module_ts["src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/modules/dictionary-tiers/dictionary-tiers.module.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_ts["src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/modules/dictionary-tiers/dictionary-tiers.service.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_unit_test_ts["src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/modules/dictionary-tiers/dictionary-tiers.service.unit.test.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_constants_ts["src/modules/dictionary/modules/dictionary-filtering/modules/meaning/meaning.constants.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_module_ts["src/modules/dictionary/modules/dictionary-filtering/modules/meaning/meaning.module.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_integration_test_ts["src/modules/dictionary/modules/dictionary-filtering/modules/meaning/meaning.service.integration.test.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_ts["src/modules/dictionary/modules/dictionary-filtering/modules/meaning/meaning.service.ts"]
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_unit_test_ts["src/modules/dictionary/modules/dictionary-filtering/modules/meaning/meaning.service.unit.test.ts"]
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_entities_ts["src/modules/dictionary/modules/dictionary-lemmas/dictionary-lemmas.entities.ts"]
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_module_ts["src/modules/dictionary/modules/dictionary-lemmas/dictionary-lemmas.module.ts"]
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_resolver_ts["src/modules/dictionary/modules/dictionary-lemmas/dictionary-lemmas.resolver.ts"]
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_resolver_unit_test_ts["src/modules/dictionary/modules/dictionary-lemmas/dictionary-lemmas.resolver.unit.test.ts"]
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_integration_test_ts["src/modules/dictionary/modules/dictionary-lemmas/dictionary-lemmas.service.integration.test.ts"]
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts["src/modules/dictionary/modules/dictionary-lemmas/dictionary-lemmas.service.ts"]
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_unit_test_ts["src/modules/dictionary/modules/dictionary-lemmas/dictionary-lemmas.service.unit.test.ts"]
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_constants_ts["src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-ranking/dictionary-ranking.constants.ts"]
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_module_ts["src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-ranking/dictionary-ranking.module.ts"]
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts["src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-ranking/dictionary-ranking.service.ts"]
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_unit_test_ts["src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-ranking/dictionary-ranking.service.unit.test.ts"]
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_types_ts["src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-ranking/dictionary-ranking.types.ts"]
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_constants_ts["src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-selection/dictionary-selection.constants.ts"]
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_module_ts["src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-selection/dictionary-selection.module.ts"]
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts["src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-selection/dictionary-selection.service.ts"]
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_unit_test_ts["src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-selection/dictionary-selection.service.unit.test.ts"]
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_module_ts["src/modules/dictionary/modules/dictionary-levels/dictionary-levels.module.ts"]
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_resolver_ts["src/modules/dictionary/modules/dictionary-levels/dictionary-levels.resolver.ts"]
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_resolver_unit_test_ts["src/modules/dictionary/modules/dictionary-levels/dictionary-levels.resolver.unit.test.ts"]
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_integration_test_ts["src/modules/dictionary/modules/dictionary-levels/dictionary-levels.service.integration.test.ts"]
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_ts["src/modules/dictionary/modules/dictionary-levels/dictionary-levels.service.ts"]
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_unit_test_ts["src/modules/dictionary/modules/dictionary-levels/dictionary-levels.service.unit.test.ts"]
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_types_ts["src/modules/dictionary/modules/dictionary-levels/dictionary-levels.types.ts"]
+  file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_constants_ts["src/modules/dictionary/modules/dictionary-requests/dictionary-requests.constants.ts"]
+  file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_module_ts["src/modules/dictionary/modules/dictionary-requests/dictionary-requests.module.ts"]
+  file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts["src/modules/dictionary/modules/dictionary-requests/dictionary-requests.service.ts"]
+  file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_unit_test_ts["src/modules/dictionary/modules/dictionary-requests/dictionary-requests.service.unit.test.ts"]
+  file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_types_ts["src/modules/dictionary/modules/dictionary-requests/dictionary-requests.types.ts"]
+  file_src_modules_dictionary_modules_macrons_macrons_constants_ts["src/modules/dictionary/modules/macrons/macrons.constants.ts"]
+  file_src_modules_dictionary_modules_macrons_macrons_module_ts["src/modules/dictionary/modules/macrons/macrons.module.ts"]
+  file_src_modules_dictionary_modules_macrons_macrons_service_ts["src/modules/dictionary/modules/macrons/macrons.service.ts"]
+  file_src_modules_dictionary_modules_macrons_macrons_service_unit_test_ts["src/modules/dictionary/modules/macrons/macrons.service.unit.test.ts"]
+  file_src_modules_dictionary_modules_search_matching_search_matching_constants_ts["src/modules/dictionary/modules/search-matching/search-matching.constants.ts"]
+  file_src_modules_dictionary_modules_search_matching_search_matching_entities_ts["src/modules/dictionary/modules/search-matching/search-matching.entities.ts"]
+  file_src_modules_dictionary_modules_search_matching_search_matching_module_ts["src/modules/dictionary/modules/search-matching/search-matching.module.ts"]
+  file_src_modules_dictionary_modules_search_matching_search_matching_service_integration_test_ts["src/modules/dictionary/modules/search-matching/search-matching.service.integration.test.ts"]
+  file_src_modules_dictionary_modules_search_matching_search_matching_service_ts["src/modules/dictionary/modules/search-matching/search-matching.service.ts"]
+  file_src_modules_dictionary_modules_search_matching_search_matching_service_unit_test_ts["src/modules/dictionary/modules/search-matching/search-matching.service.unit.test.ts"]
+  file_src_modules_dictionary_modules_search_matching_search_matching_types_ts["src/modules/dictionary/modules/search-matching/search-matching.types.ts"]
   file_src_modules_health_health_module_ts["src/modules/health/health.module.ts"]
-  file_src_modules_health_health_module_unit_test_ts["src/modules/health/health.module.unit.test.ts"]
   file_src_modules_health_health_resolver_ts["src/modules/health/health.resolver.ts"]
   file_src_modules_health_health_resolver_unit_test_ts["src/modules/health/health.resolver.unit.test.ts"]
   file_src_modules_health_health_service_ts["src/modules/health/health.service.ts"]
   file_src_modules_health_health_service_unit_test_ts["src/modules/health/health.service.unit.test.ts"]
-  file_src_modules_health_health_types_ts["src/modules/health/health.types.ts"]
   file_src_modules_lexemes_lexemes_constants_ts["src/modules/lexemes/lexemes.constants.ts"]
   file_src_modules_lexemes_lexemes_module_ts["src/modules/lexemes/lexemes.module.ts"]
-  file_src_modules_lexemes_lexemes_module_unit_test_ts["src/modules/lexemes/lexemes.module.unit.test.ts"]
   file_src_modules_lexemes_lexemes_resolver_ts["src/modules/lexemes/lexemes.resolver.ts"]
   file_src_modules_lexemes_lexemes_resolver_unit_test_ts["src/modules/lexemes/lexemes.resolver.unit.test.ts"]
-  file_src_modules_lexemes_lexemes_service_integration_test_ts["src/modules/lexemes/lexemes.service.integration.test.ts"]
   file_src_modules_lexemes_lexemes_service_ts["src/modules/lexemes/lexemes.service.ts"]
   file_src_modules_lexemes_lexemes_service_unit_test_ts["src/modules/lexemes/lexemes.service.unit.test.ts"]
-  file_src_modules_lexemes_lexemes_types_ts["src/modules/lexemes/lexemes.types.ts"]
-  file_src_modules_lexemes_lexemes_utilities_ts["src/modules/lexemes/lexemes.utilities.ts"]
-  file_src_modules_lexemes_lexemes_utilities_unit_test_ts["src/modules/lexemes/lexemes.utilities.unit.test.ts"]
-  file_src_modules_lexemes_modules_forms_adjectival_form_entities_ts["src/modules/lexemes/modules/forms/adjectival-form.entities.ts"]
-  file_src_modules_lexemes_modules_forms_adverb_form_entities_ts["src/modules/lexemes/modules/forms/adverb-form.entities.ts"]
-  file_src_modules_lexemes_modules_forms_finite_verb_form_entities_ts["src/modules/lexemes/modules/forms/finite-verb-form.entities.ts"]
   file_src_modules_lexemes_modules_forms_form_entities_ts["src/modules/lexemes/modules/forms/form.entities.ts"]
+  file_src_modules_lexemes_modules_forms_forms_module_ts["src/modules/lexemes/modules/forms/forms.module.ts"]
+  file_src_modules_lexemes_modules_forms_forms_service_ts["src/modules/lexemes/modules/forms/forms.service.ts"]
+  file_src_modules_lexemes_modules_forms_forms_service_unit_test_ts["src/modules/lexemes/modules/forms/forms.service.unit.test.ts"]
   file_src_modules_lexemes_modules_forms_forms_types_ts["src/modules/lexemes/modules/forms/forms.types.ts"]
-  file_src_modules_lexemes_modules_forms_forms_utilities_ts["src/modules/lexemes/modules/forms/forms.utilities.ts"]
-  file_src_modules_lexemes_modules_forms_forms_utilities_unit_test_ts["src/modules/lexemes/modules/forms/forms.utilities.unit.test.ts"]
-  file_src_modules_lexemes_modules_forms_gerund_form_entities_ts["src/modules/lexemes/modules/forms/gerund-form.entities.ts"]
-  file_src_modules_lexemes_modules_forms_infinitive_form_entities_ts["src/modules/lexemes/modules/forms/infinitive-form.entities.ts"]
-  file_src_modules_lexemes_modules_forms_nominal_form_entities_ts["src/modules/lexemes/modules/forms/nominal-form.entities.ts"]
-  file_src_modules_lexemes_modules_forms_participle_form_entities_ts["src/modules/lexemes/modules/forms/participle-form.entities.ts"]
-  file_src_modules_lexemes_modules_forms_supine_form_entities_ts["src/modules/lexemes/modules/forms/supine-form.entities.ts"]
-  file_src_modules_lexemes_modules_inflections_adjective_inflection_entities_ts["src/modules/lexemes/modules/inflections/adjective-inflection.entities.ts"]
-  file_src_modules_lexemes_modules_inflections_adverb_inflection_entities_ts["src/modules/lexemes/modules/inflections/adverb-inflection.entities.ts"]
   file_src_modules_lexemes_modules_inflections_inflection_entities_ts["src/modules/lexemes/modules/inflections/inflection.entities.ts"]
+  file_src_modules_lexemes_modules_inflections_inflections_module_ts["src/modules/lexemes/modules/inflections/inflections.module.ts"]
+  file_src_modules_lexemes_modules_inflections_inflections_service_ts["src/modules/lexemes/modules/inflections/inflections.service.ts"]
+  file_src_modules_lexemes_modules_inflections_inflections_service_unit_test_ts["src/modules/lexemes/modules/inflections/inflections.service.unit.test.ts"]
   file_src_modules_lexemes_modules_inflections_inflections_types_ts["src/modules/lexemes/modules/inflections/inflections.types.ts"]
-  file_src_modules_lexemes_modules_inflections_inflections_utilities_ts["src/modules/lexemes/modules/inflections/inflections.utilities.ts"]
-  file_src_modules_lexemes_modules_inflections_inflections_utilities_unit_test_ts["src/modules/lexemes/modules/inflections/inflections.utilities.unit.test.ts"]
-  file_src_modules_lexemes_modules_inflections_noun_inflection_entities_ts["src/modules/lexemes/modules/inflections/noun-inflection.entities.ts"]
-  file_src_modules_lexemes_modules_inflections_preposition_inflection_entities_ts["src/modules/lexemes/modules/inflections/preposition-inflection.entities.ts"]
-  file_src_modules_lexemes_modules_inflections_uninflected_inflection_entities_ts["src/modules/lexemes/modules/inflections/uninflected-inflection.entities.ts"]
-  file_src_modules_lexemes_modules_inflections_verb_inflection_entities_ts["src/modules/lexemes/modules/inflections/verb-inflection.entities.ts"]
-  file_src_modules_lexemes_modules_lexeme_details_principal_part_entities_ts["src/modules/lexemes/modules/lexeme-details/principal-part.entities.ts"]
-  file_src_modules_lexemes_modules_lexeme_details_pronunciation_entities_ts["src/modules/lexemes/modules/lexeme-details/pronunciation.entities.ts"]
-  file_src_modules_lexemes_modules_lexeme_details_translation_entities_ts["src/modules/lexemes/modules/lexeme-details/translation.entities.ts"]
-  file_src_modules_lexemes_modules_lexeme_queries_lexeme_arguments_entities_ts["src/modules/lexemes/modules/lexeme-queries/lexeme-arguments.entities.ts"]
-  file_src_modules_lexemes_modules_lexeme_queries_lexeme_connection_entities_ts["src/modules/lexemes/modules/lexeme-queries/lexeme-connection.entities.ts"]
-  file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts["src/modules/lexemes/modules/lexeme-queries/lexeme.entities.ts"]
-  file_src_modules_lexemes_modules_lexeme_queries_lexemes_arguments_entities_ts["src/modules/lexemes/modules/lexeme-queries/lexemes-arguments.entities.ts"]
-  file_src_modules_literature_literature_constants_ts["src/modules/literature/literature.constants.ts"]
+  file_src_modules_lexemes_modules_lexeme_details_lexeme_details_entities_ts["src/modules/lexemes/modules/lexeme-details/lexeme-details.entities.ts"]
+  file_src_modules_lexemes_modules_lexeme_details_lexeme_details_module_ts["src/modules/lexemes/modules/lexeme-details/lexeme-details.module.ts"]
+  file_src_modules_lexemes_modules_lexeme_details_lexeme_details_service_ts["src/modules/lexemes/modules/lexeme-details/lexeme-details.service.ts"]
+  file_src_modules_lexemes_modules_lexeme_details_lexeme_details_service_unit_test_ts["src/modules/lexemes/modules/lexeme-details/lexeme-details.service.unit.test.ts"]
+  file_src_modules_lexemes_modules_lexeme_details_lexeme_details_types_ts["src/modules/lexemes/modules/lexeme-details/lexeme-details.types.ts"]
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_entities_ts["src/modules/lexemes/modules/lexeme-queries/lexeme-queries.entities.ts"]
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_module_ts["src/modules/lexemes/modules/lexeme-queries/lexeme-queries.module.ts"]
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_service_integration_test_ts["src/modules/lexemes/modules/lexeme-queries/lexeme-queries.service.integration.test.ts"]
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_service_ts["src/modules/lexemes/modules/lexeme-queries/lexeme-queries.service.ts"]
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_service_unit_test_ts["src/modules/lexemes/modules/lexeme-queries/lexeme-queries.service.unit.test.ts"]
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_types_ts["src/modules/lexemes/modules/lexeme-queries/lexeme-queries.types.ts"]
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_types_unit_test_ts["src/modules/lexemes/modules/lexeme-queries/lexeme-queries.types.unit.test.ts"]
   file_src_modules_literature_literature_module_ts["src/modules/literature/literature.module.ts"]
   file_src_modules_literature_literature_resolver_ts["src/modules/literature/literature.resolver.ts"]
   file_src_modules_literature_literature_resolver_unit_test_ts["src/modules/literature/literature.resolver.unit.test.ts"]
+  file_src_modules_literature_literature_service_integration_test_ts["src/modules/literature/literature.service.integration.test.ts"]
   file_src_modules_literature_literature_service_ts["src/modules/literature/literature.service.ts"]
   file_src_modules_literature_literature_service_unit_test_ts["src/modules/literature/literature.service.unit.test.ts"]
   file_src_modules_literature_literature_types_ts["src/modules/literature/literature.types.ts"]
-  file_src_modules_literature_literature_utilities_integration_test_ts["src/modules/literature/literature.utilities.integration.test.ts"]
-  file_src_modules_literature_literature_utilities_ts["src/modules/literature/literature.utilities.ts"]
-  file_src_modules_literature_literature_utilities_unit_test_ts["src/modules/literature/literature.utilities.unit.test.ts"]
-  file_src_modules_literature_modules_authors_author_argument_entities_ts["src/modules/literature/modules/authors/author-argument.entities.ts"]
-  file_src_modules_literature_modules_authors_author_lookup_input_entities_ts["src/modules/literature/modules/authors/author-lookup-input.entities.ts"]
-  file_src_modules_literature_modules_authors_author_entities_ts["src/modules/literature/modules/authors/author.entities.ts"]
+  file_src_modules_literature_modules_authors_authors_module_ts["src/modules/literature/modules/authors/authors.module.ts"]
   file_src_modules_literature_modules_authors_authors_resolver_end_to_end_test_ts["src/modules/literature/modules/authors/authors.resolver.end-to-end.test.ts"]
   file_src_modules_literature_modules_authors_authors_resolver_integration_test_ts["src/modules/literature/modules/authors/authors.resolver.integration.test.ts"]
   file_src_modules_literature_modules_authors_authors_resolver_ts["src/modules/literature/modules/authors/authors.resolver.ts"]
   file_src_modules_literature_modules_authors_authors_resolver_unit_test_ts["src/modules/literature/modules/authors/authors.resolver.unit.test.ts"]
-  file_src_modules_literature_modules_connections_literature_arguments_entities_unit_test_ts["src/modules/literature/modules/connections/literature-arguments.entities.unit.test.ts"]
-  file_src_modules_literature_modules_connections_literature_connection_entities_ts["src/modules/literature/modules/connections/literature-connection.entities.ts"]
-  file_src_modules_literature_modules_lines_line_arguments_entities_ts["src/modules/literature/modules/lines/line-arguments.entities.ts"]
-  file_src_modules_literature_modules_lines_line_entities_ts["src/modules/literature/modules/lines/line.entities.ts"]
-  file_src_modules_literature_modules_lines_lines_range_input_entities_ts["src/modules/literature/modules/lines/lines-range-input.entities.ts"]
+  file_src_modules_literature_modules_authors_authors_service_ts["src/modules/literature/modules/authors/authors.service.ts"]
+  file_src_modules_literature_modules_authors_authors_service_unit_test_ts["src/modules/literature/modules/authors/authors.service.unit.test.ts"]
+  file_src_modules_literature_modules_authors_modules_author_queries_author_argument_entities_unit_test_ts["src/modules/literature/modules/authors/modules/author-queries/author-argument.entities.unit.test.ts"]
+  file_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts["src/modules/literature/modules/authors/modules/author-queries/author-queries.entities.ts"]
+  file_src_modules_literature_modules_authors_modules_author_queries_author_queries_module_ts["src/modules/literature/modules/authors/modules/author-queries/author-queries.module.ts"]
+  file_src_modules_literature_modules_authors_modules_author_queries_author_queries_service_ts["src/modules/literature/modules/authors/modules/author-queries/author-queries.service.ts"]
+  file_src_modules_literature_modules_authors_modules_author_queries_author_queries_service_unit_test_ts["src/modules/literature/modules/authors/modules/author-queries/author-queries.service.unit.test.ts"]
+  file_src_modules_literature_modules_authors_modules_author_queries_author_entities_unit_test_ts["src/modules/literature/modules/authors/modules/author-queries/author.entities.unit.test.ts"]
+  file_src_modules_literature_modules_library_library_hierarchy_resolver_end_to_end_test_ts["src/modules/literature/modules/library/library-hierarchy.resolver.end-to-end.test.ts"]
+  file_src_modules_literature_modules_library_library_module_ts["src/modules/literature/modules/library/library.module.ts"]
+  file_src_modules_literature_modules_library_library_resolver_end_to_end_test_ts["src/modules/literature/modules/library/library.resolver.end-to-end.test.ts"]
+  file_src_modules_literature_modules_library_library_resolver_ts["src/modules/literature/modules/library/library.resolver.ts"]
+  file_src_modules_literature_modules_library_library_resolver_unit_test_ts["src/modules/literature/modules/library/library.resolver.unit.test.ts"]
+  file_src_modules_literature_modules_library_library_service_ts["src/modules/literature/modules/library/library.service.ts"]
+  file_src_modules_literature_modules_library_library_service_unit_test_ts["src/modules/literature/modules/library/library.service.unit.test.ts"]
+  file_src_modules_literature_modules_library_modules_cards_cards_entities_ts["src/modules/literature/modules/library/modules/cards/cards.entities.ts"]
+  file_src_modules_literature_modules_library_modules_filtering_filtering_entities_ts["src/modules/literature/modules/library/modules/filtering/filtering.entities.ts"]
+  file_src_modules_literature_modules_library_modules_library_query_library_query_constants_ts["src/modules/literature/modules/library/modules/library-query/library-query.constants.ts"]
+  file_src_modules_literature_modules_library_modules_library_query_library_query_module_ts["src/modules/literature/modules/library/modules/library-query/library-query.module.ts"]
+  file_src_modules_literature_modules_library_modules_library_query_library_query_service_ts["src/modules/literature/modules/library/modules/library-query/library-query.service.ts"]
+  file_src_modules_literature_modules_library_modules_library_query_library_query_service_unit_test_ts["src/modules/literature/modules/library/modules/library-query/library-query.service.unit.test.ts"]
+  file_src_modules_literature_modules_library_modules_library_query_library_query_types_ts["src/modules/literature/modules/library/modules/library-query/library-query.types.ts"]
+  file_src_modules_literature_modules_library_modules_library_query_library_functions_ts["src/modules/literature/modules/library/modules/library-query/library.functions.ts"]
+  file_src_modules_literature_modules_library_modules_library_query_library_functions_unit_test_ts["src/modules/literature/modules/library/modules/library-query/library.functions.unit.test.ts"]
+  file_src_modules_literature_modules_library_modules_sort_library_sort_resolver_end_to_end_test_ts["src/modules/literature/modules/library/modules/sort/library-sort.resolver.end-to-end.test.ts"]
+  file_src_modules_literature_modules_library_modules_sort_sort_entities_ts["src/modules/literature/modules/library/modules/sort/sort.entities.ts"]
+  file_src_modules_literature_modules_lines_lines_module_ts["src/modules/literature/modules/lines/lines.module.ts"]
   file_src_modules_literature_modules_lines_lines_resolver_end_to_end_test_ts["src/modules/literature/modules/lines/lines.resolver.end-to-end.test.ts"]
   file_src_modules_literature_modules_lines_lines_resolver_integration_test_ts["src/modules/literature/modules/lines/lines.resolver.integration.test.ts"]
   file_src_modules_literature_modules_lines_lines_resolver_ts["src/modules/literature/modules/lines/lines.resolver.ts"]
   file_src_modules_literature_modules_lines_lines_resolver_unit_test_ts["src/modules/literature/modules/lines/lines.resolver.unit.test.ts"]
-  file_src_modules_literature_modules_relations_literature_relations_loader_ts["src/modules/literature/modules/relations/literature-relations.loader.ts"]
-  file_src_modules_literature_modules_relations_literature_relations_loader_unit_test_ts["src/modules/literature/modules/relations/literature-relations.loader.unit.test.ts"]
-  file_src_modules_literature_modules_relations_literature_relations_service_integration_test_ts["src/modules/literature/modules/relations/literature-relations.service.integration.test.ts"]
-  file_src_modules_literature_modules_relations_literature_relations_service_ts["src/modules/literature/modules/relations/literature-relations.service.ts"]
-  file_src_modules_literature_modules_relations_literature_relations_service_unit_test_ts["src/modules/literature/modules/relations/literature-relations.service.unit.test.ts"]
-  file_src_modules_literature_modules_relations_literature_relations_utilities_ts["src/modules/literature/modules/relations/literature-relations.utilities.ts"]
-  file_src_modules_literature_modules_relations_literature_relations_utilities_unit_test_ts["src/modules/literature/modules/relations/literature-relations.utilities.unit.test.ts"]
-  file_src_modules_literature_modules_search_literature_search_result_entities_ts["src/modules/literature/modules/search/literature-search-result.entities.ts"]
-  file_src_modules_literature_modules_search_literature_search_resolver_end_to_end_test_ts["src/modules/literature/modules/search/literature-search.resolver.end-to-end.test.ts"]
-  file_src_modules_literature_modules_search_literature_search_service_integration_test_ts["src/modules/literature/modules/search/literature-search.service.integration.test.ts"]
-  file_src_modules_literature_modules_search_search_authors_arguments_entities_ts["src/modules/literature/modules/search/search-authors-arguments.entities.ts"]
-  file_src_modules_literature_modules_search_search_lines_arguments_entities_ts["src/modules/literature/modules/search/search-lines-arguments.entities.ts"]
-  file_src_modules_literature_modules_search_search_literature_arguments_entities_ts["src/modules/literature/modules/search/search-literature-arguments.entities.ts"]
-  file_src_modules_literature_modules_search_search_texts_arguments_entities_ts["src/modules/literature/modules/search/search-texts-arguments.entities.ts"]
-  file_src_modules_literature_modules_texts_text_argument_entities_ts["src/modules/literature/modules/texts/text-argument.entities.ts"]
-  file_src_modules_literature_modules_texts_text_lookup_input_entities_ts["src/modules/literature/modules/texts/text-lookup-input.entities.ts"]
-  file_src_modules_literature_modules_texts_text_entities_ts["src/modules/literature/modules/texts/text.entities.ts"]
-  file_src_modules_literature_modules_texts_texts_arguments_entities_ts["src/modules/literature/modules/texts/texts-arguments.entities.ts"]
+  file_src_modules_literature_modules_lines_lines_service_ts["src/modules/literature/modules/lines/lines.service.ts"]
+  file_src_modules_literature_modules_lines_lines_service_unit_test_ts["src/modules/literature/modules/lines/lines.service.unit.test.ts"]
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_ts["src/modules/literature/modules/lines/modules/line-queries/line-queries.entities.ts"]
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_unit_test_ts["src/modules/literature/modules/lines/modules/line-queries/line-queries.entities.unit.test.ts"]
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_module_ts["src/modules/literature/modules/lines/modules/line-queries/line-queries.module.ts"]
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_service_ts["src/modules/literature/modules/lines/modules/line-queries/line-queries.service.ts"]
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_service_unit_test_ts["src/modules/literature/modules/lines/modules/line-queries/line-queries.service.unit.test.ts"]
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_module_ts["src/modules/literature/modules/literature-mapping/literature-mapping.module.ts"]
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts["src/modules/literature/modules/literature-mapping/literature-mapping.service.ts"]
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_service_unit_test_ts["src/modules/literature/modules/literature-mapping/literature-mapping.service.unit.test.ts"]
+  file_src_modules_literature_modules_literature_relations_literature_relations_loader_ts["src/modules/literature/modules/literature-relations/literature-relations.loader.ts"]
+  file_src_modules_literature_modules_literature_relations_literature_relations_loader_unit_test_ts["src/modules/literature/modules/literature-relations/literature-relations.loader.unit.test.ts"]
+  file_src_modules_literature_modules_literature_relations_literature_relations_module_ts["src/modules/literature/modules/literature-relations/literature-relations.module.ts"]
+  file_src_modules_literature_modules_literature_relations_literature_relations_service_integration_test_ts["src/modules/literature/modules/literature-relations/literature-relations.service.integration.test.ts"]
+  file_src_modules_literature_modules_literature_relations_literature_relations_service_ts["src/modules/literature/modules/literature-relations/literature-relations.service.ts"]
+  file_src_modules_literature_modules_literature_relations_literature_relations_service_unit_test_ts["src/modules/literature/modules/literature-relations/literature-relations.service.unit.test.ts"]
+  file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_constants_ts["src/modules/literature/modules/literature-relations/modules/literature-relations-paging/literature-relations-paging.constants.ts"]
+  file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_module_ts["src/modules/literature/modules/literature-relations/modules/literature-relations-paging/literature-relations-paging.module.ts"]
+  file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_ts["src/modules/literature/modules/literature-relations/modules/literature-relations-paging/literature-relations-paging.service.ts"]
+  file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_unit_test_ts["src/modules/literature/modules/literature-relations/modules/literature-relations-paging/literature-relations-paging.service.unit.test.ts"]
+  file_src_modules_literature_modules_literature_search_literature_search_entities_ts["src/modules/literature/modules/literature-search/literature-search.entities.ts"]
+  file_src_modules_literature_modules_literature_search_literature_search_entities_unit_test_ts["src/modules/literature/modules/literature-search/literature-search.entities.unit.test.ts"]
+  file_src_modules_literature_modules_literature_search_literature_search_module_ts["src/modules/literature/modules/literature-search/literature-search.module.ts"]
+  file_src_modules_literature_modules_literature_search_literature_search_resolver_end_to_end_test_ts["src/modules/literature/modules/literature-search/literature-search.resolver.end-to-end.test.ts"]
+  file_src_modules_literature_modules_literature_search_literature_search_service_integration_test_ts["src/modules/literature/modules/literature-search/literature-search.service.integration.test.ts"]
+  file_src_modules_literature_modules_literature_search_literature_search_service_ts["src/modules/literature/modules/literature-search/literature-search.service.ts"]
+  file_src_modules_literature_modules_literature_search_literature_search_service_unit_test_ts["src/modules/literature/modules/literature-search/literature-search.service.unit.test.ts"]
+  file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts["src/modules/literature/modules/texts/modules/text-queries/text-queries.entities.ts"]
+  file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_unit_test_ts["src/modules/literature/modules/texts/modules/text-queries/text-queries.entities.unit.test.ts"]
+  file_src_modules_literature_modules_texts_modules_text_queries_text_queries_module_ts["src/modules/literature/modules/texts/modules/text-queries/text-queries.module.ts"]
+  file_src_modules_literature_modules_texts_modules_text_queries_text_queries_service_ts["src/modules/literature/modules/texts/modules/text-queries/text-queries.service.ts"]
+  file_src_modules_literature_modules_texts_modules_text_queries_text_queries_service_unit_test_ts["src/modules/literature/modules/texts/modules/text-queries/text-queries.service.unit.test.ts"]
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_module_ts["src/modules/literature/modules/texts/modules/texts-navigation/texts-navigation.module.ts"]
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_resolver_end_to_end_test_ts["src/modules/literature/modules/texts/modules/texts-navigation/texts-navigation.resolver.end-to-end.test.ts"]
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_resolver_ts["src/modules/literature/modules/texts/modules/texts-navigation/texts-navigation.resolver.ts"]
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_resolver_unit_test_ts["src/modules/literature/modules/texts/modules/texts-navigation/texts-navigation.resolver.unit.test.ts"]
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_service_ts["src/modules/literature/modules/texts/modules/texts-navigation/texts-navigation.service.ts"]
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_service_unit_test_ts["src/modules/literature/modules/texts/modules/texts-navigation/texts-navigation.service.unit.test.ts"]
+  file_src_modules_literature_modules_texts_texts_module_ts["src/modules/literature/modules/texts/texts.module.ts"]
   file_src_modules_literature_modules_texts_texts_resolver_end_to_end_test_ts["src/modules/literature/modules/texts/texts.resolver.end-to-end.test.ts"]
   file_src_modules_literature_modules_texts_texts_resolver_integration_test_ts["src/modules/literature/modules/texts/texts.resolver.integration.test.ts"]
   file_src_modules_literature_modules_texts_texts_resolver_ts["src/modules/literature/modules/texts/texts.resolver.ts"]
   file_src_modules_literature_modules_texts_texts_resolver_unit_test_ts["src/modules/literature/modules/texts/texts.resolver.unit.test.ts"]
-  file_src_modules_literature_modules_tokens_token_entities_ts["src/modules/literature/modules/tokens/token.entities.ts"]
-  file_src_modules_literature_modules_tokens_tokens_arguments_entities_ts["src/modules/literature/modules/tokens/tokens-arguments.entities.ts"]
+  file_src_modules_literature_modules_texts_texts_service_ts["src/modules/literature/modules/texts/texts.service.ts"]
+  file_src_modules_literature_modules_texts_texts_service_unit_test_ts["src/modules/literature/modules/texts/texts.service.unit.test.ts"]
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_entities_ts["src/modules/literature/modules/tokens/modules/token-queries/token-queries.entities.ts"]
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_entities_unit_test_ts["src/modules/literature/modules/tokens/modules/token-queries/token-queries.entities.unit.test.ts"]
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_module_ts["src/modules/literature/modules/tokens/modules/token-queries/token-queries.module.ts"]
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_service_ts["src/modules/literature/modules/tokens/modules/token-queries/token-queries.service.ts"]
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_service_unit_test_ts["src/modules/literature/modules/tokens/modules/token-queries/token-queries.service.unit.test.ts"]
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_entities_ts["src/modules/literature/modules/tokens/modules/word-candidates/word-candidates.entities.ts"]
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_module_ts["src/modules/literature/modules/tokens/modules/word-candidates/word-candidates.module.ts"]
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_resolver_end_to_end_test_ts["src/modules/literature/modules/tokens/modules/word-candidates/word-candidates.resolver.end-to-end.test.ts"]
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_resolver_ts["src/modules/literature/modules/tokens/modules/word-candidates/word-candidates.resolver.ts"]
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_resolver_unit_test_ts["src/modules/literature/modules/tokens/modules/word-candidates/word-candidates.resolver.unit.test.ts"]
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_service_ts["src/modules/literature/modules/tokens/modules/word-candidates/word-candidates.service.ts"]
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_service_unit_test_ts["src/modules/literature/modules/tokens/modules/word-candidates/word-candidates.service.unit.test.ts"]
+  file_src_modules_literature_modules_tokens_tokens_module_ts["src/modules/literature/modules/tokens/tokens.module.ts"]
   file_src_modules_literature_modules_tokens_tokens_resolver_integration_test_ts["src/modules/literature/modules/tokens/tokens.resolver.integration.test.ts"]
   file_src_modules_literature_modules_tokens_tokens_resolver_ts["src/modules/literature/modules/tokens/tokens.resolver.ts"]
   file_src_modules_literature_modules_tokens_tokens_resolver_unit_test_ts["src/modules/literature/modules/tokens/tokens.resolver.unit.test.ts"]
-  file_src_modules_macrons_macrons_constants_ts["src/modules/macrons/macrons.constants.ts"]
-  file_src_modules_macrons_macrons_module_ts["src/modules/macrons/macrons.module.ts"]
-  file_src_modules_macrons_macrons_service_ts["src/modules/macrons/macrons.service.ts"]
-  file_src_modules_macrons_macrons_service_unit_test_ts["src/modules/macrons/macrons.service.unit.test.ts"]
-  file_src_modules_macrons_macrons_types_ts["src/modules/macrons/macrons.types.ts"]
-  file_src_modules_search_modules_search_arguments_pagination_arguments_entities_ts["src/modules/search/modules/search-arguments/pagination-arguments.entities.ts"]
-  file_src_modules_search_modules_search_arguments_pagination_arguments_entities_unit_test_ts["src/modules/search/modules/search-arguments/pagination-arguments.entities.unit.test.ts"]
-  file_src_modules_search_modules_search_arguments_search_english_arguments_entities_ts["src/modules/search/modules/search-arguments/search-english-arguments.entities.ts"]
-  file_src_modules_search_modules_search_arguments_search_latin_arguments_entities_ts["src/modules/search/modules/search-arguments/search-latin-arguments.entities.ts"]
-  file_src_modules_search_modules_search_results_search_entities_ts["src/modules/search/modules/search-results/search.entities.ts"]
-  file_src_modules_search_modules_search_results_search_entities_unit_test_ts["src/modules/search/modules/search-results/search.entities.unit.test.ts"]
-  file_src_modules_search_search_constants_ts["src/modules/search/search.constants.ts"]
-  file_src_modules_search_search_module_ts["src/modules/search/search.module.ts"]
-  file_src_modules_search_search_module_unit_test_ts["src/modules/search/search.module.unit.test.ts"]
-  file_src_modules_search_search_resolver_ts["src/modules/search/search.resolver.ts"]
-  file_src_modules_search_search_resolver_unit_test_ts["src/modules/search/search.resolver.unit.test.ts"]
-  file_src_modules_search_search_service_integration_test_ts["src/modules/search/search.service.integration.test.ts"]
-  file_src_modules_search_search_service_ts["src/modules/search/search.service.ts"]
-  file_src_modules_search_search_service_unit_test_ts["src/modules/search/search.service.unit.test.ts"]
-  file_src_modules_search_search_types_ts["src/modules/search/search.types.ts"]
-  file_src_modules_search_search_utilities_ts["src/modules/search/search.utilities.ts"]
-  file_src_modules_search_search_utilities_unit_test_ts["src/modules/search/search.utilities.unit.test.ts"]
-  file_src_modules_words_modules_word_forms_lexeme_word_form_entities_ts["src/modules/words/modules/word-forms/lexeme-word-form.entities.ts"]
-  file_src_modules_words_modules_word_forms_lexeme_word_form_loader_ts["src/modules/words/modules/word-forms/lexeme-word-form.loader.ts"]
-  file_src_modules_words_modules_word_forms_lexeme_word_form_loader_unit_test_ts["src/modules/words/modules/word-forms/lexeme-word-form.loader.unit.test.ts"]
-  file_src_modules_words_modules_word_forms_lexeme_word_form_resolver_ts["src/modules/words/modules/word-forms/lexeme-word-form.resolver.ts"]
-  file_src_modules_words_modules_word_forms_lexeme_word_form_resolver_unit_test_ts["src/modules/words/modules/word-forms/lexeme-word-form.resolver.unit.test.ts"]
+  file_src_modules_literature_modules_tokens_tokens_service_ts["src/modules/literature/modules/tokens/tokens.service.ts"]
+  file_src_modules_literature_modules_tokens_tokens_service_unit_test_ts["src/modules/literature/modules/tokens/tokens.service.unit.test.ts"]
+  file_src_modules_pagination_pagination_arguments_entities_ts["src/modules/pagination/pagination-arguments.entities.ts"]
+  file_src_modules_pagination_pagination_arguments_entities_unit_test_ts["src/modules/pagination/pagination-arguments.entities.unit.test.ts"]
+  file_src_modules_pagination_pagination_constants_ts["src/modules/pagination/pagination.constants.ts"]
+  file_src_modules_pagination_pagination_module_ts["src/modules/pagination/pagination.module.ts"]
+  file_src_modules_pagination_pagination_service_ts["src/modules/pagination/pagination.service.ts"]
+  file_src_modules_pagination_pagination_service_unit_test_ts["src/modules/pagination/pagination.service.unit.test.ts"]
+  file_src_modules_pagination_pagination_types_ts["src/modules/pagination/pagination.types.ts"]
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_loader_ts["src/modules/words/modules/lexeme-word-forms/lexeme-word-form.loader.ts"]
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_loader_unit_test_ts["src/modules/words/modules/lexeme-word-forms/lexeme-word-form.loader.unit.test.ts"]
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_resolver_ts["src/modules/words/modules/lexeme-word-forms/lexeme-word-form.resolver.ts"]
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_resolver_unit_test_ts["src/modules/words/modules/lexeme-word-forms/lexeme-word-form.resolver.unit.test.ts"]
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_module_ts["src/modules/words/modules/lexeme-word-forms/lexeme-word-forms.module.ts"]
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_integration_test_ts["src/modules/words/modules/lexeme-word-forms/lexeme-word-forms.service.integration.test.ts"]
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_ts["src/modules/words/modules/lexeme-word-forms/lexeme-word-forms.service.ts"]
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_unit_test_ts["src/modules/words/modules/lexeme-word-forms/lexeme-word-forms.service.unit.test.ts"]
   file_src_modules_words_modules_word_forms_word_form_entities_ts["src/modules/words/modules/word-forms/word-form.entities.ts"]
   file_src_modules_words_modules_word_forms_word_form_resolver_ts["src/modules/words/modules/word-forms/word-form.resolver.ts"]
   file_src_modules_words_modules_word_forms_word_form_resolver_unit_test_ts["src/modules/words/modules/word-forms/word-form.resolver.unit.test.ts"]
+  file_src_modules_words_modules_word_forms_word_forms_module_ts["src/modules/words/modules/word-forms/word-forms.module.ts"]
+  file_src_modules_words_modules_word_forms_word_forms_service_ts["src/modules/words/modules/word-forms/word-forms.service.ts"]
+  file_src_modules_words_modules_word_forms_word_forms_service_unit_test_ts["src/modules/words/modules/word-forms/word-forms.service.unit.test.ts"]
   file_src_modules_words_modules_word_lexemes_word_lexeme_entities_ts["src/modules/words/modules/word-lexemes/word-lexeme.entities.ts"]
   file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_ts["src/modules/words/modules/word-lexemes/word-lexeme.resolver.ts"]
   file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_unit_test_ts["src/modules/words/modules/word-lexemes/word-lexeme.resolver.unit.test.ts"]
+  file_src_modules_words_modules_word_lexemes_word_lexemes_module_ts["src/modules/words/modules/word-lexemes/word-lexemes.module.ts"]
+  file_src_modules_words_modules_word_lexemes_word_lexemes_service_ts["src/modules/words/modules/word-lexemes/word-lexemes.service.ts"]
+  file_src_modules_words_modules_word_lexemes_word_lexemes_service_unit_test_ts["src/modules/words/modules/word-lexemes/word-lexemes.service.unit.test.ts"]
   file_src_modules_words_modules_word_lexemes_word_link_loader_ts["src/modules/words/modules/word-lexemes/word-link.loader.ts"]
   file_src_modules_words_modules_word_lexemes_word_link_loader_unit_test_ts["src/modules/words/modules/word-lexemes/word-link.loader.unit.test.ts"]
-  file_src_modules_words_modules_word_queries_word_arguments_entities_ts["src/modules/words/modules/word-queries/word-arguments.entities.ts"]
-  file_src_modules_words_modules_word_queries_word_connection_entities_ts["src/modules/words/modules/word-queries/word-connection.entities.ts"]
-  file_src_modules_words_modules_word_queries_word_entities_ts["src/modules/words/modules/word-queries/word.entities.ts"]
-  file_src_modules_words_modules_word_queries_words_arguments_entities_ts["src/modules/words/modules/word-queries/words-arguments.entities.ts"]
-  file_src_modules_words_words_constants_ts["src/modules/words/words.constants.ts"]
+  file_src_modules_words_modules_word_lookups_word_lookups_constants_ts["src/modules/words/modules/word-lookups/word-lookups.constants.ts"]
+  file_src_modules_words_modules_word_lookups_word_lookups_module_ts["src/modules/words/modules/word-lookups/word-lookups.module.ts"]
+  file_src_modules_words_modules_word_lookups_word_lookups_service_integration_test_ts["src/modules/words/modules/word-lookups/word-lookups.service.integration.test.ts"]
+  file_src_modules_words_modules_word_lookups_word_lookups_service_ts["src/modules/words/modules/word-lookups/word-lookups.service.ts"]
+  file_src_modules_words_modules_word_lookups_word_lookups_service_unit_test_ts["src/modules/words/modules/word-lookups/word-lookups.service.unit.test.ts"]
+  file_src_modules_words_modules_word_queries_word_queries_entities_ts["src/modules/words/modules/word-queries/word-queries.entities.ts"]
   file_src_modules_words_words_module_ts["src/modules/words/words.module.ts"]
   file_src_modules_words_words_resolver_end_to_end_test_ts["src/modules/words/words.resolver.end-to-end.test.ts"]
   file_src_modules_words_words_resolver_ts["src/modules/words/words.resolver.ts"]
   file_src_modules_words_words_resolver_unit_test_ts["src/modules/words/words.resolver.unit.test.ts"]
-  file_src_modules_words_words_service_integration_test_ts["src/modules/words/words.service.integration.test.ts"]
   file_src_modules_words_words_service_ts["src/modules/words/words.service.ts"]
   file_src_modules_words_words_service_unit_test_ts["src/modules/words/words.service.unit.test.ts"]
   file_src_modules_words_words_types_ts["src/modules/words/words.types.ts"]
-  file_src_modules_words_words_utilities_ts["src/modules/words/words.utilities.ts"]
-  file_src_modules_words_words_utilities_unit_test_ts["src/modules/words/words.utilities.unit.test.ts"]
-  file_testing_author_text_application_ts["testing/author-text-application.ts"]
-  file_testing_author_text_catalog_ts["testing/author-text-catalog.ts"]
+  file_testing_applications_author_text_application_ts["testing/applications/author-text-application.ts"]
+  file_testing_applications_graphql_application_ts["testing/applications/graphql-application.ts"]
+  file_testing_applications_library_application_ts["testing/applications/library-application.ts"]
+  file_testing_applications_reading_application_ts["testing/applications/reading-application.ts"]
   file_testing_database_ts["testing/database.ts"]
-  file_testing_graphql_application_ts["testing/graphql-application.ts"]
-  file_testing_literature_search_corpus_ts["testing/literature-search-corpus.ts"]
-  file_testing_literature_search_pagination_ts["testing/literature-search-pagination.ts"]
-  file_testing_literature_services_ts["testing/literature-services.ts"]
+  file_testing_fixtures_author_text_catalog_ts["testing/fixtures/author-text-catalog.ts"]
+  file_testing_fixtures_dictionary_queries_ts["testing/fixtures/dictionary-queries.ts"]
+  file_testing_fixtures_library_catalog_ts["testing/fixtures/library-catalog.ts"]
+  file_testing_fixtures_literature_search_corpus_ts["testing/fixtures/literature-search-corpus.ts"]
+  file_testing_fixtures_reading_passage_ts["testing/fixtures/reading-passage.ts"]
+  file_testing_fixtures_word_candidates_passage_ts["testing/fixtures/word-candidates-passage.ts"]
+  file_testing_lexico_api_unit_test_ts["testing/lexico-api.unit.test.ts"]
+  file_testing_literature_literature_search_pagination_ts["testing/literature/literature-search-pagination.ts"]
+  file_testing_literature_literature_services_ts["testing/literature/literature-services.ts"]
+  file_testing_literature_page_stubs_ts["testing/literature/page-stubs.ts"]
+  file_testing_literature_relay_connection_walk_ts["testing/literature/relay-connection-walk.ts"]
+  file_testing_mappers_ts["testing/mappers.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
-  file_testing_reading_application_ts["testing/reading-application.ts"]
-  file_testing_reading_passage_ts["testing/reading-passage.ts"]
-  file_testing_relay_connection_walk_ts["testing/relay-connection-walk.ts"]
   file_testing_word_lookups_ts["testing/word-lookups.ts"]
+  file_src_lexico_api_graphql_end_to_end_test_ts --> file_src_modules_dictionary_dictionary_module_ts
   file_src_lexico_api_graphql_end_to_end_test_ts --> file_src_modules_lexemes_lexemes_module_ts
   file_src_lexico_api_graphql_end_to_end_test_ts --> file_src_modules_literature_literature_module_ts
-  file_src_lexico_api_graphql_end_to_end_test_ts --> file_src_modules_search_search_module_ts
   file_src_lexico_api_graphql_end_to_end_test_ts --> file_src_modules_words_words_module_ts
+  file_src_lexico_api_graphql_end_to_end_test_ts --> file_testing_applications_graphql_application_ts
   file_src_lexico_api_graphql_end_to_end_test_ts --> file_testing_database_ts
-  file_src_lexico_api_graphql_end_to_end_test_ts --> file_testing_graphql_application_ts
   file_src_lexico_api_graphql_end_to_end_test_ts --> file_testing_word_lookups_ts
-  file_src_lexico_api_constants_unit_test_ts --> file_src_lexico_api_constants_ts
+  file_src_lexico_api_end_to_end_test_ts --> file_src_lexico_api_constants_ts
   file_src_lexico_api_module_ts --> file_src_lexico_api_constants_ts
+  file_src_lexico_api_module_ts --> file_src_modules_dictionary_dictionary_module_ts
   file_src_lexico_api_module_ts --> file_src_modules_health_health_module_ts
   file_src_lexico_api_module_ts --> file_src_modules_lexemes_lexemes_constants_ts
   file_src_lexico_api_module_ts --> file_src_modules_lexemes_lexemes_module_ts
   file_src_lexico_api_module_ts --> file_src_modules_literature_literature_module_ts
-  file_src_lexico_api_module_ts --> file_src_modules_search_search_module_ts
   file_src_lexico_api_module_ts --> file_src_modules_words_words_module_ts
-  file_src_lexico_api_module_unit_test_ts --> file_src_lexico_api_module_ts
   file_src_lexico_api_ts --> file_src_lexico_api_constants_ts
   file_src_lexico_api_ts --> file_src_lexico_api_module_ts
-  file_src_lexico_api_types_unit_test_ts --> file_src_modules_lexemes_lexemes_types_ts
-  file_src_lexico_api_types_unit_test_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
-  file_src_lexico_api_types_unit_test_ts --> file_src_modules_lexemes_modules_inflections_inflection_entities_ts
-  file_src_lexico_api_types_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_details_pronunciation_entities_ts
-  file_src_lexico_api_types_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_details_translation_entities_ts
-  file_src_lexico_api_types_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts
-  file_src_lexico_api_types_unit_test_ts --> file_src_modules_literature_literature_types_ts
-  file_src_lexico_api_types_unit_test_ts --> file_src_modules_literature_modules_authors_author_entities_ts
-  file_src_lexico_api_utilities_ts --> file_src_deletable_entities_ts
-  file_src_lexico_api_utilities_unit_test_ts --> file_src_lexico_api_utilities_ts
+  file_src_modules_dictionary_dictionary_module_ts --> file_src_modules_dictionary_dictionary_service_ts
+  file_src_modules_dictionary_dictionary_module_ts --> file_src_modules_dictionary_modules_attributes_attributes_module_ts
+  file_src_modules_dictionary_dictionary_module_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_module_ts
+  file_src_modules_dictionary_dictionary_module_ts --> file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_module_ts
+  file_src_modules_dictionary_dictionary_service_unit_test_ts --> file_src_modules_dictionary_dictionary_service_ts
+  file_src_modules_dictionary_modules_attributes_attributes_constants_ts --> file_src_modules_dictionary_modules_attributes_attributes_entities_ts
+  file_src_modules_dictionary_modules_attributes_attributes_constants_ts --> file_src_modules_dictionary_modules_attributes_attributes_types_ts
+  file_src_modules_dictionary_modules_attributes_attributes_module_ts --> file_src_modules_dictionary_modules_attributes_attributes_resolver_ts
+  file_src_modules_dictionary_modules_attributes_attributes_module_ts --> file_src_modules_dictionary_modules_attributes_attributes_service_ts
+  file_src_modules_dictionary_modules_attributes_attributes_module_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_module_ts
+  file_src_modules_dictionary_modules_attributes_attributes_resolver_ts --> file_src_modules_dictionary_modules_attributes_attributes_entities_ts
+  file_src_modules_dictionary_modules_attributes_attributes_resolver_ts --> file_src_modules_dictionary_modules_attributes_attributes_service_ts
+  file_src_modules_dictionary_modules_attributes_attributes_resolver_unit_test_ts --> file_src_modules_dictionary_modules_attributes_attributes_resolver_ts
+  file_src_modules_dictionary_modules_attributes_attributes_resolver_unit_test_ts --> file_src_modules_dictionary_modules_attributes_attributes_service_ts
+  file_src_modules_dictionary_modules_attributes_attributes_resolver_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_src_modules_dictionary_modules_attributes_attributes_service_ts --> file_src_modules_dictionary_modules_attributes_attributes_constants_ts
+  file_src_modules_dictionary_modules_attributes_attributes_service_ts --> file_src_modules_dictionary_modules_attributes_attributes_entities_ts
+  file_src_modules_dictionary_modules_attributes_attributes_service_ts --> file_src_modules_dictionary_modules_attributes_attributes_types_ts
+  file_src_modules_dictionary_modules_attributes_attributes_service_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_src_modules_dictionary_modules_attributes_attributes_service_unit_test_ts --> file_src_modules_dictionary_modules_attributes_attributes_constants_ts
+  file_src_modules_dictionary_modules_attributes_attributes_service_unit_test_ts --> file_src_modules_dictionary_modules_attributes_attributes_service_ts
+  file_src_modules_dictionary_modules_attributes_attributes_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_module_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_module_ts --> file_src_modules_dictionary_modules_attributes_attributes_module_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_module_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_module_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_module_ts --> file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_module_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_module_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_module_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_module_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_module_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_module_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_integration_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_integration_test_ts --> file_testing_database_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_integration_test_ts --> file_testing_fixtures_dictionary_queries_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_src_modules_dictionary_modules_attributes_attributes_constants_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_src_modules_dictionary_modules_attributes_attributes_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_types_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_types_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_constants_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_src_modules_dictionary_modules_attributes_attributes_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_src_modules_dictionary_modules_macrons_macrons_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_types_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_types_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_constants_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_types_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_module_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_module_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_module_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts --> file_src_modules_dictionary_modules_attributes_attributes_constants_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_constants_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_types_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_constants_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_unit_test_ts --> file_src_modules_dictionary_modules_attributes_attributes_constants_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_types_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_constants_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_types_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_constants_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_constants_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_module_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_module_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_module_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_module_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_module_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_module_ts --> file_src_modules_dictionary_modules_macrons_macrons_module_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_module_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_module_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_types_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_constants_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_types_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts --> file_src_modules_dictionary_modules_macrons_macrons_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_types_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_unit_test_ts --> file_src_modules_dictionary_modules_macrons_macrons_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_unit_test_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_module_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_constants_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_types_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_ts --> file_src_modules_dictionary_modules_macrons_macrons_constants_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_constants_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_types_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_module_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_module_ts --> file_src_modules_dictionary_modules_macrons_macrons_module_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_integration_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_integration_test_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_integration_test_ts --> file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_integration_test_ts --> file_testing_database_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_integration_test_ts --> file_testing_fixtures_dictionary_queries_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_constants_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_ts --> file_src_modules_dictionary_modules_macrons_macrons_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_constants_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_ts
+  file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_unit_test_ts --> file_src_modules_dictionary_modules_macrons_macrons_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_entities_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_entities_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_entities_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_entities_ts --> file_src_modules_lexemes_modules_inflections_inflection_entities_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_entities_ts --> file_src_modules_lexemes_modules_lexeme_details_lexeme_details_entities_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_entities_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_entities_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_module_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_module_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_module_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_resolver_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_module_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_module_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_module_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_module_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_module_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_module_ts --> file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_module_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_module_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_module_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_resolver_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_entities_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_resolver_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_resolver_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_resolver_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_resolver_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_integration_test_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_integration_test_ts --> file_testing_database_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_integration_test_ts --> file_testing_fixtures_dictionary_queries_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_types_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_entities_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_types_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts --> file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_constants_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_entities_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_unit_test_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_constants_ts --> file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_types_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_module_ts --> file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_module_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_module_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_constants_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_types_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts --> file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_types_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_module_ts --> file_src_modules_dictionary_modules_attributes_attributes_module_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_module_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_module_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_module_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_module_ts --> file_src_modules_lexemes_lexemes_module_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts --> file_src_modules_dictionary_modules_attributes_attributes_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_entities_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_constants_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts --> file_src_modules_lexemes_lexemes_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_unit_test_ts --> file_src_modules_dictionary_modules_attributes_attributes_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts
+  file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_unit_test_ts --> file_src_modules_lexemes_lexemes_service_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_module_ts --> file_src_modules_dictionary_modules_attributes_attributes_module_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_module_ts --> file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_module_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_module_ts --> file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_resolver_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_module_ts --> file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_module_ts --> file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_module_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_resolver_ts --> file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_resolver_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_resolver_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_resolver_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_integration_test_ts --> file_src_modules_dictionary_modules_attributes_attributes_service_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_integration_test_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_integration_test_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_integration_test_ts --> file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_integration_test_ts --> file_testing_database_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_integration_test_ts --> file_testing_fixtures_dictionary_queries_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_ts --> file_src_modules_dictionary_modules_attributes_attributes_service_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_ts --> file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_ts --> file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_types_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_ts --> file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_ts --> file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_types_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_unit_test_ts --> file_src_modules_dictionary_modules_attributes_attributes_service_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_ts
+  file_src_modules_dictionary_modules_dictionary_levels_dictionary_levels_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts
+  file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_constants_ts --> file_src_modules_dictionary_modules_attributes_attributes_constants_ts
+  file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_module_ts --> file_src_modules_dictionary_modules_attributes_attributes_module_ts
+  file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_module_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_module_ts
+  file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_module_ts --> file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts
+  file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts --> file_src_modules_dictionary_modules_attributes_attributes_constants_ts
+  file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts --> file_src_modules_dictionary_modules_attributes_attributes_service_ts
+  file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts --> file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_constants_ts
+  file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts --> file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_types_ts
+  file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_unit_test_ts --> file_src_modules_dictionary_modules_attributes_attributes_service_ts
+  file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_unit_test_ts --> file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts
+  file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_types_ts --> file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_types_ts
+  file_src_modules_dictionary_modules_macrons_macrons_module_ts --> file_src_modules_dictionary_modules_macrons_macrons_service_ts
+  file_src_modules_dictionary_modules_macrons_macrons_service_ts --> file_src_modules_dictionary_modules_macrons_macrons_constants_ts
+  file_src_modules_dictionary_modules_macrons_macrons_service_unit_test_ts --> file_src_modules_dictionary_modules_macrons_macrons_service_ts
+  file_src_modules_dictionary_modules_search_matching_search_matching_constants_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_entities_ts
+  file_src_modules_dictionary_modules_search_matching_search_matching_module_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_service_ts
+  file_src_modules_dictionary_modules_search_matching_search_matching_service_integration_test_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts
+  file_src_modules_dictionary_modules_search_matching_search_matching_service_integration_test_ts --> file_testing_database_ts
+  file_src_modules_dictionary_modules_search_matching_search_matching_service_integration_test_ts --> file_testing_fixtures_dictionary_queries_ts
+  file_src_modules_dictionary_modules_search_matching_search_matching_service_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_constants_ts
+  file_src_modules_dictionary_modules_search_matching_search_matching_service_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_entities_ts
+  file_src_modules_dictionary_modules_search_matching_search_matching_service_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_types_ts
+  file_src_modules_dictionary_modules_search_matching_search_matching_service_unit_test_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_entities_ts
+  file_src_modules_dictionary_modules_search_matching_search_matching_service_unit_test_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_service_ts
   file_src_modules_health_health_module_ts --> file_src_modules_health_health_resolver_ts
   file_src_modules_health_health_module_ts --> file_src_modules_health_health_service_ts
-  file_src_modules_health_health_module_unit_test_ts --> file_src_modules_health_health_module_ts
   file_src_modules_health_health_resolver_ts --> file_src_modules_health_health_service_ts
   file_src_modules_health_health_resolver_unit_test_ts --> file_src_modules_health_health_resolver_ts
   file_src_modules_health_health_resolver_unit_test_ts --> file_src_modules_health_health_service_ts
   file_src_modules_health_health_service_unit_test_ts --> file_src_modules_health_health_service_ts
-  file_src_modules_lexemes_lexemes_constants_ts --> file_src_modules_lexemes_modules_forms_adjectival_form_entities_ts
-  file_src_modules_lexemes_lexemes_constants_ts --> file_src_modules_lexemes_modules_forms_adverb_form_entities_ts
-  file_src_modules_lexemes_lexemes_constants_ts --> file_src_modules_lexemes_modules_forms_finite_verb_form_entities_ts
-  file_src_modules_lexemes_lexemes_constants_ts --> file_src_modules_lexemes_modules_forms_gerund_form_entities_ts
-  file_src_modules_lexemes_lexemes_constants_ts --> file_src_modules_lexemes_modules_forms_infinitive_form_entities_ts
-  file_src_modules_lexemes_lexemes_constants_ts --> file_src_modules_lexemes_modules_forms_nominal_form_entities_ts
-  file_src_modules_lexemes_lexemes_constants_ts --> file_src_modules_lexemes_modules_forms_participle_form_entities_ts
-  file_src_modules_lexemes_lexemes_constants_ts --> file_src_modules_lexemes_modules_forms_supine_form_entities_ts
-  file_src_modules_lexemes_lexemes_constants_ts --> file_src_modules_lexemes_modules_inflections_adjective_inflection_entities_ts
-  file_src_modules_lexemes_lexemes_constants_ts --> file_src_modules_lexemes_modules_inflections_adverb_inflection_entities_ts
-  file_src_modules_lexemes_lexemes_constants_ts --> file_src_modules_lexemes_modules_inflections_noun_inflection_entities_ts
-  file_src_modules_lexemes_lexemes_constants_ts --> file_src_modules_lexemes_modules_inflections_preposition_inflection_entities_ts
-  file_src_modules_lexemes_lexemes_constants_ts --> file_src_modules_lexemes_modules_inflections_uninflected_inflection_entities_ts
-  file_src_modules_lexemes_lexemes_constants_ts --> file_src_modules_lexemes_modules_inflections_verb_inflection_entities_ts
+  file_src_modules_lexemes_lexemes_constants_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
+  file_src_modules_lexemes_lexemes_constants_ts --> file_src_modules_lexemes_modules_inflections_inflection_entities_ts
   file_src_modules_lexemes_lexemes_module_ts --> file_src_modules_lexemes_lexemes_resolver_ts
   file_src_modules_lexemes_lexemes_module_ts --> file_src_modules_lexemes_lexemes_service_ts
-  file_src_modules_lexemes_lexemes_module_unit_test_ts --> file_src_modules_lexemes_lexemes_module_ts
+  file_src_modules_lexemes_lexemes_module_ts --> file_src_modules_lexemes_modules_forms_forms_module_ts
+  file_src_modules_lexemes_lexemes_module_ts --> file_src_modules_lexemes_modules_inflections_inflections_module_ts
+  file_src_modules_lexemes_lexemes_module_ts --> file_src_modules_lexemes_modules_lexeme_details_lexeme_details_module_ts
+  file_src_modules_lexemes_lexemes_module_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_module_ts
   file_src_modules_lexemes_lexemes_resolver_ts --> file_src_modules_lexemes_lexemes_service_ts
-  file_src_modules_lexemes_lexemes_resolver_ts --> file_src_modules_lexemes_lexemes_utilities_ts
-  file_src_modules_lexemes_lexemes_resolver_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_arguments_entities_ts
-  file_src_modules_lexemes_lexemes_resolver_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts
-  file_src_modules_lexemes_lexemes_resolver_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexemes_arguments_entities_ts
+  file_src_modules_lexemes_lexemes_resolver_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_entities_ts
   file_src_modules_lexemes_lexemes_resolver_unit_test_ts --> file_src_modules_lexemes_lexemes_constants_ts
   file_src_modules_lexemes_lexemes_resolver_unit_test_ts --> file_src_modules_lexemes_lexemes_resolver_ts
   file_src_modules_lexemes_lexemes_resolver_unit_test_ts --> file_src_modules_lexemes_lexemes_service_ts
-  file_src_modules_lexemes_lexemes_resolver_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts
-  file_src_modules_lexemes_lexemes_service_integration_test_ts --> file_src_modules_lexemes_lexemes_service_ts
-  file_src_modules_lexemes_lexemes_service_integration_test_ts --> file_testing_database_ts
+  file_src_modules_lexemes_lexemes_resolver_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_entities_ts
+  file_src_modules_lexemes_lexemes_resolver_unit_test_ts --> file_testing_mappers_ts
+  file_src_modules_lexemes_lexemes_service_ts --> file_src_modules_lexemes_modules_forms_forms_service_ts
+  file_src_modules_lexemes_lexemes_service_ts --> file_src_modules_lexemes_modules_inflections_inflections_service_ts
+  file_src_modules_lexemes_lexemes_service_ts --> file_src_modules_lexemes_modules_lexeme_details_lexeme_details_service_ts
+  file_src_modules_lexemes_lexemes_service_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_entities_ts
+  file_src_modules_lexemes_lexemes_service_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_service_ts
+  file_src_modules_lexemes_lexemes_service_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_types_ts
   file_src_modules_lexemes_lexemes_service_unit_test_ts --> file_src_modules_lexemes_lexemes_service_ts
+  file_src_modules_lexemes_lexemes_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
+  file_src_modules_lexemes_lexemes_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_forms_service_ts
+  file_src_modules_lexemes_lexemes_service_unit_test_ts --> file_src_modules_lexemes_modules_inflections_inflection_entities_ts
+  file_src_modules_lexemes_lexemes_service_unit_test_ts --> file_src_modules_lexemes_modules_inflections_inflections_service_ts
+  file_src_modules_lexemes_lexemes_service_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_details_lexeme_details_entities_ts
+  file_src_modules_lexemes_lexemes_service_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_details_lexeme_details_service_ts
+  file_src_modules_lexemes_lexemes_service_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_entities_ts
+  file_src_modules_lexemes_lexemes_service_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_service_ts
   file_src_modules_lexemes_lexemes_service_unit_test_ts --> file_testing_mocks_ts
-  file_src_modules_lexemes_lexemes_utilities_ts --> file_src_lexico_api_utilities_ts
-  file_src_modules_lexemes_lexemes_utilities_ts --> file_src_modules_lexemes_lexemes_types_ts
-  file_src_modules_lexemes_lexemes_utilities_ts --> file_src_modules_lexemes_modules_forms_forms_utilities_ts
-  file_src_modules_lexemes_lexemes_utilities_ts --> file_src_modules_lexemes_modules_inflections_inflections_utilities_ts
-  file_src_modules_lexemes_lexemes_utilities_ts --> file_src_modules_lexemes_modules_lexeme_details_principal_part_entities_ts
-  file_src_modules_lexemes_lexemes_utilities_ts --> file_src_modules_lexemes_modules_lexeme_details_pronunciation_entities_ts
-  file_src_modules_lexemes_lexemes_utilities_ts --> file_src_modules_lexemes_modules_lexeme_details_translation_entities_ts
-  file_src_modules_lexemes_lexemes_utilities_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts
-  file_src_modules_lexemes_lexemes_utilities_unit_test_ts --> file_src_modules_lexemes_lexemes_utilities_ts
-  file_src_modules_lexemes_lexemes_utilities_unit_test_ts --> file_src_modules_lexemes_modules_forms_nominal_form_entities_ts
-  file_src_modules_lexemes_lexemes_utilities_unit_test_ts --> file_src_modules_lexemes_modules_inflections_noun_inflection_entities_ts
-  file_src_modules_lexemes_lexemes_utilities_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_details_principal_part_entities_ts
-  file_src_modules_lexemes_lexemes_utilities_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_details_pronunciation_entities_ts
-  file_src_modules_lexemes_lexemes_utilities_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_details_translation_entities_ts
-  file_src_modules_lexemes_lexemes_utilities_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts
-  file_src_modules_lexemes_modules_forms_adjectival_form_entities_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
-  file_src_modules_lexemes_modules_forms_adjectival_form_entities_ts --> file_src_modules_lexemes_modules_forms_forms_types_ts
-  file_src_modules_lexemes_modules_forms_adverb_form_entities_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
-  file_src_modules_lexemes_modules_forms_adverb_form_entities_ts --> file_src_modules_lexemes_modules_forms_forms_types_ts
-  file_src_modules_lexemes_modules_forms_finite_verb_form_entities_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
-  file_src_modules_lexemes_modules_forms_finite_verb_form_entities_ts --> file_src_modules_lexemes_modules_forms_forms_types_ts
   file_src_modules_lexemes_modules_forms_form_entities_ts --> file_src_modules_lexemes_modules_forms_forms_types_ts
-  file_src_modules_lexemes_modules_forms_forms_utilities_ts --> file_src_modules_lexemes_modules_forms_adjectival_form_entities_ts
-  file_src_modules_lexemes_modules_forms_forms_utilities_ts --> file_src_modules_lexemes_modules_forms_adverb_form_entities_ts
-  file_src_modules_lexemes_modules_forms_forms_utilities_ts --> file_src_modules_lexemes_modules_forms_finite_verb_form_entities_ts
-  file_src_modules_lexemes_modules_forms_forms_utilities_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
-  file_src_modules_lexemes_modules_forms_forms_utilities_ts --> file_src_modules_lexemes_modules_forms_gerund_form_entities_ts
-  file_src_modules_lexemes_modules_forms_forms_utilities_ts --> file_src_modules_lexemes_modules_forms_infinitive_form_entities_ts
-  file_src_modules_lexemes_modules_forms_forms_utilities_ts --> file_src_modules_lexemes_modules_forms_nominal_form_entities_ts
-  file_src_modules_lexemes_modules_forms_forms_utilities_ts --> file_src_modules_lexemes_modules_forms_participle_form_entities_ts
-  file_src_modules_lexemes_modules_forms_forms_utilities_ts --> file_src_modules_lexemes_modules_forms_supine_form_entities_ts
-  file_src_modules_lexemes_modules_forms_forms_utilities_unit_test_ts --> file_src_modules_lexemes_modules_forms_adjectival_form_entities_ts
-  file_src_modules_lexemes_modules_forms_forms_utilities_unit_test_ts --> file_src_modules_lexemes_modules_forms_adverb_form_entities_ts
-  file_src_modules_lexemes_modules_forms_forms_utilities_unit_test_ts --> file_src_modules_lexemes_modules_forms_finite_verb_form_entities_ts
-  file_src_modules_lexemes_modules_forms_forms_utilities_unit_test_ts --> file_src_modules_lexemes_modules_forms_forms_utilities_ts
-  file_src_modules_lexemes_modules_forms_forms_utilities_unit_test_ts --> file_src_modules_lexemes_modules_forms_gerund_form_entities_ts
-  file_src_modules_lexemes_modules_forms_forms_utilities_unit_test_ts --> file_src_modules_lexemes_modules_forms_infinitive_form_entities_ts
-  file_src_modules_lexemes_modules_forms_forms_utilities_unit_test_ts --> file_src_modules_lexemes_modules_forms_nominal_form_entities_ts
-  file_src_modules_lexemes_modules_forms_forms_utilities_unit_test_ts --> file_src_modules_lexemes_modules_forms_participle_form_entities_ts
-  file_src_modules_lexemes_modules_forms_forms_utilities_unit_test_ts --> file_src_modules_lexemes_modules_forms_supine_form_entities_ts
-  file_src_modules_lexemes_modules_forms_gerund_form_entities_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
-  file_src_modules_lexemes_modules_forms_gerund_form_entities_ts --> file_src_modules_lexemes_modules_forms_forms_types_ts
-  file_src_modules_lexemes_modules_forms_infinitive_form_entities_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
-  file_src_modules_lexemes_modules_forms_infinitive_form_entities_ts --> file_src_modules_lexemes_modules_forms_forms_types_ts
-  file_src_modules_lexemes_modules_forms_nominal_form_entities_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
-  file_src_modules_lexemes_modules_forms_nominal_form_entities_ts --> file_src_modules_lexemes_modules_forms_forms_types_ts
-  file_src_modules_lexemes_modules_forms_participle_form_entities_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
-  file_src_modules_lexemes_modules_forms_participle_form_entities_ts --> file_src_modules_lexemes_modules_forms_forms_types_ts
-  file_src_modules_lexemes_modules_forms_supine_form_entities_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
-  file_src_modules_lexemes_modules_forms_supine_form_entities_ts --> file_src_modules_lexemes_modules_forms_forms_types_ts
-  file_src_modules_lexemes_modules_inflections_adjective_inflection_entities_ts --> file_src_modules_lexemes_modules_inflections_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_adjective_inflection_entities_ts --> file_src_modules_lexemes_modules_inflections_inflections_types_ts
-  file_src_modules_lexemes_modules_inflections_adverb_inflection_entities_ts --> file_src_modules_lexemes_modules_inflections_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_adverb_inflection_entities_ts --> file_src_modules_lexemes_modules_inflections_inflections_types_ts
+  file_src_modules_lexemes_modules_forms_forms_module_ts --> file_src_modules_lexemes_modules_forms_forms_service_ts
+  file_src_modules_lexemes_modules_forms_forms_service_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
+  file_src_modules_lexemes_modules_forms_forms_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
+  file_src_modules_lexemes_modules_forms_forms_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_forms_service_ts
   file_src_modules_lexemes_modules_inflections_inflection_entities_ts --> file_src_modules_lexemes_modules_inflections_inflections_types_ts
-  file_src_modules_lexemes_modules_inflections_inflections_utilities_ts --> file_src_modules_lexemes_modules_inflections_adjective_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_inflections_utilities_ts --> file_src_modules_lexemes_modules_inflections_adverb_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_inflections_utilities_ts --> file_src_modules_lexemes_modules_inflections_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_inflections_utilities_ts --> file_src_modules_lexemes_modules_inflections_noun_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_inflections_utilities_ts --> file_src_modules_lexemes_modules_inflections_preposition_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_inflections_utilities_ts --> file_src_modules_lexemes_modules_inflections_uninflected_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_inflections_utilities_ts --> file_src_modules_lexemes_modules_inflections_verb_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_inflections_utilities_unit_test_ts --> file_src_modules_lexemes_modules_inflections_adjective_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_inflections_utilities_unit_test_ts --> file_src_modules_lexemes_modules_inflections_adverb_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_inflections_utilities_unit_test_ts --> file_src_modules_lexemes_modules_inflections_inflections_utilities_ts
-  file_src_modules_lexemes_modules_inflections_inflections_utilities_unit_test_ts --> file_src_modules_lexemes_modules_inflections_noun_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_inflections_utilities_unit_test_ts --> file_src_modules_lexemes_modules_inflections_preposition_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_inflections_utilities_unit_test_ts --> file_src_modules_lexemes_modules_inflections_uninflected_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_inflections_utilities_unit_test_ts --> file_src_modules_lexemes_modules_inflections_verb_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_noun_inflection_entities_ts --> file_src_modules_lexemes_modules_inflections_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_noun_inflection_entities_ts --> file_src_modules_lexemes_modules_inflections_inflections_types_ts
-  file_src_modules_lexemes_modules_inflections_preposition_inflection_entities_ts --> file_src_modules_lexemes_modules_inflections_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_preposition_inflection_entities_ts --> file_src_modules_lexemes_modules_inflections_inflections_types_ts
-  file_src_modules_lexemes_modules_inflections_uninflected_inflection_entities_ts --> file_src_modules_lexemes_modules_inflections_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_uninflected_inflection_entities_ts --> file_src_modules_lexemes_modules_inflections_inflections_types_ts
-  file_src_modules_lexemes_modules_inflections_verb_inflection_entities_ts --> file_src_modules_lexemes_modules_inflections_inflection_entities_ts
-  file_src_modules_lexemes_modules_inflections_verb_inflection_entities_ts --> file_src_modules_lexemes_modules_inflections_inflections_types_ts
-  file_src_modules_lexemes_modules_lexeme_details_principal_part_entities_ts --> file_src_deletable_entities_ts
-  file_src_modules_lexemes_modules_lexeme_details_principal_part_entities_ts --> file_src_modules_lexemes_lexemes_types_ts
-  file_src_modules_lexemes_modules_lexeme_details_pronunciation_entities_ts --> file_src_deletable_entities_ts
-  file_src_modules_lexemes_modules_lexeme_details_pronunciation_entities_ts --> file_src_modules_lexemes_lexemes_types_ts
-  file_src_modules_lexemes_modules_lexeme_details_translation_entities_ts --> file_src_deletable_entities_ts
-  file_src_modules_lexemes_modules_lexeme_details_translation_entities_ts --> file_src_modules_lexemes_lexemes_types_ts
-  file_src_modules_lexemes_modules_lexeme_queries_lexeme_connection_entities_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
-  file_src_modules_lexemes_modules_lexeme_queries_lexeme_connection_entities_ts --> file_src_modules_lexemes_modules_lexeme_details_principal_part_entities_ts
-  file_src_modules_lexemes_modules_lexeme_queries_lexeme_connection_entities_ts --> file_src_modules_lexemes_modules_lexeme_details_pronunciation_entities_ts
-  file_src_modules_lexemes_modules_lexeme_queries_lexeme_connection_entities_ts --> file_src_modules_lexemes_modules_lexeme_details_translation_entities_ts
-  file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts --> file_src_deletable_entities_ts
-  file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts --> file_src_modules_lexemes_lexemes_types_ts
-  file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
-  file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts --> file_src_modules_lexemes_modules_inflections_inflection_entities_ts
-  file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts --> file_src_modules_lexemes_modules_lexeme_details_principal_part_entities_ts
-  file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts --> file_src_modules_lexemes_modules_lexeme_details_pronunciation_entities_ts
-  file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts --> file_src_modules_lexemes_modules_lexeme_details_translation_entities_ts
-  file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_connection_entities_ts
-  file_src_modules_literature_literature_constants_ts --> file_src_modules_literature_literature_types_ts
+  file_src_modules_lexemes_modules_inflections_inflections_module_ts --> file_src_modules_lexemes_modules_inflections_inflections_service_ts
+  file_src_modules_lexemes_modules_inflections_inflections_service_ts --> file_src_modules_lexemes_modules_inflections_inflection_entities_ts
+  file_src_modules_lexemes_modules_inflections_inflections_service_unit_test_ts --> file_src_modules_lexemes_modules_inflections_inflection_entities_ts
+  file_src_modules_lexemes_modules_inflections_inflections_service_unit_test_ts --> file_src_modules_lexemes_modules_inflections_inflections_service_ts
+  file_src_modules_lexemes_modules_lexeme_details_lexeme_details_entities_ts --> file_src_deletable_entities_ts
+  file_src_modules_lexemes_modules_lexeme_details_lexeme_details_entities_ts --> file_src_modules_lexemes_modules_lexeme_details_lexeme_details_types_ts
+  file_src_modules_lexemes_modules_lexeme_details_lexeme_details_module_ts --> file_src_modules_lexemes_modules_lexeme_details_lexeme_details_service_ts
+  file_src_modules_lexemes_modules_lexeme_details_lexeme_details_service_ts --> file_src_modules_lexemes_modules_lexeme_details_lexeme_details_entities_ts
+  file_src_modules_lexemes_modules_lexeme_details_lexeme_details_service_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_details_lexeme_details_entities_ts
+  file_src_modules_lexemes_modules_lexeme_details_lexeme_details_service_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_details_lexeme_details_service_ts
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_entities_ts --> file_src_deletable_entities_ts
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_entities_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_entities_ts --> file_src_modules_lexemes_modules_inflections_inflection_entities_ts
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_entities_ts --> file_src_modules_lexemes_modules_lexeme_details_lexeme_details_entities_ts
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_entities_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_types_ts
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_module_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_service_ts
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_service_integration_test_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_service_ts
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_service_integration_test_ts --> file_testing_database_ts
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_service_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_service_ts
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_types_unit_test_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_types_unit_test_ts --> file_src_modules_lexemes_modules_inflections_inflection_entities_ts
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_types_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_details_lexeme_details_entities_ts
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_types_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_details_lexeme_details_types_ts
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_types_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_entities_ts
+  file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_types_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_types_ts
   file_src_modules_literature_literature_module_ts --> file_src_modules_literature_literature_resolver_ts
   file_src_modules_literature_literature_module_ts --> file_src_modules_literature_literature_service_ts
+  file_src_modules_literature_literature_module_ts --> file_src_modules_literature_modules_authors_authors_module_ts
   file_src_modules_literature_literature_module_ts --> file_src_modules_literature_modules_authors_authors_resolver_ts
+  file_src_modules_literature_literature_module_ts --> file_src_modules_literature_modules_library_library_module_ts
+  file_src_modules_literature_literature_module_ts --> file_src_modules_literature_modules_lines_lines_module_ts
   file_src_modules_literature_literature_module_ts --> file_src_modules_literature_modules_lines_lines_resolver_ts
-  file_src_modules_literature_literature_module_ts --> file_src_modules_literature_modules_relations_literature_relations_loader_ts
-  file_src_modules_literature_literature_module_ts --> file_src_modules_literature_modules_relations_literature_relations_service_ts
+  file_src_modules_literature_literature_module_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_module_ts
+  file_src_modules_literature_literature_module_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_module_ts
+  file_src_modules_literature_literature_module_ts --> file_src_modules_literature_modules_literature_search_literature_search_module_ts
+  file_src_modules_literature_literature_module_ts --> file_src_modules_literature_modules_texts_texts_module_ts
   file_src_modules_literature_literature_module_ts --> file_src_modules_literature_modules_texts_texts_resolver_ts
+  file_src_modules_literature_literature_module_ts --> file_src_modules_literature_modules_tokens_tokens_module_ts
   file_src_modules_literature_literature_module_ts --> file_src_modules_literature_modules_tokens_tokens_resolver_ts
   file_src_modules_literature_literature_resolver_ts --> file_src_modules_literature_literature_service_ts
-  file_src_modules_literature_literature_resolver_ts --> file_src_modules_literature_literature_utilities_ts
-  file_src_modules_literature_literature_resolver_ts --> file_src_modules_literature_modules_search_literature_search_result_entities_ts
-  file_src_modules_literature_literature_resolver_ts --> file_src_modules_literature_modules_search_search_literature_arguments_entities_ts
+  file_src_modules_literature_literature_resolver_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
+  file_src_modules_literature_literature_resolver_ts --> file_src_modules_literature_modules_literature_search_literature_search_entities_ts
   file_src_modules_literature_literature_resolver_unit_test_ts --> file_src_modules_literature_literature_resolver_ts
   file_src_modules_literature_literature_resolver_unit_test_ts --> file_src_modules_literature_literature_service_ts
-  file_src_modules_literature_literature_resolver_unit_test_ts --> file_src_modules_literature_literature_utilities_ts
   file_src_modules_literature_literature_resolver_unit_test_ts --> file_src_modules_literature_modules_authors_authors_resolver_ts
+  file_src_modules_literature_literature_resolver_unit_test_ts --> file_src_modules_literature_modules_authors_authors_service_ts
   file_src_modules_literature_literature_resolver_unit_test_ts --> file_src_modules_literature_modules_lines_lines_resolver_ts
-  file_src_modules_literature_literature_resolver_unit_test_ts --> file_src_modules_literature_modules_relations_literature_relations_loader_ts
+  file_src_modules_literature_literature_resolver_unit_test_ts --> file_src_modules_literature_modules_lines_lines_service_ts
+  file_src_modules_literature_literature_resolver_unit_test_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
+  file_src_modules_literature_literature_resolver_unit_test_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_loader_ts
+  file_src_modules_literature_literature_resolver_unit_test_ts --> file_src_modules_literature_modules_literature_search_literature_search_entities_ts
   file_src_modules_literature_literature_resolver_unit_test_ts --> file_src_modules_literature_modules_texts_texts_resolver_ts
+  file_src_modules_literature_literature_resolver_unit_test_ts --> file_src_modules_literature_modules_texts_texts_service_ts
   file_src_modules_literature_literature_resolver_unit_test_ts --> file_src_modules_literature_modules_tokens_tokens_resolver_ts
-  file_src_modules_literature_literature_service_ts --> file_src_modules_literature_literature_utilities_ts
-  file_src_modules_literature_literature_service_ts --> file_src_modules_search_modules_search_arguments_pagination_arguments_entities_ts
+  file_src_modules_literature_literature_resolver_unit_test_ts --> file_src_modules_literature_modules_tokens_tokens_service_ts
+  file_src_modules_literature_literature_resolver_unit_test_ts --> file_testing_mappers_ts
+  file_src_modules_literature_literature_service_integration_test_ts --> file_src_modules_literature_literature_service_ts
+  file_src_modules_literature_literature_service_integration_test_ts --> file_src_modules_literature_modules_authors_authors_service_ts
+  file_src_modules_literature_literature_service_integration_test_ts --> file_src_modules_literature_modules_lines_lines_service_ts
+  file_src_modules_literature_literature_service_integration_test_ts --> file_src_modules_literature_modules_texts_texts_service_ts
+  file_src_modules_literature_literature_service_integration_test_ts --> file_src_modules_literature_modules_tokens_tokens_service_ts
+  file_src_modules_literature_literature_service_integration_test_ts --> file_testing_database_ts
+  file_src_modules_literature_literature_service_integration_test_ts --> file_testing_literature_literature_services_ts
+  file_src_modules_literature_literature_service_ts --> file_src_modules_literature_modules_literature_search_literature_search_service_ts
   file_src_modules_literature_literature_service_unit_test_ts --> file_src_modules_literature_literature_service_ts
-  file_src_modules_literature_literature_service_unit_test_ts --> file_src_modules_literature_literature_types_ts
-  file_src_modules_literature_literature_service_unit_test_ts --> file_testing_mocks_ts
-  file_src_modules_literature_literature_types_ts --> file_src_modules_search_modules_search_arguments_pagination_arguments_entities_ts
-  file_src_modules_literature_literature_utilities_integration_test_ts --> file_src_modules_literature_literature_service_ts
-  file_src_modules_literature_literature_utilities_integration_test_ts --> file_testing_database_ts
-  file_src_modules_literature_literature_utilities_ts --> file_src_lexico_api_utilities_ts
-  file_src_modules_literature_literature_utilities_ts --> file_src_modules_literature_literature_constants_ts
-  file_src_modules_literature_literature_utilities_ts --> file_src_modules_literature_literature_types_ts
-  file_src_modules_literature_literature_utilities_ts --> file_src_modules_literature_modules_authors_author_entities_ts
-  file_src_modules_literature_literature_utilities_ts --> file_src_modules_literature_modules_lines_line_entities_ts
-  file_src_modules_literature_literature_utilities_ts --> file_src_modules_literature_modules_texts_text_entities_ts
-  file_src_modules_literature_literature_utilities_ts --> file_src_modules_literature_modules_tokens_token_entities_ts
-  file_src_modules_literature_literature_utilities_ts --> file_src_modules_search_modules_search_arguments_pagination_arguments_entities_ts
-  file_src_modules_literature_literature_utilities_ts --> file_src_modules_words_words_utilities_ts
-  file_src_modules_literature_literature_utilities_unit_test_ts --> file_src_modules_literature_literature_constants_ts
-  file_src_modules_literature_literature_utilities_unit_test_ts --> file_src_modules_literature_literature_types_ts
-  file_src_modules_literature_literature_utilities_unit_test_ts --> file_src_modules_literature_literature_utilities_ts
-  file_src_modules_literature_literature_utilities_unit_test_ts --> file_src_modules_literature_modules_authors_author_entities_ts
-  file_src_modules_literature_literature_utilities_unit_test_ts --> file_src_modules_literature_modules_lines_line_entities_ts
-  file_src_modules_literature_literature_utilities_unit_test_ts --> file_src_modules_literature_modules_texts_text_entities_ts
-  file_src_modules_literature_literature_utilities_unit_test_ts --> file_src_modules_literature_modules_tokens_token_entities_ts
-  file_src_modules_literature_literature_utilities_unit_test_ts --> file_src_modules_words_modules_word_queries_word_entities_ts
-  file_src_modules_literature_literature_utilities_unit_test_ts --> file_testing_mocks_ts
-  file_src_modules_literature_modules_authors_author_argument_entities_ts --> file_src_modules_literature_modules_authors_author_lookup_input_entities_ts
-  file_src_modules_literature_modules_authors_author_entities_ts --> file_src_deletable_entities_ts
-  file_src_modules_literature_modules_authors_author_entities_ts --> file_src_modules_literature_literature_types_ts
-  file_src_modules_literature_modules_authors_authors_resolver_end_to_end_test_ts --> file_testing_author_text_application_ts
-  file_src_modules_literature_modules_authors_authors_resolver_end_to_end_test_ts --> file_testing_author_text_catalog_ts
+  file_src_modules_literature_literature_service_unit_test_ts --> file_src_modules_literature_modules_authors_authors_service_ts
+  file_src_modules_literature_literature_service_unit_test_ts --> file_src_modules_literature_modules_lines_lines_service_ts
+  file_src_modules_literature_literature_service_unit_test_ts --> file_src_modules_literature_modules_literature_search_literature_search_service_ts
+  file_src_modules_literature_literature_service_unit_test_ts --> file_src_modules_literature_modules_texts_texts_service_ts
+  file_src_modules_literature_literature_service_unit_test_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_literature_types_ts --> file_src_modules_pagination_pagination_types_ts
+  file_src_modules_literature_modules_authors_authors_module_ts --> file_src_modules_literature_modules_authors_authors_service_ts
+  file_src_modules_literature_modules_authors_authors_module_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_module_ts
+  file_src_modules_literature_modules_authors_authors_module_ts --> file_src_modules_pagination_pagination_module_ts
+  file_src_modules_literature_modules_authors_authors_resolver_end_to_end_test_ts --> file_testing_applications_author_text_application_ts
   file_src_modules_literature_modules_authors_authors_resolver_end_to_end_test_ts --> file_testing_database_ts
-  file_src_modules_literature_modules_authors_authors_resolver_end_to_end_test_ts --> file_testing_relay_connection_walk_ts
-  file_src_modules_literature_modules_authors_authors_resolver_integration_test_ts --> file_src_modules_literature_literature_utilities_ts
+  file_src_modules_literature_modules_authors_authors_resolver_end_to_end_test_ts --> file_testing_fixtures_author_text_catalog_ts
+  file_src_modules_literature_modules_authors_authors_resolver_end_to_end_test_ts --> file_testing_literature_relay_connection_walk_ts
   file_src_modules_literature_modules_authors_authors_resolver_integration_test_ts --> file_src_modules_literature_modules_authors_authors_resolver_ts
-  file_src_modules_literature_modules_authors_authors_resolver_integration_test_ts --> file_testing_author_text_catalog_ts
+  file_src_modules_literature_modules_authors_authors_resolver_integration_test_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts
+  file_src_modules_literature_modules_authors_authors_resolver_integration_test_ts --> file_src_modules_pagination_pagination_arguments_entities_ts
   file_src_modules_literature_modules_authors_authors_resolver_integration_test_ts --> file_testing_database_ts
-  file_src_modules_literature_modules_authors_authors_resolver_integration_test_ts --> file_testing_literature_services_ts
-  file_src_modules_literature_modules_authors_authors_resolver_integration_test_ts --> file_testing_relay_connection_walk_ts
-  file_src_modules_literature_modules_authors_authors_resolver_ts --> file_src_modules_literature_literature_service_ts
-  file_src_modules_literature_modules_authors_authors_resolver_ts --> file_src_modules_literature_literature_utilities_ts
-  file_src_modules_literature_modules_authors_authors_resolver_ts --> file_src_modules_literature_modules_authors_author_argument_entities_ts
-  file_src_modules_literature_modules_authors_authors_resolver_ts --> file_src_modules_literature_modules_authors_author_entities_ts
-  file_src_modules_literature_modules_authors_authors_resolver_ts --> file_src_modules_literature_modules_connections_literature_connection_entities_ts
-  file_src_modules_literature_modules_authors_authors_resolver_ts --> file_src_modules_literature_modules_relations_literature_relations_loader_ts
-  file_src_modules_literature_modules_authors_authors_resolver_ts --> file_src_modules_literature_modules_search_search_authors_arguments_entities_ts
-  file_src_modules_literature_modules_authors_authors_resolver_ts --> file_src_modules_literature_modules_texts_text_entities_ts
-  file_src_modules_literature_modules_authors_authors_resolver_ts --> file_src_modules_search_modules_search_arguments_pagination_arguments_entities_ts
-  file_src_modules_literature_modules_authors_authors_resolver_unit_test_ts --> file_src_modules_literature_literature_service_ts
-  file_src_modules_literature_modules_authors_authors_resolver_unit_test_ts --> file_src_modules_literature_literature_utilities_ts
+  file_src_modules_literature_modules_authors_authors_resolver_integration_test_ts --> file_testing_fixtures_author_text_catalog_ts
+  file_src_modules_literature_modules_authors_authors_resolver_integration_test_ts --> file_testing_literature_literature_services_ts
+  file_src_modules_literature_modules_authors_authors_resolver_integration_test_ts --> file_testing_literature_relay_connection_walk_ts
+  file_src_modules_literature_modules_authors_authors_resolver_integration_test_ts --> file_testing_mappers_ts
+  file_src_modules_literature_modules_authors_authors_resolver_ts --> file_src_modules_literature_modules_authors_authors_service_ts
+  file_src_modules_literature_modules_authors_authors_resolver_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts
+  file_src_modules_literature_modules_authors_authors_resolver_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
+  file_src_modules_literature_modules_authors_authors_resolver_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_loader_ts
+  file_src_modules_literature_modules_authors_authors_resolver_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts
+  file_src_modules_literature_modules_authors_authors_resolver_ts --> file_src_modules_pagination_pagination_arguments_entities_ts
   file_src_modules_literature_modules_authors_authors_resolver_unit_test_ts --> file_src_modules_literature_modules_authors_authors_resolver_ts
-  file_src_modules_literature_modules_authors_authors_resolver_unit_test_ts --> file_src_modules_literature_modules_relations_literature_relations_loader_ts
+  file_src_modules_literature_modules_authors_authors_resolver_unit_test_ts --> file_src_modules_literature_modules_authors_authors_service_ts
+  file_src_modules_literature_modules_authors_authors_resolver_unit_test_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts
+  file_src_modules_literature_modules_authors_authors_resolver_unit_test_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
+  file_src_modules_literature_modules_authors_authors_resolver_unit_test_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_loader_ts
   file_src_modules_literature_modules_authors_authors_resolver_unit_test_ts --> file_src_modules_literature_modules_texts_texts_resolver_ts
-  file_src_modules_literature_modules_connections_literature_arguments_entities_unit_test_ts --> file_src_modules_literature_modules_authors_author_argument_entities_ts
-  file_src_modules_literature_modules_connections_literature_arguments_entities_unit_test_ts --> file_src_modules_literature_modules_authors_author_lookup_input_entities_ts
-  file_src_modules_literature_modules_connections_literature_arguments_entities_unit_test_ts --> file_src_modules_literature_modules_authors_author_entities_ts
-  file_src_modules_literature_modules_connections_literature_arguments_entities_unit_test_ts --> file_src_modules_literature_modules_connections_literature_connection_entities_ts
-  file_src_modules_literature_modules_connections_literature_arguments_entities_unit_test_ts --> file_src_modules_literature_modules_lines_line_arguments_entities_ts
-  file_src_modules_literature_modules_connections_literature_arguments_entities_unit_test_ts --> file_src_modules_literature_modules_lines_line_entities_ts
-  file_src_modules_literature_modules_connections_literature_arguments_entities_unit_test_ts --> file_src_modules_literature_modules_lines_lines_range_input_entities_ts
-  file_src_modules_literature_modules_connections_literature_arguments_entities_unit_test_ts --> file_src_modules_literature_modules_search_literature_search_result_entities_ts
-  file_src_modules_literature_modules_connections_literature_arguments_entities_unit_test_ts --> file_src_modules_literature_modules_search_search_authors_arguments_entities_ts
-  file_src_modules_literature_modules_connections_literature_arguments_entities_unit_test_ts --> file_src_modules_literature_modules_search_search_lines_arguments_entities_ts
-  file_src_modules_literature_modules_connections_literature_arguments_entities_unit_test_ts --> file_src_modules_literature_modules_search_search_literature_arguments_entities_ts
-  file_src_modules_literature_modules_connections_literature_arguments_entities_unit_test_ts --> file_src_modules_literature_modules_search_search_texts_arguments_entities_ts
-  file_src_modules_literature_modules_connections_literature_arguments_entities_unit_test_ts --> file_src_modules_literature_modules_texts_text_argument_entities_ts
-  file_src_modules_literature_modules_connections_literature_arguments_entities_unit_test_ts --> file_src_modules_literature_modules_texts_text_lookup_input_entities_ts
-  file_src_modules_literature_modules_connections_literature_arguments_entities_unit_test_ts --> file_src_modules_literature_modules_texts_text_entities_ts
-  file_src_modules_literature_modules_connections_literature_arguments_entities_unit_test_ts --> file_src_modules_literature_modules_texts_texts_arguments_entities_ts
-  file_src_modules_literature_modules_connections_literature_arguments_entities_unit_test_ts --> file_src_modules_literature_modules_tokens_tokens_arguments_entities_ts
-  file_src_modules_literature_modules_connections_literature_connection_entities_ts --> file_src_modules_literature_modules_authors_author_entities_ts
-  file_src_modules_literature_modules_connections_literature_connection_entities_ts --> file_src_modules_literature_modules_lines_line_entities_ts
-  file_src_modules_literature_modules_connections_literature_connection_entities_ts --> file_src_modules_literature_modules_texts_text_entities_ts
-  file_src_modules_literature_modules_connections_literature_connection_entities_ts --> file_src_modules_literature_modules_tokens_token_entities_ts
-  file_src_modules_literature_modules_lines_line_arguments_entities_ts --> file_src_modules_literature_modules_lines_lines_range_input_entities_ts
-  file_src_modules_literature_modules_lines_line_entities_ts --> file_src_deletable_entities_ts
-  file_src_modules_literature_modules_lines_line_entities_ts --> file_src_modules_literature_literature_types_ts
-  file_src_modules_literature_modules_lines_line_entities_ts --> file_src_modules_literature_modules_authors_author_entities_ts
-  file_src_modules_literature_modules_lines_line_entities_ts --> file_src_modules_literature_modules_texts_text_entities_ts
+  file_src_modules_literature_modules_authors_authors_resolver_unit_test_ts --> file_src_modules_literature_modules_texts_texts_service_ts
+  file_src_modules_literature_modules_authors_authors_resolver_unit_test_ts --> file_src_modules_pagination_pagination_arguments_entities_ts
+  file_src_modules_literature_modules_authors_authors_resolver_unit_test_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_authors_authors_resolver_unit_test_ts --> file_testing_mappers_ts
+  file_src_modules_literature_modules_authors_authors_service_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_service_ts
+  file_src_modules_literature_modules_authors_authors_service_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_authors_authors_service_ts --> file_src_modules_pagination_pagination_types_ts
+  file_src_modules_literature_modules_authors_authors_service_unit_test_ts --> file_src_modules_literature_modules_authors_authors_service_ts
+  file_src_modules_literature_modules_authors_authors_service_unit_test_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_service_ts
+  file_src_modules_literature_modules_authors_authors_service_unit_test_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_authors_authors_service_unit_test_ts --> file_testing_literature_page_stubs_ts
+  file_src_modules_literature_modules_authors_authors_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_literature_modules_authors_modules_author_queries_author_argument_entities_unit_test_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts
+  file_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts --> file_src_deletable_entities_ts
+  file_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts --> file_src_modules_literature_literature_types_ts
+  file_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts --> file_src_modules_pagination_pagination_arguments_entities_ts
+  file_src_modules_literature_modules_authors_modules_author_queries_author_queries_module_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_service_ts
+  file_src_modules_literature_modules_authors_modules_author_queries_author_queries_module_ts --> file_src_modules_pagination_pagination_module_ts
+  file_src_modules_literature_modules_authors_modules_author_queries_author_queries_service_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_authors_modules_author_queries_author_queries_service_ts --> file_src_modules_pagination_pagination_types_ts
+  file_src_modules_literature_modules_authors_modules_author_queries_author_queries_service_unit_test_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_service_ts
+  file_src_modules_literature_modules_authors_modules_author_queries_author_queries_service_unit_test_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_authors_modules_author_queries_author_queries_service_unit_test_ts --> file_testing_literature_page_stubs_ts
+  file_src_modules_literature_modules_authors_modules_author_queries_author_queries_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_literature_modules_authors_modules_author_queries_author_entities_unit_test_ts --> file_src_modules_literature_literature_types_ts
+  file_src_modules_literature_modules_authors_modules_author_queries_author_entities_unit_test_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts
+  file_src_modules_literature_modules_library_library_hierarchy_resolver_end_to_end_test_ts --> file_testing_applications_library_application_ts
+  file_src_modules_literature_modules_library_library_hierarchy_resolver_end_to_end_test_ts --> file_testing_database_ts
+  file_src_modules_literature_modules_library_library_hierarchy_resolver_end_to_end_test_ts --> file_testing_fixtures_library_catalog_ts
+  file_src_modules_literature_modules_library_library_module_ts --> file_src_modules_literature_modules_library_library_resolver_ts
+  file_src_modules_literature_modules_library_library_module_ts --> file_src_modules_literature_modules_library_library_service_ts
+  file_src_modules_literature_modules_library_library_module_ts --> file_src_modules_literature_modules_library_modules_library_query_library_query_module_ts
+  file_src_modules_literature_modules_library_library_resolver_end_to_end_test_ts --> file_testing_applications_library_application_ts
+  file_src_modules_literature_modules_library_library_resolver_end_to_end_test_ts --> file_testing_database_ts
+  file_src_modules_literature_modules_library_library_resolver_end_to_end_test_ts --> file_testing_fixtures_library_catalog_ts
+  file_src_modules_literature_modules_library_library_resolver_ts --> file_src_modules_literature_modules_library_library_service_ts
+  file_src_modules_literature_modules_library_library_resolver_ts --> file_src_modules_literature_modules_library_modules_cards_cards_entities_ts
+  file_src_modules_literature_modules_library_library_resolver_ts --> file_src_modules_literature_modules_library_modules_filtering_filtering_entities_ts
+  file_src_modules_literature_modules_library_library_resolver_ts --> file_src_modules_literature_modules_library_modules_library_query_library_query_constants_ts
+  file_src_modules_literature_modules_library_library_resolver_ts --> file_src_modules_literature_modules_library_modules_library_query_library_query_service_ts
+  file_src_modules_literature_modules_library_library_resolver_unit_test_ts --> file_src_modules_literature_modules_library_library_resolver_ts
+  file_src_modules_literature_modules_library_library_resolver_unit_test_ts --> file_src_modules_literature_modules_library_library_service_ts
+  file_src_modules_literature_modules_library_library_resolver_unit_test_ts --> file_src_modules_literature_modules_library_modules_filtering_filtering_entities_ts
+  file_src_modules_literature_modules_library_library_resolver_unit_test_ts --> file_src_modules_literature_modules_library_modules_library_query_library_query_constants_ts
+  file_src_modules_literature_modules_library_library_resolver_unit_test_ts --> file_src_modules_literature_modules_library_modules_library_query_library_query_service_ts
+  file_src_modules_literature_modules_library_library_resolver_unit_test_ts --> file_src_modules_literature_modules_library_modules_library_query_library_query_types_ts
+  file_src_modules_literature_modules_library_library_resolver_unit_test_ts --> file_testing_mappers_ts
+  file_src_modules_literature_modules_library_library_service_ts --> file_src_modules_literature_modules_library_modules_library_query_library_query_constants_ts
+  file_src_modules_literature_modules_library_library_service_ts --> file_src_modules_literature_modules_library_modules_library_query_library_query_service_ts
+  file_src_modules_literature_modules_library_library_service_ts --> file_src_modules_literature_modules_library_modules_library_query_library_query_types_ts
+  file_src_modules_literature_modules_library_library_service_ts --> file_src_modules_literature_modules_library_modules_library_query_library_functions_ts
+  file_src_modules_literature_modules_library_library_service_ts --> file_src_modules_literature_modules_library_modules_sort_sort_entities_ts
+  file_src_modules_literature_modules_library_library_service_ts --> file_src_modules_pagination_pagination_types_ts
+  file_src_modules_literature_modules_library_library_service_unit_test_ts --> file_src_modules_literature_modules_library_library_service_ts
+  file_src_modules_literature_modules_library_library_service_unit_test_ts --> file_src_modules_literature_modules_library_modules_library_query_library_query_service_ts
+  file_src_modules_literature_modules_library_library_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_literature_modules_library_modules_cards_cards_entities_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts
+  file_src_modules_literature_modules_library_modules_cards_cards_entities_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts
+  file_src_modules_literature_modules_library_modules_filtering_filtering_entities_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts
+  file_src_modules_literature_modules_library_modules_filtering_filtering_entities_ts --> file_src_modules_literature_modules_library_modules_sort_sort_entities_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_query_constants_ts --> file_src_modules_literature_modules_library_modules_sort_sort_entities_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_query_module_ts --> file_src_modules_literature_modules_library_modules_library_query_library_query_service_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_query_module_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_module_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_query_service_ts --> file_src_modules_literature_modules_library_modules_cards_cards_entities_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_query_service_ts --> file_src_modules_literature_modules_library_modules_filtering_filtering_entities_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_query_service_ts --> file_src_modules_literature_modules_library_modules_library_query_library_query_constants_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_query_service_ts --> file_src_modules_literature_modules_library_modules_library_query_library_query_types_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_query_service_ts --> file_src_modules_literature_modules_library_modules_sort_sort_entities_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_query_service_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_query_service_unit_test_ts --> file_src_modules_literature_modules_library_modules_library_query_library_query_constants_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_query_service_unit_test_ts --> file_src_modules_literature_modules_library_modules_library_query_library_query_service_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_query_service_unit_test_ts --> file_src_modules_literature_modules_library_modules_sort_sort_entities_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_query_service_unit_test_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_query_service_unit_test_ts --> file_testing_mappers_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_query_types_ts --> file_src_modules_literature_modules_library_modules_sort_sort_entities_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_functions_ts --> file_src_modules_literature_modules_library_modules_library_query_library_query_constants_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_functions_ts --> file_src_modules_literature_modules_library_modules_library_query_library_query_types_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_functions_ts --> file_src_modules_literature_modules_library_modules_sort_sort_entities_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_functions_unit_test_ts --> file_src_modules_literature_modules_library_modules_library_query_library_functions_ts
+  file_src_modules_literature_modules_library_modules_library_query_library_functions_unit_test_ts --> file_src_modules_literature_modules_library_modules_sort_sort_entities_ts
+  file_src_modules_literature_modules_library_modules_sort_library_sort_resolver_end_to_end_test_ts --> file_src_modules_literature_modules_library_modules_sort_sort_entities_ts
+  file_src_modules_literature_modules_library_modules_sort_library_sort_resolver_end_to_end_test_ts --> file_testing_applications_library_application_ts
+  file_src_modules_literature_modules_library_modules_sort_library_sort_resolver_end_to_end_test_ts --> file_testing_database_ts
+  file_src_modules_literature_modules_lines_lines_module_ts --> file_src_modules_literature_modules_lines_lines_service_ts
+  file_src_modules_literature_modules_lines_lines_module_ts --> file_src_modules_literature_modules_lines_modules_line_queries_line_queries_module_ts
+  file_src_modules_literature_modules_lines_lines_module_ts --> file_src_modules_pagination_pagination_module_ts
+  file_src_modules_literature_modules_lines_lines_resolver_end_to_end_test_ts --> file_testing_applications_reading_application_ts
   file_src_modules_literature_modules_lines_lines_resolver_end_to_end_test_ts --> file_testing_database_ts
-  file_src_modules_literature_modules_lines_lines_resolver_end_to_end_test_ts --> file_testing_reading_application_ts
-  file_src_modules_literature_modules_lines_lines_resolver_end_to_end_test_ts --> file_testing_reading_passage_ts
-  file_src_modules_literature_modules_lines_lines_resolver_integration_test_ts --> file_src_modules_literature_literature_utilities_ts
-  file_src_modules_literature_modules_lines_lines_resolver_integration_test_ts --> file_src_modules_literature_modules_lines_line_arguments_entities_ts
-  file_src_modules_literature_modules_lines_lines_resolver_integration_test_ts --> file_src_modules_literature_modules_lines_line_entities_ts
+  file_src_modules_literature_modules_lines_lines_resolver_end_to_end_test_ts --> file_testing_fixtures_reading_passage_ts
   file_src_modules_literature_modules_lines_lines_resolver_integration_test_ts --> file_src_modules_literature_modules_lines_lines_resolver_ts
+  file_src_modules_literature_modules_lines_lines_resolver_integration_test_ts --> file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_ts
+  file_src_modules_literature_modules_lines_lines_resolver_integration_test_ts --> file_src_modules_pagination_pagination_arguments_entities_ts
   file_src_modules_literature_modules_lines_lines_resolver_integration_test_ts --> file_testing_database_ts
-  file_src_modules_literature_modules_lines_lines_resolver_integration_test_ts --> file_testing_literature_services_ts
-  file_src_modules_literature_modules_lines_lines_resolver_integration_test_ts --> file_testing_reading_passage_ts
-  file_src_modules_literature_modules_lines_lines_resolver_ts --> file_src_modules_literature_literature_service_ts
-  file_src_modules_literature_modules_lines_lines_resolver_ts --> file_src_modules_literature_literature_utilities_ts
-  file_src_modules_literature_modules_lines_lines_resolver_ts --> file_src_modules_literature_modules_connections_literature_connection_entities_ts
-  file_src_modules_literature_modules_lines_lines_resolver_ts --> file_src_modules_literature_modules_lines_line_arguments_entities_ts
-  file_src_modules_literature_modules_lines_lines_resolver_ts --> file_src_modules_literature_modules_lines_line_entities_ts
-  file_src_modules_literature_modules_lines_lines_resolver_ts --> file_src_modules_literature_modules_relations_literature_relations_loader_ts
-  file_src_modules_literature_modules_lines_lines_resolver_ts --> file_src_modules_literature_modules_search_search_lines_arguments_entities_ts
-  file_src_modules_literature_modules_lines_lines_resolver_ts --> file_src_modules_literature_modules_tokens_token_entities_ts
-  file_src_modules_literature_modules_lines_lines_resolver_ts --> file_src_modules_search_modules_search_arguments_pagination_arguments_entities_ts
-  file_src_modules_literature_modules_lines_lines_resolver_unit_test_ts --> file_src_modules_literature_literature_service_ts
-  file_src_modules_literature_modules_lines_lines_resolver_unit_test_ts --> file_src_modules_literature_literature_utilities_ts
+  file_src_modules_literature_modules_lines_lines_resolver_integration_test_ts --> file_testing_fixtures_reading_passage_ts
+  file_src_modules_literature_modules_lines_lines_resolver_integration_test_ts --> file_testing_literature_literature_services_ts
+  file_src_modules_literature_modules_lines_lines_resolver_integration_test_ts --> file_testing_mappers_ts
+  file_src_modules_literature_modules_lines_lines_resolver_ts --> file_src_modules_literature_modules_lines_lines_service_ts
+  file_src_modules_literature_modules_lines_lines_resolver_ts --> file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_ts
+  file_src_modules_literature_modules_lines_lines_resolver_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
+  file_src_modules_literature_modules_lines_lines_resolver_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_loader_ts
+  file_src_modules_literature_modules_lines_lines_resolver_ts --> file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_entities_ts
+  file_src_modules_literature_modules_lines_lines_resolver_ts --> file_src_modules_pagination_pagination_arguments_entities_ts
   file_src_modules_literature_modules_lines_lines_resolver_unit_test_ts --> file_src_modules_literature_modules_lines_lines_resolver_ts
-  file_src_modules_literature_modules_lines_lines_resolver_unit_test_ts --> file_src_modules_literature_modules_relations_literature_relations_loader_ts
-  file_src_modules_literature_modules_relations_literature_relations_loader_ts --> file_src_modules_literature_literature_constants_ts
-  file_src_modules_literature_modules_relations_literature_relations_loader_ts --> file_src_modules_literature_modules_relations_literature_relations_service_ts
-  file_src_modules_literature_modules_relations_literature_relations_loader_ts --> file_src_modules_literature_modules_relations_literature_relations_utilities_ts
-  file_src_modules_literature_modules_relations_literature_relations_loader_unit_test_ts --> file_src_modules_literature_literature_utilities_ts
-  file_src_modules_literature_modules_relations_literature_relations_loader_unit_test_ts --> file_src_modules_literature_modules_relations_literature_relations_loader_ts
-  file_src_modules_literature_modules_relations_literature_relations_loader_unit_test_ts --> file_src_modules_literature_modules_relations_literature_relations_service_ts
-  file_src_modules_literature_modules_relations_literature_relations_service_integration_test_ts --> file_src_modules_literature_literature_utilities_ts
-  file_src_modules_literature_modules_relations_literature_relations_service_integration_test_ts --> file_src_modules_literature_modules_relations_literature_relations_service_ts
-  file_src_modules_literature_modules_relations_literature_relations_service_integration_test_ts --> file_testing_database_ts
-  file_src_modules_literature_modules_relations_literature_relations_service_ts --> file_src_modules_literature_modules_relations_literature_relations_utilities_ts
-  file_src_modules_literature_modules_relations_literature_relations_service_ts --> file_src_modules_search_modules_search_arguments_pagination_arguments_entities_ts
-  file_src_modules_literature_modules_relations_literature_relations_service_unit_test_ts --> file_src_modules_literature_modules_relations_literature_relations_service_ts
-  file_src_modules_literature_modules_relations_literature_relations_service_unit_test_ts --> file_testing_mocks_ts
-  file_src_modules_literature_modules_relations_literature_relations_utilities_ts --> file_src_modules_literature_literature_constants_ts
-  file_src_modules_literature_modules_relations_literature_relations_utilities_ts --> file_src_modules_literature_literature_types_ts
-  file_src_modules_literature_modules_relations_literature_relations_utilities_ts --> file_src_modules_literature_literature_utilities_ts
-  file_src_modules_literature_modules_relations_literature_relations_utilities_ts --> file_src_modules_search_modules_search_arguments_pagination_arguments_entities_ts
-  file_src_modules_literature_modules_relations_literature_relations_utilities_unit_test_ts --> file_src_modules_literature_literature_utilities_ts
-  file_src_modules_literature_modules_relations_literature_relations_utilities_unit_test_ts --> file_src_modules_literature_modules_relations_literature_relations_utilities_ts
-  file_src_modules_literature_modules_relations_literature_relations_utilities_unit_test_ts --> file_src_modules_search_modules_search_arguments_pagination_arguments_entities_ts
-  file_src_modules_literature_modules_relations_literature_relations_utilities_unit_test_ts --> file_testing_mocks_ts
-  file_src_modules_literature_modules_search_literature_search_result_entities_ts --> file_src_modules_literature_modules_authors_author_entities_ts
-  file_src_modules_literature_modules_search_literature_search_result_entities_ts --> file_src_modules_literature_modules_connections_literature_connection_entities_ts
-  file_src_modules_literature_modules_search_literature_search_result_entities_ts --> file_src_modules_literature_modules_lines_line_entities_ts
-  file_src_modules_literature_modules_search_literature_search_result_entities_ts --> file_src_modules_literature_modules_texts_text_entities_ts
-  file_src_modules_literature_modules_search_literature_search_resolver_end_to_end_test_ts --> file_testing_database_ts
-  file_src_modules_literature_modules_search_literature_search_resolver_end_to_end_test_ts --> file_testing_literature_search_corpus_ts
-  file_src_modules_literature_modules_search_literature_search_resolver_end_to_end_test_ts --> file_testing_literature_search_pagination_ts
-  file_src_modules_literature_modules_search_literature_search_service_integration_test_ts --> file_src_modules_literature_literature_service_ts
-  file_src_modules_literature_modules_search_literature_search_service_integration_test_ts --> file_testing_database_ts
-  file_src_modules_literature_modules_search_literature_search_service_integration_test_ts --> file_testing_literature_search_corpus_ts
-  file_src_modules_literature_modules_search_literature_search_service_integration_test_ts --> file_testing_literature_search_pagination_ts
-  file_src_modules_literature_modules_texts_text_argument_entities_ts --> file_src_modules_literature_modules_texts_text_lookup_input_entities_ts
-  file_src_modules_literature_modules_texts_text_entities_ts --> file_src_deletable_entities_ts
-  file_src_modules_literature_modules_texts_text_entities_ts --> file_src_modules_literature_literature_types_ts
-  file_src_modules_literature_modules_texts_text_entities_ts --> file_src_modules_literature_modules_authors_author_entities_ts
-  file_src_modules_literature_modules_texts_texts_resolver_end_to_end_test_ts --> file_testing_author_text_application_ts
-  file_src_modules_literature_modules_texts_texts_resolver_end_to_end_test_ts --> file_testing_author_text_catalog_ts
+  file_src_modules_literature_modules_lines_lines_resolver_unit_test_ts --> file_src_modules_literature_modules_lines_lines_service_ts
+  file_src_modules_literature_modules_lines_lines_resolver_unit_test_ts --> file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_ts
+  file_src_modules_literature_modules_lines_lines_resolver_unit_test_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
+  file_src_modules_literature_modules_lines_lines_resolver_unit_test_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_loader_ts
+  file_src_modules_literature_modules_lines_lines_resolver_unit_test_ts --> file_src_modules_pagination_pagination_arguments_entities_ts
+  file_src_modules_literature_modules_lines_lines_resolver_unit_test_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_lines_lines_resolver_unit_test_ts --> file_testing_mappers_ts
+  file_src_modules_literature_modules_lines_lines_service_ts --> file_src_modules_literature_modules_lines_modules_line_queries_line_queries_service_ts
+  file_src_modules_literature_modules_lines_lines_service_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_lines_lines_service_ts --> file_src_modules_pagination_pagination_types_ts
+  file_src_modules_literature_modules_lines_lines_service_unit_test_ts --> file_src_modules_literature_modules_lines_lines_service_ts
+  file_src_modules_literature_modules_lines_lines_service_unit_test_ts --> file_src_modules_literature_modules_lines_modules_line_queries_line_queries_service_ts
+  file_src_modules_literature_modules_lines_lines_service_unit_test_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_lines_lines_service_unit_test_ts --> file_testing_literature_page_stubs_ts
+  file_src_modules_literature_modules_lines_lines_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_ts --> file_src_deletable_entities_ts
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_ts --> file_src_modules_literature_literature_types_ts
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_ts --> file_src_modules_pagination_pagination_arguments_entities_ts
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_unit_test_ts --> file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_ts
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_module_ts --> file_src_modules_literature_modules_lines_modules_line_queries_line_queries_service_ts
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_module_ts --> file_src_modules_pagination_pagination_module_ts
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_service_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_service_ts --> file_src_modules_pagination_pagination_types_ts
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_service_unit_test_ts --> file_src_modules_literature_modules_lines_modules_line_queries_line_queries_service_ts
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_service_unit_test_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_service_unit_test_ts --> file_testing_literature_page_stubs_ts
+  file_src_modules_literature_modules_lines_modules_line_queries_line_queries_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_module_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_module_ts --> file_src_modules_words_words_module_ts
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts --> file_src_modules_literature_literature_types_ts
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts --> file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_ts
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts --> file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_entities_ts
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts --> file_src_modules_words_words_service_ts
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_service_unit_test_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_service_unit_test_ts --> file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_ts
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_service_unit_test_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_service_unit_test_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_service_unit_test_ts --> file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_entities_ts
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_service_unit_test_ts --> file_src_modules_words_modules_word_queries_word_queries_entities_ts
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_service_unit_test_ts --> file_src_modules_words_words_service_ts
+  file_src_modules_literature_modules_literature_mapping_literature_mapping_service_unit_test_ts --> file_testing_mappers_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_loader_ts --> file_src_modules_literature_literature_types_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_loader_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_service_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_loader_ts --> file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_loader_ts --> file_src_modules_pagination_pagination_constants_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_loader_unit_test_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_loader_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_loader_unit_test_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_service_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_loader_unit_test_ts --> file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_loader_unit_test_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_module_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_loader_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_module_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_service_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_module_ts --> file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_module_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_module_ts --> file_src_modules_pagination_pagination_module_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_service_integration_test_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_service_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_service_integration_test_ts --> file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_service_integration_test_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_service_integration_test_ts --> file_testing_database_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_service_ts --> file_src_modules_literature_literature_types_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_service_ts --> file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_service_ts --> file_src_modules_pagination_pagination_types_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_service_unit_test_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_service_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_service_unit_test_ts --> file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_service_unit_test_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_literature_relations_literature_relations_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_constants_ts --> file_src_modules_literature_literature_types_ts
+  file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_module_ts --> file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_ts
+  file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_module_ts --> file_src_modules_pagination_pagination_module_ts
+  file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_ts --> file_src_modules_literature_literature_types_ts
+  file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_ts --> file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_constants_ts
+  file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_ts --> file_src_modules_pagination_pagination_constants_ts
+  file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_ts --> file_src_modules_pagination_pagination_types_ts
+  file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_unit_test_ts --> file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_ts
+  file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_unit_test_ts --> file_src_modules_pagination_pagination_arguments_entities_ts
+  file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_unit_test_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_literature_modules_literature_search_literature_search_entities_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts
+  file_src_modules_literature_modules_literature_search_literature_search_entities_ts --> file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_ts
+  file_src_modules_literature_modules_literature_search_literature_search_entities_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts
+  file_src_modules_literature_modules_literature_search_literature_search_entities_unit_test_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts
+  file_src_modules_literature_modules_literature_search_literature_search_entities_unit_test_ts --> file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_ts
+  file_src_modules_literature_modules_literature_search_literature_search_entities_unit_test_ts --> file_src_modules_literature_modules_literature_search_literature_search_entities_ts
+  file_src_modules_literature_modules_literature_search_literature_search_entities_unit_test_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts
+  file_src_modules_literature_modules_literature_search_literature_search_module_ts --> file_src_modules_literature_modules_authors_authors_module_ts
+  file_src_modules_literature_modules_literature_search_literature_search_module_ts --> file_src_modules_literature_modules_lines_lines_module_ts
+  file_src_modules_literature_modules_literature_search_literature_search_module_ts --> file_src_modules_literature_modules_literature_search_literature_search_service_ts
+  file_src_modules_literature_modules_literature_search_literature_search_module_ts --> file_src_modules_literature_modules_texts_texts_module_ts
+  file_src_modules_literature_modules_literature_search_literature_search_module_ts --> file_src_modules_pagination_pagination_module_ts
+  file_src_modules_literature_modules_literature_search_literature_search_resolver_end_to_end_test_ts --> file_testing_database_ts
+  file_src_modules_literature_modules_literature_search_literature_search_resolver_end_to_end_test_ts --> file_testing_fixtures_literature_search_corpus_ts
+  file_src_modules_literature_modules_literature_search_literature_search_resolver_end_to_end_test_ts --> file_testing_literature_literature_search_pagination_ts
+  file_src_modules_literature_modules_literature_search_literature_search_service_integration_test_ts --> file_src_modules_literature_literature_service_ts
+  file_src_modules_literature_modules_literature_search_literature_search_service_integration_test_ts --> file_src_modules_literature_modules_authors_authors_service_ts
+  file_src_modules_literature_modules_literature_search_literature_search_service_integration_test_ts --> file_src_modules_literature_modules_lines_lines_service_ts
+  file_src_modules_literature_modules_literature_search_literature_search_service_integration_test_ts --> file_src_modules_literature_modules_texts_texts_service_ts
+  file_src_modules_literature_modules_literature_search_literature_search_service_integration_test_ts --> file_testing_database_ts
+  file_src_modules_literature_modules_literature_search_literature_search_service_integration_test_ts --> file_testing_fixtures_literature_search_corpus_ts
+  file_src_modules_literature_modules_literature_search_literature_search_service_integration_test_ts --> file_testing_literature_literature_search_pagination_ts
+  file_src_modules_literature_modules_literature_search_literature_search_service_integration_test_ts --> file_testing_literature_literature_services_ts
+  file_src_modules_literature_modules_literature_search_literature_search_service_ts --> file_src_modules_literature_modules_authors_authors_service_ts
+  file_src_modules_literature_modules_literature_search_literature_search_service_ts --> file_src_modules_literature_modules_lines_lines_service_ts
+  file_src_modules_literature_modules_literature_search_literature_search_service_ts --> file_src_modules_literature_modules_texts_texts_service_ts
+  file_src_modules_literature_modules_literature_search_literature_search_service_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_literature_search_literature_search_service_unit_test_ts --> file_src_modules_literature_modules_authors_authors_service_ts
+  file_src_modules_literature_modules_literature_search_literature_search_service_unit_test_ts --> file_src_modules_literature_modules_lines_lines_service_ts
+  file_src_modules_literature_modules_literature_search_literature_search_service_unit_test_ts --> file_src_modules_literature_modules_literature_search_literature_search_service_ts
+  file_src_modules_literature_modules_literature_search_literature_search_service_unit_test_ts --> file_src_modules_literature_modules_texts_texts_service_ts
+  file_src_modules_literature_modules_literature_search_literature_search_service_unit_test_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts --> file_src_deletable_entities_ts
+  file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts --> file_src_modules_literature_literature_types_ts
+  file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts
+  file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts --> file_src_modules_pagination_pagination_arguments_entities_ts
+  file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_unit_test_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts
+  file_src_modules_literature_modules_texts_modules_text_queries_text_queries_module_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_service_ts
+  file_src_modules_literature_modules_texts_modules_text_queries_text_queries_module_ts --> file_src_modules_pagination_pagination_module_ts
+  file_src_modules_literature_modules_texts_modules_text_queries_text_queries_service_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_texts_modules_text_queries_text_queries_service_ts --> file_src_modules_pagination_pagination_types_ts
+  file_src_modules_literature_modules_texts_modules_text_queries_text_queries_service_unit_test_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_service_ts
+  file_src_modules_literature_modules_texts_modules_text_queries_text_queries_service_unit_test_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_texts_modules_text_queries_text_queries_service_unit_test_ts --> file_testing_literature_page_stubs_ts
+  file_src_modules_literature_modules_texts_modules_text_queries_text_queries_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_module_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_module_ts
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_module_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_module_ts
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_module_ts --> file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_resolver_ts
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_module_ts --> file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_service_ts
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_resolver_end_to_end_test_ts --> file_testing_applications_author_text_application_ts
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_resolver_end_to_end_test_ts --> file_testing_database_ts
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_resolver_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_resolver_ts --> file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_service_ts
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_resolver_unit_test_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_resolver_unit_test_ts --> file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_resolver_ts
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_resolver_unit_test_ts --> file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_service_ts
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_service_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_service_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_loader_ts
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_service_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_service_unit_test_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_service_unit_test_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_loader_ts
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_service_unit_test_ts --> file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_service_ts
+  file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_service_unit_test_ts --> file_testing_mappers_ts
+  file_src_modules_literature_modules_texts_texts_module_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_module_ts
+  file_src_modules_literature_modules_texts_texts_module_ts --> file_src_modules_literature_modules_texts_modules_texts_navigation_texts_navigation_module_ts
+  file_src_modules_literature_modules_texts_texts_module_ts --> file_src_modules_literature_modules_texts_texts_service_ts
+  file_src_modules_literature_modules_texts_texts_module_ts --> file_src_modules_pagination_pagination_module_ts
+  file_src_modules_literature_modules_texts_texts_resolver_end_to_end_test_ts --> file_testing_applications_author_text_application_ts
   file_src_modules_literature_modules_texts_texts_resolver_end_to_end_test_ts --> file_testing_database_ts
-  file_src_modules_literature_modules_texts_texts_resolver_end_to_end_test_ts --> file_testing_relay_connection_walk_ts
-  file_src_modules_literature_modules_texts_texts_resolver_integration_test_ts --> file_src_modules_literature_literature_utilities_ts
-  file_src_modules_literature_modules_texts_texts_resolver_integration_test_ts --> file_src_modules_literature_modules_lines_line_entities_ts
-  file_src_modules_literature_modules_texts_texts_resolver_integration_test_ts --> file_src_modules_literature_modules_texts_text_entities_ts
+  file_src_modules_literature_modules_texts_texts_resolver_end_to_end_test_ts --> file_testing_fixtures_author_text_catalog_ts
+  file_src_modules_literature_modules_texts_texts_resolver_end_to_end_test_ts --> file_testing_literature_relay_connection_walk_ts
+  file_src_modules_literature_modules_texts_texts_resolver_integration_test_ts --> file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_ts
+  file_src_modules_literature_modules_texts_texts_resolver_integration_test_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts
   file_src_modules_literature_modules_texts_texts_resolver_integration_test_ts --> file_src_modules_literature_modules_texts_texts_resolver_ts
-  file_src_modules_literature_modules_texts_texts_resolver_integration_test_ts --> file_testing_author_text_catalog_ts
+  file_src_modules_literature_modules_texts_texts_resolver_integration_test_ts --> file_src_modules_pagination_pagination_arguments_entities_ts
   file_src_modules_literature_modules_texts_texts_resolver_integration_test_ts --> file_testing_database_ts
-  file_src_modules_literature_modules_texts_texts_resolver_integration_test_ts --> file_testing_literature_services_ts
-  file_src_modules_literature_modules_texts_texts_resolver_integration_test_ts --> file_testing_relay_connection_walk_ts
-  file_src_modules_literature_modules_texts_texts_resolver_ts --> file_src_modules_literature_literature_service_ts
-  file_src_modules_literature_modules_texts_texts_resolver_ts --> file_src_modules_literature_literature_utilities_ts
-  file_src_modules_literature_modules_texts_texts_resolver_ts --> file_src_modules_literature_modules_connections_literature_connection_entities_ts
-  file_src_modules_literature_modules_texts_texts_resolver_ts --> file_src_modules_literature_modules_lines_line_entities_ts
-  file_src_modules_literature_modules_texts_texts_resolver_ts --> file_src_modules_literature_modules_relations_literature_relations_loader_ts
-  file_src_modules_literature_modules_texts_texts_resolver_ts --> file_src_modules_literature_modules_search_search_texts_arguments_entities_ts
-  file_src_modules_literature_modules_texts_texts_resolver_ts --> file_src_modules_literature_modules_texts_text_argument_entities_ts
-  file_src_modules_literature_modules_texts_texts_resolver_ts --> file_src_modules_literature_modules_texts_text_entities_ts
-  file_src_modules_literature_modules_texts_texts_resolver_ts --> file_src_modules_literature_modules_texts_texts_arguments_entities_ts
-  file_src_modules_literature_modules_texts_texts_resolver_ts --> file_src_modules_search_modules_search_arguments_pagination_arguments_entities_ts
-  file_src_modules_literature_modules_texts_texts_resolver_unit_test_ts --> file_src_modules_literature_literature_service_ts
-  file_src_modules_literature_modules_texts_texts_resolver_unit_test_ts --> file_src_modules_literature_literature_utilities_ts
-  file_src_modules_literature_modules_texts_texts_resolver_unit_test_ts --> file_src_modules_literature_modules_relations_literature_relations_loader_ts
+  file_src_modules_literature_modules_texts_texts_resolver_integration_test_ts --> file_testing_fixtures_author_text_catalog_ts
+  file_src_modules_literature_modules_texts_texts_resolver_integration_test_ts --> file_testing_literature_literature_services_ts
+  file_src_modules_literature_modules_texts_texts_resolver_integration_test_ts --> file_testing_literature_relay_connection_walk_ts
+  file_src_modules_literature_modules_texts_texts_resolver_integration_test_ts --> file_testing_mappers_ts
+  file_src_modules_literature_modules_texts_texts_resolver_ts --> file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_ts
+  file_src_modules_literature_modules_texts_texts_resolver_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
+  file_src_modules_literature_modules_texts_texts_resolver_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_loader_ts
+  file_src_modules_literature_modules_texts_texts_resolver_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts
+  file_src_modules_literature_modules_texts_texts_resolver_ts --> file_src_modules_literature_modules_texts_texts_service_ts
+  file_src_modules_literature_modules_texts_texts_resolver_ts --> file_src_modules_pagination_pagination_arguments_entities_ts
+  file_src_modules_literature_modules_texts_texts_resolver_unit_test_ts --> file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_ts
+  file_src_modules_literature_modules_texts_texts_resolver_unit_test_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
+  file_src_modules_literature_modules_texts_texts_resolver_unit_test_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_loader_ts
+  file_src_modules_literature_modules_texts_texts_resolver_unit_test_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts
   file_src_modules_literature_modules_texts_texts_resolver_unit_test_ts --> file_src_modules_literature_modules_texts_texts_resolver_ts
-  file_src_modules_literature_modules_tokens_token_entities_ts --> file_src_deletable_entities_ts
-  file_src_modules_literature_modules_tokens_token_entities_ts --> file_src_modules_literature_literature_types_ts
-  file_src_modules_literature_modules_tokens_token_entities_ts --> file_src_modules_literature_modules_authors_author_entities_ts
-  file_src_modules_literature_modules_tokens_token_entities_ts --> file_src_modules_literature_modules_lines_line_entities_ts
-  file_src_modules_literature_modules_tokens_token_entities_ts --> file_src_modules_literature_modules_texts_text_entities_ts
-  file_src_modules_literature_modules_tokens_token_entities_ts --> file_src_modules_words_modules_word_queries_word_entities_ts
-  file_src_modules_literature_modules_tokens_tokens_resolver_integration_test_ts --> file_src_modules_literature_modules_tokens_token_entities_ts
-  file_src_modules_literature_modules_tokens_tokens_resolver_integration_test_ts --> file_src_modules_literature_modules_tokens_tokens_arguments_entities_ts
+  file_src_modules_literature_modules_texts_texts_resolver_unit_test_ts --> file_src_modules_literature_modules_texts_texts_service_ts
+  file_src_modules_literature_modules_texts_texts_resolver_unit_test_ts --> file_src_modules_pagination_pagination_arguments_entities_ts
+  file_src_modules_literature_modules_texts_texts_resolver_unit_test_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_texts_texts_resolver_unit_test_ts --> file_testing_mappers_ts
+  file_src_modules_literature_modules_texts_texts_service_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_service_ts
+  file_src_modules_literature_modules_texts_texts_service_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_texts_texts_service_ts --> file_src_modules_pagination_pagination_types_ts
+  file_src_modules_literature_modules_texts_texts_service_unit_test_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_service_ts
+  file_src_modules_literature_modules_texts_texts_service_unit_test_ts --> file_src_modules_literature_modules_texts_texts_service_ts
+  file_src_modules_literature_modules_texts_texts_service_unit_test_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_texts_texts_service_unit_test_ts --> file_testing_literature_page_stubs_ts
+  file_src_modules_literature_modules_texts_texts_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_entities_ts --> file_src_deletable_entities_ts
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_entities_ts --> file_src_modules_literature_literature_types_ts
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_entities_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_entities_ts --> file_src_modules_literature_modules_lines_modules_line_queries_line_queries_entities_ts
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_entities_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_entities_ts --> file_src_modules_pagination_pagination_arguments_entities_ts
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_entities_ts --> file_src_modules_words_modules_word_queries_word_queries_entities_ts
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_entities_unit_test_ts --> file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_entities_ts
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_module_ts --> file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_service_ts
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_module_ts --> file_src_modules_pagination_pagination_module_ts
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_service_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_service_ts --> file_src_modules_pagination_pagination_types_ts
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_service_unit_test_ts --> file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_service_ts
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_service_unit_test_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_service_unit_test_ts --> file_testing_literature_page_stubs_ts
+  file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_module_ts --> file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_resolver_ts
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_module_ts --> file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_service_ts
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_resolver_end_to_end_test_ts --> file_testing_applications_reading_application_ts
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_resolver_end_to_end_test_ts --> file_testing_database_ts
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_resolver_end_to_end_test_ts --> file_testing_fixtures_reading_passage_ts
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_resolver_ts --> file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_entities_ts
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_resolver_ts --> file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_service_ts
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_resolver_unit_test_ts --> file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_entities_ts
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_resolver_unit_test_ts --> file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_resolver_ts
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_resolver_unit_test_ts --> file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_service_ts
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_service_ts --> file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_entities_ts
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_service_unit_test_ts --> file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_service_ts
+  file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_literature_modules_tokens_tokens_module_ts --> file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_module_ts
+  file_src_modules_literature_modules_tokens_tokens_module_ts --> file_src_modules_literature_modules_tokens_modules_word_candidates_word_candidates_module_ts
+  file_src_modules_literature_modules_tokens_tokens_module_ts --> file_src_modules_literature_modules_tokens_tokens_service_ts
+  file_src_modules_literature_modules_tokens_tokens_resolver_integration_test_ts --> file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_entities_ts
   file_src_modules_literature_modules_tokens_tokens_resolver_integration_test_ts --> file_src_modules_literature_modules_tokens_tokens_resolver_ts
   file_src_modules_literature_modules_tokens_tokens_resolver_integration_test_ts --> file_testing_database_ts
-  file_src_modules_literature_modules_tokens_tokens_resolver_integration_test_ts --> file_testing_literature_services_ts
-  file_src_modules_literature_modules_tokens_tokens_resolver_integration_test_ts --> file_testing_reading_passage_ts
-  file_src_modules_literature_modules_tokens_tokens_resolver_ts --> file_src_modules_literature_literature_service_ts
-  file_src_modules_literature_modules_tokens_tokens_resolver_ts --> file_src_modules_literature_literature_utilities_ts
-  file_src_modules_literature_modules_tokens_tokens_resolver_ts --> file_src_modules_literature_modules_connections_literature_connection_entities_ts
-  file_src_modules_literature_modules_tokens_tokens_resolver_ts --> file_src_modules_literature_modules_tokens_token_entities_ts
-  file_src_modules_literature_modules_tokens_tokens_resolver_ts --> file_src_modules_literature_modules_tokens_tokens_arguments_entities_ts
-  file_src_modules_literature_modules_tokens_tokens_resolver_unit_test_ts --> file_src_modules_literature_literature_service_ts
+  file_src_modules_literature_modules_tokens_tokens_resolver_integration_test_ts --> file_testing_fixtures_reading_passage_ts
+  file_src_modules_literature_modules_tokens_tokens_resolver_integration_test_ts --> file_testing_literature_literature_services_ts
+  file_src_modules_literature_modules_tokens_tokens_resolver_integration_test_ts --> file_testing_mappers_ts
+  file_src_modules_literature_modules_tokens_tokens_resolver_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
+  file_src_modules_literature_modules_tokens_tokens_resolver_ts --> file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_entities_ts
+  file_src_modules_literature_modules_tokens_tokens_resolver_ts --> file_src_modules_literature_modules_tokens_tokens_service_ts
+  file_src_modules_literature_modules_tokens_tokens_resolver_unit_test_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
+  file_src_modules_literature_modules_tokens_tokens_resolver_unit_test_ts --> file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_entities_ts
   file_src_modules_literature_modules_tokens_tokens_resolver_unit_test_ts --> file_src_modules_literature_modules_tokens_tokens_resolver_ts
-  file_src_modules_macrons_macrons_module_ts --> file_src_modules_macrons_macrons_service_ts
-  file_src_modules_macrons_macrons_service_ts --> file_src_modules_macrons_macrons_constants_ts
-  file_src_modules_macrons_macrons_service_unit_test_ts --> file_src_modules_macrons_macrons_service_ts
-  file_src_modules_search_modules_search_arguments_pagination_arguments_entities_unit_test_ts --> file_src_modules_search_modules_search_arguments_pagination_arguments_entities_ts
-  file_src_modules_search_modules_search_arguments_pagination_arguments_entities_unit_test_ts --> file_src_modules_search_modules_search_arguments_search_english_arguments_entities_ts
-  file_src_modules_search_modules_search_arguments_pagination_arguments_entities_unit_test_ts --> file_src_modules_search_modules_search_arguments_search_latin_arguments_entities_ts
-  file_src_modules_search_modules_search_arguments_search_english_arguments_entities_ts --> file_src_modules_search_modules_search_arguments_pagination_arguments_entities_ts
-  file_src_modules_search_modules_search_arguments_search_latin_arguments_entities_ts --> file_src_modules_search_modules_search_arguments_pagination_arguments_entities_ts
-  file_src_modules_search_modules_search_results_search_entities_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts
-  file_src_modules_search_modules_search_results_search_entities_unit_test_ts --> file_src_modules_lexemes_lexemes_constants_ts
-  file_src_modules_search_modules_search_results_search_entities_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts
-  file_src_modules_search_modules_search_results_search_entities_unit_test_ts --> file_src_modules_search_modules_search_results_search_entities_ts
-  file_src_modules_search_search_constants_ts --> file_src_modules_search_modules_search_results_search_entities_ts
-  file_src_modules_search_search_module_ts --> file_src_modules_macrons_macrons_module_ts
-  file_src_modules_search_search_module_ts --> file_src_modules_search_search_resolver_ts
-  file_src_modules_search_search_module_ts --> file_src_modules_search_search_service_ts
-  file_src_modules_search_search_module_unit_test_ts --> file_src_modules_search_search_module_ts
-  file_src_modules_search_search_resolver_ts --> file_src_modules_search_modules_search_arguments_search_english_arguments_entities_ts
-  file_src_modules_search_search_resolver_ts --> file_src_modules_search_modules_search_arguments_search_latin_arguments_entities_ts
-  file_src_modules_search_search_resolver_ts --> file_src_modules_search_modules_search_results_search_entities_ts
-  file_src_modules_search_search_resolver_ts --> file_src_modules_search_search_constants_ts
-  file_src_modules_search_search_resolver_ts --> file_src_modules_search_search_service_ts
-  file_src_modules_search_search_resolver_ts --> file_src_modules_search_search_utilities_ts
-  file_src_modules_search_search_resolver_unit_test_ts --> file_src_modules_lexemes_lexemes_constants_ts
-  file_src_modules_search_search_resolver_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts
-  file_src_modules_search_search_resolver_unit_test_ts --> file_src_modules_search_modules_search_results_search_entities_ts
-  file_src_modules_search_search_resolver_unit_test_ts --> file_src_modules_search_search_resolver_ts
-  file_src_modules_search_search_resolver_unit_test_ts --> file_src_modules_search_search_service_ts
-  file_src_modules_search_search_resolver_unit_test_ts --> file_src_modules_search_search_types_ts
-  file_src_modules_search_search_service_integration_test_ts --> file_src_modules_macrons_macrons_service_ts
-  file_src_modules_search_search_service_integration_test_ts --> file_src_modules_search_modules_search_results_search_entities_ts
-  file_src_modules_search_search_service_integration_test_ts --> file_src_modules_search_search_service_ts
-  file_src_modules_search_search_service_integration_test_ts --> file_src_modules_search_search_types_ts
-  file_src_modules_search_search_service_integration_test_ts --> file_testing_database_ts
-  file_src_modules_search_search_service_ts --> file_src_modules_literature_literature_utilities_ts
-  file_src_modules_search_search_service_ts --> file_src_modules_macrons_macrons_service_ts
-  file_src_modules_search_search_service_ts --> file_src_modules_search_modules_search_results_search_entities_ts
-  file_src_modules_search_search_service_ts --> file_src_modules_search_search_constants_ts
-  file_src_modules_search_search_service_ts --> file_src_modules_search_search_types_ts
-  file_src_modules_search_search_service_ts --> file_src_modules_search_search_utilities_ts
-  file_src_modules_search_search_service_unit_test_ts --> file_src_modules_macrons_macrons_service_ts
-  file_src_modules_search_search_service_unit_test_ts --> file_src_modules_search_search_constants_ts
-  file_src_modules_search_search_service_unit_test_ts --> file_src_modules_search_search_service_ts
-  file_src_modules_search_search_service_unit_test_ts --> file_testing_mocks_ts
-  file_src_modules_search_search_types_ts --> file_src_modules_search_modules_search_results_search_entities_ts
-  file_src_modules_search_search_utilities_ts --> file_src_modules_lexemes_lexemes_utilities_ts
-  file_src_modules_search_search_utilities_ts --> file_src_modules_literature_literature_constants_ts
-  file_src_modules_search_search_utilities_ts --> file_src_modules_literature_literature_types_ts
-  file_src_modules_search_search_utilities_ts --> file_src_modules_search_modules_search_results_search_entities_ts
-  file_src_modules_search_search_utilities_ts --> file_src_modules_search_search_constants_ts
-  file_src_modules_search_search_utilities_ts --> file_src_modules_search_search_types_ts
-  file_src_modules_search_search_utilities_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts
-  file_src_modules_search_search_utilities_unit_test_ts --> file_src_modules_search_modules_search_results_search_entities_ts
-  file_src_modules_search_search_utilities_unit_test_ts --> file_src_modules_search_search_utilities_ts
-  file_src_modules_words_modules_word_forms_lexeme_word_form_entities_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
-  file_src_modules_words_modules_word_forms_lexeme_word_form_loader_ts --> file_src_modules_words_words_service_ts
-  file_src_modules_words_modules_word_forms_lexeme_word_form_loader_unit_test_ts --> file_src_modules_words_modules_word_forms_lexeme_word_form_loader_ts
-  file_src_modules_words_modules_word_forms_lexeme_word_form_loader_unit_test_ts --> file_src_modules_words_words_service_ts
-  file_src_modules_words_modules_word_forms_lexeme_word_form_resolver_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts
-  file_src_modules_words_modules_word_forms_lexeme_word_form_resolver_ts --> file_src_modules_words_modules_word_forms_lexeme_word_form_entities_ts
-  file_src_modules_words_modules_word_forms_lexeme_word_form_resolver_ts --> file_src_modules_words_modules_word_forms_lexeme_word_form_loader_ts
-  file_src_modules_words_modules_word_forms_lexeme_word_form_resolver_ts --> file_src_modules_words_modules_word_queries_word_connection_entities_ts
-  file_src_modules_words_modules_word_forms_lexeme_word_form_resolver_ts --> file_src_modules_words_words_utilities_ts
-  file_src_modules_words_modules_word_forms_lexeme_word_form_resolver_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts
-  file_src_modules_words_modules_word_forms_lexeme_word_form_resolver_unit_test_ts --> file_src_modules_words_modules_word_forms_lexeme_word_form_loader_ts
-  file_src_modules_words_modules_word_forms_lexeme_word_form_resolver_unit_test_ts --> file_src_modules_words_modules_word_forms_lexeme_word_form_resolver_ts
+  file_src_modules_literature_modules_tokens_tokens_resolver_unit_test_ts --> file_src_modules_literature_modules_tokens_tokens_service_ts
+  file_src_modules_literature_modules_tokens_tokens_resolver_unit_test_ts --> file_testing_mappers_ts
+  file_src_modules_literature_modules_tokens_tokens_service_ts --> file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_service_ts
+  file_src_modules_literature_modules_tokens_tokens_service_ts --> file_src_modules_pagination_pagination_types_ts
+  file_src_modules_literature_modules_tokens_tokens_service_unit_test_ts --> file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_service_ts
+  file_src_modules_literature_modules_tokens_tokens_service_unit_test_ts --> file_src_modules_literature_modules_tokens_tokens_service_ts
+  file_src_modules_literature_modules_tokens_tokens_service_unit_test_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_literature_modules_tokens_tokens_service_unit_test_ts --> file_testing_literature_page_stubs_ts
+  file_src_modules_literature_modules_tokens_tokens_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_pagination_pagination_arguments_entities_unit_test_ts --> file_src_modules_pagination_pagination_arguments_entities_ts
+  file_src_modules_pagination_pagination_module_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_pagination_pagination_service_ts --> file_src_modules_pagination_pagination_constants_ts
+  file_src_modules_pagination_pagination_service_ts --> file_src_modules_pagination_pagination_types_ts
+  file_src_modules_pagination_pagination_service_unit_test_ts --> file_src_modules_pagination_pagination_constants_ts
+  file_src_modules_pagination_pagination_service_unit_test_ts --> file_src_modules_pagination_pagination_service_ts
+  file_src_modules_pagination_pagination_service_unit_test_ts --> file_src_modules_pagination_pagination_types_ts
+  file_src_modules_pagination_pagination_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_loader_ts --> file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_loader_unit_test_ts --> file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_loader_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_loader_unit_test_ts --> file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_resolver_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_entities_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_resolver_ts --> file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_loader_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_resolver_ts --> file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_resolver_ts --> file_src_modules_words_modules_word_queries_word_queries_entities_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_resolver_unit_test_ts --> file_src_modules_lexemes_modules_forms_forms_service_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_resolver_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_entities_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_resolver_unit_test_ts --> file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_loader_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_resolver_unit_test_ts --> file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_resolver_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_resolver_unit_test_ts --> file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_resolver_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_module_ts --> file_src_modules_lexemes_lexemes_module_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_module_ts --> file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_loader_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_module_ts --> file_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_resolver_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_module_ts --> file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_integration_test_ts --> file_src_modules_lexemes_modules_forms_forms_service_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_integration_test_ts --> file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_integration_test_ts --> file_testing_database_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_integration_test_ts --> file_testing_word_lookups_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_ts --> file_src_modules_lexemes_modules_forms_forms_service_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_ts --> file_src_modules_words_modules_word_queries_word_queries_entities_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_forms_service_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_unit_test_ts --> file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_unit_test_ts --> file_src_modules_words_modules_word_queries_word_queries_entities_ts
+  file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_words_modules_word_forms_word_form_entities_ts --> file_src_deletable_entities_ts
   file_src_modules_words_modules_word_forms_word_form_entities_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
   file_src_modules_words_modules_word_forms_word_form_entities_ts --> file_src_modules_words_words_types_ts
   file_src_modules_words_modules_word_forms_word_form_resolver_ts --> file_src_modules_words_modules_word_forms_word_form_entities_ts
   file_src_modules_words_modules_word_forms_word_form_resolver_ts --> file_src_modules_words_modules_word_lexemes_word_link_loader_ts
-  file_src_modules_words_modules_word_forms_word_form_resolver_ts --> file_src_modules_words_modules_word_queries_word_entities_ts
-  file_src_modules_words_modules_word_forms_word_form_resolver_ts --> file_src_modules_words_words_utilities_ts
+  file_src_modules_words_modules_word_forms_word_form_resolver_ts --> file_src_modules_words_modules_word_queries_word_queries_entities_ts
+  file_src_modules_words_modules_word_forms_word_form_resolver_ts --> file_src_modules_words_words_service_ts
   file_src_modules_words_modules_word_forms_word_form_resolver_unit_test_ts --> file_src_modules_words_modules_word_forms_word_form_entities_ts
   file_src_modules_words_modules_word_forms_word_form_resolver_unit_test_ts --> file_src_modules_words_modules_word_forms_word_form_resolver_ts
+  file_src_modules_words_modules_word_forms_word_form_resolver_unit_test_ts --> file_src_modules_words_modules_word_forms_word_forms_service_ts
+  file_src_modules_words_modules_word_forms_word_form_resolver_unit_test_ts --> file_src_modules_words_modules_word_lexemes_word_lexemes_service_ts
   file_src_modules_words_modules_word_forms_word_form_resolver_unit_test_ts --> file_src_modules_words_modules_word_lexemes_word_link_loader_ts
-  file_src_modules_words_modules_word_forms_word_form_resolver_unit_test_ts --> file_src_modules_words_modules_word_queries_word_entities_ts
+  file_src_modules_words_modules_word_forms_word_form_resolver_unit_test_ts --> file_src_modules_words_modules_word_queries_word_queries_entities_ts
   file_src_modules_words_modules_word_forms_word_form_resolver_unit_test_ts --> file_src_modules_words_words_service_ts
+  file_src_modules_words_modules_word_forms_word_form_resolver_unit_test_ts --> file_testing_mappers_ts
+  file_src_modules_words_modules_word_forms_word_forms_module_ts --> file_src_modules_lexemes_lexemes_module_ts
+  file_src_modules_words_modules_word_forms_word_forms_module_ts --> file_src_modules_words_modules_word_forms_word_forms_service_ts
+  file_src_modules_words_modules_word_forms_word_forms_service_ts --> file_src_modules_lexemes_modules_forms_forms_service_ts
+  file_src_modules_words_modules_word_forms_word_forms_service_ts --> file_src_modules_words_modules_word_forms_word_form_entities_ts
+  file_src_modules_words_modules_word_forms_word_forms_service_ts --> file_src_modules_words_modules_word_lookups_word_lookups_constants_ts
+  file_src_modules_words_modules_word_forms_word_forms_service_ts --> file_src_modules_words_words_types_ts
+  file_src_modules_words_modules_word_forms_word_forms_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
+  file_src_modules_words_modules_word_forms_word_forms_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_forms_service_ts
+  file_src_modules_words_modules_word_forms_word_forms_service_unit_test_ts --> file_src_modules_words_modules_word_forms_word_form_entities_ts
+  file_src_modules_words_modules_word_forms_word_forms_service_unit_test_ts --> file_src_modules_words_modules_word_forms_word_forms_service_ts
+  file_src_modules_words_modules_word_forms_word_forms_service_unit_test_ts --> file_src_modules_words_modules_word_lookups_word_lookups_constants_ts
+  file_src_modules_words_modules_word_forms_word_forms_service_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_words_modules_word_lexemes_word_lexeme_entities_ts --> file_src_deletable_entities_ts
-  file_src_modules_words_modules_word_lexemes_word_lexeme_entities_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts
+  file_src_modules_words_modules_word_lexemes_word_lexeme_entities_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_entities_ts
   file_src_modules_words_modules_word_lexemes_word_lexeme_entities_ts --> file_src_modules_words_words_types_ts
   file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_ts --> file_src_modules_words_modules_word_lexemes_word_lexeme_entities_ts
   file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_ts --> file_src_modules_words_modules_word_lexemes_word_link_loader_ts
-  file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_ts --> file_src_modules_words_modules_word_queries_word_entities_ts
-  file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_ts --> file_src_modules_words_words_utilities_ts
+  file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_ts --> file_src_modules_words_modules_word_queries_word_queries_entities_ts
+  file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_ts --> file_src_modules_words_words_service_ts
+  file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_unit_test_ts --> file_src_modules_words_modules_word_forms_word_forms_service_ts
   file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_unit_test_ts --> file_src_modules_words_modules_word_lexemes_word_lexeme_entities_ts
   file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_unit_test_ts --> file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_ts
+  file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_unit_test_ts --> file_src_modules_words_modules_word_lexemes_word_lexemes_service_ts
   file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_unit_test_ts --> file_src_modules_words_modules_word_lexemes_word_link_loader_ts
-  file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_unit_test_ts --> file_src_modules_words_modules_word_queries_word_entities_ts
+  file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_unit_test_ts --> file_src_modules_words_modules_word_queries_word_queries_entities_ts
   file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_unit_test_ts --> file_src_modules_words_words_service_ts
-  file_src_modules_words_modules_word_lexemes_word_link_loader_ts --> file_src_modules_words_words_service_ts
+  file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_unit_test_ts --> file_testing_mappers_ts
+  file_src_modules_words_modules_word_lexemes_word_lexemes_module_ts --> file_src_modules_lexemes_lexemes_module_ts
+  file_src_modules_words_modules_word_lexemes_word_lexemes_module_ts --> file_src_modules_words_modules_word_lexemes_word_lexemes_service_ts
+  file_src_modules_words_modules_word_lexemes_word_lexemes_service_ts --> file_src_modules_lexemes_lexemes_service_ts
+  file_src_modules_words_modules_word_lexemes_word_lexemes_service_ts --> file_src_modules_words_modules_word_lexemes_word_lexeme_entities_ts
+  file_src_modules_words_modules_word_lexemes_word_lexemes_service_ts --> file_src_modules_words_modules_word_lookups_word_lookups_constants_ts
+  file_src_modules_words_modules_word_lexemes_word_lexemes_service_ts --> file_src_modules_words_words_types_ts
+  file_src_modules_words_modules_word_lexemes_word_lexemes_service_unit_test_ts --> file_src_modules_lexemes_lexemes_service_ts
+  file_src_modules_words_modules_word_lexemes_word_lexemes_service_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_entities_ts
+  file_src_modules_words_modules_word_lexemes_word_lexemes_service_unit_test_ts --> file_src_modules_words_modules_word_lexemes_word_lexeme_entities_ts
+  file_src_modules_words_modules_word_lexemes_word_lexemes_service_unit_test_ts --> file_src_modules_words_modules_word_lexemes_word_lexemes_service_ts
+  file_src_modules_words_modules_word_lexemes_word_lexemes_service_unit_test_ts --> file_src_modules_words_modules_word_lookups_word_lookups_constants_ts
+  file_src_modules_words_modules_word_lexemes_word_lexemes_service_unit_test_ts --> file_testing_mappers_ts
+  file_src_modules_words_modules_word_lexemes_word_lexemes_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_words_modules_word_lexemes_word_link_loader_ts --> file_src_modules_words_modules_word_forms_word_forms_service_ts
+  file_src_modules_words_modules_word_lexemes_word_link_loader_ts --> file_src_modules_words_modules_word_lexemes_word_lexemes_service_ts
+  file_src_modules_words_modules_word_lexemes_word_link_loader_unit_test_ts --> file_src_modules_words_modules_word_forms_word_forms_service_ts
+  file_src_modules_words_modules_word_lexemes_word_link_loader_unit_test_ts --> file_src_modules_words_modules_word_lexemes_word_lexemes_service_ts
   file_src_modules_words_modules_word_lexemes_word_link_loader_unit_test_ts --> file_src_modules_words_modules_word_lexemes_word_link_loader_ts
-  file_src_modules_words_modules_word_lexemes_word_link_loader_unit_test_ts --> file_src_modules_words_words_service_ts
-  file_src_modules_words_modules_word_queries_word_connection_entities_ts --> file_src_modules_words_modules_word_forms_lexeme_word_form_entities_ts
-  file_src_modules_words_modules_word_queries_word_connection_entities_ts --> file_src_modules_words_modules_word_forms_word_form_entities_ts
-  file_src_modules_words_modules_word_queries_word_connection_entities_ts --> file_src_modules_words_modules_word_lexemes_word_lexeme_entities_ts
-  file_src_modules_words_modules_word_queries_word_entities_ts --> file_src_deletable_entities_ts
-  file_src_modules_words_modules_word_queries_word_entities_ts --> file_src_modules_words_modules_word_forms_word_form_entities_ts
-  file_src_modules_words_modules_word_queries_word_entities_ts --> file_src_modules_words_modules_word_lexemes_word_lexeme_entities_ts
-  file_src_modules_words_modules_word_queries_word_entities_ts --> file_src_modules_words_modules_word_queries_word_connection_entities_ts
-  file_src_modules_words_modules_word_queries_word_entities_ts --> file_src_modules_words_words_types_ts
-  file_src_modules_words_words_module_ts --> file_src_modules_words_modules_word_forms_lexeme_word_form_loader_ts
-  file_src_modules_words_words_module_ts --> file_src_modules_words_modules_word_forms_lexeme_word_form_resolver_ts
+  file_src_modules_words_modules_word_lookups_word_lookups_module_ts --> file_src_modules_words_modules_word_lookups_word_lookups_service_ts
+  file_src_modules_words_modules_word_lookups_word_lookups_service_integration_test_ts --> file_src_modules_words_modules_word_lookups_word_lookups_service_ts
+  file_src_modules_words_modules_word_lookups_word_lookups_service_integration_test_ts --> file_testing_database_ts
+  file_src_modules_words_modules_word_lookups_word_lookups_service_integration_test_ts --> file_testing_word_lookups_ts
+  file_src_modules_words_modules_word_lookups_word_lookups_service_ts --> file_src_modules_words_modules_word_lookups_word_lookups_constants_ts
+  file_src_modules_words_modules_word_lookups_word_lookups_service_unit_test_ts --> file_src_modules_words_modules_word_lookups_word_lookups_constants_ts
+  file_src_modules_words_modules_word_lookups_word_lookups_service_unit_test_ts --> file_src_modules_words_modules_word_lookups_word_lookups_service_ts
+  file_src_modules_words_modules_word_lookups_word_lookups_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_words_modules_word_queries_word_queries_entities_ts --> file_src_deletable_entities_ts
+  file_src_modules_words_modules_word_queries_word_queries_entities_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
+  file_src_modules_words_modules_word_queries_word_queries_entities_ts --> file_src_modules_words_modules_word_forms_word_form_entities_ts
+  file_src_modules_words_modules_word_queries_word_queries_entities_ts --> file_src_modules_words_modules_word_lexemes_word_lexeme_entities_ts
+  file_src_modules_words_modules_word_queries_word_queries_entities_ts --> file_src_modules_words_words_types_ts
+  file_src_modules_words_words_module_ts --> file_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_module_ts
   file_src_modules_words_words_module_ts --> file_src_modules_words_modules_word_forms_word_form_resolver_ts
+  file_src_modules_words_words_module_ts --> file_src_modules_words_modules_word_forms_word_forms_module_ts
   file_src_modules_words_words_module_ts --> file_src_modules_words_modules_word_lexemes_word_lexeme_resolver_ts
+  file_src_modules_words_words_module_ts --> file_src_modules_words_modules_word_lexemes_word_lexemes_module_ts
   file_src_modules_words_words_module_ts --> file_src_modules_words_modules_word_lexemes_word_link_loader_ts
+  file_src_modules_words_words_module_ts --> file_src_modules_words_modules_word_lookups_word_lookups_module_ts
   file_src_modules_words_words_module_ts --> file_src_modules_words_words_resolver_ts
   file_src_modules_words_words_module_ts --> file_src_modules_words_words_service_ts
   file_src_modules_words_words_resolver_end_to_end_test_ts --> file_src_modules_words_words_module_ts
-  file_src_modules_words_words_resolver_end_to_end_test_ts --> file_testing_graphql_application_ts
+  file_src_modules_words_words_resolver_end_to_end_test_ts --> file_testing_applications_graphql_application_ts
   file_src_modules_words_words_resolver_end_to_end_test_ts --> file_testing_word_lookups_ts
-  file_src_modules_words_words_resolver_ts --> file_src_modules_words_modules_word_queries_word_arguments_entities_ts
-  file_src_modules_words_words_resolver_ts --> file_src_modules_words_modules_word_queries_word_entities_ts
-  file_src_modules_words_words_resolver_ts --> file_src_modules_words_modules_word_queries_words_arguments_entities_ts
+  file_src_modules_words_words_resolver_ts --> file_src_modules_words_modules_word_queries_word_queries_entities_ts
   file_src_modules_words_words_resolver_ts --> file_src_modules_words_words_service_ts
-  file_src_modules_words_words_resolver_ts --> file_src_modules_words_words_utilities_ts
-  file_src_modules_words_words_resolver_unit_test_ts --> file_src_modules_words_modules_word_queries_word_entities_ts
+  file_src_modules_words_words_resolver_unit_test_ts --> file_src_modules_words_modules_word_queries_word_queries_entities_ts
   file_src_modules_words_words_resolver_unit_test_ts --> file_src_modules_words_words_resolver_ts
   file_src_modules_words_words_resolver_unit_test_ts --> file_src_modules_words_words_service_ts
-  file_src_modules_words_words_service_integration_test_ts --> file_src_modules_words_words_service_ts
-  file_src_modules_words_words_service_integration_test_ts --> file_testing_database_ts
-  file_src_modules_words_words_service_integration_test_ts --> file_testing_word_lookups_ts
-  file_src_modules_words_words_service_ts --> file_src_modules_words_words_constants_ts
-  file_src_modules_words_words_service_unit_test_ts --> file_src_modules_words_words_constants_ts
+  file_src_modules_words_words_resolver_unit_test_ts --> file_testing_mappers_ts
+  file_src_modules_words_words_service_ts --> file_src_modules_words_modules_word_forms_word_forms_service_ts
+  file_src_modules_words_words_service_ts --> file_src_modules_words_modules_word_lexemes_word_lexemes_service_ts
+  file_src_modules_words_words_service_ts --> file_src_modules_words_modules_word_lookups_word_lookups_service_ts
+  file_src_modules_words_words_service_ts --> file_src_modules_words_modules_word_queries_word_queries_entities_ts
+  file_src_modules_words_words_service_ts --> file_src_modules_words_words_types_ts
+  file_src_modules_words_words_service_unit_test_ts --> file_src_modules_lexemes_modules_forms_form_entities_ts
+  file_src_modules_words_words_service_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_entities_ts
+  file_src_modules_words_words_service_unit_test_ts --> file_src_modules_words_modules_word_forms_word_form_entities_ts
+  file_src_modules_words_words_service_unit_test_ts --> file_src_modules_words_modules_word_forms_word_forms_service_ts
+  file_src_modules_words_words_service_unit_test_ts --> file_src_modules_words_modules_word_lexemes_word_lexeme_entities_ts
+  file_src_modules_words_words_service_unit_test_ts --> file_src_modules_words_modules_word_lexemes_word_lexemes_service_ts
+  file_src_modules_words_words_service_unit_test_ts --> file_src_modules_words_modules_word_lookups_word_lookups_service_ts
+  file_src_modules_words_words_service_unit_test_ts --> file_src_modules_words_modules_word_queries_word_queries_entities_ts
   file_src_modules_words_words_service_unit_test_ts --> file_src_modules_words_words_service_ts
+  file_src_modules_words_words_service_unit_test_ts --> file_testing_mappers_ts
   file_src_modules_words_words_service_unit_test_ts --> file_testing_mocks_ts
-  file_src_modules_words_words_utilities_ts --> file_src_lexico_api_utilities_ts
-  file_src_modules_words_words_utilities_ts --> file_src_modules_lexemes_lexemes_utilities_ts
-  file_src_modules_words_words_utilities_ts --> file_src_modules_lexemes_modules_forms_forms_utilities_ts
-  file_src_modules_words_words_utilities_ts --> file_src_modules_words_modules_word_forms_lexeme_word_form_entities_ts
-  file_src_modules_words_words_utilities_ts --> file_src_modules_words_modules_word_forms_word_form_entities_ts
-  file_src_modules_words_words_utilities_ts --> file_src_modules_words_modules_word_lexemes_word_lexeme_entities_ts
-  file_src_modules_words_words_utilities_ts --> file_src_modules_words_modules_word_queries_word_entities_ts
-  file_src_modules_words_words_utilities_ts --> file_src_modules_words_words_types_ts
-  file_src_modules_words_words_utilities_unit_test_ts --> file_src_modules_lexemes_modules_forms_nominal_form_entities_ts
-  file_src_modules_words_words_utilities_unit_test_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_entities_ts
-  file_src_modules_words_words_utilities_unit_test_ts --> file_src_modules_words_modules_word_forms_word_form_entities_ts
-  file_src_modules_words_words_utilities_unit_test_ts --> file_src_modules_words_modules_word_lexemes_word_lexeme_entities_ts
-  file_src_modules_words_words_utilities_unit_test_ts --> file_src_modules_words_modules_word_queries_word_entities_ts
-  file_src_modules_words_words_utilities_unit_test_ts --> file_src_modules_words_words_utilities_ts
-  file_testing_author_text_application_ts --> file_testing_author_text_catalog_ts
-  file_testing_author_text_application_ts --> file_testing_database_ts
+  file_testing_applications_author_text_application_ts --> file_testing_database_ts
+  file_testing_applications_author_text_application_ts --> file_testing_fixtures_author_text_catalog_ts
+  file_testing_applications_graphql_application_ts --> file_src_lexico_api_constants_ts
+  file_testing_applications_graphql_application_ts --> file_src_modules_lexemes_lexemes_constants_ts
+  file_testing_applications_graphql_application_ts --> file_testing_database_ts
+  file_testing_applications_graphql_application_ts --> file_testing_word_lookups_ts
+  file_testing_applications_library_application_ts --> file_testing_database_ts
+  file_testing_applications_library_application_ts --> file_testing_fixtures_library_catalog_ts
+  file_testing_applications_reading_application_ts --> file_src_lexico_api_constants_ts
+  file_testing_applications_reading_application_ts --> file_src_modules_literature_literature_module_ts
+  file_testing_applications_reading_application_ts --> file_testing_database_ts
+  file_testing_applications_reading_application_ts --> file_testing_fixtures_reading_passage_ts
+  file_testing_applications_reading_application_ts --> file_testing_fixtures_word_candidates_passage_ts
   file_testing_database_ts --> file_src_lexico_api_constants_ts
-  file_testing_graphql_application_ts --> file_src_lexico_api_constants_ts
-  file_testing_graphql_application_ts --> file_src_modules_lexemes_lexemes_constants_ts
-  file_testing_graphql_application_ts --> file_testing_word_lookups_ts
-  file_testing_literature_services_ts --> file_src_modules_literature_literature_service_ts
-  file_testing_literature_services_ts --> file_src_modules_literature_modules_relations_literature_relations_loader_ts
-  file_testing_literature_services_ts --> file_src_modules_literature_modules_relations_literature_relations_service_ts
-  file_testing_reading_application_ts --> file_src_lexico_api_constants_ts
-  file_testing_reading_application_ts --> file_src_modules_literature_literature_module_ts
-  file_testing_reading_application_ts --> file_testing_database_ts
-  file_testing_reading_application_ts --> file_testing_reading_passage_ts
+  file_testing_fixtures_dictionary_queries_ts --> file_src_modules_dictionary_modules_attributes_attributes_service_ts
+  file_testing_fixtures_dictionary_queries_ts --> file_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_testing_fixtures_dictionary_queries_ts --> file_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts
+  file_testing_fixtures_dictionary_queries_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts
+  file_testing_fixtures_dictionary_queries_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts
+  file_testing_fixtures_dictionary_queries_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_ts
+  file_testing_fixtures_dictionary_queries_ts --> file_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_ts
+  file_testing_fixtures_dictionary_queries_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts
+  file_testing_fixtures_dictionary_queries_ts --> file_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts
+  file_testing_fixtures_dictionary_queries_ts --> file_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts
+  file_testing_fixtures_dictionary_queries_ts --> file_src_modules_dictionary_modules_macrons_macrons_service_ts
+  file_testing_fixtures_dictionary_queries_ts --> file_src_modules_dictionary_modules_search_matching_search_matching_service_ts
+  file_testing_fixtures_dictionary_queries_ts --> file_src_modules_lexemes_lexemes_service_ts
+  file_testing_fixtures_dictionary_queries_ts --> file_src_modules_lexemes_modules_forms_forms_service_ts
+  file_testing_fixtures_dictionary_queries_ts --> file_src_modules_lexemes_modules_inflections_inflections_service_ts
+  file_testing_fixtures_dictionary_queries_ts --> file_src_modules_lexemes_modules_lexeme_details_lexeme_details_service_ts
+  file_testing_fixtures_dictionary_queries_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_service_ts
+  file_testing_literature_literature_services_ts --> file_src_modules_literature_literature_service_ts
+  file_testing_literature_literature_services_ts --> file_src_modules_literature_modules_authors_authors_service_ts
+  file_testing_literature_literature_services_ts --> file_src_modules_literature_modules_authors_modules_author_queries_author_queries_service_ts
+  file_testing_literature_literature_services_ts --> file_src_modules_literature_modules_lines_lines_service_ts
+  file_testing_literature_literature_services_ts --> file_src_modules_literature_modules_lines_modules_line_queries_line_queries_service_ts
+  file_testing_literature_literature_services_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_loader_ts
+  file_testing_literature_literature_services_ts --> file_src_modules_literature_modules_literature_relations_literature_relations_service_ts
+  file_testing_literature_literature_services_ts --> file_src_modules_literature_modules_literature_relations_modules_literature_relations_paging_literature_relations_paging_service_ts
+  file_testing_literature_literature_services_ts --> file_src_modules_literature_modules_literature_search_literature_search_service_ts
+  file_testing_literature_literature_services_ts --> file_src_modules_literature_modules_texts_modules_text_queries_text_queries_service_ts
+  file_testing_literature_literature_services_ts --> file_src_modules_literature_modules_texts_texts_service_ts
+  file_testing_literature_literature_services_ts --> file_src_modules_literature_modules_tokens_modules_token_queries_token_queries_service_ts
+  file_testing_literature_literature_services_ts --> file_src_modules_literature_modules_tokens_tokens_service_ts
+  file_testing_literature_literature_services_ts --> file_src_modules_pagination_pagination_service_ts
+  file_testing_literature_page_stubs_ts --> file_src_modules_pagination_pagination_types_ts
+  file_testing_mappers_ts --> file_src_modules_lexemes_lexemes_service_ts
+  file_testing_mappers_ts --> file_src_modules_lexemes_modules_forms_forms_service_ts
+  file_testing_mappers_ts --> file_src_modules_lexemes_modules_inflections_inflections_service_ts
+  file_testing_mappers_ts --> file_src_modules_lexemes_modules_lexeme_details_lexeme_details_service_ts
+  file_testing_mappers_ts --> file_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_service_ts
+  file_testing_mappers_ts --> file_src_modules_literature_modules_library_modules_library_query_library_query_service_ts
+  file_testing_mappers_ts --> file_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
+  file_testing_mappers_ts --> file_src_modules_words_modules_word_forms_word_forms_service_ts
+  file_testing_mappers_ts --> file_src_modules_words_modules_word_lexemes_word_lexemes_service_ts
+  file_testing_mappers_ts --> file_src_modules_words_modules_word_lookups_word_lookups_service_ts
+  file_testing_mappers_ts --> file_src_modules_words_words_service_ts
+  file_testing_mappers_ts --> file_testing_mocks_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

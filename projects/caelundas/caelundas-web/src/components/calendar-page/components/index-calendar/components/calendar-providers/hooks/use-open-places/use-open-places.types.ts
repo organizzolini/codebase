@@ -35,7 +35,7 @@ export interface UseOpenPlacesResult {
   setPlaces: (
     open: ReadonlySet<string>,
     places: readonly string[],
-    options: Readonly<{ isFilling?: boolean | undefined; isOpen: boolean }>,
+    isOpen: boolean,
   ) => Set<string>;
   /**
    * The place of an hour-grid block, by its first event.

@@ -102,7 +102,7 @@ them identical to upstream; compose them from code outside those directories.
 
 `QueryBar` (in `src/components/querying/`, written by hand) edits a `QueryState`
 against a `QueryCatalog`; `toQueryInput` maps the state to the API's query input.
-Its `PageStrip` takes the rows' `total` to show the last page and stop the next
+Its page strip takes the rows' `total` to show the last page and stop the next
 button there. `DEFAULT_PAGE_SIZE` (50) is the page size when the state names none.
 `QueryPager`, in `querying/query-pager/`, is the same pager for a caller's own
 rows, and `COUNT_FORMAT` writes its counts. Past 100 pages its menu lists them in branches, and a menu search draws its first 200 matches: thousands of rows freeze a browser.
@@ -123,10 +123,17 @@ A page with its own link format writes it with `useQueryCatalog`'s
 `querying/query-results/` draws what the query finds, as one table or cards,
 under headings read only once open. The page gives `QueryResults` its reads and
 how a row is drawn, and `useResults` what it remembers and the total, on the
-first drawing too if the client holds it. Reads go through the TanStack Query
+first drawing too if the client holds it. `HeadingItem`, one heading as a row or a
+card, is exported for a page that reads its groups itself, as Caelundas's List does. Reads go through the TanStack Query
 client around them, so a test or page needs a `QueryClientProvider`. A read's
 answer may depend only on what an API is sent of the query, its metrics and the
 path, which are its query key.
+
+With a `detail`, a table's row opens into a second row under it, by its caret at
+the row's end or a press anywhere on it. `useResults` remembers which are open,
+by heading and `rowKey`, through a re-sort or page turn, and `renderCells` is
+told. A row whose `detail.render` gives `undefined` does not open. Cards ignore
+`detail`, and without it a table has no end column.
 
 A level or page of rows with no answer yet draws `Skeleton`s in its shape, as
 many as its page size and 12 at most, hidden from assistive technology; the
@@ -145,6 +152,15 @@ Results. `toIcon` draws an attribute's icon in menus, facets and Select, and
 `failedAttributes` apply wherever a menu or opener is drawn. `onLoadOptions` is
 asked for a category with nothing beneath it.
 
+**While the catalog is read.** Never hide the bar behind a skeleton: draw the
+same page over `useCatalogQuery`, or, where a page reads more than its
+attributes, `useLoadingCatalog`'s `toLoadingCatalog(catalog, query)`, given the
+catalog of an empty answer. It names what the link picked by its slugs, so
+each facet shows and can be changed, and sets `isLoading`: the menus say the rest
+is loading, the search box holds its text, and `QueryResults` reads nothing and
+draws skeletons. Keep the page mounted when the catalog lands, so that an open
+menu and its search stay.
+
 **The bar.** `QueryBar` draws the search box, then Layout, Display, View, Select,
 Group, Sort, Filter and Page. Give the page's results as its `children`. A phone,
 or the display `compact` (which the bar lists under Display and `toQueryInput`
@@ -152,7 +168,27 @@ never sends), draws `QuerySheet` in the strips' place; only the search box stays
 Compact's buttons are where the strips were, and a phone's bar follows the
 results. Turning Compact on or off moves the focus to what took the control's
 place. Pass `timeZone` for date inputs and `total` for the last page and the
-sheet's closing button.
+sheet's closing button, which calls groups and rows alike "results". The sheet sets no
+height: `Drawer` fits every bottom sheet to its content, so give none a height of its own.
+
+A page adds to the bar rather than building its own: `date` (the days shown,
+first in Filter), `displayRows` (its own rows and facets of Display), `locked`
+levels and a `hint` in Group, `toHref` for the views' links, `hidden` strips, and
+`ownStrips` after the last, whose place in a sheet its `entries` take. `STRIP_ICONS`
+and `STRIP_MENUS` hold every strip's icon and menu search, the same on every site
+and in the sheet; `icons={false}` draws no icon in either.
+
+**And and or.** Each filter after the first says how it joins the one before
+(`QueryFacetModel`'s `join`): "or" within an `either`, else "and", also after the
+days. Every "or" applies before an "and", which nothing but the words says, so
+draw the two alike: inline between facets, and on the line between a sheet's rows.
+
+**A page's own link.** `useStatedQuery` leaves defaults and empty parts out of a
+link, returns to the first page after a change, drops the sorts of hidden columns,
+and keeps the display options a layout hides. The days shown are one rule of the
+field `date`: `readDates` and `readRules` tell it from the others, and
+`useDateRules` replaces it. `toKnownQuery` cuts a preset view down to the attributes there are,
+and `findCountFailure` and `findOrderFailure` say what is wrong with a comparison.
 
 **Required filters.** `isFilteringRequired` with `defaultFilter`; the page applies
 `withRequiredFilters`, from `useQuerySlices`, before anything reads by the query,
@@ -160,8 +196,8 @@ so that all share one read key. The bar never removes the last rule meeting one:
 route a new way of changing rules through `useAttributePicks`' `keepRequired`.
 
 A range rule with `negated` holds everything not in `[start, end)`, records with
-no value included: the API gets the range under a `not`. A `ViewStrip` given
-`toHref` draws each view's row as a link to the query it sets, a plain click still
+no value included: the API gets the range under a `not`. A bar given
+`toHref` draws each view's row as a link to the query it sets, asked for as the menu opens, a plain click still
 calling `onChange`.
 
 **Grouping.** `levels` are one attribute or grouping step each, and only say how
@@ -184,7 +220,7 @@ name; one not itself selectable is a branch whose box picks its values.
 every leaf beneath. A view's `query` is what picking it sets, and the strip says
 Custom once filter, group, sort or another slice it sets differs.
 
-**Date range.** `useDateFacet`'s `toDateFacet` makes a strip's facet of the days shown, from a
+**Date range.** The bar's `date` leads the filter strip with the days shown, a
 `FilterDateRange`: back, the range button, forward, and Today while
 `navigation.isToday` is not set. With a `picker`, the range button opens the date
 picker, by day, week, month or year, none smaller than `smallest`; every pick
@@ -196,20 +232,20 @@ This month, This year). The last three also hand `onApply` a `word` (`this-week`
 with `toRelativeRange(word, new Date())`; `isRelativePeriod` and
 `RELATIVE_PERIODS` check one read back.
 
-**Your own strips.** An application composes the exported strips, `QueryStrip`
-or `QueryMenuTree` instead of `QueryBar`. The group, sort and filter strips are
-`AttributeQueryStrip`, told which by `strip`; group takes a `hint`, its opener's
-tooltip, and `canCollapse` and `canExpand`. The other strips take `facets.before`
-and `facets.after`; the layout and display strips take `items`, rows appended to
-their opener's menu; only the catalog's picks reach the query. The display strip
+**Your own strips.** `QueryBar` alone is exported, never its strips. A strip only one site
+has is a `QueryStrip` or `QueryMenuTree` of its own, given as `ownStrips`. Group takes a `hint`, its
+opener's tooltip, `locked` facets, and `canCollapse` and `canExpand`; Filter leads with `date`.
+Display takes `displayRows`: `facets.before` and `facets.after`, and `items`, rows appended to
+its opener's menu; only the catalog's picks reach the query. It
 ticks the rows in `picked` and hands `onPick` every one a menu change toggles. A
 strip of your own does the same by giving `QueryStrip` those three as `caller`.
 The display strip ticks its picks in its menu alone, with no facet of its own.
 
-The layout, display, view and select strips take `menus`: a search `placeholder`,
+The layout, display, view and select strips take `menus`, over `STRIP_MENUS`: a search `placeholder`,
 `revealPicks` (open the branches leading to a pick), `noteBranches` (tell apart
 matches sharing a name) and `pickOnEnter`. A `QueryMenuTree` also takes
-`focusSearch` for its search box where nothing else focuses it.
+`focusSearch` for its search box where nothing else focuses it, and `listClassName`
+for its rows, which scroll by themselves unless what holds them does, as the sheet.
 
 A menu's search box is a combobox: Up and Down highlight a row while typing goes
 on, skipping disabled rows. Enter picks a row that can be picked, a branch with
@@ -229,7 +265,8 @@ a plain button with `onPress`. With `actions`, the name opens the facet's
 `FacetActions`: `{ strip: "select" }` takes them from `options`, with `menu`
 behind Replace.
 
-**Attribute menu.** `AttributeMenu`'s value inputs write only comparisons the
+**Attribute menu.** `AttributeMenu` opens with every column showing, on `opensOn`,
+else the first pick, else the first attribute offered. Its value inputs write only comparisons the
 attribute's `operators` list (absent: between for numbers and days, is for
 text), negatives by `negated`, either end of a between open. A number, text or
 date that lists `ANY` also offers any value and no value, which take no input.
@@ -250,6 +287,11 @@ its helpers are leaves that loop rather than take callbacks, as a row's are.
 `FacetActions`, `FacetOperator` or `RowActions` calls `indexAttributes` once and
 passes the index.
 
+The menu's columns have a fixed width, so whatever stands beside a row's note
+narrows it and makes it wrap. Only the box, the "⋮" and the arrow do, centered on
+the row; the icon, the facts and `PickedCount` go on the name's line. Judge a change
+to the row by the row heights with values picked, a number filter set and a "⋮" shown.
+
 **Facet actions.** `useFacetEdits` gives what each action does (`moveLevel`,
 `keepOnly`, `removeFacet`, `reverseLevel`, `joinWithOr`), which gives the query
 itself where it can do nothing; `useOperatorChoices`' `listChoices` lists the
@@ -267,6 +309,20 @@ ends once no rule carries it, and a drawer keeps the Escapes of its page.
 `AttributeState` works out what `AttributeMenu` and the sheet draw from, and
 writes their ticks.
 
+**The sheet's order.** `STRIP_ORDER` is a desktop's order and a phone reverses it,
+in the bar and in the list alike (`useSheetRows`), so Filter and Sort come first
+there. The ellipsis lists every strip, those with a button included. A phone's
+buttons show an icon in place of the name, or the name with `icons={false}`, and
+share the width; Select and Page are listed alone (`isListedOnly`), as the bar has
+no room for more. An entry with `keepsPage` leaves the page in view and in use
+beside it, with a Close button in its corner.
+
+**A sheet's spacing.** A site's own sheet content matches the shared ones: rows
+and controls 8 pixels apart (`gap-2`), and text with no border inset 10
+(`pl-2.5`), in line with a button's icon. A native `<select>` draws its arrow
+against the border, so hide it (`appearance-none`) and inset an icon instead.
+Look at it beside another sheet, at 390 and 320 pixels wide.
+
 **Values and ranges under the inputs.** A typed attribute that lists values of
 its own (its children in the index) has them ticked under its inputs, headed
 Values (`ValuePanel`, so the sheet too). Their ticks are the tree's: one `IS`
@@ -283,8 +339,16 @@ step, never in the index.
 ### Query Client
 
 `querying/query-client/` is how a web application reads a GraphQL API:
-`createApiReader({ url })` makes `queryApi(document, variables, { schema?,
-signal? })`, which throws an `ApiError` with `message`, `code` and `status`.
+`createApiReader({ name?, url })` makes `queryApi(document, variables, {
+isBatched?, schema?, signal? })`, which throws an `ApiError` with `message`,
+`code` and `status`; `name` is what a reader is told is unavailable.
+
+Reads with `isBatched` that start within a few milliseconds of each other share
+one request, each keeping its own answer, error and cancellation, up to 10 reads
+or 90 KB. All are answered when the slowest is, so batch only what is shown
+together. Ten groups of Meanderaw, whose API reads them in turn, finished no
+sooner in one request (1.6 s), and the first showed after 1.6 s, not 0.35 s.
+
 `createQueryClient` makes a TanStack Query client that keeps each read and sends a
 network failure, a status of 500 or above, or an `INTERNAL_SERVER_ERROR` twice
 more, never what the API refuses. `isPassingFailure(error)` is that rule, for code

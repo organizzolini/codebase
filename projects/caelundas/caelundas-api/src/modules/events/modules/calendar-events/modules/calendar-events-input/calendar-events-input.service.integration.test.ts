@@ -63,17 +63,17 @@ const EVERY_EVENT = [
 
 /** The attributes of the test root, in its order, which is by name. */
 const TEST_ATTRIBUTES = [
-  "aspect-rank",
   "aspect-stage",
+  "aspect-type",
   "body",
   "body-type",
   "direction",
   "harmonic",
-  "lunar-apsis",
+  "lunar-apsides",
   "sign",
   "sign-portion",
   "simple-aspect",
-  "solar-apsis",
+  "solar-apsides",
 ];
 
 const eventsSchema = z.object({
@@ -301,10 +301,10 @@ describe("calendar events input", { timeout: 120_000 }, () => {
     expect.hasAssertions();
 
     await expect(keep(on("root-test", "ANY", "weekday-3"))).resolves.toMatch(
-      /exceptions/u,
+      /is not a value of /u,
     );
     await expect(keep(on("root-event", "ANY", "body-mars"))).resolves.toMatch(
-      /exceptions/u,
+      /is not a value of /u,
     );
     await expect(keep(on("root-test", "IS", "body-mars"))).resolves.toMatch(
       /Unknown attribute "root-test"/u,

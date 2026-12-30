@@ -102,6 +102,23 @@ function findUnknownSlug(
   return undefined;
 }
 
+/** Whether any of a slice's lists names anything. */
+function isNaming(...lists: (readonly unknown[] | undefined)[]): boolean {
+  // A loop rather than a callback keeps the call stack shallow.
+  for (const list of lists) {
+    if (list !== undefined && list.length > 0) return true;
+  }
+
+  return false;
+}
+
+/** Whether relevance alone sorts a query. */
+function isRanked({ sorting }: QueryState): boolean {
+  const [first, ...others] = sorting?.levels ?? [];
+
+  return first?.field === RELEVANCE_SORT && others.length === 0;
+}
+
 /**
  * Whether a rule meets a required filter: on its attribute, no alternative, finished.
  */
@@ -176,12 +193,14 @@ function listNamedSlugs(
   ];
 }
 
-/** A changed query less the defaults drawn with it; a view's removed sort becomes no levels. */
+/** A changed query less the defaults drawn with it, if read; a view's removed sort becomes no levels. */
 function toChosen(
   next: QueryState,
   previous: QueryState,
-  defaults: Readonly<QueryChosenDefaults>,
+  defaults: Readonly<QueryChosenDefaults> | undefined,
 ): QueryState {
+  if (defaults === undefined) return toUnreadChosen(next, previous);
+
   const { selecting, sorting: _sorting, ...chosen } = next;
   const { grouping: _grouping, ...ungrouped } = chosen;
   const grouping =
@@ -226,10 +245,7 @@ function toChosenSorting(
   }
 
   // Relevance stands in for the view's sort, which returns once it is gone.
-  const [first, ...others] = previous.sorting?.levels ?? [];
-  const wasRanked = first?.field === RELEVANCE_SORT && others.length === 0;
-
-  if (sorting === undefined && wasRanked) return undefined;
+  if (sorting === undefined && isRanked(previous)) return undefined;
 
   return viewSorting && viewing?.view === previous.viewing?.view
     ? { levels: [] }
@@ -295,6 +311,29 @@ function toOffered({
   }
 
   return offered;
+}
+
+/** A changed query whose defaults are unread: an empty slice says something was removed only where the link named it. */
+function toUnreadChosen(next: QueryState, previous: QueryState): QueryState {
+  const { grouping, selecting, sorting, ...chosen } = next;
+  const emptied: Pick<QueryState, "grouping" | "selecting" | "sorting"> = {};
+
+  // As after the read, a removal lasts as long as the view.
+  if (next.viewing?.view === previous.viewing?.view) {
+    if (previous.grouping) emptied.grouping = { levels: [] };
+    if (previous.selecting) emptied.selecting = { attributes: [] };
+    if (previous.sorting && !isRanked(previous)) {
+      emptied.sorting = { levels: [] };
+    }
+  }
+
+  return {
+    ...chosen,
+    ...emptied,
+    ...(isNaming(grouping?.levels) && { grouping }),
+    ...(isNaming(selecting?.attributes, selecting?.metrics) && { selecting }),
+    ...(isNaming(sorting?.levels) && { sorting }),
+  };
 }
 
 /**

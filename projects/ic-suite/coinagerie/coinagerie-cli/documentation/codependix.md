@@ -8,24 +8,18 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   coinagerie_cli["coinagerie-cli"]
-  coinagerie_configuration["coinagerie-configuration"]
   coinagerie_core["coinagerie-core"]
   coinagerie_examples["coinagerie-examples"]
-  coinagerie_nx["coinagerie-nx"]
-  coinagerie_output["coinagerie-output"]
-  coinagerie_vocabulary["coinagerie-vocabulary"]
+  coinagerie_interface["coinagerie-interface"]
   configuration["configuration"]
   observability["observability"]
   testing["testing"]
-  coinagerie_cli --> coinagerie_configuration
   coinagerie_cli --> coinagerie_core
-  coinagerie_cli --> coinagerie_output
-  coinagerie_cli --> coinagerie_vocabulary
+  coinagerie_cli --> coinagerie_interface
   coinagerie_cli --> configuration
   coinagerie_cli --> observability
   coinagerie_cli --> testing
   coinagerie_examples -.-> coinagerie_cli
-  coinagerie_nx -.-> coinagerie_cli
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class coinagerie_cli subject
 ```
@@ -39,62 +33,43 @@ _Dashed edges are dependencies Nx inferred from configuration rather than from c
 ```mermaid
 flowchart LR
   BatchModule
-  CheckModule
+  CoinagerieCliModule
   CollectModule
   ComparisonModule
   ConfigModule([ConfigModule])
   ConfigurationModule
-  CssModule
   DeliveryModule
   DiscoveryModule
   FoldingModule
-  HclModule
   JsonModule
   LanguagesModule
+  LexicalLanguagesModule
   LoggerModule([LoggerModule])
-  CoinagerieCliModule
   MarkdownModule
-  PythonModule
+  RunModule
   ScannerModule
-  ShellModule
-  SqlModule
-  TomlModule
   TypescriptModule
   VocabularyModule
   WordsModule
   YamlModule
-  BatchModule --> CheckModule
-  CheckModule --> ConfigurationModule
-  CheckModule --> DeliveryModule
-  CheckModule --> VocabularyModule
-  CollectModule --> ComparisonModule
-  CollectModule --> ConfigurationModule
-  CollectModule --> DeliveryModule
-  CollectModule --> JsonModule
-  CollectModule --> MarkdownModule
-  CollectModule --> VocabularyModule
-  CssModule --> ScannerModule
-  DeliveryModule --> ComparisonModule
-  DeliveryModule --> JsonModule
-  DeliveryModule --> MarkdownModule
-  HclModule --> ScannerModule
-  JsonModule --> ScannerModule
-  LanguagesModule --> CssModule
-  LanguagesModule --> HclModule
-  LanguagesModule --> JsonModule
-  LanguagesModule --> PythonModule
-  LanguagesModule --> ShellModule
-  LanguagesModule --> SqlModule
-  LanguagesModule --> TomlModule
-  LanguagesModule --> TypescriptModule
-  LanguagesModule --> YamlModule
+  BatchModule --> RunModule
   CoinagerieCliModule --> BatchModule
   CoinagerieCliModule --> CollectModule
   CoinagerieCliModule --> DiscoveryModule
-  PythonModule --> ScannerModule
-  ShellModule --> ScannerModule
-  SqlModule --> ScannerModule
-  TomlModule --> ScannerModule
+  CollectModule --> RunModule
+  DeliveryModule --> ComparisonModule
+  DeliveryModule --> JsonModule
+  DeliveryModule --> MarkdownModule
+  LanguagesModule --> LexicalLanguagesModule
+  LanguagesModule --> TypescriptModule
+  LanguagesModule --> YamlModule
+  LexicalLanguagesModule --> ScannerModule
+  RunModule --> ComparisonModule
+  RunModule --> ConfigurationModule
+  RunModule --> DeliveryModule
+  RunModule --> JsonModule
+  RunModule --> MarkdownModule
+  RunModule --> VocabularyModule
   VocabularyModule --> DiscoveryModule
   VocabularyModule --> FoldingModule
   VocabularyModule --> LanguagesModule
@@ -120,7 +95,6 @@ graph LR
   file_src_coinagerie_cli_main_end_to_end_test_ts["src/coinagerie-cli.main.end-to-end.test.ts"]
   file_src_coinagerie_cli_main_ts["src/coinagerie-cli.main.ts"]
   file_src_coinagerie_cli_module_ts["src/coinagerie-cli.module.ts"]
-  file_src_coinagerie_cli_module_unit_test_ts["src/coinagerie-cli.module.unit.test.ts"]
   file_src_coinagerie_cli_repl_ts["src/coinagerie-cli.repl.ts"]
   file_src_coinagerie_cli_repl_unit_test_ts["src/coinagerie-cli.repl.unit.test.ts"]
   file_src_index_ts["src/index.ts"]
@@ -128,22 +102,11 @@ graph LR
   file_src_modules_batch_batch_command_unit_test_ts["src/modules/batch/batch.command.unit.test.ts"]
   file_src_modules_batch_batch_constants_ts["src/modules/batch/batch.constants.ts"]
   file_src_modules_batch_batch_module_ts["src/modules/batch/batch.module.ts"]
-  file_src_modules_batch_batch_module_unit_test_ts["src/modules/batch/batch.module.unit.test.ts"]
   file_src_modules_batch_batch_types_ts["src/modules/batch/batch.types.ts"]
-  file_src_modules_check_check_constants_ts["src/modules/check/check.constants.ts"]
-  file_src_modules_check_check_module_ts["src/modules/check/check.module.ts"]
-  file_src_modules_check_check_module_unit_test_ts["src/modules/check/check.module.unit.test.ts"]
-  file_src_modules_check_check_service_ts["src/modules/check/check.service.ts"]
-  file_src_modules_check_check_service_unit_test_ts["src/modules/check/check.service.unit.test.ts"]
-  file_src_modules_check_check_types_ts["src/modules/check/check.types.ts"]
-  file_src_modules_check_check_utilities_ts["src/modules/check/check.utilities.ts"]
   file_src_modules_collect_collect_command_end_to_end_test_ts["src/modules/collect/collect.command.end-to-end.test.ts"]
   file_src_modules_collect_collect_command_ts["src/modules/collect/collect.command.ts"]
   file_src_modules_collect_collect_command_unit_test_ts["src/modules/collect/collect.command.unit.test.ts"]
-  file_src_modules_collect_collect_constants_ts["src/modules/collect/collect.constants.ts"]
   file_src_modules_collect_collect_module_ts["src/modules/collect/collect.module.ts"]
-  file_src_modules_collect_collect_module_unit_test_ts["src/modules/collect/collect.module.unit.test.ts"]
-  file_src_modules_collect_collect_types_ts["src/modules/collect/collect.types.ts"]
   file_testing_coinagerie_cli_packed_test_ts["testing/coinagerie-cli.packed.test.ts"]
   file_testing_examples_ts["testing/examples.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
@@ -151,41 +114,19 @@ graph LR
   file_src_coinagerie_cli_main_end_to_end_test_ts --> file_src_coinagerie_cli_constants_ts
   file_src_coinagerie_cli_main_end_to_end_test_ts --> file_testing_examples_ts
   file_src_coinagerie_cli_main_end_to_end_test_ts --> file_testing_run_command_ts
+  file_src_coinagerie_cli_main_ts --> file_src_coinagerie_cli_constants_ts
   file_src_coinagerie_cli_main_ts --> file_src_coinagerie_cli_module_ts
   file_src_coinagerie_cli_module_ts --> file_src_coinagerie_cli_constants_ts
   file_src_coinagerie_cli_module_ts --> file_src_modules_batch_batch_module_ts
   file_src_coinagerie_cli_module_ts --> file_src_modules_collect_collect_module_ts
-  file_src_coinagerie_cli_module_unit_test_ts --> file_src_coinagerie_cli_module_ts
   file_src_coinagerie_cli_repl_ts --> file_src_coinagerie_cli_module_ts
   file_src_modules_batch_batch_command_ts --> file_src_modules_batch_batch_constants_ts
   file_src_modules_batch_batch_command_ts --> file_src_modules_batch_batch_types_ts
-  file_src_modules_batch_batch_command_ts --> file_src_modules_check_check_service_ts
   file_src_modules_batch_batch_command_unit_test_ts --> file_src_modules_batch_batch_command_ts
-  file_src_modules_batch_batch_command_unit_test_ts --> file_src_modules_check_check_service_ts
-  file_src_modules_batch_batch_command_unit_test_ts --> file_src_modules_check_check_types_ts
   file_src_modules_batch_batch_module_ts --> file_src_modules_batch_batch_command_ts
-  file_src_modules_batch_batch_module_ts --> file_src_modules_check_check_module_ts
-  file_src_modules_batch_batch_module_unit_test_ts --> file_src_modules_batch_batch_command_ts
-  file_src_modules_batch_batch_module_unit_test_ts --> file_src_modules_batch_batch_module_ts
-  file_src_modules_batch_batch_module_unit_test_ts --> file_src_modules_check_check_module_ts
-  file_src_modules_batch_batch_types_ts --> file_src_modules_check_check_types_ts
-  file_src_modules_check_check_module_ts --> file_src_modules_check_check_service_ts
-  file_src_modules_check_check_module_unit_test_ts --> file_src_modules_check_check_module_ts
-  file_src_modules_check_check_module_unit_test_ts --> file_src_modules_check_check_service_ts
-  file_src_modules_check_check_service_ts --> file_src_modules_check_check_constants_ts
-  file_src_modules_check_check_service_ts --> file_src_modules_check_check_types_ts
-  file_src_modules_check_check_service_ts --> file_src_modules_check_check_utilities_ts
-  file_src_modules_check_check_service_unit_test_ts --> file_src_modules_check_check_service_ts
-  file_src_modules_check_check_utilities_ts --> file_src_modules_check_check_constants_ts
-  file_src_modules_check_check_utilities_ts --> file_src_modules_check_check_types_ts
   file_src_modules_collect_collect_command_end_to_end_test_ts --> file_testing_examples_ts
   file_src_modules_collect_collect_command_end_to_end_test_ts --> file_testing_run_command_ts
-  file_src_modules_collect_collect_command_ts --> file_src_modules_collect_collect_constants_ts
-  file_src_modules_collect_collect_command_ts --> file_src_modules_collect_collect_types_ts
   file_src_modules_collect_collect_command_unit_test_ts --> file_src_modules_collect_collect_command_ts
-  file_src_modules_collect_collect_command_unit_test_ts --> file_src_modules_collect_collect_types_ts
   file_src_modules_collect_collect_module_ts --> file_src_modules_collect_collect_command_ts
-  file_src_modules_collect_collect_module_unit_test_ts --> file_src_modules_collect_collect_command_ts
-  file_src_modules_collect_collect_module_unit_test_ts --> file_src_modules_collect_collect_module_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

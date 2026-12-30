@@ -36,28 +36,40 @@ flowchart LR
   AffirmationGraphModule
   AstrologyModule
   BodyModule
+  CandidateReviewModule
   CardModule
   ChakraModule
   CheckpointerModule([CheckpointerModule])
   ChristianityModule
   DatabaseModule
+  DatabaseSeedingModule
   DiscoveryModule
+  DistinctnessModule
   ElementModule
+  EmbeddingsModule
+  FacetAssignmentModule
+  FacetTurnModule
   GenerateAffirmationsModule
   GenerationModule
+  GrammarBranchModule
   GrammarModule
   HandModule
+  InferenceFailuresModule
   InferenceModule
   InputModule
   KabbalahModule
   KabbalahWorldModule
   LoggerModule([LoggerModule])
   MusicModule
+  PitchModule
+  PostgresqlConnectionModule
   PostgresqlModule
   PreflightModule
   PromptModule
+  RateLimiterModule
   ResearchGraphModule
   ResearchModule
+  RetryDelayModule
   RuneModule
   SearxngModule
   SeedModule
@@ -73,13 +85,18 @@ flowchart LR
   AffirmancyCliModule --> SeedModule
   AffirmancyCliModule --> ThreadModule
   AffirmancyCliModule --> ThreadsModule
-  AffirmationGraphModule --> DatabaseModule
+  AffirmationGraphModule --> DistinctnessModule
+  AffirmationGraphModule --> FacetAssignmentModule
+  AffirmationGraphModule --> FacetTurnModule
+  AffirmationGraphModule --> GrammarBranchModule
   AffirmationGraphModule --> InferenceModule
   AffirmationGraphModule --> PromptModule
   AffirmationGraphModule --> ResearchGraphModule
   AffirmationGraphModule --> TypeOrmModule
   AstrologyModule --> SubjectModule
   BodyModule --> SubjectModule
+  CandidateReviewModule --> InferenceModule
+  CandidateReviewModule --> PromptModule
   CardModule --> SubjectModule
   ChakraModule --> SubjectModule
   ChristianityModule --> SubjectModule
@@ -88,6 +105,7 @@ flowchart LR
   DatabaseModule --> CardModule
   DatabaseModule --> ChakraModule
   DatabaseModule --> ChristianityModule
+  DatabaseModule --> DatabaseSeedingModule
   DatabaseModule --> ElementModule
   DatabaseModule --> GenerationModule
   DatabaseModule --> GrammarModule
@@ -99,29 +117,54 @@ flowchart LR
   DatabaseModule --> RuneModule
   DatabaseModule --> SolfeggioModule
   DatabaseModule --> SubjectModule
+  DistinctnessModule --> FacetAssignmentModule
+  DistinctnessModule --> InferenceModule
+  DistinctnessModule --> PromptModule
   ElementModule --> SubjectModule
+  EmbeddingsModule --> RateLimiterModule
+  FacetAssignmentModule --> InferenceModule
+  FacetAssignmentModule --> PromptModule
+  FacetTurnModule --> FacetAssignmentModule
   GenerateAffirmationsModule --> AffirmationGraphModule
   GenerateAffirmationsModule --> InputModule
   GenerateAffirmationsModule --> PreflightModule
+  GenerateAffirmationsModule --> PromptModule
+  GenerationModule --> SubjectModule
+  GrammarBranchModule --> CandidateReviewModule
+  GrammarBranchModule --> DatabaseModule
+  GrammarBranchModule --> InferenceModule
+  GrammarBranchModule --> PromptModule
+  GrammarBranchModule --> RetryDelayModule
+  GrammarModule --> DatabaseSeedingModule
+  GrammarModule --> SubjectModule
   HandModule --> SubjectModule
+  InferenceModule --> EmbeddingsModule
+  InferenceModule --> InferenceFailuresModule
+  InferenceModule --> RateLimiterModule
   InputModule --> DatabaseModule
+  InputModule --> SubjectModule
   KabbalahModule --> SubjectModule
   KabbalahWorldModule --> SubjectModule
+  MusicModule --> PitchModule
   MusicModule --> SubjectModule
+  PostgresqlModule --> PostgresqlConnectionModule
   PostgresqlModule --> TypeOrmModule
   PreflightModule --> ResearchModule
   ResearchGraphModule --> DatabaseModule
   ResearchGraphModule --> PromptModule
   ResearchGraphModule --> ResearchModule
+  ResearchGraphModule --> SubjectModule
   ResearchModule --> SearxngModule
   ResearchModule --> SourceDownloadModule
   ResearchModule --> SourceExtractionModule
   RuneModule --> SubjectModule
   SeedModule --> DatabaseModule
   SolfeggioModule --> SubjectModule
+  SubjectModule --> DatabaseSeedingModule
   ThreadModule --> InputModule
   ThreadModule --> ThreadsModule
   ThreadsModule --> InputModule
+  ThreadsModule --> PromptModule
   ThreadsModule --> ThreadModule
   ThreadsModule --> ThreadsModule
 ```
@@ -153,7 +196,6 @@ graph LR
   file_src_modules_generate_affirmations_generate_affirmations_constants_ts["src/modules/generate-affirmations/generate-affirmations.constants.ts"]
   file_src_modules_generate_affirmations_generate_affirmations_module_ts["src/modules/generate-affirmations/generate-affirmations.module.ts"]
   file_src_modules_generate_affirmations_generate_affirmations_types_ts["src/modules/generate-affirmations/generate-affirmations.types.ts"]
-  file_src_modules_generate_affirmations_generate_affirmations_utilities_ts["src/modules/generate-affirmations/generate-affirmations.utilities.ts"]
   file_src_modules_input_input_constants_ts["src/modules/input/input.constants.ts"]
   file_src_modules_input_input_module_ts["src/modules/input/input.module.ts"]
   file_src_modules_input_input_service_integration_test_ts["src/modules/input/input.service.integration.test.ts"]
@@ -164,7 +206,6 @@ graph LR
   file_src_modules_preflight_preflight_module_ts["src/modules/preflight/preflight.module.ts"]
   file_src_modules_preflight_preflight_service_ts["src/modules/preflight/preflight.service.ts"]
   file_src_modules_preflight_preflight_service_unit_test_ts["src/modules/preflight/preflight.service.unit.test.ts"]
-  file_src_modules_preflight_preflight_types_ts["src/modules/preflight/preflight.types.ts"]
   file_src_modules_seed_seed_command_integration_test_ts["src/modules/seed/seed.command.integration.test.ts"]
   file_src_modules_seed_seed_command_ts["src/modules/seed/seed.command.ts"]
   file_src_modules_seed_seed_command_unit_test_ts["src/modules/seed/seed.command.unit.test.ts"]
@@ -184,6 +225,7 @@ graph LR
   file_testing_run_command_ts["testing/run-command.ts"]
   file_testing_standard_output_ts["testing/standard-output.ts"]
   file_src_affirmancy_cli_main_end_to_end_test_ts --> file_src_affirmancy_cli_constants_ts
+  file_src_affirmancy_cli_main_ts --> file_src_affirmancy_cli_constants_ts
   file_src_affirmancy_cli_main_ts --> file_src_affirmancy_cli_module_ts
   file_src_affirmancy_cli_module_ts --> file_src_affirmancy_cli_constants_ts
   file_src_affirmancy_cli_module_ts --> file_src_modules_generate_affirmations_generate_affirmations_module_ts
@@ -194,7 +236,6 @@ graph LR
   file_src_modules_generate_affirmations_generate_affirmations_command_integration_test_ts --> file_testing_run_command_ts
   file_src_modules_generate_affirmations_generate_affirmations_command_ts --> file_src_modules_generate_affirmations_generate_affirmations_constants_ts
   file_src_modules_generate_affirmations_generate_affirmations_command_ts --> file_src_modules_generate_affirmations_generate_affirmations_types_ts
-  file_src_modules_generate_affirmations_generate_affirmations_command_ts --> file_src_modules_generate_affirmations_generate_affirmations_utilities_ts
   file_src_modules_generate_affirmations_generate_affirmations_command_ts --> file_src_modules_input_input_service_ts
   file_src_modules_generate_affirmations_generate_affirmations_command_ts --> file_src_modules_input_input_types_ts
   file_src_modules_generate_affirmations_generate_affirmations_command_ts --> file_src_modules_preflight_preflight_service_ts
@@ -207,8 +248,6 @@ graph LR
   file_src_modules_generate_affirmations_generate_affirmations_module_ts --> file_src_modules_generate_affirmations_generate_affirmations_command_ts
   file_src_modules_generate_affirmations_generate_affirmations_module_ts --> file_src_modules_input_input_module_ts
   file_src_modules_generate_affirmations_generate_affirmations_module_ts --> file_src_modules_preflight_preflight_module_ts
-  file_src_modules_generate_affirmations_generate_affirmations_utilities_ts --> file_src_modules_generate_affirmations_generate_affirmations_types_ts
-  file_src_modules_generate_affirmations_generate_affirmations_utilities_ts --> file_src_modules_input_input_types_ts
   file_src_modules_input_input_module_ts --> file_src_modules_input_input_service_ts
   file_src_modules_input_input_service_integration_test_ts --> file_src_modules_input_input_constants_ts
   file_src_modules_input_input_service_integration_test_ts --> file_src_modules_input_input_service_ts

@@ -1,6 +1,10 @@
+import { LayoutLoading } from "../layouts-skeleton/components/layout-loading/layout-loading";
 import { isComparing } from "../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../query-bar/hooks/use-layout-parameters/layout-names.constants";
-import { isMetricLayout } from "../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import {
+  isMetricLayout,
+  isPagedLayout,
+} from "../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { LayoutSkyfield } from "../skyfield/components/layout-skyfield/layout-skyfield";
 
 import { CalendarToolbar } from "./components/calendar-toolbar/calendar-toolbar";
@@ -29,8 +33,7 @@ import type {
   LayoutName,
   TimelineScale,
 } from "../query-bar/hooks/use-layout-parameters/layout-names.types";
-import type { AllDayMode } from "./components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
-import type { DayOpener } from "./components/layout-calendar/components/time-label/time-label.types";
+import type { DayOpener } from "./components/layout-calendar/layout-calendar.types";
 import type { LoadedMetrics } from "./components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type {
   DateRangeValue,
@@ -45,10 +48,6 @@ import type { ReactNode } from "react";
  * The events, opening day, and display zone.
  */
 export interface LayoutsProperties {
-  /**
-   * How much of the week and day's all-day row shows; the groups when absent.
-   */
-  allDayMode?: AllDayMode | undefined;
   anchor: Date;
   className?: string;
   /**
@@ -89,21 +88,25 @@ export interface LayoutsProperties {
    */
   grouping: LevelsGrouping;
   /**
+   * Whether the calendar shows closed cards as icons; as names when absent.
+   */
+  icons?: boolean;
+  /**
+   * Draws the layout's skeleton in its place; the skyfield has none.
+   */
+  isLoading?: boolean;
+  /**
    * The last day the table and metric layouts show, as `YYYY-MM-DD`; the date's whole month when absent.
    */
   lastDay?: string | undefined;
   /**
    * The month when absent.
    */
-  layout?: LayoutName;
+  layout: LayoutName;
   /**
    * What the load read for the metric layout; none until it lands.
    */
   loadedMetrics: LoadedMetrics | null;
-  /**
-   * Called with the all-day row's new state.
-   */
-  onAllDayModeChange?: ((mode: AllDayMode) => void) | undefined;
   /**
    * Called with the table's new columns.
    */
@@ -113,7 +116,7 @@ export interface LayoutsProperties {
    */
   onDateChange: (date: Date) => void;
   /**
-   * Called when a month's day or a week's day heading opens the layout below it.
+   * Called when a button's menu opens its day in another layout.
    */
   onDayOpen?: DayOpener | undefined;
   /**
@@ -151,7 +154,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     events: loadedEvents,
     facets,
     grouping,
-    layout = "calendar-month",
+    layout,
     scale = DEFAULT_TIMELINE_SCALE,
     timeZone,
     tree,
@@ -210,13 +213,21 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         className={`flex h-full flex-col ${EDGE_CLASS_NAMES} ${STICKY_CLASS_NAMES} ${GROUP_BLOCK_CLASS_NAMES} ${VENDORED_SURFACE_CLASS_NAMES.gridCells} ${OPAQUE_CLASS_NAMES.buttons} ${OPAQUE_CLASS_NAMES.events} ${OPAQUE_CLASS_NAMES.ganttBars} ${OPAQUE_CLASS_NAMES.labels} ${OPAQUE_CLASS_NAMES.pills}`}
       >
         {above}
-        {layout === "skyfield" ? (
+        {properties.isLoading ? (
+          <LayoutLoading
+            {...shared}
+            {...range}
+            layout={layout}
+            scale={scale}
+          />
+        ) : layout === "skyfield" ? (
           <LayoutSkyfield
             {...shared}
             {...range}
+            compact={compact}
             events={loadedEvents}
           />
-        ) : layout === "table" || layout === "timeline" ? (
+        ) : isPagedLayout(layout) || layout === "timeline" ? (
           <LayoutSections
             {...listed}
             className={`flex flex-col ${layoutClassName}`}
@@ -225,11 +236,11 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             events={events}
             firstPosition={properties.firstPosition}
             {...groups}
-            lastDay={properties.lastDay}
+            {...range}
             layout={layout}
             layoutClassName={layoutClassName}
             onColumnsChange={properties.onColumnsChange}
-            onRangeChange={properties.onRangeChange}
+            onOpenDay={properties.onDayOpen}
             onSortChange={properties.onSortChange}
             scale={scale}
             tree={tree}
@@ -248,14 +259,11 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         ) : (
           <LayoutCalendar
             {...listed}
-            allDayMode={properties.allDayMode}
+            {...groups}
             compact={compact}
             events={events}
-            facets={facets}
-            groupColors={groupColors}
-            grouping={grouping}
+            icons={properties.icons}
             layout={layout}
-            onAllDayModeChange={properties.onAllDayModeChange}
             onOpenDay={properties.onDayOpen}
             tree={tree}
           />

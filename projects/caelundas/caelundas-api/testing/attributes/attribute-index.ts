@@ -1,6 +1,7 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
 
 import { Attribute } from "@codebase/caelundas-db";
+import { AnalyticalIngestService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "../../src/modules/attributes/attributes.service";
@@ -27,6 +28,7 @@ export const ATTRIBUTES_PROVIDERS = [
   AttributeRowsService,
   NaturalOrderService,
   AttributesService,
+  { provide: AnalyticalIngestService, useValue: {} },
   { provide: getRepositoryToken(Attribute), useValue: {} },
 ];
 
@@ -59,24 +61,45 @@ export async function createAttributeIndex(
 export async function createAttributes(
   roots: readonly AttributeSpec[],
 ): Promise<{ index: AttributeIndex; service: AttributesService }> {
+  const service = await createAttributesService(async () => {
+    await Promise.resolve();
+
+    return [toGraph(roots)];
+  });
+
+  return { index: await service.index(), service };
+}
+
+/**
+ * The real `AttributesService` over what `read` answers, the copies standing at
+ * the snapshot `snapshot` gives.
+ */
+export async function createAttributesService(
+  read: () => Promise<GraphSubgraph<Attribute>[]>,
+  snapshot: () => string = () => "1",
+): Promise<AttributesService> {
   const { instance } = await buildTestingModule(AttributesService, {
     providers: [
       AttributeRowsService,
       NaturalOrderService,
       {
-        provide: getRepositoryToken(Attribute),
+        provide: AnalyticalIngestService,
         useValue: {
-          findConnectedComponents: async () => {
+          readSnapshot: async (): Promise<string> => {
             await Promise.resolve();
 
-            return [toGraph(roots)];
+            return snapshot();
           },
         },
+      },
+      {
+        provide: getRepositoryToken(Attribute),
+        useValue: { findConnectedComponents: read, manager: {} },
       },
     ],
   });
 
-  return { index: await instance.index(), service: instance };
+  return instance;
 }
 
 /** A spec as the stored attribute, a field storing no heading of its own. */

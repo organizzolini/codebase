@@ -8,19 +8,13 @@ import { useSkyfieldPendingWrite } from "./use-skyfield-pending-write";
 
 import type { SkyfieldExplorerState } from "../../use-skyfield-explorer.types";
 
-const SETTINGS = {
-  bottomAltitudeDegrees: 0,
-  longitudeDegrees: 10,
-  verticalFieldOfViewDegrees: 90,
-};
-
 /** The hook's result, over a link naming nothing. */
 async function renderPendingWrite(): Promise<
   ReturnType<typeof useSkyfieldPendingWrite>
 > {
   const { wrapper } = await createSearchWrapper({});
 
-  return renderHook(() => useSkyfieldPendingWrite(SETTINGS, undefined), {
+  return renderHook(() => useSkyfieldPendingWrite(undefined), {
     wrapper,
   }).result.current;
 }
@@ -32,7 +26,7 @@ describe(useSkyfieldPendingWrite, () => {
       "skyfield.focus": "body:mars",
     });
     const { result } = renderHook(
-      () => useSkyfieldPendingWrite(SETTINGS, { kind: "body", slug: "mars" }),
+      () => useSkyfieldPendingWrite({ kind: "body", slug: "mars" }),
       { wrapper },
     );
     const position = {

@@ -18,8 +18,6 @@ import type { ReactNode } from "react";
  */
 export interface LexemeFormsProperties {
   className?: string;
-  /** Leaves the label to screen readers, where a header says it. */
-  isLabelHidden?: boolean;
   lexemeId: string;
   loadForms: LoadLexemeForms;
   partOfSpeech: string;
@@ -34,7 +32,6 @@ export function LexemeForms(
   properties: Readonly<LexemeFormsProperties>,
 ): ReactNode {
   const { className, lexemeId, loadForms, partOfSpeech } = properties;
-  const { isLabelHidden } = properties;
 
   // 🪝 Hooks
   const [isOpen, setIsOpen] = useState(false);
@@ -90,7 +87,6 @@ export function LexemeForms(
       data-testid="lexeme-forms"
     >
       <LexemeSection
-        isLabelHidden={isLabelHidden}
         label={tableKind}
         onToggle={handleToggle}
         state={isOpen ? "open" : "closed"}

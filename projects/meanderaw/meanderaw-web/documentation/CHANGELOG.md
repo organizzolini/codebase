@@ -1,3 +1,41 @@
+## 0.0.16 (2026-12-30)
+
+### 🚀 Features
+
+- **presentation,caelundas,lexico:** ✨ keep the query bar while entities load ([#4402](https://github.com/organizzolini/codebase/pull/4402), [#4386](https://github.com/organizzolini/codebase/issues/4386))
+
+## 0.0.15 (2026-12-30)
+
+### 🚀 Features
+
+- **presentation,caelundas:** ✨ show every query strip on a phone and rebuild its skyfield controls ([#4368](https://github.com/organizzolini/codebase/pull/4368), [#4334](https://github.com/organizzolini/codebase/issues/4334))
+- **persistence,caelundas,meanderaw:** ✨ answer up to 256 filter rules in one read ([#4325](https://github.com/organizzolini/codebase/pull/4325), [#4315](https://github.com/organizzolini/codebase/issues/4315))
+
+## 0.0.14 (2026-12-30)
+
+This was a version bump only for meanderaw-web to align it with other projects, there were no code changes.
+
+## 0.0.13 (2026-12-30)
+
+This was a version bump only for meanderaw-web to align it with other projects, there were no code changes.
+
+## 0.0.12 (2026-12-29)
+
+### 🚀 Features
+
+- **meanderaw:** ✨ sort meanders into specific, well named patterns ([#4293](https://github.com/organizzolini/codebase/pull/4293), [#4284](https://github.com/organizzolini/codebase/issues/4284))
+- **presentation,caelundas:** ✨ share one query bar and its controls across every site ([#4303](https://github.com/organizzolini/codebase/pull/4303), [#4286](https://github.com/organizzolini/codebase/issues/4286))
+
+## 0.0.11 (2026-12-29)
+
+This was a version bump only for meanderaw-web to align it with other projects, there were no code changes.
+
+## 0.0.10 (2026-12-29)
+
+### 💅 Refactors
+
+- **caelundas,presentation,meanderaw:** ♻️ share the query link's logic and move it into hooks ([#4250](https://github.com/organizzolini/codebase/pull/4250), [#4249](https://github.com/organizzolini/codebase/issues/4249))
+
 ## 0.0.9 (2026-12-27)
 
 ### 💅 Refactors

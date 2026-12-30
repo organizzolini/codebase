@@ -189,7 +189,7 @@ describe("meanderaw api bootstrap suite", () => {
       ],
     ])("refuses %s", (_case, document, field) => {
       expect(problems(document)).toStrictEqual([
-        `One operation may ask for ${field} once. Send each in its own request.`,
+        `One operation may ask for ${field} once. Send each in an operation of its own.`,
       ]);
     });
   });

@@ -246,11 +246,11 @@ describe("index", () => {
       // The month's groups are read under the new filter before any is opened, since opening one writes the link and would race the filter's own write.
       await waitFor(() => {
         expect(
-          screen.queryAllByRole("button", { name: /^Direction, / }).length,
+          screen.queryAllByRole("button", { name: /^Planetary, / }).length,
         ).toBeGreaterThan(0);
-        // Mercury has no simple aspect, which the unfiltered month's groups held.
+        // Mercury has no aspect, which the unfiltered month's groups held.
         expect(
-          screen.queryAllByRole("button", { name: /^Simple Aspect, / }),
+          screen.queryAllByRole("button", { name: /^Aspect, / }),
         ).toHaveLength(0);
       }, BUILDER_WAIT);
 
@@ -275,7 +275,11 @@ describe("index", () => {
         ]),
       );
 
-      const pills = await screen.findByTestId("filter-strip", {}, BUILDER_WAIT);
+      const pills = await screen.findByRole(
+        "group",
+        { name: "Filter" },
+        BUILDER_WAIT,
+      );
 
       await within(pills).findByText("Body", {}, BUILDER_WAIT);
 
@@ -290,11 +294,7 @@ describe("index", () => {
 
       // The month's groups are read under the looser filter before any is opened, since opening one writes the link and would race the filter's own write.
       await expect(
-        screen.findAllByRole(
-          "button",
-          { name: /^Simple Aspect, / },
-          BUILDER_WAIT,
-        ),
+        screen.findAllByRole("button", { name: /^Aspect, / }, BUILDER_WAIT),
       ).resolves.not.toHaveLength(0);
 
       // Read afresh, since a slow reload may have drawn a new toolbar.
@@ -385,7 +385,7 @@ describe("index", () => {
     await renderCalendarRoute(`/?${dateParameter("2026-03-04")}`);
     const router = getRenderedRouter();
 
-    await screen.findByRole("button", { name: "Open the week of 2026-03-12" });
+    await screen.findByRole("button", { name: /^Thu 12, March 2026\. /u });
 
     // While the loader runs, its grouping is still the default's, which the strip would name by its internal id.
     let sawInternalId = false;
@@ -408,7 +408,7 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(
-        within(screen.getByTestId("group-strip")).getByText("Sign"),
+        within(screen.getByRole("group", { name: "Group" })).getByText("Sign"),
       ).toBeDefined();
     }, BUILDER_WAIT);
     observer.disconnect();
@@ -425,7 +425,11 @@ describe("index", () => {
       `/?${monthParameter("2026-03-04")}&layout=table&grouping=${group}`,
     );
 
-    const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+    const strip = await screen.findByRole(
+      "group",
+      { name: "Group" },
+      BUILDER_WAIT,
+    );
 
     await within(strip).findByRole("button", { name: "Start" }, BUILDER_WAIT);
 
@@ -439,73 +443,40 @@ describe("index", () => {
     await renderCalendarRoute("/?layout=table");
     const router = getRenderedRouter();
 
-    await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+    await screen.findByRole("group", { name: "Group" }, BUILDER_WAIT);
     await runPageClock(500);
 
     expect(router.state.location.search).toMatchObject({ layout: "table" });
   });
 
-  it("opens the week from a month's day and the day from the week's heading, keeping the rest of the link", async () => {
-    await renderCalendarRoute(
-      `/?${dateParameter("2026-03-04")}&display=%5B%22emojis%22%2C%22colors%22%5D`,
-    );
-    const router = getRenderedRouter();
-
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: "Open the week of 2026-03-12",
-      }),
-    );
-
-    await waitFor(() => {
-      expect(router.state.location.search).toMatchObject({
-        display: ["emojis", "colors"],
-        filtering: { rules: [dateRule("2026-03-08", "2026-03-14")] },
-        layout: "calendar-week",
-      });
-    });
-
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Open 2026-03-12" }),
-    );
-
-    await waitFor(() => {
-      expect(router.state.location.search).toMatchObject({
-        display: ["emojis", "colors"],
-        filtering: { rules: [dateRule("2026-03-12")] },
-        layout: "calendar-day",
-      });
-    });
-  });
-
   it("opens a day's level from its right-click menu, keeping the rest of the link", async () => {
     await renderCalendarRoute(
-      `/?${dateParameter("2026-03-04")}&display=%5B%22emojis%22%2C%22colors%22%2C%22all-day-contracted%22%5D`,
+      `/?${dateParameter("2026-03-04")}&display=%5B%22emojis%22%2C%22colors%22%2C%22icons%22%5D`,
     );
     const router = getRenderedRouter();
 
     fireEvent.contextMenu(
       await screen.findByRole("button", {
-        name: "Open the week of 2026-03-12",
+        name: /^Thu 12, March 2026\. /u,
       }),
     );
     fireEvent.click(await screen.findByRole("menuitem", { name: "Open day" }));
 
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
-        display: ["emojis", "colors"],
+        display: ["emojis", "colors", "icons"],
         filtering: { rules: [dateRule("2026-03-12")] },
         layout: "calendar-day",
       });
     });
 
-    // The all-day state belongs to the layout it was set in, so the day opens in Name.
+    // Icons are kept, as every calendar layout draws them.
     expect(router.state.location.search).toMatchObject({
-      display: ["emojis", "colors"],
+      display: ["emojis", "colors", "icons"],
     });
 
     fireEvent.contextMenu(
-      await screen.findByRole("button", { name: "Open 2026-03-12" }),
+      await screen.findByRole("button", { name: /^Thu 12, March 2026\. /u }),
     );
     fireEvent.click(
       await screen.findByRole("menuitem", { name: "Open month" }),
@@ -553,7 +524,8 @@ describe("index", () => {
     fireEvent.keyDown(document.activeElement ?? document.body, {
       key: "Escape",
     });
-    fireEvent.contextMenu(await findPillTrigger());
+    const unsortedPill = await findPillTrigger();
+    fireEvent.contextMenu(unsortedPill);
     fireEvent.click(await screen.findByRole("menuitem", { name: "Sort by" }));
     fireEvent.click(
       await screen.findByRole("menuitemcheckbox", { name: /^Duration/u }),
@@ -565,6 +537,10 @@ describe("index", () => {
         { field: "duration", order: "ASCENDING" },
       ]);
     });
+    // The sorted groups replace the pills once read, which would close the menu.
+    await waitFor(() => {
+      expect(unsortedPill.isConnected).toBe(false);
+    }, BUILDER_WAIT);
 
     fireEvent.contextMenu(await findPillTrigger());
     fireEvent.click(await screen.findByRole("menuitem", { name: "Group by" }));
@@ -656,10 +632,10 @@ describe("index", () => {
         {
           field: "body",
           operator: "IS",
-          values: Array.from({ length: 60 }, (_, index) => `body-${index}`),
+          values: Array.from({ length: 240 }, (_, index) => `body-${index}`),
         },
       ]),
-      "filtering: A filter holds at most 45 rules and values.",
+      "filtering: A filter holds at most 233 rules and values.",
     ],
     [
       "an attribute grouped at two levels",
@@ -733,7 +709,7 @@ describe("index", () => {
     ).toContain("body-venus");
   });
 
-  it("keeps the all-day state in the link, and never loads again for it", async () => {
+  it("ticks Icons in the link, and never loads again for it", async () => {
     await renderCalendarRoute(
       `/?layout=calendar-week&${dateParameter("2026-03-04")}`,
     );
@@ -741,17 +717,21 @@ describe("index", () => {
     const api = readServedApi();
 
     fireEvent.click(
-      await screen.findByRole("button", { name: /^Mar 1-7: Name/u }),
+      await screen.findByRole("button", { name: "Display" }, BUILDER_WAIT),
     );
-    await screen.findByRole("button", { name: /^Mar 1-7: Card/u });
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Icons/u }));
 
-    expect(router.state.location.search).toMatchObject({
-      display: ["colors", "all-day-expanded"],
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({
+        display: ["colors", "icons"],
+      });
     });
-    // The week's page, then one for each of its two event types.
+    await api.settle();
+
+    // The week's page alone.
     expect(
       api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
-    ).toHaveLength(3);
+    ).toHaveLength(1);
   });
 
   it("reads a link's roots written out, drawing and keeping them as made", async () => {

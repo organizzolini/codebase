@@ -27,16 +27,6 @@ export class MathService {
    */
   static readonly arcminutesPerDegree = 60;
 
-  /**
-   * Number of arcseconds in one arcminute (60).
-   */
-  static readonly arcsecondsPerArcminute = 60;
-
-  /**
-   * Number of arcseconds in one degree (3600).
-   */
-  static readonly arcsecondsPerDegree = 3600;
-
   // 🔏 Private Methods
 
   // 🌎 Public Methods

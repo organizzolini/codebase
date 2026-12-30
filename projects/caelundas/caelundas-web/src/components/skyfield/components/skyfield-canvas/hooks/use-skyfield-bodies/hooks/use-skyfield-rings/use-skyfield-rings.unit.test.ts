@@ -91,7 +91,7 @@ describe(useSkyfieldRings, () => {
     it("outlines a synodic stage and glows with a dignity", () => {
       const recording = draw([
         event("dignity", "exaltation"),
-        event("synodic", "opposition"),
+        event("synodic", "solar-opposition"),
       ]);
 
       expect(recording.named("createRadialGradient")[0]?.args[5]).toBeCloseTo(

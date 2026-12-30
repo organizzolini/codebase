@@ -2,12 +2,7 @@ import { renderHook } from "@testing-library/react";
 /* cspell:words rosarum */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  ApiError,
-  createQueryClient,
-  toLevelOptions,
-  toRowsOptions,
-} from "@codebase/presentation";
+import { ApiError, createQueryClient } from "@codebase/presentation";
 
 import {
   DICTIONARY_ATTRIBUTES,
@@ -24,12 +19,13 @@ import { useDictionaryReads } from "./hooks/use-dictionary-reads/use-dictionary-
 import { useFormLoader } from "./hooks/use-form-loader/use-form-loader";
 import { useResultsShape } from "./hooks/use-results-shape/use-results-shape";
 
+import type { QueryState } from "@codebase/presentation";
 import type { QueryClient } from "@tanstack/react-query";
 import type { MockInstance } from "vitest";
 
 const { loadForms } = renderHook(() => useFormLoader()).result.current;
-const { readLevel, toRowsReader } = renderHook(() => useDictionaryReads())
-  .result.current;
+const { readLevel, readRows } = renderHook(() => useDictionaryReads()).result
+  .current;
 const { toShownQuery } = renderHook(() => useResultsShape()).result.current;
 
 /** Ends every read's time limit at once, returning the stand-in for `fetch`. */
@@ -71,13 +67,13 @@ describe("dictionary-page utilities", () => {
       { field: "text", operator: "MATCHES" as const, values: [" amo "] },
     ];
 
-    expect(findSearch(catalog, { filtering: { rules } })).toBe("amo");
+    expect(findSearch({ filtering: { rules } })).toBe("amo");
     expect(
-      findSearch(catalog, {
+      findSearch({
         filtering: { rules: [...rules, ...(filtering?.rules ?? [])] },
       }),
     ).toBe("rosa");
-    expect(findSearch(catalog, {})).toBe("");
+    expect(findSearch({})).toBe("");
   });
 
   it("reads no search from a pick that shares the search's either", () => {
@@ -91,11 +87,11 @@ describe("dictionary-page utilities", () => {
     };
 
     expect(
-      findSearch(catalog, {
+      findSearch({
         filtering: { rules: [picked, ...(filtering?.rules ?? [])] },
       }),
     ).toBe("rosa");
-    expect(findSearch(catalog, { filtering: { rules: [picked] } })).toBe("");
+    expect(findSearch({ filtering: { rules: [picked] } })).toBe("");
   });
 
   it("passes the attributes on as the API lists them", () => {
@@ -207,10 +203,7 @@ describe("dictionary-page utilities", () => {
       refusal,
     );
     await expect(
-      toRowsReader(toQueryCatalog(DICTIONARY_ATTRIBUTES))(
-        { display: [], layout: "table" },
-        [],
-      ),
+      readRows({ display: [], layout: "table" }, []),
     ).rejects.toStrictEqual(refusal);
   });
 
@@ -236,10 +229,7 @@ describe("dictionary-page utilities", () => {
     const limit = vi.spyOn(AbortSignal, "timeout");
 
     await readCatalog(createQueryClient());
-    await toRowsReader(toQueryCatalog(DICTIONARY_ATTRIBUTES))(
-      { display: [], layout: "table" },
-      [],
-    );
+    await readRows({ display: [], layout: "table" }, []);
     await readLevel(
       { display: [], grouping: { levels: ["gender"] }, layout: "table" },
       [],
@@ -254,21 +244,31 @@ describe("dictionary-page utilities", () => {
     ]);
   });
 
-  const settings = {
-    noun: "lemmas",
-    readLevel,
-    readRows: toRowsReader(toQueryCatalog(DICTIONARY_ATTRIBUTES)),
-    value: { display: [], grouping: { levels: ["gender"] }, layout: "table" },
+  const value: QueryState = {
+    display: [],
+    grouping: { levels: ["gender"] },
+    layout: "table",
   };
 
   describe.each([
     [
       "rows",
-      async (client: QueryClient) => client.query(toRowsOptions(settings, [])),
+      async (client: QueryClient) =>
+        client.query({
+          queryFn: async ({ signal }) =>
+            readRows(value, [], {
+              signal,
+            }),
+          queryKey: ["lemmas", "rows"],
+        }),
     ],
     [
       "headings",
-      async (client: QueryClient) => client.query(toLevelOptions(settings, [])),
+      async (client: QueryClient) =>
+        client.query({
+          queryFn: async ({ signal }) => readLevel(value, [], { signal }),
+          queryKey: ["lemmas", "levels"],
+        }),
     ],
   ])("a page of %s read through the client", (_kind, read) => {
     it("is asked again after a crash", async () => {

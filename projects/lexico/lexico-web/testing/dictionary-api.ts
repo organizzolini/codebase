@@ -187,7 +187,7 @@ export const DICTIONARY_ATTRIBUTES: AttributesQuery["attributes"] = {
     ...values("frequency", "rarer"),
   ],
   limits: {
-    filterNodes: 64,
+    filterNodes: 256,
     groupingLevels: 8,
     selectingAttributes: 128,
     sortingLevels: 8,
@@ -202,7 +202,7 @@ export interface DictionaryApi {
   fail: (message: string, code: string) => void;
   /** The headings of each level, by its attribute. */
   headings: Record<string, readonly string[]>;
-  /** Holds the next read of lemmas until released. */
+  /** Holds the next read, of attributes or lemmas, until released. */
   hold: () => () => void;
   lemmaRequests: DictionaryLemmasQueryVariables[];
   /** What a page of lemmas holds. */
@@ -267,6 +267,12 @@ export function serveDictionaryApi(): DictionaryApi {
       failure = undefined;
     },
   };
+  const waitForRelease = async (): Promise<void> => {
+    const waiting = held;
+
+    held = undefined;
+    await waiting;
+  };
   const toError = (): Response =>
     HttpResponse.json({
       errors: [
@@ -278,8 +284,10 @@ export function serveDictionaryApi(): DictionaryApi {
     });
 
   serveGraphqlApi(
-    lexicoApi.query(AttributesDocument, () =>
-      failure
+    lexicoApi.query(AttributesDocument, async () => {
+      await waitForRelease();
+
+      return failure
         ? toError()
         : HttpResponse.json({
             data: {
@@ -288,15 +296,13 @@ export function serveDictionaryApi(): DictionaryApi {
                 attributes: api.attributes,
               },
             },
-          }),
-    ),
+          });
+    }),
     lexicoApi.query(DictionaryLemmasDocument, async ({ variables }) => {
       api.lemmaRequests.push(variables);
-      const waiting = held;
       const { lemmas } = api;
 
-      held = undefined;
-      await waiting;
+      await waitForRelease();
 
       return failure
         ? toError()
