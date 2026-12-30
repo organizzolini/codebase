@@ -188,20 +188,29 @@ export class EventFilterMapService {
     );
   }
 
-  /** `other` of a time facet: an open edge, which is in no period. */
-  private compileOpenEdge({
-    field,
-    operator,
-    values,
-  }: QuerySqlCondition): string | undefined {
-    const isOther = operator === "is" && values[0] === QUERY_SQL_OTHER;
+  /** A condition, `other` among a time facet's values being an open edge, which is in no period. */
+  private async compileOpenEdge(
+    condition: QuerySqlCondition,
+    index: AttributeIndex,
+    binder: EventsBinder,
+  ): Promise<string> {
+    const { field, operator } = condition;
+    const values = condition.values.filter(
+      (value) => value !== QUERY_SQL_OTHER,
+    );
+    const isOther =
+      operator === "is" && values.length < condition.values.length;
+
     if (!isOther || !this.eventFilterTimeKeysService.isTimePeriod(field)) {
-      return undefined;
+      return this.compileField(condition, index, binder);
     }
 
     const edge = field.startsWith(END_TIME_PREFIX) ? "end" : "start";
+    const open = `isfinite(e.${edge}_local_day) is not true`;
 
-    return `isfinite(e.${edge}_local_day) is not true`;
+    return values.length === 0
+      ? open
+      : `(${open} or ${await this.compileField({ ...condition, values }, index, binder)})`;
   }
 
   /** One condition on a field, through the shared builder. */
@@ -346,8 +355,7 @@ export class EventFilterMapService {
         this.fields.has(slug)
           ? {
               filter: async (condition) =>
-                this.compileOpenEdge(condition) ??
-                this.compileField(condition, index, binder),
+                this.compileOpenEdge(condition, index, binder),
               kind: "custom",
             }
           : this.attributeOf(slug, index, binder),

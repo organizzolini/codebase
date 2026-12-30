@@ -204,6 +204,21 @@ describe(EventFilterMapService, () => {
     ["month", "is", ["month"], "(true)", []],
     ["month", "is", ["other"], "isfinite(e.start_local_day) is not true", []],
     ["end-hour", "is", ["other"], "isfinite(e.end_local_day) is not true", []],
+    [
+      "month",
+      "is",
+      ["other", "month-2026-03"],
+      "(isfinite(e.start_local_day) is not true or ((e.start_local_day between $1",
+      ["2026-03-01", "2026-03-31"],
+    ],
+    [
+      "month",
+      "is",
+      ["month-2026-03", "other"],
+      "(isfinite(e.start_local_day) is not true or ((e.start_local_day between $1",
+      ["2026-03-01", "2026-03-31"],
+    ],
+    ["weekday", "is", ["other", "4"], "is not true or (extract(", ["4"]],
     ["duration", "is", ["90"], "'infinity'::double precision) = $1", ["90"]],
     [
       "duration",
