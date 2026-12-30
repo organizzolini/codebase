@@ -1270,7 +1270,7 @@ pnpm exec nx run persistence:start --args="ingest-analytical-data --project cael
 | `--project <name>`    | Required. The project whose database to ingest; `local` reads its `<PROJECT>_POSTGRES_*` variables                                                  |
 | `--environment <env>` | Required. Where to ingest: `local`, `production`, or `staging`                                                                                      |
 | `--schema <name>`     | Required. The source schema; its analytical tables live in `<schema>_analytical`                                                                    |
-| `--table <name>`      | Repeatable. A table to copy, which must exist in both schemas. Default: every table in `<schema>_analytical` that the schema also has, never a view |
+| `--table <name>`      | Repeatable. A table to copy into `<schema>_analytical` from the schema's table or a `<table>_source` view. Default: every table there with either   |
 | `--replace`           | Rebuild each table's DuckLake data from the source, rather than only refreshing it                                                                  |
 | `--dry-run`           | Connect and read: print each table and the rows it would copy, and write nothing                                                                    |
 

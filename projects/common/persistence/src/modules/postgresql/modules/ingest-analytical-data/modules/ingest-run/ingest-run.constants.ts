@@ -2,6 +2,9 @@
 
 // 🔑 Public Constants
 
+/** Ends the name of the view a table is copied from. */
+export const SOURCE_VIEW_SUFFIX = "_source";
+
 /** An ingest that cannot run, found before anything is written. */
 export class IngestRunError extends Error {
   constructor(message: string) {

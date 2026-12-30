@@ -25,7 +25,7 @@ const ANALYTICAL_INGEST = new AnalyticalIngestService(
 
 // 🧩 Helpers
 
-/** A table and a materialized view over it, each with a DuckLake twin, and a view under a former name in both schemas. */
+/** A table and a materialized view over it, each with a DuckLake twin, one twin fed by a source view alone, and a view under a former name in both schemas. */
 class FixtureMigration1700000000002 implements MigrationInterface {
   public async down(): Promise<void> {}
 
@@ -43,6 +43,8 @@ class FixtureMigration1700000000002 implements MigrationInterface {
     await queryRunner.query(
       `CREATE TABLE fixture_analytical.event (id integer) USING ducklake;
        CREATE TABLE fixture_analytical.event_head (id integer) USING ducklake;
+       CREATE TABLE fixture_analytical.event_pair (id integer) USING ducklake;
+       CREATE VIEW fixture_analytical.event_pair_source AS SELECT id FROM fixture.event WHERE id % 2 = 0;
        CREATE VIEW fixture_analytical.former_event AS SELECT id FROM fixture_analytical.event`,
     );
   }
@@ -69,32 +71,50 @@ describe(IngestRunService, () => {
     await container.stop();
   });
 
-  it("copies every analytical table by default, a materialized view's included and a view left out", async () => {
-    const { connection } = container;
-    const { instance } = await buildTestingModule(IngestRunService, {
+  /** Ingests every table, or only previews them, and returns what was logged. */
+  async function run(dryRun: boolean): Promise<unknown[]> {
+    const { instance, mock } = await buildTestingModule(IngestRunService, {
       mocks: [LoggerService, PostgresqlPortForwardService],
     });
-
     await instance.run({
-      dryRun: false,
+      dryRun,
       environment: "local",
-      local: { ...connection, schema: "fixture" },
+      local: { ...container.connection, schema: "fixture" },
       project: "fixture",
       replace: false,
       schema: "fixture",
       tables: undefined,
     });
+    return mock(LoggerService).log.mock.calls.map(([message]) => message);
+  }
+
+  it("previews the rows of what each table is copied from", async () => {
+    await expect(run(true)).resolves.toStrictEqual(
+      expect.arrayContaining([
+        "📋 Previewing event: 5 rows to copy",
+        "📋 Previewing event_head: 2 rows to copy",
+        "📋 Previewing event_pair: 2 rows to copy",
+      ]),
+    );
+  });
+
+  it("copies every analytical table by default, one fed by a source view alone included and a view left out", async () => {
+    await run(false);
 
     const dataSource = new DataSource(
-      postgresDataSourceOptions(connection, { entities: [], migrations: [] }),
+      postgresDataSourceOptions(container.connection, {
+        entities: [],
+        migrations: [],
+      }),
     );
     await dataSource.initialize();
     const rows = await dataSource.query<unknown[]>(
       `SELECT (SELECT count(*) FROM fixture_analytical.event)::int AS events,
-              (SELECT count(*) FROM fixture_analytical.event_head)::int AS heads`,
+              (SELECT count(*) FROM fixture_analytical.event_head)::int AS heads,
+              (SELECT count(*) FROM fixture_analytical.event_pair)::int AS pairs`,
     );
     await dataSource.destroy();
 
-    expect(rows).toStrictEqual([{ events: 5, heads: 2 }]);
+    expect(rows).toStrictEqual([{ events: 5, heads: 2, pairs: 2 }]);
   });
 });
