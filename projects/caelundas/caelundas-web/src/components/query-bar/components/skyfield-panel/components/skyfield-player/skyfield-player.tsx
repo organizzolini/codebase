@@ -4,6 +4,7 @@ import { Button } from "@codebase/presentation";
 
 import { useSkyfieldPlayback } from "../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
 import { SKYFIELD_PLAYBACK_SPEEDS } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
+import { PanelSelect } from "../panel-select/panel-select";
 import { StripStep } from "../strip-step/strip-step";
 
 import type { SkyfieldPlaybackState } from "../../../../../skyfield/hooks/use-skyfield/skyfield.types";
@@ -64,27 +65,20 @@ export function SkyfieldPlayer(
           <span key={part}>{part}</span>
         ))}
       </span>
-      <select
-        aria-label="Speed"
-        className="border-input bg-background min-h-11 rounded-md border px-1 text-sm"
-        onChange={(event) => {
+      {/* The narrowest phone has room for the date or this arrow. */}
+      <PanelSelect
+        className="shrink-0 max-[22.5rem]:[&_select]:pr-2.5 max-[22.5rem]:[&_svg]:hidden"
+        label="Speed"
+        onValueChange={(next) => {
           const picked = SKYFIELD_PLAYBACK_SPEEDS.find(
-            ({ value }) => value === event.target.value,
+            ({ value }) => value === next,
           );
 
           if (picked) setSkyfieldPlaybackSpeed(picked.value);
         }}
+        options={SKYFIELD_PLAYBACK_SPEEDS}
         value={speed}
-      >
-        {SKYFIELD_PLAYBACK_SPEEDS.map(({ label, value }) => (
-          <option
-            key={value}
-            value={value}
-          >
-            {label}
-          </option>
-        ))}
-      </select>
+      />
       <Button
         aria-label="Loop"
         aria-pressed={loop}

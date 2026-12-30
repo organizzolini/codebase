@@ -118,7 +118,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
                   keepsPage: true,
                   label: "Skyfield",
                   render: () => (
-                    <SkyfieldPanel className="flex flex-col gap-1" />
+                    <SkyfieldPanel className="flex flex-col gap-2" />
                   ),
                   value: "View, focus and play",
                 },

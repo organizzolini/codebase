@@ -1,3 +1,5 @@
+import { PanelSelect } from "../panel-select/panel-select";
+
 import type { QueryStripModel } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
@@ -40,31 +42,17 @@ export function SkyfieldPresetSelect(
       className={className}
       data-testid="skyfield-preset-select"
     >
-      <select
-        aria-label="Presets"
-        className="border-input bg-background min-h-11 w-full rounded-md border px-2 text-sm"
-        onChange={({ target }) => {
-          const picked = presets.find(({ value }) => value === target.value);
-
-          picked?.menu.onValueChange([picked.value]);
+      <PanelSelect
+        label="Presets"
+        onValueChange={(next) => {
+          presets
+            .find(({ value }) => value === next)
+            ?.menu.onValueChange([next]);
         }}
+        options={presets}
+        placeholder="Presets"
         value=""
-      >
-        <option
-          value=""
-          disabled
-        >
-          Presets
-        </option>
-        {presets.map(({ label, value }) => (
-          <option
-            key={value}
-            value={value}
-          >
-            {label}
-          </option>
-        ))}
-      </select>
+      />
     </div>
   );
 }

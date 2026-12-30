@@ -59,7 +59,7 @@ export function SkyfieldDial(
       data-testid="skyfield-dial"
       role="group"
     >
-      <span className="w-20 shrink-0 text-xs">
+      <span className="w-18 shrink-0 text-xs">
         <span className="text-muted-foreground block">{strip.title}</span>
         <span className="tabular-nums">{toText(place)}</span>
       </span>

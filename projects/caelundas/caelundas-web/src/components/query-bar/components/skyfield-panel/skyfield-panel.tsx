@@ -57,7 +57,7 @@ export function SkyfieldPanel(
       className={className}
       data-testid="skyfield-panel"
     >
-      <div className="flex gap-1">
+      <div className="flex gap-2">
         <SkyfieldFocusButton
           className="flex min-w-0 flex-1"
           focus={focus}
@@ -95,7 +95,7 @@ export function SkyfieldPanel(
       ) : (
         <>
           <SkyfieldPlayer
-            className="flex items-center gap-1"
+            className="flex items-center gap-1 min-[22.5rem]:gap-2"
             playback={strips.playback}
             strip={strips.playbackStrip}
             timestamp={strips.timestamp}
@@ -103,7 +103,7 @@ export function SkyfieldPanel(
           {dials.map((dial) => (
             <SkyfieldDial
               key={dial.strip.title}
-              className="flex items-center"
+              className="flex items-center pl-2.5"
               dial={dial}
             />
           ))}
