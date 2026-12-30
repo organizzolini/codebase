@@ -1,3 +1,4 @@
+import _ from "lodash";
 import moment from "moment-timezone";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -41,227 +42,133 @@ describe(EclipseEventService, () => {
     expect(instance).toBeInstanceOf(EclipseEventService);
   });
 
-  describe("buildSolarEclipseEvent", () => {
-    it("builds geocentric solar eclipse event", () => {
-      const timestamp = moment.utc("2024-04-08T18:00:00.000Z");
+  describe("building an eclipse event", () => {
+    it.each([
+      ["geocentric", "beginning", "🌐", "▶️", "begins", "Geocentric"],
+      ["geocentric", "maximum", "🌐", "🎯", "maximum", "Geocentric"],
+      ["geocentric", "ending", "🌐", "◀️", "ends", "Geocentric"],
+      [
+        "topocentric",
+        "beginning",
+        "📍",
+        "▶️",
+        "begins",
+        "Topocentric Visibility",
+      ],
+    ] as const)(
+      "names a %s eclipse's %s, solar and lunar",
+      (frame, phase, frameSymbol, phaseSymbol, word, frameTag) => {
+        const date = moment.utc("2024-04-08T18:00:00.000Z");
+        const solar = service.buildSolarEclipseEvent({
+          date,
+          frame,
+          phase,
+          type: "annular",
+        });
+        const lunar = service.buildLunarEclipseEvent({
+          date,
+          frame,
+          phase,
+          type: "total",
+        });
 
-      const event = service.buildSolarEclipseEvent({
-        date: timestamp,
-        frame: "geocentric",
-        phase: "beginning",
-        type: "annular",
-      });
+        expect([solar.summary, lunar.summary]).toStrictEqual([
+          `${frameSymbol}☀️🐉${phaseSymbol} Annular Solar Eclipse ${word}`,
+          `${frameSymbol}🌙🐉${phaseSymbol} Total Lunar Eclipse ${word}`,
+        ]);
+        expect([solar.description, lunar.description]).toStrictEqual([
+          `Annular Solar Eclipse ${word} (${frameTag})`,
+          `Total Lunar Eclipse ${word} (${frameTag})`,
+        ]);
+        expect(solar.tags).toStrictEqual(
+          expect.arrayContaining([
+            "Annular",
+            "Solar",
+            frameTag,
+            _.capitalize(phase),
+          ]),
+        );
+        expect(lunar.tags).toStrictEqual(
+          expect.arrayContaining([
+            "Total",
+            "Lunar",
+            frameTag,
+            _.capitalize(phase),
+          ]),
+        );
 
-      expect(event.summary).toBe("🌐☀️🐉▶️ Annular Solar Eclipse begins");
-      expect(event.description).toBe(
-        "Annular Solar Eclipse begins (Geocentric)",
-      );
-      expect(event.tags).toContain("Annular");
-      expect(event.tags).toContain("Solar");
-      expect(event.tags).toContain("Geocentric");
-      expect(event.tags).toContain("Beginning");
-      expect(event.start).toStrictEqual(timestamp);
-      expect(event.end).toStrictEqual(timestamp);
-    });
-
-    it("builds topocentric solar eclipse event", () => {
-      const timestamp = moment.utc("2024-04-08T18:00:00.000Z");
-
-      const event = service.buildSolarEclipseEvent({
-        date: timestamp,
-        frame: "topocentric",
-        phase: "beginning",
-        type: "annular",
-      });
-
-      expect(event.summary).toBe("📍☀️🐉▶️ Annular Solar Eclipse begins");
-      expect(event.description).toBe(
-        "Annular Solar Eclipse begins (Topocentric Visibility)",
-      );
-      expect(event.tags).toContain("Topocentric Visibility");
-    });
-
-    it("builds maximum and ending solar eclipse events", () => {
-      const timestamp = moment.utc("2024-04-08T18:00:00.000Z");
-
-      const maximumEvent = service.buildSolarEclipseEvent({
-        date: timestamp,
-        frame: "geocentric",
-        phase: "maximum",
-        type: "annular",
-      });
-      const endingEvent = service.buildSolarEclipseEvent({
-        date: timestamp,
-        frame: "geocentric",
-        phase: "ending",
-        type: "annular",
-      });
-
-      expect(maximumEvent.summary).toBe(
-        "🌐☀️🐉🎯 Annular Solar Eclipse maximum",
-      );
-      expect(endingEvent.summary).toBe("🌐☀️🐉◀️ Annular Solar Eclipse ends");
-    });
-  });
-
-  describe("buildLunarEclipseEvent", () => {
-    it("builds geocentric lunar eclipse event", () => {
-      const timestamp = moment.utc("2024-09-18T02:00:00.000Z");
-
-      const event = service.buildLunarEclipseEvent({
-        date: timestamp,
-        frame: "geocentric",
-        phase: "beginning",
-        type: "total",
-      });
-
-      expect(event.summary).toBe("🌐🌙🐉▶️ Total Lunar Eclipse begins");
-      expect(event.description).toBe("Total Lunar Eclipse begins (Geocentric)");
-      expect(event.tags).toContain("Total");
-      expect(event.tags).toContain("Lunar");
-      expect(event.tags).toContain("Geocentric");
-      expect(event.start).toStrictEqual(timestamp);
-      expect(event.end).toStrictEqual(timestamp);
-    });
-
-    it("builds topocentric lunar eclipse event", () => {
-      const timestamp = moment.utc("2024-09-18T02:00:00.000Z");
-
-      const event = service.buildLunarEclipseEvent({
-        date: timestamp,
-        frame: "topocentric",
-        phase: "beginning",
-        type: "total",
-      });
-
-      expect(event.summary).toBe("📍🌙🐉▶️ Total Lunar Eclipse begins");
-      expect(event.description).toBe(
-        "Total Lunar Eclipse begins (Topocentric Visibility)",
-      );
-      expect(event.tags).toContain("Topocentric Visibility");
-    });
-
-    it("builds maximum and ending lunar eclipse events", () => {
-      const timestamp = moment.utc("2024-09-18T02:00:00.000Z");
-
-      const maximumEvent = service.buildLunarEclipseEvent({
-        date: timestamp,
-        frame: "geocentric",
-        phase: "maximum",
-        type: "total",
-      });
-      const endingEvent = service.buildLunarEclipseEvent({
-        date: timestamp,
-        frame: "geocentric",
-        phase: "ending",
-        type: "total",
-      });
-
-      expect(maximumEvent.summary).toBe("🌐🌙🐉🎯 Total Lunar Eclipse maximum");
-      expect(endingEvent.summary).toBe("🌐🌙🐉◀️ Total Lunar Eclipse ends");
-    });
+        for (const event of [solar, lunar]) {
+          expect(event.start).toStrictEqual(date);
+          expect(event.end).toStrictEqual(date);
+        }
+      },
+    );
   });
 
   describe("detectProgressive", () => {
-    it("creates progressive events for geocentric solar and lunar eclipse ranges", () => {
-      const solarBeginning: DetectedCalendarEvent = {
-        description: "Partial Solar Eclipse begins (Geocentric)",
-        end: moment.utc("2024-04-08T18:00:00.000Z"),
-        start: moment.utc("2024-04-08T18:00:00.000Z"),
-        summary: "🌐☀️🐉▶️ Solar Eclipse begins",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Eclipse",
-          "Sun",
-          "Moon",
-          "Solar",
-          "Geocentric",
-          "Partial",
-        ],
-      };
-      const solarEnding: DetectedCalendarEvent = {
-        description: "Solar Eclipse ends (Geocentric)",
-        end: moment.utc("2024-04-08T19:00:00.000Z"),
-        start: moment.utc("2024-04-08T19:00:00.000Z"),
-        summary: "🌐☀️🐉◀️ Solar Eclipse ends",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Eclipse",
-          "Sun",
-          "Moon",
-          "Solar",
-          "Geocentric",
-        ],
-      };
-      const lunarBeginning: DetectedCalendarEvent = {
-        description: "Penumbral Lunar Eclipse begins (Geocentric)",
-        end: moment.utc("2024-09-18T02:00:00.000Z"),
-        start: moment.utc("2024-09-18T02:00:00.000Z"),
-        summary: "🌐🌙🐉▶️ Lunar Eclipse begins",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Eclipse",
-          "Sun",
-          "Moon",
-          "Lunar",
-          "Geocentric",
-          "Penumbral",
-        ],
-      };
-      const lunarEnding: DetectedCalendarEvent = {
-        description: "Lunar Eclipse ends (Geocentric)",
-        end: moment.utc("2024-09-18T03:00:00.000Z"),
-        start: moment.utc("2024-09-18T03:00:00.000Z"),
-        summary: "🌐🌙🐉◀️ Lunar Eclipse ends",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Eclipse",
-          "Sun",
-          "Moon",
-          "Lunar",
-          "Geocentric",
-        ],
-      };
-
-      vi.mocked(progressiveUtilitiesService.pairProgressiveEvents)
-        .mockReturnValueOnce([[lunarBeginning, lunarEnding]])
-        .mockReturnValueOnce([[solarBeginning, solarEnding]])
-        .mockReturnValueOnce([])
-        .mockReturnValueOnce([]);
-
-      const progressiveEvents = service.detectProgressive([
-        solarBeginning,
-        solarEnding,
-        lunarBeginning,
-        lunarEnding,
-      ]);
-
-      expect(progressiveEvents).toHaveLength(2);
-
-      const solarDurationEvent = progressiveEvents.find((event) =>
-        event.tags.includes("Solar"),
-      );
-      const lunarDurationEvent = progressiveEvents.find((event) =>
-        event.tags.includes("Lunar"),
-      );
-
-      expect(solarDurationEvent?.description).toBe(
-        "Partial Solar Eclipse (Geocentric)",
-      );
-      expect(solarDurationEvent?.summary).toBe(
-        "🌐☀️🐉 Partial Solar Eclipse (Geocentric)",
-      );
-      expect(lunarDurationEvent?.description).toBe(
-        "Penumbral Lunar Eclipse (Geocentric)",
-      );
-      expect(lunarDurationEvent?.summary).toBe(
-        "🌐🌙🐉 Penumbral Lunar Eclipse (Geocentric)",
-      );
+    /** An eclipse's beginning or ending as the detector tags it. */
+    const boundary = (
+      kind: "Lunar" | "Solar",
+      frameTag: string,
+      iso: string,
+      type?: string,
+    ): DetectedCalendarEvent => ({
+      description: `${kind} Eclipse (${frameTag})`,
+      end: moment.utc(iso),
+      start: moment.utc(iso),
+      summary: `${kind} Eclipse`,
+      tags: [
+        "Astronomy",
+        "Astrology",
+        "Eclipse",
+        "Sun",
+        "Moon",
+        kind,
+        frameTag,
+        ...(type === undefined ? [] : [type]),
+      ],
     });
+
+    it.each([
+      ["Geocentric", "🌐", "Partial", "Penumbral", 0],
+      ["Topocentric Visibility", "📍", "Hybrid", "Total", 2],
+    ])(
+      "creates %s spans, %s, of a %s solar and a %s lunar eclipse",
+      (frameTag, symbol, solarType, lunarType, earlierPairings) => {
+        const solar = [
+          boundary("Solar", frameTag, "2024-04-08T18:00:00.000Z", solarType),
+          boundary("Solar", frameTag, "2024-04-08T19:00:00.000Z"),
+        ] satisfies [DetectedCalendarEvent, DetectedCalendarEvent];
+        const lunar = [
+          boundary("Lunar", frameTag, "2024-09-18T02:00:00.000Z", lunarType),
+          boundary("Lunar", frameTag, "2024-09-18T03:00:00.000Z"),
+        ] satisfies [DetectedCalendarEvent, DetectedCalendarEvent];
+        // Pairs are asked for by frame, then lunar before solar.
+        const pairProgressiveEvents = vi.mocked(
+          progressiveUtilitiesService.pairProgressiveEvents,
+        );
+        for (let pairing = 0; pairing < 4; pairing++) {
+          pairProgressiveEvents.mockReturnValueOnce(
+            [[lunar], [solar]][pairing - earlierPairings] ?? [],
+          );
+        }
+
+        expect(
+          service
+            .detectProgressive([...solar, ...lunar])
+            .map((event) => [event.description, event.summary]),
+        ).toStrictEqual([
+          [
+            `${lunarType} Lunar Eclipse (${frameTag})`,
+            `${symbol}🌙🐉 ${lunarType} Lunar Eclipse (${frameTag})`,
+          ],
+          [
+            `${solarType} Solar Eclipse (${frameTag})`,
+            `${symbol}☀️🐉 ${solarType} Solar Eclipse (${frameTag})`,
+          ],
+        ]);
+      },
+    );
 
     it("returns empty array when no eclipse events exist", () => {
       vi.mocked(progressiveUtilitiesService.pairProgressiveEvents)
@@ -284,23 +191,16 @@ describe(EclipseEventService, () => {
     });
 
     it("leaves the type out of a span whose beginning carries none", () => {
-      const makeEvent = (word: string): DetectedCalendarEvent => ({
-        description: `Lunar Eclipse ${word} (Geocentric)`,
-        end: moment.utc("2024-03-25T07:00:00.000Z"),
-        start: moment.utc("2024-03-25T07:00:00.000Z"),
-        summary: `Lunar Eclipse ${word}`,
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Eclipse",
-          "Sun",
-          "Moon",
-          "Lunar",
-          "Geocentric",
-        ],
-      });
-      const beginning = makeEvent("begins");
-      const ending = makeEvent("ends");
+      const beginning = boundary(
+        "Lunar",
+        "Geocentric",
+        "2024-03-25T05:00:00.000Z",
+      );
+      const ending = boundary(
+        "Lunar",
+        "Geocentric",
+        "2024-03-25T07:00:00.000Z",
+      );
       vi.mocked(progressiveUtilitiesService.pairProgressiveEvents)
         .mockReturnValueOnce([[beginning, ending]])
         .mockReturnValue([]);
@@ -317,106 +217,6 @@ describe(EclipseEventService, () => {
         "Lunar",
         "Geocentric",
       ]);
-    });
-
-    it("creates topocentric progressive events for solar and lunar eclipse ranges", () => {
-      const solarBeginning: DetectedCalendarEvent = {
-        description: "Hybrid Solar Eclipse begins (Topocentric Visibility)",
-        end: moment.utc("2024-04-08T18:00:00.000Z"),
-        start: moment.utc("2024-04-08T18:00:00.000Z"),
-        summary: "📍☀️🐉▶️ Solar Eclipse begins",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Eclipse",
-          "Sun",
-          "Moon",
-          "Solar",
-          "Topocentric Visibility",
-          "Hybrid",
-        ],
-      };
-      const solarEnding: DetectedCalendarEvent = {
-        description: "Solar Eclipse ends (Topocentric Visibility)",
-        end: moment.utc("2024-04-08T19:00:00.000Z"),
-        start: moment.utc("2024-04-08T19:00:00.000Z"),
-        summary: "📍☀️🐉◀️ Solar Eclipse ends",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Eclipse",
-          "Sun",
-          "Moon",
-          "Solar",
-          "Topocentric Visibility",
-        ],
-      };
-      const lunarBeginning: DetectedCalendarEvent = {
-        description: "Total Lunar Eclipse begins (Topocentric Visibility)",
-        end: moment.utc("2024-09-18T02:00:00.000Z"),
-        start: moment.utc("2024-09-18T02:00:00.000Z"),
-        summary: "📍🌙🐉▶️ Lunar Eclipse begins",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Eclipse",
-          "Sun",
-          "Moon",
-          "Lunar",
-          "Topocentric Visibility",
-          "Total",
-        ],
-      };
-      const lunarEnding: DetectedCalendarEvent = {
-        description: "Lunar Eclipse ends (Topocentric Visibility)",
-        end: moment.utc("2024-09-18T03:00:00.000Z"),
-        start: moment.utc("2024-09-18T03:00:00.000Z"),
-        summary: "📍🌙🐉◀️ Lunar Eclipse ends",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Eclipse",
-          "Sun",
-          "Moon",
-          "Lunar",
-          "Topocentric Visibility",
-        ],
-      };
-
-      vi.mocked(progressiveUtilitiesService.pairProgressiveEvents)
-        .mockReturnValueOnce([])
-        .mockReturnValueOnce([])
-        .mockReturnValueOnce([[lunarBeginning, lunarEnding]])
-        .mockReturnValueOnce([[solarBeginning, solarEnding]]);
-
-      const progressiveEvents = service.detectProgressive([
-        solarBeginning,
-        solarEnding,
-        lunarBeginning,
-        lunarEnding,
-      ]);
-
-      expect(progressiveEvents).toHaveLength(2);
-
-      const solarDurationEvent = progressiveEvents.find((event) =>
-        event.tags.includes("Solar"),
-      );
-      const lunarDurationEvent = progressiveEvents.find((event) =>
-        event.tags.includes("Lunar"),
-      );
-
-      expect(solarDurationEvent?.description).toBe(
-        "Hybrid Solar Eclipse (Topocentric Visibility)",
-      );
-      expect(solarDurationEvent?.summary).toBe(
-        "📍☀️🐉 Hybrid Solar Eclipse (Topocentric Visibility)",
-      );
-      expect(lunarDurationEvent?.description).toBe(
-        "Total Lunar Eclipse (Topocentric Visibility)",
-      );
-      expect(lunarDurationEvent?.summary).toBe(
-        "📍🌙🐉 Total Lunar Eclipse (Topocentric Visibility)",
-      );
     });
   });
 

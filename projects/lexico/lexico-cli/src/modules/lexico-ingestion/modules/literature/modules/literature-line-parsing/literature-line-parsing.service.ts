@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { toString } from "mdast-util-to-string";
 
 import { NumeralsService } from "../../../../../numerals/numerals.service";
@@ -20,7 +20,9 @@ import type { QueryDeepPartialEntity } from "typeorm/query-builder/QueryPartialE
 export class LiteratureLineParsingService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly numeralsService: NumeralsService) {}
+  constructor(
+    @Inject(NumeralsService) private readonly numeralsService: NumeralsService,
+  ) {}
 
   // 🔐 Private Fields
 

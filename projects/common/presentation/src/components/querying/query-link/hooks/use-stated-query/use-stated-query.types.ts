@@ -54,8 +54,6 @@ export interface UseStatedQueryResult {
   ) => StatedQueryParts<TSize>;
   /** The display options after a layout's ticks, those it hides kept. */
   toTickedDisplay: <TSlug extends string>(options: {
-    /** Options of which one is ticked at most. */
-    exclusive: ReadonlySet<string>;
     linked: readonly TSlug[];
     shown: readonly TSlug[];
     ticked: readonly TSlug[];

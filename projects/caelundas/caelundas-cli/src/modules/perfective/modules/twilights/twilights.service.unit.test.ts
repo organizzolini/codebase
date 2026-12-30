@@ -1,8 +1,6 @@
-import _ from "lodash";
 import moment from "moment-timezone";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
-import { LoggerService } from "@codebase/observability";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { bodiesOf } from "../../../../../testing/support/attribute-paths";
@@ -11,13 +9,12 @@ import { MathService } from "../../../ephemeris/modules/math/math.service";
 import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
 
 import { TwilightsBuilderService } from "./modules/twilights-builder/twilights-builder.service";
-import { TwilightsComposerService } from "./modules/twilights-composer/twilights-composer.service";
 import { TwilightsDetectorService } from "./modules/twilights-detector/twilights-detector.service";
+import { TWILIGHT_BOUNDARIES } from "./twilights.constants";
 import { TwilightsService } from "./twilights.service";
 
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
 import type { AzimuthElevationEphemeris } from "../../../ephemeris/ephemeris.types";
-import type { Moment } from "moment-timezone";
 
 describe(TwilightsService, () => {
   let service: TwilightsService;
@@ -27,7 +24,6 @@ describe(TwilightsService, () => {
     imports: [EphemerisModule],
     providers: [
       TwilightsBuilderService,
-      TwilightsComposerService,
       TwilightsDetectorService,
       MathService,
       ProgressiveUtilitiesService,
@@ -116,220 +112,78 @@ describe(TwilightsService, () => {
   });
 
   describe("detectProgressive", () => {
-    it("builds Daylight and Night progressive spans", () => {
-      const astronomicalDawn: DetectedCalendarEvent = {
-        description: "Astronomical Dawn",
-        end: moment.utc("2024-03-22T05:00:00.000Z"),
-        start: moment.utc("2024-03-22T05:00:00.000Z"),
-        summary: "🌠 Astronomical Dawn",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Twilight",
-          "Sun",
-          "Astronomical Dawn",
-        ],
-      };
-      const civilDawn: DetectedCalendarEvent = {
-        description: "Civil Dawn",
-        end: moment.utc("2024-03-21T06:00:00.000Z"),
-        start: moment.utc("2024-03-21T06:00:00.000Z"),
-        summary: "🌄 Civil Dawn",
-        tags: ["Astronomy", "Astrology", "Twilight", "Sun", "Civil Dawn"],
-      };
-      const civilDusk: DetectedCalendarEvent = {
-        description: "Civil Dusk",
-        end: moment.utc("2024-03-21T19:00:00.000Z"),
-        start: moment.utc("2024-03-21T19:00:00.000Z"),
-        summary: "🌇 Civil Dusk",
-        tags: ["Astronomy", "Astrology", "Twilight", "Sun", "Civil Dusk"],
-      };
-      const astronomicalDusk: DetectedCalendarEvent = {
-        description: "Astronomical Dusk",
-        end: moment.utc("2024-03-21T20:00:00.000Z"),
-        start: moment.utc("2024-03-21T20:00:00.000Z"),
-        summary: "🌌 Astronomical Dusk",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Twilight",
-          "Sun",
-          "Astronomical Dusk",
-        ],
-      };
-
-      const events = service.detectProgressive([
-        civilDawn,
-        civilDusk,
-        astronomicalDusk,
-        astronomicalDawn,
-      ]);
-
-      expect(events.some((event) => event.description === "Daylight")).toBe(
-        true,
+    /** Every boundary of one day, then the next day's first. */
+    const day: readonly [name: string, iso: string][] = [
+      ["Astronomical Dawn", "2024-03-21T04:00:00.000Z"],
+      ["Nautical Dawn", "2024-03-21T05:00:00.000Z"],
+      ["Civil Dawn", "2024-03-21T06:00:00.000Z"],
+      ["Civil Dusk", "2024-03-21T19:00:00.000Z"],
+      ["Nautical Dusk", "2024-03-21T20:00:00.000Z"],
+      ["Astronomical Dusk", "2024-03-21T21:00:00.000Z"],
+      ["Astronomical Dawn", "2024-03-22T04:00:00.000Z"],
+    ];
+    const boundaries = day.flatMap(([name, iso]) =>
+      TWILIGHT_BOUNDARIES.filter((boundary) => boundary.name === name).map(
+        (boundary) => ({ boundary, date: moment.utc(iso) }),
+      ),
+    );
+    const buildDay = (): DetectedCalendarEvent[] =>
+      boundaries.map(({ boundary, date }) =>
+        builder.buildBoundaryEvent(boundary, date),
       );
-      expect(events.some((event) => event.description === "Night")).toBe(true);
-    });
-  });
 
-  describe("detect delegation", () => {
-    const buildEvent = (description: string): DetectedCalendarEvent => {
-      const timestamp = moment.utc("2024-03-21T00:00:00.000Z");
-      return {
-        description,
-        end: timestamp,
-        start: timestamp,
-        summary: description,
-        tags: ["Twilight"],
-      };
-    };
-
-    it("delegates detection and progressive pairing", () => {
-      const mockBuilderService = {
-        buildAstronomicalDawnEvent:
-          vi.fn<(date: Moment) => DetectedCalendarEvent>(),
-        buildAstronomicalDuskEvent:
-          vi.fn<(date: Moment) => DetectedCalendarEvent>(),
-        buildCivilDawnEvent: vi.fn<(date: Moment) => DetectedCalendarEvent>(),
-        buildCivilDuskEvent: vi.fn<(date: Moment) => DetectedCalendarEvent>(),
-        buildNauticalDawnEvent:
-          vi.fn<(date: Moment) => DetectedCalendarEvent>(),
-        buildNauticalDuskEvent:
-          vi.fn<(date: Moment) => DetectedCalendarEvent>(),
-      };
-      const mockTransitionEvents = [buildEvent("transition")];
-      const mockComposerService = {
-        buildDawnProgressiveEvents: vi
-          .fn<
-            (
-              astronomicalDawnEvents: DetectedCalendarEvent[],
-              nauticalDawnEvents: DetectedCalendarEvent[],
-              civilDawnEvents: DetectedCalendarEvent[],
-            ) => DetectedCalendarEvent[]
-          >()
-          .mockReturnValue([buildEvent("dawn")]),
-        buildDuskProgressiveEvents: vi
-          .fn<
-            (args: {
-              astronomicalDuskEvents: DetectedCalendarEvent[];
-              civilDawnEvents: DetectedCalendarEvent[];
-              civilDuskEvents: DetectedCalendarEvent[];
-              nauticalDuskEvents: DetectedCalendarEvent[];
-            }) => DetectedCalendarEvent[]
-          >()
-          .mockReturnValue([buildEvent("dusk")]),
-        pairAndBuild: vi
-          .fn<
-            (args: {
-              beginnings: DetectedCalendarEvent[];
-              builder: (
-                beginning: DetectedCalendarEvent,
-                ending: DetectedCalendarEvent,
-              ) => DetectedCalendarEvent;
-              endings: DetectedCalendarEvent[];
-              label: string;
-            }) => DetectedCalendarEvent[]
-          >()
-          .mockReturnValue([buildEvent("pair")]),
-      };
-      const mockDetectorService = {
-        buildTwilightTransitionEvents: vi
-          .fn<
-            (
-              elevations: {
-                currentElevation: number;
-                previousElevation: number;
-              },
-              date: Moment,
-            ) => DetectedCalendarEvent[]
-          >()
-          .mockReturnValue(mockTransitionEvents),
-        getSunElevations: vi
-          .fn<
-            (
-              sunAzimuthElevationEphemeris: AzimuthElevationEphemeris,
-              minute: Moment,
-            ) => { currentElevation: number; previousElevation: number }
-          >()
-          .mockReturnValue({ currentElevation: 0, previousElevation: 0 }),
-      };
-      const delegatedService = new TwilightsService(
-        mockBuilderService as never,
-        mockComposerService as never,
-        mockDetectorService as never,
-        new LoggerService(),
-      );
-      const minute = moment.utc("2024-03-21T06:00:00.000Z");
-      const sunAzimuthElevationEphemeris: AzimuthElevationEphemeris = {
-        [minute.toISOString()]: {
-          azimuth: 180,
-          eclipticLatitude: 0,
-          eclipticLongitude: 0,
-          elevation: -6,
-          semidiameter: 0.27,
-          trueElevation: -6,
-        },
-      };
+    it("spans the day's twilights, daylight and night between its boundaries", () => {
+      const spans = service.detectProgressive(buildDay().toReversed());
 
       expect(
-        delegatedService.detect({ minute, sunAzimuthElevationEphemeris }),
-      ).toStrictEqual(mockTransitionEvents);
-      expect(mockDetectorService.getSunElevations).toHaveBeenCalledWith(
-        sunAzimuthElevationEphemeris,
-        minute,
-      );
-      expect(
-        delegatedService.detectProgressive([
-          {
-            description: "Astronomical Dawn",
-            end: minute,
-            start: minute,
-            summary: "Astronomical Dawn",
-            tags: ["Twilight", "Astronomical Dawn"],
-          },
-          {
-            description: "Astronomical Dusk",
-            end: minute,
-            start: minute,
-            summary: "Astronomical Dusk",
-            tags: ["Twilight", "Astronomical Dusk"],
-          },
+        spans.map((span) => [
+          span.summary,
+          span.tags.at(-1),
+          span.start.toISOString().slice(8, 13),
+          span.end.toISOString().slice(8, 13),
         ]),
       ).toStrictEqual([
-        buildEvent("dawn"),
-        buildEvent("dusk"),
-        buildEvent("pair"),
+        [
+          "🌠 Astronomical Twilight (Morning)",
+          "Astronomical Twilight",
+          "21T04",
+          "21T05",
+        ],
+        [
+          "🌅 Nautical Twilight (Morning)",
+          "Nautical Twilight",
+          "21T05",
+          "21T06",
+        ],
+        ["☀️ Daylight", "Daylight", "21T06", "21T19"],
+        [
+          "🌉 Nautical Twilight (Evening)",
+          "Nautical Twilight",
+          "21T19",
+          "21T20",
+        ],
+        [
+          "🌌 Astronomical Twilight (Evening)",
+          "Astronomical Twilight",
+          "21T20",
+          "21T21",
+        ],
+        ["🌃 Night", "Night", "21T21", "22T04"],
       ]);
     });
-  });
 
-  describe("bodies", () => {
+    it("ignores events that are no twilight", () => {
+      const events = buildDay().map((event) => ({
+        ...event,
+        tags: event.tags.filter((tag) => tag !== "Twilight"),
+      }));
+
+      expect(service.detectProgressive(events)).toStrictEqual([]);
+    });
+
     it("puts the Sun and the Earth on twilights, daylight and night", () => {
-      const at = (day: number, hour: number): Moment =>
-        moment.utc({ date: day, hour, month: 2, year: 2024 });
-      const instants = [
-        builder.buildAstronomicalDawnEvent(at(21, 4)),
-        builder.buildNauticalDawnEvent(at(21, 5)),
-        builder.buildCivilDawnEvent(at(21, 6)),
-        builder.buildCivilDuskEvent(at(21, 19)),
-        builder.buildNauticalDuskEvent(at(21, 20)),
-        builder.buildAstronomicalDuskEvent(at(21, 21)),
-        builder.buildAstronomicalDawnEvent(at(22, 4)),
-      ];
-      const spans = service.detectProgressive(instants);
-
-      expect(
-        _.uniq(spans.map((span) => span.description)).toSorted(),
-      ).toStrictEqual([
-        "Astronomical Twilight (Evening)",
-        "Astronomical Twilight (Morning)",
-        "Daylight",
-        "Nautical Twilight (Evening)",
-        "Nautical Twilight (Morning)",
-        "Night",
-      ]);
-
-      const events = [...instants, ...spans];
+      const instants = buildDay();
+      const events = [...instants, ...service.detectProgressive(instants)];
 
       expect(events.map((event) => bodiesOf(event))).toStrictEqual(
         events.map(() => ["Earth", "Sun"]),

@@ -30,15 +30,6 @@ export type LayoutGroupsAction =
       type: "toggle";
     }
   | {
-      /**
-       * Whether only places with no choice of their own change.
-       */
-      isFilling?: boolean | undefined;
-      isOpen: boolean;
-      places: readonly string[];
-      type: "place";
-    }
-  | {
       base?: ReadonlySet<string> | undefined;
       /**
        * The groups to open.
@@ -66,7 +57,12 @@ export type LayoutGroupsAction =
       groupLevels: readonly number[];
       type: "reset";
     }
-  | { ids: readonly string[]; type: "prune" };
+  | { ids: readonly string[]; type: "prune" }
+  | {
+      isOpen: boolean;
+      places: readonly string[];
+      type: "place";
+    };
 
 /**
  * What the toolbar and layouts share: open groups.

@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
 import { MINIMUM_POLE_SEPARATION } from "../../reduce-domain.constants";
 import { ProbeExpressionsService } from "../probe-points/modules/probe-expressions/probe-expressions.service";
@@ -22,6 +22,7 @@ export class PlaceAxesService {
   // 🏗 Dependency Injection
 
   constructor(
+    @Inject(ProbeExpressionsService)
     private readonly probeExpressionsService: ProbeExpressionsService,
   ) {}
 

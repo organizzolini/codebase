@@ -58,12 +58,12 @@ variable "sempientor_models" {
 }
 
 variable "sempientor_guardrail_allowed_models" {
-  description = "Models the sempientor guardrail permits besides sempientor_models: the free embedding models and gemma-4-26b, in dated and undated slugs."
+  description = "Free models the sempientor guardrail permits, as the dated slugs OpenRouter stores."
   type        = list(string)
 
   validation {
-    condition     = alltrue([for model in var.sempientor_guardrail_allowed_models : endswith(model, ":free")])
-    error_message = "List only :free models, so requests stay free."
+    condition     = alltrue([for model in var.sempientor_guardrail_allowed_models : can(regex("-[0-9]{8}:free$", model))])
+    error_message = "List only dated :free slugs, so requests stay free and applies change nothing."
   }
 }
 

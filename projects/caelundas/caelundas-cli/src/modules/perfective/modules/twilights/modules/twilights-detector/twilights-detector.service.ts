@@ -1,11 +1,12 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
+import { TWILIGHT_BOUNDARIES } from "../../twilights.constants";
 import { TwilightsBuilderService } from "../twilights-builder/twilights-builder.service";
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
 import type { AzimuthElevationEphemeris } from "../../../../../ephemeris/ephemeris.types";
-import type { Twilight } from "../../twilights.types";
+import type { TwilightBoundary } from "../../twilights.types";
 import type { Moment } from "moment-timezone";
 
 /**
@@ -16,79 +17,45 @@ export class TwilightsDetectorService {
   // 🏗 Dependency Injection
 
   constructor(
+    @Inject(TwilightsBuilderService)
     private readonly twilightsBuilderService: TwilightsBuilderService,
+    @Inject(EphemerisService)
     private readonly ephemerisService: EphemerisService,
   ) {}
 
   // 🔐 Private Fields
 
-  private static readonly degreesByTwilight: Record<Twilight, number> = {
-    astronomical: 18,
-    civil: 6,
-    nautical: 12,
-  };
-
   // 🔑 Public Fields
 
   // 🔏 Private Methods
 
-  /** The astronomical, nautical and civil dawn events a minute's elevations cross. */
-  private buildDawnEvents(
+  /** Whether the Sun crossed a boundary: upward at dawn, downward at dusk. */
+  private static hasCrossed(
+    boundary: TwilightBoundary,
     elevations: { currentElevation: number; previousElevation: number },
-    date: Moment,
-  ): DetectedCalendarEvent[] {
-    const events: DetectedCalendarEvent[] = [];
+  ): boolean {
+    const { degrees, kind } = boundary;
+    const { currentElevation, previousElevation } = elevations;
 
-    if (this.isAstronomicalDawn({ ...elevations })) {
-      events.push(
-        this.twilightsBuilderService.buildAstronomicalDawnEvent(date),
-      );
-    }
-    if (this.isNauticalDawn({ ...elevations })) {
-      events.push(this.twilightsBuilderService.buildNauticalDawnEvent(date));
-    }
-    if (this.isCivilDawn({ ...elevations })) {
-      events.push(this.twilightsBuilderService.buildCivilDawnEvent(date));
-    }
-
-    return events;
-  }
-
-  /** The civil, nautical and astronomical dusk events a minute's elevations cross. */
-  private buildDuskEvents(
-    elevations: { currentElevation: number; previousElevation: number },
-    date: Moment,
-  ): DetectedCalendarEvent[] {
-    const events: DetectedCalendarEvent[] = [];
-
-    if (this.isCivilDusk({ ...elevations })) {
-      events.push(this.twilightsBuilderService.buildCivilDuskEvent(date));
-    }
-    if (this.isNauticalDusk({ ...elevations })) {
-      events.push(this.twilightsBuilderService.buildNauticalDuskEvent(date));
-    }
-    if (this.isAstronomicalDusk({ ...elevations })) {
-      events.push(
-        this.twilightsBuilderService.buildAstronomicalDuskEvent(date),
-      );
-    }
-
-    return events;
+    return kind === "dawn"
+      ? currentElevation > -degrees && previousElevation < -degrees
+      : currentElevation < -degrees && previousElevation > -degrees;
   }
 
   // 🌎 Public Methods
 
   /**
-   * Evaluates all twilight predicates for one minute and returns matching transition events.
+   * The twilight boundaries a minute's elevations cross, dawns first.
    */
   buildTwilightTransitionEvents(
     elevations: { currentElevation: number; previousElevation: number },
     date: Moment,
   ): DetectedCalendarEvent[] {
-    return [
-      ...this.buildDawnEvents(elevations, date),
-      ...this.buildDuskEvents(elevations, date),
-    ];
+    return TWILIGHT_BOUNDARIES.filter((boundary) =>
+      TwilightsDetectorService.hasCrossed(boundary, elevations),
+    ).map((boundary) =>
+      this.twilightsBuilderService.buildBoundaryEvent(boundary, date),
+    );
   }
 
   /**
@@ -112,91 +79,5 @@ export class TwilightsDetectorService {
         "elevation",
       );
     return { currentElevation, previousElevation };
-  }
-
-  /**
-   * Returns `true` when elevation crosses the astronomical threshold (-18 degrees) upward.
-   */
-  isAstronomicalDawn(args: {
-    currentElevation: number;
-    previousElevation: number;
-  }): boolean {
-    return this.isDawn({ ...args, twilight: "astronomical" });
-  }
-
-  /**
-   * Returns `true` when elevation crosses the astronomical threshold (-18 degrees) downward.
-   */
-  isAstronomicalDusk(args: {
-    currentElevation: number;
-    previousElevation: number;
-  }): boolean {
-    return this.isDusk({ ...args, twilight: "astronomical" });
-  }
-
-  /**
-   * Returns `true` when elevation crosses the civil threshold (-6 degrees) upward.
-   */
-  isCivilDawn(args: {
-    currentElevation: number;
-    previousElevation: number;
-  }): boolean {
-    return this.isDawn({ ...args, twilight: "civil" });
-  }
-
-  /**
-   * Returns `true` when elevation crosses the civil threshold (-6 degrees) downward.
-   */
-  isCivilDusk(args: {
-    currentElevation: number;
-    previousElevation: number;
-  }): boolean {
-    return this.isDusk({ ...args, twilight: "civil" });
-  }
-
-  /**
-   * Generic upward threshold crossing predicate for the requested twilight band.
-   */
-  isDawn(args: {
-    currentElevation: number;
-    previousElevation: number;
-    twilight: Twilight;
-  }): boolean {
-    const { currentElevation, previousElevation, twilight } = args;
-    const degrees = TwilightsDetectorService.degreesByTwilight[twilight];
-    return currentElevation > -degrees && previousElevation < -degrees;
-  }
-
-  /**
-   * Generic downward threshold crossing predicate for the requested twilight band.
-   */
-  isDusk(args: {
-    currentElevation: number;
-    previousElevation: number;
-    twilight: Twilight;
-  }): boolean {
-    const { currentElevation, previousElevation, twilight } = args;
-    const degrees = TwilightsDetectorService.degreesByTwilight[twilight];
-    return currentElevation < -degrees && previousElevation > -degrees;
-  }
-
-  /**
-   * Returns `true` when elevation crosses the nautical threshold (-12 degrees) upward.
-   */
-  isNauticalDawn(args: {
-    currentElevation: number;
-    previousElevation: number;
-  }): boolean {
-    return this.isDawn({ ...args, twilight: "nautical" });
-  }
-
-  /**
-   * Returns `true` when elevation crosses the nautical threshold (-12 degrees) downward.
-   */
-  isNauticalDusk(args: {
-    currentElevation: number;
-    previousElevation: number;
-  }): boolean {
-    return this.isDusk({ ...args, twilight: "nautical" });
   }
 }

@@ -31,9 +31,9 @@ export interface UseTimelineAxisResult {
    */
   center: number;
   /**
-   * The weeks, quarters or day over the columns.
+   * The rows over the columns, the longest periods first.
    */
-  groups: TimelineAxisPart[];
+  headings: TimelineAxisPart[][];
   units: TimelineAxisUnit[];
   /**
    * The least width of all the columns, as CSS.

@@ -5,13 +5,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Text } from "@codebase/lexico-db";
 
 import {
-  type LibraryApplication,
-  startLibraryApplication,
-} from "../../../../../testing/applications/library-application";
+  type SeededApplication,
+  startSeededApplication,
+} from "../../../../../testing/applications/seeded-application";
 import { DATABASE_TIMEOUT_MILLISECONDS } from "../../../../../testing/database";
 import {
   LIBRARY_FASTI_BOOK_COUNT,
   LIBRARY_INSCRIPTION_COUNT,
+  seedLibraryCatalog,
 } from "../../../../../testing/fixtures/library-catalog";
 
 /** A page of Texts as `libraryChildren` and `libraryWorks` select one. */
@@ -52,7 +53,7 @@ const WORKS = `
  * a real database seeded with the library catalog.
  */
 describe("library hierarchy resolver end-to-end suite", () => {
-  let application: LibraryApplication;
+  let application: SeededApplication;
 
   /** Runs a query, expecting success, and returns the page it names. */
   async function page(
@@ -60,13 +61,10 @@ describe("library hierarchy resolver end-to-end suite", () => {
     name: "libraryChildren" | "libraryWorks",
     variables: Record<string, unknown>,
   ): Promise<TextsPageNode> {
-    const body = await application.execute(document, variables);
-
-    expect(body.errors).toBeUndefined();
-
-    const found = (body.data as Record<string, TextsPageNode | undefined>)[
-      name
-    ];
+    const data = await application.query<
+      Record<string, TextsPageNode | undefined>
+    >(document, variables);
+    const found = data[name];
     if (found === undefined) {
       throw new Error(`GraphQL returned no ${name}`);
     }
@@ -90,7 +88,7 @@ describe("library hierarchy resolver end-to-end suite", () => {
   }
 
   beforeAll(async () => {
-    application = await startLibraryApplication();
+    application = await startSeededApplication(seedLibraryCatalog);
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {

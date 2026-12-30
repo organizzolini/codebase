@@ -1,6 +1,5 @@
 import { DataSource } from "typeorm";
 import {
-  afterAll,
   afterEach,
   beforeAll,
   beforeEach,
@@ -18,8 +17,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  startFixtureDatabase,
 } from "../../../../../testing/fixtures/fixture-persistence";
+import { useFixtureDatabasePair } from "../../../../../testing/mocks";
 import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlDumpService } from "../../../postgresql-utilities/modules/postgresql-dump/postgresql-dump.service";
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
@@ -82,18 +81,13 @@ const WIDGET_TWO = "019a0000-0000-7000-8000-000000000002";
 const WIDGET_THREE = "019a0000-0000-7000-8000-000000000003";
 
 describe(PostgresqlTransferService, () => {
-  let local: FixtureDatabase;
-  let cluster: FixtureDatabase;
+  const { source: local, target: cluster } = useFixtureDatabasePair();
   let service: PostgresqlTransferService;
   let portForward: DeepMocked<PostgresqlPortForwardService>;
   let logger: DeepMocked<LoggerService>;
   const close = vi.fn<() => Promise<void>>();
 
   beforeAll(async () => {
-    [local, cluster] = await Promise.all([
-      startFixtureDatabase(),
-      startFixtureDatabase(),
-    ]);
     await Promise.all([createReader(local), createReader(cluster)]);
     const built = await buildTestingModule(PostgresqlTransferService, {
       mocks: [PostgresqlPortForwardService],
@@ -139,10 +133,6 @@ describe(PostgresqlTransferService, () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-  });
-
-  afterAll(async () => {
-    await Promise.all([local.close(), cluster.close()]);
   });
 
   /** A plan for the fixture project, overridden by `overrides`. */

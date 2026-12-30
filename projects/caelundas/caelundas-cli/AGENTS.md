@@ -22,7 +22,7 @@ src/modules/
   input/                               # Zod environmentSchema and config parsing
   boundary-search/                     # Walks to the minute a state starts or stops holding
   perfective/                          # Exact moment event detection; child modules: aspects/, orbital-events/, observational families (eclipses/, daily-cycles/, twilights/), calendar/, and datetime/
-    modules/aspects/                   # Aspect detection; child modules: simple-aspects/ (major, minor and specialty), composite-aspects/ (triple through stellium), declination-aspects/ (parallels, a detector family of their own), aspect-edges/, aspects-utilities/
+    modules/aspects/                   # Aspect detection; child modules: simple-aspects/ (major, minor and specialty), composite-aspects/ (compound patterns and stelliums), declination-aspects/ (parallels, a detector family of their own), aspect-edges/, aspects-utilities/
     modules/orbital-events/            # Orbital event detection; child modules: annual-solar-cycle/, ingresses/, monthly-lunar-cycle/, phases/, retrogrades/
   progressive-utilities/               # ProgressiveUtilitiesService, shared by aspects and perfective
   skyfield/                            # The skyfield command: HYG stars and d3-celestial figures

@@ -7,6 +7,7 @@ import { useTemporaryDirectory } from "@codebase/testing";
 
 import { runCliCommandLine } from "../../command-line-runner";
 import { INTEGRATION_TEST_TIMEOUT_MILLISECONDS } from "../../fixtures/fixture-persistence";
+import { fakeClientTool } from "../../mocks";
 
 const PASSWORD = "hunter2-secret";
 
@@ -41,23 +42,13 @@ describe("postgresql-export --dry-run", () => {
 
   beforeAll(() => {
     file = path.join(directory(), "fixture.dump");
-    runs = path.join(directory(), "runs");
-    const bin = path.join(directory(), "bin");
-    fs.mkdirSync(bin);
-    // Records each argument list, then hands over to the real pg_dump.
-    const script = path.join(bin, "pg_dump");
-    fs.writeFileSync(
-      script,
-      [
-        "#!/bin/sh",
-        `echo "$@" >> "${runs}"`,
-        `PATH="${process.env["PATH"] ?? ""}"`,
-        `exec pg_dump "$@"`,
-        "",
-      ].join("\n"),
-    );
-    fs.chmodSync(script, 0o755);
-    searchPath = `${bin}${path.delimiter}${process.env["PATH"] ?? ""}`;
+    // Hands over to the real pg_dump.
+    const fake = fakeClientTool(directory(), "pg_dump", [
+      `PATH="${process.env["PATH"] ?? ""}"`,
+      'exec pg_dump "$@"',
+    ]);
+    runs = fake.runs;
+    searchPath = `${fake.path}${path.delimiter}${process.env["PATH"] ?? ""}`;
   });
 
   it(

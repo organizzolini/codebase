@@ -1,15 +1,9 @@
 import path from "node:path";
 
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { runCliCommandLine } from "../../../../../../../testing/command-line-runner";
-import {
-  FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
-  INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
-  startFixtureDatabase,
-} from "../../../../../../../testing/fixtures/fixture-persistence";
-
-import type { FixtureDatabase } from "../../../../../../../testing/fixtures/fixture-persistence";
+import { INTEGRATION_TEST_TIMEOUT_MILLISECONDS } from "../../../../../../../testing/fixtures/fixture-persistence";
+import { useRenderCommand } from "../../../../../../../testing/scenarios/render/render-command";
 
 /** The entity whose generated `@Graph` edge joins its own rows. */
 const SHELF_GLOB = path.join(
@@ -26,46 +20,22 @@ const FILE_TREE = [
   "Music",
 ].join("\n");
 
+/** Shelves, Novels being under both Fiction and Classics. */
+const STATEMENTS = [
+  "DROP TABLE IF EXISTS shelf_links, shelf_tags",
+  "CREATE TABLE shelf_tags (id integer PRIMARY KEY, name text NOT NULL)",
+  "CREATE TABLE shelf_links (source_node integer NOT NULL REFERENCES shelf_tags (id), target_node integer NOT NULL REFERENCES shelf_tags (id), PRIMARY KEY (source_node, target_node))",
+  "INSERT INTO shelf_tags (id, name) VALUES (1, 'Books'), (2, 'Fiction'), (3, 'Classics'), (4, 'Novels'), (5, 'Music')",
+  "INSERT INTO shelf_links (source_node, target_node) VALUES (1, 2), (1, 3), (2, 4), (3, 4)",
+];
+
 describe("render-tree-data on a graph whose nodes have several parents", () => {
-  let source: FixtureDatabase;
-
-  /** Runs `render-tree-data` on the shelves, resolving names in the `fixture` schema. */
-  async function runRender(
-    argv: readonly string[],
-  ): ReturnType<typeof runCliCommandLine> {
-    return runCliCommandLine({
-      argv: [
-        "render-tree-data",
-        "--source-uri",
-        source.uri,
-        "--schema",
-        "fixture",
-        "--entities",
-        SHELF_GLOB,
-        ...argv,
-      ],
-    });
-  }
-
-  beforeAll(async () => {
-    source = await startFixtureDatabase();
-  }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
-
-  beforeEach(async () => {
-    for (const statement of [
-      "DROP TABLE IF EXISTS shelf_links, shelf_tags",
-      "CREATE TABLE shelf_tags (id integer PRIMARY KEY, name text NOT NULL)",
-      "CREATE TABLE shelf_links (source_node integer NOT NULL REFERENCES shelf_tags (id), target_node integer NOT NULL REFERENCES shelf_tags (id), PRIMARY KEY (source_node, target_node))",
-      "INSERT INTO shelf_tags (id, name) VALUES (1, 'Books'), (2, 'Fiction'), (3, 'Classics'), (4, 'Novels'), (5, 'Music')",
-      "INSERT INTO shelf_links (source_node, target_node) VALUES (1, 2), (1, 3), (2, 4), (3, 4)",
-    ]) {
-      await source.query(statement);
-    }
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
-
-  afterAll(async () => {
-    await source.close();
-  }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
+  const { runRender } = useRenderCommand(
+    "render-tree-data",
+    STATEMENTS,
+    "--entities",
+    SHELF_GLOB,
+  );
 
   it(
     "draws a node with two parents once, with an edge from each",

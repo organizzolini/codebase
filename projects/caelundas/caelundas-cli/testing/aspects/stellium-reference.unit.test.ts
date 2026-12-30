@@ -1,20 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { Test } from "@nestjs/testing";
 import moment from "moment-timezone";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { buildTestingModule } from "@codebase/testing/nestjs";
-
-import { EphemerisConstantsService } from "../../src/modules/ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import {
   aspectBodies,
   orbByAspect,
 } from "../../src/modules/perfective/modules/aspects/aspects.constants";
-import { AspectEventFormattingService } from "../../src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
-import { AspectGraphService } from "../../src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { StelliumService } from "../../src/modules/perfective/modules/aspects/modules/composite-aspects/modules/stellium/stellium.service";
-import { ProgressiveUtilitiesService } from "../../src/modules/progressive-utilities/progressive-utilities.service";
+import { CompositeAspectsModule } from "../../src/modules/perfective/modules/aspects/modules/composite-aspects/composite-aspects.module";
+import { CompositeAspectsService } from "../../src/modules/perfective/modules/aspects/modules/composite-aspects/composite-aspects.service";
 import {
   REFERENCE_LONGITUDES_DIRECTORY,
   stelliumLongitudeFixtureSchema,
@@ -127,18 +123,13 @@ function sortReference(
 }
 
 describe("stelliums against JPL Horizons positions", () => {
-  let service: StelliumService;
+  let service: CompositeAspectsService;
 
   beforeAll(async () => {
-    const { instance } = await buildTestingModule(StelliumService, {
-      providers: [
-        EphemerisConstantsService,
-        AspectGraphService,
-        AspectEventFormattingService,
-        ProgressiveUtilitiesService,
-      ],
-    });
-    service = instance;
+    const module = await Test.createTestingModule({
+      imports: [CompositeAspectsModule],
+    }).compile();
+    service = module.get(CompositeAspectsService);
   });
 
   /** Runs the stellium step at every boundary minute the fixture lists. */

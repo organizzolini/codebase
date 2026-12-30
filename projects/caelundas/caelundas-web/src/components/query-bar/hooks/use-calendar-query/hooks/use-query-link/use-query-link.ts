@@ -25,12 +25,13 @@ import {
   readSelectedMetrics,
 } from "../../../../query-string.utilities";
 import { PERIODS_BY_SLUG } from "../../../use-group-query/event-groups.constants";
-import { useDisplayLink } from "../../../use-layout-parameters/hooks/use-displaying/hooks/use-display-link/use-display-link";
 import {
   isMetricLayout,
   isPagedLayout,
 } from "../../../use-layout-parameters/layout-names.utilities";
 import { toLayoutAttributes } from "../use-calendar-catalog/calendar-attributes.utilities";
+
+import { useDisplayLink } from "./hooks/use-display-link/use-display-link";
 
 import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
 import type { UseCalendarDaysResult } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.types";

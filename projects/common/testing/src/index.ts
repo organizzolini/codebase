@@ -4,6 +4,7 @@ export type { CapturedOutput } from "./modules/capture/capture.types";
 export {
   captureExitCode,
   captureOutput,
+  captureStandardOutput,
   expectProcessExitOne,
   mockProcessExit,
   overrideEnvironment,

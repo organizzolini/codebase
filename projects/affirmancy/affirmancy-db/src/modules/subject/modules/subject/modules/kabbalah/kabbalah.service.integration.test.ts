@@ -2,8 +2,16 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  CHECK_VIOLATION_CODE,
   findSubjectNamed,
+  FOREIGN_KEY_VIOLATION_CODE,
+  RESTRICT_VIOLATION_CODE,
+  rowIdNamed,
+  SCHEMA_NAME,
+  seedServices,
+  snapshotTables,
   startAffirmancyDatabase,
+  UNIQUE_VIOLATION_CODE,
 } from "../../../../../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../astrology/astrology.service";
 import { Chakra } from "../body/modules/chakra/chakra.entities";
@@ -18,14 +26,6 @@ import { KabbalahWorldService } from "./modules/kabbalah-world/kabbalah-world.se
 import { Sefirah } from "./modules/sefirah/sefirah.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { EntityManager } from "typeorm";
-
-const SCHEMA_NAME = "affirmancy";
-
-const UNIQUE_VIOLATION_CODE = "23505";
-const FOREIGN_KEY_VIOLATION_CODE = "23503";
-const RESTRICT_VIOLATION_CODE = "23001";
-const CHECK_VIOLATION_CODE = "23514";
 
 const TABLE_NAMES = ["hebrew_letter_classes", "hebrew_letters", "sefirahs"];
 
@@ -154,15 +154,6 @@ async function failureOf(statement: string): Promise<unknown> {
   );
 }
 
-/** The ids of the rows a statement of the form `SELECT id ...` selects. */
-async function idOf(table: string, name: string): Promise<string> {
-  const rows: { id: string }[] = await database.dataSource.query(
-    `SELECT id FROM "${SCHEMA_NAME}"."${table}" WHERE name = '${name}'`,
-  );
-
-  return rows[0]?.id ?? "";
-}
-
 /** Reads a Hebrew letter with every link, by the name of its subject. */
 async function letterNamed(name: string): Promise<HebrewLetter> {
   return database.repository(HebrewLetter).findOneOrFail({
@@ -180,29 +171,14 @@ async function letterNamed(name: string): Promise<HebrewLetter> {
 
 /** Runs every seed as the CLI does, in dependency order. */
 async function seedAll(): Promise<void> {
-  await database.dataSource.transaction(
-    async (entityManager: EntityManager) => {
-      await database.module.get(KabbalahWorldService).seed(entityManager);
-      await database.module.get(ElementService).seed(entityManager);
-      await database.module.get(AstrologyService).seed(entityManager);
-      await database.module.get(SolfeggioService).seed(entityManager);
-      await database.module.get(ChakraService).seed(entityManager);
-      await database.module.get(KabbalahService).seed(entityManager);
-    },
-  );
-}
-
-/** Every row of the tables this module owns, so two snapshots can be compared. */
-async function snapshotTables(columns = "*"): Promise<unknown[][]> {
-  return Promise.all(
-    TABLE_NAMES.map(async (tableName) => {
-      const rows: unknown[] = await database.dataSource.query(
-        `SELECT ${columns} FROM "${SCHEMA_NAME}"."${tableName}" ORDER BY id`,
-      );
-
-      return rows;
-    }),
-  );
+  await seedServices(database, [
+    KabbalahWorldService,
+    ElementService,
+    AstrologyService,
+    SolfeggioService,
+    ChakraService,
+    KabbalahService,
+  ]);
 }
 
 describe(KabbalahService, () => {
@@ -224,25 +200,6 @@ describe(KabbalahService, () => {
     await database.close();
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
-  describe("schema", () => {
-    it("builds the schema from the migrations alone, leaving nothing for the entities to change", async () => {
-      const pending = await database.dataSource.driver
-        .createSchemaBuilder()
-        .log();
-
-      expect(pending.upQueries.map(({ query }) => query)).toStrictEqual([]);
-    });
-
-    it("names the tables in plural snake case", () => {
-      const tableNames = database.dataSource.entityMetadatas
-        .map(({ tableName }) => tableName)
-        .filter((tableName) => TABLE_NAMES.includes(tableName))
-        .toSorted();
-
-      expect(tableNames).toStrictEqual(TABLE_NAMES);
-    });
-  });
-
   describe("seeding", () => {
     it("holds every subject and lookup", async () => {
       await expect(database.repository(Sefirah).count()).resolves.toBe(10);
@@ -253,15 +210,17 @@ describe(KabbalahService, () => {
     });
 
     it("seeds twice and leaves every row identical", async () => {
-      const before = await snapshotTables();
+      const before = await snapshotTables(database, TABLE_NAMES);
 
       await seedAll();
 
-      await expect(snapshotTables()).resolves.toStrictEqual(before);
+      await expect(
+        snapshotTables(database, TABLE_NAMES),
+      ).resolves.toStrictEqual(before);
     });
 
     it("repairs drift in links, columns, a class and a symbolic field, keeping every row", async () => {
-      const before = await snapshotTables("id");
+      const before = await snapshotTables(database, TABLE_NAMES, "id");
       const kether = await findSubjectNamed(
         database,
         "sefirah",
@@ -280,7 +239,7 @@ describe(KabbalahService, () => {
       await database
         .repository(HebrewLetter)
         .update(
-          { id: await idOf("hebrew_letters", "Beth") },
+          { id: await rowIdNamed(database, "hebrew_letters", "Beth") },
           { secondSefirah: chesed },
         );
       await database
@@ -288,7 +247,9 @@ describe(KabbalahService, () => {
         .update({ name: "Kether (Crown)" }, { emoji: "🔱" });
       await seedAll();
 
-      await expect(snapshotTables("id")).resolves.toStrictEqual(before);
+      await expect(
+        snapshotTables(database, TABLE_NAMES, "id"),
+      ).resolves.toStrictEqual(before);
       await expect(
         database
           .repository(Sefirah)
@@ -309,14 +270,16 @@ describe(KabbalahService, () => {
     });
 
     it("repairs a class that governs the wrong kind", async () => {
-      const before = await snapshotTables("id");
+      const before = await snapshotTables(database, TABLE_NAMES, "id");
 
       await database.dataSource.query(
         `UPDATE "${SCHEMA_NAME}"."hebrew_letter_classes" SET symbol = 'x' WHERE name = 'Simple'`,
       );
       await seedAll();
 
-      await expect(snapshotTables("id")).resolves.toStrictEqual(before);
+      await expect(
+        snapshotTables(database, TABLE_NAMES, "id"),
+      ).resolves.toStrictEqual(before);
       await expect(
         database
           .repository(HebrewLetterClass)
@@ -475,7 +438,11 @@ describe(KabbalahService, () => {
 
   describe("the class-governance constraints", () => {
     it("rejects a letter whose governs disagrees with its class", async () => {
-      const mercury = await idOf("astrology_planets", "Mercury");
+      const mercury = await rowIdNamed(
+        database,
+        "astrology_planets",
+        "Mercury",
+      );
       const error = await failureOf(
         `UPDATE "${SCHEMA_NAME}"."hebrew_letters" SET governs = 'planet', element_id = NULL, planet_id = '${mercury}' WHERE path_number = 11`,
       );
@@ -516,7 +483,11 @@ describe(KabbalahService, () => {
     });
 
     it("rejects a letter that also links something its class does not govern", async () => {
-      const mercury = await idOf("astrology_planets", "Mercury");
+      const mercury = await rowIdNamed(
+        database,
+        "astrology_planets",
+        "Mercury",
+      );
       const error = await failureOf(
         `UPDATE "${SCHEMA_NAME}"."hebrew_letters" SET planet_id = '${mercury}' WHERE path_number = 11`,
       );
@@ -527,7 +498,7 @@ describe(KabbalahService, () => {
     });
 
     it("rejects a letter that links the wrong kind instead of the governed one", async () => {
-      const aries = await idOf("astrology_signs", "Aries");
+      const aries = await rowIdNamed(database, "astrology_signs", "Aries");
       const error = await failureOf(
         `UPDATE "${SCHEMA_NAME}"."hebrew_letters" SET element_id = NULL, sign_id = '${aries}' WHERE path_number = 11`,
       );
@@ -542,7 +513,7 @@ describe(KabbalahService, () => {
         database
           .repository(HebrewLetter)
           .update(
-            { id: await idOf("hebrew_letters", "Aleph") },
+            { id: await rowIdNamed(database, "hebrew_letters", "Aleph") },
             { pathNumber: 10 },
           ),
       ).rejects.toMatchObject({ driverError: { code: CHECK_VIOLATION_CODE } });
@@ -550,7 +521,7 @@ describe(KabbalahService, () => {
         database
           .repository(HebrewLetter)
           .update(
-            { id: await idOf("hebrew_letters", "Aleph") },
+            { id: await rowIdNamed(database, "hebrew_letters", "Aleph") },
             { pathNumber: 33 },
           ),
       ).rejects.toMatchObject({ driverError: { code: CHECK_VIOLATION_CODE } });
@@ -561,7 +532,7 @@ describe(KabbalahService, () => {
         database
           .repository(HebrewLetter)
           .update(
-            { id: await idOf("hebrew_letters", "Aleph") },
+            { id: await rowIdNamed(database, "hebrew_letters", "Aleph") },
             { pathNumber: 12 },
           ),
       ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });

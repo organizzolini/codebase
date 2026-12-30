@@ -35,7 +35,13 @@ describe(useTimelineAxis, () => {
 
     expect(result.current).toStrictEqual({
       center: expect.any(Number),
-      groups: [{ key: "2001-02-25", label: undefined, span: 7 }],
+      headings: [
+        [
+          { key: "2001-02", label: undefined, span: 4 },
+          { key: "2001-03", label: undefined, span: 3 },
+        ],
+        [{ key: "2001-02-25", label: undefined, span: 7 }],
+      ],
       units: Array.from({ length: 7 }, () => ({
         isToday: false,
         key: expect.any(String),
@@ -46,17 +52,19 @@ describe(useTimelineAxis, () => {
     });
   });
 
-  it("names a month's days under its weeks", () => {
-    const { groups, units, width } = readAxis("month");
+  it("names a month's days under its weeks, and those under the month", () => {
+    const { headings, units, width } = readAxis("month");
+    const [months = [], weeks = []] = headings;
 
-    expect(readLabels(groups)).toStrictEqual([
+    expect(months).toMatchObject([{ label: "December 2026", span: 31 }]);
+    expect(readLabels(weeks)).toStrictEqual([
       "W49 Nov 29 - 5",
       "W50 Dec 6 - 12",
       "W51 Dec 13 - 19",
       "W52 Dec 20 - 26",
       "W1 Dec 27 - 2",
     ]);
-    expect(groups.map(({ span }) => span)).toStrictEqual([5, 7, 7, 7, 5]);
+    expect(weeks.map(({ span }) => span)).toStrictEqual([5, 7, 7, 7, 5]);
     expect(units).toHaveLength(31);
     expect(units[0]?.label).toBe("Tue 1");
     expect(units.filter(({ isToday }) => isToday)).toMatchObject([
@@ -65,33 +73,37 @@ describe(useTimelineAxis, () => {
     expect(width).toBe("124rem");
   });
 
-  it("names a week's days under the week", () => {
-    const { groups, units } = readAxis("week", "2026-03-10");
+  it("names a week's days under the week, and that under its months", () => {
+    const { headings, units } = readAxis("week", "2026-03-10");
 
-    expect(readLabels(groups)).toStrictEqual(["W11 Mar 8 - 14"]);
+    expect(headings.map((heading) => readLabels(heading))).toStrictEqual([
+      ["March 2026"],
+      ["W11 Mar 8 - 14"],
+    ]);
     expect(units[0]?.label).toBe("Sun 8");
     expect(units.at(-1)?.label).toBe("Sat 14");
   });
 
-  it("names a year's months under its quarters, each as long as its days", () => {
-    const { groups, units } = readAxis("year");
+  it("names a year's months under its quarters and halves, each as long as its days", () => {
+    const { headings, units } = readAxis("year");
 
-    expect(readLabels(groups)).toStrictEqual([
-      "Q1 2026",
-      "Q2 2026",
-      "Q3 2026",
-      "Q4 2026",
+    expect(headings.map((heading) => readLabels(heading))).toStrictEqual([
+      ["2026"],
+      ["H1 2026", "H2 2026"],
+      ["Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026"],
     ]);
-    expect(groups[0]?.span).toBe(90);
+    expect(headings[2]?.[0]?.span).toBe(90);
     expect(units).toHaveLength(12);
     expect(units[1]).toMatchObject({ label: "Feb", span: 28 });
     expect(units.at(-1)).toMatchObject({ isToday: true, label: "Dec" });
   });
 
   it("names a day's quarter hours under the day", () => {
-    const { groups, units } = readAxis("day");
+    const { headings, units } = readAxis("day");
 
-    expect(readLabels(groups)).toStrictEqual(["Wednesday, December 30, 2026"]);
+    expect(headings.map((heading) => readLabels(heading))).toStrictEqual([
+      ["Wednesday, December 30, 2026"],
+    ]);
     expect(units).toHaveLength(96);
     expect(readLabels(units.slice(0, 2))).toStrictEqual(["12:00", "12:15"]);
     expect(units[53]?.label).toBe("1:15");

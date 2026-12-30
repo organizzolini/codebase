@@ -21,6 +21,14 @@ import type {
   DistanceEphemeris,
 } from "../../../../../ephemeris/ephemeris.types";
 
+const solarTags = [
+  "Astronomy",
+  "Astrology",
+  "Annual Solar Cycle",
+  "Solar",
+  "Sun",
+];
+
 describe(AnnualSolarCycleService, () => {
   let service: AnnualSolarCycleService;
 
@@ -81,6 +89,21 @@ describe(AnnualSolarCycleService, () => {
     }
 
     return ephemeris;
+  }
+
+  /** A point or apsis of the solar year at a time, as the detector tags it. */
+  function point(
+    name: string,
+    iso: string,
+    symbol = "*",
+  ): DetectedCalendarEvent {
+    return {
+      description: name,
+      end: moment.utc(iso),
+      start: moment.utc(iso),
+      summary: `${symbol} ${name}`,
+      tags: [...solarTags, name],
+    };
   }
 
   /** Runs the apsis detector at every minute of a window and returns what it found. */
@@ -302,20 +325,6 @@ describe(AnnualSolarCycleService, () => {
   });
 
   describe("detectProgressive", () => {
-    const point = (name: string, iso: string): DetectedCalendarEvent => ({
-      description: name,
-      end: moment.utc(iso),
-      start: moment.utc(iso),
-      summary: `* ${name}`,
-      tags: [
-        "Astronomy",
-        "Astrology",
-        "Annual Solar Cycle",
-        "Solar",
-        "Sun",
-        name,
-      ],
-    });
     const summaries = (events: DetectedCalendarEvent[]): string[] =>
       service
         .detectProgressive(events)
@@ -357,11 +366,7 @@ describe(AnnualSolarCycleService, () => {
         "* Imbolc to Ostara",
       ]);
       expect(wheel[1]?.tags).toStrictEqual([
-        "Astronomy",
-        "Astrology",
-        "Annual Solar Cycle",
-        "Solar",
-        "Sun",
+        ...solarTags,
         "Beltane to Litha",
         "Spring",
       ]);
@@ -381,14 +386,7 @@ describe(AnnualSolarCycleService, () => {
       expect(spans).toStrictEqual([
         expect.objectContaining({
           summary: `${symbol} ${word} Half of the Year`,
-          tags: [
-            "Astronomy",
-            "Astrology",
-            "Annual Solar Cycle",
-            "Solar",
-            "Sun",
-            word,
-          ],
+          tags: [...solarTags, word],
         }),
       ]);
     });
@@ -412,135 +410,32 @@ describe(AnnualSolarCycleService, () => {
       }
     });
 
-    it("creates advancing progressive event from aphelion to perihelion", () => {
-      const aphelionEvent: DetectedCalendarEvent = {
-        description: "Solar Aphelion",
-        end: moment.utc("2024-07-05T12:00:00.000Z"),
-        start: moment.utc("2024-07-05T12:00:00.000Z"),
-        summary: "☀️❄️ Solar Aphelion",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Annual Solar Cycle",
-          "Solar",
-          "Sun",
-          "Aphelion",
-        ],
-      };
-      const perihelionEvent: DetectedCalendarEvent = {
-        description: "Solar Perihelion",
-        end: moment.utc("2025-01-03T12:00:00.000Z"),
-        start: moment.utc("2025-01-03T12:00:00.000Z"),
-        summary: "☀️🔥 Solar Perihelion",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Annual Solar Cycle",
-          "Solar",
-          "Sun",
-          "Perihelion",
-        ],
-      };
+    it("advances from aphelion to perihelion and retreats from perihelion to aphelion", () => {
+      const perihelion = point("Perihelion", "2024-01-03T12:00:00.000Z");
+      const aphelion = point("Aphelion", "2024-07-05T12:00:00.000Z");
+      const nextPerihelion = point("Perihelion", "2025-01-03T12:00:00.000Z");
 
-      const progressiveEvents: DetectedCalendarEvent[] =
-        service.detectProgressive([aphelionEvent, perihelionEvent]);
-
-      expect(progressiveEvents.length).toBeGreaterThanOrEqual(1);
-
-      const advancingDuration = progressiveEvents.find((e) =>
-        e.description.includes("Advancing"),
-      );
-
-      expect(advancingDuration).toStrictEqual(
-        expect.objectContaining({
+      expect(
+        service.detectProgressive([perihelion, aphelion, nextPerihelion]),
+      ).toStrictEqual([
+        {
           description: "Solar Advancing (Aphelion to Perihelion)",
-          end: perihelionEvent.start,
-          start: aphelionEvent.start,
+          end: nextPerihelion.start,
+          start: aphelion.start,
           summary: "☀️🔥 Solar Advancing",
-          tags: [
-            "Astronomy",
-            "Astrology",
-            "Annual Solar Cycle",
-            "Solar",
-            "Sun",
-            "Advancing",
-          ],
-        }),
-      );
-    });
-
-    it("creates retreating progressive event from perihelion to aphelion", () => {
-      const perihelionEvent: DetectedCalendarEvent = {
-        description: "Solar Perihelion",
-        end: moment.utc("2024-01-03T12:00:00.000Z"),
-        start: moment.utc("2024-01-03T12:00:00.000Z"),
-        summary: "☀️🔥 Solar Perihelion",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Annual Solar Cycle",
-          "Solar",
-          "Sun",
-          "Perihelion",
-        ],
-      };
-      const aphelionEvent: DetectedCalendarEvent = {
-        description: "Solar Aphelion",
-        end: moment.utc("2024-07-05T12:00:00.000Z"),
-        start: moment.utc("2024-07-05T12:00:00.000Z"),
-        summary: "☀️❄️ Solar Aphelion",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Annual Solar Cycle",
-          "Solar",
-          "Sun",
-          "Aphelion",
-        ],
-      };
-
-      const progressiveEvents: DetectedCalendarEvent[] =
-        service.detectProgressive([perihelionEvent, aphelionEvent]);
-
-      expect(progressiveEvents.length).toBeGreaterThanOrEqual(1);
-
-      const retreatingDuration = progressiveEvents.find((e) =>
-        e.description.includes("Retreating"),
-      );
-
-      expect(retreatingDuration).toStrictEqual(
-        expect.objectContaining({
+          tags: [...solarTags, "Advancing"],
+        },
+        {
           description: "Solar Retreating (Perihelion to Aphelion)",
-          end: aphelionEvent.start,
-          start: perihelionEvent.start,
+          end: aphelion.start,
+          start: perihelion.start,
           summary: "☀️❄️ Solar Retreating",
-          tags: [
-            "Astronomy",
-            "Astrology",
-            "Annual Solar Cycle",
-            "Solar",
-            "Sun",
-            "Retreating",
-          ],
-        }),
-      );
+          tags: [...solarTags, "Retreating"],
+        },
+      ]);
     });
 
     describe("seasons", () => {
-      const point = (name: string, at: string): DetectedCalendarEvent => ({
-        description: name,
-        end: moment.utc(at),
-        start: moment.utc(at),
-        summary: name,
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Annual Solar Cycle",
-          "Solar",
-          "Sun",
-          name,
-        ],
-      });
       const seasons = (events: DetectedCalendarEvent[]): string[][] =>
         service
           .detectProgressive(events)
@@ -579,14 +474,7 @@ describe(AnnualSolarCycleService, () => {
           .find((event) => event.description === "Spring");
 
         expect(spring?.summary).toBe("🌸 Spring");
-        expect(spring?.tags).toStrictEqual([
-          "Astronomy",
-          "Astrology",
-          "Annual Solar Cycle",
-          "Solar",
-          "Sun",
-          "Spring",
-        ]);
+        expect(spring?.tags).toStrictEqual([...solarTags, "Spring"]);
       });
 
       it("gives a lone equinox or solstice no season", () => {
@@ -610,33 +498,13 @@ describe(AnnualSolarCycleService, () => {
     });
 
     it("never yields a span that ends before it starts", () => {
-      const apsis = (
-        kind: "Aphelion" | "Perihelion",
-        at: string,
-      ): DetectedCalendarEvent => ({
-        description: `Solar ${kind}`,
-        end: moment.utc(at),
-        start: moment.utc(at),
-        summary:
-          kind === "Perihelion"
-            ? "☀️🔥 Solar Perihelion"
-            : "☀️❄️ Solar Aphelion",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Annual Solar Cycle",
-          "Solar",
-          "Sun",
-          kind,
-        ],
-      });
       // The old duplicate-perihelion pattern, then a correct year.
       const events: DetectedCalendarEvent[] = [
-        apsis("Perihelion", "2026-01-03T17:17:00.000Z"),
-        apsis("Aphelion", "2026-01-03T18:09:00.000Z"),
-        apsis("Perihelion", "2026-01-03T18:10:00.000Z"),
-        apsis("Aphelion", "2026-07-06T17:30:00.000Z"),
-        apsis("Perihelion", "2027-01-03T02:30:00.000Z"),
+        point("Perihelion", "2026-01-03T17:17:00.000Z"),
+        point("Aphelion", "2026-01-03T18:09:00.000Z"),
+        point("Perihelion", "2026-01-03T18:10:00.000Z"),
+        point("Aphelion", "2026-07-06T17:30:00.000Z"),
+        point("Perihelion", "2027-01-03T02:30:00.000Z"),
       ];
 
       const spans = service.detectProgressive(events);
@@ -652,70 +520,6 @@ describe(AnnualSolarCycleService, () => {
       const progressiveEvents = service.detectProgressive([]);
 
       expect(progressiveEvents).toHaveLength(0);
-    });
-
-    it("handles full year cycle with both advancing and retreating", () => {
-      const perihelion1: DetectedCalendarEvent = {
-        description: "Solar Perihelion",
-        end: moment.utc("2024-01-03T12:00:00.000Z"),
-        start: moment.utc("2024-01-03T12:00:00.000Z"),
-        summary: "☀️🔥 Solar Perihelion",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Annual Solar Cycle",
-          "Solar",
-          "Sun",
-          "Perihelion",
-        ],
-      };
-      const aphelion: DetectedCalendarEvent = {
-        description: "Solar Aphelion",
-        end: moment.utc("2024-07-05T12:00:00.000Z"),
-        start: moment.utc("2024-07-05T12:00:00.000Z"),
-        summary: "☀️❄️ Solar Aphelion",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Annual Solar Cycle",
-          "Solar",
-          "Sun",
-          "Aphelion",
-        ],
-      };
-      const perihelion2: DetectedCalendarEvent = {
-        description: "Solar Perihelion",
-        end: moment.utc("2025-01-03T12:00:00.000Z"),
-        start: moment.utc("2025-01-03T12:00:00.000Z"),
-        summary: "☀️🔥 Solar Perihelion",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Annual Solar Cycle",
-          "Solar",
-          "Sun",
-          "Perihelion",
-        ],
-      };
-
-      const progressiveEvents = service.detectProgressive([
-        perihelion1,
-        aphelion,
-        perihelion2,
-      ]);
-
-      // Should have both retreating (peri→aph) and advancing (aph→peri)
-      expect(progressiveEvents.length).toBeGreaterThanOrEqual(2);
-
-      const retreating = progressiveEvents.find((e) =>
-        e.description.includes("Retreating"),
-      );
-      const advancing = progressiveEvents.find((e) =>
-        e.description.includes("Advancing"),
-      );
-
-      expect(retreating).toBeDefined();
-      expect(advancing).toBeDefined();
     });
 
     it("filters out non-annual solar cycle events", () => {
@@ -734,24 +538,6 @@ describe(AnnualSolarCycleService, () => {
   });
 
   describe("pre- and post- intervals", () => {
-    const point = (
-      name: string,
-      iso: string,
-      symbol: string,
-    ): DetectedCalendarEvent => ({
-      description: name,
-      end: moment.utc(iso),
-      start: moment.utc(iso),
-      summary: `${symbol} ${name}`,
-      tags: [
-        "Astronomy",
-        "Astrology",
-        "Annual Solar Cycle",
-        "Solar",
-        "Sun",
-        name,
-      ],
-    });
     const spanNames = (events: DetectedCalendarEvent[]): string[] =>
       service
         .detectProgressive(events)
@@ -784,15 +570,7 @@ describe(AnnualSolarCycleService, () => {
         end: moment.utc("2026-02-28T00:00:00Z"),
         start: moment.utc("2026-02-04T00:00:00Z"),
         summary: "🐑 Post-Imbolc",
-        tags: [
-          "Astronomy",
-          "Astrology",
-          "Annual Solar Cycle",
-          "Solar",
-          "Sun",
-          "Post-Imbolc",
-          "Winter",
-        ],
+        tags: [...solarTags, "Post-Imbolc", "Winter"],
       });
     });
 
@@ -826,9 +604,9 @@ describe(AnnualSolarCycleService, () => {
       const at = (month: number): Moment => moment.utc({ month, year: 2026 });
       const instants = [
         events.buildPerihelionEvent(at(0)),
-        events.buildImbolcEvent(at(1)),
-        events.buildVernalEquinoxEvent(at(2)),
-        events.buildSummerSolsticeEvent(at(5)),
+        events.buildPointEvent("Imbolc", at(1)),
+        events.buildPointEvent("Vernal Equinox", at(2)),
+        events.buildPointEvent("Summer Solstice", at(5)),
         events.buildAphelionEvent(at(6)),
         events.buildPerihelionEvent(at(12)),
       ];

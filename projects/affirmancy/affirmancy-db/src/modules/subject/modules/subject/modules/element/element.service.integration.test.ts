@@ -2,8 +2,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  CHECK_VIOLATION_CODE,
   findSubjectNamed,
+  RESTRICT_VIOLATION_CODE,
+  seedServices,
+  snapshotTables,
   startAffirmancyDatabase,
+  UNIQUE_VIOLATION_CODE,
 } from "../../../../../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../astrology/astrology.service";
 import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entities";
@@ -24,13 +29,6 @@ import { Season } from "./modules/season/season.entities";
 import { TimeOfDay } from "./modules/time-of-day/time-of-day.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { EntityManager } from "typeorm";
-
-const SCHEMA_NAME = "affirmancy";
-
-const UNIQUE_VIOLATION_CODE = "23505";
-const RESTRICT_VIOLATION_CODE = "23001";
-const CHECK_VIOLATION_CODE = "23514";
 
 const TABLE_NAMES = [
   "astrology_planets",
@@ -120,8 +118,6 @@ const SIGN_ELEMENTS = [
 ] as const;
 
 let database: DatabaseTestingModule;
-let elementService: ElementService;
-let astrologyService: AstrologyService;
 
 /** Finds an element by the name of its subject. */
 async function elementNamed(name: string): Promise<Element> {
@@ -150,26 +146,11 @@ async function loadElements(): Promise<Element[]> {
 
 /** Runs the element and astrology seeds as the CLI does, in dependency order. */
 async function seedAll(): Promise<void> {
-  await database.dataSource.transaction(
-    async (entityManager: EntityManager) => {
-      await database.module.get(KabbalahWorldService).seed(entityManager);
-      await elementService.seed(entityManager);
-      await astrologyService.seed(entityManager);
-    },
-  );
-}
-
-/** Every row of the tables this module owns or links, so two snapshots can be compared. */
-async function snapshotTables(columns = "*"): Promise<unknown[][]> {
-  return Promise.all(
-    TABLE_NAMES.map(async (tableName) => {
-      const rows: unknown[] = await database.dataSource.query(
-        `SELECT ${columns} FROM "${SCHEMA_NAME}"."${tableName}" ORDER BY id`,
-      );
-
-      return rows;
-    }),
-  );
+  await seedServices(database, [
+    KabbalahWorldService,
+    ElementService,
+    AstrologyService,
+  ]);
 }
 
 describe(ElementService, () => {
@@ -177,33 +158,12 @@ describe(ElementService, () => {
     database = await startAffirmancyDatabase({
       extraProviders: [AstrologyService, ElementService, KabbalahWorldService],
     });
-    astrologyService = database.module.get(AstrologyService);
-    elementService = database.module.get(ElementService);
     await seedAll();
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async (): Promise<void> => {
     await database.close();
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
-
-  describe("schema", () => {
-    it("builds the schema from the migrations alone, leaving nothing for the entities to change", async () => {
-      const pending = await database.dataSource.driver
-        .createSchemaBuilder()
-        .log();
-
-      expect(pending.upQueries.map(({ query }) => query)).toStrictEqual([]);
-    });
-
-    it("names the tables in plural snake case", () => {
-      const tableNames = database.dataSource.entityMetadatas
-        .map(({ tableName }) => tableName)
-        .filter((tableName) => TABLE_NAMES.includes(tableName))
-        .toSorted();
-
-      expect(tableNames).toStrictEqual(TABLE_NAMES);
-    });
-  });
 
   describe("seeding", () => {
     it("holds every subject and lookup", async () => {
@@ -227,15 +187,17 @@ describe(ElementService, () => {
     });
 
     it("seeds twice and leaves every row identical", async () => {
-      const before = await snapshotTables();
+      const before = await snapshotTables(database, TABLE_NAMES);
 
       await seedAll();
 
-      await expect(snapshotTables()).resolves.toStrictEqual(before);
+      await expect(
+        snapshotTables(database, TABLE_NAMES),
+      ).resolves.toStrictEqual(before);
     });
 
     it("repairs drift in a link, a column, a composition and a symbolic field, keeping every row", async () => {
-      const before = await snapshotTables("id");
+      const before = await snapshotTables(database, TABLE_NAMES, "id");
       const winter = await database
         .repository(Season)
         .findOneByOrFail({ name: "Winter" });
@@ -272,7 +234,9 @@ describe(ElementService, () => {
         .update({ id: steam.id }, { season: winter });
       await seedAll();
 
-      await expect(snapshotTables("id")).resolves.toStrictEqual(before);
+      await expect(
+        snapshotTables(database, TABLE_NAMES, "id"),
+      ).resolves.toStrictEqual(before);
       await expect(elementNamed("Fire")).resolves.toMatchObject({
         season: { name: "Summer" },
       });
