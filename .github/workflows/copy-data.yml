@@ -73,7 +73,7 @@ jobs:
         run: |
           options=()
           if [ "$DRY_RUN" = "true" ]; then options+=("--dry-run"); fi
-          read -ra tables <<< "$TABLES"
+          read -ra tables <<< "${TABLES//$'\n'/ }"
           for table in "${tables[@]}"; do options+=("--table=$table"); done
           NODE_OPTIONS='' node --import @swc-node/register/esm-register \
             deployment/src/deployment.main.ts copy-data \
