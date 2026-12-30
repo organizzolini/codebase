@@ -8,13 +8,14 @@ import {
   startQuerySqlFixture,
 } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
 import { QuerySqlBinder } from "../../query-sql.entities";
-import { QuerySqlFilterService } from "../query-sql-filter/query-sql-filter.service";
+import { QuerySqlFilteringService } from "../query-sql-filtering/query-sql-filtering.service";
+import { QuerySqlSelectingService } from "../query-sql-selecting/query-sql-selecting.service";
 
-import { QuerySqlLevelService } from "./query-sql-level.service";
+import { QuerySqlGroupingService } from "./query-sql-grouping.service";
 
 import type { QuerySqlFixture } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
 import type {
-  QuerySqlLevelQuery,
+  QuerySqlGroupingQuery,
   QuerySqlMap,
   QuerySqlMetric,
 } from "../../query-sql.types";
@@ -24,7 +25,7 @@ import type {
 /** A level and the headings it lists, with their counts. */
 type Case = readonly [
   string,
-  Partial<QuerySqlLevelQuery> & Pick<QuerySqlLevelQuery, "field">,
+  Partial<QuerySqlGroupingQuery> & Pick<QuerySqlGroupingQuery, "field">,
   readonly (readonly [string, number])[],
   number,
 ];
@@ -298,16 +299,16 @@ const FIELDS = [
   "seen",
 ];
 
-describe(QuerySqlLevelService, () => {
-  let service: QuerySqlLevelService;
-  let querySqlFilterService: QuerySqlFilterService;
+describe(QuerySqlGroupingService, () => {
+  let service: QuerySqlGroupingService;
+  let querySqlFilteringService: QuerySqlFilteringService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(QuerySqlLevelService, {
-      providers: [QuerySqlFilterService],
+    ({ instance: service } = await buildTestingModule(QuerySqlGroupingService, {
+      providers: [QuerySqlFilteringService, QuerySqlSelectingService],
     }));
-    ({ instance: querySqlFilterService } = await buildTestingModule(
-      QuerySqlFilterService,
+    ({ instance: querySqlFilteringService } = await buildTestingModule(
+      QuerySqlFilteringService,
     ));
   });
 
@@ -327,7 +328,7 @@ describe(QuerySqlLevelService, () => {
     /** A level's rows. */
     async function level(
       map: QuerySqlMap,
-      query: Case[1] & Pick<Partial<QuerySqlLevelQuery>, "page">,
+      query: Case[1] & Pick<Partial<QuerySqlGroupingQuery>, "page">,
     ): Promise<Row[]> {
       const binder = new QuerySqlBinder();
       const { sort, sql } = await service.compileLevel(
@@ -370,8 +371,8 @@ describe(QuerySqlLevelService, () => {
           for (const { count, slug } of rows) {
             const binder = new QuerySqlBinder();
             const conditions = [
-              await querySqlFilterService.compileFilter(filter, map, binder),
-              await querySqlFilterService.compileHeading(
+              await querySqlFilteringService.compileFilter(filter, map, binder),
+              await querySqlFilteringService.compileHeading(
                 { field, value: slug ?? "" },
                 map,
                 binder,

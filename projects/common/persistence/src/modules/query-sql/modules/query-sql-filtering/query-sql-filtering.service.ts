@@ -8,7 +8,7 @@ import {
   QUERY_SQL_ORDERED_TYPES,
   QUERY_SQL_TEXT_TERMS,
   QUERY_SQL_VALUE_SCHEMAS,
-} from "./query-sql-filter.constants";
+} from "./query-sql-filtering.constants";
 
 import type { QuerySqlBinder } from "../../query-sql.entities";
 import type {
@@ -16,7 +16,7 @@ import type {
   QuerySqlHeading,
   QuerySqlMap,
   QuerySqlNode,
-  QuerySqlPageQuery,
+  QuerySqlPaginationQuery,
   QuerySqlStorage,
   QuerySqlType,
 } from "../../query-sql.types";
@@ -24,14 +24,14 @@ import type {
   ColumnStorage,
   ValuesContext,
   ValuesPart,
-} from "./query-sql-filter.types";
+} from "./query-sql-filtering.types";
 
 /**
  * Writes a filter tree as one condition that is true or false, never null, over
  * a project's attribute map.
  */
 @Injectable()
-export class QuerySqlFilterService {
+export class QuerySqlFilteringService {
   // 🏗 Dependency Injection
 
   constructor() {}
@@ -389,7 +389,7 @@ export class QuerySqlFilterService {
    * @throws RangeError as `compileFilter` does.
    */
   public async compileKeptCondition(
-    { filter, path = [] }: Pick<QuerySqlPageQuery, "filter" | "path">,
+    { filter, path = [] }: Pick<QuerySqlPaginationQuery, "filter" | "path">,
     map: QuerySqlMap,
     binder: QuerySqlBinder,
   ): Promise<string> {

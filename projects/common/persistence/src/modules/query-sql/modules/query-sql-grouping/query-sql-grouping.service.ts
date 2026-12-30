@@ -1,39 +1,42 @@
 import { Injectable } from "@nestjs/common";
 
 import { QUERY_SQL_OTHER } from "../../query-sql.constants";
-import { QuerySqlFilterService } from "../query-sql-filter/query-sql-filter.service";
+import { QuerySqlFilteringService } from "../query-sql-filtering/query-sql-filtering.service";
+import { QuerySqlSelectingService } from "../query-sql-selecting/query-sql-selecting.service";
 
 import {
   QUERY_SQL_GROUPED_ITEMS,
   QUERY_SQL_ITEM_COLUMN,
-} from "./query-sql-level.constants";
+} from "./query-sql-grouping.constants";
 
 import type { AnalyticalStatement } from "../../../postgresql/postgresql.types";
 import type { QuerySqlBinder } from "../../query-sql.entities";
 import type {
-  QuerySqlLevelQuery,
+  QuerySqlGroupingQuery,
   QuerySqlMap,
-  QuerySqlMeasure,
   QuerySqlStorage,
 } from "../../query-sql.types";
-import type { ValuesContext } from "../query-sql-filter/query-sql-filter.types";
+import type { ValuesContext } from "../query-sql-filtering/query-sql-filtering.types";
 import type {
+  GroupingContext,
   HeadedSql,
   HeadingContext,
   HeadingKey,
   HeadingSql,
-  LevelContext,
-} from "./query-sql-level.types";
+} from "./query-sql-grouping.types";
 
 /**
  * Writes a page of one grouping level's headings, with their counts and metrics,
  * over a project's attribute map.
  */
 @Injectable()
-export class QuerySqlLevelService {
+export class QuerySqlGroupingService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly querySqlFilterService: QuerySqlFilterService) {}
+  constructor(
+    private readonly querySqlFilteringService: QuerySqlFilteringService,
+    private readonly querySqlSelectingService: QuerySqlSelectingService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -41,31 +44,18 @@ export class QuerySqlLevelService {
 
   // 🔏 Private Methods
 
-  /** Each measure over `source`'s column of its name, as a double. */
-  private aggregated(
-    measures: readonly QuerySqlMeasure[],
-    source: string,
-  ): string[] {
-    return measures.map(
-      ({ aggregate, name }) =>
-        `${aggregate}(${source}"${name}")::double precision as "${name}"`,
-    );
-  }
-
   /**
    * The records kept, counted and measured per key. No row when none is kept, even
    * with nothing to group by.
    */
   private groupingSql(
     keys: ReadonlyMap<string, string>,
-    { binder, condition, map, measures }: LevelContext,
+    { binder, condition, map, measures }: GroupingContext,
   ): string {
     const selects = [
       ...[...keys].map(([term, key]) => `${term} as ${key}`),
       `count(*) as "count"`,
-      ...measures.map(
-        ({ aggregate, name, sql }) => `${aggregate}(${sql}) as "${name}"`,
-      ),
+      ...this.querySqlSelectingService.compileMeasures(measures),
     ];
     const positions = [...keys].map((_entry, index) => String(index + 1));
     const groupBy = keys.size === 0 ? "" : ` group by ${positions.join(", ")}`;
@@ -74,7 +64,7 @@ export class QuerySqlLevelService {
   }
 
   /** The level's headings, by how its attribute is stored. */
-  private headedSql(field: string, context: LevelContext): HeadedSql {
+  private headedSql(field: string, context: GroupingContext): HeadedSql {
     const { binder, map } = context;
     const storage = map.read(field);
     if (storage?.kind === "flags" || storage?.kind === "link") {
@@ -87,7 +77,7 @@ export class QuerySqlLevelService {
   /** Records grouped by their key once, few groups. */
   private keyedHeaded(
     { collation, key, slug: slugOf }: HeadingKey,
-    context: LevelContext,
+    context: GroupingContext,
   ): HeadedSql {
     const slug = `coalesce(${slugOf(`g."key"`)}, '${QUERY_SQL_OTHER}')`;
     const columns = [
@@ -169,22 +159,6 @@ export class QuerySqlLevelService {
     return rows;
   }
 
-  /** The metrics' measures, each once by name. */
-  private measuresOf(
-    metrics: QuerySqlLevelQuery["metrics"] = [],
-  ): QuerySqlMeasure[] {
-    const named = new Map<string, QuerySqlMeasure>();
-    for (const measure of metrics.flatMap((metric) => metric.measures)) {
-      const first = named.get(measure.name) ?? measure;
-      if (first.aggregate !== measure.aggregate || first.sql !== measure.sql) {
-        throw new Error(`Two measures are named ${measure.name}.`);
-      }
-      named.set(measure.name, measure);
-    }
-
-    return [...named.values()];
-  }
-
   /** A double's key as its slug: DuckDB writes a whole one as `2.0`, not `2`. */
   private numberKey(key: string): string {
     return String.raw`regexp_replace(${key}::text, '\.0$', '')`;
@@ -193,13 +167,10 @@ export class QuerySqlLevelService {
   /** The statement: metrics over the headings, ordered and paged. */
   private pagedLevel(
     { clauses, items }: HeadedSql,
-    { metrics = [], order, page }: QuerySqlLevelQuery,
+    { metrics, order, page }: QuerySqlGroupingQuery,
     binder: QuerySqlBinder,
   ): AnalyticalStatement {
-    const formulas = new Map(metrics.map(({ slug, sql }) => [slug, sql]));
-    const measured = [...formulas].map(
-      ([slug, sql]) => `(${sql})::double precision as "${slug}"`,
-    );
+    const formulas = this.querySqlSelectingService.compileMetrics(metrics);
     const source = formulas.size === 0 ? `"headed"` : `"metrics"`;
     // `other` has no rank, so it comes last under every order.
     const terms = [`"rank" is null`, `"rank"`];
@@ -212,7 +183,7 @@ export class QuerySqlLevelService {
       ...(formulas.size === 0
         ? []
         : [
-            `"metrics" as (select "slug", "rank", "count", ${measured.join(", ")} from "headed")`,
+            `"metrics" as (select "slug", "rank", "count", ${[...formulas.values()].join(", ")} from "headed")`,
           ]),
       `"pagination" as (select * from ${source} order by ${terms.join(", ")} limit ${binder.bind(page.limit, "bigint")} offset ${binder.bind(page.offset, "bigint")})`,
     ];
@@ -254,7 +225,7 @@ left join "pagination" as p on true`,
    */
   private valuesHeaded(
     storage: ValuesContext["storage"],
-    context: LevelContext,
+    context: GroupingContext,
   ): HeadedSql {
     const { binder, measures } = context;
     const listed = [...storage.values, QUERY_SQL_OTHER];
@@ -272,7 +243,7 @@ left join "pagination" as p on true`,
     for (const [index, slug] of listed.entries()) {
       const bound = binder.bind(slug, "text");
       ranked.push(this.rankedRow(bound, slug, index));
-      const held = this.querySqlFilterService.compileValueHeading(slug, {
+      const held = this.querySqlFilteringService.compileValueHeading(slug, {
         binder,
         storage,
       });
@@ -284,7 +255,7 @@ left join "pagination" as p on true`,
       `h."slug"`,
       `h."rank"`,
       `sum(g."count")::integer as "count"`,
-      ...this.aggregated(measures, "g."),
+      ...this.querySqlSelectingService.compileMeasureTotals(measures, "g"),
     ];
 
     return {
@@ -345,11 +316,11 @@ left join "pagination" as p on true`,
    * @throws RangeError for a bad field, value or heading.
    */
   public async compileLevel(
-    query: QuerySqlLevelQuery,
+    query: QuerySqlGroupingQuery,
     map: QuerySqlMap,
     binder: QuerySqlBinder,
   ): Promise<AnalyticalStatement> {
-    const condition = await this.querySqlFilterService.compileKeptCondition(
+    const condition = await this.querySqlFilteringService.compileKeptCondition(
       query,
       map,
       binder,
@@ -358,7 +329,7 @@ left join "pagination" as p on true`,
       binder,
       condition,
       map,
-      measures: this.measuresOf(query.metrics),
+      measures: this.querySqlSelectingService.collectMeasures(query.metrics),
     });
 
     return this.pagedLevel(headed, query, binder);

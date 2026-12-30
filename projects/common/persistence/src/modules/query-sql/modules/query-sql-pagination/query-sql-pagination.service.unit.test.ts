@@ -4,13 +4,19 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { querySqlFixtureMap } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
 import { QuerySqlBinder } from "../../query-sql.entities";
-import { QuerySqlFilterService } from "../query-sql-filter/query-sql-filter.service";
+import { QuerySqlFilteringService } from "../query-sql-filtering/query-sql-filtering.service";
+import { QuerySqlSelectingService } from "../query-sql-selecting/query-sql-selecting.service";
+import { QuerySqlSortingService } from "../query-sql-sorting/query-sql-sorting.service";
 
-import { QuerySqlPageService } from "./query-sql-page.service";
+import { QuerySqlPaginationService } from "./query-sql-pagination.service";
 
 import type { QuerySqlMap, QuerySqlStorage } from "../../query-sql.types";
 
-const PROVIDERS = [QuerySqlFilterService];
+const PROVIDERS = [
+  QuerySqlFilteringService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
+];
 
 // 🧩 Helpers
 
@@ -37,21 +43,24 @@ function pageMap(): QuerySqlMap {
   };
 }
 
-describe(QuerySqlPageService, () => {
-  let service: QuerySqlPageService;
+describe(QuerySqlPaginationService, () => {
+  let service: QuerySqlPaginationService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(QuerySqlPageService, {
-      providers: PROVIDERS,
-    }));
+    ({ instance: service } = await buildTestingModule(
+      QuerySqlPaginationService,
+      {
+        providers: PROVIDERS,
+      },
+    ));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(QuerySqlPageService, {
+    const { instance } = await buildTestingModule(QuerySqlPaginationService, {
       providers: PROVIDERS,
     });
 
-    expect(instance).toBeInstanceOf(QuerySqlPageService);
+    expect(instance).toBeInstanceOf(QuerySqlPaginationService);
   });
 
   // 🧪 Tests

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { QuerySqlLevelService } from "@codebase/persistence";
+import { QuerySqlGroupingService } from "@codebase/persistence";
 
 import {
   EVENT_COLUMNS_SQL,
@@ -51,7 +51,7 @@ export class EventsQueryService {
     private readonly groupOrderService: GroupOrderService,
     private readonly measuresService: MeasuresService,
     private readonly measureSqlService: MeasureSqlService,
-    private readonly querySqlLevelService: QuerySqlLevelService,
+    private readonly querySqlGroupingService: QuerySqlGroupingService,
     private readonly sortingService: SortingService,
   ) {}
 
@@ -88,7 +88,7 @@ export class EventsQueryService {
     const spanned = this.compileSpanned(query, context);
     const map = this.groupingMapService.mapOf(grouping, index, context.binder);
     const headings = grouping.map(({ field }, at) =>
-      this.querySqlLevelService.compileHeadingJoin(field, {
+      this.querySqlGroupingService.compileHeadingJoin(field, {
         alias: `g${String(at)}`,
         binder: context.binder,
         map,

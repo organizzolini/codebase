@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
 
 import {
-  QuerySqlFilterModule,
-  QuerySqlLevelModule,
-  QuerySqlPageModule,
+  QuerySqlFilteringModule,
+  QuerySqlGroupingModule,
+  QuerySqlPaginationModule,
 } from "@codebase/persistence";
 
 import { RequestsModule } from "../requests/requests.module";
@@ -22,9 +22,9 @@ import { NumbersQueryService } from "./numbers-query.service";
     NumbersCheckModule,
     NumbersMapModule,
     RequestsModule,
-    QuerySqlFilterModule,
-    QuerySqlLevelModule,
-    QuerySqlPageModule,
+    QuerySqlFilteringModule,
+    QuerySqlGroupingModule,
+    QuerySqlPaginationModule,
   ],
   providers: [NumbersQueryService],
 })

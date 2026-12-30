@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import { QuerySqlFilterService } from "@codebase/persistence";
+import { QuerySqlFilteringService } from "@codebase/persistence";
 
 import { CALENDAR_FIELDS, OPEN_DAYS } from "./filtering.constants";
 import { EventFilterMapService } from "./modules/event-filter-map/event-filter-map.service";
@@ -28,7 +28,7 @@ export class FilteringService {
     private readonly eventFilterMapService: EventFilterMapService,
     private readonly eventFilterTimeKeysService: EventFilterTimeKeysService,
     private readonly eventFilterValuesService: EventFilterValuesService,
-    private readonly querySqlFilterService: QuerySqlFilterService,
+    private readonly querySqlFilteringService: QuerySqlFilteringService,
   ) {}
 
   // 🔐 Private Fields
@@ -93,7 +93,7 @@ export class FilteringService {
     binder: EventsBinder,
   ): Promise<string> {
     return this.build(index, binder, async (map) =>
-      this.querySqlFilterService.compileFilter(root, map, binder),
+      this.querySqlFilteringService.compileFilter(root, map, binder),
     );
   }
 

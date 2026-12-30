@@ -11,7 +11,7 @@ import {
 import { QUERY_SQL_OTHER } from "../../query-sql.constants";
 import { QuerySqlBinder } from "../../query-sql.entities";
 
-import { QuerySqlFilterService } from "./query-sql-filter.service";
+import { QuerySqlFilteringService } from "./query-sql-filtering.service";
 
 import type { QuerySqlFixture } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
 import type {
@@ -186,11 +186,13 @@ const CASES: readonly [string, QuerySqlNode, readonly number[]][] = [
   ],
 ];
 
-describe(QuerySqlFilterService, () => {
-  let service: QuerySqlFilterService;
+describe(QuerySqlFilteringService, () => {
+  let service: QuerySqlFilteringService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(QuerySqlFilterService));
+    ({ instance: service } = await buildTestingModule(
+      QuerySqlFilteringService,
+    ));
   });
 
   // 🧪 Tests
