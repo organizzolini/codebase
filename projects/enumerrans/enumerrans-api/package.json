@@ -15,7 +15,6 @@
     "@nestjs/platform-express": "catalog:",
     "@nestjs/typeorm": "catalog:",
     "graphql": "catalog:",
-    "lightship": "catalog:",
     "reflect-metadata": "catalog:",
     "typeorm": "catalog:",
     "zod": "catalog:"
@@ -40,8 +39,7 @@
     "atLeast": 100,
     "ignoreCatch": true,
     "ignoreFiles": [
-      "**/*.test.ts",
-      "src/enumerrans-api.ts"
+      "**/*.test.ts"
     ],
     "strict": true
   },
