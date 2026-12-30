@@ -86,11 +86,8 @@ describe(QuerySqlLevelService, () => {
     const headLink = (ids: readonly string[]): HeadingSql => {
       const storage: QuerySqlStorage = {
         idsOf: () => ids,
-        item: "item",
         kind: "link",
-        table: "links",
-        type: "uuid",
-        value: "value",
+        table: { item: "item", table: "links", type: "uuid", value: "value" },
         values: ["oak"],
       };
 
@@ -102,8 +99,8 @@ describe(QuerySqlLevelService, () => {
     };
 
     it("drops a record's repeats only where a heading has several ids", () => {
-      expect(headLink(["one", "two"]).join).toContain("(select distinct n.");
-      expect(headLink(["one"]).join).toContain("(select n.");
+      expect(headLink(["one", "two"]).join).toContain("(select distinct ");
+      expect(headLink(["one"]).join).not.toContain("distinct");
     });
 
     it("joins nothing for a link whose values have no ids", () => {

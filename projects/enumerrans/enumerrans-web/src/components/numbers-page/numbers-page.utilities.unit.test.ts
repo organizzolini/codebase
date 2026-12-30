@@ -51,7 +51,7 @@ describe("numbers-page utilities", () => {
       answerWith({ data: null });
 
       await expect(queryApi(AttributesDocument, {})).rejects.toThrow(
-        "The API answered without data.",
+        "The API did not answer as expected (200).",
       );
     });
 

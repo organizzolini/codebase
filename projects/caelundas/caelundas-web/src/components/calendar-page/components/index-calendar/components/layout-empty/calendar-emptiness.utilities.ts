@@ -1,4 +1,8 @@
-import { readCalendarEvents } from "../../../../../calendar-frame/events-api.utilities";
+import {
+  calendarEventsOptions,
+  readCalendarEvents,
+  readShared,
+} from "../../../../../calendar-frame/events-api.utilities";
 import {
   isEdgesLayout,
   isMetricLayout,
@@ -17,6 +21,7 @@ import type {
   CalendarEventRecord,
   CalendarEventsRead,
   DateSpan,
+  EventsDataset,
 } from "../../../../../calendar-frame/events-api.types";
 import type { CalendarSearch } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type {
@@ -84,9 +89,41 @@ export async function describeLoad(
 
 // 🔏 Private Functions
 
+/** Reads the span and zone of the whole dataset through `calendarEvents`, or nothing when empty. */
+async function describeDataset(
+  client: QueryClient,
+  signal?: AbortSignal,
+): Promise<EventsDataset | null> {
+  const answer = await readShared(
+    client,
+    calendarEventsOptions({
+      metrics: ["events", "first-start", "last-start"],
+      query: { pagination: { page: 1, size: 1 } },
+    }),
+    signal,
+  );
+  const values = new Map(
+    answer.values.map((item) => [item.metric, item.value]),
+  );
+  const count = values.get("events");
+  const firstStart = values.get("first-start");
+  const lastStart = values.get("last-start");
+
+  return typeof count === "number" &&
+    count > 0 &&
+    typeof firstStart === "number" &&
+    typeof lastStart === "number"
+    ? {
+        count,
+        end: new Date(lastStart),
+        start: new Date(firstStart),
+        timezone: answer.timezone,
+      }
+    : null;
+}
+
 /**
- * Explains why the view's days hold no events. A one-row probe runs only when
- * a filter emptied them.
+ * Explains why the view's days hold no events, from the span of all the data, and a one-row probe when filtered.
  */
 async function describeEmptiness(
   client: QueryClient,
@@ -94,12 +131,14 @@ async function describeEmptiness(
     eventDays: readonly (readonly [string, string])[];
   },
 ): Promise<CalendarEmptiness | null> {
-  const { dataset, eventDays, filtered, signal, visible } = data;
+  const { eventDays, filtered, signal, visible } = data;
   const days = toDays(visible);
 
   if (hasShown(eventDays, days)) {
     return null;
   }
+
+  const dataset = await describeDataset(client, signal);
 
   if (dataset === null) {
     return { kind: "database" };

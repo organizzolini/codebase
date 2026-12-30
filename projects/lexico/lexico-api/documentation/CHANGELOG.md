@@ -1,3 +1,14 @@
+## 0.0.17 (2026-12-30)
+
+### 🚀 Features
+
+- **interface:** ✨ take several queries in one request on every API ([#4330](https://github.com/organizzolini/codebase/pull/4330), [#4326](https://github.com/organizzolini/codebase/issues/4326))
+- **persistence,caelundas,meanderaw:** ✨ answer up to 256 filter rules in one read ([#4325](https://github.com/organizzolini/codebase/pull/4325), [#4315](https://github.com/organizzolini/codebase/issues/4315))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.38
+
 ## 0.0.16 (2026-12-30)
 
 ### 💅 Refactors

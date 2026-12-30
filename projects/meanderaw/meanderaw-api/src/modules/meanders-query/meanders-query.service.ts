@@ -246,23 +246,7 @@ export class MeandersQueryService {
   ): Promise<SqlStatement> {
     const root = filtering?.root;
     const binder = new QuerySqlBinder();
-    // Only what this statement reads is in the map's passes.
-    const map = await this.meandersMapService.mapOf(
-      {
-        conditions: [
-          ...(root ? this.meandersCheckService.conditionsOf(root) : []),
-          // What opening each heading compares.
-          ...opened.map(({ field, value }) => ({
-            field,
-            operator: "is" as const,
-            values: [value],
-          })),
-        ],
-        read: level ? [level.slug] : sorting.map(({ field }) => field),
-      },
-      catalog,
-      binder,
-    );
+    const map = this.meandersMapService.mapOf(catalog);
     const kept = {
       filter: root,
       page: {

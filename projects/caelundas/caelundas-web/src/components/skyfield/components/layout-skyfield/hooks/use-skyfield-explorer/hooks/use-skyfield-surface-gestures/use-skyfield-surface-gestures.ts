@@ -90,6 +90,16 @@ export function useSkyfieldSurfaceGestures(
     };
   }, [stateReference]);
 
+  // The gesture outlives the sky, so nothing of it may reach the next one.
+  useEffect(
+    () => () => {
+      cancelPendingWrite(stateReference.current);
+      stateReference.current.dismissing = false;
+      stateReference.current.dragOrigin = null;
+    },
+    [cancelPendingWrite, stateReference],
+  );
+
   useEffect(() => {
     if (
       stateReference.current.dragOrigin === null &&

@@ -2,7 +2,7 @@
 
 // 🔑 Public Constants
 
-/** An item's column as flag terms write it, `n."prime"`. */
+/** An item's column as flag and link terms write it, `n."prime"`. */
 export const QUERY_SQL_ITEM_COLUMN = /\b[a-z_]\w*\."\w+"/gi;
 
 /** The records kept, over `"grouping"`'s counts. */

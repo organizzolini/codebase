@@ -2,17 +2,20 @@ import { Injectable } from "@nestjs/common";
 
 import { QuerySqlPageService } from "@codebase/persistence";
 
-import { DURATION_SQL } from "../../../../../filtering/filtering.constants";
 import { FilteringService } from "../../../../../filtering/filtering.service";
 import { EventsBinder } from "../../../../../filtering/modules/events-binder/events-binder.entities";
 import { NO_PLACE } from "../../../sorting/sorting.constants";
 import { SortingService } from "../../../sorting/sorting.service";
 
-import { EVENT_TIES, toEventPaging } from "./event-page.constants";
+import {
+  EVENT_TIES,
+  SORTED_COLUMNS,
+  SORTED_PREFIX,
+  toEventPaging,
+} from "./event-page.constants";
 
 import type { EventsQuery, EventsStatement } from "../../events-query.types";
-import type { EventPageSource } from "./event-page.types";
-import type { QuerySqlMap, QuerySqlSorting } from "@codebase/persistence";
+import type { QuerySqlSorting, QuerySqlStorage } from "@codebase/persistence";
 
 /**
  * Compiles a page of events through the shared `QuerySqlPageService`, over
@@ -34,51 +37,28 @@ export class EventPageService {
 
   // 🔏 Private Methods
 
-  /** The filter's map, over the source and sorting by its terms. */
-  private toMap(
-    map: QuerySqlMap,
-    { from, terms }: EventPageSource,
-  ): QuerySqlMap {
-    return {
-      items: { from, id: "e.id" },
-      paging: toEventPaging,
-      read: (slug) => {
-        const storage = map.read(slug);
-        const term = terms.get(slug);
-
-        return storage?.kind === "custom" && term !== undefined
-          ? { ...storage, sortKey: () => term }
-          : storage;
-      },
-      ties: EVENT_TIES,
-    };
-  }
-
   /**
-   * The events beside each sort attribute's place, and the term each sort field
-   * orders by. A field with no term orders nothing.
+   * What each sort field orders by, under a name no filter reads. A field that
+   * is not here orders nothing.
    */
-  private toSource(
+  private sortedBy(
     { index, sort }: EventsQuery,
     binder: EventsBinder,
-  ): EventPageSource {
-    const { joined, places } = this.sortingService.compilePlaces(
-      sort,
-      index,
-      binder,
-    );
-    const terms = new Map([
-      ["duration", DURATION_SQL],
-      ["end", `e."end"`],
-      ["name", `e.name collate "C"`],
-      ["start", "e.start"],
-      ...[...places].map(
-        ([attribute, column]) =>
-          [attribute, `coalesce(${column}, ${String(NO_PLACE)})`] as const,
-      ),
-    ]);
+  ): ReadonlyMap<string, QuerySqlStorage> {
+    const places = this.sortingService.placesOf(sort, index);
 
-    return { from: `events e${joined}`, terms };
+    return new Map<string, QuerySqlStorage>([
+      ...SORTED_COLUMNS,
+      ...[...places].map(([attribute, numbers]): [string, QuerySqlStorage] => [
+        `${SORTED_PREFIX}${attribute}`,
+        {
+          absent: NO_PLACE,
+          kind: "number",
+          numbers,
+          table: binder.links,
+        },
+      ]),
+    ]);
   }
 
   // 🌎 Public Methods
@@ -87,11 +67,11 @@ export class EventPageService {
   public async compile(query: EventsQuery): Promise<EventsStatement> {
     const { dates, filter, index, page, sort } = query;
     const binder = new EventsBinder(dates);
-    const source = this.toSource(query, binder);
+    const sorted = this.sortedBy(query, binder);
     const sorting = sort.flatMap((level): QuerySqlSorting[] => {
-      const field = level.kind === "attribute" ? level.attribute : level.kind;
+      const field = `${SORTED_PREFIX}${level.kind === "attribute" ? level.attribute : level.kind}`;
 
-      return source.terms.has(field)
+      return sorted.has(field)
         ? [
             {
               field,
@@ -110,7 +90,12 @@ export class EventPageService {
       async (map) =>
         this.querySqlPageService.compilePage(
           { filter, page: { limit: page.size, offset }, sorting },
-          this.toMap(map, source),
+          {
+            ...map,
+            paging: toEventPaging,
+            read: (slug) => sorted.get(slug) ?? map.read(slug),
+            ties: EVENT_TIES,
+          },
           binder,
         ),
     );

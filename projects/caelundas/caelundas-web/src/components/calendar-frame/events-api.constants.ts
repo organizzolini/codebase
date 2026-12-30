@@ -1,8 +1,12 @@
 import { z } from "zod";
 
+import { createApiReader } from "@codebase/presentation";
+
 import type { CalendarEventsResultFieldsFragment } from "../../graphql/generated/operations";
 
 // 🔐 Private Constants
+
+const environment: Record<string, unknown> = import.meta.env;
 
 // 🔑 Public Constants
 
@@ -32,39 +36,15 @@ export const OPEN_EDGE_TIMES: ReadonlySet<number> = new Set([
  */
 export const DEFAULT_CAELUNDAS_API_URL = "http://localhost:6173/graphql";
 
-/** How long the query client keeps a read nothing uses. */
-export const KEPT_READ_MILLISECONDS = 30 * 60_000;
-
-/** How often a read that may pass is sent again. */
-export const MAXIMUM_RETRIES = 2;
-
-/** The statuses a gateway answers while the API is down or restarting. */
-export const UNAVAILABLE_STATUSES: ReadonlySet<number> = new Set([
-  502, 503, 504,
-]);
-
-/**
- * Reads a response's data and first error, neither when not GraphQL.
- */
-export const responseSchema = z
-  .string()
-  .transform((text, context): unknown => {
-    try {
-      return JSON.parse(text);
-    } catch {
-      context.addIssue("Not JSON");
-
-      return z.NEVER;
-    }
-  })
-  .pipe(
-    z.object({
-      data: z.unknown().optional(),
-      errors: z.array(z.object({ message: z.string() })).optional(),
-    }),
-  )
-  .transform(({ data, errors }) => ({ data, message: errors?.[0]?.message }))
-  .catch({ data: undefined, message: undefined });
+/** Posts a typed document to the Caelundas API. */
+export const queryApi = createApiReader({
+  name: "The calendar service",
+  url: z
+    .string()
+    .min(1)
+    .catch(DEFAULT_CAELUNDAS_API_URL)
+    .parse(environment["VITE_CAELUNDAS_API_URL"]),
+});
 
 /**
  * Validates a `calendarEvents` response's data.
@@ -98,7 +78,7 @@ export const CALENDAR_NON_ATTRIBUTE_COLUMNS = new Set([
 /** Milliseconds in one UTC calendar day. */
 export const DAY_MILLISECONDS = 86_400_000;
 
-/** The levels counting days or months: by start, then by end. */
+/** The levels counting days or months, by start and by end. */
 export const PERIOD_READ_LEVELS = {
   day: ["day", "end-day"],
   month: ["month", "end-month"],
@@ -110,8 +90,8 @@ export const PERIOD_KEY_PREFIX = /^(?:end-)?(?:day|month)-/u;
 /** The API's name for the `duration` metric, as `duration` selects the column. */
 export const TOTAL_DURATION_NAME = "total-duration";
 
-/** The most groups one day or span count read asks for. */
-export const COUNT_PAGE_SIZE = 1000;
+/** The most groups one count read asks for: the API's most. */
+export const COUNT_PAGE_SIZE = 25_000;
 
 /** The path key of a level's Other group. */
 export const OTHER_PATH_KEY = "other";

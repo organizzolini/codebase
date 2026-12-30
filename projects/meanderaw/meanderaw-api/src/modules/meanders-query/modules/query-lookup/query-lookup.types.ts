@@ -8,6 +8,8 @@ import type { AnalyticalStatement } from "@codebase/persistence";
 /** The attributes a query names, those that exist, and every required one. */
 export interface AttributeCatalog {
   readonly bySlug: ReadonlyMap<string, NamedAttribute>;
+  /** Each number attribute's values by id, by the attribute's id. */
+  readonly numbers: ReadonlyMap<string, ReadonlyMap<string, number>>;
   readonly required: readonly NamedAttribute[];
 }
 
@@ -57,6 +59,7 @@ export interface NamedAttributeRow {
   readonly note: null | string;
   readonly parent_id: null | string;
   readonly slug: string;
+  readonly value: null | number;
   readonly value_type: AttributeValueType | null;
 }
 
