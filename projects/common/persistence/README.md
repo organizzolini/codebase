@@ -712,9 +712,9 @@ does not take, or a value not of its type throws a `RangeError`.
 `binder` binds every value, so none reaches the SQL text. Pass its
 `parameters` to `AnalyticalIngestService.query` with the statement. `compileHeading` gives the
 condition of one opened heading, and `compileKept` the records a `filter` keeps under
-each of the opened `paths`, which the level and page statements both read.
+each of the opened `paths`, which the facet and page statements both read.
 
-**One statement reads every opened path.** `compileLevel` and `compilePage` take
+**One statement reads every opened path.** `compileFacet` and `compilePage` take
 `paths`, a list of the headings opened on the way to each page, and read the
 records once for all of them. Each row says which path it answers by `path`, its
 place in the list. A record under several paths is on each one's page, and every
@@ -726,7 +726,7 @@ is whether a record holds any of the ids, a bit of one `bit_or`, and
 `binder.least(table, numbers)` the least number of those it holds. Both are null
 for a record holding nothing asked for. `binder.joins(id)` is the pass that
 answers them all, joined to each record's `id`: write it after every condition
-and term, and after the records' `from`. `compileLevel` and `compilePage` do so.
+and term, and after the records' `from`. `compileFacet` and `compilePage` do so.
 
 ```ts
 const binder = new QuerySqlBinder();
@@ -743,7 +743,7 @@ A column per rule, or a subquery per rule, runs DuckDB out of memory near 64
 rules over 20 million links; the bits answer 1,000 in under a second. The pass
 names its ids twice, joined and in a `where`, as the join alone reads every file.
 
-`QuerySqlGroupingService.compileLevel(query, map, binder)` is a page of the
+`QuerySqlGroupingService.compileFacet(query, map, binder)` is a page of the
 headings of `query.field` among the records `filter` and `paths` keep. Its
 statement's rows hold `total` (headings with records), `items` (records kept),
 `slug`, `count` and one column per metric; a page with no heading keeps one row,
@@ -755,7 +755,7 @@ its `slug` and `count` null.
   term, its `slug` writing a key otherwise; a text key collates itself `"C"`.
 - A `number` lists its numbers, `absent` among them, so it has no `other`. Its
   `slug` writes a key otherwise.
-- A `flags` or `link` level groups the records by the columns its terms read, so
+- A `flags` or `link` facet groups the records by the columns its terms read, so
   write each `flags` term as `alias."column"`, without subqueries or string literals of that shape.
 - `headings` lists only those, in the order given. `order` sorts by count first.
   `other`, holding no value, comes last.
@@ -767,7 +767,7 @@ its `slug` and `count` null.
 
 ```ts
 const binder = new QuerySqlBinder();
-const statement = await querySqlGroupingService.compileLevel(
+const statement = await querySqlGroupingService.compileFacet(
   { field: "color", page: { limit: 50, offset: 0 } },
   map,
   binder,
@@ -781,13 +781,13 @@ const rows = await analyticalIngestService.query(
 
 `QuerySqlGroupingService.compileHeadingJoin(field, { alias, binder, map })` is
 the headings of `field` beside each of the map's `items`, for a statement that
-groups by several levels or its own measures: `join` follows the records'
+groups by several facets or its own measures: `join` follows the records'
 `from`, and `slug` and `rank` are the terms to group and order by. Those of a
 `number` read `binder.joins`. A record has a row for each heading, or one of
-nulls. A `flags` attribute is refused, as it is grouped by `compileLevel` alone.
+nulls. A `flags` attribute is refused, as it is grouped by `compileFacet` alone.
 
 `QuerySqlPaginationService.compilePage(query, map, binder)` is a page of the
-records `filter` and `paths` keep, ordered by each level of `sorting`, then by
+records `filter` and `paths` keep, ordered by each facet of `sorting`, then by
 `ties`. Its rows hold `total`, `id` and one column per entry of `columns`; a
 page with no record keeps one row, its `id` and `columns` null.
 

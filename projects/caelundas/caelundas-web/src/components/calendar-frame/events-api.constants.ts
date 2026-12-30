@@ -80,13 +80,13 @@ export const CALENDAR_NON_ATTRIBUTE_COLUMNS = new Set([
 /** Milliseconds in one UTC calendar day. */
 export const DAY_MILLISECONDS = 86_400_000;
 
-/** The levels counting days or months, by start and by end. */
-export const PERIOD_READ_LEVELS = {
+/** The facets counting days or months, by start and by end. */
+export const PERIOD_READ_FACETS = {
   day: ["day", "end-day"],
   month: ["month", "end-month"],
 } as const;
 
-/** What precedes the date in the key of any of those levels. */
+/** What precedes the date in the key of any of those facets. */
 export const PERIOD_KEY_PREFIX = /^(?:end-)?(?:day|month)-/u;
 
 /** The API's name for the `duration` metric, as `duration` selects the column. */
@@ -95,5 +95,5 @@ export const TOTAL_DURATION_NAME = "total-duration";
 /** The most groups one count read asks for: the API's most. */
 export const COUNT_PAGE_SIZE = 25_000;
 
-/** The path key of a level's Other group. */
+/** The path key of a facet's Other group. */
 export const OTHER_PATH_KEY = "other";

@@ -1,11 +1,11 @@
 import { HttpResponse } from "msw";
 
 import { serveGraphqlApi } from "@codebase/interface/testing";
-import { expandLevels } from "@codebase/presentation";
+import { expandFacets } from "@codebase/presentation";
 
 import {
   AttributesDocument,
-  LevelDocument,
+  FacetDocument,
   NumberAttributesDocument,
   NumberDocument,
   NumbersDocument,
@@ -16,7 +16,7 @@ import { TAG_ATTRIBUTES, toRow } from "./tag-graph";
 
 import type {
   AttributesQuery,
-  LevelQueryVariables,
+  FacetQueryVariables,
   NumberQuery,
   NumberQueryVariables,
 } from "../../src/graphql/generated/operations";
@@ -26,7 +26,8 @@ import type { FixtureAttribute } from "./tag-graph";
 export interface NumbersApi {
   /** How many times the attributes were read. */
   attributeRequests: number;
-  /** Answers the reads of levels and numbers with the error, not the attributes'. */
+  facetRequests: PathRead[];
+  /** Answers the reads of facets and numbers with the error, not the attributes'. */
   fail: (message: string, code: string) => void;
   /** Answers the attributes' read with the error. */
   failAttributes: (message: string, code: string) => void;
@@ -34,21 +35,20 @@ export interface NumbersApi {
   failNumber: (message: string, code: string) => void;
   /** How many headings a group holds, paged as asked, over its usual two. */
   headingCounts: Partial<Record<string, number>>;
-  /** Holds the reads of levels and numbers until released. */
+  /** Holds the reads of facets and numbers until released. */
   hold: () => () => void;
-  levelRequests: PathRead[];
   /** The API's limits. */
   limits: AttributesQuery["attributes"]["limits"];
   numberRequests: NumberQueryVariables[];
   numbersRequests: PathRead[];
-  /** Answers the reads of levels and numbers again. */
+  /** Answers the reads of facets and numbers again. */
   recover: () => void;
-  /** The totals the levels' and the numbers' page infos report; change them to page. */
-  totals: { level: number; numbers: number };
+  /** The totals the facets' and the numbers' page infos report; change them to page. */
+  totals: { facet: number; numbers: number };
 }
 
-/** One path's read of a level or of numbers. */
-type PathRead = Omit<LevelQueryVariables, "paths">;
+/** One path's read of a facet or of numbers. */
+type PathRead = Omit<FacetQueryVariables, "paths">;
 
 /** A number attribute, citing the sequences named. */
 function field(
@@ -121,9 +121,9 @@ export const FIXTURE_ATTRIBUTES: Omit<
   ],
   limits: {
     filterNodes: 256,
-    groupingLevels: 8,
+    groupingFacets: 8,
     selectingAttributes: 128,
-    sortingLevels: 8,
+    sortingFacets: 8,
   },
   metrics: [{ name: "Mean digit sum", note: "", slug: "mean-digit-sum" }],
 };
@@ -208,7 +208,7 @@ export const FIXTURE_NUMBERS: Readonly<Record<number, NumberQuery["number"]>> =
     },
   };
 
-/** The headings each group's level holds, as `group/filter`. */
+/** The headings each group's facet holds, as `group/filter`. */
 const HEADINGS: Readonly<Record<string, readonly string[]>> = {
   "aliquot-fate": ["terminates", "in-a-loop"],
   "aliquot-length-by-10": ["0"],
@@ -217,7 +217,7 @@ const HEADINGS: Readonly<Record<string, readonly string[]>> = {
   size: ["large", "small"],
 };
 
-/** Serves the fixture attributes, levels, numbers and number pages, and returns a handle to watch the reads. */
+/** Serves the fixture attributes, facets, numbers and number pages, and returns a handle to watch the reads. */
 export function serveNumbersApi(): NumbersApi {
   let failure: undefined | { code: string; message: string };
   let attributesFailure: undefined | { code: string; message: string };
@@ -225,6 +225,7 @@ export function serveNumbersApi(): NumbersApi {
   let gate = Promise.resolve();
   const api: NumbersApi = {
     attributeRequests: 0,
+    facetRequests: [],
     fail: (message, code) => {
       failure = { code, message };
     },
@@ -246,14 +247,13 @@ export function serveNumbersApi(): NumbersApi {
 
       return release;
     },
-    levelRequests: [],
     limits: FIXTURE_ATTRIBUTES.limits,
     numberRequests: [],
     numbersRequests: [],
     recover: () => {
       failure = undefined;
     },
-    totals: { level: 2, numbers: 3 },
+    totals: { facet: 2, numbers: 3 },
   };
 
   /** The error response a failing API answers with. */
@@ -295,21 +295,21 @@ export function serveNumbersApi(): NumbersApi {
         },
       }),
     ),
-    enumerransApi.query(LevelDocument, async ({ variables }) => {
+    enumerransApi.query(FacetDocument, async ({ variables }) => {
       const reads = toReads(variables);
-      api.levelRequests.push(...reads);
+      api.facetRequests.push(...reads);
       await gate;
 
       return failure === undefined
         ? HttpResponse.json({
             data: {
               numbersByPath: reads.map(({ query }) => {
-                // Like the API, a root is the levels of its groupable attributes.
-                const levels = expandLevels(
+                // Like the API, a root is the facets of its groupable attributes.
+                const facets = expandFacets(
                   FIXTURE_ATTRIBUTES.attributes,
-                  query.grouping?.levels ?? [],
+                  query.grouping?.facets ?? [],
                 );
-                const group = levels[query.path?.length ?? 0] ?? "";
+                const group = facets[query.path?.length ?? 0] ?? "";
                 const count = api.headingCounts[group];
                 const { page, size } = query.pagination;
                 const filters =
@@ -332,7 +332,7 @@ export function serveNumbersApi(): NumbersApi {
                     pageInfo: {
                       page: query.pagination.page,
                       size: query.pagination.size,
-                      total: count ?? api.totals.level,
+                      total: count ?? api.totals.facet,
                     },
                   },
                 };
@@ -407,7 +407,7 @@ function selected({ query }: PathRead, kind: "fields" | "tags"): string[] {
 }
 
 /** The read of each path, as the API splits them; the top's names no path. */
-function toReads({ paths, query, ...asked }: LevelQueryVariables): PathRead[] {
+function toReads({ paths, query, ...asked }: FacetQueryVariables): PathRead[] {
   return [paths].flat().map((path) => ({
     ...asked,
     query: path.length === 0 ? query : { ...query, path: [path].flat() },

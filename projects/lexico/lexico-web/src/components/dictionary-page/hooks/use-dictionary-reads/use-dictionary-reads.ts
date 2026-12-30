@@ -4,8 +4,8 @@ import * as z from "zod/mini";
 import { toQueryInput } from "@codebase/presentation";
 
 import {
+  DictionaryFacetDocument,
   DictionaryLemmasDocument,
-  DictionaryLevelDocument,
 } from "../../../../graphql/generated/operations";
 import { useLexemeResults } from "../../../lexeme-card/hooks/use-lexeme-results/use-lexeme-results";
 import { READ_TIME_LIMIT } from "../../../lexeme-card/lexeme-card.constants";
@@ -20,7 +20,7 @@ import type {
 import type { ApiLemma } from "../../dictionary-page.types";
 import type { UseDictionaryReadsResult } from "./use-dictionary-reads.types";
 import type {
-  QueryLevelAnswer,
+  QueryFacetAnswer,
   QueryRowsAnswer,
   QueryState,
 } from "@codebase/presentation";
@@ -79,21 +79,21 @@ export function useDictionaryReads(): UseDictionaryReadsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { readLevel, readRows };
+  return { readFacet, readRows };
 }
 
 // 🔏 Private Functions
 
 /** One page of the headings at a path. */
-async function readLevel(
+async function readFacet(
   query: QueryState,
   path: readonly string[],
   read: Readonly<{ signal?: AbortSignal }> = {},
-): Promise<QueryLevelAnswer> {
+): Promise<QueryFacetAnswer> {
   const {
-    dictionaryLevelByPath: [page],
+    dictionaryFacetByPath: [page],
   } = await readApi(
-    DictionaryLevelDocument,
+    DictionaryFacetDocument,
     { paths: [[...path]], query: toApiQuery(query) },
     { signal: read.signal, timeLimit: READ_TIME_LIMIT },
   );

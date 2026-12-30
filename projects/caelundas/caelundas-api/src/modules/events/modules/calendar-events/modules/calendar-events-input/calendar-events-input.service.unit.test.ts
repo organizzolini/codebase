@@ -156,7 +156,7 @@ describe(CalendarEventsInputService, () => {
         queries: [
           {
             filtering: { root: on("duration", "is", "duration-years") },
-            grouping: { levels: ["duration"] },
+            grouping: { facets: ["duration"] },
             pagination: PAGE,
           },
         ],
@@ -197,13 +197,13 @@ describe(CalendarEventsInputService, () => {
       // Groups are small, so a page holds more of them.
       expect(
         parse({
-          grouping: { levels: ["month"] },
+          grouping: { facets: ["month"] },
           pagination: { page: 1, size: 25_000 },
         }),
       ).toMatchObject({ page: { page: 1, size: 25_000 } });
       expect(() =>
         parse({
-          grouping: { levels: ["month"] },
+          grouping: { facets: ["month"] },
           pagination: { page: 1, size: 25_001 },
         }),
       ).toThrow(BadRequestException);
@@ -236,7 +236,7 @@ describe(CalendarEventsInputService, () => {
       expect(parsed.spanDates).toBeNull();
     });
 
-    it("answers the levels after the path, its headings opened", async () => {
+    it("answers the facets after the path, its headings opened", async () => {
       expect.hasAssertions();
 
       const service = await create();
@@ -247,7 +247,7 @@ describe(CalendarEventsInputService, () => {
             {
               filtering: { root: { or: [on("hour", "is", "4")] } },
               grouping: {
-                levels: ["body", "month", "duration"],
+                facets: ["body", "month", "duration"],
               },
               pagination: PAGE,
               path: ["body/other", "month/month-2026-03"],
@@ -274,7 +274,7 @@ describe(CalendarEventsInputService, () => {
           {
             queries: [
               {
-                grouping: { levels: ["body"] },
+                grouping: { facets: ["body"] },
                 pagination: PAGE,
                 path: ["month/other"],
               },
@@ -283,10 +283,10 @@ describe(CalendarEventsInputService, () => {
           index,
           createSeedCatalog(),
         ),
-      ).toThrow(/not a heading of level 1/u);
+      ).toThrow(/not a heading of facet 1/u);
     });
 
-    it("reads every query's path, and refuses one of another level", async () => {
+    it("reads every query's path, and refuses one of another facet", async () => {
       expect.hasAssertions();
 
       const service = await create();
@@ -295,7 +295,7 @@ describe(CalendarEventsInputService, () => {
         service.parse(
           {
             queries: paths.map((path) => ({
-              grouping: { levels: ["month", "body"] },
+              grouping: { facets: ["month", "body"] },
               pagination: PAGE,
               path: [path],
             })),
@@ -315,7 +315,7 @@ describe(CalendarEventsInputService, () => {
         },
       );
       expect(() => parse("month/month-2026-03", "body/body-mars")).toThrow(
-        /not a heading of level 1/u,
+        /not a heading of facet 1/u,
       );
     });
 
@@ -340,7 +340,7 @@ describe(CalendarEventsInputService, () => {
       const index = await createAttributeIndex(ATTRIBUTES);
       const catalog = createSeedCatalog();
       const sorting = {
-        levels: [{ field: "events", order: SortOrder.ASCENDING }],
+        facets: [{ field: "events", order: SortOrder.ASCENDING }],
       };
       const parse = (
         metrics: string[],
@@ -362,13 +362,13 @@ describe(CalendarEventsInputService, () => {
   });
 
   describe("toGrouping", () => {
-    it("rejects unknown levels, values and bare edges as levels, and blocked attributes", async () => {
+    it("rejects unknown facets, values and bare edges as facets, and blocked attributes", async () => {
       expect.hasAssertions();
 
       const service = await create();
       const index = await createAttributeIndex(ATTRIBUTES);
-      const group = (...levels: string[]): unknown =>
-        service.toGrouping(levels, index);
+      const group = (...facets: string[]): unknown =>
+        service.toGrouping(facets, index);
 
       expect(() => group("unknown")).toThrow(/Unknown grouping/u);
       expect(() => group("body-mars")).toThrow(/Unknown grouping/u);

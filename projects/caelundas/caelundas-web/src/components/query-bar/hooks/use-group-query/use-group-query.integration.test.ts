@@ -18,7 +18,7 @@ import {
 import { renderCalendarRoute } from "../../../../../testing/render-route";
 import { getRouter } from "../../../../router";
 
-import type { LevelsGrouping } from "../../../calendar-frame/events-api.types";
+import type { FacetsGrouping } from "../../../calendar-frame/events-api.types";
 
 // The route helper builds its own router, so the one it built is kept to read the link from.
 vi.mock(import("../../../../router"), async (importOriginal) => {
@@ -31,14 +31,14 @@ vi.mock(import("../../../../router"), async (importOriginal) => {
 vi.setConfig({ testTimeout: 45_000 });
 
 /**
- * The table's address for a day grouped by levels, with the grouping as a JSON search parameter.
+ * The table's address for a day grouped by facets, with the grouping as a JSON search parameter.
  */
-function groupedLink(date: string, grouping: LevelsGrouping): string {
+function groupedLink(date: string, grouping: FacetsGrouping): string {
   return `/?layout=table&${monthParameter(date)}&grouping=${encodeURIComponent(JSON.stringify(grouping))}`;
 }
 
 /**
- * The Group strip's button names: its button, then one facet per level of the grouping and each period the layout sets.
+ * The Group strip's button names: its button, then one per facet of the grouping and each period the layout sets.
  */
 async function readGrouping(): Promise<string> {
   const strip = await within(await findToolbar()).findByRole("group", {
@@ -80,7 +80,7 @@ describe("the link's grouping", () => {
 
     it("reads the table's groups again with the grouping picked", async () => {
       await renderCalendarRoute(
-        groupedLink("2026-03-04", { levels: ["simple-aspect"] }),
+        groupedLink("2026-03-04", { facets: ["simple-aspect"] }),
       );
       const api = readServedApi();
 
@@ -88,7 +88,7 @@ describe("the link's grouping", () => {
       await openAttributeRow(ROOT_SLUG);
       await tickAttributeRow("element");
 
-      // Only the first of the levels picked is sent: an open group reads the next.
+      // Only the first of the facets picked is sent: an open group reads the next.
       await waitFor(() => {
         expect(
           api.requests.calendarEvents.map((request) => request.grouping),
@@ -103,16 +103,16 @@ describe("the link's grouping", () => {
     it("restores the grouping a link holds", async () => {
       await renderCalendarRoute(
         groupedLink("2026-03-04", {
-          levels: ["body", "simple-aspect"],
+          facets: ["body", "simple-aspect"],
         }),
       );
 
       await expect(readGrouping()).resolves.toBe("GroupBodySimple Aspect");
     });
 
-    it("returns to Event Type when the last level is removed from the link", async () => {
+    it("returns to Event Type when the last facet is removed from the link", async () => {
       await renderCalendarRoute(
-        groupedLink("2026-03-04", { levels: ["simple-aspect"] }),
+        groupedLink("2026-03-04", { facets: ["simple-aspect"] }),
       );
 
       fireEvent.click(
@@ -129,7 +129,7 @@ describe("the link's grouping", () => {
 
     it("carries the grouping from the table to the timeline", async () => {
       await renderCalendarRoute(
-        groupedLink("2026-03-04", { levels: ["weekday"] }),
+        groupedLink("2026-03-04", { facets: ["weekday"] }),
       );
 
       await pickCalendarLayout("Timeline-month");
@@ -138,7 +138,9 @@ describe("the link's grouping", () => {
         screen.findByTestId("layout-timeline"),
       ).resolves.toBeDefined();
 
-      await expect(readGrouping()).resolves.toBe("GroupStartWeekdayMonthDay");
+      await expect(readGrouping()).resolves.toBe(
+        "GroupStartWeekdayMonthWeekDay",
+      );
     });
 
     it.each(["Charts", "Totals"])(
@@ -202,7 +204,7 @@ describe("the link's grouping", () => {
       await tickAttributeRow("sign");
 
       await waitFor(() => {
-        expect(readSearch()["grouping"]).toStrictEqual({ levels: ["sign"] });
+        expect(readSearch()["grouping"]).toStrictEqual({ facets: ["sign"] });
       });
 
       expect(readSearch()["filtering"]).toStrictEqual(before);
@@ -210,7 +212,7 @@ describe("the link's grouping", () => {
 
     it("draws an event in none of the groups under Other", async () => {
       const group = encodeURIComponent(
-        JSON.stringify({ levels: ["body-mercury"] }),
+        JSON.stringify({ facets: ["body-mercury"] }),
       );
 
       await renderCalendarRoute(
@@ -223,11 +225,11 @@ describe("the link's grouping", () => {
     });
   });
 
-  describe("a link of levels", () => {
-    it("draws the levels it names, sending each as written", async () => {
+  describe("a link of facets", () => {
+    it("draws the facets it names, sending each as written", async () => {
       await renderCalendarRoute(
         groupedLink("2026-03-04", {
-          levels: ["sign", "element"],
+          facets: ["sign", "element"],
         }),
       );
 

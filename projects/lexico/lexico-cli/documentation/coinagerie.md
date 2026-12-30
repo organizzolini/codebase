@@ -5,7 +5,9 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **adamnan**:
+- **addison**:
 - **agr**: Abbreviated praenomen key for Agrippa in the manual praenomen table, expanded only to its masculine form.
+- **agri**:
 - **ambrose**:
 - **ammianus**: Short literature slug that the literature constants map to the full author name Ammianus Marcellinus.
 - **ap**: Abbreviated praenomen key for Appius, which the manual praenomen table expands to feminine Appia or masculine Appius.
@@ -30,6 +32,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **crawl**: The Latin Library scrape's walk from one author page through every link it
   reaches. `crawlAuthor` in `latin-library.command.ts`; its state is
   `LatinLibraryCrawl` in `latin-library-crawl.types.ts`.
+- **criterion**:
 - **csel**: Short name for the Corpus Scriptorum Ecclesiasticorum Latinorum, the ecclesiastical corpus whose XML this command downloads and caches.
 - **curtius**: Literature constants slug for Curtius Rufus, expanded to quintus curtius rufus for literature ingestion lookups.
 - **cyprian**:
@@ -51,10 +54,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **exhaust**: To spend the whole daily request quota of the hosted model, which ends the embeddings command cleanly.
 - **floruit**:
 - **fundort**:
+- **hac**:
+- **hard**:
 - **headword**: The word a Wiktionary entry is filed under, shown in bold at the head of its
   section. `LexemesService` in `lexemes.service.ts` finds entries by its
   `strong.Latn.headword` element.
 - **hilary**:
+- **hymnus**:
 - **iacē**: Classical substitution key matching a Latin stem fragment, rewritten to the j form jacē before phonemes are mapped.
 - **imperial**:
 - **ingest**: Verb for loading one source into the database, as in provider.ingest for each library author the library command selects.
@@ -89,8 +95,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **medieval**:
 - **mela**: Second half of the author slug pomponius-mela, whose De chorographia the library ingests as a work.
 - **midpoint**:
+- **misc**:
 - **neo**:
 - **nola**:
+- **nonempty**:
 - **nul**: The NUL character, which a Postgres text column cannot hold, so it is dropped
   from scraped text by `StoredTextService` in `stored-text.service.ts`.
 - **orosius**:
@@ -112,7 +120,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **rufinus**:
 - **saint**:
 - **salvian**:
+- **scrape**:
 - **severus**:
+- **sibilant**: A hissing letter, s or x, whose ecclesiastical sound softens or gains voice by its neighbors.
 - **sidonius**:
 - **slaby**: Name part of Epigraphik-Datenbank Clauss-Slaby, the EDCS source whose command and chunk schema live in this project.
 - **spot**:
@@ -130,6 +140,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **translation**: Gloss entity for one meaning of a lexeme, saved per lexeme and parsed from the Wiktionary translations list.
 - **twin**: Lowercase Wiktionary page that shares its lemma with a capitalized page, such as ambrosius and Ambrosius, so the capitalized page numbers its lexemes above it.
 - **undated**:
+- **unvoiced**: The voiceless sound, such as p for b, that classical pronunciation gives a voiced letter before a voiceless one.
 - **valerius**: Name part shared by the Catullus, Martial, and Valerius Flaccus literature slugs, which each expand to a full Valerius name.
 - **varro**: Literature constants slug for Varro, expanded to marcus terentius varro, whose Res rusticae the library ingests.
 - **vellius**: Literature constants slug expanded to gaius velleius patereculus, the historian whose name the constants supply.

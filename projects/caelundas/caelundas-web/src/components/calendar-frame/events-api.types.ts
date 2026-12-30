@@ -1,7 +1,7 @@
 import type {
   AttributeFieldsFragment,
   EventAttributeFieldsFragment,
-  SortLevelInput,
+  SortingFacetInput,
 } from "../../graphql/generated/operations";
 import type {
   QueryFilterNode,
@@ -12,11 +12,11 @@ import type { QueryFunction, QueryKey } from "@tanstack/react-query";
 
 // 🏷️ Types
 
-/** The attributes query's rows, their facets, and the data's zone. */
+/** The attributes query's rows, those holding values, and the data's zone. */
 export interface AttributeAnswer {
   attributes: AttributeFieldsFragment[];
-  facets: FacetFieldsFragment[];
   timezone: string;
+  valuedAttributes: ValuedAttribute[];
 }
 
 /**
@@ -29,7 +29,24 @@ export type AttributeMenuFlag =
   | "isSortable";
 
 /**
- * One level or event page target among the reads made together.
+ * One value of an attribute, with the events that carry it.
+ */
+export interface AttributeValue {
+  count: number;
+  icon: null | string;
+  id: string;
+  isDefaultGroup: boolean;
+  isFilterable: boolean;
+  isGroupable: boolean;
+  isSelectable: boolean;
+  isSortable: boolean;
+  name: string;
+  note: null | string;
+  section: null | string;
+}
+
+/**
+ * One facet or event page target among the reads made together.
  */
 export interface BatchTarget {
   page: number;
@@ -184,61 +201,22 @@ export interface EventsReadQuery {
   /** Only the events starting or ending on one of `days`. */
   edgesOnly?: boolean | undefined;
   filter?: null | QueryFilterNode | undefined;
-  grouping?: LevelsGrouping | undefined;
+  grouping?: FacetsGrouping | undefined;
   select?: EventSelectionInput | null | undefined;
-  sort?: null | SortLevelInput[] | undefined;
+  sort?: null | SortingFacetInput[] | undefined;
 }
 
 /**
- * An attribute or date group with its values, as menus read it.
+ * A grouping of one attribute a facet.
  */
-export interface FacetFieldsFragment {
-  /**
-   * The event field it is, or whose date group it is.
-   */
-  eventField?: EventFieldFragment;
-  icon: null | string;
-  id: string;
-  isDefaultGroup: boolean;
-  isDerived: boolean;
-  isFilterable: boolean;
-  isGroupable: boolean;
-  isSelectable: boolean;
-  isSortable: boolean;
-  name: string;
-  note: null | string;
-  /**
-   * A date group's period, such as `decade`, and the answer's name for it.
-   */
-  period?: string;
-  periodName?: string;
-  section: null | string;
-  values: FacetValueFieldsFragment[];
-}
-
-/**
- * One value of an attribute, with the events that carry it.
- */
-export interface FacetValueFieldsFragment {
-  count: number;
-  icon: null | string;
-  id: string;
-  isDefaultGroup: boolean;
-  isFilterable: boolean;
-  isGroupable: boolean;
-  isSelectable: boolean;
-  isSortable: boolean;
-  name: string;
-  note: null | string;
-  section: null | string;
-}
+export type FacetsGrouping = NonNullable<QueryState["grouping"]>;
 
 /**
  * Group-level and leaf-event answers from reads made together.
  */
 export interface GroupBatchRead {
   events: { parent: string; read: EventPageRead }[];
-  levels: GroupPageRead[];
+  facets: GroupPageRead[];
 }
 
 /**
@@ -260,11 +238,11 @@ export interface GroupExtras {
 /** Changes the link's grouping, a root holding the pick written out. */
 export type GroupingWrite = (
   field: string,
-  write: (grouping: LevelsGrouping) => LevelsGrouping,
+  write: (grouping: FacetsGrouping) => FacetsGrouping,
 ) => void;
 
 /**
- * One group of a level as the API answered.
+ * One group of a facet as the API answered.
  */
 export interface GroupNodeRead {
   columnCounts?: readonly number[];
@@ -283,7 +261,7 @@ export interface GroupNodeRead {
 }
 
 /**
- * One page of a level: the groups beneath a parent.
+ * One page of a facet: the groups beneath a parent.
  */
 export interface GroupPageRead {
   nodes: GroupNodeRead[];
@@ -295,22 +273,17 @@ export interface GroupPageRead {
  * What a group-pages read asks beyond the query.
  */
 export interface GroupPagesOptions {
-  /** Levels to open beneath each parent. */
+  /** Facets to open beneath each parent. */
   depth: number;
   /** What else to count in each group. */
   extras?: GroupExtras | undefined;
-  /** The page of each level to read. */
+  /** The page of each facet to read. */
   page: PageQuery;
-  /** The parents to read; none reads the top level. */
+  /** The parents to read; none reads the top facet. */
   parents: readonly string[];
   /** Once aborted, the read rejects and sends no more requests. */
   signal?: AbortSignal | undefined;
 }
-
-/**
- * A grouping of one attribute a level.
- */
-export type LevelsGrouping = NonNullable<QueryState["grouping"]>;
 
 /**
  * A tree group: `children` is null until loaded.
@@ -343,7 +316,7 @@ export type MetricDirection = "down" | "flat" | "up";
  * A metrics tree group: values and loaded subgroups.
  */
 export interface MetricGroup {
-  /** The subgroups loaded beneath it; none until its level is. */
+  /** The subgroups loaded beneath it; none until its facet is. */
   children?: readonly MetricGroup[];
   /** Whether it has subgroups to open into, loaded or not. */
   hasChildren?: boolean;
@@ -464,6 +437,33 @@ export interface ReadOptions<TData> {
 export type SortWrite = (
   field: string,
   write: (
-    sort: readonly SortLevelInput[],
-  ) => readonly SortLevelInput[] | undefined,
+    sort: readonly SortingFacetInput[],
+  ) => readonly SortingFacetInput[] | undefined,
 ) => void;
+
+/**
+ * An attribute or date group with its values, as menus read it.
+ */
+export interface ValuedAttribute {
+  /**
+   * The event field it is, or whose date group it is.
+   */
+  eventField?: EventFieldFragment;
+  icon: null | string;
+  id: string;
+  isDefaultGroup: boolean;
+  isDerived: boolean;
+  isFilterable: boolean;
+  isGroupable: boolean;
+  isSelectable: boolean;
+  isSortable: boolean;
+  name: string;
+  note: null | string;
+  /**
+   * A date group's period, such as `decade`, and the answer's name for it.
+   */
+  period?: string;
+  periodName?: string;
+  section: null | string;
+  values: AttributeValue[];
+}

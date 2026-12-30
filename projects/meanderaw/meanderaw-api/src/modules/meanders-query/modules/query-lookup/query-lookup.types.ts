@@ -1,6 +1,6 @@
 import type { QueryInputValue } from "@codebase/interface";
 import type { AttributeValueType } from "@codebase/interface/attributes";
-import type { AttributeLevel } from "@codebase/meanderaw-db";
+import type { AttributeKind } from "@codebase/meanderaw-db";
 import type { AnalyticalStatement } from "@codebase/persistence";
 
 // 🏷️ Types
@@ -36,7 +36,7 @@ export interface NamedAttribute {
   readonly isRequired: boolean;
   readonly isSelectable: boolean;
   readonly isSortable: boolean;
-  readonly level: AttributeLevel;
+  readonly kind: AttributeKind;
   readonly name: string;
   readonly note: null | string;
   /** The id of the row above it, if any. */
@@ -54,7 +54,7 @@ export interface NamedAttributeRow {
   readonly is_groupable: boolean;
   readonly is_selectable: boolean;
   readonly is_sortable: boolean;
-  readonly level: AttributeLevel;
+  readonly kind: AttributeKind;
   readonly name: string;
   readonly note: null | string;
   readonly parent_id: null | string;

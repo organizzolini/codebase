@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
+
 import { EventGroupDatabase } from "./event-group-database";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
@@ -18,7 +20,7 @@ function event(
 ): CalendarEventRecord {
   const at = new Date(start);
 
-  return {
+  return createEventRecord({
     attributes: attributes.map((name) => ({
       depth: 1,
       id: name,
@@ -26,15 +28,10 @@ function event(
       names: ["Body", name],
       path: `body_${name.toLowerCase()}`,
     })),
-    color: null,
-    durationMinutes: 0,
-    end: at,
     id,
     name: `Event ${id}`,
-    note: "",
     start: at,
-    timezone: "UTC",
-  };
+  });
 }
 
 const EVENTS = [

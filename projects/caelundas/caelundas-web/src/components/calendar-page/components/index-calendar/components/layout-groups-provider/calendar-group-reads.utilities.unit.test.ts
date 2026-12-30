@@ -10,10 +10,10 @@ import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar
 import { CalendarEventsDocument } from "../../../../../../graphql/generated/operations";
 
 import { readGroupTree } from "./calendar-group-reads.utilities";
-import { toGroupLevelsQuery } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
+import { toGroupFacetsQuery } from "./hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-store.utilities";
 
 import type { FixtureEvent } from "../../../../../../../testing/calendar/calendar-fixture";
-import type { GroupLevelsQuery } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupFacetsQuery } from "./hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 
 /**
  * An event at noon, New York time, on a day of 2026.
@@ -36,11 +36,11 @@ function onDay(day: string, name: string): FixtureEvent {
 function toQuery(
   fields: readonly string[],
   options: Readonly<{ page?: number; pageSize?: number }> = {},
-): GroupLevelsQuery {
-  return toGroupLevelsQuery({
+): GroupFacetsQuery {
+  return toGroupFacetsQuery({
     days: ["2026-03-01", "2026-05-31"],
     extras: undefined,
-    grouping: { levels: fields },
+    grouping: { facets: fields },
     page: options.page,
     pageSize: options.pageSize ?? 100,
     select: undefined,
@@ -69,7 +69,7 @@ describe(readGroupTree, () => {
     client.clear();
   });
 
-  it("sends one calendarEvents request for the top level, at the query's page, when nothing is open", async () => {
+  it("sends one calendarEvents request for the top facet, at the query's page, when nothing is open", async () => {
     const api = serveCalendarApi({ events: SEVERAL_MONTHS });
     const query = toQuery(["month", "day"], { page: 2, pageSize: 2 });
     const tree = await readGroupTree(client, query, {
@@ -83,14 +83,14 @@ describe(readGroupTree, () => {
     });
     expect(tree.query).toBe(query);
     expect(tree.store.key).toBe(JSON.stringify(query));
-    expect(tree.store.levels.get("")?.page).toMatchObject({
+    expect(tree.store.facets.get("")?.page).toMatchObject({
       count: 2,
       page: 2,
       total: 3,
     });
   });
 
-  it("starts the top level at the query's page and reads on to the last, in order", async () => {
+  it("starts the top facet at the query's page and reads on to the last, in order", async () => {
     const api = serveCalendarApi({ events: SEVERAL_MONTHS });
 
     const tree = await readGroupTree(
@@ -103,7 +103,7 @@ describe(readGroupTree, () => {
       api.requests.calendarEvents.map((call) => call.pagination?.page),
     ).toStrictEqual([2, 3]);
     expect(
-      tree.store.levels.get("")?.nodes.map(({ key }) => key),
+      tree.store.facets.get("")?.nodes.map(({ key }) => key),
     ).toStrictEqual(["month-2026-04", "month-2026-05"]);
   });
 

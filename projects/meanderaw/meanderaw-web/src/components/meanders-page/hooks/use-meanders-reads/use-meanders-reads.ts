@@ -1,7 +1,7 @@
 import { toQueryInput } from "@codebase/presentation";
 
 import {
-  LevelDocument,
+  FacetDocument,
   MeanderRowsDocument,
 } from "../../../../graphql/generated/operations";
 import { queryApi } from "../../meanders-page.constants";
@@ -10,7 +10,7 @@ import type { QueryInput } from "../../../../graphql/generated/operations";
 import type { MeanderRow } from "../../meanders-page.types";
 import type { UseMeandersReadsResult } from "./use-meanders-reads.types";
 import type {
-  QueryLevelAnswer,
+  QueryFacetAnswer,
   QueryRowsAnswer,
   QueryState,
 } from "@codebase/presentation";
@@ -30,21 +30,21 @@ export function useMeandersReads(): UseMeandersReadsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { readLevel, readRows };
+  return { readFacet, readRows };
 }
 
 // 🔏 Private Functions
 
 /** One page of the headings at a path. */
-async function readLevel(
+async function readFacet(
   query: QueryState,
   path: readonly string[],
   read: Readonly<{ signal?: AbortSignal }> = {},
-): Promise<QueryLevelAnswer> {
+): Promise<QueryFacetAnswer> {
   const {
     meandersByPath: [page],
   } = await queryApi(
-    LevelDocument,
+    FacetDocument,
     { paths: [[...path]], query: toApiQuery(query) },
     read,
   );
@@ -78,7 +78,7 @@ function toApiQuery(state: QueryState): QueryInput {
 
   return toQueryInput({
     ...sent,
-    ...(grouping?.levels.length ? { grouping } : {}),
-    ...(sorting?.levels.length ? { sorting } : {}),
+    ...(grouping?.facets.length ? { grouping } : {}),
+    ...(sorting?.facets.length ? { sorting } : {}),
   });
 }

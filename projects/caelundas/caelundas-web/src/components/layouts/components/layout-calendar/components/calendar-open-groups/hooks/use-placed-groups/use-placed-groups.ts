@@ -81,7 +81,7 @@ export function usePlacedGroups(): UsePlacedGroupsResult {
 // 🔏 Private Functions
 
 /**
- * The events an open last-level group has read that the place holds, colored as the loaded ones are.
+ * The events an open last-facet group has read that the place holds, colored as the loaded ones are.
  */
 function listPlacedEvents(
   group: LoadedGroup,

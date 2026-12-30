@@ -149,7 +149,7 @@ export interface CalendarApiOptions {
 let served: CalendarApi | undefined;
 
 /**
- * Whether a `calendarEvents` call counts a level's groups by day or month, beside its page's read.
+ * Whether a `calendarEvents` call counts a facet's groups by day or month, beside its page's read.
  */
 export function isCalendarEventsCountCall(variables: MockCall): boolean {
   return variables.pagination?.size === COUNT_PAGE_SIZE;
@@ -504,7 +504,7 @@ function answerMetricCalendarEvents(
     return {
       eventPage: null,
       groupPage: {
-        nodes: [{ levels: [], values }],
+        nodes: [{ facets: [], values }],
         pageInfo: { count: 1, page: 1, size },
         totalCount: 1,
       },
@@ -552,7 +552,7 @@ function answerMetricCalendarEvents(
       : toValues(metricSlugs, { compare: false, share: part.share });
 
     nodes.push({
-      levels: [{ key, label: part.label }],
+      facets: [{ key, label: part.label }],
       values: toAnswerValues(values),
     });
   }

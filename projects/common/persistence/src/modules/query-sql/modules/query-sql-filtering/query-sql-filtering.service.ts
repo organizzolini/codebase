@@ -433,7 +433,7 @@ export class QuerySqlFilteringService {
   }
 
   /**
-   * The condition `IS slug` puts on flags or links, built in place for a level.
+   * The condition `IS slug` puts on flags or links, built in place for a facet.
    * @throws whatever the storage does for an unknown slug.
    */
   public compileValueHeading(slug: string, context: ValuesContext): string {

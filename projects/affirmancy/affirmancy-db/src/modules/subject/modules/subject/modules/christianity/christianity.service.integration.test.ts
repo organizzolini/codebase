@@ -2,7 +2,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  RESTRICT_VIOLATION_CODE,
+  seedServices,
+  snapshotTables,
   startAffirmancyDatabase,
+  UNIQUE_VIOLATION_CODE,
 } from "../../../../../../../testing/affirmancy-database.fixture";
 
 import { ChristianityService } from "./christianity.service";
@@ -12,12 +16,6 @@ import { Sin } from "./modules/sin/sin.entities";
 import { Virtue } from "./modules/virtue/virtue.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { EntityManager } from "typeorm";
-
-const SCHEMA_NAME = "affirmancy";
-
-const UNIQUE_VIOLATION_CODE = "23505";
-const RESTRICT_VIOLATION_CODE = "23001";
 
 const TABLE_NAMES = [
   "angelic_choir_spheres",
@@ -72,11 +70,7 @@ async function choirNamed(name: string): Promise<AngelicChoir> {
 
 /** Seeds the Christianity tables, as the seed command does. */
 async function seedAll(): Promise<void> {
-  await database.dataSource.transaction(
-    async (entityManager: EntityManager) => {
-      await database.module.get(ChristianityService).seed(entityManager);
-    },
-  );
+  await seedServices(database, [ChristianityService]);
 }
 
 async function sinId(name: string): Promise<string> {
@@ -90,19 +84,6 @@ async function sinNamed(name: string): Promise<Sin> {
     relations: { virtue: true },
     where: { name },
   });
-}
-
-/** Every row of the tables this module owns, so two snapshots can be compared. */
-async function snapshotTables(columns = "*"): Promise<unknown[][]> {
-  return Promise.all(
-    TABLE_NAMES.map(async (tableName) => {
-      const rows: unknown[] = await database.dataSource.query(
-        `SELECT ${columns} FROM "${SCHEMA_NAME}"."${tableName}" ORDER BY id`,
-      );
-
-      return rows;
-    }),
-  );
 }
 
 async function virtueNamed(name: string): Promise<Virtue> {
@@ -123,25 +104,6 @@ describe(ChristianityService, () => {
     await database.close();
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
-  describe("schema", () => {
-    it("builds the schema from the migrations alone, leaving nothing for the entities to change", async () => {
-      const pending = await database.dataSource.driver
-        .createSchemaBuilder()
-        .log();
-
-      expect(pending.upQueries.map(({ query }) => query)).toStrictEqual([]);
-    });
-
-    it("names the tables in plural snake case", () => {
-      const tableNames = database.dataSource.entityMetadatas
-        .map(({ tableName }) => tableName)
-        .filter((tableName) => TABLE_NAMES.includes(tableName))
-        .toSorted();
-
-      expect(tableNames).toStrictEqual(TABLE_NAMES);
-    });
-  });
-
   describe("seeding", () => {
     it("holds 7 sins, 7 virtues, 9 choirs and 3 spheres", async () => {
       await expect(database.repository(Sin).count()).resolves.toBe(7);
@@ -153,15 +115,17 @@ describe(ChristianityService, () => {
     });
 
     it("seeds twice and leaves every row identical", async () => {
-      const before = await snapshotTables();
+      const before = await snapshotTables(database, TABLE_NAMES);
 
       await seedAll();
 
-      await expect(snapshotTables()).resolves.toStrictEqual(before);
+      await expect(
+        snapshotTables(database, TABLE_NAMES),
+      ).resolves.toStrictEqual(before);
     });
 
     it("repairs a wrong Latin name, sphere and emoji, keeping every row", async () => {
-      const before = await snapshotTables("id");
+      const before = await snapshotTables(database, TABLE_NAMES, "id");
       const third = await database
         .repository(AngelicChoirSphere)
         .findOneByOrFail({ name: "Third" });
@@ -175,7 +139,9 @@ describe(ChristianityService, () => {
       await database.repository(Sin).update({ name: "Wrath" }, { emoji: "🔥" });
       await seedAll();
 
-      await expect(snapshotTables("id")).resolves.toStrictEqual(before);
+      await expect(
+        snapshotTables(database, TABLE_NAMES, "id"),
+      ).resolves.toStrictEqual(before);
       await expect(choirNamed("Seraphim")).resolves.toMatchObject({
         angelicChoirSphere: { name: "First" },
         latinName: "Seraphini",

@@ -2,6 +2,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { seededRandom } from "../../../../../../../../../testing/vectors";
+
 import { CentroidsService } from "./centroids.service";
 
 import type { LabelledVector } from "../../../../cluster-affix-senses.types";
@@ -95,17 +97,6 @@ function seededBlobs(options: {
       center.map((value) => value + next() * spread),
     ),
   );
-}
-
-/** A deterministic generator of numbers in minus one to one, from a seed. */
-function seededRandom(seed: number): () => number {
-  let state = seed;
-
-  return () => {
-    state = (state * 1_664_525 + 1_013_904_223) % 4_294_967_296;
-
-    return (state / 4_294_967_296) * 2 - 1;
-  };
 }
 
 /** The sum of each label's vectors, by label. */

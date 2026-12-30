@@ -42,7 +42,7 @@ import { LexemeQueriesService } from "../../src/modules/lexemes/modules/lexeme-q
 
 import type { Provider } from "@nestjs/common";
 
-/** What the lemma and level services are built from, besides the repository. */
+/** What the lemma and facet services are built from, besides the repository. */
 export const DICTIONARY_PROVIDERS: Provider[] = [
   AnalyticalIngestService,
   AttributesService,

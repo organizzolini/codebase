@@ -8,14 +8,12 @@ import {
 
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  CHECK_VIOLATION_CODE,
+  SCHEMA_NAME,
   startAffirmancyDatabase,
 } from "../../../../../testing/affirmancy-database.fixture";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-
-const SCHEMA_NAME = "affirmancy";
-
-const CHECK_VIOLATION_CODE = "23514";
 
 /** A concrete subject table that adds no column of its own. */
 const SUBJECT_TABLE_NAME = "astrology_nodes";

@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useRangeDates } from "./use-range-dates";
 
 describe(useRangeDates, () => {
@@ -11,12 +13,7 @@ describe(useRangeDates, () => {
   });
 
   it("returns the same function across a rerender", () => {
-    const { rerender, result } = renderHook(() => useRangeDates());
-    const first = result.current.getRangeDates;
-
-    rerender();
-
-    expect(result.current.getRangeDates).toBe(first);
+    expect(readChangedMembers(() => useRangeDates())).toStrictEqual([]);
   });
 
   it("gives the first and last day a range layout shows", () => {

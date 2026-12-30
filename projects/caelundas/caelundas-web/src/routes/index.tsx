@@ -146,9 +146,11 @@ function IndexPage(): ReactNode {
   const { isLoading, loaded } = useShownPage({ data, search });
   useKnownView({
     // An unread answer has no attributes; a read one may have none either.
-    facets:
-      isLoading && loaded.attributes.length === 0 ? undefined : loaded.facets,
     search,
+    valuedAttributes:
+      isLoading && loaded.attributes.length === 0
+        ? undefined
+        : loaded.valuedAttributes,
   });
 
   // 🏗 Setup

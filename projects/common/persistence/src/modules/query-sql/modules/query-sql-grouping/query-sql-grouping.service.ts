@@ -22,7 +22,7 @@ import type {
 } from "./query-sql-grouping.types";
 
 /**
- * Writes a page of one grouping level's headings, with their counts and metrics,
+ * Writes a page of one grouping facet's headings, with their counts and metrics,
  * over a project's attribute map.
  */
 @Injectable()
@@ -59,7 +59,7 @@ export class QuerySqlGroupingService {
     return `"grouping" as (select ${selects.join(", ")} from ${map.items.from}${binder.joins(map.items.id)}${kept.join} where ${kept.condition} group by ${positions.join(", ")})`;
   }
 
-  /** The level's headings, by how its attribute is stored. */
+  /** The facet's headings, by how its attribute is stored. */
   private headedSql(field: string, context: GroupingContext): string[] {
     const { binder, map } = context;
     const storage = map.read(field);
@@ -159,7 +159,7 @@ export class QuerySqlGroupingService {
   }
 
   /** The statement: metrics over the headings, ordered and paged. */
-  private pagedLevel(
+  private pagedFacet(
     clauses: readonly string[],
     { metrics, order, page, paths = [[]] }: QuerySqlGroupingQuery,
     binder: QuerySqlBinder,
@@ -265,6 +265,31 @@ from (${pages.join("\nunion all ")}) as p`,
   // 🌎 Public Methods
 
   /**
+   * A page of one facet's headings for each `path`: `total`, `items`, `slug`,
+   * `count` and metrics.
+   * @throws RangeError for a bad field, value or heading.
+   */
+  public async compileFacet(
+    query: QuerySqlGroupingQuery,
+    map: QuerySqlMap,
+    binder: QuerySqlBinder,
+  ): Promise<AnalyticalStatement> {
+    const kept = await this.querySqlFilteringService.compileKept(
+      query,
+      map,
+      binder,
+    );
+    const headed = this.headedSql(query.field, {
+      binder,
+      kept,
+      map,
+      measures: this.querySqlSelectingService.collectMeasures(query.metrics),
+    });
+
+    return this.pagedFacet(headed, query, binder);
+  }
+
+  /**
    * Each record's headings to group by: a row for each, or one of nulls.
    * @throws RangeError for an unknown field or flags.
    */
@@ -304,30 +329,5 @@ from (${pages.join("\nunion all ")}) as p`,
       rank: `${alias}."rank"`,
       slug: `${alias}."slug"`,
     };
-  }
-
-  /**
-   * A page of one level's headings for each `path`: `total`, `items`, `slug`,
-   * `count` and metrics.
-   * @throws RangeError for a bad field, value or heading.
-   */
-  public async compileLevel(
-    query: QuerySqlGroupingQuery,
-    map: QuerySqlMap,
-    binder: QuerySqlBinder,
-  ): Promise<AnalyticalStatement> {
-    const kept = await this.querySqlFilteringService.compileKept(
-      query,
-      map,
-      binder,
-    );
-    const headed = this.headedSql(query.field, {
-      binder,
-      kept,
-      map,
-      measures: this.querySqlSelectingService.collectMeasures(query.metrics),
-    });
-
-    return this.pagedLevel(headed, query, binder);
   }
 }

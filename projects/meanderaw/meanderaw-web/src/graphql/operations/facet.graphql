@@ -1,0 +1,18 @@
+query Facet($paths: [[String!]!]!, $query: QueryInput!) {
+  meandersByPath(paths: $paths, query: $query) {
+    groups {
+      headings {
+        count
+        filter
+        metrics {
+          slug
+          value
+        }
+        name
+      }
+      pageInfo {
+        total
+      }
+    }
+  }
+}

@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   FILTER_MAXIMUM_DEPTH,
   FILTER_MAXIMUM_NODES,
-  GROUPING_MAXIMUM_LEVELS,
+  GROUPING_MAXIMUM_FACETS,
   METRICS_MAXIMUM_LENGTH,
   metricsSchema,
   PATH_MAXIMUM_LENGTH,
   queryInputSchema,
-  SORTING_MAXIMUM_LEVELS,
+  SORTING_MAXIMUM_FACETS,
 } from "./query-inputs.constants";
 
 const pagination = { page: 1, size: 10 };
@@ -46,7 +46,7 @@ function parses(query: unknown): boolean {
 
 /** Kebab slugs named by their position, one for each of the given count. */
 function slugs(count: number): string[] {
-  return Array.from({ length: count }, (_, index) => `level-${index}`);
+  return Array.from({ length: count }, (_, index) => `facet-${index}`);
 }
 
 describe("query input schema", () => {
@@ -71,11 +71,11 @@ describe("query input schema", () => {
               ],
             },
           },
-          grouping: { levels: ["size-by-10", "weight-by-kind"] },
+          grouping: { facets: ["size-by-10", "weight-by-kind"] },
           pagination,
           path: ["size-by-10/0-9"],
           selecting: { attributes: ["weight", "color"] },
-          sorting: { levels: [{ field: "weight", order: "descending" }] },
+          sorting: { facets: [{ field: "weight", order: "descending" }] },
           viewing: { view: "heaviest-first" },
         }),
       ).toBe(true);
@@ -89,18 +89,18 @@ describe("query input schema", () => {
         expect(
           parses({
             pagination,
-            sorting: { levels: [{ field: "weight", order }] },
+            sorting: { facets: [{ field: "weight", order }] },
           }),
         ).toBe(true);
       },
     );
 
-    it("accepts a valid path within the grouping levels", () => {
+    it("accepts a valid path within the grouping facets", () => {
       expect.hasAssertions();
 
       expect(
         parses({
-          grouping: { levels: ["size-by-10", "weight-by-kind"] },
+          grouping: { facets: ["size-by-10", "weight-by-kind"] },
           pagination,
           path: [filter, "weight-by-kind/light-kind"],
         }),
@@ -112,7 +112,7 @@ describe("query input schema", () => {
 
       expect(
         parses({
-          grouping: { levels: ["size-by-10"] },
+          grouping: { facets: ["size-by-10"] },
           pagination,
         }),
       ).toBe(true);
@@ -235,39 +235,39 @@ describe("query input schema", () => {
     });
   });
 
-  describe("grouping levels", () => {
-    it("accepts the most levels", () => {
+  describe("grouping facets", () => {
+    it("accepts the most facets", () => {
       expect.hasAssertions();
 
       expect(
         parses({
-          grouping: { levels: slugs(GROUPING_MAXIMUM_LEVELS) },
+          grouping: { facets: slugs(GROUPING_MAXIMUM_FACETS) },
           pagination,
         }),
       ).toBe(true);
     });
 
-    it("rejects one level past the most", () => {
+    it("rejects one facet past the most", () => {
       expect.hasAssertions();
 
       expect(
         parses({
-          grouping: { levels: slugs(GROUPING_MAXIMUM_LEVELS + 1) },
+          grouping: { facets: slugs(GROUPING_MAXIMUM_FACETS + 1) },
           pagination,
         }),
       ).toBe(false);
     });
   });
 
-  describe("sorting levels", () => {
-    it("accepts the most levels", () => {
+  describe("sorting facets", () => {
+    it("accepts the most facets", () => {
       expect.hasAssertions();
 
       expect(
         parses({
           pagination,
           sorting: {
-            levels: slugs(SORTING_MAXIMUM_LEVELS).map((field) => ({
+            facets: slugs(SORTING_MAXIMUM_FACETS).map((field) => ({
               field,
               order: "ascending",
             })),
@@ -276,14 +276,14 @@ describe("query input schema", () => {
       ).toBe(true);
     });
 
-    it("rejects one level past the most", () => {
+    it("rejects one facet past the most", () => {
       expect.hasAssertions();
 
       expect(
         parses({
           pagination,
           sorting: {
-            levels: slugs(SORTING_MAXIMUM_LEVELS + 1).map((field) => ({
+            facets: slugs(SORTING_MAXIMUM_FACETS + 1).map((field) => ({
               field,
               order: "ascending",
             })),
@@ -298,7 +298,7 @@ describe("query input schema", () => {
       expect(
         parses({
           pagination,
-          sorting: { levels: [{ field: "weight", order: "up" }] },
+          sorting: { facets: [{ field: "weight", order: "up" }] },
         }),
       ).toBe(false);
     });
@@ -331,7 +331,7 @@ describe("query input schema", () => {
 
         expect(
           parses({
-            grouping: { levels: ["a"] },
+            grouping: { facets: ["a"] },
             pagination,
             path: [slug],
           }),
@@ -339,7 +339,7 @@ describe("query input schema", () => {
       },
     );
 
-    it("accepts a path as deep as the grouping levels, up to the most", () => {
+    it("accepts a path as deep as the grouping facets, up to the most", () => {
       expect.hasAssertions();
 
       const path = Array.from(
@@ -349,7 +349,7 @@ describe("query input schema", () => {
 
       expect(
         parses({
-          grouping: { levels: slugs(PATH_MAXIMUM_LENGTH) },
+          grouping: { facets: slugs(PATH_MAXIMUM_LENGTH) },
           pagination,
           path,
         }),
@@ -366,19 +366,19 @@ describe("query input schema", () => {
 
       expect(
         parses({
-          grouping: { levels: slugs(PATH_MAXIMUM_LENGTH) },
+          grouping: { facets: slugs(PATH_MAXIMUM_LENGTH) },
           pagination,
           path,
         }),
       ).toBe(false);
     });
 
-    it("rejects a path deeper than the grouping levels", () => {
+    it("rejects a path deeper than the grouping facets", () => {
       expect.hasAssertions();
 
       expect(
         parses({
-          grouping: { levels: ["size-by-10"] },
+          grouping: { facets: ["size-by-10"] },
           pagination,
           path: [filter, "size-by-10/filter-1"],
         }),
@@ -399,8 +399,8 @@ describe("query input schema", () => {
   });
 
   describe("limits of its own", () => {
-    const grouped = (levels: number, path = 0): unknown => ({
-      grouping: { levels: slugs(levels) },
+    const grouped = (facets: number, path = 0): unknown => ({
+      grouping: { facets: slugs(facets) },
       pagination,
       path: slugs(path).map((slug) => `size-by-10/${slug}`),
     });
@@ -408,17 +408,17 @@ describe("query input schema", () => {
       pagination: { page: 1, size },
     });
 
-    it("refuses 9 levels and 101 rows by default", () => {
+    it("refuses 9 facets and 101 rows by default", () => {
       expect.hasAssertions();
 
       expect(parses(grouped(9))).toBe(false);
       expect(parses(paged(101))).toBe(false);
     });
 
-    it("accepts 16 levels, a path as deep and pages of 1,000 when given", () => {
+    it("accepts 16 facets, a path as deep and pages of 1,000 when given", () => {
       expect.hasAssertions();
 
-      const raised = queryInputSchema({ groupingLevels: 16, pageSize: 1000 });
+      const raised = queryInputSchema({ groupingFacets: 16, pageSize: 1000 });
 
       expect(raised.safeParse(grouped(16, 16)).success).toBe(true);
       expect(raised.safeParse(grouped(17)).success).toBe(false);
@@ -426,23 +426,23 @@ describe("query input schema", () => {
       expect(raised.safeParse(paged(1001)).success).toBe(false);
     });
 
-    it("keeps a given path limit below the grouping levels", () => {
+    it("keeps a given path limit below the grouping facets", () => {
       expect.hasAssertions();
 
-      const raised = queryInputSchema({ groupingLevels: 16, pathLength: 2 });
+      const raised = queryInputSchema({ groupingFacets: 16, pathLength: 2 });
 
       expect(raised.safeParse(grouped(16, 2)).success).toBe(true);
       expect(raised.safeParse(grouped(16, 3)).success).toBe(false);
     });
 
-    it("takes its own counts of sort levels and attributes", () => {
+    it("takes its own counts of sort facets and attributes", () => {
       expect.hasAssertions();
 
       const narrow = queryInputSchema({
         selectingAttributes: 1,
-        sortingLevels: 1,
+        sortingFacets: 1,
       });
-      const levels = ["weight", "color"].map((field) => ({
+      const facets = ["weight", "color"].map((field) => ({
         field,
         order: "ascending",
       }));
@@ -450,7 +450,7 @@ describe("query input schema", () => {
       expect(
         [
           { pagination, selecting: { attributes: ["weight", "color"] } },
-          { pagination, sorting: { levels } },
+          { pagination, sorting: { facets } },
         ].map((query) => narrow.safeParse(query).success),
       ).toStrictEqual([false, false]);
     });

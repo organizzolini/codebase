@@ -1,22 +1,16 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-
 import { Migration1797331200456 } from "../../../../../migrations/1797331200456-migration";
 import {
-  DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-} from "../../data-source.constants";
-import { DatabaseModule } from "../../database.module";
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../testing/sempientor-database.fixture";
 import { Word } from "../lexicon/lexicon.entities";
 import { Morpheme, WordMorpheme } from "../morphemes/morphemes.entities";
 
 import { MorphemeSense, MorphemeSenseMember } from "./morpheme-senses.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 /** A word bearing the tested morpheme, with its split place. */
 interface Occurrence {
@@ -92,14 +86,8 @@ describe("morpheme senses entities", () => {
   }
 
   beforeAll(async () => {
-    database = await startDatabaseTestingModule({
-      database: DatabaseModule,
-      entities: [...DATABASE_ENTITIES],
-      extensions: ["vector"],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+    database = await startSempientorDatabase();
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
@@ -109,7 +97,7 @@ describe("morpheme senses entities", () => {
 
   afterAll(async () => {
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("round-trips an induced sense with its definition, provenance and selected parts of speech", async () => {
     expect.hasAssertions();

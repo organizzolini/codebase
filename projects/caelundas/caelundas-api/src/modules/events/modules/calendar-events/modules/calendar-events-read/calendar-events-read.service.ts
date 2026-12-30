@@ -104,9 +104,9 @@ export class CalendarEventsReadService {
 
     return {
       nodes: rows.map((row) => ({
-        levels: parsed.grouping.map((level, at) => {
+        facets: parsed.grouping.map((facet, at) => {
           const { key, label } = this.groupingService.describe(
-            level,
+            facet,
             String(row[`k${String(at)}`]),
             index,
           );

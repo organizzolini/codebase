@@ -61,8 +61,8 @@ query DictionaryLemmas($paths: [[String!]!]!, $query: QueryInput!) {
   }
 }
 
-query DictionaryLevel($paths: [[String!]!]!, $query: QueryInput!) {
-  dictionaryLevelByPath(paths: $paths, query: $query) {
+query DictionaryFacet($paths: [[String!]!]!, $query: QueryInput!) {
+  dictionaryFacetByPath(paths: $paths, query: $query) {
     headings {
       count
       filter

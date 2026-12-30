@@ -40,7 +40,7 @@ export function LayoutTimelineSkeleton(
 
   // 🪝 Hooks
   const { keys: rowKeys } = useListKeys("row", TIMELINE_ROWS.length);
-  const { center, groups, units, width: axisWidth } = useTimelineAxis(days);
+  const { center, headings, units, width: axisWidth } = useTimelineAxis(days);
   const axisReference = useReference<HTMLDivElement>(null);
 
   // 🏗 Setup
@@ -67,7 +67,10 @@ export function LayoutTimelineSkeleton(
       data-testid="layout-timeline-skeleton"
     >
       <div className="w-58 shrink-0 border-e sm:w-74">
-        <div className="flex h-16 items-start justify-between border-b py-1 ps-9 pe-4 text-xs">
+        <div
+          className="flex items-start justify-between border-b py-1 ps-9 pe-4 text-xs"
+          style={{ height: `${String((headings.length + 1) * 2)}rem` }}
+        >
           <span className={HEADER_PILL_CLASS_NAME}>Groups</span>
           <span className={HEADER_PILL_CLASS_NAME}>Events</span>
         </div>
@@ -92,25 +95,31 @@ export function LayoutTimelineSkeleton(
           data-testid="layout-timeline-skeleton-axis"
         >
           <div style={{ minWidth: axisWidth }}>
-            <div className="flex h-8 border-b">
-              {groups.map(({ key, label, span }) => (
-                <div
-                  key={key}
-                  className="flex min-w-0 items-center border-e px-3 last:border-e-0"
-                  style={{ flex: `${String(span)} 0 0px` }}
-                >
-                  {label === undefined ? (
-                    <Skeleton className="h-5 w-24" />
-                  ) : (
-                    <span
-                      className={`${HEADER_PILL_CLASS_NAME} sticky start-3 max-w-full truncate`}
-                    >
-                      {label}
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
+            {headings.map((heading) => (
+              <div
+                key={heading[0]?.key}
+                className="flex h-8 border-b"
+                data-testid="layout-timeline-skeleton-heading"
+              >
+                {heading.map(({ key, label, span }) => (
+                  <div
+                    key={key}
+                    className="flex min-w-0 items-center border-e px-3 last:border-e-0"
+                    style={{ flex: `${String(span)} 0 0px` }}
+                  >
+                    {label === undefined ? (
+                      <Skeleton className="h-5 w-24" />
+                    ) : (
+                      <span
+                        className={`${HEADER_PILL_CLASS_NAME} sticky start-3 max-w-full truncate`}
+                      >
+                        {label}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ))}
             <div className="flex h-8 border-b">
               {units.map(({ isToday, key, label, span }) => (
                 <div

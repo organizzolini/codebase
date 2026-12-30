@@ -18,7 +18,7 @@ const OPTIONS: Parameters<typeof toRows>[0] = {
   isReversed: false,
   query: {
     display: [],
-    grouping: { levels: ["color", "shape"] },
+    grouping: { facets: ["color", "shape"] },
     layout: "table",
   },
   strips: ["filter", "group", "sort"],

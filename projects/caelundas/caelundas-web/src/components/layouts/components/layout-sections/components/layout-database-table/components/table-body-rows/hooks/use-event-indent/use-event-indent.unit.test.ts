@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useEventIndent } from "./use-event-indent";
 
 describe(useEventIndent, () => {
@@ -27,11 +29,6 @@ describe(useEventIndent, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useEventIndent());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.getEventIndent).toBe(first.getEventIndent);
+    expect(readChangedMembers(() => useEventIndent())).toStrictEqual([]);
   });
 });

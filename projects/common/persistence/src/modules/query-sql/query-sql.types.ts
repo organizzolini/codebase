@@ -15,9 +15,9 @@ export interface QuerySqlCondition {
   readonly values: readonly string[];
 }
 
-/** One level of headings to compile. */
+/** One facet of headings to compile. */
 export interface QuerySqlGroupingQuery {
-  /** The level's attribute. */
+  /** The facet's attribute. */
   readonly field: string;
 
   /** What the records must match. */
@@ -38,7 +38,7 @@ export interface QuerySqlGroupingQuery {
 
 /** One heading of an opened path. */
 export interface QuerySqlHeading {
-  /** The level's attribute. */
+  /** The facet's attribute. */
   readonly field: string;
 
   /** The heading's slug. */
@@ -161,7 +161,7 @@ export interface QuerySqlPaginationQuery {
   /** The headings opened on the way to each page, one page a path; one path of none by default. */
   readonly paths?: readonly (readonly QuerySqlHeading[])[] | undefined;
 
-  /** What orders the records, the first level first. */
+  /** What orders the records, the first facet first. */
   readonly sorting?: readonly QuerySqlSorting[] | undefined;
 }
 
@@ -188,7 +188,7 @@ export interface QuerySqlPagingRequest {
   readonly source: string;
 }
 
-/** One level of a sorting. */
+/** One facet of a sorting. */
 export interface QuerySqlSorting {
   /** The attribute's slug. */
   readonly field: string;

@@ -27,7 +27,7 @@ function render(queryFn: () => Promise<readonly Attribute[]>): {
           queryKey: ["attributes"],
           select: (attributes): QueryCatalog => ({ ...CATALOG, attributes }),
         },
-        query: { grouping: { levels: ["event-type"] } },
+        query: { grouping: { facets: ["event-type"] } },
       }),
     {
       wrapper: ({ children }: Readonly<{ children: ReactNode }>) => (

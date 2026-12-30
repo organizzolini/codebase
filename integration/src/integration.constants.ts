@@ -17,6 +17,10 @@ const DEFAULT_MACHINE_ID_FILES = "/var/lib/dbus/machine-id /etc/machine-id";
 
 // 🔑 Public Constants
 
+/** Whether GitHub refused the token; a rate limit is no refusal. */
+export const isRefused = (reason: string): boolean =>
+  /\(HTTP (?:403|404)\)/u.test(reason) && !/rate limit/iu.test(reason);
+
 /** Builds the options for `CommandFactory.run`, creating the logger when called. */
 export const createCommandFactoryOptions = (): Readonly<
   Extract<Parameters<typeof CommandFactory.run>[1], { bufferLogs?: boolean }>
@@ -42,6 +46,8 @@ export const environmentSchema = z.object({
   ARGUMENTS: z.string().optional(),
   /** A push's previous tip, `github.event.before`. */
   BEFORE: z.string().optional(),
+  /** How a comparison leg's build ended: its step's `outcome`. */
+  COMPARISON_BUILD_OUTCOME: z.string().optional(),
   GITHUB_ENV: z.string().optional(),
   /** The event that triggered the run, such as `push` or `merge_group`. */
   GITHUB_EVENT_NAME: z.string().optional(),

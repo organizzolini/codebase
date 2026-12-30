@@ -1,14 +1,14 @@
 import { HttpResponse } from "msw";
 
 import { serveGraphqlApi } from "@codebase/interface/testing";
-import { expandLevels } from "@codebase/presentation";
+import { expandFacets } from "@codebase/presentation";
 
 import {
   AttributesDocument,
   AttributeValueType,
   ConditionOperator,
+  DictionaryFacetDocument,
   DictionaryLemmasDocument,
-  DictionaryLevelDocument,
   LexemeCardDocument,
   SearchMatchSource,
 } from "../src/graphql/generated/operations";
@@ -17,8 +17,8 @@ import { lexicoApi } from "./lexico-api";
 
 import type {
   AttributesQuery,
+  DictionaryFacetQueryVariables,
   DictionaryLemmasQuery,
-  DictionaryLevelQueryVariables,
 } from "../src/graphql/generated/operations";
 
 /** A root, attribute or value as the API lists it. */
@@ -28,8 +28,8 @@ type Attribute = AttributesQuery["attributes"]["attributes"][number];
 type Lemma =
   DictionaryLemmasQuery["dictionaryLemmasByPath"][number]["lemmas"][number];
 
-/** One path's read of a level or of lemmas. */
-type PathRead = Omit<DictionaryLevelQueryVariables, "paths">;
+/** One path's read of a facet or of lemmas. */
+type PathRead = Omit<DictionaryFacetQueryVariables, "paths">;
 
 /** What an attribute may be picked for. */
 type Use = "filter" | "group" | "select" | "sort";
@@ -191,9 +191,9 @@ export const DICTIONARY_ATTRIBUTES: AttributesQuery["attributes"] = {
   ],
   limits: {
     filterNodes: 256,
-    groupingLevels: 8,
+    groupingFacets: 8,
     selectingAttributes: 128,
-    sortingLevels: 8,
+    sortingFacets: 8,
   },
 };
 
@@ -201,16 +201,16 @@ export const DICTIONARY_ATTRIBUTES: AttributesQuery["attributes"] = {
 export interface DictionaryApi {
   /** The attribute rows the API lists. */
   attributes: Attribute[];
+  facetRequests: PathRead[];
   /** Answers every read with the error. */
   fail: (message: string, code: string) => void;
-  /** The headings of each level, by its attribute. */
+  /** The headings of each facet, by its attribute. */
   headings: Record<string, readonly string[]>;
   /** Holds the next read, of attributes or lemmas, until released. */
   hold: () => () => void;
   lemmaRequests: PathRead[];
   /** What a page of lemmas holds. */
   lemmas: Lemma[];
-  levelRequests: PathRead[];
   /** Answers the reads again. */
   recover: () => void;
 }
@@ -236,7 +236,7 @@ export function toLemma(lemma: string, parts: Partial<Lemma> = {}): Lemma {
   };
 }
 
-/** The headings of each level, by its attribute. */
+/** The headings of each facet, by its attribute. */
 const HEADINGS: Readonly<Record<string, readonly string[]>> = {
   conjugation: ["first-conjugation", "other"],
   "first-letter": ["a", "r"],
@@ -251,6 +251,7 @@ export function serveDictionaryApi(): DictionaryApi {
 
   const api: DictionaryApi = {
     attributes: DICTIONARY_ATTRIBUTES.attributes,
+    facetRequests: [],
     fail: (message, code) => {
       failure = { code, message };
     },
@@ -265,7 +266,6 @@ export function serveDictionaryApi(): DictionaryApi {
     },
     lemmaRequests: [],
     lemmas: [toLemma("rosa")],
-    levelRequests: [],
     recover: () => {
       failure = undefined;
     },
@@ -319,24 +319,24 @@ export function serveDictionaryApi(): DictionaryApi {
             },
           });
     }),
-    lexicoApi.query(DictionaryLevelDocument, ({ variables }) => {
+    lexicoApi.query(DictionaryFacetDocument, ({ variables }) => {
       const reads = toReads(variables);
-      api.levelRequests.push(...reads);
+      api.facetRequests.push(...reads);
 
       return failure
         ? toError()
         : HttpResponse.json({
             data: {
-              dictionaryLevelByPath: reads.map(({ query }) => {
+              dictionaryFacetByPath: reads.map(({ query }) => {
                 // As the API, a root in Group is the attributes it groups by.
-                const levels = expandLevels(
+                const facets = expandFacets(
                   api.attributes,
-                  query.grouping?.levels ?? [],
+                  query.grouping?.facets ?? [],
                 );
-                const level = levels[query.path?.length ?? 0] ?? "";
-                const headings = (api.headings[level] ?? []).map((option) => ({
+                const facet = facets[query.path?.length ?? 0] ?? "";
+                const headings = (api.headings[facet] ?? []).map((option) => ({
                   count: 1,
-                  filter: `${level}/${option}`,
+                  filter: `${facet}/${option}`,
                   metrics: [],
                   name: `${option.charAt(0).toUpperCase()}${option.slice(1)}`,
                 }));
@@ -390,7 +390,7 @@ export const FUZZY_MATCH = {
 };
 
 /** The read of each path, as the API splits them; the top's names no path. */
-function toReads({ paths, query }: DictionaryLevelQueryVariables): PathRead[] {
+function toReads({ paths, query }: DictionaryFacetQueryVariables): PathRead[] {
   return [paths].flat().map((path) => ({
     query: path.length === 0 ? query : { ...query, path: [path].flat() },
   }));

@@ -1,7 +1,3 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { Readable } from "node:stream";
-
 import { createMock } from "@golevelup/ts-vitest";
 import {
   afterAll,
@@ -14,27 +10,34 @@ import {
 } from "vitest";
 import { ZodError } from "zod";
 
-import { CheckpointerModule } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   clusterAffixSenses,
   splitWordsByAffix,
-} from "../../../../../testing/affixes";
+} from "../../../../../testing/database/affixes";
 import {
+  BASE_MODEL,
+  clearSenses,
+  placeCentroids,
+  placeSense,
+} from "../../../../../testing/database/embeddings";
+import {
+  ingestLines,
+  morphemizeLines,
+  senseIdOf,
+} from "../../../../../testing/database/lexicon";
+import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../testing/database/sempientor-database";
+import {
+  readFixtureLines,
   removeLineFiles,
-  writeStreamFile,
 } from "../../../../../testing/line-files";
+import { axis, rotate, WIDTH } from "../../../../../testing/vectors";
 import { IngestionModule } from "../../../core/modules/ingestion/ingestion.module";
-import { IngestionService } from "../../../core/modules/ingestion/ingestion.service";
 import { MorphemizeModule } from "../../../core/modules/morphemize/morphemize.module";
-import { MorphemizeService } from "../../../core/modules/morphemize/morphemize.service";
 import { EmbeddingWidthError } from "../../../embed-senses/embed-senses.constants";
 import { VectorsService } from "../../../embed-senses/modules/vectors/vectors.service";
 import { ClusterAffixSensesModule } from "../../../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.module";
@@ -48,21 +51,6 @@ import { MatchMorphemesService } from "./match-morphemes.service";
 
 import type { InferenceService } from "@codebase/inference";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The fixture directory, whose entries are unmodified extracts of English Wiktionary. */
-const FIXTURES = path.join(
-  import.meta.dirname,
-  "../../../../../testing/fixtures",
-);
-
-/** The model every placed embedding claims, the deterministic model's own. */
-const BASE_MODEL = "deterministic/text-hash";
-
-/** The width of the stored vectors. */
-const WIDTH = 4096;
 
 /** What the description asks for. */
 const DESCRIPTION = "one who performs an action";
@@ -100,31 +88,6 @@ const SYNTHETIC_ER_ENTRY = JSON.stringify({
   word: "-er",
 });
 
-/** A vector along one axis, varied a little, to place a fixture sense for clustering. */
-function axis(dimension: number, variation: number): number[] {
-  const vector = Array.from({ length: WIDTH }, () => 0);
-
-  vector[dimension] = 1;
-  vector[dimension + 10] = 0.05 * variation;
-
-  return vector;
-}
-
-/** A unit vector at `angle` radians from `base`, toward `other`. */
-function rotate(base: number[], other: number[], angle: number): number[] {
-  const along = other.reduce(
-    (sum, value, index) => sum + value * (base[index] ?? 0),
-    0,
-  );
-  const rest = other.map((value, index) => value - along * (base[index] ?? 0));
-  const length = Math.hypot(...rest);
-
-  return base.map(
-    (value, index) =>
-      Math.cos(angle) * value + Math.sin(angle) * ((rest[index] ?? 0) / length),
-  );
-}
-
 describe(MatchMorphemesService, () => {
   let vectorsService: VectorsService;
 
@@ -135,67 +98,25 @@ describe(MatchMorphemesService, () => {
   let aside: number[];
   let words: string[];
 
-  /** The lines of a fixture, whole. */
-  async function lines(name: string): Promise<string[]> {
-    const text = await readFile(path.join(FIXTURES, name), "utf8");
-
-    return text.split("\n").filter(Boolean);
-  }
-
-  /** A stream of lines. */
-  function stream(rows: string[]): Readable {
-    return Readable.from(rows.map((row) => `${row}\n`));
-  }
-
-  /** The id of a sense by headword, part of speech and place among the word's senses, first etymology. */
-  async function senseOf(
-    lemma: string,
-    partOfSpeech: string,
-    position: number,
-  ): Promise<string> {
-    const [row] = await database.dataSource.query<{ id: string }[]>(
-      `select s.id from senses s join words w on w.id = s.word_id
-        where w.lemma = $1 and w.part_of_speech = $2 and s.position = $3
-        order by w.etymology_number limit 1`,
-      [lemma, partOfSpeech, position],
-    );
-
-    return row?.id ?? "";
-  }
-
   /** Gives a sense the unit vector `angle` radians from the description's. */
   async function place(
     id: string,
     angle: number,
     embeddingModel = BASE_MODEL,
   ): Promise<void> {
-    await database.dataSource.query(
-      `update senses set embedding = $2::halfvec(${WIDTH}), embedding_model = $3,
-              embedding_dimensions = ${WIDTH}, embedding_version = 'test' where id = $1`,
-      [
-        id,
-        vectorsService.vectorLiteral(rotate(described, aside, angle)),
-        embeddingModel,
-      ],
-    );
+    await placeSense(database, id, rotate(described, aside, angle), {
+      model: embeddingModel,
+    });
   }
 
   beforeAll(async () => {
     ({ instance: vectorsService } = await buildTestingModule(VectorsService));
 
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        IngestionModule,
-        MorphemizeModule,
-        ClusterAffixSensesModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    database = await startSempientorDatabase(
+      IngestionModule,
+      MorphemizeModule,
+      ClusterAffixSensesModule,
+    );
     model = new DeterministicModelService();
     service = new MatchMorphemesService(
       database.dataSource,
@@ -211,30 +132,21 @@ describe(MatchMorphemesService, () => {
     const { output } = await model.embed([DESCRIPTION, "something else"]);
 
     [described = [], aside = []] = output.vectors;
-    words = await lines("wiktionary/affix-sense-lexicon.jsonl");
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+    words = await readFixtureLines("wiktionary/affix-sense-lexicon.jsonl");
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     vi.restoreAllMocks();
     await database.dataSource.query(
       "truncate table morphemes, senses, pronunciations, words cascade",
     );
-    await database.module
-      .get(IngestionService)
-      .ingestFile(
-        await writeStreamFile(
-          stream([
-            ...words,
-            ...(await lines("wiktionary/affix-entry-lexicon.jsonl")),
-            ...(await lines("wiktionary/composition-lexicon.jsonl")),
-            SYNTHETIC_ER_ENTRY,
-          ]),
-          "jsonl",
-        ),
-      );
-    await database.module
-      .get(MorphemizeService)
-      .morphemizeFile(await writeStreamFile(stream(words), "jsonl"));
+    await ingestLines(database, [
+      ...words,
+      ...(await readFixtureLines("wiktionary/affix-entry-lexicon.jsonl")),
+      ...(await readFixtureLines("wiktionary/composition-lexicon.jsonl")),
+      SYNTHETIC_ER_ENTRY,
+    ]);
+    await morphemizeLines(database, words);
     await splitWordsByAffix(database.dataSource, [
       ["un", "prefix"],
       ["er", "suffix"],
@@ -261,10 +173,7 @@ describe(MatchMorphemesService, () => {
     await clusterAffixSenses(database.module.get(ClusterAffixSensesService), {
       embeddingModel: BASE_MODEL,
     });
-    await database.dataSource.query(
-      `update senses set embedding = null, embedding_model = null,
-              embedding_dimensions = null, embedding_version = null`,
-    );
+    await clearSenses(database);
     await database.dataSource.query(
       "update morpheme_senses set embedding = null, embedding_model = null",
     );
@@ -273,7 +182,7 @@ describe(MatchMorphemesService, () => {
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   /** The ids of every sense of an affix's dictionary entries, in entry then sense order. */
   async function affixSenses(lemma: string): Promise<string[]> {
@@ -298,20 +207,20 @@ describe(MatchMorphemesService, () => {
 
   /** Places the senses a description is matched against, at the known angles. */
   async function placeAll(): Promise<{ kind: string; singe: string }> {
-    const kind = await senseOf("kind", "adj", 1);
-    const singe = await senseOf("singe", "verb", 0);
+    const kind = await senseIdOf(database, "kind", "adj", 1);
+    const singe = await senseIdOf(database, "singe", "verb", 0);
     const un = await affixSenses("un-");
     const reversiveUn = un[3] ?? "";
 
     await place(kind, ANGLES.kind);
-    await place(await senseOf("kind", "adj", 0), ANGLES.kindOther);
-    await place(await senseOf("fair", "adj", 0), ANGLES.fair);
-    await place(await senseOf("wrap", "verb", 0), ANGLES.wrap);
-    await place(await senseOf("new", "adj", 0), ANGLES.new);
+    await place(await senseIdOf(database, "kind", "adj", 0), ANGLES.kindOther);
+    await place(await senseIdOf(database, "fair", "adj", 0), ANGLES.fair);
+    await place(await senseIdOf(database, "wrap", "verb", 0), ANGLES.wrap);
+    await place(await senseIdOf(database, "new", "adj", 0), ANGLES.new);
     await place(singe, ANGLES.singe);
     // Nearer than every root, but a derived word and affix entries are not roots.
-    await place(await senseOf("undo", "verb", 0), ANGLES.derived);
-    await place(await senseOf("unkind", "adj", 0), ANGLES.derived);
+    await place(await senseIdOf(database, "undo", "verb", 0), ANGLES.derived);
+    await place(await senseIdOf(database, "unkind", "adj", 0), ANGLES.derived);
     // Wiktionary's affix entries are no part of the match, so these decide nothing.
     await place(un[0] ?? "", ANGLES.unEntryOther);
     await place(reversiveUn, ANGLES.unEntry);
@@ -320,23 +229,18 @@ describe(MatchMorphemesService, () => {
 
     await place(erEntry ?? "", ANGLES.erEntry);
     // The words that bear an affix place its induced sense.
-    await placeCentroids("un", ANGLES.derived);
-    await placeCentroids("er", ANGLES.singer);
+    await placeCentroids(
+      database,
+      "un",
+      rotate(described, aside, ANGLES.derived),
+    );
+    await placeCentroids(
+      database,
+      "er",
+      rotate(described, aside, ANGLES.singer),
+    );
 
     return { kind, singe };
-  }
-
-  /** Gives each induced sense of an affix a centroid `angle` radians from the description. */
-  async function placeCentroids(form: string, angle: number): Promise<void> {
-    await database.dataSource.query(
-      `update morpheme_senses m set embedding = $2::halfvec(${WIDTH}), embedding_model = $3
-         from morphemes a where a.id = m.morpheme_id and a.form = $1`,
-      [
-        form,
-        vectorsService.vectorLiteral(rotate(described, aside, angle)),
-        BASE_MODEL,
-      ],
-    );
   }
 
   /** The id of the induced sense of an affix that the word's first sense placed. */
@@ -384,7 +288,7 @@ describe(MatchMorphemesService, () => {
          from linked l`,
       [affix?.id, sense?.id],
     );
-    await placeCentroids("zzy", 0.005);
+    await placeCentroids(database, "zzy", rotate(described, aside, 0.005));
 
     return sense?.id ?? "";
   }
@@ -618,7 +522,11 @@ describe(MatchMorphemesService, () => {
     });
 
     // Embedded by a retired model, so no sense is embedded by the configured one.
-    await place(await senseOf("kind", "adj", 0), ANGLES.kind, "retired/model");
+    await place(
+      await senseIdOf(database, "kind", "adj", 0),
+      ANGLES.kind,
+      "retired/model",
+    );
 
     await expect(
       service.matchMorphemes({ description: DESCRIPTION }),
@@ -628,7 +536,7 @@ describe(MatchMorphemesService, () => {
   it("says nothing matched when the nearest senses are no morphemes", async () => {
     expect.hasAssertions();
 
-    await place(await senseOf("undo", "verb", 0), ANGLES.derived);
+    await place(await senseIdOf(database, "undo", "verb", 0), ANGLES.derived);
 
     await expect(
       service.matchMorphemes({ description: DESCRIPTION }),

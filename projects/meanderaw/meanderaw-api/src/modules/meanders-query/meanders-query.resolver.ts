@@ -23,7 +23,7 @@ export class MeandersQueryResolver {
   /** One page of the query's headings or meanders. */
   @Query(() => MeandersPageEntity, {
     description:
-      "One page of the meanders a query keeps, filtered by their attributes and sorted by their values, then Code; under a grouping, one page of headings until the path opens its last level.",
+      "One page of the meanders a query keeps, filtered by their attributes and sorted by their values, then Code; under a grouping, one page of headings until the path opens its last facet.",
     name: "meanders",
   })
   async meanders(

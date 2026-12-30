@@ -2,17 +2,22 @@
 
 Shared GraphQL package for the workspace's APIs and their clients, as
 [persistence](../persistence) is for Postgres. Modules for each side of the
-wire (`cors`, `graphql-server` and `query-roots` for the API, `graphql-client` for its
+wire (`api-bootstrap`, `graphql-server` and `query-roots` for the API, `graphql-client` for its
 client), each side behind its own entry so a client never imports the Nest
 decorators a server needs, and a command line that writes each API's schema.
 
-## cors
+## api-bootstrap
 
-From `@codebase/interface`: `CorsService.getOptions(origins)`, provided by
-`CorsModule`, gives the CORS options an API's bootstrap passes to `enableCors`.
-`*` allows every origin, an empty list allows none, and otherwise only the
-listed origins are allowed. A second argument sets `maxAge`, how many seconds
-a browser keeps a preflight.
+From `@codebase/interface/bootstrap`: `bootstrapApi(options)` serves an API's
+root module on its port with its CORS options, and tells Lightship once it
+listens. An API's entry file reads its environment and calls it.
+
+From `@codebase/interface`: `corsOriginsSchema(defaultOrigins)` reads the
+comma-separated origins of an API's environment variable, and
+`ApiBootstrapService.getCorsOptions(origins)`, provided by `ApiBootstrapModule`, gives the CORS
+options the bootstrap enables. `*` allows every origin, an empty list allows
+none, and otherwise only the listed origins are allowed. A second argument sets
+`maxAge`, how many seconds a browser keeps a preflight.
 
 ## graphql-server
 
@@ -64,9 +69,9 @@ The `QueryInput` shape every query API takes: `filtering` (a tree of `and`, `or`
 `query-inputs.constants.ts`: a filter tree nests 8 levels and holds 256 nodes, each
 condition value counting as one more (a `BETWEEN` counts one in all), which is also
 what bounds a condition's list of values, grouping
-and sorting hold 8 levels, a level query asks
+and sorting hold 8 facets, a facet query asks
 for at most 8 `metrics`, a `path` holds 8 slugs, and a page holds at most 100 rows.
-A grouping names only its levels: it says how results nest, and `filtering` alone
+A grouping names only its facets: it says how results nest, and `filtering` alone
 narrows them.
 `queryInputSchema(limits)` builds the schema once per application, with those caps as
 defaults: an application may set its own for grouping, sorting, selecting, the path and
@@ -103,7 +108,7 @@ heading:
       ]
     }
   },
-  "grouping": { "levels": ["primality"] },
+  "grouping": { "facets": ["primality"] },
   "path": ["primality/composite"],
   "selecting": { "attributes": ["divisor-sum", "perfect"] },
   "pagination": { "page": 1, "size": 10 }
@@ -113,7 +118,7 @@ heading:
 ## query-outputs
 
 The object types every query API answers with: `Heading`, `HeadingMetric`,
-`LevelPage` and `LevelPageInfo` for a level of a grouping, and `CatalogAttribute`
+`FacetPage` and `FacetPageInfo` for a facet of a grouping, and `CatalogAttribute`
 and `CatalogLimits` for a catalog.
 
 From `@codebase/interface/attributes`, `Attributes` answers everything a query
@@ -143,9 +148,9 @@ The catalog behind the query above holds, among others:
   ],
   "limits": {
     "filterNodes": 64,
-    "groupingLevels": 8,
+    "groupingFacets": 8,
     "selectingAttributes": 128,
-    "sortingLevels": 8
+    "sortingFacets": 8
   }
 }
 ```
@@ -163,7 +168,7 @@ one path and its `ByPath` sibling run the same code.
 ## query-roots
 
 `QueryRootsService.expandRoots`, from `QueryRootsModule`, replaces a root (no
-parents, and named in others') in grouping or sorting levels with its attributes.
+parents, and named in others') in grouping or sorting facets with its attributes.
 Beside it, `expandRootFilters` rewrites a filter tree so that no `ANY` names a
 root: it becomes an `or` of `ANY` on each of the root's filterable attributes
 that list values, and an exception is hidden with a `not` of `IS` under each

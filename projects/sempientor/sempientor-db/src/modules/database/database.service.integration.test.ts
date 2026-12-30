@@ -1,21 +1,16 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-
 import { Migration1797504000123 } from "../../../migrations/1797504000123-migration";
 import { Migration1797961727298 } from "../../../migrations/1797961727298-migration";
-
 import {
-  DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-} from "./data-source.constants";
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../testing/sempientor-database.fixture";
+
 import { DatabaseService } from "./database.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { MigrationInterface } from "typeorm";
-
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
+import type { MigrationInterface, QueryRunner } from "typeorm";
 
 /** The tables the contract step drops or renames away. */
 const SUPERSEDED_TABLES = [
@@ -42,6 +37,25 @@ function contractAndLater(): MigrationInterface[] {
   return [new Migration1797504000123(), new Migration1797961727298()];
 }
 
+/** Runs `work` in one transaction, as the migration runner would. */
+async function inTransaction(
+  work: (runner: QueryRunner) => Promise<void>,
+): Promise<void> {
+  const runner = database.dataSource.createQueryRunner();
+
+  await runner.startTransaction();
+
+  try {
+    await work(runner);
+    await runner.commitTransaction();
+  } catch (error) {
+    await runner.rollbackTransaction();
+    throw error;
+  } finally {
+    await runner.release();
+  }
+}
+
 /** The statements the entities would still need to match the migrated schema. */
 async function pendingQueries(): Promise<string[]> {
   const pending = await database.dataSource.driver.createSchemaBuilder().log();
@@ -49,44 +63,22 @@ async function pendingQueries(): Promise<string[]> {
   return pending.upQueries.map(({ query }) => query);
 }
 
-/** Runs `up` of the contract migration and every later one, in one transaction. */
+/** Runs `up` of the contract migration and every later one. */
 async function reapply(): Promise<void> {
-  const runner = database.dataSource.createQueryRunner();
-
-  await runner.startTransaction();
-
-  try {
+  await inTransaction(async (runner) => {
     for (const migration of contractAndLater()) {
       await migration.up(runner);
     }
-
-    await runner.commitTransaction();
-  } catch (error) {
-    await runner.rollbackTransaction();
-    throw error;
-  } finally {
-    await runner.release();
-  }
+  });
 }
 
-/** Runs `down` of every later migration, newest first, then the contract's, in one transaction, as the migration runner would. */
+/** Runs `down` of every later migration, newest first, then the contract's. */
 async function revert(): Promise<void> {
-  const runner = database.dataSource.createQueryRunner();
-
-  await runner.startTransaction();
-
-  try {
+  await inTransaction(async (runner) => {
     for (const migration of contractAndLater().toReversed()) {
       await migration.down(runner);
     }
-
-    await runner.commitTransaction();
-  } catch (error) {
-    await runner.rollbackTransaction();
-    throw error;
-  } finally {
-    await runner.release();
-  }
+  });
 }
 
 /** The names of the tables the schema holds, the bookkeeping table left out. */
@@ -101,17 +93,12 @@ async function tableNames(): Promise<string[]> {
 /** Boots the real migrations over a throwaway Postgres and proves the schema they leave. */
 describe(DatabaseService, () => {
   beforeAll(async () => {
-    database = await startDatabaseTestingModule({
-      entities: [...DATABASE_ENTITIES],
-      extensions: ["vector"],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+    database = await startSempientorDatabase();
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("leaves nothing for the entities to change", async () => {
     await expect(pendingQueries()).resolves.toStrictEqual([]);

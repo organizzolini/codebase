@@ -1,6 +1,6 @@
 import { Field, ID, Int, ObjectType } from "@nestjs/graphql";
 
-import { LevelPageInfo } from "@codebase/interface";
+import { FacetPageInfo } from "@codebase/interface";
 
 import { FormType } from "../../../lexemes/modules/forms/form.entities";
 import { InflectionType } from "../../../lexemes/modules/inflections/inflection.entities";
@@ -90,6 +90,6 @@ export class DictionaryLemmaPageEntity {
   @Field(() => [DictionaryLemmaEntity])
   lemmas!: DictionaryLemmaEntity[];
 
-  @Field(() => LevelPageInfo)
-  pageInfo!: GraphQLData<LevelPageInfo>;
+  @Field(() => FacetPageInfo)
+  pageInfo!: GraphQLData<FacetPageInfo>;
 }

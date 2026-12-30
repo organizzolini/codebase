@@ -7,7 +7,7 @@ import type { PlaceKind } from "../use-open-query/use-open-query.types";
  */
 export interface UseOpenPlacesResult {
   /**
-   * The open ids once every place opens or closes some levels.
+   * The open ids once every place opens or closes some facets.
    */
   clearPlaces: (
     open: ReadonlySet<string>,
@@ -15,7 +15,7 @@ export interface UseOpenPlacesResult {
     isOpen: boolean,
   ) => Set<string>;
   /**
-   * Whether any place has its own choice at some levels.
+   * Whether any place has its own choice at some facets.
    */
   findPlaces: (
     open: ReadonlySet<string>,
@@ -35,7 +35,7 @@ export interface UseOpenPlacesResult {
   setPlaces: (
     open: ReadonlySet<string>,
     places: readonly string[],
-    options: Readonly<{ isFilling?: boolean | undefined; isOpen: boolean }>,
+    isOpen: boolean,
   ) => Set<string>;
   /**
    * The place of an hour-grid block, by its first event.

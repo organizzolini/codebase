@@ -30,30 +30,60 @@ const FORMATTED = `create table alpha (
 );
 alter table alpha add constraint pk primary key (id);`;
 
+/** The one migration most tests extract. */
+const MIGRATION = "1791255787877-migration.ts";
+
 describe(TypeormMigrationSqlExtractorService, () => {
   let service: TypeormMigrationSqlExtractorService;
   let logger: LoggerService;
 
+  let directory: string;
+
   let originalCwd = "";
 
-  async function writeMigrationFile(options: {
-    directory: string;
-    downSql: string[];
-    fileName: string;
-    upSql: string[];
-  }): Promise<void> {
-    const migrationFilePath = path.join(options.directory, options.fileName);
+  /** The SQL extracted from `MIGRATION` for its `up` or `down`. */
+  const sqlPath = (method: "down" | "up"): string =>
+    path.join(directory, MIGRATION.replace(".ts", `-${method}.sql`));
+
+  const readSql = async (method: "down" | "up"): Promise<string> =>
+    readFile(sqlPath(method), "utf8");
+
+  const writeSql = async (method: "down" | "up", sql: string): Promise<void> =>
+    writeFile(sqlPath(method), sql, "utf8");
+
+  /** Synchronizes `MIGRATION` in the suite's directory, or what `options` selects there. */
+  const synchronize = async (
+    mode: "check" | "write",
+    options?: { migration?: string; selection?: "all" | "latest" },
+  ): Promise<boolean> =>
+    service.synchronize({
+      logger,
+      mode,
+      options: { directory, ...(options ?? { migration: MIGRATION }) },
+    });
+
+  /** Writes a migration into the suite's directory, by default one that creates `alpha`. */
+  async function writeMigrationFile({
+    downSql = ["DROP TABLE alpha"],
+    fileName = MIGRATION,
+    folder = directory,
+    upSql = ["CREATE TABLE alpha (id int)"],
+  }: {
+    downSql?: string[];
+    fileName?: string;
+    folder?: string;
+    upSql?: string[];
+  } = {}): Promise<void> {
+    const migrationFilePath = path.join(folder, fileName);
     await writeFile(
       migrationFilePath,
       [
-        `export class Migration${options.fileName.replaceAll(/\D/gu, "")} {`,
+        `export class Migration${fileName.replaceAll(/\D/gu, "")} {`,
         "  public async up(queryRunner: { query: (sql: string) => Promise<void> }): Promise<void> {",
-        ...options.upSql.map((sql) => `    await queryRunner.query("${sql}");`),
+        ...upSql.map((sql) => `    await queryRunner.query("${sql}");`),
         "  }",
         "  public async down(queryRunner: { query: (sql: string) => Promise<void> }): Promise<void> {",
-        ...options.downSql.map(
-          (sql) => `    await queryRunner.query("${sql}");`,
-        ),
+        ...downSql.map((sql) => `    await queryRunner.query("${sql}");`),
         "  }",
         "}",
       ].join("\n"),
@@ -68,6 +98,7 @@ describe(TypeormMigrationSqlExtractorService, () => {
   });
 
   beforeEach(() => {
+    directory = createTemporaryDirectory("typeorm-sql-extractor");
     originalCwd = process.cwd();
     logger = createMock<LoggerService>();
     vi.clearAllMocks();
@@ -88,33 +119,12 @@ describe(TypeormMigrationSqlExtractorService, () => {
   });
 
   it("writes extracted sql files for an explicitly selected migration", async () => {
-    const migrationsDirectory = createTemporaryDirectory(
-      "typeorm-sql-extractor",
-    );
-    await writeMigrationFile({
-      directory: migrationsDirectory,
-      downSql: ["DROP TABLE alpha"],
-      fileName: "1791255787877-migration.ts",
-      upSql: ["CREATE TABLE alpha (id int)"],
-    });
+    await writeMigrationFile();
 
-    const result = await service.synchronize({
-      logger,
-      mode: "write",
-      options: {
-        directory: migrationsDirectory,
-        migration: "1791255787877-migration.ts",
-      },
-    });
+    const result = await synchronize("write");
 
-    const upSql = await readFile(
-      path.join(migrationsDirectory, "1791255787877-migration-up.sql"),
-      "utf8",
-    );
-    const downSql = await readFile(
-      path.join(migrationsDirectory, "1791255787877-migration-down.sql"),
-      "utf8",
-    );
+    const upSql = await readSql("up");
+    const downSql = await readSql("down");
 
     expect(result).toBe(true);
     expect(upSql).toBe("CREATE TABLE alpha (id int);\n");
@@ -122,34 +132,11 @@ describe(TypeormMigrationSqlExtractorService, () => {
   });
 
   it("reports false in check mode when extracted sql files are out of sync", async () => {
-    const migrationsDirectory = createTemporaryDirectory(
-      "typeorm-sql-extractor",
-    );
-    await writeMigrationFile({
-      directory: migrationsDirectory,
-      downSql: ["DROP TABLE alpha"],
-      fileName: "1791255787877-migration.ts",
-      upSql: ["CREATE TABLE alpha (id int)"],
-    });
-    await writeFile(
-      path.join(migrationsDirectory, "1791255787877-migration-up.sql"),
-      "stale sql;\n",
-      "utf8",
-    );
-    await writeFile(
-      path.join(migrationsDirectory, "1791255787877-migration-down.sql"),
-      "stale sql;\n",
-      "utf8",
-    );
+    await writeMigrationFile();
+    await writeSql("up", "stale sql;\n");
+    await writeSql("down", "stale sql;\n");
 
-    const result = await service.synchronize({
-      logger,
-      mode: "check",
-      options: {
-        directory: migrationsDirectory,
-        migration: "1791255787877-migration.ts",
-      },
-    });
+    const result = await synchronize("check");
 
     expect(result).toBe(false);
     expect(logger.info).toHaveBeenCalledWith(
@@ -160,33 +147,11 @@ describe(TypeormMigrationSqlExtractorService, () => {
   });
 
   it("returns true in check mode when extracted sql files are already in sync", async () => {
-    const migrationsDirectory = createTemporaryDirectory(
-      "typeorm-sql-extractor",
-    );
-    await writeMigrationFile({
-      directory: migrationsDirectory,
-      downSql: ["DROP TABLE alpha"],
-      fileName: "1791255787877-migration.ts",
-      upSql: ["CREATE TABLE alpha (id int)"],
-    });
+    await writeMigrationFile();
 
-    await service.synchronize({
-      logger,
-      mode: "write",
-      options: {
-        directory: migrationsDirectory,
-        migration: "1791255787877-migration.ts",
-      },
-    });
+    await synchronize("write");
 
-    const result = await service.synchronize({
-      logger,
-      mode: "check",
-      options: {
-        directory: migrationsDirectory,
-        migration: "1791255787877-migration.ts",
-      },
-    });
+    const result = await synchronize("check");
 
     expect(result).toBe(true);
     expect(logger.info).toHaveBeenCalledWith(
@@ -195,95 +160,44 @@ describe(TypeormMigrationSqlExtractorService, () => {
   });
 
   it("accepts lint-fixed and formatted sql files in check mode", async () => {
-    const directory = createTemporaryDirectory("typeorm-sql-extractor");
     await writeMigrationFile({
-      directory,
       downSql: [String.raw`DROP TABLE \"alpha\"`],
-      fileName: "1791255787877-migration.ts",
+      fileName: MIGRATION,
       upSql: [String.raw`CREATE TABLE \"alpha\" (\"id\" integer NOT NULL)`],
     });
-    await writeFile(
-      path.join(directory, "1791255787877-migration-up.sql"),
-      "create table alpha (\n    id integer not null\n);\n",
-      "utf8",
-    );
-    await writeFile(
-      path.join(directory, "1791255787877-migration-down.sql"),
-      "drop table alpha;\n",
-      "utf8",
-    );
+    await writeSql("up", "create table alpha (\n    id integer not null\n);\n");
+    await writeSql("down", "drop table alpha;\n");
 
-    const result = await service.synchronize({
-      logger,
-      mode: "check",
-      options: { directory, migration: "1791255787877-migration.ts" },
-    });
+    const result = await synchronize("check");
 
     expect(result).toBe(true);
   });
 
   it("rejects a formatted sql file whose identifier drifted", async () => {
-    const directory = createTemporaryDirectory("typeorm-sql-extractor");
-    await writeMigrationFile({
-      directory,
-      downSql: ["DROP TABLE alpha"],
-      fileName: "1791255787877-migration.ts",
-      upSql: ["CREATE TABLE alpha (id int)"],
-    });
-    await writeFile(
-      path.join(directory, "1791255787877-migration-up.sql"),
-      "create table alpha (\n    ident int\n);\n",
-      "utf8",
-    );
-    await writeFile(
-      path.join(directory, "1791255787877-migration-down.sql"),
-      "drop table alpha;\n",
-      "utf8",
-    );
+    await writeMigrationFile();
+    await writeSql("up", "create table alpha (\n    ident int\n);\n");
+    await writeSql("down", "drop table alpha;\n");
 
-    const result = await service.synchronize({
-      logger,
-      mode: "check",
-      options: { directory, migration: "1791255787877-migration.ts" },
-    });
+    const result = await synchronize("check");
 
     expect(result).toBe(false);
   });
 
   it("processes every migration when selection is all", async () => {
-    const migrationsDirectory = createTemporaryDirectory(
-      "typeorm-sql-extractor",
-    );
+    await writeMigrationFile();
     await writeMigrationFile({
-      directory: migrationsDirectory,
-      downSql: ["DROP TABLE alpha"],
-      fileName: "1791255787877-migration.ts",
-      upSql: ["CREATE TABLE alpha (id int)"],
-    });
-    await writeMigrationFile({
-      directory: migrationsDirectory,
       downSql: ["DROP TABLE beta"],
       fileName: "1791255787878-migration.ts",
       upSql: ["CREATE TABLE beta (id int)"],
     });
 
-    const result = await service.synchronize({
-      logger,
-      mode: "write",
-      options: {
-        directory: migrationsDirectory,
-        selection: "all",
-      },
-    });
+    const result = await synchronize("write", { selection: "all" });
 
     const latestUp = await readFile(
-      path.join(migrationsDirectory, "1791255787878-migration-up.sql"),
+      path.join(directory, "1791255787878-migration-up.sql"),
       "utf8",
     );
-    const firstUp = await readFile(
-      path.join(migrationsDirectory, "1791255787877-migration-up.sql"),
-      "utf8",
-    );
+    const firstUp = await readSql("up");
 
     expect(result).toBe(true);
     expect(firstUp).toContain("CREATE TABLE alpha");
@@ -291,34 +205,21 @@ describe(TypeormMigrationSqlExtractorService, () => {
   });
 
   it("processes only the latest migration when selection is omitted", async () => {
-    const migrationsDirectory = createTemporaryDirectory(
-      "typeorm-sql-extractor",
-    );
+    await writeMigrationFile();
     await writeMigrationFile({
-      directory: migrationsDirectory,
-      downSql: ["DROP TABLE alpha"],
-      fileName: "1791255787877-migration.ts",
-      upSql: ["CREATE TABLE alpha (id int)"],
-    });
-    await writeMigrationFile({
-      directory: migrationsDirectory,
       downSql: ["DROP TABLE beta"],
       fileName: "1791255787878-migration.ts",
       upSql: ["CREATE TABLE beta (id int)"],
     });
 
-    const result = await service.synchronize({
-      logger,
-      mode: "write",
-      options: { directory: migrationsDirectory },
-    });
+    const result = await synchronize("write", {});
 
     const firstMigrationUpPath = path.join(
-      migrationsDirectory,
+      directory,
       "1791255787877-migration-up.sql",
     );
     const latestMigrationUpPath = path.join(
-      migrationsDirectory,
+      directory,
       "1791255787878-migration-up.sql",
     );
 
@@ -332,11 +233,8 @@ describe(TypeormMigrationSqlExtractorService, () => {
   });
 
   it("warns and skips unsupported template-expression queries", async () => {
-    const migrationsDirectory = createTemporaryDirectory(
-      "typeorm-sql-extractor",
-    );
     await writeFile(
-      path.join(migrationsDirectory, "1791255787877-migration.ts"),
+      path.join(directory, MIGRATION),
       [
         "const table = 'alpha';",
         "export class Migration1791255787877 {",
@@ -351,19 +249,9 @@ describe(TypeormMigrationSqlExtractorService, () => {
       "utf8",
     );
 
-    const result = await service.synchronize({
-      logger,
-      mode: "write",
-      options: {
-        directory: migrationsDirectory,
-        migration: "1791255787877-migration.ts",
-      },
-    });
+    const result = await synchronize("write");
 
-    const upSql = await readFile(
-      path.join(migrationsDirectory, "1791255787877-migration-up.sql"),
-      "utf8",
-    );
+    const upSql = await readSql("up");
 
     expect(result).toBe(true);
     expect(upSql).toBe("");
@@ -375,8 +263,7 @@ describe(TypeormMigrationSqlExtractorService, () => {
   });
 
   it("extracts only literal query calls and accepts an absolute migration path", async () => {
-    const directory = createTemporaryDirectory("typeorm-sql-extractor");
-    const migrationPath = path.join(directory, "1791255787877-migration.ts");
+    const migrationPath = path.join(directory, MIGRATION);
     await writeFile(
       migrationPath,
       [
@@ -395,28 +282,15 @@ describe(TypeormMigrationSqlExtractorService, () => {
       "utf8",
     );
 
-    const result = await service.synchronize({
-      logger,
-      mode: "write",
-      options: { directory, migration: migrationPath },
-    });
-    const upSql = await readFile(
-      path.join(directory, "1791255787877-migration-up.sql"),
-      "utf8",
-    );
+    const result = await synchronize("write", { migration: migrationPath });
+    const upSql = await readSql("up");
 
     expect(result).toBe(true);
     expect(upSql).toBe("CREATE TABLE beta (id int);\n\nDROP TABLE gamma;\n");
   });
 
   it("returns false when migration directory has no migration files", async () => {
-    const emptyDirectory = createTemporaryDirectory("typeorm-sql-empty");
-
-    const result = await service.synchronize({
-      logger,
-      mode: "check",
-      options: { directory: emptyDirectory },
-    });
+    const result = await synchronize("check", {});
 
     expect(result).toBe(false);
     expect(logger.error).toHaveBeenCalledWith(
@@ -426,23 +300,10 @@ describe(TypeormMigrationSqlExtractorService, () => {
   });
 
   it("returns false when migration path points to a directory", async () => {
-    const migrationsDirectory = createTemporaryDirectory(
-      "typeorm-sql-extractor",
-    );
-    const migrationDirectoryPath = path.join(
-      migrationsDirectory,
-      "1791255787877-migration.ts",
-    );
+    const migrationDirectoryPath = path.join(directory, MIGRATION);
     await mkdir(migrationDirectoryPath, { recursive: true });
 
-    const result = await service.synchronize({
-      logger,
-      mode: "check",
-      options: {
-        directory: migrationsDirectory,
-        migration: "1791255787877-migration.ts",
-      },
-    });
+    const result = await synchronize("check");
 
     expect(result).toBe(false);
     expect(logger.error).toHaveBeenCalledWith(
@@ -452,11 +313,8 @@ describe(TypeormMigrationSqlExtractorService, () => {
   });
 
   it("extracts statements even when class includes non-method members", async () => {
-    const migrationsDirectory = createTemporaryDirectory(
-      "typeorm-sql-extractor",
-    );
     await writeFile(
-      path.join(migrationsDirectory, "1791255787877-migration.ts"),
+      path.join(directory, MIGRATION),
       [
         "export class Migration1791255787877 {",
         "  private readonly metadata = 'skip';",
@@ -472,19 +330,9 @@ describe(TypeormMigrationSqlExtractorService, () => {
       "utf8",
     );
 
-    const result = await service.synchronize({
-      logger,
-      mode: "write",
-      options: {
-        directory: migrationsDirectory,
-        migration: "1791255787877-migration.ts",
-      },
-    });
+    const result = await synchronize("write");
 
-    const upSql = await readFile(
-      path.join(migrationsDirectory, "1791255787877-migration-up.sql"),
-      "utf8",
-    );
+    const upSql = await readSql("up");
 
     expect(result).toBe(true);
     expect(upSql).toBe("CREATE TABLE alpha (id int);\n");
@@ -597,19 +445,14 @@ describe(TypeormMigrationSqlExtractorService, () => {
     const projectRoot = path.join(workspaceRoot, "projects", "alpha");
     const migrationsDirectory = path.join(projectRoot, "migrations");
     await mkdir(migrationsDirectory, { recursive: true });
-    await writeMigrationFile({
-      directory: migrationsDirectory,
-      downSql: ["DROP TABLE alpha"],
-      fileName: "1791255787877-migration.ts",
-      upSql: ["CREATE TABLE alpha (id int)"],
-    });
+    await writeMigrationFile({ folder: migrationsDirectory });
     process.chdir(workspaceRoot);
 
     const result = await service.synchronize({
       logger,
       mode: "write",
       options: {
-        migration: "1791255787877-migration.ts",
+        migration: MIGRATION,
         projectRoot,
       },
     });
@@ -623,23 +466,12 @@ describe(TypeormMigrationSqlExtractorService, () => {
   });
 
   it("returns false when latest selection runs with no migration files", async () => {
-    const migrationsDirectory = createTemporaryDirectory("typeorm-empty");
-
-    const result = await service.synchronize({
-      logger,
-      mode: "check",
-      options: {
-        directory: migrationsDirectory,
-        selection: "latest",
-      },
-    });
+    const result = await synchronize("check", { selection: "latest" });
 
     expect(result).toBe(false);
     expect(logger.error).toHaveBeenCalledWith(
       "💥 Failed synchronizing extracted TypeORM migration SQL",
-      expect.stringContaining(
-        `No migration files found in ${migrationsDirectory}.`,
-      ),
+      expect.stringContaining(`No migration files found in ${directory}.`),
     );
   });
 

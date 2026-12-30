@@ -1,20 +1,21 @@
 import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { DeleteResult } from "typeorm";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Lexeme, Word, WordForm, WordLexeme } from "@codebase/lexico-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createRepositoryMock } from "../../../testing/mocks";
+import { FormsBuilderService } from "../lexemes/modules/forms/modules/forms-builder/forms-builder.service";
+import { FormsTransientWordsService } from "../lexemes/modules/forms/modules/forms-transient-words/forms-transient-words.service";
 import { WordsService } from "../lexemes/modules/words/words.service";
 import { NumeralsService } from "../numerals/numerals.service";
 
 import { MANUAL_LEXEMES_TO_DELETE } from "./manual.constants";
 import { ManualService } from "./manual.service";
 
-import type { ManualDeletionLexeme } from "./manual.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { Provider } from "@nestjs/common";
 import type { Repository } from "typeorm";
@@ -25,7 +26,6 @@ describe(ManualService, () => {
 
   let lexemesRepository: DeepMocked<Repository<Lexeme>>;
   let wordsService: Mocked<WordsService>;
-  let numeralsService: Mocked<NumeralsService>;
   let logger: BuiltTestingModule<ManualService>["logger"];
 
   const createProviders = (): Provider[] => [
@@ -44,22 +44,9 @@ describe(ManualService, () => {
           .mockResolvedValue(undefined),
       }),
     },
-    {
-      provide: NumeralsService,
-      useValue: createMock<NumeralsService>({
-        toRoman: vi.fn<(numberValue: number) => string>((numberValue) => {
-          const romanNumerals: Record<number, string> = {
-            1: "I",
-            2: "II",
-            3: "III",
-            4: "IV",
-            5: "V",
-            10: "X",
-          };
-          return romanNumerals[numberValue] ?? "X";
-        }),
-      }),
-    },
+    FormsBuilderService,
+    FormsTransientWordsService,
+    NumeralsService,
     {
       provide: getRepositoryToken(Word),
       useValue: createRepositoryMock<Word>(),
@@ -82,82 +69,11 @@ describe(ManualService, () => {
     service = built.instance;
     lexemesRepository = built.module.get(getRepositoryToken(Lexeme));
     wordsService = built.module.get(WordsService);
-    numeralsService = built.module.get(NumeralsService);
     logger = built.logger;
 
     lexemesRepository.delete.mockResolvedValue(
       Object.assign(new DeleteResult(), { affected: 1, raw: [] }),
     );
-  });
-
-  describe("edge branches", () => {
-    interface ManualServiceInstance {
-      buildPraenomenLexeme: (
-        abbreviation: string,
-        praenomen: { feminine?: string; masculine?: string },
-      ) => Lexeme;
-      ingestRomanNumerals: () => Promise<void>;
-    }
-
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
-    it("handles templates without principal parts and inflection in praenomen builder", () => {
-      vi.spyOn(
-        service,
-        "buildPraenomenAbbreviationTemplate",
-      ).mockImplementation(() => {
-        const lexeme = new Lexeme();
-        lexeme.partOfSpeech = "noun";
-        lexeme.principalParts = [];
-        return lexeme;
-      });
-
-      const result = (
-        service as unknown as ManualServiceInstance
-      ).buildPraenomenLexeme("abbr", {
-        masculine: "abbr-name",
-      });
-
-      expect(result.lemma).toBe("abbr");
-      expect(result.principalParts).toStrictEqual([]);
-    });
-
-    it("handles templates with inflection object that has no gender field", () => {
-      vi.spyOn(
-        service,
-        "buildPraenomenAbbreviationTemplate",
-      ).mockImplementation(() => {
-        const lexeme = new Lexeme();
-        lexeme.partOfSpeech = "noun";
-        lexeme.principalParts = [];
-        lexeme.inflection = {} as never;
-        return lexeme;
-      });
-
-      const result = (
-        service as unknown as ManualServiceInstance
-      ).buildPraenomenLexeme("abbr", {
-        feminine: "abbr-name",
-      });
-
-      expect(result.lemma).toBe("abbr");
-      expect(result.inflection).toStrictEqual({});
-    });
-
-    it("skips principal-part assignment when roman template has no primary part", async () => {
-      vi.spyOn(service, "buildRomanNumeralTemplate").mockImplementation(() => {
-        const lexeme = new Lexeme();
-        lexeme.partOfSpeech = "numeral";
-        lexeme.principalParts = [];
-        return lexeme;
-      });
-
-      await expect(
-        (service as unknown as ManualServiceInstance).ingestRomanNumerals(),
-      ).resolves.toBeUndefined();
-    });
   });
 
   it("resolves with its dependencies", async () => {
@@ -249,142 +165,139 @@ describe(ManualService, () => {
   });
 
   describe("ingestManual", () => {
-    it("should delete all stale lexemes from MANUAL_LEXEMES_TO_DELETE", async () => {
-      lexemesRepository.save.mockResolvedValue(new Lexeme());
+    let saved: Map<string, Lexeme>;
 
-      const manualLexemesToDelete: readonly ManualDeletionLexeme[] =
-        MANUAL_LEXEMES_TO_DELETE;
+    beforeEach(async () => {
+      saved = new Map();
+      lexemesRepository.save.mockImplementation((async (lexeme: Lexeme) => {
+        saved.set(lexeme.lemma, lexeme);
+        return await Promise.resolve(lexeme);
+      }) as never);
 
       await service.ingestManual();
-
-      for (const { disambiguator, lemma } of manualLexemesToDelete) {
-        expect(lexemesRepository.delete).toHaveBeenCalledWith({
-          disambiguator,
-          lemma,
-        });
-      }
     });
 
-    it("should save lexemes multiple times for all manual entries", async () => {
-      lexemesRepository.save.mockResolvedValue(new Lexeme());
-
-      await service.ingestManual();
-
-      // Verify save was called many times
-      expect(lexemesRepository.save.mock.calls.length).toBeGreaterThan(3);
+    it("should delete all stale lexemes from MANUAL_LEXEMES_TO_DELETE", () => {
+      expect(
+        lexemesRepository.delete.mock.calls
+          .slice(0, MANUAL_LEXEMES_TO_DELETE.length)
+          .map(([criteria]) => criteria),
+      ).toStrictEqual(MANUAL_LEXEMES_TO_DELETE);
     });
 
-    it("should ingest words for all created lexemes", async () => {
-      lexemesRepository.save.mockResolvedValue(new Lexeme());
+    it.each([
+      {
+        declension: "first/second",
+        forms: 30,
+        lemma: "hic",
+        partOfSpeech: "pronoun",
+        principalParts: ["hic", "haec", "hoc"],
+        translation: "he, she, it; ",
+      },
+      {
+        declension: "first/second",
+        forms: 30,
+        lemma: "ille",
+        partOfSpeech: "pronoun",
+        principalParts: ["ille", "illa", "illud"],
+        translation: "that (thing); those (things)",
+      },
+      {
+        declension: "third",
+        forms: 36,
+        lemma: "omnis",
+        partOfSpeech: "adjective",
+        principalParts: ["omnis", "omnis", "omne"],
+        translation: "every (sg), all (pl)",
+      },
+    ])("should save $lemma with every declined form", (expected) => {
+      const lexeme = saved.get(expected.lemma);
 
-      await service.ingestManual();
-
-      const ingestLexemeWordsCalls = wordsService.ingestLexemeWords.mock.calls;
-
-      expect(ingestLexemeWordsCalls.length).toBeGreaterThan(0);
+      expect(lexeme?.partOfSpeech).toBe(expected.partOfSpeech);
+      expect(lexeme?.disambiguator).toBe(100);
+      expect(lexeme?.inflection).toMatchObject({
+        declension: expected.declension,
+        degree: "positive",
+      });
+      expect(
+        lexeme?.principalParts.map(({ name, text }) => [name, ...text]),
+      ).toStrictEqual([
+        ["masculine", expected.principalParts[0]],
+        ["feminine", expected.principalParts[1]],
+        ["neuter", expected.principalParts[2]],
+      ]);
+      expect(lexeme?.translations?.[0]?.data).toBe(expected.translation);
+      expect(lexeme?.forms).toHaveLength(expected.forms);
+      expect(lexeme?.forms[0]).toMatchObject({
+        case: "ablative",
+        gender: "feminine",
+        number: "plural",
+      });
     });
 
-    it("should generate Roman numerals", async () => {
-      lexemesRepository.save.mockResolvedValue(new Lexeme());
+    it("should link each declined form to its words, marks stripped", () => {
+      const [formsByWord, linked] =
+        wordsService.upsertWordsAndJunctions.mock.calls[0] ?? [];
+      const hac = [...(formsByWord?.get("hac") ?? [])];
 
-      await service.ingestManual();
-
-      // Verify that toRoman was called for Roman numeral generation
-      const toRomanCalls = numeralsService.toRoman.mock.calls;
-
-      expect(toRomanCalls.length).toBeGreaterThan(0);
+      expect(linked).toBe(saved.get("hic"));
+      expect(formsByWord?.get("hujus")?.size).toBe(3);
+      expect(hac).toHaveLength(1);
+      expect(hac[0]).toMatchObject({
+        case: "ablative",
+        gender: "feminine",
+        number: "singular",
+      });
     });
 
-    it("should log a milestone every 500 Roman numerals ingested", async () => {
-      lexemesRepository.save.mockResolvedValue(new Lexeme());
+    it.each([
+      ["agr", "masculine", ["agrippa (male)"]],
+      ["h", "feminine", ["hosta (female)"]],
+      ["a", "neuter", ["aulus (male)", "aula (female)"]],
+    ])(
+      "should save the praenomen abbreviation %s as a %s noun",
+      (abbreviation, gender, names) => {
+        const lexeme = saved.get(abbreviation);
 
-      await service.ingestManual();
+        expect(lexeme?.partOfSpeech).toBe("noun");
+        expect(lexeme?.inflection).toMatchObject({ declension: "", gender });
+        expect(
+          lexeme?.principalParts.map(({ name, text }) => [name, ...text]),
+        ).toStrictEqual([
+          ["letters", abbreviation],
+          ["period", `${abbreviation}.`],
+        ]);
+        expect(lexeme?.translations?.map(({ data }) => data)).toStrictEqual(
+          names.map((name) => `Praenomen abbreviation: ${name}`),
+        );
+      },
+    );
 
+    it("should save a numeral for each number up to 3999", () => {
+      const lexeme = saved.get("mdc");
+
+      expect(lexeme?.partOfSpeech).toBe("numeral");
+      expect(
+        lexeme?.principalParts.map(({ name, text }) => [name, ...text]),
+      ).toStrictEqual([["masculine", "mdc"]]);
+      expect(lexeme?.translations?.map(({ data }) => data)).toStrictEqual([
+        "Roman numeral: 1600 (one thousand, six hundred)",
+      ]);
+      expect(saved.has("mmmcmxcix")).toBe(true);
+    });
+
+    it("should ingest words for all created lexemes", () => {
+      expect(wordsService.ingestLexemeWords).toHaveBeenCalledTimes(
+        lexemesRepository.save.mock.calls.length,
+      );
+    });
+
+    it("should log a milestone every 500 Roman numerals ingested", () => {
       expect(logger.debug).toHaveBeenCalledWith(
         "🔢 Ingesting Roman numerals",
         undefined,
         { current: 500, total: 3999 },
       );
-    });
-  });
-
-  describe("createManual forms", () => {
-    it("links the words of the manual forms to the lexeme, marks stripped", async () => {
-      const lexeme = new Lexeme();
-      lexeme.lemma = "omnis";
-      lexeme.disambiguator = 100;
-      lexeme.forms = service.buildAdjectivalForms({
-        masculine: { nominative: { plural: ["omnēs"], singular: ["omnis"] } },
-      });
-      lexemesRepository.save.mockResolvedValue(lexeme);
-
-      await service.createManual(lexeme);
-
-      const [formsByWord, linked] =
-        wordsService.upsertWordsAndJunctions.mock.calls.at(-1) ?? [];
-
-      expect(linked).toBe(lexeme);
-      expect([...(formsByWord ?? new Map()).keys()].toSorted()).toStrictEqual([
-        "omnes",
-        "omnis",
-      ]);
-    });
-  });
-
-  describe("buildAdjectivalForms", () => {
-    it("gives each form the gender, case, and number it is listed under", () => {
-      const forms = service.buildAdjectivalForms({
-        feminine: { ablative: { singular: ["hāc"] } },
-        neuter: { nominative: { plural: ["haec"], singular: ["hoc"] } },
-      });
-
-      expect(
-        forms.map((form) => [form.gender, form.case, form.number]),
-      ).toStrictEqual([
-        ["feminine", "ablative", "singular"],
-        ["neuter", "nominative", "plural"],
-        ["neuter", "nominative", "singular"],
-      ]);
-    });
-
-    it("returns empty array when values are empty", () => {
-      const forms = service.buildAdjectivalForms({
-        masculine: {
-          nominative: {
-            singular: [],
-          },
-        },
-      });
-
-      expect(forms).toHaveLength(0);
-    });
-  });
-
-  describe("resolvePraenomenGender", () => {
-    it("returns masculine when only masculine value is present", () => {
-      const gender = (
-        service as unknown as {
-          resolvePraenomenGender: (praenomen: {
-            feminine?: string;
-            masculine?: string;
-          }) => string;
-        }
-      ).resolvePraenomenGender({ masculine: "Marcus" });
-
-      expect(gender).toBe("masculine");
-    });
-
-    it("returns feminine when only feminine value is present", () => {
-      const gender = (
-        service as unknown as {
-          resolvePraenomenGender: (praenomen: {
-            feminine?: string;
-            masculine?: string;
-          }) => string;
-        }
-      ).resolvePraenomenGender({ feminine: "Marcia" });
-
-      expect(gender).toBe("feminine");
     });
   });
 });

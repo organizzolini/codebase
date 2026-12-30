@@ -1,16 +1,14 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
-import { GraphRunsService } from "@codebase/inference";
-import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { EMPTY_BACKFILL_SUMMARY } from "./pronunciation-backfill.constants";
+import { FileImportService } from "../file-import/file-import.service";
+
 import { PronunciationBackfillService } from "./pronunciation-backfill.service";
 
 const service = new PronunciationBackfillService(
-  createMock<DataSource>(),
-  createMock<GraphRunsService>(),
+  createMock<FileImportService>(),
 );
 
 describe(PronunciationBackfillService, () => {
@@ -18,7 +16,7 @@ describe(PronunciationBackfillService, () => {
     const { instance } = await buildTestingModule(
       PronunciationBackfillService,
       {
-        mocks: [DataSource, GraphRunsService],
+        mocks: [FileImportService],
       },
     );
 
@@ -88,27 +86,6 @@ describe(PronunciationBackfillService, () => {
       ])("counts %j as malformed", (line) => {
         expect(service.parseDictionaryLine(line)).toStrictEqual({
           kind: "malformed",
-        });
-      });
-    });
-
-    describe("addBackfillSummaries", () => {
-      it("adds the counts and keeps the first resume point", () => {
-        const total = service.addBackfillSummaries(
-          { ...EMPTY_BACKFILL_SUMMARY, entriesRead: 1, resumedFrom: 7 },
-          {
-            ...EMPTY_BACKFILL_SUMMARY,
-            entriesRead: 2,
-            resumedFrom: 9,
-            unmatched: 1,
-          },
-        );
-
-        expect(total).toStrictEqual({
-          ...EMPTY_BACKFILL_SUMMARY,
-          entriesRead: 3,
-          resumedFrom: 7,
-          unmatched: 1,
         });
       });
     });

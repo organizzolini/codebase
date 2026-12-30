@@ -1,5 +1,6 @@
-export { CorsModule } from "./modules/cors/cors.module";
-export { CorsService } from "./modules/cors/cors.service";
+export { corsOriginsSchema } from "./modules/api-bootstrap/api-bootstrap.constants";
+export { ApiBootstrapModule } from "./modules/api-bootstrap/api-bootstrap.module";
+export { ApiBootstrapService } from "./modules/api-bootstrap/api-bootstrap.service";
 export { GRAPHQL_SERVER_OPTIONS } from "./modules/graphql-server/graphql-server.constants";
 export {
   NumberedPageInfo,
@@ -32,14 +33,14 @@ export {
   CONDITION_MAXIMUM_LENGTH,
   FILTER_MAXIMUM_DEPTH,
   FILTER_MAXIMUM_NODES,
-  GROUPING_MAXIMUM_LEVELS,
+  GROUPING_MAXIMUM_FACETS,
   metricsSchema,
   PAGE_MAXIMUM_SIZE,
   PATH_MAXIMUM_LENGTH,
   PATHS_MAXIMUM_LENGTH,
   queryInputSchema,
   SELECTING_MAXIMUM_ATTRIBUTES,
-  SORTING_MAXIMUM_LEVELS,
+  SORTING_MAXIMUM_FACETS,
 } from "./modules/query-inputs/query-inputs.constants";
 export {
   ConditionOperator,
@@ -50,8 +51,8 @@ export {
   PaginationInput,
   QueryInput,
   SelectingInput,
+  SortingFacetInput,
   SortingInput,
-  SortLevelInput,
   SortOrder,
   ViewingInput,
 } from "./modules/query-inputs/query-inputs.entities";
@@ -62,10 +63,10 @@ export type {
 export {
   CatalogAttribute,
   CatalogLimits,
+  FacetPage,
+  FacetPageInfo,
   Heading,
   HeadingMetric,
-  LevelPage,
-  LevelPageInfo,
 } from "./modules/query-outputs/query-outputs.entities";
 export { QueryPathsModule } from "./modules/query-roots/modules/query-paths/query-paths.module";
 export { QueryPathsService } from "./modules/query-roots/modules/query-paths/query-paths.service";

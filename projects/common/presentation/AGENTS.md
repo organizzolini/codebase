@@ -116,7 +116,7 @@ when its operator is not in `VALUE_OPTIONAL_OPERATORS`
 and `toChosen`, which leaves out defaults, and its hooks take `value` and
 `onChange`, which the page wires to its router.
 A page with its own link format writes it with `useQueryCatalog`'s
-`toStatedLevels` and `toFirstPage`, names its view with `useShownView`'s
+`toStatedFacets` and `toFirstPage`, names its view with `useShownView`'s
 `findMatchingView`, and reads roots as attributes with `expandGrouping` and
 `expandSorting`, which stay utilities because a route's loader calls them.
 
@@ -135,7 +135,7 @@ by heading and `rowKey`, through a re-sort or page turn, and `renderCells` is
 told. A row whose `detail.render` gives `undefined` does not open. Cards ignore
 `detail`, and without it a table has no end column.
 
-A level or page of rows with no answer yet draws `Skeleton`s in its shape, as
+A facet or page of rows with no answer yet draws `Skeleton`s in its shape, as
 many as its page size and 12 at most, hidden from assistive technology; the
 results are `aria-busy` and say Loading once. Only the total outlasts a page
 turn, and a heading's pager keeps its place by holding the height of the page
@@ -173,7 +173,7 @@ height: `Drawer` fits every bottom sheet to its content, so give none a height o
 
 A page adds to the bar rather than building its own: `date` (the days shown,
 first in Filter), `displayRows` (its own rows and facets of Display), `locked`
-levels and a `hint` in Group, `toHref` for the views' links, `hidden` strips, and
+facets and a `hint` in Group, `toHref` for the views' links, `hidden` strips, and
 `ownStrips` after the last, whose place in a sheet its `entries` take. `STRIP_ICONS`
 and `STRIP_MENUS` hold every strip's icon and menu search, the same on every site
 and in the sheet; `icons={false}` draws no icon in either.
@@ -200,13 +200,13 @@ no value included: the API gets the range under a `not`. A bar given
 `toHref` draws each view's row as a link to the query it sets, asked for as the menu opens, a plain click still
 calling `onChange`.
 
-**Grouping.** `levels` are one attribute or grouping step each, and only say how
+**Grouping.** `facets` are one attribute or grouping step each, and only say how
 results nest: the filter alone narrows them. A filter's field names an attribute
 before a grouping step of the same slug. A root in Group stands for its groupable attributes: count a
-grouping's depth by `expandLevels(attributes, levels)`, and a page that changes
+grouping's depth by `expandFacets(attributes, facets)`, and a page that changes
 one attribute itself writes out the root holding it first, with
-`useAttributeIndex`'s `splitLevels`.
-`defaultGroup`'s levels are drawn while the query has no grouping: a level added
+`useAttributeIndex`'s `splitFacets`.
+`defaultGroup`'s facets are drawn while the query has no grouping: a facet added
 takes their place, and they alone are never written. `limits` caps what a query
 holds.
 
@@ -279,8 +279,8 @@ for a sheet to draw. A typed attribute's inputs are not drawn inside: the caller
 `renderValuePanel` draws a `ValuePanel`, with the time zone, so `QueryBar` and
 whoever else holds the menu stay within a page's component-depth limit.
 
-Callable depth is 3, so a function that calls helpers, such as `useLevelToggle`'s
-`toggleLevel`, `useAttributePicks`' `toggleFilter`, `pickedSlugs` or `toPlaces`,
+Callable depth is 3, so a function that calls helpers, such as `useFacetToggle`'s
+`toggleFacet`, `useAttributePicks`' `toggleFilter`, `pickedSlugs` or `toPlaces`,
 or `useAttributeIndex`'s `indexAttributes`, is called by a component directly, and
 its helpers are leaves that loop rather than take callbacks, as a row's are.
 `AttributeRow` tries each tick itself to say why a limit refuses it. Whoever draws
@@ -292,8 +292,8 @@ narrows it and makes it wrap. Only the box, the "⋮" and the arrow do, centered
 the row; the icon, the facts and `PickedCount` go on the name's line. Judge a change
 to the row by the row heights with values picked, a number filter set and a "⋮" shown.
 
-**Facet actions.** `useFacetEdits` gives what each action does (`moveLevel`,
-`keepOnly`, `removeFacet`, `reverseLevel`, `joinWithOr`), which gives the query
+**Facet actions.** `useFacetEdits` gives what each action does (`moveFacet`,
+`keepOnly`, `removeFacet`, `reverseFacet`, `joinWithOr`), which gives the query
 itself where it can do nothing; `useOperatorChoices`' `listChoices` lists the
 operators or grouping steps, drawn by `FacetOperator`, and `useFacetName`'s
 `toFacetName` words a facet for strips, menus and sheets. `onOr(either, field)`
@@ -316,6 +316,12 @@ buttons show an icon in place of the name, or the name with `icons={false}`, and
 share the width; Select and Page are listed alone (`isListedOnly`), as the bar has
 no room for more. An entry with `keepsPage` leaves the page in view and in use
 beside it, with a Close button in its corner.
+
+**A sheet's spacing.** A site's own sheet content matches the shared ones: rows
+and controls 8 pixels apart (`gap-2`), and text with no border inset 10
+(`pl-2.5`), in line with a button's icon. A native `<select>` draws its arrow
+against the border, so hide it (`appearance-none`) and inset an icon instead.
+Look at it beside another sheet, at 390 and 320 pixels wide.
 
 **Values and ranges under the inputs.** A typed attribute that lists values of
 its own (its children in the index) has them ticked under its inputs, headed

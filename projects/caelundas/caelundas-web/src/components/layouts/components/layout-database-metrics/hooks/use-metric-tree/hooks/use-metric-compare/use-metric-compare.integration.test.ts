@@ -18,7 +18,7 @@ import {
 // runner needs seconds for.
 vi.setConfig({ testTimeout: 30_000 });
 
-const GROUP = encodeURIComponent(JSON.stringify({ levels: ["body"] }));
+const GROUP = encodeURIComponent(JSON.stringify({ facets: ["body"] }));
 const API = { api: { compareOnlyGroups: true, groupsLikeMetrics: true } };
 
 /**
@@ -105,7 +105,7 @@ describe("compare-only groups", () => {
   );
 
   it("asks for no comparison while grouped by a date, and asks again once the date goes", async () => {
-    const dated = encodeURIComponent(JSON.stringify({ levels: ["end-day"] }));
+    const dated = encodeURIComponent(JSON.stringify({ facets: ["end-day"] }));
 
     await renderCalendarRoute(
       `/?layout=charts&${monthParameter("2026-03-04")}&display=%5B%22colors%22%2C%22compare%22%5D&grouping=${dated}&${selectingParameter(["events"])}`,

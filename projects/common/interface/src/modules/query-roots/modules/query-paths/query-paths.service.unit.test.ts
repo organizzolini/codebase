@@ -7,7 +7,7 @@ import { PATHS_MAXIMUM_LENGTH } from "../../../query-inputs/query-inputs.constan
 import { QueryPathsService } from "./query-paths.service";
 
 const QUERY = {
-  grouping: { levels: ["body", "sign"] },
+  grouping: { facets: ["body", "sign"] },
   pagination: { page: 2, size: 10 },
 };
 

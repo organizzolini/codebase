@@ -4,71 +4,14 @@ import { stubFetch } from "@codebase/testing";
 
 import { createTestQueryClient } from "../../../../../../../testing/api/query-client";
 import { toReadResponse } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
-import { toMockCall } from "../../../../../../../testing/calendar/calendar-api/calendar-request";
+import {
+  groups,
+  openCall,
+  readBody,
+  YEAR_ASPECTS,
+} from "../../../../../../../testing/calendar/calendar-api/calendar-group-tree";
 
 import { readGroupBatch, toOpenGroupCall } from "./group-pages-api.utilities";
-import { toCalendarEventsInput } from "./hooks/use-group-levels/calendar-events-api.utilities";
-import { parseGroupPath } from "./hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-extras.utilities";
-
-import type { MockCall } from "../../../../../../../testing/calendar/calendar-api/calendar-request";
-import type {
-  EventsReadQuery,
-  OpenGroupCallQuery,
-  OpenGroupStep,
-  PageQuery,
-} from "../../../../../calendar-frame/events-api.types";
-
-const API_PAGE_INFO = { count: 1, page: 1, size: 100 };
-
-function openCall(
-  query: OpenGroupCallQuery,
-  path: readonly OpenGroupStep[],
-  pagination?: PageQuery,
-  isLeaf?: boolean,
-): Omit<MockCall, "pagination"> & { pagination?: PageQuery } {
-  const { pagination: asked, ...call } = toMockCall(
-    toOpenGroupCall(
-      {
-        base: toCalendarEventsInput(
-          isLeaf ? { ...query, extras: undefined } : query,
-        ),
-        isLeaf,
-        pagination,
-      },
-      path,
-    ),
-  );
-
-  // The first page of the default size goes unnamed below.
-  return asked === undefined || (asked.page === 1 && asked.size === 100)
-    ? call
-    : { ...call, pagination: asked };
-}
-
-const YEAR_ASPECTS: EventsReadQuery = {
-  days: ["2026-01-01", "2026-12-31"],
-  grouping: { levels: ["simple-aspect"] },
-};
-
-/** One read's grouped answer, of `count` pages. */
-function groups(nodes: readonly object[], count = 1): object {
-  return {
-    eventPage: null,
-    groupPage: {
-      nodes,
-      pageInfo: { ...API_PAGE_INFO, count },
-      totalCount: nodes.length,
-    },
-    timezone: "UTC",
-  };
-}
-
-/** The body a stubbed request sent. */
-function readBody(stub: ReturnType<typeof stubFetch>, at = 0): string {
-  const body = stub.mock.calls[at]?.[1]?.body;
-
-  return typeof body === "string" ? body : "";
-}
 
 const client = createTestQueryClient();
 
@@ -92,32 +35,12 @@ describe("group pages api", () => {
     vi.unstubAllGlobals();
   });
 
-  describe(parseGroupPath, () => {
-    it("parses empty, single, Other, and nested group ids into open-group steps", () => {
-      expect(parseGroupPath("")).toStrictEqual([]);
-      expect(parseGroupPath("/0:body-mars")).toStrictEqual([
-        { key: "body-mars" },
-      ]);
-      expect(parseGroupPath("/0:")).toStrictEqual([{ key: null }]);
-      expect(
-        parseGroupPath("/0:simple-aspect-conjunct/1:body-mars"),
-      ).toStrictEqual([
-        { key: "simple-aspect-conjunct" },
-        { key: "body-mars" },
-      ]);
-      expect(parseGroupPath("/0:/1:")).toStrictEqual([
-        { key: null },
-        { key: null },
-      ]);
-    });
-  });
-
   describe(toOpenGroupCall, () => {
-    it("removes one level per opened attribute step, adds IS_ANY_OF filters, and ensures events metric", () => {
+    it("removes one facet per opened attribute step, adds IS_ANY_OF filters, and ensures events metric", () => {
       const call = openCall(
         {
           days: ["2026-03-01", "2026-03-31"],
-          grouping: { levels: ["simple-aspect", "body"] },
+          grouping: { facets: ["simple-aspect", "body"] },
         },
         [{ key: "simple-aspect-conjunct" }],
       );
@@ -144,7 +67,7 @@ describe("group pages api", () => {
         openCall(
           {
             days: ["2026-03-01", "2026-03-31"],
-            grouping: { levels: ["month", "end-day", "end-decade", "body"] },
+            grouping: { facets: ["month", "end-day", "end-decade", "body"] },
           },
           [
             { key: "month-2026-03" },
@@ -168,12 +91,12 @@ describe("group pages api", () => {
       });
     });
 
-    it("negates the opened level's entries for Other on single-entry and multi-entry levels", () => {
+    it("negates the opened facet's entries for Other on single-entry and multi-entry facets", () => {
       expect(
         openCall(
           {
             days: ["2026-03-01", "2026-03-31"],
-            grouping: { levels: ["simple-aspect", "body"] },
+            grouping: { facets: ["simple-aspect", "body"] },
           },
           [{ key: null }],
         ).filtering,
@@ -196,7 +119,7 @@ describe("group pages api", () => {
         {
           days: ["2026-03-01", "2026-03-31"],
           extras: { columns: ["group", "name", "sign"] },
-          grouping: { levels: ["simple-aspect", "body"] },
+          grouping: { facets: ["simple-aspect", "body"] },
           select: { columns: ["name", "start"] },
         },
         [{ key: "simple-aspect-conjunct" }, { key: "body-mars" }],
@@ -243,11 +166,11 @@ describe("group pages api", () => {
               { first: "2026-03-02", last: "2026-03-08" },
             ],
           },
-          grouping: { levels: ["planet", "sign"] },
+          grouping: { facets: ["planet", "sign"] },
         },
         {
           events: [],
-          levels: Array.from({ length: 39 }, (_, index) => ({
+          facets: Array.from({ length: 39 }, (_, index) => ({
             page: 1,
             parent: `/0:planet_${String(index)}`,
           })),
@@ -273,7 +196,7 @@ describe("group pages api", () => {
 
       await readGroupBatch(client, YEAR_ASPECTS, {
         events: [{ page: 1, parent: "2026-02/0:simple-aspect-conjunct" }],
-        levels: [],
+        facets: [],
       });
 
       const body = readBody(stub);
@@ -291,7 +214,7 @@ describe("group pages api", () => {
 
       await readGroupBatch(client, YEAR_ASPECTS, {
         events: [{ page: 1, parent: "q2026-04-01/0:simple-aspect-conjunct" }],
-        levels: [],
+        facets: [],
       });
 
       const body = readBody(stub);

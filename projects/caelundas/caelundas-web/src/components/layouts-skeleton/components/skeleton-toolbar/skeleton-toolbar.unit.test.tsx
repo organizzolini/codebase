@@ -18,7 +18,7 @@ describe(SkeletonToolbar, () => {
     );
   });
 
-  it("draws a facet for each control, none of them interactive", () => {
+  it("draws a valuedAttribute for each control, none of them interactive", () => {
     render(<SkeletonToolbar layout="table" />);
 
     const toolbar = screen.getByTestId("skeleton-toolbar");

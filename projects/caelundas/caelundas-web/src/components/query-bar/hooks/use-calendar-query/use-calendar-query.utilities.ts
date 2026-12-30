@@ -14,7 +14,7 @@ import type { QueryFilterRule } from "@codebase/presentation";
 
 /** The key of every attribute there is: each field and each of its values. */
 export function listAttributeKeys(
-  facets: readonly Readonly<{
+  valuedAttributes: readonly Readonly<{
     id: string;
     isDerived: boolean;
     values: readonly Readonly<{ id: string }>[];
@@ -22,7 +22,7 @@ export function listAttributeKeys(
 ): ReadonlySet<string> {
   const keys = new Set<string>();
 
-  for (const { id, isDerived, values } of facets) {
+  for (const { id, isDerived, values } of valuedAttributes) {
     if (isDerived) continue;
 
     keys.add(id);
@@ -37,9 +37,9 @@ export function listAttributeKeys(
  * Each view naming only attributes the database has, as the API refuses others; one matching nothing is left out.
  */
 export function listKnownViews(
-  facets: Parameters<typeof listAttributeKeys>[0],
+  valuedAttributes: Parameters<typeof listAttributeKeys>[0],
 ): ViewLink[] {
-  const known = listAttributeKeys(facets);
+  const known = listAttributeKeys(valuedAttributes);
   const views: ViewLink[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
@@ -57,7 +57,7 @@ export function listKnownViews(
  */
 export function toKnownView(
   search: Readonly<ViewSearch>,
-  facets: Parameters<typeof listAttributeKeys>[0],
+  valuedAttributes: Parameters<typeof listAttributeKeys>[0],
 ): undefined | ViewSearch {
   const held = hashView(search);
   const views = new Map<string, ViewSearch>();
@@ -71,7 +71,7 @@ export function toKnownView(
 
   if (view === undefined) return undefined;
 
-  const known = toKnownQuery(view, listAttributeKeys(facets)) ?? {};
+  const known = toKnownQuery(view, listAttributeKeys(valuedAttributes)) ?? {};
 
   if (hashView(known) === held) return undefined;
 
@@ -95,7 +95,7 @@ function hashView({ filtering, grouping, sorting }: ViewSearch): string {
     rules.push([rule, negated === true]);
   }
 
-  return hashKey([rules, grouping?.levels ?? [], sorting?.levels ?? []]);
+  return hashKey([rules, grouping?.facets ?? [], sorting?.facets ?? []]);
 }
 
 /** The days a link shows, which are no part of its view, then a view's rules. */

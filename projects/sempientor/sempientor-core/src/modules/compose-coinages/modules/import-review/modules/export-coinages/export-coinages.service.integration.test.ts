@@ -1,19 +1,16 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
-
 import {
   seedMorpheme,
   seedReading,
   seedSurvey,
   seedWord,
-} from "../../../../../../../testing/coinages";
+} from "../../../../../../../testing/database/coinages";
+import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../../../testing/database/sempientor-database";
 import { SelectShownService } from "../../../syntax/modules/select-shown/select-shown.service";
 
 import { SurveyNotFoundError } from "./export-coinages.constants";
@@ -21,9 +18,6 @@ import { ExportCoinagesModule } from "./export-coinages.module";
 import { ExportCoinagesService } from "./export-coinages.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 describe(ExportCoinagesService, () => {
   let database: DatabaseTestingModule;
@@ -62,16 +56,9 @@ describe(ExportCoinagesService, () => {
   }
 
   beforeAll(async () => {
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [ExportCoinagesModule],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    database = await startSempientorDatabase(ExportCoinagesModule);
     service = database.module.get(ExportCoinagesService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
@@ -84,7 +71,7 @@ describe(ExportCoinagesService, () => {
 
   afterAll(async () => {
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("throws when the survey does not exist", async () => {
     expect.hasAssertions();

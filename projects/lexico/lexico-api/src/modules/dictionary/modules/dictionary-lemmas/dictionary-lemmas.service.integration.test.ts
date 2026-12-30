@@ -99,9 +99,9 @@ function filtered(root: object, input: object = {}): QueryInput {
 }
 
 /** A sort of one or more `field order` pairs. */
-function sorted(...levels: [string, "ascending" | "descending"][]): object {
+function sorted(...facets: [string, "ascending" | "descending"][]): object {
   return {
-    sorting: { levels: levels.map(([field, order]) => ({ field, order })) },
+    sorting: { facets: facets.map(([field, order]) => ({ field, order })) },
   };
 }
 
@@ -441,7 +441,7 @@ describe("dictionary lemmas integration suite", () => {
   });
 
   describe("path", () => {
-    const grouping = { levels: ["part-of-speech", "gender"] };
+    const grouping = { facets: ["part-of-speech", "gender"] };
 
     it("narrows to one heading, and to two including other", async () => {
       await expect(
@@ -461,7 +461,7 @@ describe("dictionary lemmas integration suite", () => {
     });
 
     it("narrows to a frequency band, ranked over every lemma", async () => {
-      const bands = { levels: ["frequency"] };
+      const bands = { facets: ["frequency"] };
 
       await expect(
         lemmas(query({ grouping: bands, path: ["frequency/top-100"] })),
@@ -475,7 +475,7 @@ describe("dictionary lemmas integration suite", () => {
       await expect(
         lemmas(
           query({
-            grouping: { levels: ["first-letter"] },
+            grouping: { facets: ["first-letter"] },
             path: ["first-letter/a"],
           }),
         ),
@@ -486,7 +486,7 @@ describe("dictionary lemmas integration suite", () => {
       await expect(
         service.lemmas(
           filtered(where("lemma", MATCHES, "am"), {
-            grouping: { levels: ["declension", "gender"] },
+            grouping: { facets: ["declension", "gender"] },
             path: ["declension/third-declension", "gender/masculine"],
           }),
         ),
@@ -553,7 +553,7 @@ describe("dictionary lemmas integration suite", () => {
     it.each([
       [{ grouping, path: ["part-of-speech/nope"] }, "NOT_FOUND"],
       [{ grouping, path: ["shade/red"] }, "NOT_FOUND"],
-      [{ grouping: { levels: ["lemma"] } }, "BAD_USER_INPUT"],
+      [{ grouping: { facets: ["lemma"] } }, "BAD_USER_INPUT"],
       [{ path: ["part-of-speech/noun"] }, "BAD_USER_INPUT"],
       [{ pagination: { page: 1, size: 101 } }, "BAD_USER_INPUT"],
       [{ viewing: { view: "all" } }, "NOT_FOUND"],

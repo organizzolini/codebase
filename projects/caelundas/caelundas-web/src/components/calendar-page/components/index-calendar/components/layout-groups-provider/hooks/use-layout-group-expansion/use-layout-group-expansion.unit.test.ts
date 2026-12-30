@@ -32,7 +32,7 @@ describe(useLayoutGroupExpansion, () => {
     expect(result.current.groups.canExpand([0])).toBe(false);
   });
 
-  it("opens every group of a level, or closes them, on request", () => {
+  it("opens every group of a facet, or closes them, on request", () => {
     const { result } = renderHook(() => useLayoutGroupExpansion());
 
     act(() => {

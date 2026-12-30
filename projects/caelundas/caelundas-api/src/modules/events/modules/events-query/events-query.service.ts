@@ -79,7 +79,7 @@ export class EventsQueryService {
 
   /**
    * `grouping`: the filtered events, each beside every combination of its
-   * levels' keys, with what the measures read of it.
+   * facets' keys, with what the measures read of it.
    */
   private compileGrouping(
     query: EventsQuery,
@@ -334,8 +334,8 @@ export class EventsQueryService {
 
   /** The metrics each group reads: the selected, then any only sorted by. */
   private listMetrics(query: EventsQuery): CatalogMetric[] {
-    const sorted = query.sort.flatMap((level) =>
-      level.kind === "metric" ? [level.metric] : [],
+    const sorted = query.sort.flatMap((facet) =>
+      facet.kind === "metric" ? [facet.metric] : [],
     );
 
     return [

@@ -219,8 +219,8 @@ const numberOf = (meander: Seeded, field: string): number =>
   );
 
 /** A field's values. */
-const optionsOf = (level: string): readonly string[] =>
-  TREE.find(([field]) => field === level)?.[1] ?? [];
+const optionsOf = (facet: string): readonly string[] =>
+  TREE.find(([field]) => field === facet)?.[1] ?? [];
 
 /** Another root, whose one field cannot be sorted by. */
 const SHAPES_ROOT = { isFilterable: false, slug: "seed-shapes" };
@@ -358,16 +358,16 @@ const LINKED_GLYPHS = [0, 61, 62, 69].map((glyph, index) => ({
 const FIRST_RANKED = "chain";
 
 /** A value's heading: a number's is the number. */
-const headingSlug = (level: string, value: string): string =>
-  NUMBERS.has(level) && value !== "other"
-    ? value.slice(level.length + 1)
+const headingSlug = (facet: string, value: string): string =>
+  NUMBERS.has(facet) && value !== "other"
+    ? value.slice(facet.length + 1)
     : value;
 
-/** Whether a meander sits under the heading `level/heading`. */
-const isUnder = (meander: Seeded, level: string, heading: string): boolean => {
-  if (NUMBERS.has(level)) return numberOf(meander, level) === Number(heading);
+/** Whether a meander sits under the heading `facet/heading`. */
+const isUnder = (meander: Seeded, facet: string, heading: string): boolean => {
+  if (NUMBERS.has(facet)) return numberOf(meander, facet) === Number(heading);
   if (heading === "other") {
-    return !optionsOf(level).some((option) => held(meander).has(option));
+    return !optionsOf(facet).some((option) => held(meander).has(option));
   }
 
   return held(meander).has(heading);
@@ -385,39 +385,39 @@ const compare = (left: string, right: string): number => {
   );
 };
 
-/** A level's headings in menu order, `other` or a number's 0. */
-const menuOf = (level: string): string[] => {
-  const values = optionsOf(level)
+/** A facet's headings in menu order, `other` or a number's 0. */
+const menuOf = (facet: string): string[] => {
+  const values = optionsOf(facet)
     .toSorted(compare)
-    .map((option) => headingSlug(level, option));
+    .map((option) => headingSlug(facet, option));
 
-  return NUMBERS.has(level) ? ["0", ...values] : [...values, "other"];
+  return NUMBERS.has(facet) ? ["0", ...values] : [...values, "other"];
 };
 
-/** The plain reading of a level: each heading holding any meander. */
+/** The plain reading of a facet: each heading holding any meander. */
 const headingsOf = (
   members: readonly Seeded[],
-  level: string,
+  facet: string,
 ): { count: number; filter: string }[] =>
-  menuOf(level).flatMap((value) => {
+  menuOf(facet).flatMap((value) => {
     const count = members.filter((meander) =>
-      isUnder(meander, level, value),
+      isUnder(meander, facet, value),
     ).length;
 
-    return count === 0 ? [] : [{ count, filter: `${level}/${value}` }];
+    return count === 0 ? [] : [{ count, filter: `${facet}/${value}` }];
   });
 
 const GROUPABLE = TREE.map(([field]) => field);
 
-/** Random groupings of one to three levels, each beside a random filter. */
+/** Random groupings of one to three facets, each beside a random filter. */
 const GROUPINGS = Array.from({ length: 24 }, (_, index) => {
   const random = randomFrom(index * 193 + 11);
-  const levels = Array.from(
+  const facets = Array.from(
     { length: 1 + (index % 3) },
     () => GROUPABLE[random(GROUPABLE.length)] ?? "rows",
   );
 
-  return { index, levels, random, root: tree(randomFrom(index * 57 + 5), 2) };
+  return { facets, index, random, root: tree(randomFrom(index * 57 + 5), 2) };
 });
 
 /** A tree as the service takes it: operator values. */
@@ -469,7 +469,7 @@ describe("meanders query end-to-end suite", () => {
     return groupedSchema.parse(body.data).meanders;
   };
 
-  /** A level's headings as their filters and counts. */
+  /** A facet's headings as their filters and counts. */
   const listed = async (
     query: Record<string, unknown>,
   ): Promise<{ count: number; filter: string }[]> => {
@@ -708,7 +708,7 @@ describe("meanders query end-to-end suite", () => {
     ["ascending", [["dot-count", SortOrder.ASCENDING]]],
     ["descending", [["dot-count", SortOrder.DESCENDING]]],
     [
-      "on two levels",
+      "on two facets",
       [
         ["rows", SortOrder.DESCENDING],
         ["dot-count", SortOrder.ASCENDING],
@@ -730,12 +730,12 @@ describe("meanders query end-to-end suite", () => {
     ],
   ])(
     "sorts %s, a missing value as 0 and ties by rows, columns, then Code",
-    async (_case, levels) => {
+    async (_case, facets) => {
       expect.hasAssertions();
 
       const expected = inOrder(MEANDERS)
         .toSorted((left, right) => {
-          for (const [field, order] of levels) {
+          for (const [field, order] of facets) {
             const difference = numberOf(left, field) - numberOf(right, field);
             if (difference !== 0) {
               return order === SortOrder.ASCENDING ? difference : -difference;
@@ -750,7 +750,7 @@ describe("meanders query end-to-end suite", () => {
         codesOf({
           ...where(EVERY_ROW),
           sorting: {
-            levels: levels.map(([field, order]) => ({
+            facets: facets.map(([field, order]) => ({
               field,
               order: order.toUpperCase(),
             })),
@@ -824,7 +824,7 @@ describe("meanders query end-to-end suite", () => {
     const { meanders } = await read({
       ...where(EVERY_ROW),
       selecting: { attributes: ["turn-count", "rows-4"] },
-      sorting: { levels: [{ field: "turn-count", order: "ASCENDING" }] },
+      sorting: { facets: [{ field: "turn-count", order: "ASCENDING" }] },
     });
     const counts = meanders.map(({ attributes }) => attributes[0]?.values);
     const absent = MEANDERS.filter(
@@ -862,7 +862,7 @@ describe("meanders query end-to-end suite", () => {
         },
         pagination: { page: 1, size: 9 },
         sorting: {
-          levels: [{ field: "dot-count", order: SortOrder.DESCENDING }],
+          facets: [{ field: "dot-count", order: SortOrder.DESCENDING }],
         },
       },
     ];
@@ -884,7 +884,7 @@ describe("meanders query end-to-end suite", () => {
       "sort",
       {
         ...where(EVERY_ROW),
-        sorting: { levels: [{ field: "no-sort", order: "ASCENDING" }] },
+        sorting: { facets: [{ field: "no-sort", order: "ASCENDING" }] },
       },
       "no-sort",
     ],
@@ -1015,7 +1015,7 @@ describe("meanders query end-to-end suite", () => {
 
     const { groups, meanders, pageInfo } = await readGroups({
       ...where(EVERY_ROW),
-      grouping: { levels: ["pattern"] },
+      grouping: { facets: ["pattern"] },
     });
     const sum = groups?.headings.reduce((all, { count }) => all + count, 0);
 
@@ -1045,7 +1045,7 @@ describe("meanders query end-to-end suite", () => {
     const both = MEANDERS.filter(
       ({ linked }) => linked.includes("alef-a") && linked.includes("alef-b"),
     );
-    const grouped = { ...where(EVERY_ROW), grouping: { levels: ["letter"] } };
+    const grouped = { ...where(EVERY_ROW), grouping: { facets: ["letter"] } };
 
     expect(both.length).toBeGreaterThan(0);
     await expect(totalOf(grouped)).resolves.toBe(MEANDERS.length);
@@ -1056,16 +1056,16 @@ describe("meanders query end-to-end suite", () => {
 
   it.each(GROUPINGS)(
     "groups as the plain evaluator does for grouping $index",
-    async ({ levels, random, root }) => {
+    async ({ facets, random, root }) => {
       expect.hasAssertions();
 
       const filter = { and: [EVERY_ROW, root] };
-      const query = { ...where(filter), grouping: { levels } };
+      const query = { ...where(filter), grouping: { facets } };
       let members = MEANDERS.filter((meander) => holds(filter, meander));
       const path: string[] = [];
 
-      for (const level of levels) {
-        const expected = headingsOf(members, level);
+      for (const facet of facets) {
+        const expected = headingsOf(members, facet);
         const { groups, meanders, pageInfo } = await readGroups({
           ...query,
           path,
@@ -1084,8 +1084,8 @@ describe("meanders query end-to-end suite", () => {
         const opened = expected[random(expected.length)]?.filter;
         if (opened === undefined) return;
 
-        const value = opened.slice(level.length + 1);
-        members = members.filter((meander) => isUnder(meander, level, value));
+        const value = opened.slice(facet.length + 1);
+        members = members.filter((meander) => isUnder(meander, facet, value));
         path.push(opened);
       }
 
@@ -1100,13 +1100,13 @@ describe("meanders query end-to-end suite", () => {
   );
 
   it.each([...PATTERNS, "other"])(
-    "opens as many as each heading counts, three levels beneath pattern/%s",
+    "opens as many as each heading counts, three facets beneath pattern/%s",
     async (pattern) => {
       expect.hasAssertions();
 
       const query = {
         ...where(EVERY_ROW),
-        grouping: { levels: ["pattern", "dot-count", "trait"] },
+        grouping: { facets: ["pattern", "dot-count", "trait"] },
       };
       const first = `pattern/${pattern}`;
       const roots = await listed(query);
@@ -1135,7 +1135,7 @@ describe("meanders query end-to-end suite", () => {
 
     const headings = await listed({
       ...where(EVERY_ROW),
-      grouping: { levels: ["letter"] },
+      grouping: { facets: ["letter"] },
     });
 
     expect(headings.map(({ filter }) => filter)).toStrictEqual([
@@ -1150,7 +1150,7 @@ describe("meanders query end-to-end suite", () => {
 
     const { groups } = await readGroups({
       ...where(EVERY_ROW),
-      grouping: { levels: ["dot-count"] },
+      grouping: { facets: ["dot-count"] },
     });
 
     expect(groups?.headings[0]).toStrictEqual({
@@ -1166,7 +1166,7 @@ describe("meanders query end-to-end suite", () => {
   it("opens a fraction's heading by its path, whose slug holds no dot", async () => {
     expect.hasAssertions();
 
-    const grouped = { ...where(EVERY_ROW), grouping: { levels: ["share"] } };
+    const grouped = { ...where(EVERY_ROW), grouping: { facets: ["share"] } };
     const { groups } = await readGroups(grouped);
 
     expect(
@@ -1186,20 +1186,20 @@ describe("meanders query end-to-end suite", () => {
 
     const query = {
       ...where(EVERY_ROW),
-      grouping: { levels: ["counts-root"] },
+      grouping: { facets: ["counts-root"] },
     };
     let members: readonly Seeded[] = MEANDERS;
     const path: string[] = [];
 
-    // A path deeper than the one level sent.
-    for (const level of COUNTS) {
-      const expected = headingsOf(members, level);
+    // A path deeper than the one facet sent.
+    for (const facet of COUNTS) {
+      const expected = headingsOf(members, facet);
 
       await expect(listed({ ...query, path })).resolves.toStrictEqual(expected);
 
       const opened = expected[0]?.filter ?? "";
-      const value = opened.slice(level.length + 1);
-      members = members.filter((meander) => isUnder(meander, level, value));
+      const value = opened.slice(facet.length + 1);
+      members = members.filter((meander) => isUnder(meander, facet, value));
       path.push(opened);
     }
 
@@ -1217,7 +1217,7 @@ describe("meanders query end-to-end suite", () => {
       codesOf({
         ...where(EVERY_ROW),
         sorting: {
-          levels: fields.map((field) => ({ field, order: "DESCENDING" })),
+          facets: fields.map((field) => ({ field, order: "DESCENDING" })),
         },
       });
     const byRoot = await sorted("counts-root");
@@ -1310,13 +1310,13 @@ describe("meanders query end-to-end suite", () => {
     );
   });
 
-  it("counts the levels a reader sends against the limit, not a root's", async () => {
+  it("counts the facets a reader sends against the limit, not a root's", async () => {
     expect.hasAssertions();
 
-    const levels = ["counts-root", ...Array.from({ length: 7 }, () => "rows")];
+    const facets = ["counts-root", ...Array.from({ length: 7 }, () => "rows")];
     const { groups } = await readGroups({
       ...where(EVERY_ROW),
-      grouping: { levels },
+      grouping: { facets },
     });
 
     expect(groups?.headings.length).toBeGreaterThan(0);
@@ -1324,7 +1324,7 @@ describe("meanders query end-to-end suite", () => {
     const body = await application.query(GROUP_QUERY, {
       query: {
         ...where(EVERY_ROW),
-        grouping: { levels: [...levels, "rows"] },
+        grouping: { facets: [...facets, "rows"] },
       },
     });
 
@@ -1336,7 +1336,7 @@ describe("meanders query end-to-end suite", () => {
 
     const query = {
       ...where(EVERY_ROW),
-      grouping: { levels: ["pattern"] },
+      grouping: { facets: ["pattern"] },
     };
     const all = headingsOf(MEANDERS, "pattern");
     const second = { ...query, pagination: { page: 2, size: 5 } };
@@ -1365,14 +1365,14 @@ describe("meanders query end-to-end suite", () => {
     await expect(
       readGroups({
         ...where(EVERY_ROW),
-        grouping: { levels: ["columns"] },
+        grouping: { facets: ["columns"] },
         path,
       }),
     ).resolves.toStrictEqual({ groups: null, meanders: [], pageInfo: info });
     await expect(
       readGroups({
         ...where(EVERY_ROW),
-        grouping: { levels: ["columns", "pattern"] },
+        grouping: { facets: ["columns", "pattern"] },
         path,
       }),
     ).resolves.toStrictEqual({
@@ -1385,18 +1385,18 @@ describe("meanders query end-to-end suite", () => {
   it.each<[string, Record<string, unknown>, string[][]]>([
     [
       "the headings",
-      { grouping: { levels: ["pattern", "rows"] } },
+      { grouping: { facets: ["pattern", "rows"] } },
       [["pattern/arcade"], ["pattern/bars"], ["pattern/other"]],
     ],
     [
       "a category's headings, one path holding nothing",
-      { grouping: { levels: ["columns", "pattern"] } },
+      { grouping: { facets: ["columns", "pattern"] } },
       [["columns/3"], ["columns/4"], ["columns/1"]],
     ],
     [
       "a second page of headings",
       {
-        grouping: { levels: ["columns", "pattern"] },
+        grouping: { facets: ["columns", "pattern"] },
         pagination: { page: 2, size: 4 },
       },
       [["columns/1"], ["columns/2"]],
@@ -1405,16 +1405,16 @@ describe("meanders query end-to-end suite", () => {
       // Some meanders hold two patterns.
       "the meanders",
       {
-        grouping: { levels: ["pattern"] },
+        grouping: { facets: ["pattern"] },
         selecting: { attributes: ["dot-count", "pattern"] },
-        sorting: { levels: [{ field: "dot-count", order: "DESCENDING" }] },
+        sorting: { facets: [{ field: "dot-count", order: "DESCENDING" }] },
       },
       PATTERNS.map((pattern) => [`pattern/${pattern}`]),
     ],
     [
       "a second page of meanders two levels deep",
       {
-        grouping: { levels: ["rows", "columns"] },
+        grouping: { facets: ["rows", "columns"] },
         pagination: { page: 2, size: 3 },
       },
       [
@@ -1425,10 +1425,10 @@ describe("meanders query end-to-end suite", () => {
     ],
     [
       "one path, twice",
-      { grouping: { levels: ["rows"] } },
+      { grouping: { facets: ["rows"] } },
       [["rows/2"], ["rows/2"]],
     ],
-    ["the unopened path", { grouping: { levels: ["rows"] } }, [[]]],
+    ["the unopened path", { grouping: { facets: ["rows"] } }, [[]]],
   ])(
     "answers %s of several paths as of each alone",
     async (_case, part, paths) => {
@@ -1466,7 +1466,7 @@ describe("meanders query end-to-end suite", () => {
       paths,
       query: {
         ...where(EVERY_ROW),
-        grouping: { levels: ["rows", "columns"] },
+        grouping: { facets: ["rows", "columns"] },
         ...part,
       },
     });
@@ -1476,20 +1476,20 @@ describe("meanders query end-to-end suite", () => {
   });
 
   it.each<[string, Record<string, unknown>, string]>([
-    ["level", { grouping: { levels: ["no-level"] } }, "no-level"],
+    ["facet", { grouping: { facets: ["no-facet"] } }, "no-facet"],
     [
-      "deeper level",
-      { grouping: { levels: ["rows", "no-level"] } },
-      "no-level",
+      "deeper facet",
+      { grouping: { facets: ["rows", "no-facet"] } },
+      "no-facet",
     ],
     [
       "path step",
-      { grouping: { levels: ["pattern"] }, path: ["pattern/nope"] },
+      { grouping: { facets: ["pattern"] }, path: ["pattern/nope"] },
       "nope",
     ],
     [
       "path group",
-      { grouping: { levels: ["rows"] }, path: ["nope/2"] },
+      { grouping: { facets: ["rows"] }, path: ["nope/2"] },
       "nope",
     ],
   ])(
@@ -1508,38 +1508,38 @@ describe("meanders query end-to-end suite", () => {
 
   it.each<[string, Record<string, unknown>, string]>([
     [
-      "a value as a level",
-      { grouping: { levels: ["alef-a"] } },
+      "a value as a facet",
+      { grouping: { facets: ["alef-a"] } },
       "alef-a cannot be grouped by.",
     ],
     [
       "a path deeper than the grouping",
-      { grouping: { levels: ["rows"] }, path: ["rows/2", "rows/4"] },
-      "A path cannot be deeper than the grouping levels.",
+      { grouping: { facets: ["rows"] }, path: ["rows/2", "rows/4"] },
+      "A path cannot be deeper than the grouping facets.",
     ],
     [
-      "a path step outside its level's field",
-      { grouping: { levels: ["pattern"] }, path: ["pattern/alef-a"] },
+      "a path step outside its facet's field",
+      { grouping: { facets: ["pattern"] }, path: ["pattern/alef-a"] },
       "alef-a is not a heading of pattern.",
     ],
     [
-      "a path step of another level",
-      { grouping: { levels: ["pattern"] }, path: ["rows/2"] },
+      "a path step of another facet",
+      { grouping: { facets: ["pattern"] }, path: ["rows/2"] },
       "rows/2 is not a heading of pattern.",
     ],
     [
-      "a level's own field as its heading",
-      { grouping: { levels: ["rows"] }, path: ["rows/rows"] },
+      "a facet's own field as its heading",
+      { grouping: { facets: ["rows"] }, path: ["rows/rows"] },
       "rows is not a heading of rows.",
     ],
     [
       "Other of a number",
-      { grouping: { levels: ["dot-count"] }, path: ["dot-count/other"] },
+      { grouping: { facets: ["dot-count"] }, path: ["dot-count/other"] },
       "other is not a heading of dot-count.",
     ],
     [
       "a root with nothing to sort by",
-      { sorting: { levels: [{ field: "seed-shapes", order: "ASCENDING" }] } },
+      { sorting: { facets: [{ field: "seed-shapes", order: "ASCENDING" }] } },
       "seed-shapes cannot be sorted by.",
     ],
   ])("refuses %s as bad input", async (_case, part, message) => {
@@ -1554,19 +1554,19 @@ describe("meanders query end-to-end suite", () => {
   });
 
   it.each<[string, Partial<GraphQLData<QueryInput>>]>([
-    ["root headings", { grouping: { levels: ["pattern"] } }],
+    ["root headings", { grouping: { facets: ["pattern"] } }],
     [
       "headings beneath Other",
       {
-        grouping: { levels: ["pattern", "dot-count"] },
+        grouping: { facets: ["pattern", "dot-count"] },
         path: ["pattern/other"],
       },
     ],
     [
       "the meanders of an opened 0",
-      { grouping: { levels: ["dot-count"] }, path: ["dot-count/0"] },
+      { grouping: { facets: ["dot-count"] }, path: ["dot-count/0"] },
     ],
-    ["a number's headings", { grouping: { levels: ["share"] } }],
+    ["a number's headings", { grouping: { facets: ["share"] } }],
   ])(
     "gives the same %s from Postgres and from the copies",
     async (_case, part) => {

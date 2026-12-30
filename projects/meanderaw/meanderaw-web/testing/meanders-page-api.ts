@@ -4,7 +4,7 @@ import { serveGraphqlApi } from "@codebase/interface/testing";
 
 import {
   AttributesDocument,
-  LevelDocument,
+  FacetDocument,
   MeanderRowsDocument,
 } from "../src/graphql/generated/operations";
 
@@ -13,20 +13,20 @@ import { API_ATTRIBUTES } from "./meanderaw-attributes";
 
 import type { MeanderRow } from "../src/components/meanders-page/meanders-page.types";
 import type {
-  LevelQueryVariables,
+  FacetQueryVariables,
   QueryInput,
 } from "../src/graphql/generated/operations";
 
 /** What the site asked the API. */
 export interface MeandersPageApi {
   attributeReads: number;
+  facets: QueryInput[];
   /** What a read of the attributes fails with, if it does. */
   failure: string | undefined;
   /** Holds the attributes' answer until the function it returns is called. */
   hold: () => () => void;
   /** Whether nothing matches. */
   isEmpty: boolean;
-  levels: QueryInput[];
   rows: QueryInput[];
 }
 
@@ -50,6 +50,7 @@ export function serveMeandersPageApi(): MeandersPageApi {
   let held: Promise<void> = Promise.resolve();
   const api: MeandersPageApi = {
     attributeReads: 0,
+    facets: [],
     failure: undefined,
     hold: () => {
       let release = (): void => {};
@@ -60,7 +61,6 @@ export function serveMeandersPageApi(): MeandersPageApi {
       return release;
     },
     isEmpty: false,
-    levels: [],
     rows: [],
   };
 
@@ -75,9 +75,9 @@ export function serveMeandersPageApi(): MeandersPageApi {
 
       return HttpResponse.json({ data: { attributes: API_ATTRIBUTES } });
     }),
-    meanderawApi.query(LevelDocument, ({ variables }) => {
+    meanderawApi.query(FacetDocument, ({ variables }) => {
       const queries = toQueries(variables);
-      api.levels.push(...queries);
+      api.facets.push(...queries);
 
       return HttpResponse.json({
         data: {
@@ -118,7 +118,7 @@ export function serveMeandersPageApi(): MeandersPageApi {
 }
 
 /** The query of each path, as the API reads it; the top's names no path. */
-function toQueries({ paths, query }: LevelQueryVariables): QueryInput[] {
+function toQueries({ paths, query }: FacetQueryVariables): QueryInput[] {
   return [paths]
     .flat()
     .map((path) =>

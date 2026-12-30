@@ -100,7 +100,7 @@ function walk(menu: HTMLElement, ...names: string[]): HTMLElement {
   return row;
 }
 
-const NESTED = { grouping: { levels: ["parity", "size"] } };
+const NESTED = { grouping: { facets: ["parity", "size"] } };
 
 describe(NumbersPage, () => {
   it.each([
@@ -297,7 +297,7 @@ describe(NumbersPage, () => {
 
   it("opens a heading the API calls Other", async () => {
     const api = serveNumbersApi();
-    renderPage({ grouping: { levels: ["perfection-type"] } });
+    renderPage({ grouping: { facets: ["perfection-type"] } });
 
     await press("other");
     await screen.findByRole("rowheader", { name: "4" });
@@ -307,13 +307,13 @@ describe(NumbersPage, () => {
     ]);
   });
 
-  it("draws a heading level for each attribute under a grouped root", async () => {
+  it("draws a facet of headings for each attribute under a grouped root", async () => {
     const api = serveNumbersApi();
-    renderPage({ grouping: { levels: ["perfection"] } });
+    renderPage({ grouping: { facets: ["perfection"] } });
 
     await press("other");
     await waitFor(() => {
-      expect(api.levelRequests.at(-1)?.query.path).toHaveLength(1);
+      expect(api.facetRequests.at(-1)?.query.path).toHaveLength(1);
     });
     expect(api.numbersRequests).toHaveLength(0);
   });
@@ -342,15 +342,15 @@ describe(NumbersPage, () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it("groups by a root, a heading level for each of its attributes", async () => {
+  it("groups by a root, a facet of headings for each of its attributes", async () => {
     const api = serveNumbersApi();
     renderPage();
 
     tick(walk(await openMenu("Group"), "Aliquot"));
 
     await waitFor(() => {
-      expect(api.levelRequests.at(-1)?.query.grouping).toStrictEqual({
-        levels: ["aliquot"],
+      expect(api.facetRequests.at(-1)?.query.grouping).toStrictEqual({
+        facets: ["aliquot"],
       });
     });
   });
@@ -362,8 +362,8 @@ describe(NumbersPage, () => {
     walk(await openMenu("Group"), "Aliquot", "Abundant type");
 
     await waitFor(() => {
-      expect(api.levelRequests.at(-1)?.query.grouping).toStrictEqual({
-        levels: ["abundant-type"],
+      expect(api.facetRequests.at(-1)?.query.grouping).toStrictEqual({
+        facets: ["abundant-type"],
       });
     });
   });
@@ -442,7 +442,7 @@ describe(NumbersPage, () => {
     await settleGraphqlMockServer();
 
     expect(within(menu).getByRole("treeitem", { name: "Weird" })).toBeDefined();
-    expect(api.levelRequests).toHaveLength(0);
+    expect(api.facetRequests).toHaveLength(0);
   });
 
   it("shows each value's count of numbers in the menus", async () => {
@@ -477,7 +477,7 @@ describe(NumbersPage, () => {
       within(strip).getByRole("button", { name: "Perfect" }),
     ).toBeDefined();
     await settleGraphqlMockServer();
-    expect(api.levelRequests).toHaveLength(0);
+    expect(api.facetRequests).toHaveLength(0);
     expect(api.numbersRequests).toHaveLength(1);
   });
 
@@ -500,13 +500,13 @@ describe(NumbersPage, () => {
 
   it("shows a removed group's link as not found, with the way back", async () => {
     const api = serveNumbersApi();
-    renderPage({ grouping: { levels: ["number-tens"] } });
+    renderPage({ grouping: { facets: ["number-tens"] } });
 
     await expect(screen.findByText("Not found")).resolves.toBeDefined();
     expect(
       screen.getByRole("link", { name: "Back to the defaults" }),
     ).toBeDefined();
-    expect(api.levelRequests).toHaveLength(0);
+    expect(api.facetRequests).toHaveLength(0);
   });
 
   it("applies its class name", async () => {
@@ -551,7 +551,7 @@ describe(NumbersPage, () => {
         onChange={vi.fn<(next: QueryState) => void>()}
         value={{
           display: [],
-          grouping: { levels: ["parity"] },
+          grouping: { facets: ["parity"] },
           layout: "list",
         }}
       />,
@@ -563,7 +563,7 @@ describe(NumbersPage, () => {
     );
   });
 
-  it("draws a picked view's headings, opening to its last level", async () => {
+  it("draws a picked view's headings, opening to its last facet", async () => {
     const api = serveNumbersApi();
 
     renderPage({ layout: "list", viewing: { view: "by-parity" } });
@@ -573,7 +573,7 @@ describe(NumbersPage, () => {
 
     await expect(screen.findByTestId("results-entries")).resolves.toBeDefined();
     expect(api.numbersRequests.at(-1)?.query).toMatchObject({
-      grouping: { levels: ["parity", "size"] },
+      grouping: { facets: ["parity", "size"] },
       path: ["parity/even", "size/large"],
     });
     expect(api.numbersRequests.at(-1)?.query).not.toHaveProperty("viewing");
@@ -698,7 +698,7 @@ describe(NumbersPage, () => {
     );
 
     expect(onChange.mock.lastCall?.[0].sorting).toStrictEqual({
-      levels: [
+      facets: [
         { field: "count", order: "DESCENDING" },
         { field: "value", order: "DESCENDING" },
       ],
@@ -788,7 +788,7 @@ describe(NumbersPage, () => {
   it("pages a heading with a row named after it", async () => {
     const api = serveNumbersApi();
     api.totals.numbers = 60;
-    renderPage({ grouping: { levels: ["parity"] } });
+    renderPage({ grouping: { facets: ["parity"] } });
 
     await press("even");
     const pager = await screen.findByRole("group", { name: "even pager" });
@@ -806,11 +806,11 @@ describe(NumbersPage, () => {
     });
   });
 
-  it("changes every level's page size from a heading's pager", async () => {
+  it("changes every facet's page size from a heading's pager", async () => {
     const api = serveNumbersApi();
     api.totals.numbers = 120;
     renderPage({
-      grouping: { levels: ["parity"] },
+      grouping: { facets: ["parity"] },
       open: { "parity/even": 2 },
     });
 
@@ -826,14 +826,14 @@ describe(NumbersPage, () => {
         size: 25,
       });
     });
-    expect(api.levelRequests.at(-1)?.query.pagination.size).toBe(25);
+    expect(api.facetRequests.at(-1)?.query.pagination.size).toBe(25);
   });
 
   it("lets a reader back from a page past the last", async () => {
     const api = serveNumbersApi();
     api.totals.numbers = 60;
     renderPage({
-      grouping: { levels: ["parity"] },
+      grouping: { facets: ["parity"] },
       open: { "parity/even": 3 },
     });
 
@@ -867,7 +867,7 @@ describe(NumbersPage, () => {
     expect(screen.queryByRole("group", { name: "odd pager" })).toBeNull();
   });
 
-  it("opens every drawn heading of a level, reading no other", async () => {
+  it("opens every drawn heading of a facet, reading no other", async () => {
     const api = serveNumbersApi();
     renderPage(NESTED);
     await findHeading("even");
@@ -876,7 +876,7 @@ describe(NumbersPage, () => {
     await settleGraphqlMockServer();
 
     // Size's headings are not drawn, so there is nothing to open.
-    expect(api.levelRequests).toHaveLength(1);
+    expect(api.facetRequests).toHaveLength(1);
     expect(api.numbersRequests).toHaveLength(0);
 
     await choose("Parity", "Expand all");
@@ -896,7 +896,7 @@ describe(NumbersPage, () => {
     });
   });
 
-  it("closes every heading of a level, and what they hold", async () => {
+  it("closes every heading of a facet, and what they hold", async () => {
     serveNumbersApi();
     renderPage({
       ...NESTED,
@@ -935,20 +935,20 @@ describe(NumbersPage, () => {
     expect(odd.getAttribute("aria-expanded")).toBe("false");
     expect(screen.queryByRole("rowheader", { name: "4" })).toBeNull();
     expect(api.numbersRequests).toHaveLength(1);
-    expect(api.levelRequests.at(-1)?.query).not.toHaveProperty("path");
+    expect(api.facetRequests.at(-1)?.query).not.toHaveProperty("path");
   });
 
   it("reads nothing for an open heading that is not drawn", async () => {
     const api = serveNumbersApi();
     renderPage({
-      grouping: { levels: ["parity"] },
+      grouping: { facets: ["parity"] },
       open: { "parity/gone": 1, "size/large": 2 },
     });
 
     await findHeading("even");
     await settleGraphqlMockServer();
 
-    expect(api.levelRequests).toHaveLength(1);
+    expect(api.facetRequests).toHaveLength(1);
     expect(api.numbersRequests).toHaveLength(0);
   });
 
@@ -965,13 +965,13 @@ describe(NumbersPage, () => {
     await screen.findByRole("rowheader", { name: "4" });
     await settleGraphqlMockServer();
 
-    expect(api.levelRequests).toHaveLength(2);
+    expect(api.facetRequests).toHaveLength(2);
     expect(api.numbersRequests).toHaveLength(1);
   });
 
   it.each([
     [{ selecting: { attributes: ["gone"] } }, "field"],
-    [{ grouping: { levels: ["gone"] } }, "group"],
+    [{ grouping: { facets: ["gone"] } }, "group"],
     [
       {
         filtering: {
@@ -997,7 +997,7 @@ describe(NumbersPage, () => {
     [
       {
         sorting: {
-          levels: [{ field: "Gone", order: "ASCENDING" as const }],
+          facets: [{ field: "Gone", order: "ASCENDING" as const }],
         },
       },
       "field",
@@ -1015,7 +1015,7 @@ describe(NumbersPage, () => {
       ).resolves.toBeDefined();
       await settleGraphqlMockServer();
 
-      expect(api.levelRequests).toHaveLength(0);
+      expect(api.facetRequests).toHaveLength(0);
       expect(api.numbersRequests).toHaveLength(0);
     },
   );
@@ -1056,7 +1056,7 @@ describe(NumbersPage, () => {
   it("says aloud that no more headings can be opened", async () => {
     serveNumbersApi();
     renderPage({
-      grouping: { levels: ["parity"] },
+      grouping: { facets: ["parity"] },
       open: { [`size/${"x".repeat(5960)}`]: 1 },
     });
 
@@ -1101,7 +1101,7 @@ describe(NumbersPage, () => {
     view.rerender(
       page({
         ...value,
-        sorting: { levels: [{ field: "value", order: "ASCENDING" }] },
+        sorting: { facets: [{ field: "value", order: "ASCENDING" }] },
       }),
     );
 
@@ -1141,13 +1141,13 @@ describe(NumbersPage, () => {
   it.each([
     [
       "a heading low on the top page",
-      { levels: ["parity"] },
+      { facets: ["parity"] },
       { "parity/h29": 1 },
       ["h29"],
     ],
     [
       "one low on its parent's page",
-      { levels: ["parity", "size"] },
+      { facets: ["parity", "size"] },
       { "parity/h29": 1, "parity/h29>size/h40": 1 },
       ["h29", "h40"],
     ],
@@ -1162,7 +1162,7 @@ describe(NumbersPage, () => {
       api.headingCounts = { parity: 120, size: 120 };
       api.totals.numbers = 120;
       renderPage({ grouping, layout: "list", open });
-      // Each level is read after the one above it, so wait for them all.
+      // Each facet is read after the one above it, so wait for them all.
       await settleGraphqlMockServer();
 
       fireEvent.click(

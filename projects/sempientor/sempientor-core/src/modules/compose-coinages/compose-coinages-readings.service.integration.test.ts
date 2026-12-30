@@ -1,12 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
-
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../testing/database/sempientor-database";
 import { DiscoverAffixesModule } from "../discover-affixes/discover-affixes.module";
 import { DiscoverAffixesService } from "../discover-affixes/discover-affixes.service";
 
@@ -14,9 +11,6 @@ import { ComposeCoinagesModule } from "./compose-coinages.module";
 import { ComposeCoinagesService } from "./compose-coinages.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 /** Lemmas and their parts of speech: the whole lexicon of these tests. */
 const LEXICON: [string, string][] = [
@@ -123,16 +117,12 @@ describe(ComposeCoinagesService, () => {
   }
 
   beforeAll(async () => {
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [ComposeCoinagesModule, DiscoverAffixesModule],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    database = await startSempientorDatabase(
+      ComposeCoinagesModule,
+      DiscoverAffixesModule,
+    );
     service = database.module.get(ComposeCoinagesService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     const query = database.dataSource.query.bind(database.dataSource);
@@ -194,7 +184,7 @@ describe(ComposeCoinagesService, () => {
 
   afterAll(async () => {
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("never composes a form that repeats a morpheme of its base", async () => {
     expect.hasAssertions();

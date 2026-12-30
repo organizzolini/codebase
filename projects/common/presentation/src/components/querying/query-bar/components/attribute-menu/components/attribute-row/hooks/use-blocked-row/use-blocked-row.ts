@@ -1,6 +1,6 @@
 import { useQueryCatalog } from "../../../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useAttributePicks } from "../../../../hooks/use-attribute-picks/use-attribute-picks";
-import { useLevelToggle } from "../../../../hooks/use-level-toggle/use-level-toggle";
+import { useFacetToggle } from "../../../../hooks/use-facet-toggle/use-facet-toggle";
 
 import type {
   AttributeRowModel,
@@ -16,8 +16,8 @@ import type { UseBlockedRowResult } from "./use-blocked-row.types";
 export function useBlockedRow(): UseBlockedRowResult {
   // 🪝 Hooks
   const { countFilterNodes, toCaps, toOverReason } = useQueryCatalog();
-  const { toggleFilter, toLevels } = useAttributePicks();
-  const { toggleLevel } = useLevelToggle();
+  const { toFacets, toggleFilter } = useAttributePicks();
+  const { toggleFacet } = useFacetToggle();
 
   // 🏗 Setup
 
@@ -40,7 +40,7 @@ export function useBlockedRow(): UseBlockedRowResult {
       const next =
         strip === "filter"
           ? toggleFilter(index, query, { either, path })
-          : toggleLevel(index, query, { path, strip, toLevels });
+          : toggleFacet(index, query, { path, strip, toFacets });
 
       blocked = toOverReason({ index, maximum, query, reach, strip }, next, [
         countFilterNodes(next.filtering?.rules ?? []),

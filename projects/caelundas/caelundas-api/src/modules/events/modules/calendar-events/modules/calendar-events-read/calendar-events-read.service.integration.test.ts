@@ -63,7 +63,7 @@ const CALENDAR_EVENTS = `
   query ($query: QueryInput!, $metrics: [String!]) {
     calendarEvents(query: $query, metrics: $metrics) {
       timezone
-      groupPage { totalCount pageInfo { count limit: size page } nodes { levels { key label } values { field value } } }
+      groupPage { totalCount pageInfo { count limit: size page } nodes { facets { key label } values { field value } } }
       eventPage { totalCount pageInfo { count limit: size page } nodes { name start end durationMinutes startLocalDay startLocalHour note timezone attributes { id name path depth slug } } }
     }
   }
@@ -89,7 +89,7 @@ const groupsSchema = z.object({
     groupPage: z.object({
       nodes: z.array(
         z.object({
-          levels: z.array(z.object({ key: z.string().nullable() })),
+          facets: z.array(z.object({ key: z.string().nullable() })),
           values: z.array(z.object({ field: z.string(), value: z.number() })),
         }),
       ),
@@ -210,16 +210,16 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
   it.each<[string, Record<string, unknown>, string[][], string[]?]>([
     [
       "groups, each metric of theirs over its own days",
-      { grouping: { levels: ["body", "month"] } },
+      { grouping: { facets: ["body", "month"] } },
       [["body/body-mars"], ["body/body-moon"], ["body/other"]],
       ["events", "covered-percent", "covered-duration", "average-duration"],
     ],
     [
       "groups of time keys, one with nothing",
       {
-        grouping: { levels: ["month", "body", "sign"] },
+        grouping: { facets: ["month", "body", "sign"] },
         selecting: { attributes: ["start", "harmonic"] },
-        sorting: { levels: [{ field: "harmonic", order: "DESCENDING" }] },
+        sorting: { facets: [{ field: "harmonic", order: "DESCENDING" }] },
       },
       [["month/month-2026-03"], ["month/month-1700-01"], ["month/other"]],
       ["events", "covered-percent", "unique-attributes"],
@@ -227,15 +227,15 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     [
       "a second page, past the last of some",
       {
-        grouping: { levels: ["body", "month"] },
+        grouping: { facets: ["body", "month"] },
         pagination: { page: 3, size: 5 },
-        sorting: { levels: [{ field: "events", order: "DESCENDING" }] },
+        sorting: { facets: [{ field: "events", order: "DESCENDING" }] },
       },
       [["body/body-moon"], ["body/other"], ["body/body-moon"]],
     ],
     [
       "events two levels deep",
-      { grouping: { levels: ["body", "year"] } },
+      { grouping: { facets: ["body", "year"] } },
       [
         ["body/body-mars", "year/year-2026"],
         ["body/body-moon", "year/year-2026"],
@@ -247,10 +247,10 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
       "a second page of events, sorted",
       {
         filtering: { root: on("hour", "BETWEEN", "0", "20") },
-        grouping: { levels: ["body"] },
+        grouping: { facets: ["body"] },
         pagination: { page: 2, size: 7 },
         selecting: { attributes: ["name", "body"] },
-        sorting: { levels: [{ field: "body", order: "DESCENDING" }] },
+        sorting: { facets: [{ field: "body", order: "DESCENDING" }] },
       },
       [["body/body-mars"], ["body/body-moon"], ["body/other"]],
     ],
@@ -258,14 +258,14 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
       "whole sets, one of no event",
       {
         filtering: { root: on("date", "BETWEEN", "2026-01-01", "2026-06-30") },
-        grouping: { levels: ["month"] },
+        grouping: { facets: ["month"] },
       },
       [["month/month-2026-03"], ["month/month-1700-01"]],
       ["events", "covered-percent", "average-duration", "unique-attributes"],
     ],
     [
       "whole sets over their own days",
-      { grouping: { levels: ["end-month"] } },
+      { grouping: { facets: ["end-month"] } },
       [["end-month/end-month-2026-03"], ["end-month/end-month-1700-01"]],
       ["events", "covered-percent", "first-start"],
     ],
@@ -313,7 +313,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     ): Promise<unknown> => {
       const body = await application.query(CALENDAR_EVENTS_BY_PATH, {
         paths,
-        query: query({ grouping: { levels: ["body", "month"] }, ...parts }),
+        query: query({ grouping: { facets: ["body", "month"] }, ...parts }),
       });
 
       return body.errors?.[0]?.message;
@@ -325,7 +325,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     );
     await expect(refuse([[]], { path: [] })).resolves.toMatch(/not both/u);
     await expect(refuse([["month/other"]])).resolves.toMatch(
-      /not a heading of level 1/u,
+      /not a heading of facet 1/u,
     );
   });
 
@@ -439,7 +439,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     const read = async (): Promise<string[]> => {
       const body = await application.query(CALENDAR_EVENTS, {
         query: query({
-          sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
+          sorting: { facets: [{ field: "name", order: "ASCENDING" }] },
         }),
       });
 
@@ -462,7 +462,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
   // Its events sit in their own year, so no answer above reads them.
   it.each(["body", "simple-aspect", "month", "end-month"])(
     "counts the days of each %s group by grouping by day too, as opening it does",
-    async (level) => {
+    async (facet) => {
       expect.hasAssertions();
 
       seeded ??= seedDays(application.database, attributes);
@@ -476,28 +476,28 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
           metrics: ["events"],
           query: query({
             filtering: { root: window },
-            grouping: { levels: grouping },
+            grouping: { facets: grouping },
             path,
           }),
         });
 
-      const groups = await read([level]);
-      const pairs = await read([level, "day"]);
+      const groups = await read([facet]);
+      const pairs = await read([facet, "day"]);
 
       expect(groups.length).toBeGreaterThan(0);
 
-      for (const { levels: heading } of groups) {
+      for (const { facets: heading } of groups) {
         const key = heading[0]?.key ?? null;
         const opened = await read(
-          [level, "day"],
-          [`${level}/${key ?? "other"}`],
+          [facet, "day"],
+          [`${facet}/${key ?? "other"}`],
         );
 
         expect(
           pairs
-            .filter((pair) => pair.levels[0]?.key === key)
-            .map((pair) => [pair.levels[1]?.key, pair.values]),
-        ).toStrictEqual(opened.map((day) => [day.levels[0]?.key, day.values]));
+            .filter((pair) => pair.facets[0]?.key === key)
+            .map((pair) => [pair.facets[1]?.key, pair.values]),
+        ).toStrictEqual(opened.map((day) => [day.facets[0]?.key, day.values]));
       }
     },
   );

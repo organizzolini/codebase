@@ -3,14 +3,14 @@ import path from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { processFailure, useTemporaryDirectory } from "@codebase/testing";
+import {
+  mockStandardInputTerminal,
+  processFailure,
+  useTemporaryDirectory,
+} from "@codebase/testing";
 
 import { runCliCommandLine } from "../../../command-line-runner";
-import {
-  mockDataSource,
-  mockProcesses,
-  mockStandardInputTerminal,
-} from "../../../mocks";
+import { mockDataSource, mockProcesses } from "../../../mocks";
 
 import type { SpawnedProcess } from "../../../mocks";
 

@@ -2,7 +2,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  CHECK_VIOLATION_CODE,
+  SCHEMA_NAME,
+  seedServices,
   startAffirmancyDatabase,
+  UNIQUE_VIOLATION_CODE,
 } from "../../../../../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../astrology/astrology.service";
 import { HandService } from "../body/modules/hand/hand.service";
@@ -18,9 +22,6 @@ import { SolfeggioService } from "./modules/solfeggio/solfeggio.service";
 import { MusicService } from "./music.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { EntityManager } from "typeorm";
-
-const SCHEMA_NAME = "affirmancy";
 
 /** The syllable words of a medieval note name; the letters are skipped. */
 const SYLLABLE_WORDS: ReadonlySet<string> = new Set([
@@ -31,9 +32,6 @@ const SYLLABLE_WORDS: ReadonlySet<string> = new Set([
   "sol",
   "ut",
 ]);
-
-const UNIQUE_VIOLATION_CODE = "23505";
-const CHECK_VIOLATION_CODE = "23514";
 
 let database: DatabaseTestingModule;
 
@@ -50,16 +48,14 @@ async function pitchNamed(name: string): Promise<Pitch> {
 
 /** Seeds every module the music tables read, then the music tables. */
 async function seedAll(): Promise<void> {
-  await database.dataSource.transaction(
-    async (entityManager: EntityManager) => {
-      await database.module.get(KabbalahWorldService).seed(entityManager);
-      await database.module.get(ElementService).seed(entityManager);
-      await database.module.get(AstrologyService).seed(entityManager);
-      await database.module.get(SolfeggioService).seed(entityManager);
-      await database.module.get(HandService).seed(entityManager);
-      await database.module.get(MusicService).seed(entityManager);
-    },
-  );
+  await seedServices(database, [
+    KabbalahWorldService,
+    ElementService,
+    AstrologyService,
+    SolfeggioService,
+    HandService,
+    MusicService,
+  ]);
 }
 
 /** The syllable names a position takes, by hexachord name. */

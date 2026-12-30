@@ -188,7 +188,7 @@ export class EventFilterMapService {
     );
   }
 
-  /** `other` of a time level: an open edge, which is in no period. */
+  /** `other` of a time facet: an open edge, which is in no period. */
   private compileOpenEdge({
     field,
     operator,

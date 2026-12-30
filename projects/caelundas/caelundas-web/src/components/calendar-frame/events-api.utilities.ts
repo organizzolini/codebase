@@ -10,7 +10,7 @@ import {
 import {
   mapCalendarEventsResult,
   toCalendarEventsInput,
-} from "../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
+} from "../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities";
 import {
   DERIVED_PERIOD_DESCRIPTIONS,
   DERIVED_PERIOD_ICONS,
@@ -28,15 +28,15 @@ import type {
 import type { DerivedPeriodId } from "../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   AttributeAnswer,
+  AttributeValue,
   CalendarEventsCall,
   CalendarEventsRead,
   EventFieldFragment,
   EventPageRead,
   EventsReadQuery,
-  FacetFieldsFragment,
-  FacetValueFieldsFragment,
   PageQuery,
   ReadOptions,
+  ValuedAttribute,
 } from "./events-api.types";
 import type { QueryClient } from "@tanstack/react-query";
 
@@ -69,8 +69,8 @@ export function attributesOptions(
       // Folded once a read, and kept with the rows.
       return {
         attributes: attributes.attributes,
-        facets: toFacets(attributes.attributes),
         timezone: attributes.timezone,
+        valuedAttributes: toValuedAttributes(attributes.attributes),
       };
     },
     queryKey: ["attributes", days],
@@ -98,7 +98,7 @@ export function calendarEventsOptions(
   };
 }
 
-/** Reads the rows `attributes` answers, and the facets they fold into, counting events in `days` or across all events. */
+/** Reads the rows `attributes` answers, and the valued attributes they fold into, counting events in `days` or across all events. */
 export async function findAttributes(
   client: QueryClient,
   days?: readonly [string, string],
@@ -127,14 +127,14 @@ export async function findEventPage(
 }
 
 /** Reads attributes and their values through `attributes`, counting events in `days` or across all events. */
-export async function findFacets(
+export async function findValuedAttributes(
   client: QueryClient,
   days?: readonly [string, string],
   signal?: AbortSignal,
-): Promise<FacetFieldsFragment[]> {
-  const { facets } = await findAttributes(client, days, signal);
+): Promise<ValuedAttribute[]> {
+  const { valuedAttributes } = await findAttributes(client, days, signal);
 
-  return facets;
+  return valuedAttributes;
 }
 
 /** The metric catalog, as `metrics` answers it. */
@@ -197,13 +197,13 @@ export async function readShared<TData>(
 }
 
 /** Folds the answer's flat rows into each attribute with its values, then each date's groups. */
-export function toFacets(
+export function toValuedAttributes(
   rows: readonly AttributeFieldsFragment[],
-): FacetFieldsFragment[] {
+): ValuedAttribute[] {
   const roots = new Set<string>();
   const groupable = new Set<string>();
-  const values = new Map<string, FacetValueFieldsFragment[]>();
-  const facets: FacetFieldsFragment[] = [];
+  const values = new Map<string, AttributeValue[]>();
+  const valuedAttributes: ValuedAttribute[] = [];
 
   // Loops rather than callbacks keep the call stacks shallow. Roots come first, then attributes, then values.
   for (const row of rows) {
@@ -214,19 +214,19 @@ export function toFacets(
     } else if (!roots.has(parent.slug)) {
       values
         .get(parent.slug)
-        ?.push(toFacetValue(row, groupable.has(parent.slug)));
+        ?.push(toAttributeValue(row, groupable.has(parent.slug)));
     } else if (isEventAttribute(row)) {
-      const list: FacetValueFieldsFragment[] = [];
+      const list: AttributeValue[] = [];
 
       values.set(row.slug, list);
       if (row.isGroupable) groupable.add(row.slug);
-      facets.push(toFacet(row, list));
+      valuedAttributes.push(toValuedAttribute(row, list));
     }
   }
 
-  facets.push(...toDateFacets(rows));
+  valuedAttributes.push(...toDateAttributes(rows));
 
-  return facets;
+  return valuedAttributes;
 }
 
 // 🔏 Private Functions
@@ -239,14 +239,22 @@ function isEventAttribute(row: AttributeFieldsFragment): boolean {
   );
 }
 
+/** A row in the shape menus read a value in: its attribute groups by it. */
+function toAttributeValue(
+  row: AttributeFieldsFragment,
+  isGroupable: boolean,
+): AttributeValue {
+  return { ...toSharedFields(row), count: row.count ?? 0, isGroupable };
+}
+
 /**
  * A date group: always groupable, never selected or sorted by, nor filtered by.
  */
-function toDateFacet(
+function toDateAttribute(
   eventField: EventFieldFragment,
   { name: periodName, slug: id }: Readonly<{ name: string; slug: string }>,
   period: DerivedPeriodId,
-): FacetFieldsFragment {
+): ValuedAttribute {
   const verb = EVENT_TIME_LOOKS[eventField.slug]?.verb;
 
   return {
@@ -272,10 +280,10 @@ function toDateFacet(
 }
 
 /** The date groups of the rows that are dates: each step the site can key, in the answer's order. */
-function toDateFacets(
+function toDateAttributes(
   rows: readonly AttributeFieldsFragment[],
-): FacetFieldsFragment[] {
-  const facets: FacetFieldsFragment[] = [];
+): ValuedAttribute[] {
+  const valuedAttributes: ValuedAttribute[] = [];
 
   // Loops rather than callbacks keep the call stacks shallow.
   for (const row of rows) {
@@ -287,12 +295,12 @@ function toDateFacets(
       const period = PERIODS_BY_SLUG.get(step.slug);
 
       if (period !== undefined) {
-        facets.push(toDateFacet(eventField, step, period));
+        valuedAttributes.push(toDateAttribute(eventField, step, period));
       }
     }
   }
 
-  return facets;
+  return valuedAttributes;
 }
 
 /** What a row says of a field of the event itself. */
@@ -307,28 +315,10 @@ function toEventField(row: AttributeFieldsFragment): EventFieldFragment {
   };
 }
 
-/** An attribute's row, holding its values; a stepped one is also a field of the event. */
-function toFacet(
-  row: AttributeFieldsFragment,
-  values: FacetValueFieldsFragment[],
-): FacetFieldsFragment {
-  const facet = { ...toFacetFields(row), isDerived: false, values };
-
-  // The event's own column and sort stand for it in Select and Sort.
-  return row.groupingSteps.length > 0 || row.valueType === "DURATION"
-    ? {
-        ...facet,
-        eventField: toEventField(row),
-        isSelectable: false,
-        isSortable: false,
-      }
-    : facet;
-}
-
 /** What a field and a value alike take from their row. */
-function toFacetFields(
+function toSharedFields(
   row: AttributeFieldsFragment,
-): Omit<FacetValueFieldsFragment, "count"> {
+): Omit<AttributeValue, "count"> {
   return {
     icon: row.icon,
     id: row.slug,
@@ -343,10 +333,20 @@ function toFacetFields(
   };
 }
 
-/** A row in the shape menus read a value in: its attribute groups by it. */
-function toFacetValue(
+/** An attribute's row, holding its values; a stepped one is also a field of the event. */
+function toValuedAttribute(
   row: AttributeFieldsFragment,
-  isGroupable: boolean,
-): FacetValueFieldsFragment {
-  return { ...toFacetFields(row), count: row.count ?? 0, isGroupable };
+  values: AttributeValue[],
+): ValuedAttribute {
+  const valuedAttribute = { ...toSharedFields(row), isDerived: false, values };
+
+  // The event's own column and sort stand for it in Select and Sort.
+  return row.groupingSteps.length > 0 || row.valueType === "DURATION"
+    ? {
+        ...valuedAttribute,
+        eventField: toEventField(row),
+        isSelectable: false,
+        isSortable: false,
+      }
+    : valuedAttribute;
 }

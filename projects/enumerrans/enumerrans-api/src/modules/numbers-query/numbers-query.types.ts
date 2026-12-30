@@ -2,8 +2,8 @@ import type { AnalyticalSort } from "@codebase/persistence";
 
 // 🏷️ Types
 
-/** A row of a level's statement, with a column per metric asked. */
-export interface LevelRow {
+/** A row of a facet's statement, with a column per metric asked. */
+export interface FacetRow {
   /** Null, with `count`, when the page holds no heading. */
   readonly count: null | number;
   /** How many numbers the path holds, whatever headings are chosen. */

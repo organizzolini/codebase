@@ -15,7 +15,7 @@ import type { NumbersQueryRequest } from "../requests/requests.types";
 import type { NumbersRelation, NumbersStatement } from "./numbers-query.types";
 
 /**
- * Compiles the numbers page's two statements, a level of headings and a page of
+ * Compiles the numbers page's two statements, a facet of headings and a page of
  * numbers, each running on Postgres and on DuckDB.
  */
 @Injectable()
@@ -36,8 +36,8 @@ export class NumbersQueryService {
 
   // 🔏 Private Methods
 
-  /** An unreached level: one row a path, with no heading and no items. */
-  private emptyLevel({
+  /** An unreached facet: one row a path, with no heading and no items. */
+  private emptyFacet({
     metrics = [],
     paths = [[]],
   }: NumbersQueryRequest): NumbersStatement {
@@ -66,21 +66,21 @@ export class NumbersQueryService {
    * A page of headings a path: `path`, `total`, `items`, `slug`, `count`, metrics.
    * @throws NOT_FOUND for an unknown slug, or RangeError for a bad query.
    */
-  public async compileLevel(
+  public async compileFacet(
     request: NumbersQueryRequest,
     relation: NumbersRelation = "enumerrans_analytical.numbers",
   ): Promise<NumbersStatement> {
     const { count } = this.numbersCheckService.check(request);
-    const { filter, levels = [], metrics = [], page } = request;
+    const { facets = [], filter, metrics = [], page } = request;
     const paths = this.pathsOf(request);
-    // Equally deep, so every path opens the same level.
-    const level = levels[paths[0]?.length ?? 0];
-    if (level === undefined) return this.emptyLevel(request);
-    const map = this.numbersMapService.mapOf(relation, level);
+    // Equally deep, so every path opens the same facet.
+    const facet = facets[paths[0]?.length ?? 0];
+    if (facet === undefined) return this.emptyFacet(request);
+    const map = this.numbersMapService.mapOf(relation, facet);
     const binder = new QuerySqlBinder();
-    const statement = await this.querySqlGroupingService.compileLevel(
+    const statement = await this.querySqlGroupingService.compileFacet(
       {
-        field: level,
+        field: facet,
         filter,
         metrics: this.requestsService
           .metricsOf(metrics)

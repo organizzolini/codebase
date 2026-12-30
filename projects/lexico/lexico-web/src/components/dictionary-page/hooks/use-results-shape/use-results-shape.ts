@@ -1,4 +1,4 @@
-import { ApiError, expandLevels, useIsMobile } from "@codebase/presentation";
+import { ApiError, expandFacets, useIsMobile } from "@codebase/presentation";
 
 import type { DictionaryCatalog } from "../../dictionary-page.types";
 import type { UseResultsShapeResult } from "./use-results-shape.types";
@@ -21,8 +21,8 @@ export function useResultsShape(): UseResultsShapeResult {
     { grouping, selecting },
     nameOf,
   ) => ({
-    // A root in Group stands for its attributes, each a level of its own.
-    depth: expandLevels(attributes, grouping?.levels ?? []).length,
+    // A root in Group stands for its attributes, each a facet of its own.
+    depth: expandFacets(attributes, grouping?.facets ?? []).length,
     headers: [
       { name: "Lemma", slug: "lemma" },
       // The rest are said by a row's heading, or are sections of the open row.
