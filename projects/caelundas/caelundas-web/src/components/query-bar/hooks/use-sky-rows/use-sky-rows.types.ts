@@ -7,13 +7,6 @@ import type { QueryMenuNode } from "@codebase/presentation";
 
 // 🏷️ Types
 
-/** A branch of settings, its options in order. */
-export interface SkyBranch {
-  label: string;
-  options: readonly SkyOption[];
-  value: string;
-}
-
 /**
  * One option of a branch, by the control that sets it.
  */

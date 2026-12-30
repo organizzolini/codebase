@@ -116,7 +116,7 @@ describe("events api", () => {
   it("reads the skyfield", async () => {
     expect.hasAssertions();
 
-    const skyfield = {};
+    const skyfield = { bodies: [] };
     serveCaelundasApi(
       caelundasApi.query(SkyfieldDocument, () =>
         HttpResponse.json({ data: { skyfield } }),

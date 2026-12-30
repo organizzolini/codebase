@@ -28,7 +28,6 @@ describe(useSkyfieldControls, () => {
       toBoundariesChange: expect.any(Function),
       toConstellationsChange: expect.any(Function),
       toEclipticChange: expect.any(Function),
-      toggleFigure: expect.any(Function),
       toLinesChange: expect.any(Function),
       toResetChange: expect.any(Function),
       toSkyParameterChange: expect.any(Function),
@@ -45,6 +44,7 @@ describe(useSkyfieldControls, () => {
 
         if (
           typeof fallback === "number" &&
+          slider.dividend === undefined &&
           controls().roundToStep(fallback, slider.step) !== fallback
         ) {
           offGrid.push(slider.key);
@@ -96,35 +96,6 @@ describe(useSkyfieldControls, () => {
     });
   });
 
-  describe("toggleFigure", () => {
-    it("hides one figure of all, naming the zodiac when it is what is left whole", () => {
-      expect(controls().toggleFigure(["all"], LISTING, "Orion")).toStrictEqual([
-        "zodiac",
-        "ursa_major",
-      ]);
-    });
-
-    it("hides a zodiac figure, naming each of the rest", () => {
-      expect(controls().toggleFigure(["all"], LISTING, "Leo")).toStrictEqual([
-        "aries",
-        "orion",
-        "ursa_major",
-      ]);
-    });
-
-    it("shows a hidden figure, saying all once every one shows", () => {
-      expect(
-        controls().toggleFigure(["zodiac", "orion"], LISTING, "Ursa Major"),
-      ).toStrictEqual(["all"]);
-    });
-
-    it("shows a figure among none", () => {
-      expect(controls().toggleFigure([], LISTING, "Orion")).toStrictEqual([
-        "orion",
-      ]);
-    });
-  });
-
   describe("toEclipticChange", () => {
     it("removes the key to draw the ecliptic and writes false to hide it", () => {
       expect(controls().toEclipticChange(true)).toStrictEqual({
@@ -171,16 +142,16 @@ describe(useSkyfieldControls, () => {
 
   describe("toSkyParameterChange", () => {
     it("writes a setting, and removes it when it is set back to its default", () => {
-      expect(controls().toSkyParameterChange("skyfield.lat", 45)).toStrictEqual(
+      expect(controls().toSkyParameterChange("skyfield.lon", 45)).toStrictEqual(
         {
-          "skyfield.lat": 45,
+          "skyfield.lon": 45,
         },
       );
-      expect(controls().toSkyParameterChange("skyfield.lat", 90)).toStrictEqual(
-        {
-          "skyfield.lat": undefined,
-        },
-      );
+      expect(
+        controls().toSkyParameterChange("skyfield.lon", -74),
+      ).toStrictEqual({
+        "skyfield.lon": undefined,
+      });
       expect(
         controls().toSkyParameterChange("skyfield.top", "#04060F"),
       ).toStrictEqual({
@@ -224,6 +195,8 @@ describe(useSkyfieldControls, () => {
           "skyfield.boundaryOpacity",
           "skyfield.boundaryWidth",
           "skyfield.lines",
+          "skyfield.signPie",
+          "skyfield.stars",
         ]),
       );
     });
