@@ -140,8 +140,10 @@ describe(EventPageService, () => {
       }),
     );
 
-    expect(sql.split("as place0")).toHaveLength(2);
-    expect(sql).toContain(`coalesce(place0, ${Number.MAX_SAFE_INTEGER})`);
+    expect(sql.split(`as "number_0"`)).toHaveLength(2);
+    expect(sql).toContain(
+      `coalesce(held_1."number_0", ${Number.MAX_SAFE_INTEGER})`,
+    );
     // The links of the days alone, so other years' files are skipped.
     expect(sql).toContain("from events e join calendar_event_attributes l");
   });
@@ -156,8 +158,8 @@ describe(EventPageService, () => {
       }),
     );
 
-    expect(sql).toContain("place0");
-    expect(sql).toContain("from calendar_event_attributes l where");
+    expect(sql).toContain("number_0");
+    expect(sql).toContain("from calendar_event_attributes as");
   });
 
   it("leaves out a sort by a value, which places no event", async () => {
@@ -170,7 +172,7 @@ describe(EventPageService, () => {
       }),
     );
 
-    expect(sql).not.toContain("place0");
+    expect(sql).not.toContain("number_0");
   });
 
   it("keeps the days a plain condition ahead of the filter, and binds every value", async () => {
@@ -202,18 +204,17 @@ describe(EventPageService, () => {
     expect(parameters).toStrictEqual([5, 10]);
   });
 
-  it("refuses a filter the builder cannot read", async () => {
+  it.each([
+    ["the builder cannot read", { field: "text", operator: "is" }],
+    ["on a sort field", { field: "sorted-name", operator: "contains" }],
+  ] as const)("refuses a filter %s", async (_name, condition) => {
     expect.hasAssertions();
 
     const service = await create();
 
     await expect(
       service.compile(
-        await query({
-          filter: {
-            condition: { field: "text", operator: "is", values: ["a"] },
-          },
-        }),
+        await query({ filter: { condition: { ...condition, values: ["a"] } } }),
       ),
     ).rejects.toThrow(BadRequestException);
   });

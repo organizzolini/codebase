@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef as useReference } from "react";
+import { useCallback, useEffect } from "react";
 
 import { useSkyfieldGeometry } from "../../../../../../hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldParameters } from "../../../../../../hooks/use-skyfield-parameters/use-skyfield-parameters";
@@ -8,6 +8,7 @@ import {
   CENTER_ALTITUDE_OFFSET_DEGREES,
   DEFAULT_OPTIONS,
 } from "../../../../../../hooks/use-skyfield/skyfield.constants";
+import { SKYFIELD_GESTURE } from "../../use-skyfield-explorer.constants";
 
 import type { SkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/use-skyfield-target.types";
 import type { SkyfieldCameraPose } from "../../../../../../hooks/use-skyfield/skyfield.types";
@@ -24,7 +25,6 @@ import type { UseSkyfieldPendingWriteResult } from "./use-skyfield-pending-write
  * Holds the gesture in progress, and drops its delayed write once the focus changes elsewhere.
  */
 export function useSkyfieldPendingWrite(
-  settings: Readonly<SkyfieldViewPosition>,
   target: SkyfieldTarget | undefined,
 ): UseSkyfieldPendingWriteResult {
   // 🪝 Hooks
@@ -33,18 +33,7 @@ export function useSkyfieldPendingWrite(
   const { toPoseSearch } = useSkyfieldGeometry();
   const { subscribeLiveSkyfieldCamera } = useSkyfieldStore();
   const focusKey = target && formatSkyfieldTarget(target);
-  const stateReference = useReference<SkyfieldExplorerState>({
-    commitTimer: undefined,
-    dismissing: false,
-    dragOrigin: null,
-    focus: focusKey,
-    panned: false,
-    pending: {
-      bottomAltitudeDegrees: settings.bottomAltitudeDegrees,
-      longitudeDegrees: settings.longitudeDegrees,
-      verticalFieldOfViewDegrees: settings.verticalFieldOfViewDegrees,
-    },
-  });
+  const stateReference = SKYFIELD_GESTURE;
 
   // 🏗 Setup
 
@@ -65,13 +54,6 @@ export function useSkyfieldPendingWrite(
   );
 
   // ♻️ Lifecycle
-  useEffect(
-    () => () => {
-      cancelPendingWrite(stateReference.current);
-    },
-    [],
-  );
-
   // A focus changed or picked again elsewhere outdates the waiting write.
   useEffect(() => {
     const state = stateReference.current;

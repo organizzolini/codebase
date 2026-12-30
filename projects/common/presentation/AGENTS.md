@@ -229,7 +229,8 @@ The display strip ticks its picks in its menu alone, with no facet of its own.
 The layout, display, view and select strips take `menus`, over `STRIP_MENUS`: a search `placeholder`,
 `revealPicks` (open the branches leading to a pick), `noteBranches` (tell apart
 matches sharing a name) and `pickOnEnter`. A `QueryMenuTree` also takes
-`focusSearch` for its search box where nothing else focuses it.
+`focusSearch` for its search box where nothing else focuses it, and `listClassName`
+for its rows, which scroll by themselves unless what holds them does, as the sheet.
 
 A menu's search box is a combobox: Up and Down highlight a row while typing goes
 on, skipping disabled rows. Enter picks a row that can be picked, a branch with
@@ -288,6 +289,14 @@ ends once no rule carries it, and a drawer keeps the Escapes of its page.
 `AttributeState` works out what `AttributeMenu` and the sheet draw from, and
 writes their ticks.
 
+**The sheet's order.** `STRIP_ORDER` is a desktop's order and a phone reverses it,
+in the bar and in the list alike (`useSheetRows`), so Filter and Sort come first
+there. The ellipsis lists every strip, those with a button included. A phone's
+buttons show an icon in place of the name, or the name with `icons={false}`, and
+share the width; Select and Page are listed alone (`isListedOnly`), as the bar has
+no room for more. An entry with `keepsPage` leaves the page in view and in use
+beside it, with a Close button in its corner.
+
 **Values and ranges under the inputs.** A typed attribute that lists values of
 its own (its children in the index) has them ticked under its inputs, headed
 Values (`ValuePanel`, so the sheet too). Their ticks are the tree's: one `IS`
@@ -304,8 +313,16 @@ step, never in the index.
 ### Query Client
 
 `querying/query-client/` is how a web application reads a GraphQL API:
-`createApiReader({ url })` makes `queryApi(document, variables, { schema?,
-signal? })`, which throws an `ApiError` with `message`, `code` and `status`.
+`createApiReader({ name?, url })` makes `queryApi(document, variables, {
+isBatched?, schema?, signal? })`, which throws an `ApiError` with `message`,
+`code` and `status`; `name` is what a reader is told is unavailable.
+
+Reads with `isBatched` that start within a few milliseconds of each other share
+one request, each keeping its own answer, error and cancellation, up to 10 reads
+or 90 KB. All are answered when the slowest is, so batch only what is shown
+together. Ten groups of Meanderaw, whose API reads them in turn, finished no
+sooner in one request (1.6 s), and the first showed after 1.6 s, not 0.35 s.
+
 `createQueryClient` makes a TanStack Query client that keeps each read and sends a
 network failure, a status of 500 or above, or an `INTERNAL_SERVER_ERROR` twice
 more, never what the API refuses. `isPassingFailure(error)` is that rule, for code

@@ -216,13 +216,8 @@ describe("calendar views", () => {
     await renderCalendarRoute(`/?${dateParameter("2026-03-04")}`);
 
     fireEvent.click(
-      await screen.findByRole(
-        "button",
-        { name: /more: Layout/u },
-        BUILDER_WAIT,
-      ),
+      await screen.findByRole("button", { name: "Layout" }, BUILDER_WAIT),
     );
-    fireEvent.click(await screen.findByRole("button", { name: /^Layout/u }));
     fireEvent.click(await findLayoutRow("calendar-month"));
     fireEvent.click(
       await screen.findByRole("button", { name: /^(Close|Show)/u }),

@@ -73,12 +73,12 @@ export function CalendarMonthCell(
 
   // 🏗 Setup
   const number = (
-    <span
+    <div
       className={`${DAY_PILL_CLASS_NAME} ${isToday ? TODAY_PILL_CLASS_NAME : ""}`}
       data-slot="event-calendar-month-day-number"
     >
       <CalendarDayName day={day} />
-    </span>
+    </div>
   );
 
   // 💪 Handlers

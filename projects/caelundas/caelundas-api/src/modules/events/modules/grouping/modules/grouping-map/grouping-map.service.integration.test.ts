@@ -205,6 +205,7 @@ describe(GroupingMapService, { timeout: 60_000 }, () => {
         index,
         binder,
       );
+    const joins = binder.joins("e.id");
     const [sign, month] = headings(levels, binder);
     const rows = await analyticalIngestService.query<{
       count: string;
@@ -214,7 +215,7 @@ describe(GroupingMapService, { timeout: 60_000 }, () => {
       dataSource,
       {
         sort: ["sign", "month"],
-        sql: `with ${binder.expressions.join(", ")}, filtering as (select * from events e where ${condition}) select ${String(sign?.slug)} as sign, ${String(month?.slug)} as month, count(distinct e.id) as count from filtering e${String(sign?.join)}${String(month?.join)} group by 1, 2`,
+        sql: `with ${binder.expressions.join(", ")}, filtering as (select * from events e${joins} where ${condition}) select ${String(sign?.slug)} as sign, ${String(month?.slug)} as month, count(distinct e.id) as count from filtering e${String(sign?.join)}${String(month?.join)} group by 1, 2`,
       },
       [...binder.parameters],
     );

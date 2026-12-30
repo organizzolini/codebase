@@ -1,7 +1,7 @@
-import { ApolloDriver, type ApolloDriverConfig } from "@nestjs/apollo";
 import { GraphQLModule } from "@nestjs/graphql";
 import { z } from "zod";
 
+import { GRAPHQL_SERVER_OPTIONS } from "@codebase/interface";
 import {
   LEXICO_DATABASE_MIGRATIONS,
   LexicoDatabaseModule,
@@ -14,6 +14,7 @@ import { ingestAnalytical } from "../database";
 
 import type { RepositoryOf } from "../word-lookups";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+import type { ApolloDriverConfig } from "@nestjs/apollo";
 import type { INestApplication, ModuleMetadata } from "@nestjs/common";
 import type { Server } from "node:http";
 
@@ -56,10 +57,8 @@ export async function startLexicoGraphqlApplication(
     entities: [],
     imports: [
       GraphQLModule.forRoot<ApolloDriverConfig>({
-        autoSchemaFile: true,
+        ...GRAPHQL_SERVER_OPTIONS,
         buildSchemaOptions: { orphanedTypes: [...ORPHANED_GRAPHQL_TYPES] },
-        driver: ApolloDriver,
-        playground: false,
       }),
       ...modules,
     ],

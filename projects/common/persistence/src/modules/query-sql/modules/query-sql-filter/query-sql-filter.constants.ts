@@ -57,6 +57,24 @@ export const QUERY_SQL_COMPARISONS: Partial<Record<QuerySqlOperator, string>> =
     "less-than": "<",
   };
 
+/** Whether a number meets each operator; an open end is undefined. */
+export const QUERY_SQL_NUMBER_TESTS: Partial<
+  Record<
+    QuerySqlOperator,
+    (number: number, operands: readonly (number | undefined)[]) => boolean
+  >
+> = {
+  "all-of": (number, operands) => operands.every((each) => each === number),
+  any: (number, operands) => !operands.includes(number),
+  "at-least": (number, [least = Number.NaN]) => number >= least,
+  "at-most": (number, [most = Number.NaN]) => number <= most,
+  between: (number, [least = -Infinity, most = Infinity]) =>
+    number >= least && number <= most,
+  "greater-than": (number, [bound = Number.NaN]) => number > bound,
+  is: (number, operands) => operands.includes(number),
+  "less-than": (number, [bound = Number.NaN]) => number < bound,
+};
+
 /** Each text operator's term, the value never read as a pattern. */
 export const QUERY_SQL_TEXT_TERMS: Partial<
   Record<QuerySqlOperator, (column: string, value: string) => string>

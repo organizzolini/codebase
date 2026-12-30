@@ -167,8 +167,8 @@ export class MeasureSqlService {
       return [
         this.toJoined(options.keys, [
           `distinct_attribute${String(at)}`,
-          "cast(count(distinct v.value) as double precision)",
-          `grouping e join (select l.calendar_event_id, v.value from ${options.binder.link(values)}) as v on v.calendar_event_id = e.id`,
+          "cast(count(distinct l.attribute_id) as double precision)",
+          `grouping e join ${options.binder.links.table} l on l.calendar_event_id = e.id and l.attribute_id in (${values.map((value) => options.binder.bind(value, "uuid")).join(", ")})`,
         ]),
       ];
     });
@@ -253,6 +253,6 @@ export class MeasureSqlService {
 
     return id === undefined
       ? "false as progressive"
-      : `e.id in (select l.calendar_event_id from ${binder.link([id])}) as progressive`;
+      : `coalesce(${binder.holds(binder.links, [id])}, false) as progressive`;
   }
 }

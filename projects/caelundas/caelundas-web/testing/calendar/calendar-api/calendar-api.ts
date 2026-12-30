@@ -1,9 +1,6 @@
 import { HttpResponse } from "msw";
 
-import {
-  serveGraphqlApi,
-  settleGraphqlMockServer,
-} from "@codebase/interface/testing";
+import { settleGraphqlMockServer } from "@codebase/interface/testing";
 
 import { COUNT_PAGE_SIZE } from "../../../src/components/calendar-frame/events-api.constants";
 import {
@@ -12,7 +9,7 @@ import {
   MetricsDocument,
   SkyfieldDocument,
 } from "../../../src/graphql/generated/operations";
-import { caelundasApi } from "../../api/caelundas-api";
+import { caelundasApi, serveCaelundasApi } from "../../api/caelundas-api";
 import {
   listMetricParts,
   readPreviousShare,
@@ -153,7 +150,7 @@ export interface CalendarApiOptions {
 let served: CalendarApi | undefined;
 
 /**
- * Whether a `calendarEvents` call counts a level's groups by day or through a span, beside its page's read.
+ * Whether a `calendarEvents` call counts a level's groups by day or month, beside its page's read.
  */
 export function isCalendarEventsCountCall(variables: MockCall): boolean {
   return variables.pagination?.size === COUNT_PAGE_SIZE;
@@ -426,7 +423,7 @@ export function serveCalendarApi(
     }
   };
 
-  serveGraphqlApi(
+  serveCaelundasApi(
     caelundasApi.query(CalendarEventsDocument, async ({ variables }) =>
       handleCalendarEvents(variables),
     ),
@@ -456,6 +453,7 @@ export function serveCalendarApi(
             ),
             attributes,
           ),
+          timezone: events[0]?.timezone ?? "America/New_York",
         },
       }));
     }),
@@ -479,10 +477,12 @@ export function serveCalendarApi(
 }
 
 /**
- * The response to one `calendarEvents` request.
+ * The response to one request, of one `calendarEvents` read or of several sent together.
  */
-export function toReadResponse(read: unknown): Response {
-  return Response.json({ data: { calendarEvents: read } });
+export function toReadResponse(...reads: readonly unknown[]): Response {
+  const answers = reads.map((read) => ({ data: { calendarEvents: read } }));
+
+  return Response.json(answers.length === 1 ? answers[0] : answers);
 }
 
 /**

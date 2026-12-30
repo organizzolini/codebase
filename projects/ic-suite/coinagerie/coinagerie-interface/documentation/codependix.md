@@ -8,18 +8,22 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   coinagerie_cli["coinagerie-cli"]
-  coinagerie_configuration["coinagerie-configuration"]
   coinagerie_core["coinagerie-core"]
+  coinagerie_input["coinagerie-input"]
+  coinagerie_interface["coinagerie-interface"]
+  coinagerie_nx["coinagerie-nx"]
   coinagerie_output["coinagerie-output"]
   configuration["configuration"]
   testing["testing"]
-  coinagerie_cli --> coinagerie_core
-  coinagerie_configuration --> coinagerie_core
-  coinagerie_core --> configuration
-  coinagerie_core --> testing
-  coinagerie_output --> coinagerie_core
+  coinagerie_cli --> coinagerie_interface
+  coinagerie_core --> coinagerie_interface
+  coinagerie_input --> coinagerie_interface
+  coinagerie_interface --> configuration
+  coinagerie_interface --> testing
+  coinagerie_nx --> coinagerie_interface
+  coinagerie_output --> coinagerie_interface
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
-  class coinagerie_core subject
+  class coinagerie_interface subject
 ```
 <!-- codependix:end name="codependix-nx-projects" -->
 
@@ -28,7 +32,7 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
-  CoinagerieCoreModule
+  CoinagerieInterfaceModule
 ```
 <!-- codependix:end name="codependix-nestjs-modules" -->
 
@@ -46,18 +50,15 @@ graph LR
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_index_unit_test_ts["src/index.unit.test.ts"]
-  file_src_modules_coinagerie_core_coinagerie_core_constants_ts["src/modules/coinagerie-core/coinagerie-core.constants.ts"]
-  file_src_modules_coinagerie_core_coinagerie_core_module_ts["src/modules/coinagerie-core/coinagerie-core.module.ts"]
-  file_src_modules_coinagerie_core_coinagerie_core_module_unit_test_ts["src/modules/coinagerie-core/coinagerie-core.module.unit.test.ts"]
-  file_src_modules_coinagerie_core_coinagerie_core_service_ts["src/modules/coinagerie-core/coinagerie-core.service.ts"]
-  file_src_modules_coinagerie_core_coinagerie_core_service_unit_test_ts["src/modules/coinagerie-core/coinagerie-core.service.unit.test.ts"]
-  file_src_modules_coinagerie_core_coinagerie_core_types_ts["src/modules/coinagerie-core/coinagerie-core.types.ts"]
+  file_src_modules_coinagerie_interface_coinagerie_interface_constants_ts["src/modules/coinagerie-interface/coinagerie-interface.constants.ts"]
+  file_src_modules_coinagerie_interface_coinagerie_interface_module_ts["src/modules/coinagerie-interface/coinagerie-interface.module.ts"]
+  file_src_modules_coinagerie_interface_coinagerie_interface_service_ts["src/modules/coinagerie-interface/coinagerie-interface.service.ts"]
+  file_src_modules_coinagerie_interface_coinagerie_interface_service_unit_test_ts["src/modules/coinagerie-interface/coinagerie-interface.service.unit.test.ts"]
+  file_src_modules_coinagerie_interface_coinagerie_interface_types_ts["src/modules/coinagerie-interface/coinagerie-interface.types.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
-  file_src_modules_coinagerie_core_coinagerie_core_constants_ts --> file_src_modules_coinagerie_core_coinagerie_core_types_ts
-  file_src_modules_coinagerie_core_coinagerie_core_module_ts --> file_src_modules_coinagerie_core_coinagerie_core_service_ts
-  file_src_modules_coinagerie_core_coinagerie_core_module_unit_test_ts --> file_src_modules_coinagerie_core_coinagerie_core_module_ts
-  file_src_modules_coinagerie_core_coinagerie_core_module_unit_test_ts --> file_src_modules_coinagerie_core_coinagerie_core_service_ts
-  file_src_modules_coinagerie_core_coinagerie_core_service_unit_test_ts --> file_src_modules_coinagerie_core_coinagerie_core_service_ts
+  file_src_modules_coinagerie_interface_coinagerie_interface_constants_ts --> file_src_modules_coinagerie_interface_coinagerie_interface_types_ts
+  file_src_modules_coinagerie_interface_coinagerie_interface_module_ts --> file_src_modules_coinagerie_interface_coinagerie_interface_service_ts
+  file_src_modules_coinagerie_interface_coinagerie_interface_service_unit_test_ts --> file_src_modules_coinagerie_interface_coinagerie_interface_service_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

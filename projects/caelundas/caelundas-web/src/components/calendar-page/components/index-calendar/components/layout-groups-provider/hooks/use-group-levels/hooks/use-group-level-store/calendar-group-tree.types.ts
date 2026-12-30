@@ -42,14 +42,13 @@ export interface GroupTree {
 }
 
 /**
- * Whether to follow every page, and the groups held open.
+ * How a load reads its tree.
  */
 export interface GroupTreeOptions {
   /**
-   * Reads each list to its last page rather than its first.
+   * Reads the top level to its last page rather than one.
    */
   isEveryPage: boolean;
-  open: readonly string[];
   /**
    * Once aborted, the read rejects and sends no more requests.
    */

@@ -40,7 +40,12 @@ export function useSkyfieldStrips(): UseSkyfieldStripsResult {
   );
 
   // 🏗 Setup
-  const { playbackStrip, strips: navigation } = useSkyfieldNavigation({
+  const {
+    formatZoom,
+    playbackStrip,
+    strips: camera,
+    timestamp,
+  } = useSkyfieldNavigation({
     centerAltitude:
       viewed.bottomAltitudeDegrees + CENTER_ALTITUDE_OFFSET_DEGREES,
     change,
@@ -55,6 +60,13 @@ export function useSkyfieldStrips(): UseSkyfieldStripsResult {
 
   // 🎁 Result
   return {
-    strips: [...navigation, focus, playbackStrip],
+    camera,
+    focus,
+    formatZoom,
+    playback,
+    playbackStrip,
+    strips: [...camera, focus, playbackStrip],
+    timestamp,
+    viewed,
   };
 }

@@ -4,42 +4,42 @@
 
 ### Project
 
-![Lines of Code](https://img.shields.io/badge/Lines_of_Code-72300-22c55e?style=flat-square)
-![Repository Size](https://img.shields.io/badge/Repository_Size-3.54_MB-6b7280?style=flat-square)
-![Folders](https://img.shields.io/badge/Folders-142-4a4a4a?style=flat-square)
-![Source Files](https://img.shields.io/badge/Source_Files-439-3178c6?style=flat-square)
+![Lines of Code](https://img.shields.io/badge/Lines_of_Code-62068-22c55e?style=flat-square)
+![Repository Size](https://img.shields.io/badge/Repository_Size-2.99_MB-6b7280?style=flat-square)
+![Folders](https://img.shields.io/badge/Folders-130-4a4a4a?style=flat-square)
+![Source Files](https://img.shields.io/badge/Source_Files-400-3178c6?style=flat-square)
 
 ### Measured Targets
 
-![Compiled JavaScript Size](https://img.shields.io/badge/Compiled_JavaScript_Size-260.09_kB_gzip-6b7280?style=flat-square)
-![Application Bundle Size](https://img.shields.io/badge/Application_Bundle_Size-28.23_MB-6b7280?style=flat-square)
+![Compiled JavaScript Size](https://img.shields.io/badge/Compiled_JavaScript_Size-231.90_kB_gzip-6b7280?style=flat-square)
+![Application Bundle Size](https://img.shields.io/badge/Application_Bundle_Size-28.54_MB-6b7280?style=flat-square)
 
 ### TypeScript
 
-![TypeScript Files](https://img.shields.io/badge/TypeScript_Files-439-3178c6?style=flat-square)
-![Interfaces](https://img.shields.io/badge/Interfaces-124-0ea5e9?style=flat-square)
-![Generic Declarations](https://img.shields.io/badge/Generic_Declarations-6-0369a1?style=flat-square)
+![TypeScript Files](https://img.shields.io/badge/TypeScript_Files-400-3178c6?style=flat-square)
+![Interfaces](https://img.shields.io/badge/Interfaces-120-0ea5e9?style=flat-square)
+![Generic Declarations](https://img.shields.io/badge/Generic_Declarations-5-0369a1?style=flat-square)
 ![Enums](https://img.shields.io/badge/Enums-0-f97316?style=flat-square)
-![Decorators](https://img.shields.io/badge/Decorators-220-db2777?style=flat-square)
-![Doc Comments](https://img.shields.io/badge/Doc_Comments-1387-6366f1?style=flat-square)
-![Static Methods](https://img.shields.io/badge/Static_Methods-22-166534?style=flat-square)
+![Decorators](https://img.shields.io/badge/Decorators-191-db2777?style=flat-square)
+![Doc Comments](https://img.shields.io/badge/Doc_Comments-1336-6366f1?style=flat-square)
+![Static Methods](https://img.shields.io/badge/Static_Methods-18-166534?style=flat-square)
 
 ### JavaScript
 
 ![JavaScript Files](https://img.shields.io/badge/JavaScript_Files-0-f7df1e?style=flat-square)
-![Test Files](https://img.shields.io/badge/Test_Files-142-10b981?style=flat-square)
+![Test Files](https://img.shields.io/badge/Test_Files-129-10b981?style=flat-square)
 ![External Packages](https://img.shields.io/badge/External_Packages-26-8b5cf6?style=flat-square)
-![Classes](https://img.shields.io/badge/Classes-197-7c3aed?style=flat-square)
-![Functions](https://img.shields.io/badge/Functions-3400-16a34a?style=flat-square)
-![Methods](https://img.shields.io/badge/Methods-1320-15803d?style=flat-square)
-![Sync Functions](https://img.shields.io/badge/Sync_Functions-4317-4ade80?style=flat-square)
-![Async Functions](https://img.shields.io/badge/Async_Functions-403-059669?style=flat-square)
-![Constants](https://img.shields.io/badge/Constants-5239-dc2626?style=flat-square)
-![Imports](https://img.shields.io/badge/Imports-2978-0284c7?style=flat-square)
-![Exported Symbols](https://img.shields.io/badge/Exported_Symbols-706-ea580c?style=flat-square)
-![Comments](https://img.shields.io/badge/Comments-2372-64748b?style=flat-square)
-![Comment Lines](https://img.shields.io/badge/Comment_Lines-3612-475569?style=flat-square)
-![TODO Comments](https://img.shields.io/badge/TODO_Comments-4-ca8a04?style=flat-square)
+![Classes](https://img.shields.io/badge/Classes-173-7c3aed?style=flat-square)
+![Functions](https://img.shields.io/badge/Functions-3143-16a34a?style=flat-square)
+![Methods](https://img.shields.io/badge/Methods-1138-15803d?style=flat-square)
+![Sync Functions](https://img.shields.io/badge/Sync_Functions-3883-4ade80?style=flat-square)
+![Async Functions](https://img.shields.io/badge/Async_Functions-398-059669?style=flat-square)
+![Constants](https://img.shields.io/badge/Constants-4577-dc2626?style=flat-square)
+![Imports](https://img.shields.io/badge/Imports-2644-0284c7?style=flat-square)
+![Exported Symbols](https://img.shields.io/badge/Exported_Symbols-682-ea580c?style=flat-square)
+![Comments](https://img.shields.io/badge/Comments-2190-64748b?style=flat-square)
+![Comment Lines](https://img.shields.io/badge/Comment_Lines-3154-475569?style=flat-square)
+![TODO Comments](https://img.shields.io/badge/TODO_Comments-0-ca8a04?style=flat-square)
 
 ### Python
 
@@ -59,27 +59,27 @@
 ### JSON
 
 ![JSON Files](https://img.shields.io/badge/JSON_Files-56-a16207?style=flat-square)
-![JSON Lines](https://img.shields.io/badge/JSON_Lines-2863-ca8a04?style=flat-square)
+![JSON Lines](https://img.shields.io/badge/JSON_Lines-2862-ca8a04?style=flat-square)
 ![JSON Objects](https://img.shields.io/badge/JSON_Objects-520-7c3aed?style=flat-square)
 ![JSON Arrays](https://img.shields.io/badge/JSON_Arrays-98-8b5cf6?style=flat-square)
-![JSON Properties](https://img.shields.io/badge/JSON_Properties-1956-0284c7?style=flat-square)
-![JSON Strings](https://img.shields.io/badge/JSON_Strings-1126-16a34a?style=flat-square)
+![JSON Properties](https://img.shields.io/badge/JSON_Properties-1955-0284c7?style=flat-square)
+![JSON Strings](https://img.shields.io/badge/JSON_Strings-1125-16a34a?style=flat-square)
 ![JSON Numbers](https://img.shields.io/badge/JSON_Numbers-574-059669?style=flat-square)
 ![JSON Booleans](https://img.shields.io/badge/JSON_Booleans-11-0ea5e9?style=flat-square)
 ![JSON Nulls](https://img.shields.io/badge/JSON_Nulls-0-64748b?style=flat-square)
 ![JSON Items](https://img.shields.io/badge/JSON_Items-317-475569?style=flat-square)
-![JSON Nodes](https://img.shields.io/badge/JSON_Nodes-2329-dc2626?style=flat-square)
+![JSON Nodes](https://img.shields.io/badge/JSON_Nodes-2328-dc2626?style=flat-square)
 ![JSON Max Depth](https://img.shields.io/badge/JSON_Max_Depth-7-ea580c?style=flat-square)
 
 ### YAML
 
 ![YAML Files](https://img.shields.io/badge/YAML_Files-2-cb171e?style=flat-square)
-![YAML Lines](https://img.shields.io/badge/YAML_Lines-81-e34c26?style=flat-square)
+![YAML Lines](https://img.shields.io/badge/YAML_Lines-80-e34c26?style=flat-square)
 ![YAML Documents](https://img.shields.io/badge/YAML_Documents-2-f97316?style=flat-square)
 ![YAML Mappings](https://img.shields.io/badge/YAML_Mappings-21-7c3aed?style=flat-square)
 ![YAML Sequences](https://img.shields.io/badge/YAML_Sequences-4-8b5cf6?style=flat-square)
-![YAML Keys](https://img.shields.io/badge/YAML_Keys-55-0284c7?style=flat-square)
-![YAML Scalars](https://img.shields.io/badge/YAML_Scalars-97-16a34a?style=flat-square)
+![YAML Keys](https://img.shields.io/badge/YAML_Keys-54-0284c7?style=flat-square)
+![YAML Scalars](https://img.shields.io/badge/YAML_Scalars-95-16a34a?style=flat-square)
 ![YAML Anchors](https://img.shields.io/badge/YAML_Anchors-0-059669?style=flat-square)
 ![YAML Aliases](https://img.shields.io/badge/YAML_Aliases-0-10b981?style=flat-square)
 ![YAML Comments](https://img.shields.io/badge/YAML_Comments-15-64748b?style=flat-square)
@@ -149,22 +149,22 @@
 
 ### Conventions
 
-![Module Files](https://img.shields.io/badge/Module_Files-93-7c3aed?style=flat-square)
-![Service Files](https://img.shields.io/badge/Service_Files-93-0284c7?style=flat-square)
+![Module Files](https://img.shields.io/badge/Module_Files-82-7c3aed?style=flat-square)
+![Service Files](https://img.shields.io/badge/Service_Files-80-0284c7?style=flat-square)
 ![Command Files](https://img.shields.io/badge/Command_Files-4-16a34a?style=flat-square)
-![Constants Files](https://img.shields.io/badge/Constants_Files-50-ea580c?style=flat-square)
-![Types Files](https://img.shields.io/badge/Types_Files-35-db2777?style=flat-square)
-![Utilities Files](https://img.shields.io/badge/Utilities_Files-6-0ea5e9?style=flat-square)
+![Constants Files](https://img.shields.io/badge/Constants_Files-47-ea580c?style=flat-square)
+![Types Files](https://img.shields.io/badge/Types_Files-34-db2777?style=flat-square)
+![Utilities Files](https://img.shields.io/badge/Utilities_Files-7-0ea5e9?style=flat-square)
 ![TypeORM Entities](https://img.shields.io/badge/TypeORM_Entities-0-059669?style=flat-square)
-![Unit Tests](https://img.shields.io/badge/Unit_Tests-108-ca8a04?style=flat-square)
-![Integration Tests](https://img.shields.io/badge/Integration_Tests-25-7c3aed?style=flat-square)
-![End To End Tests](https://img.shields.io/badge/End_To_End_Tests-9-0284c7?style=flat-square)
+![Unit Tests](https://img.shields.io/badge/Unit_Tests-96-ca8a04?style=flat-square)
+![Integration Tests](https://img.shields.io/badge/Integration_Tests-23-7c3aed?style=flat-square)
+![End To End Tests](https://img.shields.io/badge/End_To_End_Tests-10-0284c7?style=flat-square)
 ![CSS Comment Budget](https://img.shields.io/badge/CSS_Comment_Budget-0-16a34a?style=flat-square)
 ![HCL Comment Budget](https://img.shields.io/badge/HCL_Comment_Budget-0-ea580c?style=flat-square)
 ![Python Comment Budget](https://img.shields.io/badge/Python_Comment_Budget-0-db2777?style=flat-square)
 ![SQL Comment Budget](https://img.shields.io/badge/SQL_Comment_Budget-0-0ea5e9?style=flat-square)
 ![TOML Comment Budget](https://img.shields.io/badge/TOML_Comment_Budget-0-059669?style=flat-square)
-![TypeScript Comment Budget](https://img.shields.io/badge/TypeScript_Comment_Budget-1-ca8a04?style=flat-square)
+![TypeScript Comment Budget](https://img.shields.io/badge/TypeScript_Comment_Budget-0-ca8a04?style=flat-square)
 ![YAML Comment Budget](https://img.shields.io/badge/YAML_Comment_Budget-0-7c3aed?style=flat-square)
 ![Shell Comment Budget](https://img.shields.io/badge/Shell_Comment_Budget-0-0284c7?style=flat-square)
 ![Class JSDoc Budget](https://img.shields.io/badge/Class_JSDoc_Budget-1-16a34a?style=flat-square)
@@ -172,13 +172,13 @@
 ![File JSDoc Budget](https://img.shields.io/badge/File_JSDoc_Budget-0-db2777?style=flat-square)
 ![Function JSDoc Budget](https://img.shields.io/badge/Function_JSDoc_Budget-1-0ea5e9?style=flat-square)
 ![Getter JSDoc Budget](https://img.shields.io/badge/Getter_JSDoc_Budget-0-059669?style=flat-square)
-![Interface JSDoc Budget](https://img.shields.io/badge/Interface_JSDoc_Budget-2-ca8a04?style=flat-square)
-![Method JSDoc Budget](https://img.shields.io/badge/Method_JSDoc_Budget-15-7c3aed?style=flat-square)
-![Property JSDoc Budget](https://img.shields.io/badge/Property_JSDoc_Budget-3-0284c7?style=flat-square)
+![Interface JSDoc Budget](https://img.shields.io/badge/Interface_JSDoc_Budget-4-ca8a04?style=flat-square)
+![Method JSDoc Budget](https://img.shields.io/badge/Method_JSDoc_Budget-18-7c3aed?style=flat-square)
+![Property JSDoc Budget](https://img.shields.io/badge/Property_JSDoc_Budget-4-0284c7?style=flat-square)
 ![Setter JSDoc Budget](https://img.shields.io/badge/Setter_JSDoc_Budget-0-16a34a?style=flat-square)
 ![Signature JSDoc Budget](https://img.shields.io/badge/Signature_JSDoc_Budget-0-ea580c?style=flat-square)
-![Type JSDoc Budget](https://img.shields.io/badge/Type_JSDoc_Budget-5-db2777?style=flat-square)
-![Variable JSDoc Budget](https://img.shields.io/badge/Variable_JSDoc_Budget-44-0ea5e9?style=flat-square)
+![Type JSDoc Budget](https://img.shields.io/badge/Type_JSDoc_Budget-6-db2777?style=flat-square)
+![Variable JSDoc Budget](https://img.shields.io/badge/Variable_JSDoc_Budget-46-0ea5e9?style=flat-square)
 
 ### Jupyter
 
@@ -206,29 +206,25 @@
 ### Markdown
 
 ![Markdown Files](https://img.shields.io/badge/Markdown_Files-6-083fa1?style=flat-square)
-![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-7352-1f6feb?style=flat-square)
+![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-6228-1f6feb?style=flat-square)
 ![H1](https://img.shields.io/badge/H1-2-7c3aed?style=flat-square)
-![H2](https://img.shields.io/badge/H2-80-8b5cf6?style=flat-square)
-![H3](https://img.shields.io/badge/H3-44-a78bfa?style=flat-square)
+![H2](https://img.shields.io/badge/H2-121-8b5cf6?style=flat-square)
+![H3](https://img.shields.io/badge/H3-106-a78bfa?style=flat-square)
 ![H4](https://img.shields.io/badge/H4-3-c4b5fd?style=flat-square)
 ![H5](https://img.shields.io/badge/H5-0-ddd6fe?style=flat-square)
 ![H6](https://img.shields.io/badge/H6-0-ede9fe?style=flat-square)
-![Paragraphs](https://img.shields.io/badge/Paragraphs-674-64748b?style=flat-square)
-![Lists](https://img.shields.io/badge/Lists-47-16a34a?style=flat-square)
-![List Items](https://img.shields.io/badge/List_Items-406-22c55e?style=flat-square)
+![Paragraphs](https://img.shields.io/badge/Paragraphs-659-64748b?style=flat-square)
+![Lists](https://img.shields.io/badge/Lists-108-16a34a?style=flat-square)
+![List Items](https://img.shields.io/badge/List_Items-461-22c55e?style=flat-square)
 ![Task List Items](https://img.shields.io/badge/Task_List_Items-0-4ade80?style=flat-square)
 ![Tables](https://img.shields.io/badge/Tables-10-0284c7?style=flat-square)
-![Table Rows](https://img.shields.io/badge/Table_Rows-1019-0ea5e9?style=flat-square)
-![Links](https://img.shields.io/badge/Links-86-059669?style=flat-square)
+![Table Rows](https://img.shields.io/badge/Table_Rows-871-0ea5e9?style=flat-square)
+![Links](https://img.shields.io/badge/Links-143-059669?style=flat-square)
 ![Images](https://img.shields.io/badge/Images-0-10b981?style=flat-square)
-![Code Blocks](https://img.shields.io/badge/Code_Blocks-178-dc2626?style=flat-square)
-![Inline Code](https://img.shields.io/badge/Inline_Code-4421-ef4444?style=flat-square)
+![Code Blocks](https://img.shields.io/badge/Code_Blocks-97-dc2626?style=flat-square)
+![Inline Code](https://img.shields.io/badge/Inline_Code-3800-ef4444?style=flat-square)
 ![Block Quotes](https://img.shields.io/badge/Block_Quotes-0-ca8a04?style=flat-square)
 ![Thematic Breaks](https://img.shields.io/badge/Thematic_Breaks-0-a16207?style=flat-square)
-
-### 📝 TypeScript Comment Budget
-
-- `src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata.constants.ts:9` — measured 53
 
 ### 📝 Class JSDoc Budget
 
@@ -240,85 +236,94 @@
 
 ### 📝 Interface JSDoc Budget
 
-- `src/modules/ephemeris/ephemeris.types.ts:124` — measured 24
+- `src/modules/boundary-search/modules/sweep-schedule/sweep-schedule.types.ts:4` — measured 13
+- `src/modules/calendar-events/calendar-events.types.ts:43` — measured 17
+- `src/modules/ephemeris/ephemeris.types.ts:119` — measured 24
 - `src/modules/perfective/modules/daily-cycles/daily-cycles.types.ts:10` — measured 15
 
 ### 📝 Method JSDoc Budget
 
-- `src/modules/calendar-events/calendar-events.service.ts:249` — measured 42
+- `src/modules/boundary-search/modules/sweep-schedule/sweep-schedule.service.ts:53` — measured 25
+- `src/modules/calendar-events/calendar-events.service.ts:197` — measured 28
+- `src/modules/calendar-events/calendar-events.service.ts:280` — measured 42
+- `src/modules/calendar-events/modules/attribute-paths/attribute-paths.service.ts:85` — measured 27
 - `src/modules/calendar-events/modules/detect-events/detect-events.command.ts:106` — measured 29
-- `src/modules/calendar-events/modules/detect-events/modules/progressive/progressive.service.ts:162` — measured 28
-- `src/modules/calendar-events/modules/detect-events/modules/progressive/progressive.service.ts:216` — measured 36
-- `src/modules/calendar-events/modules/tag-paths/tag-paths.service.ts:248` — measured 36
-- `src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata.service.ts:75` — measured 27
-- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-constants.service.ts:63` — measured 29
-- `src/modules/ephemeris/modules/ephemeris-time/ephemeris-time.service.ts:69` — measured 38
-- `src/modules/ephemeris/modules/math/math.service.ts:128` — measured 28
-- `src/modules/metric-expressions/metric-expressions.service.ts:228` — measured 39
-- `src/modules/metric-expressions/metric-expressions.service.ts:356` — measured 37
+- `src/modules/calendar-events/modules/detect-events/modules/progressive/progressive.service.ts:164` — measured 30
+- `src/modules/calendar-events/modules/detect-events/modules/progressive/progressive.service.ts:228` — measured 36
+- `src/modules/calendar-events/modules/metric-expressions/metric-expressions.service.ts:228` — measured 39
+- `src/modules/calendar-events/modules/metric-expressions/metric-expressions.service.ts:356` — measured 37
+- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-constants.service.ts:67` — measured 29
+- `src/modules/ephemeris/modules/ephemeris-time/ephemeris-time.service.ts:105` — measured 38
+- `src/modules/ephemeris/modules/math/math.service.ts:138` — measured 28
+- `src/modules/perfective/modules/aspects/aspects.service.ts:76` — measured 28
+- `src/modules/perfective/modules/aspects/modules/aspects-utilities/aspects-utilities.service.ts:278` — measured 26
 - `src/modules/perfective/modules/aspects/modules/composite-aspects/composite-aspects.service.ts:77` — measured 31
-- `src/modules/perfective/modules/daily-cycles/daily-cycles.service.ts:246` — measured 29
-- `src/modules/perfective/perfective.service.ts:253` — measured 27
-- `src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:285` — measured 41
+- `src/modules/perfective/modules/daily-cycles/daily-cycles.service.ts:152` — measured 29
+- `src/modules/perfective/perfective.service.ts:248` — measured 27
+- `src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:287` — measured 41
 
 ### 📝 Property JSDoc Budget
 
-- `src/modules/ephemeris/modules/ephemeris-coordinate/ephemeris-coordinate.service.ts:50` — measured 5
-- `src/modules/ephemeris/modules/ephemeris-coordinate/ephemeris-coordinate.service.ts:50` — measured 39
+- `src/modules/boundary-search/modules/sweep-schedule/sweep-schedule.service.ts:21` — measured 13
+- `src/modules/calendar-events/modules/attribute-paths/modules/attribute-map/attribute-map.service.ts:83` — measured 15
+- `src/modules/ephemeris/modules/ephemeris-coordinate/ephemeris-coordinate.service.ts:60` — measured 23
 - `src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service.ts:33` — measured 19
 
 ### 📝 Type JSDoc Budget
 
-- `src/modules/calendar-events/modules/tags/tags.types.ts:54` — measured 16
-- `src/modules/calendar-events/modules/tags/tags.types.ts:62` — measured 13
-- `src/modules/ephemeris/ephemeris.types.ts:211` — measured 14
+- `src/modules/calendar-events/modules/attributes/attributes.types.ts:41` — measured 16
+- `src/modules/calendar-events/modules/attributes/attributes.types.ts:49` — measured 13
+- `src/modules/calendar-events/modules/attributes/attributes.types.ts:65` — measured 13
+- `src/modules/ephemeris/ephemeris.types.ts:206` — measured 14
 - `src/modules/perfective/modules/aspects/modules/composite-aspects/modules/compound-shapes/compound-shapes.types.ts:37` — measured 13
-- `src/modules/skyfield/skyfield.types.ts:62` — measured 15
+- `src/modules/skyfield/skyfield.types.ts:64` — measured 15
 
 ### 📝 Variable JSDoc Budget
 
 - `src/modules/boundary-search/boundary-search.constants.ts:6` — measured 17
-- `src/modules/calendar-events/calendar-events.service.integration.test.ts:72` — measured 19
-- `src/modules/calendar-events/calendar-events.service.integration.test.ts:77` — measured 14
-- `src/modules/calendar-events/modules/detect-events/modules/progressive/progressive.service.integration.test.ts:22` — measured 25
-- `src/modules/calendar-events/modules/tag-paths/tag-dimensions.constants.ts:84` — measured 13
-- `src/modules/calendar-events/modules/tag-paths/tag-dimensions.constants.ts:160` — measured 15
-- `src/modules/calendar-events/modules/tag-paths/tag-dimensions.constants.ts:200` — measured 19
-- `src/modules/calendar-events/modules/tag-paths/tag-map.constants.ts:118` — measured 15
-- `src/modules/calendar-events/modules/tag-paths/tag-rank.constants.ts:6` — measured 14
-- `src/modules/calendar-events/modules/tag-paths/tag-rank.constants.ts:23` — measured 21
-- `src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata-parents.constants.ts:33` — measured 16
-- `src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata-parents.constants.ts:57` — measured 26
-- `src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata.constants.ts:124` — measured 17
-- `src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata.constants.ts:457` — measured 16
-- `src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata.constants.ts:463` — measured 16
+- `src/modules/calendar-events/calendar-events.constants.ts:48` — measured 14
+- `src/modules/calendar-events/calendar-events.constants.ts:51` — measured 14
+- `src/modules/calendar-events/calendar-events.service.integration.test.ts:77` — measured 19
+- `src/modules/calendar-events/calendar-events.service.integration.test.ts:80` — measured 14
+- `src/modules/calendar-events/modules/attribute-paths/attribute-values.constants.ts:112` — measured 20
+- `src/modules/calendar-events/modules/attribute-paths/attribute-values.constants.ts:205` — measured 18
+- `src/modules/calendar-events/modules/attribute-paths/modules/attribute-map/attribute-map.constants.ts:15` — measured 14
+- `src/modules/calendar-events/modules/attribute-paths/modules/attribute-map/attribute-map.constants.ts:29` — measured 29
+- `src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata-notes.constants.ts:210` — measured 14
+- `src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.constants.ts:222` — measured 13
 - `src/modules/ephemeris-download/ephemeris-download.constants.ts:8` — measured 13
 - `src/modules/ephemeris/ephemeris.constants.ts:57` — measured 13
-- `src/modules/ephemeris/ephemeris.constants.ts:68` — measured 24
 - `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.integration.test.ts:18` — measured 15
-- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:15` — measured 16
-- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:46` — measured 17
-- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:65` — measured 13
-- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:74` — measured 14
-- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:119` — measured 15
-- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:132` — measured 6
-- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:132` — measured 58
-- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:149` — measured 5
-- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:149` — measured 43
-- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:156` — measured 15
-- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:164` — measured 6
-- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:164` — measured 46
+- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:21` — measured 5
+- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:21` — measured 35
+- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:24` — measured 16
+- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:59` — measured 17
+- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:76` — measured 16
+- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:81` — measured 13
+- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:90` — measured 14
+- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:135` — measured 15
+- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:148` — measured 6
+- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:148` — measured 58
+- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:165` — measured 5
+- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:165` — measured 43
+- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:177` — measured 6
+- `src/modules/ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants.ts:177` — measured 43
 - `src/modules/ephemeris/modules/ephemeris-coordinate/ephemeris-coordinate.constants.ts:13` — measured 14
-- `src/modules/perfective/modules/aspects/aspects.constants.ts:132` — measured 5
-- `src/modules/perfective/modules/aspects/aspects.constants.ts:132` — measured 40
-- `src/modules/perfective/modules/aspects/aspects.constants.ts:231` — measured 5
-- `src/modules/perfective/modules/aspects/aspects.constants.ts:231` — measured 34
+- `src/modules/perfective/modules/aspects/aspects.constants.ts:141` — measured 5
+- `src/modules/perfective/modules/aspects/aspects.constants.ts:141` — measured 40
+- `src/modules/perfective/modules/aspects/aspects.constants.ts:233` — measured 5
+- `src/modules/perfective/modules/aspects/aspects.constants.ts:233` — measured 34
+- `src/modules/perfective/modules/aspects/modules/aspect-edges/aspect-edges.service.unit.test.ts:389` — measured 14
+- `src/modules/perfective/modules/aspects/modules/aspect-schedule/aspect-schedule.service.unit.test.ts:27` — measured 13
 - `src/modules/perfective/modules/aspects/modules/composite-aspects/modules/quadruple-aspects/quadruple-aspects.constants.ts:18` — measured 13
-- `src/modules/perfective/modules/orbital-events/modules/ingresses/ingresses.constants.ts:30` — measured 13
+- `src/modules/perfective/modules/orbital-events/modules/ingresses/ingresses.constants.ts:30` — measured 14
+- `src/modules/perfective/modules/orbital-events/modules/ingresses/ingresses.constants.ts:39` — measured 13
 - `src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.unit.test.ts:536` — measured 7
 - `src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.unit.test.ts:536` — measured 58
-- `src/modules/perfective/perfective.constants.ts:31` — measured 5
-- `src/modules/perfective/perfective.constants.ts:31` — measured 30
+- `src/modules/perfective/perfective.constants.ts:32` — measured 5
+- `src/modules/perfective/perfective.constants.ts:32` — measured 30
 - `src/modules/skyfield/modules/skyfield-sources/skyfield-sources.constants.ts:14` — measured 16
-- `testing/pipeline/pipeline-window.constants.ts:9` — measured 29
+- `testing/pipeline/pipeline-window.constants.ts:9` — measured 27
+- `testing/pipeline/pipeline-window.functions.ts:33` — measured 18
+- `testing/support/detector-tags.ts:69` — measured 15
 <!-- codometer:end -->

@@ -66,6 +66,7 @@ const ATTRIBUTES = [
 ];
 const CATALOG: AttributeCatalog = {
   bySlug: new Map(ATTRIBUTES.map((entry) => [entry.slug, entry])),
+  numbers: new Map(),
   required: [],
 };
 

@@ -137,6 +137,23 @@ export function querySqlFixtureMap(
     ),
     ["color", flags],
     [
+      "hardness",
+      {
+        absent: 0,
+        kind: "number",
+        numbers: new Map([
+          ["1", 2],
+          ["9", 7.5],
+        ]),
+        table: {
+          item: "item_id",
+          table: `"item_tag${suffix}"`,
+          type: "bigint",
+          value: "tag_id",
+        },
+      },
+    ],
+    [
       "initial",
       {
         // Null for a record with no name, which the builder must make false.
@@ -156,11 +173,18 @@ export function querySqlFixtureMap(
       "material",
       {
         idsOf: (slug) => lookUp(TAG_IDS, slug),
-        item: "item_id",
         kind: "link",
-        table: `"item_tag${suffix}"`,
-        type: "bigint",
-        value: "tag_id",
+        numbers: new Map([
+          ["metal", 7],
+          ["oak", 4],
+          ["wood", 2],
+        ]),
+        table: {
+          item: "item_id",
+          table: `"item_tag${suffix}"`,
+          type: "bigint",
+          value: "tag_id",
+        },
         values: ["wood", "oak", "metal", "cloth"],
       },
     ],

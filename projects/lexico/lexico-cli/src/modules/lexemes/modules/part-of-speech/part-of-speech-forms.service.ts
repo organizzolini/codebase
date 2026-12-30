@@ -2,9 +2,11 @@ import { Injectable } from "@nestjs/common";
 import * as cheerio from "cheerio";
 import cheerioTableParser from "cheerio-tableparser";
 
-import { sumEsseFui } from "./part-of-speech.constants";
+import { formGenderValues } from "@codebase/lexico-db";
 
-import type { Lexeme } from "@codebase/lexico-db";
+import { inflectionHeadingRegex, sumEsseFui } from "./part-of-speech.constants";
+
+import type { FormGender, Lexeme } from "@codebase/lexico-db";
 import type { AnyNode } from "domhandler";
 
 /**
@@ -52,33 +54,34 @@ export class PartOfSpeechFormsService {
     return new Set([...columnIds, ...rowIds, ...cornerEntries]);
   }
 
-  /**
-   * Finds generic identifiers for part-of-speech parsing workflows.
-   */
+  /** Names a cell's place in the table, once per gender its column stands for. */
   private findGenericIdentifiers(args: {
     index: number;
     index_: number;
     lexeme: Lexeme;
     table_: string[][];
-  }): string[] {
+  }): string[][] {
     const { index, index_, lexeme, table_ } = args;
     const identifiers = this.collectTableIdentifiers(index, index_, table_);
+    const genders = formGenderValues.filter((gender) =>
+      [...identifiers].some((id) => this.namesGender(id, gender)),
+    );
     const isGendered =
       ["determiner", "pronoun"].includes(lexeme.partOfSpeech) &&
-      [...identifiers].some((id) => this.isGender(id));
+      genders.length > 0;
     if (
       isGendered ||
       ["adjective", "numeral", "participle", "suffix"].includes(
         lexeme.partOfSpeech,
       )
     ) {
-      return [
-        [...identifiers].find((id) => this.isNumber(id)) ?? "",
-        [...identifiers].find((id) => this.isCase(id)) ?? "",
-        [...identifiers].find((id) => this.isGender(id)) ?? "neuter",
-      ].filter(Boolean);
+      const number = [...identifiers].find((id) => this.isNumber(id)) ?? "";
+      const formCase = [...identifiers].find((id) => this.isCase(id)) ?? "";
+      return (genders.length > 0 ? genders : ["neuter"]).map((gender) =>
+        [number, formCase, gender].filter(Boolean),
+      );
     }
-    return [...identifiers];
+    return [[...identifiers]];
   }
 
   /**
@@ -116,13 +119,6 @@ export class PartOfSpeechFormsService {
     return /^((nominative)|(genitive)|(dative)|(accusative)|(ablative)|(vocative)|(locative))$/i.test(
       str,
     );
-  }
-
-  /**
-   * Checks whether gender in part-of-speech parsing logic.
-   */
-  private isGender(str: string): boolean {
-    return /^((masculine)|(feminine)|(neuter))$/i.test(str);
   }
 
   /**
@@ -167,6 +163,11 @@ export class PartOfSpeechFormsService {
     return sumEsseFui[mood]?.[voice]?.[tense]?.[number]?.[person];
   }
 
+  /** Whether a heading names a gender, as "masculine" and "Masc./Fem." do. */
+  private namesGender(heading: string, gender: FormGender): boolean {
+    return heading.includes(gender.slice(0, 3));
+  }
+
   /**
    * Parses form table during part-of-speech parsing.
    */
@@ -174,17 +175,17 @@ export class PartOfSpeechFormsService {
     $: cheerio.CheerioAPI,
     elt: AnyNode,
   ): null | string[][] {
-    const divisions = $(elt)
-      .nextAll("div")
-      .filter(
-        (_: number, element: AnyNode) => $(element).find("table").length > 0,
-      );
-    // A picture's label table can come before the inflection table, so prefer the latter.
-    const inflectionTable = divisions.find("table.inflection-table").first();
-    const tableHtml =
-      inflectionTable.length > 0
-        ? inflectionTable
-        : divisions.first().find("table").first();
+    // Pictures and notes bring tables too, so take the one with grammatical headings.
+    const elements = this.findEntryElements($, elt);
+    const tableHtml = elements
+      .filter("table")
+      .add(elements.find("table"))
+      .filter((_, table) =>
+        $(table)
+          .find("th, td")
+          .is((_index, cell) => inflectionHeadingRegex.test($(cell).text())),
+      )
+      .first();
     if (tableHtml.length === 0) return null;
 
     const $table = cheerio.load($.html(tableHtml));
@@ -224,6 +225,38 @@ export class PartOfSpeechFormsService {
     if (cleaned.includes(" + "))
       return this.resolveVerbSumEntry(cleaned, number, person);
     return [cleaned];
+  }
+
+  /** Collects the words of one cell under each place it stands for. */
+  private processGenericFormCell(args: {
+    cell: string;
+    disorganizedForms: { identifiers: string[]; word: string[] }[];
+    index: number;
+    index_: number;
+    lexeme: Lexeme;
+    table: string[][];
+  }): void {
+    const { cell, disorganizedForms, index, index_, lexeme, table } = args;
+    if (!cell.includes("<span ")) return;
+    const c = cheerio.load(cell);
+    const words = c("span")
+      .toArray()
+      .map((s: AnyNode) => c(s).text())
+      .join(", ");
+    if (!/[A-Za-zāēīōūȳ\-\s]+/.test(words)) return;
+    const word = words
+      .trim()
+      .replaceAll(/[\d*]/g, "")
+      .toLowerCase()
+      .split(", ");
+    for (const identifiers of this.findGenericIdentifiers({
+      index,
+      index_,
+      lexeme,
+      table_: table,
+    })) {
+      disorganizedForms.push({ identifiers, word });
+    }
   }
 
   /**
@@ -361,6 +394,25 @@ export class PartOfSpeechFormsService {
 
   // 🌎 Public Methods
 
+  /**
+   * The elements between a headword and the next entry's. Headwords of one
+   * section share what follows them.
+   */
+  public findEntryElements(
+    $: cheerio.CheerioAPI,
+    elt: AnyNode,
+  ): cheerio.Cheerio<AnyNode> {
+    const siblings = $(elt).nextAll().toArray();
+    const heading = siblings.findIndex((node) => $(node).is("div.mw-heading"));
+    const nextEntry = siblings.findIndex(
+      (node, index) =>
+        heading !== -1 &&
+        index > heading &&
+        $(node).is("p:has(strong.Latn.headword)"),
+    );
+    return $(nextEntry === -1 ? siblings : siblings.slice(0, nextEntry));
+  }
+
   /** Parses non-verb inflection table forms into nested identifiers. */
   public parseGenericForms(args: {
     $: cheerio.CheerioAPI;
@@ -376,27 +428,14 @@ export class PartOfSpeechFormsService {
     for (let index = 0; index < table.length; index++) {
       const row = table[index] ?? [];
       for (const [index_, element] of row.entries()) {
-        if (element.includes("<span ")) {
-          const c = cheerio.load(element);
-          const words = c("span")
-            .toArray()
-            .map((s: AnyNode) => c(s).text())
-            .join(", ");
-          if (!/[A-Za-zāēīōūȳ\-\s]+/.test(words)) continue;
-          disorganizedForms.push({
-            identifiers: this.findGenericIdentifiers({
-              index,
-              index_,
-              lexeme,
-              table_: table,
-            }),
-            word: words
-              .trim()
-              .replaceAll(/[\d*]/g, "")
-              .toLowerCase()
-              .split(", "),
-          });
-        }
+        this.processGenericFormCell({
+          cell: element,
+          disorganizedForms,
+          index,
+          index_,
+          lexeme,
+          table,
+        });
       }
     }
 

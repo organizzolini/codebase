@@ -1,3 +1,14 @@
+## 0.0.15 (2026-12-30)
+
+### 🚀 Features
+
+- **presentation,caelundas:** ✨ show every query strip on a phone and rebuild its skyfield controls ([#4368](https://github.com/organizzolini/codebase/pull/4368), [#4334](https://github.com/organizzolini/codebase/issues/4334))
+- **persistence,caelundas,meanderaw:** ✨ answer up to 256 filter rules in one read ([#4325](https://github.com/organizzolini/codebase/pull/4325), [#4315](https://github.com/organizzolini/codebase/issues/4315))
+
+## 0.0.14 (2026-12-30)
+
+This was a version bump only for meanderaw-web to align it with other projects, there were no code changes.
+
 ## 0.0.13 (2026-12-30)
 
 This was a version bump only for meanderaw-web to align it with other projects, there were no code changes.

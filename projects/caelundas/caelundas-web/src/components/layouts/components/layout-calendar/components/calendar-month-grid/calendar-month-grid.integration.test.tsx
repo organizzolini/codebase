@@ -130,11 +130,10 @@ describe("the month's bars draw the groups the API counted", () => {
     expect(
       reads.filter((call) => isCalendarEventsEventPageCall(call)),
     ).toStrictEqual([]);
-    // The groups, then the grid and its five weeks, then their days.
+    // The days the groups' events start and end on, which count every bar too, then the groups.
     expect(reads.map((call) => call.grouping)).toStrictEqual([
-      ...Array.from({ length: 7 }, () => [["body"]]),
-      [["body"], ["day"]],
-      [["body"], ["end-day"]],
+      [["body"], ["day"], ["end-day"]],
+      [["body"]],
     ]);
   });
 

@@ -9,9 +9,8 @@ import { MeasuresService } from "../../../metrics/modules/measures/measures.serv
 import { RESERVED_SORT_FIELDS } from "./sorting.constants";
 
 import type { AttributeIndex } from "../../../attributes/attributes.types";
-import type { EventsBinder } from "../../../filtering/modules/events-binder/events-binder.entities";
 import type { MetricCatalog } from "../../../metrics/modules/measures/measures.types";
-import type { SortDirection, SortLevel, SortPlaces } from "./sorting.types";
+import type { SortDirection, SortLevel } from "./sorting.types";
 import type { GraphQLData, SortLevelInput } from "@codebase/interface";
 
 /**
@@ -81,36 +80,23 @@ export class SortingService {
 
   // 🌎 Public Methods
 
-  /**
-   * Each attribute a sort reads, its column of an event's least place under it,
-   * and the joins to `e.id` that give those columns.
-   */
-  public compilePlaces(
+  /** Each attribute a sort reads, with the place of each of its values. */
+  public placesOf(
     levels: readonly SortLevel[],
     index: AttributeIndex,
-    binder: EventsBinder,
-  ): SortPlaces {
-    const places = new Map<string, string>();
-    const joins: string[] = [];
+  ): ReadonlyMap<string, ReadonlyMap<string, number>> {
+    return new Map(
+      levels.flatMap((level) => {
+        if (level.kind !== "attribute") return [];
 
-    for (const level of levels) {
-      if (level.kind !== "attribute" || places.has(level.attribute)) continue;
+        // In rank order; a value has none.
+        const id = index.idByKey.get(level.attribute) ?? "";
+        const values = index.children.get(id) ?? [];
+        const places = new Map(values.map((value, place) => [value, place]));
 
-      // In rank order; a value has none.
-      const values =
-        index.children.get(index.idByKey.get(level.attribute) ?? "") ?? [];
-
-      if (values.length > 0) {
-        const at = String(places.size);
-
-        places.set(level.attribute, `place${at}`);
-        joins.push(
-          ` left join (select l.calendar_event_id, min(v.value) as place${at} from ${binder.link(values)} group by 1) as p${at} on p${at}.calendar_event_id = e.id`,
-        );
-      }
-    }
-
-    return { joined: joins.join(""), places };
+        return places.size === 0 ? [] : [[level.attribute, places] as const];
+      }),
+    );
   }
 
   /**

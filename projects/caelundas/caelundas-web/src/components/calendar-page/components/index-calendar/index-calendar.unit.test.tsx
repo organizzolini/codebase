@@ -24,7 +24,6 @@ const LOADED: CalendarData = {
   anchor: new Date("2026-03-04T12:00:00.000Z"),
   attributes: [],
   catalog: CATALOG,
-  dataset: null,
   emptiness: null,
   events: [],
   facets: [],
@@ -34,6 +33,7 @@ const LOADED: CalendarData = {
   layout: "calendar-month",
   metrics: null,
   page: null,
+  timezone: "America/New_York",
 };
 
 describe(IndexCalendar, () => {
