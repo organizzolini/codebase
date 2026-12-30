@@ -221,12 +221,12 @@ describe("group pages api", () => {
   });
 
   describe(readGroupBatch, () => {
-    it("sends at most ten reads a request, far below the API's body limit, with many groups open", async () => {
+    it("asks every group open together in few requests, far below the API's body limit, with many groups open", async () => {
       expect.hasAssertions();
 
-      // 39 groups and their counts: seven full requests, then the last eight reads.
+      // 39 groups and their counts, at 32 paths a request.
       const stub = stubFetch(
-        ...[10, 10, 10, 10, 10, 10, 10, 8].map((length) =>
+        ...[32, 32, 7, 7].map((length) =>
           toReadResponse(...Array.from({ length }, () => groups([]))),
         ),
       );
@@ -254,7 +254,7 @@ describe("group pages api", () => {
         },
       );
 
-      expect(stub).toHaveBeenCalledTimes(8);
+      expect(stub).toHaveBeenCalledTimes(4);
 
       for (const [at] of stub.mock.calls.entries()) {
         const body = readBody(stub, at);

@@ -47,13 +47,15 @@ export const queryApi = createApiReader({
 });
 
 /**
- * Validates a `calendarEvents` response's data.
+ * Validates the data of a `calendarEventsByPath` read of one path.
  */
 export const calendarEventsSchema = z.object({
-  calendarEvents: z.custom<CalendarEventsResultFieldsFragment>(
-    (value: unknown): value is CalendarEventsResultFieldsFragment =>
-      typeof value === "object" && value !== null,
-  ),
+  calendarEventsByPath: z.tuple([
+    z.custom<CalendarEventsResultFieldsFragment>(
+      (value: unknown): value is CalendarEventsResultFieldsFragment =>
+        typeof value === "object" && value !== null,
+    ),
+  ]),
 });
 
 /**

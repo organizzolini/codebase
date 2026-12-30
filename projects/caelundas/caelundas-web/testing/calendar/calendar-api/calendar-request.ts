@@ -45,7 +45,7 @@ const STEP_FIELDS: ReadonlySet<string> = new Set(["day", "end-day"]);
 export function toMockCall({
   metrics,
   query,
-}: CalendarEventsQueryVariables): MockCall {
+}: Omit<CalendarEventsQueryVariables, "paths">): MockCall {
   const { filtering, grouping, pagination, path, selecting, sorting } = query;
   const entries = (grouping?.levels ?? []).map((level) => [level]);
   const opened = (path ?? []).map((segment, at): MockRule => {
@@ -69,6 +69,19 @@ export function toMockCall({
     ...(selection.length > 0 ? { selection } : {}),
     ...(sorting ? { sorting: sorting.levels } : {}),
   };
+}
+
+/** The calls one operation stands for, one a path. */
+export function toMockCalls({
+  paths,
+  query,
+  ...asked
+}: CalendarEventsQueryVariables): MockCall[] {
+  return [paths]
+    .flat()
+    .map((path) =>
+      toMockCall({ ...asked, query: { ...query, path: [path].flat() } }),
+    );
 }
 
 /** The rules all of which a filter holds. */
