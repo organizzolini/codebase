@@ -183,7 +183,8 @@ function initializeScanState(
   for (const hint of included) {
     seedDomainHint(state, hint);
     expandBodyHint(state.bodySlugs, hint);
-    seedSignHint(state, hint, excluded);
+    seedPortionHint(state, hint, excluded);
+    seedSignHint(state, hint);
   }
 
   for (const slug of excludedBodySlugs) {
@@ -261,17 +262,23 @@ function seedDomainHint(state: SkyfieldAlmanacScanState, key: string): void {
   }
 }
 
-/** Seeds zodiac signs, and the glyph of a decan or half not ruled out, from a `sign-*` filter key. */
-function seedSignHint(
+/** Seeds the glyph of a decan or half from a `sign-portion-*` filter key, unless ruled out. */
+function seedPortionHint(
   state: SkyfieldAlmanacScanState,
   key: string,
   excluded: readonly string[],
 ): void {
-  const slug = key.startsWith("sign-") ? key.slice("sign-".length) : "";
-
-  if (/^portion-.+-(?:decan|half)$/u.test(slug) && !excluded.includes(key)) {
-    state.signSlugs.add(slug.slice("portion-".length).replaceAll("-", "_"));
+  if (
+    /^sign-portion-.+-(?:decan|half)$/u.test(key) &&
+    !excluded.includes(key)
+  ) {
+    state.signSlugs.add(key.slice("sign-portion-".length).replaceAll("-", "_"));
   }
+}
+
+/** Seeds zodiac sign boundaries from a `sign-*` filter key. */
+function seedSignHint(state: SkyfieldAlmanacScanState, key: string): void {
+  const slug = key.startsWith("sign-") ? key.slice("sign-".length) : "";
 
   if (ZODIAC_SIGN_SLUGS.has(slug)) {
     state.signSlugs.add(slug);
