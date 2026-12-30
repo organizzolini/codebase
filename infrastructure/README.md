@@ -18,22 +18,6 @@
 
 ## Quick Start
 
-### Deploy Application with Helm
-
-`values/base.yaml` holds chart defaults, including a placeholder image (`my-application`), so override the image at deploy time.
-
-```bash
-helm upgrade --install <release-name> infrastructure/helm/kubernetes-job/ \
-  --values infrastructure/helm/kubernetes-job/values/base.yaml \
-  --set image.repository=<image> --set image.tag=<tag>
-
-# Monitor the Job
-kubectl get jobs -w
-
-# Clean up
-helm uninstall <release-name>
-```
-
 ### Manage Terraform
 
 The `infrastructure/terraform` root manages everything Terraform owns here, in one state, `organizzolini.tfstate`, kept in a Linode Object Storage bucket: the LKE cluster and what runs in it, Cloudflare, OpenRouter, the GitHub repository settings, and the Object Storage buckets. Export `TF_STATE_BUCKET`, `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `TF_VAR_openrouter_management_key`, `TF_VAR_github_token`, `TF_VAR_linode_token`, `TF_VAR_cloudflare_api_token`, `TF_VAR_cloudflare_account_id`, and `TF_VAR_cloudflare_zone_id`, then:
@@ -90,7 +74,7 @@ nx run deployment:start:ingest-data --output-style=static -- --project caelundas
 
 `--target` has no default. `--set` gives the command an environment variable it reads a setting from. The `<project>-cli` workflows in Actions run the same command.
 
-**Copy staging onto production**, dry run first:
+**Copy staging onto production**, dry run first. Fill `enumerrans` with an ingestion into production instead: [its README](../projects/enumerrans/enumerrans-cli/README.md#staging-then-production) says why.
 
 ```bash
 nx run deployment:start:promote-data --output-style=static -- --project lexico --mode merge --dry-run
@@ -108,13 +92,13 @@ Either is one transaction, so a copy that fails leaves production as it was. A f
 
 **Every Job applies the pending migrations of the database it writes as it starts**, a dry run included, as the project's API does. A copy does not migrate staging, so run an ingestion there first if a release has changed the schema since the last.
 
-**Each command returns once the Job is created**, and prints how to follow, wait for and stop it. A project runs one Job at a time, so a copy never reads a database that an ingestion is filling: a second is refused while one runs, and otherwise removes the finished one, with its logs.
+**Each command returns once the Job is created**, and prints how to follow, wait for and stop it. A project runs one Job at a time, so a copy never reads a database that an ingestion is filling: a second is refused while one runs, and otherwise removes the finished one, with its logs, once the cluster has accepted the new one.
 
 ### Agents' Access
 
 Cloud agents get the `cluster-reader` account, never the administrator's kubeconfig. It reads namespaced resources, pod logs, nodes, volumes and the operators' resources, forwards ports in `organizzolini`, `caelundas`, `enumerrans`, `meanderaw`, and `lexico`, and reads each project's `<project>-postgres-reader` Secret, by name. RBAC gives it no exec, and one write: it may start and stop the Jobs above, one per project.
 
-**The Jobs it may start are held to a policy**, because whoever creates a Job chooses its image and its Secrets. The [cluster-jobs](helm/cluster-jobs) chart gives each project a `ValidatingAdmissionPolicy` beside the role. It allows only the project's released `*-cli` image, a command listed in the chart, and that project's own databases, so the account never sees the password that writes them. It still can change production's data, by an ingestion or a copy.
+**The Jobs it may start are held to a policy**, because whoever creates a Job chooses its image and its Secrets. The [cluster-jobs](helm/cluster-jobs) chart gives each project a `ValidatingAdmissionPolicy` beside the role. It allows only the project's released `*-cli` image, a command listed in the chart, that project's own databases, and the pod the `kubernetes-job` chart renders, so the account never sees the password that writes them. A copy it starts goes from staging onto production and takes no `--filter`, and its `skyfield` takes no options. It still can change production's data, by an ingestion or a copy.
 
 Each Secret holds that project's `<project>_reader` database login, for its production and staging databases alike. It may read only that project's schema, has no write grant on any table, and cannot read DuckLake tables. It gets its grants when the project's API or CLI next starts against a database. Never give it `pg_read_all_data` or DuckLake access: DuckDB reads server files.
 

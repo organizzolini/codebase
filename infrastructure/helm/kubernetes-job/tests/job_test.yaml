@@ -347,7 +347,7 @@ tests:
       args: [main.js, caelundas]
       settings:
         DRAW_EDGE_BUDGET: 16
-        START_DATE: "2026-07-01"
+        LABEL: greek-key
     template: templates/job.yaml
     asserts:
       - contains:
@@ -358,8 +358,8 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].env
           content:
-            name: START_DATE
-            value: "2026-07-01"
+            name: LABEL
+            value: greek-key
 
   - it: never expands a setting as a template
     set:

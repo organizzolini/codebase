@@ -9,10 +9,11 @@ account:
 postgresHost: postgres-rw.organizzolini.svc.cluster.local
 
 # Every project whose command line runs in the cluster: the `commands` the account may run, and the `settings` a run may give
-# them as environment variables. Leave out a command that empties a database or needs a key the Job is not given.
+# them. An option of those in `commandsWithoutOptions` says where to read from. Leave out a command that empties a database.
 projects:
   - name: caelundas
     commands: [caelundas, skyfield, postgresql-sync]
+    commandsWithoutOptions: [skyfield]
     settings: [END_DATE, LATITUDE, LONGITUDE, START_DATE]
   - name: enumerrans
     commands: [ingest, postgresql-sync]

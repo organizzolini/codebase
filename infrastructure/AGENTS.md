@@ -106,7 +106,8 @@ Each CLI owns its values the same way, in `projects/<domain>/<project>-cli/infra
 
 - RBAC cannot limit a `create` to an image, a name or a Secret, so the policy does. It applies to that account alone, fails closed, and syncs in the waves before the role.
 - **A new ingestion command, or a setting it reads, must be added to `projects`** before an agent can use it. Leave out a command that empties a database or needs a key the Job is not given: `clear` and `embeddings` are out.
-- What a Job may carry is listed, not what it may not. When `kubernetes-job` gains a field that reaches the pod, check that the policy allows it, and never widen the policy to a field that can name a Secret, run another program or redirect the database's host.
+- The policy lists the image, commands, environment, volumes, mounts and security settings a Job may carry, and refuses by name the other pod fields that could matter, since a policy cannot ask for "no other field". **Read the release notes for new pod fields when the cluster's Kubernetes version moves.** When `kubernetes-job` gains a field that reaches the pod, check that the policy allows it, and never widen the policy to a field that can name a Secret, run another program, expand an environment variable or redirect the database's host.
+- A command option that reads an address, a file or SQL is a way around the policy: list the command under `commandsWithoutOptions`, or its allowed arguments as `postgresql-sync` has them. **A new argument in `promote-data` must be added to `$copy`** in the template.
 - The policy is proven on a real API server by `deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.integration.test.ts`: add each new rule's refusal there. `tests/cluster-jobs_test.yaml` asserts on the rendered YAML only.
 
 ### cloudflared Chart
