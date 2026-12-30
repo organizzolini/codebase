@@ -60,21 +60,21 @@ describe(useLoadingCatalog, () => {
     const offered = attributes.map((attribute) => [
       attribute.name,
       attribute.parents[0]?.slug,
-      ["Filterable", "Groupable", "Selectable", "Sortable"].filter(
-        (flag) => attribute[`is${flag}` as "isFilterable"],
-      ),
+      (
+        ["isFilterable", "isGroupable", "isSelectable", "isSortable"] as const
+      ).filter((flag) => attribute[flag]),
       attribute.valueType,
     ]);
 
     expect(offered).toStrictEqual([
       ["Selected", undefined, [], undefined],
-      ["Event type", "root-named", ["Groupable", "Selectable"], undefined],
-      ["Body", "root-named", ["Groupable"], undefined],
-      ["Start", "root-named", ["Sortable"], undefined],
-      ["Body", "root-named", ["Filterable"], "CATEGORY"],
-      ["Hour", "root-named", ["Filterable"], "NUMBER"],
-      ["Day", "root-named", ["Filterable"], "DATE"],
-      ["Text", "root-named", ["Filterable"], "TEXT"],
+      ["Event type", "root-named", ["isGroupable", "isSelectable"], undefined],
+      ["Body", "root-named", ["isGroupable"], undefined],
+      ["Start", "root-named", ["isSortable"], undefined],
+      ["Body", "root-named", ["isFilterable"], "CATEGORY"],
+      ["Hour", "root-named", ["isFilterable"], "NUMBER"],
+      ["Day", "root-named", ["isFilterable"], "DATE"],
+      ["Text", "root-named", ["isFilterable"], "TEXT"],
       ["Mars", "body", [], undefined],
       ["Venus", "body", [], undefined],
     ]);

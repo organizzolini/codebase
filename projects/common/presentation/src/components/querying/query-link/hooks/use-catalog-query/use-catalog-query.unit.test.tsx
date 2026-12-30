@@ -59,10 +59,12 @@ describe(useCatalogQuery, () => {
   it("throws a failed read, for the route to show", async () => {
     const errors = vi.spyOn(console, "error").mockReturnValue();
     const failure = new Error("Down.");
-    const seen = vi.fn<(event: ErrorEvent) => void>((event) => {
+    const seen = vi.fn<(event: Readonly<{ error: unknown }>) => void>();
+    const handleError = (event: ErrorEvent): void => {
       event.preventDefault();
-    });
-    globalThis.addEventListener("error", seen);
+      seen(event);
+    };
+    globalThis.addEventListener("error", handleError);
 
     render(
       vi.fn<() => Promise<readonly Attribute[]>>().mockRejectedValue(failure),
@@ -71,7 +73,7 @@ describe(useCatalogQuery, () => {
     await waitFor(() => {
       expect(seen.mock.calls[0]?.[0].error).toBe(failure);
     });
-    globalThis.removeEventListener("error", seen);
+    globalThis.removeEventListener("error", handleError);
     errors.mockRestore();
   });
 });

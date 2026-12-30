@@ -102,11 +102,11 @@ function findUnknownSlug(
   return undefined;
 }
 
-/** Whether a slice names anything. */
-function isNaming(slice: object | undefined): boolean {
+/** Whether any of a slice's lists names anything. */
+function isNaming(...lists: (readonly unknown[] | undefined)[]): boolean {
   // A loop rather than a callback keeps the call stack shallow.
-  for (const named of Object.values(slice ?? {})) {
-    if (Array.isArray(named) && named.length > 0) return true;
+  for (const list of lists) {
+    if (list !== undefined && list.length > 0) return true;
   }
 
   return false;
@@ -330,9 +330,9 @@ function toUnreadChosen(next: QueryState, previous: QueryState): QueryState {
   return {
     ...chosen,
     ...emptied,
-    ...(isNaming(grouping) && { grouping }),
-    ...(isNaming(selecting) && { selecting }),
-    ...(isNaming(sorting) && { sorting }),
+    ...(isNaming(grouping?.levels) && { grouping }),
+    ...(isNaming(selecting?.attributes, selecting?.metrics) && { selecting }),
+    ...(isNaming(sorting?.levels) && { sorting }),
   };
 }
 
