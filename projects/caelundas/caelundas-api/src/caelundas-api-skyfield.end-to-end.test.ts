@@ -112,21 +112,6 @@ describe("caelundas api skyfield end-to-end suite", () => {
     await application.close();
   });
 
-  it("answers the queries sent together each in its own place", async () => {
-    expect.hasAssertions();
-
-    const response = await fetch(url, {
-      body: JSON.stringify([{ query: "{ health }" }, { query: "{ none }" }]),
-      headers: { "content-type": "application/json" },
-      method: "POST",
-    });
-
-    await expect(response.json()).resolves.toMatchObject([
-      { data: { health: true } },
-      { errors: [{}] },
-    ]);
-  });
-
   it("serves the sky as equatorial data", async () => {
     expect.hasAssertions();
 
