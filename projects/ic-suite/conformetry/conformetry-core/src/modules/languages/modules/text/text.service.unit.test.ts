@@ -2,24 +2,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { preparedDocument } from "../../../../../testing/documents";
 import { RenderingService } from "../../../rendering/rendering.service";
 
 import { TextService } from "./text.service";
-
-import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
-
-function createDocument(args: {
-  instance: string;
-  renderedTemplate: string;
-}): PreparedValidationDocument {
-  return {
-    filename: "notes.txt",
-    instance: args.instance,
-    instanceFilePath: "/project/notes.txt",
-    renderedTemplate: args.renderedTemplate,
-    templateFilePath: "/templates/notes.txt",
-  };
-}
 
 describe(TextService, () => {
   let service: TextService;
@@ -48,7 +34,10 @@ describe(TextService, () => {
   it("accepts an instance containing every template line", () => {
     expect(
       service.validateDocument(
-        createDocument({ instance: "a\nb", renderedTemplate: "a\nb" }),
+        preparedDocument("notes.txt", {
+          instance: "a\nb",
+          renderedTemplate: "a\nb",
+        }),
       ).differences,
     ).toStrictEqual([]);
   });
@@ -56,7 +45,10 @@ describe(TextService, () => {
   it("accepts extra lines, since the template is a lower bound", () => {
     expect(
       service.validateDocument(
-        createDocument({ instance: "a\nextra\nb", renderedTemplate: "a\nb" }),
+        preparedDocument("notes.txt", {
+          instance: "a\nextra\nb",
+          renderedTemplate: "a\nb",
+        }),
       ).differences,
     ).toStrictEqual([]);
   });
@@ -64,14 +56,20 @@ describe(TextService, () => {
   it("ignores line order", () => {
     expect(
       service.validateDocument(
-        createDocument({ instance: "b\na", renderedTemplate: "a\nb" }),
+        preparedDocument("notes.txt", {
+          instance: "b\na",
+          renderedTemplate: "a\nb",
+        }),
       ).differences,
     ).toStrictEqual([]);
   });
 
   it("reports a missing line with its template line number", () => {
     const { differences } = service.validateDocument(
-      createDocument({ instance: "a", renderedTemplate: "a\nmissing" }),
+      preparedDocument("notes.txt", {
+        instance: "a",
+        renderedTemplate: "a\nmissing",
+      }),
     );
 
     expect(differences).toHaveLength(1);
@@ -83,7 +81,10 @@ describe(TextService, () => {
 
   it("requires a duplicated template line to appear as often", () => {
     const { differences } = service.validateDocument(
-      createDocument({ instance: "a", renderedTemplate: "a\na" }),
+      preparedDocument("notes.txt", {
+        instance: "a",
+        renderedTemplate: "a\na",
+      }),
     );
 
     expect(differences).toHaveLength(1);
@@ -92,7 +93,10 @@ describe(TextService, () => {
 
   it("weighs every template line, conforming ones included", () => {
     const conforming = service.validateDocument(
-      createDocument({ instance: "a\nb\nc", renderedTemplate: "a\nb\nc" }),
+      preparedDocument("notes.txt", {
+        instance: "a\nb\nc",
+        renderedTemplate: "a\nb\nc",
+      }),
     );
 
     // A file that conforms still contributes its whole denominator; counting
@@ -106,7 +110,10 @@ describe(TextService, () => {
 
   it("weighs each missing line as one requirement", () => {
     const result = service.validateDocument(
-      createDocument({ instance: "a", renderedTemplate: "a\nb\nc" }),
+      preparedDocument("notes.txt", {
+        instance: "a",
+        renderedTemplate: "a\nb\nc",
+      }),
     );
 
     expect(result.totalWeight).toBe(3);
@@ -118,7 +125,10 @@ describe(TextService, () => {
 
   it("carries an actionable fix", () => {
     const { differences } = service.validateDocument(
-      createDocument({ instance: "", renderedTemplate: "needed" }),
+      preparedDocument("notes.txt", {
+        instance: "",
+        renderedTemplate: "needed",
+      }),
     );
 
     expect(differences[0]?.fix).toBe(
@@ -129,7 +139,7 @@ describe(TextService, () => {
   it("captures a line a placeholder value stands in for", () => {
     const value = new RenderingService().createPlaceholderValue();
     const result = service.validateDocument(
-      createDocument({
+      preparedDocument("notes.txt", {
         instance: "first\nport=8080\nlast",
         renderedTemplate: `first\nport=${value}\nlast`,
       }),
