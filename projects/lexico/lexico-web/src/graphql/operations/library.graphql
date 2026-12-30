@@ -123,3 +123,87 @@ query Library(
     }
   }
 }
+
+query LibraryAttributes {
+  libraryAttributes {
+    attributes {
+      isDisabled
+      isFilterable
+      isFilteringRequired
+      isGroupable
+      isGroupingDefault
+      isMultivalued
+      isSelectable
+      isSelectingDefault
+      isSortable
+      isSortingDefault
+      name
+      note
+      operators
+      parents {
+        order
+        slug
+      }
+      properties
+      slug
+      valueType
+    }
+    limits {
+      filterNodes
+      groupingFacets
+      selectingAttributes
+      sortingFacets
+    }
+    metrics {
+      name
+      note
+      slug
+    }
+  }
+}
+
+query LibraryFacet(
+  $metrics: [String!]
+  $paths: [[String!]!]!
+  $query: QueryInput!
+) {
+  libraryFacetByPath(metrics: $metrics, paths: $paths, query: $query) {
+    headings {
+      count
+      filter
+      metrics {
+        slug
+        value
+      }
+      name
+      properties {
+        slug
+        values
+      }
+    }
+    pageInfo {
+      total
+    }
+  }
+}
+
+query LibraryTexts($paths: [[String!]!]!, $query: QueryInput!) {
+  libraryTextsByPath(paths: $paths, query: $query) {
+    pageInfo {
+      total
+    }
+    texts {
+      matches {
+        end
+        field
+        start
+      }
+      properties {
+        slug
+        values
+      }
+      slug
+      title
+    }
+  }
+}

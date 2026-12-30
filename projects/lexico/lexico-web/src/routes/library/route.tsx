@@ -1,104 +1,106 @@
-import { createFileRoute } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  stripSearchParams as stripSearchParameters,
+} from "@tanstack/react-router";
 
-import { Spinner } from "@codebase/presentation";
+import { useCatalogQuery } from "@codebase/presentation";
 
 import { LibraryPage } from "../../components/library-page/library-page";
-import { librarySearchSchema } from "../../components/library-page/library-page.constants";
 import {
-  getLibrary,
-  getLibraryFacets,
+  EMPTY_LIBRARY_ATTRIBUTES,
+  LIBRARY_DEFAULT_LAYOUT,
+} from "../../components/library-page/library-page.constants";
+import {
+  listLibrarySearches,
+  toLibraryCatalogOptions,
+  validateLibrarySearch,
 } from "../../components/library-page/library-page.utilities";
 
 import type {
-  GetLibraryInput,
-  LibrarySearchParameters,
-} from "../../components/library-page/library-page.types";
+  QueryNavigationOptions,
+  QueryState,
+} from "@codebase/presentation";
+import type { QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
 // 🧭 Route
 
-/** Browses the library's authors, their books, and their texts, searched and paged from the URL. */
+/** Browses the library's texts, as the link's query groups, filters and sorts them. */
 export const Route = createFileRoute("/library")({
   component: RoutePage,
   head: ({ match }) => {
-    const { search } = match.search;
-    const named = search === undefined || search === "" ? "" : `: ${search}`;
+    const [search] = listLibrarySearches(match.search);
 
     return {
       meta: [
-        { title: `Lexico - Library${named}` },
         {
-          content: `Browse Latin authors, their books and texts${search === undefined || search === "" ? "" : ` matching ${search}`}, with their era and dates`,
+          title: `Lexico - Library${search === undefined ? "" : `: ${search}`}`,
+        },
+        {
+          content: `Browse Latin authors, their books and texts${search === undefined ? "" : ` matching ${search}`}, with their era and dates`,
           name: "description",
         },
       ],
     };
   },
-  loader: async ({
-    abortController: { signal },
-    deps,
+  // Started early and not awaited: the page shows its query bar meanwhile.
+  loader: ({
+    context: { queryClient },
   }: {
-    abortController: AbortController;
-    deps: GetLibraryInput;
+    context: { queryClient: QueryClient };
   }) => {
-    const [facets, library] = await Promise.all([
-      getLibraryFacets(signal),
-      getLibrary(deps, signal),
-    ]);
-
-    return { facets, library };
+    // The page reads it too, and shows why it failed.
+    void queryClient.query(toLibraryCatalogOptions()).catch(() => {});
   },
-  loaderDeps: ({ search }: { search: LibrarySearchParameters }) => ({
-    ...search,
-    page: search.page ?? 1,
-    search: search.search ?? "",
-  }),
-  pendingComponent: LibraryPending,
-  validateSearch: librarySearchSchema,
+  search: {
+    middlewares: [
+      stripSearchParameters({ display: [], layout: LIBRARY_DEFAULT_LAYOUT }),
+      // The router keeps what no query names, such as an old link's filters.
+      ({ next, search }) => validateLibrarySearch({ ...next(search) }),
+    ],
+  },
+  staleTime: Number.POSITIVE_INFINITY,
+  validateSearch: validateLibrarySearch,
 });
 
 // 🧩 Component
 
 /**
- * What the page shows while its first read is slow.
- */
-function LibraryPending(): ReactNode {
-  return (
-    <section className="flex justify-center p-8 max-md:pt-10">
-      <h1 className="sr-only">Library</h1>
-      <Spinner />
-    </section>
-  );
-}
-
-// 🧩 Component
-
-/**
- * The library page, which its component lays out from the route's search and data.
+ * The library, over the query its link holds.
  */
 function RoutePage(): ReactNode {
   // 🪝 Hooks
-  const data = Route.useLoaderData();
-  const navigate = Route.useNavigate();
   const search = Route.useSearch();
+  const catalog = useCatalogQuery({
+    empty: EMPTY_LIBRARY_ATTRIBUTES,
+    options: toLibraryCatalogOptions(),
+    query: search,
+  });
+  const navigate = Route.useNavigate();
 
   // 🏗 Setup
 
   // 💪 Handlers
+  const handleChange = (
+    next: QueryState,
+    options?: QueryNavigationOptions,
+  ): void => {
+    void navigate({ ...options, search: next });
+  };
 
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
 
   // 🎨 Markup
+  // On a phone the sidebar's button is fixed over the top of the page.
   return (
-    <section className="space-y-6">
+    <section className="space-y-6 max-md:pt-10">
       <h1 className="text-3xl font-bold">Library</h1>
       <LibraryPage
-        className="space-y-6"
-        data={data}
-        navigate={navigate}
-        search={search}
+        catalog={catalog}
+        onChange={handleChange}
+        value={search}
       />
     </section>
   );

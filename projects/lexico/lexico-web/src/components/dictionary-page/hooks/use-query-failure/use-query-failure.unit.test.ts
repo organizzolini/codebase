@@ -3,12 +3,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@codebase/presentation";
 
-import { useDictionaryFailure } from "./use-dictionary-failure";
+import { useQueryFailure } from "./use-query-failure";
 
-const { describeFailure } = renderHook(() => useDictionaryFailure()).result
-  .current;
+const { describeFailure } = renderHook(() => useQueryFailure()).result.current;
 
-describe(useDictionaryFailure, () => {
+describe(useQueryFailure, () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
@@ -22,7 +21,7 @@ describe(useDictionaryFailure, () => {
   });
 
   it("returns its result", () => {
-    const { result } = renderHook(() => useDictionaryFailure());
+    const { result } = renderHook(() => useQueryFailure());
 
     expect(result.current).toStrictEqual({
       describeFailure: expect.any(Function) as unknown,

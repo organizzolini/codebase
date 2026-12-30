@@ -15,11 +15,11 @@ import { LexemeCard } from "../lexeme-card/lexeme-card";
 
 import { LemmaHeading } from "./components/lemma-heading/lemma-heading";
 import { NOUN } from "./dictionary-page.constants";
-import { useDictionaryFailure } from "./hooks/use-dictionary-failure/use-dictionary-failure";
 import { useDictionaryQuery } from "./hooks/use-dictionary-query/use-dictionary-query";
 import { useDictionaryReads } from "./hooks/use-dictionary-reads/use-dictionary-reads";
 import { useFormLoader } from "./hooks/use-form-loader/use-form-loader";
 import { useLemmaCells } from "./hooks/use-lemma-cells/use-lemma-cells";
+import { useQueryFailure } from "./hooks/use-query-failure/use-query-failure";
 
 import type { LexemeResult } from "../lexeme-card/lexeme-card.types";
 import type { DictionaryCatalog } from "./dictionary-page.types";
@@ -56,7 +56,7 @@ export function DictionaryPage(
   const { listSections } = useLexemeSections();
   const { describePartOfSpeech } = useLexemeWords();
   const { loadForms } = useFormLoader();
-  const { describeFailure } = useDictionaryFailure();
+  const { describeFailure } = useQueryFailure();
   const { readFacet, readRows } = useDictionaryReads();
   const query = useDictionaryQuery({ catalog, onChange, value });
   const { hasTranslationsCell, toCells, toLine } = useLemmaCells(query);

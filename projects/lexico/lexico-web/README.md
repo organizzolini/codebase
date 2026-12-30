@@ -104,6 +104,16 @@ finds the lemmas without one. The page reads what the link opens. Links elsewher
 site name a search as `/search?query=…`, which reads the attributes and
 redirects here.
 
+## The library
+
+`/library` lists every text with the same query strips and results as the
+dictionary. A text is the record: its author and its work are headings to group
+by, and its title opens it in the reader. The API's `libraryAttributes` name
+the defaults, which group the texts by author and then by work. The link holds
+the whole query, as the dictionary's does. A link from before the query strips
+names nothing the page knows, so it opens the default page. Link to a search
+with `toLibrarySearch`, as the reader does for an author's name.
+
 ## Technology
 
 - **React 19** with TanStack Router for file-based routing

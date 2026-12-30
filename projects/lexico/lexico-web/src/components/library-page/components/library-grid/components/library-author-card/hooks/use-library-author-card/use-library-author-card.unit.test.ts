@@ -5,7 +5,7 @@ import { useLibraryAuthorCard } from "./use-library-author-card";
 
 import type { LibraryTextRow } from "../../../../../../library-page.types";
 
-const { attributeLine, countsOf, formatYears, previewOf } = renderHook(() =>
+const { attributeLine, countsOf, previewOf } = renderHook(() =>
   useLibraryAuthorCard(),
 ).result.current;
 
@@ -16,7 +16,6 @@ describe(useLibraryAuthorCard, () => {
     expect(result.current).toStrictEqual({
       attributeLine: expect.any(Function) as unknown,
       countsOf: expect.any(Function) as unknown,
-      formatYears: expect.any(Function) as unknown,
       previewOf: expect.any(Function) as unknown,
     });
   });
@@ -63,17 +62,6 @@ describe(useLibraryAuthorCard, () => {
           wordCount: null,
         } as LibraryTextRow["text"]),
       ).toBe("");
-    });
-  });
-
-  describe(formatYears, () => {
-    it("writes BCE for negative years and CE for the rest", () => {
-      expect(formatYears(-70, 19)).toBe("70 BCE–19 CE");
-    });
-
-    it("leaves out an unknown year", () => {
-      expect(formatYears(null, 19)).toBe("19 CE");
-      expect(formatYears(null, null)).toBe("");
     });
   });
 

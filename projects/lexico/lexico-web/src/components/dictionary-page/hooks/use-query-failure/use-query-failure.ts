@@ -4,15 +4,15 @@ import { ApiError } from "@codebase/presentation";
 
 import { DefaultsLink } from "../../components/defaults-link/defaults-link";
 
-import type { UseDictionaryFailureResult } from "./use-dictionary-failure.types";
+import type { UseQueryFailureResult } from "./use-query-failure.types";
 import type { QueryFailureDescription } from "@codebase/presentation";
 
 // 🧩 Hook
 
 /**
- * Words a failed dictionary read and offers a way back.
+ * Words a failed read of a query and offers a way back.
  */
-export function useDictionaryFailure(): UseDictionaryFailureResult {
+export function useQueryFailure(): UseQueryFailureResult {
   // 🪝 Hooks
 
   // 🏗 Setup

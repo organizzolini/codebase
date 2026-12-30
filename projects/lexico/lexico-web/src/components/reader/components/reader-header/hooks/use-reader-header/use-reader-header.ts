@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
-import { useLibraryAuthorCard } from "../../../../../library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card";
 import { ERA_LABELS } from "../../../../../library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.constants";
+import { useLibraryValues } from "../../../../../library-page/hooks/use-library-values/use-library-values";
 
 import type { ReaderText } from "../../../../reader.types";
 import type { ReaderFact } from "../../reader-header.types";
@@ -14,7 +14,7 @@ import type { UseReaderHeaderResult } from "./use-reader-header.types";
  */
 export function useReaderHeader(): UseReaderHeaderResult {
   // 🪝 Hooks
-  const { formatYears } = useLibraryAuthorCard();
+  const { formatYears } = useLibraryValues();
 
   // 🏗 Setup
 

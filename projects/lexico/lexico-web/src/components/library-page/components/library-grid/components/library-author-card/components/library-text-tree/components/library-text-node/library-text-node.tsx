@@ -9,7 +9,7 @@ import {
   CollapsibleTrigger,
 } from "@codebase/presentation";
 
-import { LibraryHighlight } from "../../../library-highlight/library-highlight";
+import { LibraryHighlight } from "../../../../../../../library-highlight/library-highlight";
 import { LibraryTextChildren } from "../library-text-children/library-text-children";
 import { LibraryTextLink } from "../library-text-link/library-text-link";
 

@@ -19,10 +19,6 @@ export interface UseLibraryAuthorCardResult {
   attributeLine: (row: LibraryTextRow) => LibraryJoinedLine;
   /** A Text's line and word counts as one string. */
   countsOf: (text: LibraryTextRow["text"]) => string;
-  /**
-   * A span of years as a card shows it.
-   */
-  formatYears: (start: null | number, end: null | number) => string;
   /** A card's works as one bullet-separated line, each title once. */
   previewOf: (works: readonly LibraryTextRow[], workCount: number) => string;
   // TODO: Declare what the hook returns.

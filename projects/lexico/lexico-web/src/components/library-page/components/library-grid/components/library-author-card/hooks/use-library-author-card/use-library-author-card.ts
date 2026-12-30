@@ -36,21 +36,6 @@ export function useLibraryAuthorCard(): UseLibraryAuthorCardResult {
       const remaining = workCount - works.length;
       return `${titles.join(" • ")}${remaining > 0 ? ` • +${String(remaining)} more` : ""}`;
     };
-    /**
-     * A year as the era labels it: BCE for negative years.
-     */
-    const formatYear = (year: number): string => {
-      return year < 0 ? `${String(-year)} BCE` : `${String(year)} CE`;
-    };
-    /**
-     * A span of years as a card shows it, such as "70 BCE–19 CE".
-     */
-    const formatYears = (start: null | number, end: null | number): string => {
-      return [start, end]
-        .filter((year): year is number => year !== null)
-        .map((year) => formatYear(year))
-        .join("–");
-    };
     /** A Text's line and word counts as one string. */
     const countsOf = (text: LibraryTextRow["text"]): string => {
       return [
@@ -100,7 +85,7 @@ export function useLibraryAuthorCard(): UseLibraryAuthorCardResult {
       );
     };
 
-    return { attributeLine, countsOf, formatYears, previewOf };
+    return { attributeLine, countsOf, previewOf };
   }, []);
 
   // ♻️ Lifecycle

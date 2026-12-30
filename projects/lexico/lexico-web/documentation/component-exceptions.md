@@ -38,3 +38,4 @@ component. These are the deliberate exceptions.
 - `projects/common/presentation/src/components/ui/command.tsx`: the item matches `data-[selected=true]` rather than `data-selected`, because cmdk writes `data-selected="false"` on every other row and the bare variant highlights them all.
 - `projects/common/presentation/src/lib/utils.ts`: `cn` re-exports the shared `cn` package instead of defining it.
 - `projects/common/presentation/src/styles/globals.css`: the shadcn neutral tokens, plus the `--radius-md` token the shared Button needs and the `--color-border`, `--color-card`, and `--color-muted` tokens the ReUI Frame reads, without which its borders fell back to the foreground color.
+- `src/routes/__root.tsx`: `SidebarInset` takes `min-w-0`, so a table wider than the page scrolls inside its frame instead of widening the page.

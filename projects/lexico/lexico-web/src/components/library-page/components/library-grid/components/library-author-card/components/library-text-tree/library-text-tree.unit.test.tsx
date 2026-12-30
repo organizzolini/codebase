@@ -2,7 +2,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { row } from "../../../../../../../../../testing/library-text-row";
+import { row } from "../../../../../../../../../testing/library-api";
 
 import { LibraryTextTree } from "./library-text-tree";
 

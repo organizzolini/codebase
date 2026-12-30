@@ -2,7 +2,7 @@ import { Fragment } from "react";
 
 import { useLibraryHighlight } from "./hooks/use-library-highlight/use-library-highlight";
 
-import type { LibraryMatchRow } from "../../../../../../library-page.types";
+import type { LibraryMatchRow } from "../../library-page.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

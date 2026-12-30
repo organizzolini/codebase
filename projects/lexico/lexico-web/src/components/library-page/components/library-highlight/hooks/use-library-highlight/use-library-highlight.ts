@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import type { LibraryMatchRow } from "../../../../../../../../library-page.types";
+import type { LibraryMatchRow } from "../../../../library-page.types";
 import type { HighlightSegment } from "../../library-highlight.types";
 import type { UseLibraryHighlightResult } from "./use-library-highlight.types";
 

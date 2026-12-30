@@ -1,11 +1,23 @@
+import { readQuery, SEARCH_EITHER } from "@codebase/presentation";
+
 import {
+  LibraryAttributesDocument,
   LibraryDocument,
   LibraryFacetsDocument,
 } from "../../graphql/generated/operations";
+import {
+  CATALOG_TIME_LIMIT,
+  VALUE_TYPES,
+} from "../dictionary-page/dictionary-page.constants";
 import { READ_TIME_LIMIT } from "../lexeme-card/lexeme-card.constants";
 import { readApi } from "../lexeme-card/lexeme-card.utilities";
 
-import { LIBRARY_PAGE_SIZE } from "./library-page.constants";
+import {
+  LIBRARY_DEFAULT_LAYOUT,
+  LIBRARY_LAYOUTS,
+  LIBRARY_PAGE_SIZE,
+  LIBRARY_SEARCH,
+} from "./library-page.constants";
 
 import type {
   LibraryFilters,
@@ -13,10 +25,13 @@ import type {
   LibrarySort,
 } from "../../graphql/generated/operations";
 import type {
+  ApiLibraryAttributes,
   GetLibraryInput,
+  LibraryCatalog,
   LibraryFacetsResult,
   LibraryPageResult,
 } from "./library-page.types";
+import type { CatalogQueryOptions, QueryState } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -54,6 +69,22 @@ export async function getLibraryFacets(
   return libraryFacets;
 }
 
+/** The texts a query searches every field for, the search box's first. */
+export function listLibrarySearches({
+  filtering,
+}: Pick<QueryState, "filtering">): string[] {
+  const rules = (filtering?.rules ?? []).filter(
+    ({ field, negated }) => field === LIBRARY_SEARCH.field && negated !== true,
+  );
+
+  return [
+    ...rules.filter(({ either }) => either === SEARCH_EITHER),
+    ...rules.filter(({ either }) => either !== SEARCH_EITHER),
+  ]
+    .map(({ values }) => values[0]?.trim() ?? "")
+    .filter((text) => text !== "");
+}
+
 /** The filters the URL names, as the API reads them. */
 export function toFilters(input: Readonly<GetLibraryInput>): LibraryFilters {
   return {
@@ -72,9 +103,90 @@ export function toFilters(input: Readonly<GetLibraryInput>): LibraryFilters {
   };
 }
 
+/** The query bar's catalog: the API's attributes as they are. */
+export function toLibraryCatalog(api: ApiLibraryAttributes): LibraryCatalog {
+  const grouped: string[] = [];
+  const selected: string[] = [];
+  let defaultSort: LibraryCatalog["defaultSort"];
+
+  for (const row of api.attributes) {
+    if (row.isGroupingDefault) grouped.push(row.slug);
+    if (row.isSelectingDefault) selected.push(row.slug);
+    if (row.isSortingDefault) {
+      defaultSort = { field: row.slug, order: "ASCENDING" };
+    }
+  }
+
+  return {
+    attributes: api.attributes.map((row) => ({
+      ...row,
+      valueType: row.valueType && VALUE_TYPES[row.valueType],
+    })),
+    defaultGrouping: grouped.length === 0 ? undefined : { facets: grouped },
+    defaultSelecting: {
+      attributes: selected,
+      metrics: api.metrics.map(({ slug }) => slug),
+    },
+    defaultSort,
+    displays: [],
+    // The API ranks nothing, so relevance is no sort.
+    isRanked: false,
+    layouts: LIBRARY_LAYOUTS,
+    limits: api.limits,
+    metrics: api.metrics,
+    search: [LIBRARY_SEARCH],
+    sorts: [
+      { name: "Count", note: "Headings by how many texts", slug: "count" },
+      ...api.metrics,
+    ],
+    views: [],
+  };
+}
+
+/** The query options of the query bar's catalog. */
+export function toLibraryCatalogOptions(): CatalogQueryOptions<
+  ApiLibraryAttributes,
+  LibraryCatalog
+> {
+  return {
+    queryFn: async ({ signal }) => {
+      const { libraryAttributes } = await readApi(
+        LibraryAttributesDocument,
+        {},
+        { signal, subject: "The library", timeLimit: CATALOG_TIME_LIMIT },
+      );
+
+      return libraryAttributes;
+    },
+    queryKey: ["library-attributes"],
+    select: toLibraryCatalog,
+  };
+}
+
+/** The query of a search, as the search box writes it. */
+export function toLibrarySearch(text: string): QueryState {
+  return validateLibrarySearch({
+    filtering: {
+      rules: [
+        { ...LIBRARY_SEARCH, either: SEARCH_EITHER, values: [text.trim()] },
+      ],
+    },
+  });
+}
+
 /** The sorts the URL names, in order, or null for the API's default order. */
 export function toSort(input: Readonly<GetLibraryInput>): LibrarySort[] | null {
   return input.sort ?? null;
+}
+
+/** The query a link's search holds; an old link's holds none. */
+export function validateLibrarySearch(
+  search: Record<string, unknown>,
+): QueryState {
+  return readQuery(search, {
+    layout: LIBRARY_DEFAULT_LAYOUT,
+    layouts: LIBRARY_LAYOUTS.map(({ slug }) => slug),
+  });
 }
 
 // 🔏 Private Functions

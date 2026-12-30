@@ -2,7 +2,7 @@ import { renderHook } from "@testing-library/react";
 // cspell:ignore Capitula Xxii Iii Liber Primus Praefatio Carmina Urbe Condita
 import { describe, expect, it } from "vitest";
 
-import { row } from "../../../../../../../../../../../testing/library-text-row";
+import { row } from "../../../../../../../../../../../testing/library-api";
 
 import { useLibraryTextTree } from "./use-library-text-tree";
 

@@ -13,7 +13,6 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **displace**: The neighbor a library chip trades places with when its menu moves it left or right.
 - **edition**:
 - **either**: The name filter rules share when a result needs to match only one of them, as every way of one search does.
-- **fasti**: Ovid's poem on the Roman calendar, used in tests as a work with numbered books.
 - **filterable**: Interface's [filterable](../../../common/interface/documentation/coinagerie.md), as `isFilterable` in the generated types.
 - **fire**: Test verb: fireEvent dispatches a DOM event, such as click or focus, on an element rendered under test.
 - **gem**: Lucide icon marking the material filter and sort attributes.
@@ -53,7 +52,6 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **tabulate**: Group forms into a table by a row key and a column key, as nonFiniteSections does for infinitives, participles, gerund and supine.
 - **translation**: An English sense of a lexeme, listed as bullets by LexemeTranslations and matched by English search.
 - **verb**: Part of speech whose forms render as a conjugation table, routed to the VerbForms component when partOfSpeech is verb.
-- **vergil**:
 - **way**: One place a search looks and how it compares there, such as lemmas starting with the text.
 
 <!-- coinagerie:end -->

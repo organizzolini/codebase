@@ -1,4 +1,4 @@
-import type { LibraryMatchRow } from "../../../../../../../../library-page.types";
+import type { LibraryMatchRow } from "../../../../library-page.types";
 import type { HighlightSegment } from "../../library-highlight.types";
 
 // 🏷️ Types
