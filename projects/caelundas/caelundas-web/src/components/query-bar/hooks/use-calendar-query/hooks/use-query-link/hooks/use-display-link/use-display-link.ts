@@ -58,7 +58,6 @@ function toDisplaySearch(
 
   return toDisplayValue(
     toTickedDisplay({
-      exclusive: new Set<DisplaySlug>(),
       linked: previous.display ?? defaultDisplay(),
       shown,
       ticked: toKnownSlugs(display),

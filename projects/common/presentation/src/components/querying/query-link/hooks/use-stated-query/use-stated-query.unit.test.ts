@@ -125,28 +125,14 @@ describe(useStatedQuery, () => {
   });
 
   describe("toTickedDisplay", () => {
-    const exclusive = new Set(["cards", "icons"]);
-
     it("keeps what the layout hides", () => {
       expect(
         toTickedDisplay({
-          exclusive,
           linked: ["compare", "colors"],
           shown: ["colors"],
           ticked: ["emojis"],
         }),
       ).toStrictEqual(["compare", "emojis"]);
-    });
-
-    it("clears the other of an exclusive set as one is ticked", () => {
-      expect(
-        toTickedDisplay({
-          exclusive,
-          linked: ["icons", "colors"],
-          shown: ["icons", "colors"],
-          ticked: ["icons", "colors", "cards"],
-        }),
-      ).toStrictEqual(["colors", "cards"]);
     });
   });
 });
