@@ -262,16 +262,10 @@ export class AnnualSolarCycleService {
       currentLongitude,
       previousLongitude,
     };
-    return [
-      ...this.annualSolarCycleEventsService.getVernalToAutumnalEvents(
-        longitudes,
-        minute,
-      ),
-      ...this.annualSolarCycleEventsService.getAutumnalToVernalEvents(
-        longitudes,
-        minute,
-      ),
-    ];
+    return this.annualSolarCycleEventsService.getPointEvents(
+      longitudes,
+      minute,
+    );
   }
 
   /**
