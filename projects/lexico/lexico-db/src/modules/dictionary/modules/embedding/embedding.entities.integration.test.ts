@@ -258,7 +258,8 @@ describe("meaning vectors", { timeout: 60_000 }, () => {
   it("leaves the database as before on revert, job included, and installs again", async () => {
     const installed = await jobCommand();
 
-    // The ingestion tables' migration is newer than the vectors'.
+    // The sort key's and ingestion tables' migrations are newer than the vectors'.
+    await owner.undoLastMigration();
     await owner.undoLastMigration();
     await owner.undoLastMigration();
 

@@ -96,6 +96,8 @@ describe("ingestion tables", { timeout: 60_000 }, () => {
                 to_regclass('lexico.library_texts') IS NOT NULL AS texts`,
       );
 
+    // The sort key's migration is newer.
+    await owner.undoLastMigration();
     await owner.undoLastMigration();
 
     await expect(exist()).resolves.toStrictEqual([
