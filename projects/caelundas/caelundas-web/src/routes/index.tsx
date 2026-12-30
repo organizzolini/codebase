@@ -11,7 +11,7 @@ import {
 } from "../components/calendar-page/calendar-page-query.utilities";
 import { useLinkError } from "../components/calendar-page/components/layout-error/hooks/use-link-error/use-link-error";
 import { LayoutError } from "../components/calendar-page/components/layout-error/layout-error";
-import { useKnownView } from "../components/calendar-page/hooks/use-known-view/use-known-view";
+import { useCompleteLink } from "../components/calendar-page/hooks/use-complete-link/use-complete-link";
 import { useShownPage } from "../components/calendar-page/hooks/use-shown-page/use-shown-page";
 import { useIndexParts } from "../components/layouts-skeleton/hooks/use-index-parts/use-index-parts";
 import { LayoutsSkeleton } from "../components/layouts-skeleton/layouts-skeleton";
@@ -144,7 +144,7 @@ function IndexPage(): ReactNode {
   });
 
   const { isLoading, loaded } = useShownPage({ data, search });
-  const { known } = useKnownView({
+  const { known } = useCompleteLink({
     attributes: loaded.attributes,
     // An unread answer has no attributes; a read one may have none either.
     facets:

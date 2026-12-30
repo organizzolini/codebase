@@ -1,21 +1,21 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 
-import { toKnownView } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
+import { toCompleteLink } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
 
 import type {
-  UseKnownViewOptions,
-  UseKnownViewResult,
-} from "./use-known-view.types";
+  UseCompleteLinkOptions,
+  UseCompleteLinkResult,
+} from "./use-complete-link.types";
 
 // 🧩 Hook
 
 /**
  * Rewrites a link once the attributes are read: to what the database has of its view, and to hold each required filter.
  */
-export function useKnownView(
-  options: Readonly<UseKnownViewOptions>,
-): UseKnownViewResult {
+export function useCompleteLink(
+  options: Readonly<UseCompleteLinkOptions>,
+): UseCompleteLinkResult {
   const { attributes, facets, search } = options;
 
   // 🪝 Hooks
@@ -26,7 +26,7 @@ export function useKnownView(
     () =>
       facets === undefined
         ? undefined
-        : toKnownView(search, facets, attributes),
+        : toCompleteLink(search, facets, attributes),
     [attributes, facets, search],
   );
 

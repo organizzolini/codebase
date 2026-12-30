@@ -8,7 +8,7 @@ import type { RequiredFilter } from "@codebase/presentation";
 /**
  * The link, and the attributes the database has.
  */
-export interface UseKnownViewOptions {
+export interface UseCompleteLinkOptions {
   /** The rows, which say what filter is required. */
   attributes: readonly RequiredFilter[];
   /** None while they are unread. */
@@ -19,7 +19,7 @@ export interface UseKnownViewOptions {
 /**
  * What the database asks of the link.
  */
-export interface UseKnownViewResult {
+export interface UseCompleteLinkResult {
   /** What the link is rewritten to; none where it stands. */
   known: undefined | ViewSearch;
 }

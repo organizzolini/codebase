@@ -9,15 +9,16 @@ import {
 } from "../../../../../testing/render-with-search";
 import { VIEWS } from "../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
 
-import { useKnownView } from "./use-known-view";
+import { useCompleteLink } from "./use-complete-link";
 
 const SIGNS = VIEWS.find(({ id }) => id === "signs")?.search ?? {};
 
-describe(useKnownView, () => {
+describe(useCompleteLink, () => {
   it("returns its result", async () => {
     const { getSearch, wrapper } = await createSearchWrapper(SIGNS);
     const { result } = renderHook(
-      () => useKnownView({ attributes: [], facets: undefined, search: SIGNS }),
+      () =>
+        useCompleteLink({ attributes: [], facets: undefined, search: SIGNS }),
       { wrapper },
     );
 
@@ -41,9 +42,12 @@ describe(useKnownView, () => {
     const known = facets.filter(({ id }) => id === "body");
     const before = getHistoryLength();
 
-    renderHook(() => useKnownView({ attributes: [], facets: known, search }), {
-      wrapper,
-    });
+    renderHook(
+      () => useCompleteLink({ attributes: [], facets: known, search }),
+      {
+        wrapper,
+      },
+    );
 
     await waitFor(() => {
       expect(getSearch().grouping?.levels ?? []).not.toContain("sign");

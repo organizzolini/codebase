@@ -565,7 +565,7 @@ describe(useSkyfieldAlmanac, () => {
     ["lunar-day-moonrise", []],
   ])("seeds the bodies a filter on %s names", (key, expected) => {
     const { bodies, wheel } = scanSkyfieldCalendarEvents([], NOON, {
-      filter: [filterRule("body", "IS", [key])],
+      filter: [filterRule("event-type", "IS", [key])],
     });
 
     expect(bodies).toStrictEqual(expected);
@@ -629,8 +629,23 @@ describe(useSkyfieldAlmanac, () => {
     expect(bodies).toStrictEqual(["venus"]);
     expect(aspects).toStrictEqual([]);
     expect(bodyEvents.has("moon")).toBe(false);
-    expect(signs).toStrictEqual([]);
+    expect(signs).toContain("leo");
     expect(wheel).toContain("spring");
+  });
+
+  it("keeps the signs and the wheel under a body filter alone, as every link has one", () => {
+    const body = filterRule("body", "IS", ["body-sun", "body-moon"]);
+    const full = scanSkyfieldCalendarEvents([], NOON);
+    const bodies = scanSkyfieldCalendarEvents([], NOON, { filter: [body] });
+    const aries = scanSkyfieldCalendarEvents([], NOON, {
+      filter: [body, filterRule("sign", "IS", ["sign-aries"])],
+    });
+
+    expect(bodies.bodies).toStrictEqual(["sun", "moon"]);
+    expect(bodies.signs).toStrictEqual(full.signs);
+    expect(bodies.wheel).toStrictEqual(full.wheel);
+    expect(aries.signs).toStrictEqual(["aries"]);
+    expect(aries.wheel).toStrictEqual([]);
   });
 
   it("draws one eclipse for an event carrying an attribute twice, and one chord for a two body pattern", () => {

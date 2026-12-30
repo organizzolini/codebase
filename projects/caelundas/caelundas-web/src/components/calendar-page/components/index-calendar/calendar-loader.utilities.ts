@@ -28,7 +28,7 @@ import { BASE_COLUMNS } from "../../../layouts/components/layout-sections/compon
 import { toLayoutAttributes } from "../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
 import {
   listAttributeKeys,
-  toKnownView,
+  toCompleteLink,
 } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
 import { readDateView } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import {
@@ -240,7 +240,7 @@ async function readBasics(
   // Past here nothing sees a root: its attributes stand in its place.
   // A link from before the attributes were read is read as what it is about to hold.
   const search = expandSearch(
-    { ...linked, ...toKnownView(linked, facets, attributes) },
+    { ...linked, ...toCompleteLink(linked, facets, attributes) },
     attributes,
   );
 

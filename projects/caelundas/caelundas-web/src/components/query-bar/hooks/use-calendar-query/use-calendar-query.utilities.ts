@@ -72,7 +72,7 @@ export function listKnownViews(
 /**
  * What a link is to hold: its view's known parts and each required filter's default; none where it holds both.
  */
-export function toKnownView(
+export function toCompleteLink(
   search: Readonly<ViewSearch>,
   facets: Parameters<typeof listAttributeKeys>[0],
   attributes: readonly RequiredFilter[],

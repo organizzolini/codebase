@@ -1,3 +1,5 @@
+import { listChosenRules } from "@codebase/presentation";
+
 import { useGroupQuery } from "../../../../../../../query-bar/hooks/use-group-query/use-group-query";
 import { EventQueryContext } from "../../../event-menu/event-menu.constants";
 
@@ -60,7 +62,8 @@ export function EventQueryProvider(
   // 🏗 Setup
   const eventQuery = {
     fields,
-    filter,
+    // Until the reader picks, a required filter's default is no choice of theirs: a pick replaces it.
+    filter: listChosenRules(filter, attributes ?? []),
     grouping: grouping.value,
     isDefaultGrouping: grouping.isDefault,
     layout,
