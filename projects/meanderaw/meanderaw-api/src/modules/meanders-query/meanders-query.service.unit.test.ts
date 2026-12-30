@@ -268,9 +268,15 @@ describe(MeandersQueryService, () => {
       [1, ["code-4"]],
     ]);
     // Lookup, page, meanders, selection.
-    expect(
-      query.mock.calls.filter(([sql]) => /^(select|with)/.test(sql)),
-    ).toHaveLength(4);
+    const statements = query.mock.calls.filter(([sql]) =>
+      /^(select|with)/.test(sql),
+    );
+
+    expect(statements).toHaveLength(4);
+    // Each id a term of one list: `or` takes seconds for thousands.
+    expect(statements[3]?.[0]).toMatch(
+      /"link"\.meander_id in \(\$\d+::text::uuid, \$\d+::text::uuid\)/u,
+    );
   });
 
   it("splits the codes of a meander's symmetrical twins", async () => {

@@ -36,7 +36,7 @@ export class MeandersQueryResolver {
   /** The same page for each of several opened paths. */
   @Query(() => [MeandersPageEntity], {
     description:
-      "What `meanders` answers for each opened path, in the paths' order: 1 to 32 of them, all equally deep, with no `path` in the query.",
+      "What `meanders` answers for each opened path, in the paths' order: 1 to 32 different ones, all equally deep, with no `path` in the query. Several take at most 3,200 rows in all, their number times the page's size.",
     name: "meandersByPath",
   })
   async meandersByPath(
