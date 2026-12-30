@@ -41,16 +41,19 @@ celeriter
 cena
 circumfix
 Clauss
+commentarius
 CSEL
 cæsar
 damerau
 Datenbank
 decima
 decimo
+decimus
 Devocalize
 devocalized
 domhandler
 dēlektō
+duodecimus
 Ecclesiasticorum
 EDCS
 enclitics
@@ -172,6 +175,7 @@ iuvenalis
 iuvenis
 ivj
 IVXLCDM
+ivxlc
 jace
 jact
 jacu
@@ -202,6 +206,7 @@ lucan
 lucanus
 lucretius
 LVIII
+lxxxx
 macronized
 Macronizer
 madaurensis
@@ -234,6 +239,7 @@ musisque
 nahum
 naso
 nepos
+nonus
 normalisation
 Normalises
 nspname
@@ -241,6 +247,7 @@ numeral
 numeri
 numeria
 numerius
+octavus
 omne
 omnem
 omnia
@@ -283,6 +290,7 @@ porcius
 postuma
 postumus
 preposition
+primus
 procula
 proculus
 proemium
@@ -294,6 +302,7 @@ puella
 puellae
 puelle
 pumex
+quartus
 quiintilianus
 quinta
 quintilian
@@ -317,6 +326,7 @@ scriptores
 scriptorum
 secundus
 selflink
+septimus
 sert
 sertor
 servius
@@ -351,6 +361,7 @@ tableparser
 tacitus
 terence
 terentius
+tertius
 testamentum
 textpart
 thelatinlibrary
@@ -362,6 +373,7 @@ tristia
 tullius
 tʃeˈli
 uirgo
+undecimus
 unknowncase
 unstub
 upenn
@@ -374,6 +386,7 @@ vergilius
 vetum
 vibia
 vibius
+viiii
 virgil
 virum
 virumque

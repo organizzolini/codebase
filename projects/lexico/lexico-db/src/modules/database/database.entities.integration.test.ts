@@ -691,7 +691,7 @@ describe("entity integration schema", () => {
 
     await expect(naturalKeys()).resolves.toStrictEqual(expected);
 
-    await undoMigrations(container, integrationDataSource, 7);
+    await undoMigrations(container, integrationDataSource, 8);
 
     await expect(naturalKeys()).resolves.toStrictEqual([]);
 
@@ -724,7 +724,7 @@ describe("entity integration schema", () => {
   it("refuses, naming the duplicates, to build a natural key over rows that already collide, and applies once they are gone", async () => {
     expect.hasAssertions();
 
-    await undoMigrations(container, integrationDataSource, 7);
+    await undoMigrations(container, integrationDataSource, 8);
     await integrationDataSource.query(
       `insert into "${INTEGRATION_SCHEMA_NAME}"."principal_parts" (name, text) values ('nominative', '[]'), ('nominative', '[]')`,
     );
@@ -738,7 +738,7 @@ describe("entity integration schema", () => {
     );
 
     await expect(integrationDataSource.runMigrations()).resolves.toHaveLength(
-      7,
+      8,
     );
   });
 
@@ -750,7 +750,7 @@ describe("entity integration schema", () => {
       `insert into ${schema}."lexemes" (lemma, part_of_speech) values ('rosa', 'noun') returning id`,
     );
 
-    await undoMigrations(container, integrationDataSource, 6);
+    await undoMigrations(container, integrationDataSource, 7);
     await integrationDataSource.query(
       `insert into ${schema}."translations" (id, data, lexeme_id, created_at) values
         ('00000000-0000-7000-8000-000000000003', 'a crossing', $1, '2024-03-01'),
@@ -783,7 +783,7 @@ describe("entity integration schema", () => {
   it("reverses the translations key to an id index, and cannot bring the deleted rows back", async () => {
     expect.hasAssertions();
 
-    await undoMigrations(container, integrationDataSource, 6);
+    await undoMigrations(container, integrationDataSource, 7);
 
     const [index] = await integrationDataSource.query<{ definition: string }[]>(
       `select pg_get_indexdef(c.oid) as definition from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = $1 and c.relname = 'translations_natural_key'`,

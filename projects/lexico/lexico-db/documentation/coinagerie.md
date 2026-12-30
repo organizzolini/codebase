@@ -6,7 +6,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 
 - **admin**: The throwaway benchmark server's superuser, named by the root `.env`, as whom `benchmark.sh` loads and times.
 - **alphabetical**: The lexeme column lists sort by: its lemma in lower case, without macrons, ligatures or a leading hyphen.
-- **analytical**: The `lexico_analytical` schema of DuckLake copies that dictionary searches read, built by migration `1798200000000` and, in a throwaway database, by the benchmark's `ingest.sql`.
+- **analytical**: The `lexico_analytical` schema of DuckLake copies of the dictionary and the library, built by migrations from `1798200000000` on and, in a throwaway database, by the benchmark's `ingest.sql`.
 - **archaic**: Era value for the earliest period of Latin, one of the author era enum values.
 - **awk**: The `awk` program, which `benchmark.sh` uses to reduce psql's timings and result rows to the summary table.
 - **bellun**: A misspelling of _bellum_, one of the four terms the dictionary search benchmark times.
@@ -35,6 +35,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **imperial**: Era value for the Imperial period of Latin, one of the author era enum values.
 - **ingest**: Copying the heap rows into their DuckLake tables, done by the pg_cron job of `lexico_analytical`, or by the benchmark's `ingest.sql`.
 - **inscription**: An epigraphic text from the EDCS database, stored as its own child text under its province with its find-spot, type, and material.
+- **jit**: Postgres's compiling of a query as it runs, which `1798600000000-migration.ts` turns off for the ingest procedure.
 - **letter**: The first letter of a lemma, held by the firstLetter lexeme column without macrons or case.
 - **levenshtein**: The count of one-letter edits between two spellings, which `similar` search allows one or two of.
 - **lexeme**: The Lexeme entity, a lexical entry joined to words, which holds part of speech, etymology, and lemma.
@@ -46,6 +47,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **medieval**: Era value for the Medieval period of Latin, one of the author era enum values.
 - **ne**: The `-ne` enclitic, one of the suffixes `decompose` in `benchmark.sh` splits off a search term.
 - **neo**: First word of the Neo-Latin era value, one of the author era enum values.
+- **nullif**: The SQL function that copies an empty province, type or material as null, in `1798600000000-migration.ts`.
 - **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command; `pauseCronJob` does it.
 - **perfect**: Tense enum value for perfect verb forms, also one of the three non-finite tenses.
 - **perseus**: Collection value for the Perseus Digital Library texts, one of the text collection enum values.

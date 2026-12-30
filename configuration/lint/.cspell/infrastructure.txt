@@ -74,6 +74,7 @@ indisvalid
 indnkeyatts
 indnullsnotdistinct
 indpred
+initcap
 isready
 jobid
 jobname
