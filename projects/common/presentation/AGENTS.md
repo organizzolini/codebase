@@ -346,10 +346,12 @@ schema?, signal? })`, which throws an `ApiError` with `message`, `code` and
 A read whose `variables` hold `paths` with one opened path, `[]` for the top
 level, waits a few milliseconds for others. Those alike in document, path depth
 and every other variable go as one operation listing all their paths, up to 32
-paths or 90 KB, and each gets the data with every root list cut to its own path's
-element. Each keeps its own cancellation. When the API refuses the operation,
-each path is read once alone, so one outdated heading fails alone. Everything
-else goes at once, as its own request.
+paths, 90 KB or 3,200 rows (the paths times the page's size, as the APIs count it),
+and each gets the data with every root list cut to its own path's element. Each keeps
+its own cancellation. When the API answers the operation with an error, a refusal or
+an `INTERNAL_SERVER_ERROR`, each path is read once alone, so one outdated or
+crashing heading fails alone; a network failure or a status of 500 or above fails
+every read, for the caller to retry. Everything else goes at once, as its own request.
 
 `createQueryClient` makes a TanStack Query client that keeps each read and sends a
 network failure, a status of 500 or above, or an `INTERNAL_SERVER_ERROR` twice

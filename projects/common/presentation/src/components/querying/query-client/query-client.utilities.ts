@@ -10,7 +10,9 @@ import {
   KEPT_READ_MILLISECONDS,
   MAXIMUM_BATCH_BYTES,
   MAXIMUM_BATCH_PATHS,
+  MAXIMUM_BATCH_ROWS,
   MAXIMUM_RETRIES,
+  pageSizeSchema,
   pathVariablesSchema,
   responseSchema,
   UNAVAILABLE_STATUSES,
@@ -95,12 +97,32 @@ function createBatch(
       }),
       // A cancelled read ends at once, though others may keep its request.
       new Promise((resolve) => {
-        signal?.addEventListener("abort", resolve);
+        signal?.addEventListener("abort", resolve, { once: true });
       }).then((): undefined => {
         signal?.throwIfAborted();
       }),
     ]);
   };
+}
+
+/** Whether a path by its text would be one too many for the batch. */
+function isFull(
+  { operation, paths }: ReadBatch,
+  text: string,
+  maximumPaths: number,
+): boolean {
+  if (paths.has(text)) return false;
+
+  const count = paths.size + 1;
+  const { query } = pageSizeSchema.safeParse(operation.variables).data ?? {};
+  const variables = { ...operation.variables, paths: [...paths.values()] };
+  const body = JSON.stringify({ ...operation, variables }) + text;
+
+  return (
+    count > maximumPaths ||
+    count * (query?.pagination.size ?? 1) > MAXIMUM_BATCH_ROWS ||
+    new TextEncoder().encode(body).length > MAXIMUM_BATCH_BYTES
+  );
 }
 
 /** Whether to send again: a failure that may pass, up to the limit. */
@@ -148,7 +170,7 @@ async function postOperation(
   );
 }
 
-/** Sends one batch, settling its reads. A refused one is sent again a path at a time, so a bad path fails alone. */
+/** Sends one batch, settling its reads. One answered with an error is resent a path at a time, so a bad path fails alone. */
 async function sendBatch(
   api: Api,
   { operation, paths, reads }: ReadBatch,
@@ -158,10 +180,14 @@ async function sendBatch(
   const wanted = new Set(reads);
 
   for (const read of reads) {
-    read.signal?.addEventListener("abort", () => {
-      wanted.delete(read);
-      if (wanted.size === 0) stop.abort();
-    });
+    read.signal?.addEventListener(
+      "abort",
+      () => {
+        wanted.delete(read);
+        if (wanted.size === 0) stop.abort();
+      },
+      { once: true },
+    );
   }
 
   try {
@@ -176,7 +202,10 @@ async function sendBatch(
       resolve(toOwnData(data, places.indexOf(JSON.stringify(path))));
     }
   } catch (error) {
-    if (paths.size > 1 && !isPassingFailure(error)) sendReads(api, reads, 1);
+    const isAnswered = error instanceof ApiError && (error.status ?? 0) < 500;
+
+    // A network failure or a server that is down fails every path alike.
+    if (paths.size > 1 && isAnswered) sendReads(api, reads, 1);
     else for (const { reject } of reads) reject(error);
   }
 }
@@ -199,7 +228,6 @@ function toBatches(
 ): ReadBatch[] {
   const batches: ReadBatch[] = [];
   const open = new Map<string, ReadBatch>();
-  const encoder = new TextEncoder();
 
   for (const read of reads) {
     if (read.signal?.aborted) continue;
@@ -213,13 +241,7 @@ function toBatches(
     const text = JSON.stringify(path);
     let batch = open.get(key);
 
-    if (
-      !batch ||
-      (!batch.paths.has(text) &&
-        (batch.paths.size === maximumPaths ||
-          encoder.encode([key, ...batch.paths.keys(), text].join(",")).length >
-            MAXIMUM_BATCH_BYTES))
-    ) {
+    if (!batch || isFull(batch, text, maximumPaths)) {
       batch = { operation, paths: new Map(), reads: [] };
       batches.push(batch);
       open.set(key, batch);

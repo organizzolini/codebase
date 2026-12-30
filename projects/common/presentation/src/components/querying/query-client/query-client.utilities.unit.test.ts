@@ -7,6 +7,7 @@ import {
   ApiError,
   MAXIMUM_BATCH_BYTES,
   MAXIMUM_BATCH_PATHS,
+  MAXIMUM_BATCH_ROWS,
 } from "./query-client.constants";
 import {
   createApiReader,
@@ -37,6 +38,7 @@ const operationSchema = z.object({
   variables: z.object({
     page: z.optional(z.number()),
     paths: z.array(z.array(z.string())),
+    query: z.optional(z.object({ pagination: z.object({ size: z.number() }) })),
   }),
 });
 
@@ -321,6 +323,31 @@ describe("query client", () => {
       ]);
     });
 
+    it.each([
+      [MAXIMUM_BATCH_ROWS / MAXIMUM_BATCH_PATHS, [5]],
+      [MAXIMUM_BATCH_ROWS / 2, [2, 2, 1]],
+      // One path keeps the API's own page limit.
+      [MAXIMUM_BATCH_ROWS + 1, [1, 1, 1, 1, 1]],
+    ])(
+      "start another request before pages of %i are too many rows",
+      async (size, lengths) => {
+        expect.hasAssertions();
+
+        const requests = answerPaths();
+
+        await readTogether(
+          ["a", "b", "c", "d", "e"].map((heading) => ({
+            paths: [[heading]],
+            query: { pagination: { size } },
+          })),
+        );
+
+        expect(requests.map(({ paths }) => paths.length)).toStrictEqual(
+          lengths,
+        );
+      },
+    );
+
     it("start another request before one is too large for the API", async () => {
       expect.hasAssertions();
 
@@ -335,12 +362,15 @@ describe("query client", () => {
       expect(requests.map(({ paths }) => paths.length)).toStrictEqual([2, 1]);
     });
 
-    it.each([200, 400])(
-      "fail alone when the API refuses one's path, with status %i",
-      async (status) => {
+    it.each([
+      ["BAD_USER_INPUT", 200],
+      ["BAD_USER_INPUT", 400],
+      ["INTERNAL_SERVER_ERROR", 200],
+    ])(
+      "fail alone when the API answers one's path with %s, status %i",
+      async (code, status) => {
         expect.hasAssertions();
 
-        const code = "BAD_USER_INPUT";
         const requests = answerPaths(["b"], { code, status });
 
         await expect(
@@ -363,7 +393,22 @@ describe("query client", () => {
       },
     );
 
-    it("fail together, asked once, when the failure may pass", async () => {
+    it("fail together, asked once, when the network fails", async () => {
+      expect.hasAssertions();
+
+      const failure = new TypeError("fetch failed");
+      const fetched = vi.fn<typeof fetch>().mockRejectedValue(failure);
+      vi.stubGlobal("fetch", fetched);
+
+      await expect(
+        readTogether([{ paths: [["a"]] }, { paths: [["b"]] }]),
+      ).resolves.toStrictEqual(
+        ["a", "b"].map(() => ({ reason: failure, status: "rejected" })),
+      );
+      expect(fetched).toHaveBeenCalledTimes(1);
+    });
+
+    it("fail together, asked once, when the API is down", async () => {
       expect.hasAssertions();
 
       const requests = answerPaths(["b"], { status: 500 });

@@ -29,6 +29,9 @@ export const MAXIMUM_BATCH_BYTES = 90_000;
 /** The most paths of one batch, as an API takes. */
 export const MAXIMUM_BATCH_PATHS = 32;
 
+/** The most rows several paths' pages hold, as an API answers. */
+export const MAXIMUM_BATCH_ROWS = 3200;
+
 /** The statuses a gateway answers while the API is down or restarting. */
 export const UNAVAILABLE_STATUSES: ReadonlySet<number> = new Set([
   502, 503, 504,
@@ -58,6 +61,11 @@ export const answersSchema = z.array(z.unknown());
 
 /** Validates that an answer's data is there to read. */
 export const dataSchema = z.record(z.string(), z.unknown());
+
+/** Reads the page's size from a query's variables. */
+export const pageSizeSchema = z.object({
+  query: z.object({ pagination: z.object({ size: z.number() }) }),
+});
 
 /** Validates the variables of a read of one path. */
 export const pathVariablesSchema = z.object({
