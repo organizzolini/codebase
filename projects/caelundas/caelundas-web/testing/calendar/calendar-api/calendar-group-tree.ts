@@ -22,7 +22,6 @@ export async function readCalendarTree(
 ): Promise<GroupTree> {
   return readGroupTree(createTestQueryClient(), query, {
     isEveryPage: false,
-    open: [],
     ...options,
   });
 }

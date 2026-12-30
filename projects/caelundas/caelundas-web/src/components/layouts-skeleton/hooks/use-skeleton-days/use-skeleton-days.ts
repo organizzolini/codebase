@@ -9,7 +9,6 @@ import {
 import { readDateView } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import { DEFAULT_ANCHOR } from "../../layouts-skeleton.constants";
-import { useLayouts } from "../use-index-parts/hooks/use-layouts/use-layouts";
 
 import type {
   UseSkeletonDaysOptions,
@@ -27,7 +26,6 @@ export function useSkeletonDays(
   const { isHydrated, layout, rules } = options;
 
   // 🪝 Hooks
-  const { readTimeZone } = useLayouts();
 
   // 🏗 Setup
   const { anchor, scale, today } = useMemo(() => {
@@ -49,9 +47,12 @@ export function useSkeletonDays(
       anchor: parseCalendarDate(day, now),
       scale: linkScale,
       // The data's zone is not read yet.
-      today: formatCalendarDate(now, readTimeZone(null)),
+      today: formatCalendarDate(
+        now,
+        Intl.DateTimeFormat().resolvedOptions().timeZone,
+      ),
     };
-  }, [isHydrated, layout, readTimeZone, rules]);
+  }, [isHydrated, layout, rules]);
 
   // 💪 Handlers
 

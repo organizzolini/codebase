@@ -187,7 +187,7 @@ export const DICTIONARY_ATTRIBUTES: AttributesQuery["attributes"] = {
     ...values("frequency", "rarer"),
   ],
   limits: {
-    filterNodes: 64,
+    filterNodes: 256,
     groupingLevels: 8,
     selectingAttributes: 128,
     sortingLevels: 8,

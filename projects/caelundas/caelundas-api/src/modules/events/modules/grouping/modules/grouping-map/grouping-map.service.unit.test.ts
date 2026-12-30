@@ -44,7 +44,7 @@ describe(GroupingMapService, () => {
     expect(instance).toBeInstanceOf(GroupingMapService);
   });
 
-  it("heads events by the attributes a level names, over the links it has read", async () => {
+  it("heads events by the attributes a level names, over the events' links", async () => {
     expect.hasAssertions();
 
     const binder = new EventsBinder(null);
@@ -58,7 +58,7 @@ describe(GroupingMapService, () => {
 
     expect(storage).toMatchObject({
       kind: "link",
-      table: "links",
+      table: { table: "calendar_event_attributes" },
       values: ["body-moon", "body-mars"],
     });
 
@@ -66,9 +66,6 @@ describe(GroupingMapService, () => {
 
     expect(storage.idsOf("body-mars")).toStrictEqual([MARS]);
     expect(storage.idsOf("nothing")).toStrictEqual([]);
-    expect(binder.expressions[1]).toContain(
-      `(values (cast('${MOON}' as uuid)), (cast('${MARS}' as uuid)))`,
-    );
   });
 
   it.each([

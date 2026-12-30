@@ -7,15 +7,13 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 <!-- codependix:start name="codependix-nx-projects" -->
 ```mermaid
 graph LR
-  coinagerie_cli["coinagerie-cli"]
-  coinagerie_configuration["coinagerie-configuration"]
   coinagerie_core["coinagerie-core"]
+  coinagerie_interface["coinagerie-interface"]
   coinagerie_output["coinagerie-output"]
   configuration["configuration"]
   testing["testing"]
-  coinagerie_cli --> coinagerie_output
-  coinagerie_output --> coinagerie_configuration
-  coinagerie_output --> coinagerie_core
+  coinagerie_core --> coinagerie_output
+  coinagerie_output --> coinagerie_interface
   coinagerie_output --> configuration
   coinagerie_output --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
@@ -52,12 +50,10 @@ graph LR
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_index_unit_test_ts["src/index.unit.test.ts"]
-  file_src_modules_comparison_comparison_constants_ts["src/modules/comparison/comparison.constants.ts"]
   file_src_modules_comparison_comparison_module_ts["src/modules/comparison/comparison.module.ts"]
   file_src_modules_comparison_comparison_service_ts["src/modules/comparison/comparison.service.ts"]
   file_src_modules_comparison_comparison_service_unit_test_ts["src/modules/comparison/comparison.service.unit.test.ts"]
   file_src_modules_comparison_comparison_types_ts["src/modules/comparison/comparison.types.ts"]
-  file_src_modules_delivery_delivery_constants_ts["src/modules/delivery/delivery.constants.ts"]
   file_src_modules_delivery_delivery_module_ts["src/modules/delivery/delivery.module.ts"]
   file_src_modules_delivery_delivery_service_ts["src/modules/delivery/delivery.service.ts"]
   file_src_modules_delivery_delivery_service_unit_test_ts["src/modules/delivery/delivery.service.unit.test.ts"]
@@ -87,6 +83,7 @@ graph LR
   file_src_modules_delivery_delivery_service_ts --> file_src_modules_markdown_markdown_service_ts
   file_src_modules_delivery_delivery_service_unit_test_ts --> file_src_modules_comparison_comparison_module_ts
   file_src_modules_delivery_delivery_service_unit_test_ts --> file_src_modules_delivery_delivery_service_ts
+  file_src_modules_delivery_delivery_service_unit_test_ts --> file_src_modules_delivery_delivery_types_ts
   file_src_modules_delivery_delivery_service_unit_test_ts --> file_src_modules_json_json_module_ts
   file_src_modules_delivery_delivery_service_unit_test_ts --> file_src_modules_markdown_markdown_module_ts
   file_src_modules_json_json_module_ts --> file_src_modules_json_json_service_ts

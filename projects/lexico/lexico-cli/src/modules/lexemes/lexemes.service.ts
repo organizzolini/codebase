@@ -250,13 +250,12 @@ export class LexemesService {
 
     await this.saveTranslations(lexeme, savedLexeme, manager);
 
-    if (lexeme.forms.length > 0) {
-      await this.formsService.ingestLexemeForms(
-        lexeme.forms,
-        savedLexeme,
-        manager,
-      );
-    }
+    await this.wordsService.unlinkLexemeWords(savedLexeme, manager);
+    await this.formsService.ingestLexemeForms(
+      lexeme.forms,
+      savedLexeme,
+      manager,
+    );
 
     await this.wordsService.ingestLexemeWords(savedLexeme, manager);
   }

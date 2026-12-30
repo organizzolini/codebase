@@ -8,22 +8,24 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   codometer_cli["codometer-cli"]
-  codometer_configuration["codometer-configuration"]
   codometer_core["codometer-core"]
   codometer_examples["codometer-examples"]
-  codometer_measurement["codometer-measurement"]
+  codometer_input["codometer-input"]
+  codometer_interface["codometer-interface"]
   codometer_output["codometer-output"]
   configuration["configuration"]
+  integration["integration"]
   observability["observability"]
   testing["testing"]
-  codometer_cli --> codometer_configuration
   codometer_cli --> codometer_core
-  codometer_cli --> codometer_measurement
+  codometer_cli --> codometer_input
+  codometer_cli --> codometer_interface
   codometer_cli --> codometer_output
   codometer_cli --> configuration
   codometer_cli --> observability
   codometer_cli --> testing
   codometer_examples -.-> codometer_cli
+  integration -.-> codometer_cli
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class codometer_cli subject
 ```
@@ -36,64 +38,95 @@ _Dashed edges are dependencies Nx inferred from configuration rather than from c
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
+  BlockCommentsModule
+  BundleSizesModule
+  ChangeProblemsModule
   ChangesModule
+  ChangeTableModule
+  ClassificationModule
+  CodometerCliModule
   CommentsModule
+  CompareModule
+  ComparisonModule
   ConfigModule([ConfigModule])
+  ConfigurationFlagsModule
   ConfigurationListingModule
+  ConfigurationLoaderModule
   ConfigurationModule
+  ConfigurationResolverModule
+  ContentsModule
+  CssCommentsModule
   CssModule
   CustomizationModule
+  DecisionsModule
   DeliveryModule
   DestinationsModule
   DiscoveryModule
   DocumentsModule
+  ExecutionModule
+  HashCommentsModule
+  HclCommentsModule
   HclModule
+  HclSyntaxModule
+  IgnoreRulesModule
   InputsModule
+  ItemsModule
   JsonModule
   JupyterModule
   LanguagesModule
   LimitsModule
+  LinesModule
   LoggerModule([LoggerModule])
-  CodometerCliModule
+  MarkdownBadgeModule
+  MarkdownGroupsModule
   MarkdownModule
   MeasureModule
+  MetricTablesModule
+  NamesModule
+  OwnershipModule
+  PairingModule
+  PatternLanguagesModule
+  ProjectMetricsModule
+  ProjectsModule
   PythonModule
+  RenderConfigurationModule
+  RenderFormatModule
   RenderModule
   ReportModule
+  ReportsModule
+  RunModule
+  ScriptSyntaxModule
+  SectionFitModule
   ShellModule
   SizeModule
+  SnapshotsModule
+  SourceScopeModule
+  SqlCommentsModule
   SqlModule
+  SyntaxModule
   TomlModule
   TreeModule
+  TypescriptCommentsModule
   TypescriptModule
+  UnlistedModule
+  YamlCommentsModule
   YamlModule
-  ChangesModule --> ChangesModule
+  BundleSizesModule --> ReportsModule
+  ChangeProblemsModule --> RenderFormatModule
+  ChangesModule --> BundleSizesModule
+  ChangesModule --> ClassificationModule
   ChangesModule --> ConfigurationModule
-  ChangesModule --> DocumentsModule
-  ChangesModule --> RenderModule
-  ConfigurationListingModule --> ConfigurationModule
-  ConfigurationListingModule --> DiscoveryModule
-  ConfigurationModule --> ConfigurationListingModule
-  ConfigurationModule --> ConfigurationModule
-  CustomizationModule --> TreeModule
-  DeliveryModule --> JsonModule
-  DeliveryModule --> MarkdownModule
-  JupyterModule --> JsonModule
-  JupyterModule --> MarkdownModule
-  JupyterModule --> PythonModule
-  LanguagesModule --> CommentsModule
-  LanguagesModule --> CssModule
-  LanguagesModule --> HclModule
-  LanguagesModule --> JsonModule
-  LanguagesModule --> JupyterModule
-  LanguagesModule --> MarkdownModule
-  LanguagesModule --> PythonModule
-  LanguagesModule --> ShellModule
-  LanguagesModule --> SqlModule
-  LanguagesModule --> TomlModule
-  LanguagesModule --> TypescriptModule
-  LanguagesModule --> YamlModule
-  CodometerCliModule --> ChangesModule
+  ChangesModule --> ItemsModule
+  ChangesModule --> MeasureModule
+  ChangesModule --> ProjectMetricsModule
+  ChangesModule --> ProjectsModule
+  ChangesModule --> SnapshotsModule
+  ChangeTableModule --> RenderFormatModule
+  ClassificationModule --> DecisionsModule
+  ClassificationModule --> ItemsModule
+  ClassificationModule --> PairingModule
+  ClassificationModule --> UnlistedModule
+  CodometerCliModule --> CompareModule
   CodometerCliModule --> ConfigurationModule
   CodometerCliModule --> ConfigurationModule
   CodometerCliModule --> DiscoveryModule
@@ -101,19 +134,101 @@ flowchart LR
   CodometerCliModule --> JsonModule
   CodometerCliModule --> MarkdownModule
   CodometerCliModule --> MeasureModule
-  MeasureModule --> ConfigurationModule
+  CommentsModule --> CssCommentsModule
+  CommentsModule --> HashCommentsModule
+  CommentsModule --> HclCommentsModule
+  CommentsModule --> SqlCommentsModule
+  CommentsModule --> TypescriptCommentsModule
+  CommentsModule --> YamlCommentsModule
+  CompareModule --> ChangesModule
+  CompareModule --> ConfigurationModule
+  CompareModule --> RunModule
+  ConfigurationListingModule --> ConfigurationModule
+  ConfigurationListingModule --> DiscoveryModule
+  ConfigurationModule --> ConfigurationFlagsModule
+  ConfigurationModule --> ConfigurationLoaderModule
+  ConfigurationModule --> ConfigurationModule
+  ConfigurationModule --> ConfigurationResolverModule
+  ConfigurationModule --> RunModule
+  ContentsModule --> SnapshotsModule
+  ContentsModule --> SyntaxModule
+  CustomizationModule --> TreeModule
+  DecisionsModule --> ContentsModule
+  DecisionsModule --> ItemsModule
+  DecisionsModule --> LinesModule
+  DecisionsModule --> OwnershipModule
+  DeliveryModule --> JsonModule
+  DeliveryModule --> MarkdownModule
+  DiscoveryModule --> IgnoreRulesModule
+  HclCommentsModule --> BlockCommentsModule
+  HclModule --> SyntaxModule
+  ItemsModule --> NamesModule
+  ItemsModule --> ProjectsModule
+  ItemsModule --> SnapshotsModule
+  ItemsModule --> SyntaxModule
+  JupyterModule --> JsonModule
+  JupyterModule --> MarkdownModule
+  JupyterModule --> PythonModule
+  LanguagesModule --> CommentsModule
+  LanguagesModule --> CssModule
+  LanguagesModule --> JsonModule
+  LanguagesModule --> JupyterModule
+  LanguagesModule --> MarkdownModule
+  LanguagesModule --> PatternLanguagesModule
+  LanguagesModule --> PythonModule
+  LanguagesModule --> TypescriptModule
+  LanguagesModule --> YamlModule
+  MarkdownBadgeModule --> RenderFormatModule
+  MarkdownGroupsModule --> MarkdownBadgeModule
+  MarkdownModule --> MarkdownBadgeModule
+  MarkdownModule --> MarkdownGroupsModule
   MeasureModule --> ConfigurationModule
   MeasureModule --> CustomizationModule
-  MeasureModule --> DeliveryModule
-  MeasureModule --> DestinationsModule
   MeasureModule --> DiscoveryModule
   MeasureModule --> InputsModule
   MeasureModule --> LanguagesModule
   MeasureModule --> LimitsModule
-  MeasureModule --> MeasureModule
-  MeasureModule --> ReportModule
+  MeasureModule --> RunModule
   MeasureModule --> SizeModule
+  MetricTablesModule --> ComparisonModule
+  MetricTablesModule --> RenderFormatModule
+  NamesModule --> SyntaxModule
+  PairingModule --> ContentsModule
+  PairingModule --> ItemsModule
+  PairingModule --> LinesModule
+  PairingModule --> OwnershipModule
+  PatternLanguagesModule --> HclModule
+  PatternLanguagesModule --> ShellModule
+  PatternLanguagesModule --> SqlModule
+  PatternLanguagesModule --> TomlModule
+  ProjectMetricsModule --> ConfigurationModule
+  ProjectMetricsModule --> DestinationsModule
+  ProjectMetricsModule --> ProjectsModule
+  ProjectMetricsModule --> ReportModule
+  ProjectMetricsModule --> SourceScopeModule
+  RenderConfigurationModule --> RenderFormatModule
+  RenderModule --> ChangeProblemsModule
+  RenderModule --> ChangeTableModule
+  RenderModule --> MetricTablesModule
+  RenderModule --> SectionFitModule
+  RunModule --> ConfigurationListingModule
+  RunModule --> ConfigurationModule
+  RunModule --> DeliveryModule
+  RunModule --> DestinationsModule
+  RunModule --> DocumentsModule
+  RunModule --> MeasureModule
+  RunModule --> RenderConfigurationModule
+  RunModule --> RenderModule
+  RunModule --> ReportModule
+  RunModule --> SourceScopeModule
+  SnapshotsModule --> ExecutionModule
+  SqlCommentsModule --> BlockCommentsModule
+  SyntaxModule --> HclSyntaxModule
+  SyntaxModule --> ScriptSyntaxModule
   TypescriptModule --> CommentsModule
+  UnlistedModule --> ContentsModule
+  UnlistedModule --> ItemsModule
+  UnlistedModule --> OwnershipModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._
@@ -134,48 +249,43 @@ graph LR
   file_src_codometer_cli_constants_ts["src/codometer-cli.constants.ts"]
   file_src_codometer_cli_main_end_to_end_test_ts["src/codometer-cli.main.end-to-end.test.ts"]
   file_src_codometer_cli_main_ts["src/codometer-cli.main.ts"]
-  file_src_codometer_cli_main_unit_test_ts["src/codometer-cli.main.unit.test.ts"]
   file_src_codometer_cli_module_ts["src/codometer-cli.module.ts"]
   file_src_codometer_cli_repl_ts["src/codometer-cli.repl.ts"]
-  file_src_codometer_cli_repl_unit_test_ts["src/codometer-cli.repl.unit.test.ts"]
-  file_src_codometer_cli_utilities_ts["src/codometer-cli.utilities.ts"]
-  file_src_codometer_cli_utilities_unit_test_ts["src/codometer-cli.utilities.unit.test.ts"]
   file_src_index_ts["src/index.ts"]
-  file_src_modules_changes_changes_command_ts["src/modules/changes/changes.command.ts"]
-  file_src_modules_changes_changes_command_unit_test_ts["src/modules/changes/changes.command.unit.test.ts"]
-  file_src_modules_changes_changes_constants_ts["src/modules/changes/changes.constants.ts"]
-  file_src_modules_changes_changes_module_ts["src/modules/changes/changes.module.ts"]
-  file_src_modules_changes_changes_types_ts["src/modules/changes/changes.types.ts"]
+  file_src_modules_compare_compare_command_integration_test_ts["src/modules/compare/compare.command.integration.test.ts"]
+  file_src_modules_compare_compare_command_ts["src/modules/compare/compare.command.ts"]
+  file_src_modules_compare_compare_command_unit_test_ts["src/modules/compare/compare.command.unit.test.ts"]
+  file_src_modules_compare_compare_module_ts["src/modules/compare/compare.module.ts"]
   file_src_modules_configuration_configuration_command_ts["src/modules/configuration/configuration.command.ts"]
   file_src_modules_configuration_configuration_command_unit_test_ts["src/modules/configuration/configuration.command.unit.test.ts"]
-  file_src_modules_configuration_configuration_constants_ts["src/modules/configuration/configuration.constants.ts"]
   file_src_modules_configuration_configuration_module_ts["src/modules/configuration/configuration.module.ts"]
-  file_src_modules_configuration_configuration_types_ts["src/modules/configuration/configuration.types.ts"]
   file_src_modules_measure_measure_command_integration_test_ts["src/modules/measure/measure.command.integration.test.ts"]
   file_src_modules_measure_measure_command_ts["src/modules/measure/measure.command.ts"]
   file_src_modules_measure_measure_command_unit_test_ts["src/modules/measure/measure.command.unit.test.ts"]
-  file_src_modules_measure_measure_constants_ts["src/modules/measure/measure.constants.ts"]
   file_src_modules_measure_measure_module_ts["src/modules/measure/measure.module.ts"]
   file_src_modules_measure_measure_types_ts["src/modules/measure/measure.types.ts"]
+  file_src_modules_measure_measure_utilities_ts["src/modules/measure/measure.utilities.ts"]
+  file_src_modules_measure_measure_utilities_unit_test_ts["src/modules/measure/measure.utilities.unit.test.ts"]
+  file_testing_codometer_cli_main_unit_test_ts["testing/codometer-cli.main.unit.test.ts"]
   file_testing_codometer_cli_packed_test_ts["testing/codometer-cli.packed.test.ts"]
+  file_testing_codometer_cli_repl_unit_test_ts["testing/codometer-cli.repl.unit.test.ts"]
   file_testing_fixture_tree_ts["testing/fixture-tree.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_vite_library_config_integration_test_ts["testing/vite-library-config.integration.test.ts"]
   file_src_codometer_cli_main_end_to_end_test_ts --> file_src_codometer_cli_constants_ts
   file_src_codometer_cli_main_end_to_end_test_ts --> file_testing_fixture_tree_ts
+  file_src_codometer_cli_main_ts --> file_src_codometer_cli_constants_ts
   file_src_codometer_cli_main_ts --> file_src_codometer_cli_module_ts
-  file_src_codometer_cli_main_ts --> file_src_codometer_cli_utilities_ts
+  file_src_codometer_cli_main_ts --> file_src_modules_measure_measure_utilities_ts
   file_src_codometer_cli_module_ts --> file_src_codometer_cli_constants_ts
-  file_src_codometer_cli_module_ts --> file_src_modules_changes_changes_module_ts
+  file_src_codometer_cli_module_ts --> file_src_modules_compare_compare_module_ts
   file_src_codometer_cli_module_ts --> file_src_modules_configuration_configuration_module_ts
   file_src_codometer_cli_module_ts --> file_src_modules_measure_measure_module_ts
   file_src_codometer_cli_repl_ts --> file_src_codometer_cli_module_ts
-  file_src_codometer_cli_utilities_unit_test_ts --> file_src_codometer_cli_utilities_ts
-  file_src_modules_changes_changes_command_ts --> file_src_modules_changes_changes_types_ts
-  file_src_modules_changes_changes_command_unit_test_ts --> file_src_modules_changes_changes_command_ts
-  file_src_modules_changes_changes_module_ts --> file_src_modules_changes_changes_command_ts
-  file_src_modules_configuration_configuration_command_ts --> file_src_modules_configuration_configuration_constants_ts
-  file_src_modules_configuration_configuration_command_ts --> file_src_modules_configuration_configuration_types_ts
+  file_src_modules_compare_compare_command_integration_test_ts --> file_src_codometer_cli_module_ts
+  file_src_modules_compare_compare_command_integration_test_ts --> file_src_modules_compare_compare_command_ts
+  file_src_modules_compare_compare_command_unit_test_ts --> file_src_modules_compare_compare_command_ts
+  file_src_modules_compare_compare_module_ts --> file_src_modules_compare_compare_command_ts
   file_src_modules_configuration_configuration_command_unit_test_ts --> file_src_modules_configuration_configuration_command_ts
   file_src_modules_configuration_configuration_module_ts --> file_src_modules_configuration_configuration_command_ts
   file_src_modules_measure_measure_command_integration_test_ts --> file_src_codometer_cli_module_ts
@@ -184,6 +294,7 @@ graph LR
   file_src_modules_measure_measure_command_ts --> file_src_modules_measure_measure_types_ts
   file_src_modules_measure_measure_command_unit_test_ts --> file_src_modules_measure_measure_command_ts
   file_src_modules_measure_measure_module_ts --> file_src_modules_measure_measure_command_ts
+  file_src_modules_measure_measure_utilities_unit_test_ts --> file_src_modules_measure_measure_utilities_ts
   file_testing_vite_library_config_integration_test_ts --> file_configuration_vite_config_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

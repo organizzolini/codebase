@@ -44,7 +44,13 @@ export function useShownPage(
       anchor: new Date(),
       // The bar takes both or neither: it cannot tell a metric from an attribute by one alone.
       ...(attributes === undefined || metrics === undefined
-        ? { attributes: [], catalog: UNREAD_CATALOG, facets: [] }
+        ? {
+            attributes: [],
+            catalog: UNREAD_CATALOG,
+            facets: [],
+            // The data's zone is read with its attributes.
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          }
         : { ...attributes, catalog: buildMetricCatalog(metrics) }),
       dataset: null,
       emptiness: null,

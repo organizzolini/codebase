@@ -2,12 +2,13 @@ import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type { DateRange } from "../../../filtering/filtering.types";
 import type { EventsBinder } from "../../../filtering/modules/events-binder/events-binder.entities";
 import type {
+  CatalogMeasure,
   CatalogMetric,
   MetricCatalog,
 } from "../../../metrics/modules/measures/measures.types";
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
-import type { SortLevel, SortPlaces } from "../sorting/sorting.types";
+import type { SortLevel } from "../sorting/sorting.types";
 import type { AnalyticalSort, QuerySqlNode } from "@codebase/persistence";
 
 // 🏷️ Types
@@ -51,8 +52,14 @@ export interface EventsStatement {
 }
 
 /** What the clauses of a statement of groups compile with. */
-export interface GroupsContext extends SortPlaces {
+export interface GroupsContext {
   binder: EventsBinder;
+  /** What the metrics are computed from. */
+  measures: readonly CatalogMeasure[];
+  /** The metrics each group reads: the query's, and any only sorted by. */
+  metrics: readonly CatalogMetric[];
+  /** Each sort attribute's column of an event's least place under it. */
+  places: ReadonlyMap<string, string>;
   /** The read's zone as SQL. */
   zone: string;
 }

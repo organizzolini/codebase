@@ -110,7 +110,6 @@ describe(useLayouts, () => {
     expect(result.current).toStrictEqual({
       createDatePicker: expect.any(Function),
       getLayoutClassName: expect.any(Function),
-      readTimeZone: expect.any(Function),
     });
   });
 });

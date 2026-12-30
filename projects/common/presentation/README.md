@@ -203,7 +203,8 @@ Replace, the moves, Only and Remove.
 `AttributeMenu`, in `querying/query-bar/components/attribute-menu/`, draws the
 attributes as columns (roots, attributes and, for Filter, values or number, text
 and date inputs), with search, and writes the `QueryState`. A name opens, a box
-picks, and a dash is partly picked. Values that share a `section` sit under its
+picks, and a dash is partly picked. A pill at the end of a row's name counts what is
+picked beneath it. Values that share a `section` sit under its
 heading, here and in the query sheet. Arrows move within and between columns, Enter
 opens or picks, Space ticks and Escape calls `onClose`.
 
@@ -214,11 +215,11 @@ rows.
 ### Query sheet
 
 `QuerySheet`, in `querying/query-bar/components/query-sheet/`, is what the bar
-draws on a phone, and with the Compact query controls display. It draws Group,
-Filter, Sort and the rest as buttons that open a sheet: what is picked, then
-every attribute under its root's heading, with values as chips.
+draws on a phone, and with the Compact query controls display. Its
+buttons open a sheet, and an ellipsis lists every strip. Group, Filter and Sort
+show what is picked, then every attribute under its root's heading, with values as chips.
 `variant="bottom"` is a phone's floating bar and a sheet as tall as its content;
-`"side"` is buttons and a drawer the page stays usable beside. The `date` range is
+`"side"` is three named buttons and a drawer the page stays usable beside. The `date` range is
 the first row of Filter, and `entries` draw the rest.
 
 ### Reading

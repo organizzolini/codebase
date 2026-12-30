@@ -193,7 +193,7 @@ describe("attributes resolver end-to-end suite", { timeout: 60_000 }, () => {
     );
     expect(timezone).toBe("America/New_York");
     expect(limits).toStrictEqual({
-      filterNodes: 64,
+      filterNodes: 256,
       groupingLevels: 16,
       selectingAttributes: 128,
       sortingLevels: 8,

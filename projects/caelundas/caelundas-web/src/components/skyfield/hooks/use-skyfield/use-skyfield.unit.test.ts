@@ -2,9 +2,10 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { serveGraphqlApi } from "@codebase/interface/testing";
-
-import { caelundasApi } from "../../../../../testing/api/caelundas-api";
+import {
+  caelundasApi,
+  serveCaelundasApi,
+} from "../../../../../testing/api/caelundas-api";
 import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { createBareSky } from "../../../../../testing/calendar/calendar-api/calendar-sky";
 import { dateRule, filterRule } from "../../../../../testing/event-filters";
@@ -299,7 +300,7 @@ describe(useSkyfield, () => {
   it("draws the last sky in the other layout at once, until its own arrives", async () => {
     const releases: (() => void)[] = [];
 
-    serveGraphqlApi(
+    serveCaelundasApi(
       caelundasApi.query(SkyfieldDocument, async ({ variables }) => {
         await new Promise<void>((resolve) => {
           releases.push(resolve);
@@ -376,7 +377,7 @@ describe(useSkyfield, () => {
   it("turns a long drawn backdrop to now when the Skyfield layout is left before its sky arrives", async () => {
     let asked = 0;
 
-    serveGraphqlApi(
+    serveCaelundasApi(
       caelundasApi.query(SkyfieldDocument, async () => {
         asked += 1;
 
@@ -469,7 +470,7 @@ describe(useSkyfield, () => {
   });
 
   it("publishes skyfield bodies and constellations metadata and ignores skyfield=off in Skyfield layout", async () => {
-    serveGraphqlApi(
+    serveCaelundasApi(
       caelundasApi.query(SkyfieldDocument, () =>
         HttpResponse.json({
           data: {
@@ -559,7 +560,7 @@ describe(useSkyfield, () => {
       time?: null | string | undefined;
     }[] = [];
 
-    serveGraphqlApi(
+    serveCaelundasApi(
       caelundasApi.query(SkyfieldDocument, ({ variables }) => {
         requestedInputs.push({
           showStars: variables.input.showStars,

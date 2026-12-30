@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.22.0](https://github.com/organizzolini/codebase/compare/v8.21.2...v8.22.0) (2026-12-30)
+
+### ✨ Features
+
+* **interface:** ✨ take several queries in one request on every API ([#4330](https://github.com/organizzolini/codebase/issues/4330)) ([368baa4](https://github.com/organizzolini/codebase/commit/368baa4ad4590cc81bff9fbb533dcc5c30c7ed52)), closes [#4326](https://github.com/organizzolini/codebase/issues/4326), references [#4325](https://github.com/organizzolini/codebase/issues/4325)
+* **persistence,caelundas,meanderaw:** ✨ answer up to 256 filter rules in one read ([#4325](https://github.com/organizzolini/codebase/issues/4325)) ([fa10e90](https://github.com/organizzolini/codebase/commit/fa10e904be35f94e7645c28558e70ab5c6730a81)), closes [#4315](https://github.com/organizzolini/codebase/issues/4315), references [#4308](https://github.com/organizzolini/codebase/issues/4308)
+* **presentation,caelundas:** ✨ let any site send reads that start together as one request ([#4331](https://github.com/organizzolini/codebase/issues/4331)) ([767df74](https://github.com/organizzolini/codebase/commit/767df74805a14bce66dfa4a3a3cb4f5ee35d70b2)), closes [#4327](https://github.com/organizzolini/codebase/issues/4327), references [#4301](https://github.com/organizzolini/codebase/issues/4301) [#4330](https://github.com/organizzolini/codebase/issues/4330)
+* **presentation,caelundas:** ✨ show every query strip on a phone and rebuild its skyfield controls ([#4368](https://github.com/organizzolini/codebase/issues/4368)) ([dd8aca3](https://github.com/organizzolini/codebase/commit/dd8aca3ebd9e822a7b86a4afa1a5269c46653e2d)), closes [#4334](https://github.com/organizzolini/codebase/issues/4334)
+
+### 🐛 Bug Fixes
+
+* **lexico-cli:** 🐛 keep the forms wiktionary tables give ([#4370](https://github.com/organizzolini/codebase/issues/4370)) ([bc9311a](https://github.com/organizzolini/codebase/commit/bc9311a05c8e161b99708ceccc6b52a2933cd009)), closes [#4365](https://github.com/organizzolini/codebase/issues/4365)
+* **presentation,caelundas:** 🐛 let the phone sheet alone scroll its menus ([#4375](https://github.com/organizzolini/codebase/issues/4375)) ([3fe494a](https://github.com/organizzolini/codebase/commit/3fe494a5532d1318fc7914596c3e3d4bc6e31b34)), closes [#4371](https://github.com/organizzolini/codebase/issues/4371)
+
+### ⚡ Performance Improvements
+
+* **caelundas:** ⚡️ read open groups after the page loads, in shared requests ([#4308](https://github.com/organizzolini/codebase/issues/4308)) ([710e31e](https://github.com/organizzolini/codebase/commit/710e31e4b3dfbff28141f10579612398e858dac4)), closes [#4296](https://github.com/organizzolini/codebase/issues/4296), references [#4301](https://github.com/organizzolini/codebase/issues/4301) [#4301](https://github.com/organizzolini/codebase/issues/4301) [#4301](https://github.com/organizzolini/codebase/issues/4301)
+
+## [8.21.2](https://github.com/organizzolini/codebase/compare/v8.21.1...v8.21.2) (2026-12-30)
+
+### 🐛 Bug Fixes
+
+* **presentation:** 🐛 keep the picked count on its name's line in attribute menus ([#4363](https://github.com/organizzolini/codebase/issues/4363)) ([a53dd0e](https://github.com/organizzolini/codebase/commit/a53dd0e9e347fa626f04537e6ec13c1e6cb31692)), closes [#4338](https://github.com/organizzolini/codebase/issues/4338)
+
 ## [8.21.1](https://github.com/organizzolini/codebase/compare/v8.21.0...v8.21.1) (2026-12-30)
 
 ### ⚡ Performance Improvements

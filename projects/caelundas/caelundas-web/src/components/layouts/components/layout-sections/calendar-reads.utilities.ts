@@ -2,12 +2,7 @@ import { ZodError } from "zod";
 
 import { readDates, readRules } from "@codebase/presentation";
 
-import {
-  findEventPage,
-  toEventSelectInput,
-} from "../../../calendar-frame/events-api.utilities";
-import { keepOpenGroups } from "../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-groups.utilities";
-import { listReadGroups } from "../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { findEventPage } from "../../../calendar-frame/events-api.utilities";
 import {
   countSentNodes,
   listClauses,
@@ -33,6 +28,7 @@ import {
   isDefaultGroup,
   readDisplay,
   readSelectedColumns,
+  toEventSelectInput,
 } from "../../../query-bar/query-string.utilities";
 import {
   keepEdgeEvents,
@@ -40,7 +36,7 @@ import {
 } from "../layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 import { dropMetricSorts } from "../layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 
-import { CALENDAR_PAGE_SIZE, DRAWN_PLACES } from "./calendar-reads.constants";
+import { CALENDAR_PAGE_SIZE } from "./calendar-reads.constants";
 import { resolveColumns } from "./components/layout-database-table/hooks/use-table/hooks/use-table-columns/use-table-columns.utilities";
 import { GROUP_COLUMN } from "./components/layout-database-table/layout-database-table.constants";
 
@@ -177,7 +173,7 @@ export function resolveQueries(
 }
 
 /**
- * What every layout's tree is planned from: the days, the open groups and the table's inputs, with the metrics chosen.
+ * What every layout's tree is planned from: the days and the table's inputs, with the metrics chosen.
  */
 export function resolveTreeInputs(
   search: CalendarSearch,
@@ -199,12 +195,6 @@ export function resolveTreeInputs(
     ...toDayInputs(search, anchor),
     filter,
     grouping,
-    open: [
-      ...listReadGroups(
-        new Set(keepOpenGroups(search.open ?? [])),
-        DRAWN_PLACES[search.layout ?? "calendar-month"],
-      ),
-    ],
     // The client orders the groups of a metric layout by its metric sorts.
     sort: dropMetricSorts(catalog, search.sorting?.levels ?? []),
     table: resolveTableInputs(search, facets),

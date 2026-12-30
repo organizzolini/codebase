@@ -14,7 +14,7 @@ const ROW: AttributeRowModel = {
     name: "Color",
     slug: "color",
   },
-  beneath: "1/3",
+  beneath: undefined,
   blocked: undefined,
   box: undefined,
   isDisabled: false,
@@ -42,7 +42,7 @@ describe(RowFacts, () => {
 
     expect(facts.className).toContain("row-facts");
     expect(facts.id).toBe("facts");
-    expect(facts.textContent).toBe("71/3Place 2");
+    expect(facts.textContent).toBe("7Place 2");
   });
 
   it("writes a count in groups of thousands", () => {

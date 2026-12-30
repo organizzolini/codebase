@@ -357,8 +357,8 @@ describe("index", () => {
     await waitFor(() => {
       expect(router.state.location.search.display).toStrictEqual(["compact"]);
     });
-    fireEvent.click(await screen.findByRole("button", { name: / more: /u }));
-    const rest = await screen.findByTestId("sheet-rest");
+    fireEvent.click(await screen.findByRole("button", { name: "All options" }));
+    const rest = await screen.findByTestId("sheet-list");
     fireEvent.click(within(rest).getByText("Display"));
     fireEvent.keyDown(await screen.findByRole("slider", { hidden: true }), {
       key: "ArrowRight",
@@ -370,7 +370,7 @@ describe("index", () => {
       "repeats-13",
     ]);
 
-    press(screen.getByTestId("sheet-rest"), "Compact");
+    press(screen.getByTestId("sheet-list"), "Compact");
 
     await waitFor(() => {
       expect(router.state.location.search.display).toStrictEqual([

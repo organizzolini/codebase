@@ -180,7 +180,7 @@ describe(EventsQueryService, () => {
         }),
       );
 
-      expect(sql).toContain("in (values (cast('mars' as uuid))))");
+      expect(sql).toMatch(/l\.attribute_id in \(\$\d+::text::uuid\)\)/u);
       expect(count(sql, "as place0")).toBe(1);
     });
 
@@ -254,8 +254,8 @@ describe(EventsQueryService, () => {
       );
 
       expect(count(sql, "calendar_event_attributes")).toBe(1);
-      expect(sql).toContain(
-        "links as (select l.calendar_event_id, l.attribute_id from events e join calendar_event_attributes l on l.calendar_event_id = e.id and l.start = e.start where l.attribute_id in (values (cast('mars' as uuid))))",
+      expect(sql).toMatch(
+        /links as \(select [^)]* where l\.attribute_id in \(\$\d+::text::uuid\)\)/u,
       );
     });
 

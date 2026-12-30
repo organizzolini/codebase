@@ -37,8 +37,8 @@ export function CalendarPage(
   } = properties;
 
   // 🪝 Hooks
-  const { getDefaultLayout, readTimeZone } = useIndexParts();
-  const timeZone = readTimeZone(loaded.dataset);
+  const { getDefaultLayout } = useIndexParts();
+  const { timezone: timeZone } = loaded;
   const layoutHandlers = useLayoutParameters(timeZone);
   const { findLoadedFor } = useLoadedRead();
 

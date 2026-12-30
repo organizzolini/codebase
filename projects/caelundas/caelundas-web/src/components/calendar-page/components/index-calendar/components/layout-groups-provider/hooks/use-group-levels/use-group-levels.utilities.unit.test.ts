@@ -1,194 +1,124 @@
 import { describe, expect, it } from "vitest";
 
-import { toGroupPages } from "./use-group-levels.utilities";
+import { toGroupPage } from "./use-group-levels.utilities";
+
+import type {
+  CalendarEventsRead,
+  CalendarGroupRead,
+} from "../../../../../../../calendar-frame/events-api.types";
+
+const DAYS = ["2026-03-01", "2026-03-31"] as const;
+
+/** One read's grouped answer, each group by its key and its metrics' values. */
+function toAnswer(
+  groups: readonly (readonly [null | string, Record<string, number>])[],
+): CalendarEventsRead {
+  const nodes = groups.map(([key, values]): CalendarGroupRead => ({
+    key,
+    label: key ?? "Other",
+    values: Object.entries(values).map(([metric, value]) => ({
+      metric,
+      previous: null,
+      value,
+    })),
+  }));
+
+  return {
+    eventPage: null,
+    groupPage: {
+      nodes,
+      page: { count: 1, page: 1, size: 100, total: nodes.length },
+    },
+    timezone: "UTC",
+    values: [],
+  };
+}
 
 describe("use-group-levels utilities", () => {
-  describe(toGroupPages, () => {
-    it("skips null group pages and appends trailing compare-only groups", () => {
-      const pages = toGroupPages(
-        [
-          { eventPage: null, groupPage: null, timezone: "UTC", values: [] },
-          {
-            eventPage: null,
-            groupPage: {
-              nodes: [
-                {
-                  key: "alpha",
-                  label: "Alpha",
-                  values: [{ metric: "events", previous: null, value: 1 }],
-                },
-              ],
-              page: { count: 1, page: 1, size: 100, total: 1 },
-            },
-            timezone: "UTC",
-            values: [],
-          },
-          {
-            eventPage: null,
-            groupPage: {
-              nodes: [
-                {
-                  key: "zeta",
-                  label: "Zeta",
-                  values: [{ metric: "events", previous: null, value: 2 }],
-                },
-                {
-                  key: null,
-                  label: "Other",
-                  values: [],
-                },
-              ],
-              page: { count: 1, page: 1, size: 100, total: 2 },
-            },
-            timezone: "UTC",
-            values: [],
-          },
-        ],
-        [
-          { currentIndex: 0, parent: "" },
-          { currentIndex: 1, parent: "", previousIndex: 2 },
-        ],
+  describe(toGroupPage, () => {
+    it("adds the groups only the previous period had, in their order", () => {
+      const page = toGroupPage(
         {
-          days: ["2026-03-01", "2026-03-31"],
+          current: toAnswer([["alpha", { events: 1 }]]),
+          previous: toAnswer([
+            ["zeta", { events: 2 }],
+            [null, {}],
+          ]),
+        },
+        "",
+        {
+          days: DAYS,
           extras: { compareToPrevious: true, metrics: ["events"] },
           grouping: { levels: ["body"] },
         },
       );
 
-      expect(pages).toHaveLength(1);
-      expect(pages[0]?.nodes.map((item) => item.key)).toStrictEqual([
+      expect(page.nodes.map((item) => item.key)).toStrictEqual([
         "alpha",
         "zeta",
         null,
       ]);
-      expect(pages[0]?.nodes[0]?.values).toStrictEqual([
+      expect(page.page.total).toBe(3);
+      expect(page.nodes[0]?.values).toStrictEqual([
         { metric: "events", previous: 0, value: 1 },
       ]);
     });
 
     it("gives a group children while a level is left beneath it", () => {
-      const pages = toGroupPages(
-        [
-          {
-            eventPage: null,
-            groupPage: {
-              nodes: [
-                {
-                  key: "aspect",
-                  label: "Aspect",
-                  values: [{ metric: "events", previous: null, value: 2 }],
-                },
-                {
-                  key: "body-mars",
-                  label: "Mars",
-                  values: [{ metric: "events", previous: null, value: 1 }],
-                },
-                {
-                  key: null,
-                  label: "Other",
-                  values: [{ metric: "events", previous: null, value: 1 }],
-                },
-              ],
-              page: { count: 1, page: 1, size: 100, total: 3 },
-            },
-            timezone: "UTC",
-            values: [],
-          },
-        ],
-        [{ currentIndex: 0, parent: "" }],
+      const page = toGroupPage(
         {
-          days: ["2026-03-01", "2026-03-31"],
-          grouping: { levels: ["aspect", "body"] },
+          current: toAnswer([
+            ["aspect", { events: 2 }],
+            [null, { events: 1 }],
+          ]),
+          previous: undefined,
         },
+        "",
+        { days: DAYS, grouping: { levels: ["aspect", "body"] } },
       );
 
       expect(
-        pages[0]?.nodes.map((item) => [item.key, item.hasChildren]),
+        page.nodes.map((item) => [item.id, item.count, item.hasChildren]),
       ).toStrictEqual([
-        ["aspect", true],
-        ["body-mars", true],
-        [null, true],
+        ["/0:aspect", 2, true],
+        ["/0:", 1, true],
       ]);
     });
 
     it("defaults every zeroIfEmpty metric to 0 on empty compare sides while keeping non-zeroIfEmpty metrics null", () => {
-      const pages = toGroupPages(
-        [
-          {
-            eventPage: null,
-            groupPage: {
-              nodes: [
-                {
-                  key: "alpha",
-                  label: "Alpha",
-                  values: [
-                    { metric: "events", previous: null, value: 2 },
-                    { metric: "duration", previous: null, value: 90 },
-                    { metric: "unique-names", previous: null, value: 2 },
-                    { metric: "average-duration", previous: null, value: 45 },
-                    { metric: "first-start", previous: null, value: 1000 },
-                  ],
-                },
-              ],
-              page: { count: 1, page: 1, size: 100, total: 1 },
-            },
-            timezone: "UTC",
-            values: [],
-          },
-          {
-            eventPage: null,
-            groupPage: {
-              nodes: [
-                {
-                  key: "beta",
-                  label: "Beta",
-                  values: [
-                    { metric: "events", previous: null, value: 3 },
-                    { metric: "duration", previous: null, value: 120 },
-                    { metric: "unique-names", previous: null, value: 1 },
-                    { metric: "average-duration", previous: null, value: 40 },
-                    { metric: "first-start", previous: null, value: 2000 },
-                  ],
-                },
-              ],
-              page: { count: 1, page: 1, size: 100, total: 1 },
-            },
-            timezone: "UTC",
-            values: [],
-          },
-        ],
-        [{ currentIndex: 0, parent: "", previousIndex: 1 }],
+      const page = toGroupPage(
         {
-          days: ["2026-03-01", "2026-03-31"],
+          current: toAnswer([["alpha", { "average-duration": 45, events: 2 }]]),
+          previous: toAnswer([["beta", { "average-duration": 40, events: 3 }]]),
+        },
+        "",
+        {
+          days: DAYS,
           extras: {
             compareToPrevious: true,
-            metrics: [
-              "events",
-              "duration",
-              "unique-names",
-              "average-duration",
-              "first-start",
-            ],
-            zeroIfEmpty: ["events", "duration", "unique-names"],
+            metrics: ["events", "average-duration"],
+            zeroIfEmpty: ["events"],
           },
           grouping: { levels: ["body"] },
         },
       );
 
-      expect(pages[0]?.nodes[0]?.values).toStrictEqual([
+      expect(page.nodes[0]?.values).toStrictEqual([
         { metric: "events", previous: 0, value: 2 },
-        { metric: "duration", previous: 0, value: 90 },
-        { metric: "unique-names", previous: 0, value: 2 },
         { metric: "average-duration", previous: null, value: 45 },
-        { metric: "first-start", previous: null, value: 1000 },
       ]);
-      expect(pages[0]?.nodes[1]?.values).toStrictEqual([
+      expect(page.nodes[1]?.values).toStrictEqual([
         { metric: "events", previous: 3, value: 0 },
-        { metric: "duration", previous: 120, value: 0 },
-        { metric: "unique-names", previous: 1, value: 0 },
         { metric: "average-duration", previous: 40, value: null },
-        { metric: "first-start", previous: 2000, value: null },
       ]);
+    });
+
+    it("fails on an answer that holds no groups", () => {
+      const current = { ...toAnswer([]), groupPage: null };
+
+      expect(() =>
+        toGroupPage({ current, previous: undefined }, "", { days: DAYS }),
+      ).toThrow("Missing groupPage in calendarEvents response.");
     });
   });
 });

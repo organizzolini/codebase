@@ -81,7 +81,12 @@ export function useSkyfieldNavigation(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { playbackStrip, strips: [altitude, longitude, zoom] };
+  return {
+    formatZoom,
+    playbackStrip,
+    strips: [altitude, longitude, zoom],
+    timestamp: formatPlaybackTimestamp(parameters.playback.currentTimeMs),
+  };
 }
 
 // 🔏 Private Functions

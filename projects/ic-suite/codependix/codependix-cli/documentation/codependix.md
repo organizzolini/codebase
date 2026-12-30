@@ -7,25 +7,23 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 <!-- codependix:start name="codependix-nx-projects" -->
 ```mermaid
 graph LR
-  codependix_boundaries["codependix-boundaries"]
   codependix_cli["codependix-cli"]
-  codependix_configuration["codependix-configuration"]
   codependix_core["codependix-core"]
   codependix_examples["codependix-examples"]
-  codependix_nx["codependix-nx"]
+  codependix_input["codependix-input"]
+  codependix_interface["codependix-interface"]
   codependix_output["codependix-output"]
   configuration["configuration"]
   observability["observability"]
   testing["testing"]
-  codependix_cli --> codependix_boundaries
-  codependix_cli --> codependix_configuration
   codependix_cli --> codependix_core
+  codependix_cli --> codependix_input
+  codependix_cli --> codependix_interface
   codependix_cli --> codependix_output
   codependix_cli --> configuration
   codependix_cli --> observability
   codependix_cli --> testing
   codependix_examples -.-> codependix_cli
-  codependix_nx --> codependix_cli
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class codependix_cli subject
 ```
@@ -41,17 +39,25 @@ flowchart LR
   AnchorsModule
   BoundariesModule
   BoundaryCheckModule
+  BoundaryCyclesModule
+  BoundaryFailureModule
+  BoundaryGraphModule
+  BoundaryReportModule
+  BoundarySelectorModule
+  CodependixCliModule
   CombinedOutputModule
   ConfigModule([ConfigModule])
+  ConfigurationLoaderModule
   ConfigurationModule
   DeliveryModule
   DiscoveryModule
   FileImportsWorkspaceGraphModule
+  FlagResolutionModule
   GraphRunModule
   InputModule
   LoggerModule([LoggerModule])
-  CodependixCliModule
   MapModule
+  MermaidModule
   ModuleGraphModule
   NeighborhoodModule
   NestjsModulesWorkspaceGraphModule
@@ -59,43 +65,53 @@ flowchart LR
   OverrideResolutionModule
   PathModule
   PathQueryModule
+  PathReportModule
   ProjectGraphsModule
+  PythonImportGraphModule
+  PythonImportParserModule
   PythonImportsModule
   PythonModule
+  PythonProjectModule
   ReportingModule
   RunContextModule
+  RunModule
+  TypescriptImportGraphModule
   TypescriptModule
+  TypescriptProjectModule
   WorkspaceGraphModule
   WorkspaceGraphsModule
+  BoundariesModule --> BoundaryCyclesModule
+  BoundariesModule --> BoundarySelectorModule
   BoundaryCheckModule --> BoundariesModule
+  BoundaryCheckModule --> BoundaryFailureModule
+  BoundaryCheckModule --> BoundaryGraphModule
   BoundaryCheckModule --> ModuleGraphModule
-  BoundaryCheckModule --> NeighborhoodModule
   BoundaryCheckModule --> NestjsProjectModule
   BoundaryCheckModule --> PythonModule
   BoundaryCheckModule --> TypescriptModule
   BoundaryCheckModule --> WorkspaceGraphModule
+  BoundaryFailureModule --> NeighborhoodModule
+  CodependixCliModule --> DiscoveryModule
+  CodependixCliModule --> MapModule
+  CodependixCliModule --> PathModule
   CombinedOutputModule --> AnchorsModule
-  CombinedOutputModule --> BoundaryCheckModule
+  CombinedOutputModule --> BoundaryReportModule
+  ConfigurationModule --> ConfigurationLoaderModule
+  ConfigurationModule --> FlagResolutionModule
   ConfigurationModule --> InputModule
   ConfigurationModule --> OverrideResolutionModule
   DeliveryModule --> AnchorsModule
+  FlagResolutionModule --> InputModule
   GraphRunModule --> NeighborhoodModule
   GraphRunModule --> ProjectGraphsModule
   GraphRunModule --> PythonImportsModule
   GraphRunModule --> WorkspaceGraphsModule
-  CodependixCliModule --> DiscoveryModule
-  CodependixCliModule --> MapModule
-  CodependixCliModule --> PathModule
-  MapModule --> BoundaryCheckModule
-  MapModule --> CombinedOutputModule
   MapModule --> ConfigurationModule
-  MapModule --> GraphRunModule
   MapModule --> ReportingModule
-  MapModule --> RunContextModule
+  MapModule --> RunModule
   PathModule --> ConfigurationModule
-  PathModule --> PathQueryModule
   PathModule --> ReportingModule
-  PathModule --> RunContextModule
+  PathModule --> RunModule
   PathQueryModule --> FileImportsWorkspaceGraphModule
   PathQueryModule --> ModuleGraphModule
   PathQueryModule --> NestjsModulesWorkspaceGraphModule
@@ -105,20 +121,36 @@ flowchart LR
   PathQueryModule --> WorkspaceGraphModule
   ProjectGraphsModule --> ConfigurationModule
   ProjectGraphsModule --> DeliveryModule
+  ProjectGraphsModule --> MermaidModule
   ProjectGraphsModule --> ModuleGraphModule
-  ProjectGraphsModule --> NeighborhoodModule
   ProjectGraphsModule --> NestjsProjectModule
   ProjectGraphsModule --> TypescriptModule
+  PythonImportGraphModule --> PythonImportParserModule
+  PythonImportGraphModule --> PythonProjectModule
   PythonImportsModule --> ConfigurationModule
   PythonImportsModule --> DeliveryModule
+  PythonImportsModule --> MermaidModule
   PythonImportsModule --> PythonModule
-  ReportingModule --> BoundaryCheckModule
+  PythonModule --> PythonImportGraphModule
+  PythonModule --> PythonProjectModule
+  ReportingModule --> BoundaryReportModule
   RunContextModule --> ConfigurationModule
   RunContextModule --> NeighborhoodModule
+  RunModule --> BoundaryCheckModule
+  RunModule --> CombinedOutputModule
+  RunModule --> ConfigurationModule
+  RunModule --> GraphRunModule
+  RunModule --> PathQueryModule
+  RunModule --> PathReportModule
+  RunModule --> RunContextModule
+  TypescriptImportGraphModule --> TypescriptProjectModule
+  TypescriptModule --> TypescriptImportGraphModule
+  TypescriptModule --> TypescriptProjectModule
   WorkspaceGraphModule --> NeighborhoodModule
   WorkspaceGraphsModule --> ConfigurationModule
   WorkspaceGraphsModule --> DeliveryModule
   WorkspaceGraphsModule --> FileImportsWorkspaceGraphModule
+  WorkspaceGraphsModule --> MermaidModule
   WorkspaceGraphsModule --> ModuleGraphModule
   WorkspaceGraphsModule --> NestjsModulesWorkspaceGraphModule
   WorkspaceGraphsModule --> NestjsProjectModule
@@ -145,29 +177,24 @@ graph LR
   file_src_codependix_cli_constants_ts["src/codependix-cli.constants.ts"]
   file_src_codependix_cli_main_end_to_end_test_ts["src/codependix-cli.main.end-to-end.test.ts"]
   file_src_codependix_cli_main_ts["src/codependix-cli.main.ts"]
-  file_src_codependix_cli_main_unit_test_ts["src/codependix-cli.main.unit.test.ts"]
   file_src_codependix_cli_module_ts["src/codependix-cli.module.ts"]
   file_src_codependix_cli_repl_ts["src/codependix-cli.repl.ts"]
-  file_src_codependix_cli_repl_unit_test_ts["src/codependix-cli.repl.unit.test.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_index_unit_test_ts["src/index.unit.test.ts"]
   file_src_modules_map_map_command_integration_test_ts["src/modules/map/map.command.integration.test.ts"]
   file_src_modules_map_map_command_ts["src/modules/map/map.command.ts"]
   file_src_modules_map_map_command_unit_test_ts["src/modules/map/map.command.unit.test.ts"]
-  file_src_modules_map_map_constants_ts["src/modules/map/map.constants.ts"]
   file_src_modules_map_map_module_ts["src/modules/map/map.module.ts"]
-  file_src_modules_map_map_module_unit_test_ts["src/modules/map/map.module.unit.test.ts"]
-  file_src_modules_map_map_types_ts["src/modules/map/map.types.ts"]
   file_src_modules_path_path_command_integration_test_ts["src/modules/path/path.command.integration.test.ts"]
   file_src_modules_path_path_command_ts["src/modules/path/path.command.ts"]
   file_src_modules_path_path_command_unit_test_ts["src/modules/path/path.command.unit.test.ts"]
-  file_src_modules_path_path_constants_ts["src/modules/path/path.constants.ts"]
   file_src_modules_path_path_module_ts["src/modules/path/path.module.ts"]
-  file_src_modules_path_path_module_unit_test_ts["src/modules/path/path.module.unit.test.ts"]
-  file_src_modules_path_path_types_ts["src/modules/path/path.types.ts"]
+  file_testing_codependix_cli_main_unit_test_ts["testing/codependix-cli.main.unit.test.ts"]
   file_testing_codependix_cli_packed_test_ts["testing/codependix-cli.packed.test.ts"]
+  file_testing_codependix_cli_repl_unit_test_ts["testing/codependix-cli.repl.unit.test.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_src_codependix_cli_main_end_to_end_test_ts --> file_src_codependix_cli_constants_ts
+  file_src_codependix_cli_main_ts --> file_src_codependix_cli_constants_ts
   file_src_codependix_cli_main_ts --> file_src_codependix_cli_module_ts
   file_src_codependix_cli_module_ts --> file_src_codependix_cli_constants_ts
   file_src_codependix_cli_module_ts --> file_src_modules_map_map_module_ts
@@ -176,20 +203,11 @@ graph LR
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_map_map_command_integration_test_ts --> file_src_codependix_cli_module_ts
   file_src_modules_map_map_command_integration_test_ts --> file_src_modules_map_map_command_ts
-  file_src_modules_map_map_command_ts --> file_src_modules_map_map_constants_ts
   file_src_modules_map_map_command_unit_test_ts --> file_src_modules_map_map_command_ts
   file_src_modules_map_map_module_ts --> file_src_modules_map_map_command_ts
-  file_src_modules_map_map_module_unit_test_ts --> file_src_modules_map_map_command_ts
-  file_src_modules_map_map_module_unit_test_ts --> file_src_modules_map_map_module_ts
   file_src_modules_path_path_command_integration_test_ts --> file_src_codependix_cli_module_ts
   file_src_modules_path_path_command_integration_test_ts --> file_src_modules_path_path_command_ts
-  file_src_modules_path_path_command_integration_test_ts --> file_src_modules_path_path_types_ts
-  file_src_modules_path_path_command_ts --> file_src_modules_path_path_constants_ts
-  file_src_modules_path_path_command_ts --> file_src_modules_path_path_types_ts
   file_src_modules_path_path_command_unit_test_ts --> file_src_modules_path_path_command_ts
-  file_src_modules_path_path_command_unit_test_ts --> file_src_modules_path_path_constants_ts
   file_src_modules_path_path_module_ts --> file_src_modules_path_path_command_ts
-  file_src_modules_path_path_module_unit_test_ts --> file_src_modules_path_path_command_ts
-  file_src_modules_path_path_module_unit_test_ts --> file_src_modules_path_path_module_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->
