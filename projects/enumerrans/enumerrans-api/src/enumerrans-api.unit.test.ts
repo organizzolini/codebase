@@ -15,7 +15,8 @@ vi.mock("./enumerrans-api.module", () => ({
   },
 }));
 
-describe("enumerrans api bootstrap suite", () => {
+// The first import loads every module cold, which passed five seconds on a loaded CI runner.
+describe("enumerrans api bootstrap suite", { timeout: 15_000 }, () => {
   beforeEach(() => {
     vi.resetModules();
   });
