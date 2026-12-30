@@ -234,10 +234,19 @@ describe(useSkyfieldOverrides, () => {
     });
   });
 
+  describe("the star cards", () => {
+    it("shows them unless the link turns them off", () => {
+      expect(readSkyfieldOverrides({}).starCards).toBe(true);
+      expect(
+        readSkyfieldOverrides({ "skyfield.starCards": false }).starCards,
+      ).toBe(false);
+    });
+  });
+
   describe("the constellation boundaries", () => {
-    it("draws the lines but not the boundaries by default, in a faint thin white", () => {
+    it("draws the lines and the boundaries by default, in a faint thin white", () => {
       expect(readSkyfieldOverrides({})).toMatchObject({
-        boundaries: false,
+        boundaries: true,
         boundaryColor: "#ffffff",
         boundaryOpacity: 0.24,
         boundaryWidth: 0.8,
@@ -249,14 +258,14 @@ describe(useSkyfieldOverrides, () => {
     it("reads the switches and the style, clamping a number out of range", () => {
       expect(
         readSkyfieldOverrides({
-          "skyfield.boundaries": true,
+          "skyfield.boundaries": false,
           "skyfield.boundaryColor": "#F80",
           "skyfield.boundaryOpacity": 3,
           "skyfield.boundaryWidth": 99,
           "skyfield.lines": false,
         }),
       ).toMatchObject({
-        boundaries: true,
+        boundaries: false,
         boundaryColor: "#ff8800",
         boundaryOpacity: 1,
         boundaryWidth: 10,
