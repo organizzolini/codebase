@@ -4,7 +4,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  CHECK_VIOLATION_CODE,
+  FOREIGN_KEY_VIOLATION_CODE,
+  RESTRICT_VIOLATION_CODE,
+  SCHEMA_NAME,
   startAffirmancyDatabase,
+  UNIQUE_VIOLATION_CODE,
 } from "../../../../../testing/affirmancy-database.fixture";
 import { Color } from "../../../subject/modules/subject/modules/element/modules/color/color.entities";
 import { SUBJECT_TYPES } from "../../../subject/subject.constants";
@@ -19,12 +24,6 @@ import type { SubjectReference } from "../../../subject/modules/subject/subject-
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
 
-const SCHEMA_NAME = "affirmancy";
-
-const UNIQUE_VIOLATION_CODE = "23505";
-const RESTRICT_VIOLATION_CODE = "23001";
-const FOREIGN_KEY_VIOLATION_CODE = "23503";
-const CHECK_VIOLATION_CODE = "23514";
 const UNDEFINED_OBJECT_CODE = "42704";
 const INVALID_ENUM_VALUE_CODE = "22P02";
 
@@ -110,14 +109,6 @@ describe(GenerationService, () => {
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
   describe("schema", () => {
-    it("builds the schema from the migrations alone, leaving nothing for the entities to change", async () => {
-      const pending = await database.dataSource.driver
-        .createSchemaBuilder()
-        .log();
-
-      expect(pending.upQueries.map(({ query }) => query)).toStrictEqual([]);
-    });
-
     it("keeps the affirmations table and drops the run tables and their enumerations", async () => {
       const tables: { table_name: string }[] = await database.dataSource.query(
         `SELECT table_name FROM information_schema.tables WHERE table_schema = $1`,

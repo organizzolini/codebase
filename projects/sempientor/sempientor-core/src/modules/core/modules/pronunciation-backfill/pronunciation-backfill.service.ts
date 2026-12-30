@@ -1,13 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { In } from "typeorm";
 
-import { GraphRunsService } from "@codebase/inference";
 import {
-  DataSource,
   Pronunciation,
   pronunciationSource,
   Word,
 } from "@codebase/sempientor-db";
+
+import { FileImportService } from "../file-import/file-import.service";
 
 import {
   ARPABET_CONSONANTS,
@@ -42,10 +42,7 @@ import type { EntityManager } from "typeorm";
 export class PronunciationBackfillService {
   // 🏗 Dependency Injection
 
-  constructor(
-    private readonly dataSource: DataSource,
-    private readonly graphRuns: GraphRunsService,
-  ) {}
+  constructor(private readonly fileImport: FileImportService) {}
 
   // 🔐 Private Fields
 
@@ -269,24 +266,6 @@ export class PronunciationBackfillService {
 
   // 🌎 Public Methods
 
-  /** The two runs' counts added; the resume point stays the first's. */
-  addBackfillSummaries(
-    first: PronunciationBackfillSummary,
-    second: PronunciationBackfillSummary,
-  ): PronunciationBackfillSummary {
-    return {
-      entriesRead: first.entriesRead + second.entriesRead,
-      linesRead: first.linesRead + second.linesRead,
-      malformed: first.malformed + second.malformed,
-      pronunciationsWritten:
-        first.pronunciationsWritten + second.pronunciationsWritten,
-      resumedFrom: first.resumedFrom,
-      skippedLexicon: first.skippedLexicon + second.skippedLexicon,
-      unmatched: first.unmatched + second.unmatched,
-      wordsMatched: first.wordsMatched + second.wordsMatched,
-    };
-  }
-
   /** Converts ARPAbet phones to General American IPA, with stress marks and syllable dots. */
   arpabetToIpa(phones: string[]): string {
     // Syllables break after the maximal legal onset; stress 1 becomes ˈ and 2
@@ -311,20 +290,13 @@ export class PronunciationBackfillService {
     file: string,
     { batchSize }: PronunciationBackfillOptions = {},
   ): Promise<PronunciationBackfillSummary> {
-    const { results, resumedFrom } = await this.graphRuns.runFile({
+    return this.fileImport.importFile({
       batchSize,
       command: "backfill-pronunciations",
-      commit: async (lines) =>
-        this.dataSource.transaction(async (manager) =>
-          this.commitBatch(lines, manager),
-        ),
+      commit: async (lines, manager) => this.commitBatch(lines, manager),
+      empty: EMPTY_BACKFILL_SUMMARY,
       file,
     });
-
-    return results.reduce(
-      (total, batch) => this.addBackfillSummaries(total, batch),
-      { ...EMPTY_BACKFILL_SUMMARY, resumedFrom },
-    );
   }
 
   /** Reads one `word PH1 PH2 …` line; blank and `;;;` lines are `blank`, other invalid ones `malformed`. */

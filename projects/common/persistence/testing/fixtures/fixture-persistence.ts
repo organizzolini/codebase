@@ -5,6 +5,7 @@ import { startPostgresContainer } from "@codebase/persistence/testing";
 import { CreateWidgets1767225600000 } from "./migrations/1767225600000-create-widgets";
 import { CreateParts1767225600001 } from "./migrations/1767225600001-create-parts";
 
+import type { PostgresUriConnection } from "../../src/modules/postgresql-utilities/postgresql-utilities.types";
 import type { PostgresConnection } from "../../src/modules/postgresql/postgresql.types";
 import type { StartedPostgresContainer } from "../postgres-container/postgres-container.types";
 
@@ -39,6 +40,30 @@ export const INTEGRATION_TEST_TIMEOUT_MILLISECONDS = 60_000;
 /** Starting Postgres and running the migrations takes longer than a test. */
 export const FIXTURE_DATABASE_TIMEOUT_MILLISECONDS = 120_000;
 
+/** The local database a project's default variables describe. */
+export const DEFAULT_LOCAL_CONNECTION: PostgresConnection = {
+  database: "fixture_development",
+  host: "localhost",
+  password: "fixture_password",
+  port: 5432,
+  schema: "fixture",
+  username: "fixture_username",
+};
+
+/** An open data source on `connection`, unqualified names resolving in `searchPath`. */
+export async function connectDataSource(
+  connection: PostgresConnection,
+  searchPath?: string,
+): Promise<DataSource> {
+  return new DataSource({
+    ...uriConnection(connection),
+    ...(searchPath === undefined
+      ? {}
+      : { extra: { options: `-c search_path=${searchPath}` } }),
+    type: "postgres",
+  }).initialize();
+}
+
 /** The connection as a URI, its credentials percent-encoded. */
 export function postgresUri(connection: PostgresConnection): string {
   const { database, host, password, port, username } = connection;
@@ -55,18 +80,10 @@ export async function startFixtureDatabase(): Promise<FixtureDatabase> {
     project: "fixture",
   });
   const { connection } = container;
-  const dataSource = new DataSource({
-    database: connection.database,
-    extra: { options: `-c search_path=${connection.schema}` },
-    host: connection.host,
-    password: connection.password,
-    port: connection.port,
-    type: "postgres",
-    username: connection.username,
-  });
+  let dataSource: DataSource;
 
   try {
-    await dataSource.initialize();
+    dataSource = await connectDataSource(connection, connection.schema);
   } catch (error) {
     await container.stop();
     throw error;
@@ -91,4 +108,15 @@ export async function startFixtureDatabase(): Promise<FixtureDatabase> {
     },
     uri: postgresUri(connection),
   };
+}
+
+/** The connection in the shape a service call or client tool takes. */
+export function uriConnection({
+  database,
+  host,
+  password,
+  port,
+  username,
+}: PostgresConnection): PostgresUriConnection {
+  return { database, host, password, port, username };
 }

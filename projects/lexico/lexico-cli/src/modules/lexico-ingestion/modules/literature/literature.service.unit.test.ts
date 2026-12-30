@@ -1,13 +1,16 @@
-import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
+import { createMock } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { type EntityManager, InsertResult, type Repository } from "typeorm";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Author, Line, Text, Token, Word } from "@codebase/lexico-db";
-import { LoggerService } from "@codebase/observability";
-import { buildTestingModule } from "@codebase/testing/nestjs";
+import { expectLoggerContext } from "@codebase/observability/testing";
+import {
+  buildTestingModule,
+  type BuiltTestingModule,
+} from "@codebase/testing/nestjs";
 
 import { createRepositoryMock } from "../../../../../testing/mocks";
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { LibraryTextsService } from "../../../library/modules/library-texts/library-texts.service";
 import { NumeralsService } from "../../../numerals/numerals.service";
 
@@ -19,1315 +22,315 @@ import { LiteratureTextIngestionService } from "./modules/literature-text-ingest
 import { LiteratureWordLinkingService } from "./modules/literature-word-linking/literature-word-linking.service";
 import { LiteratureWordNormalizationService } from "./modules/literature-word-linking/modules/literature-word-normalization/literature-word-normalization.service";
 
-import type { IngestTextArguments, LibraryEntry } from "./literature.types";
+import type { LibraryEntry } from "./literature.types";
+import type { EntityManager, Repository } from "typeorm";
 
-const fixedDate = new Date("2026-01-01T00:00:00.000Z");
-
-function createAuthorFixture(overrides: Partial<Author> = {}): Author {
-  const author = new Author();
-  author.createdAt = fixedDate;
-  author.id = "author-id";
-  author.name = "Vergil";
-  author.slug = "vergil";
-  author.texts = [];
-  author.updatedAt = fixedDate;
-  Object.assign(author, overrides);
-  return author;
-}
-
-function createTextFixture(overrides: Partial<Text> = {}): Text {
-  const author = overrides.author ?? createAuthorFixture();
-
-  const text = new Text();
-  text.author = author;
-  text.childTexts = [];
-  text.createdAt = fixedDate;
-  text.id = "text-id";
-  text.lines = [];
-  text.slug = "vergil/aeneid";
-  text.title = "Aeneid";
-  text.type = "text";
-  text.updatedAt = fixedDate;
-  Object.assign(text, overrides);
-  return text;
+/** The Aeneid by Vergil, or another entry of a library. */
+function entry(overrides: Partial<LibraryEntry> = {}): LibraryEntry {
+  return {
+    authorSlug: "vergil",
+    path: "aeneid",
+    pathParts: [],
+    provider: "perseus",
+    textSlug: "aeneid",
+    title: "Aeneid",
+    ...overrides,
+  };
 }
 
 describe(LiteratureService, () => {
+  const libraryTexts = createMock<LibraryTextsService>();
+  const libraryScan = createMock<LiteratureLibraryScanService>();
+  const authors = createMock<Repository<Author>>();
+  const lines = createMock<Repository<Line>>();
+  const texts = createMock<Repository<Text>>();
+  const tokens = createMock<Repository<Token>>();
+  const words = createMock<Repository<Word>>();
+  const repositories = new Map<unknown, unknown>([
+    [Line, lines],
+    [Text, texts],
+    [Token, tokens],
+  ]);
+  const manager = {
+    getRepository: (entity: unknown) => repositories.get(entity),
+    transaction: async (
+      run: (entityManager: EntityManager) => Promise<void>,
+    ) => {
+      await run(manager as unknown as EntityManager);
+    },
+  };
+
+  const providers = [
+    IngestionRunService,
+    LiteratureAttributesService,
+    LiteratureLineParsingService,
+    LiteratureTextIngestionService,
+    LiteratureWordLinkingService,
+    LiteratureWordNormalizationService,
+    NumeralsService,
+    { provide: getRepositoryToken(Author), useValue: authors },
+    {
+      provide: getRepositoryToken(Token),
+      useValue: createRepositoryMock<Token>(),
+    },
+    {
+      provide: getRepositoryToken(Text),
+      useValue: Object.assign(texts, { manager }),
+    },
+    { provide: getRepositoryToken(Word), useValue: words },
+    { provide: LibraryTextsService, useValue: libraryTexts },
+    { provide: LiteratureLibraryScanService, useValue: libraryScan },
+  ];
+
+  let logger: BuiltTestingModule<LiteratureService>["logger"];
   let service: LiteratureService;
 
-  let authorRepository: DeepMocked<Repository<Author>>;
-  let lineRepository: DeepMocked<Repository<Line>>;
-  let textRepository: DeepMocked<Repository<Text>>;
-  let tokenRepository: DeepMocked<Repository<Token>>;
-  let wordRepository: DeepMocked<Repository<Word>>;
-  let logger: DeepMocked<LoggerService>;
-
-  const numeralsService = createMock<NumeralsService>();
-
-  const libraryTexts = createMock<LibraryTextsService>();
-  const lineParsing = new LiteratureLineParsingService(numeralsService);
-  const manager = createMock<EntityManager>();
-
-  const literatureLibraryScanService =
-    createMock<LiteratureLibraryScanService>();
-
-  const literatureTextIngestionService =
-    createMock<LiteratureTextIngestionService>();
-  const literatureWordLinkingService = new LiteratureWordLinkingService(
-    createRepositoryMock<Token>(),
-    createRepositoryMock<Word>(),
-    new LiteratureWordNormalizationService(),
-    createMock<LoggerService>(),
-  );
-
-  beforeAll(async () => {
-    const built = await buildTestingModule(LiteratureService, {
-      providers: [
-        LiteratureAttributesService,
-        {
-          provide: getRepositoryToken(Author),
-          useValue: createRepositoryMock<Author>(),
-        },
-        {
-          provide: NumeralsService,
-          useValue: numeralsService,
-        },
-        {
-          provide: getRepositoryToken(Text),
-          useValue: createRepositoryMock<Text>(),
-        },
-        {
-          provide: getRepositoryToken(Word),
-          useValue: createRepositoryMock<Word>(),
-        },
-        { provide: LibraryTextsService, useValue: libraryTexts },
-        { provide: LiteratureLineParsingService, useValue: lineParsing },
-        {
-          provide: LiteratureLibraryScanService,
-          useValue: literatureLibraryScanService,
-        },
-        {
-          provide: LiteratureTextIngestionService,
-          useValue: literatureTextIngestionService,
-        },
-        {
-          provide: LiteratureWordLinkingService,
-          useValue: literatureWordLinkingService,
-        },
-      ],
-    });
-
-    service = built.instance;
-    logger = built.mock(LoggerService);
-    authorRepository = built.module.get(getRepositoryToken(Author));
-    lineRepository = createMock<Repository<Line>>();
-    textRepository = built.module.get(getRepositoryToken(Text));
-    tokenRepository = createMock<Repository<Token>>();
-    wordRepository = built.module.get(getRepositoryToken(Word));
-
-    authorRepository.findOneOrFail.mockResolvedValue(createAuthorFixture());
-    authorRepository.save.mockResolvedValue(createAuthorFixture());
-    authorRepository.upsert.mockResolvedValue(new InsertResult());
-    lineRepository.find.mockResolvedValue([]);
-    lineRepository.upsert.mockResolvedValue(new InsertResult());
-    textRepository.findOneOrFail.mockResolvedValue(createTextFixture());
-    textRepository.upsert.mockResolvedValue(new InsertResult());
-    tokenRepository.upsert.mockResolvedValue(new InsertResult());
-    wordRepository.find.mockResolvedValue([]);
-  });
-
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
-
-    authorRepository.findOneOrFail.mockResolvedValue(createAuthorFixture());
-    authorRepository.save.mockResolvedValue(createAuthorFixture());
-    authorRepository.upsert.mockResolvedValue(new InsertResult());
-
-    lineRepository.find.mockResolvedValue([]);
-    lineRepository.upsert.mockResolvedValue(new InsertResult());
-
-    textRepository.findOneOrFail.mockResolvedValue(createTextFixture());
-    textRepository.upsert.mockResolvedValue(new InsertResult());
-
-    tokenRepository.upsert.mockResolvedValue(new InsertResult());
-    wordRepository.find.mockResolvedValue([]);
-
-    numeralsService.toDecimal.mockReturnValue(4);
-    manager.getRepository.mockImplementation((entity) => {
-      if (entity === Line) return lineRepository;
-      if (entity === Token) return tokenRepository;
-      return textRepository;
-    });
-    Object.assign(textRepository, {
-      manager: {
-        transaction: async (
-          run: (entityManager: EntityManager) => Promise<void>,
-        ) => {
-          await run(manager);
-        },
-      },
-    });
-    literatureLibraryScanService.scanLibrary.mockResolvedValue([]);
-    literatureTextIngestionService.ingestTextWithLogging.mockResolvedValue(
-      undefined,
+    // Each repository answers with what was saved to it.
+    authors.findOneOrFail.mockImplementation(
+      async () =>
+        await Promise.resolve(
+          Object.assign(new Author(), authors.upsert.mock.lastCall?.[0], {
+            id: "author-id",
+          }),
+        ),
     );
-
-    (
-      service as unknown as {
-        memoizedWordCache: Map<string, null | string>;
-        wordsCache: Map<string, string> | null;
-      }
-    ).memoizedWordCache.clear();
-    (
-      service as unknown as {
-        memoizedWordCache: Map<string, null | string>;
-        wordsCache: Map<string, string> | null;
-      }
-    ).wordsCache = null;
-
-    libraryTexts.readContent.mockResolvedValue("# heading");
+    texts.findOneOrFail.mockImplementation(async () => {
+      const saved = texts.upsert.mock.lastCall?.[0] as Text;
+      return await Promise.resolve(
+        Object.assign(new Text(), saved, { id: `id of ${saved.slug}` }),
+      );
+    });
+    lines.find.mockImplementation(
+      async () =>
+        await Promise.resolve(
+          lines.upsert.mock.calls.flatMap(([saved]) =>
+            (saved as Line[]).map((line) =>
+              Object.assign(new Line(), line, { id: `line-${line.index}` }),
+            ),
+          ),
+        ),
+    );
+    words.find.mockResolvedValue([
+      Object.assign(new Word(), { data: "amo", id: "word-1" }),
+      Object.assign(new Word(), { data: "cano", id: "word-2" }),
+    ]);
+    libraryTexts.readContent.mockResolvedValue("I. amo");
+    // A new service each time, as it keeps the words it has read.
+    ({ instance: service, logger } = await buildTestingModule(
+      LiteratureService,
+      { providers },
+    ));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LiteratureService, {
-      providers: [
-        LiteratureAttributesService,
-        {
-          provide: getRepositoryToken(Author),
-          useValue: createRepositoryMock<Author>(),
-        },
-        {
-          provide: NumeralsService,
-          useValue: numeralsService,
-        },
-        {
-          provide: getRepositoryToken(Text),
-          useValue: createRepositoryMock<Text>(),
-        },
-        {
-          provide: getRepositoryToken(Word),
-          useValue: createRepositoryMock<Word>(),
-        },
-        { provide: LibraryTextsService, useValue: libraryTexts },
-        { provide: LiteratureLineParsingService, useValue: lineParsing },
-        {
-          provide: LiteratureLibraryScanService,
-          useValue: literatureLibraryScanService,
-        },
-        {
-          provide: LiteratureTextIngestionService,
-          useValue: literatureTextIngestionService,
-        },
-        {
-          provide: LiteratureWordLinkingService,
-          useValue: literatureWordLinkingService,
-        },
-      ],
+      providers,
     });
 
     expect(instance).toBeInstanceOf(LiteratureService);
   });
 
-  it("should set logger context on construction", () => {
-    const initializedService = new LiteratureService(
-      authorRepository,
-      libraryTexts,
-      textRepository,
-      wordRepository,
-      lineParsing,
-      literatureLibraryScanService,
-      literatureTextIngestionService,
-      literatureWordLinkingService,
-      logger,
-      new LiteratureAttributesService(),
-    );
-
-    expect(initializedService).toBeDefined();
-    expect(logger.setContext).toHaveBeenCalledWith("LiteratureService");
+  it("sets logger context", async () => {
+    await expectLoggerContext(LiteratureService, { providers });
   });
 
-  it("should parse frontmatter and tolerate invalid yaml", () => {
-    const parseFrontmatter = (
-      service as unknown as {
-        parseFrontmatter: (ast: {
-          children: { type: string; value?: string }[];
-          type: string;
-        }) => Record<string, unknown>;
-      }
-    ).parseFrontmatter.bind(service);
+  it("should list the stored library texts", async () => {
+    libraryScan.scanLibrary.mockResolvedValueOnce([entry()]);
 
-    const parsed = parseFrontmatter({
-      children: [
-        { type: "yaml", value: "text_metadata:\n  genre: epic" },
-        { type: "paragraph" },
-      ],
-      type: "root",
-    });
-
-    const fallback = parseFrontmatter({
-      children: [{ type: "yaml", value: "invalid: [" }],
-      type: "root",
-    });
-
-    expect(parsed).toStrictEqual({ text_metadata: { genre: "epic" } });
-    expect(fallback).toStrictEqual({});
+    await expect(service.scanLibrary()).resolves.toStrictEqual([entry()]);
   });
 
-  it("should return empty frontmatter when yaml node is missing", () => {
-    const parseFrontmatter = (
-      service as unknown as {
-        parseFrontmatter: (ast: {
-          children: { type: string; value?: string }[];
-          type: string;
-        }) => Record<string, unknown>;
-      }
-    ).parseFrontmatter.bind(service);
-
-    const parsed = parseFrontmatter({
-      children: [{ type: "paragraph" }],
-      type: "root",
-    });
-
-    expect(parsed).toStrictEqual({});
-  });
-
-  it("should return empty frontmatter when yaml parses to null", () => {
-    const parseFrontmatter = (
-      service as unknown as {
-        parseFrontmatter: (ast: {
-          children: { type: string; value?: string }[];
-          type: string;
-        }) => Record<string, unknown>;
-      }
-    ).parseFrontmatter.bind(service);
-
-    const parsed = parseFrontmatter({
-      children: [{ type: "yaml", value: "null" }],
-      type: "root",
-    });
-
-    expect(parsed).toStrictEqual({});
-  });
-
-  it("should cache dictionary words only once", async () => {
-    wordRepository.find.mockResolvedValueOnce([
-      Object.assign(new Word(), { data: "amo", id: "word-1" }),
-      Object.assign(new Word(), { data: "cano", id: "word-2" }),
+  it("should ingest each author's texts together, logging how far it is", async () => {
+    await service.ingestAllAuthors([
+      entry(),
+      entry({ authorSlug: "unknown-author" }),
+      entry({ path: "georgics", textSlug: "georgics", title: "Georgics" }),
     ]);
 
-    const getWordsCache = (
-      service as unknown as {
-        getWordsCache: () => Promise<Map<string, string>>;
-      }
-    ).getWordsCache.bind(service);
+    expect(authors.upsert.mock.calls.map(([author]) => author)).toStrictEqual([
+      { name: expect.stringContaining("Vergil") as string, slug: "vergil" },
+      { name: "Unknown Author", slug: "unknown-author" },
+    ]);
+    expect(texts.upsert.mock.calls.map(([text]) => text)).toMatchObject([
+      { slug: "vergil/aeneid", title: "Aeneid", type: "text" },
+      { slug: "vergil/georgics", title: "Georgics", type: "text" },
+      { slug: "unknown-author/aeneid", title: "Aeneid", type: "text" },
+    ]);
+    expect(logger.info).toHaveBeenLastCalledWith(
+      "👤 Completed author",
+      undefined,
+      { authorSlug: "unknown-author", current: 2, percent: 100, total: 2 },
+    );
+  });
 
-    const first = await getWordsCache();
-    const second = await getWordsCache();
+  it("should save each parent text once, under its own parent", async () => {
+    const pathParts = ["book-1", "section-a"];
+    await service.ingestAllAuthors([
+      entry({ pathParts }),
+      entry({ pathParts, textSlug: "duplicate" }),
+      entry({ textSlug: "root" }),
+    ]);
 
-    expect(first.get("amo")).toBe("word-1");
-    expect(second.get("cano")).toBe("word-2");
-    expect(wordRepository.find).toHaveBeenCalledTimes(1);
+    expect(
+      texts.upsert.mock.calls.map(([text]) => {
+        const { parentText, slug, title, type } = text as Text;
+        return [slug, title, type, parentText?.id];
+      }),
+    ).toStrictEqual([
+      ["vergil/book-1", "Book 1", "book", undefined],
+      ["vergil/book-1/section-a", "Section A", "book", "id of vergil/book-1"],
+      [
+        "vergil/book-1/section-a/aeneid",
+        "Aeneid",
+        "text",
+        "id of vergil/book-1/section-a",
+      ],
+      [
+        "vergil/book-1/section-a/duplicate",
+        "Aeneid",
+        "text",
+        "id of vergil/book-1/section-a",
+      ],
+      ["vergil/root", "Aeneid", "text", undefined],
+    ]);
+  });
+
+  it("should soft-delete replaced texts before ingesting an EDCS author", async () => {
+    texts.find.mockResolvedValueOnce([
+      Object.assign(new Text(), { id: "old-part" }),
+    ]);
+
+    await service.ingestAllAuthors([
+      entry({
+        authorSlug: "edcs",
+        provider: "epigraphik-datenbank-clauss-slaby",
+      }),
+    ]);
+
+    expect(texts.softDelete).toHaveBeenCalledWith(["old-part"]);
+  });
+
+  it("should save the lines and tokens of a text, linked to known words", async () => {
+    libraryTexts.readContent.mockResolvedValue("I. Amo, rosa\n\nII. amo");
+
+    await service.ingestAllAuthors([entry()]);
+
+    expect(lines.upsert.mock.calls.flatMap(([line]) => line)).toMatchObject([
+      { data: "I. Amo, rosa", index: 0, label: "1" },
+      { data: "II. amo", index: 1, label: "2" },
+    ]);
+    expect(
+      tokens.upsert.mock.calls
+        .flatMap(([saved]) => saved as Token[])
+        .filter(({ data }) => !/^[.I]+$/.test(data))
+        .map(({ data, index, isPunctuation, line, word }) => [
+          line.id,
+          index,
+          data,
+          isPunctuation,
+          word?.id,
+        ]),
+    ).toStrictEqual([
+      ["line-0", 2, "Amo", false, "word-1"],
+      ["line-0", 3, ",", true, undefined],
+      ["line-0", 4, "rosa", false, undefined],
+      ["line-1", 2, "amo", false, "word-1"],
+    ]);
+    expect(texts.update).toHaveBeenCalledWith(
+      { id: "id of vergil/aeneid" },
+      { lineCount: 2, recognisedWordCount: 2, wordCount: 5 },
+    );
+  });
+
+  it("should read the dictionary's words once for every text", async () => {
+    await service.ingestAllAuthors([entry(), entry({ textSlug: "georgics" })]);
+
+    expect(words.find).toHaveBeenCalledTimes(1);
     expect(logger.info).toHaveBeenCalledWith("📖 Cached words", undefined, {
       count: 2,
     });
   });
 
-  it("should extract tokens and attach mapped word ids", () => {
-    const extractTokensFromLine = (
-      service as unknown as {
-        extractTokensFromLine: (
-          line: Line,
-          text: Text,
-          wordMap: Map<string, string>,
-        ) => {
-          data: string;
-          isPunctuation: boolean;
-          word: null | { id: string };
-        }[];
-      }
-    ).extractTokensFromLine.bind(service);
+  it("should warn of a text without lines", async () => {
+    libraryTexts.readContent.mockResolvedValue("# heading");
 
-    const text = createTextFixture({
-      author: createAuthorFixture({ slug: "vergil" }),
-      id: "text-id",
-      slug: "vergil/aeneid",
-      title: "Aeneid",
-    });
+    await service.ingestAllAuthors([entry()]);
 
-    const line = {
-      data: "amo, cano",
-      id: "line-id",
-      index: 0,
-    } as unknown as Line;
-
-    const tokens = extractTokensFromLine(
-      line,
-      text,
-      new Map([
-        ["amo", "word-1"],
-        ["cano", "word-2"],
-      ]),
-    );
-
-    expect(tokens.length).toBeGreaterThan(0);
-    expect(tokens.some((token) => token.word?.id === "word-1")).toBe(true);
-    expect(tokens.some((token) => token.isPunctuation)).toBe(true);
-  });
-
-  it("should return an empty token list when line data has no token matches", () => {
-    const extractTokensFromLine = (
-      service as unknown as {
-        extractTokensFromLine: (
-          line: Line,
-          text: Text,
-          wordMap: Map<string, string>,
-        ) => {
-          data: string;
-          isPunctuation: boolean;
-          word: null | { id: string };
-        }[];
-      }
-    ).extractTokensFromLine.bind(service);
-
-    const text = createTextFixture({
-      author: createAuthorFixture({ slug: "vergil" }),
-      id: "text-id",
-      slug: "vergil/aeneid",
-      title: "Aeneid",
-    });
-
-    const line = {
-      data: "",
-      id: "line-id",
-      index: 0,
-    } as unknown as Line;
-
-    const tokens = extractTokensFromLine(line, text, new Map());
-
-    expect(tokens).toStrictEqual([]);
-  });
-
-  it("should leave token word null when normalized word is missing from map", () => {
-    const extractTokensFromLine = (
-      service as unknown as {
-        extractTokensFromLine: (
-          line: Line,
-          text: Text,
-          wordMap: Map<string, string>,
-        ) => {
-          data: string;
-          isPunctuation: boolean;
-          word: null | { id: string };
-        }[];
-      }
-    ).extractTokensFromLine.bind(service);
-
-    const text = createTextFixture({
-      author: createAuthorFixture({ slug: "vergil" }),
-      id: "text-id",
-      slug: "vergil/aeneid",
-      title: "Aeneid",
-    });
-
-    const line = {
-      data: "amo",
-      id: "line-id",
-      index: 0,
-    } as unknown as Line;
-
-    const tokens = extractTokensFromLine(line, text, new Map());
-
-    expect(tokens[0]?.word).toBeNull();
-  });
-
-  it("should normalize and escape capitals when mapping tokens", () => {
-    const extractTokensFromLine = (
-      service as unknown as {
-        extractTokensFromLine: (
-          line: Line,
-          text: Text,
-          wordMap: Map<string, string>,
-        ) => {
-          data: string;
-          isPunctuation: boolean;
-          word: null | { id: string };
-        }[];
-      }
-    ).extractTokensFromLine.bind(service);
-
-    const text = createTextFixture({
-      author: createAuthorFixture({ slug: "vergil" }),
-      id: "text-id",
-      slug: "vergil/aeneid",
-      title: "Aeneid",
-    });
-
-    const line = {
-      data: "Amo",
-      id: "line-id",
-      index: 0,
-    } as unknown as Line;
-
-    const tokens = extractTokensFromLine(
-      line,
-      text,
-      new Map([["amo", "word-9"]]),
-    );
-
-    expect(tokens[0]?.word).toStrictEqual({ id: "word-9" });
-  });
-
-  it("should memoize token lookup results across repeated token extraction", () => {
-    const extractTokensFromLine = (
-      service as unknown as {
-        extractTokensFromLine: (
-          line: Line,
-          text: Text,
-          wordMap: Map<string, string>,
-        ) => {
-          data: string;
-          isPunctuation: boolean;
-          word: null | { id: string };
-        }[];
-      }
-    ).extractTokensFromLine.bind(service);
-
-    const text = createTextFixture({
-      author: createAuthorFixture({ slug: "vergil" }),
-      id: "text-id",
-      slug: "vergil/aeneid",
-      title: "Aeneid",
-    });
-
-    const wordMap = new Map([["amo", "word-1"]]);
-
-    const firstTokens = extractTokensFromLine(
-      { data: "amo", id: "line-1", index: 0 } as unknown as Line,
-      text,
-      wordMap,
-    );
-
-    wordMap.clear();
-
-    const secondTokens = extractTokensFromLine(
-      { data: "amo", id: "line-2", index: 1 } as unknown as Line,
-      text,
-      wordMap,
-    );
-
-    expect(firstTokens[0]?.word).toStrictEqual({ id: "word-1" });
-    expect(secondTokens[0]?.word).toStrictEqual({ id: "word-1" });
-  });
-
-  it("should upsert lines and then upsert token chunks", async () => {
-    lineRepository.find.mockResolvedValueOnce([
-      Object.assign(new Line(), { data: "amo", id: "line-1", index: 0 }),
-      Object.assign(new Line(), { data: "cano", id: "line-2", index: 1 }),
-    ]);
-
-    const text = createTextFixture({
-      author: createAuthorFixture(),
-      id: "text-id",
-      slug: "vergil/aeneid",
-      title: "Aeneid",
-    });
-
-    const upsertAndFetchLines = (
-      service as unknown as {
-        upsertAndFetchLines: (
-          lineEntities: {
-            data: string;
-            index: number;
-            label: string;
-            text: Text;
-          }[],
-          text: Text,
-          entityManager: EntityManager,
-        ) => Promise<Line[]>;
-      }
-    ).upsertAndFetchLines.bind(service);
-
-    const savedLines = await upsertAndFetchLines(
-      [
-        { data: "amo", index: 0, label: "1", text },
-        { data: "cano", index: 1, label: "2", text },
-      ],
-      text,
-      manager,
-    );
-
-    expect(savedLines).toHaveLength(2);
-
-    await (
-      service as unknown as {
-        upsertTokens: (
-          tokenEntities: { data: string; index: number }[],
-          text: Text,
-          entityManager: EntityManager,
-        ) => Promise<void>;
-      }
-    ).upsertTokens(
-      [
-        { data: "amo", index: 0 },
-        { data: ",", index: 1 },
-      ],
-      text,
-      manager,
-    );
-
-    expect(tokenRepository.upsert).toHaveBeenCalledTimes(1);
-    expect(logger.info).toHaveBeenCalledWith(
-      "💾 Saving tokens for text",
-      undefined,
-      {
-        count: 2,
-        title: "Aeneid",
-      },
-    );
-  });
-
-  it("should warn when ingesting text without paragraphs", async () => {
-    const getWordsCacheSpy = vi
-      .spyOn(
-        service as unknown as {
-          getWordsCache: () => Promise<Map<string, string>>;
-        },
-        "getWordsCache",
-      )
-      .mockResolvedValue(new Map());
-
-    const text = createTextFixture({
-      author: createAuthorFixture({ slug: "vergil" }),
-      id: "text-id",
-      slug: "vergil/aeneid",
-      title: "Aeneid",
-    });
-
-    await (
-      service as unknown as {
-        ingestLines: (
-          textToIngest: Text,
-          ast: { children: unknown[]; type: string },
-          entityManager: EntityManager,
-        ) => Promise<void>;
-      }
-    ).ingestLines(text, { children: [], type: "root" }, manager);
-
-    expect(getWordsCacheSpy).toHaveBeenCalledTimes(1);
     expect(logger.warn).toHaveBeenCalledWith(
       "📜 Missing lines in text",
       undefined,
-      {
+      { slug: "vergil/aeneid" },
+    );
+    expect(tokens.upsert).not.toHaveBeenCalled();
+  });
+
+  describe("frontmatter", () => {
+    /** Ingests a text whose frontmatter is this. */
+    async function ingest(frontmatter: string): Promise<void> {
+      libraryTexts.readContent.mockResolvedValue(
+        `---\n${frontmatter}\n---\n\nI. amo`,
+      );
+      await service.ingestAllAuthors([entry()]);
+    }
+
+    it("should save the fields it knows and log the invalid ones", async () => {
+      await ingest(
+        "collection: Perseus\nprint_year: unknown\nwork_identifier: phi0959",
+      );
+
+      expect(texts.upsert.mock.lastCall?.[0]).toStrictEqual({
+        author: { id: "author-id" },
+        collection: "Perseus",
         slug: "vergil/aeneid",
-      },
-    );
-  });
-
-  it("should record line, word, and recognised word counts after ingesting lines", async () => {
-    vi.spyOn(
-      service as unknown as {
-        getWordsCache: () => Promise<Map<string, string>>;
-      },
-      "getWordsCache",
-    ).mockResolvedValue(new Map());
-    vi.spyOn(
-      service as unknown as {
-        upsertAndFetchLines: (
-          lineEntities: unknown[],
-          text: Text,
-        ) => Promise<Line[]>;
-      },
-      "upsertAndFetchLines",
-    ).mockResolvedValue([
-      Object.assign(new Line(), { data: "amo", id: "line-1", index: 0 }),
-      Object.assign(new Line(), { data: "amo", id: "line-2", index: 1 }),
-    ]);
-    vi.spyOn(
-      service as unknown as {
-        extractTokensFromLine: (
-          line: Line,
-          text: Text,
-          wordMap: Map<string, string>,
-        ) => unknown[];
-      },
-      "extractTokensFromLine",
-    )
-      .mockReturnValueOnce([
-        { isPunctuation: false, word: { id: "word-1" } },
-        { isPunctuation: true, word: null },
-      ])
-      .mockReturnValueOnce([{ isPunctuation: false, word: null }]);
-    vi.spyOn(
-      service as unknown as {
-        upsertTokens: (tokenEntities: unknown[], text: Text) => Promise<void>;
-      },
-      "upsertTokens",
-    ).mockResolvedValue(undefined);
-
-    const text = createTextFixture({
-      author: createAuthorFixture({ slug: "vergil" }),
-      id: "text-id",
-      slug: "vergil/aeneid",
-      title: "Aeneid",
+        title: "Aeneid",
+        type: "text",
+        workIdentifier: "phi0959",
+      });
+      expect(logger.warn).toHaveBeenCalledWith(
+        "🏷️ Ignoring invalid text fields",
+        undefined,
+        { invalidFields: ["print_year"], slug: "vergil/aeneid" },
+      );
     });
 
-    await (
-      service as unknown as {
-        ingestLines: (
-          textToIngest: Text,
-          ast: { children: unknown[]; type: string },
-          entityManager: EntityManager,
-        ) => Promise<void>;
-      }
-    ).ingestLines(
-      text,
-      {
-        children: [
-          { children: [{ type: "text", value: "amo" }], type: "paragraph" },
-          { children: [{ type: "text", value: "amo" }], type: "paragraph" },
-        ],
-        type: "root",
-      },
-      manager,
-    );
+    it("should save a text's metadata", async () => {
+      await ingest("print_year: 1901\ntext_metadata:\n  meter: hexameter");
 
-    expect(textRepository.update).toHaveBeenCalledWith(
-      { id: "text-id" },
-      { lineCount: 2, recognisedWordCount: 1, wordCount: 2 },
-    );
-  });
-
-  it("should save typed text attributes from frontmatter with the text", async () => {
-    await (
-      service as unknown as {
-        saveTextToDatabase: (args: Record<string, unknown>) => Promise<Text>;
-      }
-    ).saveTextToDatabase({
-      author: createAuthorFixture({ id: "author-id", slug: "vergil" }),
-      frontmatterData: {
-        collection: "Perseus",
-        print_year: 1901,
-        work_identifier: "urn:cts:latinLit:phi0959",
-      },
-      manager,
-      parentText: undefined,
-      textSlug: "vergil/aeneid",
-      title: "Aeneid",
-    });
-
-    expect(textRepository.upsert).toHaveBeenCalledWith(
-      expect.objectContaining({
-        collection: "Perseus",
+      expect(texts.upsert.mock.lastCall?.[0]).toMatchObject({
         printYear: 1901,
-        workIdentifier: "urn:cts:latinLit:phi0959",
-      }),
-      expect.anything(),
-    );
-  });
-
-  it("should soft-delete replaced texts before ingesting an EDCS author", async () => {
-    textRepository.find.mockResolvedValueOnce([
-      Object.assign(new Text(), { id: "old-part" }),
-    ]);
-    authorRepository.findOneOrFail.mockResolvedValueOnce(
-      createAuthorFixture({ id: "author-id", slug: "edcs" }),
-    );
-    const ensureSpy = vi
-      .spyOn(
-        service as unknown as { ensureParentTexts: () => Promise<unknown> },
-        "ensureParentTexts",
-      )
-      .mockResolvedValue(new Map());
-    const chunksSpy = vi
-      .spyOn(
-        service as unknown as { ingestTextChunks: () => Promise<void> },
-        "ingestTextChunks",
-      )
-      .mockResolvedValue(undefined);
-
-    await (
-      service as unknown as {
-        ingestAuthorGroup: (
-          authorSlug: string,
-          texts: LibraryEntry[],
-        ) => Promise<void>;
-      }
-    ).ingestAuthorGroup("edcs", [
-      {
-        authorSlug: "edcs",
-        path: "roma/edcs-1",
-        pathParts: ["roma"],
-        provider: "epigraphik-datenbank-clauss-slaby",
-        textSlug: "edcs-1",
-        title: "EDCS 1",
-      },
-    ]);
-
-    expect(textRepository.softDelete).toHaveBeenCalledWith(["old-part"]);
-
-    ensureSpy.mockRestore();
-    chunksSpy.mockRestore();
-  });
-
-  it("should keep valid text attributes and log the invalid ones", async () => {
-    await (
-      service as unknown as {
-        saveTextToDatabase: (args: Record<string, unknown>) => Promise<Text>;
-      }
-    ).saveTextToDatabase({
-      author: createAuthorFixture({ id: "author-id", slug: "vergil" }),
-      frontmatterData: { collection: "Perseus", print_year: "unknown" },
-      manager,
-      parentText: undefined,
-      textSlug: "vergil/aeneid",
-      title: "Aeneid",
+      });
+      expect(texts.save.mock.lastCall?.[0]).toMatchObject({
+        metadata: { meter: "hexameter" },
+      });
     });
 
-    expect(textRepository.upsert).toHaveBeenCalledWith(
-      expect.objectContaining({ collection: "Perseus" }),
-      expect.anything(),
-    );
-    expect(logger.warn).toHaveBeenCalledWith(
-      expect.any(String),
-      undefined,
-      expect.objectContaining({
-        invalidFields: ["print_year"],
-        slug: "vergil/aeneid",
-      }),
-    );
-  });
-
-  it("should extract and upsert tokens when ingesting lines", async () => {
-    const getWordsCacheSpy = vi
-      .spyOn(
-        service as unknown as {
-          getWordsCache: () => Promise<Map<string, string>>;
-        },
-        "getWordsCache",
-      )
-      .mockResolvedValue(new Map([["amo", "word-1"]]));
-
-    const upsertAndFetchLinesSpy = vi
-      .spyOn(
-        service as unknown as {
-          upsertAndFetchLines: (
-            lineEntities: unknown[],
-            text: Text,
-          ) => Promise<Line[]>;
-        },
-        "upsertAndFetchLines",
-      )
-      .mockResolvedValue([
-        Object.assign(new Line(), {
-          data: "amo",
-          id: "line-1",
-          index: 0,
-        }),
-      ]);
-
-    const extractTokensFromLineSpy = vi
-      .spyOn(
-        service as unknown as {
-          extractTokensFromLine: (
-            line: Line,
-            text: Text,
-            wordMap: Map<string, string>,
-          ) => unknown[];
-        },
-        "extractTokensFromLine",
-      )
-      .mockReturnValue([{ data: "amo", index: 0 }]);
-
-    const upsertTokensSpy = vi
-      .spyOn(
-        service as unknown as {
-          upsertTokens: (tokenEntities: unknown[], text: Text) => Promise<void>;
-        },
-        "upsertTokens",
-      )
-      .mockResolvedValue(undefined);
-
-    const text = createTextFixture({
-      author: createAuthorFixture({ slug: "vergil" }),
-      id: "text-id",
-      slug: "vergil/aeneid",
-      title: "Aeneid",
-    });
-
-    await (
-      service as unknown as {
-        ingestLines: (
-          textToIngest: Text,
-          ast: { children: unknown[]; type: string },
-          entityManager: EntityManager,
-        ) => Promise<void>;
-      }
-    ).ingestLines(
-      text,
-      {
-        children: [
-          {
-            children: [{ type: "text", value: "amo" }],
-            type: "paragraph",
-          },
-        ],
-        type: "root",
-      },
-      manager,
-    );
-
-    expect(getWordsCacheSpy).toHaveBeenCalledTimes(1);
-    expect(upsertAndFetchLinesSpy).toHaveBeenCalledTimes(1);
-    expect(extractTokensFromLineSpy).toHaveBeenCalledTimes(1);
-    expect(upsertTokensSpy).toHaveBeenCalledWith(
-      [{ data: "amo", index: 0 }],
-      text,
-      manager,
-    );
-    expect(logger.info).toHaveBeenCalledWith(
-      "📜 Parsing lines for text",
-      undefined,
-      {
-        title: "Aeneid",
-      },
-    );
-  });
-
-  it("should ensure parent texts for nested path parts", async () => {
-    textRepository.findOneOrFail
-      .mockResolvedValueOnce(
-        createTextFixture({
-          author: createAuthorFixture({ slug: "vergil" }),
-          id: "book-1-id",
-          slug: "vergil/book-1",
-          title: "Book 1",
-        }),
-      )
-      .mockResolvedValueOnce(
-        createTextFixture({
-          author: createAuthorFixture({ slug: "vergil" }),
-          id: "book-1-a-id",
-          slug: "vergil/book-1/section-a",
-          title: "Section A",
+    it("should merge an author's metadata into what is saved", async () => {
+      authors.findOneOrFail.mockResolvedValueOnce(
+        Object.assign(new Author(), {
+          id: "author-id",
+          metadata: { region: "italy" },
+          slug: "vergil",
         }),
       );
 
-    const parentTexts = await (
-      service as unknown as {
-        ensureParentTexts: (
-          authorEntity: Author,
-          authorSlug: string,
-          texts: LibraryEntry[],
-        ) => Promise<Map<string, Text>>;
-      }
-    ).ensureParentTexts(createAuthorFixture({ slug: "vergil" }), "vergil", [
-      {
-        authorSlug: "vergil",
-        path: "vergil/book-1/section-a",
-        pathParts: ["book-1", "section-a"],
-        provider: "perseus",
-        textSlug: "aeneid",
-        title: "Aeneid",
-      },
-    ]);
+      await ingest("author_metadata:\n  era: classical");
 
-    expect(textRepository.upsert).toHaveBeenCalledTimes(2);
-    expect(parentTexts.has("vergil/book-1/section-a")).toBe(true);
-  });
-
-  it("should skip duplicate and empty parent path parts", async () => {
-    textRepository.findOneOrFail
-      .mockResolvedValueOnce(
-        createTextFixture({
-          author: createAuthorFixture({ slug: "vergil" }),
-          id: "book-1-id",
-          slug: "vergil/book-1",
-          title: "Book 1",
-        }),
-      )
-      .mockResolvedValueOnce(
-        createTextFixture({
-          author: createAuthorFixture({ slug: "vergil" }),
-          id: "book-1-a-id",
-          slug: "vergil/book-1/section-a",
-          title: "Section A",
-        }),
-      );
-
-    const parentTexts = await (
-      service as unknown as {
-        ensureParentTexts: (
-          authorEntity: Author,
-          authorSlug: string,
-          texts: LibraryEntry[],
-        ) => Promise<Map<string, Text>>;
-      }
-    ).ensureParentTexts(createAuthorFixture({ slug: "vergil" }), "vergil", [
-      {
-        authorSlug: "vergil",
-        path: "vergil/book-1/section-a",
-        pathParts: ["book-1", "section-a"],
-        provider: "perseus",
-        textSlug: "aeneid",
-        title: "Aeneid",
-      },
-      {
-        authorSlug: "vergil",
-        path: "vergil/book-1/section-a-duplicate",
-        pathParts: ["book-1", "section-a"],
-        provider: "perseus",
-        textSlug: "aeneid-duplicate",
-        title: "Aeneid Duplicate",
-      },
-      {
-        authorSlug: "vergil",
-        path: "vergil/root",
-        pathParts: [],
-        provider: "perseus",
-        textSlug: "root",
-        title: "Root",
-      },
-    ]);
-
-    expect(textRepository.upsert).toHaveBeenCalledTimes(2);
-    expect(parentTexts.has("vergil/book-1")).toBe(true);
-    expect(parentTexts.has("vergil/book-1/section-a")).toBe(true);
-  });
-
-  it("should use start-case author name fallback when ingesting unknown author group", async () => {
-    const ensureParentTextsSpy = vi
-      .spyOn(
-        service as unknown as {
-          ensureParentTexts: (
-            authorEntity: Author,
-            authorSlug: string,
-            texts: LibraryEntry[],
-          ) => Promise<Map<string, Text>>;
-        },
-        "ensureParentTexts",
-      )
-      .mockResolvedValue(new Map());
-
-    const ingestTextChunksSpy = vi
-      .spyOn(
-        service as unknown as {
-          ingestTextChunks: (args: {
-            authorEntity: Author;
-            authorSlug: string;
-            parentTexts: Map<string, Text>;
-            texts: LibraryEntry[];
-          }) => Promise<void>;
-        },
-        "ingestTextChunks",
-      )
-      .mockResolvedValue(undefined);
-
-    authorRepository.findOneOrFail.mockResolvedValueOnce(
-      createAuthorFixture({
-        id: "author-id",
-        slug: "unknown-author",
-      }),
-    );
-
-    await (
-      service as unknown as {
-        ingestAuthorGroup: (
-          authorSlug: string,
-          texts: LibraryEntry[],
-        ) => Promise<void>;
-      }
-    ).ingestAuthorGroup("unknown-author", []);
-
-    expect(authorRepository.upsert).toHaveBeenCalledWith(
-      expect.objectContaining({
-        name: "Unknown Author",
-        slug: "unknown-author",
-      }),
-      expect.objectContaining({}),
-    );
-    expect(ensureParentTextsSpy).toHaveBeenCalledTimes(1);
-    expect(ingestTextChunksSpy).toHaveBeenCalledTimes(1);
-    expect(logger.info).toHaveBeenCalledWith("👤 Starting author", undefined, {
-      authorSlug: "unknown-author",
-    });
-  });
-
-  it("should save text metadata and parent relation when present", async () => {
-    textRepository.findOneOrFail.mockResolvedValueOnce(
-      createTextFixture({
-        author: createAuthorFixture({ slug: "vergil" }),
-        id: "text-id",
-        slug: "vergil/book-1/aeneid",
-        title: "Aeneid",
-      }),
-    );
-
-    await (
-      service as unknown as {
-        saveTextToDatabase: (args: {
-          author: Author;
-          frontmatterData: Record<string, unknown>;
-          manager: EntityManager;
-          parentText: Text | undefined;
-          textSlug: string;
-          title: string;
-        }) => Promise<Text>;
-      }
-    ).saveTextToDatabase({
-      author: createAuthorFixture({ slug: "vergil" }),
-      frontmatterData: { text_metadata: { meter: "dactylic hexameter" } },
-      manager,
-      parentText: createTextFixture({
-        id: "parent-id",
-        slug: "vergil/book-1",
-      }),
-      textSlug: "vergil/book-1/aeneid",
-      title: "Aeneid",
+      expect(authors.save.mock.lastCall?.[0]).toMatchObject({
+        metadata: { era: "classical", region: "italy" },
+      });
     });
 
-    const upsertCallArguments = textRepository.upsert.mock.calls[0] as
-      | [
-          {
-            parentText?: { id?: string };
-          },
-          unknown,
-        ]
-      | undefined;
+    it.each(["invalid: [", "null", "- a list"])(
+      "should ingest a text whose frontmatter is %j as if it had none",
+      async (frontmatter) => {
+        await ingest(frontmatter);
 
-    const saveCallArguments = textRepository.save.mock.calls[0] as
-      | [
-          {
-            metadata?: { meter?: string };
-          },
-        ]
-      | undefined;
-
-    expect(upsertCallArguments).toBeDefined();
-    expect(upsertCallArguments?.[0].parentText?.id).toBe("parent-id");
-    expect(upsertCallArguments?.[1]).toBeDefined();
-    expect(saveCallArguments).toBeDefined();
-    expect(saveCallArguments?.[0].metadata?.meter).toBe("dactylic hexameter");
-  });
-
-  it("should ingest text by parsing frontmatter and lines", async () => {
-    const ingestLinesSpy = vi
-      .spyOn(
-        service as unknown as {
-          ingestLines: (
-            text: Text,
-            ast: { children: unknown[]; type: string },
-          ) => Promise<void>;
-        },
-        "ingestLines",
-      )
-      .mockResolvedValue(undefined);
-
-    textRepository.findOneOrFail.mockResolvedValueOnce(
-      createTextFixture({
-        author: createAuthorFixture({ slug: "vergil" }),
-        id: "text-id",
-        slug: "vergil/aeneid",
-        title: "Aeneid",
-      }),
-    );
-
-    libraryTexts.readContent.mockResolvedValueOnce(
-      `---\ntext_metadata:\n  genre: epic\n---\n\nI. arma virumque cano`,
-    );
-
-    await (
-      service as unknown as {
-        ingestText: (args: {
-          author: Author;
-          key: { author: string; path: string; source: string };
-          parentText?: Text;
-          textSlugName: string;
-          title: string;
-        }) => Promise<void>;
-      }
-    ).ingestText({
-      author: createAuthorFixture({ slug: "vergil" }),
-      key: { author: "vergil", path: "aeneid", source: "perseus" },
-      textSlugName: "aeneid",
-      title: "Aeneid",
-    });
-
-    expect(textRepository.upsert).toHaveBeenCalledTimes(1);
-    expect(ingestLinesSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it("should merge and save author metadata from frontmatter", async () => {
-    const ingestLinesSpy = vi
-      .spyOn(
-        service as unknown as {
-          ingestLines: (
-            text: Text,
-            ast: { children: unknown[]; type: string },
-          ) => Promise<void>;
-        },
-        "ingestLines",
-      )
-      .mockResolvedValue(undefined);
-
-    libraryTexts.readContent.mockResolvedValueOnce(
-      `---\nauthor_metadata:\n  era: classical\n---\n\nI. amo`,
-    );
-
-    const author = createAuthorFixture({
-      metadata: { region: "italy" },
-      slug: "vergil",
-    });
-
-    await (
-      service as unknown as {
-        ingestText: (args: {
-          author: Author;
-          key: { author: string; path: string; source: string };
-          parentText?: Text;
-          textSlugName: string;
-          title: string;
-        }) => Promise<void>;
-      }
-    ).ingestText({
-      author,
-      key: { author: "vergil", path: "amo", source: "perseus" },
-      textSlugName: "amo",
-      title: "Amo",
-    });
-
-    expect(authorRepository.save).toHaveBeenCalledWith(author);
-    expect(author.metadata).toStrictEqual({
-      era: "classical",
-      region: "italy",
-    });
-    expect(ingestLinesSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it("should delegate ingest text chunks through text ingestion service", async () => {
-    const ingestTextSpy = vi
-      .spyOn(
-        service as unknown as {
-          ingestText: (args: {
-            author: Author;
-            key: { author: string; path: string; source: string };
-            parentText?: Text;
-            textSlugName: string;
-            title: string;
-          }) => Promise<void>;
-        },
-        "ingestText",
-      )
-      .mockResolvedValue(undefined);
-
-    literatureTextIngestionService.ingestTextWithLogging.mockImplementation(
-      async (
-        ingestTextDelegate: {
-          ingestText: (args: IngestTextArguments) => Promise<void>;
-        },
-        payload: {
-          authorEntity: Author;
-          authorSlug: string;
-          currentText: number;
-          parentTexts: Map<string, Text>;
-          textEntry: LibraryEntry;
-          totalTexts: number;
-        },
-      ) => {
-        const parentText = payload.parentTexts.get("vergil");
-        await ingestTextDelegate.ingestText({
-          author: payload.authorEntity,
-          key: {
-            author: payload.textEntry.authorSlug,
-            path: payload.textEntry.path,
-            source: payload.textEntry.provider,
-          },
-          parentText,
-          textSlugName: payload.textEntry.textSlug,
-          title: payload.textEntry.title,
-        });
+        expect(lines.upsert).toHaveBeenCalledTimes(1);
+        expect(texts.save).not.toHaveBeenCalled();
+        expect(logger.error).not.toHaveBeenCalled();
       },
     );
-
-    const ingestTextChunks = (
-      LiteratureService.prototype as unknown as {
-        ingestTextChunks: (
-          this: LiteratureService,
-          args: {
-            authorEntity: Author;
-            authorSlug: string;
-            parentTexts: Map<string, Text>;
-            texts: LibraryEntry[];
-          },
-        ) => Promise<void>;
-      }
-    ).ingestTextChunks.bind(service);
-
-    await ingestTextChunks({
-      authorEntity: createAuthorFixture(),
-      authorSlug: "vergil",
-      parentTexts: new Map(),
-      texts: [
-        {
-          authorSlug: "vergil",
-          path: "vergil/aeneid",
-          pathParts: [],
-          provider: "perseus",
-          textSlug: "aeneid",
-          title: "Aeneid",
-        },
-      ],
-    });
-
-    expect(
-      literatureTextIngestionService.ingestTextWithLogging,
-    ).toHaveBeenCalledTimes(1);
-    expect(ingestTextSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it("should delegate scanLibrary and ingest grouped authors", async () => {
-    const entries: LibraryEntry[] = [
-      {
-        authorSlug: "vergil",
-        path: "vergil/aeneid",
-        pathParts: ["book-1"],
-        provider: "perseus",
-        textSlug: "aeneid",
-        title: "Aeneid",
-      },
-      {
-        authorSlug: "ovid",
-        path: "ovid/metamorphoses",
-        pathParts: [],
-        provider: "perseus",
-        textSlug: "metamorphoses",
-        title: "Metamorphoses",
-      },
-    ];
-
-    literatureLibraryScanService.scanLibrary.mockResolvedValueOnce(entries);
-
-    const ingestAuthorGroupSpy = vi
-      .spyOn(
-        service as unknown as {
-          ingestAuthorGroup: (
-            authorSlug: string,
-            texts: LibraryEntry[],
-          ) => Promise<void>;
-        },
-        "ingestAuthorGroup",
-      )
-      .mockResolvedValue(undefined);
-
-    const result = await service.scanLibrary();
-    await service.ingestAllAuthors(entries);
-
-    expect(result).toStrictEqual(entries);
-    expect(ingestAuthorGroupSpy).toHaveBeenCalledTimes(2);
-    expect(logger.info).toHaveBeenCalledWith("👤 Completed author", undefined, {
-      authorSlug: "ovid",
-      current: 2,
-      percent: 100,
-      total: 2,
-    });
   });
 });

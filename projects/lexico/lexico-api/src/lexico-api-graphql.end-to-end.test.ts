@@ -194,7 +194,7 @@ describe("lexico api graphql end-to-end suite", () => {
   async function levelAt(
     path: readonly string[],
   ): Promise<z.infer<typeof levelSchema>> {
-    const response = await application.query(
+    const response = await application.execute(
       `query ($query: QueryInput!) {
         dictionaryLevel(query: $query) {
           headings { count filter }
@@ -217,7 +217,7 @@ describe("lexico api graphql end-to-end suite", () => {
 
   /** How many lemmas a path holds. */
   async function totalAt(path: readonly string[]): Promise<number> {
-    const response = await application.query(
+    const response = await application.execute(
       `query ($query: QueryInput!) {
         dictionaryLemmas(query: $query) { pageInfo { total } }
       }`,
@@ -255,7 +255,7 @@ describe("lexico api graphql end-to-end suite", () => {
   it("returns a lexeme with each relation and resolves its interface types", async () => {
     expect.hasAssertions();
 
-    const response = await application.query(
+    const response = await application.execute(
       `query ($id: ID!) {
         lexeme(id: $id) {
           __typename
@@ -317,7 +317,7 @@ describe("lexico api graphql end-to-end suite", () => {
   it("returns a word with its forms and lexemes", async () => {
     expect.hasAssertions();
 
-    const response = await application.query(`{
+    const response = await application.execute(`{
       word(data: "puellam") {
         __typename
         data
@@ -361,7 +361,7 @@ describe("lexico api graphql end-to-end suite", () => {
   it("returns the words behind a lexeme's forms", async () => {
     expect.hasAssertions();
 
-    const response = await application.query(
+    const response = await application.execute(
       `query ($id: ID!) {
         lexeme(id: $id) {
           wordForms { edges { node {
@@ -401,7 +401,7 @@ describe("lexico api graphql end-to-end suite", () => {
   it("resolves the word on the other side of each of a word's links", async () => {
     expect.hasAssertions();
 
-    const response = await application.query(`{
+    const response = await application.execute(`{
       word(data: "puellam") {
         wordForms { edges { node { word { data } } } }
         wordLexemes { edges { node { word { data } } } }
@@ -420,7 +420,7 @@ describe("lexico api graphql end-to-end suite", () => {
   it("returns an author's texts, lines, and tokens down to the dictionary word", async () => {
     expect.hasAssertions();
 
-    const response = await application.query(`{
+    const response = await application.execute(`{
       author(slug: "vergil") {
         __typename
         name
@@ -499,7 +499,7 @@ describe("lexico api graphql end-to-end suite", () => {
   it("returns literature search results and paginated connections", async () => {
     expect.hasAssertions();
 
-    const response = await application.query(`{
+    const response = await application.execute(`{
       searchLiterature(query: "vergil") { authors { edges { node { slug } } } }
       authors(first: 1) { totalCount edges { node { __typename slug } } }
     }`);
@@ -517,7 +517,7 @@ describe("lexico api graphql end-to-end suite", () => {
   it("exposes exactly each type's API fields, and no database-only column", async () => {
     expect.hasAssertions();
 
-    const response = await application.query(`{
+    const response = await application.execute(`{
       author: __type(name: "Author") { fields { name } }
       form: __type(name: "NominalForm") { fields { name } }
       inflection: __type(name: "NounInflection") { fields { name } }
@@ -609,7 +609,7 @@ describe("lexico api graphql end-to-end suite", () => {
   it("returns the attributes a query names", async () => {
     expect.hasAssertions();
 
-    const response = await application.query(`{
+    const response = await application.execute(`{
       attributes {
         attributes {
           slug valueType operators searchOperator parents { slug order }
@@ -702,7 +702,7 @@ describe("lexico api graphql end-to-end suite", () => {
   it("returns a filtered page of lemmas with only the selected parts", async () => {
     expect.hasAssertions();
 
-    const response = await application.query(
+    const response = await application.execute(
       `query ($query: QueryInput!) {
         dictionaryLemmas(query: $query) {
           lemmas {
@@ -775,7 +775,7 @@ describe("lexico api graphql end-to-end suite", () => {
     expect.hasAssertions();
 
     for (const field of ["dictionaryLemmas", "dictionaryLevel"]) {
-      const response = await application.query(
+      const response = await application.execute(
         `query ($query: QueryInput!) {
           ${field}(query: $query) { pageInfo { total } }
         }`,

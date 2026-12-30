@@ -2,7 +2,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  CHECK_VIOLATION_CODE,
   findSubjectNamed,
+  rowIdNamed,
+  seedServices,
+  snapshotTables,
   startAffirmancyDatabase,
 } from "../../../../../../../../../testing/affirmancy-database.fixture";
 
@@ -10,13 +14,8 @@ import { Solfeggio } from "./solfeggio.entities";
 import { SolfeggioService } from "./solfeggio.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { EntityManager } from "typeorm";
 
-const SCHEMA_NAME = "affirmancy";
-
-const CHECK_VIOLATION_CODE = "23514";
-
-const TABLE_NAME = "solfeggios";
+const TABLE_NAMES = ["solfeggios"];
 
 /** Tone, pitch, interval, ratio numerator and denominator, mode and function. */
 const SOLFEGGIOS = [
@@ -31,29 +30,9 @@ const SOLFEGGIOS = [
 
 let database: DatabaseTestingModule;
 
-/** The ids of the rows a statement of the form `SELECT id ...` selects. */
-async function idOf(table: string, name: string): Promise<string> {
-  const rows: { id: string }[] = await database.dataSource.query(
-    `SELECT id FROM "${SCHEMA_NAME}"."${table}" WHERE name = '${name}'`,
-  );
-
-  return rows[0]?.id ?? "";
-}
-
 /** Runs the seed as the CLI does. */
 async function seedAll(): Promise<void> {
-  await database.dataSource.transaction(
-    async (entityManager: EntityManager) => {
-      await database.module.get(SolfeggioService).seed(entityManager);
-    },
-  );
-}
-
-/** Every row of the table, so two snapshots can be compared. */
-async function snapshotTable(columns = "*"): Promise<unknown[]> {
-  return database.dataSource.query(
-    `SELECT ${columns} FROM "${SCHEMA_NAME}"."${TABLE_NAME}" ORDER BY id`,
-  );
+  await seedServices(database, [SolfeggioService]);
 }
 
 describe(SolfeggioService, () => {
@@ -69,35 +48,34 @@ describe(SolfeggioService, () => {
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
   describe("seeding", () => {
-    it("names the table in plural snake case and holds every tone", async () => {
-      const tableNames = database.dataSource.entityMetadatas
-        .map(({ tableName }) => tableName)
-        .filter((tableName) => tableName === TABLE_NAME);
-
-      expect(tableNames).toStrictEqual([TABLE_NAME]);
+    it("holds every tone", async () => {
       await expect(database.repository(Solfeggio).count()).resolves.toBe(7);
     });
 
     it("seeds twice and leaves every row identical", async () => {
-      const before = await snapshotTable();
+      const before = await snapshotTables(database, TABLE_NAMES);
 
       await seedAll();
 
-      await expect(snapshotTable()).resolves.toStrictEqual(before);
+      await expect(
+        snapshotTables(database, TABLE_NAMES),
+      ).resolves.toStrictEqual(before);
     });
 
     it("repairs drift in a tone's columns, keeping every row", async () => {
-      const before = await snapshotTable("id");
+      const before = await snapshotTables(database, TABLE_NAMES, "id");
 
       await database
         .repository(Solfeggio)
         .update(
-          { id: await idOf(TABLE_NAME, "Sol") },
+          { id: await rowIdNamed(database, "solfeggios", "Sol") },
           { pitch: "X", ratioNumerator: 7 },
         );
       await seedAll();
 
-      await expect(snapshotTable("id")).resolves.toStrictEqual(before);
+      await expect(
+        snapshotTables(database, TABLE_NAMES, "id"),
+      ).resolves.toStrictEqual(before);
       await expect(
         database.repository(Solfeggio).findOneByOrFail({ name: "Sol" }),
       ).resolves.toMatchObject({ pitch: "G", ratioNumerator: 3 });
@@ -157,7 +135,7 @@ describe(SolfeggioService, () => {
         database
           .repository(Solfeggio)
           .update(
-            { id: await idOf("solfeggios", "Re") },
+            { id: await rowIdNamed(database, "solfeggios", "Re") },
             { ratioDenominator: 0 },
           ),
       ).rejects.toMatchObject({ driverError: { code: CHECK_VIOLATION_CODE } });

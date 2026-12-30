@@ -62,8 +62,10 @@ describe("catalog", () => {
       SequencesService,
       { providers: PROVIDERS },
     ));
-    ({ instance: friendlinessService } =
-      await buildTestingModule(FriendlinessService));
+    ({ instance: friendlinessService } = await buildTestingModule(
+      FriendlinessService,
+      { providers: PROVIDERS },
+    ));
   });
 
   /** The tags of each number 1 to MAX, by classify, both sequence kinds and friendliness. */

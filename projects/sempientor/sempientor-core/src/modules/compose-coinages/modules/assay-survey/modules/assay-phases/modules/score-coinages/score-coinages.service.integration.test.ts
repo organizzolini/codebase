@@ -1,36 +1,28 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { Readable } from "node:stream";
-
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { CheckpointerModule } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
-import { buildTestingModule } from "@codebase/testing/nestjs";
-
-import { clusterAffixSenses } from "../../../../../../../../../testing/affixes";
 import {
   directionOf,
   vectorOf,
-  WIDTH,
 } from "../../../../../../../../../testing/controlled-directions";
+import { clusterAffixSenses } from "../../../../../../../../../testing/database/affixes";
+import { placeSenses } from "../../../../../../../../../testing/database/embeddings";
 import {
+  ingestLines,
+  morphemizeLines,
+} from "../../../../../../../../../testing/database/lexicon";
+import { addSingWord } from "../../../../../../../../../testing/database/review-survey";
+import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../../../../../../../testing/database/sempientor-database";
+import {
+  readFixtureLines,
   removeLineFiles,
-  writeStreamFile,
 } from "../../../../../../../../../testing/line-files";
-import { addSingWord } from "../../../../../../../../../testing/review-survey";
 import { IngestionModule } from "../../../../../../../core/modules/ingestion/ingestion.module";
-import { IngestionService } from "../../../../../../../core/modules/ingestion/ingestion.service";
 import { MorphemizeModule } from "../../../../../../../core/modules/morphemize/morphemize.module";
-import { MorphemizeService } from "../../../../../../../core/modules/morphemize/morphemize.service";
 import { DiscoverAffixesModule } from "../../../../../../../discover-affixes/discover-affixes.module";
 import { DiscoverAffixesService } from "../../../../../../../discover-affixes/discover-affixes.service";
-import { VectorsService } from "../../../../../../../embed-senses/modules/vectors/vectors.service";
 import { ClusterAffixSensesModule } from "../../../../../../../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../../../../../../../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service";
 import { ComposeCoinagesModule } from "../../../../../../compose-coinages.module";
@@ -48,23 +40,8 @@ import { ScoreCoinagesService } from "./score-coinages.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
 /** Seeding a survey from the fixtures takes longer than a hook's default. */
 const SURVEY_TIMEOUT_MILLISECONDS = 60_000;
-
-/** The genuine entries of nine words that bear `un-` or `-er`. */
-const WORDS_FIXTURE = path.join(
-  import.meta.dirname,
-  "../../../../../../../../../testing/fixtures/wiktionary/affix-sense-lexicon.jsonl",
-);
-
-/** The genuine entries of five bases: fair, kind, new, wrap and singe. */
-const BASES_FIXTURE = path.join(
-  import.meta.dirname,
-  "../../../../../../../../../testing/fixtures/wiktionary/composition-lexicon.jsonl",
-);
 
 /** The model the controlled vectors claim to come from. */
 const MODEL = "test/controlled-directions";
@@ -109,8 +86,6 @@ const emptyReading: StoredReading = {
 };
 
 describe(ScoreCoinagesService, () => {
-  let vectorsService: VectorsService;
-
   let database: DatabaseTestingModule;
   let service: ScoreCoinagesService;
   let surveyId: string;
@@ -128,72 +103,31 @@ describe(ScoreCoinagesService, () => {
   }
 
   beforeAll(async () => {
-    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
-
-    const words = await readFile(WORDS_FIXTURE, "utf8");
-    const bases = await readFile(BASES_FIXTURE, "utf8");
-
-    wordLines = words.split("\n").filter(Boolean);
-    baseLines = bases.split("\n").filter(Boolean);
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        IngestionModule,
-        MorphemizeModule,
-        DiscoverAffixesModule,
-        ClusterAffixSensesModule,
-        ComposeCoinagesModule,
-        ScoreCoinagesModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    wordLines = await readFixtureLines("wiktionary/affix-sense-lexicon.jsonl");
+    baseLines = await readFixtureLines("wiktionary/composition-lexicon.jsonl");
+    database = await startSempientorDatabase(
+      IngestionModule,
+      MorphemizeModule,
+      DiscoverAffixesModule,
+      ClusterAffixSensesModule,
+      ComposeCoinagesModule,
+      ScoreCoinagesModule,
+    );
     service = database.module.get(ScoreCoinagesService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   // Each test reseeds from the fixtures, so no test sees another's edits.
   beforeEach(async () => {
-    const stream = (lines: string[]): Readable =>
-      Readable.from(lines.map((line) => `${line}\n`));
-
     await database.dataSource.query(
       "truncate table surveys, corpus_frequencies, morphemes, senses, pronunciations, words cascade",
     );
-    await database.module
-      .get(IngestionService)
-      .ingestFile(
-        await writeStreamFile(stream([...wordLines, ...baseLines]), "jsonl"),
-      );
-    await database.module
-      .get(MorphemizeService)
-      .morphemizeFile(await writeStreamFile(stream(wordLines), "jsonl"));
+    await ingestLines(database, [...wordLines, ...baseLines]);
+    await morphemizeLines(database, wordLines);
     await addSingWord(database.dataSource);
     await database.module.get(DiscoverAffixesService).discoverAffixes();
 
-    const senses = await database.dataSource.query<
-      { id: string; lemma: string; position: number }[]
-    >(
-      `select s.id, w.lemma, s.position from senses s join words w on w.id = s.word_id
-        order by w.lemma, s.position`,
-    );
-
-    // Hand-built vectors are the disclosed test input that makes the clusters.
-    await database.dataSource.query(
-      `update senses set embedding = v.vector::halfvec(${WIDTH}),
-              embedding_model = $3, embedding_dimensions = ${WIDTH}, embedding_version = 'test'
-         from unnest($1::uuid[], $2::text[]) as v(id, vector) where senses.id = v.id`,
-      [
-        senses.map(({ id }) => id),
-        senses
-          .map(({ lemma, position }) =>
-            vectorOf(directionOf(lemma, position), position),
-          )
-          .map((vector) => vectorsService.vectorLiteral(vector)),
-        MODEL,
-      ],
+    await placeSenses(database, MODEL, (lemma, position) =>
+      vectorOf(directionOf(lemma, position), position),
     );
     await clusterAffixSenses(database.module.get(ClusterAffixSensesService), {
       embeddingModel: MODEL,
@@ -208,7 +142,7 @@ describe(ScoreCoinagesService, () => {
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   /** The first reading with exactly one affix on a root that is a word. */
   async function singleAffixReading(): Promise<string> {

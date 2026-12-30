@@ -1,22 +1,22 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { Readable } from "node:stream";
-
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { CheckpointerModule, GraphRunsService } from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
-import {
-  SEMPIENTOR_DATABASE_ENTITIES,
-  SEMPIENTOR_DATABASE_MIGRATIONS,
-  SempientorDatabaseModule,
-} from "@codebase/sempientor-db";
+import { GraphRunsService } from "@codebase/inference";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
+import {
+  BASE_MODEL,
+  clearSenses,
+  placeSense,
+} from "../../../testing/database/embeddings";
+import { ingestLines, senseIds } from "../../../testing/database/lexicon";
+import {
+  SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS,
+  startSempientorDatabase,
+} from "../../../testing/database/sempientor-database";
+import { readFixtureLines, removeLineFiles } from "../../../testing/line-files";
+import { sparse, WIDTH } from "../../../testing/vectors";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
-import { IngestionService } from "../core/modules/ingestion/ingestion.service";
 import { EmbedSensesService } from "../embed-senses/embed-senses.service";
 import { VectorsService } from "../embed-senses/modules/vectors/vectors.service";
 import { DeterministicModelService } from "../model/modules/deterministic-model/deterministic-model.service";
@@ -31,23 +31,8 @@ import { SimilarSensesService } from "./similar-senses.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-/** Starting Postgres and running the migrations takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The genuine lexicon slice whose senses are searched. */
-const FIXTURE = path.join(
-  import.meta.dirname,
-  "../../../testing/fixtures/wiktionary/english-lexicon.jsonl",
-);
-
 /** Building and indexing a thousand full-width vectors takes longer than the default. */
 const SLOW_TEST_TIMEOUT_MILLISECONDS = 60_000;
-
-/** The model every healthy embedding carries. */
-const BASE_MODEL = "deterministic/text-hash";
-
-/** The width of the stored vectors. */
-const WIDTH = 4096;
 
 /** A dimension outside the 1024 the index covers. */
 const OUTSIDE_SLICE = 2000;
@@ -63,37 +48,12 @@ function fan(angle: number): number[] {
   return sparse({ 0: Math.cos(angle), 1: Math.sin(angle) });
 }
 
-/** A vector that is zero but for the given dimensions. */
-function sparse(components: Record<number, number>): number[] {
-  const vector = Array.from({ length: WIDTH }, () => 0);
-
-  for (const [dimension, value] of Object.entries(components)) {
-    vector[Number(dimension)] = value;
-  }
-
-  return vector;
-}
-
 describe(SimilarSensesService, () => {
   let vectorsService: VectorsService;
 
   let database: DatabaseTestingModule;
   let ids: string[];
   let search: SimilarSensesService;
-
-  /** Gives a sense this vector and the model and dimensions that made it. */
-  async function place(
-    id: string,
-    vector: number[],
-    model = BASE_MODEL,
-    dimensions = WIDTH,
-  ): Promise<void> {
-    await database.dataSource.query(
-      `update senses set embedding = $2::halfvec(4096), embedding_model = $3,
-              embedding_dimensions = $4, embedding_version = 'test' where id = $1`,
-      [id, vectorsService.vectorLiteral(vector), model, dimensions],
-    );
-  }
 
   /** The senses that full-vector search alone puts nearest the vector. */
   async function exactNearest(
@@ -115,61 +75,36 @@ describe(SimilarSensesService, () => {
   beforeAll(async () => {
     ({ instance: vectorsService } = await buildTestingModule(VectorsService));
 
-    database = await startDatabaseTestingModule({
-      database: SempientorDatabaseModule,
-      entities: [...SEMPIENTOR_DATABASE_ENTITIES],
-      extensions: ["vector"],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        IngestionModule,
-      ],
-      migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
-      project: "sempientor",
-    });
+    database = await startSempientorDatabase(IngestionModule);
 
-    const text = await readFile(FIXTURE, "utf8");
-    const lines = text.split("\n").filter(Boolean);
+    const lines = await readFixtureLines("wiktionary/english-lexicon.jsonl");
 
-    await database.module
-      .get(IngestionService)
-      .ingestFile(
-        await writeStreamFile(
-          Readable.from(lines.map((line) => `${line}\n`)),
-          "jsonl",
-        ),
-      );
-    const rows = await database.dataSource.query<{ id: string }[]>(
-      "select id from senses order by id",
-    );
-
-    ids = rows.map(({ id }) => id);
+    await ingestLines(database, lines);
+    ids = await senseIds(database);
     search = new SimilarSensesService(
       database.dataSource,
       new DeterministicModelService(),
       new VectorsService(),
     );
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
-    await database.dataSource.query(
-      `update senses set embedding = null, embedding_model = null,
-              embedding_dimensions = null, embedding_version = null`,
-    );
+    await clearSenses(database);
   });
 
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, SEMPIENTOR_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("returns the matches of a sense in cosine order, leaving the sense itself out", async () => {
     expect.hasAssertions();
     expect(ids.length).toBeGreaterThan(FAN_SENSES + 3);
 
-    await place(ids[0] ?? "", fan(0));
+    await placeSense(database, ids[0] ?? "", fan(0));
     // Placed out of order so the result order cannot be insertion or id order.
     for (const rank of [3, 1, 5, 2, 4]) {
-      await place(ids[rank] ?? "", fan(rank * STEP));
+      await placeSense(database, ids[rank] ?? "", fan(rank * STEP));
     }
 
     const found = await search.findSimilar({ count: 4, senseId: ids[0] ?? "" });
@@ -190,7 +125,7 @@ describe(SimilarSensesService, () => {
     expect.hasAssertions();
 
     for (const rank of [2, 0, 1]) {
-      await place(ids[rank] ?? "", fan(rank * STEP));
+      await placeSense(database, ids[rank] ?? "", fan(rank * STEP));
     }
 
     const found = await search.findSimilar({ count: 3, point: fan(0) });
@@ -252,7 +187,7 @@ describe(SimilarSensesService, () => {
         // Ten senses fan out from the query among hundreds of unrelated hash vectors,
         // so the answer is inside the slice's 100 candidates.
         for (let rank = 0; rank <= 9; rank += 1) {
-          await place(ids[rank] ?? "", fan(rank * 0.02));
+          await placeSense(database, ids[rank] ?? "", fan(rank * 0.02));
         }
 
         const found = await search.findSimilar({
@@ -287,10 +222,14 @@ describe(SimilarSensesService, () => {
     const query = sparse({ 0: 0.6, [OUTSIDE_SLICE]: 0.8 });
 
     // Same direction as the query inside the slice, but only 0.6 on the full vector.
-    await place(sliceFirst, sparse({ 0: 1 }));
+    await placeSense(database, sliceFirst, sparse({ 0: 1 }));
     // Close to the query on the full vector, a little off it inside the slice.
-    await place(fullFirst, sparse({ 0: 0.5, 1: 0.1, [OUTSIDE_SLICE]: 0.86 }));
-    await place(unrelated, sparse({ 5: 1 }));
+    await placeSense(
+      database,
+      fullFirst,
+      sparse({ 0: 0.5, 1: 0.1, [OUTSIDE_SLICE]: 0.86 }),
+    );
+    await placeSense(database, unrelated, sparse({ 5: 1 }));
 
     const sliceOrder = await database.dataSource.query<{ id: string }[]>(
       `select id from senses where embedding is not null
@@ -318,11 +257,13 @@ describe(SimilarSensesService, () => {
   it("leaves out senses embedded by another model or at other dimensions", async () => {
     expect.hasAssertions();
 
-    await place(ids[0] ?? "", fan(0));
-    await place(ids[1] ?? "", fan(0.3));
+    await placeSense(database, ids[0] ?? "", fan(0));
+    await placeSense(database, ids[1] ?? "", fan(0.3));
     // Nearer than any current match, but not embedded the configured way.
-    await place(ids[2] ?? "", fan(0.01), "retired/model");
-    await place(ids[3] ?? "", fan(0.02), BASE_MODEL, 2048);
+    await placeSense(database, ids[2] ?? "", fan(0.01), {
+      model: "retired/model",
+    });
+    await placeSense(database, ids[3] ?? "", fan(0.02), { dimensions: 2048 });
     await database.dataSource.query(
       "update senses set embedding_dimensions = null where id = $1",
       [ids[3]],
@@ -443,8 +384,8 @@ describe(SimilarSensesService, () => {
   it("leaves out senses with no embedding", async () => {
     expect.hasAssertions();
 
-    await place(ids[0] ?? "", fan(0));
-    await place(ids[1] ?? "", fan(0.2));
+    await placeSense(database, ids[0] ?? "", fan(0));
+    await placeSense(database, ids[1] ?? "", fan(0.2));
 
     const found = await search.findSimilar({ count: 10, point: fan(0) });
 
@@ -454,8 +395,8 @@ describe(SimilarSensesService, () => {
   it("runs on the HNSW index, because it orders by the same expression", async () => {
     expect.hasAssertions();
 
-    await place(ids[0] ?? "", fan(0));
-    await place(ids[1] ?? "", fan(0.2));
+    await placeSense(database, ids[0] ?? "", fan(0));
+    await placeSense(database, ids[1] ?? "", fan(0.2));
 
     const plan = await database.dataSource.transaction(async (manager) => {
       // A table this small is scanned in order unless the sequential scan is ruled out.
@@ -493,7 +434,9 @@ describe(SimilarSensesService, () => {
   it("refuses a sense that has no embedding by the configured model", async () => {
     expect.hasAssertions();
 
-    await place(ids[1] ?? "", fan(0), "retired/model");
+    await placeSense(database, ids[1] ?? "", fan(0), {
+      model: "retired/model",
+    });
 
     await expect(search.findSimilar({ senseId: ids[0] ?? "" })).rejects.toThrow(
       SenseNotEmbeddedError,

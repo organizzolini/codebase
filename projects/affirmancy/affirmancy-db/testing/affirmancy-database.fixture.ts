@@ -7,10 +7,11 @@ import {
 import { DatabaseSeedingService } from "../src/modules/database/modules/database-seeding/database-seeding.service";
 import { SubjectService } from "../src/modules/subject/subject.service";
 
+import type { SeedingService } from "../src/modules/database/database.types";
 import type { SubjectType } from "../src/modules/subject/modules/subject/subject-type.types";
 import type { Subject } from "../src/modules/subject/modules/subject/subject.entities";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { Provider } from "@nestjs/common";
+import type { Provider, Type } from "@nestjs/common";
 
 /** The entities a testing module registers. */
 type TestingEntities = Parameters<
@@ -19,6 +20,21 @@ type TestingEntities = Parameters<
 
 /** Starting Postgres and running every migration takes longer than a test. */
 export const AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS = 120_000;
+
+/** The error code Postgres gives a value its check constraint refuses. */
+export const CHECK_VIOLATION_CODE = "23514";
+
+/** The error code Postgres gives a link to a missing row. */
+export const FOREIGN_KEY_VIOLATION_CODE = "23503";
+
+/** The error code Postgres gives a delete of a linked row. */
+export const RESTRICT_VIOLATION_CODE = "23001";
+
+/** The schema every table is in. */
+export const SCHEMA_NAME = "affirmancy";
+
+/** The error code Postgres gives a repeated value in a unique column. */
+export const UNIQUE_VIOLATION_CODE = "23505";
 
 /** What a test adds to the shared database. */
 export interface AffirmancyDatabaseOptions {
@@ -39,6 +55,49 @@ export async function findSubjectNamed(
   return database.dataSource
     .getRepository<Subject>(subjectService.subjectEntityOf(subjectType))
     .findOneByOrFail({ name });
+}
+
+/** The id of the row of one table with this name, or an empty string when there is none. */
+export async function rowIdNamed(
+  database: DatabaseTestingModule,
+  tableName: string,
+  name: string,
+): Promise<string> {
+  const rows: { id: string }[] = await database.dataSource.query(
+    `SELECT id FROM "${SCHEMA_NAME}"."${tableName}" WHERE name = $1`,
+    [name],
+  );
+
+  return rows[0]?.id ?? "";
+}
+
+/** Seeds through the services in order, in one transaction, as the seed command does. */
+export async function seedServices(
+  database: DatabaseTestingModule,
+  services: readonly Type<SeedingService>[],
+): Promise<void> {
+  await database.dataSource.transaction(async (entityManager) => {
+    for (const service of services) {
+      await database.module.get(service).seed(entityManager);
+    }
+  });
+}
+
+/** Every row of the tables, by table and ordered by id, so two snapshots can be compared. */
+export async function snapshotTables(
+  database: DatabaseTestingModule,
+  tableNames: readonly string[],
+  columns = "*",
+): Promise<unknown[][]> {
+  return Promise.all(
+    tableNames.map(async (tableName) => {
+      const rows: unknown[] = await database.dataSource.query(
+        `SELECT ${columns} FROM "${SCHEMA_NAME}"."${tableName}" ORDER BY id`,
+      );
+
+      return rows;
+    }),
+  );
 }
 
 /**

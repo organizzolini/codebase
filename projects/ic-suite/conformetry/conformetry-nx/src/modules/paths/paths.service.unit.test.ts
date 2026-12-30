@@ -213,7 +213,20 @@ describe(PathsService, () => {
       ).rejects.toThrow("has no module named no-such-module");
     });
 
-    it("finds a module nested in another one's folder named like the scoped directory", async () => {
+    it.each([
+      [
+        "finds a module nested in another one's folder named like the scoped directory",
+        "alpha/widgets/beta",
+        { module: "beta" },
+        "alpha/widgets/beta",
+      ],
+      [
+        "places a unit under the parent named, in a folder named like the scoped directory",
+        "alpha",
+        { parent: "alpha" },
+        "alpha/widgets",
+      ],
+    ])("%s", async (_title, existing, inputs, expected) => {
       const nestedPath = path.join(workspaceRoot, "nested.config.json");
       const nestedRoot = path.join(
         workspaceRoot,
@@ -233,52 +246,17 @@ describe(PathsService, () => {
         ]),
         "utf8",
       );
-      await mkdir(path.join(nestedRoot, "alpha/widgets/beta"), {
-        recursive: true,
-      });
+      await mkdir(path.join(nestedRoot, existing), { recursive: true });
 
       await expect(
         service.resolveGenerationPath({
           configurationPath: nestedPath,
           generatorName: "widget",
-          inputs: { module: "beta", name: "my-widget", project: "widgets" },
+          inputs: { name: "my-widget", project: "widgets", ...inputs },
           tree,
           workspaceRoot,
         }),
-      ).resolves.toBe(path.join(nestedRoot, "alpha/widgets/beta"));
-    });
-
-    it("places a unit under the parent named, in a folder named like the scoped directory", async () => {
-      const nestedPath = path.join(workspaceRoot, "parent.config.json");
-      const nestedRoot = path.join(
-        workspaceRoot,
-        "packages/widgets/src/widgets",
-      );
-
-      await writeFile(
-        nestedPath,
-        JSON.stringify([
-          {
-            instances: [
-              { patterns: ["src/widgets/*"], tags: ["type:package"] },
-            ],
-            name: "widget",
-            templatePath: "templates/widget",
-          },
-        ]),
-        "utf8",
-      );
-      await mkdir(path.join(nestedRoot, "alpha"), { recursive: true });
-
-      await expect(
-        service.resolveGenerationPath({
-          configurationPath: nestedPath,
-          generatorName: "widget",
-          inputs: { name: "my-widget", parent: "alpha", project: "widgets" },
-          tree,
-          workspaceRoot,
-        }),
-      ).resolves.toBe(path.join(nestedRoot, "alpha/widgets"));
+      ).resolves.toBe(path.join(nestedRoot, expected));
     });
 
     it("refuses a parent for a generator with no scoped directory", async () => {

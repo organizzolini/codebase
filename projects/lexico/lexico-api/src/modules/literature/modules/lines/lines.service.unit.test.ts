@@ -106,8 +106,8 @@ describe(LinesService, () => {
       totalCount: 1,
     });
 
-    expect(builder.andWhere).toHaveBeenCalledWith("line.text_id = :textId", {
-      textId: "text-1",
+    expect(builder.andWhere).toHaveBeenCalledWith("line.text_id = :parentId", {
+      parentId: "text-1",
     });
   });
 

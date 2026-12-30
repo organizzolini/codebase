@@ -52,6 +52,30 @@ export function captureOutput(): CapturedOutput {
 }
 
 /**
+ * Runs the action and returns all it wrote to stdout, kept off the real
+ * stream. Works outside a test too, such as in `beforeAll`.
+ */
+export async function captureStandardOutput(
+  action: () => Promise<unknown>,
+): Promise<string> {
+  const chunks: string[] = [];
+  const write = vi
+    .spyOn(process.stdout, "write")
+    .mockImplementation((chunk: string | Uint8Array) => {
+      chunks.push(toText(chunk));
+      return true;
+    });
+
+  try {
+    await action();
+  } finally {
+    write.mockRestore();
+  }
+
+  return chunks.join("");
+}
+
+/**
  * Asserts that the action exits the process with code 1, then restores
  * `process.exit`.
  */

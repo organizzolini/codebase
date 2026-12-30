@@ -17,11 +17,7 @@ import { EphemerisModule } from "../../../../../ephemeris/ephemeris.module";
 import { maximumSpeedByBody } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
-import {
-  ingressBodies as decanIngressBodies,
-  ingressBodies as peakIngressBodies,
-  ingressBodies as signIngressBodies,
-} from "../../../../perfective.constants";
+import { ingressBodies } from "../../../../perfective.constants";
 
 import { TROPICAL_SIGNS } from "./ingresses.constants";
 import { IngressesService } from "./ingresses.service";
@@ -30,33 +26,13 @@ import { IngressesComposerService } from "./modules/ingresses-composer/ingresses
 import { SignTransitsService } from "./modules/sign-transits/sign-transits.service";
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
-import type {
-  Body,
-  CoordinateEphemeris,
-} from "../../../../../ephemeris/ephemeris.types";
-
-interface ServicePrivate {
-  getDecan: (longitude: number) => number;
-  isDecanIngress: (args: {
-    currentLongitude: number;
-    previousLongitude: number;
-  }) => boolean;
-  isPeakIngress: (args: {
-    currentLongitude: number;
-    previousLongitude: number;
-  }) => boolean;
-  isSignIngress: (args: {
-    currentLongitude: number;
-    previousLongitude: number;
-  }) => boolean;
-}
+import type { Body } from "../../../../../ephemeris/ephemeris.types";
 
 describe(IngressesService, () => {
   let service: IngressesService;
   let helperService: IngressesComposerService;
   let signTransitsService: SignTransitsService;
   let ingressStaysService: IngressStaysService;
-  let s: ServicePrivate;
 
   const testingModuleOptions = {
     imports: [BoundarySearchModule, EphemerisModule],
@@ -78,8 +54,20 @@ describe(IngressesService, () => {
     helperService = await module.resolve(IngressesComposerService);
     signTransitsService = await module.resolve(SignTransitsService);
     ingressStaysService = await module.resolve(IngressStaysService);
-    s = helperService;
   });
+
+  /** A body's sign ingress at a time. */
+  function ingress(
+    body: Body,
+    longitude: number,
+    iso: string,
+  ): DetectedCalendarEvent {
+    return helperService.buildSignIngressEvent({
+      body,
+      date: moment.utc(iso),
+      longitude,
+    });
+  }
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
@@ -90,305 +78,136 @@ describe(IngressesService, () => {
     expect(instance).toBeInstanceOf(IngressesService);
   });
 
-  describe("getSignIngressEvent", () => {
-    it("creates a sign ingress event for Sun entering Aries", () => {
-      const event = helperService.buildSignIngressEvent({
-        body: "sun",
-        date: moment.utc("2024-03-20T03:06:00.000Z"),
-        longitude: 0, // 0° = Aries
-      });
+  describe("building an ingress", () => {
+    const date = moment.utc("2024-03-20T03:06:00.000Z");
 
-      expect(event).toMatchObject({
-        description: expect.stringContaining("Sun") as string,
-        end: moment.utc("2024-03-20T03:06:00.000Z"),
-        start: moment.utc("2024-03-20T03:06:00.000Z"),
-        summary: expect.stringContaining("Aries") as string,
-        tags: expect.arrayContaining<string>([
-          "Astronomy",
-          "Astrology",
-          "Ingress",
-        ]) as string[],
-      });
-      expect(event.tags).toContain("Aries");
-      expect(event.tags).toContain("Sun");
-    });
-
-    it("creates a sign ingress event for Moon entering Taurus", () => {
-      const event = helperService.buildSignIngressEvent({
-        body: "moon",
-        date: moment.utc("2024-03-15T12:30:00.000Z"),
-        longitude: 30, // 30° = Taurus
-      });
-
-      expect(event.summary).toContain("Taurus");
-      expect(event.description).toContain("Moon");
-      expect(event.tags).toContain("Taurus");
-      expect(event.tags).toContain("Moon");
-    });
+    it.each([
+      [
+        "buildSignIngressEvent",
+        "sun",
+        0,
+        "☀️→♈ Sun ingress Aries",
+        ["Sun", "Aries"],
+      ],
+      [
+        "buildSignIngressEvent",
+        "moon",
+        30,
+        "🌙→♉︎ Moon ingress Taurus",
+        ["Moon", "Taurus"],
+      ],
+      [
+        "buildDecanIngressEvent",
+        "venus",
+        10.5,
+        "♀️2️⃣♈ Venus ingress decan 2 Aries",
+        ["Decan", "Second Decan", "Venus", "Aries"],
+      ],
+      [
+        "buildPeakIngressEvent",
+        "mars",
+        135,
+        "♂️⛰️♌︎ Mars peak ingress Leo",
+        ["Peak", "Mars", "Leo"],
+      ],
+    ] as const)(
+      "%s puts the %s at %d degrees as %s",
+      (method, body, longitude, summary, tags) => {
+        expect(helperService[method]({ body, date, longitude })).toStrictEqual({
+          description: summary.slice(summary.indexOf(" ") + 1),
+          end: date,
+          start: date,
+          summary,
+          tags: ["Astronomy", "Astrology", "Ingress", ...tags],
+        });
+      },
+    );
   });
 
-  describe("getSignIngressEvents", () => {
-    it("detects sign ingress when longitude crosses sign boundary", () => {
-      const currentMinute = moment("2024-03-20T03:06:00.000Z");
-      const previousMinute = currentMinute.clone().subtract(1, "minute");
+  describe("getIngressEvents", () => {
+    const minute = moment.utc("2024-03-20T03:06:00.000Z");
+    /** Ingresses of bodies moving for a minute; others have no data. */
+    const detectMoves = (
+      moves: Partial<
+        Record<Body, readonly [previous: number, current: number]>
+      >,
+    ): string[] =>
+      service
+        .getIngressEvents({
+          bodies: ingressBodies,
+          coordinateEphemerisByBody: Object.fromEntries(
+            ingressBodies.map((body) => {
+              const [previous, current] = moves[body] ?? [
+                Number.NaN,
+                Number.NaN,
+              ];
 
-      // Create ephemeris for all bodies with NaN longitudes except sun
-      const coordinateEphemerisByBody = {} as Record<Body, CoordinateEphemeris>;
-      for (const body of signIngressBodies) {
-        coordinateEphemerisByBody[body] = {
-          [currentMinute.toISOString()]: { latitude: 0, longitude: Number.NaN },
-          [previousMinute.toISOString()]: {
-            latitude: 0,
-            longitude: Number.NaN,
-          },
-        };
-      }
+              return [
+                body,
+                {
+                  [minute.clone().subtract(1, "minute").toISOString()]: {
+                    latitude: 0,
+                    longitude: previous,
+                  },
+                  [minute.toISOString()]: { latitude: 0, longitude: current },
+                },
+              ];
+            }),
+          ),
+          minute,
+        })
+        .map((event) => event.description);
 
-      // Sun crossing from Pisces (359.9°) to Aries (0.1°)
-      coordinateEphemerisByBody.sun = {
-        [currentMinute.toISOString()]: { latitude: 0, longitude: 0.1 },
-        [previousMinute.toISOString()]: { latitude: 0, longitude: 359.9 },
-      };
-
-      const events = service.getSignIngressEvents({
-        coordinateEphemerisByBody,
-        minute: currentMinute,
-      });
-
-      expect(events).toHaveLength(1);
-      expect(events[0]?.summary).toContain("Aries");
-      expect(events[0]?.tags).toContain("Sun");
+    it.each([
+      ["a sign from the end of the zodiac", 359.9, 0.1, "Mars ingress Aries"],
+      ["a sign", 59.9, 60.1, "Mars ingress Gemini"],
+      ["a sign and not its first decan", 29.9, 30.1, "Mars ingress Taurus"],
+      ["a sign backwards", 30.01, 29.99, "Mars ingress Aries"],
+      ["a sign backwards past Libra", 210.01, 209.99, "Mars ingress Libra"],
+      ["a sign backwards past Virgo", 180.01, 179.99, "Mars ingress Virgo"],
+      ["a decan", 9.9, 10.1, "Mars ingress decan 2 Aries"],
+      ["a peak", 134.9, 135.1, "Mars peak ingress Leo"],
+      ["an earlier sign's peak", 44.9, 45.1, "Mars peak ingress Taurus"],
+      ["a peak backwards", 195.1, 194.9, "Mars peak ingress Libra"],
+    ])("enters %s, from %d to %d", (_kind, previous, current, description) => {
+      expect(detectMoves({ mars: [previous, current] })).toStrictEqual([
+        description,
+      ]);
     });
 
-    it("does not detect ingress when no boundary is crossed", () => {
-      const currentMinute = moment("2024-03-15T12:00:00.000Z");
-      const previousMinute = currentMinute.clone().subtract(1, "minute");
-
-      // Create ephemeris for all bodies with NaN longitudes except moon
-      const coordinateEphemerisByBody = {} as Record<Body, CoordinateEphemeris>;
-      for (const body of signIngressBodies) {
-        coordinateEphemerisByBody[body] = {
-          [currentMinute.toISOString()]: { latitude: 0, longitude: Number.NaN },
-          [previousMinute.toISOString()]: {
-            latitude: 0,
-            longitude: Number.NaN,
-          },
-        };
-      }
-
-      // Moon at 45.5° Taurus (no boundary crossing)
-      coordinateEphemerisByBody.moon = {
-        [currentMinute.toISOString()]: { latitude: 0, longitude: 45.5 },
-        [previousMinute.toISOString()]: { latitude: 0, longitude: 45.4 },
-      };
-
-      const events = service.getSignIngressEvents({
-        coordinateEphemerisByBody,
-        minute: currentMinute,
-      });
-
-      expect(events).toHaveLength(0);
-    });
-  });
-
-  describe("getDecanIngressEvent", () => {
-    it("creates a decan ingress event", () => {
-      const event = helperService.buildDecanIngressEvent({
-        body: "venus",
-        date: moment.utc("2024-04-05T10:00:00.000Z"),
-        longitude: 10.5, // Decan 2 of Aries
-      });
-
-      expect(event).toMatchObject({
-        end: moment.utc("2024-04-05T10:00:00.000Z"),
-        start: moment.utc("2024-04-05T10:00:00.000Z"),
-      });
-      expect(event.tags).toContain("Decan");
-      expect(event.tags).toContain("Second Decan");
-      expect(event.tags).toContain("Aries");
-      expect(event.tags).toContain("Venus");
+    it.each([
+      [45.4, 45.5],
+      [15.4, 15.5],
+      [140.4, 140.5],
+      [100, 100],
+    ])("finds nothing from %d to %d", (previous, current) => {
+      expect(detectMoves({ mars: [previous, current] })).toStrictEqual([]);
     });
 
-    it("leaves the plain ingress arrow out of its symbols", () => {
-      const event = helperService.buildDecanIngressEvent({
-        body: "venus",
-        date: moment.utc("2024-04-05T10:00:00.000Z"),
-        longitude: 10.5,
-      });
-
-      expect(event.summary).toBe("♀️2️⃣♈ Venus ingress decan 2 Aries");
-    });
-  });
-
-  describe("getDecanIngressEvents", () => {
-    it("detects decan ingress but exclude sign ingress", () => {
-      const currentMinute = moment("2024-04-05T10:00:00.000Z");
-      const previousMinute = currentMinute.clone().subtract(1, "minute");
-
-      // Create ephemeris for all bodies with NaN longitudes except venus
-      const coordinateEphemerisByBody = {} as Record<Body, CoordinateEphemeris>;
-      for (const body of decanIngressBodies) {
-        coordinateEphemerisByBody[body] = {
-          [currentMinute.toISOString()]: { latitude: 0, longitude: Number.NaN },
-          [previousMinute.toISOString()]: {
-            latitude: 0,
-            longitude: Number.NaN,
-          },
-        };
-      }
-
-      // Venus crossing decan boundary at 10°
-      coordinateEphemerisByBody.venus = {
-        [currentMinute.toISOString()]: { latitude: 0, longitude: 10.1 },
-        [previousMinute.toISOString()]: { latitude: 0, longitude: 9.9 },
-      };
-
-      const events = service.getDecanIngressEvents({
-        coordinateEphemerisByBody,
-        minute: currentMinute,
-      });
-
-      expect(events).toHaveLength(1);
-      expect(events[0]?.tags).toContain("Decan");
-    });
-
-    it("does not detect ingress when no decan boundary is crossed", () => {
-      const currentMinute = moment("2024-04-10T12:00:00.000Z");
-      const previousMinute = currentMinute.clone().subtract(1, "minute");
-
-      // Create ephemeris for all bodies with NaN longitudes except venus
-      const coordinateEphemerisByBody = {} as Record<Body, CoordinateEphemeris>;
-      for (const body of decanIngressBodies) {
-        coordinateEphemerisByBody[body] = {
-          [currentMinute.toISOString()]: { latitude: 0, longitude: Number.NaN },
-          [previousMinute.toISOString()]: {
-            latitude: 0,
-            longitude: Number.NaN,
-          },
-        };
-      }
-
-      // Venus at 15.5° Aries (no decan boundary)
-      coordinateEphemerisByBody.venus = {
-        [currentMinute.toISOString()]: { latitude: 0, longitude: 15.5 },
-        [previousMinute.toISOString()]: { latitude: 0, longitude: 15.4 },
-      };
-
-      const events = service.getDecanIngressEvents({
-        coordinateEphemerisByBody,
-        minute: currentMinute,
-      });
-
-      expect(events).toHaveLength(0);
-    });
-  });
-
-  describe("getPeakIngressEvent", () => {
-    it("creates a peak ingress event", () => {
-      const event = helperService.buildPeakIngressEvent({
-        body: "mars",
-        date: moment.utc("2024-06-15T16:00:00.000Z"),
-        longitude: 135, // 15° Leo (120° + 15°)
-      });
-
-      expect(event).toMatchObject({
-        end: moment.utc("2024-06-15T16:00:00.000Z"),
-        start: moment.utc("2024-06-15T16:00:00.000Z"),
-      });
-      expect(event.tags).toContain("Peak");
-      expect(event.tags).toContain("Leo");
-      expect(event.tags).toContain("Mars");
-    });
-
-    it("leaves the plain ingress arrow out of its symbols", () => {
-      const event = helperService.buildPeakIngressEvent({
-        body: "mars",
-        date: moment.utc("2024-06-15T16:00:00.000Z"),
-        longitude: 135,
-      });
-
-      expect(event.summary).toBe("♂️⛰️♌︎ Mars peak ingress Leo");
-    });
-  });
-
-  describe("getPeakIngressEvents", () => {
-    // Every body has NaN longitudes except mars, which moves from
-    // `previousLongitude` to `currentLongitude` over one minute.
-    const detectMars = (
-      previousLongitude: number,
-      currentLongitude: number,
-    ): DetectedCalendarEvent[] => {
-      const currentMinute = moment("2026-10-25T12:00:00.000Z");
-      const previousMinute = currentMinute.clone().subtract(1, "minute");
-      const coordinateEphemerisByBody = {} as Record<Body, CoordinateEphemeris>;
-      for (const body of peakIngressBodies) {
-        coordinateEphemerisByBody[body] = {
-          [currentMinute.toISOString()]: { latitude: 0, longitude: Number.NaN },
-          [previousMinute.toISOString()]: {
-            latitude: 0,
-            longitude: Number.NaN,
-          },
-        };
-      }
-      coordinateEphemerisByBody.mars = {
-        [currentMinute.toISOString()]: {
-          latitude: 0,
-          longitude: currentLongitude,
-        },
-        [previousMinute.toISOString()]: {
-          latitude: 0,
-          longitude: previousLongitude,
-        },
-      };
-      return service.getPeakIngressEvents({
-        coordinateEphemerisByBody,
-        minute: currentMinute,
-      });
-    };
-
-    it("detects peak ingress when crossing 15° midpoint", () => {
-      // Mars crossing 15° peak in Leo
-      const events = detectMars(134.9, 135.1);
-
-      expect(events).toHaveLength(1);
-      expect(events[0]?.tags).toContain("Peak");
-    });
-
-    it("does not detect ingress when no peak boundary is crossed", () => {
-      // Mars at 140.5° (no peak boundary)
-      expect(detectMars(140.4, 140.5)).toHaveLength(0);
-    });
-
-    it("detects a backward crossing of 15 degrees", () => {
-      expect(detectMars(195.1, 194.9)).toHaveLength(1);
-    });
-
-    it("does not detect a peak when re-entering a sign backwards", () => {
-      // 210.01 -> 209.99 is Scorpio -> Libra, 180.01 -> 179.99 is Libra ->
-      // Virgo, 30.01 -> 29.99 is Taurus -> Aries; none is a peak.
-      expect(detectMars(210.01, 209.99)).toHaveLength(0);
-      expect(detectMars(180.01, 179.99)).toHaveLength(0);
-      expect(detectMars(30.01, 29.99)).toHaveLength(0);
-    });
-
-    it("does not detect a peak when entering a sign forwards", () => {
-      expect(detectMars(29.99, 30.01)).toHaveLength(0);
+    it("lists sign ingresses, then decans, then peaks", () => {
+      expect(
+        detectMoves({
+          mars: [29.9, 30.1],
+          mercury: [9.9, 10.1],
+          moon: [14.9, 15.1],
+          sun: [19.9, 20.1],
+          venus: [59.9, 60.1],
+        }).map((description) => description.replace(/^\w+ /u, "")),
+      ).toStrictEqual([
+        "ingress Gemini",
+        "ingress Taurus",
+        "ingress decan 3 Aries",
+        "ingress decan 2 Aries",
+        "peak ingress Aries",
+      ]);
     });
   });
 
   describe("getSignIngressProgressiveEvents", () => {
     it("creates progressive events for consecutive sign ingresses", () => {
       const events = [
-        helperService.buildSignIngressEvent({
-          body: "sun",
-          date: moment.utc("2024-03-20T03:06:00.000Z"),
-          longitude: 0,
-        }),
-        helperService.buildSignIngressEvent({
-          body: "sun",
-          date: moment.utc("2024-04-19T15:00:00.000Z"),
-          longitude: 30,
-        }),
+        ingress("sun", 0, "2024-03-20T03:06:00.000Z"),
+        ingress("sun", 30, "2024-04-19T15:00:00.000Z"),
       ];
 
       const progressiveEvents = service.detectProgressive(events);
@@ -404,63 +223,38 @@ describe(IngressesService, () => {
       expect(progressiveEvents[0]?.tags).toContain("Aries");
     });
 
+    it("pairs each body's ingresses with its own", () => {
+      expect(
+        service
+          .detectProgressive([
+            ingress("sun", 300, "2025-01-10T10:00:00.000Z"),
+            ingress("moon", 60, "2025-01-12T08:00:00.000Z"),
+            ingress("moon", 90, "2025-01-14T15:00:00.000Z"),
+            ingress("sun", 330, "2025-02-18T12:00:00.000Z"),
+          ])
+          .map((event) => [
+            event.description,
+            event.start.toISOString(),
+            event.end.toISOString(),
+          ]),
+      ).toStrictEqual([
+        [
+          "Sun in Aquarius",
+          "2025-01-10T10:00:00.000Z",
+          "2025-02-18T12:00:00.000Z",
+        ],
+        [
+          "Moon in Gemini",
+          "2025-01-12T08:00:00.000Z",
+          "2025-01-14T15:00:00.000Z",
+        ],
+      ]);
+    });
+
     it("handles empty array", () => {
       const progressiveEvents = service.detectProgressive([]);
 
       expect(progressiveEvents).toHaveLength(0);
-    });
-
-    it("aggregates sign, decan, and peak ingress detection results", () => {
-      const minute = moment.utc("2024-03-21T12:00:00.000Z");
-      const detectSignSpy = vi
-        .spyOn(service, "getSignIngressEvents")
-        .mockReturnValue([
-          {
-            description: "sign ingress",
-            end: minute,
-            start: minute,
-            summary: "sign",
-            tags: ["Astronomy", "Astrology", "Ingress", "Sign"],
-          },
-        ]);
-      const detectDecanSpy = vi
-        .spyOn(service, "getDecanIngressEvents")
-        .mockReturnValue([
-          {
-            description: "decan ingress",
-            end: minute,
-            start: minute,
-            summary: "decan",
-            tags: ["Astronomy", "Astrology", "Ingress", "Decan"],
-          },
-        ]);
-      const detectPeakSpy = vi
-        .spyOn(service, "getPeakIngressEvents")
-        .mockReturnValue([
-          {
-            description: "peak ingress",
-            end: minute,
-            start: minute,
-            summary: "peak",
-            tags: ["Astronomy", "Astrology", "Ingress", "Peak"],
-          },
-        ]);
-
-      const events = service.detect({
-        coordinateEphemerisByBody: Object.fromEntries(
-          signIngressBodies.map((body) => [
-            body,
-            { [minute.toISOString()]: { latitude: 0, longitude: 5 } },
-          ]),
-        ),
-        minute,
-      });
-
-      expect(events).toHaveLength(3);
-
-      detectSignSpy.mockRestore();
-      detectDecanSpy.mockRestore();
-      detectPeakSpy.mockRestore();
     });
 
     it("finds every ingress of a sweep that checks each body every minute, in fewer reads", () => {
@@ -470,7 +264,7 @@ describe(IngressesService, () => {
       );
       // Each body at its top speed, starting just short of a boundary or past one.
       const coordinateEphemerisByBody = Object.fromEntries(
-        signIngressBodies.map((body, index) => {
+        ingressBodies.map((body, index) => {
           const speed = Math.min(maximumSpeedByBody[body], 360);
           return [
             body,
@@ -490,12 +284,11 @@ describe(IngressesService, () => {
       );
       const composerSpy = vi.spyOn(helperService, "getLongitudes");
       const everyMinute = minutes.slice(1).flatMap((minute) => {
-        const args = { coordinateEphemerisByBody, minute };
-        return [
-          ...service.getSignIngressEvents(args),
-          ...service.getDecanIngressEvents(args),
-          ...service.getPeakIngressEvents(args),
-        ];
+        return service.getIngressEvents({
+          bodies: ingressBodies,
+          coordinateEphemerisByBody,
+          minute,
+        });
       });
       const readsEveryMinute = composerSpy.mock.calls.length;
       composerSpy.mockClear();
@@ -573,16 +366,6 @@ describe(IngressesService, () => {
     const entryStart = moment.utc("2026-02-10T08:00:00.000Z");
     const exitStart = moment.utc("2026-04-12T16:30:00.000Z");
 
-    const ingress = (
-      body: Body,
-      longitude: number,
-      iso: string,
-    ): DetectedCalendarEvent =>
-      helperService.buildSignIngressEvent({
-        body,
-        date: moment.utc(iso),
-        longitude,
-      });
     const staysOf = (
       events: DetectedCalendarEvent[],
       bodyName: string,
@@ -626,7 +409,7 @@ describe(IngressesService, () => {
         window,
       );
 
-      for (const body of signIngressBodies) {
+      for (const body of ingressBodies) {
         expect(
           events.some((event) => event.tags.includes(_.startCase(body))),
         ).toBe(true);
@@ -721,11 +504,7 @@ describe(IngressesService, () => {
     });
 
     it("adds the decan and half stays of the window to the sign stays", () => {
-      const stay = helperService.buildSignIngressEvent({
-        body: "sun",
-        date: moment.utc("2026-03-02T00:00:00.000Z"),
-        longitude: 30,
-      });
+      const stay = ingress("sun", 30, "2026-03-02T00:00:00.000Z");
       vi.spyOn(ingressStaysService, "detect").mockReturnValue([stay]);
 
       const events = service.detectProgressive([], window);
@@ -762,13 +541,9 @@ describe(IngressesService, () => {
 
     describe("composer edge cases", () => {
       it("throws when building sign ingress for an out-of-range longitude", () => {
-        expect(() =>
-          helperService.buildSignIngressEvent({
-            body: "sun",
-            date: moment.utc("2024-03-20T03:06:00.000Z"),
-            longitude: 360,
-          }),
-        ).toThrow(/longitude/i);
+        expect(() => ingress("sun", 360, "2024-03-20T03:06:00.000Z")).toThrow(
+          /longitude/i,
+        );
       });
 
       it("skips progressive span creation when entering or exiting event is missing", () => {
@@ -838,72 +613,99 @@ describe(IngressesService, () => {
     describe("isSignIngress", () => {
       it("returns true when crossing sign boundary", () => {
         expect(
-          s.isSignIngress({ currentLongitude: 30.1, previousLongitude: 29.9 }),
+          helperService.isSignIngress({
+            currentLongitude: 30.1,
+            previousLongitude: 29.9,
+          }),
         ).toBe(true);
 
         expect(
-          s.isSignIngress({ currentLongitude: 0.1, previousLongitude: 359.9 }),
+          helperService.isSignIngress({
+            currentLongitude: 0.1,
+            previousLongitude: 359.9,
+          }),
         ).toBe(true);
       });
 
       it("returns false when staying in same sign", () => {
         expect(
-          s.isSignIngress({ currentLongitude: 16, previousLongitude: 15 }),
+          helperService.isSignIngress({
+            currentLongitude: 16,
+            previousLongitude: 15,
+          }),
         ).toBe(false);
 
         expect(
-          s.isSignIngress({ currentLongitude: 29.5, previousLongitude: 29 }),
+          helperService.isSignIngress({
+            currentLongitude: 29.5,
+            previousLongitude: 29,
+          }),
         ).toBe(false);
       });
     });
 
     describe("getDecan", () => {
       it("returns decan 1 for degrees 0-9 within a sign", () => {
-        expect(s.getDecan(0)).toBe(1);
-        expect(s.getDecan(9)).toBe(1);
-        expect(s.getDecan(30)).toBe(1);
-        expect(s.getDecan(39)).toBe(1);
+        expect(helperService.getDecan(0)).toBe(1);
+        expect(helperService.getDecan(9)).toBe(1);
+        expect(helperService.getDecan(30)).toBe(1);
+        expect(helperService.getDecan(39)).toBe(1);
       });
 
       it("returns decan 2 for degrees 10-19 within a sign", () => {
-        expect(s.getDecan(10)).toBe(2);
-        expect(s.getDecan(19)).toBe(2);
-        expect(s.getDecan(40)).toBe(2);
-        expect(s.getDecan(49)).toBe(2);
+        expect(helperService.getDecan(10)).toBe(2);
+        expect(helperService.getDecan(19)).toBe(2);
+        expect(helperService.getDecan(40)).toBe(2);
+        expect(helperService.getDecan(49)).toBe(2);
       });
 
       it("returns decan 3 for degrees 20-29 within a sign", () => {
-        expect(s.getDecan(20)).toBe(3);
-        expect(s.getDecan(29)).toBe(3);
-        expect(s.getDecan(50)).toBe(3);
-        expect(s.getDecan(59)).toBe(3);
+        expect(helperService.getDecan(20)).toBe(3);
+        expect(helperService.getDecan(29)).toBe(3);
+        expect(helperService.getDecan(50)).toBe(3);
+        expect(helperService.getDecan(59)).toBe(3);
       });
     });
 
     describe("isDecanIngress", () => {
       it("returns true when crossing decan boundary within same sign", () => {
         expect(
-          s.isDecanIngress({ currentLongitude: 10.1, previousLongitude: 9.9 }),
+          helperService.isDecanIngress({
+            currentLongitude: 10.1,
+            previousLongitude: 9.9,
+          }),
         ).toBe(true);
 
         expect(
-          s.isDecanIngress({ currentLongitude: 20.1, previousLongitude: 19.9 }),
+          helperService.isDecanIngress({
+            currentLongitude: 20.1,
+            previousLongitude: 19.9,
+          }),
         ).toBe(true);
       });
 
       it("returns true when crossing sign boundary (also decan boundary)", () => {
         expect(
-          s.isDecanIngress({ currentLongitude: 30.1, previousLongitude: 29.9 }),
+          helperService.isDecanIngress({
+            currentLongitude: 30.1,
+            previousLongitude: 29.9,
+          }),
         ).toBe(true);
       });
 
       it("returns false when staying in same decan", () => {
         expect(
-          s.isDecanIngress({ currentLongitude: 6, previousLongitude: 5 }),
+          helperService.isDecanIngress({
+            currentLongitude: 6,
+            previousLongitude: 5,
+          }),
         ).toBe(false);
 
         expect(
-          s.isDecanIngress({ currentLongitude: 16, previousLongitude: 15 }),
+          helperService.isDecanIngress({
+            currentLongitude: 16,
+            previousLongitude: 15,
+          }),
         ).toBe(false);
       });
     });
@@ -911,33 +713,51 @@ describe(IngressesService, () => {
     describe("isPeakIngress", () => {
       it("returns true when crossing 15 degrees within a sign", () => {
         expect(
-          s.isPeakIngress({ currentLongitude: 15.1, previousLongitude: 14.9 }),
+          helperService.isPeakIngress({
+            currentLongitude: 15.1,
+            previousLongitude: 14.9,
+          }),
         ).toBe(true);
 
         expect(
-          s.isPeakIngress({ currentLongitude: 45.1, previousLongitude: 44.9 }),
+          helperService.isPeakIngress({
+            currentLongitude: 45.1,
+            previousLongitude: 44.9,
+          }),
         ).toBe(true);
       });
 
       it("returns true when crossing 15 degrees backwards", () => {
         expect(
-          s.isPeakIngress({ currentLongitude: 44.9, previousLongitude: 45.1 }),
+          helperService.isPeakIngress({
+            currentLongitude: 44.9,
+            previousLongitude: 45.1,
+          }),
         ).toBe(true);
       });
 
       it("returns false when not crossing 15 degrees", () => {
         expect(
-          s.isPeakIngress({ currentLongitude: 11, previousLongitude: 10 }),
+          helperService.isPeakIngress({
+            currentLongitude: 11,
+            previousLongitude: 10,
+          }),
         ).toBe(false);
 
         expect(
-          s.isPeakIngress({ currentLongitude: 17, previousLongitude: 16 }),
+          helperService.isPeakIngress({
+            currentLongitude: 17,
+            previousLongitude: 16,
+          }),
         ).toBe(false);
       });
 
       it("returns false when crossing sign boundary (not peak)", () => {
         expect(
-          s.isPeakIngress({ currentLongitude: 30.1, previousLongitude: 29.9 }),
+          helperService.isPeakIngress({
+            currentLongitude: 30.1,
+            previousLongitude: 29.9,
+          }),
         ).toBe(false);
       });
     });

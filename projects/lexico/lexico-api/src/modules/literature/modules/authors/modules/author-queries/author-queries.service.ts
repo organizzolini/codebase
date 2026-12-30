@@ -51,23 +51,14 @@ export class AuthorQueriesService {
     query: string,
     pagination?: PaginationParameters,
   ): Promise<Connection<Author>> {
-    const clean = query.trim();
-    if (clean.length === 0) {
-      return this.paginationService.createEmptyConnection<Author>();
-    }
-
-    return this.paginationService.paginateQuery(
+    return this.paginationService.paginateSearch(
       {
-        filter: () =>
-          this.authorRepository
-            .createQueryBuilder("author")
-            .where(
-              "(LOWER(author.name) LIKE :query OR LOWER(author.slug) LIKE :query)",
-              { query: `%${clean.toLowerCase()}%` },
-            ),
+        columns: ["author.name", "author.slug"],
         load: async (ids) => this.authorRepository.findBy({ id: In(ids) }),
+        rows: () => this.authorRepository.createQueryBuilder("author"),
         sortKey: "author.name",
       },
+      query,
       pagination,
     );
   }
