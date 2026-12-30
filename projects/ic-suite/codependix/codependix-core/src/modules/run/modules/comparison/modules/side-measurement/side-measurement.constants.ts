@@ -55,7 +55,7 @@ export const sideOutcomeSchema: z.ZodType<SideOutcome> = z.union([
 /** One side's request file. */
 export const sideRequestSchema: z.ZodType<SideRequest> = z.object({
   configurationPath: z.string(),
-  directories: z.array(z.string()),
+  directories: z.array(z.string()).optional(),
   ownConfigurationPath: z.string().optional(),
   selection: z
     .object({ projects: z.string().optional(), tags: z.string().optional() })

@@ -1,17 +1,14 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
+import { WorkspaceProjectService } from "@codebase/processes";
+
 import { OptionsService } from "../options/options.service";
 
-import {
-  PACKAGE_JSON_FILENAME,
-  PROJECT_FILES_INPUT,
-  PROJECT_JSON_FILENAME,
-} from "./plugin.constants";
+import { TargetsService } from "./modules/targets/targets.service";
 
-import type { CoinageriePluginOptions } from "../options/options.types";
 import type { InferredTargets, InferTargetsArguments } from "./plugin.types";
 
 /**
@@ -25,7 +22,11 @@ import type { InferredTargets, InferTargetsArguments } from "./plugin.types";
 export class PluginService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly optionsService: OptionsService) {}
+  constructor(
+    private readonly optionsService: OptionsService,
+    private readonly targetsService: TargetsService,
+    private readonly workspaceProjectService: WorkspaceProjectService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -33,95 +34,43 @@ export class PluginService {
 
   // 🔏 Private Methods
 
-  /**
-   * Inputs are the project's configuration at its configured path, its files, and registered extras. A `{workspaceRoot}` path also marks the project affected on edit.
-   */
-  private buildCheckTarget(
-    pluginOptions: CoinageriePluginOptions,
-  ): InferredTargets {
-    return {
-      [pluginOptions.checkTargetName]: {
-        cache: true,
-        executor: "@coinagerie/nx:check",
-        inputs: [
-          `{projectRoot}/${pluginOptions.projectConfigurationPath}`,
-          PROJECT_FILES_INPUT,
-          ...pluginOptions.inputs,
-        ],
-        options: {
-          projectConfigurationPath: pluginOptions.projectConfigurationPath,
-        },
-      },
-    };
-  }
-
-  /** Whether a `package.json` names a package, which is what makes it a project. */
-  private isNamedPackage(manifestPath: string): boolean {
-    try {
-      const manifest: unknown = JSON.parse(readFileSync(manifestPath, "utf8"));
-
-      return (
-        typeof manifest === "object" &&
-        manifest !== null &&
-        "name" in manifest &&
-        typeof manifest.name === "string" &&
-        manifest.name !== ""
-      );
-    } catch {
-      return false;
-    }
-  }
-
-  /**
-   * Whether a folder is an Nx project. A `package.json` counts only if it names a package; an unnamed one would break the graph.
-   */
-  private isProject(args: {
-    projectRoot: string;
-    workspaceRoot: string;
-  }): boolean {
-    const folder = path.join(args.workspaceRoot, args.projectRoot);
-
-    return (
-      existsSync(path.join(folder, PROJECT_JSON_FILENAME)) ||
-      this.isNamedPackage(path.join(folder, PACKAGE_JSON_FILENAME))
-    );
-  }
-
   // 🌎 Public Methods
 
   /**
-   * Infers a check target onto each project holding a configuration at the
-   * configured path, reading options once per workspace.
+   * Infers both targets onto each project holding a configuration at the
+   * configured path, and the workspace's compare onto the shared configuration's project.
    */
-  public inferTargets(
-    args: InferTargetsArguments,
-  ): Map<string, InferredTargets> {
-    const pluginOptions = this.optionsService.resolvePluginOptions(
-      args.options,
+  public async inferTargets({
+    options,
+    projectFiles,
+    workspaceRoot,
+  }: InferTargetsArguments): Promise<Map<string, InferredTargets>> {
+    const pluginOptions = this.optionsService.resolvePluginOptions(options);
+    const { configurationPath, projectConfigurationPath } = pluginOptions;
+    const folders = new Set(
+      projectFiles.map((file) => path.posix.dirname(file)),
     );
-    const targetsByProjectRoot = new Map<string, InferredTargets>();
 
-    for (const projectFile of args.projectFiles) {
-      const projectRoot = path.posix.dirname(projectFile);
-
-      if (
-        !targetsByProjectRoot.has(projectRoot) &&
-        this.isProject({ projectRoot, workspaceRoot: args.workspaceRoot }) &&
-        existsSync(
-          path.join(
-            args.workspaceRoot,
+    return await this.targetsService.buildTargets({
+      pluginOptions,
+      projectRoots: [...folders].filter(
+        (projectRoot) =>
+          existsSync(
+            path.join(workspaceRoot, projectRoot, projectConfigurationPath),
+          ) &&
+          this.workspaceProjectService.isProject({
             projectRoot,
-            pluginOptions.projectConfigurationPath,
-          ),
-        )
-      ) {
-        targetsByProjectRoot.set(
-          projectRoot,
-          this.buildCheckTarget(pluginOptions),
-        );
-      }
-    }
-
-    return targetsByProjectRoot;
+            workspaceRoot,
+          }),
+      ),
+      workspaceProject:
+        configurationPath === undefined
+          ? undefined
+          : this.workspaceProjectService.find({
+              configurationPath,
+              workspaceRoot,
+            }),
+      workspaceRoot,
+    });
   }
 }

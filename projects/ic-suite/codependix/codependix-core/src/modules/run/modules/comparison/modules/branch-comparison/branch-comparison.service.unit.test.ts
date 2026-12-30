@@ -10,11 +10,19 @@ import path from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { SidesService, SnapshotsService } from "@codebase/processes";
+import {
+  FileMovesService,
+  ProjectMovesService,
+  SidesService,
+  SnapshotsService,
+} from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { comparedRepository } from "../../../../../../../testing/branch-repository";
-import { moduleSource } from "../../../../../../../testing/measured-workspace";
+import {
+  moduleSource,
+  workspaceFiles,
+} from "../../../../../../../testing/measured-workspace";
 import { ComparisonService } from "../../comparison.service";
 
 import { SIDE_PREFIX } from "./branch-comparison.constants";
@@ -119,7 +127,13 @@ const REPOSITORY = { timeout: 30_000 };
 describe(BranchComparisonService, REPOSITORY, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(BranchComparisonService, {
-      mocks: [ComparisonService, SidesService, SnapshotsService],
+      mocks: [
+        ComparisonService,
+        FileMovesService,
+        ProjectMovesService,
+        SidesService,
+        SnapshotsService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(BranchComparisonService);
@@ -240,6 +254,59 @@ describe(BranchComparisonService, REPOSITORY, () => {
     expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
   });
 
+  it("keeps apart a deleted project and a new one with its boilerplate", async () => {
+    const boilerplate = (name: string): Record<string, string> => ({
+      [`packages/${name}/project.json`]: JSON.stringify(
+        {
+          implicitDependencies: ["lib"],
+          name,
+          sourceRoot: "source",
+          tags: ["scope:shared"],
+          targets: { build: {}, lint: {}, start: {} },
+        },
+        undefined,
+        2,
+      ),
+      [`packages/${name}/src/${name}.ts`]: `export const ${name} = 1;\n`,
+    });
+    const repository = await comparedRepository(PROJECTS, {
+      files: boilerplate("old"),
+    });
+    repository.remove("packages/old");
+    repository.write(boilerplate("fresh"));
+
+    for (const projects of [undefined, "old,fresh"]) {
+      const { graphs, ...comparison } = await repository.compare({ projects });
+
+      expect(comparison.projects).toStrictEqual({
+        created: ["fresh"],
+        deleted: ["old"],
+      });
+      expect(graphs.nxProjects.created).toHaveLength(1);
+      expect(graphs.nxProjects.deleted).toHaveLength(1);
+    }
+  });
+
+  it("follows by its name a project moved under a rewritten manifest", async () => {
+    const repository = await comparedRepository(PROJECTS);
+    repository.git("mv", "packages/lib", "packages/library");
+    repository.write({
+      "packages/library/project.json": JSON.stringify({
+        description: "Nothing of the manifest before is left but its name.",
+        implicitDependencies: [],
+        name: "lib",
+        tags: [],
+        targets: { build: { command: "true" }, start: { command: "true" } },
+      }),
+    });
+
+    const comparison = await repository.compare({ projects: "lib" });
+
+    expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
+    expect(comparison.graphs.fileImports.created).toStrictEqual([]);
+    expect(comparison.graphs.fileImports.deleted).toStrictEqual([]);
+  });
+
   it("measures a project only one side holds on that side alone", async () => {
     const repository = await comparedRepository(PROJECTS);
     repository.write({
@@ -310,6 +377,153 @@ describe(BranchComparisonService, REPOSITORY, () => {
     const comparison = await repository.compare({ projects: "packages/lib" });
 
     expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
+  });
+
+  it("compares alone a new project in the folder another left", async () => {
+    const repository = await comparedRepository(PROJECTS);
+    repository.git("mv", "packages/lib", "packages/library");
+    repository.write(
+      workspaceFiles({ other: { ...LIBRARY, root: "packages/lib" } }),
+    );
+
+    const comparison = await repository.compare({ projects: "other" });
+
+    expect(comparison.projects).toStrictEqual({
+      created: ["other"],
+      deleted: [],
+    });
+    expect(comparison.graphs.fileImports.deleted).toStrictEqual([]);
+  });
+
+  it("shows nothing of a project moved into the folder of a deleted one", async () => {
+    const repository = await comparedRepository({
+      lib: LIBRARY,
+      old: {
+        files: { ...LIBRARY.files, "src/first.ts": 'import "./second";' },
+      },
+    });
+    repository.remove("packages/old");
+    repository.git("mv", "packages/lib", "packages/old");
+
+    const alone = await repository.compare({ projects: "lib" });
+    const all = await repository.compare();
+
+    expect(countChanges(alone)).toBe(0);
+    expect(alone.projects).toStrictEqual({ created: [], deleted: [] });
+    expect(all.projects).toStrictEqual({ created: [], deleted: ["old"] });
+    expect(all.graphs.fileImports.created).toStrictEqual([]);
+    expect(
+      all.graphs.fileImports.deleted.map(({ source }) => source.project),
+    ).toStrictEqual(["old"]);
+  });
+
+  it.each([
+    { created: ["other"], deleted: [], projects: "other" },
+    { created: ["other"], deleted: [], projects: "packages/lib" },
+    { created: [], deleted: ["lib"], projects: "lib" },
+    { created: ["other"], deleted: ["lib"], projects: "packages/*" },
+    { created: ["other"], deleted: ["lib"], projects: undefined },
+  ])(
+    "tells a deleted project from the one in its folder, asked for $projects",
+    async ({ created, deleted, projects }) => {
+      const repository = await comparedRepository({ lib: LIBRARY });
+      repository.remove("packages/lib");
+      repository.write(
+        workspaceFiles({
+          other: {
+            files: { "src/new.ts": "export const fresh = true;\n" },
+            root: "packages/lib",
+          },
+        }),
+      );
+
+      const comparison = await repository.compare({ projects });
+
+      expect(comparison.projects).toStrictEqual({ created, deleted });
+    },
+  );
+
+  it("shows nothing of two projects that swap folders", async () => {
+    const repository = await comparedRepository({
+      lib: LIBRARY,
+      other: { files: { ...LIBRARY.files, "src/second.ts": LINES } },
+    });
+    repository.git("mv", "packages/lib", "packages/swapped");
+    repository.git("mv", "packages/other", "packages/lib");
+    repository.git("mv", "packages/swapped", "packages/other");
+
+    for (const projects of [undefined, "lib"]) {
+      const comparison = await repository.compare({ projects });
+
+      expect(countChanges(comparison)).toBe(0);
+      expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
+    }
+  });
+
+  it("follows a moved project's files past those of the project now in its folder", async () => {
+    const repository = await comparedRepository({ lib: LIBRARY });
+    repository.git("mv", "packages/lib", "packages/library");
+    repository.write(
+      workspaceFiles({ other: { ...LIBRARY, root: "packages/lib" } }),
+    );
+
+    const { graphs } = await repository.compare();
+
+    expect(graphs.fileImports.deleted).toStrictEqual([]);
+    expect(
+      graphs.fileImports.created.map(({ source }) => source),
+    ).toStrictEqual([{ name: "packages/lib/src/first.ts", project: "other" }]);
+  });
+
+  it("compares a project at the workspace root, without the files of those beneath it", async () => {
+    const repository = await comparedRepository({
+      lib: LIBRARY,
+      whole: { ...LIBRARY, root: "." },
+    });
+    // The root's own configuration reaches every file of the workspace.
+    repository.write({
+      "packages/lib/src/third.ts": 'import "./second";\n',
+      "src/third.ts": 'import "./second";\n',
+      "tsconfig.json": JSON.stringify({
+        compilerOptions: { noLib: true, noResolve: true, target: "es2022" },
+        include: ["**/src/*.ts"],
+      }),
+    });
+
+    for (const projects of [".", "whole"]) {
+      const comparison = await repository.compare({ projects });
+
+      expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
+      expect(comparison.graphs.fileImports.created).toStrictEqual([
+        {
+          source: { name: "src/third.ts", project: "whole" },
+          target: { name: "src/second.ts", project: "whole" },
+        },
+      ]);
+      expect(comparison.projectFiles["whole"]?.root).toBe(".");
+    }
+  });
+
+  it("finds a cycle in a nested project no tsconfig covers but its parent's", async () => {
+    const repository = await comparedRepository({ lib: LIBRARY });
+    repository.write(
+      workspaceFiles({
+        plugin: { files: {}, root: "packages/lib/src/plugin" },
+      }),
+    );
+    repository.write({
+      "packages/lib/src/plugin/first.ts": 'import "./second";\n',
+      "packages/lib/src/plugin/second.ts": 'import "./first";\n',
+    });
+
+    const { graphs } = await repository.compare();
+
+    expect(graphs.fileImports.cycles.created).toStrictEqual([
+      [
+        { name: "packages/lib/src/plugin/first.ts", project: "lib" },
+        { name: "packages/lib/src/plugin/second.ts", project: "lib" },
+      ],
+    ]);
   });
 
   // Why a workspace comparison takes affected projects, not only changed ones.

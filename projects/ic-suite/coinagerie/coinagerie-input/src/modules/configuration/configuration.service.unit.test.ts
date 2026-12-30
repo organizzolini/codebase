@@ -637,4 +637,88 @@ describe(ConfigurationService, () => {
       await expect(loading).rejects.toThrow("the command line");
     });
   });
+
+  describe("listOutputPaths", () => {
+    it("lists each destination from the file's folder, without reading the excluded words", async () => {
+      writeConfiguration(
+        "configuration/coinagerie.config.ts",
+        [
+          "export default {",
+          '  exclude: { words: () => { throw new Error("read"); } },',
+          "  outputs: [",
+          '    { path: "documentation/words.md", type: "markdown" },',
+          '    { path: "/elsewhere/words.json", type: "json" },',
+          "  ],",
+          "};",
+          "",
+        ].join("\n"),
+      );
+
+      await expect(
+        service.listOutputPaths({
+          configurationPath: "configuration/coinagerie.config.ts",
+          rootDirectory: directory,
+          workingDirectory: directory,
+        }),
+      ).resolves.toStrictEqual([
+        path.join(directory, "documentation/words.md"),
+        path.resolve("/elsewhere/words.json"),
+      ]);
+    });
+
+    it.each([
+      ["the configuration itself", "coinagerie.config.ts"],
+      ["a shared file it imports", "shared.ts"],
+    ])("sees an edit to %s in the same process", async (_name, edited) => {
+      const source = (file: string): string =>
+        `export const outputs = [{ path: "${file}", type: "json" as const }];\n`;
+      writeConfiguration("shared.ts", source("before.json"));
+      writeConfiguration(
+        "coinagerie.config.ts",
+        'import { outputs } from "./shared.js";\nexport default { outputs };\n',
+      );
+      const list = async (): Promise<string[]> =>
+        service.listOutputPaths({
+          configurationPath: "coinagerie.config.ts",
+          workingDirectory: directory,
+        });
+
+      await expect(list()).resolves.toStrictEqual([
+        path.join(directory, "before.json"),
+      ]);
+
+      writeConfiguration(
+        edited,
+        edited === "shared.ts"
+          ? source("after.json")
+          : 'export default { outputs: [{ path: "after.json", type: "json" as const }] };\n',
+      );
+
+      await expect(list()).resolves.toStrictEqual([
+        path.join(directory, "after.json"),
+      ]);
+    });
+
+    it("lists none for a configuration naming no destination", async () => {
+      writeConfiguration("coinagerie.config.ts", "export default {};\n");
+
+      await expect(
+        service.listOutputPaths({
+          configurationPath: "coinagerie.config.ts",
+          workingDirectory: directory,
+        }),
+      ).resolves.toStrictEqual([]);
+    });
+
+    it("refuses a file that does not validate", async () => {
+      writeConfiguration("coinagerie.config.ts", "export default 7;\n");
+
+      await expect(
+        service.listOutputPaths({
+          configurationPath: "coinagerie.config.ts",
+          workingDirectory: directory,
+        }),
+      ).rejects.toThrow(InvalidConfigurationError);
+    });
+  });
 });

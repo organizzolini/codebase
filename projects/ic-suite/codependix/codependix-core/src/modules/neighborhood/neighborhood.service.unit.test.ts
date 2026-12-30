@@ -162,6 +162,7 @@ describe(NeighborhoodService, () => {
         {
           absoluteRoot: path.join("/workspace", "packages/logging"),
           name: "logger",
+          nestedRoots: undefined,
           tags: [],
         },
       ]);
@@ -208,18 +209,40 @@ describe(NeighborhoodService, () => {
       ).toStrictEqual([[]]);
     });
 
-    // The root project contains every other one rather than depending on them.
-    it("leaves out the workspace root project", () => {
+    it("reports the workspace root project, and that only it leaves out those of the projects beneath it", () => {
       const graph = buildGraph(
         {},
-        { codebase: ".", logger: "packages/logging" },
+        {
+          codebase: ".",
+          logger: "packages/logging",
+          plugin: "packages/logging/plugin",
+        },
       );
 
       expect(
         service
           .readProjects(graph, "/workspace")
-          .map((project) => project.name),
-      ).toStrictEqual(["logger"]);
+          .map(({ absoluteRoot, nestedRoots }) => ({
+            absoluteRoot,
+            nestedRoots,
+          })),
+      ).toStrictEqual([
+        {
+          absoluteRoot: "/workspace",
+          nestedRoots: [
+            "/workspace/packages/logging",
+            "/workspace/packages/logging/plugin",
+          ],
+        },
+        {
+          absoluteRoot: "/workspace/packages/logging",
+          nestedRoots: undefined,
+        },
+        {
+          absoluteRoot: "/workspace/packages/logging/plugin",
+          nestedRoots: undefined,
+        },
+      ]);
     });
   });
 

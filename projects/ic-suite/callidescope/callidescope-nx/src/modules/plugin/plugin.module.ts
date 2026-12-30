@@ -8,6 +8,7 @@ import { ReportModule } from "@callidescope/output";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
+import { WorkspaceProjectModule } from "@codebase/processes";
 
 import { OptionsModule } from "../options/options.module";
 import { ProjectsModule } from "../projects/projects.module";
@@ -35,6 +36,7 @@ import { PluginService } from "./plugin.service";
     TargetsModule,
     VerdictModule,
     WorkspaceModule,
+    WorkspaceProjectModule,
   ],
   providers: [PluginService],
 })

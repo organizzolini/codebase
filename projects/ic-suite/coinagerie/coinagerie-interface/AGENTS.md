@@ -1,6 +1,6 @@
 # coinagerie-interface
 
-The contracts leaf of the coinagerie package graph: the glossary shape, the anchor and heading constants that mark a generated glossary block, and the configuration and glossary errors. Keep it to types, constants, keyword lists, and error classes. It depends on no other workspace package.
+The contracts leaf of the coinagerie package graph: the glossary shape, the measurement and comparison shapes, the anchor and heading constants that mark a generated glossary block, and the configuration and glossary errors. Keep it to types, constants, keyword lists, and error classes. It depends on no other workspace package.
 
 ## Modules
 

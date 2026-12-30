@@ -69,7 +69,7 @@ jobs:
         run: pnpm exec nx run configuration:codependix-measure:write
 
       - name: 🪙 Coinagerie Measure
-        run: pnpm exec nx run-many --target=coinagerie-check --configuration=write
+        run: pnpm exec nx run-many --target=coinagerie-measure --configuration=write
 
       # Runs last, since it also counts the lines of the reports above. It reads
       # Python files through uv, and counts none of them without it.

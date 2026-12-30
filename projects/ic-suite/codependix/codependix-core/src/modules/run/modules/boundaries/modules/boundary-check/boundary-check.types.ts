@@ -34,7 +34,7 @@ export interface BoundaryCheckContext {
    */
   readonly enabledGraphTypes: ReadonlySet<CodependixGraphType>;
   readonly graph: NxProjectGraph;
-  /** Every project the graph knows, apart from the workspace root. */
+  /** Every project the graph knows, the workspace root's included. */
   readonly projects: NxProject[];
   /**
    * Narrowed projects: a finding fails only when charged to one of these.
@@ -64,6 +64,12 @@ export interface CollectFailureArguments {
   /** Every project the workspace knows, for resolving the failure's owner. */
   readonly workspaceProjects: readonly NxProject[];
 }
+
+/** The levels whose graphs are file imports, one for each language. */
+export type FileImportsLevel = Exclude<
+  CodependixBoundaryLevel,
+  CodependixGraphType
+>;
 
 /** Arguments accepted when judging one graph level against its rules. */
 export interface LevelCheckArguments {

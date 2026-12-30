@@ -4,7 +4,7 @@ query Skyfield(
   $includeSky: Boolean = false
 ) {
   skyfield(input: $input) {
-    bodies @include(if: $includeDetails) {
+    bodies {
       color
       declinationDegrees
       eclipticLongitudeDegrees

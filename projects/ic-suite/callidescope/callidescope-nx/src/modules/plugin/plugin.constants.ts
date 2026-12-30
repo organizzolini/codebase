@@ -10,8 +10,11 @@ export const PLUGIN_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
   logger: false,
 };
 
-/** Glob `createNodes` matches. Nx fixes it before reading options, so it names no configuration file. */
-export const PROJECT_CONFIGURATION_GLOB = "**/project.json";
+/** Glob `createNodes` matches, fixed before Nx reads options. A `package.json` project may hold the configuration. */
+export const PROJECT_CONFIGURATION_GLOB = "**/{project.json,package.json}";
+
+/** The file that gives a project targets of its own. */
+export const PROJECT_FILENAME = "project.json";
 
 /**
  * Raised when the registration and the workspace configuration name different project configuration paths.

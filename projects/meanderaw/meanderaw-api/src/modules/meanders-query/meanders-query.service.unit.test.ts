@@ -7,6 +7,7 @@ import {
   SortOrder,
 } from "@codebase/interface";
 import {
+  AnalyticalAnswersService,
   AnalyticalIngestService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
@@ -120,6 +121,7 @@ const providers = [
   MeandersMapService,
   QueryLookupService,
   { provide: getDataSourceToken(), useValue: dataSource },
+  AnalyticalAnswersService,
   AnalyticalIngestService,
   QuerySqlGroupingService,
   QuerySqlFilteringService,
@@ -174,6 +176,7 @@ describe(MeandersQueryService, () => {
     const attributes = await buildTestingModule(AttributesService, {
       providers: [
         { provide: getDataSourceToken(), useValue: dataSource },
+        AnalyticalAnswersService,
         AnalyticalIngestService,
       ],
     });

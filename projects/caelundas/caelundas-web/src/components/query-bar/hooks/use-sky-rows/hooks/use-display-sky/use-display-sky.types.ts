@@ -11,19 +11,21 @@ export interface SkyTools {
 }
 
 /**
- * What the Display menu holds of the Skyfield.
+ * The Display menu's rows for the sky's settings.
  */
 export interface UseDisplaySkyResult {
+  /** What only the sky behind a layout sets. */
+  backdrop: readonly QueryMenuNode[];
+  /** The gradient's colors. */
+  background: readonly QueryMenuNode[];
+  /** How constellations are stroked. */
+  constellations: readonly QueryMenuNode[];
+  /** How the ecliptic is stroked. */
+  ecliptic: readonly QueryMenuNode[];
   /**
-   * The Skyfield branch, its switches, figures and settings beneath it.
+   * Writes a pick of a switch to the link.
    */
-  item: QueryMenuNode;
-  /**
-   * Writes a pick of a Skyfield row to the link; false for any other row.
-   */
-  onPick: (leaf: string) => boolean;
-  /**
-   * The Skyfield rows ticked: switches, the figures choice and each figure.
-   */
-  value: readonly string[];
+  onPick: (leaf: string) => void;
+  /** How the stars are drawn. */
+  stars: readonly QueryMenuNode[];
 }

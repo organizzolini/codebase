@@ -9,16 +9,17 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the Display strip's sky rows: on the skyfield all of them, elsewhere one Skyfield branch.
+ * Gives the Display strip's sky rows: on the skyfield as they are, elsewhere under one Skyfield branch.
  */
 export function useSkyRows(
   properties: Readonly<UseSkyRowsProperties>,
 ): UseSkyRowsResult {
-  const isSkyfield = properties.layout === "skyfield";
-
   // 🪝 Hooks
   const sky = useDisplaySky();
-  const skyfield = useSkyfieldDisplay({ enabled: isSkyfield, sky });
+  const { items, onPick, picked } = useSkyfieldDisplay({
+    isBackdrop: properties.layout !== "skyfield",
+    sky,
+  });
 
   // 🏗 Setup
 
@@ -27,15 +28,5 @@ export function useSkyRows(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  if (isSkyfield) return skyfield;
-
-  return {
-    items: [sky.item],
-    onPick: (slugs) => {
-      for (const slug of slugs.slice(0, 1)) {
-        sky.onPick(slug);
-      }
-    },
-    picked: sky.value,
-  };
+  return { items, onPick, picked };
 }

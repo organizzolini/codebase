@@ -179,7 +179,7 @@ describe(CommentComparisonService, () => {
     expect(outcome).toStrictEqual({
       exitCode: 1,
       lines: [
-        "❌ unknown is no tool with a comparison to comment; name one of: codometer, callidescope, codependix",
+        "❌ unknown is no tool with a comparison to comment; name one of: codometer, callidescope, codependix, coinagerie",
       ],
     });
     expect(commands).toStrictEqual([]);
@@ -550,7 +550,7 @@ describe(CommentComparisonService, () => {
     expect(body.endsWith(`too long._\n\n${NO_BASELINE}`)).toBe(true);
   });
 
-  it.each(["callidescope", "codependix"])(
+  it.each(["callidescope", "codependix", "coinagerie"])(
     "asks %s only to fit, with no baseline, links or old section",
     async (tool) => {
       expect.hasAssertions();

@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { SnapshotsService } from "@codebase/processes";
+import { EntriesService } from "@codebase/processes";
 
 import { SyntaxParseError } from "../../../syntax/syntax.constants";
 import { SyntaxService } from "../../../syntax/syntax.service";
@@ -32,7 +32,7 @@ export class ItemsService {
   constructor(
     private readonly names: NamesService,
     private readonly projects: ProjectsService,
-    private readonly snapshots: SnapshotsService,
+    private readonly entries: EntriesService,
     private readonly syntax: SyntaxService,
   ) {}
 
@@ -221,7 +221,7 @@ export class ItemsService {
     filePath: string,
     types: ResolvedCodometerChangeType[],
   ): SyntaxTree | undefined {
-    const found = this.snapshots.readEntry(snapshot.directory, filePath);
+    const found = this.entries.readEntry(snapshot.directory, filePath);
 
     if (!Buffer.isBuffer(found)) {
       return undefined;

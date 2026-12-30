@@ -261,7 +261,7 @@ function buildRuleSections(): ExampleSection[] {
           .join("\n"),
       ),
       heading: "The workspace root project",
-      note: "`atlas-workspace` is rooted at `.` and is absent from the projects list entirely: it contains every project rather than depending on them, so its Neighborhood would say nothing.",
+      note: "`atlas-workspace` is rooted at `.` and is a project like any other, told by the folder `.`. It contains the others without depending on them, and their files are never read as its own.",
     },
   ];
 }

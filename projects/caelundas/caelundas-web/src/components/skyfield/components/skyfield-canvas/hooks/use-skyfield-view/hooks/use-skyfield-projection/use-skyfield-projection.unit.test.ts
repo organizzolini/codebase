@@ -26,8 +26,6 @@ const {
 const VIEWPORT = { height: 800, width: 1200 };
 
 const BACKDROP_SETTINGS = {
-  bottomAltitudeDegrees: 0,
-  latitudeDegrees: 90,
   siderealDegrees: 0,
   verticalFieldOfViewDegrees: 90,
 };
@@ -176,37 +174,50 @@ describe(useSkyfieldProjection, () => {
   });
 
   describe(computeBackdropView, () => {
-    it("puts the bottom altitude on the bottom edge and the pole above the top", () => {
-      const frame = computeBackdropView(
-        { ...BACKDROP_SETTINGS, siderealDegrees: 30 },
-        VIEWPORT,
-      );
-      const bottom = project({ ...frame, rotationDegrees: 0 }, [12, 0]);
+    it.each([
+      [0, 0],
+      [90, -23.44],
+      [270, 23.44],
+    ])(
+      "centers the ecliptic at %i degrees, 30 degrees of sky tall",
+      (siderealDegrees, declination) => {
+        const frame = computeBackdropView(
+          { siderealDegrees, verticalFieldOfViewDegrees: 90 },
+          VIEWPORT,
+        );
+        // Half a turn from hour 0 is straight below the pole.
+        const hours = (siderealDegrees / 15 + 12) % 24;
+        const top = project(frame, [hours, declination + 15]);
+        const bottom = project(frame, [hours, declination - 15]);
 
-      expect(bottom.x).toBeCloseTo(600, 9);
-      expect(bottom.y).toBeCloseTo(800, 9);
-      expect(frame.pole.y).toBeLessThan(0);
-      expect(frame.rotationDegrees).toBe(-30);
-      expect(frame.outerPolarDegrees).toBe(179);
-      expect(frame.zoom).toBe(1);
-    });
+        expect(top.x).toBeCloseTo(600, 0);
+        expect(top.y).toBeCloseTo(0, 0);
+        expect(bottom.y).toBeCloseTo(800, 0);
+        expect(frame.pole.y).toBeLessThan(0);
+        expect(frame.rotationDegrees).toBeCloseTo(-siderealDegrees, 9);
+        expect(frame.outerPolarDegrees).toBe(179);
+        expect(frame.zoom).toBe(1);
+      },
+    );
 
     it.each([
-      [{ verticalFieldOfViewDegrees: 200 }, 0, 89],
-      [{ latitudeDegrees: 40 }, 0, 39],
-      [{ verticalFieldOfViewDegrees: 1 }, 0, 2],
-      [{ bottomAltitudeDegrees: -60, verticalFieldOfViewDegrees: 30 }, -45, 30],
-      [{ bottomAltitudeDegrees: 120 }, 89, 2],
-    ])("clamps %o", (settings, bottomAltitude, fieldOfView) => {
-      const merged = { ...BACKDROP_SETTINGS, ...settings };
-      const frame = computeBackdropView(merged, VIEWPORT);
-      const bottomPolar = merged.latitudeDegrees - bottomAltitude;
-      const bottom = project(frame, [12, 90 - bottomPolar]);
-      const top = project(frame, [12, 90 - (bottomPolar - fieldOfView)]);
+      [45, 15],
+      [450, 90],
+      [1, 2],
+    ])(
+      "spans the link's field of view of %i as %i degrees",
+      (verticalFieldOfViewDegrees, spanned) => {
+        const frame = computeBackdropView(
+          { siderealDegrees: 0, verticalFieldOfViewDegrees },
+          VIEWPORT,
+        );
+        const top = project(frame, [12, spanned / 2]);
+        const bottom = project(frame, [12, -spanned / 2]);
 
-      expect(bottom.y - top.y).toBeCloseTo(800, 6);
-      expect(top.y).toBeCloseTo(0, 6);
-    });
+        expect(top.y).toBeCloseTo(0, 6);
+        expect(bottom.y).toBeCloseTo(800, 6);
+      },
+    );
   });
 
   describe(blendFrames, () => {

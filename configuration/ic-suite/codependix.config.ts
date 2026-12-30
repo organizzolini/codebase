@@ -576,7 +576,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codometer-nx"] },
         kind: "allow",
         message:
-          "The codometer Nx plugin sits beside the command line on top of `interface <- input, output <- core`, and runs core in-process, so `@nx/devkit` never reaches a package that measures a codebase. It never reaches codometer-cli, nothing in the chain may depend back on it, and it reaches no other toolchain.",
+          "The codometer Nx plugin sits beside the command line on top of `interface <- input, output <- core`, runs core in-process, and finds the workspace's project through the shared processes package, so `@nx/devkit` never reaches a package that measures a codebase. It never reaches codometer-cli, nothing in the chain may depend back on it, and it reaches no other toolchain.",
         name: "codometer-nx-layer",
         to: {
           tags: [
@@ -586,6 +586,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:codometer-interface",
             "name:codometer-output",
             "name:observability",
+            "name:processes",
             "name:testing",
           ],
         },
@@ -617,7 +618,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:coinagerie-core"] },
         kind: "allow",
         message:
-          "The coinagerie chain is the ic-suite spine: `interface <- input, output <- core <- cli`. Interface is the contracts leaf, input resolves the config file and the command line, output owns every render target and the glossary comparison, core turns source into headwords and runs the whole collect, check, and write, and the command-line host only wraps it. No coinagerie package imports another toolchain; it re-implements what it needs.",
+          "The coinagerie chain is the ic-suite spine: `interface <- input, output <- core <- cli`. Interface is the contracts leaf, input resolves the config file and the command line, output owns every render target and the glossary comparison, core turns source into headwords, runs the whole collect, check, and write, and compares two refs, starting each side through processes, and the command-line host only wraps it. No coinagerie package imports another toolchain; it re-implements what it needs.",
         name: "coinagerie-core-layer",
         to: {
           tags: [
@@ -627,6 +628,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:coinagerie-interface",
             "name:coinagerie-output",
             "name:observability",
+            "name:processes",
             "name:testing",
           ],
         },
@@ -660,6 +662,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:coinagerie-interface",
             "name:coinagerie-output",
             "name:observability",
+            "name:processes",
             "name:testing",
           ],
         },
@@ -668,7 +671,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:coinagerie-nx"] },
         kind: "allow",
         message:
-          "The coinagerie Nx plugin sits beside the command line on top of `interface <- input, output <- core`, and runs core in-process, so `@nx/devkit` never reaches a package that reads a codebase. It never reaches coinagerie-cli, nothing in the chain may depend back on it, and it reaches no other toolchain.",
+          "The coinagerie Nx plugin sits beside the command line on top of `interface <- input, output <- core`, runs core in-process, and lists affected projects through the shared processes package, so `@nx/devkit` never reaches a package that reads a codebase. It never reaches coinagerie-cli, nothing in the chain may depend back on it, and it reaches no other toolchain.",
         name: "coinagerie-nx-layer",
         to: {
           tags: [
@@ -678,6 +681,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:coinagerie-interface",
             "name:coinagerie-output",
             "name:observability",
+            "name:processes",
             "name:testing",
           ],
         },

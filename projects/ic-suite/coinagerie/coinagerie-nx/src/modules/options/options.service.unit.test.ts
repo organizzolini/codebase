@@ -27,13 +27,17 @@ describe(OptionsService, () => {
 
       expect(
         service.resolvePluginOptions({
-          checkTargetName: "glossary",
+          compareTargetName: "drift",
+          configurationPath: "tools/coinagerie.config.ts",
           inputs: ["{workspaceRoot}/GLOSSARY.md"],
+          measureTargetName: "glossary",
           projectConfigurationPath: "configuration/coinagerie.config.ts",
         }),
       ).toStrictEqual({
-        checkTargetName: "glossary",
+        compareTargetName: "drift",
+        configurationPath: "tools/coinagerie.config.ts",
         inputs: ["{workspaceRoot}/GLOSSARY.md"],
+        measureTargetName: "glossary",
         projectConfigurationPath: "configuration/coinagerie.config.ts",
       });
     });
@@ -59,8 +63,8 @@ describe(OptionsService, () => {
     );
 
     it.each([
-      ["non-string names", { checkTargetName: 7 }],
-      ["blank names", { checkTargetName: "  " }],
+      ["non-string names", { measureTargetName: 7 }],
+      ["blank names", { measureTargetName: "  " }],
     ])("falls back to the default names given %s", (_description, options) => {
       expect.hasAssertions();
       // A typo in a name must not stop the project graph being built.
@@ -70,8 +74,10 @@ describe(OptionsService, () => {
           projectConfigurationPath: PATH,
         }),
       ).toStrictEqual({
-        checkTargetName: "coinagerie-check",
+        compareTargetName: "coinagerie-compare",
+        configurationPath: undefined,
         inputs: [],
+        measureTargetName: "coinagerie-measure",
         projectConfigurationPath: PATH,
       });
     });
@@ -81,14 +87,28 @@ describe(OptionsService, () => {
 
       expect(
         service.resolvePluginOptions({
-          checkTargetName: "glossary",
+          measureTargetName: "glossary",
           projectConfigurationPath: PATH,
         }),
       ).toStrictEqual({
-        checkTargetName: "glossary",
+        compareTargetName: "coinagerie-compare",
+        configurationPath: undefined,
         inputs: [],
+        measureTargetName: "glossary",
         projectConfigurationPath: PATH,
       });
+    });
+
+    it("refuses the renamed target name option, naming the new one", () => {
+      expect.hasAssertions();
+      expect(() =>
+        service.resolvePluginOptions({
+          checkTargetName: "glossary",
+          projectConfigurationPath: PATH,
+        }),
+      ).toThrow(
+        'The "checkTargetName" option was renamed to "measureTargetName" in @coinagerie/nx.',
+      );
     });
 
     it.each([

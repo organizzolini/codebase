@@ -37,6 +37,7 @@ graph LR
   atlas_application["atlas-application"]
   atlas_core["atlas-core"]
   atlas_service["atlas-service"]
+  atlas_workspace["atlas-workspace"]
   atlas_application --> atlas_service
   atlas_service --> atlas_core
 ```

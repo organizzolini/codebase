@@ -50,7 +50,7 @@ const NX =
     : `sem --will-cite --id codebase-nx --jobs ${String(getSemaphoreSlots())} --fg nx`;
 
 /** Targets every commit runs; other gates run in CI instead. */
-const ANALYSIS_TARGETS = "typecheck,oxlint,oxfmt,coinagerie-check";
+const ANALYSIS_TARGETS = "typecheck,oxlint,oxfmt,coinagerie-measure";
 
 /**
  * Renders staged paths as one `--files=` flag each. One comma-separated value would

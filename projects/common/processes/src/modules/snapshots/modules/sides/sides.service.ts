@@ -11,12 +11,14 @@ import {
   DATA_URL_PAYLOAD,
   NATIVE_STACK_MARKER,
   NOTHING_RAN,
+  SIDE_NAMES,
   SideOutputError,
   SideRequestError,
   SidesFailedError,
   STDERR_TAIL_CHARACTERS,
   TYPESCRIPT_LOADER,
   TYPESCRIPT_LOADER_NAME,
+  UnmeasuredSideError,
   UNSAFE_FLAG,
   VALUED_FLAGS,
 } from "./sides.constants";
@@ -120,6 +122,14 @@ export class SidesService {
     );
   }
 
+  /** A value for each side, the before side's taken first. */
+  private forEachSide<Value>(take: (side: Side) => Value): Record<Side, Value> {
+    const before = take("before");
+    const after = take("after");
+
+    return { after, before };
+  }
+
   /** What a failed side printed that its error line leaves out. */
   private leftOut({ failure, stderr, stdout }: ExecutionResult): string {
     if (failure?.signal === undefined) {
@@ -153,7 +163,7 @@ export class SidesService {
     scrub,
   }: OutputsArguments<Output>): ExchangeResults<Output> {
     const unread: [side: Side, reason: string][] = [];
-    const read = (side: Side): Output | undefined => {
+    const outputs = this.forEachSide((side) => {
       let value: Output | undefined;
 
       try {
@@ -169,15 +179,13 @@ export class SidesService {
       }
 
       return value;
-    };
-    const before = read("before");
-    const after = read("after");
+    });
 
     if (unread.length > 0) {
       throw new SideOutputError(unread);
     }
 
-    return { after, before };
+    return outputs;
   }
 
   /** Throws once both have ended, if either did not exit 0. */
@@ -200,15 +208,11 @@ export class SidesService {
     results: SideResults,
     scrub: (text: string) => string,
   ): SideResults {
-    const clean = (result: ExecutionResult): ExecutionResult => ({
-      ...result,
-      stderr: scrub(result.stderr),
-      stdout: scrub(result.stdout),
-    });
-    const scrubbed = {
-      after: clean(results.after),
-      before: clean(results.before),
-    };
+    const scrubbed = this.forEachSide((side) => ({
+      ...results[side],
+      stderr: scrub(results[side].stderr),
+      stdout: scrub(results[side].stdout),
+    }));
 
     for (const result of [scrubbed.before, scrubbed.after]) {
       // A failed side's line of the error holds the rest.
@@ -315,5 +319,33 @@ export class SidesService {
     } finally {
       rmSync(folder, { force: true, recursive: true });
     }
+  }
+
+  /** What each side measured, or one error naming every side that could not. */
+  readSides<Outcome extends object, Value>(
+    outcomes: ExchangeResults<Outcome>,
+    pick: (outcome: Outcome) => undefined | Value,
+  ): Record<Side, Value> {
+    const failures: string[] = [];
+    const { after, before } = this.forEachSide((side) => {
+      const outcome = outcomes[side];
+      const value = outcome && pick(outcome);
+
+      if (value === undefined) {
+        const failure =
+          outcome && "failure" in outcome ? outcome.failure : undefined;
+        failures.push(
+          `❌ ${SIDE_NAMES[side]} could not be measured: ${String(failure)}`,
+        );
+      }
+
+      return value;
+    });
+
+    if (before === undefined || after === undefined) {
+      throw new UnmeasuredSideError(failures);
+    }
+
+    return { after, before };
   }
 }

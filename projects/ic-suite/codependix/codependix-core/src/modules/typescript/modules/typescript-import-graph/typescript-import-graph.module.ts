@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { ProjectFilesModule } from "../../../project-files/project-files.module";
 import { TypescriptProjectModule } from "../typescript-project/typescript-project.module";
 
 import { TypescriptImportGraphService } from "./typescript-import-graph.service";
@@ -10,7 +11,7 @@ import { TypescriptImportGraphService } from "./typescript-import-graph.service"
 @Module({
   controllers: [],
   exports: [TypescriptImportGraphService],
-  imports: [TypescriptProjectModule],
+  imports: [ProjectFilesModule, TypescriptProjectModule],
   providers: [TypescriptImportGraphService],
 })
 export class TypescriptImportGraphModule {}

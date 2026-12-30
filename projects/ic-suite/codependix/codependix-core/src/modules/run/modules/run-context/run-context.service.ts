@@ -7,7 +7,7 @@ import { Injectable } from "@nestjs/common";
 import { NeighborhoodService } from "../../../neighborhood/neighborhood.service";
 import { createBuiltGraphs } from "../measurement/measurement.constants";
 
-import { emptySelectionError } from "./run-context.constants";
+import { describeRoot, emptySelectionError } from "./run-context.constants";
 
 import type {
   NxProject,
@@ -179,7 +179,7 @@ export class RunContextService {
       this.configurationService.isProjectSelected({
         configuration: args.configuration,
         projectName: project.name,
-        projectRoot: path.relative(args.workingDirectory, project.absoluteRoot),
+        projectRoot: describeRoot(args.workingDirectory, project),
         projectTags: project.tags,
       }),
     );

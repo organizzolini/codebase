@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 
 import { Attribute } from "@codebase/caelundas-db";
-import { AnalyticalIngestService } from "@codebase/persistence";
+import { AnalyticalAnswersService } from "@codebase/persistence";
 
 import {
   FACET_FLAGS,
@@ -35,19 +35,22 @@ export class AttributesService {
   constructor(
     @InjectRepository(Attribute)
     private readonly attributeRepository: GraphRepository<Attribute>,
-    private readonly analyticalIngestService: AnalyticalIngestService,
     private readonly attributeRowsService: AttributeRowsService,
     private readonly naturalOrderService: NaturalOrderService,
-  ) {}
+    analyticalAnswersService: AnalyticalAnswersService,
+  ) {
+    this.index = analyticalAnswersService.keep(
+      attributeRepository.manager.dataSource,
+      async () => this.build(),
+    );
+  }
 
   // 🔐 Private Fields
 
-  /** The one index kept, and the snapshot read before it. */
-  private latest:
-    | undefined
-    | { index: Promise<AttributeIndex>; snapshot: string };
-
   // 🔑 Public Fields
+
+  /** Every field and value, indexed; rebuilt once the copies change. */
+  public readonly index: () => Promise<AttributeIndex>;
 
   // 🔏 Private Methods
 
@@ -86,11 +89,6 @@ export class AttributesService {
       paths,
       roots: [...children.keys()],
     };
-  }
-
-  /** Drops a failed build, unless a newer one has replaced it. */
-  private forget(index: Promise<AttributeIndex>): void {
-    if (this.latest?.index === index) this.latest = undefined;
   }
 
   /**
@@ -237,26 +235,6 @@ export class AttributesService {
     }
 
     return blocked;
-  }
-
-  /** The index, built again only once an ingest has changed the copies. */
-  public async index(): Promise<AttributeIndex> {
-    const snapshot = await this.analyticalIngestService.readSnapshot(
-      this.attributeRepository.manager.dataSource,
-    );
-
-    // Nothing awaits between these lines, so requests arriving together share a build.
-    if (this.latest?.snapshot !== snapshot) {
-      this.latest = { index: this.build(), snapshot };
-    }
-    const { index } = this.latest;
-
-    try {
-      return await index;
-    } catch (error) {
-      this.forget(index);
-      throw error;
-    }
   }
 
   /** The rows of the attributes query, one for each thing it can name. */

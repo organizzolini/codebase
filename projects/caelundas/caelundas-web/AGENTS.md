@@ -150,7 +150,7 @@ The app draws the skyfield (the star-field behind the calendar) on a canvas. The
 `skyfield` command fills and returns the sky's coordinates, which `useSkyfield` asks for.
 `useSkyfieldCamera` runs the one animation loop, which eases the Skyfield layout's camera and
 drifts the backdrop behind the others, gliding between the two as the layout changes (`blendFrames` in `use-skyfield-projection`), over the last sky until the
-layout's own arrives (`carrySkyfield` in `use-skyfield-queue`), and publishing a `{ background, frame, options, scene }` drawing each frame;
+layout's own arrives, and publishing a `{ background, frame, options, scene }` drawing each frame;
 `SkyfieldCanvas` projects and paints it, and hover and click read the published view.
 The `use-skyfield-projection` hook alone holds the projection. The stars are the HYG star database v4.1 (CC BY-SA 4.0, David Nash
 and the HYG contributors, <https://github.com/astronexus/HYG-Database>), stored
@@ -162,7 +162,7 @@ lists are a constant in `skyfield.constants.ts`. This app owns the link:
 `readSkyfieldOverrides` reads `skyfield.*` keys, reading a color like `skyfield.top`,
 clamping the opacity to 0-1 and the width to 0-10 pixels, and falling back to
 the `DEFAULT_OPTIONS` default with one console warning for a value it cannot
-read, as for an unknown constellation name; `toSkyfieldInput` sends the API the few it
+read, as for an unknown constellation name; `useSkyfieldRequestInput` sends the API the few it
 answers by, and the canvas draws with the rest, so a new color or view asks for nothing. `skyfield.constellations` (the zodiac when absent, none for `none`
 or empty) selects the figures, `skyfield.lines` (drawn unless `false`, which the link
 writes when hidden) their lines, `skyfield.boundaries` (likewise) the constellation borders
@@ -185,6 +185,18 @@ drag or pick goes, a slider on each step its thumb reaches.
 A filter also shapes the sky (`initializeScanState` in `use-skyfield-almanac`): its bodies, signs, wheel and,
 for `sign-portion`, each decan or half it names (`first_decan` in the query's `signs`), whose glyph places are
 `signPortionLabels`. An event under way in a decan or half adds only that kind's ticks.
+
+**Backdrop.** Behind every other layout the same sky is drawn with the bodies, signs, aspects and
+eclipses the Skyfield layout would show for the link's filter, less its cards, focus and playback.
+`readSkyfieldPeriod` dates it at the first day of the date rule, else of the layout's period, and only
+the stars drift: the date stays. The view keeps to the ecliptic (`computeBackdropView`), about 30 degrees of
+sky from top to bottom, and opens on the Sun, or on the first body kept when the filter leaves the Sun out.
+A new date or first body glides it back there, and `skyfield.lon` turns it at once. `useSkyfieldOverlays` reads
+the events its lines come from, and the period's bodies, once the page's own query has settled, so the
+backdrop never slows a page. The Display strip shows both layouts the same star, constellation, ecliptic and
+color rows; the backdrop adds its switch, Opacity, Star drift speed, Longitude and Zoom. `skyfield.lat`
+does nothing anywhere, and `skyfield.altBottom` nothing behind a layout. While a filter that names no body
+waits for those of its events, the last sky stays, so the view never swings to the Sun in between.
 
 **Focus.** `skyfield.focus` in the link (`body:mars`, `star:32349`,
 `aspect:trine:mars:venus`) is the only record of what the view is centered on;

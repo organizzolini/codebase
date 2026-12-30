@@ -52,7 +52,7 @@ describe("callidescope plugin", () => {
     expect(callidescopePlugin.name).toBe("@callidescope/nx");
     // Nx fixes a glob before it reads any option, so it names no
     // configuration file: that path reaches each target's cache inputs instead.
-    expect(glob).toBe("**/project.json");
+    expect(glob).toBe("**/{project.json,package.json}");
   });
 
   it("attaches inferred targets to the project root that owns them", async () => {
@@ -70,6 +70,21 @@ describe("callidescope plugin", () => {
         { projects: { "packages/alpha": { targets: TARGETS } } },
       ],
     ]);
+  });
+
+  it("attaches a project's targets once, whichever manifests it holds", async () => {
+    expect.hasAssertions();
+
+    pluginService.inferTargets.mockResolvedValue(
+      new Map([["packages/alpha", TARGETS]]),
+    );
+
+    await expect(
+      createNodes([
+        "packages/alpha/package.json",
+        "packages/alpha/project.json",
+      ]),
+    ).resolves.toHaveLength(1);
   });
 
   it("drops a matched file that inference gave no targets", async () => {

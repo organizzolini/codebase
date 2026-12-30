@@ -4,6 +4,8 @@ import path from "node:path";
 import { ConfigurationService } from "@callidescope/input";
 import { Injectable } from "@nestjs/common";
 
+import { ProjectMovesService } from "@codebase/processes";
+
 import { CallidescopeService } from "../../../callidescope/callidescope.service";
 
 import {
@@ -25,6 +27,7 @@ export class SideMeasurementService {
   constructor(
     private readonly callidescopeService: CallidescopeService,
     private readonly configurationService: ConfigurationService,
+    private readonly projectMovesService: ProjectMovesService,
   ) {}
 
   // 🔐 Private Fields
@@ -43,6 +46,41 @@ export class SideMeasurementService {
     );
   }
 
+  /**
+   * Where this side holds the projects asked for, by the folder each has after the branch, and those it lacks.
+   */
+  private locateProjects(
+    request: SideRequest,
+    directories: readonly string[],
+    projectTsconfigPath: string | undefined,
+  ): { absent: string[]; present: string[] } {
+    const moves = new Map(request.projectMoves);
+    const isProject = (root: string, folder: string): boolean =>
+      projectTsconfigPath === undefined ||
+      existsSync(path.join(root, folder, projectTsconfigPath));
+    const absent: string[] = [];
+    const present = new Set<string>();
+
+    for (const directory of directories) {
+      const named = path.posix.join(directory, ".").replace(/(?<=.)\/$/u, "");
+      const folder = isProject(request.configurationRoot, named)
+        ? named
+        : (moves.get(named) ?? named);
+      const own =
+        request.side === "after"
+          ? folder
+          : this.projectMovesService.findFolderBefore(folder, moves);
+
+      if (own !== undefined && isProject(request.workspaceRoot, own)) {
+        present.add(own);
+      } else {
+        absent.push(folder);
+      }
+    }
+
+    return { absent, present: [...present] };
+  }
+
   /** The arguments of one measurement, and the directories that hold no project. */
   private async prepare(request: SideRequest): Promise<{
     absent: string[];
@@ -59,16 +97,16 @@ export class SideMeasurementService {
       configured: configuration.directories,
       named: request.directories,
     });
-    const absent = directories.filter(
-      (directory) =>
-        projectTsconfigPath !== undefined &&
-        !existsSync(path.join(workspaceRoot, directory, projectTsconfigPath)),
+    const { absent, present } = this.locateProjects(
+      request,
+      directories,
+      projectTsconfigPath,
     );
 
     return {
       absent,
       // No directory at all means every project, so none left means nothing.
-      isEmpty: directories.length > 0 && absent.length === directories.length,
+      isEmpty: directories.length > 0 && present.length === 0,
       measureArguments: {
         addressRenames: new Map(request.addressRenames),
         configuration: {
@@ -79,9 +117,7 @@ export class SideMeasurementService {
           ),
         },
         configurationPath: request.configurationPath,
-        directories: directories.filter(
-          (directory) => !absent.includes(directory),
-        ),
+        directories: present,
         projectConfigurationRoot: request.configurationRoot,
         workspaceRoot,
       },

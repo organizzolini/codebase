@@ -61,5 +61,16 @@ export const sideRequestSchema: z.ZodType<SideRequest> = z.object({
   configurationPath: z.string(),
   configurationRoot: z.string(),
   directories: z.array(z.string()),
+  // JSON writes an undefined one as null.
+  projectMoves: z.array(
+    z.tuple([
+      z.string(),
+      z
+        .string()
+        .nullish()
+        .transform((folder) => folder ?? undefined),
+    ]),
+  ),
+  side: z.enum(["after", "before"]),
   workspaceRoot: z.string(),
 });

@@ -8,7 +8,7 @@ export interface FilePaths {
   before?: string | undefined;
 }
 
-/** What `buildHoldsFile` reads. */
+/** What `buildHoldsFile` and `findFolderNow` read. */
 export interface HoldsFileArguments {
   branch: Branch;
   marker: string;
@@ -18,7 +18,7 @@ export interface HoldsFileArguments {
 
 /** What `pair` reads. */
 export interface PairArguments {
-  files: Branch["files"];
+  branch: Branch;
   marker: string;
   sides: { after: Project[]; before: Project[] };
 }

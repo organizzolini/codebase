@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { SnapshotsService } from "@codebase/processes";
+import { EntriesService } from "@codebase/processes";
 
 import { SyntaxService } from "../../../../../syntax/syntax.service";
 
@@ -20,7 +20,7 @@ export class ContentsService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly snapshots: SnapshotsService,
+    private readonly entries: EntriesService,
     private readonly syntax: SyntaxService,
   ) {}
 
@@ -105,7 +105,7 @@ export class ContentsService {
       return undefined;
     }
 
-    const found = this.snapshots.readEntry(directory, filePath);
+    const found = this.entries.readEntry(directory, filePath);
 
     if (typeof found !== "object") {
       return found;
@@ -139,7 +139,7 @@ export class ContentsService {
     directory: string,
     { path: filePath, span }: TreeItem,
   ): string | undefined {
-    return this.snapshots
+    return this.entries
       .readEntry(directory, filePath)
       ?.toString("utf8")
       .slice(span?.start, span?.end)

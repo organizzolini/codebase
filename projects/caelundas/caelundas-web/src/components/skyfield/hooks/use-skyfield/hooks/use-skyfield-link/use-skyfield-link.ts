@@ -4,6 +4,7 @@ import { useEffect, useRef as useReference } from "react";
 import { readDates, readRules } from "@codebase/presentation";
 
 import { filteringSchema } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import { layoutNameSchema } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import { useConstellationName } from "../../../use-constellation-name/use-constellation-name";
 import { useSkyfieldOverrides } from "../../../use-skyfield-overrides/use-skyfield-overrides";
 import { useSkyfieldFraming } from "../../../use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing";
@@ -13,15 +14,16 @@ import {
   CONSTELLATIONS,
   DEFAULT_OBSERVER,
   DEFAULT_OPTIONS,
-  MINIMUM_BOTTOM_ALTITUDE_DEGREES,
-  POLE_MARGIN_DEGREES,
 } from "../../skyfield.constants";
+
+import { useSkyfieldPeriod } from "./hooks/use-skyfield-period/use-skyfield-period";
 
 import type { UseSkyfieldFramingResult } from "../../../use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing.types";
 import type {
   SkyfieldOptions,
   SkyfieldOverrides,
 } from "../../use-skyfield.types";
+import type { UseSkyfieldPeriodResult } from "./hooks/use-skyfield-period/use-skyfield-period.types";
 import type { UseSkyfieldLinkResult } from "./use-skyfield-link.types";
 
 // 🧩 Hook
@@ -34,6 +36,7 @@ export function useSkyfieldLink(): UseSkyfieldLinkResult {
   const { normalizeConstellationName } = useConstellationName();
   const { readSkyfieldOverrides } = useSkyfieldOverrides();
   const { listTargetBodySlugs } = useSkyfieldFraming();
+  const { readSkyfieldPeriod } = useSkyfieldPeriod();
   const options = useRouterState({
     select: (state: {
       location: { search: Readonly<Record<string, unknown>> };
@@ -41,7 +44,7 @@ export function useSkyfieldLink(): UseSkyfieldLinkResult {
       toSkyfieldOptions(
         readSkyfieldOverrides(state.location.search),
         state.location.search,
-        listTargetBodySlugs,
+        { listTargetBodySlugs, readSkyfieldPeriod },
       ),
     structuralSharing: true,
   });
@@ -73,12 +76,12 @@ export function useSkyfieldLink(): UseSkyfieldLinkResult {
 
 // 🔏 Private Functions
 
-/** What the link asks for that cannot be drawn: unread keys, unknown figures, and a view so tall the pole would show. */
+/** What the link asks for that cannot be drawn: unread keys and unknown figures. */
 function describeSkyfieldProblems(
   options: Readonly<SkyfieldOptions>,
   normalizeConstellationName: (name: string) => string,
 ): string[] {
-  const problems = [
+  return [
     ...options.rejectedKeys.map(
       (key) => `The skyfield ignored ${key}, whose value does not parse`,
     ),
@@ -87,27 +90,6 @@ function describeSkyfieldProblems(
       normalizeConstellationName,
     ).map((name) => `The skyfield has no constellation named ${name}`),
   ];
-  const limit = Math.max(
-    2,
-    options.latitudeDegrees -
-      Math.max(MINIMUM_BOTTOM_ALTITUDE_DEGREES, options.bottomAltitudeDegrees) -
-      POLE_MARGIN_DEGREES,
-  );
-
-  // A cut of the margin alone is what every view of the pole has.
-  if (
-    !options.interactive &&
-    !options.off &&
-    options.latitudeDegrees > 0 &&
-    Math.min(90, options.verticalFieldOfViewDegrees) - limit >
-      POLE_MARGIN_DEGREES
-  ) {
-    problems.push(
-      `The skyfield's field of view was reduced to ${limit.toFixed(1)} degrees to keep the pole off screen`,
-    );
-  }
-
-  return problems;
 }
 
 /**
@@ -142,7 +124,13 @@ function findUnknownConstellationNames(
 function toSkyfieldOptions(
   overrides: SkyfieldOverrides,
   search: Readonly<Record<string, unknown>>,
-  listTargetBodySlugs: UseSkyfieldFramingResult["listTargetBodySlugs"],
+  {
+    listTargetBodySlugs,
+    readSkyfieldPeriod,
+  }: Readonly<
+    Pick<UseSkyfieldFramingResult, "listTargetBodySlugs"> &
+      UseSkyfieldPeriodResult
+  >,
 ): SkyfieldOptions {
   const {
     constellationCards: _constellationCards,
@@ -151,12 +139,13 @@ function toSkyfieldOptions(
     ...options
   } = overrides;
 
-  // In the Skyfield layout the camera alone reads pan, zoom and longitude, so moving it changes no option.
-  if (search["layout"] === "skyfield") {
-    const rules = filteringSchema.safeParse(search["filtering"]).data?.rules;
-    const skyDate = readDates(rules)?.[0];
-    const filter = readRules(rules);
+  const { filtering, layout } = search;
+  const rules = filteringSchema.safeParse(filtering).data?.rules;
+  const dates = readDates(rules);
+  const filter = readRules(rules);
 
+  // In the Skyfield layout the camera alone reads pan, zoom and longitude, so moving it changes no option.
+  if (layout === "skyfield") {
     return {
       ...options,
       bottomAltitudeDegrees: DEFAULT_OPTIONS.bottomAltitudeDegrees,
@@ -166,13 +155,17 @@ function toSkyfieldOptions(
         parseSkyfieldTarget(search["skyfield.focus"]),
       ),
       interactive: true,
-      latitudeDegrees: DEFAULT_OBSERVER.latitudeDegrees,
       longitudeDegrees: DEFAULT_OBSERVER.longitudeDegrees,
       pixelsPerSecond: DEFAULT_OPTIONS.pixelsPerSecond,
-      skyDate,
+      skyDate: dates?.[0],
       verticalFieldOfViewDegrees: DEFAULT_OPTIONS.verticalFieldOfViewDegrees,
     };
   }
 
-  return { ...options, interactive: false, signPie: false };
+  return {
+    ...options,
+    ...readSkyfieldPeriod(dates, layoutNameSchema.safeParse(layout).data),
+    filter,
+    interactive: false,
+  };
 }

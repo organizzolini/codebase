@@ -166,8 +166,9 @@ export class ChangesService {
     }
 
     const folder = path.resolve(realpathSync(workingDirectory), project);
-    const root =
+    const named =
       path.relative(branch.root, folder).split(path.sep).join("/") || ".";
+    const root = this.projects.findFolderNow({ branch, marker, root: named });
 
     return {
       changedPaths: this.changedPathsOf(branch),
