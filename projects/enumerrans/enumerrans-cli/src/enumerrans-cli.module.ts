@@ -3,6 +3,7 @@ import { ConfigModule } from "@nestjs/config";
 import { DiscoveryModule } from "@nestjs/core";
 
 import { LoggerModule } from "@codebase/observability";
+import { PostgresqlSyncModule } from "@codebase/persistence";
 
 import { environmentSchema } from "./enumerrans-cli.constants";
 import { IngestModule } from "./modules/ingest/ingest.module";
@@ -21,6 +22,7 @@ import { IngestModule } from "./modules/ingest/ingest.module";
     DiscoveryModule,
     IngestModule,
     LoggerModule,
+    PostgresqlSyncModule,
   ],
 })
 export class EnumerransCliModule {}
