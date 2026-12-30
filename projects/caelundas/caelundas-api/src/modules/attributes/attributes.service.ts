@@ -39,7 +39,10 @@ export class AttributesService {
     private readonly naturalOrderService: NaturalOrderService,
     analyticalAnswersService: AnalyticalAnswersService,
   ) {
-    this.index = analyticalAnswersService.keep(async () => this.build());
+    this.index = analyticalAnswersService.keep(
+      attributeRepository.manager.dataSource,
+      async () => this.build(),
+    );
   }
 
   // 🔐 Private Fields

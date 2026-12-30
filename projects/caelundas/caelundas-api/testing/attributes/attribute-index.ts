@@ -1,4 +1,4 @@
-import { getDataSourceToken, getRepositoryToken } from "@nestjs/typeorm";
+import { getRepositoryToken } from "@nestjs/typeorm";
 
 import { Attribute } from "@codebase/caelundas-db";
 import {
@@ -33,8 +33,7 @@ export const ATTRIBUTES_PROVIDERS = [
   NaturalOrderService,
   AttributesService,
   { provide: AnalyticalIngestService, useValue: {} },
-  { provide: getDataSourceToken(), useValue: {} },
-  { provide: getRepositoryToken(Attribute), useValue: {} },
+  { provide: getRepositoryToken(Attribute), useValue: { manager: {} } },
 ];
 
 /** An attribute to put in a test's graph, with the attributes beneath it. */
@@ -100,9 +99,8 @@ export async function createAttributesService(
       },
       {
         provide: getRepositoryToken(Attribute),
-        useValue: { findConnectedComponents: read },
+        useValue: { findConnectedComponents: read, manager: {} },
       },
-      { provide: getDataSourceToken(), useValue: {} },
     ],
   });
 
