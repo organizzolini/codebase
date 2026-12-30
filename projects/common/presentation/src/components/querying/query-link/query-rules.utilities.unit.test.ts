@@ -28,7 +28,7 @@ const days = (...values: readonly string[]): QueryFilterRule => ({
 
 const MARCH = days("2026-03-04", "2026-03-20");
 
-/** A required attribute starting on the Sun, and one that is not required. */
+/** A required attribute starting on the Sun, and an optional one. */
 const ATTRIBUTES = [
   {
     defaultFilter: { operator: "IS", values: ["body_sun"] },
