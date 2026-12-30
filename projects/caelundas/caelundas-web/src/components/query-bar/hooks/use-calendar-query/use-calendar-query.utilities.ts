@@ -63,7 +63,7 @@ export function listKnownViews(
 }
 
 /**
- * What a link is to hold: of its view, what the database has, and the default of each required filter; none where it holds both.
+ * What a link is to hold: its view's known parts and each required filter's default; none where it holds both.
  */
 export function toKnownView(
   search: Readonly<ViewSearch>,

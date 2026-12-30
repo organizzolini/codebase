@@ -19,7 +19,7 @@ function toFacets(
   return Array.from(keys, (id) => ({ id, isDerived: false, values: [] }));
 }
 
-/** The body, whose filter is required and starts on the Sun and the Moon. */
+/** The body, required and starting on the Sun and the Moon. */
 const BODY: RequiredFilter = {
   defaultFilter: { operator: "IS", values: ["body-sun", "body-moon"] },
   isFilteringRequired: true,
