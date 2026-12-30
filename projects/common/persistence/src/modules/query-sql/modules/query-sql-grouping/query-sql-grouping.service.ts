@@ -4,15 +4,12 @@ import { QUERY_SQL_OTHER } from "../../query-sql.constants";
 import { QuerySqlFilteringService } from "../query-sql-filtering/query-sql-filtering.service";
 import { QuerySqlSelectingService } from "../query-sql-selecting/query-sql-selecting.service";
 
-import {
-  QUERY_SQL_FACET_COLUMNS,
-  QUERY_SQL_ITEM_COLUMN,
-} from "./query-sql-grouping.constants";
+import { QuerySqlPropertiesService } from "./modules/query-sql-properties/query-sql-properties.service";
+import { QUERY_SQL_ITEM_COLUMN } from "./query-sql-grouping.constants";
 
 import type { AnalyticalStatement } from "../../../postgresql/postgresql.types";
 import type { QuerySqlBinder } from "../../query-sql.entities";
 import type {
-  QuerySqlEntity,
   QuerySqlGroupingQuery,
   QuerySqlMap,
   QuerySqlStorage,
@@ -20,10 +17,10 @@ import type {
 import type { ValuesContext } from "../query-sql-filtering/query-sql-filtering.types";
 import type {
   GroupingContext,
+  GroupingOrder,
   HeadingContext,
   HeadingKey,
   HeadingSql,
-  PropertiesSql,
 } from "./query-sql-grouping.types";
 
 /**
@@ -36,6 +33,7 @@ export class QuerySqlGroupingService {
 
   constructor(
     private readonly querySqlFilteringService: QuerySqlFilteringService,
+    private readonly querySqlPropertiesService: QuerySqlPropertiesService,
     private readonly querySqlSelectingService: QuerySqlSelectingService,
   ) {}
 
@@ -163,104 +161,87 @@ export class QuerySqlGroupingService {
     return String.raw`regexp_replace(${key}::text, '\.0$', '')`;
   }
 
-  /** The statement: metrics over the headings, ordered and paged. */
+  /** What a facet's headings are ordered by, and the properties read for them. */
+  private orderOf(
+    query: QuerySqlGroupingQuery,
+    context: Pick<GroupingContext, "binder" | "map">,
+  ): GroupingOrder {
+    const { field, metrics = [], sorting = [] } = query;
+    // What a heading holds itself; any other sort is a property's.
+    const columns = new Map(
+      ["count", ...metrics.map(({ slug }) => slug)].map((slug) => [
+        slug,
+        `"${slug}"`,
+      ]),
+    ).set(field, `"rank"`);
+    const properties = this.querySqlPropertiesService.compileProperties(
+      query,
+      sorting.map((sort) => sort.field).filter((slug) => !columns.has(slug)),
+      context,
+    );
+    const sorted = sorting.map((sort) => {
+      const column =
+        columns.get(sort.field) ?? properties?.keys.get(sort.field);
+
+      return `${String(column)} ${sort.order === "ascending" ? "asc" : "desc"} nulls last`;
+    });
+
+    // `other` has no rank, so it comes last under every order.
+    return { properties, terms: [`"rank" is null`, ...sorted, `"rank"`] };
+  }
+
+  /** The statement: metrics over the headings, ordered and paged a path. */
   private pagedFacet(
     clauses: readonly string[],
-    query: QuerySqlGroupingQuery,
-    { binder, map }: Pick<GroupingContext, "binder" | "map">,
+    { metrics, page, paths = [[]] }: QuerySqlGroupingQuery,
+    { binder, properties, terms }: GroupingOrder & { binder: QuerySqlBinder },
   ): AnalyticalStatement {
-    const { metrics, order, page, paths = [[]] } = query;
-    const properties = this.propertiesSql(query, map);
     const formulas = this.querySqlSelectingService.compileMetrics(metrics);
-    const source = formulas.size === 0 ? `"headed"` : `"metrics"`;
-    const columns = ["slug", "count", ...formulas.keys()].map(
-      (column) => `"${column}"`,
-    );
-    // `other` has no rank, so it comes last under every order.
-    const terms = [`"rank" is null`, `"rank"`];
-    if (order) {
-      terms.splice(1, 0, `"count" ${order === "ascending" ? "asc" : "desc"}`);
+    const statements = [...binder.expressions, ...clauses];
+    let source = `"headed"`;
+    if (formulas.size > 0) {
+      source = `"metrics"`;
+      statements.push(
+        `"metrics" as (select "path", "slug", "rank", "count", ${[...formulas.values()].join(", ")} from "headed")`,
+      );
     }
-    const statements = [
-      ...binder.expressions,
-      ...clauses,
-      ...(formulas.size === 0
-        ? []
-        : [
-            `"metrics" as (select "path", "slug", "rank", "count", ${[...formulas.values()].join(", ")} from "headed")`,
-          ]),
-    ];
+    const own = ["slug", "count", ...formulas.keys()].map(
+      (slug) => `"${slug}"`,
+    );
+    const held = [...own, `"rank"`];
+    // Entities are read for the pages alone, unless one orders the headings.
+    const isOrdering = properties !== undefined && properties.keys.size > 0;
+    if (isOrdering) {
+      statements.push(properties.describe(source));
+      source = `"described"`;
+      held.push(...properties.names);
+    }
     const paged = `order by ${terms.join(", ")} limit ${binder.bind(page.limit, "bigint")} offset ${binder.bind(page.offset, "bigint")}`;
     const pages = paths.map((_path, at) => {
-      const own = `where "path" = ${String(at)}`;
+      const kept = `where "path" = ${String(at)}`;
 
-      return `(select ${String(at)} as "path", t."total", k."items", h.* from (select count(*)::integer as "total" from ${source} ${own}) as t cross join (select coalesce(sum("count"), 0)::integer as "items" from "grouping" ${own}) as k left join (select ${columns.join(", ")}, "rank" from ${source} ${own} ${paged}) as h on true)`;
+      return `(select ${String(at)} as "path", t."total", k."items", h.* from (select count(*)::integer as "total" from ${source} ${kept}) as t cross join (select coalesce(sum("count"), 0)::integer as "items" from "grouping" ${kept}) as k left join (select ${held.join(", ")} from ${source} ${kept} ${paged}) as h on true)`;
     });
-    statements.push(`"pagination" as (${pages.join("\nunion all ")})`);
+    let last = `(${pages.join("\nunion all ")})`;
+    if (properties && !isOrdering) {
+      statements.push(
+        `"pagination" as ${last}`,
+        properties.describe(`"pagination"`),
+      );
+      last = `"described"`;
+    }
+    const columns = [
+      ...[`"path"`, `"total"`, `"items"`, ...own].map((name) => `p.${name}`),
+      ...(properties?.columns ?? []),
+    ];
     const [first = "", ...rest] = terms.map((term) => `p.${term}`);
 
     return {
       sort: [`p."path"`, first, ...rest, `p."slug"`],
       sql: `with ${statements.join(",\n")}
-select ${["path", "total", "items"].map((column) => `p."${column}"`).join(", ")}, ${[...columns.map((column) => `p.${column}`), ...properties.columns].join(", ")}
-from "pagination" as p${properties.join}`,
+select ${columns.join(", ")}
+from ${last} as p`,
     };
-  }
-
-  /**
-   * The properties of the entities the page's headings stand for.
-   * @throws RangeError for a field without an entity or an unknown property.
-   */
-  private propertiesSql(
-    { field, metrics = [], properties = [] }: QuerySqlGroupingQuery,
-    map: QuerySqlMap,
-  ): PropertiesSql {
-    if (properties.length === 0) return { columns: [], join: "" };
-
-    const entity = map.entityOf?.(field);
-    if (entity === undefined) {
-      throw new RangeError(`${field} has no properties.`);
-    }
-
-    const slugs = [...new Set(properties)];
-    const named = new Set([
-      ...QUERY_SQL_FACET_COLUMNS,
-      ...metrics.map(({ slug }) => slug),
-    ]);
-    const repeated = slugs.find((slug) => named.has(slug));
-    if (repeated !== undefined) {
-      throw new Error(`Two columns are named ${repeated}.`);
-    }
-
-    const key = `(${entity.key})::text`;
-    const selects = [
-      `${key} as "slug"`,
-      ...slugs.map(
-        (slug) => `${this.propertyValues(slug, entity)} as "${slug}"`,
-      ),
-    ];
-    const positions = selects.map((_select, index) => String(index + 1));
-
-    return {
-      columns: slugs.map((slug) => `e."${slug}"`),
-      // One row a key, so none repeats a heading; `other` alone has no rank.
-      join: `
-left join (select distinct on (${key}) ${selects.join(", ")} from ${entity.from} where ${key} in (select "slug" from "pagination") order by ${positions.join(", ")}) as e on e."slug" = p."slug" and p."rank" is not null`,
-    };
-  }
-
-  /** A property's values as text: none when all are null, else `''` for a null. */
-  private propertyValues(slug: string, entity: QuerySqlEntity): string {
-    const terms = entity.termsOf(slug);
-    // The slug names a column, so only one the map knows reaches the statement.
-    if (terms.length === 0) throw new RangeError(`Unknown property ${slug}.`);
-    const missing = terms.map((term) => `(${term}) is null`).join(" and ");
-    // An open side is empty, as filters write one.
-    const values = terms
-      .map((term) => `coalesce((${term})::text, '')`)
-      .join(", ");
-
-    return `case when ${missing} then array[]::text[] else array[${values}] end`;
   }
 
   /** A heading's row of `values`: its bound slug and rank, `other` having none. */
@@ -329,9 +310,8 @@ left join (select distinct on (${key}) ${selects.join(", ")} from ${entity.from}
   // 🌎 Public Methods
 
   /**
-   * A page of one facet's headings for each `path`: `total`, `items`, `slug`,
-   * `count`, metrics and properties.
-   * @throws RangeError for a bad field, value, heading or property.
+   * A page of a facet's headings for each `path`: `total`, `items`, `slug`, `count`, metrics, properties.
+   * @throws RangeError or Error for a bad query.
    */
   public async compileFacet(
     query: QuerySqlGroupingQuery,
@@ -350,7 +330,9 @@ left join (select distinct on (${key}) ${selects.join(", ")} from ${entity.from}
       measures: this.querySqlSelectingService.collectMeasures(query.metrics),
     });
 
-    return this.pagedFacet(headed, query, { binder, map });
+    const order = this.orderOf(query, { binder, map });
+
+    return this.pagedFacet(headed, query, { binder, ...order });
   }
 
   /**

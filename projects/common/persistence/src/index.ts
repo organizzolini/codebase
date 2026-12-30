@@ -103,6 +103,7 @@ export type {
 } from "./modules/postgresql/postgresql.types";
 export { QuerySqlFilteringModule } from "./modules/query-sql/modules/query-sql-filtering/query-sql-filtering.module";
 export { QuerySqlFilteringService } from "./modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service";
+export { QuerySqlPropertiesService } from "./modules/query-sql/modules/query-sql-grouping/modules/query-sql-properties/query-sql-properties.service";
 export { QuerySqlGroupingModule } from "./modules/query-sql/modules/query-sql-grouping/query-sql-grouping.module";
 export { QuerySqlGroupingService } from "./modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service";
 export { QuerySqlPaginationModule } from "./modules/query-sql/modules/query-sql-pagination/query-sql-pagination.module";

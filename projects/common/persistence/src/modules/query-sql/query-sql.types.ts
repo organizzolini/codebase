@@ -41,9 +41,6 @@ export interface QuerySqlGroupingQuery {
   /** What is measured per heading. */
   readonly metrics?: readonly QuerySqlMetric[] | undefined;
 
-  /** Orders by count first. */
-  readonly order?: "ascending" | "descending" | undefined;
-
   /** The headings' page. */
   readonly page: { readonly limit: number; readonly offset: number };
 
@@ -52,6 +49,9 @@ export interface QuerySqlGroupingQuery {
 
   /** The slugs of the properties read for each heading. */
   readonly properties?: readonly string[] | undefined;
+
+  /** By the field, `count`, a metric or a property, the first facet first. */
+  readonly sorting?: readonly QuerySqlSorting[] | undefined;
 }
 
 /** One heading of an opened path. */

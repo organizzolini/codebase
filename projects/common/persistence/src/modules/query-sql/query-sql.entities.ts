@@ -173,6 +173,11 @@ export class QuerySqlBinder {
       : this.linksOf(table).least(numbers);
   }
 
+  /** A binder for a subquery: this one's values, but links joined there. */
+  public nested(): QuerySqlBinder {
+    return new QuerySqlNestedBinder(this);
+  }
+
   /** The number a record's link stands for, or that of holding none. */
   public numberOf({
     absent,
@@ -189,5 +194,34 @@ export class QuerySqlBinder {
     this.tables.set(sql, name);
 
     return name;
+  }
+}
+
+// 🔏 Private Classes
+
+/** Binds a subquery's values in its statement, keeping its links apart. */
+class QuerySqlNestedBinder extends QuerySqlBinder {
+  constructor(private readonly statement: QuerySqlBinder) {
+    super();
+  }
+
+  /** The statement's common table expressions. */
+  public override get expressions(): readonly string[] {
+    return this.statement.expressions;
+  }
+
+  /** The statement's parameters. */
+  public override get parameters(): readonly unknown[] {
+    return this.statement.parameters;
+  }
+
+  /** The placeholder of a value in the statement. */
+  public override bind(value: number | string, type: QuerySqlType): string {
+    return this.statement.bind(value, type);
+  }
+
+  /** The quoted name of one of the statement's common table expressions. */
+  public override with(sql: string): string {
+    return this.statement.with(sql);
   }
 }

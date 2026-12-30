@@ -18,6 +18,7 @@ import {
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
 } from "@codebase/persistence";
@@ -66,6 +67,7 @@ export const DICTIONARY_PROVIDERS: Provider[] = [
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
   SearchMatchingService,

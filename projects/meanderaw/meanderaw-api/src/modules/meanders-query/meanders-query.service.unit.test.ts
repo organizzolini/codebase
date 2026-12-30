@@ -13,6 +13,7 @@ import {
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
 } from "@codebase/persistence";
@@ -128,6 +129,7 @@ const providers = [
   QuerySqlPaginationService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
+  QuerySqlPropertiesService,
   QueryPathsService,
   QueryRootsService,
 ];

@@ -62,6 +62,25 @@ describe(QuerySqlBinder, () => {
     expect(binder.parameters).toStrictEqual(["1", "2"]);
   });
 
+  it("joins a subquery's links there, binding in the statement", () => {
+    const binder = new QuerySqlBinder();
+    const table = {
+      item: "slug",
+      table: "kin",
+      type: "bigint",
+      value: "kin_id",
+    } as const;
+    binder.bind("1", "text");
+    const nested = binder.nested();
+
+    expect(nested.holds(table, ["2"])).toBe(`(held_1."bits_0" & 1) <> 0`);
+    expect(nested.with("select 1")).toBe(`"common_1"`);
+    expect(nested.joins("e.slug")).toContain("($2::text::bigint, 1::bigint)");
+    expect(binder.joins("n.id")).toBe("");
+    expect(nested.parameters).toStrictEqual(binder.parameters);
+    expect(nested.expressions).toStrictEqual(binder.expressions);
+  });
+
   it("reads no link table for no ids", () => {
     const binder = new QuerySqlBinder();
     const table = {

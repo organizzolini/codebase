@@ -6,13 +6,20 @@ import { querySqlFixtureMap } from "../../../../../testing/database-testing/fixt
 import { QuerySqlBinder } from "../../query-sql.entities";
 import { QuerySqlFilteringService } from "../query-sql-filtering/query-sql-filtering.service";
 import { QuerySqlSelectingService } from "../query-sql-selecting/query-sql-selecting.service";
+import { QuerySqlSortingService } from "../query-sql-sorting/query-sql-sorting.service";
 
+import { QuerySqlPropertiesService } from "./modules/query-sql-properties/query-sql-properties.service";
 import { QuerySqlGroupingService } from "./query-sql-grouping.service";
 
 import type { QuerySqlMap, QuerySqlStorage } from "../../query-sql.types";
 import type { HeadingSql } from "./query-sql-grouping.types";
 
-const PROVIDERS = [QuerySqlFilteringService, QuerySqlSelectingService];
+const PROVIDERS = [
+  QuerySqlFilteringService,
+  QuerySqlPropertiesService,
+  QuerySqlSelectingService,
+  QuerySqlSortingService,
+];
 
 // 🧩 Helpers
 
@@ -143,6 +150,64 @@ describe(QuerySqlGroupingService, () => {
         ),
       ).rejects.toThrow(new RangeError(message));
     });
+
+    it.each([
+      ["rank", "years", "rank has no properties."],
+      ["material", "height", "Unknown field height."],
+      ["material", "mean", "Unknown field mean."],
+      ["material", 'count" desc; --', 'Unknown field count" desc; --.'],
+    ])("refuses to order %s by %s", async (field, slug, message) => {
+      expect.hasAssertions();
+
+      await expect(
+        service.compileFacet(
+          {
+            field,
+            page: { limit: 1, offset: 0 },
+            sorting: [{ field: slug, order: "ascending" }],
+          },
+          facetMap(),
+          new QuerySqlBinder(),
+        ),
+      ).rejects.toThrow(new RangeError(message));
+    });
+
+    it.each<[string, string[], string[], string[]]>([
+      [
+        "after paging, to show it",
+        [],
+        ["pagination", "described"],
+        ["full-title"],
+      ],
+      [
+        "before paging, to order by it",
+        ["years"],
+        ["described", "pagination"],
+        ["full-title"],
+      ],
+      ["not at all, to order by the count", ["count"], ["pagination"], []],
+    ])(
+      "joins the entity once %s",
+      async (_name, sorted, clauses, properties) => {
+        expect.hasAssertions();
+
+        const { sql } = await service.compileFacet(
+          {
+            field: "color",
+            page: { limit: 1, offset: 0 },
+            properties,
+            sorting: sorted.map((field) => ({ field, order: "ascending" })),
+          },
+          facetMap(),
+          new QuerySqlBinder(),
+        );
+
+        expect(
+          [...sql.matchAll(/"(\w+)" as \(/g)].map(([, name]) => name),
+        ).toStrictEqual(["grouping", "headed", ...clauses]);
+        expect(sql.split("item_color_source")).toHaveLength(clauses.length);
+      },
+    );
 
     it.each(["count", "items", "slug", "total", "mean"])(
       "refuses a property named as the %s column",

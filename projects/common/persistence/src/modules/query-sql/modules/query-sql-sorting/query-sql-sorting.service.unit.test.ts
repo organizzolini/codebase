@@ -4,34 +4,49 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { querySqlFixtureMap } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
 import { QuerySqlBinder } from "../../query-sql.entities";
-import { QuerySqlFilteringService } from "../query-sql-filtering/query-sql-filtering.service";
 
 import { QuerySqlSortingService } from "./query-sql-sorting.service";
 
-const PROVIDERS = [QuerySqlFilteringService];
+const MAP = querySqlFixtureMap("postgres");
 
 describe(QuerySqlSortingService, () => {
   let service: QuerySqlSortingService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(QuerySqlSortingService, {
-      providers: PROVIDERS,
-    }));
+    ({ instance: service } = await buildTestingModule(QuerySqlSortingService));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(QuerySqlSortingService, {
-      providers: PROVIDERS,
-    });
+    const { instance } = await buildTestingModule(QuerySqlSortingService);
 
     expect(instance).toBeInstanceOf(QuerySqlSortingService);
   });
 
   // 🧪 Tests
 
+  describe("compileSort", () => {
+    it.each([
+      ["a number by itself", "rank", `n."rank"`],
+      ["a text by its bytes", "name", `n."name" collate "C"`],
+      ["a project's own key", "initial", `lower(substr(n."name", 1, 1))`],
+      [
+        "flags by the first held",
+        "color",
+        `case when n."is_blue" then 0 when n."is_green" then 1 when n."is_red" then 2 end`,
+      ],
+    ])("sorts %s", (_name, field, term) => {
+      expect(service.compileSort(field, MAP, new QuerySqlBinder())).toBe(term);
+    });
+
+    it("refuses an unknown field", () => {
+      expect(() =>
+        service.compileSort("weight", MAP, new QuerySqlBinder()),
+      ).toThrow(new RangeError("Unknown field weight."));
+    });
+  });
+
   describe("compileSorting", () => {
-    const map = querySqlFixtureMap("postgres");
-    const ties = map.ties.map((term) => ({
+    const ties = MAP.ties.map((term) => ({
       direction: "asc",
       field: undefined,
       term,
@@ -39,7 +54,7 @@ describe(QuerySqlSortingService, () => {
 
     it("sorts by the ties alone without a sorting", () => {
       expect(
-        service.compileSorting(undefined, map, new QuerySqlBinder()),
+        service.compileSorting(undefined, MAP, new QuerySqlBinder()),
       ).toStrictEqual(ties);
     });
 
@@ -49,7 +64,7 @@ describe(QuerySqlSortingService, () => {
           { field: "rank", order: "descending" },
           { field: "name", order: "ascending" },
         ],
-        map,
+        MAP,
         new QuerySqlBinder(),
       );
 
@@ -67,7 +82,7 @@ describe(QuerySqlSortingService, () => {
       expect(() =>
         service.compileSorting(
           [{ field: "nothing", order: "ascending" }],
-          map,
+          MAP,
           new QuerySqlBinder(),
         ),
       ).toThrow(new RangeError("Unknown field nothing."));

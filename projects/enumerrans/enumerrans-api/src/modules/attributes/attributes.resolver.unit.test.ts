@@ -22,6 +22,7 @@ import {
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
 } from "@codebase/persistence";
@@ -76,6 +77,7 @@ describe(AttributesResolver, () => {
         QuerySqlFilteringService,
         QuerySqlGroupingService,
         QuerySqlPaginationService,
+        QuerySqlPropertiesService,
         QuerySqlSelectingService,
         QuerySqlSortingService,
         QueryPathsService,

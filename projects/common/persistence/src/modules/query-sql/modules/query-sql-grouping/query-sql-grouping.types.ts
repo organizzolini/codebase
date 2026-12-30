@@ -3,6 +3,7 @@
 import type { QuerySqlBinder } from "../../query-sql.entities";
 import type { QuerySqlMap, QuerySqlMeasure } from "../../query-sql.types";
 import type { QuerySqlKept } from "../query-sql-filtering/query-sql-filtering.types";
+import type { PropertiesSql } from "./modules/query-sql-properties/query-sql-properties.types";
 
 /** What a facet's headings are compiled from. */
 export interface GroupingContext {
@@ -15,6 +16,15 @@ export interface GroupingContext {
 
   /** The metrics' measures, each once. */
   readonly measures: readonly QuerySqlMeasure[];
+}
+
+/** What a facet's headings are ordered by. */
+export interface GroupingOrder {
+  /** The properties shown or ordered by, undefined for none. */
+  readonly properties: PropertiesSql | undefined;
+
+  /** The `order by` terms, unique together. */
+  readonly terms: readonly string[];
 }
 
 /** What an attribute's headings are joined to records from. */
@@ -50,13 +60,4 @@ export interface HeadingSql {
 
   /** The heading's slug, null under none. */
   readonly slug: string;
-}
-
-/** The properties read for each heading, both parts empty for none. */
-export interface PropertiesSql {
-  /** The result's columns, one a property. */
-  readonly columns: readonly string[];
-
-  /** What joins at most one entity to each heading, `p`. */
-  readonly join: string;
 }

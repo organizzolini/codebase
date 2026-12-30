@@ -10,7 +10,9 @@ import {
 import { QuerySqlBinder } from "../../query-sql.entities";
 import { QuerySqlFilteringService } from "../query-sql-filtering/query-sql-filtering.service";
 import { QuerySqlSelectingService } from "../query-sql-selecting/query-sql-selecting.service";
+import { QuerySqlSortingService } from "../query-sql-sorting/query-sql-sorting.service";
 
+import { QuerySqlPropertiesService } from "./modules/query-sql-properties/query-sql-properties.service";
 import { QuerySqlGroupingService } from "./query-sql-grouping.service";
 
 import type { QuerySqlFixture } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
@@ -74,6 +76,100 @@ const LOW_RANKS = {
 const NOTHING = {
   condition: { field: "rank", operator: "is", values: ["99"] },
 } as const;
+
+/** The headings ordered by their counts. */
+const BY_COUNT = {
+  ascending: [{ field: "count", order: "ascending" }],
+  descending: [{ field: "count", order: "descending" }],
+} as const;
+
+/** A metric null for blue, whose ranks sum to 8. */
+const PARTIAL: QuerySqlMetric = {
+  measures: [RANK],
+  slug: "partial",
+  sql: `nullif("rank_sum", 8)`,
+};
+
+/** What orders a facet, and its headings both ways. */
+const SORTED: readonly (readonly [
+  string,
+  Pick<QuerySqlGroupingQuery, "field" | "metrics">,
+  string,
+  Readonly<Record<"ascending" | "descending", readonly string[]>>,
+])[] = [
+  [
+    "a text property",
+    { field: "color" },
+    "full-title",
+    {
+      ascending: ["blue", "green", "red", "other"],
+      descending: ["red", "green", "blue", "other"],
+    },
+  ],
+  [
+    "a property two entities lack",
+    { field: "color" },
+    "weight",
+    {
+      ascending: ["red", "blue", "green", "other"],
+      descending: ["red", "blue", "green", "other"],
+    },
+  ],
+  [
+    "a period, one heading having no entity",
+    { field: "material" },
+    "years",
+    {
+      ascending: ["wood", "oak", "metal", "other"],
+      descending: ["oak", "wood", "metal", "other"],
+    },
+  ],
+  [
+    "a metric, two headings tied",
+    { field: "color", metrics: METRICS },
+    "mean",
+    {
+      ascending: ["green", "blue", "red", "other"],
+      descending: ["blue", "red", "green", "other"],
+    },
+  ],
+  [
+    "a metric one heading lacks",
+    { field: "color", metrics: [PARTIAL] },
+    "partial",
+    {
+      ascending: ["green", "red", "blue", "other"],
+      descending: ["red", "green", "blue", "other"],
+    },
+  ],
+  [
+    "the count",
+    { field: "color" },
+    "count",
+    {
+      ascending: ["blue", "green", "red", "other"],
+      descending: ["green", "red", "blue", "other"],
+    },
+  ],
+  [
+    "a menu's own order",
+    { field: "color" },
+    "color",
+    {
+      ascending: ["blue", "green", "red", "other"],
+      descending: ["red", "green", "blue", "other"],
+    },
+  ],
+  [
+    "a number's own order",
+    { field: "rank" },
+    "rank",
+    {
+      ascending: ["1", "2", "3", "4", "5", "6", "7", "10", "12", "other"],
+      descending: ["12", "10", "7", "6", "5", "4", "3", "2", "1", "other"],
+    },
+  ],
+];
 
 /** Each column's and project's own headings, in their keys' order. */
 const KEYED: readonly Case[] = [
@@ -157,7 +253,7 @@ const KEYED: readonly Case[] = [
   ],
   [
     "keys by count, `other` last",
-    { field: "rank", order: "descending" },
+    { field: "rank", sorting: BY_COUNT.descending },
     [
       ["2", 2],
       ["1", 1],
@@ -200,7 +296,7 @@ const LISTED: readonly Case[] = [
   ],
   [
     "flags, fewest first and `other` last",
-    { field: "color", order: "ascending" },
+    { field: "color", sorting: BY_COUNT.ascending },
     [
       ["blue", 2],
       ["green", 4],
@@ -211,7 +307,7 @@ const LISTED: readonly Case[] = [
   ],
   [
     "flags, most first and `other` last",
-    { field: "color", order: "descending" },
+    { field: "color", sorting: BY_COUNT.descending },
     [
       ["green", 4],
       ["red", 4],
@@ -232,7 +328,7 @@ const LISTED: readonly Case[] = [
   ],
   [
     "links, fewest first",
-    { field: "material", order: "ascending" },
+    { field: "material", sorting: BY_COUNT.ascending },
     [
       ["oak", 3],
       ["metal", 3],
@@ -307,7 +403,12 @@ describe(QuerySqlGroupingService, () => {
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(QuerySqlGroupingService, {
-      providers: [QuerySqlFilteringService, QuerySqlSelectingService],
+      providers: [
+        QuerySqlFilteringService,
+        QuerySqlPropertiesService,
+        QuerySqlSelectingService,
+        QuerySqlSortingService,
+      ],
     }));
     ({ instance: querySqlFilteringService } = await buildTestingModule(
       QuerySqlFilteringService,
@@ -747,6 +848,132 @@ describe(QuerySqlGroupingService, () => {
         ]);
         expect(past).toStrictEqual([
           { count: null, items: 12, slug: null, total: 4, weight: null },
+        ]);
+      });
+
+      it.each(
+        SORTED.flatMap(([name, query, slug, slugs]) => [
+          [name, "ascending", query, slug, slugs.ascending] as const,
+          [name, "descending", query, slug, slugs.descending] as const,
+        ]),
+      )(
+        "orders headings by %s, %s, on every page",
+        async (_name, order, query, field, slugs) => {
+          expect.hasAssertions();
+
+          const sorted = { ...query, sorting: [{ field, order }] };
+          const rows = await facet(map, sorted);
+          const paged: Row[] = [];
+          for (const offset of slugs.keys()) {
+            paged.push(
+              ...(await facet(map, { ...sorted, page: { limit: 1, offset } })),
+            );
+          }
+
+          expect(rows.map(({ slug }) => slug)).toStrictEqual(slugs);
+          expect(paged).toStrictEqual(rows);
+        },
+      );
+
+      it("orders by each sort in turn", async () => {
+        expect.hasAssertions();
+
+        const sorting = [
+          { field: "count", order: "descending" },
+          { field: "full-title", order: "descending" },
+        ] as const;
+        const rows = await facet(map, { field: "color", sorting });
+
+        expect(rows.map(({ slug }) => slug)).toStrictEqual([
+          "red",
+          "green",
+          "blue",
+          "other",
+        ]);
+      });
+
+      it("shows the page's properties under a property's order", async () => {
+        expect.hasAssertions();
+
+        const query = {
+          field: "material",
+          properties: ["years", "full-title"],
+          sorting: [{ field: "years", order: "descending" }],
+        } as const;
+        const second = await facet(map, {
+          ...query,
+          page: { limit: 1, offset: 1 },
+        });
+        const past = await facet(map, {
+          ...query,
+          page: { limit: 1, offset: 50 },
+        });
+
+        expect(second).toStrictEqual([
+          {
+            count: 5,
+            "full-title": ['Wood, "hard"'],
+            items: 12,
+            slug: "wood",
+            total: 4,
+            years: ["1", "10"],
+          },
+        ]);
+        expect(past).toStrictEqual([
+          {
+            count: null,
+            "full-title": null,
+            items: 12,
+            slug: null,
+            total: 4,
+            years: null,
+          },
+        ]);
+      });
+
+      it("orders a value named `other` by its entity, and Other last", async () => {
+        expect.hasAssertions();
+
+        const rows = await facet(
+          { ...map, entityOf: () => map.entityOf?.("material") },
+          { field: "name", sorting: [{ field: "weight", order: "ascending" }] },
+        );
+        const slugs = rows.map(({ slug }) => slug);
+
+        expect([slugs[0], slugs[1], slugs.at(-1)]).toStrictEqual([
+          "other",
+          "100% sure",
+          "other",
+        ]);
+      });
+
+      it("binds what a property's own sort key binds", async () => {
+        expect.hasAssertions();
+
+        const entity = map.entityOf?.("color");
+        const own: QuerySqlMap = {
+          ...map,
+          entityOf: () =>
+            entity && {
+              ...entity,
+              read: () => ({
+                filter: keepAll,
+                kind: "custom",
+                sortKey: (binder) =>
+                  `(select e."slug" = "word" from ${binder.with(`select ${binder.bind("green", "text")}::varchar as "word"`)})`,
+              }),
+            },
+        };
+        const rows = await facet(own, {
+          field: "color",
+          sorting: [{ field: "any", order: "descending" }],
+        });
+
+        expect(rows.map(({ slug }) => slug)).toStrictEqual([
+          "green",
+          "blue",
+          "red",
+          "other",
         ]);
       });
 

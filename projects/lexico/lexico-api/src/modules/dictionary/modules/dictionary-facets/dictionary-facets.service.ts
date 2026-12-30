@@ -112,12 +112,13 @@ export class DictionaryFacetsService {
       {
         field: facet,
         filter,
-        order: sorts.find(({ field }) => field === "count")?.order,
         page: {
           limit: pagination.size,
           offset: (pagination.page - 1) * pagination.size,
         },
         paths,
+        // Any other sort orders the lemmas.
+        sorting: sorts.filter(({ field }) => field === "count"),
       },
       map,
       binder,

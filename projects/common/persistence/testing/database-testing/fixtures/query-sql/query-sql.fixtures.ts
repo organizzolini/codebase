@@ -95,6 +95,21 @@ const PROPERTY_TERMS: Readonly<Record<string, readonly string[]>> = {
   years: [`e."first"`, `e."last"`],
 };
 
+/** How each property is sorted by, a period by its start. */
+const PROPERTY_STORAGES: Readonly<Record<string, QuerySqlStorage>> = {
+  "full-title": { kind: "column", sql: `e."title"`, type: "text" },
+  weight: { kind: "column", sql: `e."weight"`, type: "bigint" },
+  years: {
+    filter: async () => {
+      const condition = await Promise.resolve("true");
+
+      return condition;
+    },
+    kind: "custom",
+    sortKey: () => `e."first"`,
+  },
+};
+
 /** Tags' entities: one twice, one with no end, a decoy. */
 const TAG_ENTITY_ROWS = `
   ('wood', 'Wood, "hard"', 5, 1, 10),
@@ -231,7 +246,7 @@ export function querySqlFixtureMap(
         ? {
             from: `"item_${attribute}${suffix}" as e`,
             key: `e."slug"`,
-            read: () => undefined,
+            read: (slug) => PROPERTY_STORAGES[slug],
             termsOf: (slug) => PROPERTY_TERMS[slug] ?? [],
           }
         : undefined,

@@ -10,6 +10,7 @@ import {
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
 } from "@codebase/persistence";
@@ -35,6 +36,7 @@ const PROVIDERS = [
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
   QueryPathsService,
@@ -176,7 +178,7 @@ describe(NumbersQueryService, () => {
       [
         `p."path"`,
         `p."rank" is null`,
-        `p."count" desc`,
+        `p."count" desc nulls last`,
         `p."rank"`,
         `p."slug"`,
       ],

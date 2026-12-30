@@ -18,6 +18,7 @@ import {
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
 } from "@codebase/persistence";
@@ -124,6 +125,7 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
           QuerySqlFilteringService,
           QuerySqlGroupingService,
           QuerySqlPaginationService,
+          QuerySqlPropertiesService,
           QuerySqlSelectingService,
           QuerySqlSortingService,
           QueryPathsService,

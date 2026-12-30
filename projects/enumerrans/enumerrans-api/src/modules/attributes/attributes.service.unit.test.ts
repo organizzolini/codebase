@@ -27,6 +27,7 @@ import {
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
 } from "@codebase/persistence";
@@ -71,6 +72,7 @@ const PROVIDERS = [
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
   QueryPathsService,
@@ -447,6 +449,7 @@ describe(AttributesService, () => {
         QuerySqlFilteringService,
         QuerySqlGroupingService,
         QuerySqlPaginationService,
+        QuerySqlPropertiesService,
         QuerySqlSelectingService,
         QuerySqlSortingService,
         QueryPathsService,

@@ -9,7 +9,9 @@ import {
   AnalyticalIngestService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
+  QuerySqlSortingService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -27,7 +29,9 @@ const PERSISTENCE = [
   { provide: AnalyticalIngestService, useValue: ANALYTICAL_INGEST },
   QuerySqlFilteringService,
   QuerySqlGroupingService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
+  QuerySqlSortingService,
 ];
 
 const REPOSITORY = {

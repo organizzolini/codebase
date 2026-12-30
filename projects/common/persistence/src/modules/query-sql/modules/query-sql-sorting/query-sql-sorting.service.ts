@@ -1,7 +1,5 @@
 import { Injectable } from "@nestjs/common";
 
-import { QuerySqlFilteringService } from "../query-sql-filtering/query-sql-filtering.service";
-
 import type { QuerySqlBinder } from "../../query-sql.entities";
 import type {
   QuerySqlMap,
@@ -17,9 +15,7 @@ import type {
 export class QuerySqlSortingService {
   // 🏗 Dependency Injection
 
-  constructor(
-    private readonly querySqlFilteringService: QuerySqlFilteringService,
-  ) {}
+  constructor() {}
 
   // 🔐 Private Fields
 
@@ -41,20 +37,21 @@ export class QuerySqlSortingService {
       // Reversed, so an id two values share keeps its first place.
       return binder.least(table, new Map(places.toReversed()));
     }
-    const places = storage.values.map((slug, place) => {
-      const held = this.querySqlFilteringService.compileValueHeading(slug, {
-        binder,
-        storage,
-      });
-
-      return `when ${held} then ${String(place)}`;
-    });
+    const places: string[] = [];
+    for (const [place, slug] of storage.values.entries()) {
+      places.push(`when ${storage.columnOf(slug)} then ${String(place)}`);
+    }
 
     return `case ${places.join(" ")} end`;
   }
 
-  /** The term records are sorted by, null for a record with no value. */
-  private sortTerm(
+  // 🌎 Public Methods
+
+  /**
+   * The term sorting a map's records, null for no value.
+   * @throws RangeError for an unknown or unsortable field.
+   */
+  public compileSort(
     field: string,
     map: QuerySqlMap,
     binder: QuerySqlBinder,
@@ -78,8 +75,6 @@ export class QuerySqlSortingService {
     return this.placeTerm(storage, binder);
   }
 
-  // 🌎 Public Methods
-
   /**
    * Each sorting facet's term, then the map's ties.
    * @throws RangeError for a field that cannot be sorted by.
@@ -93,7 +88,7 @@ export class QuerySqlSortingService {
       ...(sorting ?? []).map(({ field, order }) => ({
         direction: order === "ascending" ? ("asc" as const) : ("desc" as const),
         field,
-        term: this.sortTerm(field, map, binder),
+        term: this.compileSort(field, map, binder),
       })),
       ...map.ties.map((term) => ({
         direction: "asc" as const,

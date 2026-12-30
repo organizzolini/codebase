@@ -762,8 +762,11 @@ keeps one row, its `slug` and `count` null.
   `slug` writes a key otherwise.
 - A `flags` or `link` facet groups the records by the columns its terms read, so
   write each `flags` term as `alias."column"`, without subqueries or string literals of that shape.
-- `headings` lists only those, in the order given. `order` sorts by count first.
-  `other`, holding no value, comes last.
+- `sorting` orders the headings, each entry in turn: by the facet's own field,
+  `count`, a requested metric, or a property of the entity below. A heading with
+  no value for a sort follows those with one, ties keep the headings' own order,
+  and `other` comes last, whichever way it goes. Anything else throws a
+  `RangeError`, so pass only the entries that act on this facet.
 - A record under several headings counts once in each.
 - A metric is a formula over its measures' quoted names and `"count"`, each
   measure a `sum`, `min` or `max` over a record's term. Guard divisions with
@@ -773,6 +776,9 @@ keeps one row, its `slug` and `count` null.
   map's `entityOf` gives an attribute's entity: its table (`from`), the `key`
   matching a heading's slug, and each property's terms (`termsOf`), one or two for
   a period. All of that SQL comes from constants, never from a reader.
+- A property is sorted by as its storage (`read`) says, so a `custom` one needs a
+  `sortKey`. The entities are joined once: before paging when a sort needs them,
+  else for the page's headings alone.
 - A property's column, named by its slug, holds its values as text: an empty
   array when every term is null, an empty string for the open side of a period,
   and null under `other` or a heading with no entity. A term must already be
