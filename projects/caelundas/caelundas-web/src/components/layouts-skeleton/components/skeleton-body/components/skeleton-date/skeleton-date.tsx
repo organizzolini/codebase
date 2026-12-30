@@ -50,11 +50,11 @@ export function SkeletonDate(
       {label === undefined ? (
         <Skeleton className="h-6 w-14 max-w-full" />
       ) : (
-        <span
+        <div
           className={`${DAY_PILL_CLASS_NAME} ${isToday ? TODAY_PILL_CLASS_NAME : ""}`}
         >
           {label}
-        </span>
+        </div>
       )}
     </div>
   );
