@@ -227,4 +227,25 @@ describe(AttributesService, () => {
       "Twilight",
     ]);
   });
+
+  it("keeps a body's own name, prefixing the other value that shares it", async () => {
+    expect.hasAssertions();
+
+    const { index } = await createAttributes([
+      {
+        ...BODY,
+        children: [{ id: "earth", key: "body_earth", name: "Earth" }],
+      },
+      {
+        children: [{ id: "clay", key: "element_earth", name: "Earth" }],
+        id: "element",
+        name: "Element",
+        rank: 2,
+      },
+    ]);
+
+    expect(
+      ["earth", "clay"].map((id) => index.nodes.get(id)?.label),
+    ).toStrictEqual(["Earth", "Element Earth"]);
+  });
 });

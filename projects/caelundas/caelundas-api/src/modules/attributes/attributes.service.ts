@@ -5,6 +5,7 @@ import { Attribute } from "@codebase/caelundas-db";
 import { AnalyticalIngestService } from "@codebase/persistence";
 
 import {
+  BODY_KEY,
   FACET_FLAGS,
   PATH_SEPARATOR,
   RANK_WIDTH,
@@ -130,7 +131,7 @@ export class AttributesService {
   }
 
   /**
-   * Prefixes a value name that another value shares with its field's name.
+   * Prefixes a value name that another value shares with its field's name, but a body's never.
    */
   private labelRepeats({
     nodes,
@@ -143,10 +144,11 @@ export class AttributesService {
       uses.set(name, (uses.get(name) ?? 0) + 1);
     }
 
-    for (const [id, { name, names }] of values) {
+    for (const [id, { name, names, parentId }] of values) {
       const node = nodes.get(id);
+      const isBody = nodes.get(parentId ?? "")?.key === BODY_KEY;
 
-      if (node !== undefined && (uses.get(name) ?? 0) > 1) {
+      if (node !== undefined && !isBody && (uses.get(name) ?? 0) > 1) {
         node.label = `${String(names[0])} ${name}`;
       }
     }
