@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
 import { AspectCalculationSupportService } from "../../../aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
@@ -21,7 +21,9 @@ export class CompoundShapesService {
   // 🏗 Dependency Injection
 
   constructor(
+    @Inject(AspectGraphService)
     private readonly aspectGraphService: AspectGraphService,
+    @Inject(AspectCalculationSupportService)
     private readonly aspectCalculationSupportService: AspectCalculationSupportService,
   ) {}
 
@@ -66,9 +68,9 @@ export class CompoundShapesService {
     }
 
     const [from, , aspect] = anchor;
-    const placed = assigned[from];
-    const neighbors = placed === undefined ? undefined : adjacency.get(placed);
-    return [...(neighbors ?? [])]
+    return assigned
+      .slice(from, from + 1)
+      .flatMap((placed) => [...(adjacency.get(placed) ?? [])])
       .filter(([, aspects]) => aspects.has(aspect))
       .map(([body]) => body);
   }

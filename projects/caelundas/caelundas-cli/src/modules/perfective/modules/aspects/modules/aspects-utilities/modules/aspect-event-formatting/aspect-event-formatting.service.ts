@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import _ from "lodash";
 
 import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
@@ -22,6 +22,7 @@ export class AspectEventFormattingService {
   // 🏗 Dependency Injection
 
   constructor(
+    @Inject(EphemerisConstantsService)
     private readonly ephemerisConstantsService: EphemerisConstantsService,
   ) {}
 

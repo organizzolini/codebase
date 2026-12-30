@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import _ from "lodash";
 
 import { AspectEventFormattingService } from "../../../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
@@ -18,7 +18,9 @@ export class CompoundPatternsService {
   // 🏗 Dependency Injection
 
   constructor(
+    @Inject(AspectEventFormattingService)
     private readonly aspectEventFormattingService: AspectEventFormattingService,
+    @Inject(CompoundShapesService)
     private readonly compoundShapesService: CompoundShapesService,
   ) {}
 

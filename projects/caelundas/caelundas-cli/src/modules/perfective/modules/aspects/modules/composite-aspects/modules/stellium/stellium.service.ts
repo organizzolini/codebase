@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import _ from "lodash";
 
 import { symbolByStellium } from "../../../../symbol-aspects.constants";
@@ -32,7 +32,9 @@ export class StelliumService {
   // 🏗 Dependency Injection
 
   constructor(
+    @Inject(AspectGraphService)
     private readonly aspectGraphService: AspectGraphService,
+    @Inject(AspectEventFormattingService)
     private readonly aspectEventFormattingService: AspectEventFormattingService,
   ) {}
 
@@ -91,17 +93,18 @@ export class StelliumService {
     neighbors: Map<Body, Set<Body>>;
   }): void {
     const { candidates, clique, excluded, found, neighbors } = args;
-    if (candidates.size === 0 && excluded.size === 0) {
-      found.push(clique);
-      return;
-    }
     const neighborsOf = (body: Body): Set<Body> =>
       neighbors.get(body) ?? new Set();
     const pivot = _.maxBy(
       [...candidates, ...excluded],
       (body) => [...candidates].filter((c) => neighborsOf(body).has(c)).length,
     );
-    const pivotNeighbors = pivot ? neighborsOf(pivot) : new Set<Body>();
+    if (pivot === undefined) {
+      found.push(clique);
+      return;
+    }
+
+    const pivotNeighbors = neighborsOf(pivot);
     for (const body of [...candidates].filter((c) => !pivotNeighbors.has(c))) {
       const bodyNeighbors = neighborsOf(body);
       this.extendCliques({
