@@ -1,4 +1,4 @@
-import type { SolarYearSpan } from "./annual-solar-cycle.types";
+import type { SolarYearPoint, SolarYearSpan } from "./annual-solar-cycle.types";
 
 // 🔐 Private Constants
 
@@ -44,24 +44,6 @@ export const SOLAR_RETREATING_SUMMARY = "☀️❄️ Solar Retreating";
 
 export const SOLAR_CYCLE_EVENT_TIMEZONE = "America/New_York";
 
-export const SOLAR_CYCLE_LONGITUDE_THRESHOLDS = {
-  autumnalEquinox: 180,
-  beltane: 45,
-  eleventhHexadecan: 247.5,
-  fifteenthHexadecan: 337.5,
-  fifthHexadecan: 112.5,
-  firstHexadecan: 22.5,
-  imbolc: 315,
-  lammas: 135,
-  ninthHexadecan: 202.5,
-  samhain: 225,
-  seventhHexadecan: 157.5,
-  summerSolstice: 90,
-  thirdHexadecan: 67.5,
-  thirteenthHexadecan: 292.5,
-  winterSolstice: 270,
-} as const;
-
 /** Degrees of solar longitude between points of the year. */
 export const DEGREES_PER_SOLAR_YEAR_POINT = 22.5;
 
@@ -104,6 +86,26 @@ export const SOLAR_YEAR_POINTS = [
   "Imbolc",
   "Fifteenth Hexadecan",
 ] as const;
+
+/** The symbol of each point of the year. */
+export const SYMBOL_BY_SOLAR_YEAR_POINT: Record<SolarYearPoint, string> = {
+  "Autumnal Equinox": "🍂",
+  Beltane: "🌼",
+  "Eleventh Hexadecan": "🧤",
+  "Fifteenth Hexadecan": "🌨️",
+  "Fifth Hexadecan": "⛱️",
+  "First Hexadecan": "🌳",
+  Imbolc: "🐑",
+  Lammas: "🌾",
+  "Ninth Hexadecan": "🍁",
+  Samhain: "🎃",
+  "Seventh Hexadecan": "🎑",
+  "Summer Solstice": "🌞",
+  "Third Hexadecan": "🌻",
+  "Thirteenth Hexadecan": "❄️",
+  "Vernal Equinox": "🌸",
+  "Winter Solstice": "☃️",
+};
 
 /** The sixteen pre- and post- intervals between the points, in year order. */
 export const SOLAR_INTERVAL_NAMES: readonly string[] = SOLAR_YEAR_POINTS.map(

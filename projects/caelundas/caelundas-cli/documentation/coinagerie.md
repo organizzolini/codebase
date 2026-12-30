@@ -27,7 +27,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **astraea**: The main-belt minor planet Astraea, tracked as a body in the ephemeris and the attribute tree.
 - **astronomical**: The celestial-event domain of the project, and the twilight kind for dawn and dusk, alongside civil and nautical.
 - **attractor**: A mass that pulls the Local Group, as in the Great Attractor and Shapley Attractor deep-sky points.
-- **autumn**: Fall window of the annual solar cycle, collecting its autumn-season events for each year the detector finds.
 - **autumnal**: The autumnal equinox event, built by the annual solar cycle events service with the title Autumnal Equinox.
 - **azalt**: Swiss Ephemeris azalt function that converts ecliptic positions to azimuth and altitude in the horizon ephemeris service.
 - **azimuth**: Compass bearing of a body along the horizon, one of the horizon ephemeris fields the calendar can carry.
@@ -57,7 +56,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **culmination**: The moment a body reaches its highest altitude in the sky, used for lunar zenith events and the rise and set detection.
 - **danjon**: Limit named for Danjon in eclipse geometry comments, the angular threshold where the Moon's limb touches the shadow boundary.
 - **dawn**: The twilight moment when the Sun rises through a depression angle, opening civil, nautical, or astronomical morning light.
-- **daylight**: Span from civil dawn to civil dusk, treated as a separate interval in the twilight events alongside Night.
 - **db**: Part of the `@codebase/caelundas-db` package name, and the suffix of the `POSTGRES_DB` environment variable.
 - **decade**:
 - **decan**: One of three 10-degree thirds of a zodiac sign, numbered 1 to 3, whose ingresses the ingresses module detects.
@@ -159,7 +157,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **moonset**: Daily-cycle event for the instant the Moon's upper limb dips below the horizon, detected for each day.
 - **mystic**: First word of the mystic rectangle in COMPOUND_PATTERNS: two oppositions linked by sextiles and trines.
 - **nadir**: Lowest altitude a body reaches each day, timed as the lunar or solar nadir daily-cycle event.
-- **nautical**: Twilight stage between civil and astronomical, detected as dawn and dusk boundary events for each day.
 - **nebula**: A cloud of gas in the sky, as in the Orion and Crab nebula deep-sky points.
 - **neptune**: Outer planet in the caelundas body list, tracked for aspects, ingresses, and stellium detection.
 - **neptunian**: The second part of Trans-Neptunian, the group of bodies that orbit beyond Neptune.

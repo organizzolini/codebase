@@ -2,9 +2,11 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
+
 import { TwilightsBuilderService } from "./modules/twilights-builder/twilights-builder.service";
-import { TwilightsComposerService } from "./modules/twilights-composer/twilights-composer.service";
 import { TwilightsDetectorService } from "./modules/twilights-detector/twilights-detector.service";
+import { TWILIGHT_SPANS } from "./twilights.constants";
 
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
 import type { AzimuthElevationEphemeris } from "../../../ephemeris/ephemeris.types";
@@ -22,8 +24,8 @@ export class TwilightsService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly progressiveUtilitiesService: ProgressiveUtilitiesService,
     private readonly twilightsBuilderService: TwilightsBuilderService,
-    private readonly twilightsComposerService: TwilightsComposerService,
     private readonly twilightsDetectorService: TwilightsDetectorService,
     private readonly logger: LoggerService,
   ) {
@@ -62,7 +64,6 @@ export class TwilightsService {
 
   /**
    * Generates span events for the six twilight periods, daylight and night.
-   * @see {@link pairProgressiveEvents} for pairing logic
    */
   detectProgressive(
     detectedEvents: DetectedCalendarEvent[],
@@ -73,33 +74,17 @@ export class TwilightsService {
     const getEventsByTag = (tagName: string): DetectedCalendarEvent[] =>
       twilightTagEvents.filter((event) => event.tags.includes(tagName));
 
-    const astronomicalDawnEvents = getEventsByTag("Astronomical Dawn");
-    const nauticalDawnEvents = getEventsByTag("Nautical Dawn");
-    const civilDawnEvents = getEventsByTag("Civil Dawn");
-    const civilDuskEvents = getEventsByTag("Civil Dusk");
-    const nauticalDuskEvents = getEventsByTag("Nautical Dusk");
-    const astronomicalDuskEvents = getEventsByTag("Astronomical Dusk");
-
-    const progressiveEvents = [
-      ...this.twilightsComposerService.buildDawnProgressiveEvents(
-        astronomicalDawnEvents,
-        nauticalDawnEvents,
-        civilDawnEvents,
-      ),
-      ...this.twilightsComposerService.buildDuskProgressiveEvents({
-        astronomicalDuskEvents,
-        civilDawnEvents,
-        civilDuskEvents,
-        nauticalDuskEvents,
-      }),
-      ...this.twilightsComposerService.pairAndBuild({
-        beginnings: astronomicalDuskEvents,
-        builder: (beginning, ending) =>
-          this.twilightsBuilderService.getNightDurationEvent(beginning, ending),
-        endings: astronomicalDawnEvents,
-        label: "Night",
-      }),
-    ];
+    const progressiveEvents = TWILIGHT_SPANS.flatMap((span) =>
+      this.progressiveUtilitiesService
+        .pairProgressiveEvents(
+          getEventsByTag(span.from),
+          getEventsByTag(span.to),
+          span.description,
+        )
+        .map(([beginning, ending]) =>
+          this.twilightsBuilderService.buildSpanEvent(span, beginning, ending),
+        ),
+    );
     this.logger.debug("🔍 Detected progressive twilight events", undefined, {
       count: progressiveEvents.length,
     });
