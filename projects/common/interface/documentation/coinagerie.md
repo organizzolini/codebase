@@ -6,7 +6,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 
 - **deletable**:
 - **filterable**: In `isFilterable` on `Attribute`, one a query's filter may name.
-- **groupable**: In `isGroupable` on `Attribute`, one a query's grouping may use as a level.
+- **groupable**: In `isGroupable` on `Attribute`, one a query's grouping may use as a facet.
 - **imply**: In `Attribute.implies`, to hold wherever a value does: the implied values are true of every item holding it.
 - **large**: Size word in test names for first and last counts beyond the array length, such as largeFirstResult.
 - **multivalued**: In `isMultivalued` on `Attribute`, one of whose values a single item may hold several.

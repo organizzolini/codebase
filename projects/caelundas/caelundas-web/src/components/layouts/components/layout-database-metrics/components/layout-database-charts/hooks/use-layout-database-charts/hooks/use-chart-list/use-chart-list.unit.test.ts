@@ -22,7 +22,7 @@ function createOptions(
     properties: {
       anchor: new Date("2026-03-01T12:00:00.000Z"),
       compare: false,
-      grouping: { levels: ["year"] },
+      grouping: { facets: ["year"] },
       loadedMetrics: createLoadedMetrics(),
       onNavigationChange: vi.fn<() => void>(),
       sort: undefined,

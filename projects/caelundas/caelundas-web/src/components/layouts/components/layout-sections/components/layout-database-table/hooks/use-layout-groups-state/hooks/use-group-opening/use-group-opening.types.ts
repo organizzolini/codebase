@@ -33,7 +33,7 @@ export interface UseGroupOpeningResult {
     action: Extract<LayoutGroupsAction, { type: "place" }>,
   ) => LayoutGroupsState;
   /**
-   * The state with only the open ids a loaded level still holds.
+   * The state with only the open ids a loaded facet still holds.
    */
   pruneGroups: (
     state: LayoutGroupsState,

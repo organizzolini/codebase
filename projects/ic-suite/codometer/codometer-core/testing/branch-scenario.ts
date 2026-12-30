@@ -5,6 +5,8 @@ import path from "node:path";
 import {
   ExecutionService,
   GIT_LOCATION_VARIABLES,
+  LinksService,
+  ScratchService,
   SnapshotsService,
 } from "@codebase/processes";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
@@ -149,7 +151,7 @@ export async function classify({
   change(repository);
 
   const { instance: snapshots } = await buildTestingModule(SnapshotsService, {
-    providers: [ExecutionService],
+    providers: [ExecutionService, LinksService, ScratchService],
   });
   const { instance: items } = await buildTestingModule(ItemsService, {
     providers: [
@@ -158,6 +160,8 @@ export async function classify({
       ProjectsService,
       ScriptSyntaxService,
       ExecutionService,
+      LinksService,
+      ScratchService,
       SnapshotsService,
       SyntaxService,
     ],
@@ -178,6 +182,8 @@ export async function classify({
         ProjectsService,
         ScriptSyntaxService,
         ExecutionService,
+        LinksService,
+        ScratchService,
         SnapshotsService,
         SyntaxService,
       ],

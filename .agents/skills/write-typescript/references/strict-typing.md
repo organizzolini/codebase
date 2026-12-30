@@ -1,6 +1,6 @@
 # Strict Typing
 
-All TypeScript projects in this codebase inherit strict settings from [configuration/tsconfig.json](../../../../configuration/tsconfig.json).
+All TypeScript projects in this codebase inherit strict settings from [configuration/tsconfig.json](../../../../configuration/tsconfig.json). Node projects reach it through [configuration/typescript/tsconfig.node.json](../../../../configuration/typescript/tsconfig.node.json), so change a setting there, never in one project.
 
 ## Strict Mode Flags
 

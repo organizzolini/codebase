@@ -4,7 +4,7 @@ Agent skills for the [codependix](../codependix-cli) toolchain.
 
 Codependix reads what each project in an Nx workspace depends on and exports it
 as JSON and Mermaid diagrams. This package documents that for coding agents, so
-an agent asked to map a dependency graph reaches for the configuration
+an agent asked to measure a dependency graph reaches for the configuration
 rather than for a flag that does not exist — and an agent scoping a refactor
 reads a graph the repository already committed instead of re-deriving it.
 
@@ -25,12 +25,17 @@ holds, most of which are specific to this workspace.
 
 ## The skills
 
-| Skill                                                  | Reach for it when                                                                                                                                                                                                                                                                     |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [codependix-map](skills/codependix-map/SKILL.md)       | Running `codependix map` (`--check boundaries`, `--check reports`, `--write`), reading an exported Mermaid block or JSON graph, answering what depends on what with `codependix path`, acting on a failed or drifting run, or writing a `codependix.config.ts` and its boundary rules |
-| [codependix-review](skills/codependix-review/SKILL.md) | Reviewing a change's new dependency edges for sense — inverted layers, siblings reaching each other, internals imported, cycles — beyond what the boundary rules allow                                                                                                                |
+| Skill                                                    | Reach for it when                                                                                                                                                                                                                                                                                                                                                                           |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [codependix-measure](skills/codependix-measure/SKILL.md) | Running `codependix measure` (`--check boundaries`, `--check reports`, `--write`) to judge where the code stands, or `codependix compare` to see what a branch changed; reading a report, an exported Mermaid block, or a JSON graph; answering what depends on what with `codependix path`; acting on a failed or drifting run; or writing a `codependix.config.ts` and its boundary rules |
+| [codependix-review](skills/codependix-review/SKILL.md)   | Reviewing a change's new dependency edges for sense — inverted layers, siblings reaching each other, internals imported, cycles — beyond what the boundary rules allow                                                                                                                                                                                                                      |
 
-`codependix-map` is the single main skill. Its `references/failures.md` covers
+`codependix-measure` was called `codependix-map`. An install under the old name
+is not updated, so remove it and add the skill again.
+
+`codependix-measure` is the single main skill. Its
+`references/comparison-reports.md` covers comparing a branch and reading the
+report; its `references/failures.md` covers
 a stale check, a failed project, a missing anchor, a NestJS container that
 failed to boot, or a `--write` that produced nothing; its
 `references/configuration.md` covers which graph types run, include/exclude

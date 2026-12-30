@@ -6,7 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { ExecutionService } from "@codebase/processes";
-import { buildProcessesTestingModule } from "@codebase/processes/testing";
+import {
+  buildProcessesTestingModule,
+  nxCommandLine,
+} from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
   failed,
@@ -35,7 +38,7 @@ interface Fixture {
   version: string;
 }
 
-const SHOW_PREFIX = "pnpm exec nx show projects --projects";
+const SHOW_PREFIX = nxCommandLine("show projects --projects");
 
 const PUSH_LEFTOVERS = "env HUSKY=0 git push origin HEAD:refs/heads/main";
 
@@ -63,7 +66,7 @@ describe(TagPackagesCommand, () => {
       "git rev-parse --short FETCH_HEAD": succeeded("newer\n"),
       "git rev-parse FETCH_HEAD": succeeded("base\n"),
       "git rev-parse HEAD": succeeded("base\n"),
-      "pnpm exec nx graph *": succeeded(),
+      [nxCommandLine("graph *")]: succeeded(),
     };
     const nodes: Record<string, unknown> = {};
 
@@ -111,7 +114,7 @@ describe(TagPackagesCommand, () => {
       },
     );
     const calls = scriptCommands(fake, script, {
-      "pnpm exec nx graph *": (command): void => {
+      [nxCommandLine("graph *")]: (command): void => {
         fs.copyFileSync(
           path.join(workspace, "graph.json"),
           String(command.at(-1)).replace("--file=", ""),

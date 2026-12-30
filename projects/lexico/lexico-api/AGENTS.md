@@ -13,7 +13,7 @@ run ingestion separately.
 - **Schema**: code-first and sorted, and the API builds it in memory at startup without writing a file. The committed `src/schema.gql` is what `nx run lexico-api:graphql-schema:write` prints from the resolvers alone, with no database, so web codegen needs no running API; a pull request fails when it is stale.
 - **Pagination**: Relay connections built with `@codebase/interface` (`createConnection`, `mapConnection`); see the `write-nestjs` skill's GraphQL reference.
 - **Dataloaders**: `dataloader`, request-scoped, so a relation field makes one batched query rather than one per parent.
-- **CORS**: `CorsModule` (`@codebase/interface`) provides the options the bootstrap enables, from `LEXICO_API_CORS_ORIGINS` (comma separated). No origin is allowed until you list one, so a browser app on another origin is refused by default; `*` allows every origin and suits only a public API.
+- **CORS**: `ApiBootstrapModule` (`@codebase/interface`) provides the options the bootstrap enables, from `LEXICO_API_CORS_ORIGINS` (comma separated). No origin is allowed until you list one, so a browser app on another origin is refused by default; `*` allows every origin and suits only a public API.
 
 ## Modules
 

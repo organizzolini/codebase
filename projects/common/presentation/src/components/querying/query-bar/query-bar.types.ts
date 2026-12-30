@@ -71,12 +71,12 @@ export interface QueryBarStripProperties {
 export interface QueryCatalog {
   /** The roots, attributes and values, as every API returns them. */
   attributes: readonly Attribute[];
-  /** The levels drawn while the query has no grouping. */
+  /** The facets drawn while the query has no grouping. */
   defaultGroup?: readonly string[] | undefined;
   /**
    * How results order when the query names no sort.
    */
-  defaultSort?: QuerySortLevel | undefined;
+  defaultSort?: QuerySortFacet | undefined;
   displays: readonly QueryCatalogOption[];
   /**
    * Sets of sorts of which one applies at a time.
@@ -116,15 +116,15 @@ export interface QueryCatalog {
 export interface QueryCatalogLimits {
   /** Nodes of the filter tree, its root included, and each value but a range's. */
   filterNodes?: number | undefined;
-  /** Filters narrowing a grouping, over all its levels. */
-  /** Levels in a grouping. */
-  groupingLevels?: number | undefined;
+  /** Filters narrowing a grouping, over all its facets. */
+  /** Facets in a grouping. */
+  groupingFacets?: number | undefined;
   /** Attributes a selection returns, its metrics not counted. */
   selectingAttributes?: number | undefined;
   /** Attributes a sorting reaches, once its roots are expanded. */
   sortingAttributes?: null | number | undefined;
-  /** Levels in a sorting. */
-  sortingLevels?: number | undefined;
+  /** Facets in a sorting. */
+  sortingFacets?: number | undefined;
 }
 
 /** A link beside an option's note, such as a reference page. */
@@ -204,10 +204,10 @@ export interface QueryFilterRule {
 /** The query as the API takes it, with the page named. */
 export interface QueryInputShape {
   filtering?: { root: QueryFilterNode };
-  grouping?: { levels: string[] };
+  grouping?: { facets: string[] };
   pagination: { page: number; size: number };
   selecting?: { attributes: string[] };
-  sorting?: { levels: QuerySortLevel[] };
+  sorting?: { facets: QuerySortFacet[] };
   viewing?: { view: string };
 }
 
@@ -239,8 +239,8 @@ export type QuerySliceKey =
   | "sorting"
   | "viewing";
 
-/** One sort level: the field it orders by and its order. */
-export interface QuerySortLevel {
+/** One sort facet: the field it orders by and its order. */
+export interface QuerySortFacet {
   field: string;
   order: QuerySortOrder;
 }
@@ -249,8 +249,8 @@ export interface QuerySortLevel {
 export interface QueryState {
   display: readonly string[];
   filtering?: undefined | { rules: readonly QueryFilterRule[] };
-  /** Levels of one attribute each. */
-  grouping?: undefined | { levels: readonly string[] };
+  /** Facets of one attribute each. */
+  grouping?: undefined | { facets: readonly string[] };
   layout: string;
   /**
    * Each opened heading's page, by its `>`-joined path; never sent.
@@ -264,6 +264,6 @@ export interface QueryState {
         /** Never sent in the query: only headings have them. */
         metrics?: readonly string[] | undefined;
       };
-  sorting?: undefined | { levels: readonly QuerySortLevel[] };
+  sorting?: undefined | { facets: readonly QuerySortFacet[] };
   viewing?: undefined | { view: string };
 }

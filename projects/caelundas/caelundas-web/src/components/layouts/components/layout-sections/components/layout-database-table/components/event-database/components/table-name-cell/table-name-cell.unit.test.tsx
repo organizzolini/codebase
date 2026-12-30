@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { createEventRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
 import { CalendarSymbolsContext } from "../../../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
 
 import { TableNameCell } from "./table-name-cell";
@@ -8,17 +9,12 @@ import { TableNameCell } from "./table-name-cell";
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 
 const AT = new Date("2026-03-04T15:20:00.000Z");
-const SYMBOLIC: CalendarEventRecord = {
-  attributes: [],
-  color: null,
-  durationMinutes: 0,
-  end: AT,
+const SYMBOLIC: CalendarEventRecord = createEventRecord({
   id: "event-mars-conjunct-venus",
   name: "♂️☌♀️ Mars Conjunct Venus",
   note: "Mars Conjunct Venus",
   start: AT,
-  timezone: "UTC",
-};
+});
 
 describe(TableNameCell, () => {
   it("applies its class name", () => {

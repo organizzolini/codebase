@@ -784,6 +784,39 @@ describe(ConfigurationService, () => {
     });
   });
 
+  describe("listProjectOutputPaths", () => {
+    it("lists each file a write touches once, as each target allows", () => {
+      expect(
+        service.listProjectOutputPaths({
+          fileImports: {
+            json: { path: "imports.json" },
+            markdown: { path: "graphs.md" },
+            target: "both",
+          },
+          nestjsModules: {
+            json: { path: "unwritten.json" },
+            markdown: { path: "graphs.md" },
+            target: "markdown",
+          },
+          nxProjects: {
+            json: { path: "projects.json" },
+            markdown: { path: "unwritten.md" },
+            target: "json",
+          },
+        }),
+      ).toStrictEqual(["graphs.md", "imports.json", "projects.json"]);
+    });
+
+    it("lists none where no graph is written", () => {
+      expect(
+        service.listProjectOutputPaths({
+          fileImports: { target: "none" },
+          nxProjects: { target: "both" },
+        }),
+      ).toStrictEqual([]);
+    });
+  });
+
   describe("loadProjectConfiguration", () => {
     it("returns undefined when a project has no configuration file of its own", async () => {
       const projectRoot = createTemporaryDirectory("codependix-project-none");
@@ -1072,8 +1105,22 @@ describe(ConfigurationService, () => {
     });
 
     describe("isProjectIncluded", () => {
-      it("widens rather than replaces what include already selected", () => {
+      it("replaces what include selected with what the command line named", () => {
         const configuration = buildConfiguration({ projects: "widgets" });
+
+        expect(
+          service.isProjectIncluded({ configuration, projectName: "widgets" }),
+        ).toBe(true);
+        expect(
+          service.isProjectIncluded({
+            configuration,
+            projectName: "packages/codependix-nx-projects",
+          }),
+        ).toBe(false);
+      });
+
+      it("leaves include to decide when nothing was named", () => {
+        const configuration = buildConfiguration();
 
         expect(
           service.isProjectIncluded({
@@ -1083,7 +1130,7 @@ describe(ConfigurationService, () => {
         ).toBe(true);
         expect(
           service.isProjectIncluded({ configuration, projectName: "widgets" }),
-        ).toBe(true);
+        ).toBe(false);
       });
 
       it("matches a --projects glob against a name or a root", () => {
@@ -1130,6 +1177,41 @@ describe(ConfigurationService, () => {
         expect(
           service.isProjectIncluded({ configuration, projectName: "widgets" }),
         ).toBe(false);
+      });
+    });
+
+    describe("listSelectionProbes", () => {
+      it("narrows the selection to each entry alone, projects first", () => {
+        const configuration = buildConfiguration({
+          projects: "widgets,reporting",
+          tags: "scope:new",
+        });
+
+        expect(
+          service
+            .listSelectionProbes(configuration)
+            .map(({ configuration: { selection }, entry, kind }) => ({
+              entry,
+              kind,
+              selection,
+            })),
+        ).toStrictEqual(
+          [
+            ["widgets", "projects", ["widgets"], []],
+            ["reporting", "projects", ["reporting"], []],
+            ["scope:new", "tags", [], ["scope:new"]],
+          ].map(([entry, kind, projects, tags]) => ({
+            entry,
+            kind,
+            selection: { dependencies: true, projects, tags },
+          })),
+        );
+      });
+
+      it("has none for no selection", () => {
+        expect(service.listSelectionProbes(buildConfiguration())).toStrictEqual(
+          [],
+        );
       });
     });
 
@@ -1336,8 +1418,8 @@ describe(ConfigurationService, () => {
       expect(service.parseFlagOption(false)).toBe(false);
     });
 
-    it("selects the mode the flags asked for", async () => {
-      const { errors, mode } = await service.selectMode({
+    it("selects the mode the flags asked for", () => {
+      const { errors, mode } = service.selectMode({
         check: "boundaries",
       });
 
@@ -1349,8 +1431,8 @@ describe(ConfigurationService, () => {
       });
     });
 
-    it("refuses --write combined with --check reports", async () => {
-      const { errors } = await service.selectMode({
+    it("refuses --write combined with --check reports", () => {
+      const { errors } = service.selectMode({
         check: "reports",
         write: true,
       });

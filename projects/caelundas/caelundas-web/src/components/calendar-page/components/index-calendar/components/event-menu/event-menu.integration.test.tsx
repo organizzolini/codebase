@@ -159,7 +159,7 @@ describe("the event menu on every surface", () => {
     ["Sort by", "sorting"],
     ["Filter by", "filtering"],
   ])(
-    "changes the link's %s levels by a field ticked in the menu",
+    "changes the link's %s facets by a field ticked in the menu",
     async (section, parameter) => {
       await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
 
@@ -172,7 +172,7 @@ describe("the event menu on every surface", () => {
       fireEvent.click(await screen.findByRole("menuitem", { name: section }));
 
       const row = await waitFor(() => {
-        // The first level holds the fields; a value shares this one's name.
+        // The first facet holds the fields; a value shares this one's name.
         const field = screen
           .getAllByRole("treeitem", { name: "Simple Aspect" })
           .find((item) => item.getAttribute("aria-level") === "1");

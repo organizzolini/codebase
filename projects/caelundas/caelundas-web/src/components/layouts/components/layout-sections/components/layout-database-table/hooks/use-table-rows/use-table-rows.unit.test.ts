@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 import { INITIAL_LAYOUT_GROUPS } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 
 import { useTableRows } from "./use-table-rows";
@@ -10,7 +11,7 @@ import type {
   LoadedGroup,
   PageData,
 } from "../../../../../../../calendar-frame/events-api.types";
-import type { UseGroupLevelsResult } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
+import type { UseGroupFacetsResult } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets.types";
 import type { LayoutGroupsAction } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { TableRowModel } from "../../layout-database-table.types";
 import type {
@@ -19,12 +20,12 @@ import type {
 } from "./use-table-rows.types";
 
 /**
- * What the levels hold: nothing yet, or the groups and pages given.
+ * What the facets hold: nothing yet, or the groups and pages given.
  */
-function levels(
+function facets(
   groups: LoadedGroup[] | null = null,
   pages: [string, PageData][] = [],
-): UseGroupLevelsResult {
+): UseGroupFacetsResult {
   return {
     error: null,
     expandAll: vi.fn(),
@@ -61,36 +62,30 @@ function loaded(
 function record(index: number): CalendarEventRecord {
   const at = new Date(Date.UTC(2026, 2, 4, 0, index));
 
-  return {
-    attributes: [],
-    color: null,
-    durationMinutes: 0,
-    end: at,
+  return createEventRecord({
     id: `event-${String(index)}`,
     name: `Event ${String(index)}`,
-    note: "",
     start: at,
-    timezone: "UTC",
-  };
+  });
 }
 
 const EVENTS = Array.from({ length: 250 }, (_value, index) => record(index));
 const OPTIONS: UseTableRowsOptions = {
   events: EVENTS,
-  grouping: { levels: [] },
+  grouping: { facets: [] },
 };
 const FIRST_OF_TWO: PageData = { count: 2, page: 1, size: 1, total: 2 };
 
 /**
- * The data a table is given: the levels, and the groups open with where to change them.
+ * The data a table is given: the facets, and the groups open with where to change them.
  */
 function dataOf(
-  loadedLevels: UseGroupLevelsResult,
+  loadedFacets: UseGroupFacetsResult,
   open: readonly string[] = [],
   dispatch = vi.fn<(action: LayoutGroupsAction) => void>(),
 ): UseTableRowsData {
   return {
-    levels: loadedLevels,
+    facets: loadedFacets,
     open: {
       dispatch,
       state: {
@@ -126,17 +121,7 @@ function drawnGroup(
 function drawnRecord(id: string): CalendarEventRecord {
   const at = new Date("2026-03-04T10:00:00.000Z");
 
-  return {
-    attributes: [],
-    color: null,
-    durationMinutes: 0,
-    end: at,
-    id,
-    name: id,
-    note: "",
-    start: at,
-    timezone: "UTC",
-  };
+  return createEventRecord({ id, name: id, start: at });
 }
 
 const DRAWN_TREE = [
@@ -150,19 +135,8 @@ const DRAWN_TREE = [
   drawnGroup("b"),
 ];
 
-/** The rows of a table that is not grouped. */
-function toFlatRows(
-  events: readonly CalendarEventRecord[],
-  firstPosition?: number,
-): TableRowModel[] {
-  const options = { events, firstPosition, grouping: { levels: [] } };
-  const { result } = renderHook(() => useTableRows(options, dataOf(levels())));
-
-  return result.current.rows;
-}
-
 /** The rows of a grouped table, with these groups open and failed. */
-function toLevelRows(
+function toFacetRows(
   groups: LoadedGroup[],
   view: Readonly<{
     expanded: ReadonlySet<string>;
@@ -170,16 +144,27 @@ function toLevelRows(
     pages: ReadonlyMap<string, PageData>;
   }>,
 ): TableRowModel[] {
-  const grouped = { events: [], grouping: { levels: ["year"] as const } };
-  const data = dataOf({ ...levels(groups, [...view.pages]) }, [
+  const grouped = { events: [], grouping: { facets: ["year"] as const } };
+  const data = dataOf({ ...facets(groups, [...view.pages]) }, [
     ...view.expanded,
   ]);
   const { result } = renderHook(() =>
     useTableRows(grouped, {
       ...data,
-      levels: { ...data.levels, failed: view.failed },
+      facets: { ...data.facets, failed: view.failed },
     }),
   );
+
+  return result.current.rows;
+}
+
+/** The rows of a table that is not grouped. */
+function toFlatRows(
+  events: readonly CalendarEventRecord[],
+  firstPosition?: number,
+): TableRowModel[] {
+  const options = { events, firstPosition, grouping: { facets: [] } };
+  const { result } = renderHook(() => useTableRows(options, dataOf(facets())));
 
   return result.current.rows;
 }
@@ -187,11 +172,11 @@ function toLevelRows(
 describe(useTableRows, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useTableRows(OPTIONS, dataOf(levels())),
+      useTableRows(OPTIONS, dataOf(facets())),
     );
 
     expect(result.current).toStrictEqual({
-      levelIcons: expect.any(Array) as unknown[],
+      facetIcons: expect.any(Array) as unknown[],
       more: expect.any(Function) as () => void,
       rows: expect.any(Array) as unknown[],
       toggle: expect.any(Function) as () => void,
@@ -200,7 +185,7 @@ describe(useTableRows, () => {
 
   it("shows every event of the page the API cut, numbered from where it starts", () => {
     const { result } = renderHook(() =>
-      useTableRows({ ...OPTIONS, firstPosition: 301 }, dataOf(levels())),
+      useTableRows({ ...OPTIONS, firstPosition: 301 }, dataOf(facets())),
     );
     const events = result.current.rows.filter((row) => row.kind === "event");
 
@@ -211,7 +196,7 @@ describe(useTableRows, () => {
   it("opens or closes a group by its id, through the state", () => {
     const dispatch = vi.fn<(action: LayoutGroupsAction) => void>();
     const { result } = renderHook(() =>
-      useTableRows(OPTIONS, dataOf(levels(), [], dispatch)),
+      useTableRows(OPTIONS, dataOf(facets(), [], dispatch)),
     );
 
     act(() => {
@@ -224,18 +209,18 @@ describe(useTableRows, () => {
   describe("a grouped table", () => {
     const grouped: UseTableRowsOptions = {
       ...OPTIONS,
-      grouping: { levels: ["year", "month"] },
+      grouping: { facets: ["year", "month"] },
     };
 
     /**
      * The ids and kinds of the rows, in order.
      */
     function listRows(
-      loadedLevels: UseGroupLevelsResult,
+      loadedFacets: UseGroupFacetsResult,
       open: readonly string[] = [],
     ): string[] {
       const { result } = renderHook(() =>
-        useTableRows(grouped, dataOf(loadedLevels, open)),
+        useTableRows(grouped, dataOf(loadedFacets, open)),
       );
 
       return result.current.rows.map((row) => `${row.kind}:${row.id}`);
@@ -244,7 +229,7 @@ describe(useTableRows, () => {
     it("lists the groups loaded as closed rows, with no events, and empty ones too", () => {
       expect(
         listRows(
-          levels([
+          facets([
             loaded("a", { children: null, hasChildren: true }),
             loaded("empty", { count: 0 }),
           ]),
@@ -254,7 +239,7 @@ describe(useTableRows, () => {
 
     it("takes a group's counts for each column from the API", () => {
       const { result } = renderHook(() =>
-        useTableRows(grouped, dataOf(levels([loaded("a")]))),
+        useTableRows(grouped, dataOf(facets([loaded("a")]))),
       );
 
       expect(result.current.rows[0]).toMatchObject({ columnCounts: [0, 3] });
@@ -268,7 +253,7 @@ describe(useTableRows, () => {
 
       expect(
         listRows(
-          levels([
+          facets([
             loaded("a", {
               children: [loaded("a-x", { events, level: 1 })],
               hasChildren: true,
@@ -286,7 +271,7 @@ describe(useTableRows, () => {
       ]);
     });
 
-    it("adds a row to show more groups under a level with pages left, and more events under a leaf", () => {
+    it("adds a row to show more groups under a facet with pages left, and more events under a leaf", () => {
       const events = {
         events: [record(0)],
         page: FIRST_OF_TWO,
@@ -294,7 +279,7 @@ describe(useTableRows, () => {
 
       expect(
         listRows(
-          levels(
+          facets(
             [
               loaded("a", {
                 children: [loaded("a-x", { events, level: 1 })],
@@ -314,14 +299,14 @@ describe(useTableRows, () => {
       ]);
     });
 
-    it("loads the next page of a level of groups, or of a group's events, by the list's id", () => {
+    it("loads the next page of a facet of groups, or of a group's events, by the list's id", () => {
       const loadMore = vi.fn();
       const loadMoreEvents = vi.fn();
       const { result } = renderHook(() =>
         useTableRows(
           grouped,
           dataOf({
-            ...levels([loaded("a")], [["a", FIRST_OF_TWO]]),
+            ...facets([loaded("a")], [["a", FIRST_OF_TWO]]),
             loadMore,
             loadMoreEvents,
           }),
@@ -341,7 +326,7 @@ describe(useTableRows, () => {
       const { result } = renderHook(() =>
         useTableRows(
           grouped,
-          dataOf({ ...levels([loaded("a")]), error: new Error("no api") }),
+          dataOf({ ...facets([loaded("a")]), error: new Error("no api") }),
         ),
       );
 
@@ -371,14 +356,14 @@ describe(useTableRows, () => {
     });
   });
 
-  describe("toLevelRows", () => {
+  describe("toFacetRows", () => {
     const view = {
       failed: new Set<string>(),
       pages: new Map<string, PageData>(),
     };
 
     it("lists closed groups alone, with the counts the API gave", () => {
-      const rows = toLevelRows(DRAWN_TREE, {
+      const rows = toFacetRows(DRAWN_TREE, {
         ...view,
         expanded: new Set(),
       });
@@ -391,7 +376,7 @@ describe(useTableRows, () => {
     });
 
     it("holds the loaded children beneath each group's node, for the colors", () => {
-      const rows = toLevelRows(DRAWN_TREE, { ...view, expanded: new Set() });
+      const rows = toFacetRows(DRAWN_TREE, { ...view, expanded: new Set() });
       const node = rows[0]?.kind === "group" ? rows[0].node : undefined;
 
       expect(node?.children.map((child) => child.id)).toStrictEqual([
@@ -400,9 +385,9 @@ describe(useTableRows, () => {
       ]);
     });
 
-    it("lists the children of an open group one level deeper, and nothing of one not loaded", () => {
+    it("lists the children of an open group one facet deeper, and nothing of one not loaded", () => {
       const groups = [...DRAWN_TREE, drawnGroup("c", { hasChildren: true })];
-      const rows = toLevelRows(groups, {
+      const rows = toFacetRows(groups, {
         ...view,
         expanded: new Set(["a", "c"]),
       });
@@ -424,7 +409,7 @@ describe(useTableRows, () => {
           page: ONE_PAGE_OF_TWO,
         },
       });
-      const rows = toLevelRows([leaf], {
+      const rows = toFacetRows([leaf], {
         ...view,
         expanded: new Set(["leaf"]),
       });
@@ -444,7 +429,7 @@ describe(useTableRows, () => {
     });
 
     it("draws one group placeholder row beneath an expanded group whose subgroups are not read", () => {
-      const rows = toLevelRows([drawnGroup("a", { hasChildren: true })], {
+      const rows = toFacetRows([drawnGroup("a", { hasChildren: true })], {
         ...view,
         expanded: new Set(["a"]),
       });
@@ -462,7 +447,7 @@ describe(useTableRows, () => {
     });
 
     it("draws the subgroups and no placeholder once they are read", () => {
-      const rows = toLevelRows(
+      const rows = toFacetRows(
         [
           drawnGroup("a", {
             children: [drawnGroup("a-x", { level: 1 })],
@@ -476,7 +461,7 @@ describe(useTableRows, () => {
     });
 
     it("draws one event placeholder row for an event group's pending events, however many", () => {
-      const rows = toLevelRows([drawnGroup("leaf", { count: 40 })], {
+      const rows = toFacetRows([drawnGroup("leaf", { count: 40 })], {
         ...view,
         expanded: new Set(["leaf"]),
       });
@@ -492,7 +477,7 @@ describe(useTableRows, () => {
     });
 
     it("draws no placeholder for a group that is closed", () => {
-      const rows = toLevelRows(
+      const rows = toFacetRows(
         [drawnGroup("a", { count: 40, hasChildren: true })],
         {
           ...view,
@@ -504,7 +489,7 @@ describe(useTableRows, () => {
     });
 
     it("draws no placeholder for a group whose id failed", () => {
-      const rows = toLevelRows([drawnGroup("a", { hasChildren: true })], {
+      const rows = toFacetRows([drawnGroup("a", { hasChildren: true })], {
         ...view,
         expanded: new Set(["a"]),
         failed: new Set(["a"]),
@@ -514,7 +499,7 @@ describe(useTableRows, () => {
     });
 
     it("adds a row to show more groups under an open group with pages left", () => {
-      const rows = toLevelRows(DRAWN_TREE, {
+      const rows = toFacetRows(DRAWN_TREE, {
         ...view,
         expanded: new Set(["a"]),
         pages: new Map([["a", ONE_PAGE_OF_TWO]]),

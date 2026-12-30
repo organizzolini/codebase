@@ -6,6 +6,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ExecutionService } from "../execution/execution.service";
 
+import { LinksService } from "./modules/links/links.service";
+import { ScratchService } from "./modules/scratch/scratch.service";
 import { UnknownRevisionError } from "./snapshots.constants";
 import { SnapshotsService } from "./snapshots.service";
 
@@ -48,7 +50,7 @@ async function build(): Promise<{
   instance: SnapshotsService;
 }> {
   const { instance, module } = await buildTestingModule(SnapshotsService, {
-    providers: [ExecutionService],
+    providers: [ExecutionService, LinksService, ScratchService],
   });
   const execute = vi
     .spyOn(module.get(ExecutionService), "execute")
@@ -65,7 +67,7 @@ function exited(stdout: string, status = 0): ExecutionResult {
 describe(SnapshotsService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SnapshotsService, {
-      providers: [ExecutionService],
+      providers: [ExecutionService, LinksService, ScratchService],
     });
 
     expect(instance).toBeInstanceOf(SnapshotsService);

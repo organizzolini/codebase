@@ -4,17 +4,22 @@ import { Injectable } from "@nestjs/common";
 
 import {
   DEFAULT_BREADTH_TARGET_NAME,
+  DEFAULT_COMPARE_TARGET_NAME,
   DEFAULT_DEPTH_TARGET_NAME,
-  DEFAULT_GATE_TARGET_NAME,
+  DEFAULT_MEASURE_TARGET_NAME,
   DEFAULT_SOURCE_INPUT,
-  DEFAULT_TRACE_TARGET_NAME,
   EXECUTOR_CONFIGURATION_SURFACE,
+  listSchema,
+  OptionRenamedError,
   PLUGIN_CONFIGURATION_SURFACE,
   PLUGIN_PROJECT_CONFIGURATION_SURFACE,
   PLUGIN_PROJECT_TSCONFIG_SURFACE,
+  recordSchema,
+  RENAMED_OPTIONS,
+  textSchema,
 } from "./options.constants";
 
-import type { CallidescopePluginOptions } from "./options.types";
+import type { CallidescopePluginOptions, PluginInput } from "./options.types";
 import type { CallidescopeOutputFormat } from "@callidescope/interface";
 
 /**
@@ -34,9 +39,27 @@ export class OptionsService {
 
   // 🔏 Private Methods
 
-  /** Narrows an untrusted value to an array without widening it to `any`. */
-  private isUnknownArray(value: unknown): value is unknown[] {
-    return Array.isArray(value);
+  /** Narrows an untrusted value to an Nx input object, such as `{ env }`. */
+  private isInputObject(value: unknown): value is Exclude<PluginInput, string> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+  }
+
+  /**
+   * Reads inputs from an untrusted record. Nx input objects pass whole, so a
+   * cached verdict cannot outlive what it tracks; junk is dropped.
+   */
+  private readInputs(options: Record<string, unknown>): PluginInput[] {
+    const list = listSchema.safeParse(options["inputs"]);
+
+    return (list.data ?? []).flatMap((entry): PluginInput[] => {
+      if (this.isInputObject(entry)) {
+        return [entry];
+      }
+
+      const trimmed = typeof entry === "string" ? entry.trim() : "";
+
+      return trimmed === "" ? [] : [trimmed];
+    });
   }
 
   /** Reads a string field from an untrusted record, or `undefined`. */
@@ -44,9 +67,16 @@ export class OptionsService {
     key: string;
     options: Record<string, unknown>;
   }): string | undefined {
-    const value = args.options[args.key];
+    return textSchema.safeParse(args.options[args.key]).data;
+  }
 
-    return typeof value === "string" && value !== "" ? value : undefined;
+  /** Refuses a renamed option rather than falling back to the new one's default. */
+  private refuseRenamedOptions(options: Record<string, unknown>): void {
+    for (const [removed, replacement] of Object.entries(RENAMED_OPTIONS)) {
+      if (options[removed] !== undefined) {
+        throw new OptionRenamedError(removed, replacement);
+      }
+    }
   }
 
   // 🌎 Public Methods
@@ -94,11 +124,13 @@ export class OptionsService {
    * `a,b,` names two projects.
    */
   public readStringList(value: unknown): string[] {
-    if (!this.isUnknownArray(value)) {
+    const list = listSchema.safeParse(value);
+
+    if (!list.success) {
       return typeof value === "string" ? this.readStringList([value]) : [];
     }
 
-    return value
+    return list.data
       .filter((entry): entry is string => typeof entry === "string")
       .flatMap((entry) => entry.split(","))
       .map((entry) => entry.trim())
@@ -110,8 +142,10 @@ export class OptionsService {
    * `projectConfigurationPath`, and `projectTsconfigPath` have no default, and none is ever searched for.
    */
   public resolvePluginOptions(options: unknown): CallidescopePluginOptions {
-    const record: Record<string, unknown> =
-      typeof options === "object" && options !== null ? { ...options } : {};
+    const record = recordSchema.parse(options);
+
+    this.refuseRenamedOptions(record);
+
     const configurationPath =
       this.configurationService.requireConfigurationPath(
         this.readString({ key: "configurationPath", options: record }),
@@ -132,21 +166,22 @@ export class OptionsService {
       breadthTargetName:
         this.readString({ key: "breadthTargetName", options: record }) ??
         DEFAULT_BREADTH_TARGET_NAME,
+      compareTargetName:
+        this.readString({ key: "compareTargetName", options: record }) ??
+        DEFAULT_COMPARE_TARGET_NAME,
       configurationPath,
       depthTargetName:
         this.readString({ key: "depthTargetName", options: record }) ??
         DEFAULT_DEPTH_TARGET_NAME,
-      gateTargetName:
-        this.readString({ key: "gateTargetName", options: record }) ??
-        DEFAULT_GATE_TARGET_NAME,
+      inputs: this.readInputs(record),
+      measureTargetName:
+        this.readString({ key: "measureTargetName", options: record }) ??
+        DEFAULT_MEASURE_TARGET_NAME,
       projectConfigurationPath,
       projectTsconfigPath,
       sourceInput:
         this.readString({ key: "sourceInput", options: record }) ??
         DEFAULT_SOURCE_INPUT,
-      traceTargetName:
-        this.readString({ key: "traceTargetName", options: record }) ??
-        DEFAULT_TRACE_TARGET_NAME,
     };
   }
 }

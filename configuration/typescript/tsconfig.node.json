@@ -1,0 +1,23 @@
+{
+  // Shared by every Node project. `${configDir}` is the folder of the project
+  // configuration that extends this one, so each path is that project's own.
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "target": "esnext",
+    "types": ["node", "vitest/globals"]
+  },
+  "exclude": [
+    "${configDir}/../dist",
+    "${configDir}/../node_modules",
+    "${configDir}/../output"
+  ],
+  "extends": "../tsconfig.json",
+  "include": [
+    "${configDir}/*.ts",
+    "${configDir}/../migrations/**/*.ts",
+    "${configDir}/../scripts/**/*.ts",
+    "${configDir}/../src/**/*.ts",
+    "${configDir}/../src/**/*.tsx",
+    "${configDir}/../testing/**/*.ts"
+  ]
+}

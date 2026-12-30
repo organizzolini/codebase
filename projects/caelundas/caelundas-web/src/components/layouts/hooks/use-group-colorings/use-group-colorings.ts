@@ -13,12 +13,17 @@ import type {
 // 🧩 Hook
 
 /**
- * Colors the events by the first grouping level's scheme, and the groups by its legend.
+ * Colors the events by the first grouping facet's scheme, and the groups by its legend.
  */
 export function useGroupColorings(
   properties: Readonly<UseGroupColoringsProperties>,
 ): UseGroupColoringsResult {
-  const { colors, events: loadedEvents, facets, grouping } = properties;
+  const {
+    colors,
+    events: loadedEvents,
+    grouping,
+    valuedAttributes,
+  } = properties;
 
   // 🪝 Hooks
   const { colorEvents } = useEventColors();
@@ -26,8 +31,8 @@ export function useGroupColorings(
 
   // 🏗 Setup
   const scheme = useMemo(
-    () => createColorScheme(grouping, createEventGroupFields(facets)),
-    [createColorScheme, facets, grouping],
+    () => createColorScheme(grouping, createEventGroupFields(valuedAttributes)),
+    [createColorScheme, valuedAttributes, grouping],
   );
   const groupColors = useMemo(
     () =>

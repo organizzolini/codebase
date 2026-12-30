@@ -1,5 +1,5 @@
 import { LayoutGroupsError } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/components/layout-groups-error/layout-groups-error";
-import { useGroupLevels } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import { useGroupFacets } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets";
 import { useLayoutOpen } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutSync } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { useRangeNavigation } from "../../../../hooks/use-range-navigation/use-range-navigation";
@@ -42,17 +42,17 @@ export function LayoutDatabaseCharts(
     onRangeChange: properties.onRangeChange,
     timeZone: properties.timeZone,
   });
-  // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the layout.
-  const levels = useGroupLevels(tree, shared.read, shared.prune);
-  useLayoutSync({ levels, open: shared, query: tree?.query });
+  // The loader read the tree; only the facets a group opens are read here, at the top, so the stack of a read stays shallow beneath the layout.
+  const facets = useGroupFacets(tree, shared.read, shared.prune);
+  useLayoutSync({ facets, open: shared, query: tree?.query });
 
-  const grouped = useLayoutMetricGroups(levels, {
+  const grouped = useLayoutMetricGroups(facets, {
     open: shared,
     sort: properties.sort,
   });
   const { charts, isEmpty, readError, toggle } = useLayoutDatabaseCharts(
     properties,
-    { grouped, levels, read },
+    { facets, grouped, read },
   );
 
   // 🏗 Setup
@@ -88,7 +88,7 @@ export function LayoutDatabaseCharts(
       {isEmpty ? null : (
         <LayoutGroupsError
           error={readError}
-          onRetry={levels.retry}
+          onRetry={facets.retry}
           subject="charts"
         />
       )}

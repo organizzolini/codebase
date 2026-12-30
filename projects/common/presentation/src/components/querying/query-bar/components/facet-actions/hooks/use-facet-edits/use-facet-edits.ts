@@ -2,7 +2,7 @@ import { SEARCH_EITHER } from "../../../../query-bar.constants";
 
 import type {
   QueryFilterRule,
-  QuerySortLevel,
+  QuerySortFacet,
   QueryState,
 } from "../../../../query-bar.types";
 import type { AttributeIndex } from "../../../attribute-menu/attribute-menu.types";
@@ -29,9 +29,9 @@ export function useFacetEdits(): UseFacetEditsResult {
     dropStanding,
     joinWithOr,
     keepOnly,
-    moveLevel,
+    moveFacet,
     removeFacet,
-    reverseLevel,
+    reverseFacet,
     tidyFilters,
   };
 }
@@ -43,32 +43,32 @@ function dropStanding(
   { attributes }: AttributeIndex,
   query: QueryState,
 ): QueryState {
-  const levels = query.sorting?.levels ?? [];
-  const own: QuerySortLevel[] = [];
+  const facets = query.sorting?.facets ?? [];
+  const own: QuerySortFacet[] = [];
 
-  for (const level of levels) {
-    if (!attributes.get(level.field)?.standing) own.push(level);
+  for (const facet of facets) {
+    if (!attributes.get(facet.field)?.standing) own.push(facet);
   }
 
-  if (own.length === levels.length) return query;
+  if (own.length === facets.length) return query;
 
   const { sorting: _sorting, ...rest } = query;
 
-  return own.length === 0 ? rest : { ...rest, sorting: { levels: own } };
+  return own.length === 0 ? rest : { ...rest, sorting: { facets: own } };
 }
 
-/** Whether a level is the default grouping's one, standing for no grouping. */
+/** Whether a facet is the default grouping's one, standing for no grouping. */
 function isLoneDefault(
   { attributes, steps }: AttributeIndex,
-  { field }: QuerySortLevel,
+  { field }: QuerySortFacet,
 ): boolean {
   return attributes.get(steps.get(field) ?? field)?.isLoneDefault === true;
 }
 
-/** Whether a level stands for an attribute always grouped by. */
-function isRequiredLevel(
+/** Whether a facet stands for an attribute always grouped by. */
+function isRequiredFacet(
   { attributes, covered, steps }: AttributeIndex,
-  { field }: QuerySortLevel,
+  { field }: QuerySortFacet,
 ): boolean {
   const slug = steps.get(field) ?? field;
 
@@ -149,52 +149,52 @@ function keepOnly(
   {
     at,
     strip,
-    toLevels,
-  }: FacetPlace & { toLevels: UseAttributePicksResult["toLevels"] },
+    toFacets,
+  }: FacetPlace & { toFacets: UseAttributePicksResult["toFacets"] },
 ): QueryState {
   if (strip === "filter") return keepFilter(index, query, at);
 
-  const levels = toLevels(query, strip);
-  const kept: QuerySortLevel[] = [];
+  const facets = toFacets(query, strip);
+  const kept: QuerySortFacet[] = [];
 
-  for (const [position, level] of levels.entries()) {
-    // Only a grouping has levels that stay.
+  for (const [position, facet] of facets.entries()) {
+    // Only a grouping has facets that stay.
     const isKept =
-      position === at || (strip === "group" && isRequiredLevel(index, level));
+      position === at || (strip === "group" && isRequiredFacet(index, facet));
 
-    if (isKept) kept.push(level);
+    if (isKept) kept.push(facet);
   }
 
-  return kept.length === levels.length || levels[at] === undefined
+  return kept.length === facets.length || facets[at] === undefined
     ? query
-    : writeLevels(query, strip, kept);
+    : writeFacets(query, strip, kept);
 }
 
-/** The query with a level one place earlier or later, else itself. */
-function moveLevel(
+/** The query with a facet one place earlier or later, else itself. */
+function moveFacet(
   query: QueryState,
   {
     at,
     step,
     strip,
-    toLevels,
+    toFacets,
   }: FacetPlace & {
     step: -1 | 1;
-    toLevels: UseAttributePicksResult["toLevels"];
+    toFacets: UseAttributePicksResult["toFacets"];
   },
 ): QueryState {
   if (strip === "filter") return query;
 
-  const levels = [...toLevels(query, strip)];
-  const moved = levels[at];
-  const other = levels[at + step];
+  const facets = [...toFacets(query, strip)];
+  const moved = facets[at];
+  const other = facets[at + step];
 
   if (moved === undefined || other === undefined) return query;
 
-  levels[at] = other;
-  levels[at + step] = moved;
+  facets[at] = other;
+  facets[at + step] = moved;
 
-  return writeLevels(query, strip, levels);
+  return writeFacets(query, strip, facets);
 }
 
 /**
@@ -208,10 +208,10 @@ function removeFacet(
     at,
     keepRequired,
     strip,
-    toLevels,
+    toFacets,
   }: FacetPlace & {
     keepRequired: UseAttributePicksResult["keepRequired"];
-    toLevels: UseAttributePicksResult["toLevels"];
+    toFacets: UseAttributePicksResult["toFacets"];
   },
 ): QueryState {
   if (strip === "filter") {
@@ -233,36 +233,36 @@ function removeFacet(
       : query;
   }
 
-  const levels = toLevels(query, strip);
-  const level = levels[at];
+  const facets = toFacets(query, strip);
+  const facet = facets[at];
 
   if (
-    level === undefined ||
+    facet === undefined ||
     (strip === "group" &&
-      (isRequiredLevel(index, level) || isLoneDefault(index, level)))
+      (isRequiredFacet(index, facet) || isLoneDefault(index, facet)))
   ) {
     return query;
   }
 
-  const rest = [...levels];
+  const rest = [...facets];
   rest.splice(at, 1);
 
-  return writeLevels(query, strip, rest);
+  return writeFacets(query, strip, rest);
 }
 
-/** The query with one sort level ordered the other way. */
-function reverseLevel(query: QueryState, at: number): QueryState {
-  const levels = query.sorting?.levels ?? [];
-  const level = levels[at];
+/** The query with one sort facet ordered the other way. */
+function reverseFacet(query: QueryState, at: number): QueryState {
+  const facets = query.sorting?.facets ?? [];
+  const facet = facets[at];
 
-  if (level === undefined) return query;
+  if (facet === undefined) return query;
 
-  const order = level.order === "ASCENDING" ? "DESCENDING" : "ASCENDING";
+  const order = facet.order === "ASCENDING" ? "DESCENDING" : "ASCENDING";
 
-  const next = [...levels];
-  next[at] = { ...level, order };
+  const next = [...facets];
+  next[at] = { ...facet, order };
 
-  return { ...query, sorting: { levels: next } };
+  return { ...query, sorting: { facets: next } };
 }
 
 /** Makes each "or" filter of one part plain, bar the search box's. Run as menus close. */
@@ -291,23 +291,23 @@ function tidyFilters(query: QueryState): QueryState {
   return isSame ? query : { ...query, filtering: { rules: next } };
 }
 
-/** The query with these levels. */
-function writeLevels(
+/** The query with these facets. */
+function writeFacets(
   query: QueryState,
   strip: "group" | "sort",
-  next: readonly QuerySortLevel[],
+  next: readonly QuerySortFacet[],
 ): QueryState {
   if (strip === "sort") {
-    const sorting = next.length === 0 ? undefined : { levels: next };
+    const sorting = next.length === 0 ? undefined : { facets: next };
 
     return { ...query, sorting };
   }
 
-  const levels: string[] = [];
+  const facets: string[] = [];
 
-  for (const { field } of next) levels.push(field);
+  for (const { field } of next) facets.push(field);
 
-  const grouping = levels.length === 0 ? undefined : { levels };
+  const grouping = facets.length === 0 ? undefined : { facets };
 
   return { ...query, grouping };
 }

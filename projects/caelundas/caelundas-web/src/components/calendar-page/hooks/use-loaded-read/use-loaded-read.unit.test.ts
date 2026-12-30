@@ -1,14 +1,14 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { toRecord } from "../../../../../testing/calendar/calendar-api/calendar-group-levels";
+import { toRecord } from "../../../../../testing/calendar/calendar-api/calendar-group-facets";
 import { createLoadedMetrics } from "../../../../../testing/metrics/loaded-metrics";
-import { emptyStore } from "../../components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
-import { TOP_LEVEL } from "../../components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
+import { emptyStore } from "../../components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-store.utilities";
+import { TOP_FACET } from "../../components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.constants";
 
 import { useLoadedRead } from "./use-loaded-read";
 
-import type { GroupTree } from "../../components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupTree } from "../../components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 
 const { findLoadedFor, findPagePlace, findTotal } = renderHook(() =>
   useLoadedRead(),
@@ -32,7 +32,7 @@ describe(useLoadedRead, () => {
       query: {} as GroupTree["query"],
       store: {
         ...emptyStore("tree"),
-        levels: new Map([[TOP_LEVEL, { nodes: [], page: TOP_PAGE }]]),
+        facets: new Map([[TOP_FACET, { nodes: [], page: TOP_PAGE }]]),
       },
     };
 
@@ -45,7 +45,7 @@ describe(useLoadedRead, () => {
       ).toBe(TABLE_PAGE);
     });
 
-    it("stands on the top level's page for a grouped table the load was for", () => {
+    it("stands on the top facet's page for a grouped table the load was for", () => {
       expect(
         findPagePlace({ groups, layout: "table", page: null }, "table"),
       ).toBe(TOP_PAGE);
@@ -73,7 +73,7 @@ describe(useLoadedRead, () => {
       query: {} as GroupTree["query"],
       store: {
         ...emptyStore("tree"),
-        levels: new Map([[TOP_LEVEL, { nodes: [], page }]]),
+        facets: new Map([[TOP_FACET, { nodes: [], page }]]),
       },
     };
     const events = [toRecord(0), toRecord(1)];
@@ -85,7 +85,7 @@ describe(useLoadedRead, () => {
         { events, groups: null, layout: "table", page },
       ],
       [
-        "the top level's groups when grouped, over any events beside them",
+        "the top facet's groups when grouped, over any events beside them",
         25,
         { events, groups, layout: "calendar-week", page: null },
       ],

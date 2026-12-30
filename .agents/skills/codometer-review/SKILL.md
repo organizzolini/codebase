@@ -26,8 +26,10 @@ Ask codometer what the branch did, from the repository root:
 codometer compare --base main --config codometer.config.ts
 ```
 
-Both flags are required. On a stacked branch, give its parent branch as
-`--base`. It needs no build and writes nothing.
+`--config` is required, and `--base` defaults to `main`, else `origin/main`. On a
+stacked branch, give its parent branch as `--base`. It needs no build and writes
+nothing. Both sides use the packages installed now, so on a branch that changes
+dependencies the base is measured against the new versions.
 
 Read **Problems** first, when there is one: breached limits, and what could not
 be read or measured. A file it says could not be parsed may have no row and is

@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import {
   dateRule,
   filterRule,
@@ -29,16 +31,7 @@ describe(useCalendarDays, () => {
   });
 
   it("returns the same functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useCalendarDays());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.formatCalendarDate).toBe(first.formatCalendarDate);
-    expect(result.current.getZonedMidnight).toBe(first.getZonedMidnight);
-    expect(result.current.isWholeMonth).toBe(first.isWholeMonth);
-    expect(result.current.periodDates).toBe(first.periodDates);
-    expect(result.current.snapDates).toBe(first.snapDates);
+    expect(readChangedMembers(() => useCalendarDays())).toStrictEqual([]);
   });
 
   describe("readTimelineScale", () => {

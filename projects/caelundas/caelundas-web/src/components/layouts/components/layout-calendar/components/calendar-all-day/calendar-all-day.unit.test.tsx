@@ -10,7 +10,7 @@ import { createRecord } from "../../../../../../../testing/calendar/calendar-rec
 import { CalendarAllDay } from "./calendar-all-day";
 
 import type {
-  LevelsGrouping,
+  FacetsGrouping,
   LoadedGroup,
 } from "../../../../../calendar-frame/events-api.types";
 import type { DayOpener } from "../../layout-calendar.types";
@@ -25,7 +25,7 @@ const SPANS = [
   { first: "2026-03-02", last: "2026-03-05" },
 ];
 
-const FLAT = { levels: ["id"] };
+const FLAT = { facets: ["id"] };
 
 /** A group of one event running through both days, read unless said otherwise. */
 function group(
@@ -67,7 +67,7 @@ function CalendarGroupsWrapper({
 }: Readonly<{ children: ReactNode }>): ReactNode {
   return (
     <CalendarGroupsHarness
-      grouping={{ levels: [] }}
+      grouping={{ facets: [] }}
       groups={[]}
     >
       {children}
@@ -98,7 +98,7 @@ function readPlaceholders(): (number | undefined)[] {
 function ui(
   properties: Readonly<{
     days?: readonly Date[];
-    grouping?: LevelsGrouping;
+    grouping?: FacetsGrouping;
     groups?: null | readonly LoadedGroup[];
     icons?: boolean;
     onOpenDay?: DayOpener;
@@ -228,7 +228,7 @@ describe(CalendarAllDay, () => {
   });
 
   it("draws nothing to wait for with no grouping", () => {
-    render(ui({ grouping: { levels: [] }, groups: null }));
+    render(ui({ grouping: { facets: [] }, groups: null }));
 
     expect(readPlaceholders()).toStrictEqual([undefined]);
   });

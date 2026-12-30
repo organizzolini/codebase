@@ -1,6 +1,6 @@
 import type { LexemeResult } from "../../../lexeme-card/lexeme-card.types";
 import type {
-  QueryLevelAnswer,
+  QueryFacetAnswer,
   QueryRowsAnswer,
   QueryState,
 } from "@codebase/presentation";
@@ -9,12 +9,12 @@ import type {
 
 /** The dictionary's page reads. */
 export interface UseDictionaryReadsResult {
-  /** Read level. */
-  readLevel: (
+  /** Read facet. */
+  readFacet: (
     query: QueryState,
     path: readonly string[],
     read?: Readonly<{ signal?: AbortSignal }>,
-  ) => Promise<QueryLevelAnswer>;
+  ) => Promise<QueryFacetAnswer>;
   /** Reads one page of lemmas. */
   readRows: (
     query: QueryState,

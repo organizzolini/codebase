@@ -57,11 +57,11 @@ function listNamed(
   ]);
   const rules = filtering?.rules ?? [];
 
-  for (const slug of grouping?.levels ?? []) {
+  for (const slug of grouping?.facets ?? []) {
     named.set(slug, { isGroupable: true });
   }
 
-  for (const { field } of sorting?.levels ?? []) {
+  for (const { field } of sorting?.facets ?? []) {
     if (!own.has(field)) {
       named.set(field, { ...named.get(field), isSortable: true });
     }

@@ -14,7 +14,7 @@ const OPENING = {
   toggle: (): void => {},
 };
 const GROUPING: NonNullable<UseLayoutCalendarProperties["grouping"]> = {
-  levels: [],
+  facets: [],
 };
 
 function setup(

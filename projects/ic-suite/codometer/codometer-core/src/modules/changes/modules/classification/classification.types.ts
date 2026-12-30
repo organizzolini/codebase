@@ -1,4 +1,5 @@
 import type { ItemSearch } from "../items/items.types";
+import type { FilePaths } from "../projects/projects.types";
 import type { DecideArguments } from "./modules/decisions/decisions.types";
 import type { Branch } from "@codebase/processes";
 import type { ResolvedCodometerChanges } from "@codometer/input";
@@ -21,6 +22,8 @@ export interface ClassifyArguments {
   after: ItemSearch;
   before: ItemSearch;
   branch: Branch;
+  /** Whether a changed file belongs to what is being reported; all do when undefined. */
+  holds?: ((file: FilePaths) => boolean) | undefined;
   settings: ResolvedCodometerChanges;
 }
 

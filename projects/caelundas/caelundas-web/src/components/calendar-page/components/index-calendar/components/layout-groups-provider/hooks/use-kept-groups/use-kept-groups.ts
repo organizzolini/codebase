@@ -6,7 +6,7 @@ import type { UseKeptGroupsResult } from "./use-kept-groups.types";
 // 🧩 Hook
 
 /**
- * Keeps the groups last read while a changed query reads its top level again, so what draws them stays mounted.
+ * Keeps the groups last read while a changed query reads its top facet again, so what draws them stays mounted.
  */
 export function useKeptGroups(
   read: null | readonly LoadedGroup[],

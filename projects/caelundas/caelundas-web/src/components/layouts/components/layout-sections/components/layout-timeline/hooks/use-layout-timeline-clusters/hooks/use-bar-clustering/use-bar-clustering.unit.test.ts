@@ -1,6 +1,9 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
+import { createEventRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
 import { useClusterRun } from "../use-cluster-run/use-cluster-run";
 
 import { useBarClustering } from "./use-bar-clustering";
@@ -53,17 +56,14 @@ function bar(row: string, minute: number, length = 0): GanttEvent<TimelineBar> {
     data: {
       names: [id],
       records: [
-        {
-          attributes: [],
-          color: null,
+        createEventRecord({
           durationMinutes: length,
           end,
           id,
           name: id,
           note: id,
           start,
-          timezone: "UTC",
-        },
+        }),
       ],
     },
     end,
@@ -180,13 +180,10 @@ describe(useBarClustering, () => {
 
   it("keeps its bars across a rerender of the same inputs", () => {
     const bars = [bar("aspect", 0), bar("aspect", 1)];
-    const { rerender, result } = renderHook(() =>
-      useBarClustering(bars, { scale: "day", zoom: 1 }, CLUSTER_RUN),
-    );
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.bars).toBe(first.bars);
+    expect(
+      readChangedMembers(() =>
+        useBarClustering(bars, { scale: "day", zoom: 1 }, CLUSTER_RUN),
+      ),
+    ).toStrictEqual([]);
   });
 });

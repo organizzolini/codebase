@@ -13,7 +13,7 @@ export interface UseLayoutOpenResult {
   dispatch: (action: LayoutGroupsAction) => void;
   /** Opens the groups a read brought in, by their ids. */
   open: (ids: readonly string[]) => void;
-  /** Drops the open ids but those given, once a loaded level lacks the rest. */
+  /** Drops the open ids but those given, once a loaded facet lacks the rest. */
   prune: (ids: string[]) => void;
   /** The ids of the groups a layout must read to draw those open. */
   read: ReadonlySet<string>;

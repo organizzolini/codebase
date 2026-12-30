@@ -1,6 +1,10 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
+import { createEventRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
+
 import { useRowLayout } from "./use-row-layout";
 
 import type {
@@ -88,17 +92,11 @@ function parent(id: string, children: LoadedGroup[] | null): LoadedGroup {
 function record(minute: number): CalendarEventRecord {
   const at = new Date(Date.UTC(2026, 2, 4, 0, minute));
 
-  return {
-    attributes: [],
-    color: null,
-    durationMinutes: 0,
-    end: at,
+  return createEventRecord({
     id: `event-${String(minute)}`,
     name: `Event ${String(minute)}`,
-    note: "",
     start: at,
-    timezone: "UTC",
-  };
+  });
 }
 
 /**
@@ -129,13 +127,7 @@ describe(useRowLayout, () => {
   });
 
   it("keeps its functions across a rerender of the same inputs", () => {
-    const { rerender, result } = renderHook(() => useRowLayout());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.toCountColumns).toBe(first.toCountColumns);
-    expect(result.current.toTimelineRows).toBe(first.toTimelineRows);
+    expect(readChangedMembers(() => useRowLayout())).toStrictEqual([]);
   });
 
   describe(toTimelineRows, () => {

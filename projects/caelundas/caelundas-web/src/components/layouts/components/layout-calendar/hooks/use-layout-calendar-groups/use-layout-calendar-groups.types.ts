@@ -1,7 +1,7 @@
 import type {
   CalendarEventRecord,
-  FacetFieldsFragment,
-  LevelsGrouping,
+  FacetsGrouping,
+  ValuedAttribute,
 } from "../../../../../calendar-frame/events-api.types";
 import type { UseLayoutOpenResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type {
@@ -13,7 +13,7 @@ import type { CalendarGroupsValue } from "../../layout-calendar.types";
 // 🏷️ Types
 
 /**
- * A level's events in one group, and its key.
+ * A facet's events in one group, and its key.
  */
 export interface KeyedBucket {
   events: CalendarEventRecord[];
@@ -46,13 +46,13 @@ export interface KeyedGroupsView {
    */
   fields: readonly EventGroupField[];
   /**
-   * The levels the groups nest by.
+   * The facets the groups nest by.
    */
-  grouping: LevelsGrouping;
+  grouping: FacetsGrouping;
 }
 
 /**
- * A group, or the root, whose events a level splits.
+ * A group, or the root, whose events a facet splits.
  */
 export interface KeyedParent {
   children: EventGroupNode[];
@@ -66,20 +66,20 @@ export interface KeyedParent {
 }
 
 /**
- * What the cells' shared state is made from: groups, open ids, facets.
+ * What the cells' shared state is made from: groups, open ids, attributes.
  */
 export interface UseLayoutCalendarGroupsProperties {
   /** Colors an event of an open group as the loaded ones are. */
   colorOf: CalendarGroupsValue["colorOf"];
   dispatch: UseLayoutOpenResult["dispatch"];
   expanded: CalendarGroupsValue["expanded"];
-  facets: readonly FacetFieldsFragment[];
   failed: CalendarGroupsValue["failed"];
   groupColors: CalendarGroupsValue["groupColors"];
   grouping: CalendarGroupsValue["grouping"];
   groups: CalendarGroupsValue["groups"];
   icons: CalendarGroupsValue["icons"];
   spans: CalendarGroupsValue["spans"];
+  valuedAttributes: readonly ValuedAttribute[];
 }
 
 /**

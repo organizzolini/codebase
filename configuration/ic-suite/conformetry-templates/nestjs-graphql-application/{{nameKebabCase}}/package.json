@@ -10,7 +10,6 @@
     "@nestjs/graphql": "catalog:",
     "@nestjs/platform-express": "catalog:",
     "graphql": "catalog:",
-    "lightship": "catalog:",
     "reflect-metadata": "catalog:",
     "zod": "catalog:"
   },
@@ -34,8 +33,7 @@
     "atLeast": 100,
     "ignoreCatch": true,
     "ignoreFiles": [
-      "**/*.test.ts",
-      "src/{{nameKebabCase}}.ts"
+      "**/*.test.ts"
     ],
     "strict": true
   }

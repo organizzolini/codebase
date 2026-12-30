@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 /**
- * The icons of the fields and values in the facets.
+ * The icons of the fields and values in the attributes.
  */
 export interface UseAttributeIconsResult {
   /**

@@ -15,7 +15,7 @@ export interface UseNumbersQueryResult
   extends Omit<UseOpenPathsResult, "changeQuery">, UseResultsResult {
   /** The shown selection's fields and tags. */
   columns: Columns;
-  /** How many levels headings nest by. */
+  /** How many facets headings nest by. */
   depth: number;
   handleChange: (next: QueryState, options?: QueryNavigationOptions) => void;
   /** The table's columns after the carets'. */

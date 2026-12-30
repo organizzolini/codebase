@@ -6,7 +6,7 @@ import type { QuerySqlHeading } from "@codebase/persistence";
 /** A grouping checked against the attributes. */
 export interface GroupingPlan {
   /** The field grouped by; absent once the path is as deep as the grouping. */
-  readonly level?: NamedAttribute;
+  readonly facet?: NamedAttribute;
   /** What each step of the path keeps. */
   readonly opened: readonly QuerySqlHeading[];
 }
@@ -18,6 +18,6 @@ export interface HeadingRow {
   readonly items: number;
   /** A number's or value's slug, or `other`. */
   readonly slug: null | string;
-  /** The headings the level holds. */
+  /** The headings the facet holds. */
   readonly total: number;
 }

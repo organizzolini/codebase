@@ -38,7 +38,7 @@ describe(FlagResolutionService, () => {
       entryPoints: {
         addresses: ["src/main.ts#main"],
         decorators: ["Command"],
-        includeExportedFunctions: true,
+        includeExports: true,
         includeOrphans: true,
         includeTests: false,
       },
@@ -219,12 +219,10 @@ describe(FlagResolutionService, () => {
     {
       expectation: (resolved): void => {
         expect(resolved.errors).toStrictEqual([]);
-        expect(
-          resolved.configuration.entryPoints.includeExportedFunctions,
-        ).toBe(false);
+        expect(resolved.configuration.entryPoints.includeExports).toBe(false);
       },
-      flag: "--include-exported-functions, overriding the configured switch",
-      flags: { includeExportedFunctions: "false" },
+      flag: "--include-exports, overriding the configured switch",
+      flags: { includeExports: "false" },
     },
     {
       expectation: (resolved): void => {
@@ -505,7 +503,7 @@ describe(FlagResolutionService, () => {
   });
 
   it.each<[string, CallidescopeRunFlags]>([
-    ["--include-exported-functions", { includeExportedFunctions: "yes" }],
+    ["--include-exports", { includeExports: "yes" }],
     ["--include-orphans", { includeOrphans: "yes" }],
     ["--include-tests", { includeTests: "yes" }],
   ])("refuses %s when it was not given true or false", (flag, flags) => {
@@ -552,4 +550,17 @@ describe(FlagResolutionService, () => {
 
     expect(resolved.errors).toHaveLength(2);
   });
+
+  it.each([
+    { expected: ["a"], named: undefined },
+    { expected: ["a"], named: [] },
+    { expected: ["b"], named: ["b"] },
+  ])(
+    "covers $expected when $named are the directories named",
+    ({ expected, named }) => {
+      expect(
+        service.resolveDirectories({ configured: ["a"], named }),
+      ).toStrictEqual(expected);
+    },
+  );
 });

@@ -15,13 +15,13 @@ export interface UseFacetEditsResult {
   keepOnly: (
     index: AttributeIndex,
     query: QueryState,
-    place: FacetPlace & { toLevels: UseAttributePicksResult["toLevels"] },
+    place: FacetPlace & { toFacets: UseAttributePicksResult["toFacets"] },
   ) => QueryState;
-  moveLevel: (
+  moveFacet: (
     query: QueryState,
     move: FacetPlace & {
       step: -1 | 1;
-      toLevels: UseAttributePicksResult["toLevels"];
+      toFacets: UseAttributePicksResult["toFacets"];
     },
   ) => QueryState;
   removeFacet: (
@@ -29,9 +29,9 @@ export interface UseFacetEditsResult {
     query: QueryState,
     place: FacetPlace & {
       keepRequired: UseAttributePicksResult["keepRequired"];
-      toLevels: UseAttributePicksResult["toLevels"];
+      toFacets: UseAttributePicksResult["toFacets"];
     },
   ) => QueryState;
-  reverseLevel: (query: QueryState, at: number) => QueryState;
+  reverseFacet: (query: QueryState, at: number) => QueryState;
   tidyFilters: (query: QueryState) => QueryState;
 }

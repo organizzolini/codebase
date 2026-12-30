@@ -2,6 +2,7 @@ import { RunModule } from "@codependix/core";
 import { Module } from "@nestjs/common";
 
 import { BatchModule } from "./modules/batch/batch.module";
+import { CompareTaskModule } from "./modules/compare-task/compare-task.module";
 import { GateModule } from "./modules/gate/gate.module";
 import { PluginModule } from "./modules/plugin/plugin.module";
 
@@ -14,8 +15,20 @@ import { PluginModule } from "./modules/plugin/plugin.module";
  */
 @Module({
   controllers: [],
-  exports: [BatchModule, GateModule, PluginModule, RunModule],
-  imports: [BatchModule, GateModule, PluginModule, RunModule],
+  exports: [
+    BatchModule,
+    CompareTaskModule,
+    GateModule,
+    PluginModule,
+    RunModule,
+  ],
+  imports: [
+    BatchModule,
+    CompareTaskModule,
+    GateModule,
+    PluginModule,
+    RunModule,
+  ],
   providers: [],
 })
 export class MainModule {}

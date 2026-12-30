@@ -23,6 +23,7 @@
   "description": "Command-line tool for tracing call stacks across TypeScript monorepos and gating call depth",
   "devDependencies": {
     "@codebase/observability": "workspace:*",
+    "@codebase/processes": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
@@ -81,5 +82,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.162"
+  "version": "0.0.165"
 }

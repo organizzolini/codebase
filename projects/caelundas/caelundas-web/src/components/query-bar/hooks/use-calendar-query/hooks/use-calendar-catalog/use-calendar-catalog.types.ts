@@ -1,8 +1,8 @@
 import type {
   AttributeFieldsFragment,
-  SortLevelInput,
+  SortingFacetInput,
 } from "../../../../../../graphql/generated/operations";
-import type { FacetFieldsFragment } from "../../../../../calendar-frame/events-api.types";
+import type { ValuedAttribute } from "../../../../../calendar-frame/events-api.types";
 import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { CalendarSearch } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
@@ -26,8 +26,8 @@ export interface CalendarCatalogSources {
   /** A metric layout's metrics. */
   selected?: readonly string[] | undefined;
   /** The link's sort, whose keys are listed even where not offered. */
-  sorting?: readonly SortLevelInput[] | undefined;
-  /** The levels grouped by while the link names none. */
+  sorting?: readonly SortingFacetInput[] | undefined;
+  /** The facets grouped by while the link names none. */
   standing?: readonly string[] | undefined;
   views: readonly QueryCatalogOption[];
 }
@@ -43,7 +43,6 @@ export interface LayoutContext {
 /** What the catalog hook takes. */
 export interface UseCalendarCatalogProperties {
   attributes: readonly AttributeFieldsFragment[];
-  facets: readonly FacetFieldsFragment[];
   /** The grouping as drawn, its roots not written out. */
   grouping?: QueryState["grouping"];
   /**
@@ -54,7 +53,8 @@ export interface UseCalendarCatalogProperties {
   /** What is selected, which narrows the table's sorts. */
   selecting?: QueryState["selecting"];
   /** The link's sort. */
-  sorting?: readonly SortLevelInput[] | undefined;
+  sorting?: readonly SortingFacetInput[] | undefined;
+  valuedAttributes: readonly ValuedAttribute[];
 }
 
 /** The catalog of the layout. */

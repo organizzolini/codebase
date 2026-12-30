@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { createRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
 
 import { useFindStretches } from "./use-find-stretches";
@@ -39,12 +41,7 @@ describe(useFindStretches, () => {
   });
 
   it("keeps each member the same across renders", () => {
-    const { rerender, result } = renderHook(() => useFindStretches());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.findStretches).toBe(first.findStretches);
+    expect(readChangedMembers(() => useFindStretches())).toStrictEqual([]);
   });
 
   it("makes a stretch only where more than the limit stand side by side", () => {
