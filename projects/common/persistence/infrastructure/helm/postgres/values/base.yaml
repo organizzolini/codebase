@@ -85,7 +85,7 @@ pooler:
   parameters:
     max_prepared_statements: "100"
     default_pool_size: "10"
-    # Four APIs, up to four pods each during a rollout, ten connections a pod
+    # Four APIs, up to four pods each during a rollout, fourteen connections a pod
     max_client_conn: "300"
     # Without search_path here, a project's unqualified SQL finds no tables
     track_extra_parameters: IntervalStyle,search_path

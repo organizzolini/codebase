@@ -127,11 +127,11 @@ Key exports and responsibilities:
 - `AnalyticalIngestService.query`: Reads the analytical tables at the memory cap, four
   queries at a time across every API and replica. The rest wait: each query first takes
   one of four advisory locks in the `cron` database, the one all of them share, so
-  Postgres slows down under load rather than running out of memory. Four queries and
-  the four ingests at 256 MB each, beside 350 MB for Postgres itself, stay under its
-  3 GB. Each statement is bounded at 60 s. It then frees the query's memory, since each
-  pooled session would otherwise keep it, and repairs the session
-  when a query fails, or drops it when the repair fails. It takes
+  Postgres slows down under load rather than running out of memory. Sixteen clients
+  repeating the heaviest queries beside three ingests peaked at 1.2 GB of its 3 GB,
+  where all at once they crashed it. Each statement is bounded at 60 s. It then frees
+  the query's memory, since each pooled session would otherwise keep it, and repairs the
+  session when a query fails, or drops it when the repair fails. It takes
   `{ sort, sql, threads }`: `sort` is the statement's [final
   `order by`](#why-a-statement-needs-a-sort), and `threads` its DuckLake threads,
   `ducklake.threads` when unset
