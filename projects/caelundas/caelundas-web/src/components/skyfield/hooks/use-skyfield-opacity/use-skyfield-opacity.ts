@@ -1,6 +1,7 @@
-import { useRouterState } from "@tanstack/react-router";
+import { useHydrated, useRouterState } from "@tanstack/react-router";
 
 import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
+import { DEFAULT_OPTIONS } from "../use-skyfield/skyfield.constants";
 
 import type { UseSkyfieldOpacityResult } from "./use-skyfield-opacity.types";
 
@@ -10,7 +11,10 @@ import type { UseSkyfieldOpacityResult } from "./use-skyfield-opacity.types";
 export function useSkyfieldOpacity(): UseSkyfieldOpacityResult {
   // 🪝 Hooks
   const { readSkyfieldOverrides } = useSkyfieldOverrides();
-  const skyOpacity = useRouterState({
+  // The build's shell page is drawn with no link to read, and React keeps its
+  // style while hydrating, so the link's opacity waits until then.
+  const isHydrated = useHydrated();
+  const linkOpacity = useRouterState({
     select: (state: {
       location: { search: Readonly<Record<string, unknown>> };
     }) => {
@@ -26,6 +30,7 @@ export function useSkyfieldOpacity(): UseSkyfieldOpacityResult {
   });
 
   // 🏗 Setup
+  const skyOpacity = isHydrated ? linkOpacity : DEFAULT_OPTIONS.skyOpacity;
 
   // 💪 Handlers
 
