@@ -47,28 +47,36 @@ export class ProgramService {
   // 🔏 Private Methods
 
   /**
-   * Assigns each file to the program whose project root contains it, by its location on disk.
+   * Assigns each file to the narrowest workspace project containing it, measured
+   * or not, so what a run measures never moves a file between projects.
    */
-  private assignOwnership(args: {
-    programs: readonly ProjectProgram[];
-    workspaceRoot: string;
-  }): Map<string, ProjectProgram> {
+  private assignOwnership(
+    args: BuildProgramsArguments & {
+      programs: readonly ProjectProgram[];
+    },
+  ): Map<string, ProjectProgram> {
     // Resolved through `toRealPath` too, so it lines up with `filePath`
     // below, which every owned path already went through to reach — a
     // workspace reached through a symlink would otherwise turn every
     // relative path into a string of `../` that contains nothing.
     const workspaceRoot = this.toRealPath(args.workspaceRoot);
-    const projects = args.programs.map(
-      (projectProgram) => projectProgram.project,
+    const programByName = new Map(
+      args.programs.map((built) => [built.project.name, built]),
     );
-    const filePaths = new Set<string>();
-
-    for (const projectProgram of args.programs) {
-      for (const filePath of projectProgram.ownedFilePaths) {
-        filePaths.add(filePath);
-      }
-    }
-
+    const projects = [
+      ...new Map(
+        [...args.workspaceProjects, ...args.startingProjects].map((project) => [
+          project.name,
+          project,
+        ]),
+      ).values(),
+    ];
+    const filePaths = new Set(
+      projects.flatMap((project) => [
+        ...(programByName.get(project.name)?.ownedFilePaths ??
+          this.readOwnedFilePaths(this.parseConfiguration(project))),
+      ]),
+    );
     const ownerByFilePath = new Map<string, ProjectProgram>();
 
     for (const filePath of filePaths) {
@@ -80,11 +88,8 @@ export class ProgramService {
         projects,
         workspaceRelativePath,
       });
-      const projectProgram = args.programs.find(
-        (candidate) => candidate.project === owningProject,
-      );
 
-      if (projectProgram === undefined) {
+      if (owningProject === undefined) {
         this.logger.warn(
           "🔬 Skipped a file no traced project contains",
           undefined,
@@ -93,7 +98,12 @@ export class ProgramService {
         continue;
       }
 
-      ownerByFilePath.set(filePath, projectProgram);
+      // A project outside this run keeps its files, which are not walked.
+      const projectProgram = programByName.get(owningProject.name);
+
+      if (projectProgram !== undefined) {
+        ownerByFilePath.set(filePath, projectProgram);
+      }
     }
 
     return ownerByFilePath;
@@ -105,17 +115,29 @@ export class ProgramService {
     workspaceRoot: string;
   }): ProjectProgram {
     const parsed = this.parseConfiguration(args.project);
+
+    if (parsed.errors.length > 0) {
+      throw new ProgramConfigurationError({
+        configurationPath: args.project.configurationPath,
+        messages: parsed.errors.map((diagnostic) =>
+          ts.flattenDiagnosticMessageText(diagnostic.messageText, " "),
+        ),
+      });
+    }
+
+    // The checker orders a union's members by which it met first, so a signature
+    // would print differently for whatever else had been read before it.
+    const options: ts.CompilerOptions = {
+      ...parsed.options,
+      stableTypeOrdering: true,
+    };
     const host = this.compilerHostService.createHost({
-      options: parsed.options,
+      options,
       workspaceRoot: args.workspaceRoot,
     });
 
     const create = (): ts.Program =>
-      ts.createProgram({
-        host,
-        options: parsed.options,
-        rootNames: parsed.fileNames,
-      });
+      ts.createProgram({ host, options, rootNames: parsed.fileNames });
 
     let checker: ts.TypeChecker | undefined;
     let current: ts.Program | undefined = create();
@@ -139,9 +161,7 @@ export class ProgramService {
 
         return checker;
       },
-      ownedFilePaths: new Set(
-        parsed.fileNames.map((fileName) => this.toRealPath(fileName)),
-      ),
+      ownedFilePaths: this.readOwnedFilePaths(parsed),
       get program(): ts.Program {
         return open();
       },
@@ -177,24 +197,21 @@ export class ProgramService {
       project.configurationPath,
       (fileName) => ts.sys.readFile(fileName),
     );
-    const parsed = ts.parseJsonSourceFileConfigFileContent(
+
+    return ts.parseJsonSourceFileConfigFileContent(
       sourceFile,
       ts.sys,
       path.dirname(project.configurationPath),
       undefined,
       project.configurationPath,
     );
+  }
 
-    if (parsed.errors.length > 0) {
-      throw new ProgramConfigurationError({
-        configurationPath: project.configurationPath,
-        messages: parsed.errors.map((diagnostic) =>
-          ts.flattenDiagnosticMessageText(diagnostic.messageText, " "),
-        ),
-      });
-    }
-
-    return parsed;
+  /** The files a project's tsconfig names, resolved through symlinks. */
+  private readOwnedFilePaths(parsed: ts.ParsedCommandLine): Set<string> {
+    return new Set(
+      parsed.fileNames.map((fileName) => this.toRealPath(fileName)),
+    );
   }
 
   /**
@@ -274,10 +291,7 @@ export class ProgramService {
     );
 
     return {
-      ownerByFilePath: this.assignOwnership({
-        programs,
-        workspaceRoot: args.workspaceRoot,
-      }),
+      ownerByFilePath: this.assignOwnership({ ...args, programs }),
       programs,
     };
   }

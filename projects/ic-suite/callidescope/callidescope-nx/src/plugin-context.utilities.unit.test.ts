@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import { AddressService } from "./modules/address/address.service";
-import { OptionsService } from "./modules/options/options.service";
+import { CompareTaskService } from "./modules/compare-task/compare-task.service";
+import { MeasureTaskService } from "./modules/measure-task/measure-task.service";
 import { PluginService } from "./modules/plugin/plugin.service";
 import { ProjectsService } from "./modules/projects/projects.service";
-import { ScopeService } from "./modules/scope/scope.service";
 import {
   resolveAddressService,
-  resolveOptionsService,
+  resolveCompareTaskService,
+  resolveMeasureTaskService,
   resolvePluginService,
   resolveProjectsService,
-  resolveScopeService,
 } from "./plugin-context.utilities";
 
 describe("plugin context", () => {
@@ -20,14 +20,16 @@ describe("plugin context", () => {
     await expect(resolveAddressService()).resolves.toBeInstanceOf(
       AddressService,
     );
-    await expect(resolveOptionsService()).resolves.toBeInstanceOf(
-      OptionsService,
+    await expect(resolveCompareTaskService()).resolves.toBeInstanceOf(
+      CompareTaskService,
+    );
+    await expect(resolveMeasureTaskService()).resolves.toBeInstanceOf(
+      MeasureTaskService,
     );
     await expect(resolvePluginService()).resolves.toBeInstanceOf(PluginService);
     await expect(resolveProjectsService()).resolves.toBeInstanceOf(
       ProjectsService,
     );
-    await expect(resolveScopeService()).resolves.toBeInstanceOf(ScopeService);
   });
 
   it("builds the application context once per process", async () => {

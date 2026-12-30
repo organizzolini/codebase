@@ -4,6 +4,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { ExecutionService } from "../../../execution/execution.service";
+import { GIT_LOCATION_VARIABLES } from "../../snapshots.constants";
 import { ScratchService } from "../scratch/scratch.service";
 
 import {
@@ -34,6 +35,7 @@ import type {
   Side,
   SideFailure,
   SideResults,
+  SideStart,
 } from "./sides.types";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
@@ -90,14 +92,32 @@ export class SidesService {
   }
 
   /** How a side's script is started. */
-  private commandFor({ folder, script, side }: CommandArguments): Command {
+  private commandFor({
+    folder,
+    nodeFlags,
+    script,
+    side,
+  }: CommandArguments): Command {
     return [
       process.execPath,
+      ...this.flagsNotSet(nodeFlags),
       ...this.childFlags(script),
       script,
       path.join(folder, `${side}.request.json`),
       path.join(folder, `${side}.output.json`),
     ];
+  }
+
+  /** The flags asked for, less any option NODE_OPTIONS already sets. */
+  private flagsNotSet(flags: readonly string[]): string[] {
+    // Node reads `_` as `-` in a flag's name, which a space or `=` ends.
+    const set = new Set(
+      (process.env["NODE_OPTIONS"] ?? "").replaceAll("_", "-").split(/[\s=]+/),
+    );
+
+    return flags.filter(
+      (flag) => !set.has(String(flag.split("=", 1)[0]).replaceAll("_", "-")),
+    );
   }
 
   /** What a failed side printed that its error line leaves out. */
@@ -202,19 +222,22 @@ export class SidesService {
     return this.requireSuccess(scrubbed);
   }
 
-  /** Runs both commands at once, from this process's folder, and waits for both. */
+  /** Runs both sides at once, from this process's folder, and waits for both. */
   private async spawn(
-    commands: Record<Side, Command | undefined>,
+    starts: Record<Side, SideStart | undefined>,
   ): Promise<SideResults> {
-    const start = async (
-      command: Command | undefined,
+    const run = async (
+      start: SideStart | undefined,
     ): Promise<ExecutionResult> =>
-      command === undefined
+      start === undefined
         ? { ...NOTHING_RAN }
-        : this.executionService.executeAsync(command);
+        : this.executionService.executeAsync(start.command, {
+            env: start.environment,
+            replaceEnvironment: true,
+          });
     const [before, after] = await Promise.all([
-      start(commands.before),
-      start(commands.after),
+      run(starts.before),
+      run(starts.after),
     ]);
 
     return { after, before };
@@ -247,6 +270,8 @@ export class SidesService {
    */
   async exchange<Output>({
     branch,
+    environmentFor = (_snapshot, environment) => environment,
+    nodeFlags = [],
     outputSchema,
     prefix,
     requestFor,
@@ -263,17 +288,26 @@ export class SidesService {
 
     const folder = this.scratchService.create(prefix);
     const scrub = this.withoutFolder(folder);
-    const commandOf = (side: Side): Command | undefined =>
-      bodies[side] === undefined
-        ? undefined
-        : this.commandFor({ folder, script, side });
+    const startOf = (side: Side): SideStart | undefined => {
+      if (bodies[side] === undefined) return undefined;
+
+      // A git hook's variables would point a side's git at the real repository.
+      const inherited = this.executionService.readEnvironmentWithout(
+        GIT_LOCATION_VARIABLES,
+      );
+
+      return {
+        command: this.commandFor({ folder, nodeFlags, script, side }),
+        environment: environmentFor(branch[side], inherited),
+      };
+    };
 
     try {
       this.writeRequests({ bodies, folder, scrub });
       // Where this process runs, so relative flags and variables still resolve.
       const results = await this.spawn({
-        after: commandOf("after"),
-        before: commandOf("before"),
+        after: startOf("after"),
+        before: startOf("before"),
       });
       this.settle(results, scrub);
 

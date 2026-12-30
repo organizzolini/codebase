@@ -115,6 +115,13 @@ function buildNxContext(): GraphRunContext {
 
   return {
     buildProjects: projects,
+    builtGraphs: {
+      neighborhoods: new Map(),
+      nestjs: new Map(),
+      nx: new Map(),
+      python: new Map(),
+      typescript: new Map(),
+    },
     configuration: {
       boundaries: {
         fileImports: { python: [], typescript: [] },

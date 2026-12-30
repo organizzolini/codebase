@@ -81,17 +81,17 @@ describe(BoundaryGraphService, () => {
   it("gives a NestJS module its name, declaring file, and project", () => {
     const graph = service.buildNestjsGraph({
       ambientModuleNames: [],
-      edges: [{ source: "MapModule", target: "DeliveryModule" }],
+      edges: [{ source: "MeasureModule", target: "DeliveryModule" }],
       isolatedModuleNames: [],
       nodes: [
         { declaringFile: "src/delivery.module.ts", name: "DeliveryModule" },
-        { declaringFile: "src/map.module.ts", name: "MapModule" },
+        { declaringFile: "src/measure.module.ts", name: "MeasureModule" },
       ],
       projectName: "codependix-cli",
     });
 
     expect(graph).toStrictEqual({
-      edges: [{ source: "MapModule", target: "DeliveryModule" }],
+      edges: [{ source: "MeasureModule", target: "DeliveryModule" }],
       level: "nestjsModules",
       nodes: [
         {
@@ -100,8 +100,8 @@ describe(BoundaryGraphService, () => {
           project: "codependix-cli",
         },
         {
-          id: "MapModule",
-          path: "src/map.module.ts",
+          id: "MeasureModule",
+          path: "src/measure.module.ts",
           project: "codependix-cli",
         },
       ],

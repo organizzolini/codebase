@@ -12,11 +12,12 @@ export default [
         "error",
         {
           // Ignored as build-time or test-only: pino rides inside observability, which Vite
-          // inlined; testing and ts-vitest serve tests; reflect-metadata is needed at runtime,
+          // inlined, as it does processes; testing and ts-vitest serve tests; reflect-metadata is needed at runtime,
           // yet only the test setup imports it; vitest is referenced via tsconfig "types",
           // which the rule misreads as production use.
           ignoredDependencies: [
             "@codebase/observability",
+            "@codebase/processes",
             "@codebase/testing",
             "@golevelup/ts-vitest",
             "pino",

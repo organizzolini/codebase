@@ -1,3 +1,21 @@
+## 0.0.73 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.160
+- Updated codometer-core to 0.0.164
+
+## 0.0.72 (2026-12-30)
+
+### 🚀 Features
+
+- **callidescope,integration:** ✨ measure and compare call stacks ([#4156](https://github.com/organizzolini/codebase/pull/4156), [#4050](https://github.com/organizzolini/codebase/issues/4050))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.159
+- Updated codometer-core to 0.0.163
+
 ## 0.0.71 (2026-12-30)
 
 ### 🚀 Features

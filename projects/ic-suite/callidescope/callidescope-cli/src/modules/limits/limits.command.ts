@@ -8,7 +8,7 @@ import { LoggerService } from "@codebase/observability";
 import {
   readRefusalHeadline,
   readRejectionHeadline,
-} from "../callidescope/callidescope.constants";
+} from "../measure/measure.constants";
 
 import { RenderLimitsService } from "./modules/render-limits/render-limits.service";
 
