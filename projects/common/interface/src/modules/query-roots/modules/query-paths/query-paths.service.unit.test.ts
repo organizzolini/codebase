@@ -42,8 +42,8 @@ describe(QueryPathsService, () => {
 
     it.each([
       ["the most paths of a shared page", PATHS_MAXIMUM_LENGTH, 100],
-      ["fewer paths of a larger page", 3, 1000],
-      ["one path of any page", 1, 10_000],
+      ["the most rows", 10, 2500],
+      ["one path of any page", 1, 100_000],
     ])("takes %s", (_name, count, size) => {
       const query = { ...QUERY, pagination: { page: 1, size } };
 
@@ -73,9 +73,9 @@ describe(QueryPathsService, () => {
       ["the unopened path twice", {}, [[], []], "A query's paths must differ."],
       [
         "more rows than one query answers",
-        { pagination: { page: 1, size: 101 } },
+        { pagination: { page: 1, size: 782 } },
         bodyPaths(PATHS_MAXIMUM_LENGTH),
-        "A query of several paths answers at most 3200 rows, their number times the page's size.",
+        "A query of several paths answers at most 25000 rows, their number times the page's size.",
       ],
       [
         "a path beside them",
