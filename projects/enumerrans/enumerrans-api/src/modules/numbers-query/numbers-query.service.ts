@@ -76,7 +76,7 @@ export class NumbersQueryService {
           .map((metric) => this.numbersMapService.metricOf(metric)),
         order: count?.order,
         page,
-        path: path.map((heading) => this.headingOf(heading)),
+        paths: [path.map((heading) => this.headingOf(heading))],
       },
       map,
       binder,
@@ -100,7 +100,7 @@ export class NumbersQueryService {
       {
         filter,
         page,
-        path: path.map((heading) => this.headingOf(heading)),
+        paths: [path.map((heading) => this.headingOf(heading))],
         sorting: number === undefined ? [] : [number],
       },
       this.numbersMapService.mapOf(relation),

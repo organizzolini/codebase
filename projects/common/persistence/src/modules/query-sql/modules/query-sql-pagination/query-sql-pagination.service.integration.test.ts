@@ -105,7 +105,7 @@ const PAGED: readonly (readonly [
     "a filter and an opened path",
     {
       filter: MIDDLE,
-      path: [{ field: "color", value: "green" }],
+      paths: [[{ field: "color", value: "green" }]],
       sorting: sortingOf("-rank"),
     },
     3,
@@ -113,7 +113,7 @@ const PAGED: readonly (readonly [
   ],
   [
     "an opened column's records with no value",
-    { path: [{ field: "rank", value: "other" }] },
+    { paths: [[{ field: "rank", value: "other" }]] },
     2,
     [9, 11],
   ],
@@ -262,6 +262,50 @@ describe(QuerySqlPaginationService, () => {
         });
       });
 
+      it.each([
+        ["offset", map],
+        ["a project's own", { ...map, paging: standInPaging }],
+      ])(
+        "pages several paths as each alone by %s paging",
+        async (_name, paged) => {
+          expect.hasAssertions();
+
+          const query = {
+            columns: EXTRA,
+            filter: MIDDLE,
+            page: { limit: 2, offset: 1 },
+            sorting: sortingOf("-rank"),
+          };
+          const paths = [
+            [{ field: "color", value: "green" }],
+            // Shares records with the first, and holds none at all.
+            [{ field: "material", value: "wood" }],
+            [{ field: "rank", value: "12" }],
+          ];
+          const read = async (
+            opened: typeof paths,
+          ): Promise<Record<string, unknown>[]> => {
+            const binder = new QuerySqlBinder();
+            const { sort, sql } = await service.compilePage(
+              { ...query, paths: opened },
+              paged,
+              binder,
+            );
+
+            return fixture.select(sql, sort, binder.parameters);
+          };
+          const alone = await Promise.all(
+            paths.map(async (path, at) => {
+              const rows = await read([path]);
+
+              return rows.map((row) => ({ ...row, path: at }));
+            }),
+          );
+
+          await expect(read(paths)).resolves.toStrictEqual(alone.flat());
+        },
+      );
+
       it("breaks ties by the map's own terms", async () => {
         expect.hasAssertions();
 
@@ -344,6 +388,7 @@ describe(QuerySqlPaginationService, () => {
           ).toStrictEqual(
             [12, 10, 7].map((id) => ({
               id,
+              path: 0,
               place: id,
               record: id,
               tags: 2,
@@ -369,6 +414,7 @@ describe(QuerySqlPaginationService, () => {
         ).resolves.toStrictEqual([
           {
             id: null,
+            path: 0,
             place: null,
             record: null,
             tags: null,

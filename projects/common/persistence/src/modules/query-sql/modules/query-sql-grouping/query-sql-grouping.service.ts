@@ -4,10 +4,7 @@ import { QUERY_SQL_OTHER } from "../../query-sql.constants";
 import { QuerySqlFilteringService } from "../query-sql-filtering/query-sql-filtering.service";
 import { QuerySqlSelectingService } from "../query-sql-selecting/query-sql-selecting.service";
 
-import {
-  QUERY_SQL_GROUPED_ITEMS,
-  QUERY_SQL_ITEM_COLUMN,
-} from "./query-sql-grouping.constants";
+import { QUERY_SQL_ITEM_COLUMN } from "./query-sql-grouping.constants";
 
 import type { AnalyticalStatement } from "../../../postgresql/postgresql.types";
 import type { QuerySqlBinder } from "../../query-sql.entities";
@@ -19,7 +16,6 @@ import type {
 import type { ValuesContext } from "../query-sql-filtering/query-sql-filtering.types";
 import type {
   GroupingContext,
-  HeadedSql,
   HeadingContext,
   HeadingKey,
   HeadingSql,
@@ -45,26 +41,26 @@ export class QuerySqlGroupingService {
   // 🔏 Private Methods
 
   /**
-   * The records kept, counted and measured per key. No row when none is kept, even
-   * with nothing to group by.
+   * The records kept, counted and measured per path and key.
    */
   private groupingSql(
     keys: ReadonlyMap<string, string>,
-    { binder, condition, map, measures }: GroupingContext,
+    { binder, kept, map, measures }: GroupingContext,
   ): string {
     const selects = [
+      `${kept.path} as "path"`,
       ...[...keys].map(([term, key]) => `${term} as ${key}`),
       `count(*) as "count"`,
       ...this.querySqlSelectingService.compileMeasures(measures),
     ];
-    const positions = [...keys].map((_entry, index) => String(index + 1));
-    const groupBy = keys.size === 0 ? "" : ` group by ${positions.join(", ")}`;
+    // The path, then each key.
+    const positions = [1, ...[...keys].map((_entry, at) => at + 2)];
 
-    return `"grouping" as (select ${selects.join(", ")} from ${map.items.from}${binder.joins(map.items.id)} where ${condition}${groupBy} having count(*) > 0)`;
+    return `"grouping" as (select ${selects.join(", ")} from ${map.items.from}${binder.joins(map.items.id)}${kept.join} where ${kept.condition} group by ${positions.join(", ")})`;
   }
 
   /** The level's headings, by how its attribute is stored. */
-  private headedSql(field: string, context: GroupingContext): HeadedSql {
+  private headedSql(field: string, context: GroupingContext): string[] {
     const { binder, map } = context;
     const storage = map.read(field);
     if (storage?.kind === "flags" || storage?.kind === "link") {
@@ -78,9 +74,10 @@ export class QuerySqlGroupingService {
   private keyedHeaded(
     { collation, key, slug: slugOf }: HeadingKey,
     context: GroupingContext,
-  ): HeadedSql {
+  ): string[] {
     const slug = `coalesce(${slugOf(`g."key"`)}, '${QUERY_SQL_OTHER}')`;
     const columns = [
+      `g."path"`,
       `${slug} as "slug"`,
       `g."key"${collation} as "rank"`,
       `g."count"::integer as "count"`,
@@ -89,13 +86,10 @@ export class QuerySqlGroupingService {
       ),
     ];
 
-    return {
-      clauses: [
-        this.groupingSql(new Map([[key, `"key"`]]), context),
-        `"headed" as (select ${columns.join(", ")} from "grouping" as g)`,
-      ],
-      items: QUERY_SQL_GROUPED_ITEMS,
-    };
+    return [
+      this.groupingSql(new Map([[key, `"key"`]]), context),
+      `"headed" as (select ${columns.join(", ")} from "grouping" as g)`,
+    ];
   }
 
   /**
@@ -166,12 +160,15 @@ export class QuerySqlGroupingService {
 
   /** The statement: metrics over the headings, ordered and paged. */
   private pagedLevel(
-    { clauses, items }: HeadedSql,
-    { metrics, order, page }: QuerySqlGroupingQuery,
+    clauses: readonly string[],
+    { metrics, order, page, paths = [[]] }: QuerySqlGroupingQuery,
     binder: QuerySqlBinder,
   ): AnalyticalStatement {
     const formulas = this.querySqlSelectingService.compileMetrics(metrics);
     const source = formulas.size === 0 ? `"headed"` : `"metrics"`;
+    const columns = ["slug", "count", ...formulas.keys()].map(
+      (column) => `"${column}"`,
+    );
     // `other` has no rank, so it comes last under every order.
     const terms = [`"rank" is null`, `"rank"`];
     if (order) {
@@ -183,22 +180,22 @@ export class QuerySqlGroupingService {
       ...(formulas.size === 0
         ? []
         : [
-            `"metrics" as (select "slug", "rank", "count", ${[...formulas.values()].join(", ")} from "headed")`,
+            `"metrics" as (select "path", "slug", "rank", "count", ${[...formulas.values()].join(", ")} from "headed")`,
           ]),
-      `"pagination" as (select * from ${source} order by ${terms.join(", ")} limit ${binder.bind(page.limit, "bigint")} offset ${binder.bind(page.offset, "bigint")})`,
     ];
-    const columns = ["slug", "count", ...formulas.keys()].map(
-      (column) => `p."${column}"`,
-    );
+    const paged = `order by ${terms.join(", ")} limit ${binder.bind(page.limit, "bigint")} offset ${binder.bind(page.offset, "bigint")}`;
+    const pages = paths.map((_path, at) => {
+      const own = `where "path" = ${String(at)}`;
+
+      return `(select ${String(at)} as "path", t."total", k."items", h.* from (select count(*)::integer as "total" from ${source} ${own}) as t cross join (select coalesce(sum("count"), 0)::integer as "items" from "grouping" ${own}) as k left join (select ${columns.join(", ")}, "rank" from ${source} ${own} ${paged}) as h on true)`;
+    });
     const [first = "", ...rest] = terms.map((term) => `p.${term}`);
 
     return {
-      sort: [first, ...rest, `p."slug"`],
+      sort: [`p."path"`, first, ...rest, `p."slug"`],
       sql: `with ${statements.join(",\n")}
-select t."total", k."items", ${columns.join(", ")}
-from (select count(*)::integer as "total" from ${source}) as t
-cross join (select ${items}) as k
-left join "pagination" as p on true`,
+select "path", "total", "items", ${columns.join(", ")}
+from (${pages.join("\nunion all ")}) as p`,
     };
   }
 
@@ -226,7 +223,7 @@ left join "pagination" as p on true`,
   private valuesHeaded(
     storage: ValuesContext["storage"],
     context: GroupingContext,
-  ): HeadedSql {
+  ): string[] {
     const { binder, measures } = context;
     const listed = [...storage.values, QUERY_SQL_OTHER];
     const keys = new Map<string, string>();
@@ -252,19 +249,17 @@ left join "pagination" as p on true`,
     }
 
     const columns = [
+      `g."path"`,
       `h."slug"`,
       `h."rank"`,
       `sum(g."count")::integer as "count"`,
       ...this.querySqlSelectingService.compileMeasureTotals(measures, "g"),
     ];
 
-    return {
-      clauses: [
-        this.groupingSql(keys, context),
-        `"headed" as (select ${columns.join(", ")} from "grouping" as g join (values ${ranked.join(", ")}) as h("slug", "rank") on case h."slug" ${cases.join(" ")} end group by h."slug", h."rank")`,
-      ],
-      items: QUERY_SQL_GROUPED_ITEMS,
-    };
+    return [
+      this.groupingSql(keys, context),
+      `"headed" as (select ${columns.join(", ")} from "grouping" as g join (values ${ranked.join(", ")}) as h("slug", "rank") on case h."slug" ${cases.join(" ")} end group by g."path", h."slug", h."rank")`,
+    ];
   }
 
   // 🌎 Public Methods
@@ -312,7 +307,8 @@ left join "pagination" as p on true`,
   }
 
   /**
-   * A page of one level's headings: `total`, `items`, `slug`, `count`, metrics.
+   * A page of one level's headings for each path: `path`, its place, then `total`, `items`,
+   * `slug`, `count` and metrics.
    * @throws RangeError for a bad field, value or heading.
    */
   public async compileLevel(
@@ -320,14 +316,14 @@ left join "pagination" as p on true`,
     map: QuerySqlMap,
     binder: QuerySqlBinder,
   ): Promise<AnalyticalStatement> {
-    const condition = await this.querySqlFilteringService.compileKeptCondition(
+    const kept = await this.querySqlFilteringService.compileKept(
       query,
       map,
       binder,
     );
     const headed = this.headedSql(query.field, {
       binder,
-      condition,
+      kept,
       map,
       measures: this.querySqlSelectingService.collectMeasures(query.metrics),
     });

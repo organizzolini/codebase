@@ -253,7 +253,7 @@ export class MeandersQueryService {
         limit: pagination.size,
         offset: (pagination.page - 1) * pagination.size,
       },
-      path: opened,
+      paths: [opened],
     };
     const statement = level
       ? await this.querySqlGroupingService.compileLevel(

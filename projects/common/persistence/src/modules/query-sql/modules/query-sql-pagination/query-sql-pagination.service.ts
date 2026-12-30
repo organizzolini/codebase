@@ -58,7 +58,8 @@ export class QuerySqlPaginationService {
   // 🌎 Public Methods
 
   /**
-   * A page of the records `filter` and `path` keep: `total`, `id` and `columns`.
+   * A page of the records kept under each path: `path`, its place, then `total`, `id` and
+   * `columns`.
    * @throws RangeError for a bad field, value or sorting.
    */
   public async compilePage(
@@ -66,7 +67,7 @@ export class QuerySqlPaginationService {
     map: QuerySqlMap,
     binder: QuerySqlBinder,
   ): Promise<AnalyticalStatement> {
-    const condition = await this.querySqlFilteringService.compileKeptCondition(
+    const kept = await this.querySqlFilteringService.compileKept(
       query,
       map,
       binder,
@@ -81,25 +82,30 @@ export class QuerySqlPaginationService {
         binder,
         id: map.items.id,
       });
-    const request = { ...query.page, binder, keys, source: `"sorting"` };
+    const request = { ...query.page, binder, keys, source: `"kept"` };
     const { clauses, total } =
       map.paging?.(request) ?? this.offsetPaging(request);
+    const pages = (query.paths ?? [[]]).map((_path, at) => {
+      const own = `"kept" as (select * from "sorting" where "path" = ${String(at)})`;
+
+      return `(with ${[own, ...clauses].join(", ")} select ${String(at)} as "path", t."total", n."id", n."position" from (select (${total})::integer as "total") as t left join "pagination" as n on true)`;
+    });
     const join =
-      read.length === 0 ? "" : `\nleft join "sorting" as s on s."id" = p."id"`;
+      read.length === 0
+        ? ""
+        : `\nleft join "sorting" as s on s."id" = p."id" and s."path" = p."path"`;
     // Before the expressions, which may tell of all that is bound.
-    const from = `${map.items.from}${binder.joins(map.items.id)}`;
+    const from = `${map.items.from}${binder.joins(map.items.id)}${kept.join}`;
     const statements = [
       ...binder.expressions,
-      `"sorting" as (select ${columns.join(", ")} from ${from} where ${condition})`,
-      ...clauses,
+      `"sorting" as (select ${kept.path} as "path", ${columns.join(", ")} from ${from} where ${kept.condition})`,
     ];
 
     return {
-      sort: [`p."position"`, `p."id"`],
+      sort: [`p."path"`, `p."position"`, `p."id"`],
       sql: `with ${statements.join(",\n")}
-select t."total", p."id"${read.join("")}
-from (select (${total})::integer as "total") as t
-left join "pagination" as p on true${join}`,
+select p."path", p."total", p."id"${read.join("")}
+from (${pages.join("\nunion all ")}) as p${join}`,
     };
   }
 }

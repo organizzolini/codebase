@@ -60,7 +60,7 @@ export class DictionaryLevelsService {
           limit: pagination.size,
           offset: (pagination.page - 1) * pagination.size,
         },
-        path,
+        paths: [path],
       },
       map,
       binder,

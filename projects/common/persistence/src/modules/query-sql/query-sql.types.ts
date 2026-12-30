@@ -32,8 +32,8 @@ export interface QuerySqlGroupingQuery {
   /** The headings' page. */
   readonly page: { readonly limit: number; readonly offset: number };
 
-  /** The headings already opened. */
-  readonly path?: readonly QuerySqlHeading[] | undefined;
+  /** The headings opened on the way to each page, one page a path; one path of none by default. */
+  readonly paths?: readonly (readonly QuerySqlHeading[])[] | undefined;
 }
 
 /** One heading of an opened path. */
@@ -158,8 +158,8 @@ export interface QuerySqlPaginationQuery {
   /** The records' page. */
   readonly page: { readonly limit: number; readonly offset: number };
 
-  /** The headings already opened. */
-  readonly path?: readonly QuerySqlHeading[] | undefined;
+  /** The headings opened on the way to each page, one page a path; one path of none by default. */
+  readonly paths?: readonly (readonly QuerySqlHeading[])[] | undefined;
 
   /** What orders the records, the first level first. */
   readonly sorting?: readonly QuerySqlSorting[] | undefined;

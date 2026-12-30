@@ -64,7 +64,7 @@ export class DictionaryRankingService {
           limit: pagination.size,
           offset: (pagination.page - 1) * pagination.size,
         },
-        path,
+        paths: [path],
         sorting: this.sortingOf(sorts),
       },
       map,
