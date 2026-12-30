@@ -35,6 +35,7 @@ src/
   index.ts                          # Public API, the server modules only
   modules/
     api-bootstrap/
+      api-bootstrap.constants.ts    # corsOriginsSchema: an API's allowed origins, from its environment
       api-bootstrap.utilities.ts    # bootstrapApi, the @codebase/interface/bootstrap entry
       api-bootstrap.service.ts      # ApiBootstrapService: the CORS options it enables
     graphql-server/

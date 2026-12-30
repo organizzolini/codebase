@@ -15,7 +15,7 @@ The API applies pending migrations at start (`nx run meanderaw-db:migration:run`
 
 ```text
 src/meanderaw-api.ts
-  └─ NestFactory.create(MeanderawApiModule)
+  └─ bootstrapApi({ applicationModule: MeanderawApiModule })
        ├─ GraphQLModule.forRoot(ApolloDriver)
        ├─ MeanderawDatabaseModule
        ├─ AttributesModule → AttributesResolver → AttributesService
