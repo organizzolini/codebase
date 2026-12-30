@@ -2,7 +2,6 @@ import { Crosshair, EyeOff, X } from "lucide-react";
 import { createElement, useEffect, useRef as useReference } from "react";
 
 import { AttributeLead } from "../../../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
-import { useSkyfieldFraming } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing";
 import { useSkyfieldTargetLinks } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
 import { parseSkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import { OPEN_OVERLAY_SELECTOR } from "../../../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target.constants";
@@ -38,9 +37,7 @@ export function useSkyfieldFocus(
 
   // 🪝 Hooks
   const { formatSkyfieldTarget, nameSkyfieldTarget } = useSkyfieldTargetLinks();
-  const { listTargetBodySlugs } = useSkyfieldFraming();
-  const { findSkyfieldHiddenReason } =
-    useSkyfieldHiddenRows(listTargetBodySlugs);
+  const { findSkyfieldHiddenReason } = useSkyfieldHiddenRows();
   const overlayReference = useReference(false);
 
   // 🏗 Setup

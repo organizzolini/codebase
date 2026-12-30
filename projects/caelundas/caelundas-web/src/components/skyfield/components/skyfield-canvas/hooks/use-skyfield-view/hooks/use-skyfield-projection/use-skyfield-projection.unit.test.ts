@@ -22,7 +22,7 @@ const {
   createPlaneFrame,
   crossesSeam,
   isOnCanvas,
-  measureTurn,
+  measurePixelsPerRadian,
   projectCoordinates,
   projectSkyPoint,
   unprojectScreenPoint,
@@ -126,7 +126,7 @@ describe(useSkyfieldProjection, () => {
       createPlaneFrame: expect.any(Function) as unknown,
       crossesSeam: expect.any(Function) as unknown,
       isOnCanvas: expect.any(Function) as unknown,
-      measureTurn: expect.any(Function) as unknown,
+      measurePixelsPerRadian: expect.any(Function) as unknown,
       projectCoordinates: expect.any(Function) as unknown,
       projectSkyPoint: expect.any(Function) as unknown,
       unprojectScreenPoint: expect.any(Function) as unknown,
@@ -831,7 +831,7 @@ describe(useSkyfieldProjection, () => {
             VIEWPORT,
           ),
         ).toStrictEqual(frame);
-        expect(measureTurn(frame)).toBe(0);
+        expect(measurePixelsPerRadian(frame)).toBe(0);
       },
     );
   });
@@ -894,13 +894,13 @@ describe(useSkyfieldProjection, () => {
     });
   });
 
-  describe(measureTurn, () => {
+  describe(measurePixelsPerRadian, () => {
     it("is the pole's height above the middle, or a radian's width", () => {
       const pole = { ...FRAME, origin: { x: 0, y: -250 } };
 
-      expect(measureTurn(pole)).toBe(250);
+      expect(measurePixelsPerRadian(pole)).toBe(250);
       expect(
-        measureTurn({ ...CYLINDER, standardParallelDegrees: 60 }),
+        measurePixelsPerRadian({ ...CYLINDER, standardParallelDegrees: 60 }),
       ).toBeCloseTo(50, 9);
     });
   });

@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useReducer, useSyncExternalStore } from "react";
 
 import { useSkyfieldPlayback } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
-import { SKYFIELD_PROJECTION_FAMILIES } from "../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { useSkyfieldGeometry } from "../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 
 import { useSkyfieldLink } from "./hooks/use-skyfield-link/use-skyfield-link";
 import { useSkyfieldQueue } from "./hooks/use-skyfield-queue/use-skyfield-queue";
 import { useSkyfieldRequestInput } from "./hooks/use-skyfield-request-input/use-skyfield-request-input";
 import { useSkyfieldRequests } from "./hooks/use-skyfield-requests/use-skyfield-requests";
+import { SKYFIELD_PROJECTION_FAMILIES } from "./projection-tables.constants";
 
 import type { UseSkyfieldGeometryResult } from "../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry.types";
 import type { UseSkyfieldQueueResult } from "./hooks/use-skyfield-queue/use-skyfield-queue.types";

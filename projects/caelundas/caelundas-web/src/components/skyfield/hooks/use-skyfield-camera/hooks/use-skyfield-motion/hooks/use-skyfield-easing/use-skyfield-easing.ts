@@ -34,7 +34,7 @@ export function useSkyfieldEasing(): UseSkyfieldEasingResult {
   const {
     computeBackdropView,
     createPlaneFrame,
-    measureTurn,
+    measurePixelsPerRadian,
     projectSkyPoint,
     unprojectScreenPoint,
   } = useSkyfieldProjection();
@@ -43,7 +43,7 @@ export function useSkyfieldEasing(): UseSkyfieldEasingResult {
     const projection = {
       computeBackdropView,
       createPlaneFrame,
-      measureTurn,
+      measurePixelsPerRadian,
       projectSkyPoint,
       unprojectScreenPoint,
     };
@@ -57,7 +57,7 @@ export function useSkyfieldEasing(): UseSkyfieldEasingResult {
   }, [
     computeBackdropView,
     createPlaneFrame,
-    measureTurn,
+    measurePixelsPerRadian,
     projectSkyPoint,
     unprojectScreenPoint,
   ]);
@@ -144,7 +144,7 @@ function advanceTransition(motion: SkyfieldMotionState, now: number): void {
 
 /** Turns the backdrop about the pole, or slides it, at the link's speed, saying whether it stays still instead. */
 function driftBackdrop(
-  { computeBackdropView, measureTurn }: Readonly<EasingProjection>,
+  { computeBackdropView, measurePixelsPerRadian }: Readonly<EasingProjection>,
   motion: SkyfieldMotionState,
   seconds: number,
 ): boolean {
@@ -161,7 +161,7 @@ function driftBackdrop(
   }
 
   // The speed is at the window's middle, which a pole below it has no turn for.
-  const distance = measureTurn(
+  const distance = measurePixelsPerRadian(
     computeBackdropView({ ...options, siderealDegrees: 0 }, viewport),
   );
 

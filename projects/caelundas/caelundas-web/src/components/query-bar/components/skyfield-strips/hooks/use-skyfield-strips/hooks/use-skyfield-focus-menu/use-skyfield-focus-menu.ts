@@ -3,7 +3,6 @@ import { createElement, useMemo } from "react";
 
 import { AttributeLead } from "../../../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import { normalizeSlug } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
-import { useSkyfieldFraming } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing";
 import { useSkyfieldTargetLinks } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
 import { parseSkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import {
@@ -45,8 +44,7 @@ export function useSkyfieldFocusMenu(
 
   // 🪝 Hooks
   const { formatSkyfieldTarget, nameSkyfieldTarget } = useSkyfieldTargetLinks();
-  const { listTargetBodySlugs } = useSkyfieldFraming();
-  const { markHiddenSkyfieldRows } = useSkyfieldHiddenRows(listTargetBodySlugs);
+  const { markHiddenSkyfieldRows } = useSkyfieldHiddenRows();
   // Memoized, as hundreds of rows need no rebuild while the camera moves.
   const { details, items } = useMemo(() => {
     // No figure is drawn while the lines are off.

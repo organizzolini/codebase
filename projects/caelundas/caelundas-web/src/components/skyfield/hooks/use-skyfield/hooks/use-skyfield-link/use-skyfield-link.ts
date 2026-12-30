@@ -4,14 +4,14 @@ import { useEffect, useRef as useReference } from "react";
 import { readDates, readRules } from "@codebase/presentation";
 
 import { filteringSchema } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import { useConstellationName } from "../../../use-constellation-name/use-constellation-name";
+import { useSkyfieldOverrides } from "../../../use-skyfield-overrides/use-skyfield-overrides";
+import { useSkyfieldTargetLinks } from "../../../use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
+import { parseSkyfieldTarget } from "../../../use-skyfield-target/skyfield-target.utilities";
 import {
   SKYFIELD_ALTITUDES,
   SKYFIELD_PROJECTION_FAMILIES,
-} from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
-import { useConstellationName } from "../../../use-constellation-name/use-constellation-name";
-import { useSkyfieldOverrides } from "../../../use-skyfield-overrides/use-skyfield-overrides";
-import { useSkyfieldFraming } from "../../../use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing";
-import { parseSkyfieldTarget } from "../../../use-skyfield-target/skyfield-target.utilities";
+} from "../../projection-tables.constants";
 import {
   CONSTELLATION_WORDS,
   CONSTELLATIONS,
@@ -21,7 +21,7 @@ import {
   POLE_MARGIN_DEGREES,
 } from "../../skyfield.constants";
 
-import type { UseSkyfieldFramingResult } from "../../../use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing.types";
+import type { UseSkyfieldTargetLinksResult } from "../../../use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links.types";
 import type {
   SkyfieldOptions,
   SkyfieldOverrides,
@@ -37,7 +37,7 @@ export function useSkyfieldLink(): UseSkyfieldLinkResult {
   // 🪝 Hooks
   const { normalizeConstellationName } = useConstellationName();
   const { readSkyfieldOverrides } = useSkyfieldOverrides();
-  const { listTargetBodySlugs } = useSkyfieldFraming();
+  const { listTargetBodySlugs } = useSkyfieldTargetLinks();
   const options = useRouterState({
     select: (state: {
       location: { search: Readonly<Record<string, unknown>> };
@@ -148,7 +148,7 @@ function findUnknownConstellationNames(
 function toSkyfieldOptions(
   overrides: SkyfieldOverrides,
   search: Readonly<Record<string, unknown>>,
-  listTargetBodySlugs: UseSkyfieldFramingResult["listTargetBodySlugs"],
+  listTargetBodySlugs: UseSkyfieldTargetLinksResult["listTargetBodySlugs"],
 ): SkyfieldOptions {
   const {
     constellationCards: _constellationCards,

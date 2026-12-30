@@ -4,8 +4,8 @@ import { useSkyfieldGeometry } from "../../../../../../hooks/use-skyfield-overri
 import { useSkyfieldParameters } from "../../../../../../hooks/use-skyfield-parameters/use-skyfield-parameters";
 import { useSkyfieldStore } from "../../../../../../hooks/use-skyfield-store/use-skyfield-store";
 import { useSkyfieldTargetLinks } from "../../../../../../hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
+import { SKYFIELD_ALTITUDES } from "../../../../../../hooks/use-skyfield/projection-tables.constants";
 import { DEFAULT_OPTIONS } from "../../../../../../hooks/use-skyfield/skyfield.constants";
-import { SKYFIELD_ALTITUDES } from "../../../../../skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { SKYFIELD_GESTURE } from "../../use-skyfield-explorer.constants";
 
 import type { SkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/use-skyfield-target.types";

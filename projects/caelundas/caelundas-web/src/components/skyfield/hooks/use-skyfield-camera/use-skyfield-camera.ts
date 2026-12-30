@@ -1,12 +1,12 @@
 import { useRouterState } from "@tanstack/react-router";
 
-import { SKYFIELD_ALTITUDES } from "../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { useSkyfieldGeometry } from "../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
 import {
-  DEFAULT_OPTIONS,
-  WIDEST_FIELDS_OF_VIEW,
-} from "../use-skyfield/skyfield.constants";
+  MINIMUM_ZOOMS,
+  SKYFIELD_ALTITUDES,
+} from "../use-skyfield/projection-tables.constants";
+import { DEFAULT_OPTIONS } from "../use-skyfield/skyfield.constants";
 
 import { useSkyfieldCameraFollow } from "./hooks/use-skyfield-camera-follow/use-skyfield-camera-follow";
 import { useSkyfieldCameraRedraw } from "./hooks/use-skyfield-camera-redraw/use-skyfield-camera-redraw";
@@ -102,8 +102,7 @@ function readTargetCamera(
   const zoom = clampNumber(
     DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
       overrides.verticalFieldOfViewDegrees,
-    DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
-      WIDEST_FIELDS_OF_VIEW[overrides.projection],
+    MINIMUM_ZOOMS[overrides.projection],
     MAXIMUM_ZOOM,
   );
 

@@ -10,7 +10,7 @@ export type EasingProjection = Pick<
   UseSkyfieldProjectionResult,
   | "computeBackdropView"
   | "createPlaneFrame"
-  | "measureTurn"
+  | "measurePixelsPerRadian"
   | "projectSkyPoint"
   | "unprojectScreenPoint"
 >;

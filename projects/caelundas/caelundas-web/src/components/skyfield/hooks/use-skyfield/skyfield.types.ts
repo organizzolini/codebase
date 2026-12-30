@@ -1,4 +1,8 @@
-import type { SKYFIELD_POLES } from "./skyfield.constants";
+import type {
+  SKYFIELD_POLAR_PROJECTION_NAMES,
+  SKYFIELD_POLES,
+  SKYFIELD_PROJECTION_NAMES,
+} from "./projection-names.constants";
 import type { QueryFilterRule } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -260,11 +264,7 @@ export interface SkyfieldPlaybackState {
 
 /** The map projections drawn about a pole. */
 export type SkyfieldPolarProjectionName =
-  | "azimuthalEquidistant"
-  | "gnomonic"
-  | "lambertEqualArea"
-  | "orthographic"
-  | "stereographic";
+  (typeof SKYFIELD_POLAR_PROJECTION_NAMES)[number];
 
 /** The celestial pole a sky is drawn about. */
 export type SkyfieldPole = (typeof SKYFIELD_POLES)[number];
@@ -273,12 +273,7 @@ export type SkyfieldPole = (typeof SKYFIELD_POLES)[number];
 export type SkyfieldProjectionFamily = "cylindrical" | "ellipse" | "polar";
 
 /** The map projections a sky is drawn in. */
-export type SkyfieldProjectionName =
-  | "equirectangular"
-  | "hammer"
-  | "mercator"
-  | "mollweide"
-  | SkyfieldPolarProjectionName;
+export type SkyfieldProjectionName = (typeof SKYFIELD_PROJECTION_NAMES)[number];
 
 /** How one synodic stage looks and reads. */
 export interface SkyfieldSynodicStyle {

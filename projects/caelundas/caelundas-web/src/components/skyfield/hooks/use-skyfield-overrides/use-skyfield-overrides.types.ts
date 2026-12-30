@@ -1,3 +1,4 @@
+import type { SkyfieldPole } from "../use-skyfield/skyfield.types";
 import type { SkyfieldOverrides } from "../use-skyfield/use-skyfield.types";
 
 // 🏷️ Types
@@ -12,4 +13,8 @@ export interface UseSkyfieldOverridesResult {
   readSkyfieldOverrides: (
     search: Readonly<Record<string, unknown>>,
   ) => SkyfieldOverrides;
+  /**
+   * The pole a latitude sees.
+   */
+  seePole: (latitudeDegrees: number) => SkyfieldPole;
 }

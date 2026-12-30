@@ -2,8 +2,8 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { useSkyfieldProjection } from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection";
-import { SKYFIELD_PROJECTION_FAMILIES } from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { useSkyfieldGeometry } from "../../../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
+import { SKYFIELD_PROJECTION_FAMILIES } from "../../../use-skyfield/projection-tables.constants";
 
 import { useSkyfieldFraming } from "./use-skyfield-framing";
 
@@ -21,8 +21,9 @@ import type {
   SkyfieldTarget,
 } from "../../use-skyfield-target.types";
 
-const { frameSkyfieldTarget, listTargetBodySlugs, locateSkyfieldTarget } =
-  renderHook(() => useSkyfieldFraming()).result.current;
+const { frameSkyfieldTarget, locateSkyfieldTarget } = renderHook(() =>
+  useSkyfieldFraming(),
+).result.current;
 const { eclipticToEquatorial } = renderHook(() => useSkyfieldGeometry()).result
   .current;
 const {
@@ -208,7 +209,6 @@ describe(useSkyfieldFraming, () => {
 
     expect(result.current).toStrictEqual({
       frameSkyfieldTarget: expect.any(Function) as unknown,
-      listTargetBodySlugs: expect.any(Function) as unknown,
       locateSkyfieldTarget: expect.any(Function) as unknown,
     });
   });
@@ -743,18 +743,6 @@ describe(useSkyfieldFraming, () => {
       ).toStrictEqual([
         onPlane({ declinationDegrees: 60, rightAscensionHours: 11 }),
       ]);
-    });
-  });
-
-  describe(listTargetBodySlugs, () => {
-    it.each([
-      [{ kind: "body", slug: "mars" }, ["mars"]],
-      [PAIR, ["mars", "venus"]],
-      [{ kind: "eclipse", slug: "lunar" }, ["sun", "moon"]],
-      [{ kind: "sign", slug: "leo" }, []],
-      [undefined, []],
-    ] as const)("lists the bodies of %o", (target, slugs) => {
-      expect(listTargetBodySlugs(target)).toStrictEqual(slugs);
     });
   });
 });

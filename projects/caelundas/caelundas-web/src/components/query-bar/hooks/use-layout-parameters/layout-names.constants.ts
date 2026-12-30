@@ -1,8 +1,63 @@
 import { z } from "zod";
 
+import { SKYFIELD_PROJECTION_NAMES } from "../../../skyfield/hooks/use-skyfield/projection-names.constants";
+
 import type { SkyfieldProjectionName } from "../../../skyfield/hooks/use-skyfield/skyfield.types";
 
 // 🔐 Private Constants
+
+const PROJECTION_TEXTS: Readonly<
+  Record<
+    SkyfieldProjectionName,
+    Readonly<{ formalName: string; label: string; note: string }>
+  >
+> = {
+  azimuthalEquidistant: {
+    formalName: "Azimuthal equidistant",
+    label: "Disc",
+    note: "The sky around the pole, with distances kept true.",
+  },
+  equirectangular: {
+    formalName: "Equirectangular",
+    label: "Grid",
+    note: "The whole sky as an even grid.",
+  },
+  gnomonic: {
+    formalName: "Gnomonic",
+    label: "Window",
+    note: "Half the sky, with the shortest paths drawn straight.",
+  },
+  hammer: {
+    formalName: "Hammer",
+    label: "Hammer",
+    note: "The whole sky in an oval, with curved parallels.",
+  },
+  lambertEqualArea: {
+    formalName: "Lambert equal area",
+    label: "Equal area",
+    note: "The sky around the pole, with sizes kept true.",
+  },
+  mercator: {
+    formalName: "Mercator",
+    label: "Mercator",
+    note: "The sky unrolled, stretched toward the poles.",
+  },
+  mollweide: {
+    formalName: "Mollweide",
+    label: "Oval",
+    note: "The whole sky in an oval, with sizes kept true.",
+  },
+  orthographic: {
+    formalName: "Orthographic",
+    label: "Globe",
+    note: "Half the sky, as a ball seen from afar.",
+  },
+  stereographic: {
+    formalName: "Stereographic",
+    label: "Dome",
+    note: "The sky around the pole, with shapes kept true.",
+  },
+};
 
 // 🔑 Public Constants
 
@@ -80,67 +135,10 @@ export const TIMELINE_NOTES: Readonly<
 /**
  * Each projection as menus list it; search knows the formal name.
  */
-export const SKYFIELD_PROJECTIONS: readonly Readonly<{
-  formalName: string;
-  label: string;
-  name: SkyfieldProjectionName;
-  note: string;
-}>[] = [
-  {
-    formalName: "Stereographic",
-    label: "Dome",
-    name: "stereographic",
-    note: "The sky around the pole, with shapes kept true.",
-  },
-  {
-    formalName: "Azimuthal equidistant",
-    label: "Disc",
-    name: "azimuthalEquidistant",
-    note: "The sky around the pole, with distances kept true.",
-  },
-  {
-    formalName: "Lambert equal area",
-    label: "Equal area",
-    name: "lambertEqualArea",
-    note: "The sky around the pole, with sizes kept true.",
-  },
-  {
-    formalName: "Orthographic",
-    label: "Globe",
-    name: "orthographic",
-    note: "Half the sky, as a ball seen from afar.",
-  },
-  {
-    formalName: "Gnomonic",
-    label: "Window",
-    name: "gnomonic",
-    note: "Half the sky, with the shortest paths drawn straight.",
-  },
-  {
-    formalName: "Equirectangular",
-    label: "Grid",
-    name: "equirectangular",
-    note: "The whole sky as an even grid.",
-  },
-  {
-    formalName: "Mercator",
-    label: "Mercator",
-    name: "mercator",
-    note: "The sky unrolled, stretched toward the poles.",
-  },
-  {
-    formalName: "Mollweide",
-    label: "Oval",
-    name: "mollweide",
-    note: "The whole sky in an oval, with sizes kept true.",
-  },
-  {
-    formalName: "Hammer",
-    label: "Hammer",
-    name: "hammer",
-    note: "The whole sky in an oval, with curved parallels.",
-  },
-];
+export const SKYFIELD_PROJECTIONS = SKYFIELD_PROJECTION_NAMES.map((name) => ({
+  ...PROJECTION_TEXTS[name],
+  name,
+}));
 
 /**
  * How an empty notice names the days each layout shows.
@@ -176,7 +174,3 @@ export const PAGED_LAYOUTS = ["table", "list"] as const;
 export const DEFAULT_TIMELINE_SCALE: (typeof TIMELINE_SCALES)[number] = "month";
 
 export const layoutNameSchema = z.enum(LAYOUT_NAMES);
-
-export const skyfieldProjectionSchema = z.enum(
-  SKYFIELD_PROJECTIONS.map(({ name }) => name),
-);

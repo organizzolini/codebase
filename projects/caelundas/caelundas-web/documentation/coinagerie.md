@@ -100,7 +100,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **disc**:
 - **discrete**: Picked from a set of separate values, as opposed to compared or matched as text. `DISCRETE_OPERATORS` in `event-filters.constants.ts` holds `is_any_of` and `is_none_of`.
 - **division**: One of the eight Wheel of the Year points on the ecliptic (solstices, equinoxes and cross-quarter days) listed in `SKYFIELD_DIVISIONS`.
-- **dome**: The whole sky as the Skyfield layout shows it, about the pole, rather than the backdrop's band above the horizon.
+- **dome**: The whole sky as the Skyfield layout shows it, about the pole, rather than the backdrop's band above the horizon; also the Layout menu's name for the stereographic projection.
 - **domicile**: Strongest dignity, a planet in its home sign, drawn as a blue skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **dormant**: A group the link names that the current layout does not offer. It stays in the link, so it returns with a layout that offers it, but it changes nothing in this one. Ordinary use is asleep; here it is kept, not lost. See `mergeDormantGroups`.
 - **drain**:
@@ -151,7 +151,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **groupable**:
 - **guess**:
 - **halo**:
-- **hammer**: The event glyph for the hammer emoji, mapped to its SVG icon file in the calendar icon table.
+- **hammer**: The event glyph for the hammer emoji, mapped to its SVG icon file in the calendar icon table; also the ellipse projection that keeps areas true, its parallels curved.
 - **hard**: The nature of an aspect that brings tension, such as a square. Everyday "hard" means difficult; here it is a class with its own value and icon.
 - **harmonic**: A numbered aspect family, such as Harmonic 4, whose values the calendar filters and groups under Type.
 - **haumea**: The event glyph for the trans-Neptunian dwarf planet Haumea, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
@@ -235,7 +235,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **opposition**: The 180-degree aspect, harmonic 2, mapped to its own SVG icon in the glyph set.
 - **orcus**: The event glyph for the trans-Neptunian object Orcus, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **orion**: The compact equatorial constellation the skyfield framing tests fit as their narrower figure.
-- **orthographic**: The sky map that shows half the sphere as if from far away, from the chosen pole to the equator, its rim.
+- **orthographic**: The sky map that shows half the sphere as if from far away, from the chosen pole to the equator, its edge.
 - **ostara**: Seasonal festival event, the spring equinox name here, mapped to an SVG icon in the glyph set.
 - **oval**: The Layout menu's name for the Mollweide projection, which draws the whole sky in an ellipse with sizes kept true.
 - **painter**:
@@ -287,7 +287,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **repeller**: The Dipole Repeller, a void that galaxies stream away from, a deep-sky point with its own mark in the attribute menus.
 - **retain**:
 - **retrograde**: Apparent backward motion of a planet, a station event with its own icon in the glyph set.
-- **rim**: The outermost line of a sky map, where `RIM_TOLERANCE` allows for rounding.
 - **rise**: A planet stage relative to the Sun, such as rising or setting, in the planetary phase filter.
 - **rotation**: The screen turn of right ascension 0h in a skyfield frame, in degrees, as in `rotationDegrees`.
 - **sagittarius**:
@@ -379,7 +378,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **water**: Elemental class of a zodiac sign, one of fire, earth, air or water, offered as a filter value.
 - **waypoint**: Lucide `Waypoints` network icon representing constellation and line controls in `useSkyRows` and `useSkyfieldLines`.
 - **weekday**: Calendar day of the week as a grouping and color field, such as Monday through Sunday.
-- **window**: The browser's global object, read for the viewport's width and its media queries.
+- **window**: The browser's global object, read for the viewport's width and its media queries; also the Layout menu's name for the gnomonic projection.
 - **winter**: Names the December solstice in the Yearly cycle values, the Sun's southernmost point.
 - **writer**: What changes the link: the event menu, a column header or a chart's sort button.
 - **yod**: Compound aspect pattern, the Yod, a Compound Aspect variant in the color path tests.

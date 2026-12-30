@@ -1,10 +1,7 @@
+import { GNOMONIC_OUTER_DEGREES } from "../../../../hooks/use-skyfield/projection-tables.constants";
 import { POLE_MARGIN_DEGREES } from "../../../../hooks/use-skyfield/skyfield.constants";
 
-import type {
-  SkyfieldPolarProjectionName,
-  SkyfieldProjectionFamily,
-  SkyfieldProjectionName,
-} from "../../../../hooks/use-skyfield/skyfield.types";
+import type { SkyfieldPolarProjectionName } from "../../../../hooks/use-skyfield/skyfield.types";
 import type { PolarProjection } from "./use-skyfield-view.types";
 
 // 🔐 Private Constants
@@ -13,9 +10,6 @@ import type { PolarProjection } from "./use-skyfield-view.types";
 
 /** How much smaller than the window's fit an ellipse backdrop is. */
 export const ELLIPSE_BACKDROP_MARGIN = 1.1;
-
-/** A gnomonic map's farthest polar distance: at 90° its radius is endless. */
-export const GNOMONIC_OUTER_DEGREES = 85;
 
 /** A Mercator map's farthest latitude: at 90° it is endless. */
 export const MERCATOR_OUTER_DEGREES = 89;
@@ -73,48 +67,10 @@ export const REFERENCE_SPAN =
 export const RING_MARGIN_PIXELS = 24;
 
 /** The part of a map past its edge still counted on it. */
-export const RIM_TOLERANCE = 1e-9;
+export const EDGE_TOLERANCE = 1e-9;
 
 /** A sky's star lists and curves as hours and degrees, read once. */
 export const SKY_COORDINATES = new WeakMap<object, Float64Array>();
-
-/** The camera altitudes each map can show, and the one `skyfield.altBottom=0` centers. */
-export const SKYFIELD_ALTITUDES: Readonly<
-  Record<
-    SkyfieldProjectionName,
-    Readonly<{ maximum: number; minimum: number; offset: number }>
-  >
-> = {
-  azimuthalEquidistant: { maximum: 135, minimum: -45, offset: 45 },
-  equirectangular: { maximum: 90, minimum: -90, offset: 0 },
-  gnomonic: {
-    maximum: 135,
-    minimum: 90 - GNOMONIC_OUTER_DEGREES,
-    offset: 45,
-  },
-  // An ellipse holds the whole sky, so it has no altitude to choose.
-  hammer: { maximum: 0, minimum: 0, offset: 0 },
-  lambertEqualArea: { maximum: 135, minimum: -45, offset: 45 },
-  mercator: { maximum: 90, minimum: -90, offset: 0 },
-  mollweide: { maximum: 0, minimum: 0, offset: 0 },
-  orthographic: { maximum: 135, minimum: 0, offset: 45 },
-  stereographic: { maximum: 135, minimum: -45, offset: 45 },
-};
-
-/** Each map's shape. */
-export const SKYFIELD_PROJECTION_FAMILIES: Readonly<
-  Record<SkyfieldProjectionName, SkyfieldProjectionFamily>
-> = {
-  azimuthalEquidistant: "polar",
-  equirectangular: "cylindrical",
-  gnomonic: "polar",
-  hammer: "ellipse",
-  lambertEqualArea: "polar",
-  mercator: "cylindrical",
-  mollweide: "ellipse",
-  orthographic: "polar",
-  stereographic: "polar",
-};
 
 /** Pixels around the ring in the tuning view. */
 export const TUNING_MARGIN_PIXELS = 30;

@@ -21,6 +21,7 @@ describe(useSkyfieldOverrides, () => {
 
     expect(result.current).toStrictEqual({
       readSkyfieldOverrides: expect.any(Function),
+      seePole: expect.any(Function),
     });
   });
 

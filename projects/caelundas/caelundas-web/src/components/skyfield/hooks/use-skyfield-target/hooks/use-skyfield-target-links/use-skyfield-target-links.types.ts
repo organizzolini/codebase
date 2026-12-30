@@ -13,6 +13,12 @@ export interface UseSkyfieldTargetLinksResult {
    */
   formatSkyfieldTarget: (target: SkyfieldTarget) => string;
   /**
+   * The bodies a target is made of.
+   */
+  listTargetBodySlugs: (
+    target: SkyfieldTarget | undefined,
+  ) => readonly string[];
+  /**
    * The link after a change.
    */
   mergeSkyfieldChange: (

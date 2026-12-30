@@ -14,10 +14,13 @@ import { MAXIMUM_OPEN_GROUPS } from "../../../../../calendar-page/components/ind
 import { addCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { parseSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import {
+  SKYFIELD_POLES,
+  skyfieldProjectionSchema,
+} from "../../../../../skyfield/hooks/use-skyfield/projection-names.constants";
+import {
   COLOR_DIGITS_PATTERN,
   DEFAULT_OPTIONS,
   MAXIMUM_STANDARD_PARALLEL_DEGREES,
-  SKYFIELD_POLES,
   WHOLE_MAP_FIELD_OF_VIEW_DEGREES,
 } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import {
@@ -30,10 +33,7 @@ import {
 } from "../../../../query-string.constants";
 import { findUnofferedPeriod } from "../../../use-group-query/event-group-layouts.utilities";
 import { PERIODS_BY_SLUG } from "../../../use-group-query/event-groups.constants";
-import {
-  layoutNameSchema,
-  skyfieldProjectionSchema,
-} from "../../layout-names.constants";
+import { layoutNameSchema } from "../../layout-names.constants";
 import { isDatabaseLayout } from "../../layout-names.utilities";
 
 import type { SKYFIELD_KEYS } from "../../../../../skyfield/hooks/use-skyfield-parameters/use-skyfield-parameters.constants";

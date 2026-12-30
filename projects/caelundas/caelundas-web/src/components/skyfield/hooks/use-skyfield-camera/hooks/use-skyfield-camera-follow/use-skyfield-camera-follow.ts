@@ -3,10 +3,8 @@ import { useEffect } from "react";
 import { useSkyfieldPlayback } from "../../../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
 import { useSkyfieldGeometry } from "../../../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldStore } from "../../../use-skyfield-store/use-skyfield-store";
-import {
-  DEFAULT_OPTIONS,
-  WIDEST_FIELDS_OF_VIEW,
-} from "../../../use-skyfield/skyfield.constants";
+import { MINIMUM_ZOOMS } from "../../../use-skyfield/projection-tables.constants";
+import { DEFAULT_OPTIONS } from "../../../use-skyfield/skyfield.constants";
 import { MAXIMUM_ZOOM } from "../../use-skyfield-camera.constants";
 import { useSkyfieldEasing } from "../use-skyfield-motion/hooks/use-skyfield-easing/use-skyfield-easing";
 
@@ -123,8 +121,7 @@ function applyLivePose(
     const { projection } = motion.options ?? DEFAULT_OPTIONS;
     const zoom = clampNumber(
       pose.zoom,
-      DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
-        WIDEST_FIELDS_OF_VIEW[projection],
+      MINIMUM_ZOOMS[projection],
       MAXIMUM_ZOOM,
     );
 

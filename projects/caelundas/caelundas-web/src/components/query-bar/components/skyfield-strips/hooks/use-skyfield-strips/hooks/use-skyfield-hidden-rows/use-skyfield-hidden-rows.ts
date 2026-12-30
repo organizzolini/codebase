@@ -8,7 +8,6 @@ import {
 } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import { HIDDEN_DESCRIPTIONS } from "../use-skyfield-focus/use-skyfield-focus.constants";
 
-import type { UseSkyfieldFramingResult } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing.types";
 import type { SkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target.types";
 import type { SkyfieldDetailsSnapshot } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type { UseSkyfieldHiddenRowsResult } from "./use-skyfield-hidden-rows.types";
@@ -18,11 +17,10 @@ import type { UseSkyfieldHiddenRowsResult } from "./use-skyfield-hidden-rows.typ
 /**
  * Says why the loaded sky leaves a target unseen.
  */
-export function useSkyfieldHiddenRows(
-  listTargetBodySlugs: UseSkyfieldFramingResult["listTargetBodySlugs"],
-): UseSkyfieldHiddenRowsResult {
+export function useSkyfieldHiddenRows(): UseSkyfieldHiddenRowsResult {
   // 🪝 Hooks
-  const { formatSkyfieldTarget } = useSkyfieldTargetLinks();
+  const { formatSkyfieldTarget, listTargetBodySlugs } =
+    useSkyfieldTargetLinks();
 
   // 🏗 Setup
 

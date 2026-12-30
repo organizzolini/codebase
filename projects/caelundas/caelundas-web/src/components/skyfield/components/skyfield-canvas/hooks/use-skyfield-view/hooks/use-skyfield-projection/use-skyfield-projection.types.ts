@@ -11,15 +11,14 @@ import type {
 // 🏷️ Types
 
 /**
- * What each family of maps does its own way.
+ * What the cylindrical maps and the ellipses, those not about a pole, each do their own way.
  */
 export type FlatMap = Pick<
   UseSkyfieldProjectionResult,
   | "computeBackdropView"
-  | "computeCameraView"
   | "computeMapEdge"
   | "crossesSeam"
-  | "measureTurn"
+  | "measurePixelsPerRadian"
   | "projectCoordinates"
   | "unprojectScreenPoint"
 >;
@@ -113,7 +112,7 @@ export interface UseSkyfieldProjectionResult {
   /**
    * Pixels the window's middle drifts as the sky turns a radian, 0 on an ellipse, which stands still.
    */
-  measureTurn: (frame: SkyfieldFrame) => number;
+  measurePixelsPerRadian: (frame: SkyfieldFrame) => number;
   /**
    * Screen places of hour and degree pairs.
    */

@@ -9,6 +9,7 @@ import type {
   SkyfieldLocateContext,
   SkyfieldTarget,
 } from "../../use-skyfield-target.types";
+import type { UseSkyfieldTargetLinksResult } from "../use-skyfield-target-links/use-skyfield-target-links.types";
 
 // 🏷️ Types
 
@@ -25,7 +26,8 @@ export type FramingProjection = Pick<
     | "computeMapEdge"
     | "projectSkyPoint"
     | "unprojectScreenPoint"
-  >;
+  > &
+  Pick<UseSkyfieldTargetLinksResult, "listTargetBodySlugs">;
 
 /**
  * What useSkyfieldFraming returns.
@@ -38,12 +40,6 @@ export interface UseSkyfieldFramingResult {
     target: SkyfieldTarget,
     context: SkyfieldFramingContext,
   ) => SkyfieldCameraPose | undefined;
-  /**
-   * The bodies a target is made of.
-   */
-  listTargetBodySlugs: (
-    target: SkyfieldTarget | undefined,
-  ) => readonly string[];
   /**
    * A target's points on the plane.
    */

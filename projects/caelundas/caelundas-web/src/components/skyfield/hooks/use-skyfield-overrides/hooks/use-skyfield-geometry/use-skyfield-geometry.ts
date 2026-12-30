@@ -1,4 +1,4 @@
-import { SKYFIELD_ALTITUDES } from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
+import { SKYFIELD_ALTITUDES } from "../../../use-skyfield/projection-tables.constants";
 import {
   DEFAULT_OBSERVER,
   DEFAULT_OPTIONS,

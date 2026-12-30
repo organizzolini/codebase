@@ -1,16 +1,16 @@
 import { useMemo } from "react";
 
 import { useSkyfieldProjection } from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection";
-import {
-  SKYFIELD_ALTITUDES,
-  SKYFIELD_PROJECTION_FAMILIES,
-} from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { useSkyfieldGeometry } from "../../../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { normalizeSlug } from "../../../use-skyfield-overrides/skyfield-geometry.utilities";
 import {
+  MINIMUM_ZOOMS,
+  SKYFIELD_ALTITUDES,
+  SKYFIELD_PROJECTION_FAMILIES,
+} from "../../../use-skyfield/projection-tables.constants";
+import {
   DEFAULT_OBSERVER,
   DEFAULT_OPTIONS,
-  WIDEST_FIELDS_OF_VIEW,
   ZODIAC_SIGNS,
 } from "../../../use-skyfield/skyfield.constants";
 import {
@@ -20,6 +20,7 @@ import {
   SKYFIELD_TARGET_FIELDS_OF_VIEW,
   SKYFIELD_WHOLE_SKY_FITS,
 } from "../../use-skyfield-target.constants";
+import { useSkyfieldTargetLinks } from "../use-skyfield-target-links/use-skyfield-target-links";
 
 import type {
   SkyfieldFrame,
@@ -55,6 +56,7 @@ export function useSkyfieldFraming(): UseSkyfieldFramingResult {
     projectSkyPoint,
     unprojectScreenPoint,
   } = useSkyfieldProjection();
+  const { listTargetBodySlugs } = useSkyfieldTargetLinks();
 
   // 🏗 Setup
   // Inline closures: a factory call here would pass the call depth limit.
@@ -64,6 +66,7 @@ export function useSkyfieldFraming(): UseSkyfieldFramingResult {
       clampNumber,
       computeMapEdge,
       eclipticToEquatorial,
+      listTargetBodySlugs,
       projectSkyPoint,
       unprojectScreenPoint,
     };
@@ -85,6 +88,7 @@ export function useSkyfieldFraming(): UseSkyfieldFramingResult {
     clampNumber,
     computeMapEdge,
     eclipticToEquatorial,
+    listTargetBodySlugs,
     projectSkyPoint,
     unprojectScreenPoint,
   ]);
@@ -94,10 +98,7 @@ export function useSkyfieldFraming(): UseSkyfieldFramingResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return {
-    ...framing,
-    listTargetBodySlugs,
-  };
+  return framing;
 }
 
 // 🔏 Private Functions
@@ -215,21 +216,6 @@ function listFixedPoints(
   );
 }
 
-/** The bodies a target is made of, none for the other kinds. */
-function listTargetBodySlugs(
-  target: SkyfieldTarget | undefined,
-): readonly string[] {
-  if (target?.kind === "body") {
-    return [target.slug];
-  }
-
-  if (target?.kind === "eclipse") {
-    return ["sun", "moon"];
-  }
-
-  return target?.kind === "aspect" ? target.bodySlugs : [];
-}
-
 /** A target's points and the plane they are on, or nothing unless all of it is there. */
 function locateTarget(
   projection: Readonly<FramingProjection>,
@@ -240,7 +226,7 @@ function locateTarget(
     return { plane: context.plane, points: [{ x: 0, y: 0 }] };
   }
 
-  const slugs = listTargetBodySlugs(target);
+  const slugs = projection.listTargetBodySlugs(target);
   const sky: SkyPoint[] =
     slugs.length > 0
       ? slugs.flatMap((slug) => {
@@ -327,7 +313,7 @@ function zoomFor(
     fit === "width"
       ? width / (2 * halfWidth)
       : Math.min(width / halfWidth, height / halfHeight) / (2 * 1.2),
-    full / WIDEST_FIELDS_OF_VIEW[plane.projection],
+    MINIMUM_ZOOMS[plane.projection],
     full / SKYFIELD_FITTED_MINIMUM_FIELD_OF_VIEW,
   );
 

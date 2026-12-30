@@ -3,14 +3,14 @@ import { useMemo } from "react";
 import { useSkyfieldGeometry } from "../../../../../../hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldStore } from "../../../../../../hooks/use-skyfield-store/use-skyfield-store";
 import {
-  DEFAULT_OPTIONS,
-  MINIMUM_FIELD_OF_VIEW_DEGREES,
-  WIDEST_FIELDS_OF_VIEW,
-} from "../../../../../../hooks/use-skyfield/skyfield.constants";
-import {
   SKYFIELD_ALTITUDES,
   SKYFIELD_PROJECTION_FAMILIES,
-} from "../../../../../skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
+  WIDEST_FIELDS_OF_VIEW,
+} from "../../../../../../hooks/use-skyfield/projection-tables.constants";
+import {
+  DEFAULT_OPTIONS,
+  MINIMUM_FIELD_OF_VIEW_DEGREES,
+} from "../../../../../../hooks/use-skyfield/skyfield.constants";
 import {
   EXPLORER_COMMIT_MILLISECONDS,
   POLE_FLIP_BLEND_PIXELS,

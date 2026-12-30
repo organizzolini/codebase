@@ -182,14 +182,15 @@ data (`use-sky-rows.constants.ts`): checkbox, slider or color
 picker, drawn by the shared query menu tree's input parts and written to the link as a
 drag or pick goes, a slider on each step its thumb reaches.
 
-**Projections.** `skyfield.projection` holds a map's formal name, and `SKYFIELD_PROJECTIONS`
-(`layout-names.constants.ts`) the name, note and order every menu gives it. Each belongs to a
-family (`SKYFIELD_PROJECTION_FAMILIES`): polar, about the pole `skyfield.pole` or the latitude's
-sign picks; cylindrical, whose altitude is a declination and whose `equirectangular` alone reads
-`skyfield.standardParallel`; and ellipse, which has no altitude. `toProjectionSearch` writes a
-pick for both menus, dropping `skyfield.altBottom` between families. The Display menu hides
-what a family ignores (`FAMILY_UNUSED_KEYS`), and in the Skyfield layout shows a map's own
-settings but no picker, which is the Layout menu's.
+**Projections.** `skyfield.projection` holds a map's id, listed in menu order in
+`SKYFIELD_PROJECTION_NAMES`, and `SKYFIELD_PROJECTIONS` (`layout-names.constants.ts`) the label,
+formal name and note every menu gives it. `projection-tables.constants.ts` says how far each map
+can zoom and tilt, and its family (`SKYFIELD_PROJECTION_FAMILIES`): polar, about the pole
+`skyfield.pole` or the latitude's sign picks; cylindrical, whose altitude is a declination and
+whose `equirectangular` alone reads `skyfield.standardParallel`; and ellipse, which has no
+altitude. `toProjectionSearch` writes a pick for both menus, dropping `skyfield.altBottom`
+between families. The Display menu hides what a family ignores (`FAMILY_UNUSED_KEYS`), and in
+the Skyfield layout shows a map's own settings but no picker, which is the Layout menu's.
 
 **Focus.** `skyfield.focus` in the link (`body:mars`, `star:32349`,
 `aspect:trine:mars:venus`) is the only record of what the view is centered on;

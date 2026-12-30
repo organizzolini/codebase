@@ -60,7 +60,7 @@ export interface SkyfieldFrame {
   projection: SkyfieldProjectionName;
   /** Screen turn of right ascension 0h, which points up at zero. */
   rotationDegrees: number;
-  /** Two radians' pixels where the map is true to scale. */
+  /** Pixels that two radians take where the map is true to scale. */
   scale: number;
   /** Declination an equirectangular map is true to scale at. */
   standardParallelDegrees: number;

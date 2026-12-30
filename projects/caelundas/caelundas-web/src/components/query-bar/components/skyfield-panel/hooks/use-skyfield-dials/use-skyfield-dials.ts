@@ -1,12 +1,14 @@
 import { useSkyfieldGesturePreview } from "../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview";
 import { useSkyfieldPendingWrite } from "../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-pending-write/use-skyfield-pending-write";
-import { SKYFIELD_ALTITUDES } from "../../../../../skyfield/components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { useSkyfieldGeometry } from "../../../../../skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target";
 import {
+  SKYFIELD_ALTITUDES,
+  WIDEST_FIELDS_OF_VIEW,
+} from "../../../../../skyfield/hooks/use-skyfield/projection-tables.constants";
+import {
   DEFAULT_OPTIONS,
   MINIMUM_FIELD_OF_VIEW_DEGREES,
-  WIDEST_FIELDS_OF_VIEW,
 } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 
 import type { SkyfieldViewPosition } from "../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/use-skyfield-explorer.types";

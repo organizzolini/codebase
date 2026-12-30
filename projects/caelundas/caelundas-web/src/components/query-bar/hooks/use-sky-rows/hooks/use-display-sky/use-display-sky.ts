@@ -1,7 +1,7 @@
 import { Galaxy } from "lucide-react";
 import { createElement } from "react";
 
-import { SKYFIELD_PROJECTION_FAMILIES } from "../../../../../skyfield/components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
+import { SKYFIELD_PROJECTION_FAMILIES } from "../../../../../skyfield/hooks/use-skyfield/projection-tables.constants";
 import {
   CONSTELLATION_CHOICES,
   CONSTELLATION_OPTIONS,

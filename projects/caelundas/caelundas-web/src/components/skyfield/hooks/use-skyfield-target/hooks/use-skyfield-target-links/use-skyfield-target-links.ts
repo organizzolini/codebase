@@ -1,5 +1,5 @@
 import { SKYFIELD_ASPECT_STYLES } from "../../../../components/layout-skyfield/layout-skyfield.constants";
-import { SKYFIELD_PROJECTION_FAMILIES } from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
+import { SKYFIELD_PROJECTION_FAMILIES } from "../../../use-skyfield/projection-tables.constants";
 import { DEFAULT_OPTIONS } from "../../../use-skyfield/skyfield.constants";
 import { parseSkyfieldTarget } from "../../skyfield-target.utilities";
 import { SKYFIELD_TARGET_NAMES } from "../../use-skyfield-target.constants";
@@ -26,6 +26,7 @@ export function useSkyfieldTargetLinks(): UseSkyfieldTargetLinksResult {
   // 🎁 Result
   return {
     formatSkyfieldTarget,
+    listTargetBodySlugs,
     mergeSkyfieldChange,
     nameSkyfieldTarget,
     toLayoutViewSearch,
@@ -55,6 +56,21 @@ function isFocused(
     search.layout === "skyfield" &&
     parseSkyfieldTarget(search["skyfield.focus"]) !== undefined
   );
+}
+
+/** The bodies a target is made of, none for the other kinds. */
+function listTargetBodySlugs(
+  target: SkyfieldTarget | undefined,
+): readonly string[] {
+  if (target?.kind === "body") {
+    return [target.slug];
+  }
+
+  if (target?.kind === "eclipse") {
+    return ["sun", "moon"];
+  }
+
+  return target?.kind === "aspect" ? target.bodySlugs : [];
 }
 
 /**

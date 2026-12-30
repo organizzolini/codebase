@@ -3,18 +3,20 @@ import { describe, expect, it } from "vitest";
 
 import { createSkyfieldFrame } from "../../../../../../../../../../../testing/browser/skyfield-scene";
 
-import { useEllipseProjection } from "./use-ellipse-projection";
+import { useFlatProjection } from "./use-flat-projection";
 
 import type { SkyfieldFrame } from "../../../../use-skyfield-view.types";
 
 const {
-  computeEllipse,
   computeEllipseBackdrop,
-  computeEllipseView,
-  crossesEllipse,
+  computeEllipseEdge,
+  computeFlatView,
+  crossesEllipseSeam,
+  measureRadian,
+  projectOntoCylinder,
   projectOntoEllipse,
   unprojectFromEllipse,
-} = renderHook(() => useEllipseProjection()).result.current;
+} = renderHook(() => useFlatProjection()).result.current;
 
 const ELLIPSES = ["mollweide", "hammer"] as const;
 
@@ -39,16 +41,21 @@ function place(
   return [-x, -y];
 }
 
-describe(useEllipseProjection, () => {
+describe(useFlatProjection, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useEllipseProjection());
+    const { result } = renderHook(() => useFlatProjection());
 
     expect(result.current).toStrictEqual({
-      computeEllipse: expect.any(Function) as unknown,
+      computeCylindricalBackdrop: expect.any(Function) as unknown,
       computeEllipseBackdrop: expect.any(Function) as unknown,
-      computeEllipseView: expect.any(Function) as unknown,
-      crossesEllipse: expect.any(Function) as unknown,
+      computeEllipseEdge: expect.any(Function) as unknown,
+      computeFlatView: expect.any(Function) as unknown,
+      computeRectangleEdge: expect.any(Function) as unknown,
+      crossesEllipseSeam: expect.any(Function) as unknown,
+      measureRadian: expect.any(Function) as unknown,
+      projectOntoCylinder: expect.any(Function) as unknown,
       projectOntoEllipse: expect.any(Function) as unknown,
+      unprojectFromCylinder: expect.any(Function) as unknown,
       unprojectFromEllipse: expect.any(Function) as unknown,
     });
   });
@@ -142,7 +149,7 @@ describe(useEllipseProjection, () => {
       "finds the %s sky up to the ellipse and none past it",
       (projection) => {
         const frame = createSkyfieldFrame({ projection });
-        const { halfHeight, halfWidth } = computeEllipse(frame);
+        const { halfHeight, halfWidth } = computeEllipseEdge(frame);
 
         for (let step = 0; step < 16; step += 1) {
           const angle = (step * Math.PI) / 8;
@@ -167,7 +174,7 @@ describe(useEllipseProjection, () => {
     );
   });
 
-  describe(crossesEllipse, () => {
+  describe(crossesEllipseSeam, () => {
     it.each(ELLIPSES)(
       "splits a %s line at the edge, at every height",
       (projection) => {
@@ -182,7 +189,7 @@ describe(useEllipseProjection, () => {
               Float64Array.of(6 + from[0] / 15, from[1], 6 + to[0] / 15, to[1]),
             );
 
-          return crossesEllipse(
+          return crossesEllipseSeam(
             frame,
             { x: startX, y: startY },
             { x: endX, y: endY },
@@ -203,19 +210,19 @@ describe(useEllipseProjection, () => {
     );
   });
 
-  describe(computeEllipse, () => {
+  describe(computeEllipseEdge, () => {
     it.each(ELLIPSES)("is twice as wide as high on a %s map", (projection) => {
-      expect(computeEllipse(createSkyfieldFrame({ projection }))).toStrictEqual(
-        {
-          halfHeight: expect.closeTo(50 * Math.SQRT2, 9) as number,
-          halfWidth: expect.closeTo(100 * Math.SQRT2, 9) as number,
-          isRectangle: false,
-        },
-      );
+      expect(
+        computeEllipseEdge(createSkyfieldFrame({ projection })),
+      ).toStrictEqual({
+        halfHeight: expect.closeTo(50 * Math.SQRT2, 9) as number,
+        halfWidth: expect.closeTo(100 * Math.SQRT2, 9) as number,
+        isRectangle: false,
+      });
     });
   });
 
-  describe(computeEllipseView, () => {
+  describe(computeFlatView, () => {
     it("turns with the longitude and ignores the altitude", () => {
       const viewport = { height: 800, width: 1200 };
       const settings = {
@@ -224,7 +231,7 @@ describe(useEllipseProjection, () => {
         siderealDegrees: 120,
         standardParallelDegrees: 0,
       } as const;
-      const view = computeEllipseView(
+      const view = computeFlatView(
         { altitudeDegrees: 0, longitudeDegrees: -64, zoom: 2 },
         viewport,
         settings,
@@ -237,7 +244,7 @@ describe(useEllipseProjection, () => {
         zoom: 2,
       });
       expect(
-        computeEllipseView(
+        computeFlatView(
           { altitudeDegrees: 70, longitudeDegrees: -64, zoom: 2 },
           viewport,
           settings,
@@ -263,7 +270,7 @@ describe(useEllipseProjection, () => {
           },
           viewport,
         );
-        const { halfHeight, halfWidth } = computeEllipse(frame);
+        const { halfHeight, halfWidth } = computeEllipseEdge(frame);
         const filled = Math.max(
           (2 * halfWidth) / viewport.width,
           (2 * halfHeight) / viewport.height,
@@ -279,5 +286,27 @@ describe(useEllipseProjection, () => {
         });
       },
     );
+  });
+
+  describe(projectOntoCylinder, () => {
+    it("answers x and y in turn, NaN where the sky is not drawn", () => {
+      const places = projectOntoCylinder(
+        createSkyfieldFrame({ projection: "mercator" }),
+        Float64Array.of(12, 0, 12, 89.5),
+      );
+
+      expect([...places]).toStrictEqual([400, 300, Number.NaN, Number.NaN]);
+    });
+  });
+
+  describe(measureRadian, () => {
+    it("narrows with the standard parallel on an even grid alone", () => {
+      const frame = createSkyfieldFrame({ standardParallelDegrees: 60 });
+
+      expect(
+        measureRadian({ ...frame, projection: "equirectangular" }),
+      ).toBeCloseTo(25, 9);
+      expect(measureRadian({ ...frame, projection: "mercator" })).toBe(50);
+    });
   });
 });

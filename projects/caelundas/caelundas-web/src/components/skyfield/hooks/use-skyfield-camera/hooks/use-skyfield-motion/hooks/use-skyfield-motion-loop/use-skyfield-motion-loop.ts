@@ -2,17 +2,17 @@ import { useMemo } from "react";
 
 import { useSkyfieldPlayback } from "../../../../../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
 import { useSkyfieldProjection } from "../../../../../../components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection";
-import {
-  SKYFIELD_ALTITUDES,
-  SKYFIELD_PROJECTION_FAMILIES,
-} from "../../../../../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
 import { useSkyfieldGeometry } from "../../../../../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldStore } from "../../../../../use-skyfield-store/use-skyfield-store";
 import { useSkyfieldFraming } from "../../../../../use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing";
 import {
+  MINIMUM_ZOOMS,
+  SKYFIELD_ALTITUDES,
+  SKYFIELD_PROJECTION_FAMILIES,
+} from "../../../../../use-skyfield/projection-tables.constants";
+import {
   DEFAULT_OPTIONS,
   SKYFIELD_DETAILS_STORE,
-  WIDEST_FIELDS_OF_VIEW,
 } from "../../../../../use-skyfield/skyfield.constants";
 import {
   DRIFT_STEP_PIXELS,
@@ -171,12 +171,7 @@ function applyFramedPose(
     active: true,
     zoom:
       motion.focusZoom ??
-      steps.clampNumber(
-        framed.zoom,
-        DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
-          WIDEST_FIELDS_OF_VIEW[projection],
-        MAXIMUM_ZOOM,
-      ),
+      steps.clampNumber(framed.zoom, MINIMUM_ZOOMS[projection], MAXIMUM_ZOOM),
   };
 
   if (steps.prefersReducedMotion()) {
@@ -364,8 +359,7 @@ function holdCamera(
     altitudeDegrees: clampNumber(camera.altitudeDegrees, minimum, maximum),
     zoom: clampNumber(
       focusZoom ?? camera.zoom,
-      DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
-        WIDEST_FIELDS_OF_VIEW[projection],
+      MINIMUM_ZOOMS[projection],
       MAXIMUM_ZOOM,
     ),
   };

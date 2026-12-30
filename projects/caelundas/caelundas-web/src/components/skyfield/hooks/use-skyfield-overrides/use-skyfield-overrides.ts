@@ -1,7 +1,10 @@
 import { z } from "zod";
 
-import { skyfieldProjectionSchema } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import { useConstellationName } from "../use-constellation-name/use-constellation-name";
+import {
+  SKYFIELD_POLES,
+  skyfieldProjectionSchema,
+} from "../use-skyfield/projection-names.constants";
 import {
   COLOR_DIGITS_PATTERN,
   DEFAULT_CONSTELLATIONS,
@@ -11,7 +14,6 @@ import {
   LINE_WIDTH_RANGE,
   MAXIMUM_STANDARD_PARALLEL_DEGREES,
   OPACITY_RANGE,
-  SKYFIELD_POLES,
   WHOLE_MAP_FIELD_OF_VIEW_DEGREES,
 } from "../use-skyfield/skyfield.constants";
 
@@ -121,7 +123,7 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { readSkyfieldOverrides };
+  return { readSkyfieldOverrides, seePole };
 }
 
 // 🔏 Private Functions
@@ -218,7 +220,7 @@ function readNumber(
 function readPole(search: Readonly<Record<string, unknown>>): SkyfieldPole {
   return z
     .enum(SKYFIELD_POLES)
-    .catch(readLatitude(search) < 0 ? "south" : DEFAULT_OPTIONS.pole)
+    .catch(seePole(readLatitude(search)))
     .parse(search["skyfield.pole"]);
 }
 
@@ -306,4 +308,11 @@ function readStrokes(
       ...boundary.rejected,
     ],
   };
+}
+
+/**
+ * The pole a latitude sees, north from the equator.
+ */
+function seePole(latitudeDegrees: number): SkyfieldPole {
+  return latitudeDegrees < 0 ? "south" : DEFAULT_OPTIONS.pole;
 }

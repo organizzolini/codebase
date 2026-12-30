@@ -7,6 +7,7 @@ import { parseSkyfieldTarget } from "../../skyfield-target.utilities";
 import { useSkyfieldTargetLinks } from "./use-skyfield-target-links";
 
 const {
+  listTargetBodySlugs,
   mergeSkyfieldChange,
   nameSkyfieldTarget,
   toLayoutViewSearch,
@@ -27,11 +28,27 @@ describe(useSkyfieldTargetLinks, () => {
 
     expect(result.current).toStrictEqual({
       formatSkyfieldTarget: expect.any(Function) as unknown,
+      listTargetBodySlugs: expect.any(Function) as unknown,
       mergeSkyfieldChange: expect.any(Function) as unknown,
       nameSkyfieldTarget: expect.any(Function) as unknown,
       toLayoutViewSearch: expect.any(Function) as unknown,
       toProjectionSearch: expect.any(Function) as unknown,
       toTargetSearch: expect.any(Function) as unknown,
+    });
+  });
+
+  describe(listTargetBodySlugs, () => {
+    it.each([
+      [{ kind: "body", slug: "mars" }, ["mars"]],
+      [
+        { bodySlugs: ["mars", "venus"], kind: "aspect", slug: "opposite" },
+        ["mars", "venus"],
+      ],
+      [{ kind: "eclipse", slug: "lunar" }, ["sun", "moon"]],
+      [{ kind: "sign", slug: "leo" }, []],
+      [undefined, []],
+    ] as const)("lists the bodies of %o", (target, slugs) => {
+      expect(listTargetBodySlugs(target)).toStrictEqual(slugs);
     });
   });
 

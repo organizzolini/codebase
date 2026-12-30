@@ -14,11 +14,12 @@ import {
 } from "lucide-react";
 
 import { useSkyfieldPlayback } from "../../../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
+import { useSkyfieldGeometry } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import {
   SKYFIELD_ALTITUDES,
   SKYFIELD_PROJECTION_FAMILIES,
-} from "../../../../../../../skyfield/components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.constants";
-import { useSkyfieldGeometry } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
+  WIDEST_FIELDS_OF_VIEW,
+} from "../../../../../../../skyfield/hooks/use-skyfield/projection-tables.constants";
 import {
   ALTITUDE_STEP_FRACTION,
   DEFAULT_OPTIONS,
@@ -27,7 +28,6 @@ import {
   SKYFIELD_PLAYBACK_SPEEDS,
   WHOLE_ECLIPTIC_ALTITUDE_OFFSET,
   WHOLE_ECLIPTIC_FIELD_OF_VIEW,
-  WIDEST_FIELDS_OF_VIEW,
   ZOOM_STEP_FACTOR,
 } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import { ANGLE_SLIDERS } from "../../../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.constants";

@@ -1,9 +1,12 @@
+import { SKYFIELD_PROJECTION_FAMILIES } from "../../../../../../../../hooks/use-skyfield/projection-tables.constants";
 import { DEFAULT_OBSERVER } from "../../../../../../../../hooks/use-skyfield/skyfield.constants";
 import { RADIANS_PER_DEGREE } from "../../../../../../skyfield-canvas.constants";
 import {
+  EDGE_TOLERANCE,
+  ELLIPSE_BACKDROP_MARGIN,
   MERCATOR_OUTER_DEGREES,
+  MOLLWEIDE_STEPS,
   REFERENCE_SPAN,
-  RIM_TOLERANCE,
 } from "../../../../skyfield-projection.constants";
 
 import type { SkyfieldCameraPose } from "../../../../../../../../hooks/use-skyfield/skyfield.types";
@@ -17,15 +20,15 @@ import type {
 import type { SkyfieldMapSettings } from "../../use-skyfield-projection.types";
 import type {
   CylindricalBackdropSettings,
-  UseCylindricalProjectionResult,
-} from "./use-cylindrical-projection.types";
+  UseFlatProjectionResult,
+} from "./use-flat-projection.types";
 
 // 🧩 Hook
 
 /**
- * Gives the cylindrical projections between the sky and the screen: seen from inside with north up, so right ascension grows to the left.
+ * Gives the flat maps, the cylindrical and ellipse ones: seen from inside with north up, so right ascension grows to the left.
  */
-export function useCylindricalProjection(): UseCylindricalProjectionResult {
+export function useFlatProjection(): UseFlatProjectionResult {
   // 🪝 Hooks
 
   // 🏗 Setup
@@ -37,17 +40,22 @@ export function useCylindricalProjection(): UseCylindricalProjectionResult {
   // 🎁 Result
   return {
     computeCylindricalBackdrop,
-    computeCylindricalView,
-    computeRectangle,
+    computeEllipseBackdrop,
+    computeEllipseEdge,
+    computeFlatView,
+    computeRectangleEdge,
+    crossesEllipseSeam,
     measureRadian,
     projectOntoCylinder,
+    projectOntoEllipse,
     unprojectFromCylinder,
+    unprojectFromEllipse,
   };
 }
 
 // 🔏 Private Functions
 
-/** The backdrop: its band of declinations spans the window's height, or its whole width if that is wider. */
+/** A cylindrical backdrop: its band of declinations spans the window's height, or its whole width if that is wider. */
 function computeCylindricalBackdrop(
   settings: CylindricalBackdropSettings,
   viewport: Viewport,
@@ -95,8 +103,38 @@ function computeCylindricalBackdrop(
   };
 }
 
-/** The camera's view, its altitude the declination in the middle of the window. */
-function computeCylindricalView(
+/** An ellipse backdrop: the whole map in the window, with a margin. */
+function computeEllipseBackdrop(
+  settings: SkyfieldMapSettings,
+  viewport: Viewport,
+): SkyfieldFrame {
+  const camera = {
+    altitudeDegrees: 0,
+    longitudeDegrees: DEFAULT_OBSERVER.longitudeDegrees,
+    zoom: 1,
+  };
+
+  return {
+    ...computeFlatView(camera, viewport, settings),
+    scale:
+      Math.min(
+        viewport.width / (2 * Math.SQRT2),
+        viewport.height / Math.SQRT2,
+      ) / ELLIPSE_BACKDROP_MARGIN,
+  };
+}
+
+/** The ellipse the map fills, 2√2 by √2 radians about its middle. */
+function computeEllipseEdge({ scale }: SkyfieldFrame): SkyfieldMapEdge {
+  return {
+    halfHeight: scale * Math.SQRT1_2,
+    halfWidth: scale * Math.SQRT2,
+    isRectangle: false,
+  };
+}
+
+/** The camera's view, its altitude the declination in the middle of a cylindrical map; an ellipse keeps its equator there. */
+function computeFlatView(
   camera: Readonly<SkyfieldCameraPose>,
   viewport: Viewport,
   settings: SkyfieldMapSettings,
@@ -105,7 +143,10 @@ function computeCylindricalView(
 
   return {
     center,
-    centerDeclinationDegrees: camera.altitudeDegrees,
+    centerDeclinationDegrees:
+      SKYFIELD_PROJECTION_FAMILIES[settings.projection] === "cylindrical"
+        ? camera.altitudeDegrees
+        : 0,
     origin: center,
     outerPolarDegrees: 180,
     pole: settings.pole,
@@ -122,7 +163,7 @@ function computeCylindricalView(
 }
 
 /** The rectangle the map fills. */
-function computeRectangle(frame: SkyfieldFrame): SkyfieldMapEdge {
+function computeRectangleEdge(frame: SkyfieldFrame): SkyfieldMapEdge {
   const outer = readOuterDegrees(frame.projection) * RADIANS_PER_DEGREE;
 
   return {
@@ -130,6 +171,15 @@ function computeRectangle(frame: SkyfieldFrame): SkyfieldMapEdge {
     halfWidth: Math.PI * measureRadian(frame),
     isRectangle: true,
   };
+}
+
+/** Whether two places are more than half the map apart, each measured across the map at its own height. */
+function crossesEllipseSeam(
+  frame: SkyfieldFrame,
+  from: ScreenPoint,
+  to: ScreenPoint,
+): boolean {
+  return Math.abs(measureSide(frame, from) - measureSide(frame, to)) > 1;
 }
 
 /** Pixels a radian along the center line takes, which the standard parallel narrows on an even grid alone. */
@@ -141,6 +191,17 @@ function measureRadian({
   return projection === "mercator"
     ? scale / 2
     : (scale / 2) * Math.cos(standardParallelDegrees * RADIANS_PER_DEGREE);
+}
+
+/** How far toward the edge at its height a place is, from -1 to 1; a pole is on neither side. */
+function measureSide(
+  { origin, scale }: SkyfieldFrame,
+  { x, y }: ScreenPoint,
+): number {
+  const rise = (y - origin.y) / (scale * Math.SQRT1_2);
+  const halfWidth = scale * Math.SQRT2 * Math.sqrt(Math.max(0, 1 - rise ** 2));
+
+  return halfWidth < 1 ? 0 : (x - origin.x) / halfWidth;
 }
 
 /** Each hour and degree pair's x and y; NaN where not drawn. */
@@ -169,9 +230,64 @@ function projectOntoCylinder(
   return points;
 }
 
+/** Each hour and degree pair's x and y. */
+function projectOntoEllipse(
+  { origin, projection, rotationDegrees, scale }: SkyfieldFrame,
+  coordinates: Float64Array,
+): Float64Array {
+  // Half the farthest place across, and the farthest up.
+  const reach = scale * Math.SQRT1_2;
+  // The equator stays in the middle, even as a glide arrives from off it.
+  const points = turnToCenter(
+    { centerDeclinationDegrees: 0, rotationDegrees },
+    coordinates,
+  );
+
+  for (let index = 0; index < points.length; index += 2) {
+    const longitude = Number(points[index]);
+    const latitude = Number(points[index + 1]);
+
+    if (projection === "mollweide") {
+      const gap = solveMollweideGap(latitude);
+
+      points[index] =
+        origin.x - 2 * reach * (longitude / Math.PI) * Math.sin(gap);
+      points[index + 1] =
+        origin.y - reach * Math.sign(latitude) * Math.cos(gap);
+    } else {
+      const depth = Math.sqrt(1 + Math.cos(latitude) * Math.cos(longitude / 2));
+
+      points[index] =
+        origin.x -
+        (2 * reach * Math.cos(latitude) * Math.sin(longitude / 2)) / depth;
+      points[index + 1] = origin.y - (reach * Math.sin(latitude)) / depth;
+    }
+  }
+
+  return points;
+}
+
 /** How far from its center line a map is drawn. */
 function readOuterDegrees(projection: SkyfieldFrame["projection"]): number {
   return projection === "mercator" ? MERCATOR_OUTER_DEGREES : 90;
+}
+
+/** How far from the pole a latitude's Mollweide angle t is, where 2t + sin 2t = π sin(latitude). */
+function solveMollweideGap(latitude: number): number {
+  const target =
+    2 * Math.PI * Math.sin((Math.PI / 2 - Math.abs(latitude)) / 2) ** 2;
+  const start = Math.cbrt(6 * target);
+  // Twice the gap, u, where u - sin u is the target: its series near a pole.
+  let double = start + start ** 3 / 60;
+
+  // Closer to a pole the series is exact, and a step would lose digits.
+  if (double > 0.01) {
+    for (let step = 0; step < MOLLWEIDE_STEPS; step += 1) {
+      double -= (double - Math.sin(double) - target) / (1 - Math.cos(double));
+    }
+  }
+
+  return double / 2;
 }
 
 /** A latitude's height above the center line, in radians of it. */
@@ -184,7 +300,10 @@ function toHeight(
 
 /** Each hour and degree pair's longitude and latitude about the map's middle, in radians. */
 function turnToCenter(
-  { centerDeclinationDegrees, rotationDegrees }: SkyfieldFrame,
+  {
+    centerDeclinationDegrees,
+    rotationDegrees,
+  }: Pick<SkyfieldFrame, "centerDeclinationDegrees" | "rotationDegrees">,
   coordinates: Float64Array,
 ): Float64Array {
   const center = centerDeclinationDegrees * RADIANS_PER_DEGREE;
@@ -225,13 +344,13 @@ function unprojectFromCylinder(
   frame: SkyfieldFrame,
   point: ScreenPoint,
 ): SkyPoint | undefined {
-  const { halfHeight, halfWidth } = computeRectangle(frame);
+  const { halfHeight, halfWidth } = computeRectangleEdge(frame);
   const x = frame.origin.x - point.x;
   const y = frame.origin.y - point.y;
 
   if (
-    Math.abs(x) > halfWidth * (1 + RIM_TOLERANCE) ||
-    Math.abs(y) > halfHeight * (1 + RIM_TOLERANCE)
+    Math.abs(x) > halfWidth * (1 + EDGE_TOLERANCE) ||
+    Math.abs(y) > halfHeight * (1 + EDGE_TOLERANCE)
   ) {
     return undefined;
   }
@@ -256,4 +375,39 @@ function unprojectFromCylinder(
   const degrees = ascension / RADIANS_PER_DEGREE + 180 - frame.rotationDegrees;
 
   return [(((degrees / 15) % 24) + 24) % 24, declination / RADIANS_PER_DEGREE];
+}
+
+/** The point of the sky drawn at a place on the screen, if any. */
+function unprojectFromEllipse(
+  { origin, projection, rotationDegrees, scale }: SkyfieldFrame,
+  point: ScreenPoint,
+): SkyPoint | undefined {
+  // Parts of the way to the edge, across and up.
+  const across = (origin.x - point.x) / (scale * Math.SQRT2);
+  const up = (origin.y - point.y) / (scale * Math.SQRT1_2);
+
+  if (Math.hypot(across, up) > 1 + EDGE_TOLERANCE) {
+    return undefined;
+  }
+
+  // Rounding can put the edge's own points just past it.
+  const rise = Math.max(-1, Math.min(1, up));
+  const angle = Math.asin(rise);
+  // A pole has every longitude, so any will do.
+  const width = Math.max(Number.EPSILON, Math.cos(angle));
+  const depth = Math.sqrt(1 - (across ** 2 + rise ** 2) / 2);
+  const longitude =
+    projection === "mollweide"
+      ? Math.PI * Math.max(-1, Math.min(1, across / width))
+      : 2 * Math.atan2(Math.SQRT2 * depth * across, 2 * depth ** 2 - 1);
+  const sine =
+    projection === "mollweide"
+      ? (2 * angle + Math.sin(2 * angle)) / Math.PI
+      : Math.SQRT2 * depth * rise;
+  const degrees = longitude / RADIANS_PER_DEGREE + 180 - rotationDegrees;
+
+  return [
+    (((degrees / 15) % 24) + 24) % 24,
+    Math.asin(Math.max(-1, Math.min(1, sine))) / RADIANS_PER_DEGREE,
+  ];
 }

@@ -14,7 +14,6 @@ import type {
   SkyfieldPlaybackKeyframe,
   SkyfieldPlaybackSpeed,
   SkyfieldPlaybackState,
-  SkyfieldProjectionName,
   ZodiacSignListing,
 } from "./skyfield.types";
 
@@ -66,25 +65,6 @@ export const MAXIMUM_FIELD_OF_VIEW_DEGREES = 450;
 
 /** Maximum vertical field of view elsewhere (0.12× zoom), fitting phones. */
 export const WHOLE_MAP_FIELD_OF_VIEW_DEGREES = 750;
-
-/** Each map's maximum vertical field of view. */
-export const WIDEST_FIELDS_OF_VIEW: Readonly<
-  Record<SkyfieldProjectionName, number>
-> = {
-  // The widest of the maps about a pole, fitting phones at 0.15× zoom.
-  azimuthalEquidistant: 600,
-  equirectangular: WHOLE_MAP_FIELD_OF_VIEW_DEGREES,
-  gnomonic: MAXIMUM_FIELD_OF_VIEW_DEGREES,
-  hammer: WHOLE_MAP_FIELD_OF_VIEW_DEGREES,
-  lambertEqualArea: MAXIMUM_FIELD_OF_VIEW_DEGREES,
-  mercator: WHOLE_MAP_FIELD_OF_VIEW_DEGREES,
-  mollweide: WHOLE_MAP_FIELD_OF_VIEW_DEGREES,
-  orthographic: MAXIMUM_FIELD_OF_VIEW_DEGREES,
-  stereographic: MAXIMUM_FIELD_OF_VIEW_DEGREES,
-};
-
-/** The celestial poles a sky is drawn about, the default first. */
-export const SKYFIELD_POLES = ["north", "south"] as const;
 
 /** The highest standard parallel: at 90° a grid has no width. */
 export const MAXIMUM_STANDARD_PARALLEL_DEGREES = 80;
