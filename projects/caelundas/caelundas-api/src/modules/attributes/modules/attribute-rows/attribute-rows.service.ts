@@ -149,10 +149,7 @@ export class AttributeRowsService {
   ): ConditionOperator[] {
     if (!node.isFilterable) return [];
 
-    const named = [
-      node,
-      ...this.toNodes(index, index.children.get(node.id) ?? []),
-    ];
+    const named = [node, ...this.toValues(node, index)];
     const isNumbered =
       node.key === DURATION_KEY ||
       named.some(({ name }) => TRAILING_NUMBER_PATTERN.test(name));
@@ -168,7 +165,7 @@ export class AttributeRowsService {
     node: AttributeNode,
     index: AttributeRowsOptions["index"],
   ): Partial<GraphQLData<Attribute>> {
-    const values = this.toNodes(index, index.children.get(node.id) ?? [])
+    const values = this.toValues(node, index)
       .map(({ key }) => key)
       .filter((key) => DEFAULT_BODY_KEYS.has(key));
 
@@ -208,7 +205,7 @@ export class AttributeRowsService {
     { counts, index }: AttributeRowsOptions,
   ): GraphQLData<Attribute>[] {
     return fields.flatMap(({ node: field }) =>
-      this.toNodes(index, index.children.get(field.id) ?? []).map((value, at) =>
+      this.toValues(field, index).map((value, at) =>
         // Nor is a value a sort.
         this.toRow(
           { ...value, isSortable: false },
@@ -225,6 +222,14 @@ export class AttributeRowsService {
   }
 
   // 🌎 Public Methods
+
+  /** The nodes of a field's values, in rank order. */
+  private toValues(
+    node: AttributeNode,
+    index: AttributeRowsOptions["index"],
+  ): AttributeNode[] {
+    return this.toNodes(index, index.children.get(node.id) ?? []);
+  }
 
   /** Nodes in their rank; one with no rank follows by name. */
   public rank(nodes: readonly AttributeNode[]): AttributeNode[] {
