@@ -1,3 +1,13 @@
+## 0.0.167 (2026-12-30)
+
+### 🚀 Features
+
+- **coinagerie,integration:** ✨ measure and compare vocabulary ([#4242](https://github.com/organizzolini/codebase/pull/4242), [#4052](https://github.com/organizzolini/codebase/issues/4052))
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-interface to 0.0.162
+
 ## 0.0.166 (2026-12-30)
 
 ### 🚀 Features

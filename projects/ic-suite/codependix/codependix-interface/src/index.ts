@@ -69,6 +69,7 @@ export type {
   CodependixNestjsModulesConfiguration,
   CodependixNestjsRootModule,
   CodependixProjectConfiguration,
+  CodependixProjectDetection,
   CodependixRunMode,
   CodependixWorkspaceConfiguration,
   GraphRunOutcome,

@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 import { LoggerService } from "@codebase/observability";
 
 import type { CommandFactory } from "nest-commander";
@@ -24,6 +22,3 @@ export const createCommandFactoryOptions = (): Readonly<
   },
   };
 };
-
-// 🌱 Add environment schema fields here
-export const environmentSchema = z.object({});

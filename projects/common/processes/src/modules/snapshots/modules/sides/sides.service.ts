@@ -1,14 +1,17 @@
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
+import { GIT_LOCATION_VARIABLES } from "../../../execution/execution.constants";
 import { ExecutionService } from "../../../execution/execution.service";
-import { GIT_LOCATION_VARIABLES } from "../../snapshots.constants";
 import { ScratchService } from "../scratch/scratch.service";
 
 import {
   DATA_URL_PAYLOAD,
+  HEAP_FLAG,
+  HEAP_SHARE,
   NATIVE_STACK_MARKER,
   NOTHING_RAN,
   SIDE_NAMES,
@@ -32,7 +35,6 @@ import type {
   ExchangeArguments,
   ExchangeResults,
   OutputsArguments,
-  ReadArguments,
   RequestArguments,
   Side,
   SideFailure,
@@ -60,7 +62,7 @@ export class SidesService {
 
   // 🔏 Private Methods
 
-  /** This process's safe flags, plus a loader when a TypeScript script has none. */
+  /** This process's safe flags, plus a heap when nothing sets one and a loader when a TypeScript script has none. */
   private childFlags(script: string): string[] {
     const kept: string[] = [];
     let isValue = false;
@@ -88,38 +90,24 @@ export class SidesService {
         Buffer.from(payload, "base64").toString(),
       );
 
-    return script.endsWith(".ts") && !TYPESCRIPT_LOADER_NAME.test(named)
-      ? [...kept, ...TYPESCRIPT_LOADER]
-      : kept;
+    return [
+      ...(HEAP_FLAG.test(named) ? [] : [this.heapFlag()]),
+      ...kept,
+      ...(script.endsWith(".ts") && !TYPESCRIPT_LOADER_NAME.test(named)
+        ? TYPESCRIPT_LOADER
+        : []),
+    ];
   }
 
   /** How a side's script is started. */
-  private commandFor({
-    folder,
-    nodeFlags,
-    script,
-    side,
-  }: CommandArguments): Command {
+  private commandFor({ folder, script, side }: CommandArguments): Command {
     return [
       process.execPath,
-      ...this.flagsNotSet(nodeFlags),
       ...this.childFlags(script),
       script,
       path.join(folder, `${side}.request.json`),
       path.join(folder, `${side}.output.json`),
     ];
-  }
-
-  /** The flags asked for, less any option NODE_OPTIONS already sets. */
-  private flagsNotSet(flags: readonly string[]): string[] {
-    // Node reads `_` as `-` in a flag's name, which a space or `=` ends.
-    const set = new Set(
-      (process.env["NODE_OPTIONS"] ?? "").replaceAll("_", "-").split(/[\s=]+/),
-    );
-
-    return flags.filter(
-      (flag) => !set.has(String(flag.split("=", 1)[0]).replaceAll("_", "-")),
-    );
   }
 
   /** A value for each side, the before side's taken first. */
@@ -128,6 +116,15 @@ export class SidesService {
     const after = take("after");
 
     return { after, before };
+  }
+
+  /** Sizes a side's heap by the memory this process may use. */
+  private heapFlag(): string {
+    // A container's limit; 0 when there is none.
+    const limit = process.constrainedMemory() || Number.POSITIVE_INFINITY;
+    const memory = Math.min(os.totalmem(), limit) / 1024 ** 2;
+
+    return `--max-old-space-size=${Math.floor(memory * HEAP_SHARE)}`;
   }
 
   /** What a failed side printed that its error line leaves out. */
@@ -141,17 +138,6 @@ export class SidesService {
     const head = logged.trim().slice(0, -STDERR_TAIL_CHARACTERS);
 
     return `${stdout}${head && `${head}\n`}`;
-  }
-
-  /** A side's output file, checked. */
-  private readOutput<Output>({
-    folder,
-    schema,
-    side,
-  }: ReadArguments<Output>): Output {
-    const file = path.join(folder, `${side}.output.json`);
-
-    return schema.parse(JSON.parse(readFileSync(file, "utf8")));
   }
 
   /** Each started side's output, or one error naming every side without. */
@@ -172,7 +158,9 @@ export class SidesService {
             typeof outputSchema === "function"
               ? outputSchema(branch[side], side)
               : outputSchema;
-          value = this.readOutput({ folder, schema, side });
+          const file = path.join(folder, `${side}.output.json`);
+
+          value = schema.parse(JSON.parse(readFileSync(file, "utf8")));
         }
       } catch (error: unknown) {
         unread.push([side, scrub(String(error))]);
@@ -188,42 +176,29 @@ export class SidesService {
     return outputs;
   }
 
-  /** Throws once both have ended, if either did not exit 0. */
-  private requireSuccess(results: SideResults): SideResults {
-    const sides: SideFailure[] = [
-      ["before", results.before],
-      ["after", results.after],
-    ];
-    const failures = sides.filter(([, { status }]) => status !== 0);
+  /** Passes both sides' logs on, then throws if either failed. */
+  private settle(results: SideResults, scrub: (text: string) => string): void {
+    const failures: SideFailure[] = [];
+
+    for (const side of ["before", "after"] as const) {
+      const result = {
+        ...results[side],
+        stderr: scrub(results[side].stderr),
+        stdout: scrub(results[side].stdout),
+      };
+      const isFailed = result.status !== 0;
+
+      // A failed side's line of the error holds the rest.
+      process.stderr.write(
+        isFailed ? this.leftOut(result) : `${result.stdout}${result.stderr}`,
+      );
+
+      if (isFailed) failures.push([side, result]);
+    }
 
     if (failures.length > 0) {
       throw new SidesFailedError(failures);
     }
-
-    return results;
-  }
-
-  /** Passes both sides' logs on, then throws if either failed. */
-  private settle(
-    results: SideResults,
-    scrub: (text: string) => string,
-  ): SideResults {
-    const scrubbed = this.forEachSide((side) => ({
-      ...results[side],
-      stderr: scrub(results[side].stderr),
-      stdout: scrub(results[side].stdout),
-    }));
-
-    for (const result of [scrubbed.before, scrubbed.after]) {
-      // A failed side's line of the error holds the rest.
-      process.stderr.write(
-        result.status === 0
-          ? `${result.stdout}${result.stderr}`
-          : this.leftOut(result),
-      );
-    }
-
-    return this.requireSuccess(scrubbed);
   }
 
   /** Runs both sides at once, from this process's folder, and waits for both. */
@@ -234,7 +209,7 @@ export class SidesService {
       start: SideStart | undefined,
     ): Promise<ExecutionResult> =>
       start === undefined
-        ? { ...NOTHING_RAN }
+        ? NOTHING_RAN
         : this.executionService.executeAsync(start.command, {
             env: start.environment,
             replaceEnvironment: true,
@@ -275,7 +250,6 @@ export class SidesService {
   async exchange<Output>({
     branch,
     environmentFor = (_snapshot, environment) => environment,
-    nodeFlags = [],
     outputSchema,
     prefix,
     requestFor,
@@ -285,10 +259,6 @@ export class SidesService {
       after: requestFor(branch.after, "after"),
       before: requestFor(branch.before, "before"),
     };
-
-    if (bodies.after === undefined && bodies.before === undefined) {
-      return { after: undefined, before: undefined };
-    }
 
     const folder = this.scratchService.create(prefix);
     const scrub = this.withoutFolder(folder);
@@ -301,7 +271,7 @@ export class SidesService {
       );
 
       return {
-        command: this.commandFor({ folder, nodeFlags, script, side }),
+        command: this.commandFor({ folder, script, side }),
         environment: environmentFor(branch[side], inherited),
       };
     };

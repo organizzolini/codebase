@@ -942,6 +942,36 @@ describe(ConfigurationService, () => {
     });
   });
 
+  describe("description", () => {
+    it("names the command unless the configuration says otherwise", () => {
+      expect(
+        service.resolveConfiguration(BASE_CONFIGURATION).description,
+      ).toContain("`codependix measure --write`");
+      expect(
+        service.resolveConfiguration({
+          ...BASE_CONFIGURATION,
+          description: "Drawn on every release.",
+        }).description,
+      ).toBe("Drawn on every release.");
+    });
+  });
+
+  describe("projectDetection", () => {
+    it("reads what projects contain unless the configuration says otherwise", () => {
+      expect(service.resolveConfiguration(BASE_CONFIGURATION)).toMatchObject({
+        nestjsSourceFolder: undefined,
+        projectDetection: "contents",
+      });
+      expect(
+        service.resolveConfiguration({
+          ...BASE_CONFIGURATION,
+          nestjsModules: { sourceFolder: "lib" },
+          projectDetection: "tags",
+        }),
+      ).toMatchObject({ nestjsSourceFolder: "lib", projectDetection: "tags" });
+    });
+  });
+
   describe("projectGraph", () => {
     it("carries the path a configuration named", () => {
       expect(
@@ -1102,6 +1132,28 @@ describe(ConfigurationService, () => {
       expect(
         buildConfiguration({ dependencies: true }).selection.dependencies,
       ).toBe(true);
+    });
+
+    describe("isProjectExcluded", () => {
+      it("matches a name or a root, whatever the command line named", () => {
+        const configuration = {
+          exclude: ["widgets", "tools/*"],
+        };
+
+        for (const [projectName, projectRoot, expected] of [
+          ["widgets", "libraries/widgets", true],
+          ["hammer", "tools/hammer", true],
+          ["gadgets", "libraries/gadgets", false],
+        ] as const) {
+          expect(
+            service.isProjectExcluded({
+              configuration,
+              projectName,
+              projectRoot,
+            }),
+          ).toBe(expected);
+        }
+      });
     });
 
     describe("isProjectIncluded", () => {
@@ -1347,10 +1399,18 @@ describe(ConfigurationService, () => {
 
       expect(
         service.resolveForWorkspace(configuration, "fileImports"),
-      ).toStrictEqual({ json: undefined, markdown: undefined, target: "none" });
+      ).toStrictEqual({
+        json: undefined,
+        markdown: undefined,
+        target: "none",
+      });
       expect(
         service.resolveForWorkspace(configuration, "nestjsModules"),
-      ).toStrictEqual({ json: undefined, markdown: undefined, target: "none" });
+      ).toStrictEqual({
+        json: undefined,
+        markdown: undefined,
+        target: "none",
+      });
     });
 
     it("is unaffected by include and exclude globs", () => {

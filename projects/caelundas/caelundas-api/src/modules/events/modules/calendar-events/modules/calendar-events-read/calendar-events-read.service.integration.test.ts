@@ -5,7 +5,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { Attribute, CalendarEvent } from "@codebase/caelundas-db";
-import { allowAnalyticalQueries } from "@codebase/persistence/testing";
 
 import {
   seedComparison,
@@ -37,9 +36,6 @@ import type {
   GraphqlResponse,
 } from "../../../../../../../testing/events-application";
 import type { EventsStatement } from "../../../events-query/events-query.types";
-
-/** Queries the recorded requests run at once, where the API runs one. */
-const QUERIES_AT_ONCE = 4;
 
 /**
  * A digest of every answer, recorded from the in-memory implementation at
@@ -395,7 +391,6 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
 
       return sent;
     };
-    const restoreQueries = allowAnalyticalQueries(QUERIES_AT_ONCE);
     let answered: [name: string, answer: string][];
 
     try {
@@ -407,7 +402,6 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
         }),
       );
     } finally {
-      restoreQueries();
       spy.mockRestore();
     }
 

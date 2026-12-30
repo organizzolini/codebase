@@ -26,8 +26,11 @@ evidence the check exists to produce. Reduce what is measured instead:
 - **Comment budget**: `instances` names a file and line per breaching block.
   Condense the block, or move the detail into documentation with room for it.
   Check which reader measured it first: shell, TOML, SQL, and HCL use a line
-  scanner that reads a comment marker inside a string as a comment, and
-  Python's comments go unmeasured when the interpreter cannot run.
+  scanner that reads a comment marker inside a string as a comment.
+- **`could not measure Python`**: the message says why. When the interpreter
+  could not start, set `python: { command }` in the configuration, such as
+  `uv run python`. A script named there must pass on its arguments, which begin
+  with `-c`.
 - **Tree ceiling**: names a directory. For breadth, nest the parts under the
   unit that uses them, or extract a package, never a topic folder, and never
   raise the ceiling to pass. See [tree-ceilings.md](counters/tree-ceilings.md).

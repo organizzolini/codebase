@@ -217,31 +217,32 @@ describe("the sample corpus and the counts its guides quote", () => {
       expect(readPython(byDefault)).toStrictEqual(readPython(named));
     });
 
-    it("reports a corpus with no Python when the interpreter is unreachable", async () => {
-      const run = await runCodometer(
-        [
-          "--config",
-          exampleConfiguration("python", "unreachable-interpreter.config.ts"),
-          "--format",
-          "json",
-        ],
-        corpusDirectory,
-      );
+    it("says what to set when the interpreter is unreachable, and counts nothing", async () => {
+      const unreachable = [
+        "--config",
+        exampleConfiguration("python", "unreachable-interpreter.config.ts"),
+        "--format",
+        "json",
+      ];
+      const run = await runCodometer(unreachable, corpusDirectory);
       const report = JSON.parse(run.standardOutput) as CodometerReport;
 
-      // Not an error — a warning, a clean exit, and a report that describes a
-      // repository with no Python in it.
-      expect(run.exitCode).toBe(0);
-      expect(run.standardError).toContain("Skipped Python analysis");
-      expect(readMetric(report, "codebase", "python.files")).toBe(0);
-      expect(readMetric(report, "codebase", "python.classes")).toBe(0);
+      // Named, with no target: zeros would describe a corpus with no Python.
+      expect(report.failures).toMatchObject([
+        { kind: "input", subject: "codebase" },
+      ]);
+      expect(report.failures[0]?.reason).toContain(
+        "python-that-is-not-installed",
+      );
+      expect(report.failures[0]?.reason).toContain("python: { command }");
+      expect(report.targets).toStrictEqual([]);
 
-      // Composition means the missing interpreter takes a slice out of the
-      // notebook too: its cells survive, its Python declarations do not.
-      expect(readMetric(report, "codebase", "jupyter.cells")).toBe(5);
-      expect(readMetric(report, "codebase", "jupyter.markdownCells")).toBe(2);
-      expect(readMetric(report, "codebase", "jupyter.classes")).toBe(0);
-      expect(readMetric(report, "codebase", "jupyter.functions")).toBe(0);
+      const checked = await runCodometer(
+        [...unreachable, "--check", "limits"],
+        corpusDirectory,
+      );
+
+      expect(checked.exitCode).toBe(1);
     });
   });
 

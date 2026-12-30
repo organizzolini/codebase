@@ -5,8 +5,6 @@ import { describe, expect, it } from "vitest";
 import { createFileTree } from "@codebase/testing";
 import { runSourceCommand } from "@codebase/testing/end-to-end";
 
-import { environmentSchema } from "./callidescope-cli.constants";
-
 /** This package's own `callidescope-cli.main.ts`, spawned the way the `start` target does. */
 const ENTRY_POINT = path.resolve(
   import.meta.dirname,
@@ -183,13 +181,6 @@ function writeWorkspace(
 }
 
 describe("main end-to-end suite", () => {
-  describe("environment schema e2e", () => {
-    it("allows an empty schema by default", () => {
-      expect.hasAssertions();
-      expect(environmentSchema.parse({})).toStrictEqual({});
-    });
-  });
-
   describe(
     "the exit code of a run that could not trace",
     () => {

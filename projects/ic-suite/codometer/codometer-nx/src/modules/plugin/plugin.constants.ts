@@ -13,17 +13,11 @@ export const PLUGIN_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
 /** Every manifest that can make a folder a project. */
 export const PROJECT_MANIFEST_GLOB = "**/{project.json,package.json}";
 
-/** The inputs a source-only measure run judges: every file of the project. */
+/** Every file of the project, an input Nx defines in any workspace. */
 export const MEASURE_INPUT = "default";
 
-/** Where a build measure run leaves the pull request's report. */
-export const MEASURE_BUILD_REPORT_PATH = "codometer-report.json";
-
-/** Where a build measure run writes the badge block, when asked to. */
-export const MEASURE_BUILD_MARKDOWN_PATH = "documentation/codometer.md";
-
-/** The target whose compiled output a build measure run reads. */
-export const BUILD_TARGET_NAME = "build";
+/** The input a build measure prefers, by convention without the tests. */
+export const PRODUCTION_INPUT = "production";
 
 /** Global cache key; a module cache splits on plugin reloads. */
 export const PLUGIN_CONTEXT_GLOBAL_KEY = "__codometerPluginContext";

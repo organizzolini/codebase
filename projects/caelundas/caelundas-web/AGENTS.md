@@ -182,6 +182,10 @@ data (`use-sky-rows.constants.ts`): checkbox, slider or color
 picker, drawn by the shared query menu tree's input parts and written to the link as a
 drag or pick goes, a slider on each step its thumb reaches.
 
+A filter also shapes the sky (`initializeScanState` in `use-skyfield-almanac`): its bodies, signs, wheel and,
+for `sign-portion`, each decan or half it names (`first_decan` in the query's `signs`), whose glyph places are
+`signPortionLabels`. An event under way in a decan or half adds only that kind's ticks.
+
 **Backdrop.** Behind every other layout the same sky is drawn with the bodies, signs, aspects and
 eclipses the Skyfield layout would show for the link's filter, less its cards, focus and playback.
 `readSkyfieldPeriod` dates it at the first day of the date rule, else of the layout's period, and only

@@ -8,6 +8,7 @@ describe("@conformetry/interface", () => {
       "ConfigurationPathRequiredError",
       "DEFAULT_ERROR_WEIGHT",
       "InputError",
+      "InvalidConfigurationError",
       "MissingTemplateError",
       "PERFECT_SCORE",
       "UnknownConfigurationFileTypeError",
@@ -29,6 +30,19 @@ describe("@conformetry/interface", () => {
 
     expect(error.name).toBe("InputError");
     expect(error.message).toBe("bad flag");
+  });
+
+  it("names the configuration file that is not valid, and why", () => {
+    const cause = new Error("unreadable");
+    const error = new core.InvalidConfigurationError({
+      cause,
+      filePath: "a.json",
+      reason: "The configuration is an array.",
+    });
+
+    expect(error.name).toBe("InvalidConfigurationError");
+    expect(error.cause).toBe(cause);
+    expect(error.message).toBe("a.json: The configuration is an array.");
   });
 
   it("names the unsupported configuration file", () => {

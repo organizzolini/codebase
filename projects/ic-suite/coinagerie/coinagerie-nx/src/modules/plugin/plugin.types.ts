@@ -9,7 +9,9 @@ import type { INestApplicationContext } from "@nestjs/common";
 
 /** Arguments for building the targets of one project. */
 export interface BuildProjectTargetsArguments {
-  /** Whether Nx can hash every glossary the project keeps. */
+  /** What its configuration imports from outside it, as Nx inputs. */
+  readonly imported: readonly string[];
+  /** Whether Nx can hash every glossary and configuration it reads. */
   readonly isCached: boolean;
   /** Whether the project stands for the workspace. */
   readonly isWorkspace: boolean;

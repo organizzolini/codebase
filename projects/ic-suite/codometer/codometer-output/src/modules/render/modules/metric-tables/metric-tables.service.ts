@@ -30,20 +30,20 @@ export class MetricTablesService {
   /** What became of one size, or undefined if nothing did. */
   private readSizeChange(
     row: MetricRow,
-    isWholeRun: boolean,
+    { after, isBaselineUnknown }: ProjectMetrics,
   ): string | undefined {
     const { baseValue, unit, value } = row;
+    const isWholeRun = after?.failures.length === 0;
     // A run that measured nothing keeps the baseline; with no failure, the size is gone.
     if (row.removed || (!row.measured && isWholeRun)) {
       return `gone (was ${this.formatService.formatValue(baseValue ?? value, unit)})`;
     }
     if (!this.showsChange(row)) return undefined;
-    const change =
-      baseValue === undefined
-        ? "new"
-        : this.formatService.formatDelta(value - baseValue, unit);
+    const size = this.formatService.formatValue(value, unit);
+    if (baseValue === undefined)
+      return isBaselineUnknown ? size : `${size} (new)`;
 
-    return `${this.formatService.formatValue(value, unit)} (${change})`;
+    return `${size} (${this.formatService.formatDelta(value - baseValue, unit)})`;
   }
 
   /**
@@ -88,10 +88,9 @@ export class MetricTablesService {
   private renderProjectSizes(project: ProjectMetrics): string[] {
     const rows = this.comparisonService.compare(project);
     const name = this.formatService.formatCode(project.project);
-    const isWholeRun = project.after?.failures.length === 0;
 
     return rows.flatMap((row) => {
-      const size = this.readSizeChange(row, isWholeRun);
+      const size = this.readSizeChange(row, project);
       if (size === undefined) return [];
       const label =
         rows.length > 1 ? this.formatService.formatCode(row.label) : "";

@@ -13,21 +13,24 @@ import { RequestsService } from "../requests/requests.service";
 
 import { NumbersService } from "./numbers.service";
 
-const statement = vi.fn<(sql: string, parameters?: unknown[]) => unknown>();
-/** Every other statement the session runs. */
-const setting = vi.fn<(sql: string) => void>();
+import type { AnalyticalStatement } from "@codebase/persistence";
 
-/** The analytical session `AnalyticalIngestService.query` opens, its statement answered. */
-const runner = {
-  commitTransaction: vi.fn<() => void>(),
-  query: (sql: string, parameters?: unknown[]): unknown => {
-    if (sql === "statement\norder by position")
-      return statement(sql, parameters);
-    setting(sql);
-    return [];
+const statement =
+  vi.fn<(sql: string, parameters: readonly unknown[]) => unknown>();
+/** The threads a statement asks for. */
+const setting = vi.fn<(threads: number | undefined) => void>();
+
+/** Answers each statement as `AnalyticalIngestService.query` sends it, sorted. */
+const analyticalIngestService = {
+  query: (
+    _dataSource: unknown,
+    { sort, sql, threads }: AnalyticalStatement,
+    parameters: readonly unknown[],
+  ): unknown => {
+    setting(threads);
+
+    return statement(`${sql}\norder by ${sort.join(", ")}`, parameters);
   },
-  release: vi.fn<() => void>(),
-  startTransaction: vi.fn<() => void>(),
 };
 
 const compileNumbers = vi.fn<NumbersQueryService["compileNumbers"]>();
@@ -46,14 +49,13 @@ const build = async (): Promise<NumbersService> => {
       { provide: NumbersQueryService, useValue: { compileNumbers, totalOf } },
       {
         provide: getDataSourceToken(),
-        useValue: {
-          createQueryRunner: (): typeof runner => runner,
-          options: { schema: "enumerrans", type: "postgres" },
-          query,
-        },
+        useValue: { query },
       },
       RequestsService,
-      AnalyticalIngestService,
+      {
+        provide: AnalyticalIngestService,
+        useValue: analyticalIngestService,
+      },
       QueryPathsService,
       QueryRootsService,
     ],
@@ -192,9 +194,7 @@ describe(NumbersService, () => {
       expect(compileNumbers).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ page: { limit: 2, offset: 2 } }),
       );
-      expect(setting).toHaveBeenCalledWith(
-        "SELECT ducklake.raw_query('SET threads = 2')",
-      );
+      expect(setting).toHaveBeenCalledWith(2);
     });
 
     it("reads the numbers of every path once, a number on two among them", async () => {

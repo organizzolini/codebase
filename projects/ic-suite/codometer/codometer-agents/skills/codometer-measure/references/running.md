@@ -124,9 +124,14 @@ It prints one markdown section, in this order:
 3. Also changed: the files no row covers.
 4. No changes: a closed fold of the types with no row, when there is a row. A
    type is left out while a file it reads is under Problems.
-5. Bundle sizes that changed. They need each project's `codometer-report.json`
-   from a build, and `--baseline`; without it only a breached size is reported,
-   under Problems.
+5. Bundle sizes that changed. They need the JSON report each project's
+   configuration names in `outputs`, from a build, and `--baseline`, holding
+   them at the paths named before the branch; without it only a breached size is
+   reported, under Problems. Problems also names a configuration that weighs
+   output and writes no JSON report, and a touched project whose sizes only the
+   baseline has: build it, or name its report again. One problem naming the
+   `--config` file means that it did not say, before the branch, what projects'
+   configurations were called, so a baseline report may be missed.
 6. The source metrics that changed, in the projects the branch touched.
 
 On a stacked branch, give the parent branch as `--base`. `codometer compare
@@ -140,7 +145,7 @@ has its base measured against the new versions.
 
 | Flag                       | Purpose                                                                   |
 | -------------------------- | ------------------------------------------------------------------------- |
-| `--base <ref>`             | Where the branch left: `main`, else `origin/main`, when omitted           |
+| `--base <ref>`             | Where the branch left: origin's default branch, else `main`, when omitted |
 | `--head <ref>`             | Compare this ref, which should be the checked-out commit                  |
 | `--config <path>`          | **Required.** Declares `changes`; read from where the command runs        |
 | `-d, --directory <path>`   | Where the comparison runs                                                 |
@@ -156,6 +161,7 @@ Project configurations and bundle reports are read from the checkout either way,
 so a project configured only in the `--head` commit is reported as a problem.
 
 It exits `0` whenever it writes the section, breaches and problems included,
-and `1`, saying why, when it cannot compare: a bad flag, an unknown ref, or a
-configuration without `changes`. When nothing changed, `--output` writes an
-empty file.
+and `1`, saying why, when it cannot compare: a bad flag, an unknown ref, a
+configuration without `changes`, or a `changes.projects.marker` that finds no
+project on either side, or none in the project whose target compares. When
+nothing changed, `--output` writes an empty file.

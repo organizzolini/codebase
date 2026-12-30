@@ -11,6 +11,7 @@ import { OptionsModule } from "../options/options.module";
 import { PathsModule } from "../paths/paths.module";
 import { ScopeModule } from "../scope/scope.module";
 
+import { CacheInputsModule } from "./modules/cache-inputs/cache-inputs.module";
 import { ProjectsModule } from "./modules/projects/projects.module";
 import { PluginService } from "./plugin.service";
 
@@ -25,6 +26,7 @@ import { PluginService } from "./plugin.service";
   controllers: [],
   exports: [
     AdapterModule,
+    CacheInputsModule,
     InstancesModule,
     ConfigurationModule,
     GeneratorModule,
@@ -39,6 +41,7 @@ import { PluginService } from "./plugin.service";
   ],
   imports: [
     AdapterModule,
+    CacheInputsModule,
     InstancesModule,
     ConfigurationModule,
     GeneratorModule,

@@ -6,6 +6,8 @@ export interface BoundaryReport {
   readonly failures: BoundaryReportFailure[];
   /** The projects the run judged, sorted — what a finding must be charged to to fail. */
   readonly judgedProjects: string[];
+  /** Levels with rules at which no judged project has a graph, when any. */
+  readonly unjudgedLevels?: readonly CodependixBoundaryLevel[];
   /** Every edge or cycle that broke a declared rule, charged and judged. */
   readonly violations: BoundaryReportViolation[];
 }

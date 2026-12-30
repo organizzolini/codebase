@@ -170,6 +170,7 @@ export class RunService {
 
     this.combinedOutputService.writeCombined({
       boundaries,
+      description: context.configuration.description,
       format,
       graphs: combinedGraphs ?? {},
       jsonOutputPath: options.jsonOutput,

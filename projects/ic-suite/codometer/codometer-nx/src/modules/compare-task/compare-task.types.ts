@@ -1,7 +1,8 @@
 // 🏷️ Types
 
-/** The workspace root Nx runs the executor in. */
+/** What the executor reads of the workspace Nx runs it in. */
 export interface CompareExecutorContext {
+  readonly nxJsonConfiguration: { readonly defaultBase?: string | undefined };
   readonly root: string;
 }
 

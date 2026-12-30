@@ -11,7 +11,6 @@ import {
   MARKDOWN_HEADROOM_HEADER,
   MARKDOWN_PROJECT_INDEX_HEADER,
   MARKDOWN_PROJECT_INDEX_REACT_HEADER,
-  ROOT_PROJECT_LABEL,
 } from "./workspace-report.constants";
 
 import type {
@@ -159,7 +158,7 @@ export class WorkspaceReportService {
         : MARKDOWN_PROJECT_INDEX_HEADER,
       ...rows.map((row) => {
         const columns = [
-          `\`${row.projectName === "" ? ROOT_PROJECT_LABEL : row.projectName}\``,
+          `\`${row.projectName}\``,
           String(row.deepest),
           String(row.limit),
           String(row.headroom),

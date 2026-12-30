@@ -15,10 +15,10 @@ npm install --save-dev @conformetry/cli
 
 ```bash
 # Scaffold a new module from the `nestjs-service-module` template
-conformetry generate --config configuration/ic-suite/conformetry.config.ts --template nestjs-service-module --name billing
+conformetry generate --config conformetry.config.ts --template nestjs-service-module --name billing
 
 # Check every existing instance still matches the template it came from
-conformetry validate --config configuration/ic-suite/conformetry.config.ts
+conformetry validate --config conformetry.config.ts
 ```
 
 ## Why
@@ -54,9 +54,12 @@ npm install --save-dev @conformetry/cli
 pnpm add --save-dev @conformetry/cli
 ```
 
-Node.js 20 or newer. Validating Python or Jupyter instances additionally needs
-`python3` on `PATH` — the Python validator compares through the interpreter's
-own `ast` module rather than reimplementing a parser.
+Node.js 20 or newer. It brings its own TypeScript, so the one your workspace has
+does not matter. Validating Python or Jupyter instances additionally needs
+Python 3 — the Python validator compares through the interpreter's own `ast`
+module rather than reimplementing a parser. It runs `python3` unless the
+configuration sets another command, such as
+`python: { command: "uv run python" }`.
 
 ## Commands
 
@@ -66,9 +69,9 @@ Renders one template folder into a target directory.
 
 | Flag                 | Purpose                                                                                              |
 | -------------------- | ---------------------------------------------------------------------------------------------------- |
-| `--template [name]`  | Which template from the registry to render. Asked for when omitted                                   |
+| `--template <name>`  | Which template from the registry to render. Asked for when omitted                                   |
 | `--config <path>`    | Configuration file to read. Required: the run is refused without it, and no filename is searched for |
-| `--directory [path]` | Where to write the rendered files. Required: the run is refused without it                           |
+| `--directory <path>` | Where to write the rendered files. Required: the run is refused without it                           |
 
 A blank `--config` is refused by `@conformetry/input` with a
 `ConfigurationPathRequiredError` (from `@conformetry/interface`) naming the `--config` flag; commander refuses a
@@ -77,7 +80,7 @@ missing one before that.
 A template's own inputs are passed as flags alongside these:
 
 ```bash
-conformetry generate --config configuration/ic-suite/conformetry.config.ts --template react-component-folder --name search-bar
+conformetry generate --config conformetry.config.ts --template react-component-folder --name search-bar
 ```
 
 **Omitting `--template` at a terminal offers a picker** — an autocomplete over
@@ -132,25 +135,25 @@ one.
 | Flag                  | Purpose                                                                     |
 | --------------------- | --------------------------------------------------------------------------- |
 | `--config <path>`     | Configuration file to read. Required                                        |
-| `--instances [globs]` | Comma-separated paths or globs; report only the templates that explain them |
+| `--instances <globs>` | Comma-separated paths or globs; report only the templates that explain them |
 | `--json`              | Write the listing as JSON                                                   |
 
 With `--instances` it answers the other direction — which templates explain a
 given path:
 
 ```bash
-conformetry templates --config configuration/ic-suite/conformetry.config.ts --instances packages/billing/src/modules/billing
+conformetry templates --config conformetry.config.ts --instances packages/billing/src/modules/billing
 ```
 
 ```text
   nestjs-service-module (nsm)
     Generate a NestJS service module
-    Template: configuration/ic-suite/conformetry-templates/nestjs-service-module
+    Template: templates/nestjs-service-module
     Instances:
       packages/billing/src/modules/billing 5/5 files 100%
   nestjs-command-module (ncm)
     Generate a NestJS command module
-    Template: configuration/ic-suite/conformetry-templates/nestjs-command-module
+    Template: templates/nestjs-command-module
     Instances:
       packages/billing/src/modules/billing 3/5 files 60%
 ```
@@ -170,7 +173,7 @@ one. The complement of the command above: that one asks what standard a path
 answers to, this one asks what generated code exists.
 
 ```bash
-conformetry instances --config configuration/ic-suite/conformetry.config.ts --templates nestjs-service-module
+conformetry instances --config conformetry.config.ts --templates nestjs-service-module
 ```
 
 ```text
@@ -183,7 +186,7 @@ conformetry instances --config configuration/ic-suite/conformetry.config.ts --te
 | --------------------- | ---------------------------------------------------------------------- |
 | `--config <path>`     | Configuration file to read. Required                                   |
 | `--json`              | Write the listing as JSON                                              |
-| `--templates [names]` | Comma-separated template names; report only the instances they explain |
+| `--templates <names>` | Comma-separated template names; report only the instances they explain |
 
 Each path printed is usable as the `--instances` argument above, so the two
 compose without reformatting. `--templates` is how you find every instance a
@@ -201,12 +204,13 @@ the template it was generated from.
 | Flag                  | Purpose                                                                                          |
 | --------------------- | ------------------------------------------------------------------------------------------------ |
 | `--config <path>`     | Configuration file to read. Required                                                             |
-| `--instances [globs]` | Comma-separated globs to validate, overriding the configuration                                  |
-| `--languages [names]` | Comma-separated languages to run — `typescript`, `markdown`, `python`, `json`, `jupyter`, `text` |
-| `--templates [names]` | Comma-separated template names to narrow the run to, or `all` for every one                      |
-| `--threshold [ratio]` | Lowest conformance score an instance may have, 0 to 1. The weakest of the three threshold levels |
+| `--instances <globs>` | Comma-separated globs to validate, overriding the configuration                                  |
+| `--languages <names>` | Comma-separated languages to run — `typescript`, `markdown`, `python`, `json`, `jupyter`, `text` |
+| `--templates <names>` | Comma-separated template names to narrow the run to, or `all` for every one                      |
+| `--threshold <ratio>` | Lowest conformance score an instance may have, 0 to 1. The weakest of the three threshold levels |
 
-Every flag but `--config` is optional; an absent filter means "everything". The command exits
+Every flag but `--config` is optional; an absent filter means "everything". A flag given with
+no value, or a blank one, is refused rather than read as absent. The command exits
 non-zero when any instance scores below its threshold, which is what makes it
 usable as a pre-merge gate.
 
@@ -229,19 +233,24 @@ unaffected. `all` is reserved: a configuration cannot declare a template of
 that name.
 
 **A template whose instances are scoped by project tags cannot be located by
-this host**, and a narrowed run says so rather than reporting nothing found. A
+this host**, and a run that finds nothing says so rather than reporting nothing found. A
 group carrying `tags` reads its globs _inside each project the tags select_, so
 `src/modules/*` has no meaning until a project root is joined to it — which
 only a host with a project graph can do. Such a group is left out rather than
 expanded from the working directory, where it would match whatever happened to
 sit at the same relative path and measure it against a template scoped to other
-projects. Run those through [`@conformetry/nx`](../conformetry-nx/README.md),
+projects. Run those through [`@conformetry/nx`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-nx/README.md),
 or pass `--instances` with the paths to check.
 
 Naming a template that does not exist is **refused**, listing the real names,
-rather than silently narrowing to nothing. A selection that matches no
-instances is reported as _"no instances belong to …"_ rather than as a clean
-report, so "nothing to check" can be told apart from "everything checks out".
+rather than silently narrowing to nothing, and so is a `--languages` name that
+does not exist. A run that finds no instance, whether narrowed or not, or whose
+`--languages` fit none of the files it found, ends with
+_"… so nothing was checked."_ rather than as a clean report, so "nothing to
+check" can be told apart from "everything checks out". It exits 0.
+
+The report goes to standard output and log lines go to standard error, so the
+output of any command can be piped.
 
 ## Scoring
 
@@ -255,13 +264,13 @@ The same three numbers — met, total, percentage — are reported at every leve
 
 ```text
 Conformance scores:
-  ✗ projects/common/observability/src/modules/logger (nestjs-service-module) — 149/151 requirements met (98.7%), below threshold 100.0%
-  ✗ projects/common/observability/src/modules/logger/logger (nestjs-service-file) — 108/109 requirements met (99.1%), below threshold 100.0%
+  ✗ packages/billing/src/modules/ledger (nestjs-service-module) — 149/151 requirements met (98.7%), below threshold 100.0%
+  ✗ packages/billing/src/modules/ledger/ledger (nestjs-service-file) — 108/109 requirements met (99.1%), below threshold 100.0%
   Total — 257/260 requirements met (98.8%) across 2 instance(s), 2 below threshold
 
-  1. file: logger.types.ts — 1/2 requirements met (50.0%)
-     Instance: projects/common/observability/src/modules/logger/logger.types.ts
-     Template: configuration/ic-suite/conformetry-templates/nestjs-service-module/{{nameKebabCase}}/{{nameKebabCase}}.types.ts
+  1. file: ledger.types.ts — 1/2 requirements met (50.0%)
+     Instance: packages/billing/src/modules/ledger/ledger.types.ts
+     Template: templates/nestjs-service-module/{{nameKebabCase}}/{{nameKebabCase}}.types.ts
 
      1. Missing comment // 🏷️ Types
         Template: Line 1, Column 1
@@ -292,6 +301,10 @@ An instance must score at or above its **threshold** to pass. The default is
 `1` — a perfect match, which is what conformetry has always demanded — so
 adding scoring changes nothing until a threshold is lowered deliberately.
 
+A file that could not be compared fails its instance at any threshold, and the
+score reads "not wholly checked": Python did not run, or could not parse the
+file. So does a placeholder whose value nothing in the instance revealed.
+
 Three levels set it, narrowest first:
 
 | Level          | Where                        | Applies to                               |
@@ -315,7 +328,7 @@ expected value and a concrete fix:
 ```text
 1. file: billing.service.ts
    Instance: packages/billing/src/modules/billing/billing.service.ts
-   Template: configuration/ic-suite/conformetry-templates/nestjs-service-module/…
+   Template: templates/nestjs-service-module/…
 
    1. Missing required comment
       Instance: line 24
@@ -335,17 +348,19 @@ it renders, the inputs it takes, and the paths its output already occupies.
 ```ts
 import { type ConformetryConfiguration } from "@conformetry/interface";
 
-const conformetryConfiguration: ConformetryConfiguration = [
-  {
-    description: "Generate a NestJS service module",
-    inputs: {
-      name: { description: "Module name in kebab-case", type: "string" },
+const conformetryConfiguration: ConformetryConfiguration = {
+  generators: [
+    {
+      description: "Generate a NestJS service module",
+      inputs: {
+        name: { description: "Module name in kebab-case", type: "string" },
+      },
+      instances: [{ patterns: ["packages/*/src/modules/*"] }],
+      name: "nestjs-service-module",
+      templatePath: "templates/nestjs-service-module",
     },
-    instances: [{ patterns: ["packages/*/src/modules/*"] }],
-    name: "nestjs-service-module",
-    templatePath: "templates/nestjs-service-module",
-  },
-];
+  ],
+};
 
 export default conformetryConfiguration;
 ```
@@ -354,7 +369,7 @@ export default conformetryConfiguration;
 output already lives, so validation knows what to check without being told
 twice. The full field reference — instance groups, tag selectors, input
 schemas, discovery, and the supported file formats — is in
-[**@conformetry/input**](../conformetry-input/README.md).
+[**@conformetry/input**](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-input/README.md).
 
 ## Templates
 
@@ -422,7 +437,7 @@ copy, so any instance comment satisfies it.
 
 ## Nx workspaces
 
-[`@conformetry/nx`](../conformetry-nx/README.md) is a second host over the same
+[`@conformetry/nx`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-nx/README.md) is a second host over the same
 runtime. It adds two things the standalone CLI cannot offer:
 
 - **A `conformetry-validate` target inferred onto every project** that holds
@@ -453,19 +468,19 @@ graph — and every other package declares exactly which siblings it may import.
 
 ### Hosts
 
-| Package                                          | Role                                                                             |
-| ------------------------------------------------ | -------------------------------------------------------------------------------- |
-| [`@conformetry/cli`](README.md)                  | The `conformetry` command: expands globs, prompts for inputs, prints reports     |
-| [`@conformetry/nx`](../conformetry-nx/README.md) | Nx plugin: inferred validation targets, tag-scoped instances, emitted generators |
+| Package                                                                                                                         | Role                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| [`@conformetry/cli`](README.md)                                                                                                 | The `conformetry` command: expands globs, prompts for inputs, prints reports     |
+| [`@conformetry/nx`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-nx/README.md) | Nx plugin: inferred validation targets, tag-scoped instances, emitted generators |
 
 ### Runtime
 
-| Package                                                        | Role                                                                                                                                                                                                                                          |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@conformetry/interface`](../conformetry-interface/README.md) | Contracts leaf: the structured difference shape, the score, and the inventory                                                                                                                                                                 |
-| [`@conformetry/input`](../conformetry-input/README.md)         | Config loading, flags, prompts, input resolution, and schema validation                                                                                                                                                                       |
-| [`@conformetry/core`](../conformetry-core/README.md)           | Template generation, language comparison, and validation orchestration. Every Language module, the facade that resolves extensions to them, the existence check for every declared file, and the difference and scoring primitives they share |
-| [`@conformetry/output`](../conformetry-output/README.md)       | Every render target: the validation report and the template and instance inventory                                                                                                                                                            |
+| Package                                                                                                                                       | Role                                                                                                                                                                                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@conformetry/interface`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-interface/README.md) | Contracts leaf: the structured difference shape, the score, and the inventory                                                                                                                                                                 |
+| [`@conformetry/input`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-input/README.md)         | Config loading, flags, prompts, input resolution, and schema validation                                                                                                                                                                       |
+| [`@conformetry/core`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-core/README.md)           | Template generation, language comparison, and validation orchestration. Every Language module, the facade that resolves extensions to them, the existence check for every declared file, and the difference and scoring primitives they share |
+| [`@conformetry/output`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-output/README.md)       | Every render target: the validation report and the template and instance inventory                                                                                                                                                            |
 
 ### Languages
 
@@ -495,7 +510,7 @@ renders through `@conformetry/output`:
 import { RunModule, RunService } from "@conformetry/core";
 
 const result = await runService.generate({
-  configurationPath: "configuration/conformetry.config.ts",
+  configurationPath: "conformetry.config.ts",
   directory: "packages/billing/src/modules",
   rawArguments: ["--name=billing"],
   template: "nestjs-service-module",
@@ -527,36 +542,6 @@ Worked examples and sandboxes are in
 examples covering template authoring, case variants, structural comparison, drift detection, generator hooks, and Nx integration. An agent arriving from a conformance report can use
 [`AGENTS.md`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/conformetry/conformetry-examples/AGENTS.md) to find the example that explains each finding.
 
-## Start
-
-Run the CLI from source:
-
-```bash
-nx run conformetry-cli:start
-```
-
-Pass a subcommand and its flags after `--`:
-
-```bash
-nx run conformetry-cli:start -- validate --config configuration/ic-suite/conformetry.config.ts --languages typescript
-```
-
-## Test
-
-```bash
-nx run conformetry-cli:vitest
-```
-
-## Build
-
-```bash
-nx run conformetry-cli:build
-```
-
 ## License
 
-MIT — see [LICENSE](../../../../LICENSE).
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-command-project](../../../configuration/conformetry-templates/nestjs-command-project) conformetry template.
+MIT, see [LICENSE](https://github.com/Organizzolini/codebase/blob/main/LICENSE).

@@ -1,3 +1,9 @@
+## 0.0.41 (2026-12-30)
+
+### 🚀 Features
+
+- **coinagerie,integration:** ✨ measure and compare vocabulary ([#4242](https://github.com/organizzolini/codebase/pull/4242), [#4052](https://github.com/organizzolini/codebase/issues/4052))
+
 ## 0.0.40 (2026-12-30)
 
 This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.

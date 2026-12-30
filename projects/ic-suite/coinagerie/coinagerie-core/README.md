@@ -8,6 +8,8 @@ Coinagerie's analysis: per-language tokenizers and file discovery, word splittin
 npm install @coinagerie/core
 ```
 
+It brings its own TypeScript, so the one your workspace has does not matter.
+
 ## Languages
 
 One tokenizer per language behind `(content, path) => string[]`, chosen by
@@ -72,13 +74,3 @@ result as markdown.
   and every project not compared whose committed glossary lists it.
 - **Both sides use the packages installed now**: a dependency the branch
   upgraded is read at its new version on both sides.
-
-## Test
-
-```bash
-nx run coinagerie-core:vitest
-```
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-service-project](../../configuration/conformetry-templates/nestjs-service-project) conformetry template.

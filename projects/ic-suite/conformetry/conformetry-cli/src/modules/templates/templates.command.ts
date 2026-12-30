@@ -68,10 +68,13 @@ export class TemplatesCommand extends CommandRunner {
   @Option({
     description:
       "Comma-separated paths or globs; report only the templates that explain them",
-    flags: "--instances [globs]",
+    flags: "--instances <globs>",
   })
-  public parseInstances(value: string | undefined): string[] | undefined {
-    return this.configurationService.parseCommaDelimitedOption(value);
+  public parseInstances(value: string): string[] {
+    return this.configurationService.parseCommaDelimitedOption({
+      optionName: "--instances",
+      value,
+    });
   }
 
   /** Selects the machine-readable listing. */

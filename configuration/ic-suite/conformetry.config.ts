@@ -44,7 +44,7 @@ function defineInputs(
   return inputs;
 }
 
-const conformetryConfiguration: ConformetryNxConfiguration = [
+const generators: ConformetryNxConfiguration["generators"] = [
   // Groups without tags are plain workspace globs — the form a host with no
   // project graph writes, and the right one where the set of projects is not a
   // shape a tag describes.
@@ -653,4 +653,4 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
   },
 ];
 
-export default conformetryConfiguration;
+export default { generators } satisfies ConformetryNxConfiguration;

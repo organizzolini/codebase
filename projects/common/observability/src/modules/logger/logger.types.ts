@@ -1,5 +1,6 @@
 // 🏷️ Types
 
+import type { STANDARD_ERROR_KEY } from "./logger.constants";
 import type { ConsoleLogger } from "@nestjs/common";
 
 /** Values beside the log line, kept as queryable fields. */
@@ -26,3 +27,8 @@ export interface ParsedLogMessage {
   emoji: string | undefined;
   text: string;
 }
+
+/** `globalThis`, widened with the choice of standard error. */
+export type StandardErrorScope = typeof globalThis & {
+  [STANDARD_ERROR_KEY]?: boolean;
+};

@@ -7,6 +7,8 @@ import {
   FINAL_LINE_BREAK_PATTERN,
   INHERITED_ENVIRONMENT_KEYS,
   NODE_WARNING_PATTERN,
+  NX_SUMMARY_PATTERN,
+  NX_TASK_HEADING_PATTERN,
 } from "./command.constants";
 
 import type { Command } from "./command.types";
@@ -64,6 +66,16 @@ export function createCommand(
     withTimeout: (milliseconds) =>
       createCommand(command, args, { ...settings, timeout: milliseconds }),
   };
+}
+
+/**
+ * What one Nx task printed to standard output, without the lines Nx frames it
+ * with, so a test can assert on all of it.
+ */
+export function readTaskOutput(stdout: string): string {
+  const [printed = ""] = stdout.split(NX_SUMMARY_PATTERN);
+
+  return printed.replaceAll(NX_TASK_HEADING_PATTERN, "").trim();
 }
 
 /**

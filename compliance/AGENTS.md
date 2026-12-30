@@ -43,3 +43,19 @@ This project owns six commands, each backed by one service per concern:
 
 Codebase-file reconciliation and codebase-only checks live in `integration`,
 not here (the pull request template is the exception, owned here).
+
+## Start
+
+```bash
+nx run compliance:start
+```
+
+## Test
+
+```bash
+nx run compliance:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-command-project` template in `configuration/ic-suite/conformetry-templates/`.

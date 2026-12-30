@@ -24,7 +24,13 @@ export interface RunSpies {
 /** A run that judged `projects` and found nothing. */
 export function cleanRun(projects: readonly string[]): MeasureRun {
   return {
-    boundaryOutcome: { failures: [], violations: [] },
+    boundaryOutcome: {
+      failures: [],
+      judgedLevels: ["nxProjects"],
+      judgedProjects: [{ level: "nxProjects", projects }],
+      unjudgedLevels: [],
+      violations: [],
+    },
     exportRun: undefined,
     failure: undefined,
     rejection: undefined,
@@ -78,6 +84,9 @@ export function judge(options: MeasureCommandOptions): MeasureRun {
     ...run,
     boundaryOutcome: {
       failures: [],
+      judgedLevels: ["nxProjects"],
+      judgedProjects: [{ level: "nxProjects", projects }],
+      unjudgedLevels: [],
       violations: projects
         .filter((project) => project.includes("bad"))
         .map((project) => violation([project])),

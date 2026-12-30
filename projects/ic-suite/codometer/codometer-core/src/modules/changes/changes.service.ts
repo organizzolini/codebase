@@ -6,13 +6,19 @@ import { Injectable } from "@nestjs/common";
 
 import { SnapshotsService } from "@codebase/processes";
 
-import { MissingChangesError, SNAPSHOT_PREFIX } from "./changes.constants";
+import {
+  BEFORE_BRANCH_PREFIX,
+  MissingChangesError,
+  MissingComparedProjectError,
+  NothingComparedError,
+  SNAPSHOT_PREFIX,
+} from "./changes.constants";
 import { BranchMeasurementService } from "./modules/branch-measurement/branch-measurement.service";
 import { BundleSizesService } from "./modules/bundle-sizes/bundle-sizes.service";
+import { ProjectReportsService } from "./modules/bundle-sizes/modules/project-reports/project-reports.service";
 import { ClassificationService } from "./modules/classification/classification.service";
 import { ItemsService } from "./modules/items/items.service";
 import { ProjectMetricsService } from "./modules/project-metrics/project-metrics.service";
-import { ROOT_PROJECT_NAME } from "./modules/projects/projects.constants";
 import { ProjectsService } from "./modules/projects/projects.service";
 
 import type {
@@ -21,6 +27,7 @@ import type {
   ReportChangesArguments,
   ReportScope,
 } from "./changes.types";
+import type { ListProjectsArguments } from "./modules/projects/projects.types";
 import type { Branch } from "@codebase/processes";
 import type { ResolvedCodometerChanges } from "@codometer/input";
 import type {
@@ -46,6 +53,7 @@ export class ChangesService {
     private readonly items: ItemsService,
     private readonly metrics: ProjectMetricsService,
     private readonly projects: ProjectsService,
+    private readonly projectReports: ProjectReportsService,
     private readonly snapshots: SnapshotsService,
   ) {}
 
@@ -56,30 +64,50 @@ export class ChangesService {
   // 🔏 Private Methods
 
   /** Makes the report out of what was found and measured, reading the last of the two sides. */
-  private assemble({
+  private async assemble({
     args,
     branch,
     classified,
+    configurationPath,
     outcomes,
     project,
+    rootName,
     settings,
-  }: AssembleReportArguments): CodometerChangeReport {
+  }: AssembleReportArguments): Promise<CodometerChangeReport> {
     const { marker } = settings.projects;
+    const search = { marker, rootName };
     const measured = this.metrics.collectMetrics(branch, outcomes);
-    const weighed = this.bundleSizes.weigh({
-      baselineDirectory:
-        args.baselineDirectory &&
-        path.resolve(args.workingDirectory, args.baselineDirectory),
+    const baselineDirectory =
+      args.baselineDirectory &&
+      path.resolve(args.workingDirectory, args.baselineDirectory);
+    const reports = await this.projectReports.list({
+      baselineDirectory,
+      branch,
+      configurationPath,
       only: project,
-      projects: this.projects.list(branch.after, marker),
+      rootName,
+      settings,
+      touched: new Set([
+        ...outcomes.map(({ target }) => target.root),
+        ...this.projects.findTouched({ ...search, branch }),
+      ]),
+    });
+    const weighed = this.bundleSizes.weigh({
+      baselineDirectory,
+      reports,
       root: branch.root,
     });
 
     return {
       failures: this.unique([
-        ...this.attribute(branch, marker, classified.failures),
+        ...this.attribute(branch, search, classified.failures),
         ...measured.failures,
-        ...weighed.failures,
+        // Measuring the project already said why, but of the configuration now alone.
+        ...weighed.failures.filter(
+          ({ reason, subject }) =>
+            reason.startsWith(BEFORE_BRANCH_PREFIX) ||
+            !measured.failures.some((failure) => failure.subject === subject),
+        ),
       ]),
       items: classified.items,
       metrics: measured.metrics,
@@ -92,18 +120,18 @@ export class ChangesService {
   /** Puts each file that could not be read under the project holding it, after the branch or before. */
   private attribute(
     branch: Branch,
-    marker: string,
+    search: ListProjectsArguments,
     failures: ReportFailure[],
   ): ChangeFailure[] {
-    const after = this.projects.list(branch.after, marker);
-    const before = this.projects.list(branch.before, marker);
+    const after = this.projects.list(branch.after, search);
+    const before = this.projects.list(branch.before, search);
 
     return failures.map(({ reason, subject }) => {
       const holder = branch.after.paths.includes(subject)
         ? this.projects.locate(after, subject)
         : this.projects.locate(before, subject);
 
-      return { project: holder?.name ?? ROOT_PROJECT_NAME, reason, subject };
+      return { project: holder?.name ?? search.rootName, reason, subject };
     });
   }
 
@@ -151,17 +179,41 @@ export class ChangesService {
     return { branch, configurationPath, settings };
   }
 
-  /** What narrows the report to the one project asked for, if one was. */
+  /** Refuses two sides with no project, or with none in the folder asked for. */
+  private refuseNothing(
+    { after, before }: Branch,
+    marker: string,
+    project: string | undefined,
+  ): void {
+    const folders = [...after.paths, ...before.paths]
+      .filter((file) => path.matchesGlob(file, marker))
+      .map((file) => path.posix.dirname(file));
+
+    if (folders.length === 0) {
+      throw new NothingComparedError(marker);
+    }
+
+    if (project !== undefined && !folders.includes(project)) {
+      throw new MissingComparedProjectError(project, marker);
+    }
+  }
+
+  /** What narrows the report to the one project asked for, if one was. Refuses a branch holding none. */
   private scope(
     branch: Branch,
     { project, workingDirectory }: ReportChangesArguments,
     marker: string,
   ): ReportScope {
+    const rootName = this.projects.nameRoot(branch);
+
     if (project === undefined) {
+      this.refuseNothing(branch, marker, project);
+
       return {
         changedPaths: this.changedPathsOf(branch),
         holds: undefined,
         project,
+        rootName,
       };
     }
 
@@ -170,10 +222,13 @@ export class ChangesService {
       path.relative(branch.root, folder).split(path.sep).join("/") || ".";
     const root = this.projects.findFolderNow({ branch, marker, root: named });
 
+    this.refuseNothing(branch, marker, root);
+
     return {
       changedPaths: this.changedPathsOf(branch),
       holds: this.projects.buildHoldsFile({ branch, marker, root }),
       project: root,
+      rootName,
     };
   }
 
@@ -196,12 +251,12 @@ export class ChangesService {
     // Everything is read inside, since both sides are gone once removed.
     try {
       const { branch } = opened;
-      const { changedPaths, holds, project } = this.scope(
+      const { changedPaths, holds, project, rootName } = this.scope(
         branch,
         args,
         settings.projects.marker,
       );
-      const search = { changedPaths, settings };
+      const search = { changedPaths, rootName, settings };
       const classified = this.classification.classify({
         after: this.items.find({ ...search, snapshot: branch.after }),
         before: this.items.find({ ...search, snapshot: branch.before }),
@@ -215,17 +270,20 @@ export class ChangesService {
           branch,
           configurationPath,
           project,
+          rootName,
           settings,
         }),
       });
 
       return {
-        report: this.assemble({
+        report: await this.assemble({
           args,
           branch,
           classified,
+          configurationPath,
           outcomes,
           project,
+          rootName,
           settings,
         }),
         types: settings.types,

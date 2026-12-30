@@ -6,7 +6,6 @@ import {
   LIMITS_HEADING,
   LIMITS_SUMMARY,
   NO_LIMIT_LABEL,
-  ROOT_PROJECT_LABEL,
   WORKSPACE_LABEL,
 } from "./render-limits.constants";
 
@@ -29,17 +28,6 @@ export class RenderLimitsService {
 
   // 🔏 Private Methods
 
-  /**
-   * Names the project a row is about. The workspace default has none; the root project has an empty name.
-   */
-  private renderProject(project: string | undefined): string {
-    if (project === undefined) {
-      return WORKSPACE_LABEL;
-    }
-
-    return project === "" ? ROOT_PROJECT_LABEL : project;
-  }
-
   /** Renders one markdown table row. */
   private renderRow(cells: readonly string[]): string {
     return `| ${cells.join(" | ")} |`;
@@ -52,7 +40,7 @@ export class RenderLimitsService {
       this.renderRow(LIMIT_TABLE_COLUMNS.map(() => "---")),
       ...rows.map((row) =>
         this.renderRow([
-          this.renderProject(row.project),
+          row.project ?? WORKSPACE_LABEL,
           `\`${row.limit}\``,
           row.value === undefined ? NO_LIMIT_LABEL : String(row.value),
           row.path === undefined ? ABSENT_LABEL : `\`${row.path}\``,

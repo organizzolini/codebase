@@ -6,7 +6,6 @@ import { EntriesService } from "@codebase/processes";
 
 import { SyntaxParseError } from "../../../syntax/syntax.constants";
 import { SyntaxService } from "../../../syntax/syntax.service";
-import { ROOT_PROJECT_NAME } from "../projects/projects.constants";
 import { ProjectsService } from "../projects/projects.service";
 
 import { NamesService } from "./modules/names/names.service";
@@ -187,7 +186,7 @@ export class ItemsService {
   /** The name of the project holding a path. */
   private projectOf(state: ItemSearchState, filePath: string): string {
     return (
-      this.projects.locate(state.projects, filePath)?.name ?? ROOT_PROJECT_NAME
+      this.projects.locate(state.projects, filePath)?.name ?? state.rootName
     );
   }
 
@@ -249,7 +248,7 @@ export class ItemsService {
 
   /** The changed paths, indexed by folder, and the tree's projects. */
   private startSearch(search: FindItemsArguments): ItemSearchState {
-    const { changedPaths, settings, snapshot } = search;
+    const { changedPaths, rootName, settings, snapshot } = search;
     const changedNames = new Map<string, string[]>();
 
     for (const filePath of changedPaths) {
@@ -264,7 +263,10 @@ export class ItemsService {
       changed: new Set(changedPaths),
       changedNames,
       failures: [],
-      projects: this.projects.list(snapshot, settings.projects.marker),
+      projects: this.projects.list(snapshot, {
+        marker: settings.projects.marker,
+        rootName,
+      }),
       // `.` is the tree itself, which holds every changed file.
       touched: new Set(
         changedPaths.flatMap((each) => [".", ...this.ancestorsOf(each)]),

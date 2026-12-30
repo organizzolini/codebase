@@ -1,4 +1,7 @@
+import { NestFactory } from "@nestjs/core";
+
 import type { NestApplicationOptions, Type } from "@nestjs/common";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -10,12 +13,6 @@ export const NESTJS_PREVIEW_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> =
     logger: false,
     preview: true,
   };
-
-/** Nx project tag that marks a project as one this package graphs. */
-export const NESTJS_PROJECT_TAG = "framework:nestjs";
-
-/** File suffix that marks a NestJS module definition. */
-export const NESTJS_PROJECT_MODULE_FILE_SUFFIX = ".module.ts";
 
 /** Framework modules skipped by name, since NestJS versions differ. */
 export const NESTJS_PROJECT_IGNORED_MODULES: RegExp[] = [
@@ -35,3 +32,7 @@ export const NESTJS_PROJECT_SYNTHETIC_IGNORED_MODULES: RegExp[] = [
 export const classOf = (module: {
   readonly metatype: Type<unknown>;
 }): Type<unknown> => module.metatype;
+
+/** This package's own factory; the shared one is inert while projects load. */
+export const createNestFactory = (): typeof NestFactory =>
+  Reflect.construct(NestFactory.constructor, []) as typeof NestFactory;

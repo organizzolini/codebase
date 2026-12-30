@@ -1093,14 +1093,13 @@ describe(loadCalendar, () => {
         grouping: { facets: ["weekday"] },
       });
 
+      // Two requests sent at once may arrive in either order.
       expect(
         api.requests.calendarEvents
           .filter(isCalendarEventsTotalsCall)
-          .map((call) => readCalendarEventsDays(call.filtering)),
-      ).toStrictEqual([
-        ["2026-03-01", "2026-03-31"],
-        ["2026-01-29", "2026-02-28"],
-      ]);
+          .map((call) => readCalendarEventsDays(call.filtering)?.join(","))
+          .toSorted(),
+      ).toStrictEqual(["2026-01-29,2026-02-28", "2026-03-01,2026-03-31"]);
       expect(comparable.metrics?.data.total[0]?.previous).toBe(1);
       expect(dateGrouped.metrics?.data.total[0]?.previous).toBeNull();
       expect(plain.metrics?.data.total[0]?.previous).toBeNull();

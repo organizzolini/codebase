@@ -64,6 +64,11 @@ describe(SnapshotsService, () => {
     expect.hasAssertions();
 
     const { execute, instance } = await build();
+    execute.mockImplementation((command) =>
+      command.at(-1)?.startsWith("origin/") === true
+        ? exited("", 1)
+        : exited("/repository\n"),
+    );
 
     expect(() =>
       instance.open({
@@ -72,7 +77,11 @@ describe(SnapshotsService, () => {
         workingDirectory: "/r",
       }),
     ).toThrow(UnknownRevisionError);
-    expect(JSON.stringify(execute.mock.calls)).not.toContain("--upload-pack");
+    expect(
+      execute.mock.calls.filter(([command]) =>
+        command.some((argument) => argument.startsWith("--upload-pack")),
+      ),
+    ).toStrictEqual([]);
   });
 
   it("creates no folder when the temporary directory cannot be resolved", async () => {
@@ -140,21 +149,26 @@ describe(SnapshotsService, () => {
     ["git is killed", { failure: { message: "killed" }, status: 1 }],
     ["git refuses", { status: 128, stderr: "killed" }],
   ])(
-    "never turns to origin/main when %s asking for main",
+    "never turns to a remote's main when %s asking for main",
     async (_, answer) => {
       expect.hasAssertions();
 
       const { execute, instance } = await build();
       execute.mockImplementation((command) =>
-        command.includes("show-ref")
+        command.includes("--verify") && command.at(-1) === "main^{commit}"
           ? { ...exited(""), ...answer }
-          : exited("/repository\n"),
+          : exited(
+              "/repository\n",
+              Number(command.at(-1) === "origin/HEAD^{commit}"),
+            ),
       );
 
       expect(() =>
         instance.open({ prefix: "tool-", workingDirectory: "/r" }),
-      ).toThrow(/git show-ref exited \d+: killed/);
-      expect(JSON.stringify(execute.mock.calls)).not.toContain("origin/main");
+      ).toThrow(/git rev-parse exited \d+: killed/);
+      expect(
+        execute.mock.calls.map(([command]) => command.at(-1)),
+      ).not.toContain("origin/main^{commit}");
     },
   );
 

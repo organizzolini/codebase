@@ -1,3 +1,14 @@
+## 0.0.43 (2026-12-30)
+
+### 🚀 Features
+
+- **coinagerie,integration:** ✨ measure and compare vocabulary ([#4242](https://github.com/organizzolini/codebase/pull/4242), [#4052](https://github.com/organizzolini/codebase/issues/4052))
+
+### 🔥 Performance
+
+- **persistence,interface:** ⚡️ read every group opened together in one statement ([#4451](https://github.com/organizzolini/codebase/pull/4451), [#4450](https://github.com/organizzolini/codebase/issues/4450))
+- **persistence,meanderaw,enumerrans:** ⚡️ keep each api's attributes in one shared place, built at the start ([#4379](https://github.com/organizzolini/codebase/pull/4379), [#4378](https://github.com/organizzolini/codebase/issues/4378))
+
 ## 0.0.42 (2026-12-30)
 
 ### 🚀 Features

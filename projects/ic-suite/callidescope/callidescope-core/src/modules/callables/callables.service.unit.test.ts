@@ -33,6 +33,7 @@ function collect(args: {
         projectProgram,
       ]),
     ),
+    testFolders: ["testing"],
     workspaceRoot: FIXTURE_ROOT,
   });
 }
@@ -217,6 +218,7 @@ describe(CallablesService, () => {
       ownerByFilePath: new Map(
         owned.map((filePath) => [filePath, projectProgram]),
       ),
+      testFolders: ["testing"],
       workspaceRoot: FIXTURE_ROOT,
     });
 

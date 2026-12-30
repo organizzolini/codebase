@@ -5,7 +5,10 @@ import { LoggerService } from "@codebase/observability";
 import { BoundaryOutcomeReportService } from "../boundary-report/boundary-outcome-report.service";
 import { BoundaryReportService } from "../boundary-report/boundary-report.service";
 
-import type { BoundaryCheckOutcome } from "../boundary-report/boundary-report.types";
+import type {
+  BoundaryCheckOutcome,
+  BoundaryFindings,
+} from "../boundary-report/boundary-report.types";
 import type { UnmatchedSelection } from "./reporting.types";
 import type {
   BoundaryVerdict,
@@ -40,9 +43,9 @@ export class ReportingService {
 
   /** Narrows an outcome to the findings that reached one verdict. */
   private filterVerdict(
-    outcome: BoundaryCheckOutcome,
+    outcome: BoundaryFindings,
     verdict: BoundaryVerdict,
-  ): BoundaryCheckOutcome {
+  ): BoundaryFindings {
     return {
       failures: outcome.failures.filter(
         (failure) => failure.verdict === verdict,
@@ -57,7 +60,7 @@ export class ReportingService {
    * Warns about findings charged only to a dependency of the judged projects. They are reported,
    * never failing the run.
    */
-  private reportBoundaryNotes(notes: BoundaryCheckOutcome): void {
+  private reportBoundaryNotes(notes: BoundaryFindings): void {
     if (notes.failures.length === 0 && notes.violations.length === 0) return;
 
     this.logger.warn(
@@ -73,6 +76,33 @@ export class ReportingService {
     );
   }
 
+  /** Logs that every boundary holds, or warns which levels nothing was judged at. */
+  private reportJudgedLevels({
+    judgedLevels: judged,
+    unjudgedLevels: unjudged,
+  }: BoundaryCheckOutcome): void {
+    if (judged.length > 0 && unjudged.length === 0) {
+      this.logger.info("🕸️ Verified every declared codependix boundary holds");
+
+      return;
+    }
+
+    this.logger.warn(
+      judged.length === 0
+        ? "🕸️ Judged no codependix boundary"
+        : "🕸️ Verified codependix boundaries at some levels alone",
+      undefined,
+      {
+        hint:
+          unjudged.length === 0
+            ? "declare a rule under boundaries for a graph type the run includes"
+            : "no selected project has a graph at the unjudged levels",
+        judged,
+        unjudged,
+      },
+    );
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -80,7 +110,7 @@ export class ReportingService {
    * charged to a judged project fails it.
    */
   reportBoundaries(
-    outcome: BoundaryCheckOutcome,
+    outcome: BoundaryFindings,
     judgedProjects: readonly string[],
   ): boolean {
     const failing = this.filterVerdict(outcome, "fail");
@@ -231,7 +261,7 @@ export class ReportingService {
     }
 
     if (args.boundaryOutcome !== undefined) {
-      this.logger.info("🕸️ Verified every declared codependix boundary holds");
+      this.reportJudgedLevels(args.boundaryOutcome);
     }
   }
 

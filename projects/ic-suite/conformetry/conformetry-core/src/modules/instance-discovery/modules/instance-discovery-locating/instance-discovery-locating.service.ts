@@ -95,17 +95,18 @@ export class InstanceDiscoveryLocatingService {
     pattern: string;
     workingDirectory: string;
   }): fs.Dirent[] {
-    return fs
-      .globSync(args.pattern, {
-        cwd: args.workingDirectory,
-        withFileTypes: true,
-      })
-      .filter((entry) => {
-        return !this.isExcluded({
-          ...args,
-          entryPath: path.join(entry.parentPath, entry.name),
-        });
+    const root = path.resolve(args.workingDirectory);
+    const entries =
+      path.resolve(root, args.pattern) === root
+        ? this.readOwnEntry(root)
+        : fs.globSync(args.pattern, { cwd: root, withFileTypes: true });
+
+    return entries.filter((entry) => {
+      return !this.isExcluded({
+        ...args,
+        entryPath: path.join(entry.parentPath, entry.name),
       });
+    });
   }
 
   /** Whether an exclude glob matches a found path, workspace-relative. */
@@ -124,15 +125,11 @@ export class InstanceDiscoveryLocatingService {
     });
   }
 
-  /**
-   * Returns whether an instance is inside a folder.
-   *
-   * Tests the joined path, since the bare path holds every project.
-   */
+  /** Returns whether an instance's files are inside a folder. */
   private isInside(args: { instance: Instance; rootPath: string }): boolean {
     const relativePath = path.relative(
       args.rootPath,
-      path.join(args.instance.path, args.instance.name),
+      this.resolveInstanceFolder(args.instance),
     );
 
     return (
@@ -140,6 +137,13 @@ export class InstanceDiscoveryLocatingService {
       !relativePath.startsWith(`..${path.sep}`) &&
       !path.isAbsolute(relativePath)
     );
+  }
+
+  /** The working directory as its parent lists it, since no glob matches where it starts. */
+  private readOwnEntry(root: string): fs.Dirent[] {
+    return fs
+      .readdirSync(path.dirname(root), { withFileTypes: true })
+      .filter((entry) => entry.name === path.basename(root));
   }
 
   /**
@@ -287,5 +291,12 @@ export class InstanceDiscoveryLocatingService {
             : { threshold: args.threshold }),
         };
       });
+  }
+
+  /** The folder an instance's files are in: its own, or for a file instance the one around it. */
+  public resolveInstanceFolder(instance: Instance): string {
+    return instance.fileScope === undefined
+      ? path.join(instance.path, instance.name)
+      : instance.path;
   }
 }

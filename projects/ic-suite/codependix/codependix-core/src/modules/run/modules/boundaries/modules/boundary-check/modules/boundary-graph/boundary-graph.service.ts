@@ -3,9 +3,9 @@ import { Injectable } from "@nestjs/common";
 import { describeRoot } from "../../../../../run-context/run-context.constants";
 
 import type { NxProject } from "../../../../../../../neighborhood/neighborhood.types";
-import type { FileImportGraph } from "../../../../../../../project-files/project-files.types";
 import type { BoundaryGraph } from "../../../../boundaries.types";
 import type { FileImportsLevel } from "../../boundary-check.types";
+import type { FileImportGraph } from "@codependix/input";
 import type { NestjsModuleGraph, WorkspaceGraph } from "@codependix/interface";
 
 /**

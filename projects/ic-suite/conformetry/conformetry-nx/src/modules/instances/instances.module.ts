@@ -1,6 +1,7 @@
 import { InstanceDiscoveryModule } from "@conformetry/core";
-import { ConfigurationModule } from "@conformetry/input";
 import { Module } from "@nestjs/common";
+
+import { WorkspaceProjectModule } from "@codebase/processes";
 
 import { ScopeModule } from "../scope/scope.module";
 
@@ -15,7 +16,7 @@ import { InstancesService } from "./instances.service";
 @Module({
   controllers: [],
   exports: [InstancesService, ScopeModule],
-  imports: [ConfigurationModule, InstanceDiscoveryModule, ScopeModule],
+  imports: [InstanceDiscoveryModule, ScopeModule, WorkspaceProjectModule],
   providers: [InstancesService],
 })
 export class InstancesModule {}

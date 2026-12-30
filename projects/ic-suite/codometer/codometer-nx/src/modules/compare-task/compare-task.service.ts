@@ -31,7 +31,9 @@ export class CompareTaskService {
     const { context, options } = args;
     const flags = {
       ...options,
-      base: options.base?.toString(),
+      base: (
+        options.base ?? context.nxJsonConfiguration.defaultBase
+      )?.toString(),
       head: options.head?.toString(),
       maximumCharacters: options.maximumCharacters?.toString(),
     };

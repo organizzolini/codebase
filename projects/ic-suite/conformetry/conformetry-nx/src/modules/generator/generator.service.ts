@@ -200,7 +200,7 @@ export class GeneratorService {
       await this.configurationService.loadConformetryConfiguration(
         args.configurationPath,
       );
-    const definitions = configuration.toSorted((left, right) => {
+    const definitions = configuration.generators.toSorted((left, right) => {
       return left.name.localeCompare(right.name);
     });
 
@@ -237,14 +237,12 @@ export class GeneratorService {
         };
       }),
       {
-        // The wrappers import the plugin at runtime, so the emitted package
-        // has to declare it — otherwise `nx g` resolves the factory and then
-        // fails inside it, which reads as a broken generator rather than a
-        // missing install.
+        // The wrappers import both at runtime. Any version, since they resolve
+        // from the workspace's own `node_modules`, whichever manager fills it.
         content: this.stringify({
           dependencies: {
-            "@conformetry/nx": "workspace:*",
-            "@nx/devkit": "catalog:",
+            "@conformetry/nx": "*",
+            "@nx/devkit": "*",
           },
           generators: "./generators.json",
           name: args.packageName,

@@ -37,11 +37,11 @@ Judged projects: storefront-api.
 
 #### storefront-api
 
-- **fail** nestjsModules storefront-api: The storefront catalog cannot be loaded. (failed in code owned by storefront-catalog)
+- **fail** nestjsModules storefront-api: Could not load storefront-api, at src/storefront-api.module.ts: The storefront catalog cannot be loaded. Name the project in `exclude` to leave it out. (failed in code owned by storefront-catalog)
 
 #### storefront-catalog
 
-- **note** nestjsModules in dependency storefront-catalog, not failing: The storefront catalog cannot be loaded.
+- **note** nestjsModules in dependency storefront-catalog, not failing: Could not load storefront-catalog, at src/catalog.module.ts: The storefront catalog cannot be loaded. Name the project in `exclude` to leave it out.
 ```
 
 ## Judging the failing project itself names no owner
@@ -57,7 +57,7 @@ Judged projects: storefront-catalog.
 
 #### storefront-catalog
 
-- **fail** nestjsModules storefront-catalog: The storefront catalog cannot be loaded.
+- **fail** nestjsModules storefront-catalog: Could not load storefront-catalog, at src/catalog.module.ts: The storefront catalog cannot be loaded. Name the project in `exclude` to leave it out.
 ```
 
 ## The same findings as `--format json` prints them
@@ -68,7 +68,7 @@ Judged projects: storefront-catalog.
 {
   "failures": [
     {
-      "error": "The storefront catalog cannot be loaded.",
+      "error": "Could not load storefront-api, at src/storefront-api.module.ts: The storefront catalog cannot be loaded. Name the project in `exclude` to leave it out.",
       "level": "nestjsModules",
       "ownerProject": "storefront-catalog",
       "projects": [
@@ -77,7 +77,7 @@ Judged projects: storefront-catalog.
       "verdict": "fail"
     },
     {
-      "error": "The storefront catalog cannot be loaded.",
+      "error": "Could not load storefront-catalog, at src/catalog.module.ts: The storefront catalog cannot be loaded. Name the project in `exclude` to leave it out.",
       "level": "nestjsModules",
       "projects": [
         "storefront-catalog"

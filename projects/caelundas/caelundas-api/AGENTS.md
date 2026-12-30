@@ -105,7 +105,7 @@ Its gain on a time step is about 10 ms, only unfiltered (under an attribute filt
 The SQL must parse in both Postgres and DuckDB. Bind through `EventsBinder.bind`, which casts from text (pg_duckdb loses a parameter's type otherwise), type a selected parameter with a cast from text to another type, and inline, not bind, text a function takes, such as the zone: one parameter DuckDB cannot type leaves every output column untyped, which pg_duckdb refuses. Compare days as dates, so DuckLake skips files.
 
 - **pg_duckdb corrupts its heap** on some shapes: run `events.module.integration.test.ts`, which replays the month view that killed production, on every change to the statements.
-- **The 384 MB cap** (`duckdb.max_memory`) is held by operators, not rows: count numbers, never text, distinct.
+- **The 256 MB cap** (`duckdb.max_memory`) is held by operators, not rows: count numbers, never text, distinct.
 - **Two DuckLake threads** a read (`ANALYTICAL_QUERY_THREADS`): on three, a century of 5,000,000 events, grouped by `sign` with `covered-duration`, `median-duration`, `start` and `end`, runs out of the cap, even at 512 MB.
 
 The analytical tables are filled by ingest, so a write shows up only after its next run. `testing/comparison/answers.json` holds digests of earlier answers, which `reads.ts` asks for in today's inputs; a changed digest means a changed API result.

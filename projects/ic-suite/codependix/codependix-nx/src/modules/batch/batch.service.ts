@@ -13,7 +13,10 @@ import type {
   SettleRunArguments,
 } from "./batch.types";
 import type { MeasureRun } from "@codependix/core";
-import type { BoundaryCheckOutcome } from "@codependix/output";
+import type {
+  BoundaryCheckOutcome,
+  BoundaryFindings,
+} from "@codependix/output";
 
 /**
  * Judges many gate tasks from as few runs as possible.
@@ -35,9 +38,9 @@ export class BatchService {
 
   /** What a boundary pass found that is charged to one project. */
   private chargedTo(
-    outcome: BoundaryCheckOutcome,
+    outcome: BoundaryFindings,
     project: string,
-  ): BoundaryCheckOutcome {
+  ): BoundaryFindings {
     return {
       failures: outcome.failures.filter((failure) =>
         failure.projects.includes(project),
@@ -59,21 +62,26 @@ export class BatchService {
   }
 
   /** One task's verdict from the findings charged to its own project. */
-  private judgeOwn(args: {
+  private judgeOwn({
+    outcome,
+    project,
+  }: {
     outcome: BoundaryCheckOutcome;
     project: string;
   }): GateVerdict {
-    const own = this.chargedTo(args.outcome, args.project);
+    const own = this.chargedTo(outcome, project);
 
-    return own.failures.length + own.violations.length === 0
-      ? { success: true, terminalOutput: "" }
-      : {
-          success: false,
-          terminalOutput: this.gateService.describeFindings({
-            judgedProjects: [args.project],
-            outcome: own,
-          }).terminalOutput,
-        };
+    return this.gateService.noteUnjudged({
+      outcome,
+      projects: [project],
+      verdict: {
+        success: own.failures.length + own.violations.length === 0,
+        terminalOutput: this.gateService.describeFindings({
+          judgedProjects: [project],
+          outcome: own,
+        }).terminalOutput,
+      },
+    });
   }
 
   /**

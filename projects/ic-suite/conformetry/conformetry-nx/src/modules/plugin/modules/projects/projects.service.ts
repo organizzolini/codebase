@@ -1,24 +1,30 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
+import { readJsonFile, readProjectConfiguration } from "@nx/devkit";
+
+import { WorkspaceProjectService } from "@codebase/processes";
 
 import { NX_CONFIGURATION_FILENAME } from "../../../options/options.constants";
 
 import {
-  DEPENDENCIES_DIRECTORY_NAME,
-  NX_IGNORE_FILENAME,
-  PROJECT_CONFIGURATION_FILENAME,
+  PACKAGE_JSON_FILENAME,
+  packageJsonSchema,
+  PROJECT_JSON_FILENAME,
+  projectJsonSchema,
 } from "./projects.constants";
 
 import type { ProjectScope } from "../../../instances/instances.types";
 import type {
-  ListProjectConfigurationFilesArguments,
-  ReadProjectScopeArguments,
+  FindProjectArguments,
+  MatchedProjects,
+  ReadProjectArguments,
+  ReadProjectsArguments,
 } from "./projects.types";
 
 /**
- * Reads the workspace's `nx.json`, and its projects straight from their `project.json` files.
+ * Reads the workspace's `nx.json`, and its projects straight from their manifests.
  *
  * Not from the project graph, which some callers cannot build. Sharing one implementation keeps the emitted plugin byte-identical however it was produced.
  */
@@ -26,7 +32,9 @@ import type {
 export class ProjectsService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly workspaceProjectService: WorkspaceProjectService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -34,73 +42,35 @@ export class ProjectsService {
 
   // 🔏 Private Methods
 
-  /** Narrows an untrusted value to an array without widening it to `any`. */
-  private isUnknownArray(value: unknown): value is unknown[] {
-    return Array.isArray(value);
-  }
+  /** A manifest of the project, comments and all, or nothing when it has none. */
+  private readManifest(
+    args: ReadProjectArguments & { filename: string },
+  ): unknown {
+    const filePath = path.resolve(args.workspaceRoot, args.root, args.filename);
 
-  /**
-   * Walks a directory for `project.json` files.
-   *
-   * Skips hidden directories, where the emitted plugin lives, and dependencies.
-   */
-  private listProjectConfigurationFiles(
-    args: ListProjectConfigurationFilesArguments,
-  ): string[] {
-    const filePaths: string[] = [];
-
-    for (const entry of readdirSync(args.directoryPath, {
-      withFileTypes: true,
-    })) {
-      const entryPath = path.join(args.directoryPath, entry.name);
-      const relativePath = path
-        .relative(args.workspaceRoot, entryPath)
-        .split(path.sep)
-        .join("/");
-
-      if (entry.isFile() && entry.name === PROJECT_CONFIGURATION_FILENAME) {
-        filePaths.push(relativePath);
-        continue;
-      }
-
-      if (
-        entry.isDirectory() &&
-        !entry.name.startsWith(".") &&
-        entry.name !== DEPENDENCIES_DIRECTORY_NAME &&
-        !args.ignoredPaths.includes(relativePath)
-      ) {
-        filePaths.push(
-          ...this.listProjectConfigurationFiles({
-            directoryPath: entryPath,
-            ignoredPaths: args.ignoredPaths,
-            workspaceRoot: args.workspaceRoot,
-          }),
-        );
-      }
-    }
-
-    return filePaths;
-  }
-
-  /**
-   * Reads the paths `.nxignore` excludes from project discovery.
-   *
-   * Keeps the walk in step with Nx, so templates are not read as projects.
-   */
-  private readIgnoredPaths(workspaceRoot: string): string[] {
-    const ignoreFilePath = path.resolve(workspaceRoot, NX_IGNORE_FILENAME);
-
-    if (!existsSync(ignoreFilePath)) {
-      return [];
-    }
-
-    return readFileSync(ignoreFilePath, "utf8")
-      .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => line !== "" && !line.startsWith("#"));
+    return existsSync(filePath) ? readJsonFile(filePath) : undefined;
   }
 
   // 🌎 Public Methods
+
+  /**
+   * The project of that name, or a refusal from Nx when there is none.
+   *
+   * Nx reads one that only the tree holds yet.
+   */
+  public findProject({ name, tree }: FindProjectArguments): ProjectScope {
+    const onDisk = this.listWorkspaceProjects(tree.root).find((project) => {
+      return project.name === name;
+    });
+
+    if (onDisk !== undefined) {
+      return onDisk;
+    }
+
+    const { root, tags = [] } = readProjectConfiguration(tree, name);
+
+    return { name, root, tags };
+  }
 
   /**
    * Every project in the workspace, sorted by name.
@@ -108,17 +78,9 @@ export class ProjectsService {
    * A stable order keeps derived output, such as schema choices, the same between runs.
    */
   public listWorkspaceProjects(workspaceRoot: string): ProjectScope[] {
-    return this.listProjectConfigurationFiles({
-      directoryPath: workspaceRoot,
-      ignoredPaths: this.readIgnoredPaths(workspaceRoot),
-      workspaceRoot,
-    })
-      .map((projectConfigurationFile) => {
-        return this.readProjectScope({
-          projectConfigurationFile,
-          workspaceRoot,
-        });
-      })
+    return this.workspaceProjectService
+      .listProjects(workspaceRoot)
+      .map((root) => this.readProject({ root, workspaceRoot }))
       .toSorted((left, right) => left.name.localeCompare(right.name));
   }
 
@@ -129,42 +91,68 @@ export class ProjectsService {
       NX_CONFIGURATION_FILENAME,
     );
 
-    if (!existsSync(nxConfigurationPath)) {
-      return undefined;
-    }
-
-    const parsed: unknown = JSON.parse(
-      readFileSync(nxConfigurationPath, "utf8"),
-    );
-
-    return parsed;
+    return existsSync(nxConfigurationPath)
+      ? readJsonFile(nxConfigurationPath)
+      : undefined;
   }
 
-  /** Reads one project's name, root, and tags from its `project.json`. */
-  public readProjectScope(args: ReadProjectScopeArguments): ProjectScope {
-    const root = path.dirname(args.projectConfigurationFile);
-    const parsed: unknown = JSON.parse(
-      readFileSync(
-        path.resolve(args.workspaceRoot, args.projectConfigurationFile),
-        "utf8",
-      ),
+  /**
+   * Reads one project's name and tags, merging its manifests as Nx does: the first name wins; tags
+   * add up, `npm:` ones included.
+   */
+  public readProject(args: ReadProjectArguments): ProjectScope {
+    const packageManifest = this.readManifest({
+      ...args,
+      filename: PACKAGE_JSON_FILENAME,
+    });
+    const packageJson = packageJsonSchema.parse(packageManifest);
+    const projectJson = projectJsonSchema.parse(
+      this.readManifest({ ...args, filename: PROJECT_JSON_FILENAME }),
     );
-    const configuration: { name?: unknown; tags?: unknown } =
-      typeof parsed === "object" && parsed !== null ? { ...parsed } : {};
-    const tags = this.isUnknownArray(configuration.tags)
-      ? configuration.tags
-      : [];
-
-    const projectName =
-      typeof configuration.name === "string" ? configuration.name : root;
-    const stringTags = tags.filter(
-      (tag): tag is string => typeof tag === "string",
-    );
+    const packageTags =
+      packageManifest === undefined
+        ? []
+        : [packageJson.private ? "private" : "public", ...packageJson.keywords];
 
     return {
-      name: projectName,
-      root,
-      tags: [...stringTags, `name:${projectName}`],
+      name:
+        projectJson.name ??
+        packageJson.nx.name ??
+        packageJson.name ??
+        path.posix.basename(args.root).toLowerCase(),
+      root: args.root,
+      tags: [
+        ...new Set([
+          ...packageTags.map((tag) => `npm:${tag}`),
+          ...packageJson.nx.tags,
+          ...projectJson.tags,
+        ]),
+      ],
+    };
+  }
+
+  /**
+   * The projects whose manifests Nx matched, one a folder, and the rest.
+   *
+   * Nx matches none that the registration's `exclude` names.
+   */
+  public async readProjects(
+    args: ReadProjectsArguments,
+  ): Promise<MatchedProjects> {
+    const { workspaceRoot } = args;
+    const matched = this.workspaceProjectService.findProjects(args);
+    const current =
+      await this.workspaceProjectService.listCurrentProjects(workspaceRoot);
+    const excluded = current.filter((root) => !matched.includes(root));
+
+    return {
+      excludedProjects: excluded.map((root) =>
+        this.readProject({ root, workspaceRoot }),
+      ),
+      projectRoots: [...matched, ...excluded],
+      projects: matched.map((root) =>
+        this.readProject({ root, workspaceRoot }),
+      ),
     };
   }
 }

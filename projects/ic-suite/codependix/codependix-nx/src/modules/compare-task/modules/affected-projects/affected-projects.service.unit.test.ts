@@ -2,11 +2,11 @@ import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  FileChangesModule,
+  FileChangesService,
   HeadNotCheckedOutError,
   NxModule,
   NxService,
-  SnapshotsModule,
-  SnapshotsService,
 } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -14,14 +14,14 @@ import { AffectedProjectsService } from "./affected-projects.service";
 
 describe(AffectedProjectsService, () => {
   const nxService = createMock<NxService>();
-  const snapshotsService = createMock<SnapshotsService>();
+  const fileChangesService = createMock<FileChangesService>();
   let service: AffectedProjectsService;
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(AffectedProjectsService, {
       providers: [
         { provide: NxService, useValue: nxService },
-        { provide: SnapshotsService, useValue: snapshotsService },
+        { provide: FileChangesService, useValue: fileChangesService },
       ],
     }));
   });
@@ -32,32 +32,37 @@ describe(AffectedProjectsService, () => {
       { directory: "packages/library", name: "lib" },
       { directory: "packages/app", name: "app" },
     ]);
-    snapshotsService.listDeletions.mockReturnValue({
+    fileChangesService.list.mockReturnValue({
+      added: [],
       base: "origin/main",
       deleted: [
         "packages/lib/src/index.ts",
         "packages/lib/project.json",
+        "packages/gone/package.json",
         "packages/gone/project.json",
+        "packages/left/package.json",
+        "package.json",
         "project.json",
       ],
+      modified: [],
     });
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(AffectedProjectsService, {
-      imports: [NxModule, SnapshotsModule],
+      imports: [FileChangesModule, NxModule],
     });
 
     expect(instance).toBeInstanceOf(AffectedProjectsService);
   });
 
-  it("lists the affected folders, and those a project file left", () => {
+  it("lists the affected folders, and those whose project.json or package.json was deleted", () => {
     expect(
       service.list({ target: "compare", workspaceRoot: "/workspace" }),
     ).toStrictEqual({
       base: "origin/main",
       directories: ["packages/app", "packages/library"],
-      formerDirectories: ["packages/gone", "packages/lib"],
+      formerDirectories: ["packages/gone", "packages/left", "packages/lib"],
     });
     expect(nxService.listAffected).toHaveBeenCalledWith({
       base: "origin/main",
@@ -67,7 +72,7 @@ describe(AffectedProjectsService, () => {
   });
 
   it("refuses a head that is not checked out, whose projects it cannot list", () => {
-    snapshotsService.listDeletions.mockImplementationOnce(() => {
+    fileChangesService.list.mockImplementationOnce(() => {
       throw new HeadNotCheckedOutError("other");
     });
 

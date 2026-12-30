@@ -12,6 +12,7 @@ export interface ConformetryLanguageValidator {
    */
   validateDocument(
     document: PreparedValidationDocument,
+    python: PythonInterpreter,
   ): DocumentValidationResult;
 }
 
@@ -44,6 +45,14 @@ export interface LanguageValidatorDescriptor {
   readonly fileExtensions: readonly string[];
   /** Stable identifier, also usable as a `--languages` filter value. */
   readonly name: string;
+}
+
+/** How a validator that needs Python starts it. */
+export interface PythonInterpreter {
+  /** Shell command, which may hold arguments: `uv run python`. */
+  readonly command: string;
+  /** Where the command runs, so that it finds the workspace's environment. */
+  readonly workingDirectory: string;
 }
 
 /** Arguments for resolving the Languages one validation run needs. */
