@@ -22,7 +22,7 @@ export interface TimelinePeriodRowProperties {
 // 🧩 Component
 
 /**
- * The month above a timeline's weeks, or the year above its quarters, in the Gantt's header, which has no slot for it.
+ * The month above a timeline's weeks, or the year and its halves above its quarters, in the Gantt's own header.
  */
 export function TimelinePeriodRow(
   properties: Readonly<TimelinePeriodRowProperties>,
@@ -33,7 +33,7 @@ export function TimelinePeriodRow(
   const marker = useRef<HTMLDivElement>(null);
   const [header, setHeader] = useState<Element | null>(null);
   const { visibleRange } = useGanttNavigation();
-  const { periods } = useTimelinePeriods({
+  const { rows } = useTimelinePeriods({
     range: visibleRange,
     scale,
     timeZone,
@@ -63,27 +63,37 @@ export function TimelinePeriodRow(
       data-testid="timeline-period-row"
       hidden
     >
-      {header === null || periods.length === 0
+      {header === null || rows.length === 0
         ? null
         : createPortal(
             // A press falls through to the header, which pans and opens the dates' menu.
-            <div
-              className="text-muted-foreground pointer-events-none order-first flex h-8 border-b"
-              data-slot="timeline-periods"
-            >
-              {periods.map(({ label, length }) => (
+            <div className="text-muted-foreground pointer-events-none order-first">
+              {rows.map((periods) => (
                 <div
-                  key={label}
-                  className="flex min-w-0 items-center border-e ps-3 pe-2 last:border-e-0"
-                  style={{ flex: `${String(length)} 0 0px` }}
+                  key={periods[0]?.label}
+                  className="grid h-8 border-b"
+                  data-slot="timeline-periods"
+                  style={{
+                    // Tracks, as padding would skew a flex item's share.
+                    gridTemplateColumns: periods
+                      .map(({ length }) => `minmax(0, ${String(length)}fr)`)
+                      .join(" "),
+                  }}
                 >
-                  {/* Named as the row beneath's are, for the same look; it stays in view while its period does. */}
-                  <span
-                    className="sticky start-3 max-w-full truncate"
-                    data-slot="gantt-axis-group-label"
-                  >
-                    {label}
-                  </span>
+                  {periods.map(({ label }) => (
+                    <div
+                      key={label}
+                      className="flex min-w-0 items-center border-e ps-3 pe-2 last:border-e-0"
+                    >
+                      {/* Named as the row beneath's are, for the same look; it stays in view while its period does. */}
+                      <span
+                        className="sticky start-3 max-w-full truncate"
+                        data-slot="gantt-axis-group-label"
+                      >
+                        {label}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>,

@@ -1,3 +1,4 @@
+import type { TimelineScale } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { LayoutTimelineSkeletonRow } from "./layout-timeline-skeleton.types";
 
 // 🔐 Private Constants
@@ -34,3 +35,15 @@ export const TIMELINE_ROWS: readonly LayoutTimelineSkeletonRow[] = Array.from(
  * How many days the time scale names.
  */
 export const SCALE_COUNT = 14;
+
+/**
+ * Each scale's header height and rows above its dates.
+ */
+export const SCALE_HEADERS: Readonly<
+  Record<TimelineScale, { height: string; periods: readonly string[] }>
+> = {
+  day: { height: "h-16", periods: ["w-28"] },
+  month: { height: "h-24", periods: ["w-28", "w-32"] },
+  week: { height: "h-24", periods: ["w-28", "w-32"] },
+  year: { height: "h-32", periods: ["w-12", "w-16", "w-20"] },
+};

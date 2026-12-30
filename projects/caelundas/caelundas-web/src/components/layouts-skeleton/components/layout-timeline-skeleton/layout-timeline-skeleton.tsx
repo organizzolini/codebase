@@ -6,9 +6,11 @@ import { REDUCED_MOTION } from "../layout-skeleton/layout-skeleton.constants";
 import {
   INDENT_REM,
   SCALE_COUNT,
+  SCALE_HEADERS,
   TIMELINE_ROWS,
 } from "./layout-timeline-skeleton.constants";
 
+import type { TimelineScale } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -18,6 +20,10 @@ import type { ReactNode } from "react";
  */
 export interface LayoutTimelineSkeletonProperties {
   className?: string;
+  /**
+   * The timeline's scale, whose header it draws; a month when absent.
+   */
+  scale?: TimelineScale | undefined;
 }
 
 // 🧩 Component
@@ -30,6 +36,7 @@ export function LayoutTimelineSkeleton(
 ): ReactNode {
   const {
     className = `flex min-h-0 flex-1 overflow-hidden border-t ${REDUCED_MOTION}`,
+    scale = "month",
   } = properties;
 
   // 🪝 Hooks
@@ -37,6 +44,7 @@ export function LayoutTimelineSkeleton(
   const { keys: scaleKeys } = useListKeys("day", SCALE_COUNT);
 
   // 🏗 Setup
+  const header = SCALE_HEADERS[scale];
 
   // 💪 Handlers
 
@@ -51,7 +59,9 @@ export function LayoutTimelineSkeleton(
       data-testid="layout-timeline-skeleton"
     >
       <div className="w-40 shrink-0 border-e sm:w-80">
-        <div className="flex h-24 items-start justify-between border-b px-2 pt-2">
+        <div
+          className={`flex ${header.height} items-start justify-between border-b px-2 pt-2`}
+        >
           <Skeleton className="h-4 w-14" />
           <Skeleton className="h-4 w-10" />
         </div>
@@ -70,9 +80,16 @@ export function LayoutTimelineSkeleton(
         ))}
       </div>
       <div className="min-w-0 flex-1 overflow-hidden">
-        <div className="flex h-24 flex-col justify-between border-b px-2 py-2">
-          <Skeleton className="h-4 w-28" />
-          <Skeleton className="h-4 w-32" />
+        <div
+          className={`flex ${header.height} flex-col justify-between border-b px-2 py-2`}
+          data-testid="layout-timeline-skeleton-header"
+        >
+          {header.periods.map((width) => (
+            <Skeleton
+              key={width}
+              className={`h-4 ${width}`}
+            />
+          ))}
           <div className="flex gap-4 overflow-hidden">
             {scaleKeys.map((key) => (
               <Skeleton

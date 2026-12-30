@@ -9,17 +9,18 @@ import type {
 } from "./use-timeline-periods.types";
 
 const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
 
 function read(
   scale: UseTimelinePeriodsProperties["scale"],
   start: string,
   end: string,
   timeZone = "UTC",
-): TimelinePeriod[] {
+): TimelinePeriod[][] {
   const range = { end: new Date(end), start: new Date(start) };
 
   return renderHook(() => useTimelinePeriods({ range, scale, timeZone })).result
-    .current.periods;
+    .current.rows;
 }
 
 describe(useTimelinePeriods, () => {
@@ -33,7 +34,13 @@ describe(useTimelinePeriods, () => {
     );
 
     expect(result.current).toStrictEqual({
-      periods: [{ label: "2026", length: 365 * 24 * HOUR }],
+      rows: [
+        [{ label: "2026", length: 365 * DAY }],
+        [
+          { label: "H1 2026", length: 181 * DAY },
+          { label: "H2 2026", length: 184 * DAY },
+        ],
+      ],
     });
   });
 
@@ -45,15 +52,17 @@ describe(useTimelinePeriods, () => {
         "2027-01-01T05:00:00Z",
         "America/New_York",
       ),
-    ).toStrictEqual([{ label: "December 2026", length: 31 * 24 * HOUR }]);
+    ).toStrictEqual([[{ label: "December 2026", length: 31 * DAY }]]);
   });
 
   it("splits a week where its month turns", () => {
     expect(
       read("week", "2026-12-27T00:00:00Z", "2027-01-03T00:00:00Z"),
     ).toStrictEqual([
-      { label: "December 2026", length: 5 * 24 * HOUR },
-      { label: "January 2027", length: 2 * 24 * HOUR },
+      [
+        { label: "December 2026", length: 5 * DAY },
+        { label: "January 2027", length: 2 * DAY },
+      ],
     ]);
   });
 
@@ -67,8 +76,10 @@ describe(useTimelinePeriods, () => {
         "Europe/London",
       ),
     ).toStrictEqual([
-      { label: "March 2026", length: 71 * HOUR },
-      { label: "April 2026", length: 96 * HOUR },
+      [
+        { label: "March 2026", length: 71 * HOUR },
+        { label: "April 2026", length: 96 * HOUR },
+      ],
     ]);
   });
 

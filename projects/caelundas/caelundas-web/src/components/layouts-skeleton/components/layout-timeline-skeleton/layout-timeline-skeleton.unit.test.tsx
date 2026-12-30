@@ -24,6 +24,21 @@ describe(LayoutTimelineSkeleton, () => {
     );
   });
 
+  it.each([
+    ["day", "h-16", 1],
+    ["week", "h-24", 2],
+    ["month", "h-24", 2],
+    ["year", "h-32", 3],
+  ] as const)("draws the header of a %s", (scale, height, periods) => {
+    render(<LayoutTimelineSkeleton scale={scale} />);
+
+    const header = screen.getByTestId("layout-timeline-skeleton-header");
+
+    expect(header.className).toContain(height);
+    // The periods, then the row of dates.
+    expect(header.children).toHaveLength(periods + 1);
+  });
+
   it("indents each group by its depth", () => {
     render(<LayoutTimelineSkeleton />);
 

@@ -27,11 +27,13 @@ function GanttWrapper({
   );
 }
 
-/** What the row says inside the Gantt's header. */
-function readRow(): string | undefined {
-  return document.querySelector(
-    "[data-slot=gantt-timeline-header] > [data-slot=timeline-periods]",
-  )?.textContent;
+/** What each row says inside the Gantt's header, top to bottom. */
+function readRows(): (null | string)[] {
+  return [
+    ...document.querySelectorAll(
+      "[data-slot=gantt-timeline-header] [data-slot=timeline-periods]",
+    ),
+  ].map((row) => row.textContent);
 }
 
 function ui(scale: TimelineScale): ReactNode {
@@ -64,18 +66,18 @@ describe(TimelinePeriodRow, () => {
   it("joins the Gantt's header, and again in the one each scale draws", () => {
     const { rerender } = render(ui("month"));
 
-    expect(readRow()).toBe("December 2026");
+    expect(readRows()).toStrictEqual(["December 2026"]);
 
     rerender(ui("year"));
 
-    expect(readRow()).toBe("2026");
+    expect(readRows()).toStrictEqual(["2026", "H1 2026H2 2026"]);
 
     rerender(ui("day"));
 
-    expect(readRow()).toBeUndefined();
+    expect(readRows()).toStrictEqual([]);
 
     rerender(ui("week"));
 
-    expect(readRow()).toBe("December 2026");
+    expect(readRows()).toStrictEqual(["December 2026"]);
   });
 });

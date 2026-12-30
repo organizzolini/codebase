@@ -159,7 +159,12 @@ function IndexPage(): ReactNode {
   }
 
   if (data === undefined) {
-    return <LayoutsSkeleton layout={search.layout} />;
+    return (
+      <LayoutsSkeleton
+        filtering={search.filtering}
+        layout={search.layout}
+      />
+    );
   }
 
   // 🎨 Markup
@@ -186,5 +191,12 @@ function IndexPage(): ReactNode {
  * Renders the skeleton of the layout the link names while the first load runs.
  */
 function IndexPending(): ReactNode {
-  return <LayoutsSkeleton layout={Route.useSearch().layout} />;
+  const { filtering, layout } = Route.useSearch();
+
+  return (
+    <LayoutsSkeleton
+      filtering={filtering}
+      layout={layout}
+    />
+  );
 }

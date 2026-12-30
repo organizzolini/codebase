@@ -403,7 +403,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   A closed card is a pill of its icon, name and count, or with `icons` in `display` of its icon and count alone, on every calendar
   layout, the hour grid's blocks included (`EventGroupCalendarCard`); an open one always shows its name, and a month's cell of icons has no cap. The days' button names its days (`Dec 13-19`,
   `Dec 15` in the day view) and the All week row's names the week (`W51`). A click on a button
-  opens every group of its row, or closes them all when each is open already, so one partly open opens the rest. A button holds no state: it reads the link's `open`
+  opens every group of its row, subgroups too, or closes them all when each is open already, so one partly open opens the rest. A button holds no state: it reads the link's `open`
   (`usePlaceOpening`), so a card opened by hand, Expand all and Collapse all move it too. Nested
   subgroup cards flow inline and wrap, an open card sized to its content and never wider than about six 14rem columns of subgroup cards (`getCardClassName`), so only the outermost list is a container a pill hides its name by; every open card, group block card and pill
   shares one outline, the foreground at 22% alpha (`getEventOutline`), so the
@@ -474,14 +474,14 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   on the day before. The blocks replace the event, which the grid is never handed beside
   them, however short it is. The days between show it in the all-day row alone. The
   clipped side of a block is squared off, with no marker.
-- Every date is the row button above (`CalendarAllDayControl`) for its own groups: a month's day, a year's month
+- Every date is the row button above (`CalendarPeriodButton`) for its own groups: a month's day, a year's month
   and a week's or day's heading (`CalendarDayHeading`), which opens its all-day column.
 - Every date's and every bar's or row's menu ends in Open day, week, month and year (`OpenLayoutOptions`), less the
   one on screen, at its first day, or a month's first week at the month's (`onDayOpen`), keeping every other link parameter. The timeline's dates have the same menu
   (`TimelineDateMenu`), which stays in the timeline and changes its scale; a click there does nothing, as its groups open by
   row and not by date. The Gantt has no slot for its dates, so `useAxisDay` reads the day under the pointer from its axis.
 - The timeline's header stacks each period under the one that holds it: days under weeks under months at the week and month
-  scales, and months under quarters under the year at the year's. The Gantt draws two rows, so `TimelinePeriodRow` adds the top one to its header; the day scale has none.
+  scales, and months under quarters under halves under the year at the year's. The Gantt draws the lower two, so `TimelinePeriodRow` adds the rest to its header; the day scale has none.
 - Each load reads only the days the view shows plus a day either side
   (a week's or day's events excepted, which start or end on the days shown alone; `getLayoutDays` in `src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities.ts`), each read
   kept by what it sends. The table, List, Charts and Totals show the date rule's days,

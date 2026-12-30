@@ -9,7 +9,10 @@ import { SkeletonColumns } from "../skeleton-columns/skeleton-columns";
 import { LayoutCalendarYearSkeleton } from "./components/layout-calendar-year-skeleton/layout-calendar-year-skeleton";
 import { LayoutDatabaseListSkeleton } from "./components/layout-database-list-skeleton/layout-database-list-skeleton";
 
-import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type {
+  LayoutName,
+  TimelineScale,
+} from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -20,6 +23,10 @@ import type { ReactNode } from "react";
 export interface SkeletonBodyProperties {
   className?: string;
   layout: LayoutName;
+  /**
+   * The scale of a timeline; a month when absent.
+   */
+  scale?: TimelineScale | undefined;
 }
 
 // 🧩 Component
@@ -30,7 +37,7 @@ export interface SkeletonBodyProperties {
 export function SkeletonBody(
   properties: Readonly<SkeletonBodyProperties>,
 ): ReactNode {
-  const { className, layout } = properties;
+  const { className, layout, scale } = properties;
 
   // 🪝 Hooks
 
@@ -54,7 +61,7 @@ export function SkeletonBody(
       "calendar-month": () => <LayoutCalendarSkeleton />,
       "calendar-year": () => <LayoutCalendarYearSkeleton />,
       table: () => <LayoutDatabaseTableSkeleton />,
-      timeline: () => <LayoutTimelineSkeleton />,
+      timeline: () => <LayoutTimelineSkeleton scale={scale} />,
     };
 
     content = simpleBodies[layout]?.() ?? null;

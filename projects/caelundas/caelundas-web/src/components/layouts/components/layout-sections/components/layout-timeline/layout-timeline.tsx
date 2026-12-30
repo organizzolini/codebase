@@ -18,15 +18,14 @@ import { useLayoutTimelineRows } from "./hooks/use-layout-timeline-rows/use-layo
 import { useLayoutTimelineTree } from "./hooks/use-layout-timeline-tree/use-layout-timeline-tree";
 import { useLayoutTimeline } from "./hooks/use-layout-timeline/use-layout-timeline";
 import {
-  DAY_VIEW_CLASS,
   GANTT_SURFACE_CLASS_NAMES,
   LANE_ROWS,
-  QUIET_VIEW_CLASS,
   renderBar,
   renderBarCard,
   renderBarMenu,
   TIMELINE_GANTT_PROPS,
   TREE_PANE_FIT,
+  VIEW_CLASSES,
 } from "./layout-timeline.constants";
 
 import type {
@@ -154,7 +153,7 @@ export function LayoutTimeline(
         className={className}
         data-testid="layout-timeline"
       >
-        <LayoutTimelineSkeleton />
+        <LayoutTimelineSkeleton scale={scale} />
       </div>
     );
   }
@@ -198,9 +197,7 @@ export function LayoutTimeline(
           onOpenDay={onOpenDay}
           timeZone={timeZone}
         >
-          <GanttView
-            className={scale === "day" ? DAY_VIEW_CLASS : QUIET_VIEW_CLASS}
-          />
+          <GanttView className={VIEW_CLASSES[scale]} />
           <TimelinePeriodRow
             scale={scale}
             timeZone={timeZone}

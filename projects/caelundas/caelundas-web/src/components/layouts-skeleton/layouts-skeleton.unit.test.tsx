@@ -54,6 +54,27 @@ describe(LayoutsSkeleton, () => {
     },
   );
 
+  it("gives a timeline's header the height of the link's days", () => {
+    render(
+      <LayoutsSkeleton
+        filtering={{
+          rules: [
+            {
+              field: "date",
+              operator: "IS",
+              values: ["2026-01-01", "2026-12-31"],
+            },
+          ],
+        }}
+        layout="timeline"
+      />,
+    );
+
+    expect(
+      screen.getByTestId("layout-timeline-skeleton-header").className,
+    ).toContain("h-32");
+  });
+
   it("draws a chart for the Charts and a card for each Totals metric", () => {
     const { rerender } = render(<LayoutsSkeleton layout="charts" />);
 

@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { useCalendarDays } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 
 import type {
+  TimelinePeriod,
   UseTimelinePeriodsProperties,
   UseTimelinePeriodsResult,
 } from "./use-timeline-periods.types";
@@ -10,7 +11,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the months over a week's or month's days, or the year over its quarters.
+ * Gives the months over a week's or month's days, or the year and its halves over the quarters.
  */
 export function useTimelinePeriods(
   properties: Readonly<UseTimelinePeriodsProperties>,
@@ -23,34 +24,59 @@ export function useTimelinePeriods(
   const { formatCalendarDate, getZonedMidnight } = useCalendarDays();
 
   // 🏗 Setup
-  const periods = useMemo(() => {
+  const rows = useMemo((): TimelinePeriod[][] => {
+    // The range ends at the midnight after its last day.
+    const lastDay = formatCalendarDate(new Date(end - 1), timeZone);
+    /** The range's periods, at most two of them. */
+    const split = (
+      toLabel: (moment: Date) => string,
+      turnDay: string,
+    ): TimelinePeriod[] => {
+      const [first, last] = [
+        toLabel(new Date(start)),
+        toLabel(new Date(end - 1)),
+      ];
+
+      if (first === last) {
+        return [{ label: first, length: end - start }];
+      }
+
+      const turn = getZonedMidnight(turnDay, timeZone).getTime();
+
+      return [
+        { label: first, length: turn - start },
+        { label: last, length: end - turn },
+      ];
+    };
+
     if (scale === "day") {
       return [];
     }
 
-    const toLabel = (moment: number): string =>
-      new Date(moment).toLocaleDateString("en-US", {
-        month: scale === "year" ? undefined : "long",
-        timeZone,
-        year: "numeric",
-      });
-    // The range ends at the midnight after its last day.
-    const [first, last] = [toLabel(start), toLabel(end - 1)];
+    if (scale === "year") {
+      const year = lastDay.slice(0, 4);
+      const toMonth = (moment: Date): string =>
+        formatCalendarDate(moment, timeZone).slice(5, 7);
 
-    if (first === last) {
-      return [{ label: first, length: end - start }];
+      return [
+        split(() => year, lastDay),
+        split(
+          (moment) => `${toMonth(moment) < "07" ? "H1" : "H2"} ${year}`,
+          `${year}-07-01`,
+        ),
+      ];
     }
 
-    // No range is long enough to hold more than one turn of the month.
-    const lastDay = formatCalendarDate(new Date(end - 1), timeZone);
-    const turn = getZonedMidnight(
-      `${lastDay.slice(0, 7)}-01`,
-      timeZone,
-    ).getTime();
-
     return [
-      { label: first, length: turn - start },
-      { label: last, length: end - turn },
+      split(
+        (moment) =>
+          moment.toLocaleDateString("en-US", {
+            month: "long",
+            timeZone,
+            year: "numeric",
+          }),
+        `${lastDay.slice(0, 7)}-01`,
+      ),
     ];
   }, [end, formatCalendarDate, getZonedMidnight, scale, start, timeZone]);
 
@@ -59,5 +85,5 @@ export function useTimelinePeriods(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { periods };
+  return { rows };
 }

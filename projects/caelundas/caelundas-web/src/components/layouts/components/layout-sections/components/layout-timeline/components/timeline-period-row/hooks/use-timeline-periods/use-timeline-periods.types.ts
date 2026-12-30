@@ -3,7 +3,7 @@ import type { TimelineScale } from "../../../../../../../../../query-bar/hooks/u
 // 🏷️ Types
 
 /**
- * A month or year above the timeline's dates.
+ * A month, half or year above the timeline's dates.
  */
 export interface TimelinePeriod {
   label: string;
@@ -27,7 +27,7 @@ export interface UseTimelinePeriodsProperties {
  */
 export interface UseTimelinePeriodsResult {
   /**
-   * In order; none for a day, already named above its hours.
+   * Widest first; none for a day, already named above its hours.
    */
-  periods: TimelinePeriod[];
+  rows: TimelinePeriod[][];
 }
