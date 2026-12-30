@@ -468,7 +468,7 @@ describe("cluster jobs as the agents' account", () => {
     ],
     [
       "the password in a mount's path",
-      "may mount /tmp alone",
+      "may mount only its scratch folder",
       (container) => {
         container["volumeMounts"] = [
           {
@@ -481,7 +481,7 @@ describe("cluster jobs as the agents' account", () => {
     ],
     [
       "a mount over the program",
-      "may mount /tmp alone",
+      "may mount only its scratch folder",
       (container) => {
         container["volumeMounts"] = [{ mountPath: "/app", name: "tmp" }];
       },
