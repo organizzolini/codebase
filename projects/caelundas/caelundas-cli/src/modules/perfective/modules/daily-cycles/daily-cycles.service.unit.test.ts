@@ -59,6 +59,7 @@ function riseSetEphemeris(args: {
 
 describe(DailyCyclesService, () => {
   let service: DailyCyclesService;
+  let builder: DailyCyclesBuilderService;
 
   const testingModuleOptions = {
     imports: [EphemerisModule],
@@ -98,11 +99,12 @@ describe(DailyCyclesService, () => {
   };
 
   beforeAll(async () => {
-    const { instance } = await buildTestingModule(
+    const { instance, module } = await buildTestingModule(
       DailyCyclesService,
       testingModuleOptions,
     );
     service = instance;
+    builder = await module.resolve(DailyCyclesBuilderService);
   });
 
   describe("dailySolarCycle.events", () => {
@@ -176,7 +178,7 @@ describe(DailyCyclesService, () => {
       it("creates a sunrise event with correct structure", () => {
         const date = moment.utc("2024-03-21T06:30:00.000Z");
 
-        const event = service.buildSunriseEvent(date);
+        const event = builder.buildSunriseEvent(date);
 
         expect(event.summary).toBe("☀️🔼 Sunrise");
         expect(event.description).toBe("Sunrise");
@@ -192,7 +194,7 @@ describe(DailyCyclesService, () => {
       it("creates a solar zenith event with correct structure", () => {
         const date = moment.utc("2024-03-21T12:00:00.000Z");
 
-        const event = service.buildSolarZenithEvent(date);
+        const event = builder.buildSolarZenithEvent(date);
 
         expect(event.summary).toBe("☀️⏫ Solar Zenith");
         expect(event.description).toBe("Solar Zenith");
@@ -208,7 +210,7 @@ describe(DailyCyclesService, () => {
       it("creates a sunset event with correct structure", () => {
         const date = moment.utc("2024-03-21T18:30:00.000Z");
 
-        const event = service.buildSunsetEvent(date);
+        const event = builder.buildSunsetEvent(date);
 
         expect(event.summary).toBe("☀️🔽 Sunset");
         expect(event.description).toBe("Sunset");
@@ -224,7 +226,7 @@ describe(DailyCyclesService, () => {
       it("creates a solar nadir event with correct structure", () => {
         const date = moment.utc("2024-03-22T00:00:00.000Z");
 
-        const event = service.buildSolarNadirEvent(date);
+        const event = builder.buildSolarNadirEvent(date);
 
         expect(event.summary).toBe("☀️⏬ Solar Nadir");
         expect(event.description).toBe("Solar Nadir");
@@ -319,7 +321,7 @@ describe(DailyCyclesService, () => {
       it("creates a moonrise event with correct structure", () => {
         const date = moment.utc("2024-03-21T20:30:00.000Z");
 
-        const event = service.buildMoonriseEvent(date);
+        const event = builder.buildMoonriseEvent(date);
 
         expect(event.summary).toBe("🌙🔼 Moonrise");
         expect(event.description).toBe("Moonrise");
@@ -335,7 +337,7 @@ describe(DailyCyclesService, () => {
       it("creates a lunar zenith event with correct structure", () => {
         const date = moment.utc("2024-03-22T01:00:00.000Z");
 
-        const event = service.buildLunarZenithEvent(date);
+        const event = builder.buildLunarZenithEvent(date);
 
         expect(event.summary).toBe("🌙⏫ Lunar Zenith");
         expect(event.description).toBe("Lunar Zenith");
@@ -351,7 +353,7 @@ describe(DailyCyclesService, () => {
       it("creates a moonset event with correct structure", () => {
         const date = moment.utc("2024-03-22T06:30:00.000Z");
 
-        const event = service.buildMoonsetEvent(date);
+        const event = builder.buildMoonsetEvent(date);
 
         expect(event.summary).toBe("🌙🔽 Moonset");
         expect(event.description).toBe("Moonset");
@@ -367,7 +369,7 @@ describe(DailyCyclesService, () => {
       it("creates a lunar nadir event with correct structure", () => {
         const date = moment.utc("2024-03-21T13:00:00.000Z");
 
-        const event = service.buildLunarNadirEvent(date);
+        const event = builder.buildLunarNadirEvent(date);
 
         expect(event.summary).toBe("🌙⏬ Lunar Nadir");
         expect(event.description).toBe("Lunar Nadir");
@@ -597,10 +599,10 @@ describe(DailyCyclesService, () => {
 
     it("puts the Sun, and only the Sun, on every instant of the solar day", () => {
       const events = [
-        service.buildSolarNadirEvent(at(0)),
-        service.buildSunriseEvent(at(6)),
-        service.buildSolarZenithEvent(at(12)),
-        service.buildSunsetEvent(at(18)),
+        builder.buildSolarNadirEvent(at(0)),
+        builder.buildSunriseEvent(at(6)),
+        builder.buildSolarZenithEvent(at(12)),
+        builder.buildSunsetEvent(at(18)),
       ];
 
       expect(events.map((event) => bodiesOf(event))).toStrictEqual(
@@ -610,11 +612,11 @@ describe(DailyCyclesService, () => {
 
     it("puts the Moon, and only the Moon, on the lunar day's instants and the spans paired from them", () => {
       const instants = [
-        service.buildLunarNadirEvent(at(0)),
-        service.buildMoonriseEvent(at(6)),
-        service.buildLunarZenithEvent(at(12)),
-        service.buildMoonsetEvent(at(18)),
-        service.buildMoonriseEvent(at(23)),
+        builder.buildLunarNadirEvent(at(0)),
+        builder.buildMoonriseEvent(at(6)),
+        builder.buildLunarZenithEvent(at(12)),
+        builder.buildMoonsetEvent(at(18)),
+        builder.buildMoonriseEvent(at(23)),
       ];
       const spans = service.detectProgressive(instants);
 

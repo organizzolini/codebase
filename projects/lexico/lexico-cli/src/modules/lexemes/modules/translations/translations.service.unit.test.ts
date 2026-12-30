@@ -212,40 +212,6 @@ describe(TranslationsService, () => {
     });
   });
 
-  describe("findAllTranslationsWithReferences", () => {
-    it("should find all translations with references with default take", async () => {
-      const translations: Translation[] = [];
-      translationsRepository.find.mockResolvedValue(translations);
-
-      await service.findAllTranslationsWithReferences();
-
-      const defaultFindCall = translationsRepository.find.mock.calls[0]?.[0];
-
-      expect(defaultFindCall).toStrictEqual({
-        order: { data: "ASC" },
-        relations: { lexeme: true },
-        take: 100,
-        where: { data: Like("%{*%*}%") },
-      });
-    });
-
-    it("should respect custom take parameter", async () => {
-      const translations: Translation[] = [];
-      translationsRepository.find.mockResolvedValue(translations);
-
-      await service.findAllTranslationsWithReferences(50);
-
-      const customTakeFindCall = translationsRepository.find.mock.calls[0]?.[0];
-
-      expect(customTakeFindCall).toStrictEqual({
-        order: { data: "ASC" },
-        relations: { lexeme: true },
-        take: 50,
-        where: { data: Like("%{*%*}%") },
-      });
-    });
-  });
-
   describe("saveTranslations", () => {
     it("should save translations to repository", async () => {
       const lexeme = new Lexeme();

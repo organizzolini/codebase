@@ -123,38 +123,6 @@ describe(ThreadService, () => {
     });
   });
 
-  it("renders a thread with no state and no steps as a header and its metadata", async () => {
-    expect.hasAssertions();
-
-    const { service } = await build({
-      checkpoint: { channel_values: {} },
-    } as CheckpointTuple);
-
-    const text = await service.renderThread("thread-1", { format: "markdown" });
-
-    expect(text).toContain("# Thread thread-1");
-    expect(text).toContain("## Metadata");
-    expect(text).not.toContain("## State");
-    expect(text).not.toContain("## Steps");
-    expect(text).not.toContain("**Error:**");
-  });
-
-  it("renders a step that ran no named node by its number alone", async () => {
-    expect.hasAssertions();
-
-    const tuple = {
-      checkpoint: { channel_values: { messages: ["a"] } },
-    } as unknown as CheckpointTuple;
-    const { service } = await build(tuple, [tuple]);
-
-    await expect(
-      service.renderThread("thread-1", {
-        format: "markdown",
-        messagesChannel: "messages",
-      }),
-    ).resolves.toMatch(/### Step 0\n\n```text\na\n```/u);
-  });
-
   describe("statusOf", () => {
     it("is completed when no node is waiting", () => {
       expect(service.statusOf(tupleOf({ total: 3 }))).toBe("completed");

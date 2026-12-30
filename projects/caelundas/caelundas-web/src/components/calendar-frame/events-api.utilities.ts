@@ -1,5 +1,7 @@
 import { noop, QueryObserver } from "@tanstack/react-query";
 
+import { DATE_FIELD } from "@codebase/presentation";
+
 import {
   AttributesDocument,
   CalendarEventsDocument,
@@ -15,7 +17,6 @@ import {
   EVENT_TIME_LOOKS,
   PERIODS_BY_SLUG,
 } from "../query-bar/hooks/use-group-query/event-groups.constants";
-import { DATE_FIELD } from "../query-bar/query-string.constants";
 
 import { calendarEventsSchema, queryApi } from "./events-api.constants";
 

@@ -525,8 +525,6 @@ table with a repository.
   from 1 in the order given, and returns the new ids. An empty `texts` stores
   nothing. Call it once per grammar and run: a second call for the same
   thread and grammar repeats ranks 1 and fails on the unique constraint.
-- `findTexts(threadId, grammarId)` returns what a run stored for
-  a grammar, in rank order.
 - An affirmation has `subject_type` and `subject_id` (a plain `uuid`), `grammar_id`
   (RESTRICT) and `thread_id`, a plain `uuid` column with no foreign key because
   it names a checkpoint thread, not a row. `subject_type` is the Postgres enum

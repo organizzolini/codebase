@@ -66,22 +66,6 @@ export class GenerationService {
     return rows.map(({ id }) => id);
   }
 
-  /** The texts a run stored for a grammar, in rank order. */
-  public async findTexts(
-    threadId: string,
-    grammarId: string,
-  ): Promise<string[]> {
-    const rows = await this.dataSource.getRepository(Affirmation).find({
-      order: { rank: "ASC" },
-      where: {
-        grammar: { id: grammarId },
-        threadId,
-      },
-    });
-
-    return rows.map(({ text }) => text);
-  }
-
   /** Replaces one affirmation's text, keeping its id, rank, grammar and thread; throws when no row has the id. */
   public async updateText(affirmationId: string, text: string): Promise<void> {
     const { affected } = await this.dataSource

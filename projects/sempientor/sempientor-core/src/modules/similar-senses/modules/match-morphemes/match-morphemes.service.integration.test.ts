@@ -23,7 +23,10 @@ import {
 } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { splitWordsByAffix } from "../../../../../testing/affix-splits";
+import {
+  clusterAffixSenses,
+  splitWordsByAffix,
+} from "../../../../../testing/affixes";
 import {
   removeLineFiles,
   writeStreamFile,
@@ -255,9 +258,9 @@ describe(MatchMorphemesService, () => {
           BASE_MODEL,
         ]),
     );
-    await database.module
-      .get(ClusterAffixSensesService)
-      .clusterAffixSenses({ embeddingModel: BASE_MODEL });
+    await clusterAffixSenses(database.module.get(ClusterAffixSensesService), {
+      embeddingModel: BASE_MODEL,
+    });
     await database.dataSource.query(
       `update senses set embedding = null, embedding_model = null,
               embedding_dimensions = null, embedding_version = null`,

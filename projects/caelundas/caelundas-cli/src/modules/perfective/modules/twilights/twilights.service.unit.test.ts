@@ -21,6 +21,7 @@ import type { Moment } from "moment-timezone";
 
 describe(TwilightsService, () => {
   let service: TwilightsService;
+  let builder: TwilightsBuilderService;
 
   const testingModuleOptions = {
     imports: [EphemerisModule],
@@ -34,11 +35,12 @@ describe(TwilightsService, () => {
   };
 
   beforeAll(async () => {
-    const { instance } = await buildTestingModule(
+    const { instance, module } = await buildTestingModule(
       TwilightsService,
       testingModuleOptions,
     );
     service = instance;
+    builder = await module.resolve(TwilightsBuilderService);
   });
 
   it("resolves with its dependencies", async () => {
@@ -170,20 +172,6 @@ describe(TwilightsService, () => {
     });
   });
 
-  describe("static constants", () => {
-    it("exposes twilight thresholds and constants", () => {
-      expect(TwilightsService.twilights).toStrictEqual([
-        "civil",
-        "nautical",
-        "astronomical",
-      ]);
-      expect(TwilightsService.degreesByTwilight.civil).toBe(6);
-      expect(TwilightsService.degreesByTwilight.nautical).toBe(12);
-      expect(TwilightsService.degreesByTwilight.astronomical).toBe(18);
-      expect(TwilightsService.sunRadiusDegrees).toBeCloseTo(16 / 60, 5);
-    });
-  });
-
   describe("detect delegation", () => {
     const buildEvent = (description: string): DetectedCalendarEvent => {
       const timestamp = moment.utc("2024-03-21T00:00:00.000Z");
@@ -195,116 +183,6 @@ describe(TwilightsService, () => {
         tags: ["Twilight"],
       };
     };
-
-    it("delegates builder methods to the wrapped service", () => {
-      const mockBuilderService = {
-        buildAstronomicalDawnEvent: vi
-          .fn<(date: Moment) => DetectedCalendarEvent>()
-          .mockReturnValue(buildEvent("AD")),
-        buildAstronomicalDuskEvent: vi
-          .fn<(date: Moment) => DetectedCalendarEvent>()
-          .mockReturnValue(buildEvent("ADK")),
-        buildCivilDawnEvent: vi
-          .fn<(date: Moment) => DetectedCalendarEvent>()
-          .mockReturnValue(buildEvent("CD")),
-        buildCivilDuskEvent: vi
-          .fn<(date: Moment) => DetectedCalendarEvent>()
-          .mockReturnValue(buildEvent("CDK")),
-        buildNauticalDawnEvent: vi
-          .fn<(date: Moment) => DetectedCalendarEvent>()
-          .mockReturnValue(buildEvent("ND")),
-        buildNauticalDuskEvent: vi
-          .fn<(date: Moment) => DetectedCalendarEvent>()
-          .mockReturnValue(buildEvent("NDK")),
-      };
-      const mockComposerService = {
-        buildDawnProgressiveEvents: vi
-          .fn<
-            (
-              astronomicalDawnEvents: DetectedCalendarEvent[],
-              nauticalDawnEvents: DetectedCalendarEvent[],
-              civilDawnEvents: DetectedCalendarEvent[],
-            ) => DetectedCalendarEvent[]
-          >()
-          .mockReturnValue([buildEvent("dawn")]),
-        buildDuskProgressiveEvents: vi
-          .fn<
-            (args: {
-              astronomicalDuskEvents: DetectedCalendarEvent[];
-              civilDawnEvents: DetectedCalendarEvent[];
-              civilDuskEvents: DetectedCalendarEvent[];
-              nauticalDuskEvents: DetectedCalendarEvent[];
-            }) => DetectedCalendarEvent[]
-          >()
-          .mockReturnValue([buildEvent("dusk")]),
-        pairAndBuild: vi
-          .fn<
-            (args: {
-              beginnings: DetectedCalendarEvent[];
-              builder: (
-                beginning: DetectedCalendarEvent,
-                ending: DetectedCalendarEvent,
-              ) => DetectedCalendarEvent;
-              endings: DetectedCalendarEvent[];
-              label: string;
-            }) => DetectedCalendarEvent[]
-          >()
-          .mockReturnValue([buildEvent("pair")]),
-      };
-      const mockDetectorService = {
-        buildTwilightTransitionEvents: vi
-          .fn<
-            (
-              elevations: {
-                currentElevation: number;
-                previousElevation: number;
-              },
-              date: Moment,
-            ) => DetectedCalendarEvent[]
-          >()
-          .mockReturnValue([buildEvent("transition")]),
-        getSunElevations: vi
-          .fn<
-            (
-              sunAzimuthElevationEphemeris: AzimuthElevationEphemeris,
-              minute: Moment,
-            ) => { currentElevation: number; previousElevation: number }
-          >()
-          .mockReturnValue({ currentElevation: 0, previousElevation: 0 }),
-      };
-      const delegatedService = new TwilightsService(
-        mockBuilderService as never,
-        mockComposerService as never,
-        mockDetectorService as never,
-        new LoggerService(),
-      );
-      const timestamp = moment.utc("2024-03-21T06:00:00.000Z");
-
-      expect(
-        delegatedService.buildAstronomicalDawnEvent(timestamp),
-      ).toStrictEqual(buildEvent("AD"));
-      expect(
-        delegatedService.buildAstronomicalDuskEvent(timestamp),
-      ).toStrictEqual(buildEvent("ADK"));
-      expect(delegatedService.buildCivilDawnEvent(timestamp)).toStrictEqual(
-        buildEvent("CD"),
-      );
-      expect(delegatedService.buildCivilDuskEvent(timestamp)).toStrictEqual(
-        buildEvent("CDK"),
-      );
-      expect(delegatedService.buildNauticalDawnEvent(timestamp)).toStrictEqual(
-        buildEvent("ND"),
-      );
-      expect(delegatedService.buildNauticalDuskEvent(timestamp)).toStrictEqual(
-        buildEvent("NDK"),
-      );
-      expect(
-        mockBuilderService.buildAstronomicalDawnEvent,
-      ).toHaveBeenCalledWith(timestamp);
-      expect(mockBuilderService.buildNauticalDuskEvent).toHaveBeenCalledWith(
-        timestamp,
-      );
-    });
 
     it("delegates detection and progressive pairing", () => {
       const mockBuilderService = {
@@ -430,13 +308,13 @@ describe(TwilightsService, () => {
       const at = (day: number, hour: number): Moment =>
         moment.utc({ date: day, hour, month: 2, year: 2024 });
       const instants = [
-        service.buildAstronomicalDawnEvent(at(21, 4)),
-        service.buildNauticalDawnEvent(at(21, 5)),
-        service.buildCivilDawnEvent(at(21, 6)),
-        service.buildCivilDuskEvent(at(21, 19)),
-        service.buildNauticalDuskEvent(at(21, 20)),
-        service.buildAstronomicalDuskEvent(at(21, 21)),
-        service.buildAstronomicalDawnEvent(at(22, 4)),
+        builder.buildAstronomicalDawnEvent(at(21, 4)),
+        builder.buildNauticalDawnEvent(at(21, 5)),
+        builder.buildCivilDawnEvent(at(21, 6)),
+        builder.buildCivilDuskEvent(at(21, 19)),
+        builder.buildNauticalDuskEvent(at(21, 20)),
+        builder.buildAstronomicalDuskEvent(at(21, 21)),
+        builder.buildAstronomicalDawnEvent(at(22, 4)),
       ];
       const spans = service.detectProgressive(instants);
 

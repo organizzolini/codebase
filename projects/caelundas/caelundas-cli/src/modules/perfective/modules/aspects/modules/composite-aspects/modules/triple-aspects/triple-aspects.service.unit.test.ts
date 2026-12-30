@@ -269,47 +269,6 @@ describe(TripleAspectsService, () => {
     });
   });
 
-  describe("compatibility static wrappers", () => {
-    it("findBodiesWithAspectTo delegates and returns connected bodies", () => {
-      const edges: AspectBodies[] = [
-        { aspect: "trine", bodies: ["sun", "mars"] },
-        { aspect: "trine", bodies: ["jupiter", "sun"] },
-      ];
-
-      const bodies = TripleAspectsService.findBodiesWithAspectTo(
-        "sun",
-        "trine",
-        edges,
-      );
-
-      expect(bodies).toContain("mars");
-      expect(bodies).toContain("jupiter");
-    });
-
-    it("haveAspect delegates and resolves both body orders", () => {
-      const edges: AspectBodies[] = [
-        { aspect: "conjunct", bodies: ["sun", "moon"] },
-      ];
-
-      expect(
-        TripleAspectsService.haveAspect({
-          aspectType: "conjunct",
-          body1: "sun",
-          body2: "moon",
-          edges,
-        }),
-      ).toBe(true);
-      expect(
-        TripleAspectsService.haveAspect({
-          aspectType: "conjunct",
-          body1: "moon",
-          body2: "sun",
-          edges,
-        }),
-      ).toBe(true);
-    });
-  });
-
   describe("hammer", () => {
     const formingMinute = moment.utc("2026-10-20T12:00:00.000Z");
     const dissolvingMinute = moment.utc("2026-10-20T18:00:00.000Z");

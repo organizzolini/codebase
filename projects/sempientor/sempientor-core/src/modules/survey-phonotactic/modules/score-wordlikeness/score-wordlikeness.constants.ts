@@ -12,9 +12,6 @@ export const modelOptionsSchema = z.strictObject({
   floor: z.number().gt(0).lt(1).default(FLOOR_PROBABILITY),
 });
 
-/** A transcription to score: slashes around at least one phoneme. */
-export const transcriptionSchema = z.string().regex(/^\/.+\/$/u);
-
 /** Every learned segment row. */
 export const SEGMENT_PROBABILITIES_SQL = `
   select slot::text as slot, slot_index as "slotIndex", segment, probability

@@ -29,12 +29,6 @@ export interface Tile {
   readonly rows: number;
 }
 
-/** A tile point, bundled to respect the parameter limit. */
-export interface TilePoint {
-  readonly column: number;
-  readonly row: number;
-}
-
 /** A tile's band depth and column count. */
 export interface TileShape {
   readonly columns: number;

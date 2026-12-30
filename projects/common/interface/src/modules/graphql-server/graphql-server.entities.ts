@@ -1,4 +1,4 @@
-import { Field, InputType, Int, ObjectType } from "@nestjs/graphql";
+import { Field, Int, ObjectType } from "@nestjs/graphql";
 
 /**
  * Where a numbered page sits among the pages of a list.
@@ -17,25 +17,6 @@ export class NumberedPageInfo {
 
   @Field(() => Int, { description: "The most rows a page holds." })
   public size!: number;
-}
-
-/**
- * The numbered page a query asks for; an API's page input extends it.
- */
-@InputType({ isAbstract: true })
-export abstract class NumberedPageInput {
-  @Field(() => Int, {
-    description:
-      "The page's place among the pages, from 1; the first when absent.",
-    nullable: true,
-  })
-  public page?: null | number;
-
-  @Field(() => Int, {
-    description: "The most rows a page holds; the API's default when absent.",
-    nullable: true,
-  })
-  public size?: null | number;
 }
 
 /**

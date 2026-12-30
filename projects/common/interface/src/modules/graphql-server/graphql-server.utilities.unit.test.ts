@@ -1,9 +1,7 @@
 import {
-  Args,
   Field,
   GraphQLSchemaBuilderModule,
   GraphQLSchemaFactory,
-  InputType,
   ObjectType,
   Query,
   Resolver,
@@ -12,11 +10,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import {
-  NumberedPageInfo,
-  NumberedPageInput,
-  PageInfo,
-} from "./graphql-server.entities";
+import { NumberedPageInfo, PageInfo } from "./graphql-server.entities";
 import { createContext, Numbered, Paginated } from "./graphql-server.utilities";
 
 import type { Connection } from "./graphql-server.types";
@@ -62,22 +56,14 @@ class TestRelayResolver {
 
 const TestItemPage = Numbered(TestItem);
 
-@InputType()
-class TestItemPageInput extends NumberedPageInput {
-  @Field({ nullable: true })
-  public flat?: boolean;
-}
-
 @Resolver()
 class TestNumberedResolver {
   @Query(() => TestItemPage)
-  public testItemPage(
-    @Args("page", { type: () => TestItemPageInput }) page: TestItemPageInput,
-  ): InstanceType<typeof TestItemPage> {
+  public testItemPage(): InstanceType<typeof TestItemPage> {
     const pageInfo = new NumberedPageInfo();
     pageInfo.count = 1;
-    pageInfo.size = page.size ?? 10;
-    pageInfo.page = page.page ?? 1;
+    pageInfo.size = 10;
+    pageInfo.page = 1;
 
     return { nodes: [], pageInfo, totalCount: 0 };
   }
@@ -204,32 +190,6 @@ describe("graphql server utilities suite", () => {
           info && "getFields" in info ? info.getFields() : {},
         ).toSorted(),
       ).toStrictEqual(["count", "size", "page"].toSorted());
-    });
-
-    it("gives an input extending the page input its optional page and size", async () => {
-      expect.hasAssertions();
-
-      const { module } = await buildTestingModule(TestNumberedResolver, {
-        imports: [GraphQLSchemaBuilderModule],
-      });
-      const schema = await module
-        .get(GraphQLSchemaFactory)
-        .create([TestNumberedResolver]);
-      const input = schema.getType("TestItemPageInput");
-
-      expect(
-        Object.keys(
-          input && "getFields" in input ? input.getFields() : {},
-        ).toSorted(),
-      ).toStrictEqual(["flat", "page", "size"]);
-      expect(schema.getType("NumberedPageInput")).toBeUndefined();
-      expect(
-        Object.fromEntries(
-          Object.values(
-            input && "getFields" in input ? input.getFields() : {},
-          ).map((field) => [field.name, String(field.type)]),
-        ),
-      ).toStrictEqual({ flat: "Boolean", page: "Int", size: "Int" });
     });
 
     it("names the page after the GraphQL type name it is given", async () => {

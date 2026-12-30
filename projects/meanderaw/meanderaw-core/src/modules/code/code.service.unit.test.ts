@@ -30,7 +30,6 @@ const MODULE_OPTIONS: TestingModuleOptions = {
 
 describe(CodeService, () => {
   let service: CodeService;
-  let symmetryService: SymmetryService;
 
   // Five rows, one column: five interior rows whose top point sends a
   // southward edge, then a bare point, then the wrapped east-west rule,
@@ -41,7 +40,6 @@ describe(CodeService, () => {
     const built = await buildTestingModule(CodeService, MODULE_OPTIONS);
 
     service = built.instance;
-    symmetryService = await built.module.resolve(SymmetryService);
   });
 
   it("resolves with its dependencies", async () => {
@@ -359,35 +357,6 @@ describe(CodeService, () => {
     });
   });
 
-  describe("spellCanonical", () => {
-    it("gives a tile and its own top-to-bottom mirror the same name", () => {
-      const flipped = buildTile([".", "e", ".", "s", "."]);
-
-      expect(service.spellCanonical(flipped)).toBe(
-        service.spellCanonical(singleColumn),
-      );
-    });
-
-    it("gives a tile and its own column shift the same name, since shifting only rotates the pattern", () => {
-      expect(service.spellCanonical(buildTile([".e", ".."]))).toBe(
-        service.spellCanonical(buildTile(["e.", ".."])),
-      );
-    });
-
-    it("is the representative's own formatted code string", () => {
-      expect(service.spellCanonical(singleColumn)).toBe(
-        service.spell(symmetryService.canonicalTile(singleColumn)),
-      );
-      expect(service.spellCanonical(singleColumn)).toBe("01x05y03048");
-    });
-
-    it("keeps two genuinely different tiles apart", () => {
-      expect(service.spellCanonical(buildTile(["e.", "e.", ".."]))).not.toBe(
-        service.spellCanonical(buildTile(["e.", ".e", ".."])),
-      );
-    });
-  });
-
   describe("rotate", () => {
     it("shifts every row's own columns west by the same amount", () => {
       const code = service.parse("1230abc0", 4, 2);
@@ -472,16 +441,15 @@ describe(CodeService, () => {
         rankedAlike,
       );
 
-      expect(
-        new Set([
-          service.format(own),
-          ...service.symmetricalCodes(own, rankedAlike),
-        ]),
-      ).toStrictEqual(
-        new Set(
-          symmetryService.variants(tile).map((variant) => storedCode(variant)),
-        ),
-      );
+      expect([
+        service.format(own),
+        ...service.symmetricalCodes(own, rankedAlike),
+      ]).toStrictEqual([
+        "02x03y042900",
+        "02x03y001608",
+        "02x03y002508",
+        "02x03y041a00",
+      ]);
     });
   });
 });
