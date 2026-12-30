@@ -2,6 +2,7 @@ import {
   applyPages,
   emptyStore,
 } from "../../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
+import { createEventRecord } from "../calendar-records";
 
 import type {
   CalendarEventRecord,
@@ -87,17 +88,11 @@ export function node(
 export function toRecord(index: number): CalendarEventRecord {
   const at = new Date(Date.UTC(2026, 2, index));
 
-  return {
-    attributes: [],
-    color: null,
-    durationMinutes: 0,
-    end: at,
+  return createEventRecord({
     id: `event-${String(index)}`,
     name: `Event ${String(index)}`,
-    note: "",
     start: at,
-    timezone: "UTC",
-  };
+  });
 }
 
 export const EVENT_ONE = toRecord(1);

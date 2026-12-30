@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { INITIAL_LAYOUT_GROUPS } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 
 import { useExpandedGroupChanges } from "./use-expanded-group-changes";
@@ -18,15 +20,9 @@ describe(useExpandedGroupChanges, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useExpandedGroupChanges());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.getCollapseActions).toBe(first.getCollapseActions);
-    expect(result.current.keepPickedGroups).toBe(first.keepPickedGroups);
-    expect(result.current.setLevelsExpanded).toBe(first.setLevelsExpanded);
-    expect(result.current.toggleExpanded).toBe(first.toggleExpanded);
+    expect(readChangedMembers(() => useExpandedGroupChanges())).toStrictEqual(
+      [],
+    );
   });
 
   it("offers closing while one group of the levels is open", () => {

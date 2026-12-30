@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useTableSticky } from "./use-table-sticky";
 
 import type { StickyPlan, StickyRow } from "../../layout-database-table.types";
@@ -180,14 +182,6 @@ describe(useTableSticky, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useTableSticky());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.clipUnderStickyStack).toBe(
-      first.clipUnderStickyStack,
-    );
-    expect(result.current.planStickyRows).toBe(first.planStickyRows);
+    expect(readChangedMembers(() => useTableSticky())).toStrictEqual([]);
   });
 });

@@ -6,7 +6,7 @@ import { ContextMenu, ContextMenuContent } from "@codebase/presentation";
 import {
   createQueryValue,
   QUERY_EVENT,
-} from "../../../../../../../../../../../testing/calendar/calendar-event-query";
+} from "../../../../../../../../../testing/calendar/calendar-event-query";
 
 import { EventMenuItems } from "./event-menu-items";
 

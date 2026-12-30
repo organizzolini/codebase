@@ -76,68 +76,25 @@ describe(useEventQueryGroup, () => {
     ).toStrictEqual(["body"]);
   });
 
-  it("appends a period as the innermost level", () => {
+  it.each([
+    ["appends a period as the innermost level", ["body"], "end-month"],
+    ["moves a period already grouped to the end", ["month", "body"], "month"],
+    ["groups by a whole field from its row", ["end-day"], "body"],
+  ])("%s", (_case, levels, picked) => {
     const query = createQueryValue({
-      grouping: { levels: ["body"] },
+      grouping: { levels },
       isDefaultGrouping: false,
     });
-    const month = buildGroupSections(QUERY_EVENT, query).timings.find(
-      (item) => item.id === "end-month",
-    );
+    const { attributes, timings } = buildGroupSections(QUERY_EVENT, query);
+    const item = [...attributes, ...timings].find(({ id }) => id === picked);
 
-    month?.onSelect();
+    expect(item?.checked).toBe(levels.includes(picked));
 
-    expect(
-      lastWritten(query.onGroupingChange, { levels: ["body"] }),
-    ).toStrictEqual([
-      "end-month",
-      {
-        levels: ["body", "end-month"],
-      },
-    ]);
-  });
+    item?.onSelect();
 
-  it("moves a period already grouped to the end", () => {
-    const query = createQueryValue({
-      grouping: { levels: ["month", "body"] },
-      isDefaultGrouping: false,
-    });
-    const month = buildGroupSections(QUERY_EVENT, query).timings.find(
-      (item) => item.id === "month",
-    );
-
-    expect(month?.checked).toBe(true);
-
-    month?.onSelect();
-
-    expect(
-      lastWritten(query.onGroupingChange, { levels: ["month", "body"] }),
-    ).toStrictEqual([
-      "month",
-      {
-        levels: ["body", "month"],
-      },
-    ]);
-  });
-
-  it("groups by a whole field from its row", () => {
-    const query = createQueryValue({
-      grouping: { levels: ["end-day"] },
-      isDefaultGrouping: false,
-    });
-    const body = buildGroupSections(QUERY_EVENT, query).attributes.find(
-      (item) => item.label === "Body",
-    );
-
-    body?.onSelect();
-
-    expect(
-      lastWritten(query.onGroupingChange, { levels: ["end-day"] }),
-    ).toStrictEqual([
-      "body",
-      {
-        levels: ["end-day", "body"],
-      },
+    expect(lastWritten(query.onGroupingChange, { levels })).toStrictEqual([
+      picked,
+      { levels: [...levels.filter((level) => level !== picked), picked] },
     ]);
   });
 

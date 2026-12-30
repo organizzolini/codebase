@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { createChartBar } from "../../../../../../../testing/metrics/chart-bars";
 import { getMetric } from "../../../../../../../testing/metrics/metric-catalog";
 import { EMPTY_VALUE } from "../../layout-database-metrics.constants";
@@ -91,17 +93,7 @@ function toNode(
 
 describe(useCharts, () => {
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useCharts());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.buildChartBars).toBe(first.buildChartBars);
-    expect(result.current.colorMetricGroups).toBe(first.colorMetricGroups);
-    expect(result.current.cycleMetricSort).toBe(first.cycleMetricSort);
-    expect(result.current.findMetricSortDirection).toBe(
-      first.findMetricSortDirection,
-    );
+    expect(readChangedMembers(() => useCharts())).toStrictEqual([]);
   });
 
   describe(cycleMetricSort, () => {

@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useVirtualWindow } from "./use-virtual-window";
 
 const { getRowOffsets, getVirtualWindow } = renderHook(() => useVirtualWindow())
@@ -120,12 +122,6 @@ describe(useVirtualWindow, () => {
   });
 
   it("returns the same functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useVirtualWindow());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.getRowOffsets).toBe(first.getRowOffsets);
-    expect(result.current.getVirtualWindow).toBe(first.getVirtualWindow);
+    expect(readChangedMembers(() => useVirtualWindow())).toStrictEqual([]);
   });
 });

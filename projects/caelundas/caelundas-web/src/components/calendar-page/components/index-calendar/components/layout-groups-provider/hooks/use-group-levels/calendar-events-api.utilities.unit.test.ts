@@ -7,6 +7,7 @@ import {
   serveCalendarApi,
   toReadResponse,
 } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
+import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 import {
   excludingRule,
   filterRule,
@@ -469,19 +470,17 @@ describe("calendar events api", () => {
         durationMinutes: 0,
         name: "",
       });
-      expect(bare?.eventPage?.events[1]).toStrictEqual({
-        attributes: [],
-        color: null,
-        durationMinutes: Infinity,
-        end: OPEN_END,
-        id: "e-open",
-        name: "Open",
-        note: "",
-        start: OPEN_START,
-        startLocalDay: null,
-        startLocalHour: null,
-        timezone: "UTC",
-      });
+      expect(bare?.eventPage?.events[1]).toStrictEqual(
+        createEventRecord({
+          durationMinutes: Infinity,
+          end: OPEN_END,
+          id: "e-open",
+          name: "Open",
+          start: OPEN_START,
+          startLocalDay: null,
+          startLocalHour: null,
+        }),
+      );
 
       client.clear();
       stubFetch(Response.json({ data: {} }));

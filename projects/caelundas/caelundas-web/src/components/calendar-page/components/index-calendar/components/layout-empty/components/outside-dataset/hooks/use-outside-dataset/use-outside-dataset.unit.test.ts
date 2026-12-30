@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useOutsideDataset } from "./use-outside-dataset";
 
 describe(useOutsideDataset, () => {
@@ -19,12 +21,9 @@ describe(useOutsideDataset, () => {
   });
 
   it("returns the same function across a rerender with the same zone", () => {
-    const { rerender, result } = renderHook(() => useOutsideDataset("UTC"));
-    const first = result.current.formatDate;
-
-    rerender();
-
-    expect(result.current.formatDate).toBe(first);
+    expect(readChangedMembers(() => useOutsideDataset("UTC"))).toStrictEqual(
+      [],
+    );
   });
 
   it("writes afresh when the zone changes", () => {

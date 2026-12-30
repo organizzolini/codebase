@@ -2,11 +2,16 @@ import { act, renderHook } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import {
   facet,
   facetValue,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
-import { createRecord } from "../../../../../../../../../testing/calendar/calendar-records";
+import {
+  createEventRecord,
+  createRecord,
+} from "../../../../../../../../../testing/calendar/calendar-records";
 import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
 import { isOpenAt } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import { createEventGroupFields } from "../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
@@ -27,17 +32,14 @@ function event(
   start: Date,
   end: Date = start,
 ): CalendarEventRecord {
-  return {
-    attributes: [],
-    color: null,
+  return createEventRecord({
     durationMinutes: Math.round((end.getTime() - start.getTime()) / 60_000),
     end,
     id,
     name: id,
     note: id,
     start,
-    timezone: "UTC",
-  };
+  });
 }
 
 const at = (id: string, minute: number): CalendarEventRecord =>
@@ -210,27 +212,19 @@ describe(useLayoutCalendarClusters, () => {
   });
 
   it("keeps its members the same across a rerender", () => {
-    const { rerender, result } = renderHook(() =>
-      useLayoutCalendarClusters({
-        anchor: ANCHOR,
-        crowdingLimit: CROWDING_LIMITS.week,
-        events: EVENTS,
-        grouping: GROUPING,
-        layout: "calendar-week",
-        opening: OPENING,
-        timeZone: "UTC",
-      }),
-    );
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.events).toBe(first.events);
-    expect(result.current.groups).toBe(first.groups);
-    expect(result.current.members).toBe(first.members);
-    expect(result.current.origins).toBe(first.origins);
-    expect(result.current.expanded).toBe(first.expanded);
-    expect(result.current.handleEventClick).toBe(first.handleEventClick);
+    expect(
+      readChangedMembers(() =>
+        useLayoutCalendarClusters({
+          anchor: ANCHOR,
+          crowdingLimit: CROWDING_LIMITS.week,
+          events: EVENTS,
+          grouping: GROUPING,
+          layout: "calendar-week",
+          opening: OPENING,
+          timeZone: "UTC",
+        }),
+      ),
+    ).toStrictEqual([]);
   });
 
   describe("where a week is crowded", () => {

@@ -16,7 +16,7 @@ subpath exports.
 | `@codebase/testing/end-to-end`  | Tarball sandbox and Verdaccio plugin runners that test packed packages as a consumer installs them           | `@codebase/processes`, Verdaccio |
 | `@codebase/testing/file-system` | The `mockFileSystem` factory helper, kept free of `node:fs` imports                                          | nothing in the workspace         |
 | `@codebase/testing/nestjs`      | The testing-module builder, the module boot, and the Nx workspace tree                                       | `@codebase/observability`        |
-| `@codebase/testing/react`       | The route-render helper and the `matchMedia` stand-in                                                        | TanStack Router                  |
+| `@codebase/testing/react`       | The route and hook helpers and the `matchMedia` stand-in                                                     | TanStack Router                  |
 | `@codebase/testing/react/setup` | The shared jsdom setup: `matchMedia` and `ResizeObserver` stand-ins, cleanup                                 | Testing Library                  |
 | `@codebase/testing/test-server` | `registerTestServer`, for a mock server the React setup runs                                                 | nothing in the workspace         |
 
@@ -258,7 +258,8 @@ await renderRoute(getRouter(), "/search");
 ```
 
 `renderRoute` swaps the root route's document shell for one that renders the
-page alone, so no test has to mock `__root`.
+page alone, so no test has to mock `__root`. `readChangedMembers` names the
+members of a hook's result that a rerender replaces, none when it stays stable.
 
 `@codebase/testing/react/setup` empties the page before a file, gives `findBy` and
 `waitFor` four seconds, unmounts after each test, and runs the mock server registered with `registerTestServer`

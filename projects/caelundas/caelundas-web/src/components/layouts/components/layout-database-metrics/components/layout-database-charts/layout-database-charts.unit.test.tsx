@@ -9,71 +9,30 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createQueryWrapper } from "../../../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
-import { readCalendarTree } from "../../../../../../../testing/calendar/calendar-api/calendar-group-tree";
 import { lastWritten } from "../../../../../../../testing/calendar/calendar-event-query";
-import { createLoadedMetrics } from "../../../../../../../testing/metrics/loaded-metrics";
+import {
+  createLoadedMetrics,
+  createLoadedPair,
+  createMetricLayout,
+  loadMetricLayout,
+} from "../../../../../../../testing/metrics/loaded-metrics";
 import { renderWithCatalog } from "../../../../../../../testing/metrics/metric-catalog";
-import { toMetricInputQuery } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities";
 
 import { LayoutDatabaseCharts } from "./layout-database-charts";
 
 import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type { SortWrite } from "../../../../../calendar-frame/events-api.types";
-import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { MetricLayoutProperties } from "../../layout-database-metrics.types";
 
-/** The properties of a layout with the tree the load reads for them. */
+/** The layout of both metrics, with the tree the load reads for it. */
 async function createLoadedProperties(
-  overrides: Partial<MetricLayoutProperties> = {},
-): Promise<MetricLayoutProperties> {
-  const properties = createProperties(overrides);
-
-  return { ...properties, tree: await readTree(properties) };
-}
-
-function createProperties(
-  overrides: Partial<MetricLayoutProperties> = {},
-): MetricLayoutProperties {
-  return {
-    anchor: new Date("2026-03-01T12:00:00.000Z"),
+  change: Partial<MetricLayoutProperties> = {},
+): ReturnType<typeof loadMetricLayout> {
+  return loadMetricLayout({
     className: "charts",
-    compare: false,
-    grouping: { levels: ["year", "month"] },
-    loadedMetrics: createLoadedMetrics({
-      data: {
-        timezone: "America/New_York",
-        total: [
-          { metric: "events", previous: null, value: 10 },
-          { metric: "unique-names", previous: null, value: 20 },
-        ],
-      },
-      metrics: ["events", "unique-names"],
-      readMetrics: ["events", "unique-names"],
-    }),
-    onNavigationChange: vi.fn<() => void>(),
-    sort: undefined,
-    timeZone: "America/New_York",
-    tree: null,
-    ...overrides,
-  };
-}
-
-/** The tree the load reads for a layout's properties, as the route hands it down. */
-async function readTree(
-  properties: MetricLayoutProperties,
-): Promise<GroupTree> {
-  const { days, readMetrics } = properties.loadedMetrics;
-
-  return readCalendarTree(
-    toMetricInputQuery({
-      compare: properties.compare,
-      days,
-      filter: null,
-      grouping: properties.grouping,
-      readMetrics,
-      sort: properties.sort,
-    }),
-  );
+    loadedMetrics: createLoadedPair(),
+    ...change,
+  });
 }
 
 // Until a group opens, only the top-level group shows: 2026, and its months once it opens.
@@ -286,7 +245,7 @@ describe(LayoutDatabaseCharts, () => {
     serveCalendarApi();
     renderWithCatalog(
       <LayoutDatabaseCharts
-        {...createProperties({ grouping: { levels: [] } })}
+        {...createMetricLayout({ grouping: { levels: [] } })}
       />,
     );
 

@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { readChangedMembers } from "@codebase/testing/react";
+
 import { useTableColumnHeads } from "./use-table-column-heads";
 
 import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
@@ -208,13 +210,6 @@ describe(useTableColumnHeads, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useTableColumnHeads());
-    const first = result.current;
-
-    rerender();
-
-    expect(result.current.createHeaderActions).toBe(first.createHeaderActions);
-    expect(result.current.getSortDirection).toBe(first.getSortDirection);
-    expect(result.current.setColumnSort).toBe(first.setColumnSort);
+    expect(readChangedMembers(() => useTableColumnHeads())).toStrictEqual([]);
   });
 });
