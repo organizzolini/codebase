@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 
 import { useResultFormat } from "./use-result-format";
 
-const { formatValue, toIndent } = renderHook(() => useResultFormat()).result
-  .current;
+const { formatMeasure, formatValue, toIndent } = renderHook(() =>
+  useResultFormat(),
+).result.current;
 
 describe("query-results utilities", () => {
   describe(toIndent, () => {
@@ -14,8 +15,23 @@ describe("query-results utilities", () => {
     });
   });
 
+  describe(formatMeasure, () => {
+    it.each([
+      [21_102, "21,102"],
+      [-1234.567_89, "-1,234.5679"],
+      [-0.000_01, "0"],
+      [7 / 3, "2.3333"],
+      [2, "2"],
+      [null, "—"],
+      [undefined, "—"],
+    ])("writes %s as %s", (value, text) => {
+      expect(formatMeasure(value)).toBe(text);
+    });
+  });
+
   describe(formatValue, () => {
     it.each([
+      [1999, "1999"],
       [7 / 3, "2.3333"],
       [2, "2"],
       [null, "—"],

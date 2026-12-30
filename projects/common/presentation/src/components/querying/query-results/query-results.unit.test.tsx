@@ -1248,19 +1248,22 @@ describe(QueryResults, () => {
       ).toStrictEqual([[], ["weight"]]);
     });
 
-    it("draws properties as the application does, told their level", async () => {
+    it("draws names and properties as the application does, told their level", async () => {
       renderPage(
         { ...NESTED, open: { "color/red": 1 } },
         serveWeights(serveReads()),
         {
           catalog,
+          renderName: ({ name }, level) => <b>{`${level}: ${name}`}</b>,
           renderProperties: ({ name }, level) => (
             <span>{`${name} at ${level}`}</span>
           ),
         },
       );
 
+      await expect(screen.findByText("0: red")).resolves.toBeDefined();
       await expect(screen.findByText("red at 0")).resolves.toBeDefined();
+      await expect(screen.findByText("1: round")).resolves.toBeDefined();
       await expect(screen.findByText("round at 1")).resolves.toBeDefined();
     });
   });

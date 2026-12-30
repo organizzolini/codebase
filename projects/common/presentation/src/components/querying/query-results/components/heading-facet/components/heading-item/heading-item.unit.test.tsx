@@ -332,6 +332,18 @@ describe(HeadingItem, () => {
         ).toBe(bare.replaceAll(/_r_\w+_/gu, ""));
       });
 
+      it("leaves its name to the application's own drawing", () => {
+        const renderName = vi.fn<() => ReactNode>(() => <b>Own name</b>);
+
+        renderItem(heading, layout, { renderName });
+
+        expect(
+          screen.getByRole("button", { name: /^Own name /u }),
+        ).toBeDefined();
+        expect(screen.queryByText(heading.name)).toBeNull();
+        expect(renderName).toHaveBeenCalledWith(heading, 1);
+      });
+
       it("leaves them to the application's own drawing", () => {
         const renderProperties = vi.fn<() => ReactNode>(() => <span>own</span>);
         const given = { ...heading, properties };

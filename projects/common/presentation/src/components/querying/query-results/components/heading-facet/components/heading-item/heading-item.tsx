@@ -43,6 +43,8 @@ export interface HeadingItemProperties {
   onOpenChange: (isOpen: boolean) => void;
   /** Its path key, by which it is found again. */
   pathKey?: string;
+  /** Draws its name in place of the default. */
+  renderName?: QueryResultsShared<never>["renderName"];
   /** Draws what the heading holds; asked only while it is open. */
   renderOpen: () => ReactNode;
   /** Draws its properties in place of the default. */
@@ -70,6 +72,7 @@ export function HeadingItem(
     metrics,
     onOpenChange,
     pathKey,
+    renderName,
     renderOpen,
     renderProperties,
   } = properties;
@@ -79,6 +82,7 @@ export function HeadingItem(
   const labelId = useId();
 
   // 🏗 Setup
+  const name = renderName?.(heading, depth) ?? heading.name;
   const count = COUNT_FORMAT.format(heading.count);
   const caret = (
     <ChevronRight
@@ -95,10 +99,7 @@ export function HeadingItem(
       renderProperties={renderProperties}
     />
   );
-  const toggle = {
-    "aria-expanded": isOpen,
-    "data-heading-path": pathKey,
-  };
+  const toggle = { "aria-expanded": isOpen, "data-heading-path": pathKey };
 
   // 💪 Handlers
   const handleToggle = (): void => {
@@ -137,7 +138,7 @@ export function HeadingItem(
               className="flex flex-wrap items-center gap-2 text-left tabular-nums"
               id={labelId}
             >
-              <span className="font-medium">{heading.name}</span>{" "}
+              <span className="font-medium">{name}</span>{" "}
               <Badge variant="secondary">{count}</Badge> {facts}
             </span>
           </th>
@@ -168,7 +169,7 @@ export function HeadingItem(
             <span className={BOX_CLASS_NAME}>{caret}</span>
             <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
               {icon}
-              <span className="font-medium">{heading.name}</span> {facts}
+              <span className="font-medium">{name}</span> {facts}
             </span>{" "}
             <span className={BOX_CLASS_NAME}>{count}</span>
           </button>
