@@ -48,24 +48,31 @@ export class ProjectTsconfigPathMismatchError extends Error {
 /** `globalThis` key for the plugin context; one per process. */
 export const PLUGIN_CONTEXT_GLOBAL_KEY = "__callidescopePluginContext";
 
-/** No code read by a gate's run. Failing beats passing. */
+/** No code read by a check's run. Failing beats passing. */
 export const EMPTY_TRACE_REPORT = [
   "## Traced nothing (0 callables)",
   "",
-  "This gate read no code, so it judged none. It fails rather than passing:",
-  "a gate that never looked cannot tell a clean project from an unread one.",
+  "This check read no code, so it judged none. It fails rather than passing:",
+  "a check that never looked cannot tell a clean project from an unread one.",
   "",
   "Check `exclude` and `excludeFrom` in the workspace callidescope",
   "configuration and in this project's own configuration for a pattern",
   "matching everything the project holds.",
 ].join("\n");
 
-/** Gate's Nx selection matched no directory; nothing was traced. */
+/** A check of an excluded project standing for the workspace. */
+export const NOT_COVERED_REPORT =
+  "Nothing to check: the workspace configuration excludes this project.";
+
+/** Printed when a workspace comparison has no project to cover. */
+export const NO_AFFECTED_PROJECTS = "No affected projects to compare.\n";
+
+/** A check's Nx selection matched no directory; nothing was traced. */
 export const EMPTY_SCOPE_REPORT = [
   "## Traced nothing (no directories in scope)",
   "",
-  "This gate's Nx selection resolved to no directory, so nothing was traced",
-  "and nothing was judged. It fails rather than passing: a gate that never",
+  "This check's Nx selection resolved to no directory, so nothing was traced",
+  "and nothing was judged. It fails rather than passing: a check that never",
   "looked cannot tell a clean project from an unread one.",
   "",
   "Check the `projects` and `tags` this target was given, and whether the",

@@ -155,6 +155,14 @@ export class ConfigurationService implements ConfigurationFileReader {
     return this.configurationFileService.resolveConfiguration(configuration);
   }
 
+  /** The directories a run covers: the ones named, else the configured ones. */
+  public resolveDirectories(args: {
+    configured: string[];
+    named: readonly string[] | undefined;
+  }): string[] {
+    return this.runPlanService.resolveDirectories(args);
+  }
+
   /**
    * Fills `--format` in where wanted.
    * Offered, not required: scripted runs without a terminal keep the caller's default.

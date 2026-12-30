@@ -47,7 +47,7 @@ const callidescopeConfiguration: CallidescopeProjectConfiguration = {
       "ResolveField",
       "SubscribeMessage",
     ],
-    includeExportedFunctions: true,
+    includeExports: true,
     includeOrphans: true,
     includeTests: false,
   },

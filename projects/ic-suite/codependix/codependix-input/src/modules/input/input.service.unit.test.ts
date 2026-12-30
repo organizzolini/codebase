@@ -1,13 +1,7 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
-import {
-  answerPrompts,
-  overrideEnvironment,
-  promptsMock,
-} from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { missingInputError, promptCancelledError } from "./input.constants";
 import { InputService } from "./input.service";
 
 describe(InputService, () => {
@@ -15,16 +9,6 @@ describe(InputService, () => {
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(InputService));
-  });
-
-  const originalIsTty = process.stdin.isTTY;
-
-  beforeEach(() => {
-    overrideEnvironment({ CI: undefined });
-  });
-
-  afterEach(() => {
-    process.stdin.isTTY = originalIsTty;
   });
 
   it("resolves with its dependencies", async () => {
@@ -93,61 +77,5 @@ describe(InputService, () => {
 
   it("falls back to the working directory for a blank path option", () => {
     expect(service.parsePathOption("   ")).toBe(process.cwd());
-  });
-
-  // 🗣️ Prompting
-
-  it("resolves a select prompt to the choice the user picked", async () => {
-    process.stdin.isTTY = true;
-    answerPrompts({ value: "write" });
-
-    await expect(
-      service.promptForSelect({
-        choices: ["check", "write"],
-        message: "Which mode?",
-        subject: "A run mode",
-      }),
-    ).resolves.toBe("write");
-  });
-
-  it("rejects a select prompt that resolved outside its choices", async () => {
-    process.stdin.isTTY = true;
-    answerPrompts({ value: "nonsense" });
-
-    await expect(
-      service.promptForSelect({
-        choices: ["check", "write"],
-        message: "Which mode?",
-        subject: "A run mode",
-      }),
-    ).rejects.toThrow("Prompt did not resolve to one of");
-  });
-
-  it("reports a dismissed select prompt as cancelled, not as a fault", async () => {
-    process.stdin.isTTY = true;
-    answerPrompts({});
-
-    await expect(
-      service.promptForSelect({
-        choices: ["check", "write"],
-        message: "Which mode?",
-        subject: "A run mode",
-      }),
-    ).rejects.toThrow(promptCancelledError("A run mode").message);
-  });
-
-  // `prompts` draws its menu on a non-terminal stdin, never resolves, and lets
-  // the process exit 0 — so the refusal has to come before it is ever called.
-  it("refuses to draw a prompt when stdin is not a terminal", async () => {
-    process.stdin.isTTY = false;
-
-    await expect(
-      service.promptForSelect({
-        choices: ["check", "write"],
-        message: "Which mode?",
-        subject: "A run mode",
-      }),
-    ).rejects.toThrow(missingInputError("A run mode").message);
-    expect(promptsMock).not.toHaveBeenCalled();
   });
 });

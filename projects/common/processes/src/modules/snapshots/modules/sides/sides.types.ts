@@ -1,12 +1,16 @@
 // 🏷️ Types
 
-import type { ExecutionResult } from "../../../execution/execution.types";
+import type {
+  Command,
+  ExecutionResult,
+} from "../../../execution/execution.types";
 import type { Branch, Snapshot } from "../../snapshots.types";
 import type { z } from "zod";
 
 /** What starting one side's script takes. */
 export interface CommandArguments {
   folder: string;
+  nodeFlags: readonly string[];
   script: string;
   side: Side;
 }
@@ -14,6 +18,13 @@ export interface CommandArguments {
 /** What `exchange` asks of each side. */
 export interface ExchangeArguments<Output> {
   branch: Branch;
+  /** A side's variables, made from those it would otherwise get. */
+  environmentFor?: (
+    snapshot: Snapshot,
+    environment: NodeJS.ProcessEnv,
+  ) => NodeJS.ProcessEnv;
+  /** Node flags for each side; this process's and NODE_OPTIONS' win. */
+  nodeFlags?: readonly string[];
   /** The schema of an output file, or what gives each side's. */
   outputSchema:
     | ((snapshot: Snapshot, side: Side) => z.ZodType<Output>)
@@ -69,4 +80,10 @@ export type SideFailure = [side: Side, result: ExecutionResult];
 export interface SideResults {
   after: ExecutionResult;
   before: ExecutionResult;
+}
+
+/** How to start one side's script. */
+export interface SideStart {
+  command: Command;
+  environment: NodeJS.ProcessEnv;
 }

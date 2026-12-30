@@ -2,6 +2,52 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.26.0](https://github.com/organizzolini/codebase/compare/v8.25.0...v8.26.0) (2026-12-30)
+
+### ✨ Features
+
+* **codependix,integration:** ✨ measure and compare dependencies ([#4189](https://github.com/organizzolini/codebase/issues/4189)) ([007b559](https://github.com/organizzolini/codebase/commit/007b5591b55ee70fc4f113d9cc820a40f2d3fcac)), closes [#4051](https://github.com/organizzolini/codebase/issues/4051), references [#4156](https://github.com/organizzolini/codebase/issues/4156) [#4046](https://github.com/organizzolini/codebase/issues/4046) [#4156](https://github.com/organizzolini/codebase/issues/4156)
+
+## [8.25.0](https://github.com/organizzolini/codebase/compare/v8.24.0...v8.25.0) (2026-12-30)
+
+### ✨ Features
+
+* **callidescope,integration:** ✨ measure and compare call stacks ([#4156](https://github.com/organizzolini/codebase/issues/4156)) ([26ca5a7](https://github.com/organizzolini/codebase/commit/26ca5a7e5b31532f6463c639fe1ea6b7b624845b)), closes [#4050](https://github.com/organizzolini/codebase/issues/4050), references [#4091](https://github.com/organizzolini/codebase/issues/4091) [#4189](https://github.com/organizzolini/codebase/issues/4189) [#4189](https://github.com/organizzolini/codebase/issues/4189) [#4374](https://github.com/organizzolini/codebase/issues/4374) [#4046](https://github.com/organizzolini/codebase/issues/4046) [#4091](https://github.com/organizzolini/codebase/issues/4091)
+
+## [8.24.0](https://github.com/organizzolini/codebase/compare/v8.23.0...v8.24.0) (2026-12-30)
+
+### ✨ Features
+
+* **caelundas,presentation:** ✨ open a date's cards on a click and stack timeline periods ([#4340](https://github.com/organizzolini/codebase/issues/4340)) ([6c05efc](https://github.com/organizzolini/codebase/commit/6c05efc56afa310e123cf84f48445fd790e4c352)), closes [#4332](https://github.com/organizzolini/codebase/issues/4332)
+* **codometer,integration:** ✨ standardize codometer's targets and comment its comparison ([#4091](https://github.com/organizzolini/codebase/issues/4091)) ([04edb3f](https://github.com/organizzolini/codebase/commit/04edb3f2edad6937d589ead707cfb7304649c07e)), closes [#4049](https://github.com/organizzolini/codebase/issues/4049) [#4062](https://github.com/organizzolini/codebase/issues/4062), references [#4411](https://github.com/organizzolini/codebase/issues/4411) [#4156](https://github.com/organizzolini/codebase/issues/4156) [#4046](https://github.com/organizzolini/codebase/issues/4046) [#4087](https://github.com/organizzolini/codebase/issues/4087) [#4411](https://github.com/organizzolini/codebase/issues/4411)
+
+### 🐛 Bug Fixes
+
+* **infrastructure,dependencies:** 🐛 restore the guardrail on sempientor's openrouter key ([#4415](https://github.com/organizzolini/codebase/issues/4415)) ([da24df3](https://github.com/organizzolini/codebase/commit/da24df3b6de7c9605d2a80bc23900c2bd1df2cdd)), closes [#4414](https://github.com/organizzolini/codebase/issues/4414), references [#4091](https://github.com/organizzolini/codebase/issues/4091)
+* **meanderaw,enumerrans:** 🐛 hydrate the shell the build drew before drawing the page ([#4422](https://github.com/organizzolini/codebase/issues/4422)) ([376a754](https://github.com/organizzolini/codebase/commit/376a7545f3a60a696dd1713c32d945b41cf24912)), closes [#4421](https://github.com/organizzolini/codebase/issues/4421), references [#4402](https://github.com/organizzolini/codebase/issues/4402) [#4402](https://github.com/organizzolini/codebase/issues/4402)
+
+### 📝 Documentation
+
+* **documentation,presentation:** 📝 record the lessons from the phone's query bar ([#4396](https://github.com/organizzolini/codebase/issues/4396)) ([ec4eda9](https://github.com/organizzolini/codebase/commit/ec4eda9a2c67fc2ddc00b1e3ba92494c22868a7f)), closes [#4394](https://github.com/organizzolini/codebase/issues/4394), references [#4368](https://github.com/organizzolini/codebase/issues/4368)
+* **documentation:** 📝 record the lessons from the calendar's scroll resets ([#4438](https://github.com/organizzolini/codebase/issues/4438)) ([2dbe63c](https://github.com/organizzolini/codebase/commit/2dbe63c277539e0a21b0d7ef87083604afe4c3b4)), closes [#4434](https://github.com/organizzolini/codebase/issues/4434)
+* **documentation:** 📝 record the lessons from the first render of a static site ([#4437](https://github.com/organizzolini/codebase/issues/4437)) ([615d89c](https://github.com/organizzolini/codebase/commit/615d89c3d91fbe58d58740f09596646a5f91e886)), closes [#4435](https://github.com/organizzolini/codebase/issues/4435), references [#4402](https://github.com/organizzolini/codebase/issues/4402) [#4422](https://github.com/organizzolini/codebase/issues/4422)
+* **documentation:** 📝 record the lessons from the opening dictionary rows ([#4418](https://github.com/organizzolini/codebase/issues/4418)) ([759d7b4](https://github.com/organizzolini/codebase/commit/759d7b43da036a52501d8e0ada6bc6a56c3ec65d)), closes [#4381](https://github.com/organizzolini/codebase/issues/4381) [#4400](https://github.com/organizzolini/codebase/issues/4400)
+
+### ♻️ Code Refactoring
+
+* **caelundas,testing:** ♻️ share the website's event menu, date groups and test helpers ([#4403](https://github.com/organizzolini/codebase/issues/4403)) ([e4ce321](https://github.com/organizzolini/codebase/commit/e4ce3219800a8ee9bd09d2a47de7f1b1486015b5)), closes [#4401](https://github.com/organizzolini/codebase/issues/4401)
+* **caelundas:** ♻️ build solar, daily, twilight and ingress events from tables ([#4389](https://github.com/organizzolini/codebase/issues/4389)) ([6dcf360](https://github.com/organizzolini/codebase/commit/6dcf36060ae1c7a72eacfb6af820b074f22f8aea)), closes [#4380](https://github.com/organizzolini/codebase/issues/4380), references [#4377](https://github.com/organizzolini/codebase/issues/4377)
+* **caelundas:** ♻️ detect every compound aspect from one table of shapes ([#4377](https://github.com/organizzolini/codebase/issues/4377)) ([29881a5](https://github.com/organizzolini/codebase/commit/29881a5a252a013baf78cd3de89f862217fd7b8c)), closes [#4376](https://github.com/organizzolini/codebase/issues/4376)
+* **configuration:** ♻️ share the node projects' typescript settings ([#4364](https://github.com/organizzolini/codebase/issues/4364)) ([a3a987c](https://github.com/organizzolini/codebase/commit/a3a987cc38da5a415c938b4d43ec0f2a7de8fe18)), closes [#4335](https://github.com/organizzolini/codebase/issues/4335)
+* **conformetry,enumerrans,presentation:** ♻️ share repeated code ([#4420](https://github.com/organizzolini/codebase/issues/4420)) ([c0e0c5e](https://github.com/organizzolini/codebase/commit/c0e0c5e2f8eca015e44a235ff58efae6f2ef6f3a)), closes [#4419](https://github.com/organizzolini/codebase/issues/4419)
+* **interface,presentation,caelundas:** ♻️ call what a query groups and sorts by its facets ([#4388](https://github.com/organizzolini/codebase/issues/4388)) ([e9726d5](https://github.com/organizzolini/codebase/commit/e9726d5b04d0a6f98a37c65c3644f7005b0c3fe0)), closes [#4387](https://github.com/organizzolini/codebase/issues/4387), references [#4374](https://github.com/organizzolini/codebase/issues/4374)
+* **interface:** ♻️ start every api from one shared bootstrap ([#4436](https://github.com/organizzolini/codebase/issues/4436)) ([b859229](https://github.com/organizzolini/codebase/commit/b859229545d725c7038fab9e400fad6e53827607)), closes [#4432](https://github.com/organizzolini/codebase/issues/4432)
+* **lexico-cli,lexico:** ♻️ build word forms, searches and tests from shared code ([#4399](https://github.com/organizzolini/codebase/issues/4399)) ([6f6805b](https://github.com/organizzolini/codebase/commit/6f6805bd37b7d473a15ed05f3ee2cddca8bfc96d)), closes [#4398](https://github.com/organizzolini/codebase/issues/4398)
+* **persistence:** ♻️ give each part of a query its own service ([#4374](https://github.com/organizzolini/codebase/issues/4374)) ([ac1095c](https://github.com/organizzolini/codebase/commit/ac1095c2a4094a37df67cd3aba31090d31e8f848)), closes [#4373](https://github.com/organizzolini/codebase/issues/4373), references [#4369](https://github.com/organizzolini/codebase/issues/4369) [#4369](https://github.com/organizzolini/codebase/issues/4369) [#4325](https://github.com/organizzolini/codebase/issues/4325) [#4369](https://github.com/organizzolini/codebase/issues/4369)
+* **persistence:** ♻️ share render, sync and import test setup ([#4413](https://github.com/organizzolini/codebase/issues/4413)) ([98e110d](https://github.com/organizzolini/codebase/commit/98e110d659b7bee7167b79394674add925d4cda2)), closes [#4412](https://github.com/organizzolini/codebase/issues/4412)
+* **sempientor,affirmancy,testing:** ♻️ share repeated imports, card links and test setup ([#4409](https://github.com/organizzolini/codebase/issues/4409)) ([ed2b6e5](https://github.com/organizzolini/codebase/commit/ed2b6e53da09192a72a2cf69d4543158d1174b5f)), closes [#4408](https://github.com/organizzolini/codebase/issues/4408)
+* **testing:** ♻️ share the command-line main tests and terminal stand-in ([#4446](https://github.com/organizzolini/codebase/issues/4446)) ([370132a](https://github.com/organizzolini/codebase/commit/370132a59cb16fa34bdfc859a7e6b08148b79381)), closes [#4444](https://github.com/organizzolini/codebase/issues/4444)
+
 ## [8.23.0](https://github.com/organizzolini/codebase/compare/v8.22.0...v8.23.0) (2026-12-30)
 
 ### ✨ Features

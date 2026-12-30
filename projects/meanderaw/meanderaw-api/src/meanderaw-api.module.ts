@@ -2,7 +2,10 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { GraphQLModule } from "@nestjs/graphql";
 
-import { CorsModule, GRAPHQL_SERVER_OPTIONS } from "@codebase/interface";
+import {
+  ApiBootstrapModule,
+  GRAPHQL_SERVER_OPTIONS,
+} from "@codebase/interface";
 import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
 import { LoggerModule } from "@codebase/observability";
 
@@ -31,7 +34,7 @@ import type { ApolloDriverConfig } from "@nestjs/apollo";
     MeanderawDatabaseModule,
     LoggerModule,
     AttributesModule,
-    CorsModule,
+    ApiBootstrapModule,
     MeandersModule,
     MeandersQueryModule,
   ],

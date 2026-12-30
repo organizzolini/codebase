@@ -15,11 +15,11 @@ vi.mock("./modules/plugin/plugin-context.utilities", () => ({
     await Promise.resolve(pluginService),
 }));
 
-/** One project's inferred gate. */
+/** One project's inferred target. */
 const TARGETS: InferredTargets = {
-  "codependix-bound": {
+  "codependix-measure": {
     cache: true,
-    executor: "@codependix/nx:gate",
+    executor: "@codependix/nx:measure",
     inputs: ["default"],
     options: {},
   },
@@ -35,7 +35,7 @@ async function createNodes(
     projectConfigurationFiles,
     {
       configurationPath: "configuration/codependix.config.ts",
-      gateTargetName: "codependix-bound",
+      measureTargetName: "codependix-measure",
       projectConfigurationPath: "codependix.config.ts",
       projectTsconfigPath: "tsconfig.json",
     },
@@ -45,7 +45,7 @@ async function createNodes(
 
 describe("codependix plugin", () => {
   beforeEach(() => {
-    pluginService.inferTargets.mockReturnValue(new Map());
+    pluginService.inferTargets.mockResolvedValue(new Map());
   });
 
   it("declares the glob and name Nx registers it under", () => {
@@ -60,7 +60,7 @@ describe("codependix plugin", () => {
   it("attaches inferred targets to the project root that owns them", async () => {
     expect.hasAssertions();
 
-    pluginService.inferTargets.mockReturnValue(
+    pluginService.inferTargets.mockResolvedValue(
       new Map([["packages/alpha", TARGETS]]),
     );
 
@@ -77,7 +77,7 @@ describe("codependix plugin", () => {
   it("drops a matched file that inference gave no targets", async () => {
     expect.hasAssertions();
 
-    pluginService.inferTargets.mockReturnValue(
+    pluginService.inferTargets.mockResolvedValue(
       new Map([["packages/alpha", TARGETS]]),
     );
 
@@ -103,7 +103,7 @@ describe("codependix plugin", () => {
       logger,
       options: {
         configurationPath: "configuration/codependix.config.ts",
-        gateTargetName: "codependix-bound",
+        measureTargetName: "codependix-measure",
         projectConfigurationPath: "codependix.config.ts",
         projectTsconfigPath: "tsconfig.json",
       },

@@ -12,12 +12,8 @@ describe("callidescope-input index", () => {
       "DEFAULT_OUTPUT_FORMAT",
       "DEFAULT_PREVIEW_COUNT",
       "DEFAULT_RUN_HEADING",
-      "DESTINATION_FLAG_NAMES",
-      "SUPPORTED_CONFIGURATION_EXTENSIONS",
       "callidescopeConfigurationSchema",
       "flagResolutionError",
-      "missingInputError",
-      "promptCancelledError",
     ]);
   });
 

@@ -9,6 +9,7 @@ import {
   NxService,
   SupervisorService,
 } from "@codebase/processes";
+import { nxCommandLine } from "@codebase/processes/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../../../testing/environment";
@@ -32,7 +33,7 @@ import type {
 import type { TemporaryWorkspace } from "../../../../../testing/temporary-workspace";
 
 const DOCKER_INFO = "docker info";
-const POSTGRES_UP = "pnpm exec nx run persistence:postgres:up";
+const POSTGRES_UP = nxCommandLine("run persistence:postgres:up");
 const OWN_START = `ps -o lstart= -p ${String(process.pid)}`;
 const IMAGE_CHECK = "docker image inspect persistence-postgres:local";
 const ROLE_CHECK = [
@@ -204,7 +205,7 @@ describe(LocalServicesService, () => {
 
     await expect(subject.startLocalServices()).resolves.toBe(false);
     expect(report).toContain(
-      `⚠️  Postgres did not start. Retry with: ${POSTGRES_UP}`,
+      "⚠️  Postgres did not start. Retry with: pnpm exec nx run persistence:postgres:up",
     );
   });
 

@@ -4,4 +4,4 @@ The contracts leaf of the codependix package graph: the configuration and bounda
 
 ## Modules
 
-- `codependix-interface/` — `codependix-interface.types.ts` declares `CodependixConfiguration`, the boundary rule types, `MapCommandOptions`, `RunMode`, `GraphRunOutcome`, `StaleExport`, `AnchorCheckResult`, and the per-project run results, and `codependix-interface.constants.ts` holds `CODEPENDIX_GRAPH_TYPES`, `CODEPENDIX_EXPORT_TARGETS`, `CHECK_NAMES`, and the configuration error classes.
+- `codependix-interface/` — `codependix-interface.types.ts` declares `CodependixConfiguration`, the boundary rule types, `MeasureCommandOptions`, `RunMode`, `GraphRunOutcome`, `StaleExport`, `AnchorCheckResult`, and the per-project run results, and `codependix-interface.constants.ts` holds `CODEPENDIX_GRAPH_TYPES`, `CODEPENDIX_EXPORT_TARGETS`, `CHECK_NAMES`, and the configuration error classes.

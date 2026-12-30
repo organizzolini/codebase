@@ -2,7 +2,7 @@ import { ConfigurationModule } from "@codependix/input";
 import { DeliveryModule, MermaidModule } from "@codependix/output";
 import { Module } from "@nestjs/common";
 
-import { PythonModule } from "../../../../../python/python.module";
+import { MeasurementModule } from "../../../measurement/measurement.module";
 
 import { PythonImportsService } from "./python-imports.service";
 
@@ -10,7 +10,12 @@ import { PythonImportsService } from "./python-imports.service";
 @Module({
   controllers: [],
   exports: [PythonImportsService],
-  imports: [ConfigurationModule, DeliveryModule, MermaidModule, PythonModule],
+  imports: [
+    ConfigurationModule,
+    DeliveryModule,
+    MeasurementModule,
+    MermaidModule,
+  ],
   providers: [PythonImportsService],
 })
 export class PythonImportsModule {}

@@ -11,9 +11,9 @@ import {
 } from "../../plugin.constants";
 
 import type {
+  InferenceLogger,
   InferredInput,
   ResolveToolInputsArguments,
-  ToolInputsLogger,
   WorkspacePackages,
 } from "../../plugin.types";
 
@@ -137,7 +137,7 @@ export class ToolInputsService {
    */
   private resolveWorkspaceInputs(args: {
     coreDirectory: string;
-    logger: ToolInputsLogger;
+    logger: InferenceLogger;
     workspaceRoot: string;
   }): InferredInput[] {
     const realWorkspaceRoot = realpathSync(args.workspaceRoot);
@@ -166,7 +166,7 @@ export class ToolInputsService {
 
   /** Names the packages whose changes a cached gate will not notice. */
   private warnUnresolved(args: {
-    logger: ToolInputsLogger;
+    logger: InferenceLogger;
     names: readonly string[];
   }): void {
     args.logger.warn(

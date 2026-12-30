@@ -1,8 +1,4 @@
-import {
-  CHECK_BOUNDARIES,
-  CHECK_REPORTS,
-  CODEPENDIX_EXPORT_TARGETS,
-} from "@codependix/interface";
+import { CODEPENDIX_EXPORT_TARGETS } from "@codependix/interface";
 import { z } from "zod";
 
 import type {
@@ -184,13 +180,3 @@ export const codependixConfigurationSchema: z.ZodType<CodependixConfiguration> =
 
 /** How a `--check` value is written: one comma-separated set, no spaces needed. */
 export const CHECK_SEPARATOR = ",";
-
-/** Choices offered without a mode; never defaulted, avoiding silent no-ops. */
-export const RUN_MODE_CHOICES = [
-  CHECK_BOUNDARIES,
-  CHECK_REPORTS,
-  "write",
-] as const;
-
-/** Name a prompt uses for the value, in error messages. */
-export const RUN_MODE_SUBJECT = "A run mode (--check or --write)";
