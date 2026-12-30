@@ -247,7 +247,9 @@ describe("index", () => {
     press(filters, "Dot Count");
     fireEvent.change(
       within(filters).getByRole("combobox", { name: "Comparison" }),
-      { target: { value: "AT_LEAST" } },
+      {
+        target: { value: "AT_LEAST" },
+      },
     );
     const input = within(filters).getByRole("spinbutton", { name: "Value" });
     fireEvent.change(input, { target: { value: "2" } });
@@ -576,5 +578,29 @@ describe("index", () => {
 
     await screen.findByRole("button", { name: /^Arcade /u });
     expect(screen.getByRole("group", { name: "View" })).toBe(view);
+  });
+
+  it("leaves the default sort in place after a change made while the attributes are read", async () => {
+    expect.hasAssertions();
+
+    const api = serveMeandersPageApi();
+    const release = api.hold();
+    const router = getRouter();
+    await renderRoute(router, "/");
+    await screen.findByRole("group", { name: "Layout" });
+    const layouts = await openMenu("Layout");
+    press(layouts, "Table");
+
+    await waitFor(() => {
+      expect(router.state.location.search).toHaveProperty("layout", "table");
+    });
+    expect(router.state.location.search).not.toHaveProperty("sorting");
+    expect(router.state.location.search).not.toHaveProperty("grouping");
+    expect(router.state.location.search).not.toHaveProperty("selecting");
+
+    release();
+
+    await screen.findByRole("table");
+    expect(router.state.location.search).not.toHaveProperty("sorting");
   });
 });
