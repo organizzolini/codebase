@@ -1,6 +1,10 @@
 import { hashKey } from "@tanstack/react-query";
 
-import { readRules, toKnownQuery } from "@codebase/presentation";
+import {
+  listMissingRules,
+  readRules,
+  toKnownQuery,
+} from "@codebase/presentation";
 
 import { VIEWS } from "./hooks/use-calendar-catalog/calendar-views.constants";
 
@@ -8,7 +12,7 @@ import type {
   ViewLink,
   ViewSearch,
 } from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
-import type { QueryFilterRule } from "@codebase/presentation";
+import type { QueryFilterRule, RequiredFilter } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -34,10 +38,11 @@ export function listAttributeKeys(
 }
 
 /**
- * Each view naming only attributes the database has, as the API refuses others; one matching nothing is left out.
+ * Each view naming only attributes the database has, as the API refuses others, and each required filter; one matching nothing is left out.
  */
 export function listKnownViews(
   facets: Parameters<typeof listAttributeKeys>[0],
+  attributes: readonly RequiredFilter[],
 ): ViewLink[] {
   const known = listAttributeKeys(facets);
   const views: ViewLink[] = [];
@@ -46,18 +51,24 @@ export function listKnownViews(
   for (const view of VIEWS) {
     const search = toKnownQuery(view.search, known);
 
-    if (search !== undefined) views.push({ ...view, search });
+    if (search === undefined) continue;
+
+    views.push({
+      ...view,
+      search: { ...search, ...toRequiredSearch(search, attributes) },
+    });
   }
 
   return views;
 }
 
 /**
- * What the database has of the view a link holds; none where it holds none, or has all of it.
+ * What a link is to hold: of its view, what the database has, and the default of each required filter; none where it holds both.
  */
 export function toKnownView(
   search: Readonly<ViewSearch>,
   facets: Parameters<typeof listAttributeKeys>[0],
+  attributes: readonly RequiredFilter[],
 ): undefined | ViewSearch {
   const held = hashView(search);
   const views = new Map<string, ViewSearch>();
@@ -69,9 +80,10 @@ export function toKnownView(
 
   const view = views.get(held);
 
-  if (view === undefined) return undefined;
+  if (view === undefined) return toRequiredSearch(search, attributes);
 
-  const known = toKnownQuery(view, listAttributeKeys(facets)) ?? {};
+  const present = toKnownQuery(view, listAttributeKeys(facets)) ?? {};
+  const known = { ...present, ...toRequiredSearch(present, attributes) };
 
   if (hashView(known) === held) return undefined;
 
@@ -110,4 +122,17 @@ function listShownRules(
     ...rules.filter((rule) => !narrowing.has(rule)),
     ...(view.filtering?.rules ?? []),
   ];
+}
+
+/** The filter with each required one it lacks ahead of it; none where it lacks none. */
+function toRequiredSearch(
+  { filtering }: ViewSearch,
+  attributes: readonly RequiredFilter[],
+): Pick<ViewSearch, "filtering"> | undefined {
+  const rules = filtering?.rules ?? [];
+  const missing = listMissingRules(rules, attributes);
+
+  return missing.length === 0
+    ? undefined
+    : { filtering: { rules: [...missing, ...rules] } };
 }

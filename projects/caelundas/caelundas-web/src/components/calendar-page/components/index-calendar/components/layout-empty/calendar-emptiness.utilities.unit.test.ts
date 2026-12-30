@@ -12,6 +12,7 @@ import type { CalendarEventRecord } from "../../../../../calendar-frame/events-a
 import type { GroupTree } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 
 const SETTLE = {
+  cleared: null,
   filter: null,
   filtered: false,
   visible: {
@@ -115,6 +116,32 @@ describe(describeLoad, () => {
         },
       ),
     ).resolves.toStrictEqual({ kind: "filter" });
+  });
+
+  it("names a match when what clearing leaves holds no events either", async () => {
+    serveCalendarApi({
+      events: createBusyEvents("2026-03-12T14:00:00.000Z", 2),
+    });
+
+    await expect(
+      describeLoad(
+        client,
+        { layout: "calendar-month" },
+        {
+          ...SETTLE,
+          cleared: {
+            condition: {
+              field: "body",
+              operator: "IS",
+              values: ["body-saturn"],
+            },
+          },
+          events: Promise.resolve({ events: [] }),
+          filtered: true,
+          groups: Promise.resolve(createTree(0)),
+        },
+      ),
+    ).resolves.toStrictEqual({ kind: "match" });
   });
 
   it("explains empty events from the events themselves when no tree is read", async () => {

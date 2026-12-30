@@ -17,7 +17,7 @@ describe(useKnownView, () => {
   it("returns its result", async () => {
     const { getSearch, wrapper } = await createSearchWrapper(SIGNS);
     const { result } = renderHook(
-      () => useKnownView({ facets: undefined, search: SIGNS }),
+      () => useKnownView({ attributes: [], facets: undefined, search: SIGNS }),
       { wrapper },
     );
 
@@ -41,7 +41,9 @@ describe(useKnownView, () => {
     const known = facets.filter(({ id }) => id === "body");
     const before = getHistoryLength();
 
-    renderHook(() => useKnownView({ facets: known, search }), { wrapper });
+    renderHook(() => useKnownView({ attributes: [], facets: known, search }), {
+      wrapper,
+    });
 
     await waitFor(() => {
       expect(getSearch().grouping?.levels ?? []).not.toContain("sign");

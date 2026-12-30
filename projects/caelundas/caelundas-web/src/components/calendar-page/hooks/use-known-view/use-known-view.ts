@@ -11,20 +11,23 @@ import type {
 // 🧩 Hook
 
 /**
- * Rewrites a link that took a view before the attributes were read, once they are, to what the database has of it.
+ * Rewrites a link once the attributes are read: to what the database has of its view, and to hold each required filter.
  */
 export function useKnownView(
   options: Readonly<UseKnownViewOptions>,
 ): UseKnownViewResult {
-  const { facets, search } = options;
+  const { attributes, facets, search } = options;
 
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
 
   // 🏗 Setup
   const known = useMemo(
-    () => (facets === undefined ? undefined : toKnownView(search, facets)),
-    [facets, search],
+    () =>
+      facets === undefined
+        ? undefined
+        : toKnownView(search, facets, attributes),
+    [attributes, facets, search],
   );
 
   // 💪 Handlers

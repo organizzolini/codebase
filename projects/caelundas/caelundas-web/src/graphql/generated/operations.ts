@@ -154,6 +154,10 @@ export type AttributesQuery = {
       section: string | null;
       slug: string;
       valueType: AttributeValueType | null;
+      defaultFilter: {
+        operator: ConditionOperator;
+        values: Array<string>;
+      } | null;
       groupingSteps: Array<{ name: string; slug: string }>;
       parents: Array<{ order: number; slug: string }>;
     }>;
@@ -178,6 +182,7 @@ export type AttributeFieldsFragment = {
   section: string | null;
   slug: string;
   valueType: AttributeValueType | null;
+  defaultFilter: { operator: ConditionOperator; values: Array<string> } | null;
   groupingSteps: Array<{ name: string; slug: string }>;
   parents: Array<{ order: number; slug: string }>;
 };
@@ -497,6 +502,17 @@ export const AttributeFieldsFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "count" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "defaultFilter" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "operator" } },
+                { kind: "Field", name: { kind: "Name", value: "values" } },
+              ],
+            },
+          },
           {
             kind: "Field",
             name: { kind: "Name", value: "groupingSteps" },
@@ -1203,6 +1219,17 @@ export const AttributesDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "count" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "defaultFilter" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "operator" } },
+                { kind: "Field", name: { kind: "Name", value: "values" } },
+              ],
+            },
+          },
           {
             kind: "Field",
             name: { kind: "Name", value: "groupingSteps" },

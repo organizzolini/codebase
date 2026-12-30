@@ -86,7 +86,10 @@ export function readOpeningView(
 ): undefined | ViewSearch {
   const { queryKey } = attributesOptions(readWindowDays(search));
   const answer = client.getQueryData<AttributeAnswer>(queryKey);
-  const views = answer === undefined ? VIEWS : listKnownViews(answer.facets);
+  const views =
+    answer === undefined
+      ? VIEWS
+      : listKnownViews(answer.facets, answer.attributes);
 
   return views.find(({ id }) => id === OPENING_VIEW_ID)?.search;
 }

@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { dateRule, filterRule } from "../../../../../testing/event-filters";
+import {
+  dateRule,
+  excludingRule,
+  filterRule,
+} from "../../../../../testing/event-filters";
 
 import { VIEWS } from "./hooks/use-calendar-catalog/calendar-views.constants";
 import { listKnownViews, toKnownView } from "./use-calendar-query.utilities";
 
 import type { ViewSearch } from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
+import type { RequiredFilter } from "@codebase/presentation";
 
 /** Attributes holding nothing but these keys. */
 function toFacets(
@@ -14,16 +19,37 @@ function toFacets(
   return Array.from(keys, (id) => ({ id, isDerived: false, values: [] }));
 }
 
+/** The body, whose filter is required and starts on the Sun and the Moon. */
+const BODY: RequiredFilter = {
+  defaultFilter: { operator: "IS", values: ["body-sun", "body-moon"] },
+  isFilteringRequired: true,
+  slug: "body",
+};
+const LUMINARIES = filterRule("body", "IS", ["body-sun", "body-moon"]);
+
+/** Every attribute the views name. */
+const VIEW_KEYS = new Set(
+  VIEWS.flatMap(({ search }) => [
+    ...(search.filtering?.rules ?? []).flatMap(({ field, values }) => [
+      field,
+      ...values.map(String),
+    ]),
+    ...(search.grouping?.levels ?? []),
+    ...(search.sorting?.levels ?? []).map(({ field }) => field),
+  ]),
+);
+
 describe("calendar query rules", () => {
   describe(listKnownViews, () => {
     const view = (
       known: readonly string[],
       id: string,
     ): undefined | ViewSearch =>
-      listKnownViews(toFacets(known)).find((entry) => entry.id === id)?.search;
+      listKnownViews(toFacets(known), []).find((entry) => entry.id === id)
+        ?.search;
 
     it("keeps only the view of every event on an empty database", () => {
-      expect(listKnownViews([]).map(({ id }) => id)).toStrictEqual([
+      expect(listKnownViews([], []).map(({ id }) => id)).toStrictEqual([
         "all-events",
       ]);
     });
@@ -65,20 +91,30 @@ describe("calendar query rules", () => {
     });
 
     it("changes nothing when the database has every attribute", () => {
-      const known = new Set(
-        VIEWS.flatMap(({ search }) => [
-          ...(search.filtering?.rules ?? []).flatMap(({ field, values }) => [
-            field,
-            ...values.map(String),
-          ]),
-          ...(search.grouping?.levels ?? []),
-          ...(search.sorting?.levels ?? []).map(({ field }) => field),
+      expect(
+        listKnownViews(toFacets(VIEW_KEYS), []).map(({ id, search }) => [
+          id,
+          search,
         ]),
+      ).toStrictEqual(VIEWS.map(({ id, search }) => [id, search]));
+    });
+
+    it("starts each view on the required bodies, but one with a rule on them", () => {
+      const bodies = listKnownViews(toFacets(VIEW_KEYS), [BODY]).map(
+        ({ id, search }) => [
+          id,
+          search.filtering?.rules.filter(({ field }) => field === "body"),
+        ],
       );
 
-      expect(
-        listKnownViews(toFacets(known)).map(({ id, search }) => [id, search]),
-      ).toStrictEqual(VIEWS.map(({ id, search }) => [id, search]));
+      expect(bodies).toStrictEqual(
+        VIEWS.map(({ id }) => [
+          id,
+          id === "aspects"
+            ? [excludingRule("body", "IS", ["body-moon"])]
+            : [LUMINARIES],
+        ]),
+      );
     });
   });
 
@@ -95,9 +131,9 @@ describe("calendar query rules", () => {
 
       for (const level of signs.grouping?.levels ?? []) everything.add(level);
 
-      expect(toKnownView(signs, toFacets(everything))).toBeUndefined();
+      expect(toKnownView(signs, toFacets(everything), [])).toBeUndefined();
       expect(
-        toKnownView({ grouping: { levels: ["sign"] } }, toFacets([])),
+        toKnownView({ grouping: { levels: ["sign"] } }, toFacets([]), []),
       ).toBeUndefined();
     });
 
@@ -111,6 +147,7 @@ describe("calendar query rules", () => {
             filtering: { rules: [days, ...(signs.filtering?.rules ?? [])] },
           },
           toFacets(["body", "event-type", "event-type-sign"]),
+          [],
         ),
       ).toStrictEqual({
         filtering: { rules: [days] },
@@ -119,8 +156,40 @@ describe("calendar query rules", () => {
       });
     });
 
+    it("adds the required bodies to a view, after the link's days", () => {
+      const days = dateRule("2026-03-01");
+
+      expect(
+        toKnownView({ filtering: { rules: [days] } }, toFacets(VIEW_KEYS), [
+          BODY,
+        ])?.filtering,
+      ).toStrictEqual({ rules: [days, LUMINARIES] });
+      expect(
+        toKnownView(signs, toFacets(VIEW_KEYS), [BODY])?.filtering?.rules,
+      ).toStrictEqual([LUMINARIES, ...(signs.filtering?.rules ?? [])]);
+    });
+
+    it("adds only the required bodies to a link that is no view", () => {
+      const sign = filterRule("sign", "IS", ["sign-aries"]);
+      const link = { filtering: { rules: [sign] } };
+
+      expect(toKnownView(link, toFacets([]), [BODY])).toStrictEqual({
+        filtering: { rules: [LUMINARIES, sign] },
+      });
+    });
+
+    it.each([
+      ["another body", filterRule("body", "IS", ["body-mars"])],
+      ["any body", filterRule("body", "ANY", [])],
+      ["all but one", excludingRule("body", "IS", ["body-moon"])],
+    ])("leaves a link that filters by %s", (_, rule) => {
+      expect(
+        toKnownView({ filtering: { rules: [rule] } }, toFacets([]), [BODY]),
+      ).toBeUndefined();
+    });
+
     it("keeps no key of a view the database has nothing of", () => {
-      expect(toKnownView(signs, toFacets([]))).toStrictEqual({
+      expect(toKnownView(signs, toFacets([]), [])).toStrictEqual({
         filtering: undefined,
         grouping: undefined,
         sorting: undefined,

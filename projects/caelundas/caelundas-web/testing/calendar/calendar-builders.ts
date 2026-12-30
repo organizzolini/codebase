@@ -187,6 +187,7 @@ function toTimeRow(
 
   return {
     count: null,
+    defaultFilter: null,
     groupingSteps:
       prefix === undefined
         ? []

@@ -1,6 +1,7 @@
 import type { FacetFieldsFragment } from "../../../calendar-frame/events-api.types";
 import type { ViewSearch } from "../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.types";
 import type { CalendarSearch } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { RequiredFilter } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -8,13 +9,15 @@ import type { CalendarSearch } from "../../../query-bar/hooks/use-layout-paramet
  * The link, and the attributes the database has.
  */
 export interface UseKnownViewOptions {
+  /** The rows, which say what filter is required. */
+  attributes: readonly RequiredFilter[];
   /** None while they are unread. */
   facets: readonly FacetFieldsFragment[] | undefined;
   search: CalendarSearch;
 }
 
 /**
- * The link's view in what the database has.
+ * What the database asks of the link.
  */
 export interface UseKnownViewResult {
   /** What the link is rewritten to; none where it stands. */

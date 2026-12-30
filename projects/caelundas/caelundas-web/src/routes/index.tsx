@@ -144,7 +144,8 @@ function IndexPage(): ReactNode {
   });
 
   const { isLoading, loaded } = useShownPage({ data, search });
-  useKnownView({
+  const { known } = useKnownView({
+    attributes: loaded.attributes,
     // An unread answer has no attributes; a read one may have none either.
     facets:
       isLoading && loaded.attributes.length === 0 ? undefined : loaded.facets,
@@ -181,7 +182,8 @@ function IndexPage(): ReactNode {
         <CalendarPage
           className="contents"
           isFetching={isFetching}
-          isLoading={isLoading}
+          // The layouts read by the link, so they wait for it to be whole.
+          isLoading={isLoading || known !== undefined}
           isWide={isWide}
           loaded={loaded}
         />

@@ -172,6 +172,7 @@ describe("events api", () => {
   describe(toFacets, () => {
     const row = {
       count: null,
+      defaultFilter: null,
       groupingSteps: [],
       icon: null,
       isDisabled: false,

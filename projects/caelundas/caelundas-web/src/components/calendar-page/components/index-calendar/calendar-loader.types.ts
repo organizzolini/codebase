@@ -88,10 +88,13 @@ export type CalendarEmptiness =
  * What names empty days, besides the events.
  */
 export interface EmptinessContext {
+  /** What clearing the filters leaves: the required ones, or null. */
+  cleared: null | QueryFilterNode;
   /**
    * The filter as the API reads it; null when none.
    */
   filter: null | QueryFilterNode;
+  /** Whether clearing the filters would change them. */
   filtered: boolean;
   /** Aborts the probe with its load. */
   signal?: AbortSignal | undefined;

@@ -131,7 +131,7 @@ async function describeEmptiness(
     eventDays: readonly (readonly [string, string])[];
   },
 ): Promise<CalendarEmptiness | null> {
-  const { eventDays, filtered, signal, visible } = data;
+  const { cleared, eventDays, filtered, signal, visible } = data;
   const days = toDays(visible);
 
   if (hasShown(eventDays, days)) {
@@ -156,12 +156,13 @@ async function describeEmptiness(
     return { kind: "match" };
   }
 
-  // One unfiltered event is all the notice asks: the latest ending, so a midnight ending answers only when none ends later.
+  // One event the cleared filters show is all the notice asks: the latest ending, so a midnight ending answers only when none ends later.
   const [answer] = await readCalendarEvents(
     client,
     [
       toCalendarEventsInput({
         days,
+        filter: cleared,
         pagination: { page: 1, size: 1 },
         sort: [{ field: "end", order: "DESCENDING" }],
       }),
