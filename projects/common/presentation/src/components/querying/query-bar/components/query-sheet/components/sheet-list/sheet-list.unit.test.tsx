@@ -3,10 +3,10 @@ import { Eye } from "lucide-react";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SheetRest } from "./sheet-rest";
+import { SheetList } from "./sheet-list";
 
 import type { QuerySheetView } from "../../query-sheet.types";
-import type { SheetRestProperties } from "./sheet-rest";
+import type { SheetListProperties } from "./sheet-list";
 import type { ReactNode } from "react";
 
 const ENTRIES = [
@@ -18,23 +18,23 @@ const ENTRIES = [
     render: () => <p>Every page</p>,
   },
 ];
-const ROWS: SheetRestProperties["rows"] = ENTRIES.map(({ icon, label }) => ({
+const ROWS: SheetListProperties["rows"] = ENTRIES.map(({ icon, label }) => ({
   count: 0,
   icon,
   name: label,
-  view: { entry: label, menu: "rest" },
+  view: { entry: label, menu: "list" },
 }));
 
 function Harness({
   onClose = vi.fn<() => void>(),
-}: Readonly<Partial<Pick<SheetRestProperties, "onClose">>>): ReactNode {
-  const [view, setView] = useState<QuerySheetView>({ menu: "rest" });
+}: Readonly<Partial<Pick<SheetListProperties, "onClose">>>): ReactNode {
+  const [view, setView] = useState<QuerySheetView>({ menu: "list" });
   const { entry, left } =
-    view.menu === "rest" ? view : { entry: undefined, left: undefined };
+    view.menu === "list" ? view : { entry: undefined, left: undefined };
 
   return (
-    <SheetRest
-      className="sheet-rest"
+    <SheetList
+      className="sheet-list"
       entry={ENTRIES.find(({ label }) => label === entry)}
       left={left}
       onClose={onClose}
@@ -44,7 +44,7 @@ function Harness({
   );
 }
 
-describe(SheetRest, () => {
+describe(SheetList, () => {
   beforeEach(() => {
     cleanup();
   });
@@ -52,7 +52,7 @@ describe(SheetRest, () => {
   it("applies its class name", () => {
     render(<Harness />);
 
-    expect(screen.getByTestId("sheet-rest").className).toBe("sheet-rest");
+    expect(screen.getByTestId("sheet-list").className).toBe("sheet-list");
   });
 
   it("draws a row's icon, where it has one", () => {

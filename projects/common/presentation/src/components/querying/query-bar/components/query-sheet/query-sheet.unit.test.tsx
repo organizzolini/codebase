@@ -948,7 +948,7 @@ describe(QuerySheet, () => {
       press("All options");
 
       expect(
-        within(screen.getByTestId("sheet-rest"))
+        within(screen.getByTestId("sheet-list"))
           .getAllByRole("button")
           .map((row) => row.textContent),
       ).toStrictEqual([
@@ -961,7 +961,7 @@ describe(QuerySheet, () => {
       ]);
 
       fireEvent.click(
-        within(screen.getByTestId("sheet-rest")).getByRole("button", {
+        within(screen.getByTestId("sheet-list")).getByRole("button", {
           name: /^Filter/u,
         }),
       );

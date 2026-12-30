@@ -16,7 +16,7 @@ describe(SheetTabs, () => {
         rows={[
           { count: 0, name: "Filter", view: { menu: "filter" } },
           { count: 0, name: "Sort", view: { menu: "sort" } },
-          { count: 0, name: "View", view: { entry: "View", menu: "rest" } },
+          { count: 0, name: "View", view: { entry: "View", menu: "list" } },
         ]}
       />,
     );
@@ -29,7 +29,7 @@ describe(SheetTabs, () => {
 
     expect(onView.mock.calls).toStrictEqual([
       [{ menu: "filter" }],
-      [{ left: "Sort", menu: "rest" }],
+      [{ left: "Sort", menu: "list" }],
     ]);
   });
 });

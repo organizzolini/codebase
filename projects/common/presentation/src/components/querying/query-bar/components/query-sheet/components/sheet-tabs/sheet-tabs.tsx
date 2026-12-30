@@ -43,17 +43,17 @@ export function SheetTabs(
       <SheetBack
         className="min-h-11 min-w-11"
         onBack={() => {
-          onView({ left: current, menu: "rest" });
+          onView({ left: current, menu: "list" });
         }}
         isIconOnly
       />
       <SheetButtons
-        className="bg-muted/50 grid min-w-0 flex-1 auto-cols-fr grid-flow-col gap-1 rounded-lg border p-1"
+        className="bg-muted/50 flex min-w-0 flex-1 gap-1 rounded-lg border p-1 *:min-w-0 *:flex-1"
         current={current}
         onPick={(row) => {
           onView(row.view);
         }}
-        rows={rows.filter(({ view }) => view.menu !== "rest")}
+        rows={rows.filter(({ view }) => view.menu !== "list")}
         isTabs
       />
     </div>

@@ -7,12 +7,12 @@ import type { SheetBarProperties } from "./sheet-bar";
 
 const ROWS: SheetBarProperties["rows"] = [
   { count: 2, name: "Filter", strip: "filter", view: { menu: "filter" } },
-  { count: 0, name: "View", view: { entry: "View", menu: "rest" } },
+  { count: 0, name: "View", view: { entry: "View", menu: "list" } },
   {
     count: 0,
     isListedOnly: true,
     name: "Page",
-    view: { entry: "Page", menu: "rest" },
+    view: { entry: "Page", menu: "list" },
   },
 ];
 
@@ -33,7 +33,7 @@ describe(SheetBar, () => {
     render(
       <SheetBar
         className="sheet-bar"
-        held="rest"
+        held="list"
         onPick={onPick}
         rows={ROWS}
         variant="bottom"
@@ -47,8 +47,8 @@ describe(SheetBar, () => {
 
     expect(rest.getAttribute("aria-expanded")).toBe("true");
     expect(onPick.mock.calls).toStrictEqual([
-      [{ menu: "rest" }, rest],
-      [{ entry: "View", menu: "rest" }, view],
+      [{ menu: "list" }, rest],
+      [{ entry: "View", menu: "list" }, view],
     ]);
     expect(screen.getByTestId("query-sheet-bar").className).toContain(
       "sheet-bar",

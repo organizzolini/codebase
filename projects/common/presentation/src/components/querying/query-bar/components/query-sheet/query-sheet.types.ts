@@ -49,7 +49,7 @@ export interface QuerySheetBinding {
   toIcon?: ((attribute: Attribute) => ReactNode) | undefined;
 }
 
-/** One of the rest: its name, setting and drawing. */
+/** A listed strip that draws itself: its name, setting and drawing. */
 export interface QuerySheetEntry {
   icon?: LucideIcon | null | undefined;
   /** Listed behind the ellipsis alone, with no button on a phone's bar. */
@@ -75,14 +75,14 @@ export interface QuerySheetRow extends Pick<
   view: QuerySheetView;
 }
 
-/** A sheet tab, or the rest and its drawn entry. */
+/** A sheet tab, or the list and its drawn entry. */
 export type QuerySheetView =
   | { either?: string | undefined; menu: AttributeStrip }
   | {
       entry?: string | undefined;
       /** The row just left, which the list hands the focus back to. */
       left?: string | undefined;
-      menu: "rest";
+      menu: "list";
     };
 
 /** What every part of the attribute list reads and tells. */

@@ -42,7 +42,7 @@ function draw(properties: Partial<ArrangementSheetProperties> = {}): void {
 /** The ellipsis's list, opened. */
 async function openRest(): Promise<string[]> {
   fireEvent.click(screen.getByRole("button", { name: "All options" }));
-  const rest = await screen.findByTestId("sheet-rest");
+  const rest = await screen.findByTestId("sheet-list");
 
   return [...rest.querySelectorAll<HTMLElement>("[data-entry]")].map(
     (entry) => entry.dataset["entry"] ?? "",

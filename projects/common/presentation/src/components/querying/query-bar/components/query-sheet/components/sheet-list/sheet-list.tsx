@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /** Every strip, the entry drawn, and what a press tells. */
-export interface SheetRestProperties {
+export interface SheetListProperties {
   className?: string | undefined;
   /** The entry drawn; none lists every strip. */
   entry: QuerySheetEntry | undefined;
@@ -31,8 +31,8 @@ export interface SheetRestProperties {
 /**
  * Renders every strip as a list, or the entry picked from it.
  */
-export function SheetRest(
-  properties: Readonly<SheetRestProperties>,
+export function SheetList(
+  properties: Readonly<SheetListProperties>,
 ): ReactNode {
   const { className = "flex flex-col", entry, left, onClose } = properties;
   const { onView, rows } = properties;
@@ -45,7 +45,7 @@ export function SheetRest(
 
   // 💪 Handlers
   const goBack = (): void => {
-    onView({ left: entry?.label, menu: "rest" });
+    onView({ left: entry?.label, menu: "list" });
   };
 
   // ♻️ Lifecycle
@@ -64,7 +64,7 @@ export function SheetRest(
     <div
       ref={list}
       className={className}
-      data-testid="sheet-rest"
+      data-testid="sheet-list"
       onKeyDown={(event) => {
         // The list is one step out, so it comes before closing.
         if (event.key === "Escape" && !isListed) {
@@ -76,7 +76,7 @@ export function SheetRest(
     >
       {isListed ? (
         rows.map((row) => (
-          <RestRow
+          <ListRow
             key={row.name}
             onView={onView}
             row={row}
@@ -110,11 +110,11 @@ export function SheetRest(
 // 🔏 Private Functions
 
 /** One strip's name and setting. */
-function RestRow({
+function ListRow({
   onView,
   row: { icon: Icon, name, value, view },
 }: Readonly<{
-  onView: SheetRestProperties["onView"];
+  onView: SheetListProperties["onView"];
   row: QuerySheetRow;
 }>): ReactNode {
   return (

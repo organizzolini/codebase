@@ -45,7 +45,7 @@ export function useSheetRows(): UseSheetRowsResult {
         name: label,
         strip,
         value,
-        view: { entry: label, menu: "rest" as const },
+        view: { entry: label, menu: "list" as const },
       })),
     ];
     const ordered: QuerySheetRow[] = [];

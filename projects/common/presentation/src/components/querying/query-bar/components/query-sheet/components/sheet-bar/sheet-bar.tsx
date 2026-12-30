@@ -12,7 +12,7 @@ import type { ReactNode } from "react";
 /** The strips, the bar's place and its press. */
 export interface SheetBarProperties {
   className?: string | undefined;
-  /** The name of the button whose sheet is open, or "rest" for the ellipsis. */
+  /** The name of the button whose sheet is open, or "list" for the ellipsis. */
   held: string | undefined;
   onPick: (view: QuerySheetView, button: HTMLElement) => void;
   /** Every strip, in order; the list behind the ellipsis has them all. */
@@ -34,7 +34,7 @@ export function SheetBar(properties: Readonly<SheetBarProperties>): ReactNode {
   // 🏗 Setup
   // A phone draws all that fit; a desktop's Compact keeps to the three named.
   const drawn = rows.filter(({ isListedOnly, view }) =>
-    isBottom ? !isListedOnly : view.menu !== "rest",
+    isBottom ? !isListedOnly : view.menu !== "list",
   );
 
   // 💪 Handlers
@@ -73,7 +73,7 @@ export function SheetBar(properties: Readonly<SheetBarProperties>): ReactNode {
           rows={drawn}
         />
         <Button
-          aria-expanded={held === "rest"}
+          aria-expanded={held === "list"}
           aria-haspopup="dialog"
           aria-label="All options"
           className={cn(
@@ -81,7 +81,7 @@ export function SheetBar(properties: Readonly<SheetBarProperties>): ReactNode {
             isBottom ? "min-w-0 flex-1 px-0" : "min-w-11",
           )}
           onClick={(event) => {
-            onPick({ menu: "rest" }, event.currentTarget);
+            onPick({ menu: "list" }, event.currentTarget);
           }}
           variant="ghost"
         >

@@ -12,7 +12,7 @@ import { useFacetEdits } from "../facet-actions/hooks/use-facet-edits/use-facet-
 
 import { SheetAttributes } from "./components/sheet-attributes/sheet-attributes";
 import { SheetBar } from "./components/sheet-bar/sheet-bar";
-import { SheetRest } from "./components/sheet-rest/sheet-rest";
+import { SheetList } from "./components/sheet-list/sheet-list";
 import { SheetTabs } from "./components/sheet-tabs/sheet-tabs";
 import { useSheetRows } from "./hooks/use-sheet-rows/use-sheet-rows";
 import { useSheetView } from "./hooks/use-sheet-view/use-sheet-view";
@@ -131,8 +131,8 @@ export function QuerySheet(
           finalFocus={opener}
         >
           <DrawerTitle className="sr-only">Query</DrawerTitle>
-          {view === undefined ? null : view.menu === "rest" ? (
-            <SheetRest
+          {view === undefined ? null : view.menu === "list" ? (
+            <SheetList
               className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3 *:shrink-0"
               entry={entry}
               left={view.left}
@@ -226,12 +226,12 @@ function toShown(
 ): Readonly<{ entry?: QuerySheetEntry | undefined; held: string | undefined }> {
   if (view === undefined) return { held: undefined };
 
-  if (view.menu !== "rest") {
+  if (view.menu !== "list") {
     return { held: rows.find(({ strip }) => strip === view.menu)?.name };
   }
 
   return {
     entry: entries.find(({ label }) => label === view.entry),
-    held: view.entry ?? "rest",
+    held: view.entry ?? "list",
   };
 }
