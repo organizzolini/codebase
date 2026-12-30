@@ -51,7 +51,7 @@ Scaffold with the `nestjs-service-module` template, then add the resolver and en
 
 `attributes` and `meanders` read the DuckLake copies (`meanderaw_analytical`) through `AnalyticalIngestService.query`, at `ANALYTICAL_QUERY_THREADS` (2), so a write to the database shows after the next ingest, within about a minute. Every statement carries the sort it ends in, down to a unique column.
 
-A root heads fields, and a field has values, whose `parent` it is: three facets and no more. A value is linked to meanders in `meander_attributes`; a field and a root are not. The answer lists each root before its fields and each field before its values, in rank order, and `parents` names what each row is under.
+A root heads fields, and a field has values, whose `parent` it is: three levels and no more. A value is linked to meanders in `meander_attributes`; a field and a root are not. The answer lists each root before its fields and each field before its values, in rank order, and `parents` names what each row is under.
 
 - **Kinds**: a row is a `root`, an `attribute` or a `value`, worked out in `ATTRIBUTE_KIND_SQL` alone; code reads the kind, never a missing parent. A root has no parent, and a filter or selection naming one is refused; an attribute has a `value_type`, the answer's `valueType`, `NUMBER` or `CATEGORY`, null otherwise. A root has no `count` and is never disabled.
 - **Limits**: `sortingAttributes` is `SORTING_MAXIMUM_ATTRIBUTES`, so a menu can refuse a second root before the API does.
