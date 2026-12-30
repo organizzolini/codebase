@@ -19,7 +19,6 @@ async function outcomeOf(error: (root: string) => unknown): Promise<unknown> {
     request,
     JSON.stringify({
       configurationPath: "c.json",
-      directories: [],
       workspaceRoot: root,
     }),
   );
@@ -65,7 +64,6 @@ describe(SideMeasurementService, () => {
       request,
       JSON.stringify({
         configurationPath: "c.json",
-        directories: [],
         selection: { projects: "app" },
         workspaceRoot: root,
       }),

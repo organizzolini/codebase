@@ -8,11 +8,11 @@ import { NeighborhoodService } from "../../../neighborhood/neighborhood.service"
 import { NestjsProjectService } from "../../../nestjs-project/nestjs-project.service";
 import { PythonService } from "../../../python/python.service";
 import { TypescriptService } from "../../../typescript/typescript.service";
-import { WorkspaceGraphService } from "../../../workspace-graph/workspace-graph.service";
 import { createBuiltGraphs } from "../measurement/measurement.constants";
 import { MeasurementService } from "../measurement/measurement.service";
 import { FileImportsWorkspaceGraphService } from "../measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
 import { NestjsModulesWorkspaceGraphService } from "../measurement/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
+import { WorkspaceGraphService } from "../measurement/modules/workspace-graph/workspace-graph.service";
 
 import { PathQueryService } from "./path-query.service";
 

@@ -21,17 +21,25 @@ export {
 
 export { CoinagerieInterfaceModule } from "./modules/coinagerie-interface/coinagerie-interface.module";
 
-export { CoinagerieInterfaceService } from "./modules/coinagerie-interface/coinagerie-interface.service";
 export type {
+  CoinagerieComparison,
   CoinagerieConfiguration,
   CoinagerieJsonOutput,
   CoinagerieMarkdownOutput,
+  CoinagerieMeasurement,
   CoinagerieOutput,
   ConfigurationOverrides,
+  CreatedWord,
+  DeletedWord,
   ExcludedWord,
   ExcludedWords,
   FoldWord,
   Glossary,
   GlossaryDifference,
+  ListedGlossary,
   MalformedGlossaryLocation,
+  MeasuredProject,
+  MovedWord,
+  RedefinedWord,
+  WordListing,
 } from "./modules/coinagerie-interface/coinagerie-interface.types";

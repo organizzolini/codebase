@@ -4,9 +4,10 @@ import { DiscoveryModule } from "@nestjs/core";
 
 import { LoggerModule } from "@codebase/observability";
 
+import { CoinagerieCliCommand } from "./coinagerie-cli.command";
 import { environmentSchema } from "./coinagerie-cli.constants";
-import { BatchModule } from "./modules/batch/batch.module";
-import { CollectModule } from "./modules/collect/collect.module";
+import { CompareModule } from "./modules/compare/compare.module";
+import { MeasureModule } from "./modules/measure/measure.module";
 
 /**
  * Root NestJS application module, named for the project: `CoinagerieCliModule`.
@@ -21,8 +22,9 @@ import { CollectModule } from "./modules/collect/collect.module";
     }),
     DiscoveryModule,
     LoggerModule,
-    BatchModule,
-    CollectModule,
+    CompareModule,
+    MeasureModule,
   ],
+  providers: [CoinagerieCliCommand],
 })
 export class CoinagerieCliModule {}

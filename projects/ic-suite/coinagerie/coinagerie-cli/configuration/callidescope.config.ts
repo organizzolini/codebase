@@ -3,9 +3,9 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 /**
  * What coinagerie-cli is held to, measured rather than assumed.
  *
- * Thirteen frames from `CollectCommand.run` down through delivery into the
- * markdown parser, and five callees in `run`, which loads the configuration,
- * collects the vocabulary, and prints, checks, or writes.
+ * Thirteen frames for the stacks from `MeasureCommand.run` down through
+ * delivery into the markdown parser, and five callees in `run`, which reads the
+ * request, runs it over one project or several, and says what it found.
  *
  * Set **at** what the gate measured rather than above it: a stack at the
  * limit passes, so the number is a starting point to ratchet down from rather

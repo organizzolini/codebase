@@ -536,6 +536,14 @@ const config: KnipConfig = {
       project: "src/**/*.ts",
     },
 
+    "projects/ic-suite/coinagerie/coinagerie-nx": {
+      // Nx loads executors by name from `executors.json`, so each is a root.
+      // `zod` is imported only by the inlined processes package.
+      entry: ["src/executors/*/executor.ts"],
+      ignoreDependencies: ["zod"],
+      project: "src/**/*.ts",
+    },
+
     // codependix packages: the examples package, whose `examples/` directory
     // holds subjects to be graphed and the guides rendered from them, neither of
     // which anything imports.

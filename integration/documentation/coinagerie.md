@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **aggregator**: An Nx target that does nothing but depend on other targets, forwarding them its configuration.
 - **codeql**: GitHub's code scanning engine, whose default-setup workflow run and GitHub Advanced Security check run `VerifyCodeqlService` polls and verifies on pull requests.

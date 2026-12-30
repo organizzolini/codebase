@@ -5,13 +5,14 @@ import type {
   MeasuredCallStacks,
 } from "../callidescope/modules/call-stacks/call-stacks.types";
 import type { UnresolvedComparedAddress } from "@callidescope/interface";
+import type { Moves } from "@codebase/processes";
 
 /** Arguments for comparing two measurements. */
 export interface CompareCallStacksArguments {
   readonly after: ComparedSide;
   readonly before: ComparedSide;
-  /** Git's renames: the path each renamed file had, to the one it has. */
-  readonly renames: ReadonlyMap<string, string>;
+  /** The path each moved file had, to the one it has. */
+  readonly renames: Moves;
 }
 
 /** One side as it was measured. */

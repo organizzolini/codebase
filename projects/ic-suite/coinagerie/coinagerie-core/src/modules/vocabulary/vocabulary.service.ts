@@ -42,7 +42,7 @@ export class VocabularyService {
     const pathWords = this.wordsService.splitPath(relativePath);
     const tokenizer = this.languagesService.tokenizerFor(relativePath);
 
-    if (tokenizer === undefined) {
+    if (typeof tokenizer !== "function") {
       return pathWords;
     }
 

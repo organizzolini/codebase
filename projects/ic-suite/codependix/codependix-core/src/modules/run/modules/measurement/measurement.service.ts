@@ -5,10 +5,10 @@ import { NeighborhoodService } from "../../../neighborhood/neighborhood.service"
 import { NestjsProjectService } from "../../../nestjs-project/nestjs-project.service";
 import { PythonService } from "../../../python/python.service";
 import { TypescriptService } from "../../../typescript/typescript.service";
-import { WorkspaceGraphService } from "../../../workspace-graph/workspace-graph.service";
 
 import { FileImportsWorkspaceGraphService } from "./modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
 import { NestjsModulesWorkspaceGraphService } from "./modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
+import { WorkspaceGraphService } from "./modules/workspace-graph/workspace-graph.service";
 
 import type { NxProject } from "../../../neighborhood/neighborhood.types";
 import type { NestjsProject } from "../../../nestjs-project/nestjs-project.types";

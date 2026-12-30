@@ -27,8 +27,8 @@ export type SideOutcome =
 export interface SideRequest {
   /** The configuration file both sides are measured under. */
   readonly configurationPath: string;
-  /** Project directories to cover. Every project of the side when empty. */
-  readonly directories: readonly string[];
+  /** Project directories to cover. Every project of the side when absent. */
+  readonly directories?: readonly string[] | undefined;
   /** This side's configuration, for the projects the other lacks. */
   readonly ownConfigurationPath?: string | undefined;
   /** Asks only which folders this names, measuring nothing. */

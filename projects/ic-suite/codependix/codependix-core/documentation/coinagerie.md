@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **acyclic**:
 - **db**: Short for the sample project `lexico-db` that the boundary-report and boundary-failure tests use as a dependency target, so a violation names a project other than its source.
@@ -12,6 +12,5 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **mutable**: Not a term this project uses for its data, which is marked readonly; it names the test's `mutableSys` stand-in for the TypeScript system object, whose `realpath` the test overwrites.
 - **neighborhood**:
 - **qualifier**: Separator slash joining a project name to a module class name, so each node id is unique across the workspace graph.
-- **unmeasured**: A side of a comparison whose measurement failed, so nothing is compared. `UnmeasuredSideError` in `branch-comparison.constants.ts` names the side and what it said.
 
 <!-- coinagerie:end -->

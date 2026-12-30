@@ -9,6 +9,7 @@ import {
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { ProjectMovesModule, ProjectMovesService } from "@codebase/processes";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -19,7 +20,7 @@ import { sideOutcomeSchema } from "./side-measurement.constants";
 import { SideMeasurementService } from "./side-measurement.service";
 
 import type { CallidescopeMeasurement } from "../../../callidescope/callidescope.types";
-import type { SideOutcome } from "./side-measurement.types";
+import type { SideOutcome, SideRequest } from "./side-measurement.types";
 
 /** Call stacks of a project the ignore files and request name. */
 const CALL_STACKS = {
@@ -44,13 +45,17 @@ describe(SideMeasurementService, () => {
   const callidescopeService = createMock<CallidescopeService>();
   const configurationService = createMock<ConfigurationService>();
   let root: string;
-  let measure: (directories: string[]) => Promise<SideOutcome>;
+  let measure: (
+    directories: string[],
+    overrides?: Partial<SideRequest>,
+  ) => Promise<SideOutcome>;
 
   beforeEach(async () => {
     const { instance } = await buildTestingModule(SideMeasurementService, {
       providers: [
         { provide: CallidescopeService, useValue: callidescopeService },
         { provide: ConfigurationService, useValue: configurationService },
+        ProjectMovesService,
       ],
     });
     const service: SideMeasurementService = instance;
@@ -72,7 +77,7 @@ describe(SideMeasurementService, () => {
         },
       }),
     );
-    measure = async (directories) => {
+    measure = async (directories, overrides = {}) => {
       const request = path.join(root, "request.json");
       const output = path.join(root, "output.json");
       writeFileSync(
@@ -82,7 +87,10 @@ describe(SideMeasurementService, () => {
           configurationPath: "/after/callidescope.config.ts",
           configurationRoot: root,
           directories,
+          projectMoves: [],
+          side: "before",
           workspaceRoot: root,
+          ...overrides,
         }),
       );
       await service.measure([request, output]);
@@ -93,7 +101,7 @@ describe(SideMeasurementService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SideMeasurementService, {
-      imports: [CallidescopeModule, ConfigurationModule],
+      imports: [CallidescopeModule, ConfigurationModule, ProjectMovesModule],
     });
 
     expect(instance).toBeInstanceOf(SideMeasurementService);
@@ -117,6 +125,42 @@ describe(SideMeasurementService, () => {
       directories: ["packages/example"],
       projectConfigurationRoot: root,
     });
+  });
+
+  it.each([
+    { directory: "./packages/moved/", side: "before", what: "its new folder" },
+    { directory: "packages/example", side: "before", what: "its old folder" },
+    { directory: "packages/example/", side: "after", what: "a slash after it" },
+  ] as const)(
+    "measures a moved project named by $what, on the side $side",
+    async ({ directory, side }) => {
+      expect.hasAssertions();
+
+      const after = createTemporaryDirectory("side-measurement-after");
+
+      await expect(
+        measure([directory], {
+          configurationRoot: after,
+          projectMoves:
+            side === "before" ? [["packages/example", "packages/moved"]] : [],
+          side,
+        }),
+      ).resolves.toMatchObject({ absent: [] });
+      expect(
+        callidescopeService.measure.mock.lastCall?.[0].directories,
+      ).toStrictEqual(["packages/example"]);
+    },
+  );
+
+  it("measures no project that left the folder a new one is in", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      measure(["packages/example"], {
+        projectMoves: [["packages/example", "packages/moved"]],
+      }),
+    ).resolves.toMatchObject({ absent: ["packages/example"] });
+    expect(callidescopeService.measure).not.toHaveBeenCalled();
   });
 
   it("measures nothing when no directory asked for holds a project", async () => {

@@ -41,17 +41,26 @@ Register it in `nx.json`:
 }
 ```
 
-| Option                     | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `configurationPath`        | Required. Where the workspace callidescope configuration lives, relative to the workspace root (the plugin and every executor resolve it there). Nothing is searched for: a registration that omits it is refused, naming this option. The refusal is decided by `@callidescope/input`, which every surface shares                                                                                                                                                         |
-| `inputs`                   | Extra cache inputs for every inferred target, in Nx's syntax. Empty when omitted. A workspace running the plugin from source names its sources here, so a change to the tool misses the cache                                                                                                                                                                                                                                                                              |
-| `projectConfigurationPath` | Required. Where each project keeps its own callidescope configuration, relative to the project root. Nothing is searched for: a registration that omits it is refused, naming this option. It must equal the `projectConfigurationPath` the workspace configuration sets, and the plugin refuses a registration that disagrees. The plugin names it in the measure target's cache inputs, and Nx fixes `createNodes`'s glob (`**/project.json`) before it reads any option |
-| `projectTsconfigPath`      | Required. Where each project keeps its TypeScript configuration, relative to the project root, such as `tsconfig.json` or `configuration/tsconfig.json`. Nothing is searched for: a registration that omits it is refused, naming this option. It must equal the `projectTsconfigPath` the workspace configuration sets, and the plugin refuses a registration that disagrees. A project holding no file there gets no targets                                             |
-| `sourceInput`              | Named input each target hashes for a project and, as `^`, its dependencies. `default` when omitted. Name one that holds only the files the trace reads, so a test or a document never invalidates a verdict                                                                                                                                                                                                                                                                |
-| `measureTargetName`        | Name of the inferred measure target. `callidescope-measure` when omitted                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `compareTargetName`        | Name of the inferred compare target. `callidescope-compare` when omitted                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `depthTargetName`          | Name of the inferred depth target. `callidescope-depth` when omitted                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `breadthTargetName`        | Name of the inferred breadth target. `callidescope-breadth` when omitted                                                                                                                                                                                                                                                                                                                                                                                                   |
+The file at `configurationPath` must exist. In a new workspace this is enough:
+
+```ts
+export default {
+  projectConfigurationPath: "callidescope.config.ts",
+  projectTsconfigPath: "tsconfig.json",
+};
+```
+
+| Option                     | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `configurationPath`        | Required. Where the workspace callidescope configuration lives, relative to the workspace root (the plugin and every executor resolve it there). Nothing is searched for: a registration that omits it is refused, naming this option. The refusal is decided by `@callidescope/input`, which every surface shares                                                                                                                                                                        |
+| `inputs`                   | Extra cache inputs for every inferred target, in Nx's syntax. Empty when omitted. A workspace running the plugin from source names its sources here, so a change to the tool misses the cache                                                                                                                                                                                                                                                                                             |
+| `projectConfigurationPath` | Required. Where each project keeps its own callidescope configuration, relative to the project root. Nothing is searched for: a registration that omits it is refused, naming this option. It must equal the `projectConfigurationPath` the workspace configuration sets, and the plugin refuses a registration that disagrees. The plugin names it in the measure target's cache inputs, and Nx fixes `createNodes`'s glob (`**/{project.json,package.json}`) before it reads any option |
+| `projectTsconfigPath`      | Required. Where each project keeps its TypeScript configuration, relative to the project root, such as `tsconfig.json` or `configuration/tsconfig.json`. Nothing is searched for: a registration that omits it is refused, naming this option. It must equal the `projectTsconfigPath` the workspace configuration sets, and the plugin refuses a registration that disagrees. A project holding no file there gets no targets                                                            |
+| `sourceInput`              | Named input each target hashes for a project and, as `^`, its dependencies. `default` when omitted. Name one that holds only the files the trace reads, so a test or a document never invalidates a verdict                                                                                                                                                                                                                                                                               |
+| `measureTargetName`        | Name of the inferred measure target. `callidescope-measure` when omitted                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `compareTargetName`        | Name of the inferred compare target. `callidescope-compare` when omitted                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `depthTargetName`          | Name of the inferred depth target. `callidescope-depth` when omitted                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `breadthTargetName`        | Name of the inferred breadth target. `callidescope-breadth` when omitted                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 All inferred targets default to `callidescope-*` names to avoid generic task
 labels in Nx lists. Rename any of them from the registration if a workspace
@@ -138,7 +147,14 @@ nx run callidescope-core:callidescope-compare --base=origin/main --output=compar
 ### The workspace's own project
 
 The project holding the workspace configuration — the deepest one whose root
-contains `configurationPath` — stands for the whole workspace in two ways:
+contains `configurationPath`, the workspace root's `project.json` included —
+stands for the whole workspace in two ways. A path that names no file fails the
+graph, naming the path.
+
+A configuration outside every project, with no `project.json` or named
+`package.json` in its folder or above, leaves every project its own targets and
+infers none for the workspace. For those, add a `project.json` beside the file,
+or run `@callidescope/cli`.
 
 | Run on that project          | Covers                                                                        |
 | ---------------------------- | ----------------------------------------------------------------------------- |
@@ -222,9 +238,9 @@ in the registration's `inputs`. An edit to one left out replays a cached pass.
 With the Nx daemon running, an edited TypeScript configuration, or TypeScript file it imports, is
 read again, but an edited `.js`, `.cjs` or `.mjs` one, or imported `.json` file, may need `nx reset`.
 
-The **workspace-root project** and any project with **no tsconfig at
-`projectTsconfigPath`** get no targets, unless they hold the workspace
-configuration. A project the configuration **excludes** — `exclude` or
+The **workspace-root project**, any project declared by a `package.json` alone,
+and any with **no tsconfig at `projectTsconfigPath`** get no targets, unless they
+hold the workspace configuration. A project the configuration **excludes** — `exclude` or
 `excludeFrom` in the workspace file — gets `depth` and `breadth` alone: its own
 code is never traced, so a check there would own no finding at all and report
 green for code it never read.

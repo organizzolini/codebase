@@ -10,6 +10,7 @@ export type {
   NestjsProject,
   NestjsRootModule,
 } from "./modules/nestjs-project/nestjs-project.types";
+export { ProjectFilesService } from "./modules/project-files/project-files.service";
 export { PythonImportParserService } from "./modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.service";
 export { PythonImportGraphService } from "./modules/python/modules/python-import-graph/python-import-graph.service";
 export { PythonProjectService } from "./modules/python/modules/python-project/python-project.service";
@@ -49,6 +50,7 @@ export type {
 } from "./modules/run/modules/measurement/measurement.types";
 export { FileImportsWorkspaceGraphService } from "./modules/run/modules/measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
 export { NestjsModulesWorkspaceGraphService } from "./modules/run/modules/measurement/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
+export { WorkspaceGraphService } from "./modules/run/modules/measurement/modules/workspace-graph/workspace-graph.service";
 export { PathQueryService } from "./modules/run/modules/path-query/path-query.service";
 export type { PathQueryArguments } from "./modules/run/modules/path-query/path-query.types";
 export { RunContextService } from "./modules/run/modules/run-context/run-context.service";
@@ -63,4 +65,3 @@ export type {
   TypescriptProject,
   TypescriptProjectProgram,
 } from "./modules/typescript/typescript.types";
-export { WorkspaceGraphService } from "./modules/workspace-graph/workspace-graph.service";

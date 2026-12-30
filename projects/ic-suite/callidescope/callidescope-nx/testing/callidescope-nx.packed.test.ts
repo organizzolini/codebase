@@ -100,12 +100,17 @@ describe("the callidescope plugin installed from a registry", () => {
       packages: ["@callidescope/nx"],
     });
     workspace.registerPlugin("@callidescope/nx", {
-      configurationPath: "callidescope.config.json",
+      configurationPath: "tools/callidescope.config.json",
       projectConfigurationPath: "callidescope.config.js",
       projectTsconfigPath: "tsconfig.json",
     });
+    fs.mkdirSync(path.join(workspace.directory, "tools"));
     fs.writeFileSync(
-      path.join(workspace.directory, "callidescope.config.json"),
+      path.join(workspace.directory, "tools/project.json"),
+      JSON.stringify({ name: "tools" }),
+    );
+    fs.writeFileSync(
+      path.join(workspace.directory, "tools/callidescope.config.json"),
       JSON.stringify({
         limits: { maximumCallableDepth: 6 },
         projectConfigurationPath: "callidescope.config.js",

@@ -67,6 +67,21 @@ describe(BoundarySelectorService, () => {
     );
   });
 
+  it.each([
+    { glob: "**", isMatch: true },
+    { glob: ".", isMatch: true },
+    { glob: "*", isMatch: false },
+    { glob: "**/*", isMatch: false },
+    { glob: "packages/**", isMatch: false },
+  ])(
+    "matches the root project's path with $glob: $isMatch",
+    ({ glob, isMatch }) => {
+      expect(
+        service.matches({ id: "whole", path: "." }, { path: [glob] }),
+      ).toBe(isMatch);
+    },
+  );
+
   it("matches nothing when the level carries no such attribute", () => {
     expect(service.matches(MODULE_NODE, { path: ["**"] })).toBe(false);
     expect(service.matches(MODULE_NODE, { project: ["**"] })).toBe(false);

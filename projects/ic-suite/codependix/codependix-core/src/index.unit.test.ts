@@ -23,6 +23,7 @@ describe("codependix-core index", () => {
       "NestjsModulesWorkspaceGraphService",
       "NestjsProjectService",
       "PathQueryService",
+      "ProjectFilesService",
       "PythonImportGraphService",
       "PythonImportParserService",
       "PythonProjectService",

@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
+import { WorkspaceProjectService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeWorkspace } from "../../../testing/fake-workspace";
@@ -13,7 +14,7 @@ import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 /** What the PluginService is built with. */
 const DEPENDENCIES = {
-  providers: [OptionsService],
+  providers: [OptionsService, WorkspaceProjectService],
 } satisfies TestingModuleOptions;
 
 /** The registration every case runs with. */
@@ -216,6 +217,7 @@ describe(PluginService, () => {
         "packages/alpha/codometer.config.ts": "",
         "packages/alpha/configuration/codometer.config.ts": "",
         "packages/alpha/project.json": "{}",
+        "project.json": "{}",
         "tools/codometer.ts": "",
       });
 
@@ -411,7 +413,9 @@ describe(PluginService, () => {
 
       expect(
         targets.get("tools")?.["codometer-compare"]?.options,
-      ).toStrictEqual({ config: "tools/shared/codometer.workspace.ts" });
+      ).toStrictEqual({
+        config: "tools/shared/codometer.workspace.ts",
+      });
     });
 
     it("fails the graph when the configuration path names a folder", () => {
@@ -446,13 +450,73 @@ describe(PluginService, () => {
       expect(targets.get(".")).toHaveProperty("codometer-measure");
     });
 
+    it.each([
+      ["at the root, without a root project", "codometer.workspace.ts"],
+      ["in a plain folder", "tools/shared/codometer.workspace.ts"],
+    ])(
+      "infers the projects' own targets alone for a configuration %s",
+      (_place, configurationPath) => {
+        expect.hasAssertions();
+
+        const { root } = build({
+          "alpha/codometer.config.ts": "",
+          "alpha/project.json": "{}",
+          [configurationPath]: "",
+        });
+        const targets = service.inferTargets({
+          options: { ...OPTIONS, configurationPath },
+          projectFiles: ["alpha/project.json"],
+          workspaceRoot: root,
+        });
+
+        expect([...targets.keys()]).toStrictEqual(["alpha"]);
+        expect(
+          targets.get("alpha")?.["codometer-compare"]?.options,
+        ).toStrictEqual({
+          config: configurationPath,
+          projectDirectory: "alpha",
+        });
+      },
+    );
+
+    it("may be a project declared by a package.json alone", () => {
+      expect.hasAssertions();
+
+      const targets = infer(
+        {
+          "tools/package.json": '{"name":"tools"}',
+          "tools/shared/codometer.workspace.ts": "",
+        },
+        ["tools/package.json"],
+      );
+
+      expect(Object.keys(targets.get("tools") ?? {})).toStrictEqual([
+        "codometer-compare",
+      ]);
+    });
+
+    it("finds its project though Nx names the plugin only others", () => {
+      expect.hasAssertions();
+
+      const targets = infer(
+        {
+          "package.json": '{"name":"root"}',
+          "tools/project.json": "{}",
+          "tools/shared/codometer.workspace.ts": "",
+        },
+        ["package.json"],
+      );
+
+      expect([...targets.keys()]).toStrictEqual(["tools"]);
+    });
+
     it("fails the graph when the configuration path names no file", () => {
       expect.hasAssertions();
 
       expect(() =>
         infer({ "tools/project.json": "{}" }, ["tools/project.json"]),
       ).toThrow(
-        'The @codometer/nx plugin option configurationPath names "tools/shared/codometer.workspace.ts", which is not a file of the workspace.',
+        'The plugin option configurationPath names "tools/shared/codometer.workspace.ts", which is not a file of the workspace.',
       );
     });
   });

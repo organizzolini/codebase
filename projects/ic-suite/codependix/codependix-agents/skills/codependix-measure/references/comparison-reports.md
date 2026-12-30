@@ -23,7 +23,8 @@ a `--head` that is not checked out.
 
 Both sides are measured under the after side's configuration, with the packages
 installed now. A file git sees as renamed is followed, so moving it shows none
-of its imports.
+of its imports. A project is followed when its name stayed, or when over half of
+its files moved to one folder; any other is one deleted and one created.
 
 ## Reading the report
 

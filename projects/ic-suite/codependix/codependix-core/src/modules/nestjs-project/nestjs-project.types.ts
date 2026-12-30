@@ -1,3 +1,4 @@
+import type { ProjectFolder } from "../project-files/project-files.types";
 import type { Type } from "@nestjs/common";
 
 // 🏷️ Types
@@ -20,11 +21,7 @@ export interface NestjsExploredModule {
 }
 
 /** A workspace project tagged `framework:nestjs`. */
-export interface NestjsProject {
-  /** Absolute path of the project directory. */
-  readonly absoluteRoot: string;
-  /** Project directory name, which is also the Nx project name. */
-  readonly name: string;
+export interface NestjsProject extends ProjectFolder {
   /**
    * Name of the class the root module file exports, when it has one.
    *

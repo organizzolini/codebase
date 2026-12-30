@@ -56,7 +56,7 @@ export function moduleSource(
   ].join("\n");
 }
 
-/** Every file of a fixture workspace's projects, under `packages/`. */
+/** Every file of a fixture workspace's projects, each in its folder. */
 export function workspaceFiles(
   projects: Readonly<Record<string, FixtureProject>>,
 ): Record<string, string> {
@@ -72,7 +72,10 @@ export function workspaceFiles(
           ? { "tsconfig.json": TSCONFIG }
           : {}),
         ...project.files,
-      }).map(([file, content]) => [`packages/${name}/${file}`, content]),
+      }).map(([file, content]) => [
+        path.posix.join(project.root ?? `packages/${name}`, file),
+        content,
+      ]),
     ),
   );
 }

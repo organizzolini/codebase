@@ -11,7 +11,8 @@ pipeline reads an exit code from, and it fails a project none of whose own files
 were read; its `write` prints the same finding and passes on it. `compare`
 compares a project alone.
 
-The project holding the workspace configuration stands for the workspace: its
+The project holding the workspace configuration, when one does (a `project.json`
+or a named `package.json`), stands for the workspace: its
 `measure:write` writes every report, and its `compare` covers every affected
 project in one run. No aggregator may depend on a `measure` target, since it
 would forward `write` to it.

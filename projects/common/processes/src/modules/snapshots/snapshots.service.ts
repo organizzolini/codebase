@@ -1,15 +1,4 @@
-import {
-  closeSync,
-  constants,
-  cpSync,
-  existsSync,
-  fstatSync,
-  mkdirSync,
-  openSync,
-  readFileSync,
-  readlinkSync,
-  rmSync,
-} from "node:fs";
+import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
@@ -121,21 +110,21 @@ export class SnapshotsService {
     return [...files.values()];
   }
 
-  /** The commit both sides grew from. */
+  /** The commit two others grew from, if any. */
   private findMergeBase(
     root: string,
-    sides: { base: [string, string]; head: [string, string] },
-  ): string {
-    const [baseName, baseCommit] = sides.base;
-    const [headName, headCommit] = sides.head;
-    const args = ["merge-base", baseCommit, headCommit];
-    const result = this.run({ args, directory: root });
+    base: string,
+    head: string,
+  ): string | undefined {
+    const result = this.run({
+      args: ["merge-base", base, head],
+      directory: root,
+    });
 
-    if (result.status === 1 && result.failure === undefined) {
-      throw new NoSharedCommitError(baseName, headName);
-    }
+    // 1 is git saying there is none; a git that failed says nothing.
+    if (result.status === 1 && result.failure === undefined) return undefined;
 
-    return this.execution.requireSuccess(result, `git ${args[0]}`).trim();
+    return this.execution.requireSuccess(result, "git merge-base").trim();
   }
 
   /** The root of the working tree holding a folder. */
@@ -182,16 +171,6 @@ export class SnapshotsService {
     return true;
   }
 
-  /** Where a link points; `undefined` for anything else. */
-  private readTarget(location: string): string | undefined {
-    try {
-      return readlinkSync(location);
-    } catch {
-      // Whatever else it is, or is not, opening it will say.
-      return undefined;
-    }
-  }
-
   /** The commit a ref names. A leading `-` would read as an option. */
   private resolveCommit(root: string, reference: string): string {
     if (reference.startsWith("-")) {
@@ -219,10 +198,9 @@ export class SnapshotsService {
       base ?? (this.hasBranch(root, "main") ? "main" : "origin/main");
     const baseCommit = this.resolveCommit(root, baseName);
     const headCommit = this.resolveCommit(root, head);
-    const mergeBase = this.findMergeBase(root, {
-      base: [baseName, baseCommit],
-      head: [head, headCommit],
-    });
+    const mergeBase = this.findMergeBase(root, baseCommit, headCommit);
+
+    if (mergeBase === undefined) throw new NoSharedCommitError(baseName, head);
 
     return { baseName, headCommit, mergeBase };
   }
@@ -383,66 +361,10 @@ export class SnapshotsService {
    * Makes a side ready to run: a repository of its own, so its tools ignore the checkout around it, then the installed links.
    */
   prepare({ directory, root }: LinkArguments): void {
-    const environment = this.execution.readEnvironmentWithout(
-      GIT_LOCATION_VARIABLES,
-    );
-
-    for (const command of INDEX_COMMANDS) {
-      this.execution.requireSuccess(
-        this.execution.execute(["git", "-C", directory, ...command], {
-          env: environment,
-          replaceEnvironment: true,
-        }),
-        `git ${command.join(" ")}`,
-      );
-    }
+    for (const args of INDEX_COMMANDS) this.git({ args, directory });
 
     // Linked last, so no link is among the repository's files.
     this.linksService.link({ directory, root });
-  }
-
-  /**
-   * What a side holds at a path: a file's bytes, or `link to` where a link points, never followed. Anything else is `undefined`.
-   */
-  readEntry(directory: string, filePath: string): Buffer | string | undefined {
-    const location = path.join(directory, filePath);
-    let descriptor: number;
-
-    // Windows has no flag against following a link, so there ask for a target first.
-    const target =
-      "O_NOFOLLOW" in constants ? undefined : this.readTarget(location);
-
-    if (target !== undefined) {
-      return `link to ${target}`;
-    }
-
-    // Opened once, so what was asked about is what gets read.
-    try {
-      descriptor = openSync(
-        location,
-        constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
-      );
-    } catch (error: unknown) {
-      const code = error instanceof Error && "code" in error && error.code;
-
-      if (code === "ELOOP") {
-        return `link to ${readlinkSync(location)}`;
-      }
-
-      if (code === "ENOENT" || code === "ENOTDIR") {
-        return undefined;
-      }
-
-      throw error;
-    }
-
-    try {
-      return fstatSync(descriptor).isFile()
-        ? readFileSync(descriptor)
-        : undefined;
-    } finally {
-      closeSync(descriptor);
-    }
   }
 
   /** Deletes the folders `open` wrote both sides into. */

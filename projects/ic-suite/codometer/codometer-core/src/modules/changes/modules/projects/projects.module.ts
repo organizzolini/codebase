@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { ProjectMovesModule } from "@codebase/processes";
+
 import { ProjectsService } from "./projects.service";
 
 /**
@@ -8,7 +10,7 @@ import { ProjectsService } from "./projects.service";
 @Module({
   controllers: [],
   exports: [ProjectsService],
-  imports: [],
+  imports: [ProjectMovesModule],
   providers: [ProjectsService],
 })
 export class ProjectsModule {}

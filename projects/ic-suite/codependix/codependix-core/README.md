@@ -9,7 +9,7 @@ One package holds all of codependix's analysis, in four parts that were once pac
 - Boundaries: `boundaries/`, with `boundaries/modules/boundary-check/`, evaluate rules against a graph and check every level of a workspace.
 - File imports: `python/` and `typescript/` build file-level import graphs.
 - NestJS modules: `module-graph/` and `nestjs-project/` explore containers and build module graphs.
-- Nx projects: `neighborhood/` and `workspace-graph/` read the Nx project graph.
+- Nx projects: `neighborhood/` reads the Nx project graph, and `run/modules/measurement/modules/workspace-graph/` draws it whole.
 - The run: `run/` resolves the configuration, drives every graph export and the boundary check through the output package, and answers path queries. It takes the working directory as an argument and returns what its host should log rather than logging it; `@codependix/cli` logs that and sets the exit code. A refusal raised while resolving the mode or format or building the context is returned as a `rejection`, never thrown; `failure` is only a fault in the tool. A refusal raised before any run starts, such as the commander `--config` parser's, stays the host's. The analysis services beneath it still log the inputs they skip through `LoggerService`.
 
 Codependix draws graphs at three levels and says nothing about whether their
@@ -112,6 +112,11 @@ no module instead of silently selecting all of them. A selector stating no
 field at all is refused by the configuration schema, since it reads exactly
 like a typo.
 
+A project at the workspace root has the path `.`: `**` and `.` match it, while
+`*`, `**/*`, and `packages/**` do not. As globs normally work, `*` and `**` skip
+every name that starts with a dot, so a rule for files in `.github/` names that
+folder.
+
 ## The two halves, and the one seam between them
 
 `src/modules/run/modules/boundaries/` evaluates rules and knows nothing about workspaces: a
@@ -133,6 +138,15 @@ means building a `ts.Program` per project. A workspace declaring only Nx rules
 pays for neither. Each level also isolates one project's failure to that
 project, so a container that will not boot is collected as a
 `BoundaryCheckFailure` while every other project is still judged.
+
+A project at the workspace root leaves out the files of every project beneath
+it, whatever its tsconfig includes. A project beneath it with no tsconfig at
+`projectTsconfigPath` is then not judged at the TypeScript level at all. Any
+other project keeps every file its own tsconfig includes, those of a project
+nested in it too.
+
+The root is one more project in the Nx graph. When it depends on another
+project, that one's Neighborhood lists it as a dependent.
 
 Nothing here depends on `@codependix/cli` — the host calls in, never the
 reverse — and a rule in `configuration/ic-suite/codependix.config.ts` says so, so the
@@ -158,6 +172,9 @@ result as markdown.
   members count as one cycle that changed.
 - Files are followed through git's renames, so a moved file or project folder
   shows none of its imports.
+- A project is followed to another folder when its name stayed, or when over half
+  of its files moved there. Any other is one project deleted and one created,
+  though git may see its manifest as renamed.
 - Both sides are measured under the after side's configuration, and each builds
   its own Nx project graph. A configured `projectGraph` file is not read.
 - `projects` and `tags` select as `measure`'s do, on each side, and a project

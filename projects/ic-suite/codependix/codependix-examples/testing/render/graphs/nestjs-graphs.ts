@@ -140,8 +140,7 @@ export function describeProjectAt(absoluteRoot: string): NestjsProject {
   const name = path.basename(absoluteRoot);
 
   return nestjsProjectService.describeProject(
-    absoluteRoot,
-    name,
+    { absoluteRoot, name },
     EXAMPLE_ROOT_MODULES[name],
   );
 }

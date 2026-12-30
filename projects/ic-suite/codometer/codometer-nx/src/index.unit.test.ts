@@ -80,6 +80,7 @@ describe("codometer plugin", () => {
         "packages/alpha/codometer.config.ts": "",
         "packages/alpha/project.json": "{}",
         "packages/beta/project.json": "{}",
+        "project.json": "{}",
       },
       matched: ["packages/alpha/project.json", "packages/beta/project.json"],
       options: {
