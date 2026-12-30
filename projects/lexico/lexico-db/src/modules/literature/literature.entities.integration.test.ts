@@ -750,6 +750,74 @@ describe("library copies", { timeout: 60_000 }, () => {
     ).resolves.toStrictEqual(["After"]);
   });
 
+  it("keeps only the keys' and relations' indexes, and restores the dropped ones on revert", async () => {
+    const indexes = async (): Promise<string[]> => {
+      const rows = await owner.query<{ definition: string }[]>(
+        "SELECT indexdef AS definition FROM pg_indexes WHERE schemaname = 'lexico' AND tablename IN ('authors', 'texts')",
+      );
+
+      return rows.map(({ definition }) => definition).toSorted();
+    };
+    const kept = await indexes();
+
+    expect(
+      kept.map((definition) => definition.split(" ON lexico.")[1]).toSorted(),
+    ).toStrictEqual([
+      "authors USING btree (id)",
+      "authors USING btree (slug)",
+      "texts USING btree (author_id)",
+      "texts USING btree (id)",
+      "texts USING btree (parent_text_id)",
+      "texts USING btree (slug)",
+    ]);
+
+    await undoMigrations(container, owner, 1);
+
+    const dropped = [
+      ...[
+        ["IDX_c9bb82bf46817f61196947a664", "authors", "era"],
+        ["IDX_9c72846ba6465ecf5c64889b7d", "authors", "start_year"],
+        ["IDX_0c3216bb9e5fc49eeac82eadba", "authors", "end_year"],
+        ["IDX_6c64b3df09e6774438aeca7e0b", "authors", "name"],
+        ["IDX_b113252bc909a617be507428f4", "texts", "collection"],
+        ["IDX_fa96ab69770596a5b785418114", "texts", "end_year"],
+        ["IDX_1d44ec83bfa5295cf65e838ed4", "texts", "inscription_type"],
+        ["IDX_9f0177268a4ea307a6c10b49e7", "texts", "line_count"],
+        ["IDX_c9e6b3e10ab5b5ffedb7c9952d", "texts", "material"],
+        ["IDX_f0631396c58b440823c119cb98", "texts", "print_year"],
+        ["IDX_9039f9c2ff6a85fd10615a152e", "texts", "province"],
+        ["IDX_e7b3b7c7b6ff09bb28cb7df2a1", "texts", "recognised_word_count"],
+        ["IDX_2a0c27529d76d715b395786a7a", "texts", "start_year"],
+        ["IDX_4988c2efe1fb00bbb29bf6f8e7", "texts", "word_count"],
+      ].map(
+        ([name, table, column]) =>
+          `CREATE INDEX "${name}" ON lexico.${table} USING btree (${column})`,
+      ),
+      ...[
+        ["authors", "name"],
+        ["authors", "full_name"],
+        ["texts", "title"],
+        ["texts", "edition"],
+        ["texts", "editors"],
+        ["texts", "province"],
+        ["texts", "find_spot"],
+        ["texts", "inscription_type"],
+        ["texts", "material"],
+      ].map(
+        ([table, column]) =>
+          `CREATE INDEX ${table}_${column}_trigram_index ON lexico.${table} USING gin (lower((${column})::text) gin_trgm_ops)`,
+      ),
+    ];
+
+    await expect(indexes()).resolves.toStrictEqual(
+      [...kept, ...dropped].toSorted(),
+    );
+
+    await owner.runMigrations({ transaction: "each" });
+
+    await expect(indexes()).resolves.toStrictEqual(kept);
+  });
+
   it("leaves the database as before on revert, job included, and installs again", async () => {
     const settings = async (): Promise<unknown[]> =>
       owner.query<unknown[]>(
@@ -761,7 +829,7 @@ describe("library copies", { timeout: 60_000 }, () => {
       { set: ["jit=off"], truncates: false },
     ]);
 
-    await undoMigrations(container, owner, 1);
+    await undoMigrations(container, owner, 2);
 
     await expect(jobCommand()).resolves.toBe(
       installed.replace("'authors', ", "").replace(", 'texts', 'works'", ""),

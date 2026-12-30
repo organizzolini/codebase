@@ -148,8 +148,8 @@ describe("lexeme first letter, sort key and frequency columns", () => {
     const deleted = await addToken(word);
     await dataSource.getRepository(Token).softDelete(deleted.id);
 
-    // Newest first: library copies, sort key, ingestion tables, meaning vectors, analytical copies, the columns.
-    await undoMigrations(container, dataSource, 6);
+    // Newest first: dropped indexes, library copies, sort key, ingestion tables, meaning vectors, analytical copies, the columns.
+    await undoMigrations(container, dataSource, 7);
     await expect(
       dataSource.query<{ column_name: string }[]>(
         `SELECT column_name FROM information_schema.columns WHERE table_name = 'lexemes' AND column_name IN ('first_letter', 'frequency')`,
