@@ -88,7 +88,7 @@ describe("numbers-page utilities", () => {
     );
   });
 
-  // What each menu let a reader pick before the three facets, by what draws it now.
+  // What each menu let a reader pick before the three levels, by what draws it now.
   describe("everything a reader could pick before", () => {
     const fields = [
       "divisor-count",

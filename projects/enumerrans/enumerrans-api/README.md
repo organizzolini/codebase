@@ -43,7 +43,7 @@ the grouping, selecting and sorting themselves, as `enumerrans-web` does for its
 
 ## Example
 
-`attributes` says what a query can name, at three facets: a root groups attributes, an
+`attributes` says what a query can name, at three levels: a root groups attributes, an
 attribute splits numbers, and a value is one of its splits. `parents` say where each sits,
 `operators` what a condition on it takes, and `implies` the wider values a value counts under:
 

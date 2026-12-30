@@ -72,7 +72,7 @@ A link naming an unknown view shows "Not found" and reads nothing.
 
 The menus are `@codebase/presentation`'s shared ones, drawn from one `attributes` request
 that also carries the limits, the metrics and every value, so no menu asks for more. The
-API's three facets are kept as they are: an attribute sits under its root, and its values
+API's three levels are kept as they are: an attribute sits under its root, and its values
 are its children, in its own order. A value several attributes list, such as Perfect,
 appears, and is ticked, under each. Each value shows its count of numbers; one no number
 holds is greyed and cannot be picked. A number cites its OEIS sequences as links.
