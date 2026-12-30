@@ -7,21 +7,21 @@ import { ExecutionService } from "@codebase/processes";
 
 import { ClusterJobsService } from "../../cluster-jobs.service";
 
-import { promoteDataSchema } from "./promote-data.constants";
+import { copyDataSchema, DRY_RUN_MESSAGE } from "./copy-data.constants";
 
-import type { PromoteDataOptions } from "./promote-data.types";
+import type { CopyDataOptions } from "./copy-data.types";
 
 /**
- * CLI command that copies a project's staging database onto production inside
- * the cluster, through the `postgresql-sync` command its command line carries.
+ * CLI command that copies a project's staging database onto production, or
+ * the reverse, inside the cluster, through the `postgresql-sync` command its command line carries.
  */
 @Command({
   description:
-    "Copy a project's staging database onto its production one in the cluster, by merge or replace",
-  name: "promote-data",
+    "Copy a project's staging database onto its production one in the cluster, or the reverse, by merge or replace",
+  name: "copy-data",
 })
 @Injectable()
-export class PromoteDataCommand extends CommandRunner {
+export class CopyDataCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
@@ -30,7 +30,7 @@ export class PromoteDataCommand extends CommandRunner {
     private readonly logger: LoggerService,
   ) {
     super();
-    this.logger.setContext(PromoteDataCommand.name);
+    this.logger.setContext(CopyDataCommand.name);
   }
 
   // 🔐 Private Fields
@@ -53,7 +53,7 @@ export class PromoteDataCommand extends CommandRunner {
   /** Parses `--mode`, which has no default, so no run replaces by accident. */
   @Option({
     description:
-      "merge inserts new rows and updates changed ones, deleting none; replace drops production's tables and creates them again from staging",
+      "merge inserts new rows and updates changed ones, deleting none; replace drops the target's tables and creates them again from the source",
     flags: "--mode <mode>",
   })
   public parseMode(value: string): string {
@@ -69,6 +69,15 @@ export class PromoteDataCommand extends CommandRunner {
     return value;
   }
 
+  /** Parses `--source`, the database to read. */
+  @Option({
+    description: "The database to read: production or staging",
+    flags: "--source <environment>",
+  })
+  public parseSource(value: string): string {
+    return value;
+  }
+
   /** Collects each repeated `--table` into one list. */
   @Option({
     description:
@@ -79,24 +88,33 @@ export class PromoteDataCommand extends CommandRunner {
     return [...previous, value];
   }
 
+  /** Parses `--target`, which has no default, so no run writes production by accident. */
+  @Option({
+    description: "The database to write: the other one",
+    flags: "--target <environment>",
+  })
+  public parseTarget(value: string): string {
+    return value;
+  }
+
   /** Starts the Job and prints how to follow it, or exits 1 saying why not. */
   public async run(
     _passedParameters: string[],
-    options: PromoteDataOptions = {},
+    options: CopyDataOptions = {},
   ): Promise<void> {
     await Promise.resolve();
     try {
-      const parsed = promoteDataSchema.safeParse(options);
+      const parsed = copyDataSchema.safeParse(options);
       if (!parsed.success) throw new Error(z.prettifyError(parsed.error));
-      const { dryRun, mode, project, table } = parsed.data;
+      const { dryRun, mode, project, source, table, target } = parsed.data;
 
       console.info(
         this.clusterJobs.start({
           arguments: [
             "postgresql-sync",
             `--project=${project}`,
-            "--source=staging",
-            "--target=production",
+            `--source=${source}`,
+            `--target=${target}`,
             `--mode=${mode}`,
             "--direct",
             "--refresh-views",
@@ -104,9 +122,10 @@ export class PromoteDataCommand extends CommandRunner {
             ...(dryRun ? ["--dry-run"] : []),
           ],
           project,
-          target: "production",
+          target,
         }),
       );
+      if (dryRun) console.info(`\n${DRY_RUN_MESSAGE}`);
     } catch (error: unknown) {
       console.error(this.execution.describeError(error));
       process.exitCode = 1;

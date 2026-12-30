@@ -83,6 +83,9 @@
     "start": {
       "cache": false,
       "configurations": {
+        "copy-data": {
+          "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts copy-data"
+        },
         "helm-lint": {
           "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts helm-lint"
         },
@@ -100,9 +103,6 @@
         },
         "link-packages": {
           "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts link-packages"
-        },
-        "promote-data": {
-          "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts promote-data"
         },
         "publish-packages": {
           "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts publish-packages"

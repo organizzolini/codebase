@@ -5,13 +5,13 @@ import { ProcessesModule } from "@codebase/processes";
 
 import { ClusterJobsModule } from "../../cluster-jobs.module";
 
-import { PromoteDataCommand } from "./promote-data.command";
+import { CopyDataCommand } from "./copy-data.command";
 
-/** Provides the command that copies staging onto production. */
+/** Provides the command that copies between staging and production. */
 @Module({
   controllers: [],
-  exports: [PromoteDataCommand],
+  exports: [CopyDataCommand],
   imports: [ClusterJobsModule, LoggerModule, ProcessesModule],
-  providers: [PromoteDataCommand],
+  providers: [CopyDataCommand],
 })
-export class PromoteDataModule {}
+export class CopyDataModule {}
