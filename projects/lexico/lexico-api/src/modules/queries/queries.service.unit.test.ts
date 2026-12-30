@@ -4,36 +4,15 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { ConditionOperator, QueryRootsService } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { SAMPLE_ATTRIBUTES } from "../../../testing/fixtures/sample-attributes";
+
 import { QueryErrorsService } from "./modules/query-errors/query-errors.service";
+import { QueryFiltersService } from "./modules/query-filters/query-filters.service";
 import { QueriesService } from "./queries.service";
 
-import type { QueryAttribute } from "./queries.types";
 import type { GraphQLData, QueryInput } from "@codebase/interface";
 
-const PROVIDERS = [QueryErrorsService, QueryRootsService];
-
-/** One made-up row, allowing nothing beside its facts. */
-const rowOf = (
-  slug: string,
-  parent?: string,
-  facts: Partial<QueryAttribute> = {},
-): QueryAttribute => ({
-  isFilterable: false,
-  isGroupable: false,
-  isSortable: false,
-  parents: parent === undefined ? [] : [{ order: 1, slug: parent }],
-  slug,
-  ...facts,
-});
-
-/** Dishes: nothing here is a dictionary's. */
-const SAMPLE_ATTRIBUTES: readonly QueryAttribute[] = [
-  rowOf("dish"),
-  rowOf("cuisine", "dish", { isFilterable: true, isGroupable: true }),
-  rowOf("rating", "dish", { isSortable: true }),
-  rowOf("batch", "dish", { isGroupable: true }),
-  rowOf("italian", "cuisine", { isFilterable: true }),
-];
+const PROVIDERS = [QueryErrorsService, QueryFiltersService, QueryRootsService];
 
 const PAGINATION = { page: 1, size: 5 };
 
@@ -131,7 +110,6 @@ describe(QueriesService, () => {
 
   it.each([
     ["cuisine/rating", "BAD_USER_INPUT", "rating is not a value of cuisine."],
-    ["batch/italian", "BAD_USER_INPUT", "italian is not a value of batch."],
     [
       "cuisine/feminine",
       "NOT_FOUND",
@@ -152,6 +130,19 @@ describe(QueriesService, () => {
     expect(
       refusalOf({ grouping: { facets: ["cuisine"] }, path: [heading] }),
     ).toStrictEqual([code, message]);
+  });
+
+  it("opens any value of an attribute that lists none", () => {
+    expect(
+      service.read(
+        {
+          grouping: { facets: ["batch"] },
+          pagination: PAGINATION,
+          path: ["batch/monday"],
+        },
+        SAMPLE_ATTRIBUTES,
+      ).path,
+    ).toStrictEqual([{ field: "batch", value: "monday" }]);
   });
 
   it.each([
@@ -196,5 +187,35 @@ describe(QueriesService, () => {
       "BAD_USER_INPUT",
       "Too small: expected number to be >=1",
     ]);
+  });
+
+  describe("selectionOf", () => {
+    /** What a query of these selected attributes reads. */
+    const selectionOf = (attributes?: string[]): ReadonlySet<string> =>
+      service.selectionOf(
+        {
+          pagination: PAGINATION,
+          ...(attributes && { selecting: { attributes } }),
+        },
+        SAMPLE_ATTRIBUTES,
+      );
+
+    it("reads every selectable attribute when none are named", () => {
+      expect(selectionOf()).toStrictEqual(new Set(["cuisine", "rating"]));
+    });
+
+    it("reads only the attributes named", () => {
+      expect(selectionOf(["rating"])).toStrictEqual(new Set(["rating"]));
+      expect(selectionOf([])).toStrictEqual(new Set());
+    });
+
+    it.each([
+      ["batch", "BAD_USER_INPUT", "batch cannot be selected."],
+      ["gender", "NOT_FOUND", "No selectable attribute is named gender."],
+    ])("refuses %s", (attribute, code, message) => {
+      expect(() => selectionOf([attribute])).toThrow(
+        expect.objectContaining({ extensions: { code }, message }),
+      );
+    });
   });
 });

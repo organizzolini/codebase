@@ -9,8 +9,6 @@ import {
   SORTING_MAXIMUM_FACETS,
 } from "@codebase/interface";
 
-import { QueryErrorsService } from "../../../queries/modules/query-errors/query-errors.service";
-
 import {
   ATTRIBUTE_ROWS,
   DICTIONARY_ATTRIBUTES,
@@ -20,7 +18,6 @@ import {
 import type { DictionaryAttributesEntity } from "./attributes.entities";
 import type { DictionaryOptionDefinition } from "./attributes.types";
 import type { GraphQLData } from "@codebase/interface";
-import type { GraphQLError } from "graphql";
 
 /**
  * Serves everything a dictionary query can name, from its one list of attributes.
@@ -31,8 +28,6 @@ export class AttributesService {
 
   public constructor(
     @Inject(ConfigService) private readonly configuration: ConfigService,
-    @Inject(QueryErrorsService)
-    private readonly queryErrorsService: QueryErrorsService,
   ) {}
 
   // 🔐 Private Fields
@@ -79,17 +74,5 @@ export class AttributesService {
     )?.options;
 
     return options ? [...options, OTHER_HEADING] : [];
-  }
-
-  /** A known slug used wrongly is bad input; an unknown one is `missing`. */
-  public refusalOf(
-    slug: string,
-    misuse: string,
-    missing: GraphQLError,
-  ): GraphQLError {
-    return this.queryErrorsService.refusalOf(slug, misuse, {
-      attributes: ATTRIBUTE_ROWS,
-      missing,
-    });
   }
 }

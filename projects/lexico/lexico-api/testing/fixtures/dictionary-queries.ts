@@ -41,6 +41,7 @@ import { InflectionsService } from "../../src/modules/lexemes/modules/inflection
 import { LexemeDetailsService } from "../../src/modules/lexemes/modules/lexeme-details/lexeme-details.service";
 import { LexemeQueriesService } from "../../src/modules/lexemes/modules/lexeme-queries/lexeme-queries.service";
 import { QueryErrorsService } from "../../src/modules/queries/modules/query-errors/query-errors.service";
+import { QueryFiltersService } from "../../src/modules/queries/modules/query-filters/query-filters.service";
 import { QueriesService } from "../../src/modules/queries/queries.service";
 
 import type { Provider } from "@nestjs/common";
@@ -50,6 +51,7 @@ export const DICTIONARY_PROVIDERS: Provider[] = [
   AnalyticalIngestService,
   AttributesService,
   QueryErrorsService,
+  QueryFiltersService,
   DictionaryFilteringService,
   DictionaryMapService,
   DictionaryRankingService,

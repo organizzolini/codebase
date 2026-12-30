@@ -14,6 +14,7 @@ import {
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { QueryErrorsService } from "../../../queries/modules/query-errors/query-errors.service";
+import { QueryFiltersService } from "../../../queries/modules/query-filters/query-filters.service";
 import { AttributesService } from "../attributes/attributes.service";
 import { MacronsService } from "../macrons/macrons.service";
 import { SearchMatchingService } from "../search-matching/search-matching.service";
@@ -88,6 +89,7 @@ async function serviceWith(
 const PROVIDERS = [
   AttributesService,
   QueryErrorsService,
+  QueryFiltersService,
   DictionaryMapService,
   DictionaryTextService,
   DictionaryTiersService,

@@ -30,7 +30,6 @@ import {
   query,
   where,
 } from "../../../../../testing/fixtures/dictionary-queries";
-import { QueryErrorsService } from "../../../queries/modules/query-errors/query-errors.service";
 import { AttributesService } from "../attributes/attributes.service";
 import { DictionaryLemmasService } from "../dictionary-lemmas/dictionary-lemmas.service";
 
@@ -138,7 +137,6 @@ function counts({ headings }: GraphQLData<FacetPage>): string[] {
 
 const { attributes: ATTRIBUTES } = new AttributesService(
   new ConfigService({}),
-  new QueryErrorsService(),
 ).findAll();
 
 const GROUP_ATTRIBUTES = ATTRIBUTES.filter(

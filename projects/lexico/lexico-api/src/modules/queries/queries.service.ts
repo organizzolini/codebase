@@ -1,10 +1,14 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { ZodError } from "zod";
 
-import { queryInputSchema, QueryRootsService } from "@codebase/interface";
-import { QUERY_SQL_OTHER } from "@codebase/persistence";
+import {
+  ConditionOperator,
+  queryInputSchema,
+  QueryRootsService,
+} from "@codebase/interface";
 
 import { QueryErrorsService } from "./modules/query-errors/query-errors.service";
+import { QueryFiltersService } from "./modules/query-filters/query-filters.service";
 
 import type { QueryAttribute, QueryRequest, QuerySort } from "./queries.types";
 import type {
@@ -24,6 +28,8 @@ export class QueriesService {
   public constructor(
     @Inject(QueryErrorsService)
     private readonly queryErrorsService: QueryErrorsService,
+    @Inject(QueryFiltersService)
+    private readonly queryFiltersService: QueryFiltersService,
     private readonly queryRootsService: QueryRootsService,
   ) {}
 
@@ -88,10 +94,6 @@ export class QueriesService {
     attributes: readonly QueryAttribute[],
   ): QuerySqlHeading {
     const [attribute = "", slug = ""] = reference.split("/");
-    const missing = this.queryErrorsService.notFound(
-      "group or filter",
-      reference,
-    );
 
     // Only an attribute that groups has headings.
     if (!this.isGroupable(attribute, attributes)) {
@@ -100,29 +102,17 @@ export class QueriesService {
         `${attribute} cannot be grouped by.`,
         {
           attributes,
-          missing,
+          missing: this.queryErrorsService.notFound(
+            "group or filter",
+            reference,
+          ),
         },
       );
     }
-
-    const isValue =
-      slug === QUERY_SQL_OTHER ||
-      attributes.some(
-        (row) =>
-          row.slug === slug &&
-          row.parents.some((parent) => parent.slug === attribute),
-      );
-
-    if (!isValue) {
-      throw this.queryErrorsService.refusalOf(
-        slug,
-        `${slug} is not a value of ${attribute}.`,
-        {
-          attributes,
-          missing,
-        },
-      );
-    }
+    this.queryFiltersService.checkValues(
+      { field: attribute, operator: ConditionOperator.IS, values: [slug] },
+      attributes,
+    );
 
     return { field: attribute, value: slug };
   }
@@ -248,5 +238,38 @@ export class QueriesService {
       path,
       sorts,
     };
+  }
+
+  /**
+   * The attributes to read: all the selectable ones when none are named.
+   * @throws NOT_FOUND for an unknown slug, or BAD_USER_INPUT.
+   */
+  public selectionOf(
+    { selecting }: GraphQLData<QueryInput>,
+    attributes: readonly QueryAttribute[],
+  ): ReadonlySet<string> {
+    const selectable = attributes
+      .filter(({ isSelectable }) => isSelectable)
+      .map(({ slug }) => slug);
+
+    if (!selecting) return new Set(selectable);
+
+    for (const attribute of selecting.attributes) {
+      if (!selectable.includes(attribute)) {
+        throw this.queryErrorsService.refusalOf(
+          attribute,
+          `${attribute} cannot be selected.`,
+          {
+            attributes,
+            missing: this.queryErrorsService.notFound(
+              "selectable attribute",
+              attribute,
+            ),
+          },
+        );
+      }
+    }
+
+    return new Set(selecting.attributes);
   }
 }

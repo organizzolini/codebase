@@ -39,4 +39,15 @@ export class DictionaryRequestsService {
       ["relevance"],
     );
   }
+
+  /**
+   * The attributes to read: all the selectable ones when none are named.
+   * @throws NOT_FOUND for an unknown slug, or BAD_USER_INPUT.
+   */
+  public selectionOf(input: GraphQLData<QueryInput>): ReadonlySet<string> {
+    return this.queriesService.selectionOf(
+      input,
+      this.attributesService.findAll().attributes,
+    );
+  }
 }

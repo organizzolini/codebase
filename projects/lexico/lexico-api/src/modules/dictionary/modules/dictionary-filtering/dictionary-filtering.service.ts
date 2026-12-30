@@ -9,8 +9,7 @@ import {
   type QuerySqlNode,
 } from "@codebase/persistence";
 
-import { QueryErrorsService } from "../../../queries/modules/query-errors/query-errors.service";
-import { OTHER_HEADING } from "../attributes/attributes.constants";
+import { QueryFiltersService } from "../../../queries/modules/query-filters/query-filters.service";
 import { AttributesService } from "../attributes/attributes.service";
 
 import { DictionaryMapService } from "./modules/dictionary-map/dictionary-map.service";
@@ -19,9 +18,11 @@ import { DictionaryTextService } from "./modules/dictionary-text/dictionary-text
 import { MeaningService } from "./modules/meaning/meaning.service";
 
 import type {
-  DictionaryCondition,
+  QueryCondition,
+  QueryFiltering,
+} from "../../../queries/queries.types";
+import type {
   DictionaryFilter,
-  DictionaryFiltering,
   DictionaryReading,
 } from "./dictionary-filtering.types";
 import type { DictionaryRelation } from "./modules/dictionary-map/dictionary-map.types";
@@ -36,8 +37,8 @@ export class DictionaryFilteringService {
   public constructor(
     @Inject(AttributesService)
     private readonly attributesService: AttributesService,
-    @Inject(QueryErrorsService)
-    private readonly queryErrorsService: QueryErrorsService,
+    @Inject(QueryFiltersService)
+    private readonly queryFiltersService: QueryFiltersService,
     @Inject(DictionaryMapService)
     private readonly mapService: DictionaryMapService,
     @Inject(DictionaryTextService)
@@ -52,130 +53,37 @@ export class DictionaryFilteringService {
 
   // 🔏 Private Methods
 
-  /** Notes what a text or meaning condition asks a database for. */
-  private askFor(
-    condition: DictionaryCondition,
-    queries: readonly string[],
-    {
-      isAlternative,
-      reading,
-    }: { isAlternative: boolean; reading: DictionaryReading },
-  ): void {
-    const { field, operator } = condition;
-    const sources = TEXT_SOURCES.get(field);
-
-    if (operator === ConditionOperator.MEANS || !sources) {
-      const words = this.meaningService.wordsOf(reading.wordings, queries);
-      reading.meanings.set(condition, words);
-      return;
-    }
-    // Literal operators rank only against alternatives.
-    const isScored = isAlternative || this.textService.isScoring(operator);
-    const search = { isScored, operator, sources, values: queries };
-    reading.searches.set(condition, search);
-  }
-
-  /** A checked condition, or nothing for blank values. */
-  private readCondition(
-    { field, operator, values }: DictionaryCondition,
-    reading: DictionaryReading,
+  /** Notes what a condition reads, or drops a search for nothing. */
+  private noteCondition(
+    condition: QueryCondition,
     isAlternative: boolean,
-  ): QuerySqlCondition | undefined {
-    const attribute = this.attributesService
-      .findAll()
-      .attributes.find(({ slug }) => slug === field);
-
-    if (!attribute) throw this.queryErrorsService.notFound("attribute", field);
-    if (!attribute.operators.includes(operator)) {
-      throw this.queryErrorsService.badInput(
-        `${operator} does not apply to ${field}.`,
-      );
-    }
-
-    const sources = TEXT_SOURCES.get(field);
-
-    if (!sources && operator !== ConditionOperator.MEANS) {
-      const slugs = this.readOptions({ field, operator, values });
-
-      return slugs && { field, operator, values: slugs };
-    }
-
-    const condition = { field, operator, values };
-    const queries = this.textService.queriesOf(values);
-    if (queries.length === 0) return undefined;
-    this.askFor(condition, queries, { isAlternative, reading });
-
-    return condition;
-  }
-
-  /** The tree without its blanks, or nothing when only blanks are left. */
-  private readNode(
-    { and, condition, not, or }: DictionaryFiltering["root"],
     reading: DictionaryReading,
-    isAlternative: boolean,
-  ): QuerySqlNode | undefined {
-    const children = and ?? or;
+  ): boolean {
+    const { field, operator, values } = condition;
+    const sources = TEXT_SOURCES.get(field);
+    const isMeaning = operator === ConditionOperator.MEANS;
 
-    if (children) {
-      const read = children.flatMap(
-        (child) =>
-          this.readNode(child, reading, isAlternative || Boolean(or)) ?? [],
-      );
-      if (read.length === 0) return undefined;
+    if (sources || isMeaning) {
+      const queries = this.textService.queriesOf(values);
+      if (queries.length === 0) return false;
 
-      return and ? { and: read } : { or: read };
-    }
-    if (not) {
-      const read = this.readNode(not, reading, false);
-
-      return read && { not: read };
-    }
-    if (condition) {
-      const read = this.readCondition(condition, reading, isAlternative);
-      if (read) reading.fields.add(read.field);
-
-      return read && { condition: read };
-    }
-
-    throw this.queryErrorsService.badInput(
-      "A filter node sets none of and, or, not or condition.",
-    );
-  }
-
-  /** A category's known slugs, or nothing when `is` names none. */
-  private readOptions({
-    field,
-    operator,
-    values,
-  }: DictionaryCondition): string[] | undefined {
-    const isAny = operator === ConditionOperator.ANY;
-    const headings = this.attributesService.headingOptionsOf(field);
-    // `any` excepts values, never `other`, the lack of one.
-    const options = isAny
-      ? headings.filter((heading) => heading !== OTHER_HEADING)
-      : headings;
-    const slugs = values.filter((value) => value.trim() !== "");
-
-    for (const value of slugs) {
-      if (!options.some(({ slug }) => slug === value)) {
-        throw this.attributesService.refusalOf(
-          value,
-          `${value} is not a value of ${field}.`,
-          this.queryErrorsService.notFound(
-            "group or filter",
-            `${field}/${value}`,
-          ),
-        );
+      if (isMeaning) {
+        const words = this.meaningService.wordsOf(reading.wordings, queries);
+        reading.meanings.set(condition, words);
+      } else if (sources) {
+        // Literal operators rank only against alternatives.
+        const isScored = isAlternative || this.textService.isScoring(operator);
+        const search = { isScored, operator, sources, values: queries };
+        reading.searches.set(condition, search);
       }
     }
+    reading.fields.add(field);
 
-    return isAny || slugs.length > 0 ? slugs : undefined;
+    return true;
   }
 
   /** A tree read as far as it goes without a database, refusing a bad one. */
-  private readTree(
-    filtering: DictionaryFiltering | undefined,
-  ): DictionaryReading {
+  private readTree(filtering: QueryFiltering | undefined): DictionaryReading {
     const reading: DictionaryReading = {
       fields: new Set(),
       filter: undefined,
@@ -183,7 +91,12 @@ export class DictionaryFilteringService {
       searches: new Map(),
       wordings: new Set(),
     };
-    reading.filter = filtering && this.readNode(filtering.root, reading, false);
+    reading.filter = this.queryFiltersService.read(
+      filtering,
+      this.attributesService.findAll().attributes,
+      (condition, isAlternative) =>
+        this.noteCondition(condition, isAlternative, reading),
+    );
 
     return reading;
   }
@@ -268,7 +181,7 @@ export class DictionaryFilteringService {
   // 🌎 Public Methods
 
   /** Refuses a bad tree, asking no database. */
-  public check(filtering: DictionaryFiltering | undefined): void {
+  public check(filtering: QueryFiltering | undefined): void {
     this.readTree(filtering);
   }
 
@@ -277,7 +190,7 @@ export class DictionaryFilteringService {
    * @throws NOT_FOUND for an unknown slug, or BAD_USER_INPUT.
    */
   public async prepare(
-    filtering: DictionaryFiltering | undefined,
+    filtering: QueryFiltering | undefined,
     binder: QuerySqlBinder,
     fields: readonly string[] = [],
   ): Promise<DictionaryFilter> {

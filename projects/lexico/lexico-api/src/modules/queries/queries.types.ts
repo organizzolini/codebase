@@ -8,16 +8,30 @@ import type { QuerySqlHeading } from "@codebase/persistence";
 export type QueryAttribute = GraphQLData<
   Pick<
     Attribute,
-    "isFilterable" | "isGroupable" | "isSortable" | "parents" | "slug"
+    | "isFilterable"
+    | "isGroupable"
+    | "isSelectable"
+    | "isSortable"
+    | "operators"
+    | "parents"
+    | "slug"
   >
 >;
+
+/** One filter condition as sent. */
+export type QueryCondition = Readonly<
+  NonNullable<QueryFiltering["root"]["condition"]>
+>;
+
+/** A query's filter, as sent or with its roots expanded. */
+export type QueryFiltering = NonNullable<QueryInputValue["filtering"]>;
 
 /** A validated query, its headings checked. */
 export interface QueryRequest {
   /** Attribute slugs grouped by, from the top down. */
   facets: string[];
   /** The filter, each `ANY` on a root as its attributes'. */
-  filtering: NonNullable<QueryInputValue["filtering"]> | undefined;
+  filtering: QueryFiltering | undefined;
   pagination: { page: number; size: number };
   /** The opened headings, from the top down. */
   path: QuerySqlHeading[];

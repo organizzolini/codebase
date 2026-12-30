@@ -19,8 +19,6 @@ import {
 } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { QueryErrorsService } from "../../../queries/modules/query-errors/query-errors.service";
-
 import { DICTIONARY_ATTRIBUTES } from "./attributes.constants";
 import { AttributesService } from "./attributes.service";
 
@@ -79,10 +77,7 @@ describe(AttributesService, () => {
       await buildTestingModule(QueryRootsService));
   });
 
-  const service = new AttributesService(
-    new ConfigService({}),
-    new QueryErrorsService(),
-  );
+  const service = new AttributesService(new ConfigService({}));
   const { attributes } = service.findAll();
   const slugs = attributes.map(({ slug }) => slug);
   const roots = attributes.filter(({ parents }) => parents.length === 0);
@@ -114,10 +109,7 @@ describe(AttributesService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(AttributesService, {
-      providers: [
-        QueryErrorsService,
-        { provide: ConfigService, useValue: new ConfigService({}) },
-      ],
+      providers: [{ provide: ConfigService, useValue: new ConfigService({}) }],
     });
 
     expect(instance).toBeInstanceOf(AttributesService);
@@ -334,10 +326,7 @@ describe(AttributesService, () => {
     [{ OPENROUTER_EMBEDDING_MODEL: "model" }, false],
     [{ OPENROUTER_API_KEY: "key", OPENROUTER_EMBEDDING_MODEL: "model" }, true],
   ])("offers means on translation alone, given %o: %s", (values, offered) => {
-    const configured = new AttributesService(
-      new ConfigService(values),
-      new QueryErrorsService(),
-    );
+    const configured = new AttributesService(new ConfigService(values));
     const withMeans = configured
       .findAll()
       .attributes.filter(({ operators }) =>
@@ -357,24 +346,6 @@ describe(AttributesService, () => {
 
     it("lists none for an attribute without options", () => {
       expect(service.headingOptionsOf("lemma")).toStrictEqual([]);
-    });
-  });
-
-  describe("refusalOf", () => {
-    let missing: ReturnType<QueryErrorsService["notFound"]>;
-    beforeAll(() => {
-      missing = new QueryErrorsService().notFound("group or filter", "shade");
-    });
-
-    it("blames the query for a known slug used wrongly", () => {
-      expect(service.refusalOf("gender", "misused", missing)).toMatchObject({
-        extensions: { code: "BAD_USER_INPUT" },
-        message: "misused",
-      });
-    });
-
-    it("keeps what is missing for an unknown slug", () => {
-      expect(service.refusalOf("shade", "misused", missing)).toBe(missing);
     });
   });
 });

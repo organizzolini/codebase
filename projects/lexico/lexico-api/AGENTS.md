@@ -22,5 +22,5 @@ run ingestion separately.
 - `lexemes/` — dictionary lexeme lookup queries (`LexemesService`).
 - `literature/` — author, text, line, and token literature resolution (`LiteratureService`).
 - `pagination/` — pages a filtered query into a Relay connection for literature (`PaginationService`).
-- `queries/` — checks a query against any set of attributes (`QueriesService`); its `modules/query-errors` builds the refusals (`QueryErrorsService`).
+- `queries/` — checks a query against any set of attributes (`QueriesService`); its `modules/query-filters` reads a filter tree (`QueryFiltersService`), and its `modules/query-errors` builds the refusals (`QueryErrorsService`).
 - `words/` — resolves surface Latin words to their lexical and morphological mapping (`WordsService`).
