@@ -14,7 +14,8 @@ vi.mock("../src/lexico-api.module", () => ({
   },
 }));
 
-describe("lexico api bootstrap suite", () => {
+// The first import loads every module cold, which passed five seconds on a loaded CI runner.
+describe("lexico api bootstrap suite", { timeout: 15_000 }, () => {
   beforeEach(() => {
     vi.resetModules();
   });
