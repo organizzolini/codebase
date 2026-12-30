@@ -143,8 +143,7 @@ Nx workspace as a cached `codependix-bound` target on every project but the
 workspace root, so `nx affected -t codependix-bound` selects the projects a
 change touched and a failure names the project it is charged to rather than
 one workspace-wide task. The target declares no configurations, so
-`guard-code --configuration=check` falls through to its defaults, as
-`callidescope-restrict` does.
+`guard-code --configuration=check` falls through to its defaults.
 
 Publishing stays workspace-wide: one `--write` run produces every project's
 anchor blocks, which must reflect one commit, so `configuration:codependix` is

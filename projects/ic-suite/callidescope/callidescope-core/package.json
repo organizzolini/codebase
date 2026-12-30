@@ -8,13 +8,16 @@
     "@callidescope/interface": "workspace:*",
     "@callidescope/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
+    "@nestjs/core": "catalog:ic-suite",
     "pino": "catalog:",
     "pino-pretty": "catalog:",
-    "reflect-metadata": "catalog:"
+    "reflect-metadata": "catalog:",
+    "zod": "catalog:"
   },
   "description": "TypeScript AST call-graph builder and call-stack depth and breadth traversal engine for Callidescope",
   "devDependencies": {
     "@codebase/observability": "workspace:*",
+    "@codebase/processes": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
@@ -26,8 +29,9 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./testing": "./testing/index.ts",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./side": "./src/side.ts",
+    "./testing": "./testing/index.ts"
   },
   "files": [
     "dist",
@@ -57,7 +61,11 @@
         "types": "./dist/src/index.d.ts",
         "default": "./dist/src/index.js"
       },
-      "./package.json": "./package.json"
+      "./package.json": "./package.json",
+      "./side": {
+        "types": "./dist/src/side.d.ts",
+        "default": "./dist/src/side.js"
+      }
     },
     "main": "./dist/src/index.js",
     "registry": "https://registry.npmjs.org",

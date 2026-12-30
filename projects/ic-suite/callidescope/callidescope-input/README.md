@@ -79,12 +79,12 @@ independent positive-integer threshold. A workspace limit applies to projects
 that leave that metric unset; a project's own value overrides it for that
 project only. With neither value set, that metric is not gated.
 
-| Render limit | Default | Meaning |
-| --- | --- | --- |
-| `maximumComponentDepth` | **none** | Component layers on the deepest rendered path, including the addressed root |
-| `maximumComponentBreadth` | **none** | Rendered component siblings at one level |
-| `maximumDomDepth` | **none** | DOM element layers on the deepest rendered path |
-| `maximumDomBreadth` | **none** | Rendered DOM element siblings at one level |
+| Render limit              | Default  | Meaning                                                                     |
+| ------------------------- | -------- | --------------------------------------------------------------------------- |
+| `maximumComponentDepth`   | **none** | Component layers on the deepest rendered path, including the addressed root |
+| `maximumComponentBreadth` | **none** | Rendered component siblings at one level                                    |
+| `maximumDomDepth`         | **none** | DOM element layers on the deepest rendered path                             |
+| `maximumDomBreadth`       | **none** | Rendered DOM element siblings at one level                                  |
 
 These are separate measurements: DOM elements do not add to component counts,
 components do not add to DOM counts, and fragments add to neither. A render
@@ -103,13 +103,22 @@ instead.
 A depth measurement is only as meaningful as its roots, so which callables count
 as roots is configurable.
 
-| Option                     | Default                 | Meaning                                                           |
-| -------------------------- | ----------------------- | ----------------------------------------------------------------- |
-| `addresses`                | none                    | Callables named outright as roots, each `<file>#<qualified-name>` |
-| `decorators`               | 13 framework decorators | Decorators whose methods a framework invokes                      |
-| `includeExportedFunctions` | `true`                  | Treat every `src/index.ts` export as a root                       |
-| `includeOrphans`           | `true`                  | Promote callables nothing in the repository calls                 |
-| `includeTests`             | `false`                 | Trace test files too                                              |
+| Option           | Default                 | Meaning                                                           |
+| ---------------- | ----------------------- | ----------------------------------------------------------------- |
+| `addresses`      | none                    | Callables named outright as roots, each `<file>#<qualified-name>` |
+| `decorators`     | 13 framework decorators | Decorators whose methods a framework invokes                      |
+| `includeExports` | `true`                  | Treat every callable the package exports as a root                |
+| `includeOrphans` | `true`                  | Promote callables nothing in the repository calls                 |
+| `includeTests`   | `false`                 | Trace test files too                                              |
+
+**`includeExports` reads each project's own `package.json` `exports`**: every
+source file it names, under any subpath or condition, patterns expanded. Each
+exported function, and each public method of an exported class or function held
+by an exported object, is a root even when something calls it. Re-exports are
+followed, but only to callables of the same project. A project without
+`exports` exports nothing; `main`, `types`, and `publishConfig` are not read.
+Files the project's tsconfig leaves out, and test files (`testing/` included)
+unless `includeTests`, are never traced.
 
 `addresses` takes the same `<file>#<qualified-name>` form the `depth` and
 `breadth` commands accept and every stack frame prints, so an address can be
@@ -229,25 +238,25 @@ package, in `FlagResolutionService`, under one rule:
 > presentation** is command-line only, because neither can make an
 > under-configured run legal.
 
-| Flag                           | Role         | What resolution does with it                                                                                                                                                                                         |
-| ------------------------------ | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--check`                      | Mode         | Command-line only. Nothing in the configuration corresponds to it                                                                                                                                                    |
-| `--write`                      | Mode         | Command-line only, for the same reason                                                                                                                                                                               |
-| `--format`                     | Presentation | Command-line only, and validated. It is returned beside the configuration rather than written into it                                                                                                                |
-| `--directories`                | Override     | Replaces `directories` when it named any. An empty value is absent, not a scope                                                                                                                                      |
-| `--entry-point-addresses`      | Override     | Replaces `entryPoints.addresses` when it named any                                                                                                                                                                   |
-| `--entry-point-decorators`     | Override     | Replaces `entryPoints.decorators` when it named any                                                                                                                                                                  |
-| `--exclude`                    | Override     | Replaces the **authored** `exclude` when it named any, and the default globs are folded back in — resolution adds them to a configured `exclude` too, so a flag that dropped them would start tracing `node_modules` |
-| `--exclude-callees`            | Override     | Replaces `excludeCallees` when it named any                                                                                                                                                                          |
-| `--include-exported-functions` | Override     | Replaces `entryPoints.includeExportedFunctions`. Takes `true` or `false`, or the flag alone for `true`                                                                                                               |
-| `--include-orphans`            | Override     | Replaces `entryPoints.includeOrphans`, the same way                                                                                                                                                                  |
-| `--include-tests`              | Override     | Replaces `entryPoints.includeTests`, the same way                                                                                                                                                                    |
-| `--maximum-callable-depth`     | Override     | Replaces `limits.maximumCallableDepth`, in the run's own configuration and in every project's. A value that is not a positive whole number is refused                                                                |
-| `--maximum-callable-breadth`   | Override     | Replaces `limits.maximumCallableBreadth` the same way — and is refused when the run's configuration declares none, there being nothing to override                                                                   |
-| `--json`                       | Override     | Replaces `write.json.path`, and no other property of that destination                                                                                                                                                |
-| `--markdown`                   | Override     | Replaces `write.markdown.path`, and no other property of that destination                                                                                                                                            |
-| `--mermaid`                    | Override     | Replaces `write.mermaid.path`, and no other property of that destination                                                                                                                                             |
-| `--config`                     | Neither      | It chooses the file everything else is resolved against, so it has already done its whole job by the time resolution runs                                                                                            |
+| Flag                         | Role         | What resolution does with it                                                                                                                                                                                         |
+| ---------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--check`                    | Mode         | Command-line only. Nothing in the configuration corresponds to it                                                                                                                                                    |
+| `--write`                    | Mode         | Command-line only, for the same reason                                                                                                                                                                               |
+| `--format`                   | Presentation | Command-line only, and validated. It is returned beside the configuration rather than written into it                                                                                                                |
+| `--directories`              | Override     | Replaces `directories` when it named any. An empty value is absent, not a scope                                                                                                                                      |
+| `--entry-point-addresses`    | Override     | Replaces `entryPoints.addresses` when it named any                                                                                                                                                                   |
+| `--entry-point-decorators`   | Override     | Replaces `entryPoints.decorators` when it named any                                                                                                                                                                  |
+| `--exclude`                  | Override     | Replaces the **authored** `exclude` when it named any, and the default globs are folded back in — resolution adds them to a configured `exclude` too, so a flag that dropped them would start tracing `node_modules` |
+| `--exclude-callees`          | Override     | Replaces `excludeCallees` when it named any                                                                                                                                                                          |
+| `--include-exports`          | Override     | Replaces `entryPoints.includeExports`. Takes `true` or `false`, or the flag alone for `true`                                                                                                                         |
+| `--include-orphans`          | Override     | Replaces `entryPoints.includeOrphans`, the same way                                                                                                                                                                  |
+| `--include-tests`            | Override     | Replaces `entryPoints.includeTests`, the same way                                                                                                                                                                    |
+| `--maximum-callable-depth`   | Override     | Replaces `limits.maximumCallableDepth`, in the run's own configuration and in every project's. A value that is not a positive whole number is refused                                                                |
+| `--maximum-callable-breadth` | Override     | Replaces `limits.maximumCallableBreadth` the same way — and is refused when the run's configuration declares none, there being nothing to override                                                                   |
+| `--json`                     | Override     | Replaces `write.json.path`, and no other property of that destination                                                                                                                                                |
+| `--markdown`                 | Override     | Replaces `write.markdown.path`, and no other property of that destination                                                                                                                                            |
+| `--mermaid`                  | Override     | Replaces `write.mermaid.path`, and no other property of that destination                                                                                                                                             |
+| `--config`                   | Neither      | It chooses the file everything else is resolved against, so it has already done its whole job by the time resolution runs                                                                                            |
 
 **Every configured field has an overriding flag, save one.** `excludeFrom`
 names the ignore files a run reads, which is what the run _is_ rather than a

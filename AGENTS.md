@@ -208,7 +208,7 @@ invented scope fails validation.
 
 Five toolchains measure this workspace and gate what they measure:
 
-- **callidescope**: Call-stack depth, breadth (`callidescope-trace`)
+- **callidescope**: Call-stack depth, breadth (`callidescope-measure`)
 - **codependix**: Dependency-graph boundary rules (`codependix-map`)
 - **codometer**: Sizes, counts, comment-block length (`codometer-measure`)
 - **coinagerie**: Vocabulary, kept in step with glossaries (`coinagerie-define`)

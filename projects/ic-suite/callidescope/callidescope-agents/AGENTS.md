@@ -20,7 +20,7 @@ directory. There is no manifest, no `node_modules`, and nothing beside it. So:
 - **A skill may not link outside its own directory.** A relative link to a
   sibling skill resolves here and dangles for anyone who installs only one.
   The test enforces this, which is why the two skills refer to each other by
-  name in prose rather than by link, and why the trace skill's own
+  name in prose rather than by link, and why the measure skill's own
   references are linked relatively.
 - **A bundled script may import only Node built-ins.** Workspace packages are
   unreachable twice over: they expose TypeScript sources needing a
@@ -64,13 +64,13 @@ Content rules worth knowing before editing:
 
 `conformetry-agents`, `codometer-agents`, and `codependix-agents` each split by
 the moments of using a gate: run it, configure it, act on what it said.
-Callidescope ships two skills instead. `callidescope-trace` is the run-and-read
-skill, and `callidescope-review` has a different job: it does not run, set, or
+Callidescope ships two skills instead. `callidescope-measure` is the run-and-read
+skill, for both `measure` and `compare`, and `callidescope-review` has a different job: it does not run, set, or
 repair the gate but uses the trace to judge a change the gate passed. It reads
-stacks with `callidescope-trace`'s commands and names its sibling toolchains'
+stacks with `callidescope-measure`'s commands and names its sibling toolchains'
 review skills in prose only.
 
-**Failure and configuration material live in `callidescope-trace/references/`,
+**Failure and configuration material live in `callidescope-measure/references/`,
 not in skills of their own.** the failure files (`failures.md` routes to
 `failure-modes/gate-failures.md`, `failure-modes/stale-reports.md`, and
 `failure-modes/rejected-runs.md`) and the configuration files
@@ -80,13 +80,13 @@ not in skills of their own.** the failure files (`failures.md` routes to
 `configuration/per-project.md`) were
 once the separate `callidescope-triage` and `callidescope-configure` skills.
 Each is only ever needed after a run, so a third and fourth description
-competing for the shared listing budget bought nothing: the trace description
+competing for the shared listing budget bought nothing: the measure description
 now carries all three triggers, and the references load only when `SKILL.md`
 points an agent at them. `SKILL.md` stays short, says when to open each, and
 repeats the guardrails (a failed gate is a finding, never raise a limit, drift
 means re-run `--write`) so they survive without opening either.
 
-**`depth <address>` and `breadth <address>` belong with the trace.** They gate
+**`depth <address>` and `breadth <address>` belong with `measure`.** They gate
 nothing and report on no workspace, but reading one callable's callers and
 reading a workspace's stacks are the same act of reading a call graph, and an
 agent asking "what would this rename touch" is asking to read one.

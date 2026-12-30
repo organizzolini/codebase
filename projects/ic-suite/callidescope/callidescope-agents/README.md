@@ -26,27 +26,32 @@ holds, most of which are specific to this workspace.
 
 ## The skills
 
-| Skill                                                      | Reach for it when                                                                                                                                          |
-| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [callidescope-trace](skills/callidescope-trace/SKILL.md)   | Running `callidescope`, `depth`, or `breadth` and reading the output; a run failed or a report went stale; or setting limits, entry points, and exclusions |
-| [callidescope-review](skills/callidescope-review/SKILL.md) | Reviewing a change: reading its call stacks as sentences to catch bad names, forwarding layers, and misplaced domains                                      |
+| Skill                                                        | Reach for it when                                                                                                                                                     |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [callidescope-measure](skills/callidescope-measure/SKILL.md) | Running `measure` or `compare` (or `depth` or `breadth`) and reading the output; a run failed or a report went stale; or setting limits, entry points, and exclusions |
+| [callidescope-review](skills/callidescope-review/SKILL.md)   | Reviewing a change: reading its call stacks as sentences to catch bad names, forwarding layers, and misplaced domains                                                 |
 
-`callidescope-trace` keeps its reading, failure, and configuration guidance in
+`callidescope-measure` keeps its reading, failure, and configuration guidance in
 small references it opens on demand, so one description covers every moment of
 using the tool without three skills competing for the listing budget:
 
-- [`references/failures.md`](skills/callidescope-trace/references/failures.md):
+- [`references/failures.md`](skills/callidescope-measure/references/failures.md):
   routes a non-zero exit to gate failures, stale reports, or rejected runs.
-- [`references/configuration/flags-and-checks.md`](skills/callidescope-trace/references/configuration/flags-and-checks.md):
+- [`references/configuration/flags-and-checks.md`](skills/callidescope-measure/references/configuration/flags-and-checks.md):
   the flags, and the `callidescope.config.ts` files they read alongside.
-- [`references/results/reading-results.md`](skills/callidescope-trace/references/results/reading-results.md):
+- [`references/results/reading-results.md`](skills/callidescope-measure/references/results/reading-results.md):
   how to read a stack, a verdict, and a React result.
+- [`references/results/comparison-reports.md`](skills/callidescope-measure/references/results/comparison-reports.md):
+  how to compare a branch and read the report.
+
+`callidescope-measure` was called `callidescope-trace`. An install under the old
+name is not updated, so remove it and add the skill again.
 
 `callidescope-review` is the judgment-based counterpart to the gate: it reads
 the stacks a change touched as sentences, as the sibling toolchains' review
 skills do for their own output.
 
-`depth <address>` and `breadth <address>` sit with the trace rather than on
+`compare`, `depth <address>`, and `breadth <address>` sit with `measure` rather than on
 their own, because reading one callable's callers and reading a whole
 workspace's stacks are the same act of reading a call graph.
 

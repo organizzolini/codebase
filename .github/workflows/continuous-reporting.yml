@@ -52,7 +52,6 @@ jobs:
         run: |
           pnpm exec nx run-many --configuration=write \
             --target=agent-instructions \
-            --target=callidescope \
             --target=codependix \
             --target=coinagerie-check \
             --target=conventional-config \
@@ -60,6 +59,13 @@ jobs:
             --target=erd \
             --target=pull-request-template \
             --target=skill-exclusions
+
+      # Only the workspace's own target, which reports on every project at once.
+      # The whole workspace peaks above Node's smaller default heaps.
+      - name: 🔬 Trace Calls
+        env:
+          NODE_OPTIONS: --max-old-space-size=7168
+        run: pnpm exec nx run configuration:callidescope-measure:write
 
       # Runs last, since it also counts the lines of the reports above. It reads
       # Python files through uv, and counts none of them without it.
