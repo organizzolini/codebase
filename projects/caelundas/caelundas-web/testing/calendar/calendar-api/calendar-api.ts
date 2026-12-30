@@ -2,7 +2,10 @@ import { HttpResponse } from "msw";
 
 import { settleGraphqlMockServer } from "@codebase/interface/testing";
 
-import { COUNT_PAGE_SIZE } from "../../../src/components/calendar-frame/events-api.constants";
+import {
+  COUNT_PAGE_SIZE,
+  OPENED_COUNT_PAGE_SIZE,
+} from "../../../src/components/calendar-frame/events-api.constants";
 import {
   AttributesDocument,
   CalendarEventsDocument,
@@ -152,7 +155,9 @@ let served: CalendarApi | undefined;
  * Whether a `calendarEvents` call counts a facet's groups by day or month, beside its page's read.
  */
 export function isCalendarEventsCountCall(variables: MockCall): boolean {
-  return variables.pagination?.size === COUNT_PAGE_SIZE;
+  return [COUNT_PAGE_SIZE, OPENED_COUNT_PAGE_SIZE].includes(
+    variables.pagination?.size ?? 0,
+  );
 }
 
 /**
