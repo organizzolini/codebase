@@ -422,7 +422,7 @@ describe(EclipseEventService, () => {
 
   describe("bodies", () => {
     it.each(["geocentric", "topocentric"] as const)(
-      "puts the Sun and the Moon on every %s eclipse, solar and lunar, and pairs each with its own kind",
+      "puts the Sun, the Moon and the Earth on every %s eclipse, solar and lunar, and pairs each with its own kind",
       async (frame) => {
         const { instance } = await buildTestingModule(EclipseEventService, {
           providers: [ProgressiveUtilitiesService],
@@ -467,7 +467,7 @@ describe(EclipseEventService, () => {
         const events = [...instants, ...spans];
 
         expect(events.map((event) => bodiesOf(event))).toStrictEqual(
-          events.map(() => ["Moon", "Sun"]),
+          events.map(() => ["Earth", "Moon", "Sun"]),
         );
       },
     );

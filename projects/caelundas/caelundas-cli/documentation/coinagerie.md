@@ -119,6 +119,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hygiea**: The main-belt minor planet Hygiea, tracked as a body in the ephemeris and the attribute tree.
 - **illumination**: Fraction of a body's disc that is lit, computed as an ephemeris series but deliberately not used to time Moon phases.
 - **imbolc**: Celtic cross-quarter day in the annual solar cycle, placed between the winter solstice and the spring equinox.
+- **imply**: What a raw tag says about an event beyond its Event Type, without another raw tag saying it: a twilight implies the Earth. See `eventType` in `attribute-map.utilities.ts`.
 - **inferior**: Conjunction of Mercury or Venus passing between the Earth and the Sun, as the planet crosses from east of the Sun to west.
 - **infix**:
 - **ingest**: Load the star catalog and constellation figures into the database through the skyfield command.

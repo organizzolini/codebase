@@ -597,7 +597,7 @@ describe(DailyCyclesService, () => {
   describe("bodies", () => {
     const at = (hour: number): Moment => moment.utc({ hour });
 
-    it("puts the Sun, and only the Sun, on every instant of the solar day", () => {
+    it("puts the Sun and the Earth on every instant of the solar day", () => {
       const events = [
         builder.buildSolarNadirEvent(at(0)),
         builder.buildSunriseEvent(at(6)),
@@ -606,11 +606,11 @@ describe(DailyCyclesService, () => {
       ];
 
       expect(events.map((event) => bodiesOf(event))).toStrictEqual(
-        events.map(() => ["Sun"]),
+        events.map(() => ["Earth", "Sun"]),
       );
     });
 
-    it("puts the Moon, and only the Moon, on the lunar day's instants and the spans paired from them", () => {
+    it("puts the Moon and the Earth on the lunar day's instants and the spans paired from them", () => {
       const instants = [
         builder.buildLunarNadirEvent(at(0)),
         builder.buildMoonriseEvent(at(6)),
@@ -628,7 +628,7 @@ describe(DailyCyclesService, () => {
       const events = [...instants, ...spans];
 
       expect(events.map((event) => bodiesOf(event))).toStrictEqual(
-        events.map(() => ["Moon"]),
+        events.map(() => ["Earth", "Moon"]),
       );
     });
   });

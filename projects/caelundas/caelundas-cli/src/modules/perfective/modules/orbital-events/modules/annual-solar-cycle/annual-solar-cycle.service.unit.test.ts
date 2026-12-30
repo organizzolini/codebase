@@ -818,7 +818,7 @@ describe(AnnualSolarCycleService, () => {
   });
 
   describe("bodies", () => {
-    it("puts the Sun, and only the Sun, on the solar year, its seasons and its apsides", async () => {
+    it("puts the Sun and the Earth on the solar year, its seasons and its apsides", async () => {
       const { instance: events } = await buildTestingModule(
         AnnualSolarCycleEventsService,
         testingModuleOptions,
@@ -845,7 +845,7 @@ describe(AnnualSolarCycleService, () => {
       const all = [...instants, ...spans];
 
       expect(all.map((event) => bodiesOf(event))).toStrictEqual(
-        all.map(() => ["Sun"]),
+        all.map(() => ["Earth", "Sun"]),
       );
     });
   });

@@ -304,7 +304,7 @@ describe(TwilightsService, () => {
   });
 
   describe("bodies", () => {
-    it("puts the Sun, and only the Sun, on twilights, daylight and night", () => {
+    it("puts the Sun and the Earth on twilights, daylight and night", () => {
       const at = (day: number, hour: number): Moment =>
         moment.utc({ date: day, hour, month: 2, year: 2024 });
       const instants = [
@@ -332,7 +332,7 @@ describe(TwilightsService, () => {
       const events = [...instants, ...spans];
 
       expect(events.map((event) => bodiesOf(event))).toStrictEqual(
-        events.map(() => ["Sun"]),
+        events.map(() => ["Earth", "Sun"]),
       );
     });
   });
