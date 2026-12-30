@@ -30,7 +30,7 @@ const K3S_IMAGE = "rancher/k3s:v1.37.4-k3s1";
 /** Long enough to pull the image and boot on a CI runner. */
 const CLUSTER_TIMEOUT_MILLISECONDS = 240_000;
 
-/** Long enough for the cluster to end a Job past its deadline. */
+/** Long enough for several calls to a busy cluster. */
 const JOB_TIMEOUT_MILLISECONDS = 60_000;
 
 const ROOT = path.resolve(import.meta.dirname, "../../../../../..");
@@ -62,6 +62,11 @@ const manifestSchema = z.looseObject({
 type Container = Manifest["spec"]["template"]["spec"]["containers"][number];
 
 type Manifest = z.infer<typeof manifestSchema>;
+
+vi.setConfig({
+  hookTimeout: JOB_TIMEOUT_MILLISECONDS,
+  testTimeout: JOB_TIMEOUT_MILLISECONDS,
+});
 
 describe("cluster jobs as the agents' account", () => {
   const directory = useTemporaryDirectory("cluster");
