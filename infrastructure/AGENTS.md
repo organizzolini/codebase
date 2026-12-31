@@ -166,7 +166,7 @@ Read the `-d` twice: nothing asks for confirmation, and `meanderaw_production` d
 nx run deployment:start:grow-volume --output-style=static -- --dry-run # the same command, with the administrator's kubeconfig
 ```
 
-It hibernates the cluster, waits for the volume to detach and expand, starts Postgres, and prints the size `df` shows. It changes nothing when the volume already has the size, when the cluster is not healthy, or while a Job, a backup, or a transaction older than a minute runs. Start no Job until it ends. When the expansion fails, Postgres starts at the old size, with its data intact, and `kubectl describe pvc -n organizzolini` says why. The workflow starts Postgres even when it is cancelled. After a local run is killed, or if the runner is lost, do it by hand:
+It hibernates the cluster, waits for the volume to detach and expand, starts Postgres, and prints the size `df` shows. It changes nothing when the volume already has the size, when the cluster is not healthy, or while a Job, a backup, or a transaction older than a minute runs. Start no Job until it ends. Grow the volume before it fills: CloudNativePG stops only a healthy cluster, and a full volume makes it unhealthy. When the expansion fails, Postgres starts at the old size, with its data intact, and `kubectl describe pvc -n organizzolini` says why. The workflow starts Postgres even when it is cancelled. After a local run is killed, or if the runner is lost, do it by hand:
 
 ```bash
 kubectl annotate cluster postgres -n organizzolini --overwrite cnpg.io/hibernation=off
