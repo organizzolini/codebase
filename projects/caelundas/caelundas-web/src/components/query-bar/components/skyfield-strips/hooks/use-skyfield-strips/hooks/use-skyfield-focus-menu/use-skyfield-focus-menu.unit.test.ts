@@ -1,4 +1,4 @@
-import { renderHook } from "@testing-library/react";
+import { render, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -37,6 +37,15 @@ function chord(
     slug: "trine",
     ...overrides,
   };
+}
+
+/** The symbols a row leads with, each as its file without its ending. */
+function drawIcon(row: QueryMenuNode | undefined): string[] {
+  const { container } = render(row?.icon);
+
+  return [...container.querySelectorAll<HTMLElement>("[data-icon]")].map(
+    ({ dataset }) => dataset["icon"]?.replace(/-icon\.svg$/u, "") ?? "",
+  );
 }
 
 /** The menu for what is focused. */
@@ -209,6 +218,69 @@ describe(useSkyfieldFocusMenu, () => {
       expect(rows(items, "Eclipses").map((row) => row.value)).toStrictEqual([
         "eclipse:lunar",
       ]);
+    });
+
+    it("leads each event with the glyphs it carries", () => {
+      const eclipse = {
+        color: "#fff",
+        eventId: "eclipse",
+        glyph: "☾",
+        kind: "lunar",
+        name: "🌐🌙🐉 Partial Lunar Eclipse (Geocentric)",
+      } as const;
+      const pattern = (slug: string): SkyfieldAlmanacAspect =>
+        chord(["mars", "venus", "jupiter"], { compoundSlug: slug, slug });
+      const items = menu(undefined, {
+        almanac: {
+          ...EMPTY_SKYFIELD_ALMANAC,
+          aspects: [
+            chord(["sun", "mercury"], { slug: "conjunct" }),
+            pattern("grand_trine"),
+            pattern("t_square"),
+            pattern("stellium"),
+          ],
+          eclipses: [eclipse],
+        },
+      });
+      const icons = (label: string): (string | string[])[][] =>
+        rows(items, label).map((row) => [row.label, drawIcon(row)]);
+
+      expect(icons("Aspects")).toStrictEqual([
+        ["Mercury conjunction Sun", ["mercury", "conjunction-0", "sun"]],
+        ["Grand Trine", ["grand-trine"]],
+        ["T-Square", ["t-square"]],
+        ["Stellium", ["duodecuple-stellium"]],
+      ]);
+      expect(icons("Eclipses")).toStrictEqual([
+        ["Lunar Eclipse", ["partial-lunar-eclipse"]],
+      ]);
+      expect(icons("Seasons")).toStrictEqual([
+        ["Spring", ["spring"]],
+        ["Summer", ["summer"]],
+        ["Autumn", ["autumn"]],
+        ["Winter", ["winter"]],
+        ["Vernal Equinox", ["ostara"]],
+        ["Beltane", ["beltane"]],
+        ["Summer Solstice", ["litha"]],
+        ["Lammas", ["lammas"]],
+        ["Autumnal Equinox", ["mabon"]],
+        ["Samhain", ["samhain"]],
+        ["Winter Solstice", ["yule"]],
+        ["Imbolc", ["imbolc"]],
+        ["Perihelion", ["sun", "periapsis"]],
+        ["Aphelion", ["sun", "apoapsis"]],
+      ]);
+    });
+
+    it("leads an eclipse of unknown type, or a pattern with no symbol, with a plain icon", async () => {
+      const [eclipse] = rows(menu("eclipse:solar"), "Eclipses");
+      const [triple] = rows(menu("aspect:triple:mars:sun:venus"), "Aspects");
+      const { container } = render([eclipse?.icon, triple?.icon]);
+
+      await waitFor(() => {
+        expect(container.querySelector(".lucide-eclipse")).not.toBeNull();
+        expect(container.querySelector(".lucide-triangle")).not.toBeNull();
+      });
     });
 
     it("keeps the focused aspect and eclipse after they end", () => {
