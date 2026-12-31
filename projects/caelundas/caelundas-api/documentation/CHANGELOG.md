@@ -1,3 +1,13 @@
+## 0.0.109 (2026-12-31)
+
+### 🚀 Features
+
+- **caelundas:** ✨ name attributes so each reads on its own ([#4466](https://github.com/organizzolini/codebase/pull/4466), [#4463](https://github.com/organizzolini/codebase/issues/4463))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.45
+
 ## 0.0.108 (2026-12-30)
 
 ### 🔥 Performance

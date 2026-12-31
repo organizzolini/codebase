@@ -1,7 +1,8 @@
 // 🏷️ Types
 
 import type { ReactNode, ReactTemplate } from "../../../../graph.types";
-import type { CallableId, ReactFrame } from "@callidescope/interface";
+import type { ReactNodeSummary } from "../react-tree/react-tree.types";
+import type { CallableId } from "@callidescope/interface";
 
 /** Identifies one node on the path from the template roots to a children slot. */
 export interface ComponentChildrenPathSegment {
@@ -28,22 +29,7 @@ export interface ComponentGraphContext {
   readonly cyclicCallableIds: ReadonlySet<CallableId>;
   readonly memo: Map<
     CallableId,
-    WeakMap<readonly ReactNode[], Map<string, ComponentNodeSummary>>
+    WeakMap<readonly ReactNode[], Map<string, ReactNodeSummary>>
   >;
   readonly templates: ReadonlyMap<CallableId, ReactTemplate>;
-}
-
-/** One measured component metric value and the path that establishes it. */
-export interface ComponentMetricValue {
-  frames: readonly ReactFrame[];
-  isLowerBound: boolean;
-  value: number;
-}
-
-/** Component depth, breadth, and direct-child counts for one subtree. */
-export interface ComponentNodeSummary {
-  breadth: ComponentMetricValue;
-  depth: ComponentMetricValue;
-  topCount: number;
-  topIsLowerBound: boolean;
 }

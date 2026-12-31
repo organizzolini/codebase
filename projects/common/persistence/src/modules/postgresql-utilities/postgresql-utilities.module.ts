@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { ProcessesModule } from "@codebase/processes";
+import { ExecutionModule } from "@codebase/processes";
 
 import { PostgresqlCredentialsModule } from "./modules/postgresql-credentials/postgresql-credentials.module";
 import { PostgresqlDumpModule } from "./modules/postgresql-dump/postgresql-dump.module";
@@ -26,7 +26,7 @@ import { PostgresqlUtilitiesService } from "./postgresql-utilities.service";
     PostgresqlDumpModule,
     PostgresqlTablesModule,
     PostgresqlViewsModule,
-    ProcessesModule,
+    ExecutionModule,
   ],
   providers: [PostgresqlUtilitiesService],
 })

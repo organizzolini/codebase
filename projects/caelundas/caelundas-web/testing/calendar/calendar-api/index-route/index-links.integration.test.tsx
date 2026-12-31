@@ -608,7 +608,7 @@ describe("index", () => {
       { field: "removed_root", order: "ASCENDING" },
     ]);
     const staleFilter = filterLink([
-      filterRule("sign", "IS", ["sign-portion-whole"]),
+      filterRule("sign", "IS", ["sign-portion-whole-sign"]),
       excludingRule("temporality", "IS", ["temporality-boundary"]),
       dateRule("2026-03-01"),
     ]);

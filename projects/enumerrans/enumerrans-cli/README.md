@@ -52,11 +52,11 @@ Job is (1,536 MiB, 1 CPU), against the repository's Postgres image limited to 1 
 and 2 CPUs on the same machine. It writes 1,000,000 numbers, 9,249,518 tag links,
 2,853,708 divisor edges and 1,921,500 aliquot edges.
 
-| Run                          | Time         | Peak memory of the Job | WAL written |
-| ---------------------------- | ------------ | ---------------------- | ----------- |
-| Into an empty database       | 178 to 282 s | 174 to 191 MiB         |             |
-| Rerun                        | 51 to 72 s   | 175 to 226 MiB         | under 1 MB  |
-| Back down to `--max 10000`   | 37 to 78 s   | 121 MiB                |             |
+| Run                        | Time         | Peak memory of the Job | WAL written |
+| -------------------------- | ------------ | ---------------------- | ----------- |
+| Into an empty database     | 178 to 282 s | 174 to 191 MiB         |             |
+| Rerun                      | 51 to 72 s   | 175 to 226 MiB         | under 1 MB  |
+| Back down to `--max 10000` | 37 to 78 s   | 121 MiB                |             |
 
 The ranges are two passes on a machine shared with other work. A rerun straight after the
 first load also writes about 1.3 GB of WAL, once, as Postgres marks the loaded rows as
@@ -82,7 +82,7 @@ Start a run from Actions, then **enumerrans-cli**, then **Run workflow**. Its in
 `enumerrans_production`, so fill `staging` first, check it, then run `production`.
 
 Each run is one transaction, so the site shows the old data until the new data is
-complete. Do not copy staging to production with
+complete. Do not copy staging to production with `copy-data` or
 `enumerrans-db:sync`: a merge deletes nothing, so a number would keep a tag it has lost,
 and `--mode replace` blocks every reader of the tables until it ends.
 

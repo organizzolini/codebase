@@ -7,6 +7,7 @@ import {
   RunService,
 } from "@callidescope/core";
 import { ConfigurationModule, ConfigurationService } from "@callidescope/input";
+import { buildResolvedConfiguration } from "@callidescope/input/testing";
 import {
   ConfigurationFileNotFoundError,
   ConfigurationPathRequiredError,
@@ -57,42 +58,6 @@ import type { MockInstance } from "vitest";
 
 /** The workspace configuration every run must be pointed at with `--config`. */
 const CONFIGURATION_PATH = "callidescope.config.ts";
-
-/** Builds a resolved configuration with no destinations configured. */
-function buildConfiguration(
-  overrides: Partial<ResolvedCallidescopeConfiguration> = {},
-): ResolvedCallidescopeConfiguration {
-  return {
-    defaultExclude: [],
-    directories: [],
-    entryPoints: {
-      addresses: [],
-      decorators: [],
-      includeExports: true,
-      includeOrphans: true,
-      includeTests: false,
-    },
-    exclude: [],
-    excludeCallees: [],
-    excludeFrom: [],
-    limits: {
-      maximumCallableBreadth: undefined,
-      maximumCallableDepth: 6,
-      maximumComponentBreadth: undefined,
-      maximumComponentDepth: undefined,
-      maximumDomBreadth: undefined,
-      maximumDomDepth: undefined,
-    },
-    skipsHiddenFolders: true,
-    testFolders: ["testing"],
-    write: {
-      json: undefined,
-      markdown: undefined,
-      mermaid: undefined,
-    },
-    ...overrides,
-  };
-}
 
 /** Builds a markdown destination carrying nothing but the path it writes to. */
 function buildDestination(
@@ -234,7 +199,7 @@ describe(MeasureCommand, () => {
   /** Configures a report destination, the one output every mode can reach. */
   function configureJsonDestination(): void {
     stubConfiguration(
-      buildConfiguration({
+      buildResolvedConfiguration({
         write: {
           json: { indentation: 2, path: "output/report.json" },
           markdown: undefined,
@@ -388,7 +353,7 @@ describe(MeasureCommand, () => {
     command = built.instance;
     logger = built.logger;
     configurationService = await built.module.resolve(ConfigurationService);
-    stubConfiguration(buildConfiguration());
+    stubConfiguration(buildResolvedConfiguration());
     stubTrace();
     output = captureOutput();
     exitCode = captureExitCode();
@@ -508,7 +473,7 @@ describe(MeasureCommand, () => {
 
   it("hands the trace configured render-limit overrides", async () => {
     stubConfiguration(
-      buildConfiguration({
+      buildResolvedConfiguration({
         limits: {
           maximumCallableBreadth: undefined,
           maximumCallableDepth: 6,
@@ -700,7 +665,7 @@ describe(MeasureCommand, () => {
     };
 
     stubConfiguration(
-      buildConfiguration({
+      buildResolvedConfiguration({
         testFolders: ["testing"],
         write: {
           json: undefined,
@@ -723,7 +688,7 @@ describe(MeasureCommand, () => {
   // The report reads first, and each destination's own log line follows it.
   it("prints the report before it writes any destination", async () => {
     stubConfiguration(
-      buildConfiguration({
+      buildResolvedConfiguration({
         testFolders: ["testing"],
         write: {
           json: undefined,
@@ -757,7 +722,7 @@ describe(MeasureCommand, () => {
     };
 
     stubConfiguration(
-      buildConfiguration({
+      buildResolvedConfiguration({
         testFolders: ["testing"],
         write: {
           json: undefined,
@@ -1518,7 +1483,7 @@ describe(MeasureCommand, () => {
 
   it("writes a JSON report when a path is configured", async () => {
     stubConfiguration(
-      buildConfiguration({
+      buildResolvedConfiguration({
         write: {
           json: { indentation: 2, path: "output/report.json" },
           markdown: undefined,
@@ -1538,7 +1503,7 @@ describe(MeasureCommand, () => {
   // from the path alone.
   it("prefers the JSON path a flag names while keeping the configured indentation", async () => {
     stubConfiguration(
-      buildConfiguration({
+      buildResolvedConfiguration({
         write: {
           json: { indentation: 4, path: "output/report.json" },
           markdown: undefined,
@@ -1564,7 +1529,7 @@ describe(MeasureCommand, () => {
 
   it("prefers the markdown path a flag names while keeping every other property", async () => {
     stubConfiguration(
-      buildConfiguration({
+      buildResolvedConfiguration({
         testFolders: ["testing"],
         write: {
           json: undefined,
@@ -1640,7 +1605,7 @@ describe(MeasureCommand, () => {
 
   it("fails when a configured report is stale in check mode", async () => {
     stubConfiguration(
-      buildConfiguration({
+      buildResolvedConfiguration({
         write: {
           json: { indentation: 2, path: "output/report.json" },
           markdown: undefined,
@@ -1657,7 +1622,7 @@ describe(MeasureCommand, () => {
 
   it("fails when a configured markdown block is stale in check mode", async () => {
     stubConfiguration(
-      buildConfiguration({
+      buildResolvedConfiguration({
         testFolders: ["testing"],
         write: {
           json: undefined,
@@ -1686,7 +1651,7 @@ describe(MeasureCommand, () => {
     // Calling the parser again here would turn every run into a check, which
     // is why `run` reads the raw option instead.
     stubConfiguration(
-      buildConfiguration({
+      buildResolvedConfiguration({
         write: {
           json: { indentation: 2, path: "output/report.json" },
           markdown: undefined,

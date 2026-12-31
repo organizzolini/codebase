@@ -83,11 +83,11 @@ export class EphemerisConstantsService {
   }
 
   /**
-   * Names a body as every summary, description and tag does, via lodash start
-   * case.
+   * Names a body as every summary, description and tag does: in start case,
+   * with its initialism in capitals.
    */
   public bodyDisplayName(body: string): string {
-    return _.startCase(body);
+    return _.startCase(body).replace(/^Cmb\b/u, "CMB");
   }
 
   /**

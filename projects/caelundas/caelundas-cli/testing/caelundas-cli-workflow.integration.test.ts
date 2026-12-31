@@ -6,15 +6,24 @@ import { parse } from "yaml";
 
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../../../..");
 
-/** The Environment section of `.env.default`, up to the next blank line. */
-function readEnvironmentSection(): string {
+/** The Environment section of `.env.default`, up to the next blank line, by name. */
+function readEnvironmentSection(): Record<string, string> {
   const text = readFileSync(
     path.join(import.meta.dirname, "../configuration/.env.default"),
     "utf8",
   );
   const section = /^# 🌱 Environment\n(?<lines>(?:.+\n)+)/mu.exec(text)?.groups;
 
-  return section?.["lines"] ?? "";
+  return Object.fromEntries(
+    [
+      ...(section?.["lines"] ?? "").matchAll(
+        /^(?<name>\w+)="(?<value>.*)"$/gmu,
+      ),
+    ].map(({ groups }) => [
+      (groups?.["name"] ?? "").toLowerCase().replaceAll("_", "-"),
+      groups?.["value"] ?? "",
+    ]),
+  );
 }
 
 describe("caelundas-cli workflow", () => {
@@ -33,28 +42,23 @@ describe("caelundas-cli workflow", () => {
       };
     };
   };
-  const { environment, ingestion, ...otherInputs } =
+  const { command, environment, ...settings } =
     workflow.on.workflow_dispatch.inputs;
 
-  it("takes only the ingestion and the environment text as input", () => {
-    expect(Object.keys(otherInputs)).toStrictEqual([]);
+  it("runs either ingestion against either database, staging unless told", () => {
+    expect(command?.options).toStrictEqual(["caelundas", "skyfield"]);
+    expect(environment?.default).toBe("staging");
+    expect(environment?.options).toStrictEqual(["staging", "production"]);
   });
 
-  it("writes calendar events to staging alone, and the sky to either database", () => {
-    expect(ingestion?.default).toBe("caelundas into caelundas_staging");
-    expect(ingestion?.options).toStrictEqual([
-      "caelundas into caelundas_staging",
-      "skyfield into caelundas_staging",
-      "skyfield into caelundas_production",
-    ]);
-  });
+  it("takes the settings of .env.default's Environment section, with its values", () => {
+    const section = readEnvironmentSection();
 
-  it("defaults the environment to the Environment section of .env.default", () => {
-    expect(readEnvironmentSection()).not.toBe("");
-    expect(environment?.default).toBe(readEnvironmentSection());
-  });
-
-  it("shows the same lines as the example in the input description", () => {
-    expect(environment?.description).toContain(readEnvironmentSection());
+    expect(Object.keys(section)).not.toStrictEqual([]);
+    expect(
+      Object.fromEntries(
+        Object.entries(settings).map(([name, input]) => [name, input.default]),
+      ),
+    ).toStrictEqual(section);
   });
 });

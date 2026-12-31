@@ -35,7 +35,7 @@ describe(useEventQueryMenu, () => {
         ["body", "Body"],
         ["body-mars", "Mars"],
         ["simple-aspect", "Simple Aspect"],
-        ["simple-aspect-conjunct", "Conjunct"],
+        ["simple-aspect-conjunction", "Conjunction"],
       ]);
     });
 

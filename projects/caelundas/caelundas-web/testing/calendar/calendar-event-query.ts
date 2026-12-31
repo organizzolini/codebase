@@ -35,8 +35,8 @@ export const QUERY_ATTRIBUTES: readonly ValuedAttribute[] = [
     values: [
       attributeValue({
         count: 1,
-        id: "simple-aspect-conjunct",
-        name: "Conjunct",
+        id: "simple-aspect-conjunction",
+        name: "Conjunction",
         section: "Major",
       }),
     ],
@@ -48,10 +48,10 @@ export const QUERY_EVENT: CalendarEventRecord = createEventRecord({
   attributes: [
     {
       depth: 1,
-      id: "simple-aspect-conjunct",
-      name: "Conjunct",
-      names: ["Simple Aspect", "Conjunct"],
-      path: "simple-aspect_conjunct",
+      id: "simple-aspect-conjunction",
+      name: "Conjunction",
+      names: ["Simple Aspect", "Conjunction"],
+      path: "simple-aspect_conjunction",
     },
     {
       depth: 1,

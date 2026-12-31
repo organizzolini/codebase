@@ -1,3 +1,15 @@
+## 0.0.166 (2026-12-31)
+
+### 💅 Refactors
+
+- **callidescope,codependix:** 🔥 remove methods only tests call ([#4316](https://github.com/organizzolini/codebase/pull/4316), [#4313](https://github.com/organizzolini/codebase/issues/4313))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.162
+- Updated codependix-output to 0.0.168
+- Updated codependix-input to 0.0.167
+
 ## 0.0.165 (2026-12-30)
 
 ### 🚀 Features

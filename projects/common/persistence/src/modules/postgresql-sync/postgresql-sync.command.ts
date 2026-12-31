@@ -21,8 +21,8 @@ import type { PostgresqlSyncCommandOptions } from "./postgresql-sync.types";
 /**
  * Moves a project's tables from a source database to a target database, each
  * the local one or one of the project's in the cluster, over a
- * `kubectl port-forward` that closes afterwards. Every option is validated
- * before any connection opens.
+ * `kubectl port-forward` that closes afterwards, or directly from inside the
+ * cluster. Every option is validated before any connection opens.
  */
 @Command({
   description: POSTGRESQL_SYNC_DESCRIPTION,
@@ -97,7 +97,8 @@ export class PostgresqlSyncCommand extends CommandRunner {
     }
 
     const { data } = parsed;
-    const { dryRun, filter, mode, project, source, table, target } = data;
+    const { direct, dryRun, filter, mode, project, source, table, target } =
+      data;
     const local = this.localOf(project);
     const filters = this.filtersOf(filter, local.schema);
     if (mode === "replace" && filters.size > 0) {
@@ -106,6 +107,7 @@ export class PostgresqlSyncCommand extends CommandRunner {
       );
     }
     return {
+      direct: direct === true,
       dryRun: dryRun === true,
       filters,
       local,
@@ -119,6 +121,16 @@ export class PostgresqlSyncCommand extends CommandRunner {
   }
 
   // 🌎 Public Methods
+
+  /** Parses `--direct`, for a Job inside the cluster. */
+  @Option({
+    description:
+      "Reach production and staging at the host and login of the <PROJECT>_POSTGRES_* variables, as a Job in the cluster does, instead of through kubectl port-forward",
+    flags: "--direct",
+  })
+  parseDirect(): boolean {
+    return true;
+  }
 
   /** Parses `--dry-run`, which does everything but the writes. */
   @Option({

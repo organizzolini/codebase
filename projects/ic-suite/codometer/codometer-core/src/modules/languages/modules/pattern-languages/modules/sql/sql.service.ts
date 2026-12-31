@@ -1,9 +1,6 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-
 import { Injectable } from "@nestjs/common";
 
-import { LoggerService } from "@codebase/observability";
+import { SourceFilesService } from "../../../../../discovery/modules/source-files/source-files.service";
 
 import {
   EMPTY_SQL_RESULT,
@@ -27,9 +24,7 @@ import type { SqlInput, SqlResult } from "./sql.types";
 export class SqlService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
-    this.logger.setContext(SqlService.name);
-  }
+  constructor(private readonly sourceFilesService: SourceFilesService) {}
 
   // 🔐 Private Fields
 
@@ -63,13 +58,9 @@ export class SqlService {
   analyze({ sqlFiles, workingDirectory }: SqlInput): SqlResult {
     const result: SqlResult = { ...EMPTY_SQL_RESULT };
 
-    for (const filePath of sqlFiles) {
-      try {
-        const content = readFileSync(
-          path.resolve(workingDirectory, filePath),
-          "utf8",
-        );
-
+    this.sourceFilesService.readEach({
+      files: sqlFiles,
+      read: (content) => {
         result.files++;
         result.lines += content.split("\n").length;
 
@@ -79,15 +70,10 @@ export class SqlService {
           .split(";")
           .filter((statement) => statement.trim() !== "").length;
         this.countKeywords(source, result);
-      } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : String(error);
-        this.logger.warn("🗄️ Skipped SQL analysis", undefined, {
-          filePath,
-          reason: message,
-        });
-        continue;
-      }
-    }
+      },
+      skippedMessage: "🗄️ Skipped SQL analysis",
+      workingDirectory,
+    });
 
     return result;
   }

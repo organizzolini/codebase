@@ -108,7 +108,9 @@ describe(useGroupPageWalk, () => {
             groupPage: {
               nodes: [
                 {
-                  facets: [{ key: "simple-aspect-conjunct", label: "Simple" }],
+                  facets: [
+                    { key: "simple-aspect-conjunction", label: "Simple" },
+                  ],
                   values: [{ field: "events", value: 1 }],
                 },
               ],
@@ -159,20 +161,20 @@ describe(useGroupPageWalk, () => {
 
       expect(pages.map((read) => read.parent)).toStrictEqual([
         "",
-        "/0:simple-aspect-conjunct",
+        "/0:simple-aspect-conjunction",
       ]);
       expect(pages[0]?.nodes[0]).toMatchObject({
         count: 1,
         events: null,
         hasChildren: true,
-        id: "/0:simple-aspect-conjunct",
+        id: "/0:simple-aspect-conjunction",
         level: 0,
       });
       expect(pages[1]?.nodes[0]).toMatchObject({
         count: 1,
         events: { page: { total: 0 } },
         hasChildren: false,
-        id: "/0:simple-aspect-conjunct/1:body-mars",
+        id: "/0:simple-aspect-conjunction/1:body-mars",
         level: 1,
       });
       expect(pages[1]?.nodes[0]).not.toHaveProperty("columnCounts");
@@ -248,7 +250,7 @@ describe(useGroupPageWalk, () => {
     it("reads each group's events in every month, when asked for months", async () => {
       expect.hasAssertions();
 
-      const aspect = { key: "simple-aspect-conjunct", label: "Conjunct" };
+      const aspect = { key: "simple-aspect-conjunction", label: "Conjunction" };
       const started = { key: "month-2026-03", label: "March 2026" };
       const ended = { key: "end-month-2026-05", label: "May 2026" };
       const values = [{ field: "events", value: 3 }];
@@ -279,14 +281,14 @@ describe(useGroupPageWalk, () => {
       const stub = stubFetch(
         toReadResponse(
           groups([
-            group("simple-aspect-conjunct", 1, "2026-03-04"),
-            group("simple-aspect-conjunct", 1, "2026-03-06"),
+            group("simple-aspect-conjunction", 1, "2026-03-04"),
+            group("simple-aspect-conjunction", 1, "2026-03-06"),
             group(null, 2, "2026-03-05"),
           ]),
         ),
         toReadResponse(
           groups([
-            group("simple-aspect-conjunct", 1),
+            group("simple-aspect-conjunction", 1),
             group(null, 2),
             group("compound-aspect-yod", 0),
           ]),
@@ -319,14 +321,14 @@ describe(useGroupPageWalk, () => {
 
       const stub = stubFetch(
         toReadResponse(
-          groups([group("simple-aspect-conjunct", 1, "2026-03-04")], 3),
+          groups([group("simple-aspect-conjunction", 1, "2026-03-04")], 3),
         ),
-        toReadResponse(groups([group("simple-aspect-conjunct", 3)])),
+        toReadResponse(groups([group("simple-aspect-conjunction", 3)])),
         toReadResponse(
-          groups([group("simple-aspect-conjunct", 1, "2026-03-05")], 3),
+          groups([group("simple-aspect-conjunction", 1, "2026-03-05")], 3),
         ),
         toReadResponse(
-          groups([group("simple-aspect-conjunct", 1, "2026-03-06")], 3),
+          groups([group("simple-aspect-conjunction", 1, "2026-03-06")], 3),
         ),
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
@@ -353,12 +355,12 @@ describe(useGroupPageWalk, () => {
         toReadResponse(
           groups([
             group("compound-aspect-yod", 1, "2026-02-20", "2026-03-07"),
-            group("simple-aspect-conjunct", 2, "2026-03-02", "2026-03-20"),
+            group("simple-aspect-conjunction", 2, "2026-03-02", "2026-03-20"),
           ]),
         ),
         toReadResponse(
           groups([
-            group("simple-aspect-conjunct", 2),
+            group("simple-aspect-conjunction", 2),
             group("compound-aspect-yod", 1),
           ]),
         ),
@@ -380,7 +382,7 @@ describe(useGroupPageWalk, () => {
       expect(
         pages[0]?.nodes.map((node) => [node.key, node.spanCounts]),
       ).toStrictEqual([
-        ["simple-aspect-conjunct", [0, 2]],
+        ["simple-aspect-conjunction", [0, 2]],
         ["compound-aspect-yod", [1, 0]],
       ]);
     });
@@ -410,9 +412,9 @@ describe(useGroupPageWalk, () => {
 
       const stub = stubFetch(
         toReadResponse(
-          groups([group("simple-aspect-conjunct", 1, "2026-03-04")]),
+          groups([group("simple-aspect-conjunction", 1, "2026-03-04")]),
         ),
-        toReadResponse(groups([group("simple-aspect-conjunct", 1)])),
+        toReadResponse(groups([group("simple-aspect-conjunction", 1)])),
         toReadResponse(groups([group("compound-aspect-yod", 1)])),
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
@@ -445,7 +447,7 @@ describe(useGroupPageWalk, () => {
           [{ metric: "events", previous: 1, value: 0 }],
         ],
         [
-          "simple-aspect-conjunct",
+          "simple-aspect-conjunction",
           [{ count: 1, period: "2026-03-04" }],
           [{ metric: "events", previous: 0, value: 1 }],
         ],
@@ -473,7 +475,7 @@ describe(useGroupPageWalk, () => {
           groupPage: {
             nodes: [
               {
-                facets: [{ key: "simple-aspect-conjunct", label: "Simple" }],
+                facets: [{ key: "simple-aspect-conjunction", label: "Simple" }],
                 values: [
                   { field: "events", value: 2 },
                   { field: "unique-names", value: 2 },
@@ -494,7 +496,7 @@ describe(useGroupPageWalk, () => {
           groupPage: {
             nodes: [
               {
-                facets: [{ key: "simple-aspect-conjunct", label: "Simple" }],
+                facets: [{ key: "simple-aspect-conjunction", label: "Simple" }],
                 values: [{ field: "events", value: 1 }],
               },
               {
@@ -532,7 +534,7 @@ describe(useGroupPageWalk, () => {
 
       expect(pages[0]?.nodes.map((node) => node.key)).toStrictEqual([
         "compound-aspect-yod",
-        "simple-aspect-conjunct",
+        "simple-aspect-conjunction",
         null,
       ]);
       expect(pages[0]?.nodes[0]?.values).toStrictEqual([
@@ -612,13 +614,13 @@ describe(useGroupPageWalk, () => {
         {
           depth: 1,
           page: { page: 1, size: 100 },
-          parents: ["/0:simple-aspect-conjunct"],
+          parents: ["/0:simple-aspect-conjunction"],
         },
       );
 
-      expect(pages[0]?.parent).toBe("/0:simple-aspect-conjunct");
+      expect(pages[0]?.parent).toBe("/0:simple-aspect-conjunction");
       expect(pages[0]?.nodes.map((node) => node.id)).toStrictEqual([
-        "/0:simple-aspect-conjunct/1:body-mars",
+        "/0:simple-aspect-conjunction/1:body-mars",
       ]);
     });
 

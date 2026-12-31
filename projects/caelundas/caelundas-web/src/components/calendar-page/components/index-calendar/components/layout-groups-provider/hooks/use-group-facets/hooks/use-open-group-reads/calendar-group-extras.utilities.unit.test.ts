@@ -257,9 +257,9 @@ describe("calendar group extras utilities", () => {
       ]);
       expect(parseGroupPath("/0:")).toStrictEqual([{ key: null }]);
       expect(
-        parseGroupPath("/0:simple-aspect-conjunct/1:body-mars"),
+        parseGroupPath("/0:simple-aspect-conjunction/1:body-mars"),
       ).toStrictEqual([
-        { key: "simple-aspect-conjunct" },
+        { key: "simple-aspect-conjunction" },
         { key: "body-mars" },
       ]);
       expect(parseGroupPath("/0:/1:")).toStrictEqual([

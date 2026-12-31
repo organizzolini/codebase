@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { buildResolvedConfiguration } from "@callidescope/input/testing";
 import { ProjectTsconfigPathRequiredError } from "@callidescope/interface";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -197,37 +198,14 @@ function addUnreadableProject(workspaceRoot: string): void {
 
 /** Builds a resolved configuration for the fixture workspace. */
 function buildConfiguration(): ResolvedCallidescopeConfiguration {
-  return {
-    defaultExclude: [],
-    directories: [],
-    entryPoints: {
-      addresses: [],
-      decorators: ["Command"],
-      includeExports: true,
-      includeOrphans: true,
-      includeTests: false,
-    },
-    exclude: [],
-    excludeCallees: [],
-    excludeFrom: [],
-    limits: {
-      maximumCallableBreadth: undefined,
-      maximumCallableDepth: 2,
-      maximumComponentBreadth: undefined,
-      maximumComponentDepth: undefined,
-      maximumDomBreadth: undefined,
-      maximumDomDepth: undefined,
-    },
+  const { entryPoints, limits } = buildResolvedConfiguration();
+
+  return buildResolvedConfiguration({
+    entryPoints: { ...entryPoints, decorators: ["Command"] },
+    limits: { ...limits, maximumCallableDepth: 2 },
     projectConfigurationPath: PROJECT_CONFIGURATION,
     projectTsconfigPath: "tsconfig.json",
-    skipsHiddenFolders: true,
-    testFolders: ["testing"],
-    write: {
-      json: undefined,
-      markdown: undefined,
-      mermaid: undefined,
-    },
-  };
+  });
 }
 
 /**

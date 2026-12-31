@@ -3,12 +3,11 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { buildResolvedConfiguration } from "../../../../../testing/resolved-configuration";
 import { ConfigurationFileService } from "../configuration-file/configuration-file.service";
 
 import { FlagResolutionService } from "./modules/flag-resolution/flag-resolution.service";
 import { RunPlanService } from "./run-plan.service";
-
-import type { ResolvedCallidescopeConfiguration } from "../../configuration.types";
 
 // A deliberate misspelling: the example of a `--format` value nobody
 // recognizes, which is exactly what the refusal below is about.
@@ -18,41 +17,6 @@ import type { ResolvedCallidescopeConfiguration } from "../../configuration.type
 const ACCEPTED =
   `It takes a comma-separated set drawn from "breadth" and "depth" and "component-depth" and "component-breadth" and "dom-depth" and "dom-breadth" and "reports", ` +
   `as in "--check breadth,depth,component-depth,component-breadth,dom-depth,dom-breadth,reports".`;
-
-/** A resolved configuration with the defaults this suite assumes. */
-function buildConfiguration(
-  overrides: Partial<ResolvedCallidescopeConfiguration> = {},
-): ResolvedCallidescopeConfiguration {
-  return {
-    defaultExclude: [],
-    directories: [],
-    entryPoints: {
-      addresses: [],
-      decorators: [],
-      includeExports: true,
-      includeOrphans: true,
-      includeTests: false,
-    },
-    exclude: [],
-    excludeCallees: [],
-    excludeFrom: [],
-    limits: {
-      maximumCallableDepth: 6,
-      maximumComponentBreadth: undefined,
-      maximumComponentDepth: undefined,
-      maximumDomBreadth: undefined,
-      maximumDomDepth: undefined,
-    },
-    skipsHiddenFolders: true,
-    testFolders: [],
-    write: {
-      json: undefined,
-      markdown: undefined,
-      mermaid: undefined,
-    },
-    ...overrides,
-  };
-}
 
 describe(RunPlanService, () => {
   let service: RunPlanService;
@@ -311,7 +275,7 @@ describe(RunPlanService, () => {
 
       configurationFileService.loadConfigurationFile.mockResolvedValue({
         authored: {},
-        configuration: buildConfiguration(),
+        configuration: buildResolvedConfiguration(),
         path: "/workspace/callidescope.config.ts",
       });
       vi.spyOn(process, "cwd").mockReturnValue("/elsewhere");
@@ -339,7 +303,9 @@ describe(RunPlanService, () => {
 
       configurationFileService.loadConfigurationFile.mockResolvedValue({
         authored: {},
-        configuration: buildConfiguration({ directories: ["packages/one"] }),
+        configuration: buildResolvedConfiguration({
+          directories: ["packages/one"],
+        }),
         path: "/workspace/callidescope.config.ts",
       });
 
@@ -385,7 +351,7 @@ describe(RunPlanService, () => {
         write: false,
       });
       expect(prepared.run?.configuration).toStrictEqual(
-        buildConfiguration({ directories: ["packages/one"] }),
+        buildResolvedConfiguration({ directories: ["packages/one"] }),
       );
     });
   });
@@ -399,7 +365,7 @@ describe(RunPlanService, () => {
 
       configurationFileService.loadConfigurationFile.mockResolvedValue({
         authored: {},
-        configuration: buildConfiguration(),
+        configuration: buildResolvedConfiguration(),
         path: "/workspace/callidescope.config.ts",
       });
 
@@ -421,7 +387,7 @@ describe(RunPlanService, () => {
 
       configurationFileService.loadConfigurationFile.mockResolvedValue({
         authored: {},
-        configuration: buildConfiguration(),
+        configuration: buildResolvedConfiguration(),
         path: "/workspace/callidescope.config.ts",
       });
 
@@ -449,7 +415,7 @@ describe(RunPlanService, () => {
 
       configurationFileService.loadConfigurationFile.mockResolvedValue({
         authored: {},
-        configuration: buildConfiguration(),
+        configuration: buildResolvedConfiguration(),
         path: "/workspace/configuration/callidescope.config.ts",
       });
 

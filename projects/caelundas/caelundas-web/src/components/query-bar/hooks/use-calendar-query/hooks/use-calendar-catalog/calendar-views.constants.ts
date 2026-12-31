@@ -41,7 +41,7 @@ const SIGNS_SEARCH: ViewSearch = {
       {
         field: "sign-portion",
         operator: "IS",
-        values: ["sign-portion-whole"],
+        values: ["sign-portion-whole-sign"],
       },
       WITHOUT_BOUNDARIES,
     ],

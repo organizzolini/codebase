@@ -156,6 +156,7 @@ nonconstructor
 nonf
 nonfiction
 nonoctal
+nonrecursive
 nosec
 nums
 numstat
@@ -311,4 +312,3 @@ zodv4
 varchar
 creds
 lstart
-nonrecursive

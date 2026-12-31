@@ -205,7 +205,7 @@ describe("calendar layouts read their groups one facet at a time", () => {
     );
 
     await renderCalendarRoute(
-      `/?layout=calendar-month&${dateParameter("2026-03-04")}&grouping=${nested}${openGroups("/0:simple-aspect-conjunct")}`,
+      `/?layout=calendar-month&${dateParameter("2026-03-04")}&grouping=${nested}${openGroups("/0:simple-aspect-conjunction")}`,
     );
 
     const cell = await findDayCell("2026-03-04");
@@ -219,7 +219,7 @@ describe("calendar layouts read their groups one facet at a time", () => {
     expect(
       readServedApi().requests.calendarEvents.filter((call) =>
         readCalendarEventsOpenKeys(call.filtering).includes(
-          "simple-aspect-conjunct",
+          "simple-aspect-conjunction",
         ),
       ),
     ).not.toHaveLength(0);

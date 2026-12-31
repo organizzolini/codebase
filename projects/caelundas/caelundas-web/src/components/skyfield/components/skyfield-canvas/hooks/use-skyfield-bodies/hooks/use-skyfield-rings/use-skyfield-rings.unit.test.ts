@@ -103,12 +103,20 @@ describe(useSkyfieldRings, () => {
       });
     });
 
+    it("shades a new moon dark when the Moon's angle is unknown", () => {
+      const recording = draw([event("lunar_phase", "new-moon")]);
+
+      expect(recording.named("fill")[0]?.state).toMatchObject({
+        fillStyle: "#04060f",
+      });
+    });
+
     it.each([
       [0, "#04060f"],
       [180, "#fef9c3"],
       [90, "#060916"],
     ])("shades the Moon at %i degrees", (degrees, fill) => {
-      const recording = draw([event("lunar_phase", "new")], degrees);
+      const recording = draw([event("lunar_phase", "new-moon")], degrees);
 
       expect(recording.named("arc")[0]?.args[2]).toBeCloseTo(
         degrees === 180 ? 28 * 1.18 : 28,

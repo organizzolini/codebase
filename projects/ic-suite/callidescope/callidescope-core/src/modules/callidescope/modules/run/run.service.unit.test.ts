@@ -1,6 +1,7 @@
 import path from "node:path";
 
 import { ConfigurationService } from "@callidescope/input";
+import { buildResolvedConfiguration } from "@callidescope/input/testing";
 import {
   ConfigurationFileNotFoundError,
   InputError,
@@ -29,36 +30,14 @@ import type {
   RunMode,
 } from "@callidescope/input";
 
-/** Builds a resolved configuration with no destinations configured. */
+/** Builds a resolved configuration naming one project. */
 function buildConfiguration(
   overrides: Partial<ResolvedCallidescopeConfiguration> = {},
 ): ResolvedCallidescopeConfiguration {
-  return {
-    defaultExclude: [],
+  return buildResolvedConfiguration({
     directories: ["packages/one"],
-    entryPoints: {
-      addresses: [],
-      decorators: [],
-      includeExports: true,
-      includeOrphans: true,
-      includeTests: false,
-    },
-    exclude: [],
-    excludeCallees: [],
-    excludeFrom: [],
-    limits: {
-      maximumCallableBreadth: undefined,
-      maximumCallableDepth: 6,
-      maximumComponentBreadth: undefined,
-      maximumComponentDepth: undefined,
-      maximumDomBreadth: undefined,
-      maximumDomDepth: undefined,
-    },
-    skipsHiddenFolders: true,
-    testFolders: ["testing"],
-    write: { json: undefined, markdown: undefined, mermaid: undefined },
     ...overrides,
-  };
+  });
 }
 
 /** A mode that gates nothing and touches no file. */

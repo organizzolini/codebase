@@ -676,7 +676,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   database has, and a view whose kept attributes it lacks is not offered
   (`listKnownViews`). Every view but All Events also omits
   `temporality-boundary`, a moment a span starts or ends on. Signs keeps whole
-  transits (`sign-portion-whole`) and groups by Sign, then Body. Aspects
+  transits (`sign-portion-whole-sign`) and groups by Sign, then Body. Aspects
   holds simple and compound aspects alike, omits asteroids, points and the Moon and groups by Aspect Type, then
   Body; Synodic by Synodic Phase, then Body; Solar by Year Division and Lunar by Lunar Phase, their apsides under Other. Each sorts by the fields it groups
   by, but Aspects by Aspect Type alone: an aspect has several bodies, and a sort by Body would place each body's group by the others. The date, layout and display are untouched; the strip says Custom once

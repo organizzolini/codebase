@@ -1,3 +1,7 @@
+## 0.0.44 (2026-12-31)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
 ## 0.0.43 (2026-12-30)
 
 ### 🔥 Performance

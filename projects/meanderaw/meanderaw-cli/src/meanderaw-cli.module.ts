@@ -4,6 +4,7 @@ import { DiscoveryModule } from "@nestjs/core";
 
 import { DrawingModule, MatrixModule } from "@codebase/meanderaw-core";
 import { LoggerModule } from "@codebase/observability";
+import { PostgresqlSyncModule } from "@codebase/persistence";
 
 import { environmentSchema } from "./meanderaw-cli.constants";
 import { DrawModule } from "./modules/draw/draw.module";
@@ -29,6 +30,7 @@ import { DrawModule } from "./modules/draw/draw.module";
     // from drawings to the Codes naming them.
     DrawingModule,
     MatrixModule,
+    PostgresqlSyncModule,
   ],
 })
 export class MainModule {}

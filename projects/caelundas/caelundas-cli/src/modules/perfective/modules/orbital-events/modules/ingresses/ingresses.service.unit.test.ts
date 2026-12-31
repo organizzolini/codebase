@@ -30,6 +30,7 @@ import type { Body } from "../../../../../ephemeris/ephemeris.types";
 
 describe(IngressesService, () => {
   let service: IngressesService;
+  let ephemerisConstantsService: EphemerisConstantsService;
   let helperService: IngressesComposerService;
   let signTransitsService: SignTransitsService;
   let ingressStaysService: IngressStaysService;
@@ -51,6 +52,7 @@ describe(IngressesService, () => {
       testingModuleOptions,
     );
     service = instance;
+    ephemerisConstantsService = await module.resolve(EphemerisConstantsService);
     helperService = await module.resolve(IngressesComposerService);
     signTransitsService = await module.resolve(SignTransitsService);
     ingressStaysService = await module.resolve(IngressStaysService);
@@ -409,11 +411,13 @@ describe(IngressesService, () => {
         window,
       );
 
-      for (const body of ingressBodies) {
-        expect(
-          events.some((event) => event.tags.includes(_.startCase(body))),
-        ).toBe(true);
-      }
+      const tags = new Set(events.flatMap((event) => event.tags));
+
+      expect(
+        ingressBodies.filter(
+          (body) => !tags.has(ephemerisConstantsService.bodyDisplayName(body)),
+        ),
+      ).toStrictEqual([]);
     });
 
     it("splits a window with one ingress into the stay underway and the stay it begins", () => {

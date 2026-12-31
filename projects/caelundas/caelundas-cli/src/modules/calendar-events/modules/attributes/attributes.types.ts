@@ -90,7 +90,7 @@ export interface KnownAttributes {
 export type PointSubgroup =
   | "Deep Sky"
   | "Earth Apsis"
-  | "Lunar"
+  | "Lunar Point"
   | "Planetary Apsis"
   | "Planetary Focus"
   | "Planetary Node";

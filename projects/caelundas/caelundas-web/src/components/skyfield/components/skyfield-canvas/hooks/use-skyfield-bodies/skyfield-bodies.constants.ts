@@ -13,9 +13,9 @@ export const ASPECT_STROKES = {
 /** Fallback lunar elongation angles when body coordinates are unavailable. */
 export const FALLBACK_LUNAR_PHASE_ANGLES: Readonly<Record<string, number>> = {
   "first-quarter": 90,
-  full: 180,
+  "full-moon": 180,
   "last-quarter": 270,
-  new: 0,
+  "new-moon": 0,
   "third-quarter": 270,
   "waning-crescent": 315,
   "waning-gibbous": 225,
@@ -33,7 +33,7 @@ export const SKYFIELD_ASPECT_EMOJIS: Readonly<Record<string, string>> = {
   biquintile: "±",
   boomerang: "🪃",
   butterfly: "🦋",
-  conjunct: "☌",
+  conjunction: "☌",
   cradle: "🛏",
   decile: "⊥",
   grand_cross: "➕",
@@ -44,7 +44,6 @@ export const SKYFIELD_ASPECT_EMOJIS: Readonly<Record<string, string>> = {
   kite: "🪁",
   mystic_rectangle: "🚪",
   novile: "N",
-  opposite: "☍",
   opposition: "☍",
   pentagram: "⭐",
   quadruple: "🌟",

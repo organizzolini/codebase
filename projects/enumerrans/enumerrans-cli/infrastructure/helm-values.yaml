@@ -5,19 +5,18 @@ chart: kubernetes-job
 image:
   repository: ghcr.io/organizzolini/enumerrans-cli
   # The release commit fills the tag with this project's own version, from its package.json.
-  tag: 0.0.42
+  tag: 0.0.43
 
 priorityClassName: batch-low
 
-# The image runs `node`; the entry file, the CLI's ingest subcommand and its bound follow. The ingestion workflow
-# replaces the last item with its `max` input, through `--set-file args[3]=...`.
+# The image runs `node`; the entry file, the CLI's ingest subcommand and its bound follow. `ingest-data` replaces them.
 args:
   - main.js
   - ingest
   - --max
   - "1000000"
 
-# The ingestion workflow replaces this with the database its `environment` input names.
+# `ingest-data` replaces this with the database its `--target` names.
 database: enumerrans_staging
 
 resources:
@@ -45,3 +44,6 @@ env:
       secretKeyRef:
         name: enumerrans-postgres
         key: password
+  # A copy from staging fires triggers that name their tables without a schema.
+  - name: PGOPTIONS
+    value: -c search_path=enumerrans
