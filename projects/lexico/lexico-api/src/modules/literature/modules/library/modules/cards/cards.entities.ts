@@ -4,19 +4,7 @@ import { Field, Int, ObjectType } from "@nestjs/graphql";
 
 import { AuthorType } from "../../../authors/modules/author-queries/author-queries.entities";
 import { TextType } from "../../../texts/modules/text-queries/text-queries.entities";
-
-/** One matched span of a field, as offsets into the field's value. */
-@ObjectType("LibraryMatch")
-export class LibraryMatchType {
-  @Field(() => Int, { description: "Offset just past the match." })
-  public end!: number;
-
-  @Field({ description: "The field the match is in, such as `name`." })
-  public field!: string;
-
-  @Field(() => Int, { description: "Offset of the first character matched." })
-  public start!: number;
-}
+import { LibraryMatchType } from "../library-texts/modules/library-matching/library-matching.entities";
 
 /** A Text on an author card, with the spans its search matched. */
 @ObjectType("LibraryText")

@@ -91,6 +91,8 @@ describe(QueryFiltersService, () => {
     ["no value", where("cuisine", ConditionOperator.IS, "other")],
     ["an open range", where("batch", ConditionOperator.BETWEEN, "", "9")],
     ["an unlisted value", where("batch", ConditionOperator.IS, "monday")],
+    ["a number", where("price", ConditionOperator.IS, "-1.5", "2e+3")],
+    ["a range of numbers", where("price", ConditionOperator.BETWEEN, "", "9")],
     ["any but an unlisted", where("batch", ConditionOperator.ANY, "monday")],
   ])("takes %s", (_, root) => {
     expect(read(root)).toStrictEqual(root);
@@ -126,6 +128,21 @@ describe(QueryFiltersService, () => {
       where("batch", ConditionOperator.IS, "a\0"),
       "BAD_USER_INPUT",
       "A filter value holds a null character.",
+    ],
+    [
+      where("price", ConditionOperator.IS, "2", "0x10"),
+      "BAD_USER_INPUT",
+      "0x10 is not a number.",
+    ],
+    [
+      where("price", ConditionOperator.IS, "1e+999"),
+      "BAD_USER_INPUT",
+      "1e+999 is not a number.",
+    ],
+    [
+      where("price", ConditionOperator.BETWEEN, "2020-01-01", ""),
+      "BAD_USER_INPUT",
+      "2020-01-01 is not a number.",
     ],
     [
       {},

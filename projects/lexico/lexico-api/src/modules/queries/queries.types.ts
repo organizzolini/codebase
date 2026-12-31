@@ -15,6 +15,7 @@ export type QueryAttribute = GraphQLData<
     | "operators"
     | "parents"
     | "slug"
+    | "valueType"
   >
 >;
 

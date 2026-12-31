@@ -207,6 +207,82 @@ Its limits:
 - When a vector cannot be had, the query fails with `MEANING_UNAVAILABLE`, and
   the cause is logged. Queries without `means` are not affected.
 
+## Library queries
+
+The library's readable texts are queried as the lemmas are, with the same
+`QueryInput`:
+
+- `libraryAttributes`: what a query may name, its limits and its metrics.
+- `libraryFacet`: one page of headings, such as each author, with how many texts
+  each holds.
+- `libraryTexts`: one page of texts, with the selected attributes of each and
+  where a search matched.
+- `libraryFacetByPath` and `libraryTextsByPath`: the same for each of several
+  opened headings, whose `paths` follow the dictionary's rules.
+
+Beside their `query`, both facet queries take `metrics`, the slugs of what to total
+over a heading's texts: `texts`, `works` and `total-words`. They follow the
+filter. A heading's `properties`, such as an author's full name, era and years,
+do not: they are the selected attributes that the heading fixes, or all of them
+without a `selecting`, and each is on the outermost facet that fixes it.
+
+`sorting` orders headings by `count`, by any metric, asked for or not, by the
+facet's own attribute when it can be sorted by, or by a property of what they
+stand for. Any other sort leaves the facet in its own order.
+
+A text's `slug` is its address in the Reader, and its `title` is always there.
+Its `properties` are the selected attributes, written as a heading's are, less
+the author, work and their properties that an opened heading fixes. Texts go by
+the query's sorts, then by title, numbers in order, so "Book 2" comes before
+"Book 10"; a sort by `count` or a metric is ignored.
+
+The search box is one rule, `about-any-field` `CONTAINS`. A text's `matches` are
+the places it is found in what the row shows: `field` is `title` or an
+attribute's slug, and `start` and `end` are offsets into the title, the value,
+or the name of the value of a category such as `work`. A field's matches are in
+order and never overlap.
+
+Ovid's texts found by "metamorphoses", which only their work's title holds:
+
+```graphql
+{
+  libraryTexts(
+    query: {
+      filtering: {
+        root: {
+          condition: {
+            field: "about-any-field"
+            operator: CONTAINS
+            values: ["metamorphoses"]
+          }
+        }
+      }
+      grouping: { facets: ["author"] }
+      path: ["author/ovid"]
+      selecting: { attributes: ["work", "word-count"] }
+      pagination: { page: 1, size: 20 }
+    }
+  ) {
+    texts {
+      slug
+      title
+      properties {
+        slug
+        values
+      }
+      matches {
+        field
+        start
+        end
+      }
+    }
+    pageInfo {
+      total
+    }
+  }
+}
+```
+
 ## GraphQL types
 
 The API's object types are its own, not lexico-db' TypeORM entities.

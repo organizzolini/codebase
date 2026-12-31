@@ -1,6 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { ConditionOperator } from "@codebase/interface";
+import { ConditionOperator, readNumber } from "@codebase/interface";
+import { AttributeValueType } from "@codebase/interface/attributes";
 import { QUERY_SQL_OTHER, type QuerySqlNode } from "@codebase/persistence";
 
 import { QueryErrorsService } from "../query-errors/query-errors.service";
@@ -30,6 +31,14 @@ export class QueryFiltersService {
 
   // 🔏 Private Methods
 
+  /** Refuses a value that is not a finite number. */
+  private checkNumbers(values: readonly string[]): void {
+    const refused = values.find((value) => !Number.isFinite(readNumber(value)));
+
+    if (refused !== undefined)
+      throw this.queryErrorsService.badInput(`${refused} is not a number.`);
+  }
+
   /** A checked condition without blank values, or nothing for only blanks. */
   private readCondition(
     { field, operator, values }: QueryCondition,
@@ -49,6 +58,8 @@ export class QueryFiltersService {
       return undefined;
 
     this.checkValues({ field, operator, values: given }, attributes);
+    if (attribute.valueType === AttributeValueType.NUMBER)
+      this.checkNumbers(given);
 
     // A range's blank side is open.
     return {

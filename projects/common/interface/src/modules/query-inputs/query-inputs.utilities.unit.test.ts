@@ -4,6 +4,7 @@ import {
   countSetKeys,
   isSet,
   isWithinFilterTreeLimits,
+  readNumber,
   readRoot,
 } from "./query-inputs.utilities";
 
@@ -43,6 +44,18 @@ describe("query inputs utilities", () => {
 
       expect(countSetKeys({ ...leaf, not: null })).toBe(1);
       expect(countSetKeys({ and: [leaf], or: null })).toBe(1);
+    });
+  });
+
+  describe(readNumber, () => {
+    it.each([
+      ["-1.5", -1.5],
+      ["2e+3", 2000],
+      ["0x10", Number.NaN],
+      ["", Number.NaN],
+      ["1e+999", Number.POSITIVE_INFINITY],
+    ])("reads %j as %d", (value, expected) => {
+      expect(readNumber(value)).toBe(expected);
     });
   });
 

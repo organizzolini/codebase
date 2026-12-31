@@ -29,6 +29,7 @@ import {
   textOrderSql,
   textScopeClause,
 } from "./modules/library-query/library.functions";
+import { LibraryMatchingService } from "./modules/library-texts/modules/library-matching/library-matching.service";
 import { LibrarySortField } from "./modules/sort/sort.entities";
 
 import type { QueryBuilder } from "../../../pagination/pagination.types";
@@ -60,6 +61,8 @@ export class LibraryService {
     private readonly textRepository: Repository<Text>,
     @Inject(LibraryQueryService)
     private readonly queryService: LibraryQueryService,
+    @Inject(LibraryMatchingService)
+    private readonly matchingService: LibraryMatchingService,
   ) {}
 
   // 🔐 Private Fields
@@ -214,7 +217,7 @@ export class LibraryService {
       }
       records.push({
         childCount: childCounts.get(id) ?? 0,
-        matches: this.queryService.matchRangesOf(
+        matches: this.matchingService.matchRangesOf(
           {
             collection: text.collection,
             edition: text.edition,
@@ -401,7 +404,7 @@ export class LibraryService {
 
     const records: LibraryAuthorRecord[] = pageRows.map((author) => ({
       author,
-      matches: this.queryService.matchRangesOf(
+      matches: this.matchingService.matchRangesOf(
         { fullName: author.fullName, name: author.name },
         term,
       ),

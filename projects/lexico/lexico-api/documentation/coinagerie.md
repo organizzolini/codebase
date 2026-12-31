@@ -27,7 +27,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **fasti**: Ovid's poem on the Roman calendar, seeded in the library catalog as a work with twelve numbered books.
 - **filler**: A test lemma seeded only to fill the closest 200 matches of a search by meaning.
 - **filterable**: Whether a filter may name an attribute or value, as `isFilterable` on its row in `attributes.constants.ts`.
-- **groupable**: Whether headings can group lemmas by an attribute, as `isGroupable`; a root stands for its groupable attributes.
+- **groupable**: Whether headings can group lemmas or texts by an attribute, as `isGroupable`; a root stands for its groupable attributes.
 - **headword**: Dictionary entry spelling of a lexeme, which a word card offers as a reading when a word has no form but is that headword.
 - **imperial**: Era label for authors of the Roman Empire, such as Ovid in the library catalog fixture.
 - **imply**: Of a value, to hold wherever another does, as `implies` lists them; no dictionary value does.

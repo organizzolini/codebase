@@ -93,6 +93,13 @@ export function isWithinFilterTreeLimits(
   return true;
 }
 
+/** A plain decimal, or the exponent form `String(number)` writes, else NaN. */
+export function readNumber(value: string): number {
+  return /^-?\d+(?:\.\d+)?(?:e[+-]\d+)?$/u.test(value)
+    ? Number(value)
+    : Number.NaN;
+}
+
 /** The root of a raw `filtering` input, or undefined when it has none. */
 export function readRoot(filtering: unknown): unknown {
   return isRecord(filtering) ? filtering.root : undefined;
@@ -129,11 +136,4 @@ function isList(value: unknown): value is unknown[] {
 /** Whether a value is a non-null object, read as a raw filter node. */
 function isRecord(value: unknown): value is RawFilterNode {
   return typeof value === "object" && value !== null;
-}
-
-/** A plain decimal, or the exponent form `String(number)` writes, else NaN. */
-function readNumber(value: string): number {
-  return /^-?\d+(?:\.\d+)?(?:e[+-]\d+)?$/u.test(value)
-    ? Number(value)
-    : Number.NaN;
 }
