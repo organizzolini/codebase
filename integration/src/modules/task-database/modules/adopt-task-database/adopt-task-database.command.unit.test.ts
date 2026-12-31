@@ -1,53 +1,19 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { ConfigService } from "@nestjs/config";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createTaskDatabaseWorkspace } from "../../../../../testing/mocks";
+import { useTaskDatabaseCommand } from "../../../../../testing/mocks";
 import { TaskDatabaseService } from "../../task-database.service";
 
 import { AdoptTaskDatabaseCommand } from "./adopt-task-database.command";
 
-import type { TaskDatabaseWorkspace } from "../../../../../testing/mocks";
-
 describe(AdoptTaskDatabaseCommand, () => {
   const moduleOptions = { mocks: [TaskDatabaseService] };
-  let workspace: TaskDatabaseWorkspace;
-  let printed: string[];
-
-  /** Runs the command over the real service and a real directory. */
-  const runCommand = async (): Promise<void> => {
-    const { module } = await buildTestingModule(AdoptTaskDatabaseCommand, {
-      providers: [
-        TaskDatabaseService,
-        { provide: ConfigService, useValue: new ConfigService() },
-      ],
-    });
-
-    const subject = await module.resolve(AdoptTaskDatabaseCommand);
-
-    await subject.run();
-  };
-
-  beforeEach(() => {
-    workspace = createTaskDatabaseWorkspace();
-    vi.stubEnv("NX_WORKSPACE_DATA_DIRECTORY", workspace.directory);
-    vi.stubEnv("MACHINE_ID_FILES", "");
-    printed = [];
-    vi.spyOn(console, "info").mockImplementation((line: string) => {
-      printed.push(line);
-    });
-  });
-
-  afterEach(() => {
-    workspace.cleanup();
-    vi.unstubAllEnvs();
-    vi.restoreAllMocks();
-  });
+  const harness = useTaskDatabaseCommand(AdoptTaskDatabaseCommand);
 
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
@@ -73,14 +39,14 @@ describe(AdoptTaskDatabaseCommand, () => {
     // rows, so the companions are seen as they move, not after.
     const renamed = vi.spyOn(fs, "renameSync");
 
-    workspace.add("old-v15.db", 300, ["-wal"]);
-    workspace.add("new-v15.db", 10, ["-wal", "-shm"]);
+    harness.workspace.add("old-v15.db", 300, ["-wal"]);
+    harness.workspace.add("new-v15.db", 10, ["-wal", "-shm"]);
     vi.stubEnv(
       "MACHINE_ID_FILES",
-      workspace.writeBeside("machine-id", "runner1\n"),
+      harness.workspace.writeBeside("machine-id", "runner1\n"),
     );
 
-    await runCommand();
+    await harness.runCommand();
 
     expect(
       renamed.mock.calls.map(([from, to]) => [
@@ -92,23 +58,23 @@ describe(AdoptTaskDatabaseCommand, () => {
       ["new-v15.db-wal", "runner1-v15.db-wal"],
       ["new-v15.db-shm", "runner1-v15.db-shm"],
     ]);
-    expect(workspace.names()).toContain("runner1-v15.db");
-    expect(workspace.names()).not.toContain("old-v15.db");
-    expect(workspace.names()).not.toContain("old-v15.db-wal");
+    expect(harness.workspace.names()).toContain("runner1-v15.db");
+    expect(harness.workspace.names()).not.toContain("old-v15.db");
+    expect(harness.workspace.names()).not.toContain("old-v15.db-wal");
   });
 
   it("reports how many task results the adopted database holds", async () => {
     expect.hasAssertions();
 
-    workspace.addDatabase("new-v15.db", 10, 42);
+    harness.workspace.addDatabase("new-v15.db", 10, 42);
     vi.stubEnv(
       "MACHINE_ID_FILES",
-      workspace.writeBeside("machine-id", "runner1\n"),
+      harness.workspace.writeBeside("machine-id", "runner1\n"),
     );
 
-    await runCommand();
+    await harness.runCommand();
 
-    expect(printed).toStrictEqual([
+    expect(harness.printed).toStrictEqual([
       "🪪 Adopted new-v15.db as runner1-v15.db (42 cached results)",
     ]);
   });
@@ -116,15 +82,15 @@ describe(AdoptTaskDatabaseCommand, () => {
   it("says the count is unknown when the database cannot be read", async () => {
     expect.hasAssertions();
 
-    workspace.add("new-v15.db", 10);
+    harness.workspace.add("new-v15.db", 10);
     vi.stubEnv(
       "MACHINE_ID_FILES",
-      workspace.writeBeside("machine-id", "runner1"),
+      harness.workspace.writeBeside("machine-id", "runner1"),
     );
 
-    await runCommand();
+    await harness.runCommand();
 
-    expect(printed).toStrictEqual([
+    expect(harness.printed).toStrictEqual([
       "🪪 Adopted new-v15.db as runner1-v15.db (an unknown number of cached results)",
     ]);
   });
@@ -132,52 +98,56 @@ describe(AdoptTaskDatabaseCommand, () => {
   it("reads the id from the first file that is readable and not empty", async () => {
     expect.hasAssertions();
 
-    workspace.add("new-v15.db", 10);
-    const empty = workspace.writeBeside("empty-id", " \n");
-    const real = workspace.writeBeside("real-id", " box7 \n");
+    harness.workspace.add("new-v15.db", 10);
+    const empty = harness.workspace.writeBeside("empty-id", " \n");
+    const real = harness.workspace.writeBeside("real-id", " box7 \n");
 
     vi.stubEnv(
       "MACHINE_ID_FILES",
-      `${workspace.directory}/missing ${empty} ${real}`,
+      `${harness.workspace.directory}/missing ${empty} ${real}`,
     );
-    await runCommand();
+    await harness.runCommand();
 
-    expect(workspace.names()).toStrictEqual(["box7-v15.db"]);
+    expect(harness.workspace.names()).toStrictEqual(["box7-v15.db"]);
   });
 
   it("leaves a database already under the machine id where it is", async () => {
     expect.hasAssertions();
 
-    workspace.add("runner1-v15.db", 10);
+    harness.workspace.add("runner1-v15.db", 10);
     vi.stubEnv(
       "MACHINE_ID_FILES",
-      workspace.writeBeside("machine-id", "runner1"),
+      harness.workspace.writeBeside("machine-id", "runner1"),
     );
 
-    await runCommand();
+    await harness.runCommand();
 
-    expect(workspace.names()).toStrictEqual(["runner1-v15.db"]);
-    expect(printed[0]).toContain("Adopted runner1-v15.db as runner1-v15.db");
+    expect(harness.workspace.names()).toStrictEqual(["runner1-v15.db"]);
+    expect(harness.printed[0]).toContain(
+      "Adopted runner1-v15.db as runner1-v15.db",
+    );
   });
 
   it("reports when no database was restored", async () => {
     expect.hasAssertions();
 
-    await runCommand();
+    await harness.runCommand();
 
-    expect(printed).toStrictEqual(["🪪 No Nx cache database was restored"]);
+    expect(harness.printed).toStrictEqual([
+      "🪪 No Nx cache database was restored",
+    ]);
   });
 
   it("warns and changes nothing when no id file yields an id", async () => {
     expect.hasAssertions();
 
-    workspace.add("new-v15.db", 10);
-    vi.stubEnv("MACHINE_ID_FILES", `${workspace.directory}/missing`);
+    harness.workspace.add("new-v15.db", 10);
+    vi.stubEnv("MACHINE_ID_FILES", `${harness.workspace.directory}/missing`);
 
-    await runCommand();
+    await harness.runCommand();
 
-    expect(workspace.names()).toStrictEqual(["new-v15.db"]);
-    expect(printed).toStrictEqual([
+    expect(harness.workspace.names()).toStrictEqual(["new-v15.db"]);
+    expect(harness.printed).toStrictEqual([
       "::warning::No machine id to adopt the Nx cache database under",
     ]);
   });
@@ -185,16 +155,16 @@ describe(AdoptTaskDatabaseCommand, () => {
   it("warns and changes nothing when the newest name has no schema suffix", async () => {
     expect.hasAssertions();
 
-    workspace.add("unversioned1.db", 10);
+    harness.workspace.add("unversioned1.db", 10);
     vi.stubEnv(
       "MACHINE_ID_FILES",
-      workspace.writeBeside("machine-id", "runner1"),
+      harness.workspace.writeBeside("machine-id", "runner1"),
     );
 
-    await runCommand();
+    await harness.runCommand();
 
-    expect(workspace.names()).toStrictEqual(["unversioned1.db"]);
-    expect(printed).toStrictEqual([
+    expect(harness.workspace.names()).toStrictEqual(["unversioned1.db"]);
+    expect(harness.printed).toStrictEqual([
       "::warning::Not adopting unversioned1.db: no -v<schema> suffix to keep",
     ]);
   });

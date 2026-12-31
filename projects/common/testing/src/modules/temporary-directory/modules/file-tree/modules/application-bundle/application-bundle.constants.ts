@@ -14,6 +14,7 @@ export const DEVELOPMENT_STORE_PREFIXES = [
   "@testcontainers+",
   "@vitest+",
   "eslint@",
+  "jiti@",
   "prettier@",
   "rolldown@",
   "typescript@",

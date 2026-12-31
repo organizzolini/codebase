@@ -45,15 +45,10 @@ export class MarkdownLintService implements NxTool<MarkdownLintExecutorOptions> 
 
   /** The projects holding a file a finding names. */
   public chargedRoots(
-    { stderr, stdout }: Pick<ExecutionResult, "stderr" | "stdout">,
+    result: Pick<ExecutionResult, "stderr" | "stdout">,
     roots: readonly string[],
   ): ReadonlySet<string> {
-    const findings = `${stdout}${stderr}`.matchAll(FINDING);
-
-    return this.nxExecutor.holdersOf(
-      Array.from(findings, ([, file = ""]) => file),
-      roots,
-    );
+    return this.nxExecutor.holdersOfFindings(result, FINDING, roots);
   }
 
   /** Whether markdownlint-cli2 was asked to fix what it can. */

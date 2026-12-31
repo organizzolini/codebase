@@ -46,7 +46,7 @@ export class SkillExclusionsCommand
   constructor(
     private readonly logger: LoggerService,
     private readonly skillDescriptionsService: SkillDescriptionsService,
-    private readonly synchronizationModeService: SynchronizationService,
+    private readonly synchronizationService: SynchronizationService,
   ) {
     super();
     this.logger.setContext(SkillExclusionsCommand.name);
@@ -159,17 +159,11 @@ export class SkillExclusionsCommand
 
   /** Runs the skill-exclusions sync command in check or write mode. */
   public async run(passedParameters: string[]): Promise<void> {
-    const mode =
-      this.synchronizationModeService.resolveSynchronizationModeOrExit({
-        invalidModeLabel: "Unknown mode",
-        loggerService: this.logger,
-        passedParameters,
-        usageMessage: "Expected 'check' or 'write'",
-      });
-
-    if (!(await this.synchronize(mode))) {
-      process.exit(1);
-    }
+    await this.synchronizationService.run({
+      command: this,
+      loggerService: this.logger,
+      passedParameters,
+    });
   }
 
   /** Synchronizes the exclusion lists and reports success without exiting. */

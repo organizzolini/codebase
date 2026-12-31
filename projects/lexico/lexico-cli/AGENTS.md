@@ -62,7 +62,7 @@ src/modules/
 `nx run lexico-cli:bundle` writes `dist/lexico-cli`, and
 `nx run lexico-cli:docker:build` builds the image from it, with the committed
 texts at `/app/data/library/open-greek-and-latin`. The `lexico-cli` workflow
-starts the Job, one release and so one step at a time
+starts the Job, one step at a time
 ([how to start and resume it](README.md#running-in-the-cluster)). The Job runs `main.js`, then
 one step, then its `--start` and `--end`, with the values in
 `infrastructure/helm-values.yaml`. It never retries: the README says where to

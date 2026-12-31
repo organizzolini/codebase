@@ -52,16 +52,11 @@ export class AgentInstructionsCommand
 
   /** Runs the derivation in check or write mode and exits 0 or 1 on the verdict. */
   public async run(passedParameters: string[]): Promise<void> {
-    const mode = this.synchronizationService.resolveSynchronizationModeOrExit({
-      invalidModeLabel: "Unknown mode",
+    await this.synchronizationService.run({
+      command: this,
       loggerService: this.logger,
       passedParameters,
-      usageMessage: "Expected 'check' or 'write'",
     });
-
-    if (!(await this.synchronize(mode))) {
-      process.exit(1);
-    }
   }
 
   /** Checks or writes every project's link and reports whether all are in place. */

@@ -1,9 +1,6 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-
 import { Injectable } from "@nestjs/common";
 
-import { LoggerService } from "@codebase/observability";
+import { SourceFilesService } from "../../../../../discovery/modules/source-files/source-files.service";
 
 import {
   EMPTY_SHELL_RESULT,
@@ -29,9 +26,7 @@ import type { ShellInput, ShellResult } from "./shell.types";
 export class ShellService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
-    this.logger.setContext(ShellService.name);
-  }
+  constructor(private readonly sourceFilesService: SourceFilesService) {}
 
   // 🔐 Private Fields
 
@@ -91,12 +86,9 @@ export class ShellService {
   analyze({ shellFiles, workingDirectory }: ShellInput): ShellResult {
     const result: ShellResult = { ...EMPTY_SHELL_RESULT };
 
-    for (const filePath of shellFiles) {
-      try {
-        const content = readFileSync(
-          path.resolve(workingDirectory, filePath),
-          "utf8",
-        );
+    this.sourceFilesService.readEach({
+      files: shellFiles,
+      read: (content) => {
         const lines = content.split("\n");
 
         result.files++;
@@ -105,15 +97,10 @@ export class ShellService {
         for (const line of lines) {
           this.countLine(line, result);
         }
-      } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : String(error);
-        this.logger.warn("🐚 Skipped shell analysis", undefined, {
-          filePath,
-          reason: message,
-        });
-        continue;
-      }
-    }
+      },
+      skippedMessage: "🐚 Skipped shell analysis",
+      workingDirectory,
+    });
 
     return result;
   }

@@ -46,14 +46,9 @@ export class YamlLintService implements NxTool<YamlLintExecutorOptions> {
 
   /** The projects holding a file an error names. */
   public chargedRoots(
-    { stderr, stdout }: Pick<ExecutionResult, "stderr" | "stdout">,
+    result: Pick<ExecutionResult, "stderr" | "stdout">,
     roots: readonly string[],
   ): ReadonlySet<string> {
-    const findings = `${stdout}${stderr}`.matchAll(ERROR_FINDING);
-
-    return this.nxExecutor.holdersOf(
-      Array.from(findings, ([, file = ""]) => file),
-      roots,
-    );
+    return this.nxExecutor.holdersOfFindings(result, ERROR_FINDING, roots);
   }
 }
