@@ -1,10 +1,6 @@
 // 🏷️ Types
 
-import type {
-  ReactLimits,
-  ReactNode,
-  ReactTemplate,
-} from "../../../../graph.types";
+import type { ReactNode, ReactTemplate } from "../../../../graph.types";
 import type { CallableId, ReactFrame } from "@callidescope/interface";
 
 /** Identifies one node on the path from the template roots to a children slot. */
@@ -50,12 +46,4 @@ export interface ComponentNodeSummary {
   depth: ComponentMetricValue;
   topCount: number;
   topIsLowerBound: boolean;
-}
-
-/** Arguments for measuring one component root against its project's limits. */
-export interface MeasureComponentRootArguments {
-  readonly context: ComponentGraphContext;
-  readonly limits: ReactLimits;
-  readonly projectName: string;
-  readonly rootId: CallableId;
 }

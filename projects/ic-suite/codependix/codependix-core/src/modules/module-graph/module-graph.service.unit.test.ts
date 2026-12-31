@@ -186,35 +186,6 @@ describe(ModuleGraphService, () => {
     });
   });
 
-  describe("deriveModuleFolder", () => {
-    it("derives the folder containing the declaring file", () => {
-      expect(
-        service.deriveModuleFolder({
-          declaringFile: "src/modules/catalog/catalog.module.ts",
-          name: "CatalogModule",
-        }),
-      ).toBe("src/modules/catalog");
-    });
-
-    it("handles a root-level declaring file", () => {
-      expect(
-        service.deriveModuleFolder({
-          declaringFile: "src/main.module.ts",
-          name: "MainModule",
-        }),
-      ).toBe("src");
-    });
-
-    it("handles an empty declaring file", () => {
-      expect(
-        service.deriveModuleFolder({
-          declaringFile: "",
-          name: "DynamicModule",
-        }),
-      ).toBe(".");
-    });
-  });
-
   describe("two classes of one name", () => {
     it("counts each class's importers on its own", () => {
       const newClass = (): Type<unknown> =>

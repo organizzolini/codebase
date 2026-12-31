@@ -1,5 +1,3 @@
-import path from "node:path";
-
 import { Injectable } from "@nestjs/common";
 
 import { MODULE_GRAPH_AMBIENT_MINIMUM_MODULES } from "./module-graph.constants";
@@ -134,11 +132,6 @@ export class ModuleGraphService {
       nodes: sortedNodes,
       projectName,
     };
-  }
-
-  /** Derives the project-relative folder a module belongs to from its declaring file. */
-  deriveModuleFolder(node: NestjsModuleGraphNode): string {
-    return path.posix.dirname(node.declaringFile.replaceAll("\\", "/"));
   }
 
   /**

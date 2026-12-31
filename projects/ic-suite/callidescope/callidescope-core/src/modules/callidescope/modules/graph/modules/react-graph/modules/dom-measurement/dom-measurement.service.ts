@@ -12,10 +12,7 @@ import type {
   MeasureReactArguments,
   ReactLimits,
 } from "../../../../graph.types";
-import type {
-  DomNodeSummary,
-  MeasureDomRootArguments,
-} from "../dom-graph/dom-graph.types";
+import type { DomNodeSummary } from "../dom-graph/dom-graph.types";
 import type { CallableId, ReactResult } from "@callidescope/interface";
 
 /** Evaluates DOM depth, breadth, and opaque vendor paths for React roots. */
@@ -92,37 +89,25 @@ export class DomMeasurementService {
     const findings: ReactResult[] = [];
 
     for (const rootId of args.roots) {
+      if (!args.templates.has(rootId)) continue;
+
+      const summary = this.domTreeService.measureComponent({
+        children: EMPTY_DOM_NODES,
+        componentId: rootId,
+        context,
+        state: { visitedByComponent: new Map() },
+      });
+
       findings.push(
-        ...this.measureRoot({
-          context,
+        ...this.toFindings({
           limits: args.limits,
           projectName: args.projectName,
           rootId,
+          summary,
         }),
       );
     }
 
     return findings;
-  }
-
-  /** Measures one component root against its project's DOM limits. */
-  public measureRoot(args: MeasureDomRootArguments): ReactResult[] {
-    if (!args.context.templates.has(args.rootId)) {
-      return [];
-    }
-
-    const summary = this.domTreeService.measureComponent({
-      children: EMPTY_DOM_NODES,
-      componentId: args.rootId,
-      context: args.context,
-      state: { visitedByComponent: new Map() },
-    });
-
-    return this.toFindings({
-      limits: args.limits,
-      projectName: args.projectName,
-      rootId: args.rootId,
-      summary,
-    });
   }
 }

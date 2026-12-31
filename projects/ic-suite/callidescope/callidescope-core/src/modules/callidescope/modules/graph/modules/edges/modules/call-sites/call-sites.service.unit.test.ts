@@ -17,7 +17,7 @@ function collectSites(args: { displayName: string; source: string }): string[] {
   const projectProgram = buildFixtureProgram({
     "packages/example/src/modules/a/a.service.ts": args.source,
   });
-  const services = buildFixtureServices({ projectProgram });
+  const services = buildFixtureServices();
   const callable = [
     ...collectFixtureCallables({ projectProgram, services }).byId.values(),
   ].find((candidate) => candidate.node.displayName === args.displayName);
@@ -144,7 +144,7 @@ describe(CallSitesService, () => {
         export function entry(): void { each(() => {}); }
       `,
     });
-    const services = buildFixtureServices({ projectProgram });
+    const services = buildFixtureServices();
     const callable = [
       ...collectFixtureCallables({ projectProgram, services }).byId.values(),
     ].find((candidate) => candidate.node.displayName === "entry");

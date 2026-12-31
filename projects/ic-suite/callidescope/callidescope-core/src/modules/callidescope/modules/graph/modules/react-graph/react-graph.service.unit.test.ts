@@ -25,7 +25,7 @@ describe(ReactGraphService, () => {
     expect(instance).toBeInstanceOf(ReactGraphService);
   });
 
-  it("measures component and DOM findings across grouped roots", () => {
+  it("lists each root's component findings before its DOM ones", () => {
     const div: ReactNode = {
       children: [],
       kind: "dom-element",
@@ -33,33 +33,27 @@ describe(ReactGraphService, () => {
       tagName: "div",
       targetId: undefined,
     };
-    const cardTemplate: ReactTemplate = {
-      childrenSlot: undefined,
-      componentId: "Card",
-      roots: [div],
-    };
+    const templates = new Map(
+      ["Card", "Panel"].map((componentId): [string, ReactTemplate] => [
+        componentId,
+        { childrenSlot: undefined, componentId, roots: [div] },
+      ]),
+    );
 
-    const findings = service.measureGroups({
-      rootGroups: [
-        {
-          limits: { maximumComponentDepth: 0, maximumDomDepth: 0 },
-          projectName: "alpha",
-          roots: ["Card"],
-        },
-        {
-          limits: { maximumComponentDepth: 2, maximumDomDepth: 2 },
-          projectName: "beta",
-          roots: ["Card"],
-        },
-      ],
-      templates: new Map([["Card", cardTemplate]]),
+    const findings = service.measureReact({
+      limits: { maximumComponentDepth: 0, maximumDomDepth: 0 },
+      projectName: "alpha",
+      roots: ["Panel", "Card"],
+      templates,
     });
 
     expect(
-      findings.map(({ metric, projectName }) => [projectName, metric]),
+      findings.map(({ metric, rootId }) => [rootId, metric]),
     ).toStrictEqual([
-      ["alpha", "component-depth"],
-      ["alpha", "dom-depth"],
+      ["Panel", "component-depth"],
+      ["Panel", "dom-depth"],
+      ["Card", "component-depth"],
+      ["Card", "dom-depth"],
     ]);
   });
 });

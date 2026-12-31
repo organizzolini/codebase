@@ -19,7 +19,7 @@ function describeFixture(source: string): CallableNode[] {
   const projectProgram = buildFixtureProgram({
     "packages/example/src/modules/a/a.service.ts": source,
   });
-  const services = buildFixtureServices({ projectProgram });
+  const services = buildFixtureServices();
 
   return [
     ...collectFixtureCallables({ projectProgram, services }).byId.values(),

@@ -22,7 +22,7 @@ function readArguments(args: {
   const projectProgram = buildFixtureProgram({
     "packages/example/src/modules/a/a.service.ts": args.source,
   });
-  const services = buildFixtureServices({ projectProgram });
+  const services = buildFixtureServices();
   const callable = [
     ...collectFixtureCallables({ projectProgram, services }).byId.values(),
   ].find((candidate) => candidate.node.displayName === args.displayName);

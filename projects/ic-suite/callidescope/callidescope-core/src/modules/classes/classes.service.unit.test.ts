@@ -25,7 +25,6 @@ function resolve(args: {
   const external = new ExternalService();
 
   external.configure({
-    ownedFilePaths: projectProgram.ownedFilePaths,
     workspaceRoot: "/workspace",
   });
 
@@ -235,7 +234,6 @@ describe(ClassesService, () => {
     const external = new ExternalService();
 
     external.configure({
-      ownedFilePaths: projectProgram.ownedFilePaths,
       workspaceRoot: "/workspace",
     });
 
@@ -283,7 +281,6 @@ describe(ClassesService, () => {
 
     // Nothing is owned, so every file reads as external.
     external.configure({
-      ownedFilePaths: new Set(),
       workspaceRoot: "/nowhere",
     });
 
