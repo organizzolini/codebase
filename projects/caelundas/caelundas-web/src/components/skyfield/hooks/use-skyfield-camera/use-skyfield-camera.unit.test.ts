@@ -379,7 +379,7 @@ describe(useSkyfieldCamera, () => {
     sky = buildSky({});
     rerender();
 
-    // The globe over the ecliptic, not Dome's numbers read as a globe's.
+    // The globe over the ecliptic, not the stereographic numbers read as a globe's.
     expect(getSkyfieldDrawing()?.frame).toMatchObject({
       aimDegrees: 90,
       origin: { x: 500, y: 400 },
@@ -433,7 +433,7 @@ describe(useSkyfieldCamera, () => {
 
     run(1);
 
-    // The glide it left is over, so Dome only drifts.
+    // The glide it left is over, so the close-up only drifts.
     expect(getSkyfieldDrawing()?.frame.rotationDegrees).toBeCloseTo(dome, 0);
   });
 

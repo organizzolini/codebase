@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { SKYFIELD_PROJECTION_NAMES } from "../../../skyfield/hooks/use-skyfield/projection-names.constants";
+import { SKYFIELD_PROJECTION_FAMILIES } from "../../../skyfield/hooks/use-skyfield/projection-tables.constants";
 
 import type { SkyfieldProjectionName } from "../../../skyfield/hooks/use-skyfield/skyfield.types";
 
@@ -14,49 +15,60 @@ const PROJECTION_TEXTS: Readonly<
 > = {
   azimuthalEquidistant: {
     formalName: "Azimuthal equidistant",
-    label: "Disc",
-    note: "The sky around the pole, with distances kept true.",
+    label: "Equidistant azimuthal",
+    note: "The sky around the pole, with distances from it kept true.",
   },
   equirectangular: {
     formalName: "Equirectangular",
-    label: "Grid",
-    note: "The whole sky as an even grid.",
+    label: "Equidistant cylindrical",
+    note: "Equirectangular: the whole sky as an even grid.",
   },
   gnomonic: {
     formalName: "Gnomonic",
-    label: "Window",
-    note: "Half the sky, with the shortest paths drawn straight.",
+    label: "Gnomonic azimuthal",
+    note: "Half the sky, with great circles drawn straight.",
   },
   hammer: {
     formalName: "Hammer",
-    label: "Hammer",
-    note: "The whole sky in an oval, with curved parallels.",
+    label: "Equiareal pseudoazimuthal",
+    note: "Hammer: the whole sky, with areas kept true and parallels curved.",
   },
   lambertEqualArea: {
-    formalName: "Lambert equal area",
-    label: "Equal area",
-    note: "The sky around the pole, with sizes kept true.",
+    formalName: "Lambert azimuthal equal-area",
+    label: "Equiareal azimuthal",
+    note: "Lambert: the sky around the pole, with areas kept true.",
   },
   mercator: {
     formalName: "Mercator",
-    label: "Mercator",
-    note: "The sky unrolled, stretched toward the poles.",
+    label: "Conformal cylindrical",
+    note: "Mercator: the sky unrolled, with shapes kept true and sizes stretched toward the poles.",
   },
   mollweide: {
     formalName: "Mollweide",
-    label: "Oval",
-    note: "The whole sky in an oval, with sizes kept true.",
+    label: "Equiareal pseudocylindrical",
+    note: "Mollweide: the whole sky, with areas kept true and parallels straight.",
   },
   orthographic: {
     formalName: "Orthographic",
-    label: "Globe",
-    note: "Half the sky, as a ball seen from afar.",
+    label: "Orthographic azimuthal",
+    note: "Half the sky, as a globe seen from infinitely far away.",
   },
   stereographic: {
     formalName: "Stereographic",
-    label: "Dome",
-    note: "The sky around the pole, with shapes kept true.",
+    label: "Conformal azimuthal",
+    note: "Stereographic: the sky around the pole, with shapes kept true.",
   },
+};
+
+/**
+ * The outline of each family's whole map, which menus head it by.
+ */
+const FAMILY_SHAPES: Readonly<
+  Record<(typeof SKYFIELD_PROJECTION_FAMILIES)[SkyfieldProjectionName], string>
+> = {
+  cylindrical: "Rectangle",
+  ellipse: "Oval",
+  polar: "Circle",
 };
 
 // 🔑 Public Constants
@@ -133,11 +145,12 @@ export const TIMELINE_NOTES: Readonly<
 };
 
 /**
- * Each projection as menus list it; search knows the formal name.
+ * Each projection as menus list it: property or viewpoint, then class.
  */
 export const SKYFIELD_PROJECTIONS = SKYFIELD_PROJECTION_NAMES.map((name) => ({
   ...PROJECTION_TEXTS[name],
   name,
+  shape: FAMILY_SHAPES[SKYFIELD_PROJECTION_FAMILIES[name]],
 }));
 
 /**

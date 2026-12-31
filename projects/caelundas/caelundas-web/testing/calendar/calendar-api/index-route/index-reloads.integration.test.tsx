@@ -296,7 +296,7 @@ describe("index", () => {
       fireEvent.click(within(toolbar).getByRole("button", { name: /Next/u }));
       await screen.findByRole("grid", { name: "April 2026" });
       await router.navigate({
-        search: (previous) => ({ ...previous, "skyfield.lat": 51.5 }),
+        search: (previous) => ({ ...previous, "skyfield.lon": 51.5 }),
         to: "/",
       });
 
@@ -309,7 +309,7 @@ describe("index", () => {
       expect(vi.mocked(loadCalendar).mock.calls.length - first).toBe(1);
       expect(router.state.location.search).toMatchObject({
         filtering: { rules: [dateRule("2026-03-29", "2026-05-02")] },
-        "skyfield.lat": 51.5,
+        "skyfield.lon": 51.5,
       });
     });
 
@@ -468,7 +468,7 @@ describe("index", () => {
       const sent = countRequests();
       const loads = vi.mocked(loadCalendar).mock.calls.length;
 
-      for (const change of [{ "skyfield.lat": 51.5 }, { open: ["/0:2026"] }]) {
+      for (const change of [{ "skyfield.lon": 51.5 }, { open: ["/0:2026"] }]) {
         await router.navigate({
           search: (previous) => ({ ...previous, ...change }),
           to: "/",
@@ -489,7 +489,7 @@ describe("index", () => {
       const failed = countRequests();
 
       await getRenderedRouter().navigate({
-        search: (previous) => ({ ...previous, "skyfield.lat": 51.5 }),
+        search: (previous) => ({ ...previous, "skyfield.lon": 51.5 }),
         to: "/",
       });
       await runPageClock(300);

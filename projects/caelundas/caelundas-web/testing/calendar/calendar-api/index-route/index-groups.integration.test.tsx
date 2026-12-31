@@ -82,7 +82,7 @@ describe("the open groups of a page", () => {
     await screen.findByText(FAILURE, {}, BUILDER_WAIT);
     const failed = countRequests();
 
-    await move({ "skyfield.lat": 51.5 });
+    await move({ "skyfield.lon": 51.5 });
 
     expect(countRequests()).toBe(failed);
     expect(screen.getByText(FAILURE)).toBeDefined();

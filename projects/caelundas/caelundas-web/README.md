@@ -119,26 +119,31 @@ which cannot be told from the color it was meant to be, so a number is refused.
 
 - `skyfield=off` removes the backdrop.
 - `skyfield.projection` names the map the sky is drawn as, `stereographic` by
-  default and for a name it does not know. The Layout menu lists all nine beneath
+  default. The Layout menu lists all nine beside
   Skyfield, and the Display menu beneath the backdrop's Projection:
 
-  | Link                   | Menu       | Family      | Shows                  |
-  | ---------------------- | ---------- | ----------- | ---------------------- |
-  | `stereographic`        | Dome       | polar       | shapes kept true       |
-  | `azimuthalEquidistant` | Disc       | polar       | distances kept true    |
-  | `lambertEqualArea`     | Equal area | polar       | sizes kept true        |
-  | `orthographic`         | Globe      | polar       | half the sky, a ball   |
-  | `gnomonic`             | Window     | polar       | half the sky, straight |
-  | `equirectangular`      | Grid       | cylindrical | an even grid           |
-  | `mercator`             | Mercator   | cylindrical | stretched at the poles |
-  | `mollweide`            | Oval       | ellipse     | sizes kept true        |
-  | `hammer`               | Hammer     | ellipse     | curved parallels       |
+  | Header    | Menu                        | Link                   | Also known as                | Family      | Shows                                |
+  | --------- | --------------------------- | ---------------------- | ---------------------------- | ----------- | ------------------------------------ |
+  | Circle    | Conformal azimuthal         | `stereographic`        | Stereographic                | polar       | shapes kept true                     |
+  | Circle    | Equidistant azimuthal       | `azimuthalEquidistant` | Azimuthal equidistant        | polar       | distances from the pole true         |
+  | Circle    | Equiareal azimuthal         | `lambertEqualArea`     | Lambert azimuthal equal-area | polar       | areas kept true                      |
+  | Circle    | Orthographic azimuthal      | `orthographic`         | Orthographic                 | polar       | half the sky, a globe                |
+  | Circle    | Gnomonic azimuthal          | `gnomonic`             | Gnomonic                     | polar       | half the sky, great circles straight |
+  | Rectangle | Equidistant cylindrical     | `equirectangular`      | Equirectangular              | cylindrical | an even grid                         |
+  | Rectangle | Conformal cylindrical       | `mercator`             | Mercator                     | cylindrical | shapes kept true                     |
+  | Oval      | Equiareal pseudocylindrical | `mollweide`            | Mollweide                    | ellipse     | areas kept true, straight parallels  |
+  | Oval      | Equiareal pseudoazimuthal   | `hammer`               | Hammer                       | ellipse     | areas kept true, curved parallels    |
 
+  Each is named by what it keeps true, or for the orthographic and gnomonic by where it
+  is seen from, then by its class: azimuthal onto a plane,
+  cylindrical onto a cylinder, and pseudo- for one whose meridians curve. The header
+  is the outline of its whole map, and a search finds each by its other name too.
   Picking one of another family removes `skyfield.altBottom`, which means
   something else there.
 
 - `skyfield.pole`, `north` by default or `south`, is the pole a polar map is drawn
-  around. Behind a layout it is the ecliptic's own, and changes only the Disc and Equal area.
+  around. Behind a layout it is the ecliptic's own, and changes only the equidistant
+  and equiareal azimuthal maps.
 - `skyfield.standardParallel`, from 0 to 80 and 0 by default, is how far from
   its middle line, the ecliptic behind a layout, `equirectangular` keeps shapes true. A higher
   one draws a map taller for its width: narrower in the Skyfield layout, while behind a
@@ -148,18 +153,17 @@ which cannot be told from the color it was meant to be, so a number is refused.
   layout's period without one. Every map keeps to the ecliptic and opens on the Sun, or on
   the first body kept when the filter leaves the Sun out, then drifts along it:
 
-  | Menu             | Behind a layout                                               |
-  | ---------------- | ------------------------------------------------------------- |
-  | Dome             | a close-up of the ecliptic, 30 degrees tall                   |
-  | Disc, Equal area | a zodiac wheel turning in place, the Sun starting at its foot |
-  | Globe            | a globe spinning on the ecliptic's axis                       |
-  | Window           | a view 75 degrees tall, gliding along the ecliptic            |
-  | Grid, Mercator   | the ecliptic across the middle, the sky scrolling past        |
-  | Oval, Hammer     | the whole sky, its stars streaming from one edge to the other |
+  | Menu                                | Behind a layout                                               |
+  | ----------------------------------- | ------------------------------------------------------------- |
+  | Conformal azimuthal                 | a close-up of the ecliptic, 30 degrees tall                   |
+  | Equidistant and Equiareal azimuthal | a zodiac wheel turning in place, the Sun starting at its foot |
+  | Orthographic azimuthal              | a globe spinning on the ecliptic's axis                       |
+  | Gnomonic azimuthal                  | a view 75 degrees tall, gliding along the ecliptic            |
+  | Both cylindrical                    | the ecliptic across the middle, the sky scrolling past        |
+  | Both ellipses (Oval)                | the whole sky, its stars streaming from one edge to the other |
 
 - `skyfield.lon` turns the sky about its pole, or along the ecliptic behind a layout, -74
-  (New York's longitude) by default, which leaves the backdrop on its opening point. `skyfield.lat` is accepted and does
-  nothing.
+  (New York's longitude) by default, which leaves the backdrop on its opening point.
 - `skyfield.vFov` sets how much sky is shown, 90 by default, which draws each backdrop at
   the size above; half of it draws the sky twice as close.
   `skyfield.altBottom`, from -90 to 90 and 0 by default, sets the lowest altitude of the
@@ -210,7 +214,8 @@ which cannot be told from the color it was meant to be, so a number is refused.
   goes back to the default drift, dropping the focus: both clear
   `skyfield.altBottom`, `skyfield.lon` and `skyfield.vFov`. The view glides between the two, unless
   the reader prefers reduced motion. A link opened in either draws as written.
-- `skyfield.debug=true` draws the backdrop's zoomed-out tuning view for Dome, and changes
+- `skyfield.debug=true` draws the backdrop's zoomed-out tuning view for the conformal
+  azimuthal map, and changes
   nothing for the other maps, which already show how they fit the window.
 
 ## Stars and constellations

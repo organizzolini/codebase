@@ -28,7 +28,7 @@ import type { UseSkyfieldBackdropResult } from "./use-skyfield-backdrop.types";
 // 🧩 Hook
 
 /**
- * Gives the sky behind the other layouts: Dome's close-up of the ecliptic, and every other map turned so that the ecliptic is its axis.
+ * Gives the sky behind the other layouts: the stereographic close-up of the ecliptic, and every other map turned to have it as axis.
  */
 export function useSkyfieldBackdrop(): UseSkyfieldBackdropResult {
   // 🪝 Hooks
@@ -49,7 +49,7 @@ export function useSkyfieldBackdrop(): UseSkyfieldBackdropResult {
 
 // 🔏 Private Functions
 
-/** Dome's close-up, or any other map with the ecliptic laid along its own equator, opening on the same point as Dome's. */
+/** The stereographic close-up, or another map with the ecliptic along its equator, opening on the same point. */
 function computeBackdropView(
   settings: BackdropSettings,
   viewport: Viewport,
@@ -72,7 +72,7 @@ function computeBackdropView(
   const fieldOfView =
     (BACKDROP_FIELD_OF_VIEW_DEGREES * settings.verticalFieldOfViewDegrees) /
     DEFAULT_OPTIONS.verticalFieldOfViewDegrees;
-  // As close as Dome's view gets for the same setting, and as far.
+  // As close as the stereographic view gets for the same setting, and as far.
   const zoom =
     BACKDROP_FIELD_OF_VIEW_DEGREES / Math.min(90, Math.max(2, fieldOfView));
 
@@ -100,7 +100,7 @@ function computeBackdropView(
   };
 }
 
-/** Dome's backdrop: the window's height spans the field of view about the ecliptic, which it follows as the sky turns. */
+/** The stereographic backdrop: the window's height spans the field of view about the ecliptic, which it follows as the sky turns. */
 function computeDomeBackdrop(
   settings: BackdropSettings,
   viewport: Viewport,
@@ -146,7 +146,7 @@ function computeTuningView(
   backdrop: SkyfieldFrame,
   background: string,
 ): { background: string; frame: SkyfieldFrame } {
-  // Only Dome's close-up is cut from a ring; the others show most of the sky.
+  // Only the stereographic close-up is cut from a ring; the others show most of the sky.
   if (backdrop.projection !== "stereographic") {
     return { background, frame: backdrop };
   }

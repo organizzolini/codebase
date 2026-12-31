@@ -150,6 +150,8 @@ export interface QueryCatalogOption {
   disabled?: boolean | undefined;
   /** A parent that only opens, never picked. */
   folder?: boolean | undefined;
+  /** The heading its menu lists it under. */
+  header?: string | undefined;
   /** Drawn in menus and facets, hidden from screen readers. */
   icon?: ReactNode;
   /** Searched, never shown. */

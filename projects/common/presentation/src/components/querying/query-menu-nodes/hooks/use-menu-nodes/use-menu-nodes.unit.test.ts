@@ -50,6 +50,14 @@ describe("query menu nodes", () => {
     });
   });
 
+  describe("an option's header", () => {
+    it("goes to its menu node", () => {
+      expect(
+        toNodes([{ header: "Circle", name: "Disc", slug: "disc" }]),
+      ).toMatchObject([{ header: "Circle" }]);
+    });
+  });
+
   describe("an option's keywords", () => {
     it("go to its menu node", () => {
       expect(

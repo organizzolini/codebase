@@ -290,14 +290,13 @@ export const SKY_DEFAULTS: Readonly<
 };
 
 /**
- * Keys the Default button removes, with `skyfield.lat` of old links; `skyfield.debug` stays.
+ * Keys the Default button removes; `skyfield.debug` stays.
  */
 export const RESET_SKY_KEYS: readonly SkyParameterKey[] = [
   "skyfield",
   "skyfield.boundaries",
   "skyfield.constellations",
   "skyfield.ecliptic",
-  "skyfield.lat",
   "skyfield.lines",
   "skyfield.pole",
   "skyfield.projection",

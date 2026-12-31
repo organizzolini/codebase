@@ -1,8 +1,9 @@
 import { cn } from "cn";
-import { useId } from "react";
+import { Fragment, useId } from "react";
 
 import { useMenuRows } from "../../hooks/use-menu-rows/use-menu-rows";
 import { useMenuValues } from "../../hooks/use-menu-values/use-menu-values";
+import { QueryMenuHeading } from "../query-menu-heading/query-menu-heading";
 
 import { QueryOptionLine } from "./components/query-option-line/query-option-line";
 import { useQueryOptionHandlers } from "./hooks/use-query-option-handlers/use-query-option-handlers";
@@ -69,6 +70,7 @@ export function QueryOption(
       {...toAttributes(row, checked, {
         hasBox,
         multiple: tree.multiple,
+        ownsColumn: tree.columns === true && (node.children ?? []).length > 0,
         prefix: tree.idPrefix ?? labelId,
         toRowId,
       })}
@@ -101,11 +103,16 @@ export function QueryOption(
       {children.length === 0 ? null : (
         <div role="group">
           {children.map((child) => (
-            <QueryOption
-              key={child.row.key}
-              nested={child}
-              tree={tree}
-            />
+            <Fragment key={child.row.key}>
+              <QueryMenuHeading
+                depth={child.row.depth}
+                row={child.row}
+              />
+              <QueryOption
+                nested={child}
+                tree={tree}
+              />
+            </Fragment>
           ))}
         </div>
       )}
@@ -122,11 +129,14 @@ function toAttributes(
   {
     hasBox,
     multiple,
+    ownsColumn,
     prefix,
     toRowId,
   }: Readonly<{
     hasBox: UseMenuValuesResult["hasBox"];
     multiple: boolean;
+    /** Whether the rows it opens are in the next column, not beneath it. */
+    ownsColumn: boolean;
     prefix: string;
     toRowId: UseMenuRowsResult["toRowId"];
   }>,
@@ -137,5 +147,10 @@ function toAttributes(
   const box = multiple && isCheckable ? { "aria-checked": checked } : {};
   const own = { id: toRowId(prefix, row.key), ...box };
 
-  return row.isBranch ? { "aria-expanded": row.isExpanded, ...own } : own;
+  if (!row.isBranch) return own;
+
+  const column =
+    ownsColumn && row.isExpanded ? { "aria-owns": `${own.id}-column` } : {};
+
+  return { "aria-expanded": row.isExpanded, ...column, ...own };
 }

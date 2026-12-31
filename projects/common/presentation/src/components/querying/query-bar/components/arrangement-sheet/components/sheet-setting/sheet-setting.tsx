@@ -47,6 +47,8 @@ export function SheetSetting(
       {menu && (
         <QueryMenuTree
           {...menu}
+          // A sheet is one column wide.
+          columns={false}
           label={`Search ${title}`}
           // The sheet scrolls, so its menu must not.
           listClassName="p-1"

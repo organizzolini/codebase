@@ -28,6 +28,18 @@ export interface QueryMenuColorInput {
   value: string;
 }
 
+/** One column: its rows, and the branch holding them, if any. */
+export interface QueryMenuColumn {
+  branch: QueryMenuRow | undefined;
+  rows: QueryMenuRow[];
+}
+
+/** What a key does in a column: move, enter or leave. */
+export type QueryMenuColumnAction =
+  | QueryMenuKeyAction
+  | { key: string; kind: "enter" }
+  | { kind: "leave" };
+
 /** The rows drawn, and whether a search left matches out. */
 export interface QueryMenuDrawn {
   isCut: boolean;
@@ -78,6 +90,8 @@ export interface QueryMenuNode {
   defaultOpen?: boolean | undefined;
   /** Listed, never picked or opened; so is all beneath. */
   disabled?: boolean | undefined;
+  /** The heading it is listed under, with its neighbors sharing one. */
+  header?: string | undefined;
   /** Drawn before the label, hidden from screen readers. */
   icon?: ReactNode;
   /**
@@ -105,6 +119,8 @@ export interface QueryMenuNode {
 /** A row as drawn: its node and where it sits. */
 export interface QueryMenuRow {
   depth: number;
+  /** The header drawn above the first row it heads. */
+  heading?: string | undefined;
   isBranch: boolean;
   /** Whether it, or a branch above, is disabled. */
   isDisabled?: boolean | undefined;
@@ -138,6 +154,8 @@ export interface QueryOptionTree {
    * The key of the row holding the tree's one tab stop.
    */
   active: string | undefined;
+  /** Draws rows for columns: no indent, notes in full, a branch's caret last. */
+  columns?: boolean | undefined;
   /**
    * The key of the row the search box points to.
    */

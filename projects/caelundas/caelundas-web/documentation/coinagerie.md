@@ -10,7 +10,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **6h**:
 - **abbreviate**: To write a duration's units by their short symbols, `8 y 11 mo 3 w`, rather than by name; every span under a day does, and a compact one always.
 - **about**: Around a pole: `projectAboutPole` and `unprojectAboutPole` map the sky around the chosen one.
-- **aim**: What a polar map has in its middle instead of its pole (`aimDegrees`), as Globe and Window look at the ecliptic behind a layout.
+- **aim**: What a polar map has in its middle instead of its pole (`aimDegrees`), as the orthographic and gnomonic look at the ecliptic behind a layout.
 - **air**: One of the four sign elements used as a filter field, with a value of fire, earth, air or water.
 - **almanac**:
 - **altitude**: Height of a star above the horizon in degrees, where the pole observer sees altitude equal declination, shown by the night sky.
@@ -85,6 +85,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **curve**: A run of `[hours, degrees]` points of the sky, stroked as one path and split where it leaves the sky.
 - **cut**: Where a line leaves one side edge of a flat map and comes back in at the other (`cutAtSeam`), drawn as two.
 - **cylinder**: The surface a cylindrical map is unrolled from; `projectOntoCylinder` and `unprojectFromCylinder` map to and from it.
+- **cylindrical**: Of a sky map unrolled from a cylinder, with straight parallels and meridians, as the Equidistant and Conformal cylindrical are.
 - **damp**: Exponential smoothing rate (`CAMERA_DAMPING_RATE`) easing camera transitions in `useSkyfieldCamera`.
 - **darken**: The year's half of shortening days, value and event Darkening, drawn with its own glyph.
 - **darker**: The year's half from autumn to spring equinox, when nights outlast days, drawn with its own glyph.
@@ -108,7 +109,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
   reads the other way round: Zoom doubles as the degrees of sky halve. A field of
   `SkySliderControl` in `skyfield-controls.types.ts`.
 - **division**: One of the eight Wheel of the Year points on the ecliptic (solstices, equinoxes and cross-quarter days) listed in `SKYFIELD_DIVISIONS`.
-- **dome**: The whole sky as the Skyfield layout shows it, about the pole, rather than the backdrop's band along the ecliptic; also the Layout menu's name for the stereographic projection.
+- **dome**: The whole sky as the Skyfield layout shows it, about the pole, rather than the backdrop's band along the ecliptic.
 - **domicile**: Strongest dignity, a planet in its home sign, drawn as a blue skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **dormant**: A group the link names that the current layout does not offer. It stays in the link, so it returns with a layout that offers it, but it changes nothing in this one. Ordinary use is asleep; here it is kept, not lost. See `mergeDormantGroups`.
 - **drain**:
@@ -120,7 +121,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **ease**: To move the camera, the turn and the bodies one damped step toward where they are heading.
 - **eclipse**: Event kind for solar or lunar eclipses, colored red by default and offered, by type, in the Eclipse Type filter.
 - **ecliptic**: Yearly path the Sun appears to follow across the sky, drawn as a line with style keys for color and width.
-- **egg**: The icon of the Oval (Mollweide) projection in the Layout menu.
+- **egg**: The icon of the Mollweide projection in the Layout menu.
 - **eighth**: One of the points halfway between a solstice and an equinox, such as Beltane, and the value and icon that group them.
 - **either**:
 - **elapse**:
@@ -143,7 +144,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **fire**: A value of the Element filter that marks a sign as belonging to the fire element.
 - **flight**:
 - **forget**:
-- **formal**: Of a projection's name as mapmakers know it (`formalName`), such as Mollweide, which a menu search finds beneath its short label.
+- **formal**: Of a projection's name as mapmakers know it (`formalName`), such as Mollweide, which a menu search finds beneath its label of property and class.
 - **fov**: The vertical angle in degrees the night sky shows, set by the skyfield.vFov link key read from the page link.
 - **funnel**:
 - **galactic**: Belonging to the Milky Way, as in the Galactic Center and Galactic North Pole deep-sky points.
@@ -248,7 +249,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **orion**: The compact equatorial constellation the skyfield framing tests fit as their narrower figure.
 - **orthographic**: The sky map that shows half the sphere as if from far away, from the chosen pole to the equator, its edge.
 - **ostara**: Seasonal festival event, the spring equinox name here, mapped to an SVG icon in the glyph set.
-- **oval**: The Layout menu's name for the Mollweide projection, which draws the whole sky in an ellipse with sizes kept true.
+- **oval**: The header menus list the ellipse projections under, Mollweide and Hammer, for the outline of the whole sky.
 - **painter**:
 - **pallas**: A Main Belt asteroid, named in event labels such as Mars biquintile Pallas, with its own glyph.
 - **pause**: Stopping the Skyfield layout's playback where it stands, from its Play strip.
@@ -291,7 +292,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **quintuple**: Label for a compound aspect or stellium of five bodies.
 - **radial**: A canvas radial gradient, the star glow and ground shading drawn behind the night sky.
 - **radius**:
-- **rainbow**: The icon of the Dome (stereographic) projection in the Layout menu.
+- **rainbow**: The icon of the stereographic projection in the Layout menu.
 - **recoverable**: Describes an error React repairs by itself, as when the browser's first render differs from the page the build drew; React's `onRecoverableError` reports it.
 - **rectangle**: Shape word in the Mystic Rectangle aspect name, mapped to its own SVG icon via a door emoji.
 - **redraw**: Rendering the camera strips again once the pose they show changes.
@@ -325,8 +326,8 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **sirius**: The brightest star in the night sky, `star:32349`, the example of a named star in skyfield tests.
 - **sixteenth**: A cut of the Sun's year between a named point and the hexadecan beside it, the finest Year Division.
 - **sizer**:
-- **sky**: The night-sky backdrop behind the calendar, also the old spelling of the skyfield link keys, which links still read.
-- **skyfield**: The prefix of every link key that sets the night-sky backdrop, such as skyfield.top, skyfield.lat and skyfield.lon.
+- **sky**: The night-sky backdrop behind the calendar.
+- **skyfield**: The prefix of every link key that sets the night-sky backdrop, such as skyfield.top and skyfield.lon.
 - **social**:
 - **solar**:
 - **solstice**: The moment the Sun reaches its farthest north or south of the equator, a summer or winter event in the Yearly cycle values.
@@ -391,7 +392,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **water**: Elemental class of a zodiac sign, one of fire, earth, air or water, offered as a filter value.
 - **waypoint**: Lucide `Waypoints` network icon representing constellation and line controls in `useSkyRows` and `useSkyfieldLines`.
 - **weekday**: Calendar day of the week as a grouping and color field, such as Monday through Sunday.
-- **window**: The browser's global object, read for the viewport's width and its media queries; also the Layout menu's name for the gnomonic projection.
+- **window**: The browser's global object, read for the viewport's width and its media queries.
 - **winter**: Names the December solstice in the Yearly cycle values, the Sun's southernmost point.
 - **writer**: What changes the link: the event menu, a column header or a chart's sort button.
 - **yod**: Compound aspect pattern, the Yod, a Compound Aspect variant in the color path tests.

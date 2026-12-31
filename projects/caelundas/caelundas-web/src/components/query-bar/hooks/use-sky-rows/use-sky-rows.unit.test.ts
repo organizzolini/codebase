@@ -188,7 +188,6 @@ describe(useSkyRows, () => {
     it("puts every skyfield setting back on Default skyfield", async () => {
       const { getSearch, result } = await render("table", {
         "skyfield.boundaries": false,
-        "skyfield.lat": 40,
         "skyfield.lines": false,
         "skyfield.opacity": 0.4,
         "skyfield.signPie": true,
@@ -200,7 +199,6 @@ describe(useSkyRows, () => {
 
       expect(getSearch()).not.toHaveProperty("skyfield.boundaries");
       expect(getSearch()).not.toHaveProperty("skyfield.lines");
-      expect(getSearch()).not.toHaveProperty("skyfield.lat");
       expect(getSearch()).not.toHaveProperty("skyfield.opacity");
       expect(getSearch()).not.toHaveProperty("skyfield.signPie");
       expect(getSearch()).not.toHaveProperty("skyfield.stars");
@@ -288,11 +286,12 @@ describe(useSkyRows, () => {
       )?.children?.filter(({ radio }) => radio);
 
       expect(
-        radios?.map(({ keywords, label, note, value }) => ({
+        radios?.map(({ header, keywords, label, note, value }) => ({
           formalName: keywords?.[0],
           label,
           name: value.slice("projection:".length),
           note,
+          shape: header,
         })),
       ).toStrictEqual(SKYFIELD_PROJECTIONS);
       expect(result.current.picked).toContain("projection:stereographic");
@@ -349,9 +348,9 @@ describe(useSkyRows, () => {
           "sky:ecliptic",
           "branch:background",
         ]);
-        expect(listValues(result, "branch:projection").slice(9)).toStrictEqual(
-          own,
-        );
+        expect(
+          listValues(result, "branch:projection").slice(0, -9),
+        ).toStrictEqual(own);
       },
     );
 

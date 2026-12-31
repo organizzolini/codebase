@@ -37,12 +37,11 @@ describe(useSkyfieldLink, () => {
   );
 
   it.each(["stereographic", "gnomonic", "mercator"])(
-    "warns of nothing on a wide %s map from an old link's latitude",
+    "warns of nothing on a wide %s map",
     async (projection) => {
       const warn = vi.spyOn(console, "warn").mockReturnValue();
 
       const { wrapper } = await createSearchWrapper({
-        "skyfield.lat": 40,
         "skyfield.projection": projection,
         "skyfield.vFov": 90,
       });

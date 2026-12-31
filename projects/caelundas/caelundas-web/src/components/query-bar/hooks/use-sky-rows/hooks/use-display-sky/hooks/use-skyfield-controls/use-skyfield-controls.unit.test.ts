@@ -187,7 +187,6 @@ describe(useSkyfieldControls, () => {
         true,
       );
       expect(Object.keys(change)).toContain("skyfield.constellations");
-      expect(Object.keys(change)).toContain("skyfield.lat");
       expect(Object.keys(change)).toStrictEqual(
         expect.arrayContaining([
           "skyfield.boundaries",

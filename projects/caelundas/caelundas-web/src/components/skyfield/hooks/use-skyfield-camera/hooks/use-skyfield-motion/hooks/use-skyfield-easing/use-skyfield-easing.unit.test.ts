@@ -95,7 +95,7 @@ describe(useSkyfieldEasing, () => {
 
         expect(driftSidereal(motion, 2)).toBe(false);
 
-        // Dome's middle is only near the ecliptic; the others run along it.
+        // The stereographic middle is only near the ecliptic; the others run along it.
         expect(Math.abs(placeStar().x - from.x - 6)).toBeLessThan(0.4);
       },
     );

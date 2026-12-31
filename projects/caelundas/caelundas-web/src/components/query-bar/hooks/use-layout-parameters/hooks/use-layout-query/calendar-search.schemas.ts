@@ -19,7 +19,6 @@ import {
 } from "../../../../../skyfield/hooks/use-skyfield/projection-names.constants";
 import {
   COLOR_DIGITS_PATTERN,
-  DEFAULT_OPTIONS,
   MAXIMUM_STANDARD_PARALLEL_DEGREES,
   WHOLE_MAP_FIELD_OF_VIEW_DEGREES,
 } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
@@ -157,7 +156,6 @@ const SKYFIELD_SHAPE = {
   "skyfield.eclipticOpacity": between(0, 1),
   "skyfield.eclipticWidth": between(0, 10),
   "skyfield.focus": focusSchema,
-  "skyfield.lat": between(-90, 90),
   "skyfield.lineColor": colorSchema,
   "skyfield.lineOpacity": between(0, 1),
   "skyfield.lines": z.boolean(),
@@ -167,10 +165,7 @@ const SKYFIELD_SHAPE = {
   "skyfield.opacity": between(0, 1),
   "skyfield.pixelsPerSecond": upTo(1000),
   "skyfield.pole": z.enum(SKYFIELD_POLES),
-  // A name no menu lists still opens the link.
-  "skyfield.projection": skyfieldProjectionSchema.catch(
-    DEFAULT_OPTIONS.projection,
-  ),
+  "skyfield.projection": skyfieldProjectionSchema,
   "skyfield.signPie": z.boolean(),
   "skyfield.standardParallel": between(0, MAXIMUM_STANDARD_PARALLEL_DEGREES),
   "skyfield.starCards": z.boolean(),

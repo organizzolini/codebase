@@ -35,6 +35,7 @@ export function LayoutStrip(
 
   // 🏗 Setup
   const menu: QueryMenuModel = {
+    columns: catalog.layouts.some(({ children }) => children !== undefined),
     items: toNodes(catalog.layouts),
     multiple: false,
     onValueChange: toSingle((layout) => {

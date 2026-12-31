@@ -151,7 +151,9 @@ const toProjectionOption = ({
   label,
   name,
   note,
+  shape,
 }: (typeof SKYFIELD_PROJECTIONS)[number]): QueryCatalogOption => ({
+  header: shape,
   icon: PROJECTION_ICONS[name],
   keywords: [formalName],
   name: label,

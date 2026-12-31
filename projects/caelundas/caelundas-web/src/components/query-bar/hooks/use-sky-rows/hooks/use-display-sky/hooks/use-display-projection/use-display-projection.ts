@@ -26,7 +26,8 @@ export function useDisplayProjection(
 
   // 🏗 Setup
   const items: QueryMenuNode[] = SKYFIELD_PROJECTIONS.map(
-    ({ formalName, label, name, note }) => ({
+    ({ formalName, label, name, note, shape }) => ({
+      header: shape,
       keywords: [formalName],
       label,
       note,
@@ -35,8 +36,9 @@ export function useDisplayProjection(
     }),
   );
 
+  // First, as whatever follows the last heading would read as beneath it.
   if (SKYFIELD_PROJECTION_FAMILIES[projection] === "polar") {
-    items.push({
+    items.unshift({
       children: [
         {
           label: "North",

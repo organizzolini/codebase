@@ -137,6 +137,13 @@ describe("route", () => {
 
     await renderRoute(router, link(SHARED));
 
+    // Each read waits for the last, so each has a wait of its own.
+    await waitFor(() => {
+      expect(api.facetRequests).toHaveLength(1);
+    });
+    await waitFor(() => {
+      expect(rowReads(api)).toHaveLength(2);
+    });
     // Each heading's rows are drawn as their own answer arrives.
     await waitFor(() => {
       expect(screen.getAllByRole("rowheader")).toHaveLength(2);

@@ -103,7 +103,7 @@ describe(useSkyfieldBackdrop, () => {
       [75, 90, -1025.519_006_700_326_6, 895.821_094_903_934_3],
       [260, 45, -2418.357_939_068_885_6, 4241.686_626_650_138],
     ])(
-      "keeps Dome's close-up at %d degrees, %d tall, to the last digit",
+      "keeps the stereographic close-up at %d degrees, %d tall, to the last digit",
       (siderealDegrees, verticalFieldOfViewDegrees, y, scale) => {
         for (const pole of ["north", "south"] as const) {
           expect(
@@ -132,7 +132,7 @@ describe(useSkyfieldBackdrop, () => {
     );
 
     it.each(STRAIGHT)(
-      "runs the ecliptic straight across the middle of a %s map, opening where Dome does",
+      "runs the ecliptic straight across the middle of a %s map, opening where the stereographic does",
       (projection) => {
         for (const siderealDegrees of [0, 75, 190, 300]) {
           const frame = draw(projection, { siderealDegrees });
@@ -248,7 +248,7 @@ describe(useSkyfieldBackdrop, () => {
         const near = draw(projection, { verticalFieldOfViewDegrees: 20 });
         const nearer = draw(projection, { verticalFieldOfViewDegrees: 10 });
 
-        // Dome's edges are not quite even about its middle.
+        // The stereographic edges are not quite even about its middle.
         expect(nearer.scale / near.scale).toBeCloseTo(2, 1);
       },
     );
@@ -280,14 +280,14 @@ describe(useSkyfieldBackdrop, () => {
   });
 
   describe(measurePixelsPerRadian, () => {
-    it("is the pole's height above the middle of Dome", () => {
+    it("is the pole's height above the middle of the stereographic map", () => {
       const frame = draw("stereographic");
 
       expect(measurePixelsPerRadian(frame)).toBe(450 - frame.origin.y);
     });
 
     it.each([...WHEELS, ...STRAIGHT])(
-      "says how far the opening point of a %s map drifts, to the right as Dome's",
+      "says how far the opening point of a %s map drifts, to the right as the stereographic's",
       (projection) => {
         for (const siderealDegrees of [0, 75, 190]) {
           const settings = { siderealDegrees, standardParallelDegrees: 40 };
@@ -311,7 +311,7 @@ describe(useSkyfieldBackdrop, () => {
   });
 
   describe(computeTuningView, () => {
-    it("zooms out of Dome's close-up alone", () => {
+    it("zooms out of the stereographic close-up alone", () => {
       expect(
         computeTuningView(draw("stereographic"), "red").frame.tuning,
       ).toBeDefined();

@@ -27,7 +27,6 @@ const SKY = {
   "skyfield.eclipticColor": "ffb877",
   "skyfield.eclipticOpacity": 0.4,
   "skyfield.eclipticWidth": 1.5,
-  "skyfield.lat": 51.5,
   "skyfield.lineColor": "ff8800",
   "skyfield.lineOpacity": 0.5,
   "skyfield.lines": false,
@@ -272,28 +271,17 @@ describe("calendar search schemas", () => {
       },
     );
 
-    it.each(["globe", "Mercator", 5, true])(
-      "reads the unknown projection %o as stereographic, the rest of the link kept",
-      (projection) => {
-        expect(
-          read({ layout: "skyfield", "skyfield.projection": projection }),
-        ).toStrictEqual({
-          layout: "skyfield",
-          "skyfield.projection": "stereographic",
-        });
-      },
-    );
-
     it("reads each sky key as the type it has", () => {
       expect(read({ ...SKY })).toStrictEqual(SKY);
     });
 
     it.each([
-      { "skyfield.lat": { nested: true } },
-      { "skyfield.lat": "51.5" },
-      { "skyfield.lat": 91 },
-      { "skyfield.lat": -91 },
+      { "skyfield.lon": { nested: true } },
+      { "skyfield.lon": "51.5" },
+      { "skyfield.lon": 361 },
+      { "skyfield.lon": -361 },
       { "skyfield.pole": "east" },
+      { "skyfield.projection": "globe" },
       { "skyfield.standardParallel": 81 },
       { "skyfield.standardParallel": -1 },
       { "skyfield.maxMag": "dim" },

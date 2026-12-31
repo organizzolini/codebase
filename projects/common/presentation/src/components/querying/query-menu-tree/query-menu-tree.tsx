@@ -1,10 +1,12 @@
 import { useState } from "react";
 
+import { QueryMenuColumns } from "./components/query-menu-columns/query-menu-columns";
+import { QueryMenuList } from "./components/query-menu-list/query-menu-list";
 import { QueryMenuReason } from "./components/query-menu-reason/query-menu-reason";
-import { QueryOption } from "./components/query-option/query-option";
 import { QuerySearch } from "./components/query-search/query-search";
 import { useMenuRows } from "./hooks/use-menu-rows/use-menu-rows";
 import { useMenuValues } from "./hooks/use-menu-values/use-menu-values";
+import { useQueryMenuColumns } from "./hooks/use-query-menu-columns/use-query-menu-columns";
 import { useQueryMenuFocus } from "./hooks/use-query-menu-focus/use-query-menu-focus";
 import { useQueryMenuHighlight } from "./hooks/use-query-menu-highlight/use-query-menu-highlight";
 import { useQueryMenuOpen } from "./hooks/use-query-menu-open/use-query-menu-open";
@@ -23,6 +25,8 @@ import type { KeyboardEvent, ReactNode } from "react";
 /** The items, how they are picked, and what a pick changes. */
 export interface QueryMenuTreeProperties {
   className?: string;
+  /** Draws a branch's rows in a column beside it, one open in each. */
+  columns?: boolean | undefined;
   /** Focuses the search box on mount. */
   focusSearch?: boolean | undefined;
   items: readonly QueryMenuNode[];
@@ -64,31 +68,34 @@ export function QueryMenuTree(
 ): ReactNode {
   const {
     className = "flex min-w-0 flex-col",
+    columns = false,
     items,
     label = "Search",
     limit,
-    listClassName = "max-h-[min(40rem,75vh)] overflow-y-auto p-1",
     multiple,
     onValueChange,
     placeholder,
+    revealPicks = false,
     value,
   } = properties;
 
   // 🪝 Hooks
   const { hasBox } = useMenuValues();
-  const { listRows, nestRows } = useMenuRows();
+  const { listRows } = useMenuRows();
   const [query, setQuery] = useState("");
-  const { open: openKeys, toggle } = useQueryMenuOpen(
-    items,
-    properties.revealPicks === true ? value : [],
-  );
+  // A tree has no columns to open, so its items are not walked for them.
+  const drilled = useQueryMenuColumns(columns ? items : [], value);
+  const branches = useQueryMenuOpen(items, revealPicks ? value : []);
+  const { open, toggle } = columns ? drilled : branches;
+  // A search lists its matches in one column.
+  const isColumns = columns && query.trim() === "";
   const { isCut, rows } = listRows(items, {
     noteBranches: properties.noteBranches,
-    open: openKeys,
+    open,
     query,
   });
-  const { activeKey, followKey, setActive, treeReference } =
-    useQueryMenuFocus(rows);
+  const { activeKey, enterColumns, followKey, setActive, treeReference } =
+    useQueryMenuFocus(rows, isColumns);
 
   // 🏗 Setup
   const picks = useQueryMenuPicks(rows, {
@@ -118,6 +125,7 @@ export function QueryMenuTree(
   });
   const tree = {
     active: activeKey,
+    columns,
     highlighted: search.highlighted,
     idPrefix: search.idPrefix,
     isBlocked: picks.isBlocked,
@@ -151,7 +159,7 @@ export function QueryMenuTree(
           search.clear();
           setQuery(next);
         }}
-        onKeyDown={search.onKeyDown}
+        onKeyDown={isColumns ? enterColumns : search.onKeyDown}
         placeholder={placeholder}
         query={query}
       />
@@ -160,27 +168,20 @@ export function QueryMenuTree(
           .filter(Boolean)
           .join(" ")}
       />
-      <div
-        ref={treeReference}
-        aria-multiselectable={multiple || undefined}
-        className={listClassName}
-        id={tree.idPrefix}
-        role="tree"
-        tabIndex={-1}
-      >
-        {rows.length === 0 ? (
-          <p className="text-muted-foreground px-2 py-1.5 text-sm">
-            No results
-          </p>
-        ) : null}
-        {nestRows(rows).map((nested) => (
-          <QueryOption
-            key={nested.row.key}
-            nested={nested}
-            tree={tree}
-          />
-        ))}
-      </div>
+      {isColumns ? (
+        <QueryMenuColumns
+          rows={rows}
+          tree={tree}
+          treeReference={treeReference}
+        />
+      ) : (
+        <QueryMenuList
+          className={properties.listClassName}
+          rows={rows}
+          tree={tree}
+          treeReference={treeReference}
+        />
+      )}
     </div>
   );
 }

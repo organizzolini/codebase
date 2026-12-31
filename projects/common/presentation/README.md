@@ -212,6 +212,14 @@ opens or picks, Space ticks and Escape calls `onClose`.
 Sort, Filter or Select, and `RowActions` puts it at the end of a menu's picked
 rows.
 
+### Layout menu
+
+Layouts that hold others (`children`) open in columns too: the branches, then the
+layouts of the open one, starting from the layout in use. The arrows, Enter and the
+search box work as they do in the attribute menu. Layouts sharing a `header` are listed
+under it. Layouts that hold none are a plain
+list, and a sheet lists every branch in one tree.
+
 ### Query sheet
 
 `QuerySheet`, in `querying/query-bar/components/query-sheet/`, is what the bar

@@ -1,8 +1,8 @@
 import { cn } from "cn";
 import { Fragment, useCallback, useState } from "react";
 
+import { QueryMenuHeading } from "../../../../../query-menu-tree/components/query-menu-heading/query-menu-heading";
 import { AttributeRow } from "../attribute-row/attribute-row";
-import { ValueHeading } from "../value-heading/value-heading";
 
 import type {
   Attribute,
@@ -141,7 +141,7 @@ export function AttributeTree(
 
         return (
           <Fragment key={key}>
-            <ValueHeading row={row} />
+            <QueryMenuHeading row={row} />
             <AttributeRow
               end={renderRowEnd?.(row.attribute, position === stop ? 0 : -1)}
               highlighted={highlighted === position}

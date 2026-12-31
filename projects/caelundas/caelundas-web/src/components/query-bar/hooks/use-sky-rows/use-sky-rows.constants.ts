@@ -93,7 +93,7 @@ export const SKY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "skyfield.opacity": "How see-through the whole sky is.",
   "skyfield.pixelsPerSecond": "How fast the stars drift across the sky.",
   "skyfield.standardParallel":
-    "How far from its middle line the grid keeps shapes true; higher is taller for its width.",
+    "How far from its middle line the map keeps shapes true; higher is taller for its width.",
   "skyfield.starScale": "How large the stars are drawn.",
   "skyfield.top": "The color at the top of the sky.",
   "skyfield.vFov": "How close the sky is drawn.",

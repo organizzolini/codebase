@@ -34,7 +34,7 @@ describe(useSkyfieldParameters, () => {
     const { result } = renderHook(() => useSkyfieldParameters());
 
     act(() => {
-      result.current.change({ "skyfield.lat": 60, "skyfield.top": undefined });
+      result.current.change({ "skyfield.top": undefined, "skyfield.vFov": 60 });
     });
 
     const [options] = navigate.mock.lastCall ?? [];
@@ -43,9 +43,9 @@ describe(useSkyfieldParameters, () => {
     expect(
       options?.search({ "skyfield.lon": 5, "skyfield.top": "04060f" }),
     ).toStrictEqual({
-      "skyfield.lat": 60,
       "skyfield.lon": 5,
       "skyfield.top": undefined,
+      "skyfield.vFov": 60,
     });
   });
 
@@ -67,22 +67,6 @@ describe(useSkyfieldParameters, () => {
       layout: "skyfield",
       "skyfield.focus": undefined,
       "skyfield.lon": 15,
-    });
-  });
-
-  it("leaves only the new key spelling when it writes", () => {
-    const { result } = renderHook(() => useSkyfieldParameters());
-
-    act(() => {
-      result.current.change({ "skyfield.lat": 60 });
-    });
-
-    const [options] = navigate.mock.lastCall ?? [];
-
-    expect(
-      options?.search({ sky: "off", "sky.lat": 10 } as SkyfieldParameters),
-    ).toStrictEqual({
-      "skyfield.lat": 60,
     });
   });
 });

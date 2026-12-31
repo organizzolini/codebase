@@ -116,7 +116,7 @@ describe("index", () => {
   describe("sky link parameters", () => {
     it("keeps them through the calendar's own navigation", async () => {
       await renderCalendarRoute(
-        `/?${dateParameter("2026-03-01")}&skyfield.lat=51.5`,
+        `/?${dateParameter("2026-03-01")}&skyfield.lon=51.5`,
       );
       const router = getRenderedRouter();
       const toolbar = await findToolbar();
@@ -127,7 +127,7 @@ describe("index", () => {
 
       expect(router.state.location.search).toMatchObject({
         filtering: { rules: [dateRule("2026-03-29", "2026-05-02")] },
-        "skyfield.lat": 51.5,
+        "skyfield.lon": 51.5,
       });
     });
 
@@ -144,19 +144,19 @@ describe("index", () => {
       const loads = api.requests.calendarEvents.length;
 
       await router.navigate({
-        search: (previous) => ({ ...previous, "skyfield.lat": 51.5 }),
+        search: (previous) => ({ ...previous, "skyfield.lon": 51.5 }),
         to: "/",
       });
 
       expect(api.requests.calendarEvents).toHaveLength(loads);
       expect(router.state.location.search).toMatchObject({
-        "skyfield.lat": 51.5,
+        "skyfield.lon": 51.5,
       });
     });
 
     it("still runs the loader for a change to the calendar", async () => {
       await renderCalendarRoute(
-        `/?${dateParameter("2026-03-01")}&skyfield.lat=51.5`,
+        `/?${dateParameter("2026-03-01")}&skyfield.lon=51.5`,
       );
       const api = readServedApi();
       const router = getRenderedRouter();
@@ -685,12 +685,12 @@ describe("index", () => {
       });
 
       void router.navigate({
-        search: (previous) => ({ ...previous, "skyfield.lat": 51.5 }),
+        search: (previous) => ({ ...previous, "skyfield.lon": 51.5 }),
         to: "/",
       });
       await waitFor(() => {
         expect(router.state.location.search).toMatchObject({
-          "skyfield.lat": 51.5,
+          "skyfield.lon": 51.5,
         });
       });
 
@@ -708,7 +708,7 @@ describe("index", () => {
         calls: 1,
       });
       expect(router.state.location.search).toMatchObject({
-        "skyfield.lat": 51.5,
+        "skyfield.lon": 51.5,
       });
       expect(
         within(await findToolbar()).getByRole("group", { name: "View" })

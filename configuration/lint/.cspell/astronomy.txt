@@ -53,6 +53,7 @@ ephemerides
 ephemeris
 epimethean
 epimethian
+equiareal
 equirectangular
 ERFA
 Espenak
@@ -110,6 +111,8 @@ Piscis
 Pleione
 plutino
 prograde
+pseudoazimuthal
+pseudocylindrical
 quincunx
 Sadalmelik
 Sadalsuud

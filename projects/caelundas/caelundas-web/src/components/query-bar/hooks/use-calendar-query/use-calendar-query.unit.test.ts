@@ -96,7 +96,6 @@ describe(useCalendarQuery, () => {
   it.each([
     [undefined, "skyfield-stereographic"],
     ["mercator", "skyfield-mercator"],
-    ["globe", "skyfield-stereographic"],
   ])(
     "names the skyfield's row by its projection, %s as %s",
     async (projection, row) => {
@@ -254,7 +253,7 @@ describe(useCalendarQuery, () => {
     const { result } = await renderCalendarQuery({});
 
     expect(
-      result.current.toSearch(result.current.value, { "skyfield.lat": 10 }),
-    ).toMatchObject({ "skyfield.lat": 10 });
+      result.current.toSearch(result.current.value, { "skyfield.lon": 10 }),
+    ).toMatchObject({ "skyfield.lon": 10 });
   });
 });

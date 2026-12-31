@@ -188,8 +188,9 @@ picker, drawn by the shared query menu tree's input parts and written to the lin
 drag or pick goes, a slider on each step its thumb reaches.
 
 **Projections.** `skyfield.projection` holds a map's id, listed in menu order in
-`SKYFIELD_PROJECTION_NAMES`, and `SKYFIELD_PROJECTIONS` (`layout-names.constants.ts`) the label,
-formal name and note every menu gives it. `projection-tables.constants.ts` says how far each map
+`SKYFIELD_PROJECTION_NAMES`, and `SKYFIELD_PROJECTIONS` (`layout-names.constants.ts`) the label
+(what it keeps true or where it is seen from, then its class, as Conformal azimuthal), formal name, note and `shape`, the header
+every menu lists it under, which its family settles. `projection-tables.constants.ts` says how far each map
 can zoom and tilt, and its family (`SKYFIELD_PROJECTION_FAMILIES`): polar, about the pole
 `skyfield.pole` picks; cylindrical, whose altitude is a declination and
 whose `equirectangular` alone reads `skyfield.standardParallel`; and ellipse, which has no
@@ -206,21 +207,21 @@ eclipses the Skyfield layout would show for the link's filter, less its cards, f
 `readSkyfieldPeriod` dates it at the first day of the date rule, else of the layout's period, and only
 the stars drift: the date stays. Every map keeps to the ecliptic (`computeBackdropView` in
 `use-skyfield-backdrop`) and opens on the Sun, or on the first body kept when the filter leaves the Sun out.
-Dome is a close-up about 30 degrees tall. The others are the same maps with the sky turned first
+The stereographic map is a close-up about 30 degrees tall. The others are the same maps with the sky turned first
 (`use-skyfield-orientation`): `tiltDegrees`, the obliquity, makes the ecliptic the map's equator, so that
-drifting is only a turn, and `aimDegrees`, 90 for Globe and Window, moves a polar map's middle from its pole to
+drifting is only a turn, and `aimDegrees`, 90 for the orthographic and gnomonic, moves a polar map's middle from its pole to
 the ecliptic. Both are 0 in the Skyfield layout, which then draws as if neither existed, and a glide blends
 them. Sizes are in `skyfield-backdrop.constants.ts`; `measurePixelsPerRadian` turns the drift speed, in
 pixels, into degrees for each map. A tilted sky, its vectors and an ellipse's latitudes are kept in weak maps
-by coordinate array, so never change such an array in place. `skyfield.debug` zooms out Dome alone.
+by coordinate array, so never change such an array in place. `skyfield.debug` zooms out the stereographic alone.
 A chord across a flat map's side edges is cut in two (`cutAtSeam`), and one with an end on the far side of
-Globe or Window is not drawn.
+the orthographic or gnomonic is not drawn.
 A new date or first body glides it back there, and `skyfield.lon` turns it at once. `useSkyfieldOverlays` reads
 the events its lines come from, and the period's bodies, once the page's own query has settled, so the
 backdrop never slows a page. The Display strip shows both layouts the same star, constellation, ecliptic and
 color rows; the backdrop adds its switch, Opacity, Star drift speed, Longitude, Zoom and
-Projection. `skyfield.lat`
-does nothing anywhere, and `skyfield.altBottom` nothing behind a layout. While a filter that names no body
+Projection. `skyfield.altBottom`
+does nothing behind a layout. While a filter that names no body
 waits for those of its events, the last sky stays, so the view never swings to the Sun in between.
 
 **Focus.** `skyfield.focus` in the link (`body:mars`, `star:32349`,
@@ -277,11 +278,13 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   name and decide each place. The `layout` search parameter holds the one picked.
   Their icons and the menu's rows are in the catalog's `calendar-layouts.constants.ts`: Year, Month, Week
   and Day draw their period's artwork, in the Layout strip and the date labels' menu alike.
-  The Layout menu's Timeline branch holds Year, Month, Week and Day (`timeline-week`), which are rows and not
+  The Layout menu draws Calendar, Timeline, Database and Skyfield in one column and the rows of the open one in the next
+  (presentation's `columns`), and a sheet draws them all as a tree, which is what `defaultOpen` is for.
+  Its Timeline branch holds Year, Month, Week and Day (`timeline-week`), which are rows and not
   layouts: a pick writes `timeline` and that period's days (`readLayoutOption`), and the row ticked is read back
   from the days (`toLayoutOptionSlug`), so the link has no key for it.
   Its Skyfield branch holds the nine projections (`skyfield-mercator`) the same way: a pick writes `skyfield`
-  and `skyfield.projection` at once, and a `skyfield` link without that key is Dome.
+  and `skyfield.projection` at once, and a `skyfield` link without that key is Conformal azimuthal.
   Without it, the layout follows the width: the table below 768 pixels, the
   month above, read synchronously so the first render is already right.
 - The List (`LayoutDatabaseList`) draws the table's rows (`useTableRows`) as cards nested by depth, group cards
