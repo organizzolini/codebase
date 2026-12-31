@@ -13,21 +13,7 @@
   ],
   "targets": {
     "build": {
-      "executor": "@nx/js:tsc",
-      "options": {
-        "assets": [
-          {
-            "glob": "README.md",
-            "input": "projects/affirmancy/affirmancy-core",
-            "output": "."
-          }
-        ],
-        "generatePackageJson": false,
-        "main": "projects/affirmancy/affirmancy-core/src/index.ts",
-        "outputPath": "projects/affirmancy/affirmancy-core/dist",
-        "tsConfig": "projects/affirmancy/affirmancy-core/configuration/tsconfig.build.json"
-      },
-      "outputs": ["{options.outputPath}"]
+      "executor": "@nx/js:tsc"
     },
     "dependency-cruiser": {},
     "deprecate-code": {},
