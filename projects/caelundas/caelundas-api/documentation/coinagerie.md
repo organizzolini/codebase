@@ -18,7 +18,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **border**: The line between two IAU constellations, which `SkyfieldLinesService` samples along right ascension and declination.
 - **century**: A hundred years of events, the largest span the analytical reads are sized for.
 - **chiron**: A small body orbiting between Saturn and Uranus, plotted with its own glyph. Listed in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`.
-- **conjunct**: The zero-degree aspect, as events and attributes name it, such as Moon Conjunct Mars.
+- **conjunct**: The zero-degree aspect, as events name it, such as Moon Conjunct Mars.
 - **constellation**: A named star figure the night sky draws on request, chosen by name, `all`, `zodiac`, or `none`.
 - **coordinate**: The numbers placing a body in the sky: right ascension, declination, and ecliptic longitude. Computed by `computeCoordinates` in `SkyfieldBodiesService` in `skyfield-bodies.service.ts`.
 - **cosine**: The cosine of the angle between two star directions, from which `SkyfieldLinesService` works out how many chords a figure segment needs.

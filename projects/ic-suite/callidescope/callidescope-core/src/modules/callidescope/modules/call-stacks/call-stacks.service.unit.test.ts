@@ -31,7 +31,7 @@ async function read(
   files: Record<string, string>,
 ): Promise<MeasuredCallStacks> {
   const projectProgram = buildFixtureProgram(files);
-  const fixture = buildFixtureServices({ projectProgram });
+  const fixture = buildFixtureServices();
   const { byId } = collectFixtureCallables({
     projectProgram,
     services: fixture,

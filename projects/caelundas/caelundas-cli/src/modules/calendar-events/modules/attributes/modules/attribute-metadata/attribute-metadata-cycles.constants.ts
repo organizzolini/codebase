@@ -37,11 +37,11 @@ const SYNODIC_STAGES = [
 ] as const;
 
 const LUNAR_PHASE_NOTES: readonly (readonly [string, string])[] = [
-  ["New", "The Moon is between the Earth and the Sun, dark."],
+  ["New Moon", "The Moon is between the Earth and the Sun, dark."],
   ["Waxing Crescent", "A thin crescent, growing from new."],
   ["First Quarter", "Half the Moon is lit, waxing."],
   ["Waxing Gibbous", "More than half lit, growing to full."],
-  ["Full", "The whole face of the Moon is lit."],
+  ["Full Moon", "The whole face of the Moon is lit."],
   ["Waning Gibbous", "More than half lit, shrinking from full."],
   ["Last Quarter", "Half the Moon is lit, waning."],
   ["Waning Crescent", "A thin crescent, shrinking to new."],
@@ -282,9 +282,11 @@ export const CYCLE_FIELDS: readonly AttributeFieldDefinition[] = [
     ["Lunar Phase", "moon-star", "The Moon's phases through the month."],
     family(
       (name) =>
-        ({ "First Quarter": "contrast", Full: "circle", New: "circle-dot" })[
-          name
-        ] ?? "moon-star",
+        ({
+          "First Quarter": "contrast",
+          "Full Moon": "circle",
+          "New Moon": "circle-dot",
+        })[name] ?? "moon-star",
       LUNAR_PHASE_NOTES,
     ),
   ),

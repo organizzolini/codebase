@@ -113,13 +113,15 @@ function toSelecting(
   };
 }
 
-const METRIC_NAMES = new Set([
+const COUNT_NAMES = [
+  "days-with-events",
   "events",
+  "perfective-events",
   "progressive-events",
-  "total-duration",
   "unique-attributes",
   "unique-names",
-]);
+];
+const METRIC_NAMES = new Set([...COUNT_NAMES, "total-duration"]);
 
 describe("query strips", () => {
   describe("sort strip", () => {
@@ -200,31 +202,29 @@ describe("query strips", () => {
       },
     );
 
-    it("reverses, moves and removes a sort, and the link follows", async () => {
-      const { getSearch } = await renderStrip([NAME, COUNT]);
-      const expectSort = async (sort: unknown): Promise<void> => {
+    it.each([
+      ["Descending", [NAME, COUNT], [{ ...NAME, order: "DESCENDING" }, COUNT]],
+      ["Ascending", [{ ...NAME, order: "DESCENDING" }, COUNT], [NAME, COUNT]],
+      ["Move right", [NAME, COUNT], [COUNT, NAME]],
+      ["Move left", [COUNT, NAME], [NAME, COUNT]],
+      ["Remove", [NAME, COUNT], [COUNT]],
+      ["Remove", [NAME], undefined],
+    ] satisfies [
+      string,
+      SortingFacetInput[],
+      SortingFacetInput[] | undefined,
+    ][])(
+      "applies %s to a sort, and the link follows",
+      async (action, before, after) => {
+        const { getSearch } = await renderStrip(before);
+
+        await choose("Name", action);
+
         await waitFor(() => {
-          expect(getSearch().sorting?.facets).toStrictEqual(sort);
+          expect(getSearch().sorting?.facets).toStrictEqual(after);
         });
-      };
-
-      await choose("Name", "Descending");
-      await expectSort([{ ...NAME, order: "DESCENDING" }, COUNT]);
-      await choose("Name", "Ascending");
-      await expectSort([NAME, COUNT]);
-      await choose("Name", "Move right");
-      await expectSort([COUNT, NAME]);
-      await choose("Name", "Move left");
-      await expectSort([NAME, COUNT]);
-      await choose("Name", "Remove");
-      await expectSort([COUNT]);
-      await choose("Count", "Remove");
-      await waitFor(() => {
-        expect(getSearch().sorting?.facets).toBeUndefined();
-      });
-
-      expect(expect.getState().assertionCalls).toBeGreaterThan(5);
-    });
+      },
+    );
 
     it("names an attribute sort after its field, and adds a ticked sort after it", async () => {
       const type: SortingFacetInput = { field: "type", order: "ASCENDING" };
@@ -449,29 +449,32 @@ describe("query strips", () => {
       expect(facetNames()).toStrictEqual(["Mars"]);
     });
 
-    it("moves, keeps only and removes a column, dropping the sort it takes away", async () => {
+    it.each([
+      ["Move right", ["name", "start"], ["start", "name"]],
+      ["Move left", ["start", "name"], ["name", "start"]],
+      ["Remove", ["name"], undefined],
+    ])("applies %s to a column", async (action, before, after) => {
+      const { getSearch } = await renderSelect(before);
+
+      await act("Name", action);
+
+      await waitFor(() => {
+        expect(getSearch().selecting).toStrictEqual(toSelecting(after));
+      });
+    });
+
+    it("keeps only a column, dropping the sort it takes away", async () => {
       const { getSearch } = await renderSelect(["name", "start"], "table", {
         sorting: { facets: [{ field: "start", order: "ASCENDING" }] },
       });
-      const expectSelect = async (
-        select?: readonly string[],
-      ): Promise<void> => {
-        await waitFor(() => {
-          expect(getSearch().selecting).toStrictEqual(toSelecting(select));
-        });
-      };
 
-      await act("Name", "Move right");
-      await expectSelect(["start", "name"]);
-      await act("Name", "Move left");
-      await expectSelect(["name", "start"]);
       await act("Name", "Only");
-      await expectSelect(["name"]);
+
+      await waitFor(() => {
+        expect(getSearch().selecting).toStrictEqual(toSelecting(["name"]));
+      });
 
       expect(getSearch().sorting?.facets).toBeUndefined();
-
-      await act("Name", "Remove");
-      await expectSelect(undefined);
     });
 
     it("lists the columns with their notes, and ticks one after the others", async () => {
@@ -512,7 +515,7 @@ describe("query strips", () => {
       expect(facetNames()).toStrictEqual(["Events", "Duration"]);
     });
 
-    it("ticks every metric of a unit from its box, and clears them, leaving the others", async () => {
+    it("ticks every metric of a unit from its box, after those selected", async () => {
       const { getSearch } = await renderSelect(
         ["events", "total-duration"],
         "totals",
@@ -537,6 +540,17 @@ describe("query strips", () => {
       expect(getSearch().selecting?.metrics).toStrictEqual(
         expect.arrayContaining(["unique-names", "unique-attributes"]),
       );
+    });
+
+    it("clears every metric of a unit from its box, leaving the others", async () => {
+      const { getSearch } = await renderSelect(
+        [...COUNT_NAMES, "total-duration"],
+        "totals",
+      );
+
+      await openMenu();
+
+      expect(getRow(/^Counts/u).getAttribute("aria-checked")).toBe("true");
 
       fireEvent.click(
         within(getRow(/^Counts/u)).getByTestId("query-option-box"),
@@ -552,25 +566,30 @@ describe("query strips", () => {
       expect(getRow(/^Durations/u).getAttribute("aria-checked")).toBe("mixed");
     });
 
-    it("moves and keeps only a metric, and cannot remove the last", async () => {
-      const { getSearch } = await renderSelect(
+    it.each([
+      [
+        "Move right",
         ["events", "progressive-events"],
-        "totals",
-      );
-      const expectSelect = async (
-        select?: readonly string[],
-      ): Promise<void> => {
-        await waitFor(() => {
-          expect(getSearch().selecting).toStrictEqual(toSelecting(select));
-        });
-      };
+        ["progressive-events", "events"],
+      ],
+      [
+        "Move left",
+        ["progressive-events", "events"],
+        ["events", "progressive-events"],
+      ],
+      ["Only", ["events", "progressive-events"], ["events"]],
+    ])("applies %s to a metric", async (action, before, after) => {
+      const { getSearch } = await renderSelect(before, "totals");
 
-      await act("Events", "Move right");
-      await expectSelect(["progressive-events", "events"]);
-      await act("Events", "Move left");
-      await expectSelect(["events", "progressive-events"]);
-      await act("Events", "Only");
-      await expectSelect(["events"]);
+      await act("Events", action);
+
+      await waitFor(() => {
+        expect(getSearch().selecting).toStrictEqual(toSelecting(after));
+      });
+    });
+
+    it("cannot remove the last metric", async () => {
+      await renderSelect(["events"], "totals");
 
       fireEvent.click(
         within(selectStrip()).getByRole("button", { name: "Events" }),

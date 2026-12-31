@@ -1,5 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -22,11 +22,7 @@ import { SymbolResolutionService } from "./modules/edges/modules/symbol-resoluti
 import { GraphDepthService } from "./modules/graph-depth/graph-depth.service";
 import { ComponentChildrenService } from "./modules/react-graph/modules/component-children/component-children.service";
 import { ComponentGraphService } from "./modules/react-graph/modules/component-graph/component-graph.service";
-import { ComponentMeasurementService } from "./modules/react-graph/modules/component-measurement/component-measurement.service";
-import { ComponentTreeService } from "./modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.service";
-import { DomGraphService } from "./modules/react-graph/modules/dom-graph/dom-graph.service";
-import { DomMeasurementService } from "./modules/react-graph/modules/dom-measurement/dom-measurement.service";
-import { DomTreeService } from "./modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.service";
+import { ReactTreeService } from "./modules/react-graph/modules/react-tree/react-tree.service";
 import { ReactGraphService } from "./modules/react-graph/react-graph.service";
 import { StronglyConnectedComponentsService } from "./modules/strongly-connected-components/strongly-connected-components.service";
 
@@ -34,13 +30,13 @@ import type {
   CallableCollection,
   DiscoveredCallable,
 } from "../../../callables/callables.types";
-import type { ReactNode, ReactTemplate } from "./graph.types";
+import type { ReactTemplate } from "./graph.types";
 import type { AssembledCallableGraph } from "./modules/callable-graph/callable-graph.types";
 
 /** Assembles the callable graph for a set of in-memory files. */
 function assemble(files: Record<string, string>): AssembledCallableGraph {
   const projectProgram = buildFixtureProgram(files);
-  const fixture = buildFixtureServices({ projectProgram });
+  const fixture = buildFixtureServices();
   const collection = collectFixtureCallables({
     projectProgram,
     services: fixture,
@@ -48,12 +44,8 @@ function assemble(files: Record<string, string>): AssembledCallableGraph {
   const stronglyConnectedComponentsService =
     new StronglyConnectedComponentsService();
   const depthService = new GraphDepthService();
-  const childrenService = new ComponentChildrenService();
   const componentGraphService = new ComponentGraphService(
     depthService,
-    stronglyConnectedComponentsService,
-  );
-  const domGraphService = new DomGraphService(
     stronglyConnectedComponentsService,
   );
   const subject = new GraphService(
@@ -66,15 +58,7 @@ function assemble(files: Record<string, string>): AssembledCallableGraph {
     fixture.edges,
     new ReactGraphService(
       componentGraphService,
-      new ComponentMeasurementService(
-        componentGraphService,
-        new ComponentTreeService(childrenService),
-      ),
-      domGraphService,
-      new DomMeasurementService(
-        domGraphService,
-        new DomTreeService(childrenService),
-      ),
+      new ReactTreeService(new ComponentChildrenService()),
     ),
   );
 
@@ -93,15 +77,6 @@ const EDGE_PROVIDERS = [
 ];
 
 describe(GraphService, () => {
-  let service: GraphService;
-
-  beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(GraphService, {
-      imports: [...ANALYSIS_MODULES],
-      providers: EDGE_PROVIDERS,
-    }));
-  });
-
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(GraphService, {
       imports: [...ANALYSIS_MODULES],
@@ -171,33 +146,6 @@ describe(GraphService, () => {
     expect(deepest).toBe(3);
   });
 
-  it("measures component and DOM findings together for React templates", () => {
-    const div: ReactNode = {
-      children: [],
-      kind: "dom-element",
-      location: { column: 1, filePath: "src/example.tsx", line: 1 },
-      tagName: "div",
-      targetId: undefined,
-    };
-    const cardTemplate: ReactTemplate = {
-      childrenSlot: undefined,
-      componentId: "Card",
-      roots: [div],
-    };
-
-    const findings = service.measureReact({
-      limits: { maximumComponentDepth: 0, maximumDomDepth: 0 },
-      projectName: "example",
-      roots: ["Card"],
-      templates: new Map([["Card", cardTemplate]]),
-    });
-
-    expect(findings.map(({ metric }) => metric)).toStrictEqual([
-      "component-depth",
-      "dom-depth",
-    ]);
-  });
-
   it("collects component templates once and measures grouped React roots", async () => {
     const callable = createMock<DiscoveredCallable>();
     const callableWithoutTemplate = createMock<DiscoveredCallable>();
@@ -226,11 +174,7 @@ describe(GraphService, () => {
         CallableGraphService,
         ComponentChildrenService,
         ComponentGraphService,
-        ComponentMeasurementService,
-        ComponentTreeService,
-        DomGraphService,
-        DomMeasurementService,
-        DomTreeService,
+        ReactTreeService,
         GraphDepthService,
         ReactGraphService,
         StronglyConnectedComponentsService,

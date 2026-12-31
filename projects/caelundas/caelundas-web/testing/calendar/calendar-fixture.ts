@@ -95,7 +95,11 @@ export const FIXTURE_ATTRIBUTES: readonly FixtureAttribute[] = [
   { id: "element-fire", name: "Fire", parentId: "element" },
   { id: "element-water", name: "Water", parentId: "element" },
   { id: "sign-portion", name: "Sign Portion", parentId: null, section: "Sign" },
-  { id: "sign-portion-whole", name: "Whole", parentId: "sign-portion" },
+  {
+    id: "sign-portion-whole-sign",
+    name: "Whole Sign",
+    parentId: "sign-portion",
+  },
   {
     id: "temporality",
     name: "Temporality",
@@ -110,8 +114,8 @@ export const FIXTURE_ATTRIBUTES: readonly FixtureAttribute[] = [
     section: "Aspect",
   },
   {
-    id: "simple-aspect-conjunct",
-    name: "Conjunct",
+    id: "simple-aspect-conjunction",
+    name: "Conjunction",
     parentId: "simple-aspect",
     section: "Major",
   },
@@ -143,7 +147,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
   {
     attributeIds: [
       "event-type-aspect",
-      "simple-aspect-conjunct",
+      "simple-aspect-conjunction",
       "body-mars",
       "body-venus",
       "body-type-planet",
@@ -160,7 +164,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
   {
     attributeIds: [
       "event-type-sign",
-      "sign-portion-whole",
+      "sign-portion-whole-sign",
       "body-sun",
       "body-type-luminary",
       "sign-aries",
@@ -176,7 +180,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
   {
     attributeIds: [
       "event-type-sign",
-      "sign-portion-whole",
+      "sign-portion-whole-sign",
       "body-venus",
       "body-type-planet",
       "body-polarity-benefic",
@@ -209,7 +213,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
   {
     attributeIds: [
       "event-type-sign",
-      "sign-portion-whole",
+      "sign-portion-whole-sign",
       "body-sun",
       "body-type-luminary",
       "sign-cancer",

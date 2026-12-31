@@ -5,6 +5,11 @@ renders one shell page ahead of time, every route renders in the browser, and
 there are no server functions. All data comes from the `caelundas-api` GraphQL
 API, which the browser calls directly
 
+The shell page is drawn with no link, and React keeps its inline styles while
+hydrating. A style read from the link must wait for `useHydrated`, or a refresh
+keeps the shell's value; the dev and preview servers do not show this, so serve
+`dist/client` from a static file server to check it
+
 **Purpose**: Browse the astronomical events `caelundas-cli` calculates, as a
 calendar over the `caelundas-api` GraphQL API, which reads the Caelundas
 Postgres
@@ -61,7 +66,7 @@ nx run caelundas-web:codegen:check    # Fail when a committed file is stale
 nx run caelundas-web:codegen-watch    # Regenerate on change
 ```
 
-The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:graphql-schema:write`.
+The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:graphql-schema:write`. Running `oxfmt` over `src` reformats `operations.ts`, which fails `codegen:check`: run `codegen` again after it.
 
 **Reads.** `getRouter` makes one `QueryClient` per router (`createQueryClient`), puts
 it in the router context and provides it to the tree. It never reads an answer twice
@@ -649,7 +654,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   database has, and a view whose kept attributes it lacks is not offered
   (`listKnownViews`). Every view but All Events also omits
   `temporality-boundary`, a moment a span starts or ends on. Signs keeps whole
-  transits (`sign-portion-whole`) and groups by Sign, then Body. Aspects
+  transits (`sign-portion-whole-sign`) and groups by Sign, then Body. Aspects
   holds simple and compound aspects alike, omits asteroids, points and the Moon and groups by Aspect Type, then
   Body; Synodic by Synodic Phase, then Body; Solar by Year Division and Lunar by Lunar Phase, their apsides under Other. Each sorts by the fields it groups
   by, but Aspects by Aspect Type alone: an aspect has several bodies, and a sort by Body would place each body's group by the others. The date, layout and display are untouched; the strip says Custom once

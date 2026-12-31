@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { LoggerModule } from "@codebase/observability";
+import { SourceFilesModule } from "../../../discovery/modules/source-files/source-files.module";
 
 import { MarkdownService } from "./markdown.service";
 
@@ -10,7 +10,7 @@ import { MarkdownService } from "./markdown.service";
 @Module({
   controllers: [],
   exports: [MarkdownService],
-  imports: [LoggerModule],
+  imports: [SourceFilesModule],
   providers: [MarkdownService],
 })
 export class MarkdownModule {}

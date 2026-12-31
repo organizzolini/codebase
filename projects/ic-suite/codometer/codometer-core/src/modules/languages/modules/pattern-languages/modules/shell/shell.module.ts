@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { LoggerModule } from "@codebase/observability";
+import { SourceFilesModule } from "../../../../../discovery/modules/source-files/source-files.module";
 
 import { ShellService } from "./shell.service";
 
@@ -10,7 +10,7 @@ import { ShellService } from "./shell.service";
 @Module({
   controllers: [],
   exports: [ShellService],
-  imports: [LoggerModule],
+  imports: [SourceFilesModule],
   providers: [ShellService],
 })
 export class ShellModule {}

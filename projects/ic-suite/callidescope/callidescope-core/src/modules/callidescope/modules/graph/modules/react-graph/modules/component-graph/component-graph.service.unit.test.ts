@@ -3,41 +3,17 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import {
+  buildReactNode,
+  buildReactTemplates,
+} from "../../../../../../../../../testing/component-templates";
 import { ANALYSIS_MODULES } from "../../../../../../../../../testing/modules";
 import { GraphDepthService } from "../../../graph-depth/graph-depth.service";
 import { StronglyConnectedComponentsService } from "../../../strongly-connected-components/strongly-connected-components.service";
 
 import { ComponentGraphService } from "./component-graph.service";
 
-import type {
-  CondensedGraph,
-  DepthMeasurement,
-  ReactNode,
-  ReactTemplate,
-} from "../../../../graph.types";
-import type { ReactNodeKind } from "@callidescope/interface";
-
-function buildNode(args: {
-  readonly children?: readonly ReactNode[];
-  readonly kind: ReactNodeKind;
-  readonly tagName: string;
-  readonly targetId?: string;
-}): ReactNode {
-  return {
-    children: args.children ?? [],
-    kind: args.kind,
-    location: { column: 1, filePath: "src/example.tsx", line: 1 },
-    tagName: args.tagName,
-    targetId: args.targetId,
-  };
-}
-
-function buildTemplate(
-  componentId: string,
-  roots: readonly ReactNode[] = [],
-): ReactTemplate {
-  return { childrenSlot: undefined, componentId, roots };
-}
+import type { CondensedGraph, DepthMeasurement } from "../../../../graph.types";
 
 describe(ComponentGraphService, () => {
   it("resolves with its dependencies", async () => {
@@ -54,35 +30,18 @@ describe(ComponentGraphService, () => {
       new StronglyConnectedComponentsService(),
     );
     const context = service.buildContext({
-      templates: new Map([
-        [
-          "First",
-          buildTemplate("First", [
-            buildNode({
-              kind: "component",
-              tagName: "Second",
-              targetId: "Second",
-            }),
-          ]),
-        ],
-        ["Leaf", buildTemplate("Leaf")],
-        [
-          "Second",
-          buildTemplate("Second", [
-            buildNode({
-              kind: "component",
-              tagName: "First",
-              targetId: "First",
-            }),
-          ]),
-        ],
-        [
-          "Self",
-          buildTemplate("Self", [
-            buildNode({ kind: "component", tagName: "Self", targetId: "Self" }),
-          ]),
-        ],
-      ]),
+      templates: buildReactTemplates({
+        First: {
+          roots: [
+            buildReactNode("dom-element", "div", [
+              buildReactNode("component", "Second"),
+            ]),
+          ],
+        },
+        Leaf: {},
+        Second: { roots: [buildReactNode("component", "First")] },
+        Self: { roots: [buildReactNode("component", "Self")] },
+      }),
     });
 
     expect(context.cyclicCallableIds.has("Self")).toBe(true);
@@ -90,6 +49,9 @@ describe(ComponentGraphService, () => {
     expect(context.cyclicCallableIds.has("Second")).toBe(true);
     expect(context.cyclicCallableIds.has("Leaf")).toBe(false);
     expect(context.componentDepthByCallable.get("First")).toBe(2);
+    expect(context.componentIdByCallable.get("First")).toBe(
+      context.componentIdByCallable.get("Second"),
+    );
   });
 
   it("counts vendored, unresolved, and fragment-wrapped component leaves without treating DOM targetIds as components", () => {
@@ -98,35 +60,23 @@ describe(ComponentGraphService, () => {
       new StronglyConnectedComponentsService(),
     );
     const context = service.buildContext({
-      templates: new Map([
-        [
-          "Recursive",
-          buildTemplate("Recursive", [
-            buildNode({
-              kind: "component",
-              tagName: "Recursive",
-              targetId: "Recursive",
-            }),
-            buildNode({
-              children: [
-                buildNode({
-                  children: [
-                    buildNode({
-                      kind: "vendored-component",
-                      tagName: "VendorLeaf",
-                    }),
-                  ],
-                  kind: "fragment",
-                  tagName: "<>",
-                }),
+      templates: buildReactTemplates({
+        Recursive: {
+          roots: [
+            buildReactNode("component", "Recursive"),
+            buildReactNode(
+              "dom-element",
+              "div",
+              [
+                buildReactNode("fragment", "<>", [
+                  buildReactNode("vendored-component", "VendorLeaf"),
+                ]),
               ],
-              kind: "dom-element",
-              tagName: "div",
-              targetId: "Unrelated",
-            }),
-          ]),
-        ],
-      ]),
+              "Unrelated",
+            ),
+          ],
+        },
+      }),
     });
 
     expect(context.componentDepthByCallable.get("Recursive")).toBe(2);
@@ -150,10 +100,7 @@ describe(ComponentGraphService, () => {
       depthService,
       stronglyConnectedComponentsService,
     ).buildContext({
-      templates: new Map([
-        ["Missing", buildTemplate("Missing")],
-        ["Present", buildTemplate("Present")],
-      ]),
+      templates: buildReactTemplates({ Missing: {}, Present: {} }),
     });
 
     expect(context.componentIdByCallable.get("Present")).toBe(0);

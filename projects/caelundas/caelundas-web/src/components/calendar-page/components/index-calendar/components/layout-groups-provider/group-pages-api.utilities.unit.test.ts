@@ -46,7 +46,7 @@ describe("group pages api", () => {
           days: ["2026-03-01", "2026-03-31"],
           grouping: { facets: ["simple-aspect", "body"] },
         },
-        [{ key: "simple-aspect-conjunct" }],
+        [{ key: "simple-aspect-conjunction" }],
       );
 
       expect(call).toStrictEqual({
@@ -58,7 +58,7 @@ describe("group pages api", () => {
           },
           {
             operator: "IS_ANY_OF",
-            values: ["simple-aspect-conjunct"],
+            values: ["simple-aspect-conjunction"],
           },
         ],
         grouping: [["body"]],
@@ -126,7 +126,7 @@ describe("group pages api", () => {
           grouping: { facets: ["simple-aspect", "body"] },
           select: { columns: ["name", "start"] },
         },
-        [{ key: "simple-aspect-conjunct" }, { key: "body-mars" }],
+        [{ key: "simple-aspect-conjunction" }, { key: "body-mars" }],
         { page: 2, size: 25 },
         true,
       );
@@ -138,7 +138,7 @@ describe("group pages api", () => {
             operator: "BETWEEN",
             values: ["2026-03-01", "2026-03-31"],
           },
-          { operator: "IS_ANY_OF", values: ["simple-aspect-conjunct"] },
+          { operator: "IS_ANY_OF", values: ["simple-aspect-conjunction"] },
           { operator: "IS_ANY_OF", values: ["body-mars"] },
         ],
         pagination: { page: 2, size: 25 },
@@ -236,14 +236,14 @@ describe("group pages api", () => {
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       await readGroupBatch(client, YEAR_ASPECTS, {
-        events: [{ page: 1, parent: "2026-02/0:simple-aspect-conjunct" }],
+        events: [{ page: 1, parent: "2026-02/0:simple-aspect-conjunction" }],
         facets: [],
       });
 
       const body = readBody(stub);
 
       expect(body).toContain('"values":["2026-02-01","2026-02-28"]');
-      expect(body).toContain('/simple-aspect-conjunct"]');
+      expect(body).toContain('/simple-aspect-conjunction"]');
       expect(body).not.toContain("2026-12-31");
     });
 
@@ -254,7 +254,9 @@ describe("group pages api", () => {
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       await readGroupBatch(client, YEAR_ASPECTS, {
-        events: [{ page: 1, parent: "q2026-04-01/0:simple-aspect-conjunct" }],
+        events: [
+          { page: 1, parent: "q2026-04-01/0:simple-aspect-conjunction" },
+        ],
         facets: [],
       });
 

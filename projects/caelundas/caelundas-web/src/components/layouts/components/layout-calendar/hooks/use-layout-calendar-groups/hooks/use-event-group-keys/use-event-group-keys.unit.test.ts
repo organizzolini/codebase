@@ -108,7 +108,11 @@ describe(useEventGroupKeys, () => {
     describe("attribute facets", () => {
       it("answers every value of a field an event carries, in rank order", () => {
         const conjunction = makeEvent({
-          attributeIds: ["simple-aspect-conjunct", "body-mars", "body-venus"],
+          attributeIds: [
+            "simple-aspect-conjunction",
+            "body-mars",
+            "body-venus",
+          ],
         });
 
         expect(readGroupKeys(conjunction, "body", ATTRIBUTES)).toStrictEqual([
@@ -117,7 +121,7 @@ describe(useEventGroupKeys, () => {
         ]);
         expect(
           readGroupKeys(conjunction, "simple-aspect", ATTRIBUTES),
-        ).toStrictEqual(["simple-aspect-conjunct"]);
+        ).toStrictEqual(["simple-aspect-conjunction"]);
       });
 
       it("returns empty when an event carries no value of the field", () => {

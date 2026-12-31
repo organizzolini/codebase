@@ -1,3 +1,13 @@
+## 0.0.119 (2026-12-31)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.118 (2026-12-31)
+
+### 🚀 Features
+
+- **caelundas:** ✨ name attributes so each reads on its own ([#4466](https://github.com/organizzolini/codebase/pull/4466), [#4463](https://github.com/organizzolini/codebase/issues/4463))
+
 ## 0.0.117 (2026-12-30)
 
 ### 🔥 Performance

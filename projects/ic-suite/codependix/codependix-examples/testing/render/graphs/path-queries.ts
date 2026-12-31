@@ -5,6 +5,7 @@ import { ATLAS_CHAIN, buildProjectGraph, readProjects } from "./nx-graphs";
 
 import type { ExampleDocument, ExampleSection } from "../render.types";
 import type { GraphRunContext } from "@codependix/core";
+import type { PathFormat } from "@codependix/output";
 
 /** Builds the path-queries example document. */
 export async function buildPathQueriesDocuments(): Promise<ExampleDocument[]> {
@@ -13,10 +14,34 @@ export async function buildPathQueriesDocuments(): Promise<ExampleDocument[]> {
       id: "path-queries",
       jsonExports: [],
       sections: [
-        await buildFoundPathSection(),
-        await buildNoPathSection(),
-        await buildJsonFormatSection(),
-        await buildMermaidFormatSection(),
+        await buildPathSection({
+          format: "markdown",
+          from: "atlas-application",
+          heading: "Nx projects: connecting path found",
+          note: "How codependix path traces the shortest route between two Nx projects in the dependency graph.",
+          to: "atlas-core",
+        }),
+        await buildPathSection({
+          format: "markdown",
+          from: "atlas-core",
+          heading: "Nx projects: no connecting path",
+          note: "When no path connects the two nodes, codependix exits cleanly with code 0 and reports plainly that no path connects them.",
+          to: "atlas-application",
+        }),
+        await buildPathSection({
+          format: "json",
+          from: "atlas-application",
+          heading: "Structured JSON format",
+          note: "With `--format json`, the shortest path is rendered as machine-readable JSON for tooling and CI checks.",
+          to: "atlas-core",
+        }),
+        await buildPathSection({
+          format: "mermaid",
+          from: "atlas-application",
+          heading: "Mermaid diagram format",
+          note: "With `--format mermaid`, the path is rendered as a directed flowchart diagram for documentation.",
+          to: "atlas-core",
+        }),
       ],
       summary:
         "How `codependix path <from> <to>` finds connecting paths between nodes across graph levels and formats the result as Markdown, JSON, or Mermaid.",
@@ -25,89 +50,7 @@ export async function buildPathQueriesDocuments(): Promise<ExampleDocument[]> {
   ];
 }
 
-// 🛤️ Sections
-
-/** Section showing a found connecting path between two Nx projects in Markdown format. */
-async function buildFoundPathSection(): Promise<ExampleSection> {
-  const context = buildNxContext();
-  const results = await pathQueryService.query({
-    context,
-    from: "atlas-application",
-    to: "atlas-core",
-  });
-  const output = pathReportService.render({
-    format: "markdown",
-    results,
-  });
-
-  return {
-    body: output,
-    heading: "Nx projects: connecting path found",
-    note: "How codependix path traces the shortest route between two Nx projects in the dependency graph.",
-  };
-}
-
-/** Section showing the JSON output format. */
-async function buildJsonFormatSection(): Promise<ExampleSection> {
-  const context = buildNxContext();
-  const results = await pathQueryService.query({
-    context,
-    from: "atlas-application",
-    to: "atlas-core",
-  });
-  const output = pathReportService.render({
-    format: "json",
-    results,
-  });
-
-  return {
-    body: fence(output, "json"),
-    heading: "Structured JSON format",
-    note: "With `--format json`, the shortest path is rendered as machine-readable JSON for tooling and CI checks.",
-  };
-}
-
-/** Section showing the Mermaid diagram output format. */
-async function buildMermaidFormatSection(): Promise<ExampleSection> {
-  const context = buildNxContext();
-  const results = await pathQueryService.query({
-    context,
-    from: "atlas-application",
-    to: "atlas-core",
-  });
-  const output = pathReportService.render({
-    format: "mermaid",
-    results,
-  });
-
-  return {
-    body: output,
-    heading: "Mermaid diagram format",
-    note: "With `--format mermaid`, the path is rendered as a directed flowchart diagram for documentation.",
-  };
-}
-
-/** Section showing behavior when no connecting path exists between two nodes. */
-async function buildNoPathSection(): Promise<ExampleSection> {
-  const context = buildNxContext();
-  const results = await pathQueryService.query({
-    context,
-    from: "atlas-core",
-    to: "atlas-application",
-  });
-  const output = pathReportService.render({
-    format: "markdown",
-    results,
-  });
-
-  return {
-    body: output,
-    heading: "Nx projects: no connecting path",
-    note: "When no path connects the two nodes, codependix exits cleanly with code 0 and reports plainly that no path connects them.",
-  };
-}
-
-// 📄 Documents
+// 🕸️ Context
 
 /** Builds a run context for Nx projects graph queries over the atlas chain. */
 function buildNxContext(): GraphRunContext {
@@ -147,5 +90,27 @@ function buildNxContext(): GraphRunContext {
     projects,
     selectedProjects: projects,
     workingDirectory: "/atlas",
+  };
+}
+
+// 🛤️ Sections
+
+/** Section showing what one path query over the atlas chain prints. */
+async function buildPathSection(args: {
+  format: PathFormat;
+  from: string;
+  heading: string;
+  note: string;
+  to: string;
+}): Promise<ExampleSection> {
+  const { format, from, heading, note, to } = args;
+  const context = buildNxContext();
+  const results = await pathQueryService.query({ context, from, to });
+  const output = pathReportService.render({ format, results });
+
+  return {
+    body: format === "json" ? fence(output, "json") : output,
+    heading,
+    note,
   };
 }

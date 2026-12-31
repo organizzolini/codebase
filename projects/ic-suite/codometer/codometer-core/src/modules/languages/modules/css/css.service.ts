@@ -1,11 +1,8 @@
 // cspell:ignore atrule — postcss spells its at-rule node type without a hyphen.
-import { readFileSync } from "node:fs";
-import path from "node:path";
-
 import { Injectable } from "@nestjs/common";
 import postcss from "postcss";
 
-import { LoggerService } from "@codebase/observability";
+import { SourceFilesService } from "../../../discovery/modules/source-files/source-files.service";
 
 import { CSS_MEDIA_AT_RULE, EMPTY_CSS_RESULT } from "./css.constants";
 
@@ -25,9 +22,7 @@ import type { ChildNode } from "postcss";
 export class CssService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
-    this.logger.setContext(CssService.name);
-  }
+  constructor(private readonly sourceFilesService: SourceFilesService) {}
 
   // 🔐 Private Fields
 
@@ -74,12 +69,9 @@ export class CssService {
   analyze({ cssFiles, workingDirectory }: CssInput): CssResult {
     const result: CssResult = { ...EMPTY_CSS_RESULT };
 
-    for (const filePath of cssFiles) {
-      try {
-        const content = readFileSync(
-          path.resolve(workingDirectory, filePath),
-          "utf8",
-        );
+    this.sourceFilesService.readEach({
+      files: cssFiles,
+      read: (content) => {
         const root = postcss.parse(content);
 
         result.files++;
@@ -88,15 +80,10 @@ export class CssService {
         root.walk((node) => {
           this.countNode(node, result);
         });
-      } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : String(error);
-        this.logger.warn("🎨 Skipped CSS analysis", undefined, {
-          filePath,
-          reason: message,
-        });
-        continue;
-      }
-    }
+      },
+      skippedMessage: "🎨 Skipped CSS analysis",
+      workingDirectory,
+    });
 
     return result;
   }

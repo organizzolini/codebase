@@ -2,6 +2,43 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.30.0](https://github.com/organizzolini/codebase/compare/v8.29.0...v8.30.0) (2026-12-31)
+
+### ✨ Features
+
+* **infrastructure,deployment,persistence:** ✨ ingest and copy staging to production in the cluster ([#4445](https://github.com/organizzolini/codebase/issues/4445)) ([dd63842](https://github.com/organizzolini/codebase/commit/dd6384261d81d4116f047e628bb7ac4f440188ee)), closes [#4440](https://github.com/organizzolini/codebase/issues/4440)
+
+### ♻️ Code Refactoring
+
+* **callidescope:** ♻️ share repeated react, command and test code ([#4500](https://github.com/organizzolini/codebase/issues/4500)) ([66c8729](https://github.com/organizzolini/codebase/commit/66c87295fed235f58e612c97c0d9da6c3f8d7419)), closes [#4499](https://github.com/organizzolini/codebase/issues/4499)
+* **codependix:** ♻️ share repeated graph export tests ([#4504](https://github.com/organizzolini/codebase/issues/4504)) ([ab29e00](https://github.com/organizzolini/codebase/commit/ab29e000ca57e609aac317bc345797e15fd18e3f)), closes [#4503](https://github.com/organizzolini/codebase/issues/4503)
+* **codometer:** ♻️ read every language's files through one service ([#4507](https://github.com/organizzolini/codebase/issues/4507)) ([d5983dd](https://github.com/organizzolini/codebase/commit/d5983ddb00cfc3947573efbec924a938b7ec4430)), closes [#4505](https://github.com/organizzolini/codebase/issues/4505)
+* **integration,processes:** ♻️ share command runs and lint executors ([#4510](https://github.com/organizzolini/codebase/issues/4510)) ([460bb1b](https://github.com/organizzolini/codebase/commit/460bb1bddbd35905c0c1ee76fd5bc21cc549232d)), closes [#4509](https://github.com/organizzolini/codebase/issues/4509)
+
+## [8.29.0](https://github.com/organizzolini/codebase/compare/v8.28.1...v8.29.0) (2026-12-31)
+
+### ✨ Features
+
+* **caelundas:** ✨ name attributes so each reads on its own ([#4466](https://github.com/organizzolini/codebase/issues/4466)) ([11865b1](https://github.com/organizzolini/codebase/commit/11865b142d122b2245e3c7da209d77fe202ebee1)), closes [#4463](https://github.com/organizzolini/codebase/issues/4463)
+
+### 🐛 Bug Fixes
+
+* **persistence,infrastructure,meanderaw:** 🐛 grow the postgres volume so a full replace fits ([#4465](https://github.com/organizzolini/codebase/issues/4465)) ([c794aa4](https://github.com/organizzolini/codebase/commit/c794aa4031dd7961469cb9d83f7f9811622b221e)), closes [#4464](https://github.com/organizzolini/codebase/issues/4464)
+
+### 📝 Documentation
+
+* **documentation,caelundas:** 📝 record the lessons from shipping the skyfield backdrop ([#4470](https://github.com/organizzolini/codebase/issues/4470)) ([b4d8f3c](https://github.com/organizzolini/codebase/commit/b4d8f3c853f836080756482ccd6c82ecce8a2086)), closes [#4467](https://github.com/organizzolini/codebase/issues/4467), references [#4442](https://github.com/organizzolini/codebase/issues/4442)
+* **documentation,processes:** 📝 record the lessons from shipping measure and compare ([#4473](https://github.com/organizzolini/codebase/issues/4473)) ([8fe0a55](https://github.com/organizzolini/codebase/commit/8fe0a559f6aebbdeb667f5b305885bda745e7eb1)), closes [#4046](https://github.com/organizzolini/codebase/issues/4046), references [#4312](https://github.com/organizzolini/codebase/issues/4312)
+* **documentation:** 📝 record lessons only when asked ([#4484](https://github.com/organizzolini/codebase/issues/4484)) ([8cfd0c4](https://github.com/organizzolini/codebase/commit/8cfd0c4affbe1362a5eb4473410b743343d3e85b)), closes [#4483](https://github.com/organizzolini/codebase/issues/4483)
+* **documentation:** 📝 record the lessons from a rollout in two halves ([#4477](https://github.com/organizzolini/codebase/issues/4477)) ([adcaab9](https://github.com/organizzolini/codebase/commit/adcaab96e049759803f2ccc759ccd1f8acc5d809)), closes [#4476](https://github.com/organizzolini/codebase/issues/4476)
+* **documentation:** 📝 record the lessons from shipping the body filter ([#4469](https://github.com/organizzolini/codebase/issues/4469)) ([e9f61a2](https://github.com/organizzolini/codebase/commit/e9f61a26b2109114d42fe5b036afab97cd1f6a9e)), closes [#4468](https://github.com/organizzolini/codebase/issues/4468), references [#4441](https://github.com/organizzolini/codebase/issues/4441)
+* **documentation:** 📝 record the lessons from shipping the combined queries ([#4479](https://github.com/organizzolini/codebase/issues/4479)) ([db40869](https://github.com/organizzolini/codebase/commit/db408699eb097baebb4991b603619bab834fd929)), closes [#4478](https://github.com/organizzolini/codebase/issues/4478), references [#4452](https://github.com/organizzolini/codebase/issues/4452) [#4451](https://github.com/organizzolini/codebase/issues/4451) [#4451](https://github.com/organizzolini/codebase/issues/4451) [#4452](https://github.com/organizzolini/codebase/issues/4452)
+* **documentation:** 📝 record the lessons from shipping the query facets ([#4449](https://github.com/organizzolini/codebase/issues/4449)) ([4c3a07e](https://github.com/organizzolini/codebase/commit/4c3a07e9921f3957d954eb3f83c7c33628ad19b1)), closes [#4448](https://github.com/organizzolini/codebase/issues/4448), references [#4388](https://github.com/organizzolini/codebase/issues/4388)
+
+### ♻️ Code Refactoring
+
+* **callidescope,codependix:** 🔥 remove methods only tests call ([#4316](https://github.com/organizzolini/codebase/issues/4316)) ([9461f55](https://github.com/organizzolini/codebase/commit/9461f5570068284931f1dedc2366a0e0863e34e8)), closes [#4313](https://github.com/organizzolini/codebase/issues/4313)
+
 ## [8.28.1](https://github.com/organizzolini/codebase/compare/v8.28.0...v8.28.1) (2026-12-30)
 
 ### ⚡ Performance Improvements

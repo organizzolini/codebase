@@ -45,7 +45,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **chiron**: The body Chiron, tracked alongside the planets in aspects and listed in the caelundas body constants.
 - **civil**: First of three twilight stages, with nautical and astronomical, that the twilight module emits to mark dawn and dusk.
 - **cmb**: The cosmic microwave background, whose dipole apex is a deep-sky point.
-- **conjunct**: The zero-degree aspect, written as an adjective the way every aspect is named, as in Sun conjunct Moon; conjunction is the noun.
+- **conjunct**: The zero-degree aspect as raw tags and event titles word it, as in Sun conjunct Moon; its Simple Aspect value is Conjunction.
 - **conjunction**: The zero-degree alignment of two bodies, the aspect that every pair in a stellium must satisfy within the orb.
 - **constellation**: A star-chart region stored in the constellation table with its designation and zodiac, loaded by the skyfield command.
 - **contraparallel**: Two bodies whose declinations are equal and opposite within 1°, one north of the equator and one south; acts like an opposition.
@@ -196,7 +196,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **pluto**: Dwarf planet in the caelundas body list, tracked for aspects, ingresses, and stellium detection.
 - **polarity**: Positive or negative classification of each element, with fire and air signs positive and earth and water negative.
 - **pole**: The north pole of the Milky Way's plane, a deep-sky point in Coma Berenices.
-- **portion**: The part of a sign a stay covers, the Sign Portion field: Whole, a decan, or the first or second half.
+- **portion**: The part of a sign a stay covers, the Sign Portion field: Whole Sign, a decan, or the first or second half.
 - **precess**: Carry a deep-sky point's J2000 position forward to the ecliptic of date.
 - **precession**: The slow drift of the equinoxes, which carries a deep-sky point's J2000 position to the ecliptic of date.
 - **prograde**: Direction of a body moving eastward against the stars, tagged with a prograde symbol in the caelundas constants.

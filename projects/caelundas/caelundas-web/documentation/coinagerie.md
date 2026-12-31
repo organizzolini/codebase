@@ -95,7 +95,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **detriment**: Weak dignity of a planet opposite its home sign, drawn as a red skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **dial**: One camera setting of the Skyfield panel, its slider between two step buttons, drawn by `SkyfieldDial`.
 - **dignity**: How strongly a planet sits in its sign, read from `sign_dignity_*` values and shown as the color of its skyfield glow.
-- **dipole**: A pattern with two opposite ends, as in Cmb Dipole Apex, the way we move against that glow, and Dipole Repeller.
+- **dipole**: A pattern with two opposite ends, as in CMB Dipole Apex, the way we move against that glow, and Dipole Repeller.
 - **disc**:
 - **discrete**: Picked from a set of separate values, as opposed to compared or matched as text. `DISCRETE_OPERATORS` in `event-filters.constants.ts` holds `is_any_of` and `is_none_of`.
 - **dividend**: The number a slider's value divides to give the link's, for a control that

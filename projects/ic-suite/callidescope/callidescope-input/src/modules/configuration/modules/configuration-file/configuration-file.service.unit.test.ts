@@ -93,7 +93,7 @@ describe(ConfigurationFileService, () => {
       },
     });
 
-    const configuration = await service.loadConfiguration({
+    const { configuration } = await service.loadConfigurationFile({
       configurationPath,
     });
 
@@ -114,7 +114,7 @@ describe(ConfigurationFileService, () => {
     const configurationPath = await writeConfiguration({ limits });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -184,7 +184,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -194,7 +194,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -204,7 +204,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -214,7 +214,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -412,13 +412,13 @@ describe(ConfigurationFileService, () => {
 
   it("carries an authored heading through the file schema, not only the resolver", async () => {
     // Resolution is not the whole path: the loaded file is parsed by the schema first, which
-    // strips unknown fields silently. This asserts the schema through `loadConfiguration`,
+    // strips unknown fields silently. This asserts the schema through `loadConfigurationFile`,
     // not only `resolveConfiguration`.
     const configurationPath = await writeConfiguration({
       write: { markdown: { heading: "### Deep", path: "README.md" } },
     });
 
-    const configuration = await service.loadConfiguration({
+    const { configuration } = await service.loadConfigurationFile({
       configurationPath,
     });
 
@@ -522,7 +522,7 @@ describe(ConfigurationFileService, () => {
       directories: ["packages/caelundas"],
     });
 
-    const configuration = await service.loadConfiguration({
+    const { configuration } = await service.loadConfigurationFile({
       configurationPath,
     });
 
@@ -535,7 +535,7 @@ describe(ConfigurationFileService, () => {
       '{\n  // the limit\n  "limits": { "maximumCallableDepth": 4 }\n}',
     );
 
-    const configuration = await service.loadConfiguration({
+    const { configuration } = await service.loadConfigurationFile({
       configurationPath,
     });
 
@@ -548,7 +548,7 @@ describe(ConfigurationFileService, () => {
       "export default { limits: { maximumCallableDepth: 3 } };\n",
     );
 
-    const configuration = await service.loadConfiguration({
+    const { configuration } = await service.loadConfigurationFile({
       configurationPath,
     });
 
@@ -561,7 +561,7 @@ describe(ConfigurationFileService, () => {
       "export default 42;\n",
     );
 
-    const configuration = await service.loadConfiguration({
+    const { configuration } = await service.loadConfigurationFile({
       configurationPath,
     });
 
@@ -576,7 +576,7 @@ describe(ConfigurationFileService, () => {
     const directory = createTemporaryDirectory("callidescope-gone");
 
     await expect(
-      service.loadConfiguration({
+      service.loadConfigurationFile({
         configurationPath: path.join(directory, "callidescope.config.ts"),
       }),
     ).rejects.toThrow(ConfigurationFileNotFoundError);
@@ -597,7 +597,7 @@ describe(ConfigurationFileService, () => {
 
     useWorkingDirectory(directory);
 
-    const configuration = await service.loadConfiguration({
+    const { configuration } = await service.loadConfigurationFile({
       configurationPath: "callidescope.config.json",
     });
 
@@ -622,7 +622,7 @@ describe(ConfigurationFileService, () => {
     useWorkingDirectory(nestedDirectory);
 
     await expect(
-      service.loadConfiguration({
+      service.loadConfigurationFile({
         configurationPath: "callidescope.config.json",
       }),
     ).rejects.toThrow(ConfigurationFileNotFoundError);
@@ -635,7 +635,7 @@ describe(ConfigurationFileService, () => {
     );
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(UnknownConfigurationFileTypeError);
   });
 
@@ -645,7 +645,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -661,7 +661,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -671,7 +671,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -681,7 +681,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -691,7 +691,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -701,7 +701,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -709,7 +709,7 @@ describe(ConfigurationFileService, () => {
     const configurationPath = await writeConfiguration({ exclude: [7] });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -719,7 +719,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -729,7 +729,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -744,7 +744,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -757,7 +757,7 @@ describe(ConfigurationFileService, () => {
     const configurationPath = await writeConfiguration(configuration);
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -814,14 +814,14 @@ describe(ConfigurationFileService, () => {
       "callidescope.config.ts",
       'export default { directories: ["before"] };',
     );
-    await service.loadConfiguration({ configurationPath });
+    await service.loadConfigurationFile({ configurationPath });
     await writeFile(
       configurationPath,
       'export default { directories: ["after"] };',
       "utf8",
     );
 
-    const configuration = await service.loadConfiguration({
+    const { configuration } = await service.loadConfigurationFile({
       configurationPath,
     });
 
@@ -839,14 +839,14 @@ describe(ConfigurationFileService, () => {
       'export const directories = ["before"];',
       "utf8",
     );
-    await service.loadConfiguration({ configurationPath });
+    await service.loadConfigurationFile({ configurationPath });
     await writeFile(
       sharedPath,
       'export const directories = ["after"];',
       "utf8",
     );
 
-    const configuration = await service.loadConfiguration({
+    const { configuration } = await service.loadConfigurationFile({
       configurationPath,
     });
 

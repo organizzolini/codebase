@@ -105,7 +105,7 @@ function resolveEntries(
   },
 ): { collection: EntryPointCollection; nameById: ReadonlyMap<string, string> } {
   const projectProgram = buildFixtureProgram(args.files);
-  const services = buildFixtureServices({ projectProgram });
+  const services = buildFixtureServices();
   const collected = collectFixtureCallables({ projectProgram, services });
   const relabel = args.relabelProject;
   // The service is handed callables already tagged with the project that owns
@@ -191,7 +191,7 @@ describe(EntriesService, () => {
     const projectProgram = buildFixtureProgram({
       "packages/example/src/index.ts": "export function publicApi(): void {}",
     });
-    const services = buildFixtureServices({ projectProgram });
+    const services = buildFixtureServices();
     const collection = collectFixtureCallables({ projectProgram, services });
     const graph = new CallableGraphService(
       new CallableBreadthService(),

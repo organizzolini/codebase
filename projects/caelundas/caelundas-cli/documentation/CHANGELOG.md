@@ -1,3 +1,23 @@
+## 0.0.107 (2026-12-31)
+
+### 🚀 Features
+
+- **infrastructure,deployment,persistence:** ✨ ingest and copy staging to production in the cluster ([#4445](https://github.com/organizzolini/codebase/pull/4445), [#4440](https://github.com/organizzolini/codebase/issues/4440))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.46
+
+## 0.0.106 (2026-12-31)
+
+### 🚀 Features
+
+- **caelundas:** ✨ name attributes so each reads on its own ([#4466](https://github.com/organizzolini/codebase/pull/4466), [#4463](https://github.com/organizzolini/codebase/issues/4463))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.45
+
 ## 0.0.105 (2026-12-30)
 
 ### 🧱 Updated Dependencies

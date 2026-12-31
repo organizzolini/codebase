@@ -1,4 +1,5 @@
 import { ConfigurationModule, ConfigurationService } from "@callidescope/input";
+import { buildResolvedConfiguration } from "@callidescope/input/testing";
 import { ProjectReportsService } from "@callidescope/output";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -27,11 +28,7 @@ import { ComponentTemplatesService } from "./modules/graph/modules/component-tem
 import { GraphDepthService } from "./modules/graph/modules/graph-depth/graph-depth.service";
 import { ComponentChildrenService } from "./modules/graph/modules/react-graph/modules/component-children/component-children.service";
 import { ComponentGraphService } from "./modules/graph/modules/react-graph/modules/component-graph/component-graph.service";
-import { ComponentMeasurementService } from "./modules/graph/modules/react-graph/modules/component-measurement/component-measurement.service";
-import { ComponentTreeService } from "./modules/graph/modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.service";
-import { DomGraphService } from "./modules/graph/modules/react-graph/modules/dom-graph/dom-graph.service";
-import { DomMeasurementService } from "./modules/graph/modules/react-graph/modules/dom-measurement/dom-measurement.service";
-import { DomTreeService } from "./modules/graph/modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.service";
+import { ReactTreeService } from "./modules/graph/modules/react-graph/modules/react-tree/react-tree.service";
 import { ReactGraphService } from "./modules/graph/modules/react-graph/react-graph.service";
 import { StronglyConnectedComponentsService } from "./modules/graph/modules/strongly-connected-components/strongly-connected-components.service";
 import { ReportBuilderService } from "./modules/report-builder/report-builder.service";
@@ -70,36 +67,17 @@ async function analyze(
 function buildConfiguration(
   overrides: Partial<ResolvedCallidescopeConfiguration> = {},
 ): ResolvedCallidescopeConfiguration {
-  return {
-    defaultExclude: [],
-    directories: [],
+  const { entryPoints, limits } = buildResolvedConfiguration();
+
+  return buildResolvedConfiguration({
     entryPoints: {
-      addresses: [],
+      ...entryPoints,
       decorators: ["Command", "Get"],
-      includeExports: true,
-      includeOrphans: true,
       includeTests: true,
     },
-    exclude: [],
-    excludeCallees: [],
-    excludeFrom: [],
-    limits: {
-      maximumCallableBreadth: undefined,
-      maximumCallableDepth: 2,
-      maximumComponentBreadth: undefined,
-      maximumComponentDepth: undefined,
-      maximumDomBreadth: undefined,
-      maximumDomDepth: undefined,
-    },
-    skipsHiddenFolders: true,
-    testFolders: ["testing"],
-    write: {
-      json: undefined,
-      markdown: undefined,
-      mermaid: undefined,
-    },
+    limits: { ...limits, maximumCallableDepth: 2 },
     ...overrides,
-  };
+  });
 }
 
 /** Wires a `CallidescopeService` to fixture collaborators. */
@@ -117,12 +95,8 @@ function buildSubject(args: {
   const stronglyConnectedComponentsService =
     new StronglyConnectedComponentsService();
   const depthService = new GraphDepthService();
-  const childrenService = new ComponentChildrenService();
   const componentGraphService = new ComponentGraphService(
     depthService,
-    stronglyConnectedComponentsService,
-  );
-  const domGraphService = new DomGraphService(
     stronglyConnectedComponentsService,
   );
 
@@ -147,15 +121,7 @@ function buildSubject(args: {
       args.fixture.edges,
       new ReactGraphService(
         componentGraphService,
-        new ComponentMeasurementService(
-          componentGraphService,
-          new ComponentTreeService(childrenService),
-        ),
-        domGraphService,
-        new DomMeasurementService(
-          domGraphService,
-          new DomTreeService(childrenService),
-        ),
+        new ReactTreeService(new ComponentChildrenService()),
       ),
     ),
     args.fixture.programService,
@@ -190,7 +156,7 @@ async function measure(args: {
   projectLimits?: ProjectLimitsLookup;
 }): Promise<CallidescopeMeasurement> {
   const projectProgram = buildFixtureProgram(args.files);
-  const fixture = buildFixtureServices({ projectProgram });
+  const fixture = buildFixtureServices();
   const configuration = args.configuration ?? buildConfiguration();
   const fileFilter = { isExcluded: (): boolean => false };
   vi.spyOn(fixture.fileFilter, "buildProjectFileFilter").mockReturnValue(

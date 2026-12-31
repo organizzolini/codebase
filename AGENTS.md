@@ -141,9 +141,7 @@ When you could not run the app, say so in the closing message.
 
 Ship only when the user asks to merge or land it, with
 [ship-changes](.agents/skills/ship-changes/SKILL.md). Once the work has shipped,
-run [learn-lessons](.agents/skills/learn-lessons/SKILL.md), opened as its own
-`docs` pull request. It closes the spec issue when nothing else remains under
-it, and otherwise its own `docs` issue.
+close the spec issue when nothing else remains under it.
 
 ### Pull Request Size
 
