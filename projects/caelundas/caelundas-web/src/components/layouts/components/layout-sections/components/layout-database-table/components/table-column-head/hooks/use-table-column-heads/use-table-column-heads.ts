@@ -12,7 +12,7 @@ import type { HeaderActions } from "../../components/table-header-cell/table-hea
 import type {
   HeaderActionContext,
   SortTarget,
-} from "../../table-head-strip.types";
+} from "../../table-column-head.types";
 import type { UseTableColumnHeadsResult } from "./use-table-column-heads.types";
 
 // 🧩 Hook

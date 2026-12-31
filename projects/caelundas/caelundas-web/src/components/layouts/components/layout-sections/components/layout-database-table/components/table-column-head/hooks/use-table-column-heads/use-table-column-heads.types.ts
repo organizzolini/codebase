@@ -7,14 +7,14 @@ import type { HeaderActions } from "../../components/table-header-cell/table-hea
 import type {
   HeaderActionContext,
   SortTarget,
-} from "../../table-head-strip.types";
+} from "../../table-column-head.types";
 
 // 🏷️ Types
 
 /**
- * What sort columns gives.
+ * What the hook gives: a table's column sorts and header actions.
  */
-export interface UseSortColumnsResult {
+export interface UseTableColumnHeadsResult {
   /**
    * The sorts without the column's.
    */
@@ -23,9 +23,9 @@ export interface UseSortColumnsResult {
     column: TableColumn,
   ) => SortingFacetInput[] | undefined;
   /**
-   * The column's sort actions, each left out when it cannot apply.
+   * What a header's menu does: sort, move, and deselect the column.
    */
-  createSortActions: (
+  createHeaderActions: (
     column: TableColumn,
     context: Readonly<HeaderActionContext>,
   ) => HeaderActions;
@@ -34,9 +34,12 @@ export interface UseSortColumnsResult {
    */
   getColumnSort: (column: TableColumn) => SortTarget | undefined;
   /**
-   * Whether a sort orders by the target.
+   * The direction the column is the primary sort in.
    */
-  isSameTarget: (sort: SortingFacetInput, target: SortTarget) => boolean;
+  getSortDirection: (
+    sort: readonly SortingFacetInput[],
+    column: TableColumn,
+  ) => SortOrder | undefined;
   /**
    * The sorts with the column's put first in a direction.
    */

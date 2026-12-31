@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 
-import { TableBodyRows } from "./table-body-rows";
+import { EventsTable } from "./events-table";
 
 import type {
   TableColumn,
@@ -28,7 +28,7 @@ const ROWS: TableRowModel[] = [
     }),
   },
   {
-    depth: 0,
+    depth: 1,
     groupId: "group-id",
     id: "group-id|more",
     kind: "more",
@@ -57,101 +57,119 @@ const GROUP: TableRowModel = {
   },
 };
 
-describe(TableBodyRows, () => {
+/** The rows of the body, under the column heads. */
+function getBodyRows(): HTMLElement[] {
+  return within(screen.getByTestId("results-table-body")).getAllByRole("row");
+}
+
+describe(EventsTable, () => {
   it("applies its class name", () => {
     render(
-      <TableBodyRows
-        className="table-body-rows"
+      <EventsTable
+        className="events-table"
         columns={COLUMNS}
         rows={ROWS}
         timeZone="UTC"
       />,
     );
 
-    expect(screen.getByTestId("table-body-rows").className).toBe(
-      "table-body-rows",
-    );
+    expect(screen.getByTestId("events-table").className).toBe("events-table");
   });
 
   it("draws a row of the kind each is", () => {
     render(
-      <TableBodyRows
+      <EventsTable
         columns={COLUMNS}
         rows={ROWS}
         timeZone="UTC"
       />,
     );
 
-    expect(screen.getAllByRole("row")).toHaveLength(2);
+    expect(getBodyRows()).toHaveLength(2);
     expect(screen.getAllByTestId("event-database")).toHaveLength(
       COLUMNS.length,
     );
     expect(screen.getAllByTestId("table-more-row")).toHaveLength(1);
   });
 
-  it("sizes the table to its columns and a hidden row to each", () => {
+  it("heads each column in order, and sizes it by its kind", () => {
     render(
-      <TableBodyRows
+      <EventsTable
         columns={COLUMNS}
         rows={ROWS}
         timeZone="UTC"
       />,
     );
 
-    const sizer = screen.getByTestId("table-sizer");
+    expect(
+      screen.getAllByRole("columnheader").map((head) => head.textContent),
+    ).toStrictEqual(["Name", "Start"]);
 
-    expect(screen.getByRole("table").style.width).toMatch(
-      /^max\(100%, \d+rem\)$/u,
+    for (const widths of screen.getAllByTestId("column-widths")) {
+      expect(
+        [...widths.querySelectorAll("th")].map((cell) => cell.style.width),
+      ).toStrictEqual(["20rem", "13rem"]);
+    }
+  });
+
+  it("says how a column is sorted", () => {
+    render(
+      <EventsTable
+        columns={COLUMNS}
+        rows={[]}
+        sort={[{ field: "start", order: "DESCENDING" }]}
+        timeZone="UTC"
+      />,
     );
-    expect(sizer.getAttribute("aria-hidden")).toBe("true");
-    expect(sizer.querySelectorAll("th")).toHaveLength(COLUMNS.length);
+
+    expect(
+      screen.getByRole("img", { name: "Sorted descending" }),
+    ).toBeDefined();
   });
 
   it("draws a cell for each column, indenting only the first beneath its groups", () => {
     render(
-      <TableBodyRows
+      <EventsTable
         columns={COLUMNS}
         rows={ROWS.slice(0, 1).map((row) => ({ ...row, depth: 1 }))}
         timeZone="UTC"
       />,
     );
 
-    const cells = within(screen.getByRole("row")).getAllByRole("cell");
+    const cells = screen.getAllByRole("cell");
 
     expect(cells.map((cell) => cell.textContent)).toStrictEqual([
       "Mars Conjunct Venus",
       "Mar 4, 2026, 10:00 AM",
     ]);
-    expect(cells[0]?.style.paddingLeft).toBe("1.75rem");
-    expect(cells[1]?.style.paddingLeft).toBe("");
+    expect(getBodyRows()[0]?.style.getPropertyValue("--query-indent")).toBe(
+      "1.75rem",
+    );
+    expect(cells[0]?.className).toContain("ps-(--query-indent)");
+    expect(cells[1]?.className).not.toContain("--query-indent");
   });
 
-  it("sticks a group beneath the headers it is nested in, frosted rather than opaque", () => {
+  it("pins a group, indented by its depth, but no other row", () => {
     render(
-      <TableBodyRows
+      <EventsTable
         columns={COLUMNS}
-        rows={[GROUP]}
+        rows={[GROUP, ...ROWS]}
         timeZone="UTC"
       />,
     );
+    const [group, ...others] = getBodyRows();
 
-    const row = screen.getByRole("row");
-
-    expect(row.className).toContain("sticky");
-    expect(row.className).toContain("hover:bg-transparent");
-    expect(row.className).toContain("has-aria-expanded:bg-transparent");
-    expect(row.className).not.toMatch(/(^| )bg-(muted|background)( |$)/u);
-    expect(row.style.height).toBe("2.25rem");
-    expect(row.style.top).toBe("4.5rem");
-    expect(row.dataset["depth"]).toBe(String(GROUP.depth));
-    expect(within(row).getAllByRole("cell")[0]?.className).not.toMatch(
-      /backdrop|bg-/u,
-    );
+    expect(group?.dataset["depth"]).toBe(String(GROUP.depth));
+    expect(group?.style.getPropertyValue("--query-indent")).toBe("3rem");
+    expect(others.map((row) => row.dataset["depth"])).toStrictEqual([
+      undefined,
+      undefined,
+    ]);
   });
 
-  it("spans every column with the row that loads more", () => {
+  it("spans every column with the row that loads more, indented by its depth", () => {
     render(
-      <TableBodyRows
+      <EventsTable
         columns={COLUMNS}
         rows={ROWS}
         timeZone="UTC"
@@ -164,27 +182,30 @@ describe(TableBodyRows, () => {
         .closest("td")
         ?.getAttribute("colspan"),
     ).toBe(String(COLUMNS.length));
+    expect(getBodyRows()[1]?.style.getPropertyValue("--query-indent")).toBe(
+      "1.75rem",
+    );
   });
 
   it("hands a press of more on to its handler", () => {
     const more = vi.fn<(listId: string, shown: number) => void>();
 
     render(
-      <TableBodyRows
+      <EventsTable
         columns={COLUMNS}
         more={more}
         rows={ROWS}
         timeZone="UTC"
       />,
     );
-    fireEvent.click(screen.getByRole("button"));
+    fireEvent.click(screen.getByRole("button", { name: /load 7 more/u }));
 
     expect(more).toHaveBeenCalledWith("group-id", 25);
   });
 
   it("draws a placeholder row spanning every column, announced as loading", () => {
     render(
-      <TableBodyRows
+      <EventsTable
         columns={COLUMNS}
         rows={[
           {

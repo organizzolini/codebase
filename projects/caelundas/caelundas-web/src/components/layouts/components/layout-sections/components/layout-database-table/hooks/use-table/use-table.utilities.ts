@@ -1,11 +1,11 @@
-import { NAME_COLUMN } from "../../../../../../../../../query-bar/query-string.constants";
+import { NAME_COLUMN } from "../../../../../../../query-bar/query-string.constants";
 import {
   BASE_COLUMNS,
   DEFAULT_COLUMN_IDS,
-} from "../../../../layout-database-table.constants";
+} from "../../layout-database-table.constants";
 
-import type { EventGroupField } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
-import type { TableColumn } from "../../../../layout-database-table.types";
+import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
+import type { TableColumn } from "../../layout-database-table.types";
 
 // 🌎 Public Functions
 

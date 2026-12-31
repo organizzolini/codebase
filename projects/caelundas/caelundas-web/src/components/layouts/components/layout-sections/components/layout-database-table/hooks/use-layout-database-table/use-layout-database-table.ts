@@ -1,24 +1,22 @@
-import { useLayoutEffect, useMemo, useRef as useReference } from "react";
+import { useMemo } from "react";
 
 import { useRangeNavigation } from "../../../../../../hooks/use-range-navigation/use-range-navigation";
 import { useTableGroupRow } from "../use-table-group-row/use-table-group-row";
-import { useTableSticky } from "../use-table-sticky/use-table-sticky";
 
+import type { UseTableRowsResult } from "../use-table-rows/use-table-rows.types";
 import type {
-  UseLayoutDatabaseTableData,
   UseLayoutDatabaseTableOptions,
   UseLayoutDatabaseTableResult,
 } from "./use-layout-database-table.types";
-import type { UIEvent } from "react";
 
 // 🧩 Hook
 
 /**
- * Gives the table its columns, rows and group colors, and keeps its head and sticky rows in step with its body.
+ * Gives the table its group colors, and titles its days to the toolbar.
  */
 export function useLayoutDatabaseTable(
   options: UseLayoutDatabaseTableOptions,
-  data: UseLayoutDatabaseTableData,
+  { rows }: Readonly<Pick<UseTableRowsResult, "rows">>,
 ): UseLayoutDatabaseTableResult {
   const {
     anchor,
@@ -28,12 +26,9 @@ export function useLayoutDatabaseTable(
     onRangeChange,
     timeZone,
   } = options;
-  const { columns, tableRows } = data;
-  const { rows } = tableRows;
 
   // 🪝 Hooks
   const { createRowColors } = useTableGroupRow();
-  const { clipUnderStickyStack } = useTableSticky();
   useRangeNavigation({
     anchor,
     lastDay,
@@ -47,29 +42,11 @@ export function useLayoutDatabaseTable(
   );
 
   // 🏗 Setup
-  const headReference = useReference<HTMLDivElement>(null);
-  const bodyReference = useReference<HTMLDivElement>(null);
 
   // 💪 Handlers
-  const syncScroll = (event: UIEvent<HTMLDivElement>): void => {
-    if (headReference.current !== null) {
-      headReference.current.scrollLeft = event.currentTarget.scrollLeft;
-    }
-
-    clipUnderStickyStack(event.currentTarget);
-  };
 
   // ♻️ Lifecycle
-  useLayoutEffect(() => {
-    clipUnderStickyStack(bodyReference.current);
-  }, [bodyReference, columns, rows, clipUnderStickyStack]);
 
   // 🎁 Result
-  return {
-    bodyReference,
-    columns,
-    headReference,
-    nodeColors,
-    syncScroll,
-  };
+  return { nodeColors };
 }

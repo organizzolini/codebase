@@ -169,12 +169,6 @@ describe(EventGroupDatabase, () => {
     expect(cells[4]?.textContent).toBe("");
   });
 
-  it("indents the button by its depth", () => {
-    renderRow(ROW);
-
-    expect(screen.getByRole("button").style.marginLeft).toBe("2.5rem");
-  });
-
   it("opens or closes the group by its id", () => {
     const onToggle = renderRow(ROW);
 

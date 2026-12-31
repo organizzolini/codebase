@@ -4,8 +4,6 @@ import { useColorDerive } from "../../../../../../hooks/use-color-derive/use-col
 import { useNameTint } from "../../../../../../hooks/use-name-tint/use-name-tint";
 import { GROUP_TINT_PERCENT } from "../../../../../../hooks/use-name-tint/use-name-tint.constants";
 
-import { useGroupGeometry } from "./hooks/use-group-geometry/use-group-geometry";
-
 import type { EventGroupNode } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { TableRowModel } from "../../layout-database-table.types";
 import type {
@@ -17,13 +15,12 @@ import type { CSSProperties } from "react";
 // 🧩 Hook
 
 /**
- * Places each group row's color, name tint, header height, indent and sticky top.
+ * Gives each group row its color and its name's tint.
  */
 export function useTableGroupRow(): UseTableGroupRowResult {
   // 🪝 Hooks
   const { deriveChildColor, readOklch } = useColorDerive();
   const { getNameTint } = useNameTint();
-  const { getGroupHeight, getGroupIndent, getGroupTop } = useGroupGeometry();
 
   // 🏗 Setup
   /**
@@ -118,9 +115,6 @@ export function useTableGroupRow(): UseTableGroupRowResult {
   return {
     createNodeColors,
     createRowColors,
-    getGroupHeight,
-    getGroupIndent,
     getGroupTint,
-    getGroupTop,
   };
 }

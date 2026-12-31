@@ -325,7 +325,6 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **sinh**: The hyperbolic sine, which turns a height on a Mercator map back into a latitude's tangent.
 - **sirius**: The brightest star in the night sky, `star:32349`, the example of a named star in skyfield tests.
 - **sixteenth**: A cut of the Sun's year between a named point and the hexadecan beside it, the finest Year Division.
-- **sizer**:
 - **sky**: The night-sky backdrop behind the calendar.
 - **skyfield**: The prefix of every link key that sets the night-sky backdrop, such as skyfield.top and skyfield.lon.
 - **social**:
