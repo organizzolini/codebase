@@ -213,6 +213,7 @@ describe(ProjectGraphsService, () => {
   });
 
   const NX_PROJECTS = {
+    diagram: "```mermaid\ngraph LR\n```",
     discoverProjects: () => undefined,
     graph: NEIGHBORHOOD,
     kind: "nx",
@@ -222,6 +223,7 @@ describe(ProjectGraphsService, () => {
 
   const MEASURED_PROJECTS = [
     {
+      diagram: "```mermaid\nflowchart LR\n```",
       discoverProjects: (projects: readonly NxProject[]): void => {
         vi.mocked(nestjsProjectService.discoverProjects).mockReturnValue(
           projects.map(({ absoluteRoot, name }) => ({
@@ -248,6 +250,7 @@ describe(ProjectGraphsService, () => {
       projectName: "codependix-cli",
     },
     {
+      diagram: "```mermaid\ngraph LR\n```",
       discoverProjects: (projects: readonly NxProject[]): void => {
         vi.mocked(pythonService.discoverProjects).mockReturnValue([]);
         vi.mocked(typescriptService.discoverProjects).mockReturnValue(
@@ -274,6 +277,7 @@ describe(ProjectGraphsService, () => {
       projectName: "codependix-imports",
     },
     {
+      diagram: "```mermaid\ngraph LR\n```",
       discoverProjects: (projects: readonly NxProject[]): void => {
         vi.mocked(typescriptService.discoverProjects).mockReturnValue([]);
         vi.mocked(pythonService.discoverProjects).mockReturnValue(
@@ -297,7 +301,7 @@ describe(ProjectGraphsService, () => {
 
   describe.each([NX_PROJECTS, ...MEASURED_PROJECTS])(
     "$method of a $kind project",
-    ({ discoverProjects, graph, kind, method, projectName }) => {
+    ({ diagram, discoverProjects, graph, method, projectName }) => {
       let projects: NxProject[];
 
       beforeEach(() => {
@@ -379,11 +383,7 @@ describe(ProjectGraphsService, () => {
 
         const written = await readFile(readmePath, "utf8");
 
-        expect(written).toContain(
-          kind === "nestjs"
-            ? "```mermaid\nflowchart LR\n```"
-            : "```mermaid\ngraph LR\n```",
-        );
+        expect(written).toContain(diagram);
         expect(written).not.toContain("stale");
       });
 

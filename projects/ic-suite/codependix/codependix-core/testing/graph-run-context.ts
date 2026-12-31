@@ -3,7 +3,7 @@ import { createBuiltGraphs } from "../src/modules/run/modules/measurement/measur
 import type { GraphRunContext } from "../src/modules/run/modules/run-context/run-context.types";
 
 /**
- * Builds a run over one project at the working directory. The selected projects follow `projects` unless overridden.
+ * Builds a run over one project at the working directory. Build and selected projects follow `projects` unless overridden.
  */
 export function buildGraphRunContext(
   workingDirectory: string,
