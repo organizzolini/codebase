@@ -9,6 +9,11 @@ import type {
 } from "../../../../attribute-menu.types";
 import type { UseAttributeIndexResult } from "./use-attribute-index.types";
 
+// 🔐 Private Constants
+
+/** How deep a strip picks: 1 is an attribute, 2 a value. */
+const DEPTHS = { filter: 2, group: 1, sort: 1 } as const;
+
 // 🧩 Hook
 
 /**
@@ -56,7 +61,10 @@ function indexAttributes(attributes: readonly MenuAttribute[]): AttributeIndex {
   }
 
   const children = toChildren(attributes);
-  const offered = toOffered(attributes);
+  const offered = {
+    ...toOffered(attributes),
+    select: toSelectable(attributes, children),
+  };
   const ordered = toDeepestFirst(attributes);
 
   return {
@@ -65,9 +73,12 @@ function indexAttributes(attributes: readonly MenuAttribute[]): AttributeIndex {
     covered: {
       filter: toCovered("filter", ordered, { children, offered }),
       group: toCovered("group", ordered, { children, offered }),
+      select: toCovered("select", ordered, { children, offered }),
       sort: toCovered("sort", ordered, { children, offered }),
     },
     inputs,
+    // Said of a page, so of all its attributes alike.
+    isSelectingRequired: attributes[0]?.isSelectingRequired === true,
     offered,
     ranged: toRanged(attributes),
     roots,
@@ -167,6 +178,7 @@ function toCovered(
   { children, offered }: Pick<AttributeIndex, "children" | "offered">,
 ): Map<string, readonly string[]> {
   const covered = new Map<string, readonly string[]>();
+  const own = new Set<string>();
 
   // Deepest first, so each parent finds its children done.
   for (const { attribute, depth } of ordered) {
@@ -176,8 +188,14 @@ function toCovered(
 
     const held = new Set<string>();
 
-    // Filter picks values, Group and Sort pick attributes.
-    if (depth === (strip === "filter" ? 2 : 1)) held.add(slug);
+    // Filter picks values, Group and Sort attributes, and Select either.
+    const isOwn =
+      strip === "select"
+        ? attribute.isSelectable && (depth > 0 || !children.has(slug))
+        : depth === DEPTHS[strip];
+
+    if (isOwn) held.add(slug);
+    if (isOwn && strip === "select") own.add(slug);
 
     for (const child of children.get(slug) ?? []) {
       for (const found of covered.get(child.slug) ?? []) held.add(found);
@@ -185,6 +203,9 @@ function toCovered(
 
     if (held.size > 0) covered.set(slug, [...held]);
   }
+
+  // Its box picks it alone, though its root's picks all beneath it too.
+  for (const slug of own) covered.set(slug, [slug]);
 
   return covered;
 }
@@ -219,10 +240,10 @@ function toDeepestFirst(
   return [...values, ...fields, ...tops];
 }
 
-/** The slugs each strip lists: what it offers, and a root holding any. */
+/** The slugs each strip but Select lists: what it offers, and what holds any. */
 function toOffered(
   attributes: readonly Attribute[],
-): Record<AttributeStrip, Set<string>> {
+): Record<Exclude<AttributeStrip, "select">, Set<string>> {
   const filter = new Set<string>();
   const group = new Set<string>();
   const sort = new Set<string>();
@@ -284,4 +305,29 @@ function toReferences({
   }
 
   return references;
+}
+
+/** The slugs Select lists: what it offers, and all that holds any. */
+function toSelectable(
+  attributes: readonly Attribute[],
+  children: AttributeIndex["children"],
+): Set<string> {
+  const above = new Map<string, Attribute["parents"]>();
+  const listed = new Set<string>();
+
+  for (const { isSelectable, parents, slug } of attributes) {
+    above.set(slug, parents);
+
+    // A root over attributes is no choice of its own.
+    if (isSelectable && (parents.length > 0 || !children.has(slug))) {
+      listed.add(slug);
+    }
+  }
+
+  // The set grows as it is read, up to the roots.
+  for (const slug of listed) {
+    for (const parent of above.get(slug) ?? []) listed.add(parent.slug);
+  }
+
+  return listed;
 }

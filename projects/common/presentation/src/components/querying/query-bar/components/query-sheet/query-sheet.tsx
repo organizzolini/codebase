@@ -45,7 +45,7 @@ export interface QuerySheetProperties extends QuerySheetBinding {
   entries?: readonly QuerySheetEntry[] | undefined;
   /** The buttons' icons; the strips' own without it. */
   icons?: QueryBarIcons | undefined;
-  /** The buttons drawn; all three without it. */
+  /** The strips drawn; all of them without it. */
   strips?: readonly AttributeStrip[] | undefined;
   /** A phone's bar below a sheet, or buttons beside a drawer the page is used past. */
   variant: "bottom" | "side";

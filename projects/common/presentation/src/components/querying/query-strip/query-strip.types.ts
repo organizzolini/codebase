@@ -1,5 +1,5 @@
 import type { FacetOperatorProperties } from "../query-bar/components/facet-actions/components/facet-operator/facet-operator";
-import type { FacetSource } from "../query-bar/components/facet-actions/facet-actions.types";
+import type { QueryFacetSource } from "../query-bar/components/facet-actions/facet-actions.types";
 import type { QueryMenuTreeProperties } from "../query-menu-tree/query-menu-tree";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -8,32 +8,19 @@ import type { ReactNode } from "react";
 
 /** One facet: its button and joined buttons. */
 export interface QueryFacetModel extends QueryFacetSegmentModel {
-  /**
-   * Opens the facet's actions from its name. Select's come from `options`, and
-   * its `menu` is what Replace opens.
-   */
-  actions?: FacetSource | undefined;
+  /** Opens the facet's actions from its name. */
+  actions?: QueryFacetSource | undefined;
   /** The word drawn between this facet and the one before. */
   join?: QueryJoinWord | undefined;
   /**
    * Why the facet cannot change; it draws locked, without menus or segments.
    */
   lockedReason?: string | undefined;
-  /** What Select's actions do. */
-  options?: QueryFacetOptions | undefined;
   /**
    * A sort's order, drawn as an arrow.
    */
   order?: QuerySortOrder | undefined;
   segments?: readonly QueryFacetSegmentModel[] | undefined;
-}
-
-/** What a Select facet's actions can do. */
-export interface QueryFacetOptions {
-  onMoveLeft?: (() => void) | undefined;
-  onMoveRight?: (() => void) | undefined;
-  onOnly?: (() => void) | undefined;
-  onRemove?: (() => void) | undefined;
 }
 
 /** A button beside a facet's first, with what it may open. */

@@ -113,21 +113,6 @@ describe(FacetActions, () => {
     emitted.length = 0;
   });
 
-  it("draws Select's actions from the options it is given", async () => {
-    render(
-      <FacetActions
-        className="facet-actions"
-        label="color"
-        options={{}}
-        strip="select"
-        trigger={<button type="button">color</button>}
-      />,
-    );
-    const menu = await open("color");
-
-    expect(menu.className).toContain("facet-actions");
-  });
-
   it("offers a group facet's actions in order, moves disabled at an end", async () => {
     render(
       <Harness

@@ -8,6 +8,7 @@ import { useFacetEdits } from "../facet-actions/hooks/use-facet-edits/use-facet-
 import { ATTRIBUTE_STRIP_TITLES } from "./attribute-query-strip.constants";
 import { useAttributeStrip } from "./hooks/use-attribute-strip/use-attribute-strip";
 import { useEditedFilter } from "./hooks/use-edited-filter/use-edited-filter";
+import { useMenuAttributes } from "./hooks/use-menu-attributes/use-menu-attributes";
 import { useStripDrawing } from "./hooks/use-strip-drawing/use-strip-drawing";
 
 import type {
@@ -50,7 +51,7 @@ export interface AttributeQueryStripProperties extends Omit<
 // 🧩 Component
 
 /**
- * Renders a group, sort or filter strip over the attributes: the opener opens their menu, each facet its actions, operator or values.
+ * Renders a group, select, sort or filter strip over the attributes: the opener opens their menu, each facet its actions, operator or values.
  */
 export function AttributeQueryStrip(
   properties: Readonly<AttributeQueryStripProperties>,
@@ -60,6 +61,7 @@ export function AttributeQueryStrip(
   const { tidyFilters } = useFacetEdits();
   const { setSlice } = useQueryCatalog();
   const { toCollapseHandlers, toFacets, toWritten } = useAttributeStrip();
+  const { isStripOffered, toMenuIcon } = useMenuAttributes();
   const { drawStrip } = useStripDrawing();
 
   // 🏗 Setup
@@ -68,6 +70,7 @@ export function AttributeQueryStrip(
     value,
     strip,
   );
+  const toIcon = toMenuIcon(catalog);
 
   // 🪝 Hooks
   const filter = useEditedFilter({ rules: query.filtering?.rules ?? [] });
@@ -119,11 +122,11 @@ export function AttributeQueryStrip(
       )}
       renderValuePanel={properties.renderValuePanel}
       strip={strip}
-      toIcon={catalog.toIcon}
+      toIcon={toIcon}
     />
   );
   const facets = toFacets({
-    catalog,
+    catalog: { limits: catalog.limits, toIcon },
     editedAt: filter.editedAt,
     isFollowing: (properties.facets?.before ?? []).length > 0,
     names,
@@ -146,6 +149,7 @@ export function AttributeQueryStrip(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  if (!isStripOffered(catalog, index, strip)) return null;
 
   // 🎨 Markup
   return (

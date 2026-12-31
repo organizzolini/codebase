@@ -1,4 +1,7 @@
-import { PICKING_OPERATORS } from "../../../../../../query-bar.constants";
+import {
+  PICKING_OPERATORS,
+  VALUED_STRIPS,
+} from "../../../../../../query-bar.constants";
 import { NEGATED_PREFIX } from "../../../../../attribute-menu/components/value-panel/value-panel.constants";
 import { DAY, PICKING_WORDS } from "../../../../facet-actions.constants";
 
@@ -50,14 +53,16 @@ function toFacetName(
   },
 ): FacetName {
   const rule = strip === "filter" ? query.filtering?.rules[at] : undefined;
-  const facet =
-    strip === "sort"
-      ? query.sorting?.facets[at]?.field
-      : query.grouping?.facets[at];
-  const field = rule?.field ?? facet ?? "";
-  // A step may share its slug with an attribute, which is what a filter names.
+  const facet = {
+    filter: rule?.field,
+    group: query.grouping?.facets[at],
+    select: query.selecting?.attributes[at],
+    sort: query.sorting?.facets[at]?.field,
+  }[strip];
+  const field = facet ?? "";
+  // A step may share its slug with an attribute, which is what these name.
   const slug =
-    strip === "filter" && index.attributes.has(field)
+    VALUED_STRIPS.has(strip) && index.attributes.has(field)
       ? field
       : (index.steps.get(field) ?? field);
   const attribute = index.attributes.get(slug);
@@ -106,7 +111,10 @@ function toName(
     if (step.slug === field) return step.name;
   }
 
-  if (!attribute || attribute.parents.length > 0) return name;
+  // A selection writes a root out, so names one only for itself.
+  if (!attribute || attribute.parents.length > 0 || strip === "select") {
+    return name;
+  }
 
   let count = 0;
 

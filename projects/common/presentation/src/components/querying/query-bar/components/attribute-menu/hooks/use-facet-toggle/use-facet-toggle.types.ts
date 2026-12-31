@@ -1,5 +1,5 @@
 import type { QueryState } from "../../../../query-bar.types";
-import type { AttributeIndex } from "../../attribute-menu.types";
+import type { AttributeIndex, FacetStrip } from "../../attribute-menu.types";
 import type { UseAttributePicksResult } from "../use-attribute-picks/use-attribute-picks.types";
 
 // 🏷️ Types
@@ -11,7 +11,7 @@ export interface UseFacetToggleResult {
     query: QueryState,
     at: {
       path: readonly string[];
-      strip: "group" | "sort";
+      strip: FacetStrip;
       toFacets: UseAttributePicksResult["toFacets"];
     },
   ) => QueryState;

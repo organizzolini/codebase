@@ -3,9 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useMenuNodes } from "./use-menu-nodes";
 
-const { toCallerMenu, toNodes, toReplaceMenu, toSingle } = renderHook(() =>
-  useMenuNodes(),
-).result.current;
+const { toCallerMenu, toNodes, toSingle } = renderHook(() => useMenuNodes())
+  .result.current;
 
 describe("query menu nodes", () => {
   describe(toNodes, () => {
@@ -49,81 +48,6 @@ describe("query menu nodes", () => {
         },
       ]);
     });
-
-    it("drops a branch that picks leaves once none is free in a replace menu", () => {
-      const items = toNodes([
-        {
-          children: [{ name: "A", slug: "a" }],
-          name: "G",
-          node: { label: "G", nests: true, value: "g" },
-          picksLeaves: true,
-          slug: "g",
-        },
-        { name: "B", slug: "b" },
-      ]);
-      const picks = { current: "b", picked: ["a", "b"] };
-
-      expect(
-        toReplaceMenu(items, picks, () => {}).items.map((node) => node.value),
-      ).toStrictEqual(["b"]);
-    });
-  });
-
-  describe(toReplaceMenu, () => {
-    const items = [
-      {
-        children: [
-          { label: "Digits", value: "digits" },
-          { label: "Parity", value: "parity" },
-        ],
-        label: "Fields",
-        value: "fields",
-      },
-      { label: "Count", value: "count" },
-    ];
-
-    it("offers no other pick, and ignores picking the current one", () => {
-      const onReplace = vi.fn<(next: string) => void>();
-      const menu = toReplaceMenu(
-        items,
-        { current: "digits", picked: ["digits", "parity"] },
-        onReplace,
-      );
-
-      expect(menu.value).toStrictEqual(["digits"]);
-      expect(menu.items[0]?.children).toStrictEqual([
-        { label: "Digits", value: "digits" },
-      ]);
-      expect(menu.items[1]?.children).toBeUndefined();
-
-      menu.onValueChange(["digits"]);
-
-      expect(menu.items[1]?.children).toBeUndefined();
-      expect(onReplace).not.toHaveBeenCalled();
-
-      menu.onValueChange(["count"]);
-
-      expect(onReplace).toHaveBeenCalledExactlyOnceWith("count");
-    });
-  });
-
-  it("draws a nesting pick as a leaf once all it nests are picked", () => {
-    const nested = { label: "B", value: "b" };
-    const items = [
-      {
-        checkable: true,
-        children: [nested],
-        label: "A",
-        nests: true,
-        value: "a",
-      },
-      nested,
-    ];
-    const picks = { current: "c", picked: ["b", "c"] };
-
-    expect(toReplaceMenu(items, picks, () => {}).items).toStrictEqual([
-      { label: "A", nests: true, value: "a" },
-    ]);
   });
 
   describe("an option's keywords", () => {

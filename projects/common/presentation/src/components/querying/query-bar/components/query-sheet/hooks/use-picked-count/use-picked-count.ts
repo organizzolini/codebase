@@ -22,10 +22,11 @@ export function usePickedCount(): UsePickedCountResult {
 
 // 🔏 Private Functions
 
-/** What each button counts: filters, an "or" being one, groups and sorts. */
+/** What each button counts: filters, an "or" being one, and facets. */
 function countPicked({
   filtering,
   grouping,
+  selecting,
   sorting,
 }: QueryState): Record<AttributeStrip, number> {
   const joined = new Set<string>();
@@ -39,6 +40,7 @@ function countPicked({
   return {
     filter: plain + joined.size,
     group: grouping?.facets.length ?? 0,
+    select: selecting?.attributes.length ?? 0,
     sort: sorting?.facets.length ?? 0,
   };
 }

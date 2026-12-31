@@ -58,7 +58,7 @@ export interface AttributeMenuProperties {
 // 🧩 Component
 
 /**
- * Renders attributes in columns, searched and ticked by pointer or keyboard: roots, their attributes and, in Filter, values or inputs.
+ * Renders attributes in columns, searched and ticked by pointer or keyboard: roots, their attributes and, in Filter and Select, values or inputs.
  */
 export function AttributeMenu(
   properties: Readonly<AttributeMenuProperties>,
@@ -71,12 +71,13 @@ export function AttributeMenu(
     limits,
     loadingAttributes,
     onChange,
-    onOpen,
     query,
     renderRowEnd,
     strip,
     toIcon,
   } = properties;
+  // Select lists only values that are here already.
+  const onOpen = strip === "filter" ? properties.onOpen : undefined;
 
   // 🪝 Hooks
   const { focusColumn } = useColumnFocus();
@@ -196,10 +197,11 @@ function toOpeningAttribute(
   opened: Readonly<Pick<AttributeMenuProperties, "either" | "query" | "strip">>,
 ): string | undefined {
   const { either, query, strip } = opened;
-  const { filtering, grouping, sorting } = query;
+  const { filtering, grouping, selecting, sorting } = query;
   const picked = {
     filter: filtering?.rules.find((rule) => rule.either === either)?.field,
     group: grouping?.facets[0],
+    select: selecting?.attributes[0],
     sort: sorting?.facets[0]?.field,
   }[strip];
   // A step's filter is picked on its attribute.
@@ -207,7 +209,7 @@ function toOpeningAttribute(
 
   const offered = index.offered[strip];
   // A link may hold a pick its strip offers no more, which has no row here.
-  const isOffered = offered.has(index.steps.get(own) ?? own);
+  const isOffered = offered.has(own) || offered.has(index.steps.get(own) ?? "");
   const roots = index.roots.map(({ slug }) => slug);
   const isRoot = roots.includes(own);
 

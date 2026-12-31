@@ -956,6 +956,7 @@ describe(QuerySheet, () => {
         "Filter2 picked",
         "Sort1 picked",
         "Group2 picked",
+        "SelectDefault",
         "ViewSigns",
         "Layout",
       ]);
@@ -971,6 +972,38 @@ describe(QuerySheet, () => {
       press("All options");
 
       expect(document.activeElement?.textContent).toBe("Filter2 picked");
+    });
+
+    it("picks what a page selects as it does the other strips' attributes", () => {
+      const attributes = ATTRIBUTES.map((attribute) => ({
+        ...attribute,
+        isSelectable: ["red", "round", "shape"].includes(attribute.slug),
+      }));
+      const { last } = show({ attributes, query: PICKED });
+      press("All options");
+      fireEvent.click(
+        within(screen.getByTestId("sheet-list")).getByRole("button", {
+          name: /^Select/u,
+        }),
+      );
+
+      fireEvent.click(check("shape"));
+
+      expect(last()?.selecting?.attributes).toStrictEqual(["shape"]);
+
+      // It holds a value too, so its name opens it.
+      press("shape, values");
+      fireEvent.click(check("round"));
+
+      expect(last()?.selecting?.attributes).toStrictEqual(["shape", "round"]);
+
+      fireEvent.click(check("All of color"));
+
+      expect(last()?.selecting?.attributes).toStrictEqual([
+        "shape",
+        "round",
+        "red",
+      ]);
     });
 
     it("opens an entry from its own button, and closes it there again", async () => {

@@ -36,7 +36,7 @@ export interface SheetRowProperties {
 export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
   const { className, icon, isOpen = false, kind, row } = properties;
   const { onOpen, onTick } = properties;
-  const { attribute, blocked, box, isDisabled } = row;
+  const { attribute, blocked, box, isDisabled, isOwnBox } = row;
   const { name } = attribute;
   const isOff = isDisabled || blocked !== undefined;
   const Chevron = isOpen ? ChevronUp : ChevronDown;
@@ -109,7 +109,7 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
               aria-checked={checked}
               aria-describedby={blocked && `${baseId}-blocked`}
               aria-disabled={isOff || undefined}
-              aria-label={`All of ${name}`}
+              aria-label={isOwnBox === true ? name : `All of ${name}`}
               className={cn(
                 FOCUS_RING,
                 "flex min-h-11 w-11 shrink-0 items-center justify-center",

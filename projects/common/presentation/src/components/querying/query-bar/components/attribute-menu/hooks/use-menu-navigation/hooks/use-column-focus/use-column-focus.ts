@@ -1,3 +1,5 @@
+import { VALUED_STRIPS } from "../../../../../../query-bar.constants";
+
 import type {
   AttributeIndex,
   AttributeStrip,
@@ -85,16 +87,36 @@ function leaveOnKey(
   focusColumn(root, { level: 1 });
 }
 
+/** The part of a path that opens in Select: an attribute there may hold nothing. */
+function toOpened(
+  { children, offered }: Pick<AttributeIndex, "children" | "offered">,
+  path: readonly string[],
+): string[] {
+  const opened: string[] = [];
+
+  for (const slug of path) {
+    let isHolding = false;
+
+    for (const child of children.get(slug) ?? []) {
+      isHolding ||= offered.select.has(child.slug);
+    }
+
+    if (isHolding) opened.push(slug);
+  }
+
+  return opened;
+}
+
 /** The path open for a slug or step: it and what is above it, as far as it opens. */
 function toOpenPath(
-  { attributes, steps }: AttributeIndex,
+  { attributes, children, offered, steps }: AttributeIndex,
   strip: AttributeStrip,
   field = "",
 ): string[] {
   const path: string[] = [];
-  // A filter names an attribute before a step of the same slug.
+  // These name an attribute before a step of the same slug.
   const own =
-    strip === "filter" && attributes.has(field)
+    VALUED_STRIPS.has(strip) && attributes.has(field)
       ? field
       : (steps.get(field) ?? field);
 
@@ -106,7 +128,9 @@ function toOpenPath(
     path.unshift(node.slug);
   }
 
-  return path.slice(0, strip === "filter" ? 2 : 1);
+  if (strip === "select") return toOpened({ children, offered }, path);
+
+  return path.slice(0, VALUED_STRIPS.has(strip) ? 2 : 1);
 }
 
 /** Finds a row by its id, whatever characters the id holds. */

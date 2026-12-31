@@ -1,6 +1,7 @@
 import { expandFacets } from "../../../query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities";
 import {
   DEFAULT_PAGE_SIZE,
+  METRIC_PREFIX,
   PAGE_KEEPING_SLICES,
   PICKING_OPERATORS,
   VALUE_OPTIONAL_OPERATORS,
@@ -226,6 +227,7 @@ function toCaps(
   const maximum = {
     filter: limits?.filterNodes,
     group: limits?.groupingFacets,
+    select: limits?.selectingAttributes,
     sort: limits?.sortingFacets,
   }[strip];
   const reached = strip === "sort" ? limits?.sortingAttributes : undefined;
@@ -273,6 +275,8 @@ function toOverReason(
       : undefined;
   }
 
+  if (strip === "select") return toSelectingReason(next, query, maximum);
+
   const attributes = [...index.attributes.values()];
   const name = strip === "group" ? "Grouping" : "Sorting";
   // A root in Group is as many facets in the results; in Sort it is one.
@@ -317,6 +321,29 @@ function toRankedQuery(next: QueryState): QueryState {
   if (facets.length === sorting.facets.length) return next;
 
   return facets.length === 0 ? unsorted : { ...next, sorting: { facets } };
+}
+
+/** Why a selection passes its cap by growing, its metrics not counted. */
+function toSelectingReason(
+  next: QueryState,
+  query: QueryState,
+  maximum: number,
+): string | undefined {
+  let count = 0;
+  let held = 0;
+
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const slug of next.selecting?.attributes ?? []) {
+    count += slug.startsWith(METRIC_PREFIX) ? 0 : 1;
+  }
+
+  for (const slug of query.selecting?.attributes ?? []) {
+    held += slug.startsWith(METRIC_PREFIX) ? 0 : 1;
+  }
+
+  return count > maximum && count > held
+    ? `Selecting limit reached: attributes ${maximum}.`
+    : undefined;
 }
 
 /** A grouping or sort as a link states it: none for no facet, or for the default's. */

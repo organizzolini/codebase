@@ -25,7 +25,7 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** A Group, Sort or Filter facet, and its menu button. */
+/** A facet, and its menu button. */
 export type QueryActionsProperties = Omit<FacetMenuProperties, "items"> &
   QueryFacetSource;
 
@@ -42,7 +42,7 @@ interface Changes {
 // 🧩 Component
 
 /**
- * Renders the actions of a facet of Group, Sort or Filter. A required facet has no Remove, and a required filter no Or….
+ * Renders the actions of a facet of any attribute strip. A required facet has no Remove, and a required filter no Or….
  */
 export function QueryActions(
   properties: Readonly<QueryActionsProperties>,

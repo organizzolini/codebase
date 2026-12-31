@@ -14,6 +14,7 @@ import type {
   AttributeJoin,
   AttributePick,
   AttributeStrip,
+  FacetStrip,
 } from "../../attribute-menu.types";
 import type { UseAttributePicksResult } from "./use-attribute-picks.types";
 
@@ -81,7 +82,7 @@ function keepRequired(
 
 /**
  * What the query ticks: values in Filter, from the filter named or from those
- * that must all match; attributes in Group and Sort.
+ * that must all match; attributes in the others.
  */
 function pickedSlugs(
   index: AttributeIndex,
@@ -228,16 +229,17 @@ function toClearedRules(
   return next;
 }
 
-/** A query's grouping or sorting facets, shaped alike. */
+/** A query's grouping, selection or sorting facets, shaped alike. */
 function toFacets(
-  { grouping, sorting }: QueryState,
-  strip: "group" | "sort",
+  { grouping, selecting, sorting }: QueryState,
+  strip: FacetStrip,
 ): readonly QuerySortFacet[] {
   if (strip === "sort") return sorting?.facets ?? [];
 
   const facets: QuerySortFacet[] = [];
+  const fields = strip === "select" ? selecting?.attributes : grouping?.facets;
 
-  for (const field of grouping?.facets ?? []) {
+  for (const field of fields ?? []) {
     facets.push({ field, order: "ASCENDING" });
   }
 
@@ -338,12 +340,14 @@ function toJoinedRules(
   return next;
 }
 
-/** The attributes a facet stands for: a root's, a step's, else itself. */
+/** The attributes a facet stands for: a root's, a step's, else itself, as in Select. */
 function toMembers(
   { covered, steps }: AttributeIndex,
   strip: AttributeStrip,
   facet: string,
 ): readonly string[] {
+  if (strip === "select") return [facet];
+
   const slug = steps.get(facet) ?? facet;
 
   return covered[strip].get(slug) ?? [slug];

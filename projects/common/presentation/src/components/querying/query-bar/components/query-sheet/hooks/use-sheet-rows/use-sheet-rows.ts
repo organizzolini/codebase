@@ -13,6 +13,7 @@ import type {
 const NAMES: Readonly<Record<AttributeStrip, string>> = {
   filter: "Filter",
   group: "Group",
+  select: "Select",
   sort: "Sort",
 };
 
@@ -29,13 +30,22 @@ export function useSheetRows(): UseSheetRowsResult {
   const toRows = (options: Readonly<SheetRowsOptions>): QuerySheetRow[] => {
     const { entries, icons, isReversed, query, strips } = options;
     const counts = countPicked(query);
+    // With no selection, a page shows what it does by default.
+    const isDefault = query.selecting === undefined;
     const rows: QuerySheetRow[] = [
       ...strips.map((strip) => ({
         count: counts[strip],
         icon: icons[strip],
+        // A phone's bar has no room for one button more.
+        isListedOnly: strip === "select",
         name: NAMES[strip],
         strip,
-        value: counts[strip] === 0 ? "None" : `${counts[strip]} picked`,
+        value:
+          counts[strip] > 0
+            ? `${counts[strip]} picked`
+            : strip === "select" && isDefault
+              ? "Default"
+              : "None",
         view: { menu: strip },
       })),
       ...entries.map(({ icon, isListedOnly, label, strip, value }) => ({

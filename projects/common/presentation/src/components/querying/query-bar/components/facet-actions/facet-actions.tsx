@@ -1,21 +1,17 @@
 import { QueryActions } from "./components/query-actions/query-actions";
-import { SelectActions } from "./components/select-actions/select-actions";
 
 import type { QueryActionsProperties } from "./components/query-actions/query-actions";
-import type { SelectActionsProperties } from "./components/select-actions/select-actions";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /** The button that opens the menu, and what the menu acts on. */
-export type FacetActionsProperties =
-  | (QueryActionsProperties & { strip: "filter" | "group" | "sort" })
-  | (SelectActionsProperties & { strip: "select" });
+export type FacetActionsProperties = QueryActionsProperties;
 
 // 🧩 Component
 
 /**
- * Renders a facet's actions, opened from its name or its row, for Group, Sort, Filter and Select.
+ * Renders a facet's actions, opened from its name or its row, for every attribute strip.
  */
 export function FacetActions(
   properties: Readonly<FacetActionsProperties>,
@@ -31,9 +27,5 @@ export function FacetActions(
   // 🏁 Early Returns
 
   // 🎨 Markup
-  return properties.strip === "select" ? (
-    <SelectActions {...properties} />
-  ) : (
-    <QueryActions {...properties} />
-  );
+  return <QueryActions {...properties} />;
 }

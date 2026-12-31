@@ -1,14 +1,42 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { Layers } from "lucide-react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { SAMPLE_ATTRIBUTES } from "../query-bar/components/attribute-menu/attribute-menu.fixtures";
+import { useAttributeIndex } from "../query-bar/components/attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+
 import { QueryStrip } from "./query-strip";
 
+import type { QueryState } from "../query-bar/query-bar.types";
 import type { QueryFacetModel, QueryStripModel } from "./query-strip.types";
 import type { ReactNode } from "react";
 
+const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+  .current;
+
 // 🔐 Private Functions
+
+/** What a facet's actions change: a grouping by it, with others. */
+function actionsOf(
+  facets: readonly string[],
+  at: number,
+  onChange: (query: QueryState) => void = () => {},
+): NonNullable<QueryFacetModel["actions"]> {
+  return {
+    at,
+    index: indexAttributes(SAMPLE_ATTRIBUTES),
+    onChange,
+    query: { display: [], grouping: { facets }, layout: "table" },
+    strip: "group",
+  };
+}
 
 /** A menu of one row, which a test can open. */
 function menuOf(label: string): QueryStripModel["menu"] {
@@ -20,7 +48,7 @@ function menuOf(label: string): QueryStripModel["menu"] {
   };
 }
 
-/** Opens a Select facet's actions, from its name. */
+/** Opens a facet's actions, from its name. */
 async function openActions(facet: string): Promise<HTMLElement> {
   fireEvent.click(screen.getByRole("button", { name: facet }));
 
@@ -36,18 +64,15 @@ function Removable(
   return (
     <QueryStrip
       model={{
-        facets: names.map((name) => ({
-          actions: { strip: "select" },
+        facets: names.map((name, at) => ({
+          actions: actionsOf(names, at, ({ grouping }) => {
+            const rest = grouping?.facets ?? [];
+
+            if (properties.isLater) setTimeout(setNames, 20, rest);
+            else setNames(rest);
+          }),
           key: name,
           label: name,
-          options: {
-            onRemove: () => {
-              const rest = names.filter((other) => other !== name);
-
-              if (properties.isLater) setTimeout(setNames, 20, rest);
-              else setNames(rest);
-            },
-          },
         })),
         icon: Layers,
         menu: menuOf("Added"),
@@ -72,9 +97,14 @@ describe(QueryStrip, () => {
     ["a tick later", true],
   ])("removing a facet %s", (_when, isLater) => {
     it.each([
-      ["the next facet", ["A", "B", "C"], "B", "C"],
-      ["the previous facet after the last", ["A", "B", "C"], "C", "B"],
-      ["the opener after the only one", ["A"], "A", "Group"],
+      ["the next facet", ["color", "shape", "finish"], "shape", "finish"],
+      [
+        "the previous facet after the last",
+        ["color", "shape", "finish"],
+        "finish",
+        "shape",
+      ],
+      ["the opener after the only one", ["color"], "color", "Group"],
     ])("moves focus to %s", async (_where, names, removed, focused) => {
       render(
         <Removable
@@ -141,7 +171,7 @@ describe(QueryStrip, () => {
   it("keeps one menu open at a time", async () => {
     renderStrip([
       { key: "a", label: "Parity", menu: menuOf("Row") },
-      { actions: { strip: "select" }, key: "b", label: "Primes", options: {} },
+      { actions: actionsOf(["color"], 0), key: "b", label: "Primes" },
     ]);
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
     await screen.findByRole("treeitem", { name: "Added" });

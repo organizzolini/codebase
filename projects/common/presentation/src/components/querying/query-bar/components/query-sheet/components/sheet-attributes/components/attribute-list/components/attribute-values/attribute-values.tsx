@@ -37,13 +37,15 @@ export function AttributeValues(
   const { renderValuePanel, row, toIcon, view } = properties;
   const { listPaths } = useAttributePaths();
   const { toRows } = useAttributeRows();
-  const { either, failed, index, limits, loading, query } = view;
+  const { either, failed, index, limits, loading, query, strip } = view;
   const { attribute, path } = row;
   const { slug } = attribute;
-  const isTyped = index.inputs.has(slug);
+  // Only Filter types values, and waits for them to be read.
+  const isFilter = strip === "filter";
+  const isTyped = isFilter && index.inputs.has(slug);
   const values = isTyped ? [] : toRows(view, listPaths(view, path), []);
-  const isLoading = loading.has(slug);
-  const isFailed = failed.has(slug) && !isLoading;
+  const isLoading = isFilter && loading.has(slug);
+  const isFailed = isFilter && failed.has(slug) && !isLoading;
   const isListed = !isTyped && !isFailed && !isLoading && values.length > 0;
 
   // 🪝 Hooks

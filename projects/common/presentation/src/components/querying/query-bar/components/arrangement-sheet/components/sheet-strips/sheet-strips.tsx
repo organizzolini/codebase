@@ -1,5 +1,7 @@
 import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useQuerySlices } from "../../../../../query-link/hooks/use-query-slices/use-query-slices";
+import { ARRANGEMENT_STRIPS } from "../../../../query-bar.constants";
+import { useAttributeIndex } from "../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 import { useAttributeStrip } from "../../../attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip";
 import { useMenuAttributes } from "../../../attribute-query-strip/hooks/use-menu-attributes/use-menu-attributes";
 import { QuerySheet } from "../../../query-sheet/query-sheet";
@@ -44,7 +46,7 @@ export interface SheetStripsProperties
 // 🧩 Component
 
 /**
- * Renders the sheet of Group, Filter and Sort over the query as drawn, writing back what it changes.
+ * Renders the sheet of Select, Group, Sort and Filter over the query as drawn, writing back what it changes.
  */
 export function SheetStrips(
   properties: Readonly<SheetStripsProperties>,
@@ -56,11 +58,16 @@ export function SheetStrips(
   const { canScore } = useQuerySlices();
   const { setSlice } = useQueryCatalog();
   const { toCollapseHandlers, toDrawing, toWritten } = useAttributeStrip();
-  const { toMenuAttributes } = useMenuAttributes();
+  const { indexAttributes } = useAttributeIndex();
+  const { isStripOffered, toMenuAttributes, toMenuIcon } = useMenuAttributes();
 
   // 🏗 Setup
   const drawing = toDrawing(catalog, value, canScore);
   const attributes = toMenuAttributes(catalog, drawing);
+  const index = indexAttributes(attributes);
+  const strips = (properties.strips ?? ARRANGEMENT_STRIPS).filter((strip) =>
+    isStripOffered(catalog, index, strip),
+  );
 
   // 💪 Handlers
 
@@ -94,8 +101,8 @@ export function SheetStrips(
       onOpen={properties.onLoadOptions}
       query={drawing.query}
       renderValuePanel={properties.renderValuePanel}
-      strips={properties.strips}
-      toIcon={catalog.toIcon}
+      strips={strips}
+      toIcon={toMenuIcon(catalog)}
       variant={variant}
     />
   );

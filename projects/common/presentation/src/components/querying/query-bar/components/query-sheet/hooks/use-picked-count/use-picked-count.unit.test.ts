@@ -10,11 +10,12 @@ describe(countPicked, () => {
     expect(countPicked({ display: [], layout: "table" })).toStrictEqual({
       filter: 0,
       group: 0,
+      select: 0,
       sort: 0,
     });
   });
 
-  it("counts an or as one filter, and each group and sort facet", () => {
+  it("counts an or as one filter, and each facet of the rest", () => {
     const rule = { field: "color", operator: "IS", values: ["red"] } as const;
 
     expect(
@@ -25,8 +26,9 @@ describe(countPicked, () => {
         },
         grouping: { facets: ["color", "shape"] },
         layout: "table",
+        selecting: { attributes: ["color", "red", "shape"] },
         sorting: { facets: [{ field: "color", order: "ASCENDING" }] },
       }),
-    ).toStrictEqual({ filter: 2, group: 2, sort: 1 });
+    ).toStrictEqual({ filter: 2, group: 2, select: 3, sort: 1 });
   });
 });

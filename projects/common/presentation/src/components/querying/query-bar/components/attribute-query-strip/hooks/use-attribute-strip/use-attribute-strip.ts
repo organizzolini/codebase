@@ -1,4 +1,5 @@
 import {
+  METRIC_PREFIX,
   RELEVANCE_DEFAULT,
   RELEVANCE_SORT,
 } from "../../../../query-bar.constants";
@@ -117,7 +118,7 @@ function toCollapseHandlers(
   };
 }
 
-/** What is drawn of a query: the standing default sort among its facets. */
+/** What is drawn of a query: the standing default sort among its facets, and metrics among its selection. */
 function toDrawing(
   catalog: QueryCatalog,
   value: QueryState,
@@ -142,7 +143,15 @@ function toDrawing(
   const standard = catalog.defaultGroup ?? [];
   const grouped =
     value.grouping === undefined && standard.length > 0 ? standard : undefined;
-  const query = grouped ? { ...sorted, grouping: { facets: grouped } } : sorted;
+  const selecting = toSelected(value.selecting);
+  const query =
+    grouped || selecting
+      ? {
+          ...sorted,
+          ...(grouped && { grouping: { facets: grouped } }),
+          ...(selecting && { selecting }),
+        }
+      : sorted;
   const chosenSorts = chosen ?? facets;
 
   return { catalog, chosen: chosenSorts, grouped, isScored, query, standing };
@@ -173,14 +182,15 @@ function toEditedAt(
 /** Each facet's place in the query, in the order drawn: an "or" together. */
 function toFacetOrder(
   strip: AttributeStrip,
-  { filtering, grouping, sorting }: QueryState,
+  { filtering, grouping, selecting, sorting }: QueryState,
 ): number[] {
   const items: readonly unknown[] =
-    strip === "filter"
-      ? (filtering?.rules ?? [])
-      : strip === "sort"
-        ? (sorting?.facets ?? [])
-        : (grouping?.facets ?? []);
+    {
+      filter: filtering?.rules,
+      group: grouping?.facets,
+      select: selecting?.attributes,
+      sort: sorting?.facets,
+    }[strip] ?? [];
   const groups = new Map<number | string, number[]>();
 
   for (const [at, item] of items.entries()) {
@@ -217,7 +227,12 @@ function toFacets({
     const rule = strip === "filter" ? rules[at] : undefined;
     const facet = strip === "sort" ? query.sorting?.facets[at] : undefined;
     const field =
-      rule?.field ?? facet?.field ?? query.grouping?.facets[at] ?? "";
+      {
+        filter: rule?.field,
+        group: query.grouping?.facets[at],
+        select: query.selecting?.attributes[at],
+        sort: facet?.field,
+      }[strip] ?? "";
     const { name = field } = names[at] ?? {};
     const previous = rules[places[position - 1] ?? -1];
     const isJoined =
@@ -361,6 +376,40 @@ function toSegments(
   return segments;
 }
 
+/** A selection with its metrics among its attributes; undefined with none. */
+function toSelected({
+  attributes = [],
+  metrics = [],
+}: Partial<NonNullable<QueryState["selecting"]>> = {}):
+  | undefined
+  | { attributes: string[] } {
+  const selected = [...attributes];
+
+  for (const slug of metrics) selected.push(`${METRIC_PREFIX}${slug}`);
+
+  return metrics.length === 0 ? undefined : { attributes: selected };
+}
+
+/** A drawn selection, its metrics apart again. */
+function toSplitSelection(
+  selecting: QueryState["selecting"],
+): QueryState["selecting"] {
+  if (selecting === undefined) return undefined;
+
+  const attributes: string[] = [];
+  const metrics: string[] = [];
+
+  for (const slug of selecting.attributes) {
+    if (slug.startsWith(METRIC_PREFIX)) {
+      metrics.push(slug.slice(METRIC_PREFIX.length));
+    } else {
+      attributes.push(slug);
+    }
+  }
+
+  return { attributes, ...(metrics.length > 0 && { metrics }) };
+}
+
 /**
  * The caller's query with what a change touched, on page one, never writing a
  * default sort where it would stand. Else itself.
@@ -377,7 +426,10 @@ function toWritten(
   }: Readonly<QueryDrawing & { setSlice: UseQueryCatalogResult["setSlice"] }>,
   next: QueryState,
 ): QueryState {
-  let written = value;
+  let written =
+    next.selecting === query.selecting
+      ? value
+      : setSlice(value, "selecting", toSplitSelection(next.selecting));
 
   if (next.filtering !== query.filtering) {
     written = setSlice(written, "filtering", next.filtering);

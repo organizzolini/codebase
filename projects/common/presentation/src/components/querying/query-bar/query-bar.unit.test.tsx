@@ -17,7 +17,6 @@ import { SAMPLE_ATTRIBUTES } from "./components/attribute-menu/attribute-menu.fi
 import { DisplayStrip } from "./components/presentation-strips/components/display-strip/display-strip";
 import { LayoutStrip } from "./components/presentation-strips/components/layout-strip/layout-strip";
 import { PageStrip } from "./components/presentation-strips/components/page-strip/page-strip";
-import { SelectStrip } from "./components/presentation-strips/components/select-strip/select-strip";
 import { ViewStrip } from "./components/presentation-strips/components/view-strip/view-strip";
 import { QueryBar } from "./query-bar";
 import { BARE_ATTRIBUTE } from "./query-bar.constants";
@@ -71,22 +70,6 @@ function countIcons(): number {
   return screen.getByTestId("sheet-buttons").querySelectorAll("svg").length;
 }
 
-/** The bar over a query it keeps, as a caller does. */
-function Kept(
-  properties: Readonly<{ catalog?: QueryCatalog; initial: QueryState }>,
-): ReactNode {
-  const { catalog = CATALOG, initial } = properties;
-  const [value, setValue] = useState(initial);
-
-  return (
-    <QueryBar
-      catalog={catalog}
-      onChange={setValue}
-      value={value}
-    />
-  );
-}
-
 /** The item at an index, which the test has already shown is there. */
 function nth<T>(items: readonly T[], index: number): T {
   const item = items[index];
@@ -117,18 +100,14 @@ async function openEntry(label: string): Promise<HTMLElement> {
   return screen.getByTestId("sheet-list");
 }
 
-/** Opens a facet's menu and returns its tree; Select's is under Replace. */
+/** Opens a facet's menu and returns its tree. */
 async function openFacet(strip: string, name: string): Promise<HTMLElement> {
   pressButton(strip, name);
-
-  if (strip === "Select") {
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Replace…" }));
-  }
 
   return screen.findByRole("tree");
 }
 
-/** Opens a strip's menu and returns its tree. */
+/** Opens a strip's menu and returns its first tree. */
 async function openMenu(strip: string): Promise<HTMLElement> {
   fireEvent.click(
     nth(
@@ -140,11 +119,17 @@ async function openMenu(strip: string): Promise<HTMLElement> {
   return screen.findByRole("tree");
 }
 
-/** Opens a Select facet's actions, from its name. */
+/** Opens a facet's actions, from its name. */
 async function openOptions(strip: string, facet: string): Promise<HTMLElement> {
   pressButton(strip, facet);
 
   return screen.findByRole("menu");
+}
+
+/** Opens the Select strip's menu, from which rows open in columns. */
+async function openSelect(): Promise<void> {
+  pressButton("Select", "Select");
+  await screen.findByTestId("attribute-menu");
 }
 
 /** Presses a row of an open tree, by the start of its name. */
@@ -159,6 +144,13 @@ function pressButton(strip: string, name: string): void {
       name,
     }),
   );
+}
+
+/** Opens a root in the Select strip's menu, and presses a row beneath it. */
+async function pressSelect(root: RegExp, name: RegExp): Promise<void> {
+  await openSelect();
+  fireEvent.click(screen.getByRole("treeitem", { name: root }));
+  fireEvent.click(screen.getByRole("treeitem", { name }));
 }
 
 /** Renders the bar over a query and returns what its changes call. */
@@ -418,53 +410,12 @@ describe(QueryBar, () => {
 
   it("selects fields and tags, keeping what is selected", async () => {
     const onChange = renderBar(FULL_QUERY);
-    const tree = await openMenu("Select");
 
-    press(tree, "Square");
+    await pressSelect(/^Tags/, /^Square/);
 
     expect(changed(onChange)).toStrictEqual({
       ...FULL_QUERY,
       selecting: { attributes: ["digits", "prime", "square"] },
-    });
-  });
-
-  it("replaces a selected field from its facet, offering no other pick", async () => {
-    const onChange = renderBar(FULL_QUERY);
-    const tree = await openFacet("Select", "Digits");
-
-    press(tree, /^Parity/);
-
-    expect(changed(onChange)).toStrictEqual({
-      ...FULL_QUERY,
-      selecting: { attributes: ["parity", "prime"] },
-    });
-
-    cleanup();
-    renderBar({
-      ...FULL_QUERY,
-      selecting: { attributes: ["digits", "parity"] },
-    });
-    const other = await openFacet("Select", "Digits");
-
-    expect(
-      within(other)
-        .getByRole("treeitem", { name: /^Fields/ })
-        .getAttribute("aria-expanded"),
-    ).toBe("true");
-    expect(
-      within(other).queryByRole("treeitem", { name: /^Parity/ }),
-    ).toBeNull();
-  });
-
-  it("replaces a selected tag with a field", async () => {
-    const onChange = renderBar(FULL_QUERY);
-    const tree = await openFacet("Select", "Prime");
-
-    press(tree, /^Fields/);
-    press(tree, /^Parity/);
-
-    expect(changed(onChange).selecting).toStrictEqual({
-      attributes: ["digits", "parity"],
     });
   });
 
@@ -489,24 +440,16 @@ describe(QueryBar, () => {
     });
   });
 
-  it("moves a selected field among the fields only", async () => {
+  it("moves a selected field past any other attribute", async () => {
     const onChange = renderBar({
       ...FULL_QUERY,
       selecting: { attributes: ["digits", "parity", "prime"] },
     });
 
-    await openOptions("Select", "Parity");
-
-    expect(
-      screen
-        .getByRole("menuitem", { name: "Move right" })
-        .getAttribute("aria-disabled"),
-    ).toBe("true");
-
-    fireEvent.click(screen.getByRole("menuitem", { name: "Move left" }));
+    await choose("Select", "Parity", "Move right");
 
     expect(changed(onChange).selecting).toStrictEqual({
-      attributes: ["parity", "digits", "prime"],
+      attributes: ["digits", "prime", "parity"],
     });
   });
 
@@ -525,20 +468,15 @@ describe(QueryBar, () => {
 
     it("offers none when the catalog holds none", async () => {
       renderBar(EMPTY_QUERY);
+      await openSelect();
 
-      expect(
-        within(await openMenu("Select")).queryByRole("treeitem", {
-          name: /^Metrics/,
-        }),
-      ).toBeNull();
+      expect(screen.queryByRole("treeitem", { name: /^Metrics/ })).toBeNull();
     });
 
     it("selects one beside the fields and tags", async () => {
       const onChange = renderBar(FULL_QUERY, { catalog });
-      const tree = await openMenu("Select");
 
-      press(tree, /^Metrics/);
-      press(tree, /^Mean digits/);
+      await pressSelect(/^Metrics/, /^Mean digits/);
 
       expect(changed(onChange)).toStrictEqual({
         ...FULL_QUERY,
@@ -555,6 +493,18 @@ describe(QueryBar, () => {
         ...selecting,
         metrics: ["most", "mean"],
       });
+    });
+
+    it("never moves one before an attribute", async () => {
+      renderBar({ ...FULL_QUERY, selecting }, { catalog });
+
+      await openOptions("Select", "Mean digits");
+
+      expect(
+        screen
+          .getByRole("menuitem", { name: "Move left" })
+          .getAttribute("aria-disabled"),
+      ).toBe("true");
     });
 
     it("keeps them as a field is removed", async () => {
@@ -600,89 +550,6 @@ describe(QueryBar, () => {
     );
   });
 
-  it("moves a selected tag among the tags only", async () => {
-    const onChange = renderBar({
-      ...FULL_QUERY,
-      selecting: { attributes: ["digits", "prime", "square"] },
-    });
-
-    await choose("Select", "Square", "Move left");
-
-    expect(changed(onChange).selecting).toStrictEqual({
-      attributes: ["digits", "square", "prime"],
-    });
-  });
-
-  it("shows an option's note and its links in its menu", async () => {
-    renderBar(EMPTY_QUERY);
-    const tree = await openMenu("Select");
-
-    press(tree, /^Fields/);
-    const link = within(tree).getByRole("link", { name: "A000040" });
-
-    expect(within(tree).getByText("How many digits")).toBeDefined();
-    expect(link.getAttribute("href")).toBe("https://oeis.org/A000040");
-    expect(link.getAttribute("target")).toBe("_blank");
-    expect(link.getAttribute("rel")).toBe("noreferrer");
-  });
-
-  it("keeps one row of the tree in the tab order and walks it with the arrow keys", async () => {
-    renderBar(EMPTY_QUERY);
-    const tree = await openMenu("Select");
-    const items = within(tree).getAllByRole("treeitem");
-    const fields = nth(items, 0);
-    const tags = nth(items, 1);
-
-    expect(fields.tabIndex).toBe(0);
-    expect(tags.tabIndex).toBe(-1);
-
-    fireEvent.keyDown(fields, { key: "ArrowDown" });
-
-    expect(document.activeElement).toBe(tags);
-    expect(fields.tabIndex).toBe(-1);
-    expect(tags.tabIndex).toBe(0);
-
-    fireEvent.keyDown(tags, { key: "ArrowUp" });
-
-    expect(document.activeElement).toBe(fields);
-  });
-
-  it("highlights the first row from the search box with Down", async () => {
-    renderBar(EMPTY_QUERY);
-    const tree = await openMenu("Select");
-    const search = screen.getByRole("combobox", { name: "Search Select" });
-
-    fireEvent.keyDown(search, { key: "ArrowDown" });
-
-    expect(search.getAttribute("aria-activedescendant")).toBe(
-      nth(within(tree).getAllByRole("treeitem"), 0).id,
-    );
-  });
-
-  it("opens a branch with Right, enters it with Right, and leaves it with Left", async () => {
-    renderBar(EMPTY_QUERY);
-    const tree = await openMenu("Select");
-    const fields = nth(within(tree).getAllByRole("treeitem"), 0);
-
-    fireEvent.keyDown(fields, { key: "ArrowRight" });
-
-    expect(fields.getAttribute("aria-expanded")).toBe("true");
-    expect(within(fields).getByRole("group")).toBeDefined();
-
-    fireEvent.keyDown(fields, { key: "ArrowRight" });
-    const digits = within(fields).getByRole("treeitem", { name: /^Digits/ });
-
-    expect(document.activeElement).toBe(digits);
-
-    fireEvent.keyDown(digits, { key: "ArrowLeft" });
-
-    expect(document.activeElement).toBe(fields);
-
-    fireEvent.keyDown(fields, { key: "ArrowLeft" });
-
-    expect(fields.getAttribute("aria-expanded")).toBe("false");
-  });
-
   it("picks the row it is on with Enter or Space, and ignores other keys", async () => {
     const onChange = renderBar(EMPTY_QUERY);
     const tree = await openMenu("Layout");
@@ -719,29 +586,6 @@ describe(QueryBar, () => {
         .getByRole("treeitem", { name: "Table" })
         .getAttribute("aria-selected"),
     ).toBe("true");
-  });
-
-  it("stays on the Select facet through a replacement", async () => {
-    render(
-      <Kept
-        initial={{ ...EMPTY_QUERY, selecting: { attributes: ["digits"] } }}
-      />,
-    );
-    const group = screen.getByRole("group", { name: "Select" });
-    const button = within(group).getByRole("button", { name: "Digits" });
-
-    button.focus();
-    fireEvent.click(button);
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Replace…" }));
-    const item = await screen.findByRole("treeitem", { name: /^Parity/u });
-    item.focus();
-    fireEvent.click(item);
-
-    await waitFor(() => {
-      expect(document.activeElement).toBe(
-        within(group).getByRole("button", { name: "Parity" }),
-      );
-    });
   });
 
   describe("a view that says what it sets", () => {
@@ -827,7 +671,6 @@ describe(QueryBar, () => {
       ["Layout", LayoutStrip],
       ["Display", DisplayStrip],
       ["View", ViewStrip],
-      ["Select", SelectStrip],
       ["Page", PageStrip],
     ])("draws facets around those of %s", (title, Strip) => {
       render(
@@ -878,7 +721,6 @@ describe(QueryBar, () => {
       ["Layout", "Search layouts…"],
       ["Display", "Search displays…"],
       ["View", "Search views…"],
-      ["Select", "Select…"],
     ])(
       "words %s's search box, and marks its first match",
       async (title, words) => {
@@ -1167,7 +1009,7 @@ describe(QueryBar, () => {
 
     it("draws a phone's buttons with the strips' icons, or none", () => {
       const { rerender } = render(<Page initial={compact} />);
-      expect(countIcons()).toBe(3);
+      expect(countIcons()).toBe(4);
 
       rerender(
         <Page
@@ -1214,7 +1056,7 @@ describe(QueryBar, () => {
 
       expect(emitted.at(-1)?.display).toStrictEqual([]);
       expect(screen.queryByTestId("query-sheet")).toBeNull();
-      expect(screen.getAllByTestId("attribute-query-strip")).toHaveLength(3);
+      expect(screen.getAllByTestId("attribute-query-strip")).toHaveLength(4);
     });
 
     it("moves the focus to the first button as Compact is turned on", async () => {
@@ -1225,7 +1067,7 @@ describe(QueryBar, () => {
 
       await waitFor(() => {
         expect(document.activeElement).toBe(
-          screen.getByRole("button", { name: /^Group/ }),
+          screen.getByRole("button", { name: /^Select/ }),
         );
       });
     });
@@ -1414,15 +1256,6 @@ describe(QueryBar, () => {
       await press("View", /^Recent/);
 
       expect(emitted.at(-1)?.viewing).toStrictEqual({ view: "recent" });
-
-      await press("Select", /^look/);
-      fireEvent.click(
-        within(screen.getByTestId("sheet-list")).getByRole("treeitem", {
-          name: /^shape/,
-        }),
-      );
-
-      expect(emitted.at(-1)?.selecting?.attributes).toStrictEqual(["shape"]);
 
       fireEvent.click(
         within(screen.getByTestId("sheet-list")).getByRole("button", {

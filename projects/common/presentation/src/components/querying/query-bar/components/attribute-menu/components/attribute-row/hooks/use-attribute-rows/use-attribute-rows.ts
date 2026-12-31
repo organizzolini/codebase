@@ -1,3 +1,5 @@
+import { VALUED_STRIPS } from "../../../../../../query-bar.constants";
+
 import type {
   AttributeRowModel,
   AttributeView,
@@ -54,6 +56,22 @@ function headSections(rows: readonly AttributeRowModel[]): AttributeRowModel[] {
       ? row
       : { ...row, heading: sections[at] },
   );
+}
+
+/** Whether a row opens: roots, and attributes where values are listed; in Select, only over something. */
+function isOpening(
+  { index, strip }: AttributeView,
+  path: readonly string[],
+): boolean {
+  if (path.length > (VALUED_STRIPS.has(strip) ? 2 : 1)) return false;
+
+  let isHolding = strip !== "select";
+
+  for (const { slug } of index.children.get(path.at(-1) ?? "") ?? []) {
+    isHolding ||= index.offered.select.has(slug);
+  }
+
+  return isHolding;
 }
 
 /** How many are picked beneath, ranges and typed filters too, or that an input has one. */
@@ -176,8 +194,6 @@ function toRows(
   nodes: readonly { path: readonly string[]; trail?: string }[],
   open: readonly string[],
 ): AttributeRowModel[] {
-  // Only Filter lists values, so elsewhere only a root opens.
-  const depth = view.strip === "filter" ? 2 : 1;
   const rows: AttributeRowModel[] = [];
 
   for (const { path, trail } of nodes) {
@@ -192,18 +208,18 @@ function toRows(
       isDisabled ||= view.index.attributes.get(step)?.isDisabled === true;
     }
 
-    const opens = path.length <= depth && !isDisabled;
+    const opens = !isDisabled && isOpening(view, path);
     const waiting = toWaiting(view, slug);
     const isShown = isDisabled || waiting !== undefined;
-    const state = boxState(
-      view.index.covered[view.strip].get(slug),
-      view.picked,
-    );
+    const covered = view.index.covered[view.strip].get(slug);
+    const state = boxState(covered, view.picked);
     const box = toBox(view, slug, { isDisabled, isShown, state });
 
     rows.push({
       attribute,
-      beneath: opens ? toBeneath(view, slug) : undefined,
+      beneath: opens
+        ? (view.strip === "select" ? toSelected : toBeneath)(view, slug)
+        : undefined,
       blocked:
         box === undefined || isDisabled
           ? undefined
@@ -211,6 +227,7 @@ function toRows(
       box,
       isDisabled,
       isExpanded: opens ? open[path.length - 1] === slug : undefined,
+      isOwnBox: covered?.[0] === slug || undefined,
       path,
       place: view.places.get(slug),
       trail,
@@ -220,11 +237,40 @@ function toRows(
   return headSections(rows);
 }
 
-/** Why a box standing for the default sort alone cannot be cleared. */
+/** How many are picked anywhere beneath a row of Select, whose attribute's box is its own. */
+function toSelected(
+  { index, picked }: Pick<AttributeView, "index" | "picked">,
+  slug: string,
+): number | undefined {
+  const beneath = new Set([slug]);
+  let count = 0;
+
+  // The set grows as it is read, to whatever depth there is.
+  for (const parent of beneath) {
+    count += parent !== slug && picked.has(parent) ? 1 : 0;
+
+    for (const child of index.children.get(parent) ?? []) {
+      beneath.add(child.slug);
+    }
+  }
+
+  return count === 0 ? undefined : count;
+}
+
+/** Why a box cannot be cleared: it stands for the default sort alone, or for all a page must have selected. */
 function toStandingReason(
-  { index, strip }: AttributeView,
+  { index, picked, strip }: AttributeView,
   slug: string,
 ): string | undefined {
+  if (strip === "select" && index.isSelectingRequired) {
+    const held = new Set(index.covered.select.get(slug));
+    let isAll = picked.size > 0 && held.size === picked.size;
+
+    for (const pick of picked) isAll &&= held.has(pick);
+
+    return isAll ? "At least one must stay selected." : undefined;
+  }
+
   if (strip !== "sort") return undefined;
 
   const [only = "", ...others] = index.covered.sort.get(slug) ?? [];
