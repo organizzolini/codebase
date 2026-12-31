@@ -81,6 +81,10 @@ describe(CallableReportService, () => {
 
   beforeEach(() => {
     addressLookupService = createMock<AddressLookupService>();
+    addressLookupService.locate.mockResolvedValue({
+      failed: false,
+      workspace: buildWorkspace(),
+    });
     logger = createMock<LoggerService>();
     // Not a terminal by default, so a test that does not opt into prompting
     // exercises the refusal a scripted run gets.
@@ -127,10 +131,6 @@ describe(CallableReportService, () => {
     });
 
     it("rejects a run whose address could not be resolved", async () => {
-      addressLookupService.locate.mockResolvedValue({
-        failed: false,
-        workspace: buildWorkspace(),
-      });
       addressLookupService[render].mockReturnValue({
         failed: true,
         rejection: {
@@ -196,10 +196,6 @@ describe(CallableReportService, () => {
         "a.ts#Foo.bar",
         "b.ts#Bar.baz",
       ]);
-      addressLookupService.locate.mockResolvedValue({
-        failed: false,
-        workspace: buildWorkspace(),
-      });
       addressLookupService[render].mockReturnValue({
         failed: false,
         report: "",
@@ -232,10 +228,6 @@ describe(CallableReportService, () => {
     it("does not prompt for the addresses when the flag was given", async () => {
       process.stdin.isTTY = true;
       vi.spyOn(configurationService, "promptForAutocompleteMultiselect");
-      addressLookupService.locate.mockResolvedValue({
-        failed: false,
-        workspace: buildWorkspace(),
-      });
       addressLookupService[render].mockReturnValue({
         failed: false,
         report: "",
@@ -260,10 +252,6 @@ describe(CallableReportService, () => {
       vi.spyOn(configurationService, "promptForSelect").mockResolvedValue(
         "json",
       );
-      addressLookupService.locate.mockResolvedValue({
-        failed: false,
-        workspace: buildWorkspace(),
-      });
       addressLookupService[render].mockReturnValue({
         failed: false,
         report: "",
@@ -297,10 +285,6 @@ describe(CallableReportService, () => {
     it("does not prompt for a format that was already given", async () => {
       process.stdin.isTTY = true;
       vi.spyOn(configurationService, "promptForSelect");
-      addressLookupService.locate.mockResolvedValue({
-        failed: false,
-        workspace: buildWorkspace(),
-      });
       addressLookupService[render].mockReturnValue({
         failed: false,
         report: "",
@@ -463,10 +447,6 @@ describe(CallableReportService, () => {
     // Only an unmatched address is the reader's to fix: any other failure of the
     // lookup keeps its stack.
     it("lets a failure that is not an unmatched address propagate", async () => {
-      addressLookupService.locate.mockResolvedValue({
-        failed: false,
-        workspace: buildWorkspace(),
-      });
       addressLookupService[render].mockImplementation(() => {
         throw new Error("Render failed.");
       });
@@ -484,10 +464,6 @@ describe(CallableReportService, () => {
     });
 
     it("renders every address it was given together", async () => {
-      addressLookupService.locate.mockResolvedValue({
-        failed: false,
-        workspace: buildWorkspace(),
-      });
       addressLookupService[render].mockReturnValue({
         failed: false,
         report: "two reports\n",
@@ -512,10 +488,6 @@ describe(CallableReportService, () => {
     // All or nothing: half a report under an exit code that says the run
     // succeeded for the addresses it did understand is worse than no report.
     it("prints nothing when any one of several addresses does not resolve", async () => {
-      addressLookupService.locate.mockResolvedValue({
-        failed: false,
-        workspace: buildWorkspace(),
-      });
       addressLookupService[render].mockReturnValue({
         failed: true,
         rejection: {
