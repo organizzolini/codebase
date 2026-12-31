@@ -394,6 +394,82 @@ describe(useSkyfieldCamera, () => {
     });
   });
 
+  it("draws a map chosen in the middle of a glide as its own, and keeps to that", () => {
+    const run = controlFrames();
+    let sky = { ...buildSky({}), interactive: false };
+    let options = createSkyfieldOptions({ interactive: false });
+
+    router.search = {};
+
+    const { rerender } = renderHook(() => useSkyfieldCamera({ options, sky }));
+
+    sky = { ...buildSky({}, { lst: 160 }), interactive: false };
+    rerender();
+    run(5);
+    options = createSkyfieldOptions({
+      interactive: false,
+      projection: "orthographic",
+    });
+    rerender();
+
+    const globe = {
+      aimDegrees: 90,
+      origin: { x: 500, y: 400 },
+      projection: "orthographic",
+      scale: expect.closeTo(736, 6) as number,
+      tiltDegrees: 23.44,
+    };
+
+    expect(getSkyfieldDrawing()?.frame).toMatchObject(globe);
+
+    run(5);
+
+    expect(getSkyfieldDrawing()?.frame).toMatchObject(globe);
+
+    options = createSkyfieldOptions({ interactive: false });
+    rerender();
+
+    const dome = getSkyfieldDrawing()?.frame.rotationDegrees ?? 0;
+
+    run(1);
+
+    // The glide it left is over, so the close-up only drifts.
+    expect(getSkyfieldDrawing()?.frame.rotationDegrees).toBeCloseTo(dome, 0);
+  });
+
+  it("glides from the chosen map's own view when leaving the Skyfield layout brings another map", () => {
+    const run = controlFrames();
+    let sky = buildSky({});
+    let options = createSkyfieldOptions({ interactive: true });
+
+    router.search = { layout: "skyfield" };
+
+    const { rerender } = renderHook(() => useSkyfieldCamera({ options, sky }));
+
+    options = createSkyfieldOptions({
+      interactive: false,
+      projection: "orthographic",
+    });
+    router.search = { "skyfield.projection": "orthographic" };
+    rerender();
+    sky = { ...buildSky({}), interactive: false };
+    rerender();
+
+    // The globe about its pole, not yet over the ecliptic.
+    expect(getSkyfieldDrawing()?.frame).toMatchObject({
+      aimDegrees: 0,
+      projection: "orthographic",
+      tiltDegrees: 0,
+    });
+
+    run(120);
+
+    expect(getSkyfieldDrawing()?.frame).toMatchObject({
+      aimDegrees: 90,
+      tiltDegrees: 23.44,
+    });
+  });
+
   it("still eases the camera and the turn of an ellipse in the Skyfield layout", () => {
     const run = controlFrames();
 
