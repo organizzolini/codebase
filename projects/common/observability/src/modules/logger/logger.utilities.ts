@@ -10,6 +10,7 @@ import type {
 /**
  * Builds the options a command line's main file gives `CommandFactory.run`. A
  * thrown command error fails the process, which nest-commander would exit 0 on.
+ * Not a service, since a main file calls it before any container exists.
  */
 export function createCommandFactoryOptions(
   options: CommandLoggingOptions = {},

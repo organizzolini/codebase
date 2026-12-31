@@ -59,6 +59,12 @@ instead, for a command whose standard output is its result. One call covers the
 whole process, however many built packages carry their own copy of the class.
 A call after the first logger was built for standard output only warns.
 
+A command line's main file gives `CommandFactory.run` what
+`createCommandFactoryOptions` builds: a buffered logger, and a handler that fails
+the process on a thrown command error, which nest-commander alone would exit 0
+on. `logsToStandardError` sends its logs to standard error, and `logsRefusals`
+also logs a command line that commander refuses.
+
 Because `pino-pretty` is named as a string transport target rather than
 imported, no static analysis can see the reference. It is a real dependency of
 this package so it resolves wherever `pino` does.
