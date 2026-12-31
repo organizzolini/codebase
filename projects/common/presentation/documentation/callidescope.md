@@ -6,13 +6,13 @@ Call stacks traced through `projects/common/presentation`, deepest first. Each f
 
 | Measure | Value |
 | --- | --- |
-| Callables | 917 |
-| Files | 287 |
-| Calls traced | 690 |
-| Call stacks | 207 |
+| Callables | 918 |
+| Files | 288 |
+| Calls traced | 691 |
+| Call stacks | 208 |
 | Deepest stack | 3 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 475 |
+| Unfollowable calls | 476 |
 
 ### Limits
 
@@ -57,7 +57,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>204 more call stacks</summary>
+<summary>205 more call stacks</summary>
 
 **4. `QueryStrip`** — depth ≥ 3 · exported
 
@@ -668,9 +668,9 @@ What this project is judged against, as declared in its own `callidescope.config
 **64. `HeadingItem`** — depth ≥ 2 · exported
 
 ```text
-🚀 HeadingItem(properties: Readonly<HeadingItemProperties>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:57]
+🚀 HeadingItem(properties: Readonly<HeadingItemProperties>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:59]
    ↳ Renders one heading, a row or a card; only an open one draws what it holds.
-  └─> useResultFormat(): UseResultFormatResult [projects/common/presentation/src/components/querying/query-results/hooks/use-result-format/use-result-format.ts:9]
+  └─> useResultFormat(): UseResultFormatResult [projects/common/presentation/src/components/querying/query-results/hooks/use-result-format/use-result-format.ts:11]
      ↳ Words and lays out what the results draw.
 ```
 
@@ -1742,7 +1742,16 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> filter(…)(slug: TSlug): boolean [projects/common/presentation/src/components/querying/query-link/hooks/use-stated-query/use-stated-query.ts:112]
 ```
 
-**193. `findHeldTotal`** — depth 2 · orphan-root
+**193. `formatMeasure`** — depth 2 · orphan-root
+
+```text
+🚀 formatMeasure(value: null | number | undefined): string [projects/common/presentation/src/components/querying/query-results/hooks/use-result-format/use-result-format.ts:27]
+   ↳ A measure as text, its digits grouped, or a dash when unknown.
+  └─> formatValue(value: null | number | undefined): string [projects/common/presentation/src/components/querying/query-results/hooks/use-result-format/use-result-format.ts:37]
+     ↳ A value as text, rounded to four decimals, or a dash when unknown.
+```
+
+**194. `findHeldTotal`** — depth 2 · orphan-root
 
 ```text
 🚀 findHeldTotal(…): number | undefined [projects/common/presentation/src/components/querying/query-results/hooks/use-query-read/hooks/use-facet-reads/use-facet-reads.ts:31]
@@ -1751,7 +1760,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The total of a facet or its rows, from any page of it the client holds.
 ```
 
-**194. `paginate`** — depth ≥ 2 · orphan-root
+**195. `paginate`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 paginate(pagination: { page: number; size: number; }): void [projects/common/presentation/src/components/querying/query-link/hooks/use-heading-paging/use-heading-paging.ts:26]
@@ -1759,7 +1768,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The name a heading's path goes by in the query's `open`.
 ```
 
-**195. `turn`** — depth ≥ 2 · orphan-root
+**196. `turn`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 turn(pagination: { page: number; size: number; }): void [projects/common/presentation/src/components/querying/query-results/components/facet-footer/hooks/use-kept-height/use-kept-height.ts:26]
@@ -1767,25 +1776,25 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ How tall the rows between a facet's heading row and its footer row are.
 ```
 
-**196. `FooterRow`** — depth ≥ 2 · orphan-root
+**197. `FooterRow`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 FooterRow(…): ReactNode [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:179]
    ↳ The table's row of a facet's status and pager, indented as its facet.
-  └─> useResultFormat(): UseResultFormatResult [projects/common/presentation/src/components/querying/query-results/hooks/use-result-format/use-result-format.ts:9]
+  └─> useResultFormat(): UseResultFormatResult [projects/common/presentation/src/components/querying/query-results/hooks/use-result-format/use-result-format.ts:11]
      ↳ Words and lays out what the results draw.
 ```
 
-**197. `ResultsRow`** — depth ≥ 2 · orphan-root
+**198. `ResultsRow`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 ResultsRow<TRow>(properties: Readonly<ResultsRowProperties<TRow>>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:32]
    ↳ Renders one result as a table's row, and what it opens into as a second row.
-  └─> useResultFormat(): UseResultFormatResult [projects/common/presentation/src/components/querying/query-results/hooks/use-result-format/use-result-format.ts:9]
+  └─> useResultFormat(): UseResultFormatResult [projects/common/presentation/src/components/querying/query-results/hooks/use-result-format/use-result-format.ts:11]
      ↳ Words and lays out what the results draw.
 ```
 
-**198. `handlePress`** — depth ≥ 2 · orphan-root
+**199. `handlePress`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 handlePress(event: MouseEvent<HTMLElement>): void [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:65]
@@ -1793,16 +1802,16 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a press is the row's: not a link's or a button's.
 ```
 
-**199. `ResultsEntries`** — depth ≥ 2 · orphan-root
+**200. `ResultsEntries`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 ResultsEntries<TRow>(properties: Readonly<ResultsEntriesProperties<TRow>>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:26]
    ↳ Renders a page of rows as the application's cells in table rows, or as its cards in a grid.
-  └─> useResultFormat(): UseResultFormatResult [projects/common/presentation/src/components/querying/query-results/hooks/use-result-format/use-result-format.ts:9]
+  └─> useResultFormat(): UseResultFormatResult [projects/common/presentation/src/components/querying/query-results/hooks/use-result-format/use-result-format.ts:11]
      ↳ Words and lays out what the results draw.
 ```
 
-**200. `toHeadingEntries`** — depth 2 · orphan-root
+**201. `toHeadingEntries`** — depth 2 · orphan-root
 
 ```text
 🚀 toHeadingEntries(…): HeadingEntry[] [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/hooks/use-heading-entries/use-heading-entries.ts:30]
@@ -1811,7 +1820,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The name a heading's path goes by in the query's `open`.
 ```
 
-**201. `ResultsTable`** — depth 2 · orphan-root
+**202. `ResultsTable`** — depth 2 · orphan-root
 
 ```text
 🚀 ResultsTable(properties: Readonly<ResultsTableProperties>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/results-table/results-table.tsx:34]
@@ -1819,7 +1828,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)({ name, slug }: QueryCatalogOption): JSX.Element [projects/common/presentation/src/components/querying/query-results/components/results-table/results-table.tsx:72]
 ```
 
-**202. `toShownColumns`** — depth 2 · orphan-root
+**203. `toShownColumns`** — depth 2 · orphan-root
 
 ```text
 🚀 toShownColumns(…): readonly QueryCatalogOption[] [projects/common/presentation/src/components/querying/query-results/hooks/use-shown-columns/use-shown-columns.ts:31]
@@ -1828,7 +1837,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A grouping's facets or a sort's fields as the APIs count them: a root as its attributes, disabled too, each once.
 ```
 
-**203. `writeQuery`** — depth 2 · orphan-root
+**204. `writeQuery`** — depth 2 · orphan-root
 
 ```text
 🚀 writeQuery(query: Partial<QueryState>): Record<string, unknown> [projects/common/presentation/src/components/querying/query-bar/query-bar.fixtures.ts:136]
@@ -1836,7 +1845,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)([key, text]: [string, string]): [string, unknown] [projects/common/presentation/src/components/querying/query-bar/query-bar.fixtures.ts:147]
 ```
 
-**204. `renderCells`** — depth 2 · orphan-root
+**205. `renderCells`** — depth 2 · orphan-root
 
 ```text
 🚀 renderCells(…): ReactElement<unknown, string | JSXElementConstructor<any>> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:97]
@@ -1844,7 +1853,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> some(…)({ slug }: QueryCatalogOption): boolean [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:106]
 ```
 
-**205. `readFacet`** — depth 2 · orphan-root
+**206. `readFacet`** — depth 2 · orphan-root
 
 ```text
 🚀 readFacet(…): Promise<QueryFacetAnswer> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:130]
@@ -1852,7 +1861,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Answers once the gate open when it was asked opens.
 ```
 
-**206. `readRows`** — depth 2 · orphan-root
+**207. `readRows`** — depth 2 · orphan-root
 
 ```text
 🚀 readRows(…): Promise<{ rows: Item[]; total: number; }> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:135]
@@ -1860,7 +1869,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Answers once the gate open when it was asked opens.
 ```
 
-**207. `hold`** — depth 2 · orphan-root
+**208. `hold`** — depth 2 · orphan-root
 
 ```text
 🚀 hold(): () => void [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:147]
@@ -1878,7 +1887,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `toggleFilter` | 7 | `readRules`, `toChange`, `toClearedRules`, `toTickedRules`, `toJoin`, `toJoinedRules`, `keepRequired` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/hooks/use-attribute-picks/use-attribute-picks.ts:253` |
 
 <details>
-<summary>276 more callables</summary>
+<summary>277 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
@@ -2139,7 +2148,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `expandFacet` | 1 | `withOpenPaths` | `projects/common/presentation/src/components/querying/query-link/hooks/use-open-paths/hooks/use-open-facets/use-open-facets.ts:45` |
 | `useOpenPaths` | 1 | `useOpenFacets` | `projects/common/presentation/src/components/querying/query-link/hooks/use-open-paths/use-open-paths.ts:19` |
 | `toTickedDisplay` | 1 | `filter(…)` | `projects/common/presentation/src/components/querying/query-link/hooks/use-stated-query/use-stated-query.ts:103` |
-| `HeadingItem` | 1 | `useResultFormat` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:57` |
+| `formatMeasure` | 1 | `formatValue` | `projects/common/presentation/src/components/querying/query-results/hooks/use-result-format/use-result-format.ts:27` |
+| `HeadingItem` | 1 | `useResultFormat` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:59` |
 | `toFacetRead` | 1 | `toReadKey` | `projects/common/presentation/src/components/querying/query-results/hooks/use-query-read/use-query-read.utilities.ts:12` |
 | `toRowsRead` | 1 | `toReadKey` | `projects/common/presentation/src/components/querying/query-results/hooks/use-query-read/use-query-read.utilities.ts:46` |
 | `findHeadings` | 1 | `filter(…)` | `projects/common/presentation/src/components/querying/query-results/hooks/use-results/hooks/use-held-reads/use-held-reads.ts:31` |
@@ -2151,7 +2161,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `FooterRow` | 1 | `useResultFormat` | `projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:179` |
 | `toHeadingEntries` | 1 | `toPathKey` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/hooks/use-heading-entries/use-heading-entries.ts:30` |
 | `map(…)` | 1 | `toPathKey` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:64` |
-| `useEffect(…)` | 1 | `toPathKey` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:102` |
+| `useEffect(…)` | 1 | `toPathKey` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:103` |
 | `ResultsTable` | 1 | `map(…)` | `projects/common/presentation/src/components/querying/query-results/components/results-table/results-table.tsx:34` |
 | `writeQuery` | 1 | `map(…)` | `projects/common/presentation/src/components/querying/query-bar/query-bar.fixtures.ts:136` |
 | `toSample` | 1 | `map(…)` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/attribute-menu.fixtures.ts:12` |

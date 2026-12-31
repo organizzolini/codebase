@@ -4,43 +4,43 @@
 
 ### Project
 
-![Lines of Code](https://img.shields.io/badge/Lines_of_Code-30182-22c55e?style=flat-square)
-![Repository Size](https://img.shields.io/badge/Repository_Size-5.67_MB-6b7280?style=flat-square)
-![Folders](https://img.shields.io/badge/Folders-178-4a4a4a?style=flat-square)
-![Source Files](https://img.shields.io/badge/Source_Files-365-3178c6?style=flat-square)
+![Lines of Code](https://img.shields.io/badge/Lines_of_Code-22842-22c55e?style=flat-square)
+![Repository Size](https://img.shields.io/badge/Repository_Size-6.14_MB-6b7280?style=flat-square)
+![Folders](https://img.shields.io/badge/Folders-134-4a4a4a?style=flat-square)
+![Source Files](https://img.shields.io/badge/Source_Files-273-3178c6?style=flat-square)
 
 ### Measured Targets
 
-![Client entry JavaScript Size](https://img.shields.io/badge/Client_entry_JavaScript_Size-214.35_kB_gzip-6b7280?style=flat-square)
-![Client route JavaScript Size](https://img.shields.io/badge/Client_route_JavaScript_Size-230.88_kB_gzip-6b7280?style=flat-square)
-![Client CSS Size](https://img.shields.io/badge/Client_CSS_Size-38.09_kB_gzip-6b7280?style=flat-square)
+![Client entry JavaScript Size](https://img.shields.io/badge/Client_entry_JavaScript_Size-212.46_kB_gzip-6b7280?style=flat-square)
+![Client route JavaScript Size](https://img.shields.io/badge/Client_route_JavaScript_Size-159.12_kB_gzip-6b7280?style=flat-square)
+![Client CSS Size](https://img.shields.io/badge/Client_CSS_Size-37.80_kB_gzip-6b7280?style=flat-square)
 
 ### TypeScript
 
-![TypeScript Files](https://img.shields.io/badge/TypeScript_Files-364-3178c6?style=flat-square)
-![Interfaces](https://img.shields.io/badge/Interfaces-164-0ea5e9?style=flat-square)
+![TypeScript Files](https://img.shields.io/badge/TypeScript_Files-272-3178c6?style=flat-square)
+![Interfaces](https://img.shields.io/badge/Interfaces-124-0ea5e9?style=flat-square)
 ![Generic Declarations](https://img.shields.io/badge/Generic_Declarations-8-0369a1?style=flat-square)
 ![Enums](https://img.shields.io/badge/Enums-9-f97316?style=flat-square)
 ![Decorators](https://img.shields.io/badge/Decorators-0-db2777?style=flat-square)
-![Doc Comments](https://img.shields.io/badge/Doc_Comments-980-6366f1?style=flat-square)
+![Doc Comments](https://img.shields.io/badge/Doc_Comments-797-6366f1?style=flat-square)
 ![Static Methods](https://img.shields.io/badge/Static_Methods-0-166534?style=flat-square)
 
 ### JavaScript
 
 ![JavaScript Files](https://img.shields.io/badge/JavaScript_Files-1-f7df1e?style=flat-square)
-![Test Files](https://img.shields.io/badge/Test_Files-124-10b981?style=flat-square)
+![Test Files](https://img.shields.io/badge/Test_Files-90-10b981?style=flat-square)
 ![External Packages](https://img.shields.io/badge/External_Packages-24-8b5cf6?style=flat-square)
 ![Classes](https://img.shields.io/badge/Classes-2-7c3aed?style=flat-square)
-![Functions](https://img.shields.io/badge/Functions-2225-16a34a?style=flat-square)
-![Methods](https://img.shields.io/badge/Methods-3-15803d?style=flat-square)
-![Sync Functions](https://img.shields.io/badge/Sync_Functions-1919-4ade80?style=flat-square)
-![Async Functions](https://img.shields.io/badge/Async_Functions-309-059669?style=flat-square)
-![Constants](https://img.shields.io/badge/Constants-1497-dc2626?style=flat-square)
-![Imports](https://img.shields.io/badge/Imports-1423-0284c7?style=flat-square)
-![Exported Symbols](https://img.shields.io/badge/Exported_Symbols-616-ea580c?style=flat-square)
-![Comments](https://img.shields.io/badge/Comments-2064-64748b?style=flat-square)
-![Comment Lines](https://img.shields.io/badge/Comment_Lines-2462-475569?style=flat-square)
-![TODO Comments](https://img.shields.io/badge/TODO_Comments-32-ca8a04?style=flat-square)
+![Functions](https://img.shields.io/badge/Functions-1610-16a34a?style=flat-square)
+![Methods](https://img.shields.io/badge/Methods-4-15803d?style=flat-square)
+![Sync Functions](https://img.shields.io/badge/Sync_Functions-1377-4ade80?style=flat-square)
+![Async Functions](https://img.shields.io/badge/Async_Functions-237-059669?style=flat-square)
+![Constants](https://img.shields.io/badge/Constants-1123-dc2626?style=flat-square)
+![Imports](https://img.shields.io/badge/Imports-1081-0284c7?style=flat-square)
+![Exported Symbols](https://img.shields.io/badge/Exported_Symbols-503-ea580c?style=flat-square)
+![Comments](https://img.shields.io/badge/Comments-1614-64748b?style=flat-square)
+![Comment Lines](https://img.shields.io/badge/Comment_Lines-1901-475569?style=flat-square)
+![TODO Comments](https://img.shields.io/badge/TODO_Comments-18-ca8a04?style=flat-square)
 
 ### Python
 
@@ -153,11 +153,11 @@
 ![Module Files](https://img.shields.io/badge/Module_Files-0-7c3aed?style=flat-square)
 ![Service Files](https://img.shields.io/badge/Service_Files-0-0284c7?style=flat-square)
 ![Command Files](https://img.shields.io/badge/Command_Files-0-16a34a?style=flat-square)
-![Constants Files](https://img.shields.io/badge/Constants_Files-30-ea580c?style=flat-square)
-![Types Files](https://img.shields.io/badge/Types_Files-69-db2777?style=flat-square)
+![Constants Files](https://img.shields.io/badge/Constants_Files-22-ea580c?style=flat-square)
+![Types Files](https://img.shields.io/badge/Types_Files-53-db2777?style=flat-square)
 ![Utilities Files](https://img.shields.io/badge/Utilities_Files-4-0ea5e9?style=flat-square)
 ![TypeORM Entities](https://img.shields.io/badge/TypeORM_Entities-0-059669?style=flat-square)
-![Unit Tests](https://img.shields.io/badge/Unit_Tests-51-ca8a04?style=flat-square)
+![Unit Tests](https://img.shields.io/badge/Unit_Tests-38-ca8a04?style=flat-square)
 ![Integration Tests](https://img.shields.io/badge/Integration_Tests-2-7c3aed?style=flat-square)
 ![End To End Tests](https://img.shields.io/badge/End_To_End_Tests-0-0284c7?style=flat-square)
 ![CSS Comment Budget](https://img.shields.io/badge/CSS_Comment_Budget-0-16a34a?style=flat-square)
@@ -171,15 +171,15 @@
 ![Class JSDoc Budget](https://img.shields.io/badge/Class_JSDoc_Budget-0-16a34a?style=flat-square)
 ![Enum JSDoc Budget](https://img.shields.io/badge/Enum_JSDoc_Budget-0-ea580c?style=flat-square)
 ![File JSDoc Budget](https://img.shields.io/badge/File_JSDoc_Budget-0-db2777?style=flat-square)
-![Function JSDoc Budget](https://img.shields.io/badge/Function_JSDoc_Budget-32-0ea5e9?style=flat-square)
+![Function JSDoc Budget](https://img.shields.io/badge/Function_JSDoc_Budget-16-0ea5e9?style=flat-square)
 ![Getter JSDoc Budget](https://img.shields.io/badge/Getter_JSDoc_Budget-0-059669?style=flat-square)
-![Interface JSDoc Budget](https://img.shields.io/badge/Interface_JSDoc_Budget-13-ca8a04?style=flat-square)
+![Interface JSDoc Budget](https://img.shields.io/badge/Interface_JSDoc_Budget-2-ca8a04?style=flat-square)
 ![Method JSDoc Budget](https://img.shields.io/badge/Method_JSDoc_Budget-0-7c3aed?style=flat-square)
 ![Property JSDoc Budget](https://img.shields.io/badge/Property_JSDoc_Budget-0-0284c7?style=flat-square)
 ![Setter JSDoc Budget](https://img.shields.io/badge/Setter_JSDoc_Budget-0-16a34a?style=flat-square)
-![Signature JSDoc Budget](https://img.shields.io/badge/Signature_JSDoc_Budget-4-ea580c?style=flat-square)
-![Type JSDoc Budget](https://img.shields.io/badge/Type_JSDoc_Budget-7-db2777?style=flat-square)
-![Variable JSDoc Budget](https://img.shields.io/badge/Variable_JSDoc_Budget-42-0ea5e9?style=flat-square)
+![Signature JSDoc Budget](https://img.shields.io/badge/Signature_JSDoc_Budget-6-ea580c?style=flat-square)
+![Type JSDoc Budget](https://img.shields.io/badge/Type_JSDoc_Budget-5-db2777?style=flat-square)
+![Variable JSDoc Budget](https://img.shields.io/badge/Variable_JSDoc_Budget-22-0ea5e9?style=flat-square)
 
 ### Jupyter
 
@@ -207,23 +207,23 @@
 ### Markdown
 
 ![Markdown Files](https://img.shields.io/badge/Markdown_Files-7-083fa1?style=flat-square)
-![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-3058-1f6feb?style=flat-square)
+![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-2370-1f6feb?style=flat-square)
 ![H1](https://img.shields.io/badge/H1-3-7c3aed?style=flat-square)
-![H2](https://img.shields.io/badge/H2-44-8b5cf6?style=flat-square)
+![H2](https://img.shields.io/badge/H2-45-8b5cf6?style=flat-square)
 ![H3](https://img.shields.io/badge/H3-22-a78bfa?style=flat-square)
 ![H4](https://img.shields.io/badge/H4-0-c4b5fd?style=flat-square)
 ![H5](https://img.shields.io/badge/H5-0-ddd6fe?style=flat-square)
 ![H6](https://img.shields.io/badge/H6-0-ede9fe?style=flat-square)
-![Paragraphs](https://img.shields.io/badge/Paragraphs-274-64748b?style=flat-square)
+![Paragraphs](https://img.shields.io/badge/Paragraphs-213-64748b?style=flat-square)
 ![Lists](https://img.shields.io/badge/Lists-21-16a34a?style=flat-square)
-![List Items](https://img.shields.io/badge/List_Items-112-22c55e?style=flat-square)
+![List Items](https://img.shields.io/badge/List_Items-88-22c55e?style=flat-square)
 ![Task List Items](https://img.shields.io/badge/Task_List_Items-0-4ade80?style=flat-square)
 ![Tables](https://img.shields.io/badge/Tables-6-0284c7?style=flat-square)
-![Table Rows](https://img.shields.io/badge/Table_Rows-255-0ea5e9?style=flat-square)
+![Table Rows](https://img.shields.io/badge/Table_Rows-191-0ea5e9?style=flat-square)
 ![Links](https://img.shields.io/badge/Links-70-059669?style=flat-square)
 ![Images](https://img.shields.io/badge/Images-0-10b981?style=flat-square)
-![Code Blocks](https://img.shields.io/badge/Code_Blocks-130-dc2626?style=flat-square)
-![Inline Code](https://img.shields.io/badge/Inline_Code-1199-ef4444?style=flat-square)
+![Code Blocks](https://img.shields.io/badge/Code_Blocks-92-dc2626?style=flat-square)
+![Inline Code](https://img.shields.io/badge/Inline_Code-919-ef4444?style=flat-square)
 ![Block Quotes](https://img.shields.io/badge/Block_Quotes-1-ca8a04?style=flat-square)
 ![Thematic Breaks](https://img.shields.io/badge/Thematic_Breaks-0-a16207?style=flat-square)
 
@@ -235,21 +235,6 @@
 - `src/components/lexeme-card/components/lexeme-section/lexeme-section.tsx:29` — measured 32
 - `src/components/lexeme-card/hooks/use-lexeme-results/use-lexeme-results.ts:59` — measured 35
 - `src/components/lexeme-card/lexeme-card.utilities.ts:12` — measured 25
-- `src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/components/library-number-range/library-number-grid.tsx:24` — measured 25
-- `src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/components/library-number-range/library-number-range.tsx:32` — measured 28
-- `src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/components/library-text-children/library-text-children.tsx:37` — measured 29
-- `src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/components/library-text-node/library-text-node.tsx:41` — measured 34
-- `src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/library-text-tree.tsx:32` — measured 30
-- `src/components/library-page/components/library-grid/components/library-author-card/library-author-card.tsx:49` — measured 27
-- `src/components/library-page/components/library-grid/components/library-author-card/library-author-texts.tsx:34` — measured 27
-- `src/components/library-page/components/library-grid/components/masonry/masonry.tsx:25` — measured 26
-- `src/components/library-page/components/library-grid/library-grid.tsx:31` — measured 40
-- `src/components/library-page/components/library-toolbar/components/library-chip/library-chip.tsx:50` — measured 36
-- `src/components/library-page/components/library-toolbar/components/library-group/library-group.tsx:33` — measured 36
-- `src/components/library-page/components/library-toolbar/components/library-paging/library-paging.tsx:45` — measured 28
-- `src/components/library-page/components/library-toolbar/components/library-search/library-search.tsx:33` — measured 27
-- `src/components/library-page/components/library-toolbar/components/library-sort/library-sort.tsx:35` — measured 47
-- `src/components/library-page/components/library-toolbar/library-toolbar.tsx:62` — measured 52
 - `src/components/logo/logo.tsx:20` — measured 30
 - `src/components/reader/components/reader-history/components/history-list/history-list.tsx:31` — measured 31
 - `src/components/reader/components/reader-history/reader-history.tsx:47` — measured 50
@@ -260,37 +245,25 @@
 - `src/components/reader/reader.utilities.ts:23` — measured 27
 - `src/routes/texts/$slug.integration.test.tsx:163` — measured 25
 - `src/routes/texts/$slug.tsx:64` — measured 25
-- `testing/animations.ts:9` — measured 51
 
 ### 📝 Interface JSDoc Budget
 
 - `src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/verb-forms/verb-forms.types.ts:36` — measured 13
 - `src/components/lexeme-card/components/lexeme-matched-forms/lexeme-matched-forms.types.ts:6` — measured 16
-- `src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/library-text-tree.types.ts:8` — measured 19
-- `src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/library-text-tree.types.ts:17` — measured 16
-- `src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/library-text-tree.types.ts:23` — measured 16
-- `src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.types.ts:9` — measured 14
-- `src/components/library-page/components/library-toolbar/components/library-chip/library-chip.tsx:28` — measured 23
-- `src/components/library-page/components/library-toolbar/components/library-option-menu/library-option-menu.tsx:27` — measured 23
-- `src/components/library-page/components/library-toolbar/components/library-paging/library-paging.tsx:29` — measured 17
-- `src/components/library-page/components/library-toolbar/components/library-sort/library-sort.types.ts:7` — measured 14
-- `src/components/library-page/components/library-toolbar/library-toolbar.tsx:37` — measured 19
-- `src/components/library-page/components/library-toolbar/library-toolbar.types.ts:14` — measured 18
-- `src/components/library-page/hooks/use-library-page/use-library-page.types.ts:12` — measured 13
 
 ### 📝 Signature JSDoc Budget
 
 - `src/graphql/generated/operations.ts:642` — measured 32
 - `src/graphql/generated/operations.ts:833` — measured 39
 - `src/graphql/generated/operations.ts:837` — measured 39
-- `src/graphql/generated/operations.ts:849` — measured 31
+- `src/graphql/generated/operations.ts:851` — measured 31
+- `src/graphql/generated/operations.ts:853` — measured 39
+- `src/graphql/generated/operations.ts:859` — measured 39
 
 ### 📝 Type JSDoc Budget
 
 - `src/components/lexeme-card/components/lexeme-section/lexeme-section.types.ts:4` — measured 13
-- `src/components/library-page/library-page.types.ts:25` — measured 14
-- `src/components/library-page/library-page.types.ts:42` — measured 14
-- `src/components/library-page/library-page.types.ts:62` — measured 13
+- `src/components/library-page/library-page.types.ts:11` — measured 13
 - `src/components/reader/components/reader-lines/components/reader-line/components/word-card/word-card.types.ts:7` — measured 13
 - `src/components/reader/hooks/use-lookup-history/use-lookup-history.types.ts:42` — measured 14
 - `src/components/reader/reader.types.ts:37` — measured 13
@@ -312,31 +285,11 @@
 - `src/components/lexeme-card/components/lexeme-section/lexeme-section.constants.ts:8` — measured 16
 - `src/components/lexeme-card/components/lexeme-sections/components/lexeme-translations/lexeme-translations.constants.ts:11` — measured 24
 - `src/components/lexeme-card/lexeme-card.unit.test.tsx:34` — measured 15
-- `src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-library-text-tree/use-library-text-tree.ts:58` — measured 19
-- `src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/library-text-tree.constants.ts:9` — measured 14
-- `src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/library-text-tree.constants.ts:12` — measured 14
-- `src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.constants.ts:6` — measured 13
-- `src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:48` — measured 14
-- `src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:66` — measured 24
-- `src/components/library-page/components/library-toolbar/components/library-chip/library-chip.constants.ts:8` — measured 27
-- `src/components/library-page/components/library-toolbar/components/library-paging/hooks/use-library-paging/use-library-paging.ts:20` — measured 14
-- `src/components/library-page/components/library-toolbar/components/library-paging/library-paging.constants.ts:9` — measured 20
-- `src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:38` — measured 21
-- `src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:69` — measured 14
-- `src/components/library-page/components/library-toolbar/components/library-sort/library-sort.constants.ts:95` — measured 17
-- `src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/use-library-toolbar.ts:29` — measured 13
-- `src/components/library-page/components/library-toolbar/hooks/use-move-value/use-move-value.ts:20` — measured 20
-- `src/components/library-page/components/library-toolbar/library-toolbar.constants.ts:31` — measured 13
-- `src/components/library-page/components/library-toolbar/library-toolbar.constants.ts:110` — measured 35
-- `src/components/library-page/components/library-toolbar/library-toolbar.constants.ts:114` — measured 40
-- `src/components/library-page/hooks/use-library-group/use-library-group.ts:37` — measured 13
-- `src/components/library-page/library-page.constants.ts:36` — measured 15
-- `src/components/library-page/library-page.constants.ts:60` — measured 16
+- `src/components/library-page/library-page.constants.ts:17` — measured 13
 - `src/components/reader/components/reader-lines/components/reader-line/components/word-card/hooks/use-word-card/use-word-card.ts:82` — measured 14
 - `src/components/reader/hooks/use-entry-kind/use-entry-kind.ts:25` — measured 13
 - `src/components/reader/hooks/use-lookup-history/hooks/use-history-store/use-history-store.ts:86` — measured 14
 - `src/routes/dictionary/route.tsx:30` — measured 13
-- `src/routes/library/route.integration.test.tsx:119` — measured 15
-- `src/routes/library/route.tsx:21` — measured 15
-- `testing/lexico-api.ts:9` — measured 25
+- `src/routes/library/route.tsx:29` — measured 13
+- `testing/lexico-api.ts:17` — measured 25
 <!-- codometer:end -->

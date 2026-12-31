@@ -426,6 +426,7 @@ graph LR
   file_src_components_querying_query_results_hooks_use_query_read_use_query_read_unit_test_tsx["src/components/querying/query-results/hooks/use-query-read/use-query-read.unit.test.tsx"]
   file_src_components_querying_query_results_hooks_use_query_read_use_query_read_utilities_ts["src/components/querying/query-results/hooks/use-query-read/use-query-read.utilities.ts"]
   file_src_components_querying_query_results_hooks_use_query_read_use_query_read_utilities_unit_test_ts["src/components/querying/query-results/hooks/use-query-read/use-query-read.utilities.unit.test.ts"]
+  file_src_components_querying_query_results_hooks_use_result_format_use_result_format_constants_ts["src/components/querying/query-results/hooks/use-result-format/use-result-format.constants.ts"]
   file_src_components_querying_query_results_hooks_use_result_format_use_result_format_ts["src/components/querying/query-results/hooks/use-result-format/use-result-format.ts"]
   file_src_components_querying_query_results_hooks_use_result_format_use_result_format_types_ts["src/components/querying/query-results/hooks/use-result-format/use-result-format.types.ts"]
   file_src_components_querying_query_results_hooks_use_result_format_use_result_format_unit_test_ts["src/components/querying/query-results/hooks/use-result-format/use-result-format.unit.test.ts"]
@@ -612,7 +613,6 @@ graph LR
   file_src_components_ui_tooltip_tsx["src/components/ui/tooltip.tsx"]
   file_src_hooks_use_copy_to_clipboard_ts["src/hooks/use-copy-to-clipboard.ts"]
   file_src_hooks_use_file_upload_ts["src/hooks/use-file-upload.ts"]
-  file_src_hooks_use_media_query_ts["src/hooks/use-media-query.ts"]
   file_src_hooks_use_mobile_ts["src/hooks/use-mobile.ts"]
   file_src_hooks_use_scroll_position_ts["src/hooks/use-scroll-position.ts"]
   file_src_hooks_use_slider_input_ts["src/hooks/use-slider-input.ts"]
@@ -1921,6 +1921,7 @@ graph LR
   file_src_components_querying_query_results_hooks_use_query_read_use_query_read_utilities_unit_test_ts --> file_src_components_querying_query_bar_query_bar_types_ts
   file_src_components_querying_query_results_hooks_use_query_read_use_query_read_utilities_unit_test_ts --> file_src_components_querying_query_results_query_results_fixtures_ts
   file_src_components_querying_query_results_hooks_use_query_read_use_query_read_utilities_unit_test_ts --> file_src_components_querying_query_results_query_results_types_ts
+  file_src_components_querying_query_results_hooks_use_result_format_use_result_format_ts --> file_src_components_querying_query_results_hooks_use_result_format_use_result_format_constants_ts
   file_src_components_querying_query_results_hooks_use_result_format_use_result_format_ts --> file_src_components_querying_query_results_hooks_use_result_format_use_result_format_types_ts
   file_src_components_querying_query_results_hooks_use_result_format_use_result_format_unit_test_ts --> file_src_components_querying_query_results_hooks_use_result_format_use_result_format_ts
   file_src_components_querying_query_results_hooks_use_results_hooks_use_held_reads_use_held_reads_ts --> file_src_components_querying_query_results_hooks_use_results_hooks_use_held_reads_use_held_reads_types_ts

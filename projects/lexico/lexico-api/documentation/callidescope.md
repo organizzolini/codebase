@@ -571,7 +571,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **20. `LibraryResolver.libraryChildren`** — depth ≥ 9 · decorated-method
 
 ```text
-🚀 LibraryResolver.libraryChildren(arguments_: LibraryChildrenArguments): Promise<LibraryTextsPageType> [projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:47]
+🚀 LibraryResolver.libraryChildren(arguments_: LibraryChildrenArguments): Promise<LibraryTextsPageType> [projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:50]
    ↳ Pages the Texts under a Text, numbered titles in numeric order.
   └─> LibraryQueryService.toLibraryTextsPageType(page: LibraryTextsPageRecord): LibraryTextsPageType [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:205]
      ↳ Maps a page of Texts to its GraphQL type.
@@ -591,7 +591,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **21. `LibraryResolver.libraryWorks`** — depth ≥ 9 · decorated-method
 
 ```text
-🚀 LibraryResolver.libraryWorks(arguments_: LibraryWorksArguments): Promise<LibraryTextsPageType> [projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:68]
+🚀 LibraryResolver.libraryWorks(arguments_: LibraryWorksArguments): Promise<LibraryTextsPageType> [projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:77]
    ↳ Pages one author's top-level works in scope, as its card lists them.
   └─> LibraryQueryService.toLibraryTextsPageType(page: LibraryTextsPageRecord): LibraryTextsPageType [projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts:205]
      ↳ Maps a page of Texts to its GraphQL type.
@@ -969,7 +969,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **43. `LibraryResolver.libraryFacets`** — depth 4 · decorated-method
 
 ```text
-🚀 LibraryResolver.libraryFacets(): Promise<LibraryFacetsType> [projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:59]
+🚀 LibraryResolver.libraryFacets(): Promise<LibraryFacetsType> [projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:65]
    ↳ The distinct provinces, inscription types, and materials in the data.
   └─> LibraryService.listLibraryFacets(): Promise<LibraryFacetsRecord> [projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:367]
      ↳ The values present in the data for the province, type, and material filters.
@@ -1289,8 +1289,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `LibraryService.scopedTexts` | 3 | `rootScopeClause`, `textScopeClause`, `LibraryService.existsChild` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:315` |
 | `LibraryService.listLibraryWorks` | 3 | `LibraryQueryService.searchPatternsOf`, `LibraryService.countWorks`, `LibraryService.loadWorks` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:426` |
 | `LibraryResolver.library` | 3 | `LibraryQueryService.toLibraryPageType`, `LibraryService.listLibraryPage`, `LibraryQueryService.parseLibraryArguments` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:35` |
-| `LibraryResolver.libraryChildren` | 3 | `LibraryQueryService.toLibraryTextsPageType`, `LibraryService.listLibraryChildren`, `LibraryQueryService.parseLibraryChildrenArguments` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:47` |
-| `LibraryResolver.libraryWorks` | 3 | `LibraryQueryService.toLibraryTextsPageType`, `LibraryService.listLibraryWorks`, `LibraryQueryService.parseLibraryArguments` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:68` |
+| `LibraryResolver.libraryChildren` | 3 | `LibraryQueryService.toLibraryTextsPageType`, `LibraryService.listLibraryChildren`, `LibraryQueryService.parseLibraryChildrenArguments` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:50` |
+| `LibraryResolver.libraryWorks` | 3 | `LibraryQueryService.toLibraryTextsPageType`, `LibraryService.listLibraryWorks`, `LibraryQueryService.parseLibraryArguments` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:77` |
 | `eraOf` | 3 | `caseOf`, `map(…)`, `map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.constants.ts:18` |
 | `LibraryFacetsService.headingsOf` | 3 | `LibraryFacetsService.map(…)`, `LibraryFacetsService.filter(…)`, `LibraryFacetsService.flatMap(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.service.ts:76` |
 | `LibraryFacetsService.rowsOf` | 3 | `LibraryFacetsService.map(…)`, `LibraryFacetsService.run(…)`, `LibraryRequestsService.run` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.service.ts:201` |
@@ -1551,7 +1551,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `LibraryService.facetValues` | 1 | `LibraryService.map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:179` |
 | `LibraryService.listLibraryFacets` | 1 | `LibraryService.facetValues` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:367` |
 | `LibraryService.map(…)` | 1 | `LibraryMatchingService.matchRangesOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.service.ts:405` |
-| `LibraryResolver.libraryFacets` | 1 | `LibraryService.listLibraryFacets` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:59` |
+| `LibraryResolver.libraryFacets` | 1 | `LibraryService.listLibraryFacets` | `projects/lexico/lexico-api/src/modules/literature/modules/library/library.resolver.ts:65` |
 | `caseOf` | 1 | `map(…)` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.constants.ts:19` |
 | `LibraryMapService.entityOf` | 1 | `LibraryMapService.entityOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:46` |
 | `LibraryMapService.read` | 1 | `LibraryMapService.storageOf` | `projects/lexico/lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts:48` |

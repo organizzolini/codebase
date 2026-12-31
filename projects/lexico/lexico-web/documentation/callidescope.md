@@ -6,13 +6,13 @@ Call stacks traced through `projects/lexico/lexico-web`, deepest first. Each fra
 
 | Measure | Value |
 | --- | --- |
-| Callables | 629 |
-| Files | 231 |
-| Calls traced | 422 |
-| Call stacks | 124 |
+| Callables | 446 |
+| Files | 174 |
+| Calls traced | 335 |
+| Call stacks | 86 |
 | Deepest stack | 7 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 251 |
+| Unfollowable calls | 166 |
 
 ### Limits
 
@@ -76,9 +76,26 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>121 more call stacks</summary>
+<summary>83 more call stacks</summary>
 
-**4. `ReaderLines`** — depth ≥ 6 · orphan-root
+**4. `ReaderHeader`** — depth ≥ 6 · orphan-root
+
+```text
+🚀 ReaderHeader(properties: Readonly<ReaderHeaderProperties>): ReactNode [projects/lexico/lexico-web/src/components/reader/components/reader-header/reader-header.tsx:28]
+   ↳ The subheader beneath a text's title: its author and parent work, then its era, dates, and other characteristics, all…
+  └─> toLibrarySearch(text: string): QueryState [projects/lexico/lexico-web/src/components/library-page/library-page.utilities.ts:101]
+     ↳ The query of a search, as the search box writes it.
+    └─> validateLibrarySearch(search: Record<string, unknown>): QueryState [projects/lexico/lexico-web/src/components/library-page/library-page.utilities.ts:112]
+       ↳ The query a link's search holds; an old link's holds none.
+      └─> readQuery(…): QueryState [projects/common/presentation/src/components/querying/query-link/query-link.utilities.ts:36]
+         ↳ Reads the query out of a link's search, dropping what is invalid or too long.
+        └─> fitOpen(value: QueryState): QueryState [projects/common/presentation/src/components/querying/query-link/query-link.utilities.ts:14]
+           ↳ The query with only the first open paths the link has room for.
+          └─> toEncodedLength(text: string): number [projects/common/presentation/src/components/querying/query-link/query-link.utilities.ts:116]
+             ↳ How long text is once written into a link's search.
+```
+
+**5. `ReaderLines`** — depth ≥ 6 · orphan-root
 
 ```text
 🚀 ReaderLines(properties: Readonly<ReaderLinesProperties>): ReactNode [projects/lexico/lexico-web/src/components/reader/components/reader-lines/reader-lines.tsx:40]
@@ -94,7 +111,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
-**5. `Reader`** — depth ≥ 6 · orphan-root
+**6. `Reader`** — depth ≥ 6 · orphan-root
 
 ```text
 🚀 Reader(properties: Readonly<ReaderProperties>): ReactNode [projects/lexico/lexico-web/src/components/reader/reader.tsx:36]
@@ -110,7 +127,7 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> useMemo(…)(…): { readLookupHistory: () => HistoryEntry[]; writeLookupHistory: (entries: readonly HistoryEntry[]) => void; } [projects/lexico/lexico-web/src/components/reader/hooks/use-lookup-history/hooks/use-history-store/hooks/use-history-storage/use-history-storage.ts:23]
 ```
 
-**6. `RoutePage`** — depth ≥ 5 · declared
+**7. `RoutePage`** — depth ≥ 5 · declared
 
 ```text
 🚀 RoutePage(): ReactNode [projects/lexico/lexico-web/src/routes/history/route.tsx:36]
@@ -124,7 +141,22 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> useMemo(…)(…): { readLookupHistory: () => HistoryEntry[]; writeLookupHistory: (entries: readonly HistoryEntry[]) => void; } [projects/lexico/lexico-web/src/components/reader/hooks/use-lookup-history/hooks/use-history-store/hooks/use-history-storage/use-history-storage.ts:23]
 ```
 
-**7. `beforeLoad`** — depth 5 · orphan-root
+**8. `LibraryPage`** — depth ≥ 5 · declared
+
+```text
+🚀 LibraryPage(properties: Readonly<LibraryPageProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:44]
+   ↳ Renders the query bar over the texts it describes, under lazy headings of their authors and works unless grouped…
+  └─> useLibraryQuery(properties: Readonly<UseLibraryQueryOptions>): UseLibraryQueryResult [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-query/use-library-query.ts:27]
+     ↳ The link's query as the page shows it, and a change to it as the link keeps it.
+    └─> useResults(noun: string, value: QueryState): UseResultsResult [projects/common/presentation/src/components/querying/query-results/hooks/use-results/use-results.ts:19]
+       ↳ What a page of results remembers, and the total of the query it shows: on the first drawing too, if the client holds it.
+      └─> toQueryInput(state: QueryState, pageSizes?: readonly number[]): QueryInputShape [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:68]
+         ↳ The query as the API takes it: no layout or display, the page named, and the slices copied as plain mutable lists.
+        └─> listSortFacets(facets: readonly QuerySortFacet[], isScored: boolean): QuerySortFacet[] [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:44]
+           ↳ The sort facets, less relevance while nothing is scored.
+```
+
+**9. `beforeLoad`** — depth 5 · orphan-root
 
 ```text
 🚀 beforeLoad(): void [projects/lexico/lexico-web/src/routes/index.tsx:13]
@@ -138,7 +170,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ How long text is once written into a link's search.
 ```
 
-**8. `nonFiniteSections`** — depth ≥ 5 · orphan-root
+**10. `nonFiniteSections`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 nonFiniteSections(rows: VerbFormRow[]): NonFiniteSection[] [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/verb-forms/hooks/use-verb-forms/use-verb-forms.ts:68]
@@ -150,7 +182,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> some(…)(form: VerbFormRow): boolean [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/verb-forms/hooks/use-verb-forms/use-verb-forms.ts:45]
 ```
 
-**9. `LexemeHeader`** — depth ≥ 5 · orphan-root
+**11. `LexemeHeader`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 LexemeHeader(properties: Readonly<LexemeHeaderProperties>): ReactNode [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-header/lexeme-header.tsx:31]
@@ -164,7 +196,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ How to describe the inflection of a part of speech, or its plain details when it has no inflection of its own.
 ```
 
-**10. `LemmaHeading`** — depth ≥ 5 · orphan-root
+**12. `LemmaHeading`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 LemmaHeading(properties: Readonly<LemmaHeadingProperties>): ReactNode [projects/lexico/lexico-web/src/components/dictionary-page/components/lemma-heading/lemma-heading.tsx:26]
@@ -178,21 +210,21 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ How to describe the inflection of a part of speech, or its plain details when it has no inflection of its own.
 ```
 
-**11. `loader`** — depth ≥ 5 · orphan-root
+**13. `anonymous`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 loader(…): Promise<{ facets: { provinces: Array<{ value: string; count: number; }>; inscriptionTypes: Array<{ value: string; count: number; }>; materials: Array<{ value: string; count: number; }>; }; library: { ...; }; }> [projects/lexico/lexico-web/src/routes/library/route.tsx:37]
-  └─> getLibraryFacets(signal?: AbortSignal): Promise<LibraryFacetsResult> [projects/lexico/lexico-web/src/components/library-page/library-page.utilities.ts:45]
-     ↳ Reads the provinces, inscription types, and materials the library offers.
-    └─> readApi(…): Promise<TResult> [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.utilities.ts:12]
-       ↳ Reads the lexico API within a time limit, failing in words a reader may see.
-      └─> toReaderError(error: unknown, subject: string, isLate: boolean): Error [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.utilities.ts:40]
-         ↳ A refusal as it is; any other failure in words that name no host.
-        └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:71]
-           ↳ Whether reading again may work: a network failure or a server error, never a refusal.
+🚀 anonymous({ next, search }: SearchMiddlewareContext<QueryState>): QueryState [projects/lexico/lexico-web/src/routes/library/route.tsx:59]
+  └─> validateLibrarySearch(search: Record<string, unknown>): QueryState [projects/lexico/lexico-web/src/components/library-page/library-page.utilities.ts:112]
+     ↳ The query a link's search holds; an old link's holds none.
+    └─> readQuery(…): QueryState [projects/common/presentation/src/components/querying/query-link/query-link.utilities.ts:36]
+       ↳ Reads the query out of a link's search, dropping what is invalid or too long.
+      └─> fitOpen(value: QueryState): QueryState [projects/common/presentation/src/components/querying/query-link/query-link.utilities.ts:14]
+         ↳ The query with only the first open paths the link has room for.
+        └─> toEncodedLength(text: string): number [projects/common/presentation/src/components/querying/query-link/query-link.utilities.ts:116]
+           ↳ How long text is once written into a link's search.
 ```
 
-**12. `loader`** — depth ≥ 5 · orphan-root
+**14. `loader`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 loader(…): Promise<{ id: string; slug: string; title: string; type: string; collection: TextCollection | null; edition: string | null; editors: string | null; ... 14 more ...; lines: { edges: Array<{ node: { id: string; index: number; label: string; tokens: { edges: Array<{ node: { id: string; index: number; data: string; isPu... [projects/lexico/lexico-web/src/routes/texts/$slug.tsx:42]
@@ -206,7 +238,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
-**13. `queryFn`** — depth ≥ 4 · orphan-root
+**15. `queryFn`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 queryFn(…): Promise<{ attributes: Array<{ isDisabled: boolean; isFilterable: boolean; isFilteringRequired: boolean; isGroupable: boolean; isMultivalued: boolean; isSelectable: boolean; isSelectingDefault: boolean; isSortable: boolean; isSortingDefault: boolean; name: string; note: string; operators: Array<ConditionOperator>; se... [projects/lexico/lexico-web/src/components/dictionary-page/dictionary-page.utilities.ts:55]
@@ -218,7 +250,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
-**14. `FormsTable`** — depth ≥ 4 · orphan-root
+**16. `FormsTable`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 FormsTable(properties: Readonly<FormsTableProperties>): ReactNode [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/forms-table/forms-table.tsx:34]
@@ -228,7 +260,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> map(…)(word: string): JSX.Element [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/forms-table/forms-table.tsx:95]
 ```
 
-**15. `LexemeMatchedForms`** — depth ≥ 4 · orphan-root
+**17. `LexemeMatchedForms`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 LexemeMatchedForms(properties: Readonly<LexemeMatchedFormsProperties>): ReactNode [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-matched-forms/lexeme-matched-forms.tsx:27]
@@ -238,7 +270,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> map(…)(value: string): JSX.Element [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-matched-forms/lexeme-matched-forms.tsx:74]
 ```
 
-**16. `readFacet`** — depth ≥ 4 · orphan-root
+**18. `readFacet`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 readFacet(…): Promise<QueryFacetAnswer> [projects/lexico/lexico-web/src/components/dictionary-page/hooks/use-dictionary-reads/use-dictionary-reads.ts:88]
@@ -251,7 +283,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
-**17. `HistoryCard`** — depth ≥ 4 · orphan-root
+**19. `HistoryCard`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 HistoryCard(properties: Readonly<HistoryCardProperties>): ReactNode [projects/lexico/lexico-web/src/components/history-card/history-card.tsx:39]
@@ -263,11 +295,21 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useMemo(…)(…): { isLookupEntry: (entry: HistoryEntry) => entry is LookupEntry; isTextEntry: (entry: HistoryEntry) => entry is TextEntry; } [projects/lexico/lexico-web/src/components/reader/hooks/use-entry-kind/use-entry-kind.ts:21]
 ```
 
-**18. `getLibraryChildren`** — depth ≥ 4 · orphan-root
+**20. `toValueText`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 getLibraryChildren(…): Promise<{ totalCount: number; pageCount: number; texts: Array<{ childCount: number; matches: Array<{ field: string; start: number; end: number; }>; text: { id: string; slug: string; title: string; type: string; collection: TextCollection | null; edition: string | null; editors: string | null; findSpot: string | null... [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-library-texts/use-library-texts.ts:41]
-   ↳ Reads one page of the Texts under a Text, for an expanded work.
+🚀 toValueText(…): string [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-values/use-library-values.ts:21]
+  └─> formatYears(start: null | number, end: null | number): string [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-values/use-library-values.ts:78]
+     ↳ A span of years, the unknown left out.
+    └─> map(…)(year: number): string [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-values/use-library-values.ts:81]
+      └─> formatYear(year: number): string [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-values/use-library-values.ts:73]
+         ↳ A year as the era labels it: BCE for negative years.
+```
+
+**21. `queryFn`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 queryFn(…): Promise<{ attributes: Array<{ isDisabled: boolean; isFilterable: boolean; isFilteringRequired: boolean; isGroupable: boolean; isGroupingDefault: boolean; isMultivalued: boolean; isSelectable: boolean; isSelectingDefault: boolean; isSortable: boolean; isSortingDefault: boolean; name: string; note: string; operators: ... [projects/lexico/lexico-web/src/components/library-page/library-page.utilities.ts:86]
   └─> readApi(…): Promise<TResult> [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.utilities.ts:12]
      ↳ Reads the lexico API within a time limit, failing in words a reader may see.
     └─> toReaderError(error: unknown, subject: string, isLate: boolean): Error [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.utilities.ts:40]
@@ -276,11 +318,11 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
-**19. `getLibraryWorks`** — depth ≥ 4 · orphan-root
+**22. `readFacet`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 getLibraryWorks(…): Promise<{ totalCount: number; pageCount: number; texts: Array<{ childCount: number; matches: Array<{ field: string; start: number; end: number; }>; text: { id: string; slug: string; title: string; type: string; collection: TextCollection | null; edition: string | null; editors: string | null; findSpot: string | null... [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-library-texts/use-library-texts.ts:60]
-   ↳ Reads one page of an author's top-level works, for a card's load more.
+🚀 readFacet(…): Promise<QueryFacetAnswer> [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-reads/use-library-reads.ts:42]
+   ↳ One page of the headings at a path.
   └─> readApi(…): Promise<TResult> [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.utilities.ts:12]
      ↳ Reads the lexico API within a time limit, failing in words a reader may see.
     └─> toReaderError(error: unknown, subject: string, isLate: boolean): Error [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.utilities.ts:40]
@@ -289,90 +331,20 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
-**20. `LibraryTextChildren`** — depth ≥ 4 · orphan-root
+**23. `readRows`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 LibraryTextChildren(properties: Readonly<LibraryTextChildrenProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/components/library-text-children/library-text-children.tsx:37]
-   ↳ The children of one Text, fetched a page at a time as the Text opens, with a button for the next page when it holds…
-  └─> useLibraryTextTree(): UseLibraryTextTreeResult [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-library-text-tree/use-library-text-tree.ts:19]
-     ↳ Merges, numbers and splits the levels of the library's text tree.
-    └─> useTitleNumerals(): UseTitleNumeralsResult [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-title-numerals/use-title-numerals.ts:10]
-       ↳ Reads the numerals that end a text title.
-      └─> useMemo(…)(): { trailingNumerals: (tokens: readonly string[]) => number[]; } [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-title-numerals/use-title-numerals.ts:16]
+🚀 readRows(…): Promise<QueryRowsAnswer<{ slug: string; title: string; matches: Array<{ end: number; field: string; start: number; }>; properties: Array<{ slug: string; values: Array<string>; }>; }>> [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-reads/use-library-reads.ts:80]
+   ↳ One page of the texts at a path.
+  └─> readApi(…): Promise<TResult> [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.utilities.ts:12]
+     ↳ Reads the lexico API within a time limit, failing in words a reader may see.
+    └─> toReaderError(error: unknown, subject: string, isLate: boolean): Error [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.utilities.ts:40]
+       ↳ A refusal as it is; any other failure in words that name no host.
+      └─> isPassingFailure(error: unknown): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:71]
+         ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
-**21. `LibraryTextTree`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 LibraryTextTree(properties: Readonly<LibraryTextTreeProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/library-text-tree.tsx:32]
-   ↳ One level of an author's Texts as a stacked Frame: each a row or an expandable panel, with numbered leaves gathered…
-  └─> useLibraryTextTree(): UseLibraryTextTreeResult [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-library-text-tree/use-library-text-tree.ts:19]
-     ↳ Merges, numbers and splits the levels of the library's text tree.
-    └─> useTitleNumerals(): UseTitleNumeralsResult [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-title-numerals/use-title-numerals.ts:10]
-       ↳ Reads the numerals that end a text title.
-      └─> useMemo(…)(): { trailingNumerals: (tokens: readonly string[]) => number[]; } [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-title-numerals/use-title-numerals.ts:16]
-```
-
-**22. `LibraryGrid`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 LibraryGrid(properties: Readonly<LibraryGridProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-grid/library-grid.tsx:31]
-   ↳ The library's Author cards in a grid, expanded when a search is on.
-  └─> useLibraryGrid(): UseLibraryGridResult [projects/lexico/lexico-web/src/components/library-page/components/library-grid/hooks/use-library-grid/use-library-grid.ts:17]
-     ↳ Divides the library's authors into headed sections.
-    └─> useLibraryGroup(): UseLibraryGroupResult [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-group/use-library-group.ts:18]
-       ↳ Words, orders and toggles the library's group attributes.
-      └─> useMemo(…)(…): { describeGroup: (field: LibraryGroupField) => string; groupHeading: (row: Readonly<LibraryAuthorRow>, groups: readonly LibraryGroupField[]) => null | string; reorderGroups: (groups: readonly LibraryGroupField[], order: readonly string[]) => LibraryGroupField[]; toggleGroup: (groups: readonly LibraryGroupField[], fi... [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-group/use-library-group.ts:24]
-```
-
-**23. `createLibraryFilterFields`** — depth 4 · orphan-root
-
-```text
-🚀 createLibraryFilterFields(facets: LibraryFacetsResult, used: ReadonlySet<string>): FilterField[] [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-fields/use-filter-fields.ts:53]
-   ↳ The fields the Filter menu offers; fields in use are disabled.
-  └─> map(…)(…): FilterField<unknown, unknown> [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-fields/use-filter-fields.ts:79]
-    └─> range(key: LibraryFilterKey, label: string): FilterField [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-fields/use-filter-fields.ts:57]
-      └─> toIcon(key: LibraryFilterKey): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-fields/use-filter-fields.ts:36]
-         ↳ The icon of a filter, the same one its Sort counterpart wears.
-```
-
-**24. `LibraryOptionMenu`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 LibraryOptionMenu(properties: Readonly<LibraryOptionMenuProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-option-menu/library-option-menu.tsx:46]
-   ↳ A button that opens a searchable checklist of options, first in a button group with the chips it is given joined after…
-  └─> useLibraryToolbar(): UseLibraryToolbarResult [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/use-library-toolbar.ts:16]
-     ↳ Builds the library toolbar's filter fields, items and queries.
-    └─> useFilterFields(): UseFilterFieldsResult [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-fields/use-filter-fields.ts:26]
-       ↳ Builds the fields the library's Filter menu offers.
-      └─> useMemo(…)(…): { createLibraryFilterFields: (facets: LibraryFacetsResult, used: ReadonlySet<string>) => FilterField[]; } [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-fields/use-filter-fields.ts:32]
-```
-
-**25. `LibraryToolbar`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 LibraryToolbar(properties: Readonly<LibraryToolbarProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/library-toolbar.tsx:62]
-   ↳ A wrapping row of a search box and the Group, Sort, Filter, and Page strips; the search shrinks to its minimum before a…
-  └─> useLibraryToolbar(): UseLibraryToolbarResult [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/use-library-toolbar.ts:16]
-     ↳ Builds the library toolbar's filter fields, items and queries.
-    └─> useFilterFields(): UseFilterFieldsResult [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-fields/use-filter-fields.ts:26]
-       ↳ Builds the fields the library's Filter menu offers.
-      └─> useMemo(…)(…): { createLibraryFilterFields: (facets: LibraryFacetsResult, used: ReadonlySet<string>) => FilterField[]; } [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-fields/use-filter-fields.ts:32]
-```
-
-**26. `ReaderHeader`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 ReaderHeader(properties: Readonly<ReaderHeaderProperties>): ReactNode [projects/lexico/lexico-web/src/components/reader/components/reader-header/reader-header.tsx:26]
-   ↳ The subheader beneath a text's title: its author and parent work, then its era, dates, and other characteristics, all…
-  └─> useReaderHeader(): UseReaderHeaderResult [projects/lexico/lexico-web/src/components/reader/components/reader-header/hooks/use-reader-header/use-reader-header.ts:15]
-     ↳ Lists the facts a reader's header shows.
-    └─> useLibraryAuthorCard(): UseLibraryAuthorCardResult [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:23]
-       ↳ Writes the lines, counts and years of an author card.
-      └─> useMemo(…)(…): { attributeLine: (row: LibraryTextRow) => LibraryJoinedLine; countsOf: (text: LibraryTextRow["text"]) => string; formatYears: (start: null | number, end: null | number) => string; previewOf: (works: readonly LibraryTextRow[], workCount: number) => string; } [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:29]
-```
-
-**27. `HistoryList`** — depth ≥ 4 · orphan-root
+**24. `HistoryList`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 HistoryList(properties: Readonly<HistoryListProperties>): ReactNode [projects/lexico/lexico-web/src/components/reader/components/reader-history/components/history-list/history-list.tsx:31]
@@ -384,7 +356,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useMemo(…)(…): { isLookupEntry: (entry: HistoryEntry) => entry is LookupEntry; isTextEntry: (entry: HistoryEntry) => entry is TextEntry; } [projects/lexico/lexico-web/src/components/reader/hooks/use-entry-kind/use-entry-kind.ts:21]
 ```
 
-**28. `getWordCandidates`** — depth ≥ 4 · orphan-root
+**25. `getWordCandidates`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 getWordCandidates(tokenId: string, signal?: AbortSignal): Promise<WordCandidate[]> [projects/lexico/lexico-web/src/components/reader/components/reader-lines/components/reader-line/components/word-card/hooks/use-word-candidates/use-word-candidates.ts:32]
@@ -397,7 +369,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
-**29. `RootComponent`** — depth ≥ 3 · declared
+**26. `RootComponent`** — depth ≥ 3 · declared
 
 ```text
 🚀 RootComponent(): ReactNode [projects/lexico/lexico-web/src/routes/__root.tsx:93]
@@ -406,17 +378,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> subscribe(…)({ pathChanged }: { pathChanged: boolean; }): void [projects/lexico/lexico-web/src/routes/__root.tsx:108]
 ```
 
-**30. `LibraryPage`** — depth ≥ 3 · declared
-
-```text
-🚀 LibraryPage(properties: Readonly<LibraryPageProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:36]
-   ↳ The library page's body: a toolbar of search, filters, and sort over a grid of authors, with numbered pages beneath.
-  └─> useLibraryPagination(): UseLibraryPaginationResult [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-pagination/use-library-pagination.ts:10]
-     ↳ Numbers the pages and words a page past the end.
-    └─> useMemo(…)(…): { isPastEnd: (page: number, totalCount: number, pageCount: number) => boolean; pageNumbers: (page: number, pageCount: number) => ("gap" | number)[]; pastEndMessage: (page: number, pageCount: number) => string; } [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-pagination/use-library-pagination.ts:16]
-```
-
-**31. `LexemeMatch`** — depth ≥ 3 · orphan-root
+**27. `LexemeMatch`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 LexemeMatch(properties: Readonly<LexemeMatchProperties>): ReactNode [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-header/components/lexeme-match/lexeme-match.tsx:30]
@@ -426,7 +388,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useMemo(…)(): { describeExtent: (match: LexemeMatchInfo) => string; } [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-header/components/lexeme-match/hooks/use-lexeme-match/use-lexeme-match.ts:17]
 ```
 
-**32. `InflectionTag`** — depth ≥ 3 · orphan-root
+**28. `InflectionTag`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 InflectionTag(properties: Readonly<InflectionTagProperties>): ReactNode [projects/lexico/lexico-web/src/components/lexeme-card/components/inflection-tag/inflection-tag.tsx:25]
@@ -436,7 +398,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useMemo(…)(): { describeTag: (value: string, selected?: boolean) => TagDescription; } [projects/lexico/lexico-web/src/components/lexeme-card/components/inflection-tag/hooks/use-inflection-tag/use-inflection-tag.ts:23]
 ```
 
-**33. `AdjectiveForms`** — depth 3 · orphan-root
+**29. `AdjectiveForms`** — depth 3 · orphan-root
 
 ```text
 🚀 AdjectiveForms(properties: Readonly<AdjectiveFormsProperties>): ReactNode [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/adjective-forms/adjective-forms.tsx:41]
@@ -445,7 +407,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> some(…)(row: AdjectiveFormRow): boolean [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/adjective-forms/adjective-forms.tsx:51]
 ```
 
-**34. `NounForms`** — depth 3 · orphan-root
+**30. `NounForms`** — depth 3 · orphan-root
 
 ```text
 🚀 NounForms(properties: Readonly<NounFormsProperties>): ReactNode [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/noun-forms/noun-forms.tsx:27]
@@ -454,7 +416,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> some(…)(row: NounFormRow): boolean [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/noun-forms/noun-forms.tsx:35]
 ```
 
-**35. `narrow`** — depth 3 · orphan-root
+**31. `narrow`** — depth 3 · orphan-root
 
 ```text
 🚀 narrow(rows: VerbFormRow[], selection: Selection): Conjugation [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/verb-forms/hooks/use-verb-forms/use-verb-forms.ts:110]
@@ -463,7 +425,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> some(…)(row: VerbFormRow): boolean [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/verb-forms/hooks/use-verb-forms/use-verb-forms.ts:114]
 ```
 
-**36. `NonFiniteForms`** — depth ≥ 3 · orphan-root
+**32. `NonFiniteForms`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 NonFiniteForms(properties: Readonly<NonFiniteFormsProperties>): ReactNode [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/verb-forms/components/non-finite-forms/non-finite-forms.tsx:23]
@@ -473,7 +435,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useMemo(…)(…): { narrow: (rows: VerbFormRow[], selection: Selection) => Conjugation; nonFiniteSections: (rows: VerbFormRow[]) => NonFiniteSection[]; } [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/verb-forms/hooks/use-verb-forms/use-verb-forms.ts:35]
 ```
 
-**37. `VerbForms`** — depth ≥ 3 · orphan-root
+**33. `VerbForms`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 VerbForms(properties: Readonly<VerbFormsProperties>): ReactNode [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/verb-forms/verb-forms.tsx:35]
@@ -483,7 +445,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useMemo(…)(…): { narrow: (rows: VerbFormRow[], selection: Selection) => Conjugation; nonFiniteSections: (rows: VerbFormRow[]) => NonFiniteSection[]; } [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/verb-forms/hooks/use-verb-forms/use-verb-forms.ts:35]
 ```
 
-**38. `handleToggle`** — depth ≥ 3 · orphan-root
+**34. `handleToggle`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 handleToggle(): void [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/lexeme-forms.tsx:67]
@@ -493,7 +455,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> catch(…)(): void [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/lexeme-forms.tsx:59]
 ```
 
-**39. `LexemeTranslations`** — depth ≥ 3 · orphan-root
+**35. `LexemeTranslations`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 LexemeTranslations(properties: Readonly<LexemeTranslationsProperties>): ReactNode [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-sections/components/lexeme-translations/lexeme-translations.tsx:29]
@@ -503,7 +465,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useMemo(…)(): { countClipped: (list: HTMLElement) => number; } [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-sections/components/lexeme-translations/hooks/use-clipped-count/use-clipped-count.ts:16]
 ```
 
-**40. `recordSearch`** — depth 3 · orphan-root
+**36. `recordSearch`** — depth 3 · orphan-root
 
 ```text
 🚀 recordSearch(…): ({ definition: string | null; form: string; kind: "lookup"; lexemeId?: string | null | undefined; line: number; recordedAt: number; slug: string; title?: string | undefined; token: number; word: string; } | { ...; } | { ...; })[] [projects/lexico/lexico-web/src/components/reader/hooks/use-lookup-history/hooks/use-history-store/use-history-store.ts:67]
@@ -513,7 +475,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether an entry is a search for the same query, ignoring case.
 ```
 
-**41. `recordLookup`** — depth 3 · orphan-root
+**37. `recordLookup`** — depth 3 · orphan-root
 
 ```text
 🚀 recordLookup(…): ({ definition: string | null; form: string; kind: "lookup"; lexemeId?: string | null | undefined; line: number; recordedAt: number; slug: string; title?: string | undefined; token: number; word: string; } | { ...; } | { ...; })[] [projects/lexico/lexico-web/src/components/reader/hooks/use-lookup-history/hooks/use-history-store/use-history-store.ts:94]
@@ -523,7 +485,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether an entry is a lookup of the same word in the same text.
 ```
 
-**42. `toLexemeResult`** — depth 3 · orphan-root
+**38. `toLexemeResult`** — depth 3 · orphan-root
 
 ```text
 🚀 toLexemeResult(node: ResultNode, query: string): LexemeResult [projects/lexico/lexico-web/src/components/lexeme-card/hooks/use-lexeme-results/use-lexeme-results.ts:120]
@@ -533,7 +495,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> map(…)(…): { case?: string; degree?: string; gender?: string; mood?: string; number?: string; person?: string; tense?: string; voice?: string; id: string; kind: string; word: string; } [projects/lexico/lexico-web/src/components/lexeme-card/hooks/use-lexeme-results/use-lexeme-results.ts:107]
 ```
 
-**43. `toCells`** — depth 3 · orphan-root
+**39. `toCells`** — depth 3 · orphan-root
 
 ```text
 🚀 toCells(…): { slug: string; text: string | undefined; }[] [projects/lexico/lexico-web/src/components/dictionary-page/hooks/use-lemma-cells/use-lemma-cells.ts:25]
@@ -542,7 +504,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The translations on one line; an open row's section says them instead.
 ```
 
-**44. `head`** — depth 3 · orphan-root
+**40. `head`** — depth 3 · orphan-root
 
 ```text
 🚀 head(…): { meta: ({ content?: never; name?: never; title: string; } | { title?: never; content: string; name: string; })[]; } [projects/lexico/lexico-web/src/routes/dictionary/route.tsx:33]
@@ -551,7 +513,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> filter(…)({ negated, operator }: QueryFilterRule): boolean [projects/lexico/lexico-web/src/components/dictionary-page/dictionary-page.utilities.ts:33]
 ```
 
-**45. `RoutePage`** — depth ≥ 3 · orphan-root
+**41. `RoutePage`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 RoutePage(): ReactNode [projects/lexico/lexico-web/src/routes/dictionary/route.tsx:75]
@@ -562,174 +524,57 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Makes the catalog of a query whose attributes are unread, so that its bar shows and changes it meanwhile.
 ```
 
-**46. `LibraryHighlight`** — depth ≥ 3 · orphan-root
+**42. `LibraryHighlight`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 LibraryHighlight(properties: Readonly<LibraryHighlightProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-highlight/library-highlight.tsx:27]
+🚀 LibraryHighlight(properties: Readonly<LibraryHighlightProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-highlight/library-highlight.tsx:27]
    ↳ A field's value with the parts the API matched in bold.
-  └─> useLibraryHighlight(): UseLibraryHighlightResult [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-highlight/hooks/use-library-highlight/use-library-highlight.ts:12]
+  └─> useLibraryHighlight(): UseLibraryHighlightResult [projects/lexico/lexico-web/src/components/library-page/components/library-highlight/hooks/use-library-highlight/use-library-highlight.ts:12]
      ↳ Splits a value at the ranges a search matched.
-    └─> useMemo(…)(…): { highlightSegments: (value: string, field: string, matches: readonly LibraryMatchRow[]) => HighlightSegment[]; } [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-highlight/hooks/use-library-highlight/use-library-highlight.ts:18]
+    └─> useMemo(…)(…): { highlightSegments: (value: string, field: string, matches: readonly LibraryMatchRow[]) => HighlightSegment[]; } [projects/lexico/lexico-web/src/components/library-page/components/library-highlight/hooks/use-library-highlight/use-library-highlight.ts:18]
 ```
 
-**47. `formatYears`** — depth 3 · orphan-root
+**43. `findMatches`** — depth 3 · orphan-root
 
 ```text
-🚀 formatYears(start: null | number, end: null | number): string [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:48]
-   ↳ A span of years as a card shows it, such as "70 BCE–19 CE".
-  └─> map(…)(year: number): string [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:51]
-    └─> formatYear(year: number): string [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:42]
-       ↳ A year as the era labels it: BCE for negative years.
+🚀 findMatches(…): { end: number; field: string; start: number; }[] [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-values/use-library-values.ts:47]
+   ↳ The places of each search in a property that a search looks in.
+  └─> flatMap(…)(…): { end: number; field: string; start: number; }[] [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-values/use-library-values.ts:57]
+    └─> map(…)(…): { end: number; field: string; start: number; } [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-values/use-library-values.ts:64]
 ```
 
-**48. `attributeLine`** — depth 3 · orphan-root
+**44. `LibraryTextEntry`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 attributeLine(row: LibraryTextRow): LibraryJoinedLine [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:94]
-   ↳ The inscription attributes a search matched, as one line.
-  └─> filter(…)(field: "findSpot" | "inscriptionType" | "material" | "province"): boolean [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:96]
-    └─> some(…)(match: { field: string; start: number; end: number; }): boolean [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:97]
+🚀 LibraryTextEntry(properties: Readonly<LibraryTextEntryProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-text-entry/library-text-entry.tsx:38]
+   ↳ Renders a text as a table row's cells, or as a card, its title a link to the Reader.
+  └─> useLibraryValues(): UseLibraryValuesResult [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-values/use-library-values.ts:13]
+     ↳ Words what the library knows of a text or an author.
+    └─> useQueryCatalog(): UseQueryCatalogResult [projects/common/presentation/src/components/querying/query-link/hooks/use-query-catalog/use-query-catalog.ts:34]
+       ↳ Reads the catalog and writes slices of the query.
 ```
 
-**49. `trailingNumerals`** — depth 3 · orphan-root
+**45. `head`** — depth 3 · orphan-root
 
 ```text
-🚀 trailingNumerals(tokens: readonly string[]): number[] [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-title-numerals/use-title-numerals.ts:55]
-   ↳ The values of the numerals that end a title, in order.
-  └─> numeralValue(token: string): null | number [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-title-numerals/use-title-numerals.ts:18]
-     ↳ The value of one numeral token, Arabic or Roman.
-    └─> romanValue(token: string): null | number [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-title-numerals/use-title-numerals.ts:29]
-       ↳ The value of a Roman numeral in capitals, or null.
+🚀 head(…): { meta: ({ content?: never; name?: never; title: string; } | { title?: never; content: string; name: string; })[]; } [projects/lexico/lexico-web/src/routes/library/route.tsx:31]
+  └─> listLibrarySearches({ filtering, }: Pick<QueryState, "filtering">): string[] [projects/lexico/lexico-web/src/components/library-page/library-page.utilities.ts:25]
+     ↳ The texts a query searches every field for, the search box's first.
+    └─> filter(…)({ field, negated }: QueryFilterRule): boolean [projects/lexico/lexico-web/src/components/library-page/library-page.utilities.ts:29]
 ```
 
-**50. `splitLevel`** — depth ≥ 3 · orphan-root
+**46. `RoutePage`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 splitLevel(rows: readonly LibraryTextRow[], depth: number): LibraryTextLevel [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-library-text-tree/use-library-text-tree.ts:73]
-   ↳ Splits a level of Texts into rows and groups of numbered buttons.
-  └─> rangeLabel(items: readonly LibraryNumbered[], isSplit: boolean): string [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-library-text-tree/use-library-text-tree.ts:58]
-     ↳ The label of a group of numbered Texts: "Carmina 21–40", or "" when the group is the whole level.
-    └─> every(…)(item: LibraryNumbered): boolean [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-library-text-tree/use-library-text-tree.ts:67]
+🚀 RoutePage(): ReactNode [projects/lexico/lexico-web/src/routes/library/route.tsx:71]
+   ↳ The library, over the query its link holds.
+  └─> useCatalogQuery(…): TCatalog [projects/common/presentation/src/components/querying/query-link/hooks/use-catalog-query/use-catalog-query.ts:13]
+     ↳ The bar's catalog: what the query names until the attributes are read, then all. Throws a failed read to the route.
+    └─> useLoadingCatalog(): UseLoadingCatalogResult [projects/common/presentation/src/components/querying/query-link/hooks/use-loading-catalog/use-loading-catalog.ts:32]
+       ↳ Makes the catalog of a query whose attributes are unread, so that its bar shows and changes it meanwhile.
 ```
 
-**51. `LibraryTextLink`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 LibraryTextLink(properties: Readonly<LibraryTextLinkProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/components/library-text-link/library-text-link.tsx:26]
-   ↳ A Text in an Author card as one link into the Reader, showing its title and its line and word counts.
-  └─> useLibraryAuthorCard(): UseLibraryAuthorCardResult [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:23]
-     ↳ Writes the lines, counts and years of an author card.
-    └─> useMemo(…)(…): { attributeLine: (row: LibraryTextRow) => LibraryJoinedLine; countsOf: (text: LibraryTextRow["text"]) => string; formatYears: (start: null | number, end: null | number) => string; previewOf: (works: readonly LibraryTextRow[], workCount: number) => string; } [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:29]
-```
-
-**52. `anonymous`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 anonymous(): void [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/library-author-texts.tsx:111]
-  └─> handleMore(): Promise<void> [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/library-author-texts.tsx:54]
-    └─> setMore(…)(…): { childCount: number; matches: Array<{ field: string; start: number; end: number; }>; text: { id: string; slug: string; title: string; type: string; collection: TextCollection | null; edition: string | null; editors: string | null; findSpot: string | null; inscriptionType: string | null; material: string | null; pro... [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/library-author-texts.tsx:65]
-```
-
-**53. `LibraryAuthorCard`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 LibraryAuthorCard(properties: Readonly<LibraryAuthorCardProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/library-author-card.tsx:49]
-   ↳ One Author in the library: its name, dates, and a bullet-separated preview of its works, which expands into the works'…
-  └─> useLibraryAuthorCard(): UseLibraryAuthorCardResult [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:23]
-     ↳ Writes the lines, counts and years of an author card.
-    └─> useMemo(…)(…): { attributeLine: (row: LibraryTextRow) => LibraryJoinedLine; countsOf: (text: LibraryTextRow["text"]) => string; formatYears: (start: null | number, end: null | number) => string; previewOf: (works: readonly LibraryTextRow[], workCount: number) => string; } [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:29]
-```
-
-**54. `Masonry`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 Masonry(properties: Readonly<MasonryProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/masonry/masonry.tsx:25]
-   ↳ Cards in columns of their own, so none leaves a gap beside a taller one.
-  └─> useMasonryKey(): UseMasonryKeyResult [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/masonry/hooks/use-masonry-key/use-masonry-key.ts:11]
-     ↳ Reads the key of a masonry card.
-    └─> useMemo(…)(): { keyOf: (card: ReactNode) => string; } [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/masonry/hooks/use-masonry-key/use-masonry-key.ts:17]
-```
-
-**55. `LibraryPagination`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 LibraryPagination(properties: Readonly<LibraryPaginationProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-pagination/library-pagination.tsx:24]
-   ↳ Numbered pages of the library, with previous and next.
-  └─> useLibraryPagination(): UseLibraryPaginationResult [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-pagination/use-library-pagination.ts:10]
-     ↳ Numbers the pages and words a page past the end.
-    └─> useMemo(…)(…): { isPastEnd: (page: number, totalCount: number, pageCount: number) => boolean; pageNumbers: (page: number, pageCount: number) => ("gap" | number)[]; pastEndMessage: (page: number, pageCount: number) => string; } [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-pagination/use-library-pagination.ts:16]
-```
-
-**56. `LibraryPastEnd`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 LibraryPastEnd(properties: Readonly<LibraryPastEndProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-past-end/library-past-end.tsx:25]
-   ↳ What the library shows when the page asked for lies beyond the last: how many pages exist, and a button to the last one.
-  └─> useLibraryPagination(): UseLibraryPaginationResult [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-pagination/use-library-pagination.ts:10]
-     ↳ Numbers the pages and words a page past the end.
-    └─> useMemo(…)(…): { isPastEnd: (page: number, totalCount: number, pageCount: number) => boolean; pageNumbers: (page: number, pageCount: number) => ("gap" | number)[]; pastEndMessage: (page: number, pageCount: number) => string; } [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-pagination/use-library-pagination.ts:16]
-```
-
-**57. `toFilterParameters`** — depth 3 · orphan-root
-
-```text
-🚀 toFilterParameters(query: FilterQuery): LibraryFilterParameters [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-query/use-filter-query.ts:97]
-   ↳ Reads the URL's filters from a filter tree, skipping incomplete chips.
-  └─> toStrings(value: unknown): string[] [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-query/use-filter-query.ts:64]
-     ↳ Picked values as strings, whatever shape the editor handed over.
-    └─> filter(…)(item: unknown): item is string [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-query/use-filter-query.ts:67]
-```
-
-**58. `LibraryGroup`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 LibraryGroup(properties: Readonly<LibraryGroupProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-group/library-group.tsx:33]
-   ↳ The Group button with its searchable checklist of attributes, joined to a chip for each active facet in order.
-  └─> useLibraryGroup(): UseLibraryGroupResult [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-group/use-library-group.ts:18]
-     ↳ Words, orders and toggles the library's group attributes.
-    └─> useMemo(…)(…): { describeGroup: (field: LibraryGroupField) => string; groupHeading: (row: Readonly<LibraryAuthorRow>, groups: readonly LibraryGroupField[]) => null | string; reorderGroups: (groups: readonly LibraryGroupField[], order: readonly string[]) => LibraryGroupField[]; toggleGroup: (groups: readonly LibraryGroupField[], fi... [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-group/use-library-group.ts:24]
-```
-
-**59. `LibraryPaging`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 LibraryPaging(properties: Readonly<LibraryPagingProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-paging/library-paging.tsx:45]
-   ↳ The Page button and its menu of authors per page and the page to show, joined to previous and next buttons around the…
-  └─> useLibraryPaging(): UseLibraryPagingResult [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-paging/hooks/use-library-paging/use-library-paging.ts:10]
-     ↳ Writes the range a page shows and lists the pages.
-    └─> useMemo(…)(…): { formatRange: (page: number, limit: number, totalCount: number) => string; listPages: (pageCount: number) => number[]; } [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-paging/hooks/use-library-paging/use-library-paging.ts:16]
-```
-
-**60. `LibrarySearch`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 LibrarySearch(properties: Readonly<LibrarySearchProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-search/library-search.tsx:33]
-   ↳ The library's search box.
-  └─> useDebounce(): UseDebounceResult [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-search/hooks/use-debounce/use-debounce.ts:10]
-     ↳ Wraps a function so it runs once calls stop.
-    └─> useMemo(…)(…): { debounce: <TArgument>(action: (argument: TArgument) => void, delayMilliseconds: number) => { cancel: () => void; } & ((argument: TArgument) => void); } [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-search/hooks/use-debounce/use-debounce.ts:16]
-```
-
-**61. `reorderSorts`** — depth 3 · orphan-root
-
-```text
-🚀 reorderSorts(…): LibrarySortEntry[] [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:38]
-   ↳ The sorts in the order the fields are given, dropping a sort the order leaves out and a field not sorted.
-  └─> flatMap(…)(this: undefined, value: string): LibrarySortEntry[] [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:42]
-    └─> find(…)({ field }: LibrarySortEntry): boolean [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:44]
-```
-
-**62. `LibrarySort`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 LibrarySort(properties: Readonly<LibrarySortProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/library-sort.tsx:35]
-   ↳ The Sort button with its searchable checklist of attributes, joined to a chip for each active sort in the order they…
-  └─> useLibrarySort(): UseLibrarySortResult [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:19]
-     ↳ Words, flips, orders and toggles the library's sorts.
-    └─> useMemo(…)(…): { describeSort: (sort: LibrarySortField) => LibrarySortDescription; flipSort: (sorts: readonly LibrarySortEntry[], field: LibrarySortField) => LibrarySortEntry[]; reorderSorts: (sorts: readonly LibrarySortEntry[], order: readonly string[]) => LibrarySortEntry[]; toggleSort: (sorts: readonly LibrarySortEntry[], field... [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:25]
-```
-
-**63. `FontSizeControl`** — depth 3 · orphan-root
+**47. `FontSizeControl`** — depth 3 · orphan-root
 
 ```text
 🚀 FontSizeControl(properties: Readonly<FontSizeControlProperties>): ReactNode [projects/lexico/lexico-web/src/components/reader/components/font-size-control/font-size-control.tsx:32]
@@ -739,7 +584,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useMemo(…)(…): { readFontSize: () => FontSize | undefined; stepFontSize: (size: FontSize, step: -1 | 1) => FontSize; writeFontSize: (size: FontSize) => void; } [projects/lexico/lexico-web/src/components/reader/hooks/use-font-size/use-font-size.ts:19]
 ```
 
-**64. `ReaderHint`** — depth ≥ 3 · orphan-root
+**48. `ReaderHint`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 ReaderHint(properties: Readonly<ReaderHintProperties>): ReactNode [projects/lexico/lexico-web/src/components/reader/components/reader-hint/reader-hint.tsx:29]
@@ -749,7 +594,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useMemo(…)(): { isHintSeen: () => boolean; markHintSeen: () => void; } [projects/lexico/lexico-web/src/components/reader/components/reader-hint/hooks/use-reader-hint/use-reader-hint.ts:18]
 ```
 
-**65. `ReaderHistory`** — depth ≥ 3 · orphan-root
+**49. `ReaderHistory`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 ReaderHistory(properties: Readonly<ReaderHistoryProperties>): ReactNode [projects/lexico/lexico-web/src/components/reader/components/reader-history/reader-history.tsx:47]
@@ -759,7 +604,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useMemo(…)(…): { isLookupEntry: (entry: HistoryEntry) => entry is LookupEntry; isTextEntry: (entry: HistoryEntry) => entry is TextEntry; } [projects/lexico/lexico-web/src/components/reader/hooks/use-entry-kind/use-entry-kind.ts:21]
 ```
 
-**66. `WordCard`** — depth ≥ 3 · orphan-root
+**50. `WordCard`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 WordCard(properties: Readonly<WordCardProperties>): ReactNode [projects/lexico/lexico-web/src/components/reader/components/reader-lines/components/reader-line/components/word-card/word-card.tsx:43]
@@ -769,7 +614,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useMemo(…)(…): { chooseCandidate: (candidates: null | WordCandidate[], chosen: null | number) => undefined | WordCandidate; describeStatus: (candidates: null | WordCandidate[], hasFailed: boolean) => null | WordCardStatus; highlightProperties: (isHighlighted: boolean) => { className?: string; "data-highlighted"?: "true"; }; listRe... [projects/lexico/lexico-web/src/components/reader/components/reader-lines/components/reader-line/components/word-card/hooks/use-word-card/use-word-card.ts:22]
 ```
 
-**67. `SlugPage`** — depth ≥ 2 · declared
+**51. `SlugPage`** — depth ≥ 2 · declared
 
 ```text
 🚀 SlugPage(): ReactNode [projects/lexico/lexico-web/src/routes/texts/$slug.tsx:64]
@@ -777,14 +622,14 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> useEffect(…)(): void [projects/lexico/lexico-web/src/routes/texts/$slug.tsx:77]
 ```
 
-**68. `anonymous`** — depth ≥ 2 · orphan-root
+**52. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/lexico/lexico-web/configuration/vite.config.mts:41]
   └─> use(…)(…): void [projects/lexico/lexico-web/configuration/vite.config.mts:48]
 ```
 
-**69. `ApplicationSidebar`** — depth 2 · orphan-root
+**53. `ApplicationSidebar`** — depth 2 · orphan-root
 
 ```text
 🚀 ApplicationSidebar(properties: Readonly<ApplicationSidebarProperties>): ReactNode [projects/lexico/lexico-web/src/components/application-sidebar/application-sidebar.tsx:36]
@@ -792,7 +637,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(item: NavigationItem): JSX.Element [projects/lexico/lexico-web/src/components/application-sidebar/application-sidebar.tsx:93]
 ```
 
-**70. `listSections`** — depth 2 · orphan-root
+**54. `listSections`** — depth 2 · orphan-root
 
 ```text
 🚀 listSections(result: LexemeResult, parts: ReadonlySet<string>): LexemePart[] [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-sections/hooks/use-lexeme-sections/use-lexeme-sections.ts:29]
@@ -800,21 +645,21 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)([part]: [LexemePart, boolean]): LexemePart [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-sections/hooks/use-lexeme-sections/use-lexeme-sections.ts:42]
 ```
 
-**71. `anonymous`** — depth 2 · orphan-root
+**55. `anonymous`** — depth 2 · orphan-root
 
 ```text
 🚀 anonymous(case_: string, number: string): string[] [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/adjective-forms/adjective-forms.tsx:109]
   └─> map(…)(row: AdjectiveFormRow): string [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/adjective-forms/adjective-forms.tsx:112]
 ```
 
-**72. `anonymous`** — depth 2 · orphan-root
+**56. `anonymous`** — depth 2 · orphan-root
 
 ```text
 🚀 anonymous(case_: string, number: string): string[] [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/noun-forms/noun-forms.tsx:58]
   └─> map(…)(row: NounFormRow): string [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/noun-forms/noun-forms.tsx:61]
 ```
 
-**73. `AxisTabs`** — depth 2 · orphan-root
+**57. `AxisTabs`** — depth 2 · orphan-root
 
 ```text
 🚀 AxisTabs(properties: Readonly<AxisTabsProperties>): ReactNode [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/verb-forms/components/axis-tabs/axis-tabs.tsx:26]
@@ -822,21 +667,21 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(option: string): JSX.Element [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/verb-forms/components/axis-tabs/axis-tabs.tsx:58]
 ```
 
-**74. `lookup`** — depth ≥ 2 · orphan-root
+**58. `lookup`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 lookup(row: string, column: string): string[] [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/verb-forms/hooks/use-verb-forms/use-verb-forms.ts:54]
   └─> map(…)(form: VerbFormRow): string [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/verb-forms/hooks/use-verb-forms/use-verb-forms.ts:61]
 ```
 
-**75. `anonymous`** — depth 2 · orphan-root
+**59. `anonymous`** — depth 2 · orphan-root
 
 ```text
 🚀 anonymous(person: string, number: string): string[] [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/verb-forms/verb-forms.tsx:107]
   └─> map(…)(row: VerbFormRow): string [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/verb-forms/verb-forms.tsx:112]
 ```
 
-**76. `FormsOfKind`** — depth 2 · orphan-root
+**60. `FormsOfKind`** — depth 2 · orphan-root
 
 ```text
 🚀 FormsOfKind(properties: Readonly<FormsOfKindProperties>): ReactNode [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/forms-of-kind.tsx:25]
@@ -844,7 +689,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> filter(…)(row: LexemeFormRow): boolean [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/forms-of-kind.tsx:33]
 ```
 
-**77. `LexemeForms`** — depth 2 · orphan-root
+**61. `LexemeForms`** — depth 2 · orphan-root
 
 ```text
 🚀 LexemeForms(properties: Readonly<LexemeFormsProperties>): ReactNode [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/lexeme-forms.tsx:31]
@@ -852,7 +697,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> useEffect(…)(): () => void | undefined [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/lexeme-forms.tsx:76]
 ```
 
-**78. `LexemePronunciations`** — depth 2 · orphan-root
+**62. `LexemePronunciations`** — depth 2 · orphan-root
 
 ```text
 🚀 LexemePronunciations(properties: Readonly<LexemePronunciationsProperties>): ReactNode [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-sections/components/lexeme-pronunciations/lexeme-pronunciations.tsx:25]
@@ -860,7 +705,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)({ phonetic, variant }: LexemePronunciation): JSX.Element [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-sections/components/lexeme-pronunciations/lexeme-pronunciations.tsx:58]
 ```
 
-**79. `countClipped`** — depth 2 · orphan-root
+**63. `countClipped`** — depth 2 · orphan-root
 
 ```text
 🚀 countClipped(list: HTMLElement): number [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-sections/components/lexeme-translations/hooks/use-clipped-count/use-clipped-count.ts:18]
@@ -868,7 +713,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> filter(…)(item: Element): boolean [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-sections/components/lexeme-translations/hooks/use-clipped-count/use-clipped-count.ts:24]
 ```
 
-**80. `LexemeSections`** — depth ≥ 2 · orphan-root
+**64. `LexemeSections`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 LexemeSections(properties: Readonly<LexemeSectionsProperties>): ReactNode [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-sections/lexeme-sections.tsx:34]
@@ -877,7 +722,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Says which sections sit below a lexeme card's heading, so whatever draws them and whatever opens onto them agree.
 ```
 
-**81. `collapseMatches`** — depth 2 · orphan-root
+**65. `collapseMatches`** — depth 2 · orphan-root
 
 ```text
 🚀 collapseMatches(…): { hidden: string[]; shown: MatchedForm[]; } [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-matched-forms/hooks/use-matched-forms/use-matched-forms.ts:21]
@@ -885,7 +730,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(group: string[]): string [projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-matched-forms/hooks/use-matched-forms/use-matched-forms.ts:36]
 ```
 
-**82. `LexemeCard`** — depth ≥ 2 · orphan-root
+**66. `LexemeCard`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 LexemeCard(properties: Readonly<LexemeCardProperties>): ReactNode [projects/lexico/lexico-web/src/components/lexeme-card/lexeme-card.tsx:31]
@@ -894,7 +739,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Words a lexeme's heading, frequency and part of speech.
 ```
 
-**83. `readLookupHistory`** — depth 2 · orphan-root
+**67. `readLookupHistory`** — depth 2 · orphan-root
 
 ```text
 🚀 readLookupHistory(): HistoryEntry[] [projects/lexico/lexico-web/src/components/reader/hooks/use-lookup-history/hooks/use-history-store/hooks/use-history-storage/use-history-storage.ts:25]
@@ -902,7 +747,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> flatMap(…)(…): ({ definition: string | null; form: string; kind: "lookup"; lexemeId?: string | null | undefined; line: number; recordedAt: number; slug: string; title?: string | undefined; token: number; word: string; } | { ...; } | { ...; })[] [projects/lexico/lexico-web/src/components/reader/hooks/use-lookup-history/hooks/use-history-store/hooks/use-history-storage/use-history-storage.ts:36]
 ```
 
-**84. `recordText`** — depth ≥ 2 · orphan-root
+**68. `recordText`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 recordText(…): ({ definition: string | null; form: string; kind: "lookup"; lexemeId?: string | null | undefined; line: number; recordedAt: number; slug: string; title?: string | undefined; token: number; word: string; } | { ...; } | { ...; })[] [projects/lexico/lexico-web/src/components/reader/hooks/use-lookup-history/hooks/use-history-store/use-history-store.ts:38]
@@ -911,7 +756,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Keeps the newest entries up to the shared cap.
 ```
 
-**85. `toResultsShape`** — depth ≥ 2 · orphan-root
+**69. `toResultsShape`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 toResultsShape(…): { depth: number; headers: { name: string; slug: string; }[]; } [projects/lexico/lexico-web/src/components/dictionary-page/hooks/use-results-shape/use-results-shape.ts:19]
@@ -919,7 +764,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A grouping's facets or a sort's fields as the APIs count them: a root as its attributes, disabled too, each once.
 ```
 
-**86. `toUnknownError`** — depth ≥ 2 · orphan-root
+**70. `toUnknownError`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 toUnknownError(…): ApiError | undefined [projects/lexico/lexico-web/src/components/dictionary-page/hooks/use-results-shape/use-results-shape.ts:55]
@@ -927,7 +772,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> ApiError.constructor(message: string, code: string | undefined, status?: number): ApiError [projects/common/presentation/src/components/querying/query-client/query-client.constants.ts:9]
 ```
 
-**87. `toLine`** — depth 2 · orphan-root
+**71. `toLine`** — depth 2 · orphan-root
 
 ```text
 🚀 toLine(result: LexemeResult, isOpen: boolean): string | undefined [projects/lexico/lexico-web/src/components/dictionary-page/hooks/use-lemma-cells/use-lemma-cells.ts:33]
@@ -935,223 +780,51 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The translations on one line; an open row's section says them instead.
 ```
 
-**88. `anonymous`** — depth ≥ 2 · orphan-root
+**72. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(result: LexemeResult, isOpen: boolean): JSX.Element [projects/lexico/lexico-web/src/components/dictionary-page/dictionary-page.tsx:138]
   └─> map(…)({ slug, text }: { slug: string; text: string | undefined; }): JSX.Element [projects/lexico/lexico-web/src/components/dictionary-page/dictionary-page.tsx:154]
 ```
 
-**89. `loader`** — depth 2 · orphan-root
+**73. `loader`** — depth 2 · orphan-root
 
 ```text
 🚀 loader(…): void [projects/lexico/lexico-web/src/routes/dictionary/route.tsx:53]
   └─> catch(…)(): void [projects/lexico/lexico-web/src/routes/dictionary/route.tsx:59]
 ```
 
-**90. `highlightSegments`** — depth 2 · orphan-root
+**74. `highlightSegments`** — depth 2 · orphan-root
 
 ```text
-🚀 highlightSegments(…): HighlightSegment[] [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-highlight/hooks/use-library-highlight/use-library-highlight.ts:20]
+🚀 highlightSegments(…): HighlightSegment[] [projects/lexico/lexico-web/src/components/library-page/components/library-highlight/hooks/use-library-highlight/use-library-highlight.ts:20]
    ↳ Splits a value at the match ranges the API reported.
-  └─> from(…)(): boolean [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-highlight/hooks/use-library-highlight/use-library-highlight.ts:25]
+  └─> from(…)(): boolean [projects/lexico/lexico-web/src/components/library-page/components/library-highlight/hooks/use-library-highlight/use-library-highlight.ts:25]
 ```
 
-**91. `previewOf`** — depth 2 · orphan-root
+**75. `toLibraryCatalog`** — depth 2 · orphan-root
 
 ```text
-🚀 previewOf(works: readonly LibraryTextRow[], workCount: number): string [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:31]
-   ↳ A card's works as one bullet-separated line, each title once.
-  └─> map(…)(…): string [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:35]
+🚀 toLibraryCatalog(api: ApiLibraryAttributes): LibraryCatalog [projects/lexico/lexico-web/src/components/library-page/library-page.utilities.ts:41]
+   ↳ The query bar's catalog: the API's attributes as they are.
+  └─> map(…)(…): { isDisabled: boolean; isFilterable: boolean; isFilteringRequired: boolean; isGroupable: boolean; isGroupingDefault: boolean; isMultivalued: boolean; isSelectable: boolean; isSelectingDefault: boolean; ... 8 more ...; valueType: NonNullable<...> | null; } [projects/lexico/lexico-web/src/components/library-page/library-page.utilities.ts:55]
 ```
 
-**92. `countsOf`** — depth 2 · orphan-root
+**76. `renderProperties`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 countsOf(text: LibraryTextRow["text"]): string [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:55]
-   ↳ A Text's line and word counts as one string.
-  └─> filter(…)(part: string): boolean [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:60]
+🚀 renderProperties(heading: QueryHeading): ReactNode [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:74]
+  └─> filter(…)({ text }: { slug: string; text: string; }): boolean [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:80]
 ```
 
-**93. `LibraryNumberGrid`** — depth 2 · orphan-root
+**77. `loader`** — depth 2 · orphan-root
 
 ```text
-🚀 LibraryNumberGrid(properties: Readonly<LibraryNumberGridProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/components/library-number-range/library-number-grid.tsx:24]
-   ↳ Numbered Texts as a wrapping grid of small round buttons, each linking to its Text in the Reader.
-  └─> map(…)({ label, row }: LibraryNumbered): JSX.Element [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/components/library-number-range/library-number-grid.tsx:46]
+🚀 loader(…): void [projects/lexico/lexico-web/src/routes/library/route.tsx:47]
+  └─> catch(…)(): void [projects/lexico/lexico-web/src/routes/library/route.tsx:53]
 ```
 
-**94. `LibraryNumberRange`** — depth 2 · orphan-root
-
-```text
-🚀 LibraryNumberRange(properties: Readonly<LibraryNumberRangeProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/components/library-number-range/library-number-range.tsx:32]
-   ↳ One range of a long numbered run, such as "Carmina 21–40", that opens into its round buttons.
-  └─> some(…)({ row }: LibraryNumbered): boolean [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/components/library-number-range/library-number-range.tsx:40]
-```
-
-**95. `mergeRows`** — depth 2 · orphan-root
-
-```text
-🚀 mergeRows(…): { childCount: number; matches: Array<{ field: string; start: number; end: number; }>; text: { id: string; slug: string; title: string; type: string; collection: TextCollection | null; edition: string | null; editors: string | null; findSpot: string | null; inscriptionType: string | null; material: string | null; pro... [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-library-text-tree/use-library-text-tree.ts:107]
-   ↳ Appends the rows a page brought, skipping any already held.
-  └─> map(…)(…): string [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-library-text-tree/use-library-text-tree.ts:111]
-```
-
-**96. `handleOpenChange`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 handleOpenChange(open: boolean): void [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/components/library-text-node/library-text-node.tsx:60]
-  └─> setHasOpened(…)(opened: boolean): boolean [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/components/library-text-node/library-text-node.tsx:62]
-```
-
-**97. `LibraryAuthorTexts`** — depth 2 · orphan-root
-
-```text
-🚀 LibraryAuthorTexts(properties: Readonly<LibraryAuthorTextsProperties>): ReactNode [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/library-author-texts.tsx:34]
-   ↳ The works an expanded Author card lists as a hierarchy, with a button that pages in the author's remaining works when…
-  └─> useLibraryTexts(): UseLibraryTextsResult [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-library-texts/use-library-texts.ts:25]
-     ↳ Reads an author's works and a work's parts.
-```
-
-**98. `handleCardClick`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 handleCardClick(event: MouseEvent<HTMLElement>): void [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/library-author-card.tsx:71]
-  └─> setExpanded(…)(open: boolean): boolean [projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/library-author-card.tsx:79]
-```
-
-**99. `[LibraryGroupField.Era]`** — depth 2 · orphan-root
-
-```text
-🚀 [LibraryGroupField.Era](…): "Archaic" | "Classical" | "Imperial" | "Late" | "Medieval" | "Neo-Latin" | "No era" [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-group/use-library-group.constants.ts:42]
-  └─> find(…)(…): boolean [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-group/use-library-group.constants.ts:43]
-```
-
-**100. `toggleGroup`** — depth 2 · orphan-root
-
-```text
-🚀 toggleGroup(…): LibraryGroupField[] [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-group/use-library-group.ts:26]
-   ↳ Adds an attribute as the innermost group, or removes it.
-  └─> filter(…)(_: LibraryGroupField, index: number): boolean [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-group/use-library-group.ts:31]
-```
-
-**101. `reorderGroups`** — depth 2 · orphan-root
-
-```text
-🚀 reorderGroups(…): LibraryGroupField[] [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-group/use-library-group.ts:37]
-   ↳ The facets in the order the attributes are given, dropping any not grouped.
-  └─> flatMap(…)(this: undefined, value: string): LibraryGroupField[] [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-group/use-library-group.ts:41]
-```
-
-**102. `groupHeading`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 groupHeading(…): string | null [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-group/use-library-group.ts:48]
-   ↳ The heading an author falls under: one value per group.
-  └─> map(…)(group: LibraryGroupField): string [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-group/use-library-group.ts:54]
-```
-
-**103. `pageNumbers`** — depth 2 · orphan-root
-
-```text
-🚀 pageNumbers(page: number, pageCount: number): ("gap" | number)[] [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-pagination/use-library-pagination.ts:23]
-   ↳ The page numbers to offer, with a gap where pages are skipped.
-  └─> filter(…)(candidate: number): boolean [projects/lexico/lexico-web/src/components/library-page/hooks/use-library-pagination/use-library-pagination.ts:31]
-```
-
-**104. `moveValue`** — depth 2 · orphan-root
-
-```text
-🚀 moveValue(values: readonly string[], index: number, offset: -1 | 1): string[] [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-move-value/use-move-value.ts:20]
-   ↳ The values with the one at an index moved by an offset, or unchanged when it would leave the list.
-  └─> map(…)(value: string, position: number): string [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-move-value/use-move-value.ts:32]
-```
-
-**105. `toFilterQuery`** — depth 2 · orphan-root
-
-```text
-🚀 toFilterQuery(filters: Readonly<LibraryFilterParameters>): FilterQuery [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-query/use-filter-query.ts:70]
-   ↳ Builds the filter tree the URL's filters describe, one rule each.
-  └─> toRule(key: string, operators: readonly FilterOperator[], value: unknown): FilterRule [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-query/use-filter-query.ts:40]
-     ↳ A rule on one field, using that field's only operator.
-```
-
-**106. `listPages`** — depth 2 · orphan-root
-
-```text
-🚀 listPages(pageCount: number): number[] [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-paging/hooks/use-library-paging/use-library-paging.ts:20]
-   ↳ The page numbers a library of this many pages offers, at least the first.
-  └─> from(…)(_: unknown, index: number): number [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-paging/hooks/use-library-paging/use-library-paging.ts:23]
-```
-
-**107. `debounced`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 debounced(argument: TArgument): void [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-search/hooks/use-debounce/use-debounce.ts:23]
-  └─> setTimeout(…)(): void [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-search/hooks/use-debounce/use-debounce.ts:25]
-```
-
-**108. `leavesOf`** — depth 2 · orphan-root
-
-```text
-🚀 leavesOf(fields: readonly LibrarySortField[]): LibraryOption[] [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/library-sort.constants.ts:89]
-   ↳ The leaves of one category, in the order given.
-  └─> flatMap(…)(this: undefined, field: LibrarySortField): never[] | LibraryOption [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/library-sort.constants.ts:92]
-```
-
-**109. `toggleSort`** — depth 2 · orphan-root
-
-```text
-🚀 toggleSort(…): LibrarySortEntry[] [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:27]
-   ↳ Adds an attribute as the last sort, or removes it.
-  └─> some(…)(entry: LibrarySortEntry): boolean [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:31]
-```
-
-**110. `flipSort`** — depth 2 · orphan-root
-
-```text
-🚀 flipSort(…): LibrarySortEntry[] [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:50]
-   ↳ Reverses one attribute's sort direction, leaving the order alone.
-  └─> map(…)(entry: LibrarySortEntry): LibrarySortEntry [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:54]
-```
-
-**111. `describeSort`** — depth 2 · orphan-root
-
-```text
-🚀 describeSort(sort: LibrarySortField): LibrarySortDescription [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:69]
-   ↳ The icon and wording of a sort's attribute, wording falling back to the field.
-  └─> find(…)({ field }: LibrarySortOption): boolean [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:70]
-```
-
-**112. `anonymous`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 anonymous(value: string): void [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/library-sort.tsx:68]
-  └─> handleToggle(field: LibrarySortField): void [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/library-sort.tsx:51]
-```
-
-**113. `anonymous`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 anonymous(offset: -1 | 1): void [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/library-sort.tsx:90]
-  └─> map(…)(entry: LibrarySortEntry): LibrarySortField [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/library-sort.tsx:95]
-```
-
-**114. `anonymous`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 anonymous(): void [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/library-sort.tsx:102]
-  └─> handleToggle(field: LibrarySortField): void [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/library-sort.tsx:51]
-```
-
-**115. `anonymous`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 anonymous(): void [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/library-sort.tsx:105]
-  └─> handleFlip(field: LibrarySortField): void [projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/library-sort.tsx:48]
-```
-
-**116. `readFontSize`** — depth 2 · orphan-root
+**78. `readFontSize`** — depth 2 · orphan-root
 
 ```text
 🚀 readFontSize(): FontSize | undefined [projects/lexico/lexico-web/src/components/reader/hooks/use-font-size/use-font-size.ts:37]
@@ -1159,15 +832,15 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> find(…)(size: FontSize): boolean [projects/lexico/lexico-web/src/components/reader/hooks/use-font-size/use-font-size.ts:41]
 ```
 
-**117. `describeFacts`** — depth ≥ 2 · orphan-root
+**79. `describeFacts`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 describeFacts(text: Readonly<ReaderText>): ReaderFact[] [projects/lexico/lexico-web/src/components/reader/components/reader-header/hooks/use-reader-header/use-reader-header.ts:24]
+🚀 describeFacts(text: Readonly<ReaderText>): ReaderFact[] [projects/lexico/lexico-web/src/components/reader/components/reader-header/hooks/use-reader-header/use-reader-header.ts:25]
    ↳ The facts the header shows, each left out when empty.
-  └─> flatMap(…)(…): { label: string; value: string; }[] [projects/lexico/lexico-web/src/components/reader/components/reader-header/hooks/use-reader-header/use-reader-header.ts:39]
+  └─> flatMap(…)(…): { label: string; value: string; }[] [projects/lexico/lexico-web/src/components/reader/components/reader-header/hooks/use-reader-header/use-reader-header.ts:40]
 ```
 
-**118. `WordDetail`** — depth 2 · orphan-root
+**80. `WordDetail`** — depth 2 · orphan-root
 
 ```text
 🚀 WordDetail(properties: Readonly<WordDetailProperties>): ReactNode [projects/lexico/lexico-web/src/components/reader/components/reader-lines/components/reader-line/components/word-card/components/word-detail/word-detail.tsx:21]
@@ -1175,7 +848,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(translation: string, position: number): JSX.Element [projects/lexico/lexico-web/src/components/reader/components/reader-lines/components/reader-line/components/word-card/components/word-detail/word-detail.tsx:54]
 ```
 
-**119. `summarizeLookup`** — depth 2 · orphan-root
+**81. `summarizeLookup`** — depth 2 · orphan-root
 
 ```text
 🚀 summarizeLookup(…): WordCardLookup [projects/lexico/lexico-web/src/components/reader/components/reader-lines/components/reader-line/components/word-card/hooks/use-word-card/use-word-card.ts:37]
@@ -1184,7 +857,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The reading the card shows: the only one, or the chosen.
 ```
 
-**120. `listReadings`** — depth 2 · orphan-root
+**82. `listReadings`** — depth 2 · orphan-root
 
 ```text
 🚀 listReadings(candidates: WordCandidate[]): WordCardReading[] [projects/lexico/lexico-web/src/components/reader/components/reader-lines/components/reader-line/components/word-card/hooks/use-word-card/use-word-card.ts:64]
@@ -1192,14 +865,14 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(…): { candidate: { definition: string | null; description: string; lemma: string; lexemeId: string; partOfSpeech: string; translations: Array<string>; }; key: string; position: number; } [projects/lexico/lexico-web/src/components/reader/components/reader-lines/components/reader-line/components/word-card/hooks/use-word-card/use-word-card.ts:67]
 ```
 
-**121. `handleOpenChange`** — depth ≥ 2 · orphan-root
+**83. `handleOpenChange`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 handleOpenChange(isOpening: boolean): void [projects/lexico/lexico-web/src/components/reader/components/reader-lines/components/reader-line/components/word-card/word-card.tsx:64]
   └─> then(…)(…): void [projects/lexico/lexico-web/src/components/reader/components/reader-lines/components/reader-line/components/word-card/word-card.tsx:78]
 ```
 
-**122. `ReaderLine`** — depth 2 · orphan-root
+**84. `ReaderLine`** — depth 2 · orphan-root
 
 ```text
 🚀 ReaderLine(properties: Readonly<ReaderLineProperties>): ReactNode [projects/lexico/lexico-web/src/components/reader/components/reader-lines/components/reader-line/reader-line.tsx:28]
@@ -1207,7 +880,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(…): { id: string; index: number; data: string; isPunctuation: boolean; } [projects/lexico/lexico-web/src/components/reader/components/reader-lines/components/reader-line/reader-line.tsx:42]
 ```
 
-**123. `textDraft`** — depth 2 · orphan-root
+**85. `textDraft`** — depth 2 · orphan-root
 
 ```text
 🚀 textDraft(text: Readonly<ReaderText>): TextDraft [projects/lexico/lexico-web/src/components/reader/hooks/use-reader-history/hooks/use-reader-lines/use-reader-lines.ts:26]
@@ -1216,7 +889,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Names a text for a history entry: parent work, then title.
 ```
 
-**124. `getRouter`** — depth 2 · orphan-root
+**86. `getRouter`** — depth 2 · orphan-root
 
 ```text
 🚀 getRouter(): Router<typeof routeTree> [projects/lexico/lexico-web/src/router.tsx:13]
@@ -1233,27 +906,27 @@ What this project is judged against, as declared in its own `callidescope.config
 | --- | --- | --- | --- |
 | `narrow` | 8 | `filter(…)`, `filter(…)`, `pick`, `filter(…)`, `filter(…)`, `filter(…)`, `filter(…)`, `filter(…)` | `projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/verb-forms/hooks/use-verb-forms/use-verb-forms.ts:110` |
 | `useDictionaryQuery` | 8 | `useQueryCatalog`, `useQuerySlices`, `useResultsShape`, `useResults`, `useOpenPaths`, `useLookupHistory`, `findSearch`, `useEffect(…)` | `projects/lexico/lexico-web/src/components/dictionary-page/hooks/use-dictionary-query/use-dictionary-query.ts:29` |
-| `useLookupHistory` | 7 | `useHistoryStore`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useEffect(…)` | `projects/lexico/lexico-web/src/components/reader/hooks/use-lookup-history/use-lookup-history.ts:23` |
+| `useLibraryQuery` | 8 | `useQueryCatalog`, `useQuerySlices`, `useResultsShape`, `useResults`, `useOpenPaths`, `map(…)`, `expandFacets`, `listLibrarySearches` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-query/use-library-query.ts:27` |
 
 <details>
-<summary>224 more callables</summary>
+<summary>160 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `DictionaryPage` | 7 | `useLexemeSections`, `useLexemeWords`, `useFormLoader`, `useDictionaryFailure`, `useDictionaryReads`, `useDictionaryQuery`, `useLemmaCells` | `projects/lexico/lexico-web/src/components/dictionary-page/dictionary-page.tsx:50` |
+| `useLookupHistory` | 7 | `useHistoryStore`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useEffect(…)` | `projects/lexico/lexico-web/src/components/reader/hooks/use-lookup-history/use-lookup-history.ts:23` |
+| `DictionaryPage` | 7 | `useLexemeSections`, `useLexemeWords`, `useFormLoader`, `useQueryFailure`, `useDictionaryReads`, `useDictionaryQuery`, `useLemmaCells` | `projects/lexico/lexico-web/src/components/dictionary-page/dictionary-page.tsx:50` |
 | `useReaderHistory` | 7 | `useEntryKind`, `useReaderLines`, `useLookupHistory`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useEffect(…)` | `projects/lexico/lexico-web/src/components/reader/hooks/use-reader-history/use-reader-history.ts:23` |
 | `AdjectiveForms` | 6 | `filter(…)`, `filter(…)`, `filter(…)`, `map(…)`, `map(…)`, `map(…)` | `projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/adjective-forms/adjective-forms.tsx:41` |
 | `toLexemeResult` | 6 | `toLexemeForms`, `describeMatch`, `matchForms`, `flatMap(…)`, `toPronunciations`, `map(…)` | `projects/lexico/lexico-web/src/components/lexeme-card/hooks/use-lexeme-results/use-lexeme-results.ts:120` |
 | `ReaderLines` | 6 | `useMergedLines`, `useCallback(…)`, `useEffect(…)`, `useEffect(…)`, `useEffect(…)`, `map(…)` | `projects/lexico/lexico-web/src/components/reader/components/reader-lines/reader-lines.tsx:40` |
 | `Reader` | 6 | `useFontSize`, `useReaderHistory`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useEffect(…)` | `projects/lexico/lexico-web/src/components/reader/reader.tsx:36` |
 | `RoutePage` | 5 | `useHistoryList`, `useEntryKind`, `useLookupHistory`, `useCallback(…)`, `map(…)` | `projects/lexico/lexico-web/src/routes/history/route.tsx:36` |
+| `LibraryTextEntry` | 5 | `useLibraryValues`, `map(…)`, `map(…)`, `some(…)`, `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-text-entry/library-text-entry.tsx:38` |
+| `listLibrarySearches` | 5 | `filter(…)`, `filter(…)`, `map(…)`, `filter(…)`, `filter(…)` | `projects/lexico/lexico-web/src/components/library-page/library-page.utilities.ts:25` |
 | `WordCard` | 5 | `useWordCandidates`, `useWordCard`, `useEffect(…)`, `useEffect(…)`, `map(…)` | `projects/lexico/lexico-web/src/components/reader/components/reader-lines/components/reader-line/components/word-card/word-card.tsx:43` |
 | `matchForms` | 4 | `flatMap(…)`, `normalize`, `flatMap(…)`, `map(…)` | `projects/lexico/lexico-web/src/components/lexeme-card/hooks/use-lexeme-results/use-lexeme-results.ts:59` |
 | `useCallback(…)` | 4 | `readApi`, `toApiQuery`, `findSearch`, `map(…)` | `projects/lexico/lexico-web/src/components/dictionary-page/hooks/use-dictionary-reads/use-dictionary-reads.ts:57` |
-| `LibraryTextChildren` | 4 | `useLibraryTexts`, `useLibraryTextTree`, `useCallback(…)`, `useEffect(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/components/library-text-children/library-text-children.tsx:37` |
-| `Masonry` | 4 | `useMasonryKey`, `from(…)`, `useEffect(…)`, `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/masonry/masonry.tsx:25` |
-| `LibrarySort` | 4 | `useLibrarySort`, `useMoveValue`, `map(…)`, `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/library-sort.tsx:35` |
-| `LibraryToolbar` | 4 | `useLibraryToolbar`, `useState(…)`, `map(…)`, `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/library-toolbar.tsx:62` |
+| `LibraryPage` | 4 | `useQueryFailure`, `useLibraryReads`, `useLibraryValues`, `useLibraryQuery` | `projects/lexico/lexico-web/src/components/library-page/library-page.tsx:44` |
 | `findSearch` | 3 | `filter(…)`, `find(…)`, `find(…)` | `projects/lexico/lexico-web/src/components/dictionary-page/dictionary-page.utilities.ts:28` |
 | `NounForms` | 3 | `filter(…)`, `map(…)`, `map(…)` | `projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/noun-forms/noun-forms.tsx:27` |
 | `tabulate` | 3 | `axis`, `map(…)`, `map(…)` | `projects/lexico/lexico-web/src/components/lexeme-card/components/lexeme-forms/components/forms-of-kind/components/verb-forms/hooks/use-verb-forms/use-verb-forms.ts:39` |
@@ -1262,18 +935,11 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useHistoryStore` | 3 | `useHistoryStorage`, `useEntryKind`, `useMemo(…)` | `projects/lexico/lexico-web/src/components/reader/hooks/use-lookup-history/hooks/use-history-store/use-history-store.ts:21` |
 | `toResultsShape` | 3 | `expandFacets`, `map(…)`, `filter(…)` | `projects/lexico/lexico-web/src/components/dictionary-page/hooks/use-results-shape/use-results-shape.ts:19` |
 | `useDictionaryReads` | 3 | `useLexemeResults`, `useCallback(…)`, `useCallback(…)` | `projects/lexico/lexico-web/src/components/dictionary-page/hooks/use-dictionary-reads/use-dictionary-reads.ts:33` |
-| `attributeLine` | 3 | `joinFields`, `map(…)`, `filter(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:94` |
-| `getLibrary` | 3 | `readApi`, `toFilters`, `toSort` | `projects/lexico/lexico-web/src/components/library-page/library-page.utilities.ts:24` |
-| `getLibraryWorks` | 3 | `readApi`, `toFilters`, `toSort` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-library-texts/use-library-texts.ts:60` |
-| `splitLevel` | 3 | `numberedOf`, `sort(…)`, `rangeLabel` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-library-text-tree/use-library-text-tree.ts:73` |
-| `LibraryTextTree` | 3 | `useLibraryTextTree`, `map(…)`, `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/library-text-tree.tsx:32` |
-| `pageNumbers` | 3 | `filter(…)`, `from(…)`, `flatMap(…)` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-pagination/use-library-pagination.ts:23` |
-| `createLibraryFilterFields` | 3 | `map(…)`, `list`, `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-fields/use-filter-fields.ts:53` |
-| `useLibraryToolbar` | 3 | `useFilterFields`, `useFilterQuery`, `useMemo(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/use-library-toolbar.ts:16` |
-| `LibraryGroup` | 3 | `useLibraryGroup`, `useMoveValue`, `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-group/library-group.tsx:33` |
-| `LibraryPaging` | 3 | `useLibraryPaging`, `map(…)`, `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-paging/library-paging.tsx:45` |
-| `LibrarySearch` | 3 | `useDebounce`, `useMemo(…)`, `useEffect(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-search/library-search.tsx:33` |
-| `LibraryPage` | 3 | `useLibraryPagination`, `some(…)`, `useLibraryPage` | `projects/lexico/lexico-web/src/components/library-page/library-page.tsx:36` |
+| `toValueText` | 3 | `find(…)`, `formatYears`, `toYear` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-values/use-library-values.ts:21` |
+| `findMatches` | 3 | `flatMap(…)`, `filter(…)`, `map(…)` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-values/use-library-values.ts:47` |
+| `readFacet` | 3 | `readApi`, `toApiQuery`, `map(…)` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-reads/use-library-reads.ts:42` |
+| `renderProperties` | 3 | `filter(…)`, `map(…)`, `map(…)` | `projects/lexico/lexico-web/src/components/library-page/library-page.tsx:74` |
+| `ReaderHeader` | 3 | `useReaderHeader`, `toLibrarySearch`, `map(…)` | `projects/lexico/lexico-web/src/components/reader/components/reader-header/reader-header.tsx:28` |
 | `ReaderHint` | 3 | `useReaderHint`, `useCallback(…)`, `useEffect(…)` | `projects/lexico/lexico-web/src/components/reader/components/reader-hint/reader-hint.tsx:29` |
 | `HistoryLexeme` | 3 | `useHistoryLexeme`, `useCallback(…)`, `useEffect(…)` | `projects/lexico/lexico-web/src/components/reader/components/reader-history/components/history-list/components/history-lexeme/history-lexeme.tsx:29` |
 | `HistoryList` | 3 | `useHistoryList`, `useEntryKind`, `map(…)` | `projects/lexico/lexico-web/src/components/reader/components/reader-history/components/history-list/history-list.tsx:31` |
@@ -1304,24 +970,17 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useHistoryList` | 2 | `useEntryKind`, `useMemo(…)` | `projects/lexico/lexico-web/src/components/reader/components/reader-history/components/history-list/hooks/use-history-list/use-history-list.ts:13` |
 | `useHistoryCard` | 2 | `useEntryKind`, `useMemo(…)` | `projects/lexico/lexico-web/src/components/history-card/hooks/use-history-card/use-history-card.ts:13` |
 | `HistoryCard` | 2 | `useHistoryList`, `useHistoryCard` | `projects/lexico/lexico-web/src/components/history-card/history-card.tsx:39` |
-| `LibraryHighlight` | 2 | `useLibraryHighlight`, `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-highlight/library-highlight.tsx:27` |
-| `formatYears` | 2 | `map(…)`, `filter(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:48` |
-| `toFilters` | 2 | `toRange`, `orNull` | `projects/lexico/lexico-web/src/components/library-page/library-page.utilities.ts:58` |
-| `useLibraryTextTree` | 2 | `useTitleNumerals`, `useMemo(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-library-text-tree/use-library-text-tree.ts:19` |
-| `mergeRows` | 2 | `map(…)`, `filter(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-library-text-tree/use-library-text-tree.ts:107` |
-| `LibraryAuthorTexts` | 2 | `useLibraryTexts`, `useEffect(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/library-author-texts.tsx:34` |
-| `LibraryAuthorCard` | 2 | `useLibraryAuthorCard`, `filter(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/library-author-card.tsx:49` |
-| `useLibraryGrid` | 2 | `useLibraryGroup`, `useMemo(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/hooks/use-library-grid/use-library-grid.ts:17` |
-| `LibraryGrid` | 2 | `useLibraryGrid`, `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/library-grid.tsx:31` |
-| `LibraryPagination` | 2 | `useLibraryPagination`, `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-pagination/library-pagination.tsx:24` |
-| `map(…)` | 2 | `list`, `toFacetOptions` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-fields/use-filter-fields.ts:85` |
-| `toFilterParameters` | 2 | `toStrings`, `toBound` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-query/use-filter-query.ts:97` |
-| `toggleSort` | 2 | `some(…)`, `filter(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:27` |
-| `useLibraryPage` | 2 | `useCallback(…)`, `useCallback(…)` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-page/use-library-page.ts:17` |
-| `loader` | 2 | `getLibraryFacets`, `getLibrary` | `projects/lexico/lexico-web/src/routes/library/route.tsx:37` |
+| `LibraryHighlight` | 2 | `useLibraryHighlight`, `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-highlight/library-highlight.tsx:27` |
+| `useLibraryValues` | 2 | `useQueryCatalog`, `useResultFormat` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-values/use-library-values.ts:13` |
+| `formatYears` | 2 | `map(…)`, `filter(…)` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-values/use-library-values.ts:78` |
+| `toLibraryCatalog` | 2 | `map(…)`, `map(…)` | `projects/lexico/lexico-web/src/components/library-page/library-page.utilities.ts:41` |
+| `validateLibrarySearch` | 2 | `readQuery`, `map(…)` | `projects/lexico/lexico-web/src/components/library-page/library-page.utilities.ts:112` |
+| `map(…)` | 2 | `some(…)`, `filter(…)` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-reads/use-library-reads.ts:64` |
+| `readRows` | 2 | `readApi`, `toApiQuery` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-reads/use-library-reads.ts:80` |
+| `loader` | 2 | `catch(…)`, `toLibraryCatalogOptions` | `projects/lexico/lexico-web/src/routes/library/route.tsx:47` |
+| `RoutePage` | 2 | `useCatalogQuery`, `toLibraryCatalogOptions` | `projects/lexico/lexico-web/src/routes/library/route.tsx:71` |
 | `beforeLoad` | 2 | `readCatalog`, `toSearchQuery` | `projects/lexico/lexico-web/src/routes/search/route.tsx:18` |
-| `useReaderHeader` | 2 | `useLibraryAuthorCard`, `useMemo(…)` | `projects/lexico/lexico-web/src/components/reader/components/reader-header/hooks/use-reader-header/use-reader-header.ts:15` |
-| `ReaderHeader` | 2 | `useReaderHeader`, `map(…)` | `projects/lexico/lexico-web/src/components/reader/components/reader-header/reader-header.tsx:26` |
+| `useReaderHeader` | 2 | `useLibraryValues`, `useMemo(…)` | `projects/lexico/lexico-web/src/components/reader/components/reader-header/hooks/use-reader-header/use-reader-header.ts:16` |
 | `useHistoryLexeme` | 2 | `useLexemeResults`, `useCallback(…)` | `projects/lexico/lexico-web/src/components/reader/components/reader-history/components/history-list/components/history-lexeme/hooks/use-history-lexeme/use-history-lexeme.ts:25` |
 | `useCallback(…)` | 2 | `findBestLemma`, `readApi` | `projects/lexico/lexico-web/src/components/reader/components/reader-history/components/history-list/components/history-lexeme/hooks/use-history-lexeme/use-history-lexeme.ts:33` |
 | `useEffect(…)` | 2 | `then(…)`, `then(…)` | `projects/lexico/lexico-web/src/components/reader/components/reader-history/components/history-list/components/history-lexeme/history-lexeme.tsx:49` |
@@ -1387,70 +1046,20 @@ What this project is judged against, as declared in its own `callidescope.config
 | `toLine` | 1 | `joinTranslations` | `projects/lexico/lexico-web/src/components/dictionary-page/hooks/use-lemma-cells/use-lemma-cells.ts:33` |
 | `anonymous` | 1 | `map(…)` | `projects/lexico/lexico-web/src/components/dictionary-page/dictionary-page.tsx:138` |
 | `head` | 1 | `findSearch` | `projects/lexico/lexico-web/src/routes/dictionary/route.tsx:33` |
-| `useLibraryHighlight` | 1 | `useMemo(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-highlight/hooks/use-library-highlight/use-library-highlight.ts:12` |
-| `highlightSegments` | 1 | `from(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-highlight/hooks/use-library-highlight/use-library-highlight.ts:20` |
-| `useLibraryAuthorCard` | 1 | `useMemo(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:23` |
-| `previewOf` | 1 | `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:31` |
-| `map(…)` | 1 | `formatYear` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:51` |
-| `countsOf` | 1 | `filter(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:55` |
-| `filter(…)` | 1 | `some(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.ts:96` |
-| `getLibraryFacets` | 1 | `readApi` | `projects/lexico/lexico-web/src/components/library-page/library-page.utilities.ts:45` |
-| `getLibraryChildren` | 1 | `readApi` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-library-texts/use-library-texts.ts:41` |
-| `LibraryNumberGrid` | 1 | `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/components/library-number-range/library-number-grid.tsx:24` |
-| `LibraryNumberRange` | 1 | `some(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/components/library-number-range/library-number-range.tsx:32` |
-| `useTitleNumerals` | 1 | `useMemo(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-title-numerals/use-title-numerals.ts:10` |
-| `numeralValue` | 1 | `romanValue` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-title-numerals/use-title-numerals.ts:18` |
-| `trailingNumerals` | 1 | `numeralValue` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-title-numerals/use-title-numerals.ts:55` |
-| `rangeLabel` | 1 | `every(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/hooks/use-library-text-tree/use-library-text-tree.ts:58` |
-| `useCallback(…)` | 1 | `setRows(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/components/library-text-children/library-text-children.tsx:58` |
-| `LibraryTextLink` | 1 | `useLibraryAuthorCard` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/components/library-text-link/library-text-link.tsx:26` |
-| `handleOpenChange` | 1 | `setHasOpened(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/components/library-text-tree/components/library-text-node/library-text-node.tsx:60` |
-| `handleMore` | 1 | `setMore(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/library-author-texts.tsx:54` |
-| `anonymous` | 1 | `handleMore` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/library-author-texts.tsx:111` |
-| `handleCardClick` | 1 | `setExpanded(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/library-author-card/library-author-card.tsx:71` |
-| `useMasonryKey` | 1 | `useMemo(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/masonry/hooks/use-masonry-key/use-masonry-key.ts:11` |
-| `from(…)` | 1 | `filter(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/masonry/masonry.tsx:40` |
-| `map(…)` | 1 | `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/components/masonry/masonry.tsx:64` |
-| `[LibraryGroupField.Era]` | 1 | `find(…)` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-group/use-library-group.constants.ts:42` |
-| `useLibraryGroup` | 1 | `useMemo(…)` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-group/use-library-group.ts:18` |
-| `toggleGroup` | 1 | `filter(…)` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-group/use-library-group.ts:26` |
-| `reorderGroups` | 1 | `flatMap(…)` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-group/use-library-group.ts:37` |
-| `groupHeading` | 1 | `map(…)` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-group/use-library-group.ts:48` |
-| `map(…)` | 1 | `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-grid/library-grid.tsx:54` |
-| `useLibraryPagination` | 1 | `useMemo(…)` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-pagination/use-library-pagination.ts:10` |
-| `LibraryPastEnd` | 1 | `useLibraryPagination` | `projects/lexico/lexico-web/src/components/library-page/components/library-past-end/library-past-end.tsx:25` |
-| `useMoveValue` | 1 | `useMemo(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-move-value/use-move-value.ts:10` |
-| `moveValue` | 1 | `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-move-value/use-move-value.ts:20` |
-| `useFilterFields` | 1 | `useMemo(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-fields/use-filter-fields.ts:26` |
-| `toFacetOptions` | 1 | `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-fields/use-filter-fields.ts:42` |
-| `range` | 1 | `toIcon` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-fields/use-filter-fields.ts:57` |
-| `list` | 1 | `toIcon` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-fields/use-filter-fields.ts:65` |
-| `map(…)` | 1 | `range` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-fields/use-filter-fields.ts:79` |
-| `useFilterQuery` | 1 | `useMemo(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-query/use-filter-query.ts:30` |
-| `toStrings` | 1 | `filter(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-query/use-filter-query.ts:64` |
-| `toFilterQuery` | 1 | `toRule` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/hooks/use-filter-query/use-filter-query.ts:70` |
-| `toCascaderItems` | 1 | `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/use-library-toolbar.ts:29` |
-| `map(…)` | 1 | `toCascaderItems` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/hooks/use-library-toolbar/use-library-toolbar.ts:32` |
-| `LibraryOptionMenu` | 1 | `useLibraryToolbar` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-option-menu/library-option-menu.tsx:46` |
-| `useLibraryPaging` | 1 | `useMemo(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-paging/hooks/use-library-paging/use-library-paging.ts:10` |
-| `listPages` | 1 | `from(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-paging/hooks/use-library-paging/use-library-paging.ts:20` |
-| `useDebounce` | 1 | `useMemo(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-search/hooks/use-debounce/use-debounce.ts:10` |
-| `debounced` | 1 | `setTimeout(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-search/hooks/use-debounce/use-debounce.ts:23` |
-| `useMemo(…)` | 1 | `debounce(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-search/library-search.tsx:56` |
-| `leavesOf` | 1 | `flatMap(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/library-sort.constants.ts:89` |
-| `useLibrarySort` | 1 | `useMemo(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:19` |
-| `reorderSorts` | 1 | `flatMap(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:38` |
-| `flatMap(…)` | 1 | `find(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:42` |
-| `flipSort` | 1 | `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:50` |
-| `describeSort` | 1 | `find(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/hooks/use-library-sort/use-library-sort.ts:69` |
-| `anonymous` | 1 | `handleToggle` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/library-sort.tsx:68` |
-| `anonymous` | 1 | `map(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/library-sort.tsx:90` |
-| `anonymous` | 1 | `handleToggle` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/library-sort.tsx:102` |
-| `anonymous` | 1 | `handleFlip` | `projects/lexico/lexico-web/src/components/library-page/components/library-toolbar/components/library-sort/library-sort.tsx:105` |
+| `useLibraryHighlight` | 1 | `useMemo(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-highlight/hooks/use-library-highlight/use-library-highlight.ts:12` |
+| `highlightSegments` | 1 | `from(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-highlight/hooks/use-library-highlight/use-library-highlight.ts:20` |
+| `flatMap(…)` | 1 | `map(…)` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-values/use-library-values.ts:57` |
+| `map(…)` | 1 | `formatYear` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-values/use-library-values.ts:81` |
+| `map(…)` | 1 | `find(…)` | `projects/lexico/lexico-web/src/components/library-page/components/library-text-entry/library-text-entry.tsx:61` |
+| `queryFn` | 1 | `readApi` | `projects/lexico/lexico-web/src/components/library-page/library-page.utilities.ts:86` |
+| `toLibrarySearch` | 1 | `validateLibrarySearch` | `projects/lexico/lexico-web/src/components/library-page/library-page.utilities.ts:101` |
+| `toApiQuery` | 1 | `toQueryInput` | `projects/lexico/lexico-web/src/components/library-page/hooks/use-library-reads/use-library-reads.ts:101` |
+| `head` | 1 | `listLibrarySearches` | `projects/lexico/lexico-web/src/routes/library/route.tsx:31` |
+| `anonymous` | 1 | `validateLibrarySearch` | `projects/lexico/lexico-web/src/routes/library/route.tsx:59` |
 | `useFontSize` | 1 | `useMemo(…)` | `projects/lexico/lexico-web/src/components/reader/hooks/use-font-size/use-font-size.ts:13` |
 | `readFontSize` | 1 | `find(…)` | `projects/lexico/lexico-web/src/components/reader/hooks/use-font-size/use-font-size.ts:37` |
 | `FontSizeControl` | 1 | `useFontSize` | `projects/lexico/lexico-web/src/components/reader/components/font-size-control/font-size-control.tsx:32` |
-| `describeFacts` | 1 | `flatMap(…)` | `projects/lexico/lexico-web/src/components/reader/components/reader-header/hooks/use-reader-header/use-reader-header.ts:24` |
+| `describeFacts` | 1 | `flatMap(…)` | `projects/lexico/lexico-web/src/components/reader/components/reader-header/hooks/use-reader-header/use-reader-header.ts:25` |
 | `useReaderHint` | 1 | `useMemo(…)` | `projects/lexico/lexico-web/src/components/reader/components/reader-hint/hooks/use-reader-hint/use-reader-hint.ts:12` |
 | `findBestLemma` | 1 | `readApi` | `projects/lexico/lexico-web/src/components/reader/components/reader-history/components/history-list/components/history-lexeme/hooks/use-history-lexeme/use-history-lexeme.ts:80` |
 | `getText` | 1 | `readApi` | `projects/lexico/lexico-web/src/components/reader/reader.utilities.ts:23` |
