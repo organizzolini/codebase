@@ -5,6 +5,11 @@ renders one shell page ahead of time, every route renders in the browser, and
 there are no server functions. All data comes from the `caelundas-api` GraphQL
 API, which the browser calls directly
 
+The shell page is drawn with no link, and React keeps its inline styles while
+hydrating. A style read from the link must wait for `useHydrated`, or a refresh
+keeps the shell's value; the dev and preview servers do not show this, so serve
+`dist/client` from a static file server to check it
+
 **Purpose**: Browse the astronomical events `caelundas-cli` calculates, as a
 calendar over the `caelundas-api` GraphQL API, which reads the Caelundas
 Postgres
