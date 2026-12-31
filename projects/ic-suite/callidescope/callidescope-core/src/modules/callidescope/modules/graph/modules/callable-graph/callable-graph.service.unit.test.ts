@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { buildCallEdge } from "../../../../../../../testing/discovered-callable";
 import { ANALYSIS_MODULES } from "../../../../../../../testing/modules";
 import { CallableBreadthService } from "../callable-breadth/callable-breadth.service";
 import { GraphDepthService } from "../graph-depth/graph-depth.service";
@@ -9,7 +10,6 @@ import { StronglyConnectedComponentsService } from "../strongly-connected-compon
 
 import { CallableGraphService } from "./callable-graph.service";
 
-import type { CallEdge } from "../edges/edges.types";
 import type { AssembledCallableGraph } from "./callable-graph.types";
 
 /** Assembles a callable graph from ids and edges. */
@@ -26,21 +26,10 @@ function assemblePairs(args: {
   return subject.assemble({
     callableIds: args.ids,
     edges: {
-      edges: args.pairs.map(([from, to]) => edge(from, to)),
+      edges: args.pairs.map(([from, to]) => buildCallEdge(from, to)),
       unresolvedCalls: [],
     },
   });
-}
-
-/** Builds an edge between two identifiers. */
-function edge(from: string, to: string): CallEdge {
-  return {
-    calleeId: to,
-    callerId: from,
-    callSite: { column: 1, filePath: "example.ts", line: 1 },
-    candidateCount: 1,
-    resolution: "direct",
-  };
 }
 
 describe(CallableGraphService, () => {
@@ -60,7 +49,7 @@ describe(CallableGraphService, () => {
 
   it("indexes callees by their caller", () => {
     const graph = subject.indexEdges({
-      edges: [edge("a", "b"), edge("a", "c")],
+      edges: [buildCallEdge("a", "b"), buildCallEdge("a", "c")],
       unresolvedCalls: [],
     });
 
@@ -69,7 +58,7 @@ describe(CallableGraphService, () => {
 
   it("indexes callers by their callee", () => {
     const graph = subject.indexEdges({
-      edges: [edge("a", "c"), edge("b", "c")],
+      edges: [buildCallEdge("a", "c"), buildCallEdge("b", "c")],
       unresolvedCalls: [],
     });
 
@@ -78,7 +67,7 @@ describe(CallableGraphService, () => {
 
   it("records a repeated call between two callables only once", () => {
     const graph = subject.indexEdges({
-      edges: [edge("a", "b"), edge("a", "b")],
+      edges: [buildCallEdge("a", "b"), buildCallEdge("a", "b")],
       unresolvedCalls: [],
     });
 
@@ -87,7 +76,7 @@ describe(CallableGraphService, () => {
 
   it("drops a self-edge rather than making a one-member cycle", () => {
     const graph = subject.indexEdges({
-      edges: [edge("a", "a")],
+      edges: [buildCallEdge("a", "a")],
       unresolvedCalls: [],
     });
 
@@ -96,7 +85,7 @@ describe(CallableGraphService, () => {
 
   it("keeps every edge in the flat list, self-edges included", () => {
     const graph = subject.indexEdges({
-      edges: [edge("a", "a"), edge("a", "b")],
+      edges: [buildCallEdge("a", "a"), buildCallEdge("a", "b")],
       unresolvedCalls: [],
     });
 

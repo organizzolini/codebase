@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { buildCallEdge } from "../../../../../../../testing/discovered-callable";
 import { ANALYSIS_MODULES } from "../../../../../../../testing/modules";
 import { CallableBreadthService } from "../callable-breadth/callable-breadth.service";
 import { CallableGraphService } from "../callable-graph/callable-graph.service";
@@ -10,19 +11,7 @@ import { StronglyConnectedComponentsService } from "../strongly-connected-compon
 import { GraphDepthService } from "./graph-depth.service";
 
 import type { DepthMeasurement } from "../../graph.types";
-import type { CallEdge } from "../edges/edges.types";
 import type { CallableId } from "@callidescope/interface";
-
-/** Builds an edge between two identifiers. */
-function edge(from: string, to: string): CallEdge {
-  return {
-    calleeId: to,
-    callerId: from,
-    callSite: { column: 1, filePath: "example.ts", line: 1 },
-    candidateCount: 1,
-    resolution: "direct",
-  };
-}
 
 /** Measures a graph described as `from -> to` pairs. */
 function measure(args: {
@@ -43,7 +32,7 @@ function measure(args: {
     stronglyConnectedComponentsService,
   );
   const graph = callableGraphService.indexEdges({
-    edges: args.pairs.map(([from, to]) => edge(from, to)),
+    edges: args.pairs.map(([from, to]) => buildCallEdge(from, to)),
     unresolvedCalls:
       args.unresolvedCallerId === undefined
         ? []
