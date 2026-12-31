@@ -289,7 +289,6 @@ describe(useCalendarCatalog, () => {
       expect(totals.metrics?.map(({ name }) => name)).toStrictEqual(
         METRIC_BRANCHES.map(({ label }) => label),
       );
-      expect(counts).toMatchObject({ defaultOpen: true, picksLeaves: true });
       expect(
         counts?.children?.find(({ slug }) => slug === "events"),
       ).toMatchObject({ name: "Events", note: getMetric("events").note });

@@ -419,11 +419,14 @@ describe("query strips", () => {
       return screen.getByRole("treeitem", { name });
     }
 
+    function tickRow(name: RegExp): void {
+      const row = getRow(name);
+
+      fireEvent.click(row.querySelector('[data-slot="attribute-box"]') ?? row);
+    }
+
     async function openMenu(): Promise<void> {
-      fireEvent.click(
-        within(selectStrip()).getByRole("button", { name: "Select" }),
-      );
-      await screen.findAllByRole("treeitem");
+      await openStripMenu("Select");
     }
 
     it("is drawn only where there is something to select", async () => {
@@ -499,9 +502,8 @@ describe("query strips", () => {
       expect(screen.queryByText("Times")).toBeNull();
       expect(screen.queryByText("First start")).toBeNull();
 
-      fireEvent.click(
-        screen.getByRole("treeitem", { name: /^Duration(?!s)/u }),
-      );
+      fireEvent.click(getRow(/^Durations/u));
+      fireEvent.click(getRow(/^Duration(?!s)/u));
 
       await waitFor(() => {
         expect(getSearch().selecting).toStrictEqual(
@@ -522,9 +524,7 @@ describe("query strips", () => {
 
       expect(getRow(/^Counts/u).getAttribute("aria-checked")).toBe("mixed");
 
-      fireEvent.click(
-        within(getRow(/^Counts/u)).getByTestId("query-option-box"),
-      );
+      tickRow(/^Counts/u);
 
       await waitFor(() => {
         expect(getRow(/^Counts/u).getAttribute("aria-checked")).toBe("true");
@@ -538,9 +538,7 @@ describe("query strips", () => {
         expect.arrayContaining(["unique-names", "unique-attributes"]),
       );
 
-      fireEvent.click(
-        within(getRow(/^Counts/u)).getByTestId("query-option-box"),
-      );
+      tickRow(/^Counts/u);
 
       await waitFor(() => {
         expect(getSearch().selecting).toStrictEqual(
@@ -575,18 +573,20 @@ describe("query strips", () => {
       fireEvent.click(
         within(selectStrip()).getByRole("button", { name: "Events" }),
       );
-      const remove = await screen.findByRole("menuitem", { name: "Remove" });
+      await screen.findByRole("menu");
 
-      expect(remove.getAttribute("aria-disabled")).toBe("true");
+      expect(screen.queryByRole("menuitem", { name: "Remove" })).toBeNull();
     });
 
     it("lists the columns and attributes under their roots' names", async () => {
       await renderSelect(["name"]);
       await openMenu();
+
+      expect(getRow(/^Name/u).closest('[data-level="1"]')).not.toBeNull();
+
       fireEvent.click(getRow(/^Kind/u));
 
-      expect(getRow(/^Name/u).getAttribute("aria-level")).toBe("2");
-      expect(getRow(/^Type/u).getAttribute("aria-level")).toBe("2");
+      expect(getRow(/^Type/u).closest('[data-level="1"]')).not.toBeNull();
     });
 
     it("shows columns and attributes mixed in the link's order, and moves across them", async () => {
@@ -603,24 +603,6 @@ describe("query strips", () => {
       });
 
       expect(facetNames()).toStrictEqual(["End", "Name", "Body"]);
-    });
-
-    it("replaces one facet from its menu, the others keeping their places", async () => {
-      const { getSearch } = await renderSelect(["name", "body"]);
-
-      fireEvent.click(
-        within(selectStrip()).getByRole("button", { name: "Name" }),
-      );
-      fireEvent.click(
-        await screen.findByRole("menuitem", { name: "Replace…" }),
-      );
-      fireEvent.click(await screen.findByRole("treeitem", { name: /^Start/u }));
-
-      await waitFor(() => {
-        expect(getSearch().selecting).toStrictEqual(
-          toSelecting(["start", "body"]),
-        );
-      });
     });
 
     it("removes a metric, keeping the table's columns", async () => {

@@ -242,10 +242,8 @@ function toMetrics({
 
     branches.push({
       children: metrics,
-      defaultOpen: true,
       icon: createElement(AttributeIcon, { name: icon }),
       name: label,
-      picksLeaves: true,
       slug: value,
     });
   }
