@@ -104,13 +104,13 @@ function computeRectangleEdge(frame: SkyfieldFrame): SkyfieldMapEdge {
   };
 }
 
-/** Whether two places are more than half the map apart, each measured at its own height: the way round is shorter. */
+/** Whether two places are more than half a turn of longitude apart, so the way round is shorter. */
 function crossesSeam(
   frame: SkyfieldFrame,
   from: ScreenPoint,
   to: ScreenPoint,
 ): boolean {
-  return Math.abs(measureSide(frame, from) - measureSide(frame, to)) > 1;
+  return Math.abs(measureTurn(frame, from) - measureTurn(frame, to)) > 1;
 }
 
 /** Where a line between two places leaves the map and comes back in, if the way round is the shorter. */
@@ -119,13 +119,12 @@ function cutAtSeam(
   from: ScreenPoint,
   to: ScreenPoint,
 ): SkyfieldSeamCut | undefined {
-  const side = measureSide(frame, from);
-  const gap = measureSide(frame, to) - side;
-
-  if (Math.abs(gap) <= 1) {
+  if (!crossesSeam(frame, from, to)) {
     return undefined;
   }
 
+  const side = measureSide(frame, from);
+  const gap = measureSide(frame, to) - side;
   const edge = -Math.sign(gap);
   const part = (edge - side) / (gap + 2 * edge);
   const y = from.y + (to.y - from.y) * part;
@@ -167,6 +166,20 @@ function measureSide(frame: SkyfieldFrame, { x, y }: ScreenPoint): number {
   const halfWidth = measureHalfWidth(frame, y);
 
   return halfWidth < 1 ? 0 : (x - frame.origin.x) / halfWidth;
+}
+
+/** A place's longitude from the map's middle, in half turns growing to the right; only Hammer's is uneven across a height. */
+function measureTurn(frame: SkyfieldFrame, point: ScreenPoint): number {
+  const side = measureSide(frame, point);
+
+  if (frame.projection !== "hammer") {
+    return side;
+  }
+
+  const rise = (point.y - frame.origin.y) / (frame.scale * Math.SQRT1_2);
+  const across = side * Math.sqrt(Math.max(0, 1 - rise ** 2));
+
+  return toHammerLongitude(across, rise) / Math.PI;
 }
 
 /** Each hour and degree pair's x and y; NaN where not drawn. */
@@ -282,6 +295,13 @@ function solveMollweideGap(latitude: number): number {
   return double / 2;
 }
 
+/** The longitude drawn at parts of the way to a Hammer map's edge, across and up. */
+function toHammerLongitude(across: number, rise: number): number {
+  const depth = Math.sqrt(1 - (across ** 2 + rise ** 2) / 2);
+
+  return 2 * Math.atan2(Math.SQRT2 * depth * across, 2 * depth ** 2 - 1);
+}
+
 /** A latitude's height above the center line, in radians of it. */
 function toHeight(
   projection: SkyfieldFrame["projection"],
@@ -391,7 +411,7 @@ function unprojectFromEllipse(
   const longitude =
     projection === "mollweide"
       ? Math.PI * Math.max(-1, Math.min(1, across / width))
-      : 2 * Math.atan2(Math.SQRT2 * depth * across, 2 * depth ** 2 - 1);
+      : toHammerLongitude(across, rise);
   const sine =
     projection === "mollweide"
       ? (2 * angle + Math.sin(2 * angle)) / Math.PI

@@ -68,8 +68,10 @@ export const STAR_OPTIONS: readonly SkyOption[] = STAR_SLIDERS.map(
 export const SKY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "branch:pole": "Which half of the sky is in the middle.",
   "branch:sky": "The skyfield drawn behind the layout.",
-  "pole:north": "The sky around the north celestial pole.",
-  "pole:south": "The sky around the south celestial pole.",
+  "pole:north":
+    "The sky around the north pole, the ecliptic's behind a layout.",
+  "pole:south":
+    "The sky around the south pole, the ecliptic's behind a layout.",
   "sky:boundaries": "Draw the borders of the constellations.",
   "sky:lines": "Draw the lines joining each constellation's stars.",
   "sky:reset": "Put every skyfield setting back to its default.",
@@ -91,7 +93,7 @@ export const SKY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "skyfield.opacity": "How see-through the whole sky is.",
   "skyfield.pixelsPerSecond": "How fast the stars drift across the sky.",
   "skyfield.standardParallel":
-    "The declination the grid keeps shapes true at; higher is narrower.",
+    "How far from its middle line the grid keeps shapes true; higher is taller for its width.",
   "skyfield.starScale": "How large the stars are drawn.",
   "skyfield.top": "The color at the top of the sky.",
   "skyfield.vFov": "How close the sky is drawn.",

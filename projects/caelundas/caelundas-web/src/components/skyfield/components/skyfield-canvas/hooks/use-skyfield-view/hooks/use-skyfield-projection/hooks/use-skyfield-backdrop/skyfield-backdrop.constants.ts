@@ -21,6 +21,10 @@ const WHEEL_PART = 0.38;
 /** Half the sky's height through the gnomonic window, in radians. */
 const WINDOW_REACH = (37.5 * Math.PI) / 180;
 
+/** A cylinder's scale; zooming out stops where it just covers the window. */
+const fitCylinder = (scale: number, least: number, zoom: number): number =>
+  Math.max(least, Math.max(scale, least) * zoom);
+
 /** The scale of an ellipse, 2√2 by √2 radians of it. */
 const fitEllipse = ({ height, width, zoom }: Readonly<BackdropFit>): number =>
   Math.max(ELLIPSE_PART * Math.min(width / 2, height), ELLIPSE_LEAST * height) *
@@ -39,20 +43,26 @@ export const BACKDROP_SCALES: Readonly<
   azimuthalEquidistant: ({ height, width, zoom }) =>
     (4 / Math.PI) * WHEEL_PART * Math.min(height, width) * zoom,
   equirectangular: ({ height, standardParallelDegrees, width, zoom }) =>
-    Math.max(
-      (height / CYLINDER_REACH) * zoom,
-      (2 * height) / Math.PI,
-      width / Math.PI / Math.cos((standardParallelDegrees * Math.PI) / 180),
+    fitCylinder(
+      height / CYLINDER_REACH,
+      Math.max(
+        (2 * height) / Math.PI,
+        width / Math.PI / Math.cos((standardParallelDegrees * Math.PI) / 180),
+      ),
+      zoom,
     ),
   gnomonic: ({ height, zoom }) => (height / Math.tan(WINDOW_REACH)) * zoom,
   hammer: fitEllipse,
   lambertEqualArea: ({ height, width, zoom }) =>
     Math.SQRT2 * WHEEL_PART * Math.min(height, width) * zoom,
   mercator: ({ height, width, zoom }) =>
-    Math.max(
-      (height / Math.asinh(Math.tan(CYLINDER_REACH))) * zoom,
-      height / Math.asinh(Math.tan((89 * Math.PI) / 180)),
-      width / Math.PI,
+    fitCylinder(
+      height / Math.asinh(Math.tan(CYLINDER_REACH)),
+      Math.max(
+        height / Math.asinh(Math.tan((89 * Math.PI) / 180)),
+        width / Math.PI,
+      ),
+      zoom,
     ),
   mollweide: fitEllipse,
   orthographic: ({ height, zoom }) => 2 * GLOBE_PART * height * zoom,

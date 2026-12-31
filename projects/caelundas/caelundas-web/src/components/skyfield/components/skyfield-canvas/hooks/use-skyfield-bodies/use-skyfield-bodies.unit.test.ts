@@ -2,6 +2,7 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
+  createSkyfieldFrame,
   createSkyfieldOptions,
   createSkyfieldScene,
   createSkyfieldView,
@@ -150,6 +151,30 @@ describe(useSkyfieldBodies, () => {
       expect(recording.named("fillText")[0]?.args[0]).toMatch(/°$/u);
       // The dark disc behind the badge is only for glyph icons.
       expect(recording.named("arc")).toHaveLength(0);
+    });
+
+    it("draws both parts of a chord cut at the map's edge", () => {
+      const cut = createSkyfieldView(
+        createSkyfieldScene(
+          {},
+          {
+            almanac,
+            bodies: [
+              { ...body, name: "Sun", point: [23, 0], slug: "sun" },
+              { ...body, name: "Moon", point: [3, 0], slug: "moon" },
+            ],
+          },
+        ),
+        createSkyfieldFrame({ projection: "equirectangular" }),
+      );
+      const recording = paintShapes(
+        shapeChords({ ...cut, eclipses: [] }, options),
+      );
+
+      expect(cut.aspects[0]?.runs).toHaveLength(2);
+      expect(recording.named("moveTo").map(({ args }) => args)).toStrictEqual(
+        cut.aspects[0]?.runs.map(([start]) => [start.x, start.y]),
+      );
     });
 
     it("brightens the hovered chord and backs a glyph badge", () => {

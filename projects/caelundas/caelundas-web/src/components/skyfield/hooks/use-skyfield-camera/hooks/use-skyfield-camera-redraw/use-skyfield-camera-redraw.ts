@@ -59,6 +59,11 @@ export function useSkyfieldCameraRedraw(
   useSyncEffect(() => {
     const motion = motionReference.current;
 
+    // One map's numbers mean nothing on another, so a glide ends with its map.
+    if (motion.options?.projection !== options.projection) {
+      motion.transition = undefined;
+    }
+
     motion.almanac = almanac === EMPTY_SKYFIELD_ALMANAC ? undefined : almanac;
     motion.currentSidereal = turnByLongitude(motion, options);
     motion.options = options;

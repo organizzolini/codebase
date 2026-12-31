@@ -56,13 +56,13 @@ export interface SkyfieldFrame {
   center: ScreenPoint;
   /** Declination of a cylindrical map's center line, 0 on others. */
   centerDeclinationDegrees: number;
-  /** Where the chosen pole, or the middle of any other map, falls. */
+  /** Where the pole, the point aimed at, or the map's middle falls. */
   origin: ScreenPoint;
   /** Farthest distance from the pole drawn. */
   outerPolarDegrees: number;
   pole: SkyfieldPole;
   projection: SkyfieldProjectionName;
-  /** Screen turn of right ascension 0h, which points up at zero. */
+  /** Turn of 0h, or a tilted map's longitude 0°, up at zero. */
   rotationDegrees: number;
   /** Pixels that two radians take where the map is true to scale. */
   scale: number;

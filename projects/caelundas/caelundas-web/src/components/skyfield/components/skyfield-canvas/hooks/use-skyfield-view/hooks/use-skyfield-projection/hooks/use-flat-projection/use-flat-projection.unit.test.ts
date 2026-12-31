@@ -122,6 +122,20 @@ describe(useFlatProjection, () => {
     });
   });
 
+  it("places the same points anew on another ellipse", () => {
+    const coordinates = Float64Array.of(3, 40, 20, -65);
+    const drawOn = (
+      projection: (typeof ELLIPSES)[number],
+      points: Float64Array,
+    ): Float64Array => projectOntoEllipse({ ...PLANE, projection }, points);
+
+    drawOn("mollweide", coordinates);
+
+    expect(drawOn("hammer", coordinates)).toStrictEqual(
+      drawOn("hammer", Float64Array.from(coordinates)),
+    );
+  });
+
   describe(unprojectFromEllipse, () => {
     it.each(ELLIPSES)("returns every point of a %s map", (projection) => {
       const frame = createSkyfieldFrame({
@@ -201,6 +215,9 @@ describe(useFlatProjection, () => {
           expect(crosses([20, latitude], [170, latitude])).toBe(false);
         }
 
+        // Just under and just over half way round.
+        expect(crosses([-100, 0], [72, 0])).toBe(false);
+        expect(crosses([-100, 0], [88, 0])).toBe(true);
         // A line down from a pole stays on its own side.
         expect(crosses([170, 90], [170, 80])).toBe(false);
         expect(crosses([0, 90], [-170, 70])).toBe(false);
@@ -284,6 +301,36 @@ describe(useFlatProjection, () => {
           9,
         );
         expect(cutAtSeam(frame, from, { x: 400, y: 300 })).toBeUndefined();
+      },
+    );
+
+    it.each(["equirectangular", ...ELLIPSES] as const)(
+      "cuts a line of 172 degrees on a %s map only while an end is past the edge",
+      (projection) => {
+        const project =
+          projection === "equirectangular"
+            ? projectOntoCylinder
+            : projectOntoEllipse;
+        const isCut = Array.from({ length: 360 }, (_, turn) => {
+          const frame = createSkyfieldFrame({
+            projection,
+            rotationDegrees: turn + 0.5,
+          });
+          const [startX = 0, startY = 0, endX = 0, endY = 0] = project(
+            frame,
+            Float64Array.of(0, 4, 172 / 15, -3),
+          );
+
+          return (
+            cutAtSeam(frame, { x: startX, y: startY }, { x: endX, y: endY }) !==
+            undefined
+          );
+        });
+
+        expect(isCut.filter(Boolean)).toHaveLength(172);
+        expect(
+          isCut.filter((cut, turn) => cut !== isCut.at(turn - 1)),
+        ).toHaveLength(2);
       },
     );
 

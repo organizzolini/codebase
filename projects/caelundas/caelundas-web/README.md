@@ -139,8 +139,10 @@ which cannot be told from the color it was meant to be, so a number is refused.
 
 - `skyfield.pole`, `north` by default or `south`, is the pole a polar map is drawn
   around. Behind a layout it is the ecliptic's own, and changes only the Disc and Equal area.
-- `skyfield.standardParallel`, from 0 to 80 and 0 by default, is the declination
-  `equirectangular` keeps shapes true at; a higher one draws a narrower map.
+- `skyfield.standardParallel`, from 0 to 80 and 0 by default, is how far from
+  its middle line, the ecliptic behind a layout, `equirectangular` keeps shapes true. A higher
+  one draws a map taller for its width: narrower in the Skyfield layout, while behind a
+  layout it still covers the window.
 - Behind a layout the sky follows the link's filter, as the Skyfield layout does: its
   bodies, signs, aspects and eclipses, on the first day of the date rule, or of the
   layout's period without one. Every map keeps to the ecliptic and opens on the Sun, or on

@@ -211,6 +211,25 @@ describe(useSkyfieldBackdrop, () => {
       },
     );
 
+    it.each([
+      ["equirectangular", 80, DESKTOP],
+      ["equirectangular", 0, { height: 300, width: 3000 }],
+      ["mercator", 0, { height: 300, width: 3000 }],
+    ] as const)(
+      "draws a %s map that only just covers the window closer from the first zoom in (parallel %d)",
+      (projection, standardParallelDegrees, viewport) => {
+        const scaleAt = (verticalFieldOfViewDegrees: number): number =>
+          draw(
+            projection,
+            { standardParallelDegrees, verticalFieldOfViewDegrees },
+            viewport,
+          ).scale;
+
+        expect(scaleAt(45)).toBeCloseTo(2 * scaleAt(90), 6);
+        expect(scaleAt(180)).toBeCloseTo(scaleAt(90), 6);
+      },
+    );
+
     it.each(ELLIPSES)(
       "fits the whole %s sky in a wide window, and most of its height in a tall one",
       (projection) => {
