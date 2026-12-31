@@ -31,7 +31,6 @@ already depend on it; lexico-db gains it only transitively.
 ```text
 src/
   index.ts                          # Public API, the library only
-  persistence.constants.ts          # CommandFactory logger and error handler options
   persistence.main.ts               # The command line's entry point
   persistence.module.ts             # MainModule: the command line's root, not PostgresqlModule
   persistence.repl.ts               # NestJS REPL over MainModule
