@@ -1,10 +1,6 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-
 import { Injectable } from "@nestjs/common";
 
-import { LoggerService } from "@codebase/observability";
-
+import { SourceFilesService } from "../../../discovery/modules/source-files/source-files.service";
 import { JsonService } from "../json/json.service";
 import { MarkdownService } from "../markdown/markdown.service";
 import { PythonService } from "../python/python.service";
@@ -36,10 +32,8 @@ export class JupyterService {
     private readonly jsonService: JsonService,
     private readonly markdownService: MarkdownService,
     private readonly pythonService: PythonService,
-    private readonly logger: LoggerService,
-  ) {
-    this.logger.setContext(JupyterService.name);
-  }
+    private readonly sourceFilesService: SourceFilesService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -92,19 +86,22 @@ export class JupyterService {
       rawCells: 0,
     };
 
-    for (const filePath of args.notebookFiles) {
-      const cells = this.readNotebook(filePath, args.workingDirectory);
+    this.sourceFilesService.readEach({
+      files: args.notebookFiles,
+      read: (content) => {
+        const { cells = [] } = notebookDocumentSchema.parse(
+          JSON.parse(content),
+        );
 
-      if (cells === undefined) {
-        continue;
-      }
+        parts.files++;
 
-      parts.files++;
-
-      for (const cell of cells) {
-        this.collectCell(cell, parts);
-      }
-    }
+        for (const cell of cells) {
+          this.collectCell(cell, parts);
+        }
+      },
+      skippedMessage: "📓 Skipped notebook analysis",
+      workingDirectory: args.workingDirectory,
+    });
 
     return parts;
   }
@@ -119,30 +116,6 @@ export class JupyterService {
       markdownResult.headingLevel5 +
       markdownResult.headingLevel6
     );
-  }
-
-  /** Read and validate one notebook, returning its cells. */
-  private readNotebook(
-    filePath: string,
-    workingDirectory: string,
-  ): undefined | z.infer<typeof notebookCellSchema>[] {
-    try {
-      const content = readFileSync(
-        path.resolve(workingDirectory, filePath),
-        "utf8",
-      );
-      const document = notebookDocumentSchema.parse(JSON.parse(content));
-
-      return document.cells ?? [];
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : String(error);
-      this.logger.warn("📓 Skipped notebook analysis", undefined, {
-        filePath,
-        reason: message,
-      });
-
-      return undefined;
-    }
   }
 
   /** Join a cell's source, which nbformat writes as a string or line array. */

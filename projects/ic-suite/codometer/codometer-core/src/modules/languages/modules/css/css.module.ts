@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { LoggerModule } from "@codebase/observability";
+import { SourceFilesModule } from "../../../discovery/modules/source-files/source-files.module";
 
 import { CssService } from "./css.service";
 
@@ -10,7 +10,7 @@ import { CssService } from "./css.service";
 @Module({
   controllers: [],
   exports: [CssService],
-  imports: [LoggerModule],
+  imports: [SourceFilesModule],
   providers: [CssService],
 })
 export class CssModule {}

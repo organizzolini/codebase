@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { LoggerModule } from "@codebase/observability";
+import { SourceFilesModule } from "../../../../../discovery/modules/source-files/source-files.module";
 
 import { TomlService } from "./toml.service";
 
@@ -10,7 +10,7 @@ import { TomlService } from "./toml.service";
 @Module({
   controllers: [],
   exports: [TomlService],
-  imports: [LoggerModule],
+  imports: [SourceFilesModule],
   providers: [TomlService],
 })
 export class TomlModule {}
