@@ -1,3 +1,9 @@
+## 0.0.105 (2026-12-31)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.102
+
 ## 0.0.104 (2026-12-30)
 
 ### 🚀 Features
