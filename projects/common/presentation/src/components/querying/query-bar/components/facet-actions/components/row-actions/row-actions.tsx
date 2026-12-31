@@ -53,6 +53,7 @@ export function RowActions(
         held === either && (index.ranged.get(field) ?? field) === slug,
     ),
     group: query.grouping?.facets.map((facet) => steps.has(facet)),
+    select: query.selecting?.attributes.map((field) => field === slug),
     sort: query.sorting?.facets.map(({ field }) => field === slug),
   };
   const found = places[strip] ?? [];

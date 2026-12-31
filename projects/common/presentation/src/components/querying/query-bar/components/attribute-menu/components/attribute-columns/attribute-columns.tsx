@@ -49,7 +49,7 @@ export function AttributeColumns(
   const { actions, className = "relative flex min-w-0 overflow-x-auto" } =
     properties;
   const { id, label, onChange, onOpen, open, view } = properties;
-  const { either, failed, index, limits, loading, query } = view;
+  const { either, failed, index, limits, loading, query, strip } = view;
 
   // 🪝 Hooks
   const { listPaths } = useAttributePaths();
@@ -95,13 +95,15 @@ export function AttributeColumns(
     >
       {columns.map(({ rows, slug }, level) => {
         const parent = index.attributes.get(slug);
-        const isTyped = level === 2 && index.inputs.has(slug);
-        const isFailed = level === 2 && failed.has(slug);
+        // Only Filter types values, and waits for them to be read.
+        const isValued = level === 2 && strip === "filter";
+        const isTyped = isValued && index.inputs.has(slug);
+        const isFailed = isValued && failed.has(slug);
         let status: string | undefined;
 
         if (level === 2 && rows.length === 0) status = "No values";
 
-        if (level === 2 && loading.has(slug)) status = "Loading…";
+        if (isValued && loading.has(slug)) status = "Loading…";
 
         if (isFailed) status = LOAD_FAILED_WORDS;
 

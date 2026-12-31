@@ -43,6 +43,7 @@ export function useStripDrawing(): UseStripDrawingResult {
     const items = {
       filter: query.filtering?.rules,
       group: query.grouping?.facets,
+      select: query.selecting?.attributes,
       sort: query.sorting?.facets,
     };
 

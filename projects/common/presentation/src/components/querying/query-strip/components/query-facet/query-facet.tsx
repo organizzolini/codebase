@@ -83,14 +83,7 @@ export function QueryFacet(
       >
         {segment === first && actions !== undefined ? (
           <FacetActions
-            {...(actions.strip === "select"
-              ? {
-                  label: facet.label,
-                  options: facet.options ?? {},
-                  replace: menu && { ...menus, ...menu },
-                  strip: actions.strip,
-                }
-              : actions)}
+            {...actions}
             trigger={trigger}
           />
         ) : operator ? (

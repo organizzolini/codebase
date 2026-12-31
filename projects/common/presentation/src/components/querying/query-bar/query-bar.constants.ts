@@ -28,6 +28,7 @@ import type {
 
 /** The strips over the attributes, in drawing order. */
 export const ARRANGEMENT_STRIPS: readonly AttributeStrip[] = [
+  "select",
   "group",
   "sort",
   "filter",
@@ -49,9 +50,6 @@ export const BARE_ATTRIBUTE = {
 /** Starts a caller's row's value in a menu, apart from the catalog's. */
 export const CALLER_PREFIX = "caller:";
 
-/** Starts a picked branch kept to hold free rows. */
-export const FOLDER_PREFIX = "folder:";
-
 /** The view strip's option while no preset view is picked. */
 export const CUSTOM_VIEW: QueryCatalogOption = {
   name: "Custom",
@@ -65,6 +63,9 @@ export const COMPACT_DISPLAY: QueryCatalogOption = {
   note: "A few buttons in place of the strips.",
   slug: "compact",
 };
+
+/** Starts a metric's slug among the attributes, which may share it. */
+export const METRIC_PREFIX = "metric:";
 
 /** What a failed read says, on the row that asks again. */
 export const LOAD_FAILED_WORDS = "Could not load. Retry";
@@ -142,12 +143,6 @@ export const STRIP_MENUS = {
     pickOnEnter: true,
     placeholder: "Search layouts…",
   },
-  select: {
-    noteBranches: true,
-    pickOnEnter: true,
-    placeholder: "Select…",
-    revealPicks: true,
-  },
   view: {
     noteBranches: true,
     pickOnEnter: true,
@@ -168,11 +163,10 @@ export const STRIP_ORDER: readonly (keyof typeof STRIP_ICONS)[] = [
 ];
 
 /** What each strip's search box says while empty. */
-export const STRIP_PLACEHOLDERS: Readonly<
-  Record<"filter" | "group" | "sort", string>
-> = {
+export const STRIP_PLACEHOLDERS: Readonly<Record<AttributeStrip, string>> = {
   filter: "Filter by…",
   group: "Group by…",
+  select: "Select…",
   sort: "Sort by…",
 };
 
@@ -194,6 +188,12 @@ export const SCORED_OPERATORS: ReadonlySet<QueryOperator> = new Set([
 export const ALTERNATIVE_SCORED_OPERATORS: ReadonlySet<QueryOperator> = new Set(
   ["CONTAINS", "STARTS_WITH"],
 );
+
+/** The strips that list an attribute's values too. */
+export const VALUED_STRIPS: ReadonlySet<AttributeStrip> = new Set([
+  "filter",
+  "select",
+]);
 
 /** The operators whose rules are finished with no value. */
 export const VALUE_OPTIONAL_OPERATORS: ReadonlySet<QueryOperator> = new Set([

@@ -1,4 +1,5 @@
 import { QUERY_MENU_MATCH_LIMIT } from "../../../../../../../query-menu-tree/query-menu-tree.constants";
+import { VALUED_STRIPS } from "../../../../../../query-bar.constants";
 
 import type {
   Attribute,
@@ -78,7 +79,7 @@ function toListed({
 
     listed.push(next);
 
-    const isDeeper = above.length < (strip === "filter" ? 2 : 1);
+    const isDeeper = above.length < (VALUED_STRIPS.has(strip) ? 2 : 1);
     const children = isDeeper ? (index.children.get(node.slug) ?? []) : [];
 
     for (let at = children.length - 1; at >= 0; at--) {

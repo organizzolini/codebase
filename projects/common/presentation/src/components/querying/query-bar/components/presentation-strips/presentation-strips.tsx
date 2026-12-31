@@ -1,6 +1,5 @@
 import { DisplayStrip } from "./components/display-strip/display-strip";
 import { LayoutStrip } from "./components/layout-strip/layout-strip";
-import { SelectStrip } from "./components/select-strip/select-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
 
 import type {
@@ -29,14 +28,14 @@ export interface PresentationStripsProperties extends Omit<
   hidden?: readonly string[] | undefined;
   icons?: QueryBarIcons | undefined;
   /** Draws this strip alone. */
-  only?: "display" | "layout" | "select" | "view" | undefined;
+  only?: "display" | "layout" | "view" | undefined;
   toHref?: ViewStripProperties["toHref"];
 }
 
 // 🧩 Component
 
 /**
- * Renders the strips of how results are shown: layout, display, view and select.
+ * Renders the strips of how results are shown: layout, display and view.
  */
 export function PresentationStrips(
   properties: Readonly<PresentationStripsProperties>,
@@ -84,12 +83,6 @@ export function PresentationStrips(
           {...strip}
           icon={icons?.view}
           toHref={toHref}
-        />
-      )}
-      {isDrawn("select") && (
-        <SelectStrip
-          {...strip}
-          icon={icons?.select}
         />
       )}
     </>

@@ -17,7 +17,7 @@ export interface AttributeEntryProperties extends SheetListing {
 // 🧩 Component
 
 /**
- * Renders an attribute's row and, open in Filter, its values or inputs beneath.
+ * Renders an attribute's row and, once open, its values or inputs beneath.
  */
 export function AttributeEntry(
   properties: Readonly<AttributeEntryProperties>,
@@ -26,7 +26,9 @@ export function AttributeEntry(
   const { actions, onToggle, opened, toIcon, view } = listing;
   const { attribute, isDisabled, path } = row;
   const key = path.join("-");
-  const isOpen = view.strip === "filter" && opened.has(key) && !isDisabled;
+  // In Filter even a disabled attribute reads as one that would open.
+  const opens = view.strip === "filter" || row.isExpanded !== undefined;
+  const isOpen = opens && opened.has(key) && !isDisabled;
 
   // 🪝 Hooks
 
@@ -64,7 +66,7 @@ export function AttributeEntry(
           <SheetRow
             icon={toIcon?.(limited.attribute)}
             isOpen={isOpen}
-            kind={view.strip === "filter" ? "open" : "pick"}
+            kind={opens ? "open" : "pick"}
             onOpen={() => {
               onToggle(path, attribute.slug);
             }}

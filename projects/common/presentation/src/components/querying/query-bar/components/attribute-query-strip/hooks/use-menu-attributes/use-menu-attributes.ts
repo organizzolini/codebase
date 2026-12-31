@@ -1,10 +1,14 @@
 import {
   BARE_ATTRIBUTE,
+  METRIC_PREFIX,
   RELEVANCE_OPTION,
   RELEVANCE_SORT,
 } from "../../../../query-bar.constants";
 import { expandFacets } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
-import { RESULTS_ROOT } from "../../attribute-query-strip.constants";
+import {
+  METRICS_ROOT,
+  RESULTS_ROOT,
+} from "../../attribute-query-strip.constants";
 
 import type {
   QueryCatalog,
@@ -12,10 +16,13 @@ import type {
 } from "../../../../query-bar.types";
 import type {
   Attribute,
+  AttributeIndex,
+  AttributeStrip,
   MenuAttribute,
 } from "../../../attribute-menu/attribute-menu.types";
 import type { QueryDrawing } from "../../attribute-query-strip.types";
 import type { UseMenuAttributesResult } from "./use-menu-attributes.types";
+import type { ReactNode } from "react";
 
 // 🧩 Hook
 
@@ -32,10 +39,19 @@ export function useMenuAttributes(): UseMenuAttributesResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { toMenuAttributes };
+  return { isStripOffered, toMenuAttributes, toMenuIcon };
 }
 
 // 🔏 Private Functions
+
+/** Whether a strip has anything to offer: only Select, unlike the others, may have nothing. */
+function isStripOffered(
+  { isLoading }: QueryCatalog,
+  { offered }: Pick<AttributeIndex, "offered">,
+  strip: AttributeStrip,
+): boolean {
+  return strip !== "select" || isLoading === true || offered.select.size > 0;
+}
 
 /** The attribute the default grouping's one facet is, or is a step of. */
 function toLoneDefault(
@@ -56,14 +72,17 @@ function toLoneDefault(
 }
 
 /**
- * The menus' attributes: other sorts under Results, and what Sort must know of
- * exclusive sets and the standing default.
+ * The menus' attributes: other sorts under Results, metrics under their
+ * branches, and what Sort must know of exclusive sets and the standing default.
  */
 function toMenuAttributes(
   catalog: QueryCatalog,
   { grouped, isScored, query, standing }: Readonly<QueryDrawing>,
 ): readonly MenuAttribute[] {
-  const listed = toWithResults(catalog, isScored);
+  const listed = [
+    ...toWithResults(catalog, isScored),
+    ...toMetricAttributes(catalog),
+  ];
   const sets = catalog.exclusiveSorts ?? [];
   const { sortingAttributes, sortingFacets = Infinity } = catalog.limits ?? {};
   const drawn = query.sorting?.facets ?? [];
@@ -105,8 +124,62 @@ function toMenuAttributes(
       standing: standing?.field === slug ? { canReverse } : undefined,
       // Removed, it would only stand there again.
       isLoneDefault: slug === lone,
+      isSelectingRequired: catalog.requiresSelect,
     };
   });
+}
+
+/** Draws an attribute's icon: its own, such as a metric's, else the catalog's. */
+function toMenuIcon({
+  toIcon,
+}: QueryCatalog): (attribute: MenuAttribute) => ReactNode {
+  return (attribute): ReactNode => attribute.glyph ?? toIcon?.(attribute);
+}
+
+/**
+ * The metrics as attributes Select offers, each branch a root of its own and
+ * the rest under one, their slugs apart from the attributes'.
+ */
+function toMetricAttributes({ metrics = [] }: QueryCatalog): MenuAttribute[] {
+  const loose: QueryCatalogOption[] = [];
+  const roots: QueryCatalogOption[] = [];
+
+  for (const metric of metrics) {
+    (metric.children === undefined ? loose : roots).push(metric);
+  }
+
+  if (loose.length > 0) {
+    roots.push({
+      children: loose,
+      name: "Metrics",
+      note: "Worked out for each group.",
+      slug: METRICS_ROOT,
+    });
+  }
+
+  const listed: MenuAttribute[] = [];
+
+  for (const root of roots) {
+    const parents = [{ order: 0, slug: `${METRIC_PREFIX}${root.slug}` }];
+
+    for (const option of [root, ...(root.children ?? [])]) {
+      const { disabled, icon, links, name, note = "", slug } = option;
+
+      listed.push({
+        ...BARE_ATTRIBUTE,
+        glyph: icon,
+        isDisabled: disabled === true,
+        isSelectable: option !== root,
+        links,
+        name,
+        note,
+        parents: option === root ? [] : parents,
+        slug: `${METRIC_PREFIX}${slug}`,
+      });
+    }
+  }
+
+  return listed;
 }
 
 /** The attributes, then the sorts that are none of them, under Results. */

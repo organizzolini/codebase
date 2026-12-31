@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
+import { BARE_ATTRIBUTE, VALUED_STRIPS } from "../../../../query-bar.constants";
 import { SAMPLE_ATTRIBUTES } from "../../attribute-menu.fixtures";
 import { useAttributeIndex } from "../../components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 import { useFacetToggle } from "../use-facet-toggle/use-facet-toggle";
@@ -26,7 +26,10 @@ const toggleFacet = (
 ): ReturnType<typeof toggleFacetWith> =>
   toggleFacetWith(index, query, { ...at, toFacets });
 
-const INDEX = indexAttributes(SAMPLE_ATTRIBUTES);
+/** Everything but `texture` can be selected. */
+const INDEX = indexAttributes(
+  SAMPLE_ATTRIBUTES.map((attribute) => ({ ...attribute, isSelectable: true })),
+);
 
 const EMPTY: QueryState = {
   display: [],
@@ -440,10 +443,11 @@ describe("attribute menu", () => {
         "record/label",
         "record/texture",
       ],
+      select: ["look/color/black", "record/texture", "record/texture/rough"],
       sort: ["record/kind", "record/status", "record/texture"],
     };
 
-    it.each(["filter", "group", "sort"] as const)(
+    it.each(["filter", "group", "select", "sort"] as const)(
       "changes the %s query unless fixed",
       (strip) => {
         const toggle = (
@@ -458,7 +462,7 @@ describe("attribute menu", () => {
 
         for (const path of PATHS) {
           // Group and Sort list no values.
-          if (strip !== "filter" && path.length > 2) continue;
+          if (!VALUED_STRIPS.has(strip) && path.length > 2) continue;
 
           const once = toggle(start, path);
 

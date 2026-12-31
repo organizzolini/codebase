@@ -162,7 +162,7 @@ export async function openAttributeRow(slug: string): Promise<void> {
 
 /** Opens a strip's attribute menu from its opener. */
 export async function openStripMenu(
-  title: "Filter" | "Group" | "Sort",
+  title: "Filter" | "Group" | "Select" | "Sort",
 ): Promise<HTMLElement> {
   fireEvent.click(
     within(await screen.findByRole("group", { name: title })).getByRole(

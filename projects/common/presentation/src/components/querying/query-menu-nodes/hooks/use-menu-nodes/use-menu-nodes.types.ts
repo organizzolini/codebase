@@ -22,13 +22,5 @@ export interface UseMenuNodesResult {
     options: readonly QueryCatalogNodeOption[],
     prefix?: string,
   ) => QueryMenuNode[];
-  toReplaceMenu: (
-    items: readonly QueryMenuNode[],
-    picks: Readonly<{
-      current: string;
-      picked: readonly string[];
-    }>,
-    onReplace: (next: string) => void,
-  ) => QueryMenuModel;
   toSingle: (onPick: (value: string) => void) => (values: string[]) => void;
 }

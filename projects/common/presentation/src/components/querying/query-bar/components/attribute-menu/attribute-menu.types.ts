@@ -89,8 +89,12 @@ export interface AttributeIndex {
   covered: Readonly<
     Record<AttributeStrip, ReadonlyMap<string, readonly string[]>>
   >;
+  /** What opens in Select: whatever holds anything it offers. */
+  holders: ReadonlySet<string>;
   /** The attributes whose values are typed or picked as days, not listed. */
   inputs: ReadonlySet<string>;
+  /** Whether Select always keeps a pick. */
+  isSelectingRequired: boolean;
   /** What each strip lists. */
   offered: Readonly<Record<AttributeStrip, ReadonlySet<string>>>;
   /**
@@ -143,6 +147,8 @@ export interface AttributeRowModel {
   isDisabled: boolean;
   /** Whether it is open; undefined for a row that does not open. */
   isExpanded: boolean | undefined;
+  /** Whether its box picks the row itself, not what it holds. */
+  isOwnBox?: boolean | undefined;
   /** The slugs from its root to itself. */
   path: readonly string[];
   /** Its facet's place in the grouping or sorting order. */
@@ -160,7 +166,7 @@ export interface AttributeStep {
 }
 
 /** A strip with an attribute menu. */
-export type AttributeStrip = "filter" | "group" | "sort";
+export type AttributeStrip = "filter" | "group" | "select" | "sort";
 
 /** What every row is worked out from. */
 export interface AttributeView {
@@ -181,10 +187,17 @@ export interface AttributeView {
 /** How a box is drawn. */
 export type BoxState = "off" | "on" | "partial";
 
-/** An attribute with what the bar works out about sorting by it. */
+/** A strip whose picks are facets in order; Filter's are rules. */
+export type FacetStrip = Exclude<AttributeStrip, "filter">;
+
+/** An attribute with what the bar works out about picking it. */
 export interface MenuAttribute extends Attribute {
+  /** Its icon ready drawn, such as a metric's. */
+  glyph?: ReactNode;
   /** The default grouping's one facet while it stands, which has no Remove. */
   isLoneDefault?: boolean | undefined;
+  /** Whether Select always keeps a pick. */
+  isSelectingRequired?: boolean | undefined;
   /** A root Sort gives no box: its attributes are picked one at a time. */
   isSortHeading?: boolean | undefined;
   /** The sorts that picking it takes the place of. */

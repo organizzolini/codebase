@@ -56,6 +56,8 @@ export function SheetButtons(
           className={cn(
             "min-h-11 gap-1.5 px-2",
             (isFitted ?? isTabs) && "relative min-w-0 flex-1 px-0",
+            // Four names fit the narrowest phones only without their icons.
+            isTabs && "flex-auto max-[22.5rem]:[&_svg]:hidden",
             current === row.name && "bg-accent",
           )}
           onClick={(event: MouseEvent<HTMLButtonElement>) => {

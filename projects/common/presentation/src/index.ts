@@ -103,7 +103,6 @@ export { useTapTooltip } from "./components/querying/query-strip/components/quer
 export * from "./components/querying/query-strip/query-strip";
 export type {
   QueryFacetModel,
-  QueryFacetOptions,
   QueryFacetSegmentModel,
   QueryMenuModel,
   QueryMenuOptions,

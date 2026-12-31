@@ -38,7 +38,7 @@ async function findHeading(name: string): Promise<HTMLElement> {
   return screen.findByRole("button", { name: new RegExp(`^${name} `, "u") });
 }
 
-/** Opens a strip's opener, returning its menu: Select's tree, else the columns. */
+/** Opens a strip's opener, returning its menu of columns. */
 async function openMenu(strip: string): Promise<HTMLElement> {
   fireEvent.click(
     within(screen.getByRole("group", { name: strip })).getByRole("button", {
@@ -46,9 +46,7 @@ async function openMenu(strip: string): Promise<HTMLElement> {
     }),
   );
 
-  return strip === "Select"
-    ? screen.findByRole("tree")
-    : screen.findByTestId("attribute-menu");
+  return screen.findByTestId("attribute-menu");
 }
 
 /** The page over a query it keeps, as the route keeps it in the link. */
@@ -377,11 +375,11 @@ describe(NumbersPage, () => {
         ({ slug }) => slug === row.parents[0]?.slug,
       );
 
-      const tree = await openMenu("Select");
-      const attribute = walk(tree, root?.name ?? "", row.name);
+      const menu = await openMenu("Select");
+      walk(menu, root?.name ?? "", row.name);
 
       expect(
-        within(attribute)
+        within(within(menu).getByRole("tree", { name: row.name }))
           .getAllByRole("treeitem")
           .map((item) => item.textContent),
       ).toStrictEqual(
@@ -420,10 +418,7 @@ describe(NumbersPage, () => {
     serveNumbersApi();
     renderPage();
 
-    const tree = await openMenu("Select");
-    const abundance = walk(tree, "Aliquot", "Abundance");
-    const [own] = within(abundance).getAllByTestId("query-option-box");
-    fireEvent.click(own ?? abundance);
+    tick(walk(await openMenu("Select"), "Aliquot", "Abundance"));
 
     const strip = screen.getByRole("group", { hidden: true, name: "Select" });
     for (const name of ["Deficient", "Perfect", "Abundant"]) {

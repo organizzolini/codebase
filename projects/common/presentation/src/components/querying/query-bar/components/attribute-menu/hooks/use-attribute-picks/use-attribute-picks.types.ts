@@ -7,6 +7,7 @@ import type {
   AttributeIndex,
   AttributePick,
   AttributeStrip,
+  FacetStrip,
 } from "../../attribute-menu.types";
 
 // 🏷️ Types
@@ -25,7 +26,7 @@ export interface UseAttributePicksResult {
   ) => ReadonlySet<string>;
   toFacets: (
     options: QueryState,
-    strip: "group" | "sort",
+    strip: FacetStrip,
   ) => readonly QuerySortFacet[];
   toggleFilter: (
     index: AttributeIndex,
