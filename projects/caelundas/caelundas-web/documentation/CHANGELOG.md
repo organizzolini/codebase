@@ -1,3 +1,13 @@
+## 0.0.125 (2026-12-31)
+
+### 🚀 Features
+
+- **presentation,caelundas:** ✨ drill down the layout menu in columns ([#4485](https://github.com/organizzolini/codebase/pull/4485), [#4480](https://github.com/organizzolini/codebase/issues/4480))
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 draw the glyphs of events in the focus menu ([#4495](https://github.com/organizzolini/codebase/pull/4495), [#4489](https://github.com/organizzolini/codebase/issues/4489))
+
 ## 0.0.123 (2026-12-31)
 
 ### 🚀 Features

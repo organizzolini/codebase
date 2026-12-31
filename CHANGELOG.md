@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.33.0](https://github.com/organizzolini/codebase/compare/v8.32.1...v8.33.0) (2026-12-31)
+
+### ✨ Features
+
+* **deployment,infrastructure,deployments:** ✨ grow the postgres volume from a workflow ([#4498](https://github.com/organizzolini/codebase/issues/4498)) ([e704fbd](https://github.com/organizzolini/codebase/commit/e704fbd9e5dfbf5cb0bf54329f0bc0d346ac55b8)), closes [#4490](https://github.com/organizzolini/codebase/issues/4490), references [#4445](https://github.com/organizzolini/codebase/issues/4445) [#4465](https://github.com/organizzolini/codebase/issues/4465)
+* **presentation,caelundas:** ✨ drill down the layout menu in columns ([#4485](https://github.com/organizzolini/codebase/issues/4485)) ([30d3a34](https://github.com/organizzolini/codebase/commit/30d3a3400e8fe19e1445eef7e8d91c5b8c87e523)), closes [#4480](https://github.com/organizzolini/codebase/issues/4480), references [#4454](https://github.com/organizzolini/codebase/issues/4454)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 draw the glyphs of events in the focus menu ([#4495](https://github.com/organizzolini/codebase/issues/4495)) ([369e40a](https://github.com/organizzolini/codebase/commit/369e40a580e4b07bc71767a19fd6d8576ba95d99)), closes [#4489](https://github.com/organizzolini/codebase/issues/4489)
+
 ## [8.32.1](https://github.com/organizzolini/codebase/compare/v8.32.0...v8.32.1) (2026-12-31)
 
 ### ⚡ Performance Improvements

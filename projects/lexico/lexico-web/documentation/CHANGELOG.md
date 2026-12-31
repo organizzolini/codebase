@@ -1,3 +1,9 @@
+## 0.0.29 (2026-12-31)
+
+### 🚀 Features
+
+- **presentation,caelundas:** ✨ drill down the layout menu in columns ([#4485](https://github.com/organizzolini/codebase/pull/4485), [#4480](https://github.com/organizzolini/codebase/issues/4480))
+
 ## 0.0.27 (2026-12-31)
 
 ### 🩹 Fixes
