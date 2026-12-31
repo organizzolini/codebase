@@ -1,3 +1,13 @@
+## 0.0.107 (2026-12-31)
+
+### 🚀 Features
+
+- **infrastructure,deployment,persistence:** ✨ ingest and copy staging to production in the cluster ([#4445](https://github.com/organizzolini/codebase/pull/4445), [#4440](https://github.com/organizzolini/codebase/issues/4440))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.46
+
 ## 0.0.106 (2026-12-31)
 
 ### 🚀 Features
