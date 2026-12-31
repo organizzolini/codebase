@@ -5,7 +5,8 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { createCommandFactoryOptions } from "./codometer-cli.constants";
+import { createCommandFactoryOptions } from "@codebase/observability";
+
 import { CodometerCliModule } from "./codometer-cli.module";
 import { withDefaultCommand } from "./modules/measure/measure.utilities";
 
@@ -19,7 +20,10 @@ async function main(): Promise<void> {
     ...withDefaultCommand(process.argv.slice(2)),
   ];
 
-  await CommandFactory.run(CodometerCliModule, createCommandFactoryOptions());
+  await CommandFactory.run(
+    CodometerCliModule,
+    createCommandFactoryOptions({ logsToStandardError: true }),
+  );
 }
 
 void main();
