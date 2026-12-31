@@ -15,13 +15,14 @@ and `implicitDependencies: ["!testing"]` keeps that edge out of the Nx graph.
 
 ```text
 src/
-  index.ts                          # Public API — LoggerService, LoggerModule
+  index.ts                          # Public API — LoggerService, LoggerModule, createCommandFactoryOptions
   modules/
     logger/
       logger.service.ts             # Transient pino LoggerService
       logger.module.ts              # @Global() LoggerModule (exports LoggerService)
       logger.constants.ts
       logger.types.ts
+      logger.utilities.ts           # createCommandFactoryOptions, for a command line's main file
 testing/
   index.ts                          # The @codebase/observability/testing entry
   testing-module/                   # expectLoggerContext, on @codebase/testing/nestjs's builder
@@ -67,6 +68,11 @@ repository and domain dependencies.
 `LoggerService.logToStandardError()` sends every later line to standard error
 instead, for a command whose standard output is its result. One call covers the
 whole process, however many built packages carry their own copy of the class.
+
+A command line's main file gives `CommandFactory.run` what
+`createCommandFactoryOptions` builds: a buffered logger, and a handler that
+fails the process on a thrown command error, which nest-commander alone would
+exit 0 on. Its `logsToStandardError` option makes the call above first.
 
 `pino-pretty` is named as a **string** transport target, never imported, so
 static analysis cannot see the reference. It is declared here as a real

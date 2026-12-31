@@ -95,5 +95,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.170"
+  "version": "0.0.171"
 }

@@ -1,3 +1,15 @@
+## 0.0.108 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** ♻️ share the command lines' start-up options ([#4512](https://github.com/organizzolini/codebase/pull/4512), [#4511](https://github.com/organizzolini/codebase/issues/4511))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.104
+- Updated coinagerie-output to 0.0.108
+- Updated coinagerie-core to 0.0.108
+
 ## 0.0.107 (2026-12-31)
 
 ### 🧱 Updated Dependencies

@@ -1,7 +1,8 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { createCommandFactoryOptions } from "./deployment.constants";
+import { createCommandFactoryOptions } from "@codebase/observability";
+
 import { MainModule } from "./deployment.module";
 
 /** Bootstraps the deployment CLI application. */

@@ -8,7 +8,8 @@ import "reflect-metadata";
 import "@nestjs/core";
 import { CommandFactory } from "nest-commander";
 
-import { createCommandFactoryOptions } from "./codependix-cli.constants";
+import { createCommandFactoryOptions } from "@codebase/observability";
+
 import { CodependixCliModule } from "./codependix-cli.module";
 
 /**
@@ -16,7 +17,10 @@ import { CodependixCliModule } from "./codependix-cli.module";
  * measured project's server would keep alive.
  */
 async function main(): Promise<void> {
-  await CommandFactory.run(CodependixCliModule, createCommandFactoryOptions());
+  await CommandFactory.run(
+    CodependixCliModule,
+    createCommandFactoryOptions({ logsToStandardError: true }),
+  );
   // Written once everything before it is, so a pipe loses nothing.
   process.stdout.write("", () => {
     process.exit();
