@@ -243,6 +243,7 @@ describe(DictionaryPage, () => {
     fireEvent.click(
       within(strip("Select")).getByRole("button", { name: "Select" }),
     );
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Text/u }));
     fireEvent.click(
       await screen.findByRole("treeitem", { name: /^Etymology/u }),
     );
@@ -487,6 +488,7 @@ describe(DictionaryPage, () => {
     fireEvent.click(
       within(strip("Select")).getByRole("button", { name: "Select" }),
     );
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Text/u }));
     fireEvent.click(
       await screen.findByRole("treeitem", { name: /^Etymology/u }),
     );
