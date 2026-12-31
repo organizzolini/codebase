@@ -297,7 +297,7 @@ describe("events api", () => {
             values: ["2026-03-01", "2026-03-31"],
           },
         ],
-        grouping: [["simple-aspect-conjunct"]],
+        grouping: [["simple-aspect-conjunction"]],
         selection: ["events"],
       }),
       asks({

@@ -30,7 +30,7 @@ describe(useEventQuerySort, () => {
       ["Body", 0, false],
       ["Mars", 1, true],
       ["Simple Aspect", 0, false],
-      ["Conjunct", 1, true],
+      ["Conjunction", 1, true],
     ]);
   });
 

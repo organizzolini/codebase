@@ -41,6 +41,19 @@ describe(AttributeMapService, () => {
     ]);
   });
 
+  it.each([
+    ["Simple Aspect", "Conjunct", "Simple Aspect", "Conjunction"],
+    ["Simple Aspect", "Opposite", "Simple Aspect", "Opposition"],
+    ["Monthly Lunar Cycle", "New", "Lunar Phase", "New Moon"],
+    ["Monthly Lunar Cycle", "Full", "Lunar Phase", "Full Moon"],
+    ["Monthly Lunar Cycle", "Last Quarter", "Lunar Phase", "Last Quarter"],
+  ])("names what the %s tag %s says", (kind, rawTag, field, name) => {
+    expect(subject.contextAttributeMaps[kind]?.[rawTag]?.[0]).toStrictEqual([
+      field,
+      name,
+    ]);
+  });
+
   it("gives a raw tag the meaning of its event kind", () => {
     expect(
       subject.contextAttributeMaps["Direction"]?.["Retrograde"],
@@ -74,7 +87,7 @@ describe(AttributeMapService, () => {
       "lilith",
       [
         ["Body Type", "Point"],
-        ["Body Class", "Lunar"],
+        ["Body Class", "Lunar Point"],
       ],
     ],
   ] as const)("gives %s its type, class and polarity", (body, rest) => {

@@ -51,7 +51,7 @@ const LINKS = [
   {
     fields: ["sign", "body"],
     id: OPENING_VIEW_ID,
-    rules: [type("sign"), ["sign-portion", "IS", ["sign-portion-whole"]]],
+    rules: [type("sign"), ["sign-portion", "IS", ["sign-portion-whole-sign"]]],
   },
   {
     fields: ["direction"],

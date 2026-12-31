@@ -318,7 +318,7 @@ member leaves or another body joins, which begins a larger stellium.
   A retrograde re-entry across a sign boundary does not fire a peak ingress.
 - **Sign transit** is a body's stay in one sign, from its sign ingress to the
   next one, named like `Moon in Taurus`. It carries the ingress, sign, and body
-  raw tags, and classifies as `event-type_sign`, `sign-portion_whole` and `temporality_progressive`, so filtering by body, sign, or progressive finds it. A
+  raw tags, and classifies as `event-type_sign`, `sign-portion_whole-sign` and `temporality_progressive`, so filtering by body, sign, or progressive finds it. A
   retrograde re-entry starts a new stay in the sign it left. Every body that has
   sign ingresses gets one, so a body is always in a sign.
 - **Decan transit** is a body's stay in one decan, named like `Mars in decan 2
@@ -326,7 +326,7 @@ member leaves or another body joins, which begins a larger stellium.
   before or after the peak, named like `Sun in first half of Aries`. A decan
   transit runs between sign and decan ingresses, a peak transit between sign
   and peak ingresses, and each classifies under its decan, `sign-portion_second-decan`, or its half,
-  `sign-portion_first-half` or `Second Half`, never `sign-portion_whole`. A peak
+  `sign-portion_first-half` or `Second Half`, never `sign-portion_whole-sign`. A peak
   ingress, which enters the second half, carries `sign-portion_second-half`. Each slice is read from the ephemeris at
   the change, not from the raw tags, since a retrograde body leaving a sign enters
   its last decan, and the second half, not the first.
@@ -411,7 +411,7 @@ The roots and their attributes, in menu order:
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Event`       | `Event Type`, `Temporality` (`Perfective`, `Boundary` or `Progressive`, exactly one), `Duration` (`Minutes` to `Centuries`)                                                                |
 | `Body`        | `Body`, `Body Type`, `Body Class`, `Body Polarity`                                                                                                                                         |
-| `Sign`        | `Sign`, `Element`, `Modality`, `Sign Polarity`, `Dignity`, `Sign Portion` (`Whole`, a decan or a half)                                                                                     |
+| `Sign`        | `Sign`, `Element`, `Modality`, `Sign Polarity`, `Dignity`, `Sign Portion` (`Whole Sign`, a decan or a half)                                                                                |
 | `Aspect`      | `Simple Aspect`, `Aspect Type` (`Major`, `Minor`, `Specialty`, `Declination` or `Compound`), `Compound Aspect`, `Compound Size`, `Focal Body`, `Aspect Nature`, `Harmonic`, `Aspect Stage` |
 | `Solar`       | `Year Division` (`Halves`, `Quarters`, `Eighths` or `Sixteenths`), `Year Event`, `Season`, `Solar Apsides`                                                                                 |
 | `Lunar`       | `Lunar Phase`, `Lunar Apsides`                                                                                                                                                             |
@@ -493,8 +493,8 @@ own machine. It waits for the Job, and the production run then restarts
 `caelundas-api` so it reads the new sky:
 
 ```bash
-gh workflow run caelundas-cli.yml -f ingestion="skyfield into caelundas_staging"
-gh workflow run caelundas-cli.yml -f ingestion="skyfield into caelundas_production"
+gh workflow run caelundas-cli.yml -f command=skyfield -f environment=staging
+gh workflow run caelundas-cli.yml -f command=skyfield -f environment=production
 ```
 
 It stores the stars of the whole sky to magnitude 6.5,
@@ -524,9 +524,9 @@ nx run caelundas-cli:docker:push                  # tags it with package.json ve
 
 The image is `ghcr.io/organizzolini/caelundas-cli:<IMAGE_TAG>` for `linux/amd64`, built from the workspace root with the [application/cli.Dockerfile](../../../infrastructure/docker/application/cli.Dockerfile), through this project's own [docker-compose.yml](infrastructure/docker-compose.yml), which the shared `docker` target in `nx.json` runs. Its Helm values live beside it in [helm-values.yaml](infrastructure/helm-values.yaml), layered over the shared chart's base values. It runs as UID 10001 under `tini` as `node main.js`, which takes the `caelundas` subcommand as its argument (the Job's `args`), the way `nx run caelundas-cli:start` does, reading the environment and writing events to Postgres. It writes nothing to disk, so it runs with a read-only root filesystem. The CLI applies the pending `caelundas-db` migrations when it starts, under a Postgres advisory lock, so a fresh database needs nothing first and a restart applies nothing. The Swiss Ephemeris files are baked in at build time, so a run never downloads them. The image declares no `HEALTHCHECK`: an ingestion Job runs to completion and serves nothing. Set `IMAGE_CA_BUNDLE` to a PEM file to trust a TLS-inspecting proxy during the build.
 
-On the cluster, the `caelundas-cli` workflow runs the image as one Job. Its `ingestion` input picks the command and the database it writes to: `caelundas into caelundas_staging` (the default), `skyfield into caelundas_staging`, or `skyfield into caelundas_production`. Its `environment` input is the dotenv text this CLI reads from `configuration/.env` (pre-filled with the Environment section of [.env.default](configuration/.env.default)); the chart mounts it there and the CLI validates every line. The ConfigMap that carries it is not for secrets, and the Actions string box is a single line, so for several lines run `gh workflow run caelundas-cli.yml -f environment="$(cat my.env)"`. Split a long range into several runs.
+On the cluster, the `caelundas-cli` workflow runs the image as one Job. Its `command` input picks `caelundas` (the default) or `skyfield`, and its `environment` input the database, `staging` (the default) or `production`. `latitude`, `longitude`, `start-date` and `end-date` become the environment variables of the same names, pre-filled from the Environment section of [.env.default](configuration/.env.default), and the CLI validates them. Split a long range into several runs. To start one from a shell, or copy staging onto production, see [Ingest and Copy Data in the Cluster](../../../infrastructure/README.md#ingest-and-copy-data-in-the-cluster).
 
-Size: 310 MB (310,239,522 bytes; 68 MB compressed) on `gcr.io/distroless/nodejs26-debian13`, down from 506 MB on `node:26.13.1-trixie-slim` and 2.12 GB before the pruning. The build stage bundles the ingest and the ephemeris download with rolldown (`nx run caelundas-cli:bundle`, to `dist/<project>` at the workspace root), one file per module at its source path so the migrations stay files, and the image ships only that output, `tini` and no shell, the ephemeris files, and a `node_modules` of the production packages it imports, `sweph` included and cut to its compiled binding, with no source maps, declarations, or documentation: no transpiler, TypeScript, or test tooling. See [container-images.md](../../../infrastructure/documentation/container-images.md) for where the bytes are.
+Size: 352 MB (351,504,216 bytes; 82 MB compressed) on `gcr.io/distroless/nodejs26-debian13`, down from 506 MB on `node:26.13.1-trixie-slim` and 2.12 GB before the pruning. The build stage bundles the ingest and the ephemeris download with rolldown (`nx run caelundas-cli:bundle`, to `dist/<project>` at the workspace root), one file per module at its source path so the migrations stay files, and the image ships only that output, `tini` and no shell, `pg_dump`, `pg_restore` and `psql` with their libraries (which `postgresql-sync` runs), the ephemeris files, and a `node_modules` of the production packages it imports, `sweph` included and cut to its compiled binding, with no source maps, declarations, or documentation: no transpiler, TypeScript, or test tooling. See [container-images.md](../../../infrastructure/documentation/container-images.md) for where the bytes are.
 
 Measured against a local Postgres 18 with the Job's memory limit and one CPU (`--memory 1536m --cpus 1`; the Job has no CPU limit, and the ingest runs on one thread), one year (`START_DATE=2026-01-01`, `END_DATE=2026-12-31`) stored 50,492 events in 45 minutes and peaked at about 802 MiB, sampled once a second with `docker stats`, well under the Job's 1.5 GiB limit. Node's default heap under that limit is about 760 MB, which the run overran after storing the events, so the image sets `NODE_OPTIONS=--max-old-space-size=1024`.
 

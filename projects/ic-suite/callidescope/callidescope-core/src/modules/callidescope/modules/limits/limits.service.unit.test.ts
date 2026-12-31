@@ -5,6 +5,7 @@ import {
   ConfigurationService,
   DEFAULT_MAXIMUM_DEPTH,
 } from "@callidescope/input";
+import { buildResolvedConfiguration } from "@callidescope/input/testing";
 import {
   ConfigurationFileNotFoundError,
   ProjectConfigurationMissingError,
@@ -69,42 +70,15 @@ const EXISTING_CONFIGURATION_PATHS = new Set([
   QUIET_PROJECT_CONFIGURATION_PATH,
 ]);
 
-/** A resolved configuration with every field a run reads filled in. */
+/** A resolved configuration that names every project's own files. */
 function buildConfiguration(
   overrides: Partial<ResolvedCallidescopeConfiguration> = {},
 ): ResolvedCallidescopeConfiguration {
-  return {
-    defaultExclude: [],
-    directories: [],
-    entryPoints: {
-      addresses: [],
-      decorators: [],
-      includeExports: true,
-      includeOrphans: true,
-      includeTests: false,
-    },
-    exclude: [],
-    excludeCallees: [],
-    excludeFrom: [],
-    limits: {
-      maximumCallableBreadth: undefined,
-      maximumCallableDepth: DEFAULT_MAXIMUM_DEPTH,
-      maximumComponentBreadth: undefined,
-      maximumComponentDepth: undefined,
-      maximumDomBreadth: undefined,
-      maximumDomDepth: undefined,
-    },
+  return buildResolvedConfiguration({
     projectConfigurationPath: "callidescope.config.ts",
     projectTsconfigPath: "tsconfig.json",
-    skipsHiddenFolders: true,
-    testFolders: ["testing"],
-    write: {
-      json: undefined,
-      markdown: undefined,
-      mermaid: undefined,
-    },
     ...overrides,
-  };
+  });
 }
 
 /**

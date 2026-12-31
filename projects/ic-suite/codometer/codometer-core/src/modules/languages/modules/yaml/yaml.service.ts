@@ -1,6 +1,3 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-
 import { Injectable } from "@nestjs/common";
 import {
   isAlias,
@@ -11,7 +8,7 @@ import {
   parseAllDocuments,
 } from "yaml";
 
-import { LoggerService } from "@codebase/observability";
+import { SourceFilesService } from "../../../discovery/modules/source-files/source-files.service";
 
 import { EMPTY_YAML_RESULT } from "./yaml.constants";
 
@@ -30,9 +27,7 @@ import type { Document, Node } from "yaml";
 export class YamlService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
-    this.logger.setContext(YamlService.name);
-  }
+  constructor(private readonly sourceFilesService: SourceFilesService) {}
 
   // 🔐 Private Fields
 
@@ -121,28 +116,19 @@ export class YamlService {
   analyze({ workingDirectory, yamlFiles }: YamlInput): YamlResult {
     const result: YamlResult = { ...EMPTY_YAML_RESULT };
 
-    for (const filePath of yamlFiles) {
-      try {
-        const content = readFileSync(
-          path.resolve(workingDirectory, filePath),
-          "utf8",
-        );
-
+    this.sourceFilesService.readEach({
+      files: yamlFiles,
+      read: (content) => {
         result.files++;
         result.lines += content.split("\n").length;
 
         for (const document of parseAllDocuments(content)) {
           this.countDocument(document, result);
         }
-      } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : String(error);
-        this.logger.warn("🧾 Skipped YAML analysis", undefined, {
-          filePath,
-          reason: message,
-        });
-        continue;
-      }
-    }
+      },
+      skippedMessage: "🧾 Skipped YAML analysis",
+      workingDirectory,
+    });
 
     return result;
   }

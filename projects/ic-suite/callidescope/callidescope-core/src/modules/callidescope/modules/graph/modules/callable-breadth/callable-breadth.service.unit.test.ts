@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { buildDiscoveredCallable } from "../../../../../../../testing";
+import { buildCallEdge } from "../../../../../../../testing/discovered-callable";
 import { ANALYSIS_MODULES } from "../../../../../../../testing/modules";
 import { CallableGraphService } from "../callable-graph/callable-graph.service";
 import { GraphDepthService } from "../graph-depth/graph-depth.service";
@@ -14,19 +15,7 @@ import type {
   BreadthMeasurement,
   CallableBreadth,
 } from "../callable-graph/callable-graph.types";
-import type { CallEdge } from "../edges/edges.types";
 import type { CallableId } from "@callidescope/interface";
-
-/** Builds an edge between two identifiers. */
-function edge(from: string, to: string): CallEdge {
-  return {
-    calleeId: to,
-    callerId: from,
-    callSite: { column: 1, filePath: "example.ts", line: 1 },
-    candidateCount: 1,
-    resolution: "direct",
-  };
-}
 
 /** Measures a graph described as `from -> to` pairs. */
 function measure(args: { ids: string[]; pairs: [string, string][] }): {
@@ -40,7 +29,7 @@ function measure(args: { ids: string[]; pairs: [string, string][] }): {
     new GraphDepthService(),
     new StronglyConnectedComponentsService(),
   ).indexEdges({
-    edges: args.pairs.map(([from, to]) => edge(from, to)),
+    edges: args.pairs.map(([from, to]) => buildCallEdge(from, to)),
     unresolvedCalls: [],
   });
   const measurement = breadthService.measure({
@@ -145,7 +134,7 @@ describe(CallableBreadthService, () => {
       new GraphDepthService(),
       new StronglyConnectedComponentsService(),
     ).indexEdges({
-      edges: [edge("a", "b"), edge("c", "b")],
+      edges: [buildCallEdge("a", "b"), buildCallEdge("c", "b")],
       unresolvedCalls: [],
     });
     const callablesById = new Map(
@@ -174,7 +163,7 @@ describe(CallableBreadthService, () => {
       new GraphDepthService(),
       new StronglyConnectedComponentsService(),
     ).indexEdges({
-      edges: [edge("a", "unknown")],
+      edges: [buildCallEdge("a", "unknown")],
       unresolvedCalls: [],
     });
     const callablesById = new Map([

@@ -6,10 +6,10 @@ Call stacks traced through `projects/ic-suite/callidescope/callidescope-input`, 
 
 | Measure | Value |
 | --- | --- |
-| Callables | 119 |
+| Callables | 118 |
 | Files | 29 |
-| Calls traced | 143 |
-| Call stacks | 23 |
+| Calls traced | 142 |
+| Call stacks | 22 |
 | Deepest stack | 7 |
 | Stacks through recursion | 0 |
 | Unfollowable calls | 0 |
@@ -36,8 +36,8 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Reads one project's configuration file.
       └─> ConfigurationService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:71]
          ↳ Loads a configuration, and says what the file itself declared and which file answered.
-        └─> ConfigurationFileService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:225]
-           ↳ Loads a configuration, returning the authored object and the file it came from.
+        └─> ConfigurationFileService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:214]
+           ↳ Loads and validates a configuration, returning the authored object and the file it came from.
           └─> ConfigurationFileService.resolveConfigurationPath(configurationPath: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:105]
              ↳ Resolves a configuration path against the working directory, and nothing else.
             └─> ConfigurationFileNotFoundError.constructor(filePath: string): ConfigurationFileNotFoundError [projects/ic-suite/callidescope/callidescope-interface/src/modules/callidescope-interface/callidescope-interface.constants.ts:77]
@@ -70,15 +70,15 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads a lookup's scoping flags into a workspace root and configuration. A bad command line throws.
     └─> ConfigurationService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:71]
        ↳ Loads a configuration, and says what the file itself declared and which file answered.
-      └─> ConfigurationFileService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:225]
-         ↳ Loads a configuration, returning the authored object and the file it came from.
+      └─> ConfigurationFileService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:214]
+         ↳ Loads and validates a configuration, returning the authored object and the file it came from.
         └─> ConfigurationFileService.resolveConfigurationPath(configurationPath: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:105]
            ↳ Resolves a configuration path against the working directory, and nothing else.
           └─> ConfigurationFileNotFoundError.constructor(filePath: string): ConfigurationFileNotFoundError [projects/ic-suite/callidescope/callidescope-interface/src/modules/callidescope-interface/callidescope-interface.constants.ts:77]
 ```
 
 <details>
-<summary>20 more call stacks</summary>
+<summary>19 more call stacks</summary>
 
 **4. `ConfigurationService.resolveFormatOption`** — depth ≥ 6 · exported
 
@@ -160,8 +160,8 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 ConfigurationService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:71]
    ↳ Loads a configuration, and says what the file itself declared and which file answered.
-  └─> ConfigurationFileService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:225]
-     ↳ Loads a configuration, returning the authored object and the file it came from.
+  └─> ConfigurationFileService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:214]
+     ↳ Loads and validates a configuration, returning the authored object and the file it came from.
     └─> ConfigurationFileService.resolveConfigurationPath(configurationPath: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:105]
        ↳ Resolves a configuration path against the working directory, and nothing else.
       └─> ConfigurationFileNotFoundError.constructor(filePath: string): ConfigurationFileNotFoundError [projects/ic-suite/callidescope/callidescope-interface/src/modules/callidescope-interface/callidescope-interface.constants.ts:77]
@@ -180,19 +180,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Reads one list flag, preferring it over the configuration when it names anything. An empty list counts as absent.
 ```
 
-**11. `ConfigurationFileService.loadConfiguration`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 ConfigurationFileService.loadConfiguration(args: LoadConfigurationArguments): Promise<ResolvedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:213]
-   ↳ Loads and validates a configuration file.
-  └─> ConfigurationFileService.loadConfigurationFile(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:225]
-     ↳ Loads a configuration, returning the authored object and the file it came from.
-    └─> ConfigurationFileService.resolveConfigurationPath(configurationPath: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:105]
-       ↳ Resolves a configuration path against the working directory, and nothing else.
-      └─> ConfigurationFileNotFoundError.constructor(filePath: string): ConfigurationFileNotFoundError [projects/ic-suite/callidescope/callidescope-interface/src/modules/callidescope-interface/callidescope-interface.constants.ts:77]
-```
-
-**12. `ConfigurationService.parseCommaDelimitedOption`** — depth 3 · exported
+**11. `ConfigurationService.parseCommaDelimitedOption`** — depth 3 · exported
 
 ```text
 🚀 ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
@@ -202,7 +190,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> InputService.map(…)(entry: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:81]
 ```
 
-**13. `ConfigurationService.requireConfigurationPath`** — depth ≥ 3 · exported
+**12. `ConfigurationService.requireConfigurationPath`** — depth ≥ 3 · exported
 
 ```text
 🚀 ConfigurationService.requireConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:136]
@@ -213,7 +201,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Trims an optional string option, treating blank as absent.
 ```
 
-**14. `ConfigurationService.requireProjectConfigurationPath`** — depth ≥ 3 · exported
+**13. `ConfigurationService.requireProjectConfigurationPath`** — depth ≥ 3 · exported
 
 ```text
 🚀 ConfigurationService.requireProjectConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:144]
@@ -224,7 +212,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Trims an optional string option, treating blank as absent.
 ```
 
-**15. `ConfigurationService.requireProjectTsconfigPath`** — depth ≥ 3 · exported
+**14. `ConfigurationService.requireProjectTsconfigPath`** — depth ≥ 3 · exported
 
 ```text
 🚀 ConfigurationService.requireProjectTsconfigPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:152]
@@ -235,18 +223,18 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Trims an optional string option, treating blank as absent.
 ```
 
-**16. `ConfigurationService.resolveConfiguration`** — depth 3 · exported
+**15. `ConfigurationService.resolveConfiguration`** — depth 3 · exported
 
 ```text
 🚀 ConfigurationService.resolveConfiguration(configuration: CallidescopeConfiguration): ResolvedCallidescopeConfiguration [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:160]
    ↳ Fills in every field a configuration file may leave out.
-  └─> ConfigurationFileService.resolveConfiguration(configuration: CallidescopeConfiguration): ResolvedCallidescopeConfiguration [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:253]
+  └─> ConfigurationFileService.resolveConfiguration(configuration: CallidescopeConfiguration): ResolvedCallidescopeConfiguration [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:242]
      ↳ Fills in every field a configuration may leave out. Also used by hosts that assemble a configuration object themselves.
     └─> ConfigurationFileService.resolveDefaultExclude(…): Pick<ResolvedCallidescopeConfiguration, "defaultExclude" | "skipsHiddenFolders"> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:119]
        ↳ The globs every exclusion starts from: dependencies, and the defaults unless replaced.
 ```
 
-**17. `flatMap(…)`** — depth 3 · orphan-root
+**16. `flatMap(…)`** — depth 3 · orphan-root
 
 ```text
 🚀 flatMap(…)(…): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.constants.ts:170]
@@ -255,7 +243,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> map(…)([member]: [string, ProjectFieldPermission]): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.constants.ts:36]
 ```
 
-**18. `InputService.suggest`** — depth 3 · orphan-root
+**17. `InputService.suggest`** — depth 3 · orphan-root
 
 ```text
 🚀 InputService.suggest(input: string): Promise<{ title: string; value: string; }[]> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:107]
@@ -264,7 +252,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> InputService.filter(…)(suggestion: string): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:54]
 ```
 
-**19. `flagResolutionError`** — depth ≥ 2 · exported
+**18. `flagResolutionError`** — depth ≥ 2 · exported
 
 ```text
 🚀 flagResolutionError(reasons: readonly string[]): InputError [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/modules/flag-resolution/flag-resolution.constants.ts:51]
@@ -272,7 +260,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> InputError.constructor(message: string): InputError [projects/ic-suite/callidescope/callidescope-interface/src/modules/callidescope-interface/callidescope-interface.constants.ts:102]
 ```
 
-**20. `ConfigurationService.configurationFileExists`** — depth 2 · exported
+**19. `ConfigurationService.configurationFileExists`** — depth 2 · exported
 
 ```text
 🚀 ConfigurationService.configurationFileExists(filePath: string): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:56]
@@ -281,7 +269,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a file exists at exactly this path. Nothing is searched for.
 ```
 
-**21. `ConfigurationService.parseOptionalOption`** — depth 2 · exported
+**20. `ConfigurationService.parseOptionalOption`** — depth 2 · exported
 
 ```text
 🚀 ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
@@ -290,7 +278,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Trims an optional string option, treating blank as absent.
 ```
 
-**22. `ConfigurationService.touchesFiles`** — depth 2 · exported
+**21. `ConfigurationService.touchesFiles`** — depth 2 · exported
 
 ```text
 🚀 ConfigurationService.touchesFiles(mode: RunMode): boolean [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:202]
@@ -299,7 +287,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a run reads or rewrites its report files.
 ```
 
-**23. `callbackSchema`** — depth 2 · orphan-root
+**22. `callbackSchema`** — depth 2 · orphan-root
 
 ```text
 🚀 callbackSchema<TCallback>(): z.ZodType<TCallback> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.constants.ts:40]
@@ -315,14 +303,14 @@ What this project is judged against, as declared in its own `callidescope.config
 | --- | --- | --- | --- |
 | `FlagResolutionService.resolveRunFlags` | 8 | `FlagResolutionService.resolveFormat`, `FlagResolutionService.resolveLimitOverrides`, `FlagResolutionService.resolveDirectories`, `FlagResolutionService.resolveEntryPoints`, `FlagResolutionService.resolveExclude`, `FlagResolutionService.resolveList`, `FlagResolutionService.resolveLimits`, `FlagResolutionService.resolveWrite` | `projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/modules/flag-resolution/flag-resolution.service.ts:407` |
 | `ProjectConfigurationService.loadProjectConfigurations` | 7 | `ProjectConfigurationPathMissingError.constructor`, `ProjectConfigurationService.locateProjectConfiguration`, `ConfigurationService.configurationFileExists`, `ProjectConfigurationMissingError.constructor`, `ProjectConfigurationService.loadProjectConfiguration`, `ProjectConfigurationService.assertNoForbiddenFields`, `ProjectConfigurationService.assertComplete` | `projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/project-configuration/project-configuration.service.ts:378` |
-| `ConfigurationFileService.resolveConfiguration` | 5 | `ConfigurationFileService.resolveDefaultExclude`, `ConfigurationFileService.resolveEntryPoints`, `ConfigurationFileService.resolveLimits`, `ConfigurationFileService.resolveJsonOutput`, `ConfigurationFileService.resolveMarkdownDestination` | `projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:253` |
+| `ConfigurationFileService.resolveConfiguration` | 5 | `ConfigurationFileService.resolveDefaultExclude`, `ConfigurationFileService.resolveEntryPoints`, `ConfigurationFileService.resolveLimits`, `ConfigurationFileService.resolveJsonOutput`, `ConfigurationFileService.resolveMarkdownDestination` | `projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:242` |
 
 <details>
-<summary>66 more callables</summary>
+<summary>65 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `ConfigurationFileService.loadConfigurationFile` | 4 | `ConfigurationFileService.resolveConfigurationPath`, `UnknownConfigurationFileTypeError.constructor`, `ConfigurationFileService.loadConfigurationModule`, `ConfigurationFileService.resolveConfiguration` | `projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:225` |
+| `ConfigurationFileService.loadConfigurationFile` | 4 | `ConfigurationFileService.resolveConfigurationPath`, `UnknownConfigurationFileTypeError.constructor`, `ConfigurationFileService.loadConfigurationModule`, `ConfigurationFileService.resolveConfiguration` | `projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:214` |
 | `InputService.promptForAutocompleteMultiselect` | 4 | `InputService.assertCanPrompt`, `InputService.map(…)`, `promptCancelledError`, `InputService.filter(…)` | `projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:96` |
 | `InputService.promptForSelect` | 4 | `InputService.assertCanPrompt`, `InputService.map(…)`, `promptCancelledError`, `InputService.find(…)` | `projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:145` |
 | `RunPlanService.readCheckNames` | 4 | `RunPlanService.describeAcceptedCheckNames`, `RunPlanService.filter(…)`, `RunPlanService.map(…)`, `RunPlanService.validateCheckNames` | `projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts:58` |
@@ -352,7 +340,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `flatMap(…)` | 1 | `readPermittedNames` | `projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.constants.ts:170` |
 | `ConfigurationFileService.loadConfigurationModule` | 1 | `ConfigurationFileService.loadJsonConfiguration` | `projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:65` |
 | `ConfigurationFileService.resolveConfigurationPath` | 1 | `ConfigurationFileNotFoundError.constructor` | `projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:105` |
-| `ConfigurationFileService.loadConfiguration` | 1 | `ConfigurationFileService.loadConfigurationFile` | `projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:213` |
 | `missingInputError` | 1 | `InputError.constructor` | `projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.constants.ts:8` |
 | `promptCancelledError` | 1 | `InputError.constructor` | `projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.constants.ts:14` |
 | `InputService.completeSuggestions` | 1 | `InputService.filter(…)` | `projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/input/input.service.ts:49` |

@@ -52,7 +52,7 @@ const ASPECT_TYPES = [
     "Major",
     "star",
     "The five classical aspects.",
-    ["conjunct", "sextile", "square", "trine", "opposite"],
+    ["conjunction", "sextile", "square", "trine", "opposition"],
   ],
   [
     "Minor",
@@ -276,7 +276,7 @@ export const ATTRIBUTE_TAXONOMY: readonly AttributeFieldDefinition[] = [
       ...rows(
         [
           [
-            "Lunar",
+            "Lunar Point",
             "moon-star",
             "Points of the Moon's orbit, mean, true and osculating.",
           ],
@@ -422,7 +422,11 @@ export const ATTRIBUTE_TAXONOMY: readonly AttributeFieldDefinition[] = [
     ],
     [
       ...rows([
-        ["Whole", "log-in", "A body entering a whole sign or staying in it."],
+        [
+          "Whole Sign",
+          "log-in",
+          "A body entering a whole sign or staying in it.",
+        ],
       ]),
       ...family(
         "layers",

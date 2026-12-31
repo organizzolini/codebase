@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { buildDiscoveredCallable } from "../../../../../../../testing";
+import { buildCallEdge } from "../../../../../../../testing/discovered-callable";
 import { ANALYSIS_MODULES } from "../../../../../../../testing/modules";
 import { SignaturesService } from "../../../../../signatures/signatures.service";
 import { CallableBreadthService } from "../callable-breadth/callable-breadth.service";
@@ -32,17 +33,6 @@ function buildCallables(ids: string[]): Map<CallableId, DiscoveredCallable> {
       }),
     ]),
   );
-}
-
-/** Builds an edge between two identifiers. */
-function edge(from: string, to: string): CallEdge {
-  return {
-    calleeId: to,
-    callerId: from,
-    callSite: { column: 1, filePath: "example.ts", line: 1 },
-    candidateCount: 1,
-    resolution: "direct",
-  };
 }
 
 /** Indexes edges into a callable graph. */
@@ -85,7 +75,10 @@ describe(CallableDepthService, () => {
 
   it("walks a chain down to its leaf", () => {
     const ids = ["a", "b", "c"];
-    const graph = indexEdges([edge("a", "b"), edge("b", "c")]);
+    const graph = indexEdges([
+      buildCallEdge("a", "b"),
+      buildCallEdge("b", "c"),
+    ]);
 
     const result = service.buildDownwardStacks({
       callablesById: buildCallables(ids),
@@ -99,7 +92,10 @@ describe(CallableDepthService, () => {
 
   it("branches into one stack per distinct callee", () => {
     const ids = ["a", "b", "c"];
-    const graph = indexEdges([edge("a", "b"), edge("a", "c")]);
+    const graph = indexEdges([
+      buildCallEdge("a", "b"),
+      buildCallEdge("a", "c"),
+    ]);
 
     const result = service.buildDownwardStacks({
       callablesById: buildCallables(ids),
@@ -115,7 +111,10 @@ describe(CallableDepthService, () => {
 
   it("closes a cycle rather than looping forever", () => {
     const ids = ["a", "b"];
-    const graph = indexEdges([edge("a", "b"), edge("b", "a")]);
+    const graph = indexEdges([
+      buildCallEdge("a", "b"),
+      buildCallEdge("b", "a"),
+    ]);
 
     const result = service.buildDownwardStacks({
       callablesById: buildCallables(ids),
@@ -128,7 +127,7 @@ describe(CallableDepthService, () => {
   });
 
   it("stops a path at a callee the collection never described", () => {
-    const graph = indexEdges([edge("a", "unknown")]);
+    const graph = indexEdges([buildCallEdge("a", "unknown")]);
 
     const result = service.buildDownwardStacks({
       callablesById: buildCallables(["a"]),
@@ -148,7 +147,7 @@ describe(CallableDepthService, () => {
         reason: "dynamic-value",
       },
     ];
-    const graph = indexEdges([edge("a", "b")], unresolvedCalls);
+    const graph = indexEdges([buildCallEdge("a", "b")], unresolvedCalls);
 
     const result = service.buildDownwardStacks({
       callablesById: buildCallables(["a", "b"]),
@@ -189,7 +188,9 @@ describe(CallableDepthService, () => {
       ...Array.from({ length: 250 }, (_, index) => `leaf${index}`),
     ];
     const graph = indexEdges(
-      ids.filter((id) => id !== "a").map((leafId) => edge("a", leafId)),
+      ids
+        .filter((id) => id !== "a")
+        .map((leafId) => buildCallEdge("a", leafId)),
     );
 
     const result = service.buildDownwardStacks({
@@ -204,7 +205,10 @@ describe(CallableDepthService, () => {
 
   it("walks every caller up to a root", () => {
     const ids = ["a", "b", "c"];
-    const graph = indexEdges([edge("a", "b"), edge("b", "c")]);
+    const graph = indexEdges([
+      buildCallEdge("a", "b"),
+      buildCallEdge("b", "c"),
+    ]);
 
     const result = service.buildUpwardStacks({
       callablesById: buildCallables(ids),
@@ -217,7 +221,10 @@ describe(CallableDepthService, () => {
 
   it("branches into one stack per distinct caller", () => {
     const ids = ["a", "b", "c"];
-    const graph = indexEdges([edge("a", "c"), edge("b", "c")]);
+    const graph = indexEdges([
+      buildCallEdge("a", "c"),
+      buildCallEdge("b", "c"),
+    ]);
 
     const result = service.buildUpwardStacks({
       callablesById: buildCallables(ids),

@@ -22,11 +22,7 @@ import { SymbolResolutionService } from "./modules/edges/modules/symbol-resoluti
 import { GraphDepthService } from "./modules/graph-depth/graph-depth.service";
 import { ComponentChildrenService } from "./modules/react-graph/modules/component-children/component-children.service";
 import { ComponentGraphService } from "./modules/react-graph/modules/component-graph/component-graph.service";
-import { ComponentMeasurementService } from "./modules/react-graph/modules/component-measurement/component-measurement.service";
-import { ComponentTreeService } from "./modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.service";
-import { DomGraphService } from "./modules/react-graph/modules/dom-graph/dom-graph.service";
-import { DomMeasurementService } from "./modules/react-graph/modules/dom-measurement/dom-measurement.service";
-import { DomTreeService } from "./modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.service";
+import { ReactTreeService } from "./modules/react-graph/modules/react-tree/react-tree.service";
 import { ReactGraphService } from "./modules/react-graph/react-graph.service";
 import { StronglyConnectedComponentsService } from "./modules/strongly-connected-components/strongly-connected-components.service";
 
@@ -48,12 +44,8 @@ function assemble(files: Record<string, string>): AssembledCallableGraph {
   const stronglyConnectedComponentsService =
     new StronglyConnectedComponentsService();
   const depthService = new GraphDepthService();
-  const childrenService = new ComponentChildrenService();
   const componentGraphService = new ComponentGraphService(
     depthService,
-    stronglyConnectedComponentsService,
-  );
-  const domGraphService = new DomGraphService(
     stronglyConnectedComponentsService,
   );
   const subject = new GraphService(
@@ -65,14 +57,8 @@ function assemble(files: Record<string, string>): AssembledCallableGraph {
     createMock<ComponentTemplatesService>(),
     fixture.edges,
     new ReactGraphService(
-      new ComponentMeasurementService(
-        componentGraphService,
-        new ComponentTreeService(childrenService),
-      ),
-      new DomMeasurementService(
-        domGraphService,
-        new DomTreeService(childrenService),
-      ),
+      componentGraphService,
+      new ReactTreeService(new ComponentChildrenService()),
     ),
   );
 
@@ -188,11 +174,7 @@ describe(GraphService, () => {
         CallableGraphService,
         ComponentChildrenService,
         ComponentGraphService,
-        ComponentMeasurementService,
-        ComponentTreeService,
-        DomGraphService,
-        DomMeasurementService,
-        DomTreeService,
+        ReactTreeService,
         GraphDepthService,
         ReactGraphService,
         StronglyConnectedComponentsService,

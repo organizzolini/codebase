@@ -36,6 +36,7 @@ import {
   DIVISION_AND_SEASON_BY_SOLAR_CYCLE_POINT,
   ELEMENT_BY_SIGN,
   MODALITY_BY_SIGN,
+  NAME_BY_RAW_TAG,
   NATURE_AND_HARMONIC_BY_ASPECT,
   NATURE_AND_HARMONIC_BY_PATTERN,
   NATURE_BY_DECLINATION_ASPECT,
@@ -114,10 +115,12 @@ export class AttributeMapService {
     type: string,
     natureAndHarmonic: AttributePath[],
   ): [string, AttributePath[]] {
+    const rawTag = _.startCase(aspect);
+
     return [
-      _.startCase(aspect),
+      rawTag,
       [
-        ["Simple Aspect", _.startCase(aspect)],
+        ["Simple Aspect", NAME_BY_RAW_TAG[rawTag] ?? rawTag],
         ["Aspect Type", type],
         ...natureAndHarmonic,
       ],
@@ -177,10 +180,11 @@ export class AttributeMapService {
     return {
       "Monthly Lunar Cycle": [["Event Type", "Lunar"]],
       ...Object.fromEntries(
-        lunarPhases.map((phase): [string, AttributePath[]] => [
-          _.startCase(phase),
-          [["Lunar Phase", _.startCase(phase)]],
-        ]),
+        lunarPhases.map((phase): [string, AttributePath[]] => {
+          const rawTag = _.startCase(phase);
+
+          return [rawTag, [["Lunar Phase", NAME_BY_RAW_TAG[rawTag] ?? rawTag]]];
+        }),
       ),
     };
   }

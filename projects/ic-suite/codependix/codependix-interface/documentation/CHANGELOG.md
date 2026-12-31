@@ -1,3 +1,7 @@
+## 0.0.162 (2026-12-31)
+
+This was a version bump only for codependix-interface to align it with other projects, there were no code changes.
+
 ## 0.0.161 (2026-12-30)
 
 ### 🚀 Features

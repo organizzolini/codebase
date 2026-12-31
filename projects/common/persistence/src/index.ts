@@ -17,6 +17,7 @@ export type {
   PostgresqlErdEntityDetails,
   PostgresqlErdModel,
 } from "./modules/postgresql-erd/postgresql-erd.types";
+export { PostgresqlSyncModule } from "./modules/postgresql-sync/postgresql-sync.module";
 export { SET_DUCKLAKE_MEMORY_LIMIT_SQL } from "./modules/postgresql/modules/analytical-ingest/analytical-ingest.constants";
 export { AnalyticalIngestModule } from "./modules/postgresql/modules/analytical-ingest/analytical-ingest.module";
 export { AnalyticalIngestService } from "./modules/postgresql/modules/analytical-ingest/analytical-ingest.service";

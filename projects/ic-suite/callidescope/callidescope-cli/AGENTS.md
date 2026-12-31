@@ -2,7 +2,7 @@
 
 Traces call stacks through injected dependencies and flags the ones that are too deep, reading the limits it enforces from `callidescope.config.ts` via `@callidescope/input`. ### Run Locally
 
-The run itself lives in `@callidescope/core`; each command here only parses its arguments, calls `RunService` around `CallidescopeService`, `BranchComparisonService`, `AddressLookupService`, or `LimitsService`, prints, and sets the exit code. The commands keep their own log lines, so the log order is the same packed or from source. `ComparisonDeliveryService` of the private `@codebase/processes`, bundled into the build, checks a comparison's report destination and writes or prints it.
+The run itself lives in `@callidescope/core`; each command here only parses its arguments, calls `RunService` around `CallidescopeService`, `BranchComparisonService`, `AddressLookupService`, or `LimitsService`, prints, and sets the exit code. `breadth` and `depth` parse the same flags and hand them to `CallableReportService` (`src/modules/callable-report/`), which locates the workspace, prompts for missing addresses, prints the report, and logs refusals. The other commands keep their own log lines, so the log order is the same packed or from source. `ComparisonDeliveryService` of the private `@codebase/processes`, bundled into the build, checks a comparison's report destination and writes or prints it.
 
 ## Commands
 

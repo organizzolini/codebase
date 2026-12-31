@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { LoggerModule } from "@codebase/observability";
+import { SourceFilesModule } from "../../../discovery/modules/source-files/source-files.module";
 
 import { YamlService } from "./yaml.service";
 
@@ -10,7 +10,7 @@ import { YamlService } from "./yaml.service";
 @Module({
   controllers: [],
   exports: [YamlService],
-  imports: [LoggerModule],
+  imports: [SourceFilesModule],
   providers: [YamlService],
 })
 export class YamlModule {}

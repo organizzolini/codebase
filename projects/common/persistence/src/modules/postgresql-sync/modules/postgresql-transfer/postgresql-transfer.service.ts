@@ -38,8 +38,8 @@ import type {
 } from "./postgresql-transfer.types";
 
 /**
- * Moves a project's tables between its local and cluster databases, over a port
- * forward that closes afterwards. `merge` inserts and updates rows, deleting
+ * Moves a project's tables between its local and cluster databases, directly or
+ * over a port forward that closes afterwards. `merge` inserts and updates rows, deleting
  * nothing; `replace` drops and recreates the tables. Asked to, it then
  * refreshes the target's materialized views.
  */
@@ -86,19 +86,21 @@ export class PostgresqlTransferService {
   }
 
   /**
-   * Opens the forward, then reads the source and target as the plan names them.
+   * Reaches the cluster, then reads the source and target as the plan names them.
    * @throws PostgresPortForwardError.
    */
   private async connect(
     plan: PostgresqlTransferPlan,
   ): Promise<PostgresqlTransferSession> {
-    const access: PostgresqlClusterAccess[] = [];
-    if (plan.source !== "local") access.push("read");
-    if (plan.target !== "local") access.push("write");
-    const forward = await this.portForward.open({
-      access,
-      project: plan.project,
-    });
+    const forward = plan.direct
+      ? this.directAccess(plan)
+      : await this.portForward.open({
+          access: [
+            ...(plan.source === "local" ? [] : (["read"] as const)),
+            ...(plan.target === "local" ? [] : (["write"] as const)),
+          ],
+          project: plan.project,
+        });
     const source = this.endpoint(plan, forward, {
       access: "read",
       endpoint: plan.source,
@@ -113,6 +115,25 @@ export class PostgresqlTransferService {
       labels: { source: source.label, target: target.label },
       source: source.connection,
       target: target.connection,
+    };
+  }
+
+  /** The cluster's databases at the local host and login, with nothing to close. */
+  private directAccess({
+    local: { host, password, port, username },
+    project,
+  }: PostgresqlTransferPlan): PostgresqlPortForward {
+    return {
+      close: async (): Promise<void> => {
+        await Promise.resolve();
+      },
+      connect: (environment) => ({
+        database: `${project}_${environment}`,
+        host,
+        password,
+        port,
+        username,
+      }),
     };
   }
 

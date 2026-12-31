@@ -83,6 +83,9 @@
     "start": {
       "cache": false,
       "configurations": {
+        "copy-data": {
+          "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts copy-data"
+        },
         "helm-lint": {
           "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts helm-lint"
         },
@@ -91,6 +94,9 @@
         },
         "image-tags": {
           "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts image-tags"
+        },
+        "ingest-data": {
+          "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts ingest-data"
         },
         "land-commit": {
           "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts land-commit"

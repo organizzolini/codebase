@@ -4,14 +4,19 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createBuiltGraphs } from "../measurement/measurement.constants";
+import { buildGraphRunContext } from "../../../../../testing/graph-run-context";
 
 import { GraphRunService } from "./graph-run.service";
 import { ProjectGraphsService } from "./modules/project-graphs/project-graphs.service";
 import { WorkspaceGraphsService } from "./modules/workspace-graphs/workspace-graphs.service";
 
 import type { GraphRunContext } from "../run-context/run-context.types";
-import type { GraphRunOutcome } from "@codependix/interface";
+import type { GraphRunOutcome, ProjectRunResult } from "@codependix/interface";
+
+/** Builds the result of a graph that is up to date. */
+function buildCurrentResult(projectName: string): ProjectRunResult {
+  return { isCurrent: true, projectName, staleExports: [], stalePaths: [] };
+}
 
 describe(GraphRunService, () => {
   let service: GraphRunService;
@@ -19,51 +24,11 @@ describe(GraphRunService, () => {
   let workspaceGraphsService: WorkspaceGraphsService;
   let projectRoot: string;
 
-  /**
-   * Builds a `GraphRunContext` a test can override selected fields of. `selectedProjects`
-   * follows `projects` unless overridden.
-   */
+  /** Builds a run rooted at this test's own directory. */
   function buildContext(
     overrides: Partial<GraphRunContext> = {},
   ): GraphRunContext {
-    const projects = overrides.projects ?? [
-      { absoluteRoot: projectRoot, name: "codependix-nx", tags: [] },
-    ];
-
-    return {
-      buildProjects: projects,
-      builtGraphs: createBuiltGraphs(),
-      configuration: {
-        boundaries: {
-          fileImports: { python: [], typescript: [] },
-          nestjsModules: [],
-          nxProjects: [],
-        },
-        description: "The graphs, by codependix.",
-        exclude: [],
-        include: ["**"],
-        nestjsRootModules: {},
-        nestjsSourceFolder: undefined,
-        projectConfigurationPath: "codependix.config.ts",
-        projectDetection: "contents",
-        projectGraph: undefined,
-        projectTsconfigPath: "tsconfig.json",
-        selection: { dependencies: true, projects: [], tags: [] },
-        workspace: {},
-      },
-      enabledGraphTypes: new Set([
-        "fileImports",
-        "nestjsModules",
-        "nxProjects",
-      ]),
-      graph: { dependencies: {}, nodes: {} },
-      mode: "write",
-      projectConfigurations: new Map(),
-      projects,
-      selectedProjects: projects,
-      workingDirectory: projectRoot,
-      ...overrides,
-    };
+    return buildGraphRunContext(projectRoot, overrides);
   }
 
   /**
@@ -126,254 +91,65 @@ describe(GraphRunService, () => {
     expect(instance).toBeInstanceOf(GraphRunService);
   });
 
-  describe("exportNxGraphs", () => {
+  describe.each([
+    {
+      method: "exportNxGraphs",
+      projects: "exportNxProjectsGraphs",
+      workspace: "exportNxWorkspaceGraph",
+    },
+    {
+      method: "exportImportGraphs",
+      projects: "exportFileImportsProjects",
+      workspace: "exportFileImportsWorkspaceGraph",
+    },
+    {
+      method: "exportNestjsGraphs",
+      projects: "exportNestjsModulesProjects",
+      workspace: "exportNestjsModulesWorkspaceGraph",
+    },
+  ] as const)("$method", ({ method, projects, workspace }) => {
+    beforeEach(() => {
+      vi.mocked(projectGraphsService[projects]).mockResolvedValue({
+        failures: [],
+        results: [buildCurrentResult("a")],
+      });
+    });
+
     it("delegates the per-project pass to ProjectGraphsService", async () => {
       const context = buildContext();
 
-      await service.exportNxGraphs(context);
+      await service[method](context);
 
-      expect(projectGraphsService.exportNxProjectsGraphs).toHaveBeenCalledWith(
-        context,
+      expect(projectGraphsService[projects]).toHaveBeenCalledWith(context);
+    });
+
+    it("combines the per-project outcome with the workspace graph's entry and result", async () => {
+      const entry = { json: { edges: [] }, markdown: "```mermaid\n```" };
+
+      vi.mocked(workspaceGraphsService[workspace]).mockResolvedValue({
+        entry,
+        result: buildCurrentResult("workspace"),
+      });
+
+      const outcome = await service[method](buildContext());
+
+      expect(outcome).toStrictEqual({
+        failures: [],
+        results: [buildCurrentResult("a"), buildCurrentResult("workspace")],
+        workspaceEntry: entry,
+      });
+    });
+
+    it("records a failure building the workspace graph without losing the project results", async () => {
+      vi.mocked(workspaceGraphsService[workspace]).mockRejectedValue(
+        new Error("failed to build workspace graph"),
       );
-    });
 
-    it("combines the per-project outcome with the workspace graph's entry and result", async () => {
-      vi.mocked(projectGraphsService.exportNxProjectsGraphs).mockResolvedValue({
-        failures: [],
-        results: [
-          {
-            isCurrent: true,
-            projectName: "a",
-            staleExports: [],
-            stalePaths: [],
-          },
-        ],
-      });
-      vi.mocked(
-        workspaceGraphsService.exportNxWorkspaceGraph,
-      ).mockResolvedValue({
-        entry: { json: { projectNames: [] }, markdown: "```mermaid\n```" },
-        result: {
-          isCurrent: true,
-          projectName: "workspace",
-          staleExports: [],
-          stalePaths: [],
-        },
-      });
+      const outcome = await service[method](buildContext());
 
-      const outcome = await service.exportNxGraphs(buildContext());
-
-      expect(outcome).toStrictEqual({
-        failures: [],
-        results: [
-          {
-            isCurrent: true,
-            projectName: "a",
-            staleExports: [],
-            stalePaths: [],
-          },
-          {
-            isCurrent: true,
-            projectName: "workspace",
-            staleExports: [],
-            stalePaths: [],
-          },
-        ],
-        workspaceEntry: {
-          json: { projectNames: [] },
-          markdown: "```mermaid\n```",
-        },
-      });
-    });
-
-    it("records a failure building the workspace graph without losing the project results", async () => {
-      vi.mocked(projectGraphsService.exportNxProjectsGraphs).mockResolvedValue({
-        failures: [],
-        results: [
-          {
-            isCurrent: true,
-            projectName: "a",
-            staleExports: [],
-            stalePaths: [],
-          },
-        ],
-      });
-      vi.mocked(
-        workspaceGraphsService.exportNxWorkspaceGraph,
-      ).mockRejectedValue(new Error("failed to build workspace graph"));
-
-      const outcome = await service.exportNxGraphs(buildContext());
-
-      expect(outcome.results).toStrictEqual([
-        {
-          isCurrent: true,
-          projectName: "a",
-          staleExports: [],
-          stalePaths: [],
-        },
-      ]);
+      expect(outcome.results).toStrictEqual([buildCurrentResult("a")]);
       expect(outcome.failures).toStrictEqual([
         { error: "failed to build workspace graph", projectName: "workspace" },
-      ]);
-      expect(outcome.workspaceEntry).toBeUndefined();
-    });
-  });
-
-  describe("exportImportGraphs", () => {
-    it("delegates the per-project pass to ProjectGraphsService", async () => {
-      const context = buildContext();
-
-      await service.exportImportGraphs(context);
-
-      expect(
-        projectGraphsService.exportFileImportsProjects,
-      ).toHaveBeenCalledWith(context);
-    });
-
-    it("combines the per-project outcome with the workspace graph's entry and result", async () => {
-      vi.mocked(
-        projectGraphsService.exportFileImportsProjects,
-      ).mockResolvedValue({
-        failures: [],
-        results: [
-          {
-            isCurrent: true,
-            projectName: "a",
-            staleExports: [],
-            stalePaths: [],
-          },
-        ],
-      });
-      vi.mocked(
-        workspaceGraphsService.exportFileImportsWorkspaceGraph,
-      ).mockResolvedValue({
-        entry: {
-          json: { edges: [], fileNames: [] },
-          markdown: "```mermaid\n```",
-        },
-        result: {
-          isCurrent: true,
-          projectName: "workspace",
-          staleExports: [],
-          stalePaths: [],
-        },
-      });
-
-      const outcome = await service.exportImportGraphs(buildContext());
-
-      expect(outcome).toStrictEqual({
-        failures: [],
-        results: [
-          {
-            isCurrent: true,
-            projectName: "a",
-            staleExports: [],
-            stalePaths: [],
-          },
-          {
-            isCurrent: true,
-            projectName: "workspace",
-            staleExports: [],
-            stalePaths: [],
-          },
-        ],
-        workspaceEntry: {
-          json: { edges: [], fileNames: [] },
-          markdown: "```mermaid\n```",
-        },
-      });
-    });
-
-    it("records a failure building the workspace graph without losing the project results", async () => {
-      vi.mocked(
-        workspaceGraphsService.exportFileImportsWorkspaceGraph,
-      ).mockRejectedValue(new Error("failed to build workspace graph"));
-
-      const outcome = await service.exportImportGraphs(buildContext());
-
-      expect(outcome.results).toStrictEqual([]);
-      expect(outcome.failures).toStrictEqual([
-        { error: "failed to build workspace graph", projectName: "workspace" },
-      ]);
-      expect(outcome.workspaceEntry).toBeUndefined();
-    });
-  });
-
-  describe("exportNestjsGraphs", () => {
-    it("delegates the per-project pass to ProjectGraphsService", async () => {
-      const context = buildContext();
-
-      await service.exportNestjsGraphs(context);
-
-      expect(
-        projectGraphsService.exportNestjsModulesProjects,
-      ).toHaveBeenCalledWith(context);
-    });
-
-    it("combines the per-project outcome with the workspace graph's entry and result", async () => {
-      vi.mocked(
-        projectGraphsService.exportNestjsModulesProjects,
-      ).mockResolvedValue({
-        failures: [],
-        results: [
-          {
-            isCurrent: true,
-            projectName: "a",
-            staleExports: [],
-            stalePaths: [],
-          },
-        ],
-      });
-      vi.mocked(
-        workspaceGraphsService.exportNestjsModulesWorkspaceGraph,
-      ).mockResolvedValue({
-        entry: {
-          json: { edges: [], moduleNames: [] },
-          markdown: "```mermaid\n```",
-        },
-        result: {
-          isCurrent: true,
-          projectName: "workspace",
-          staleExports: [],
-          stalePaths: [],
-        },
-      });
-
-      const outcome = await service.exportNestjsGraphs(buildContext());
-
-      expect(outcome).toStrictEqual({
-        failures: [],
-        results: [
-          {
-            isCurrent: true,
-            projectName: "a",
-            staleExports: [],
-            stalePaths: [],
-          },
-          {
-            isCurrent: true,
-            projectName: "workspace",
-            staleExports: [],
-            stalePaths: [],
-          },
-        ],
-        workspaceEntry: {
-          json: { edges: [], moduleNames: [] },
-          markdown: "```mermaid\n```",
-        },
-      });
-    });
-
-    it("records a failure building the workspace graph without losing the project results", async () => {
-      vi.mocked(
-        workspaceGraphsService.exportNestjsModulesWorkspaceGraph,
-      ).mockRejectedValue(new Error("failed to boot container"));
-
-      const outcome = await service.exportNestjsGraphs(buildContext());
-
-      expect(outcome.results).toStrictEqual([]);
-      expect(outcome.failures).toStrictEqual([
-        { error: "failed to boot container", projectName: "workspace" },
       ]);
       expect(outcome.workspaceEntry).toBeUndefined();
     });
@@ -383,14 +159,7 @@ describe(GraphRunService, () => {
     it("aggregates the results and failures from all three passes", async () => {
       vi.mocked(projectGraphsService.exportNxProjectsGraphs).mockResolvedValue({
         failures: [{ error: "nx-boom", projectName: "a" }],
-        results: [
-          {
-            isCurrent: true,
-            projectName: "b",
-            staleExports: [],
-            stalePaths: [],
-          },
-        ],
+        results: [buildCurrentResult("b")],
       });
       vi.mocked(
         projectGraphsService.exportNestjsModulesProjects,
@@ -419,12 +188,7 @@ describe(GraphRunService, () => {
           { error: "import-boom", projectName: "d" },
         ],
         results: [
-          {
-            isCurrent: true,
-            projectName: "b",
-            staleExports: [],
-            stalePaths: [],
-          },
+          buildCurrentResult("b"),
           {
             isCurrent: false,
             projectName: "c",

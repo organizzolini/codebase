@@ -3,30 +3,41 @@ name: 🔭 caelundas-cli
 on:
   workflow_dispatch:
     inputs:
-      ingestion:
-        description: |
-          The caelundas-cli command to run, and the database it writes to. Calendar events go to staging and are
-          synced to production; the sky data is the same everywhere, so it can go straight there.
+      command:
+        description: What to ingest, calendar events (caelundas) or the sky's stars and constellations (skyfield).
         required: true
-        default: caelundas into caelundas_staging
+        default: caelundas
         type: choice
         options:
-          - caelundas into caelundas_staging
-          - skyfield into caelundas_staging
-          - skyfield into caelundas_production
+          - caelundas
+          - skyfield
       environment:
-        description: |
-          The caelundas-cli dotenv text, one NAME="value" per line, which skyfield ignores. For example:
-          LATITUDE="39.949309"
-          LONGITUDE="-75.17169"
-          START_DATE="2026-07-01"
-          END_DATE="2026-07-31"
+        description: The database to write. The site reads production, so run staging first and check it.
         required: true
-        default: |
-          LATITUDE="39.949309"
-          LONGITUDE="-75.17169"
-          START_DATE="2026-07-01"
-          END_DATE="2026-07-31"
+        default: staging
+        type: choice
+        options:
+          - staging
+          - production
+      latitude:
+        description: The latitude to calculate events for, which skyfield ignores, like every input below.
+        required: true
+        default: "39.949309"
+        type: string
+      longitude:
+        description: The longitude to calculate events for.
+        required: true
+        default: "-75.17169"
+        type: string
+      start-date:
+        description: The first day of events.
+        required: true
+        default: "2026-07-01"
+        type: string
+      end-date:
+        description: The last day of events.
+        required: true
+        default: "2026-07-31"
         type: string
 
 permissions:
@@ -37,8 +48,6 @@ jobs:
     name: 🔭 caelundas-cli
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      RELEASE: caelundas-cli-${{ github.run_id }}-${{ github.run_attempt }}
 
     steps:
       - name: 📥 Checkout Repository
@@ -46,44 +55,38 @@ jobs:
         with:
           persist-credentials: false
 
-      # The input is written to a file through `env:`, never spliced into a command, and mounted into the Job as
-      # configuration/.env. The CLI's own schema validates every value.
-      - name: 📝 Write Environment File
-        env:
-          ENVIRONMENT: ${{ inputs.environment }}
-        run: printf '%s' "$ENVIRONMENT" > "$RUNNER_TEMP/caelundas-cli.env"
-
-      # The GitHub-hosted runner ships kubectl and helm, and nothing here needs
-      # a particular version of either, so neither is installed or pinned.
-      - name: 🔑 Set Kubernetes Context
-        uses: azure/k8s-set-context@5f008dfddbbc9df61ba40a7aaa912c6033ba62fc # v5.0.2
+      - name: 🛳️ Setup Cluster
+        uses: ./.github/actions/setup-cluster
         with:
-          method: kubeconfig
           kubeconfig: ${{ secrets.KUBECONFIG }}
 
-      # For calendar events, a green run means the Job was created, not that the ingestion finished: the step summary
-      # lists the commands that follow it. With no release yet the chart fails on its empty image tag, saying so.
-      - name: 🚀 Install caelundas-cli Release
+      # Inputs arrive through `env:`, never spliced into the script. A green run means the Job was created, not that it
+      # finished: the step summary shows how to follow it. It fails while another of the project's Jobs runs.
+      - name: 🚀 Start caelundas-cli
+        shell: bash
         env:
-          INGESTION: ${{ inputs.ingestion }}
+          COMMAND: ${{ inputs.command }}
+          END_DATE: ${{ inputs.end-date }}
+          LATITUDE: ${{ inputs.latitude }}
+          LONGITUDE: ${{ inputs.longitude }}
+          START_DATE: ${{ inputs.start-date }}
+          TARGET: ${{ inputs.environment }}
         run: |
-          read -r COMMAND _ DATABASE <<< "$INGESTION"
-          helm install "$RELEASE" infrastructure/helm/kubernetes-job -n caelundas \
-            -f infrastructure/helm/kubernetes-job/values/base.yaml \
-            -f projects/caelundas/caelundas-cli/infrastructure/helm-values.yaml \
-            --set "args={main.js,$COMMAND}" \
-            --set database="$DATABASE" \
-            --set-file envFile="$RUNNER_TEMP/caelundas-cli.env"
-          helm get notes "$RELEASE" -n caelundas >> "$GITHUB_STEP_SUMMARY"
+          NODE_OPTIONS='' node --import @swc-node/register/esm-register \
+            deployment/src/deployment.main.ts ingest-data \
+            --project caelundas --target "$TARGET" \
+            --set "LATITUDE=$LATITUDE" --set "LONGITUDE=$LONGITUDE" \
+            --set "START_DATE=$START_DATE" --set "END_DATE=$END_DATE" \
+            -- "$COMMAND" | tee -a "$GITHUB_STEP_SUMMARY"
 
       # The sky loads in seconds, so its run waits for the Job, and a green one means the sky was stored.
       - name: ⏳ Wait for the Sky
-        if: startsWith(inputs.ingestion, 'skyfield')
-        run: kubectl wait job -n caelundas -l app.kubernetes.io/instance="$RELEASE" --for=condition=complete --timeout=8m
+        if: inputs.command == 'skyfield'
+        run: kubectl wait job/caelundas-cli-kubernetes-job -n caelundas --for=condition=complete --timeout=8m
 
       # The API reads the sky once, as it starts, so it draws the new rows only after a restart.
       - name: 🔄 Restart caelundas-api on the New Sky
-        if: inputs.ingestion == 'skyfield into caelundas_production'
+        if: inputs.command == 'skyfield' && inputs.environment == 'production'
         run: |
           kubectl rollout restart deployment/caelundas-api -n caelundas
           kubectl rollout status deployment/caelundas-api -n caelundas --timeout=4m

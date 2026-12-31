@@ -78,7 +78,7 @@ export const SKYFIELD_ASPECT_STYLES: Readonly<
     group: "specialty",
     name: "Biquintile",
   },
-  conjunct: {
+  conjunction: {
     color: "#fbbf24",
     glyph: "☌\uFE0E",
     group: "major",
@@ -96,7 +96,7 @@ export const SKYFIELD_ASPECT_STYLES: Readonly<
     group: "specialty",
     name: "Novile",
   },
-  opposite: {
+  opposition: {
     color: "#fb7185",
     glyph: "☍\uFE0E",
     group: "major",

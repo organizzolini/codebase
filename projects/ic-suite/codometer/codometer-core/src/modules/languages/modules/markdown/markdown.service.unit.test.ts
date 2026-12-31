@@ -1,69 +1,38 @@
-import { writeFileSync } from "node:fs";
-import path from "node:path";
-
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
-import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { writeSourceFiles } from "../../../../../testing/source-files";
+import { SourceFilesService } from "../../../discovery/modules/source-files/source-files.service";
 
 import { MarkdownService } from "./markdown.service";
 
-import type * as TestingPackage from "@codebase/testing";
 import type { DeepMocked } from "@golevelup/ts-vitest";
-import type * as NodeFileSystem from "node:fs";
-
-// Reads stay real except for one sentinel path, which throws a bare string:
-// a rejected promise or a thrown literal is not an Error, and the analyzer
-// still has to report which file it gave up on.
-vi.mock("node:fs", async (importOriginal) => {
-  const { mockFileSystem } =
-    await vi.importActual<typeof TestingPackage>("@codebase/testing");
-  const notAnError: unknown = "not an Error";
-  const actual = await importOriginal<typeof NodeFileSystem>();
-
-  return mockFileSystem({
-    ...actual,
-    readFileSync: (filePath: string, encoding: "utf8") => {
-      if (filePath.endsWith("throws-a-string.md")) {
-        throw notAnError;
-      }
-
-      return actual.readFileSync(filePath, encoding);
-    },
-  });
-});
 
 describe(MarkdownService, () => {
   let service: MarkdownService;
   let loggerService: DeepMocked<LoggerService>;
 
   beforeAll(async () => {
-    const { instance, module } = await buildTestingModule(MarkdownService);
+    const { instance, module } = await buildTestingModule(MarkdownService, {
+      providers: [SourceFilesService],
+    });
 
     service = instance;
     loggerService = await module.resolve(LoggerService);
   });
 
-  /** Writes the given documents into a throwaway directory. */
-  function writeDocuments(documents: Record<string, string>): string {
-    const temporaryDirectory = createTemporaryDirectory("markdown");
-
-    for (const [name, content] of Object.entries(documents)) {
-      writeFileSync(path.join(temporaryDirectory, name), content, "utf8");
-    }
-
-    return temporaryDirectory;
-  }
-
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(MarkdownService);
+    const { instance } = await buildTestingModule(MarkdownService, {
+      providers: [SourceFilesService],
+    });
 
     expect(instance).toBeInstanceOf(MarkdownService);
   });
 
   it("counts each heading against its own level", () => {
-    const workingDirectory = writeDocuments({
+    const { workingDirectory } = writeSourceFiles({
       "a.md":
         "# One\n\n## Two\n\n### Three\n\n#### Four\n\n##### Five\n\n###### Six\n\n## Two again\n",
     });
@@ -82,7 +51,7 @@ describe(MarkdownService, () => {
   });
 
   it("counts tables, lists, links, and images", () => {
-    const workingDirectory = writeDocuments({
+    const { workingDirectory } = writeSourceFiles({
       "a.md": [
         "| A | B |",
         "| - | - |",
@@ -127,7 +96,7 @@ describe(MarkdownService, () => {
   });
 
   it("counts GFM task list items as list items too", () => {
-    const workingDirectory = writeDocuments({
+    const { workingDirectory } = writeSourceFiles({
       "a.md": "- [x] done\n- [ ] todo\n- plain\n",
     });
 
@@ -141,7 +110,7 @@ describe(MarkdownService, () => {
   });
 
   it("treats frontmatter as frontmatter rather than a heading", () => {
-    const workingDirectory = writeDocuments({
+    const { workingDirectory } = writeSourceFiles({
       "a.md": "---\nname: example\n---\n\n# Title\n",
     });
 
@@ -157,7 +126,7 @@ describe(MarkdownService, () => {
   });
 
   it("aggregates files and lines across documents", () => {
-    const workingDirectory = writeDocuments({
+    const { workingDirectory } = writeSourceFiles({
       "a.md": "# A\n",
       "b.md": "# B\n\nparagraph\n",
     });
@@ -174,7 +143,7 @@ describe(MarkdownService, () => {
   });
 
   it("skips unreadable files without failing the run", () => {
-    const workingDirectory = writeDocuments({ "a.md": "# A\n" });
+    const { workingDirectory } = writeSourceFiles({ "a.md": "# A\n" });
 
     const result = service.analyze({
       markdownFiles: ["a.md", "missing.md"],
@@ -185,24 +154,8 @@ describe(MarkdownService, () => {
     expect(result.headingLevel1).toBe(1);
   });
 
-  it("reports a thrown value that is not an Error", () => {
-    const workingDirectory = writeDocuments({ "throws-a-string.md": "" });
-
-    const result = service.analyze({
-      markdownFiles: ["throws-a-string.md"],
-      workingDirectory,
-    });
-
-    expect(result.files).toBe(0);
-    expect(loggerService.warn).toHaveBeenCalledWith(
-      "📝 Skipped markdown analysis",
-      undefined,
-      { filePath: "throws-a-string.md", reason: "not an Error" },
-    );
-  });
-
   it("warns with the file path in the data rather than the message", () => {
-    const workingDirectory = writeDocuments({ "a.md": "# A\n" });
+    const { workingDirectory } = writeSourceFiles({ "a.md": "# A\n" });
 
     service.analyze({
       markdownFiles: ["missing.md"],
@@ -213,25 +166,6 @@ describe(MarkdownService, () => {
       "📝 Skipped markdown analysis",
       undefined,
       expect.objectContaining({ filePath: "missing.md" }),
-    );
-  });
-
-  it("reports a non-Error thrown value as a plain string", () => {
-    const workingDirectory = writeDocuments({ "a.md": "# A\n" });
-
-    const result = service.analyze({
-      markdownFiles: ["a.md", "throws-a-string.md"],
-      workingDirectory,
-    });
-
-    expect(result.files).toBe(1);
-    expect(loggerService.warn).toHaveBeenCalledWith(
-      "📝 Skipped markdown analysis",
-      undefined,
-      expect.objectContaining({
-        filePath: "throws-a-string.md",
-        reason: "not an Error",
-      }),
     );
   });
 

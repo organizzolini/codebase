@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { LoggerModule } from "@codebase/observability";
-
+import { SourceFilesModule } from "../../../../../discovery/modules/source-files/source-files.module";
 import { SyntaxModule } from "../../../../../syntax/syntax.module";
 
 import { HclService } from "./hcl.service";
@@ -12,7 +11,7 @@ import { HclService } from "./hcl.service";
 @Module({
   controllers: [],
   exports: [HclService],
-  imports: [SyntaxModule, LoggerModule],
+  imports: [SyntaxModule, SourceFilesModule],
   providers: [HclService],
 })
 export class HclModule {}

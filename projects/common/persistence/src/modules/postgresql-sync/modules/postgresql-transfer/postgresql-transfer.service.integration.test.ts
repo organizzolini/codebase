@@ -139,6 +139,7 @@ describe(PostgresqlTransferService, () => {
   const plan = (
     overrides: Partial<PostgresqlTransferPlan> = {},
   ): PostgresqlTransferPlan => ({
+    direct: false,
     dryRun: false,
     filters: new Map<string, string>(),
     local: local.connection,
@@ -199,6 +200,72 @@ describe(PostgresqlTransferService, () => {
         access: ["read", "write"],
         project: "fixture",
       });
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it.each(["merge", "replace"] as const)(
+    "copies staging onto production by %s at the local host, opening no forward",
+    async (mode) => {
+      expect.hasAssertions();
+
+      const { admin, connection } = cluster;
+      const superuser = new DataSource({ ...admin, type: "postgres" });
+      await superuser.initialize();
+      onTestFinished(async () => {
+        await superuser.destroy();
+      });
+
+      const [staging, production] = await Promise.all(
+        ["staging", "production"].map(async (environment) => {
+          const database = `fixture_${environment}`;
+          await superuser.query(`DROP DATABASE IF EXISTS ${database}`);
+          await superuser.query(
+            `CREATE DATABASE ${database} OWNER ${connection.username}`,
+          );
+          const owner = new DataSource({
+            ...connection,
+            database,
+            type: "postgres",
+          });
+          await owner.initialize();
+          onTestFinished(async () => {
+            await owner.destroy();
+          });
+          await owner.query("CREATE SCHEMA fixture");
+          await owner.query(
+            "CREATE TABLE fixture.labels (id integer PRIMARY KEY, name text NOT NULL)",
+          );
+          return owner;
+        }),
+      );
+      await staging?.query(
+        "INSERT INTO fixture.labels VALUES (1, 'new'), (2, 'changed')",
+      );
+      await production?.query(
+        "INSERT INTO fixture.labels VALUES (2, 'old'), (3, 'extra')",
+      );
+
+      await service.run(
+        plan({
+          direct: true,
+          local: connection,
+          mode,
+          source: "staging",
+          target: "production",
+        }),
+      );
+
+      const rows: unknown = await production?.query(
+        "SELECT id, name FROM fixture.labels ORDER BY id",
+      );
+
+      expect(rows).toStrictEqual([
+        { id: 1, name: "new" },
+        { id: 2, name: "changed" },
+        ...(mode === "merge" ? [{ id: 3, name: "extra" }] : []),
+      ]);
+      expect(portForward.open).not.toHaveBeenCalled();
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
