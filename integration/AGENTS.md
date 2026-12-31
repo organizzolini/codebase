@@ -201,7 +201,7 @@ output charges, and whether its options ask for a fix. `NxExecutorService` there
 does the rest for all seven: grouping tasks by command, judging them, rerunning
 a charged project alone, and printing failures. To add a tool, write its service and
 two entry files, not another batch loop. Nx calls the entry files without a NestJS
-container, so they construct the services themselves. `NxExecutorContext` declares
+container, so `createProjectExecutor` and `createBatchExecutor` construct the services. `NxExecutorContext` declares
 only the fields of Nx's context it reads, so neither project depends on `@nx/devkit`.
 
 Steps that run before `pnpm install` cannot live here, because a command needs

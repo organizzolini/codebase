@@ -3,15 +3,28 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import { vi } from "vitest";
+import { ConfigService } from "@nestjs/config";
+import { afterEach, beforeEach, vi } from "vitest";
+
+import { ExecutionService, NxExecutorService } from "@codebase/processes";
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { TaskDatabaseService } from "../src/modules/task-database/task-database.service";
 
 import type {
+  Command,
   ExecutionOptions,
   ExecutionResult,
-  ExecutionService,
+  NxExecutorRun,
+  NxTool,
 } from "@codebase/processes";
 import type { createProcessesFake } from "@codebase/processes/testing";
+import type { Type } from "@nestjs/common";
+import type { CommandRunner } from "nest-commander";
 import type { ProjectGraph } from "nx/src/config/project-graph";
+
+/** The configuration file every lint tool under test is given. */
+export const CONFIGURATION = "configuration/tool.config";
 
 /** Workspaces go in this project, never the OS temp directory. */
 export const TEMPORARY_ROOT = path.resolve(import.meta.dirname, "../tmp");
@@ -24,6 +37,15 @@ export const environmentWithoutGit = (): NodeJS.ProcessEnv =>
 
 /** The repository's root, which the workspace's own checks read. */
 export const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../..");
+
+/** A task database command, its workspace, and what it printed. */
+export interface TaskDatabaseHarness {
+  /** Every line the command has printed. */
+  readonly printed: string[];
+  /** Runs the command over the real service and the workspace. */
+  readonly runCommand: (...parameters: string[]) => Promise<void>;
+  readonly workspace: TaskDatabaseWorkspace;
+}
 
 /** A task-database directory under `.nx`, for a test to fill. */
 export interface TaskDatabaseWorkspace {
@@ -43,6 +65,29 @@ export interface TaskDatabaseWorkspace {
   read: (name: string) => string;
   /** Writes a file beside the database directory, and returns its path. */
   writeBeside: (name: string, text: string) => string;
+}
+
+/** Builds a lint tool, and the command line it runs over two projects. */
+export function buildLintTool<
+  Tool extends NxTool<{ readonly configuration: string }>,
+>(
+  LintTool: new (nxExecutor: NxExecutorService) => Tool,
+): {
+  commandFor: (purpose: NxExecutorRun<unknown>["purpose"]) => Command;
+  service: Tool;
+} {
+  const service = new LintTool(new NxExecutorService(new ExecutionService()));
+
+  return {
+    commandFor: (purpose) =>
+      service.buildCommand({
+        options: { configuration: CONFIGURATION },
+        purpose,
+        roots: ["projects/a", "projects/b"],
+        workspaceRoot: "/workspace",
+      }),
+    service,
+  };
 }
 
 /** Makes an empty task-database directory in the workspace. */
@@ -167,6 +212,50 @@ export function scriptLines(
   for (const [line, result] of Object.entries(script)) {
     fake.script([line], result);
   }
+}
+
+/** Points a task database command at an empty workspace before each test. */
+export function useTaskDatabaseCommand(
+  TaskDatabaseCommand: Type<CommandRunner>,
+): TaskDatabaseHarness {
+  let printed: string[];
+  let workspace: TaskDatabaseWorkspace;
+
+  beforeEach(() => {
+    workspace = createTaskDatabaseWorkspace();
+    printed = [];
+    vi.stubEnv("NX_WORKSPACE_DATA_DIRECTORY", workspace.directory);
+    vi.stubEnv("MACHINE_ID_FILES", "");
+    vi.spyOn(console, "info").mockImplementation((line: string) => {
+      printed.push(line);
+    });
+  });
+
+  afterEach(() => {
+    workspace.cleanup();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  return {
+    get printed() {
+      return printed;
+    },
+    runCommand: async (...parameters) => {
+      const { module } = await buildTestingModule(TaskDatabaseCommand, {
+        providers: [
+          TaskDatabaseService,
+          { provide: ConfigService, useValue: new ConfigService() },
+        ],
+      });
+      const subject = await module.resolve(TaskDatabaseCommand);
+
+      await subject.run(parameters);
+    },
+    get workspace() {
+      return workspace;
+    },
+  };
 }
 
 /**

@@ -1,22 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { ExecutionService, NxExecutorService } from "@codebase/processes";
+import { buildLintTool, CONFIGURATION } from "../../../testing/mocks";
 
 import { KnipService } from "./knip.service";
 
-const CONFIGURATION = "configuration/tool.config";
-
-const service = new KnipService(new NxExecutorService(new ExecutionService()));
-
-/** The command line over two projects, for one purpose. */
-function commandFor(purpose: "fix" | "judge" | "report"): readonly string[] {
-  return service.buildCommand({
-    options: { configuration: CONFIGURATION },
-    purpose,
-    roots: ["projects/a", "projects/b"],
-    workspaceRoot: "/workspace",
-  });
-}
+const { commandFor, service } = buildLintTool(KnipService);
 
 describe(KnipService, () => {
   it("names each project as a workspace, and asks for JSON only to judge", () => {

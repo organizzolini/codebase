@@ -22,14 +22,17 @@ import type {
   name: "synchronization",
 })
 @Injectable()
-export class SynchronizationCommand extends CommandRunner {
+export class SynchronizationCommand
+  extends CommandRunner
+  implements SynchronizableCommand
+{
   // 🏗 Dependency Injection
 
   constructor(
     @Inject(SYNCHRONIZABLE_COMMANDS)
     private readonly commands: SynchronizableCommand[],
     private readonly logger: LoggerService,
-    private readonly synchronizationModeService: SynchronizationService,
+    private readonly synchronizationService: SynchronizationService,
   ) {
     super();
     this.logger.setContext(SynchronizationCommand.name);
@@ -38,6 +41,8 @@ export class SynchronizationCommand extends CommandRunner {
   // 🔐 Private Fields
 
   // 🔑 Public Fields
+
+  readonly synchronizationLabel = "start";
 
   // 🔏 Private Methods
 
@@ -84,18 +89,11 @@ export class SynchronizationCommand extends CommandRunner {
 
   /** Runs every synchronization, exiting once if any reported drift. */
   async run(passedParameters: string[]): Promise<void> {
-    const mode =
-      this.synchronizationModeService.resolveSynchronizationModeOrExit({
-        invalidModeLabel: "Invalid mode",
-        loggerService: this.logger,
-        passedParameters,
-        usageMessage:
-          "💡 Usage: nx run integration:start (or integration:start:write)",
-      });
-
-    if (!(await this.synchronize(mode))) {
-      process.exit(1);
-    }
+    await this.synchronizationService.run({
+      command: this,
+      loggerService: this.logger,
+      passedParameters,
+    });
   }
 
   /**
