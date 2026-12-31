@@ -66,7 +66,7 @@ nx run caelundas-web:codegen:check    # Fail when a committed file is stale
 nx run caelundas-web:codegen-watch    # Regenerate on change
 ```
 
-The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:graphql-schema:write`.
+The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:graphql-schema:write`. Running `oxfmt` over `src` reformats `operations.ts`, which fails `codegen:check`: run `codegen` again after it.
 
 **Reads.** `getRouter` makes one `QueryClient` per router (`createQueryClient`), puts
 it in the router context and provides it to the tree. It never reads an answer twice
