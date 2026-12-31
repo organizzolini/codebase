@@ -256,6 +256,8 @@ it takes part in: solar, terrestrial and eclipse events, and lunar apsides. It l
 such events need and lack. Its `down` removes those links and the Earth.
 `1799100000000` renames seven values in place so each reads without its attribute's name, such as `lunar-phase_full` to
 `lunar-phase_full-moon`, and spells CMB in capitals in the stored events too, so a later detection finds them again.
+`1799200000000` renames the Event Type attribute to Kind, its key `event-type` to `kind` and its values' `event-type_…` to `kind_…`,
+keeping every id and link.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts
