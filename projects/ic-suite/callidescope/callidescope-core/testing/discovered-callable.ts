@@ -5,6 +5,18 @@ import type {
   CallableNode,
   DiscoveredCallable,
 } from "../src/modules/callables/callables.types";
+import type { CallEdge } from "../src/modules/callidescope/modules/graph/modules/edges/edges.types";
+
+/** Builds a direct call from one callable to another. */
+export function buildCallEdge(from: string, to: string): CallEdge {
+  return {
+    calleeId: to,
+    callerId: from,
+    callSite: { column: 1, filePath: "example.ts", line: 1 },
+    candidateCount: 1,
+    resolution: "direct",
+  };
+}
 
 /**
  * Builds a discovered callable for tests that only read its described node.

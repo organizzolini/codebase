@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { buildCallEdge } from "../../../../../../../testing/discovered-callable";
 import { ANALYSIS_MODULES } from "../../../../../../../testing/modules";
 import { CallableBreadthService } from "../callable-breadth/callable-breadth.service";
 import { CallableGraphService } from "../callable-graph/callable-graph.service";
@@ -10,7 +11,6 @@ import { GraphDepthService } from "../graph-depth/graph-depth.service";
 import { StronglyConnectedComponentsService } from "./strongly-connected-components.service";
 
 import type { CondensedGraph } from "../../graph.types";
-import type { CallEdge } from "../edges/edges.types";
 
 /** Condenses a graph described as `from -> to` pairs. */
 function condense(args: {
@@ -25,7 +25,7 @@ function condense(args: {
     stronglyConnectedComponentsService,
   );
   const graph = callableGraphService.indexEdges({
-    edges: args.pairs.map(([from, to]) => edge(from, to)),
+    edges: args.pairs.map(([from, to]) => buildCallEdge(from, to)),
     unresolvedCalls: [],
   });
 
@@ -33,17 +33,6 @@ function condense(args: {
     graph: { successorsByNode: graph.calleeIdsByCaller },
     nodeIds: args.ids,
   });
-}
-
-/** Builds an edge between two identifiers. */
-function edge(from: string, to: string): CallEdge {
-  return {
-    calleeId: to,
-    callerId: from,
-    callSite: { column: 1, filePath: "example.ts", line: 1 },
-    candidateCount: 1,
-    resolution: "direct",
-  };
 }
 
 describe(StronglyConnectedComponentsService, () => {
@@ -183,7 +172,7 @@ describe(StronglyConnectedComponentsService, () => {
       new GraphDepthService(),
       stronglyConnectedComponentsService,
     ).indexEdges({
-      edges: [edge("a", "unknown")],
+      edges: [buildCallEdge("a", "unknown")],
       unresolvedCalls: [],
     });
 
