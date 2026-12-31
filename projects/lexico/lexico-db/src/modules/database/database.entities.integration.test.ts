@@ -432,7 +432,7 @@ async function verifyDatabaseSchema(): Promise<void> {
   }
 }
 
-describe("entity integration schema", () => {
+describe("entity integration schema", { timeout: 60_000 }, () => {
   beforeAll(async (): Promise<void> => {
     container = await startPostgresContainer({
       migrations: [...LEXICO_DATABASE_MIGRATIONS],
