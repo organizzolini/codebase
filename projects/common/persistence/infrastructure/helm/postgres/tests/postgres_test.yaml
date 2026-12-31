@@ -558,9 +558,9 @@ tests:
             - pg_ducklake
             - pg_cron
 
-  - it: grows storage to 80Gi
+  - it: grows storage to 96Gi
     template: templates/cluster.yaml
     asserts:
       - equal:
           path: spec.storage.size
-          value: 80Gi
+          value: 96Gi
