@@ -4,7 +4,8 @@ import { projectDefaults } from "@codebase/configuration/callidescope.config";
  * What lexico is held to, measured rather than assumed.
  *
  * The widest callable calls eight others (`narrow`, in `use-verb-forms`), and
- * the widest component also stays within the limits set below.
+ * the Library page, built from the shared query bar and results, sets
+ * `maximumComponentDepth`, `maximumDomBreadth` and `maximumDomDepth`.
  *
  * Measured by a run scoped to this project and its dependency closure, and set
  * **at** what it measured rather than above it: a stack at the limit passes, so
@@ -38,8 +39,8 @@ export default {
     maximumCallableDepth: 9,
 
     maximumComponentBreadth: 7,
-    maximumComponentDepth: 6,
-    maximumDomBreadth: 7,
-    maximumDomDepth: 7,
+    maximumComponentDepth: 10,
+    maximumDomBreadth: 35,
+    maximumDomDepth: 10,
   },
 };

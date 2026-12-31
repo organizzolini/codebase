@@ -44,7 +44,7 @@ export function HeadingFacts(
   // 🪝 Hooks
   const { listProperties } = useHeadingProperties();
   const { nameOf } = useQueryCatalog();
-  const { formatValue } = useResultFormat();
+  const { formatMeasure } = useResultFormat();
 
   // 🏗 Setup
 
@@ -74,7 +74,7 @@ export function HeadingFacts(
       {heading.metrics.map((metric) => (
         <Fragment key={metric.slug}>
           <Badge variant="outline">
-            {nameOf(metrics, metric.slug)}: {formatValue(metric.value)}
+            {nameOf(metrics, metric.slug)}: {formatMeasure(metric.value)}
           </Badge>{" "}
         </Fragment>
       ))}

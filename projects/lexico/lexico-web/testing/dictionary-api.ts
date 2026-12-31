@@ -13,13 +13,14 @@ import {
   SearchMatchSource,
 } from "../src/graphql/generated/operations";
 
-import { lexicoApi } from "./lexico-api";
+import { lexicoApi, toReads } from "./lexico-api";
 
 import type {
   AttributesQuery,
   DictionaryFacetQueryVariables,
   DictionaryLemmasQuery,
 } from "../src/graphql/generated/operations";
+import type { PathRead } from "./lexico-api";
 
 /** A root, attribute or value as the API lists it. */
 type Attribute = AttributesQuery["attributes"]["attributes"][number];
@@ -27,9 +28,6 @@ type Attribute = AttributesQuery["attributes"]["attributes"][number];
 /** A lemma as a page lists it. */
 type Lemma =
   DictionaryLemmasQuery["dictionaryLemmasByPath"][number]["lemmas"][number];
-
-/** One path's read of a facet or of lemmas. */
-type PathRead = Omit<DictionaryFacetQueryVariables, "paths">;
 
 /** What an attribute may be picked for. */
 type Use = "filter" | "group" | "select" | "sort";
@@ -201,14 +199,14 @@ export const DICTIONARY_ATTRIBUTES: AttributesQuery["attributes"] = {
 export interface DictionaryApi {
   /** The attribute rows the API lists. */
   attributes: Attribute[];
-  facetRequests: PathRead[];
+  facetRequests: PathRead<DictionaryFacetQueryVariables>[];
   /** Answers every read with the error. */
   fail: (message: string, code: string) => void;
   /** The headings of each facet, by its attribute. */
   headings: Record<string, readonly string[]>;
   /** Holds the next read, of attributes or lemmas, until released. */
   hold: () => () => void;
-  lemmaRequests: PathRead[];
+  lemmaRequests: PathRead<DictionaryFacetQueryVariables>[];
   /** What a page of lemmas holds. */
   lemmas: Lemma[];
   /** Answers the reads again. */
@@ -388,10 +386,3 @@ export const FUZZY_MATCH = {
   enclitic: null,
   source: SearchMatchSource.Fuzzy,
 };
-
-/** The read of each path, as the API splits them; the top's names no path. */
-function toReads({ paths, query }: DictionaryFacetQueryVariables): PathRead[] {
-  return [paths].flat().map((path) => ({
-    query: path.length === 0 ? query : { ...query, path: [path].flat() },
-  }));
-}

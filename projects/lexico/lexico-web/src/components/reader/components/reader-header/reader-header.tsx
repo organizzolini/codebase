@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 
 import { Badge } from "@codebase/presentation";
 
+import { toLibrarySearch } from "../../../library-page/library-page.utilities";
+
 import { useReaderHeader } from "./hooks/use-reader-header/use-reader-header";
 
 import type { ReaderText } from "../../reader.types";
@@ -51,7 +53,7 @@ export function ReaderHeader(
         <p className="text-sm text-muted-foreground">
           <Link
             className="underline"
-            search={{ search: author.name }}
+            search={toLibrarySearch(author.name)}
             to="/library"
           >
             {author.name}

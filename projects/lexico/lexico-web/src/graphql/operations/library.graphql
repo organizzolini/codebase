@@ -1,125 +1,83 @@
-query LibraryChildren(
-  $parentTextId: ID!
-  $search: String
-  $page: Int
-  $pageSize: Int
-) {
-  libraryChildren(
-    parentTextId: $parentTextId
-    search: $search
-    page: $page
-    pageSize: $pageSize
-  ) {
-    totalCount
-    pageCount
-    texts {
-      ...LibraryTextRow
-    }
-  }
-}
-
-query LibraryFacets {
-  libraryFacets {
-    provinces {
-      value
-      count
-    }
-    inscriptionTypes {
-      value
-      count
-    }
-    materials {
-      value
-      count
-    }
-  }
-}
-
-query LibraryWorks(
-  $authorId: ID!
-  $search: String
-  $filters: LibraryFilters
-  $sort: [LibrarySort!]
-  $page: Int
-  $pageSize: Int
-) {
-  libraryWorks(
-    authorId: $authorId
-    search: $search
-    filters: $filters
-    sort: $sort
-    page: $page
-    pageSize: $pageSize
-  ) {
-    totalCount
-    pageCount
-    texts {
-      ...LibraryTextRow
-    }
-  }
-}
-
-fragment LibraryTextRow on LibraryText {
-  childCount
-  matches {
-    field
-    start
-    end
-  }
-  text {
-    id
-    slug
-    title
-    type
-    collection
-    edition
-    editors
-    findSpot
-    inscriptionType
-    material
-    province
-    lineCount
-    wordCount
-  }
-}
-
-query Library(
-  $search: String
-  $filters: LibraryFilters
-  $sort: [LibrarySort!]
-  $group: [LibraryGroupField!]
-  $page: Int
-  $pageSize: Int
-) {
-  library(
-    search: $search
-    filters: $filters
-    sort: $sort
-    group: $group
-    page: $page
-    pageSize: $pageSize
-  ) {
-    totalCount
-    pageCount
-    authors {
-      author {
-        id
+query LibraryAttributes {
+  libraryAttributes {
+    attributes {
+      isDisabled
+      isFilterable
+      isFilteringRequired
+      isGroupable
+      isGroupingDefault
+      isMultivalued
+      isSelectable
+      isSelectingDefault
+      isSortable
+      isSortingDefault
+      name
+      note
+      operators
+      parents {
+        order
         slug
-        name
-        fullName
-        era
-        startYear
-        endYear
       }
+      properties
+      slug
+      valueType
+    }
+    limits {
+      filterNodes
+      groupingFacets
+      selectingAttributes
+      sortingFacets
+    }
+    metrics {
+      name
+      note
+      slug
+    }
+  }
+}
+
+query LibraryFacet(
+  $metrics: [String!]
+  $paths: [[String!]!]!
+  $query: QueryInput!
+) {
+  libraryFacetByPath(metrics: $metrics, paths: $paths, query: $query) {
+    headings {
+      count
+      filter
+      metrics {
+        slug
+        value
+      }
+      name
+      properties {
+        slug
+        values
+      }
+    }
+    pageInfo {
+      total
+    }
+  }
+}
+
+query LibraryTexts($paths: [[String!]!]!, $query: QueryInput!) {
+  libraryTextsByPath(paths: $paths, query: $query) {
+    pageInfo {
+      total
+    }
+    texts {
       matches {
+        end
         field
         start
-        end
       }
-      workCount
-      works {
-        ...LibraryTextRow
+      properties {
+        slug
+        values
       }
+      slug
+      title
     }
   }
 }

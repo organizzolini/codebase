@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@codebase/presentation";
 
-import { LibraryFacetsDocument } from "../../graphql/generated/operations";
+import { LibraryAttributesDocument } from "../../graphql/generated/operations";
 import {
   DEFAULT_LEXICO_API_URL,
   lexicoApiUrlSchema,
@@ -52,7 +52,7 @@ describe("lexeme card utilities", () => {
       timeLimit = 1000,
       signal?: AbortSignal,
     ): Promise<unknown> {
-      return readApi(LibraryFacetsDocument, {}, { signal, timeLimit });
+      return readApi(LibraryAttributesDocument, {}, { signal, timeLimit });
     }
 
     it("passes on the API's refusal, with its code", async () => {
@@ -151,7 +151,7 @@ describe("lexeme card utilities", () => {
 
       await expect(
         readApi(
-          LibraryFacetsDocument,
+          LibraryAttributesDocument,
           {},
           { subject: "The library", timeLimit: 1000 },
         ),
@@ -192,10 +192,12 @@ describe("lexeme card utilities", () => {
 
   describe(queryApi, () => {
     it("posts to the default address and returns the data", async () => {
-      const fetchStandIn = answerWith({ data: { libraryFacets: {} } });
+      const fetchStandIn = answerWith({ data: { libraryAttributes: {} } });
 
-      await expect(queryApi(LibraryFacetsDocument, {})).resolves.toStrictEqual({
-        libraryFacets: {},
+      await expect(
+        queryApi(LibraryAttributesDocument, {}),
+      ).resolves.toStrictEqual({
+        libraryAttributes: {},
       });
       expect(fetchStandIn).toHaveBeenCalledWith(
         DEFAULT_LEXICO_API_URL,
@@ -209,7 +211,7 @@ describe("lexeme card utilities", () => {
       const fetchStandIn = answerWith({ data: {} });
       const configured = await import("./lexeme-card.constants");
 
-      await configured.queryApi(LibraryFacetsDocument, {});
+      await configured.queryApi(LibraryAttributesDocument, {});
 
       expect(fetchStandIn).toHaveBeenCalledWith(
         "https://api.example.test/graphql",

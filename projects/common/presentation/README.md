@@ -242,6 +242,16 @@ An answer already in the client is drawn while the page renders, on a server too
 
 A catalog that lists no views draws no View strip.
 
+## Query results
+
+`QueryResults` draws what the query finds, as cards or one table, under headings
+when it is grouped. A heading says its name, its properties, its metrics and its
+count. An application may draw the name (`renderName`) or the properties
+(`renderProperties`) its own way, such as with a search in bold: both are given the
+heading and its level, 0 the outermost, and give only text, since a heading is a
+button. Counts and metrics have their digits grouped, as in 21,102; an attribute's
+value, such as the year 1999, never does.
+
 ## Adding Components
 
 ### Add from shadcn Registry

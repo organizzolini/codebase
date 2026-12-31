@@ -986,7 +986,7 @@ type Query {
     The attributes to order by, first is the primary key. Defaults to author name.
     """
     sort: [LibrarySort!]
-  ): LibraryPage!
+  ): LibraryPage! @deprecated(reason: "Read libraryFacet.")
 
   """
   Every root, attribute and value a library query can name, its limits, and the metrics of a heading.
@@ -1002,7 +1002,7 @@ type Query {
 
     """Marks matches in the children; never narrows them."""
     search: String
-  ): LibraryTextsPage!
+  ): LibraryTextsPage! @deprecated(reason: "Read libraryTexts.")
 
   """
   One page of headings: the values of the facet the path opens, with how many texts each holds, the metrics asked for, and the properties selected of what it stands for.
@@ -1013,7 +1013,7 @@ type Query {
   What `libraryFacet` answers for each opened path, in the paths' order: 1 to 32 different ones, all equally deep, with no `path` in the query. Several take at most 25,000 rows in all, their number times the page's size.
   """
   libraryFacetByPath(metrics: [String!], paths: [[String!]!]!, query: QueryInput!): [FacetPage!]!
-  libraryFacets: LibraryFacets!
+  libraryFacets: LibraryFacets! @deprecated(reason: "Read libraryAttributes.")
 
   """
   One page of the readable texts at the query's path, in the order of its sorts and then by title, with the attributes selected.
@@ -1050,7 +1050,7 @@ type Query {
     The attributes to order by, first is the primary key. Defaults to author name.
     """
     sort: [LibrarySort!]
-  ): LibraryTextsPage!
+  ): LibraryTextsPage! @deprecated(reason: "Read libraryFacet.")
   lines(
     """Returns edges after the given cursor."""
     after: String
