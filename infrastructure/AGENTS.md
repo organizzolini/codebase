@@ -160,18 +160,19 @@ kubectl exec -n organizzolini postgres-1 -c postgres -- psql -d meanderaw_stagin
 
 Read the `-d` twice: nothing asks for confirmation, and `meanderaw_production` differs by one word.
 
-**Grow the volume**: raise `cluster.storage.size` in the chart's values and its test. A volume never shrinks, and Linode expands only a detached one, so once Argo CD has applied the new size, hibernate the cluster, which stops Postgres for every project and keeps the volume. Pick a quiet time, away from the daily backup and with no sync or Job running:
+**Grow the volume**: raise `cluster.storage.size` in the chart's values and its test. A volume never shrinks. Argo CD applies the new size, but Linode expands only a detached volume, so Postgres must stop for it. Once Argo CD has applied it, start the **grow-volume** workflow in Actions, first as the dry run it is by default. Then pick a quiet time, away from the daily backup, and clear `dry-run`: it stops Postgres for every project, usually for some minutes.
 
 ```bash
-kubectl get pvc postgres-1 -n organizzolini -o jsonpath='{.spec.resources.requests.storage}{"\n"}' # the new size
-kubectl annotate cluster postgres -n organizzolini --overwrite cnpg.io/hibernation=on
-kubectl wait --for=delete pod/postgres-1 -n organizzolini --timeout=10m
-kubectl get pv "$(kubectl get pvc postgres-1 -n organizzolini -o jsonpath='{.spec.volumeName}')" --watch # until CAPACITY is the new size
-kubectl annotate cluster postgres -n organizzolini --overwrite cnpg.io/hibernation=off
-kubectl exec -n organizzolini postgres-1 -c postgres -- df -h /var/lib/postgresql/data # once the pod is ready
+nx run deployment:start:grow-volume --output-style=static -- --dry-run # the same command, with the administrator's kubeconfig
 ```
 
-If the capacity does not change, `kubectl describe pvc postgres-1 -n organizzolini` says why. Turning hibernation off starts Postgres at the old size, with its data intact.
+It hibernates the cluster, waits for the volume to detach and expand, starts Postgres, and prints the size `df` shows. It changes nothing when the volume already has the size, when the cluster is not healthy, or while a Job, a backup, or a transaction older than a minute runs. Start no Job until it ends. When the expansion fails, Postgres starts at the old size, with its data intact, and `kubectl describe pvc -n organizzolini` says why. The workflow starts Postgres even when it is cancelled. After a local run is killed, or if the runner is lost, do it by hand:
+
+```bash
+kubectl annotate cluster postgres -n organizzolini --overwrite cnpg.io/hibernation=off
+```
+
+Nothing restarts Postgres by itself when the size changes: it would happen as a pull request merges, whatever is running.
 
 **Copy between staging and production** inside the cluster with `copy-data`, or the workflow of that name, which needs no forward. The [README](README.md#ingest-and-copy-data-in-the-cluster) covers it. `nx run <project>-db:sync -- --source staging --target production` does the same over one forward, with the project's write login.
 
