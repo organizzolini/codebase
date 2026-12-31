@@ -38,7 +38,7 @@ const LEO = [
 export const SKY_EVENTS: readonly FixtureEvent[] = [
   {
     attributeIds: [
-      "event-type-aspect",
+      "kind-aspect",
       "simple-aspect-trine",
       "body-mars",
       "body-venus",
@@ -51,11 +51,7 @@ export const SKY_EVENTS: readonly FixtureEvent[] = [
     timezone: "America/New_York",
   },
   {
-    attributeIds: [
-      "event-type-eclipse",
-      "eclipse-type-total-lunar",
-      "body-moon",
-    ],
+    attributeIds: ["kind-eclipse", "eclipse-type-total-lunar", "body-moon"],
     end: "2026-03-04T06:00:00.000Z",
     id: "event-lunar-eclipse",
     name: "Total Lunar Eclipse",
@@ -75,7 +71,7 @@ export const SKY_ATTRIBUTES: readonly FixtureAttribute[] = [
     section: "Major",
   },
   { id: "body-moon", name: "Moon", parentId: "body", section: "Luminaries" },
-  { id: "event-type-eclipse", name: "Eclipse", parentId: "event-type" },
+  { id: "kind-eclipse", name: "Eclipse", parentId: "kind" },
   {
     id: "eclipse-type",
     name: "Eclipse Type",

@@ -316,7 +316,7 @@ describe(useSkyfieldAlmanac, () => {
     ];
 
     const filter = [
-      filterRule("sign", "IS", ["event-type-sign", "solar-apsides-perihelion"]),
+      filterRule("sign", "IS", ["kind-sign", "solar-apsides-perihelion"]),
     ];
 
     const result = scanSkyfieldCalendarEvents(events, NOON, { filter });
@@ -343,7 +343,7 @@ describe(useSkyfieldAlmanac, () => {
           "body-vulcan",
           "sign-ophiuchus",
           "year-division-sixteenths",
-          "event-type-aspect",
+          "kind-aspect",
         ]),
       ],
       0,
@@ -397,7 +397,7 @@ describe(useSkyfieldAlmanac, () => {
     // Explicit Body filter keeps excluded bodies (such as Moon) out even when events involve them
     const bodyFilter = [
       filterRule("body", "IS", ["body-sun", "body-type-planet"]),
-      filterRule("aspect", "IS", ["event-type-aspect", "aspect-type-compound"]),
+      filterRule("aspect", "IS", ["kind-aspect", "aspect-type-compound"]),
     ];
     const filtered = scanSkyfieldCalendarEvents(
       [
@@ -435,7 +435,7 @@ describe(useSkyfieldAlmanac, () => {
         "body-type-asteroid",
         "body-type-point",
       ]),
-      filterRule("aspect", "IS", ["event-type-aspect", "aspect-type-compound"]),
+      filterRule("aspect", "IS", ["kind-aspect", "aspect-type-compound"]),
     ];
     const excluded = scanSkyfieldCalendarEvents(
       [
@@ -459,7 +459,7 @@ describe(useSkyfieldAlmanac, () => {
           "direction-retrograde",
         ]),
         makeEvent("solar-eclipse", "Solar Eclipse", [
-          "event-type-eclipse",
+          "kind-eclipse",
           "eclipse-type-annular-solar",
         ]),
         makeEvent("winter-solstice", "Winter Solstice", [
@@ -619,16 +619,16 @@ describe(useSkyfieldAlmanac, () => {
     ["body-class-social", ["jupiter", "saturn"]],
     ["body-class-main-belt", ["ceres", "pallas", "juno", "vesta"]],
     ["body-polarity-benefic", ["venus", "jupiter"]],
-    ["event-type-lunar", ["sun", "moon"]],
+    ["kind-lunar", ["sun", "moon"]],
     ["lunar-apsides", ["sun", "moon"]],
     ["lunar-phase-full-moon", ["sun", "moon"]],
-    ["event-type-solar", ["sun"]],
+    ["kind-solar", ["sun"]],
     ["year-event-beltane", ["sun"]],
-    ["event-type-terrestrial", []],
+    ["kind-terrestrial", []],
     ["lunar-day-moonrise", []],
   ])("seeds the bodies a filter on %s names", (key, expected) => {
     const { bodies, wheel } = scanSkyfieldCalendarEvents([], NOON, {
-      filter: [filterRule("event-type", "IS", [key])],
+      filter: [filterRule("kind", "IS", [key])],
     });
 
     expect(bodies).toStrictEqual(expected);

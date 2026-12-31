@@ -254,8 +254,8 @@ export const SKYFIELD_ECLIPSE_BODY_SLUGS = [
 /** Default reference body slugs seeded by eclipse, lunar, and synodic filter hints. */
 export const SKYFIELD_DOMAIN_BODY_SLUGS = [
   ["eclipse", SKYFIELD_ECLIPSE_BODY_SLUGS],
-  ["event-type-eclipse", SKYFIELD_ECLIPSE_BODY_SLUGS],
-  ["event-type-lunar", ["sun", "moon"]],
+  ["kind-eclipse", SKYFIELD_ECLIPSE_BODY_SLUGS],
+  ["kind-lunar", ["sun", "moon"]],
   ["lunar-apsides", ["sun", "moon"]],
   ["lunar-phase", ["sun", "moon"]],
   ["synodic-", ["sun", "mercury", "venus", "mars"]],
@@ -271,7 +271,7 @@ export const SKYFIELD_WHEEL_ATTRIBUTE_TOKENS = [
 
 /** Matches an attribute key that belongs to the Wheel of the Year. */
 export const SKYFIELD_YEAR_PATTERN =
-  /^(?:year-|season|solar-apsides|event-type-solar$)/u;
+  /^(?:year-|season|solar-apsides|kind-solar$)/u;
 
 /** Wheel of the Year tokens seeded from year filter hints. */
 export const SKYFIELD_YEARLY_HINT_PATTERNS = [
@@ -281,5 +281,5 @@ export const SKYFIELD_YEARLY_HINT_PATTERNS = [
   ],
   [/(?:hexadecan|sixteenths|event-(?:pre|post)-)/u, "hexadecans"],
   [/(?:sixteenths|event-(?:pre|post)-)/u, "intervals"],
-  [/^(?:solar-apsides|event-type-solar$)/u, "helios"],
+  [/^(?:solar-apsides|kind-solar$)/u, "helios"],
 ] as const;

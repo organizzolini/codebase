@@ -125,7 +125,7 @@ describe(useAttributeGlyph, () => {
   });
 
   it("tells same-named attributes apart by their field", () => {
-    expect(file("Eclipse", "event-type-eclipse")).toBe(
+    expect(file("Eclipse", "kind-eclipse")).toBe(
       "total-solar-eclipse-icon.svg",
     );
     expect(file("Lunar Phase", "lunar-phase")).toBe("lunar-phase-icon.svg");

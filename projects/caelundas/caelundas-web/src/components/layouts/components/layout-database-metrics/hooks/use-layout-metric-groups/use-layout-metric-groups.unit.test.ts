@@ -177,7 +177,9 @@ describe(useLayoutMetricGroups, () => {
   it("keeps the API's order under a sort that is not a metric", () => {
     const { result } = renderHook(
       () => useLayout(PAIR, [{ field: "name", order: "DESCENDING" }]),
-      { wrapper },
+      {
+        wrapper,
+      },
     );
 
     expect(readIds(result)).toStrictEqual(["/0:Alpha", "/0:Beta"]);
@@ -517,7 +519,7 @@ describe(useLayoutMetricGroups, () => {
       // Were it a metric, the sort by events behind it would turn the two.
       expect(
         readSorted(PAIR, [
-          { field: "event-type", order: "ASCENDING" },
+          { field: "kind", order: "ASCENDING" },
           { field: "events", order: "ASCENDING" },
         ]),
       ).toStrictEqual(["/0:Alpha", "/0:Beta"]);

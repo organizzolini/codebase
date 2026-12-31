@@ -36,7 +36,7 @@ const WITHOUT_MOON_OR_MINOR = [
 
 /** The rule keeping events of a type. */
 function type(name: string): unknown[] {
-  return ["event-type", "IS", [`event-type-${name}`]];
+  return ["kind", "IS", [`kind-${name}`]];
 }
 
 /** What each view but All Events holds: its rules, groups and sorts. */
@@ -225,7 +225,7 @@ describe(useCalendarCatalog, () => {
       );
 
       expect(keys.size).toBeGreaterThan(0);
-      expect(written(/["'`](event-type-[a-z-]+)["'`]/gu)).not.toStrictEqual([]);
+      expect(written(/["'`](kind-[a-z-]+)["'`]/gu)).not.toStrictEqual([]);
       expect(unknown).toStrictEqual([]);
     });
 
@@ -318,12 +318,12 @@ describe(useCalendarCatalog, () => {
       const [eclipses, everything] = toCatalog({
         valuedAttributes: [
           valuedAttribute({
-            id: "event-type",
-            name: "Event Type",
+            id: "kind",
+            name: "Kind",
             values: [
               attributeValue({
                 count: 1,
-                id: "event-type-eclipse",
+                id: "kind-eclipse",
                 name: "Eclipse",
               }),
             ],

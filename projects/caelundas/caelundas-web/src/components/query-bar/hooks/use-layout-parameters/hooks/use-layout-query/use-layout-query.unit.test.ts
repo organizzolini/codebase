@@ -153,7 +153,7 @@ describe(useLayoutQuery, () => {
       sorting: {
         facets: [
           { field: "unique-names", order: "ASCENDING" },
-          { field: "event-type", order: "ASCENDING" },
+          { field: "kind", order: "ASCENDING" },
         ],
       },
     });
@@ -164,7 +164,7 @@ describe(useLayoutQuery, () => {
     });
 
     expect(getSearch().sorting?.facets).toStrictEqual([
-      { field: "event-type", order: "ASCENDING" },
+      { field: "kind", order: "ASCENDING" },
     ]);
   });
 

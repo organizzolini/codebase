@@ -81,9 +81,9 @@ describe("query string", () => {
     });
 
     describe(defaultGroup, () => {
-      it("opens on Event Type alone", () => {
+      it("opens on Kind alone", () => {
         expect(defaultGroup(fields)).toStrictEqual({
-          facets: ["event-type"],
+          facets: ["kind"],
         });
       });
 

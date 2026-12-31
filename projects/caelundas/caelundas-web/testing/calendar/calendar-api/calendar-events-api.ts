@@ -255,8 +255,7 @@ export function toFlags(attribute: FixtureAttribute): {
   const isField = attribute.parentId === null;
 
   return {
-    isDefaultGroup:
-      attribute.id === "event-type" && !hidden.includes("default"),
+    isDefaultGroup: attribute.id === "kind" && !hidden.includes("default"),
     isFilterable: !hidden.includes("filter"),
     isGroupable: isField && !hidden.includes("group"),
     isSelectable: isField && !hidden.includes("select"),

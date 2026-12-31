@@ -112,7 +112,7 @@ describe(useColorSchemes, () => {
     );
   });
 
-  it("colors by Event Type under the default grouping", () => {
+  it("colors by Kind under the default grouping", () => {
     const scheme = createColorScheme(defaultGroup(FIELDS), FIELDS);
 
     expect(scheme.legend.map((entry) => entry.label)).toStrictEqual([
@@ -120,16 +120,14 @@ describe(useColorSchemes, () => {
       "Aspect",
       "Planetary",
     ]);
-    expect(scheme.colorOf(event(["event-type-planetary"]))).toBe(
-      COLOR_PALETTE[2],
-    );
+    expect(scheme.colorOf(event(["kind-planetary"]))).toBe(COLOR_PALETTE[2]);
     expect(scheme.colorOf(event(["missing"]))).toBeNull();
   });
 
   it("keeps an event's kind color when it has no value in the field colored by, and ignores any color it carries", () => {
     const scheme = createColorScheme({ facets: ["body"] }, FIELDS);
 
-    expect(scheme.colorOf(event(["event-type-sign"]))).toBe("#10b981");
+    expect(scheme.colorOf(event(["kind-sign"]))).toBe("#10b981");
     expect(
       scheme.colorOf(event([], "2026-03-01T00:00:00Z", "#123456")),
     ).toBeNull();

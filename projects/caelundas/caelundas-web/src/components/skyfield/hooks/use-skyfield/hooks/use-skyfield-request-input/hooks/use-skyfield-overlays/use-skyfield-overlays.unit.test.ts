@@ -28,7 +28,7 @@ const SERVED = {
 
 const OPTIONS = createSkyfieldOptions({
   days: ["2026-03-01", "2026-03-31"],
-  filter: [filterRule("event-type", "IS", ["event-type-aspect"])],
+  filter: [filterRule("kind", "IS", ["kind-aspect"])],
   interactive: false,
   skyDate: "2026-03-04",
 });
@@ -90,7 +90,9 @@ describe(useSkyfieldOverlays, () => {
 
     const { rerender, result } = renderHook(
       () => useSkyfieldOverlays(options),
-      { wrapper: createQueryWrapper(client) },
+      {
+        wrapper: createQueryWrapper(client),
+      },
     );
 
     await waitFor(() => {

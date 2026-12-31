@@ -403,8 +403,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   groups the events it holds on the client with `readGroupKeys`
   (`useEventGroupKeys`) and `toKeyedGroups` (`useKeyedGroups`), and, save for
   which block holds it (below), an event falls in every group it has a key for, so a pill's count is its group's distinct events
-  and counts across pills can add up to more than the events. With no grouping in the link the default is Event
-  Type.
+  and counts across pills can add up to more than the events. With no grouping in the link the default is Kind.
   An event with no key at a facet is drawn in an "Other" group, as the table does.
   Every layout orders groups the same way, the Sort in the link and then attribute
   rank: `calendarEvents` orders each facet a group page returns, and an hour-grid block
@@ -589,7 +588,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   so an event of two planets is listed under both, and a group counts its distinct events. Events with no
   key at a facet gather in a last "Other" group.
 - Without a `grouping` search parameter,
-  every view groups by the default fields (`defaultGroup`: Event Type, then Body), drawn as ordinary
+  every view groups by the default fields (`defaultGroup`: Kind, then Body), drawn as ordinary
   facets: adding a facet replaces them, and removing the last returns to them and drops the parameter.
   The sort follows the same rule: no `sorting` is the "Attribute order" sort. A `grouping` or `sorting`
   that does not parse is a bad link, and the API refuses a name it does not know.
@@ -757,7 +756,7 @@ through `useQueryLink`'s `toCalendarQuery` and `toQueryString` and offered by `u
 and attribute keys, `metrics` metric slugs, each in the order shown. A layout reads
 only its own kind and shows its defaults when the link names none. **The metrics table alone says what
 is a metric**: `isMetricName` asks the catalog the API reads from it, and nothing
-guesses by the shape of a name, as attribute keys such as `event-type` are hyphenated
+guesses by the shape of a name, as attribute keys such as `sign-portion` are hyphenated
 too. The duration metric is written `total-duration`, since `duration` is the
 column.
 

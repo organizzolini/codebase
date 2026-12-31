@@ -22,18 +22,18 @@ const BOTH = createRecord("both", "2026-03-04T10:00:00Z", undefined, [
 const { createAttributeIndex } = renderHook(() => useAttributeIndex()).result
   .current;
 const { addEdgeBlocks } = renderHook(() => useWeekEdges()).result.current;
-const GROUPING = { facets: ["event-type"] };
+const GROUPING = { facets: ["kind"] };
 const SUBTYPES = createEventGroupFields([
   valuedAttribute({
-    id: "event-type",
-    name: "Event Type",
+    id: "kind",
+    name: "Kind",
     values: [
       attributeValue({
         count: 1,
-        id: "event-type-planetary",
+        id: "kind-planetary",
         name: "Planetary",
       }),
-      attributeValue({ count: 1, id: "event-type-eclipse", name: "Eclipse" }),
+      attributeValue({ count: 1, id: "kind-eclipse", name: "Eclipse" }),
     ],
   }),
 ]);
@@ -71,30 +71,28 @@ describe(useClusterInput, () => {
     const { result } = renderHook(() => useClusterInput(OPTIONS));
 
     expect(result.current.groupOf(BOTH)).toStrictEqual({
-      id: "/0:event-type-planetary",
-      key: "event-type-planetary",
+      id: "/0:kind-planetary",
+      key: "kind-planetary",
       label: "Planetary",
     });
   });
 
   it("takes the group the tree has first, whatever the event's own order", () => {
-    const groups = ["event-type-eclipse", "event-type-planetary"].map(
-      (key) => ({
-        children: null,
-        count: 1,
-        events: null,
-        hasChildren: false,
-        id: `/0:${key}`,
-        key,
-        label: key,
-        level: 0,
-      }),
-    );
+    const groups = ["kind-eclipse", "kind-planetary"].map((key) => ({
+      children: null,
+      count: 1,
+      events: null,
+      hasChildren: false,
+      id: `/0:${key}`,
+      key,
+      label: key,
+      level: 0,
+    }));
     const { result } = renderHook(() =>
       useClusterInput({ ...OPTIONS, groups }),
     );
 
-    expect(result.current.groupOf(BOTH).key).toBe("event-type-eclipse");
+    expect(result.current.groupOf(BOTH).key).toBe("kind-eclipse");
   });
 
   it("names a derived time group by its formatted heading", () => {
@@ -169,13 +167,13 @@ describe(useClusterInput, () => {
         ...OPTIONS,
         attributes,
         events: [square],
-        grouping: { facets: ["event-type"] },
+        grouping: { facets: ["kind"] },
       }),
     );
 
     expect(result.current.groupOf(square)).toStrictEqual({
-      id: "/0:event-type-aspect",
-      key: "event-type-aspect",
+      id: "/0:kind-aspect",
+      key: "kind-aspect",
       label: "Aspect",
     });
   });

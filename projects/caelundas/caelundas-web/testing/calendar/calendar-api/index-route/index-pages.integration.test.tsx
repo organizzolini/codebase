@@ -270,9 +270,9 @@ describe("index", () => {
 
     // The month and the timeline group by attributes, as the calendar does, so their link names two facets of attributes.
     const attributes = encodeURIComponent(
-      JSON.stringify({ facets: ["event-type", "body"] }),
+      JSON.stringify({ facets: ["kind", "body"] }),
     );
-    const SIMPLE = "/0:event-type-aspect";
+    const SIMPLE = "/0:kind-aspect";
     const openSimple = `&open=${encodeURIComponent(JSON.stringify([SIMPLE]))}`;
 
     it.each([
@@ -349,14 +349,14 @@ describe("index", () => {
         await renderCalendarRoute(
           createFacetsLink(layout, {
             // A date grouping rules the comparison out, so the facets are attributes.
-            grouping: { facets: ["event-type", "body"] },
+            grouping: { facets: ["kind", "body"] },
             metrics: ["events", "unique-names"],
             open: [SIMPLE],
           }),
         );
         await settle();
 
-        expect(readGroupOpenKeys()).toStrictEqual([[], ["event-type-aspect"]]);
+        expect(readGroupOpenKeys()).toStrictEqual([[], ["kind-aspect"]]);
 
         fireEvent.click(await findDisplayRow("Compare to previous period"));
         await waitFor(() => {
@@ -372,8 +372,8 @@ describe("index", () => {
         expect(readGroupOpenKeys()).toStrictEqual([
           [],
           [],
-          ["event-type-aspect"],
-          ["event-type-aspect"],
+          ["kind-aspect"],
+          ["kind-aspect"],
         ]);
 
         fireEvent.click(screen.getByRole("button", { name: "Unique names" }));
@@ -394,10 +394,10 @@ describe("index", () => {
           [],
           [],
           [],
-          ["event-type-aspect"],
-          ["event-type-aspect"],
-          ["event-type-aspect"],
-          ["event-type-aspect"],
+          ["kind-aspect"],
+          ["kind-aspect"],
+          ["kind-aspect"],
+          ["kind-aspect"],
         ]);
       },
       BUILDER_TEST.timeout,
@@ -568,7 +568,7 @@ describe("index", () => {
       const href = signsLink.getAttribute("href") ?? "";
 
       expect(href).toContain("sign-portion-whole-sign");
-      expect(href).toContain("event-type-sign");
+      expect(href).toContain("kind-sign");
 
       fireEvent.click(signsLink);
 

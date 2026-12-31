@@ -54,25 +54,25 @@ const OPENING = {
   groups: null,
   toggle: (): void => {},
 };
-const EVENT_TYPES = { facets: ["event-type"] };
+const KINDS = { facets: ["kind"] };
 const ATTRIBUTES = createAttributeIndex(
   createEventGroupFields([
     valuedAttribute({
-      id: "event-type",
-      name: "Event Type",
+      id: "kind",
+      name: "Kind",
       values: [
         attributeValue({
           count: 1,
-          id: "event-type-planetary",
+          id: "kind-planetary",
           name: "Planetary",
         }),
-        attributeValue({ count: 1, id: "event-type-eclipse", name: "Eclipse" }),
+        attributeValue({ count: 1, id: "kind-eclipse", name: "Eclipse" }),
       ],
     }),
   ]),
 );
 
-/** Events of 4 March from one hour to another, of the event types given. */
+/** Events of 4 March from one hour to another, of the kinds given. */
 function between(
   id: string,
   [from, to]: readonly [string, string],
@@ -122,7 +122,7 @@ function draw(
       attributes: ATTRIBUTES,
       crowdingLimit: pickLimit(layout, false),
       events,
-      grouping: EVENT_TYPES,
+      grouping: KINDS,
       layout,
       opening,
       timeZone: "UTC",
@@ -335,7 +335,7 @@ describe(useLayoutCalendarClusters, () => {
         draw(
           "calendar-week",
           [...both, ...signs],
-          ["event-type-eclipse", "event-type-planetary"],
+          ["kind-eclipse", "kind-planetary"],
         ),
       ).toStrictEqual({
         alone: [],
@@ -378,7 +378,7 @@ describe(useLayoutCalendarClusters, () => {
     });
   });
 
-  it("merges the events of each Event Type into a block of its own", () => {
+  it("merges the events of each Kind into a block of its own", () => {
     const aspects = crowd(3, "a", ["Planetary"]);
     const signs = crowd(2, "s", ["Eclipse"]);
 

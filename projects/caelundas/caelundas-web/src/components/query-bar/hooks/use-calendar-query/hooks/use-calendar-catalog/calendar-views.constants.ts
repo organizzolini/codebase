@@ -34,9 +34,9 @@ const SIGNS_SEARCH: ViewSearch = {
   filtering: {
     rules: [
       {
-        field: "event-type",
+        field: "kind",
         operator: "IS",
-        values: ["event-type-sign"],
+        values: ["kind-sign"],
       },
       {
         field: "sign-portion",
@@ -72,9 +72,9 @@ export const VIEWS: readonly ViewLink[] = [
       filtering: {
         rules: [
           {
-            field: "event-type",
+            field: "kind",
             operator: "IS",
-            values: ["event-type-aspect"],
+            values: ["kind-aspect"],
           },
           ...ONLY_SUN_AND_PLANETS,
           WITHOUT_BOUNDARIES,
@@ -123,9 +123,9 @@ export const VIEWS: readonly ViewLink[] = [
       filtering: {
         rules: [
           {
-            field: "event-type",
+            field: "kind",
             operator: "IS",
-            values: ["event-type-solar"],
+            values: ["kind-solar"],
           },
           WITHOUT_BOUNDARIES,
         ],
@@ -144,9 +144,9 @@ export const VIEWS: readonly ViewLink[] = [
       filtering: {
         rules: [
           {
-            field: "event-type",
+            field: "kind",
             operator: "IS",
-            values: ["event-type-terrestrial"],
+            values: ["kind-terrestrial"],
           },
           WITHOUT_BOUNDARIES,
         ],
@@ -165,9 +165,9 @@ export const VIEWS: readonly ViewLink[] = [
       filtering: {
         rules: [
           {
-            field: "event-type",
+            field: "kind",
             operator: "IS",
-            values: ["event-type-lunar"],
+            values: ["kind-lunar"],
           },
           WITHOUT_BOUNDARIES,
         ],
@@ -212,9 +212,9 @@ export const VIEWS: readonly ViewLink[] = [
       filtering: {
         rules: [
           {
-            field: "event-type",
+            field: "kind",
             operator: "IS",
-            values: ["event-type-eclipse"],
+            values: ["kind-eclipse"],
           },
           WITHOUT_BOUNDARIES,
         ],

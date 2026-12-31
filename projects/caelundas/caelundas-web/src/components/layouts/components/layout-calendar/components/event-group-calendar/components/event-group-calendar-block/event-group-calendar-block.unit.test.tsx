@@ -12,18 +12,18 @@ import { EventGroupCalendarBlock } from "./event-group-calendar-block";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
-const GROUPING = { facets: ["event-type", "element"] };
+const GROUPING = { facets: ["kind", "element"] };
 const FIELDS = createEventGroupFields([
   valuedAttribute({
-    id: "event-type",
-    name: "Event Type",
+    id: "kind",
+    name: "Kind",
     values: [
       attributeValue({
         count: 1,
-        id: "event-type-planetary",
+        id: "kind-planetary",
         name: "Planetary",
       }),
-      attributeValue({ count: 1, id: "event-type-eclipse", name: "Eclipse" }),
+      attributeValue({ count: 1, id: "kind-eclipse", name: "Eclipse" }),
     ],
   }),
   valuedAttribute({
@@ -133,7 +133,7 @@ describe(EventGroupCalendarBlock, () => {
     render(
       <EventGroupCalendarBlock
         fields={FIELDS}
-        group={{ id: "any", key: "event-type-eclipse", label: "Eclipse" }}
+        group={{ id: "any", key: "kind-eclipse", label: "Eclipse" }}
         grouping={GROUPING}
         members={[nested("a", "Fire"), nested("b", "Earth")]}
         timeZone="UTC"

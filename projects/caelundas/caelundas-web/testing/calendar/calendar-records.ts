@@ -23,7 +23,7 @@ export function createEventRecord(
 }
 
 /**
- * An event record from its id, its span and its event types, for the views' tests.
+ * An event record from its id, its span and its kinds, for the views' tests.
  */
 export function createRecord(
   id: string,
@@ -40,10 +40,10 @@ export function createRecord(
 
       return {
         depth: 1,
-        id: `event-type-${slug}`,
+        id: `kind-${slug}`,
         name,
-        names: ["Event Type", name],
-        path: `event-type_${slug}`,
+        names: ["Kind", name],
+        path: `kind_${slug}`,
       };
     }),
     durationMinutes: Math.round((to.getTime() - from.getTime()) / 60_000),
