@@ -12,15 +12,7 @@
     "type:application"
   ],
   "targets": {
-    "build": {
-      "description": "Build the application for production",
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "vite build --config configuration/vite.config.mts",
-        "cwd": "{projectRoot}"
-      },
-      "outputs": ["{projectRoot}/dist"]
-    },
+    "build": {},
     "build-projects": {},
     "codegen": {
       "configurations": {
@@ -41,15 +33,7 @@
       },
       "outputs": ["{projectRoot}/src/graphql/generated/operations.ts"]
     },
-    "codegen-watch": {
-      "continuous": true,
-      "description": "Regenerate GraphQL artifacts when schema or operations change",
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "pnpm run codegen:watch",
-        "cwd": "{projectRoot}"
-      }
-    },
+    "codegen-watch": {},
     "dependency-cruiser": {},
     "deprecate-code": {},
     "docker": {},
@@ -62,15 +46,7 @@
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},
-    "preview": {
-      "dependsOn": ["build"],
-      "description": "Serve the production build locally",
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "vite preview --config configuration/vite.config.mts",
-        "cwd": "{projectRoot}"
-      }
-    },
+    "preview": {},
     "spell-check": {},
     "start": {
       "continuous": true,
