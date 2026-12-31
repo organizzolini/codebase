@@ -62,9 +62,9 @@ it. Every claim names the page that owns it. Read on 2026-11-26.
 
 ## Decisions
 
-- **One shared Dockerfile.** `infrastructure/docker/application/Dockerfile` has
-  an `install` and a `build` stage every image shares, then a `node` target for
-  the applications and a `static` target for the web app.
+- **One Dockerfile per kind of image.** `infrastructure/docker/application`
+  has `api.Dockerfile`, `cli.Dockerfile` and `web.Dockerfile`, each with the
+  same `install` stage, then a `build` and a `runtime` stage.
   Each application owns its build in `<project>/infrastructure/docker-compose.yml`,
   a standard Compose file with one service: its context, Dockerfile, arguments,
   label, platform and optional CA-bundle secret. The shared `docker` target in
@@ -75,6 +75,15 @@ it. Every claim names the page that owns it. Read on 2026-11-26.
   Rejected: a Dockerfile per project, which repeated the install, non-root, label
   and tini lines three times, and a per-project Dockerfile that `FROM`s a shared
   base image, which needs a second build before the first.
+- **One install for every image.** The `install` stage installs the whole
+  workspace, names no project and reads the same in all three Dockerfiles, so
+  BuildKit runs it once for every image a release builds, even side by side.
+  Building the 12 application images from an empty builder on four cores took
+  177 seconds with an install per image and 86 with one, without pushing them or
+  fetching the ephemeris (2026-12-31), and the images hold the same files. Six
+  builds at a time were no faster than three. The CLI's `build` stage rebuilds
+  its native addon. There is no pnpm store cache mount: a release starts from an
+  empty builder and installs once.
 - **Compile every module to a file; install the rest as production packages.**
   rolldown writes one JavaScript file per module at its source path (decorator
   metadata on, `keepNames` for class names) and builds the migrations as entry
