@@ -234,7 +234,7 @@ describe(useSkyfieldFocusMenu, () => {
         almanac: {
           ...EMPTY_SKYFIELD_ALMANAC,
           aspects: [
-            chord(["sun", "mercury"], { slug: "conjunct" }),
+            chord(["sun", "mercury"], { slug: "conjunction" }),
             pattern("grand_trine"),
             pattern("t_square"),
             pattern("stellium"),
