@@ -167,9 +167,8 @@
     // they document; they resolve its entry point through the manifest and run
     // it as a process rather than importing it.
     "@codometer/cli",
-    // Declared by every service package for the conformance-scaffolded
-    // `testing/mocks.ts`, which only the packages whose tests mock a
-    // dependency go on to import.
+    // Declared by every service package, as the project template does, though
+    // only those whose tests mock a dependency import it.
     "@golevelup/ts-vitest",
     // Nx loads its plugins from nx.json by name rather than importing them.
     "@nx/vitest",
@@ -343,7 +342,6 @@
         "**/src/**/*.constants.ts",
         "**/src/**/*.types.ts",
         "**/src/**/*.utilities.ts",
-        "**/testing/mocks.ts",
       ],
       "rules": {
         "unused-files": "off",
