@@ -23,14 +23,7 @@
     "prettier": {},
     "preview": {},
     "spell-check": {},
-    "start": {
-      "description": "Start the development server with hot reload",
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "vite dev --config configuration/vite.config.mts",
-        "cwd": "{projectRoot}"
-      }
-    },
+    "start": {},
     "stylelint": {},
     "test-code": {},
     "type-coverage": {},

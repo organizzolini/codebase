@@ -357,6 +357,24 @@
       },
       "outputs": ["{workspaceRoot}/dist/{projectName}"]
     },
+    "codegen": {
+      "configurations": {
+        "check": {
+          "command": "pnpm run codegen --check"
+        }
+      },
+      "description": "Generate typed GraphQL operations. A project names the executor, which its `codegen` script would otherwise replace, and adds the schema of its API to `inputs`.",
+      "executor": "nx:run-commands",
+      "inputs": [
+        "{projectRoot}/configuration/codegen.ts",
+        "{projectRoot}/src/graphql/operations/**/*.graphql"
+      ],
+      "options": {
+        "command": "pnpm run codegen",
+        "cwd": "{projectRoot}"
+      },
+      "outputs": ["{projectRoot}/src/graphql/generated/operations.ts"]
+    },
     "codegen-watch": {
       "continuous": true,
       "description": "Regenerate GraphQL artifacts when schema or operations change",
@@ -1336,6 +1354,33 @@
         },
         "options": {
           "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register src/{projectName}.main.ts {projectName}",
+          "cwd": "{projectRoot}"
+        }
+      },
+      {
+        "cache": false,
+        "description": "Start the command line of a `projects/ic-suite/<suite>/` toolchain from its source, in the workspace root.",
+        "executor": "nx:run-commands",
+        "filter": {
+          "projects": ["projects/ic-suite/*/*"]
+        },
+        "options": {
+          "command": "node --import @swc-node/register/esm-register {projectRoot}/src/{projectName}.main.ts",
+          "cwd": "{workspaceRoot}",
+          "env": {
+            "SWC_NODE_PROJECT": "{projectRoot}/configuration/tsconfig.json"
+          }
+        }
+      },
+      {
+        "continuous": true,
+        "description": "Start the development server with hot reload",
+        "executor": "nx:run-commands",
+        "filter": {
+          "projects": ["tag:generator:tanstack-application"]
+        },
+        "options": {
+          "command": "vite dev --config configuration/vite.config.mts",
           "cwd": "{projectRoot}"
         }
       }
