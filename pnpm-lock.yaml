@@ -774,6 +774,7 @@ overrides:
   css-what@>=2.0.0 <8.1.0: ^8.1.0
   domutils@>=1.0.0 <=4.0.2: ^4.1.0
   '@graphql-tools/utils@<=12.0.1': ^12.0.2
+  '@isaacs/nonrecursive-glob-match@>=1.0.1 <=1.1.10': ^1.1.11
   glob@>=9.0.0 <=15.0.4: ^15.0.5
   js-yaml@>=4.0.0 <4.3.3: ^4.3.3
   katex@>=0.11.0 <0.18.2: ^0.18.2
@@ -7703,9 +7704,6 @@ packages:
     peerDependenciesMeta:
       '@types/node':
         optional: true
-
-  '@isaacs/nonrecursive-glob-match@1.1.0':
-    resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
 
   '@isaacs/nonrecursive-glob-match@1.1.13':
     resolution: {integrity: sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==}
@@ -19893,8 +19891,6 @@ snapshots:
     optionalDependencies:
       '@types/node': 26.6.12
 
-  '@isaacs/nonrecursive-glob-match@1.1.0': {}
-
   '@isaacs/nonrecursive-glob-match@1.1.13': {}
 
   '@isaacs/string-locale-compare@1.1.0': {}
@@ -27399,7 +27395,7 @@ snapshots:
       '@emnapi/core': 1.4.5
       '@emnapi/runtime': 1.4.5
       '@emnapi/wasi-threads': 1.0.4
-      '@isaacs/nonrecursive-glob-match': 1.1.0
+      '@isaacs/nonrecursive-glob-match': 1.1.13
       '@jest/diff-sequences': 30.3.0
       '@napi-rs/wasm-runtime': 0.2.4
       '@tybys/wasm-util': 0.9.0
