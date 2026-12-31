@@ -636,7 +636,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the depth limit the dependency's own defaulting settles on.
     └─> ConfigurationService.resolveConfiguration(configuration: CallidescopeConfiguration): ResolvedCallidescopeConfiguration [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:160]
        ↳ Fills in every field a configuration file may leave out.
-      └─> ConfigurationFileService.resolveConfiguration(configuration: CallidescopeConfiguration): ResolvedCallidescopeConfiguration [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:253]
+      └─> ConfigurationFileService.resolveConfiguration(configuration: CallidescopeConfiguration): ResolvedCallidescopeConfiguration [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:242]
          ↳ Fills in every field a configuration may leave out. Also used by hosts that assemble a configuration object themselves.
         └─> ConfigurationFileService.resolveDefaultExclude(…): Pick<ResolvedCallidescopeConfiguration, "defaultExclude" | "skipsHiddenFolders"> [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:119]
            ↳ The globs every exclusion starts from: dependencies, and the defaults unless replaced.
