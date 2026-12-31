@@ -86,7 +86,7 @@ in `testing/`.
 
 ## The dictionary
 
-`/dictionary` lists every lemma, as a table or cards, with the query strips of
+`/dictionary` lists every lemma, as a table or as cards in a list or a grid, with the query strips of
 `@codebase/presentation` to group, filter, sort, select and search. A table row is
 one line, which opens into the sections its card shows. A search
 shows in the Filter strip as each way it looks, joined by "or": today lemmas that
