@@ -8,13 +8,19 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   codometer_core["codometer-core"]
+  codometer_input["codometer-input"]
   codometer_interface["codometer-interface"]
   codometer_nx["codometer-nx"]
   configuration["configuration"]
+  observability["observability"]
+  processes["processes"]
   testing["testing"]
   codometer_nx --> codometer_core
+  codometer_nx --> codometer_input
   codometer_nx --> codometer_interface
   codometer_nx --> configuration
+  codometer_nx --> observability
+  codometer_nx --> processes
   codometer_nx --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class codometer_nx subject
@@ -27,82 +33,146 @@ graph LR
 ```mermaid
 flowchart LR
   BlockCommentsModule
+  BranchMeasurementModule
+  BundleSizesModule
   ChangeProblemsModule
+  ChangesModule
   ChangeTableModule
+  ClassificationModule
   CommentsModule
+  ComparedProjectsModule
+  CompareTaskModule
   ComparisonModule
   ConfigurationFlagsModule
   ConfigurationListingModule
   ConfigurationLoaderModule
   ConfigurationModule
   ConfigurationResolverModule
+  ConfigurationSourcesModule
+  ContentsModule
   CssCommentsModule
   CssModule
   CustomizationModule
+  DecisionsModule
   DeliveryModule
   DestinationsModule
   DiscoveryModule
   DocumentsModule
+  EntriesModule
+  ExecutionModule
   HashCommentsModule
+  HashedFilesModule
   HclCommentsModule
   HclModule
   HclSyntaxModule
   IgnoreRulesModule
   InputsModule
+  ItemsModule
   JsonModule
   JupyterModule
   LanguagesModule
   LimitsModule
+  LinesModule
+  LinksModule
   LoggerModule([LoggerModule])
   MainModule
   MarkdownBadgeModule
   MarkdownGroupsModule
   MarkdownModule
+  MeasurementFilesModule
   MeasureModule
   MeasureTaskModule
   MetricTablesModule
+  NamesModule
   OptionsModule
+  OwnershipModule
+  PairingModule
   PatternLanguagesModule
   PluginModule
+  ProjectMetricsModule
+  ProjectMovesModule
+  ProjectReportsModule
+  ProjectsModule
   PythonModule
   RenderConfigurationModule
   RenderFormatModule
   RenderModule
+  ReportLocationsModule
   ReportModule
+  ReportsModule
   RunModule
+  ScratchModule
   ScriptSyntaxModule
   SectionFitModule
   ShellModule
+  SidesModule
   SizeModule
+  SnapshotsModule
   SourceScopeModule
   SqlCommentsModule
   SqlModule
   SyntaxModule
+  TargetsModule
+  TaskOutputsModule
   TomlModule
   TreeModule
   TypescriptCommentsModule
   TypescriptModule
+  UnlistedModule
+  WeighedFilesModule
+  WeighedInputsModule
+  WorkspaceProjectModule
   YamlCommentsModule
   YamlModule
+  BranchMeasurementModule --> SidesModule
+  BundleSizesModule --> ReportsModule
   ChangeProblemsModule --> RenderFormatModule
+  ChangesModule --> BranchMeasurementModule
+  ChangesModule --> BundleSizesModule
+  ChangesModule --> ClassificationModule
+  ChangesModule --> ConfigurationModule
+  ChangesModule --> ItemsModule
+  ChangesModule --> ProjectMetricsModule
+  ChangesModule --> ProjectReportsModule
+  ChangesModule --> ProjectsModule
+  ChangesModule --> SnapshotsModule
   ChangeTableModule --> RenderFormatModule
+  ClassificationModule --> DecisionsModule
+  ClassificationModule --> ItemsModule
+  ClassificationModule --> PairingModule
+  ClassificationModule --> UnlistedModule
   CommentsModule --> CssCommentsModule
   CommentsModule --> HashCommentsModule
   CommentsModule --> HclCommentsModule
   CommentsModule --> SqlCommentsModule
   CommentsModule --> TypescriptCommentsModule
   CommentsModule --> YamlCommentsModule
+  ComparedProjectsModule --> ConfigurationModule
+  CompareTaskModule --> ChangesModule
+  CompareTaskModule --> ComparisonModule
+  CompareTaskModule --> RunModule
+  ComparisonModule --> ConfigurationModule
   ConfigurationListingModule --> ConfigurationModule
   ConfigurationListingModule --> DiscoveryModule
   ConfigurationModule --> ConfigurationFlagsModule
   ConfigurationModule --> ConfigurationLoaderModule
   ConfigurationModule --> ConfigurationResolverModule
+  ContentsModule --> EntriesModule
+  ContentsModule --> SyntaxModule
   CustomizationModule --> TreeModule
+  DecisionsModule --> ContentsModule
+  DecisionsModule --> ItemsModule
+  DecisionsModule --> LinesModule
+  DecisionsModule --> OwnershipModule
   DeliveryModule --> JsonModule
   DeliveryModule --> MarkdownModule
   DiscoveryModule --> IgnoreRulesModule
   HclCommentsModule --> BlockCommentsModule
   HclModule --> SyntaxModule
+  ItemsModule --> EntriesModule
+  ItemsModule --> NamesModule
+  ItemsModule --> ProjectsModule
+  ItemsModule --> SyntaxModule
   JupyterModule --> JsonModule
   JupyterModule --> MarkdownModule
   JupyterModule --> PythonModule
@@ -115,6 +185,7 @@ flowchart LR
   LanguagesModule --> PythonModule
   LanguagesModule --> TypescriptModule
   LanguagesModule --> YamlModule
+  MainModule --> CompareTaskModule
   MainModule --> MeasureTaskModule
   MainModule --> PluginModule
   MainModule --> RunModule
@@ -122,6 +193,10 @@ flowchart LR
   MarkdownGroupsModule --> MarkdownBadgeModule
   MarkdownModule --> MarkdownBadgeModule
   MarkdownModule --> MarkdownGroupsModule
+  MeasurementFilesModule --> ConfigurationModule
+  MeasurementFilesModule --> ConfigurationSourcesModule
+  MeasurementFilesModule --> TaskOutputsModule
+  MeasurementFilesModule --> WeighedFilesModule
   MeasureModule --> ConfigurationModule
   MeasureModule --> CustomizationModule
   MeasureModule --> DiscoveryModule
@@ -130,18 +205,38 @@ flowchart LR
   MeasureModule --> LimitsModule
   MeasureModule --> SizeModule
   MeasureTaskModule --> RunModule
+  MeasureTaskModule --> WeighedFilesModule
   MetricTablesModule --> ComparisonModule
   MetricTablesModule --> RenderFormatModule
+  NamesModule --> SyntaxModule
+  PairingModule --> ContentsModule
+  PairingModule --> ItemsModule
+  PairingModule --> LinesModule
+  PairingModule --> OwnershipModule
   PatternLanguagesModule --> HclModule
   PatternLanguagesModule --> ShellModule
   PatternLanguagesModule --> SqlModule
   PatternLanguagesModule --> TomlModule
+  PluginModule --> ComparedProjectsModule
   PluginModule --> OptionsModule
+  PluginModule --> TargetsModule
+  PluginModule --> WorkspaceProjectModule
+  ProjectMetricsModule --> ConfigurationModule
+  ProjectMetricsModule --> ProjectsModule
+  ProjectMetricsModule --> SourceScopeModule
+  ProjectReportsModule --> ConfigurationModule
+  ProjectReportsModule --> ConfigurationSourcesModule
+  ProjectReportsModule --> ProjectsModule
+  ProjectReportsModule --> ReportLocationsModule
+  ProjectReportsModule --> SnapshotsModule
+  ProjectsModule --> ProjectMovesModule
   RenderConfigurationModule --> RenderFormatModule
   RenderModule --> ChangeProblemsModule
   RenderModule --> ChangeTableModule
   RenderModule --> MetricTablesModule
   RenderModule --> SectionFitModule
+  ReportLocationsModule --> ConfigurationModule
+  ReportLocationsModule --> DestinationsModule
   RunModule --> ConfigurationListingModule
   RunModule --> ConfigurationModule
   RunModule --> DeliveryModule
@@ -152,10 +247,26 @@ flowchart LR
   RunModule --> RenderModule
   RunModule --> ReportModule
   RunModule --> SourceScopeModule
+  SidesModule --> ExecutionModule
+  SidesModule --> ScratchModule
+  SnapshotsModule --> ExecutionModule
+  SnapshotsModule --> LinksModule
+  SnapshotsModule --> ScratchModule
   SqlCommentsModule --> BlockCommentsModule
   SyntaxModule --> HclSyntaxModule
   SyntaxModule --> ScriptSyntaxModule
+  TargetsModule --> HashedFilesModule
+  TargetsModule --> MeasurementFilesModule
+  TargetsModule --> WeighedInputsModule
+  TaskOutputsModule --> ExecutionModule
   TypescriptModule --> CommentsModule
+  UnlistedModule --> ContentsModule
+  UnlistedModule --> ItemsModule
+  UnlistedModule --> OwnershipModule
+  WeighedFilesModule --> ConfigurationModule
+  WeighedFilesModule --> InputsModule
+  WeighedFilesModule --> TaskOutputsModule
+  WeighedInputsModule --> WeighedFilesModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._
@@ -174,12 +285,18 @@ graph LR
   file_configuration_vite_config_ts["configuration/vite.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_codometer_nx_module_ts["src/codometer-nx.module.ts"]
+  file_src_executors_compare_executor_ts["src/executors/compare/executor.ts"]
+  file_src_executors_compare_executor_unit_test_ts["src/executors/compare/executor.unit.test.ts"]
   file_src_executors_measure_batch_executor_ts["src/executors/measure/batch-executor.ts"]
   file_src_executors_measure_batch_executor_unit_test_ts["src/executors/measure/batch-executor.unit.test.ts"]
   file_src_executors_measure_executor_ts["src/executors/measure/executor.ts"]
   file_src_executors_measure_executor_unit_test_ts["src/executors/measure/executor.unit.test.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_index_unit_test_ts["src/index.unit.test.ts"]
+  file_src_modules_compare_task_compare_task_module_ts["src/modules/compare-task/compare-task.module.ts"]
+  file_src_modules_compare_task_compare_task_service_ts["src/modules/compare-task/compare-task.service.ts"]
+  file_src_modules_compare_task_compare_task_service_unit_test_ts["src/modules/compare-task/compare-task.service.unit.test.ts"]
+  file_src_modules_compare_task_compare_task_types_ts["src/modules/compare-task/compare-task.types.ts"]
   file_src_modules_measure_task_measure_task_module_ts["src/modules/measure-task/measure-task.module.ts"]
   file_src_modules_measure_task_measure_task_service_ts["src/modules/measure-task/measure-task.service.ts"]
   file_src_modules_measure_task_measure_task_service_unit_test_ts["src/modules/measure-task/measure-task.service.unit.test.ts"]
@@ -189,6 +306,28 @@ graph LR
   file_src_modules_options_options_service_ts["src/modules/options/options.service.ts"]
   file_src_modules_options_options_service_unit_test_ts["src/modules/options/options.service.unit.test.ts"]
   file_src_modules_options_options_types_ts["src/modules/options/options.types.ts"]
+  file_src_modules_plugin_modules_compared_projects_compared_projects_module_ts["src/modules/plugin/modules/compared-projects/compared-projects.module.ts"]
+  file_src_modules_plugin_modules_compared_projects_compared_projects_service_ts["src/modules/plugin/modules/compared-projects/compared-projects.service.ts"]
+  file_src_modules_plugin_modules_compared_projects_compared_projects_service_unit_test_ts["src/modules/plugin/modules/compared-projects/compared-projects.service.unit.test.ts"]
+  file_src_modules_plugin_modules_compared_projects_compared_projects_types_ts["src/modules/plugin/modules/compared-projects/compared-projects.types.ts"]
+  file_src_modules_plugin_modules_hashed_files_hashed_files_constants_ts["src/modules/plugin/modules/hashed-files/hashed-files.constants.ts"]
+  file_src_modules_plugin_modules_hashed_files_hashed_files_module_ts["src/modules/plugin/modules/hashed-files/hashed-files.module.ts"]
+  file_src_modules_plugin_modules_hashed_files_hashed_files_service_ts["src/modules/plugin/modules/hashed-files/hashed-files.service.ts"]
+  file_src_modules_plugin_modules_hashed_files_hashed_files_service_unit_test_ts["src/modules/plugin/modules/hashed-files/hashed-files.service.unit.test.ts"]
+  file_src_modules_plugin_modules_hashed_files_hashed_files_types_ts["src/modules/plugin/modules/hashed-files/hashed-files.types.ts"]
+  file_src_modules_plugin_modules_measurement_files_measurement_files_constants_ts["src/modules/plugin/modules/measurement-files/measurement-files.constants.ts"]
+  file_src_modules_plugin_modules_measurement_files_measurement_files_module_ts["src/modules/plugin/modules/measurement-files/measurement-files.module.ts"]
+  file_src_modules_plugin_modules_measurement_files_measurement_files_service_ts["src/modules/plugin/modules/measurement-files/measurement-files.service.ts"]
+  file_src_modules_plugin_modules_measurement_files_measurement_files_service_unit_test_ts["src/modules/plugin/modules/measurement-files/measurement-files.service.unit.test.ts"]
+  file_src_modules_plugin_modules_measurement_files_measurement_files_types_ts["src/modules/plugin/modules/measurement-files/measurement-files.types.ts"]
+  file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_module_ts["src/modules/plugin/modules/targets/modules/weighed-inputs/weighed-inputs.module.ts"]
+  file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts["src/modules/plugin/modules/targets/modules/weighed-inputs/weighed-inputs.service.ts"]
+  file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_unit_test_ts["src/modules/plugin/modules/targets/modules/weighed-inputs/weighed-inputs.service.unit.test.ts"]
+  file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_types_ts["src/modules/plugin/modules/targets/modules/weighed-inputs/weighed-inputs.types.ts"]
+  file_src_modules_plugin_modules_targets_targets_module_ts["src/modules/plugin/modules/targets/targets.module.ts"]
+  file_src_modules_plugin_modules_targets_targets_service_ts["src/modules/plugin/modules/targets/targets.service.ts"]
+  file_src_modules_plugin_modules_targets_targets_service_unit_test_ts["src/modules/plugin/modules/targets/targets.service.unit.test.ts"]
+  file_src_modules_plugin_modules_targets_targets_types_ts["src/modules/plugin/modules/targets/targets.types.ts"]
   file_src_modules_plugin_plugin_context_utilities_ts["src/modules/plugin/plugin-context.utilities.ts"]
   file_src_modules_plugin_plugin_context_utilities_unit_test_ts["src/modules/plugin/plugin-context.utilities.unit.test.ts"]
   file_src_modules_plugin_plugin_constants_ts["src/modules/plugin/plugin.constants.ts"]
@@ -196,12 +335,24 @@ graph LR
   file_src_modules_plugin_plugin_service_ts["src/modules/plugin/plugin.service.ts"]
   file_src_modules_plugin_plugin_service_unit_test_ts["src/modules/plugin/plugin.service.unit.test.ts"]
   file_src_modules_plugin_plugin_types_ts["src/modules/plugin/plugin.types.ts"]
+  file_src_modules_weighed_files_weighed_files_constants_ts["src/modules/weighed-files/weighed-files.constants.ts"]
+  file_src_modules_weighed_files_weighed_files_module_ts["src/modules/weighed-files/weighed-files.module.ts"]
+  file_src_modules_weighed_files_weighed_files_service_ts["src/modules/weighed-files/weighed-files.service.ts"]
+  file_src_modules_weighed_files_weighed_files_service_unit_test_ts["src/modules/weighed-files/weighed-files.service.unit.test.ts"]
+  file_src_modules_weighed_files_weighed_files_types_ts["src/modules/weighed-files/weighed-files.types.ts"]
+  file_testing_codometer_nx_layout_packed_test_ts["testing/codometer-nx-layout.packed.test.ts"]
   file_testing_codometer_nx_packed_test_ts["testing/codometer-nx.packed.test.ts"]
   file_testing_fake_workspace_ts["testing/fake-workspace.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_run_spies_ts["testing/run-spies.ts"]
+  file_src_codometer_nx_module_ts --> file_src_modules_compare_task_compare_task_module_ts
   file_src_codometer_nx_module_ts --> file_src_modules_measure_task_measure_task_module_ts
   file_src_codometer_nx_module_ts --> file_src_modules_plugin_plugin_module_ts
+  file_src_executors_compare_executor_ts --> file_src_modules_compare_task_compare_task_service_ts
+  file_src_executors_compare_executor_ts --> file_src_modules_compare_task_compare_task_types_ts
+  file_src_executors_compare_executor_ts --> file_src_modules_plugin_plugin_context_utilities_ts
+  file_src_executors_compare_executor_unit_test_ts --> file_src_executors_compare_executor_ts
+  file_src_executors_compare_executor_unit_test_ts --> file_src_modules_compare_task_compare_task_types_ts
   file_src_executors_measure_batch_executor_ts --> file_src_modules_measure_task_measure_task_service_ts
   file_src_executors_measure_batch_executor_ts --> file_src_modules_measure_task_measure_task_types_ts
   file_src_executors_measure_batch_executor_ts --> file_src_modules_plugin_plugin_context_utilities_ts
@@ -219,16 +370,79 @@ graph LR
   file_src_index_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_index_unit_test_ts --> file_testing_fake_workspace_ts
+  file_src_modules_compare_task_compare_task_module_ts --> file_src_modules_compare_task_compare_task_service_ts
+  file_src_modules_compare_task_compare_task_service_ts --> file_src_modules_compare_task_compare_task_types_ts
+  file_src_modules_compare_task_compare_task_service_unit_test_ts --> file_src_modules_compare_task_compare_task_service_ts
   file_src_modules_measure_task_measure_task_module_ts --> file_src_modules_measure_task_measure_task_service_ts
+  file_src_modules_measure_task_measure_task_module_ts --> file_src_modules_weighed_files_weighed_files_module_ts
   file_src_modules_measure_task_measure_task_service_ts --> file_src_modules_measure_task_measure_task_types_ts
   file_src_modules_measure_task_measure_task_service_ts --> file_src_modules_options_options_constants_ts
+  file_src_modules_measure_task_measure_task_service_ts --> file_src_modules_weighed_files_weighed_files_service_ts
   file_src_modules_measure_task_measure_task_service_unit_test_ts --> file_src_modules_measure_task_measure_task_service_ts
   file_src_modules_measure_task_measure_task_service_unit_test_ts --> file_src_modules_measure_task_measure_task_types_ts
+  file_src_modules_measure_task_measure_task_service_unit_test_ts --> file_src_modules_weighed_files_weighed_files_service_ts
   file_src_modules_measure_task_measure_task_service_unit_test_ts --> file_testing_run_spies_ts
   file_src_modules_options_options_module_ts --> file_src_modules_options_options_service_ts
   file_src_modules_options_options_service_ts --> file_src_modules_options_options_constants_ts
   file_src_modules_options_options_service_ts --> file_src_modules_options_options_types_ts
   file_src_modules_options_options_service_unit_test_ts --> file_src_modules_options_options_service_ts
+  file_src_modules_plugin_modules_compared_projects_compared_projects_module_ts --> file_src_modules_plugin_modules_compared_projects_compared_projects_service_ts
+  file_src_modules_plugin_modules_compared_projects_compared_projects_service_ts --> file_src_modules_plugin_modules_compared_projects_compared_projects_types_ts
+  file_src_modules_plugin_modules_compared_projects_compared_projects_service_unit_test_ts --> file_src_modules_plugin_modules_compared_projects_compared_projects_service_ts
+  file_src_modules_plugin_modules_compared_projects_compared_projects_service_unit_test_ts --> file_testing_fake_workspace_ts
+  file_src_modules_plugin_modules_hashed_files_hashed_files_module_ts --> file_src_modules_plugin_modules_hashed_files_hashed_files_service_ts
+  file_src_modules_plugin_modules_hashed_files_hashed_files_service_ts --> file_src_modules_plugin_modules_hashed_files_hashed_files_constants_ts
+  file_src_modules_plugin_modules_hashed_files_hashed_files_service_ts --> file_src_modules_plugin_modules_hashed_files_hashed_files_types_ts
+  file_src_modules_plugin_modules_hashed_files_hashed_files_service_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_plugin_modules_hashed_files_hashed_files_service_unit_test_ts --> file_src_modules_plugin_modules_hashed_files_hashed_files_service_ts
+  file_src_modules_plugin_modules_hashed_files_hashed_files_service_unit_test_ts --> file_src_modules_plugin_modules_hashed_files_hashed_files_types_ts
+  file_src_modules_plugin_modules_hashed_files_hashed_files_types_ts --> file_src_modules_options_options_types_ts
+  file_src_modules_plugin_modules_hashed_files_hashed_files_types_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_plugin_modules_measurement_files_measurement_files_constants_ts --> file_src_modules_plugin_modules_measurement_files_measurement_files_types_ts
+  file_src_modules_plugin_modules_measurement_files_measurement_files_module_ts --> file_src_modules_plugin_modules_measurement_files_measurement_files_service_ts
+  file_src_modules_plugin_modules_measurement_files_measurement_files_module_ts --> file_src_modules_weighed_files_weighed_files_module_ts
+  file_src_modules_plugin_modules_measurement_files_measurement_files_service_ts --> file_src_modules_plugin_modules_measurement_files_measurement_files_constants_ts
+  file_src_modules_plugin_modules_measurement_files_measurement_files_service_ts --> file_src_modules_plugin_modules_measurement_files_measurement_files_types_ts
+  file_src_modules_plugin_modules_measurement_files_measurement_files_service_ts --> file_src_modules_weighed_files_weighed_files_service_ts
+  file_src_modules_plugin_modules_measurement_files_measurement_files_service_unit_test_ts --> file_src_modules_plugin_modules_measurement_files_measurement_files_service_ts
+  file_src_modules_plugin_modules_measurement_files_measurement_files_service_unit_test_ts --> file_src_modules_plugin_modules_measurement_files_measurement_files_types_ts
+  file_src_modules_plugin_modules_measurement_files_measurement_files_service_unit_test_ts --> file_src_modules_weighed_files_weighed_files_service_ts
+  file_src_modules_plugin_modules_measurement_files_measurement_files_service_unit_test_ts --> file_testing_fake_workspace_ts
+  file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_module_ts --> file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts
+  file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_module_ts --> file_src_modules_weighed_files_weighed_files_module_ts
+  file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts --> file_src_modules_options_options_types_ts
+  file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts --> file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_types_ts
+  file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts --> file_src_modules_weighed_files_weighed_files_constants_ts
+  file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts --> file_src_modules_weighed_files_weighed_files_service_ts
+  file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_unit_test_ts --> file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts
+  file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_unit_test_ts --> file_src_modules_weighed_files_weighed_files_module_ts
+  file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_unit_test_ts --> file_src_modules_weighed_files_weighed_files_service_ts
+  file_src_modules_plugin_modules_targets_targets_module_ts --> file_src_modules_plugin_modules_hashed_files_hashed_files_module_ts
+  file_src_modules_plugin_modules_targets_targets_module_ts --> file_src_modules_plugin_modules_measurement_files_measurement_files_module_ts
+  file_src_modules_plugin_modules_targets_targets_module_ts --> file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_module_ts
+  file_src_modules_plugin_modules_targets_targets_module_ts --> file_src_modules_plugin_modules_targets_targets_service_ts
+  file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_options_options_constants_ts
+  file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_options_options_types_ts
+  file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_plugin_modules_hashed_files_hashed_files_service_ts
+  file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_plugin_modules_hashed_files_hashed_files_types_ts
+  file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_plugin_modules_measurement_files_measurement_files_service_ts
+  file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_plugin_modules_measurement_files_measurement_files_types_ts
+  file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts
+  file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_plugin_modules_targets_targets_types_ts
+  file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_plugin_plugin_constants_ts
+  file_src_modules_plugin_modules_targets_targets_service_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_src_modules_options_options_service_ts
+  file_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_src_modules_options_options_types_ts
+  file_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_src_modules_plugin_modules_hashed_files_hashed_files_service_ts
+  file_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_src_modules_plugin_modules_measurement_files_measurement_files_service_ts
+  file_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_src_modules_plugin_modules_measurement_files_measurement_files_types_ts
+  file_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts
+  file_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_src_modules_plugin_modules_targets_targets_service_ts
+  file_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_src_modules_plugin_modules_targets_targets_types_ts
+  file_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_plugin_modules_targets_targets_service_unit_test_ts --> file_src_modules_weighed_files_weighed_files_module_ts
+  file_src_modules_plugin_modules_targets_targets_types_ts --> file_src_modules_options_options_types_ts
+  file_src_modules_plugin_modules_targets_targets_types_ts --> file_src_modules_plugin_plugin_types_ts
   file_src_modules_plugin_plugin_context_utilities_ts --> file_src_codometer_nx_module_ts
   file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_constants_ts
   file_src_modules_plugin_plugin_context_utilities_ts --> file_src_modules_plugin_plugin_service_ts
@@ -236,16 +450,32 @@ graph LR
   file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_plugin_plugin_context_utilities_ts
   file_src_modules_plugin_plugin_context_utilities_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_options_options_module_ts
+  file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_modules_compared_projects_compared_projects_module_ts
+  file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_modules_targets_targets_module_ts
   file_src_modules_plugin_plugin_module_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_options_options_service_ts
-  file_src_modules_plugin_plugin_service_ts --> file_src_modules_options_options_types_ts
-  file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_plugin_constants_ts
+  file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_modules_compared_projects_compared_projects_service_ts
+  file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_modules_targets_targets_service_ts
+  file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_modules_targets_targets_types_ts
   file_src_modules_plugin_plugin_service_ts --> file_src_modules_plugin_plugin_types_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_options_options_service_ts
+  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_modules_compared_projects_compared_projects_service_ts
+  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_modules_hashed_files_hashed_files_service_ts
+  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_modules_measurement_files_measurement_files_service_ts
+  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_modules_targets_modules_weighed_inputs_weighed_inputs_service_ts
+  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_modules_targets_targets_service_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_plugin_service_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_plugin_plugin_types_ts
+  file_src_modules_plugin_plugin_service_unit_test_ts --> file_src_modules_weighed_files_weighed_files_service_ts
   file_src_modules_plugin_plugin_service_unit_test_ts --> file_testing_fake_workspace_ts
   file_src_modules_plugin_plugin_types_ts --> file_src_modules_options_options_types_ts
   file_src_modules_plugin_plugin_types_ts --> file_src_modules_plugin_plugin_constants_ts
+  file_src_modules_weighed_files_weighed_files_constants_ts --> file_src_modules_weighed_files_weighed_files_types_ts
+  file_src_modules_weighed_files_weighed_files_module_ts --> file_src_modules_weighed_files_weighed_files_service_ts
+  file_src_modules_weighed_files_weighed_files_service_ts --> file_src_modules_weighed_files_weighed_files_constants_ts
+  file_src_modules_weighed_files_weighed_files_service_ts --> file_src_modules_weighed_files_weighed_files_types_ts
+  file_src_modules_weighed_files_weighed_files_service_unit_test_ts --> file_src_modules_weighed_files_weighed_files_service_ts
+  file_src_modules_weighed_files_weighed_files_service_unit_test_ts --> file_testing_fake_workspace_ts
+  file_testing_run_spies_ts --> file_src_modules_weighed_files_weighed_files_service_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

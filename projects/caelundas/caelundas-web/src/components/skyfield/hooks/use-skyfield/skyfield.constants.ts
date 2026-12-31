@@ -27,7 +27,7 @@ export const DEFAULT_OPTIONS = {
   backgroundBottomColor: "#0d1533",
   backgroundTopColor: "#04060f",
   bottomAltitudeDegrees: 0,
-  boundaries: false,
+  boundaries: true,
   boundaryColor: "#ffffff",
   boundaryOpacity: 0.24,
   boundaryWidth: 0.8,
@@ -47,9 +47,11 @@ export const DEFAULT_OPTIONS = {
   verticalFieldOfViewDegrees: 90,
 } as const;
 
-/** The default observer: the north pole, New York longitude. */
+/** How much sky the backdrop's height spans at default zoom. */
+export const BACKDROP_FIELD_OF_VIEW_DEGREES = 30;
+
+/** The default observer: New York's longitude, over the north pole. */
 export const DEFAULT_OBSERVER = {
-  latitudeDegrees: 90,
   longitudeDegrees: -74,
 } as const;
 
@@ -112,11 +114,6 @@ export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
  * The pole stays at least this many degrees beyond the top edge.
  */
 export const POLE_MARGIN_DEGREES = 1;
-
-/**
- * Lowest `skyfield.altBottom`, below the horizon for a pole view.
- */
-export const MINIMUM_BOTTOM_ALTITUDE_DEGREES = -45;
 
 // 🎨 Color
 

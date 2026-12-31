@@ -49,11 +49,11 @@ on, rather than being measured on whatever happens to have no caller.
 Three things hold at once, and the order they run in is what makes them
 compatible:
 
-| Pass | Why it sits there |
-| ---- | ----------------- |
-| 1. The existing rules | Declaring one root suppresses no decorated method, lifecycle hook, bootstrap, or barrel export — and a callable a rule already rooted keeps the kind saying _why_ something calls it |
-| 2. Declared addresses | They root whatever the rules did not reach, which is the whole of what they are for |
-| 3. Orphan promotion | A root somebody forgot to declare surfaces as an orphan instead of vanishing |
+| Pass                  | Why it sits there                                                                                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. The existing rules | Declaring one root suppresses no decorated method, lifecycle hook, bootstrap, or package export — and a callable a rule already rooted keeps the kind saying _why_ something calls it |
+| 2. Declared addresses | They root whatever the rules did not reach, which is the whole of what they are for                                                                                                   |
+| 3. Orphan promotion   | A root somebody forgot to declare surfaces as an orphan instead of vanishing                                                                                                          |
 
 A declared address that a rule would also have found is one root, not two:
 roots are deduplicated by the callable, never by the text that named it, and

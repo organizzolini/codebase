@@ -99,6 +99,10 @@ const config: KnipConfig = {
     "pino",
     // Reached only through a runtime transport string in Pino for development-mode pretty printing, so invisible to static import analysis
     "pino-pretty",
+    // Runtime dependencies of the inlined @codebase/processes package
+    "ignore",
+    "jiti",
+    "semver",
     // Dynamically loaded by vite-plugin-dts / unplugin-dts for declaration bundling via API Extractor
     "@microsoft/api-extractor",
   ],
@@ -476,7 +480,9 @@ const config: KnipConfig = {
     // callidescope packages: the call-stack linting CLI and the configuration
     // it reads.
     "projects/ic-suite/callidescope/callidescope-cli": {
+      // `zod` is imported only by the inlined processes package.
       entry: ["src/callidescope-cli.repl.ts"],
+      ignoreDependencies: ["zod"],
       project: "src/**/*.ts",
     },
     "projects/ic-suite/callidescope/callidescope-input": {
@@ -532,7 +538,17 @@ const config: KnipConfig = {
 
     // coinagerie packages: the vocabulary CLI, booted by its main and its repl
     "projects/ic-suite/coinagerie/coinagerie-cli": {
+      // `zod` is imported only by the inlined processes package.
       entry: ["src/coinagerie-cli.repl.ts"],
+      ignoreDependencies: ["zod"],
+      project: "src/**/*.ts",
+    },
+
+    "projects/ic-suite/coinagerie/coinagerie-nx": {
+      // Nx loads executors by name from `executors.json`, so each is a root.
+      // `zod` is imported only by the inlined processes package.
+      entry: ["src/executors/*/executor.ts"],
+      ignoreDependencies: ["zod"],
       project: "src/**/*.ts",
     },
 
@@ -550,17 +566,20 @@ const config: KnipConfig = {
       ],
       project: "testing/**/*.ts",
     },
+    "projects/ic-suite/codependix/codependix-cli": {
+      // `zod` is imported only by the inlined processes package.
+      ignoreDependencies: ["zod"],
+    },
     "projects/ic-suite/codependix/codependix-nx": {
-      // An Nx plugin's executors are loaded by name from `executors.json`,
-      // never imported, so each is a root nothing in this workspace
-      // references. The gate spawns `@codependix/cli`'s entry under
-      // `@swc-node/register`, naming both only as strings, and `@swc/core` is
-      // that loader's peer — so no import names any of them.
+      // Nx loads executors by name from `executors.json`, so each is a root.
+      // The `ignoreDependencies` are named only as strings, or by the inlined
+      // processes package.
       entry: ["src/executors/*/executor.ts"],
       ignoreDependencies: [
         "@codependix/cli",
         "@swc-node/register",
         "@swc/core",
+        "zod",
       ],
       project: "src/**/*.ts",
     },

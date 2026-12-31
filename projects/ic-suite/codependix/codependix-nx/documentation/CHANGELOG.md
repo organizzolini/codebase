@@ -1,3 +1,51 @@
+## 0.0.154 (2026-12-30)
+
+### 🚀 Features
+
+- **ic-suite:** ✨ measure any workspace, not only this one ([#4312](https://github.com/organizzolini/codebase/pull/4312), [#4233](https://github.com/organizzolini/codebase/issues/4233))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.161
+- Updated codependix-output to 0.0.167
+- Updated codependix-input to 0.0.166
+- Updated codependix-core to 0.0.165
+
+## 0.0.153 (2026-12-30)
+
+### 🚀 Features
+
+- **coinagerie,integration:** ✨ measure and compare vocabulary ([#4242](https://github.com/organizzolini/codebase/pull/4242), [#4052](https://github.com/organizzolini/codebase/issues/4052))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.160
+- Updated codependix-output to 0.0.166
+- Updated codependix-input to 0.0.165
+- Updated codependix-core to 0.0.164
+
+## 0.0.152 (2026-12-30)
+
+### 🚀 Features
+
+- **codependix,integration:** ✨ measure and compare dependencies ([#4189](https://github.com/organizzolini/codebase/pull/4189), [#4051](https://github.com/organizzolini/codebase/issues/4051))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.159
+- Updated codependix-output to 0.0.165
+- Updated codependix-input to 0.0.164
+- Updated codependix-core to 0.0.163
+
+## 0.0.151 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.158
+- Updated codependix-output to 0.0.164
+- Updated codependix-input to 0.0.163
+- Updated codependix-core to 0.0.162
+
 ## 0.0.150 (2026-12-30)
 
 ### 🧱 Updated Dependencies

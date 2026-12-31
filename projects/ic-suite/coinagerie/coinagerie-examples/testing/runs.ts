@@ -39,27 +39,35 @@ export const CONFIGURATION_FAILURE_EXIT_CODES: Record<string, number> = {
   "throwing-words": 1,
 };
 
-/** The `--config` every guide names; none is searched for. */
-const CONFIG = ["--config", "coinagerie.config.ts"];
+/** The command and `--config` every guide names; none is searched for. */
+const CONFIG = ["measure", "--config", "coinagerie.config.ts"];
+
+/** Prints the words, rather than judging a glossary. */
+const PRINT = [...CONFIG, "--format", "markdown"];
 
 /** Every documented run, in the order the tour reads. */
 export const EXAMPLE_RUNS: ExampleRun[] = [
-  { args: CONFIG, example: "minimal-config", exitCode: 0 },
+  { args: PRINT, example: "minimal-config", exitCode: 0 },
   {
-    args: CONFIG,
+    args: PRINT,
     example: "exclusions",
     exitCode: 0,
     extraFiles: EXCLUSIONS_SCRATCH_FILES,
   },
-  { args: CONFIG, example: "exclusion-patterns", exitCode: 0 },
-  { args: CONFIG, example: "folding", exitCode: 0 },
+  { args: PRINT, example: "exclusion-patterns", exitCode: 0 },
+  { args: PRINT, example: "folding", exitCode: 0 },
   {
-    args: ["--config", "coinagerie.config.ts", "--check"],
+    args: [...CONFIG, "--check"],
     example: "layered-glossaries",
     exitCode: 0,
   },
   {
-    args: ["--config", "packages/billing/coinagerie.config.ts", "--check"],
+    args: [
+      "measure",
+      "--config",
+      "packages/billing/coinagerie.config.ts",
+      "--check",
+    ],
     example: "layered-glossaries",
     exitCode: 0,
   },
@@ -68,22 +76,22 @@ export const EXAMPLE_RUNS: ExampleRun[] = [
   { args: [...CONFIG, "--format", "json"], example: "outputs", exitCode: 0 },
   ...Object.entries(CHECK_FAILURE_EXIT_CODES).map(
     ([name, exitCode]): ExampleRun => ({
-      args: ["--config", `${name}.config.ts`, "--check"],
+      args: ["measure", "--config", `${name}.config.ts`, "--check"],
       example: "check-failures",
       exitCode,
     }),
   ),
   {
-    args: ["--config", "missing.config.ts", "--check", "--write"],
+    args: ["measure", "--config", "missing.config.ts", "--check", "--write"],
     example: "check-failures",
     exitCode: 1,
   },
   ...Object.entries(CONFIGURATION_FAILURE_EXIT_CODES).map(
     ([name, exitCode]): ExampleRun => ({
-      args: ["--config", `${name}.config.ts`, "--check"],
+      args: ["measure", "--config", `${name}.config.ts`, "--check"],
       example: "configuration-failures",
       exitCode,
     }),
   ),
-  { args: [], example: "minimal-config", exitCode: 1 },
+  { args: ["measure"], example: "minimal-config", exitCode: 1 },
 ];

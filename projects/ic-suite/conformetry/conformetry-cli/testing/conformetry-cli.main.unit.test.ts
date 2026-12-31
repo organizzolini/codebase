@@ -8,6 +8,7 @@ interface CommandFactoryRunOptions {
 }
 
 const mockLoggerError = vi.fn<(message: unknown, stack?: string) => void>();
+const mockLogToStandardError = vi.fn<() => void>();
 const mockLoggerSetContext = vi.fn<(context: string) => void>();
 const mockCommandFactoryRun = vi.fn<
   (_module: unknown, _options: CommandFactoryRunOptions) => Promise<void>
@@ -18,6 +19,10 @@ const mockCommandFactoryRun = vi.fn<
 // own package's tests.
 vi.mock("@codebase/observability", () => {
   class MockLoggerService {
+    static logToStandardError(): void {
+      mockLogToStandardError();
+    }
+
     error(message: unknown, stack?: string): void {
       mockLoggerError(message, stack);
     }
@@ -77,6 +82,7 @@ describe("main", () => {
     vi.resetModules();
     mockLoggerError.mockClear();
     mockLoggerSetContext.mockClear();
+    mockLogToStandardError.mockClear();
     mockCommandFactoryRun.mockClear();
     process.argv = ["node", "conformetry"];
   });
@@ -94,6 +100,7 @@ describe("main", () => {
 
     await importMainModule();
 
+    expect(mockLogToStandardError).toHaveBeenCalledTimes(1);
     expect(mockCommandFactoryRun).toHaveBeenCalledTimes(1);
     expect(mockLoggerSetContext).toHaveBeenCalledWith("CommandFactory");
     expect(process.argv).toStrictEqual([

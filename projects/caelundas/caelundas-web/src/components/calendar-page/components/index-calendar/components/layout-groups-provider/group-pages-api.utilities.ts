@@ -1,4 +1,7 @@
-import { COUNT_PAGE_SIZE } from "../../../../../calendar-frame/events-api.constants";
+import {
+  COUNT_PAGE_SIZE,
+  OPENED_COUNT_PAGE_SIZE,
+} from "../../../../../calendar-frame/events-api.constants";
 import {
   calendarEventsOptions,
   readCalendarEvents,
@@ -159,9 +162,10 @@ async function readCountRows(
   signal: AbortSignal | undefined,
 ): Promise<CalendarGroupRead[]> {
   const rows: CalendarGroupRead[] = [];
+  const size = call.query.path ? OPENED_COUNT_PAGE_SIZE : COUNT_PAGE_SIZE;
 
   for (let count = 1, page = 1; page <= count; page += 1) {
-    const pagination = { page, size: COUNT_PAGE_SIZE };
+    const pagination = { page, size };
     const query = { ...call.query, pagination };
     const { groupPage } = await readShared(
       client,

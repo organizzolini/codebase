@@ -250,6 +250,9 @@ divisions into `eighths` and `sixteenths`, and renames `moon-phase`, `solar-apsi
 Renamed attributes keep their ids and links. It fails, counting them, on events without exactly one event type and eclipses
 without exactly one eclipse type, and locks as `1798800000000` does. It took under 7 seconds on 61,000 events. Its `down` derives every
 removed value from those an event still has, restoring the same links.
+`1799000000000` adds the Earth to the bodies, between Venus and Mars, and links it and `body-type_planet` to the stored events
+it takes part in: solar, terrestrial and eclipse events, and lunar apsides. It locks no table, and fails, naming it, on an attribute
+such events need and lack. Its `down` removes those links and the Earth.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts

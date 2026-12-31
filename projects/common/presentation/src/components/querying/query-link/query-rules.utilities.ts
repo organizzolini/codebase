@@ -2,10 +2,12 @@ import {
   isRelativePeriod,
   toRelativeRange,
 } from "../query-bar/components/date-facet/components/date-picker/date-picker.utilities";
+import { VALUE_OPTIONAL_OPERATORS } from "../query-bar/query-bar.constants";
 
 import { DATE_FIELD } from "./query-link.constants";
 
 import type { QueryFilterRule, QueryState } from "../query-bar/query-bar.types";
+import type { RequiredFilter } from "./query-link.types";
 
 // 🌎 Public Functions
 
@@ -35,6 +37,69 @@ export function findOrderFailure({
   const isReversed = isNumeric ? Number(first) > Number(last) : first > last;
 
   return isReversed ? `${field} runs backwards.` : undefined;
+}
+
+/**
+ * Whether a rule meets a required filter: on its attribute, no alternative, finished.
+ */
+export function isRequiredRule(
+  rule: QueryFilterRule,
+  attributes: readonly RequiredFilter[],
+): boolean {
+  const { either, field, operator, values } = rule;
+  const isUnfinished =
+    !VALUE_OPTIONAL_OPERATORS.has(operator) && values.join("").trim() === "";
+
+  if (either !== undefined || isUnfinished) return false;
+
+  // Loops rather than callbacks keep these call stacks shallow.
+  for (const { isFilteringRequired, slug } of attributes) {
+    if (slug === field && isFilteringRequired) return true;
+  }
+
+  return false;
+}
+
+/** The rules a reader chose: all but a required filter's still on its default. */
+export function listChosenRules(
+  rules: readonly QueryFilterRule[],
+  attributes: readonly RequiredFilter[],
+): QueryFilterRule[] {
+  const defaults = new Set<string>();
+  const chosen: QueryFilterRule[] = [];
+
+  for (const { defaultFilter, isFilteringRequired, slug } of attributes) {
+    if (isFilteringRequired && defaultFilter) {
+      defaults.add(toRuleKey({ field: slug, ...defaultFilter }));
+    }
+  }
+
+  for (const rule of rules) {
+    if (!defaults.has(toRuleKey(rule))) chosen.push(rule);
+  }
+
+  return chosen;
+}
+
+/** The default of each required filter these rules lack. */
+export function listMissingRules(
+  rules: readonly QueryFilterRule[],
+  attributes: readonly RequiredFilter[],
+): QueryFilterRule[] {
+  const met = new Set<string>();
+  const missing: QueryFilterRule[] = [];
+
+  for (const rule of rules) {
+    if (isRequiredRule(rule, attributes)) met.add(rule.field);
+  }
+
+  for (const { defaultFilter, isFilteringRequired, slug } of attributes) {
+    if (isFilteringRequired && defaultFilter && !met.has(slug)) {
+      missing.push({ field: slug, ...defaultFilter });
+    }
+  }
+
+  return missing;
 }
 
 /** The days a filter holds, a word standing for its period around the reader's day. */
@@ -129,4 +194,15 @@ function toKnownRules(
   }
 
   return kept;
+}
+
+/** What a rule asks, as one key. */
+function toRuleKey({
+  either,
+  field,
+  negated,
+  operator,
+  values,
+}: QueryFilterRule): string {
+  return JSON.stringify([field, operator, values, negated === true, either]);
 }

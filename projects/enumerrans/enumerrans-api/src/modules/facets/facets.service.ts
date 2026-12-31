@@ -3,6 +3,7 @@ import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
 import { BUCKETS, BucketsService, TAGS } from "@codebase/enumerrans-core";
+import { QueryPathsService } from "@codebase/interface";
 import { AnalyticalIngestService } from "@codebase/persistence";
 
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
@@ -31,6 +32,7 @@ export class FacetsService {
     private readonly numbersQueryService: NumbersQueryService,
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly bucketsService: BucketsService,
+    private readonly queryPathsService: QueryPathsService,
     private readonly requestsService: RequestsService,
     private readonly analyticalIngestService: AnalyticalIngestService,
   ) {}
@@ -93,13 +95,16 @@ export class FacetsService {
   }
 
   /**
-   * The headings a validated query opens, and how many numbers its path holds.
+   * The headings a validated query opens under each path, and how many numbers
+   * the path holds.
    * @throws as `compileFacet` does.
    */
-  public async page({ pagination, request }: QueryRequest): Promise<{
-    groups: GraphQLData<FacetPage>;
-    items: number;
-  }> {
+  public async pages({ pagination, request }: QueryRequest): Promise<
+    {
+      groups: GraphQLData<FacetPage>;
+      items: number;
+    }[]
+  > {
     const { parameters, sort, sql } =
       await this.numbersQueryService.compileFacet(request);
     const rows = await this.analyticalIngestService.query<FacetRow>(
@@ -107,21 +112,19 @@ export class FacetsService {
       { ...ANALYTICAL_QUERY_SETTINGS, sort, sql },
       parameters,
     );
-    const { facets = [], metrics = [], path = [] } = request;
+    const { facets = [], metrics = [], paths = [[]] } = request;
+    const facet = facets[paths[0]?.length ?? 0] ?? "";
+    const measured = this.requestsService.metricsOf(metrics);
 
-    return {
+    return this.queryPathsService.rowsOf(rows, paths.length).map((own) => ({
       groups: {
-        headings: this.headingsOf(
-          rows,
-          facets[path.length] ?? "",
-          this.requestsService.metricsOf(metrics),
-        ),
+        headings: this.headingsOf(own, facet, measured),
         pageInfo: {
           ...pagination,
-          total: this.numbersQueryService.totalOf(rows),
+          total: this.numbersQueryService.totalOf(own),
         },
       },
-      items: rows[0]?.items ?? 0,
-    };
+      items: own[0]?.items ?? 0,
+    }));
   }
 }

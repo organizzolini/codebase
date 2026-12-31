@@ -2,12 +2,10 @@ import { DiscoveryModule as CodometerDiscoveryModule } from "@codometer/core";
 import { ConfigurationModule } from "@codometer/input";
 import { JsonModule, MarkdownModule } from "@codometer/output";
 import { Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
 import { DiscoveryModule } from "@nestjs/core";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { environmentSchema } from "./codometer-cli.constants";
 import { CompareModule } from "./modules/compare/compare.module";
 import { ConfigurationModule as CodometerCliConfigurationModule } from "./modules/configuration/configuration.module";
 import { MeasureModule } from "./modules/measure/measure.module";
@@ -17,12 +15,6 @@ import { MeasureModule } from "./modules/measure/measure.module";
  */
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      envFilePath: "configuration/.env",
-      isGlobal: true,
-      validate: (config: Record<string, unknown>) =>
-        environmentSchema.parse(config),
-    }),
     DiscoveryModule,
     LoggerModule,
     CodometerCliConfigurationModule,

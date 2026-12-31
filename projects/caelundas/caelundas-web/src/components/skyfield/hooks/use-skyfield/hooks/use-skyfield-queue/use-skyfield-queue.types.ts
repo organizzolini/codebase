@@ -37,13 +37,6 @@ export type QueueStores = Pick<
  */
 export interface UseSkyfieldQueueResult {
   /**
-   * A sky as the other layout draws it.
-   */
-  carrySkyfield: (
-    committed: SkyfieldCommitted,
-    localSiderealDegrees: number,
-  ) => SkyfieldCommitted;
-  /**
    * Fetches the queued skies in turn.
    */
   drainSkyfieldQueue: (

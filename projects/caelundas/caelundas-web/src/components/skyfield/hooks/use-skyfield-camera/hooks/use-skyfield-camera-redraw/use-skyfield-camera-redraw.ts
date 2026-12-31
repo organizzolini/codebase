@@ -3,13 +3,19 @@ import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import { useSkyfieldPlayback } from "../../../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
 import { useSkyfieldStore } from "../../../use-skyfield-store/use-skyfield-store";
 import { parseSkyfieldTarget } from "../../../use-skyfield-target/skyfield-target.utilities";
-import { EMPTY_SKYFIELD_ALMANAC } from "../../../use-skyfield/skyfield.constants";
+import {
+  DEFAULT_OBSERVER,
+  EMPTY_SKYFIELD_ALMANAC,
+} from "../../../use-skyfield/skyfield.constants";
 import { useSkyfieldEasing } from "../use-skyfield-motion/hooks/use-skyfield-easing/use-skyfield-easing";
 import { useSkyfieldMotionTargets } from "../use-skyfield-motion/hooks/use-skyfield-motion-targets/use-skyfield-motion-targets";
 import { useWindowSize } from "../use-window-size/use-window-size";
 
 import type { UseSkyfieldStoreResult } from "../../../use-skyfield-store/use-skyfield-store.types";
-import type { SkyfieldCommitted } from "../../../use-skyfield/use-skyfield.types";
+import type {
+  SkyfieldCommitted,
+  SkyfieldOptions,
+} from "../../../use-skyfield/use-skyfield.types";
 import type {
   SkyfieldCameraState,
   SkyfieldLinkCamera,
@@ -48,7 +54,7 @@ export function useSkyfieldCameraRedraw(
     resetMotionState,
     shouldLockSidereal,
   } = useSkyfieldMotionTargets();
-  const { prefersReducedMotion, shortestAngleDelta } = useSkyfieldEasing();
+  const { prefersReducedMotion } = useSkyfieldEasing();
   const { getSkyfieldPlayback } = useSkyfieldPlayback();
   const almanac = useSyncExternalStore(
     subscribeSkyfieldAlmanac,
@@ -73,10 +79,8 @@ export function useSkyfieldCameraRedraw(
   useSyncEffect(() => {
     const motion = motionReference.current;
 
-    motion.almanac =
-      options.interactive && almanac !== EMPTY_SKYFIELD_ALMANAC
-        ? almanac
-        : undefined;
+    motion.almanac = almanac === EMPTY_SKYFIELD_ALMANAC ? undefined : almanac;
+    motion.currentSidereal = turnByLongitude(motion, options);
     motion.options = options;
     motion.symbols = symbols;
     motion.viewport = size;
@@ -98,7 +102,6 @@ export function useSkyfieldCameraRedraw(
       prefersReducedMotion,
       readBodyTargets,
       resetMotionState,
-      shortestAngleDelta,
       shouldLockSidereal,
     };
     const animates = takeSky(reads, sky, { motion, target });
@@ -154,7 +157,7 @@ function followLink(
   motion.released = false;
 }
 
-/** Starts a glide from the view on screen when the sky changes layouts. */
+/** Starts a glide from the view on screen when the sky changes layouts, or the backdrop opens on another point. */
 function glideFrom(
   {
     getSkyfieldDrawing,
@@ -174,7 +177,7 @@ function glideFrom(
 
   const from = getSkyfieldDrawing()?.frame;
 
-  if (from && motion.sky.interactive !== sky.interactive) {
+  if (from && isNewView(motion.sky, sky)) {
     motion.transition = {
       from,
       progress: 0,
@@ -182,6 +185,39 @@ function glideFrom(
       turnDegrees: 0,
     };
   }
+}
+
+/** Whether a sky is another layout's, or the backdrop's opened on another point. */
+function isNewView(
+  last: Readonly<SkyfieldCommitted>,
+  next: Readonly<SkyfieldCommitted>,
+): boolean {
+  return (
+    last.interactive !== next.interactive ||
+    (!next.interactive &&
+      last.sky.localSiderealDegrees !== next.sky.localSiderealDegrees)
+  );
+}
+
+/** Opens the backdrop on its sky's angle, or holds where it has drifted while that is the same. */
+function openBackdrop(
+  { readBodyTargets, resetMotionState }: Readonly<IncomingReads>,
+  motion: SkyfieldMotionState,
+  sky: SkyfieldCommitted | undefined,
+): void {
+  const bodies = sky?.bodies ?? [];
+  const opening = sky?.sky.localSiderealDegrees;
+  const { currentSidereal, initialized, options, targetSidereal } = motion;
+  // The motion is initialized only by the Skyfield layout, which was then left.
+  const isHeld = !initialized && targetSidereal === opening;
+
+  resetMotionState(motion);
+  motion.currentBodies = readBodyTargets(bodies);
+  motion.currentSidereal =
+    isHeld || opening === undefined || options === undefined
+      ? currentSidereal
+      : opening + options.longitudeDegrees - DEFAULT_OBSERVER.longitudeDegrees;
+  motion.targetSidereal = opening;
 }
 
 /** Starts newly plotted bodies at their targets, and drops the filtered out. */
@@ -213,10 +249,13 @@ function takeSky(
     target: Readonly<SkyfieldCameraState>;
   }>,
 ): boolean {
+  const { bodies } = sky ?? { bodies: [] };
+
   motion.sky = sky;
+  motion.bodyDetails = new Map(bodies.map((body) => [body.slug, body]));
 
   if (!target.active) {
-    turnBackdrop(reads, motion, sky?.sky.localSiderealDegrees);
+    openBackdrop(reads, motion, sky);
 
     return true;
   }
@@ -228,7 +267,6 @@ function takeSky(
 
   const playback = reads.getSkyfieldPlayback();
 
-  motion.bodyDetails = new Map(sky.bodies.map((body) => [body.slug, body]));
   motion.targetBodies = reads.readBodyTargets(sky.bodies);
   updateTargetSidereal(
     { motion, playback, shouldLockSidereal: reads.shouldLockSidereal },
@@ -252,24 +290,17 @@ function takeSky(
   );
 }
 
-/** Turns the backdrop to a new angle from where it has drifted, or afresh when the Skyfield layout is left. */
-function turnBackdrop(
-  { resetMotionState, shortestAngleDelta }: Readonly<IncomingReads>,
-  motion: SkyfieldMotionState,
-  siderealDegrees: number | undefined,
-): void {
-  const { currentSidereal, initialized, targetSidereal } = motion;
-  const drifted =
-    initialized ||
-    currentSidereal === undefined ||
-    siderealDegrees === undefined ||
-    targetSidereal === undefined
-      ? siderealDegrees
-      : currentSidereal + shortestAngleDelta(targetSidereal, siderealDegrees);
-
-  resetMotionState(motion);
-  motion.currentSidereal = drifted;
-  motion.targetSidereal = siderealDegrees;
+/** The backdrop's angle once the link's longitude moves. */
+function turnByLongitude(
+  { currentSidereal, options: last }: Readonly<SkyfieldMotionState>,
+  next: Readonly<SkyfieldOptions>,
+): number | undefined {
+  return currentSidereal === undefined ||
+    last === undefined ||
+    last.interactive ||
+    next.interactive
+    ? currentSidereal
+    : currentSidereal + next.longitudeDegrees - last.longitudeDegrees;
 }
 
 /** Turns the sky toward a newly arrived sky's sidereal angle, unless playback holds the dome's orientation. */

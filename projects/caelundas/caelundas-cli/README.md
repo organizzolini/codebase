@@ -394,7 +394,9 @@ such as `Body Type`, and the **values** of exactly one attribute, such as `Mars`
 nothing has two parents. An event links to every value that applies to it, so an
 Aries ingress of Mars carries `body_mars`, `body-type_planet`,
 `body-class_personal`, `sign_aries`, `element_fire`, `modality_cardinal`,
-`sign-polarity_positive` and `dignity_domicile` side by side. A root's `key` is
+`sign-polarity_positive` and `dignity_domicile` side by side. The Earth is a body of
+the events its turning, orbit, distance or shadow makes: the solar and lunar day,
+twilights, the solar year, lunar apsides and eclipses. A root's `key` is
 `root_` and its slug, and a value's its attribute's slug, then `_` and its own.
 `AttributeMapService` in
 `src/modules/calendar-events/modules/attribute-paths/modules/attribute-map/` turns each raw

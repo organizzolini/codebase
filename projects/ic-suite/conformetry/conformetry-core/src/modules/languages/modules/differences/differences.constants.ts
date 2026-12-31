@@ -19,6 +19,7 @@ export const CONFORMETRY_ERROR_TYPES: readonly ConformetryDifferenceType[] = [
   "file",
   "instance",
   "placeholder",
+  "unchecked",
 ];
 
 /** Category used when an untrusted payload carries an unrecognized one. */

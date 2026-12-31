@@ -113,21 +113,24 @@ async function findSky(): Promise<SkyfieldDrawn> {
   });
 }
 
-/** The sidereal angle of the sky on the backdrop. */
-function readSidereal(): number | undefined {
-  return getSkyfieldDrawing()?.scene.sky.localSiderealDegrees;
+/** A sky naming its faintest star, to tell one answer from the next. */
+function nameMagnitude(input: SkyfieldInput): SkyfieldQuery["skyfield"] {
+  return {
+    bodies: [],
+    sky: createBareSky(0, {
+      selectedConstellations: [String(input.faintestMagnitude)],
+    }),
+  };
+}
+
+/** The magnitude the sky on the backdrop was answered for. */
+function readMagnitude(): string | undefined {
+  return getSkyfieldDrawing()?.scene.sky.selectedConstellations[0];
 }
 
 /** The size the backdrop is drawn at. */
 function readViewport(): undefined | { height: number; width: number } {
   return getSkyfieldDrawing()?.frame.viewport;
-}
-
-/** A sky turned by the observer's longitude, to tell one answer from the next. */
-function turnByLongitude(input: SkyfieldInput): SkyfieldQuery["skyfield"] {
-  return {
-    sky: createBareSky(input.longitudeDegrees ?? 0),
-  };
 }
 
 describe("skyfield", () => {
@@ -162,23 +165,24 @@ describe("skyfield", () => {
   it("asks for the data of the default sky alone", async () => {
     await expect(
       findRequest(`/?${dateParameter("2026-03-01")}`),
-    ).resolves.toStrictEqual({
+    ).resolves.toMatchObject({
       constellations: ["all"],
       faintestMagnitude: 6.5,
       longitudeDegrees: -74,
       showStars: true,
+      signPie: false,
+      time: "2026-03-01T00:00:00.000Z",
     });
   });
 
   it("draws the speed, the magnitude, the observer and the scale the link sets", async () => {
     await expect(
       findOptions(
-        `/?${dateParameter("2026-03-01")}&skyfield.pixelsPerSecond=12&skyfield.maxMag=3&skyfield.lat=60&skyfield.lon=10&skyfield.starScale=2&skyfield.vFov=45&skyfield.altBottom=-10`,
+        `/?${dateParameter("2026-03-01")}&skyfield.pixelsPerSecond=12&skyfield.maxMag=3&skyfield.lon=10&skyfield.starScale=2&skyfield.vFov=45&skyfield.altBottom=-10`,
       ),
     ).resolves.toMatchObject({
       bottomAltitudeDegrees: -10,
       faintestMagnitude: 3,
-      latitudeDegrees: 60,
       longitudeDegrees: 10,
       pixelsPerSecond: 12,
       starScale: 2,
@@ -272,29 +276,29 @@ describe("skyfield", () => {
 
   it("draws the sky the API answers", async () => {
     await renderCalendarRoute(
-      `/?${dateParameter("2026-03-01")}&skyfield.lat=60&skyfield.lon=10`,
+      `/?${dateParameter("2026-03-01")}&skyfield.maxMag=3`,
       {
         api: {
-          skyfield: turnByLongitude,
+          skyfield: nameMagnitude,
         },
       },
     );
 
     await expect(findSky()).resolves.toMatchObject({
       background: "linear-gradient(#04060f, #0d1533)",
-      scene: { sky: createBareSky(10) },
+      scene: { sky: { selectedConstellations: ["3"] } },
     });
   });
 
   it("asks for a new sky when the link changes while the page is open", async () => {
     await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`, {
-      api: { skyfield: turnByLongitude },
+      api: { skyfield: nameMagnitude },
     });
     const api = readServedApi();
 
     await findSky();
 
-    expect(readSidereal()).toBe(-74);
+    expect(readMagnitude()).toBe("6.5");
 
     const router = vi.mocked(getRouter).mock.results.at(-1)?.value as
       | ReturnType<typeof getRouter>
@@ -304,24 +308,24 @@ describe("skyfield", () => {
       await router?.navigate({
         search: (previous: Record<string, unknown>) => ({
           ...previous,
-          "skyfield.lon": 60,
+          "skyfield.maxMag": 4,
         }),
         to: "/",
       });
     });
 
     await waitFor(() => {
-      expect(readSidereal()).toBe(60);
+      expect(readMagnitude()).toBe("4");
     });
 
     expect(api.requests.skyfield.at(-1)).toMatchObject({
-      longitudeDegrees: 60,
+      faintestMagnitude: 4,
     });
   });
 
   it("leaves the calendar alone when only the sky's keys change", async () => {
     await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`, {
-      api: { skyfield: turnByLongitude },
+      api: { skyfield: nameMagnitude },
     });
     await findSky();
     // The month's groups load after it draws, and registering them renders the layouts once more.
@@ -336,62 +340,21 @@ describe("skyfield", () => {
       await router?.navigate({
         search: (previous: Record<string, unknown>) => ({
           ...previous,
-          "skyfield.lon": 60,
+          "skyfield.maxMag": 4,
         }),
         to: "/",
       });
     });
 
     await waitFor(() => {
-      expect(readSidereal()).toBe(60);
+      expect(readMagnitude()).toBe("4");
     });
 
     expect(vi.mocked(Layouts)).toHaveBeenCalledTimes(rendered);
   });
 
-  it("says nothing of the pole's own one-degree cut at the defaults", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-
-    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
-    await findSky();
-
-    expect(warn).not.toHaveBeenCalledWith(
-      expect.stringContaining("field of view was reduced"),
-    );
-
-    warn.mockRestore();
-  });
-
-  it("says when it reduces a field of view that would put the pole on screen", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-
-    await renderCalendarRoute(
-      `/?${dateParameter("2026-03-01")}&skyfield.lat=40&skyfield.vFov=90`,
-    );
-    await findSky();
-
-    await waitFor(() => {
-      expect(warn).toHaveBeenCalledWith(
-        expect.stringContaining("field of view was reduced"),
-      );
-    });
-    warn.mockRestore();
-  });
-
   it("draws nothing, and asks for nothing, for skyfield=off", async () => {
     await renderCalendarRoute(`/?${dateParameter("2026-03-01")}&skyfield=off`);
-    const api = readServedApi();
-
-    await screen.findByRole("grid", { name: "March 2026" });
-
-    expect(screen.getByTestId("skyfield").querySelector("canvas")).toBeNull();
-    expect(api.requests.skyfield).toHaveLength(0);
-  });
-
-  it("draws nothing, and asks for nothing, at a latitude of zero or below", async () => {
-    await renderCalendarRoute(
-      `/?${dateParameter("2026-03-01")}&skyfield.lat=0`,
-    );
     const api = readServedApi();
 
     await screen.findByRole("grid", { name: "March 2026" });

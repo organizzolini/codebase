@@ -168,11 +168,6 @@ describe("the rename of tags to attributes", () => {
     });
     admin = new DataSource({ type: "postgres", ...database.container.admin });
     await admin.initialize();
-    // Its flushes can fail a read just after a rename back on tables this small.
-    await admin.query<unknown[]>(
-      "alter system set ducklake.maintenance_enabled = off",
-    );
-    await admin.query<unknown[]>("select pg_reload_conf()");
     // The tests run the job's command themselves, so the schedule must not.
     await pauseCronJob(database.container.admin, ANALYTICAL_INGEST_JOB);
     await undoMigrationsThrough(database, "1798700000000");

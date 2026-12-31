@@ -2,7 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
-import { undoMigrationsThrough } from "../../../../../testing/undo-migrations";
+import {
+  runMigrationsBefore,
+  undoMigrationsThrough,
+} from "../../../../../testing/undo-migrations";
 import {
   CAELUNDAS_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
@@ -18,6 +21,9 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 /** The migration under test. */
 const MIGRATION = "1798900000000";
+
+/** The migration after it, which these tests leave pending. */
+const NEXT_MIGRATION = "1799000000000";
 
 /** Each root's attributes before the migration, whose rank is their order. */
 const FIELDS_BY_ROOT = [
@@ -199,7 +205,7 @@ describe("the merged attributes", () => {
   it("stores no attribute on a database that has none", async () => {
     expect.hasAssertions();
 
-    await database.dataSource.runMigrations();
+    await runMigrationsBefore(database, NEXT_MIGRATION);
 
     await expect(placeLines()).resolves.toStrictEqual([]);
 
@@ -229,7 +235,7 @@ describe("the merged attributes", () => {
     await addEvent("untyped", "body_venus");
     await addEvent("bare eclipse", "event-type_eclipse eclipse_solar-eclipse");
 
-    await expect(database.dataSource.runMigrations()).rejects.toThrow(
+    await expect(runMigrationsBefore(database, NEXT_MIGRATION)).rejects.toThrow(
       "1 events have not one event type and 1 eclipses not one eclipse type",
     );
 
@@ -245,7 +251,7 @@ describe("the merged attributes", () => {
 
     await expect(eventLines()).resolves.toStrictEqual(expected(1));
 
-    await database.dataSource.runMigrations();
+    await runMigrationsBefore(database, NEXT_MIGRATION);
 
     await expect(eventLines()).resolves.toStrictEqual(expected(2));
   });

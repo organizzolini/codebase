@@ -41,12 +41,12 @@ flowchart LR
 
 ## One project failing stops no other
 
-`failing-container` throws the moment its module file is imported. It is collected as a failure and the other two projects still complete — the guarantee `codependix map --write` makes: either it fully succeeds, or it names exactly which projects failed.
+`failing-container` throws the moment its module file is imported. It is collected as a failure and the other two projects still complete — the guarantee `codependix measure --write` makes: either it fully succeeds, or it names exactly which projects failed.
 
 ```text
 explored rooted-application — 3 module(s)
 explored library-package — 3 module(s)
-failed   failing-container: Error: This project's container cannot be loaded.
+failed   failing-container: ProjectLoadError: Could not load failing-container, at src/broken.module.ts: This project's container cannot be loaded. Name the project in `exclude` to leave it out.
 ```
 
 ## Next

@@ -7,11 +7,18 @@ import { preparedDocument } from "../../../testing/documents";
 import { LanguagesModule } from "./languages.module";
 import { LanguagesService } from "./languages.service";
 
+import type { PythonInterpreter } from "./languages.types";
+
 function readNames(validators: { descriptor: { name: string } }[]): string[] {
   return validators.map((validator) => {
     return validator.descriptor.name;
   });
 }
+
+const PYTHON: PythonInterpreter = {
+  command: "python3",
+  workingDirectory: process.cwd(),
+};
 
 describe(LanguagesService, () => {
   let service: LanguagesService;
@@ -108,6 +115,7 @@ describe(LanguagesService, () => {
         instance: "port = 8080\n",
         renderedTemplate: "port = 8080\nhost = localhost\n",
       }),
+      PYTHON,
     );
 
     expect(result?.differences).toStrictEqual([
@@ -116,5 +124,28 @@ describe(LanguagesService, () => {
         message: "Missing line: host = localhost",
       }),
     ]);
+  });
+
+  describe("assertLanguagesExist", () => {
+    it("accepts every Language, the Fallback among them", () => {
+      expect(() => {
+        service.assertLanguagesExist([
+          "json",
+          "jupyter",
+          "markdown",
+          "python",
+          "text",
+          "typescript",
+        ]);
+      }).not.toThrow();
+    });
+
+    it("refuses an unknown name and lists the ones there are", () => {
+      expect(() => {
+        service.assertLanguagesExist(["json", "javascript"]);
+      }).toThrow(
+        'Unknown language "javascript". Available: json, jupyter, markdown, python, typescript, text',
+      );
+    });
   });
 });

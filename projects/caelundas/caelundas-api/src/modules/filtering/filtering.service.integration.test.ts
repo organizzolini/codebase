@@ -78,9 +78,9 @@ describe(FilteringService, { timeout: 60_000 }, () => {
   ): Promise<{ condition: string; names: string[] }> {
     const { dataSource, module } = application.database;
     const binder = new EventsBinder(dates);
-    const condition = await module
+    const { condition } = await module
       .get(FilteringService, { strict: false })
-      .compile(root, index, binder);
+      .compile({ filter: root }, index, binder);
     const joins = binder.joins("e.id");
     const rows = await analyticalIngestService.query<{ name: string }>(
       dataSource,

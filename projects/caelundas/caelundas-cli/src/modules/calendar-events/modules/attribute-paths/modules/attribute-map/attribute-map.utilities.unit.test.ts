@@ -9,6 +9,17 @@ describe("attribute map utilities", () => {
     });
   });
 
+  it("adds what a type of event implies", () => {
+    expect(
+      eventType("Twilight", "Terrestrial", [["Body", "Earth"]]),
+    ).toStrictEqual({
+      Twilight: [
+        ["Event Type", "Terrestrial"],
+        ["Body", "Earth"],
+      ],
+    });
+  });
+
   it("maps names to the values of a field", () => {
     expect(named("Sign", ["Aries"])).toStrictEqual({
       Aries: [["Sign", "Aries"]],

@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "description": "Fail a project whose dependency graphs break a codependix boundary rule charged to it, or write its graphs.",
+  "patternProperties": {
+    "^graphFile[0-9]+$": {
+      "description": "A file a write publishes, set by the plugin as its output.",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "configuration": {
+      "description": "Required. Path to the codependix configuration file, relative to the workspace root.",
+      "type": "string"
+    },
+    "dependencies": {
+      "default": true,
+      "description": "Build the graphs over the judged projects' Nx dependency closure. False builds over the judged projects alone.",
+      "type": "boolean"
+    },
+    "projects": {
+      "description": "Nx project names to judge, replacing the project this target belongs to.",
+      "items": { "type": "string" },
+      "type": "array"
+    },
+    "tags": {
+      "description": "Nx project tags to judge, selecting every project carrying ANY of them.",
+      "items": { "type": "string" },
+      "type": "array"
+    },
+    "workspace": {
+      "default": false,
+      "description": "With write, write every project's graphs and the workspace's, unless projects or tags are named.",
+      "type": "boolean"
+    },
+    "write": {
+      "default": false,
+      "description": "Write the graph files, in place of judging the boundaries.",
+      "type": "boolean"
+    }
+  },
+  "required": ["configuration"],
+  "title": "Codependix measure",
+  "type": "object"
+}

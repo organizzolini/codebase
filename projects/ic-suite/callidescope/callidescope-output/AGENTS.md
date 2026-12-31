@@ -11,3 +11,13 @@ Mermaid diagram generation, Markdown reports, and JSON export for Callidescope c
 - `report/` — Renders a run, or one project's slice of it, as markdown (`MarkdownReportService`). Its children `report/modules/mermaid-report/` (`MermaidReportService`) and `report/modules/workspace-report/` (`WorkspaceReportService`) draw the diagram and the per-project index.
 - `report-findings/` — Weighs every finding a run produces, failing on the ones it gates (`ReportFindingsService`).
 - `write-destinations/` — Writes a finished run to every destination it was configured with (`WriteDestinationsService`).
+
+## Test
+
+```bash
+nx run callidescope-output:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-service-project` template in `configuration/ic-suite/conformetry-templates/`.

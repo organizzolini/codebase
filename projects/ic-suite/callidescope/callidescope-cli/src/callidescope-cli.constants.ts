@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 import { LoggerService } from "@codebase/observability";
 
 import type { CommandFactory } from "nest-commander";
@@ -12,6 +10,8 @@ import type { CommandFactory } from "nest-commander";
 export const createCommandFactoryOptions = (): Readonly<
   Extract<Parameters<typeof CommandFactory.run>[1], { bufferLogs?: boolean }>
 > => {
+  // Standard output carries only what a command reports.
+  LoggerService.logToStandardError();
   const logger = new LoggerService();
   logger.setContext("CommandFactory");
 
@@ -24,6 +24,3 @@ export const createCommandFactoryOptions = (): Readonly<
     },
   };
 };
-
-// 🌱 Add environment schema fields here
-export const environmentSchema = z.object({});

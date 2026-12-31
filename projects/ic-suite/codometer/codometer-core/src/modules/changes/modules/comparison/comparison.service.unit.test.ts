@@ -3,6 +3,7 @@ import path from "node:path";
 import { ConfigurationModule } from "@codometer/input";
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { useTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ComparisonService } from "./comparison.service";
@@ -84,5 +85,34 @@ describe(ComparisonService, () => {
     expect(() =>
       service.readArguments({ config: "codometer.config.ts", ...options }),
     ).toThrow(reason);
+  });
+
+  describe("the baseline", () => {
+    const readFolder = useTemporaryDirectory("baseline");
+
+    /** Reads a baseline relative to the folder the comparison runs in. */
+    const readBaseline = (baseline: string): string | undefined =>
+      service.readArguments({
+        baseline,
+        config: "codometer.config.ts",
+        directory: readFolder(),
+      }).baselineDirectory;
+
+    it("is refused in one sentence when it is a file", () => {
+      writeFileTree(readFolder(), { "saved/report.json": "{}" });
+
+      expect(() => readBaseline("saved/report.json")).toThrow(
+        '--baseline takes a folder of saved reports, not the file "saved/report.json".',
+      );
+    });
+
+    it.each(["saved", "missing", "saved/report.json/below"])(
+      "is read from %s",
+      (baseline) => {
+        writeFileTree(readFolder(), { "saved/report.json": "{}" });
+
+        expect(readBaseline(baseline)).toBe(baseline);
+      },
+    );
   });
 });

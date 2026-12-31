@@ -42,6 +42,7 @@ flowchart LR
   CatalogModule --> TagsModule
   ClassifyModule --> DivisorsModule
   ClassifyModule --> SievesModule
+  FriendlinessModule --> SievesModule
   SequencesModule --> SievesModule
   SievesModule --> DivisorsModule
 ```
@@ -202,6 +203,7 @@ graph LR
   file_src_modules_friendliness_friendliness_constants_ts --> file_src_modules_classify_classify_types_ts
   file_src_modules_friendliness_friendliness_constants_ts --> file_src_modules_friendliness_friendliness_types_ts
   file_src_modules_friendliness_friendliness_module_ts --> file_src_modules_friendliness_friendliness_service_ts
+  file_src_modules_friendliness_friendliness_module_ts --> file_src_modules_sieves_sieves_module_ts
   file_src_modules_friendliness_friendliness_service_integration_test_ts --> file_src_modules_classify_classify_service_ts
   file_src_modules_friendliness_friendliness_service_integration_test_ts --> file_src_modules_classify_classify_types_ts
   file_src_modules_friendliness_friendliness_service_integration_test_ts --> file_src_modules_divisors_divisors_service_ts
@@ -211,6 +213,7 @@ graph LR
   file_src_modules_friendliness_friendliness_service_ts --> file_src_modules_classify_classify_types_ts
   file_src_modules_friendliness_friendliness_service_ts --> file_src_modules_friendliness_friendliness_constants_ts
   file_src_modules_friendliness_friendliness_service_ts --> file_src_modules_friendliness_friendliness_types_ts
+  file_src_modules_friendliness_friendliness_service_ts --> file_src_modules_sieves_sieves_service_ts
   file_src_modules_friendliness_friendliness_service_unit_test_ts --> file_src_modules_classify_classify_service_ts
   file_src_modules_friendliness_friendliness_service_unit_test_ts --> file_src_modules_divisors_divisors_service_ts
   file_src_modules_friendliness_friendliness_service_unit_test_ts --> file_src_modules_friendliness_friendliness_service_ts
@@ -224,6 +227,7 @@ graph LR
   file_src_modules_sequences_sequences_service_integration_test_ts --> file_src_modules_sequences_sequences_service_ts
   file_src_modules_sequences_sequences_service_integration_test_ts --> file_src_modules_sequences_sequences_types_ts
   file_src_modules_sequences_sequences_service_integration_test_ts --> file_src_modules_sieves_sieves_service_ts
+  file_src_modules_sequences_sequences_service_integration_test_ts --> file_testing_classify_fixtures_ts
   file_src_modules_sequences_sequences_service_ts --> file_src_modules_classify_classify_types_ts
   file_src_modules_sequences_sequences_service_ts --> file_src_modules_sequences_sequences_constants_ts
   file_src_modules_sequences_sequences_service_ts --> file_src_modules_sequences_sequences_types_ts

@@ -141,14 +141,18 @@ export class ConfigurationService {
   }
 
   /**
-   * Imports and validates a configuration file, calling its `exclude.words`
-   * function if it has one. Every failure names the file.
+   * Imports and validates a configuration file. Every failure names it. Reading outputs alone skips `exclude.words` and rereads TypeScript, for a long-lived host.
    */
-  private async read(configurationPath: string): Promise<LoadedConfiguration> {
+  private async read(
+    configurationPath: string,
+    { isOutputsOnly }: { isOutputsOnly: boolean },
+  ): Promise<LoadedConfiguration> {
     let exported: unknown;
 
     try {
-      const jiti = createJiti(fileURLToPath(import.meta.url));
+      const jiti = createJiti(fileURLToPath(import.meta.url), {
+        moduleCache: !isOutputsOnly,
+      });
       exported = await jiti.import(configurationPath, { default: true });
     } catch (error: unknown) {
       throw new InvalidConfigurationError(
@@ -169,7 +173,9 @@ export class ConfigurationService {
     try {
       return {
         configuration: parsed.data,
-        excluded: await this.resolveWords(parsed.data.exclude?.words),
+        excluded: await this.resolveWords(
+          isOutputsOnly ? undefined : parsed.data.exclude?.words,
+        ),
       };
     } catch (error: unknown) {
       throw new InvalidConfigurationError(
@@ -290,6 +296,21 @@ export class ConfigurationService {
   // 🌎 Public Methods
 
   /**
+   * The absolute path of each destination the named file configures, the excluded words left unread.
+   */
+  async listOutputPaths(args: LoadConfigurationArguments): Promise<string[]> {
+    const configurationPath = this.locate(args);
+    const { configuration } = await this.read(configurationPath, {
+      isOutputsOnly: true,
+    });
+    const directory = args.rootDirectory ?? path.dirname(configurationPath);
+
+    return (configuration.outputs ?? []).map((output) =>
+      path.resolve(directory, output.path),
+    );
+  }
+
+  /**
    * Loads the run's configuration from the file it names. The scan root is the
    * `rootDirectory` when given, else the file's folder.
    */
@@ -301,7 +322,7 @@ export class ConfigurationService {
     return this.resolve({
       configurationPath,
       directory: args.rootDirectory ?? path.dirname(configurationPath),
-      loaded: await this.read(configurationPath),
+      loaded: await this.read(configurationPath, { isOutputsOnly: false }),
       overrides: args.overrides,
       workingDirectory: args.workingDirectory,
     });

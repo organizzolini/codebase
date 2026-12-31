@@ -1,12 +1,16 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import { QuerySqlFilteringService } from "@codebase/persistence";
+import {
+  QUERY_SQL_OTHER,
+  QuerySqlFilteringService,
+} from "@codebase/persistence";
 
 import { TRAILING_NUMBER_PATTERN } from "../../../attributes/attributes.constants";
 import {
   CALENDAR_FIELDS,
   DURATION_SQL,
   END_HOUR_SQL,
+  END_TIME_PREFIX,
   EVENTS_MAP,
   NUMBER_PATTERN,
   OPEN_DAYS,
@@ -184,6 +188,31 @@ export class EventFilterMapService {
     );
   }
 
+  /** A condition, `other` among a time facet's values being an open edge, which is in no period. */
+  private async compileOpenEdge(
+    condition: QuerySqlCondition,
+    index: AttributeIndex,
+    binder: EventsBinder,
+  ): Promise<string> {
+    const { field, operator } = condition;
+    const values = condition.values.filter(
+      (value) => value !== QUERY_SQL_OTHER,
+    );
+    const isOther =
+      operator === "is" && values.length < condition.values.length;
+
+    if (!isOther || !this.eventFilterTimeKeysService.isTimePeriod(field)) {
+      return this.compileField(condition, index, binder);
+    }
+
+    const edge = field.startsWith(END_TIME_PREFIX) ? "end" : "start";
+    const open = `isfinite(e.${edge}_local_day) is not true`;
+
+    return values.length === 0
+      ? open
+      : `(${open} or ${await this.compileField({ ...condition, values }, index, binder)})`;
+  }
+
   /** One condition on a field, through the shared builder. */
   private async compileStored(
     condition: QuerySqlCondition,
@@ -326,7 +355,7 @@ export class EventFilterMapService {
         this.fields.has(slug)
           ? {
               filter: async (condition) =>
-                this.compileField(condition, index, binder),
+                this.compileOpenEdge(condition, index, binder),
               kind: "custom",
             }
           : this.attributeOf(slug, index, binder),

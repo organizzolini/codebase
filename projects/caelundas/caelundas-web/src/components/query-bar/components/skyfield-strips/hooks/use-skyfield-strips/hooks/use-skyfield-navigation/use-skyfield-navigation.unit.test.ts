@@ -43,7 +43,6 @@ const BASE_SETTINGS = {
   eclipticOpacity: DEFAULT_OPTIONS.eclipticOpacity,
   eclipticWidth: DEFAULT_OPTIONS.eclipticWidth,
   faintestMagnitude: DEFAULT_OPTIONS.faintestMagnitude,
-  latitudeDegrees: DEFAULT_OBSERVER.latitudeDegrees,
   lineColor: DEFAULT_OPTIONS.lineColor,
   lineOpacity: DEFAULT_OPTIONS.lineOpacity,
   lines: DEFAULT_OPTIONS.lines,

@@ -1,4 +1,5 @@
 import {
+  Galaxy,
   Info,
   Orbit,
   Palette,
@@ -10,12 +11,13 @@ import { createElement } from "react";
 
 import { normalizeSlug } from "../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
 import { CONSTELLATIONS } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
-import { CONSTELLATION_OPTION_VALUES } from "../../use-sky-rows.constants";
+import { SKY_DESCRIPTIONS } from "../../use-sky-rows.constants";
 import { useSkyfieldControls } from "../use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "../use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 
 import type { ConstellationRegion } from "../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type { SkySearchChange } from "../use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types";
+import type { UseDisplaySkyResult } from "../use-display-sky/use-display-sky.types";
 import type {
   UseSkyfieldDisplayParameters,
   UseSkyfieldDisplayResult,
@@ -25,35 +27,36 @@ import type { QueryMenuNode } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Builds the skyfield's Display rows: Stars, Constellations, Ecliptic, Info cards and sky colors.
+ * Builds the skyfield's Display rows, behind a layout in one branch with the backdrop's own.
  */
 export function useSkyfieldDisplay(
   parameters: Readonly<UseSkyfieldDisplayParameters>,
 ): UseSkyfieldDisplayResult {
-  const { enabled = true, sky } = parameters;
+  const { isBackdrop, sky } = parameters;
 
   // 🪝 Hooks
   const { change, settings } = useSkyfieldSettings();
   const controls = useSkyfieldControls();
 
   // 🏗 Setup
-  const shownConstellations = enabled
-    ? controls.listShownFigures(settings.constellations, CONSTELLATIONS)
-    : new Set<string>();
-  const items = enabled ? buildDisplayItems(sky.item.children ?? []) : [];
+  const shownConstellations = controls.listShownFigures(
+    settings.constellations,
+    CONSTELLATIONS,
+  );
+  const rows = buildDisplayItems(sky, isBackdrop);
+  const items = isBackdrop ? [buildBackdropBranch(sky, rows)] : rows;
   const branches = listBranchLeaves(items);
-  const picked = enabled
-    ? buildDisplayValues({
-        boundaries: settings.boundaries,
-        constellationCards: settings.constellationCards,
-        ecliptic: settings.ecliptic,
-        lines: settings.lines,
-        shownConstellations,
-        signPie: settings.signPie,
-        starCards: settings.starCards,
-        stars: settings.stars,
-      })
-    : [];
+  const picked = buildDisplayValues({
+    boundaries: settings.boundaries,
+    constellationCards: settings.constellationCards,
+    ecliptic: settings.ecliptic,
+    lines: settings.lines,
+    shownConstellations,
+    signPie: settings.signPie,
+    starCards: settings.starCards,
+    stars: settings.stars,
+    visible: !settings.off,
+  });
 
   // A constellation branch is ticked when everything beneath it is.
   for (const [branch, leaves] of branches) {
@@ -71,7 +74,6 @@ export function useSkyfieldDisplay(
         isTicked: picked.includes(slug),
         onSkyPick: sky.onPick,
         picked,
-        settings,
         shownConstellations,
       });
     }
@@ -85,31 +87,42 @@ export function useSkyfieldDisplay(
 
 // 🔏 Private Functions
 
-/** Applies one non-constellation toggle pick inside the Skyfield Display menu. */
-function applyDisplayPick(
-  picked: string,
-  context: Readonly<{
-    change: (next: SkySearchChange) => void;
-    onSkyPick: (leaf: string) => boolean;
-    settings: ReturnType<typeof useSkyfieldSettings>["settings"];
-  }>,
-): void {
-  const { change, onSkyPick, settings } = context;
-  const actions: Record<string, () => void> = {
-    "signs:pie": () => {
-      change({ "skyfield.signPie": settings.signPie ? undefined : true });
-    },
-    "sky:stars": () => {
-      change({ "skyfield.stars": settings.stars ? false : undefined });
-    },
-  };
-  const action = actions[picked];
+/** The branch behind a layout: the backdrop's own rows, then the shared ones. */
+function buildBackdropBranch(
+  sky: Readonly<UseDisplaySkyResult>,
+  rows: readonly QueryMenuNode[],
+): QueryMenuNode {
+  const note = SKY_DESCRIPTIONS["branch:sky"];
 
-  if (action === undefined) {
-    onSkyPick(picked);
-  } else {
-    action();
-  }
+  return {
+    ...(note === undefined ? {} : { note }),
+    children: [...sky.backdrop, ...rows],
+    icon: createElement(Galaxy, { "aria-hidden": "true" }),
+    label: "Skyfield",
+    value: "branch:sky",
+  };
+}
+
+/** The Info cards rows. */
+function buildCardsBranch(): QueryMenuNode {
+  return {
+    children: [
+      {
+        label: "Constellation info cards",
+        note: "Show name, designation, star/edge counts, and stars when hovering a constellation.",
+        value: "sky:constellationCards",
+      },
+      {
+        label: "Star info cards",
+        note: "Show Hipparcos number, magnitude, and coordinates when hovering individual stars.",
+        value: "sky:starCards",
+      },
+    ],
+    icon: createElement(Info, { "aria-hidden": "true" }),
+    label: "Info cards",
+    note: "Toggle hover info cards for constellations and stars.",
+    value: "branch:display-cards",
+  };
 }
 
 /** Builds the cascading checkbox tree for all 88 constellations plus line and boundary styling controls. */
@@ -186,41 +199,25 @@ function buildConstellationsBranch(
   };
 }
 
-/** Composes all Skyfield Display top-level folders (Stars, Constellations, Ecliptic, Info cards, styling). */
+/** The rows of every layout's sky, with Info cards where the sky takes the pointer. */
 function buildDisplayItems(
-  skyChildren: readonly QueryMenuNode[],
+  sky: Readonly<UseDisplaySkyResult>,
+  isBackdrop: boolean,
 ): QueryMenuNode[] {
-  const byValue = new Map<string, QueryMenuNode>();
-
-  for (const child of skyChildren) {
-    byValue.set(child.value, child);
-  }
-
-  const starSliders = readBranchChildren(byValue, "branch:stars").filter(
-    (item) => item.value !== "skyfield.pixelsPerSecond",
-  );
-  const eclipticStyle = readBranchChildren(byValue, "branch:ecliptic").filter(
-    (item) => item.value !== "sky:ecliptic",
-  );
-
   return [
     {
       checkable: true,
-      children: starSliders,
+      children: sky.stars,
       icon: createElement(Sparkles, { "aria-hidden": "true" }),
       label: "Stars",
       note: "Toggle catalog stars and adjust magnitude and dot size.",
       value: "sky:stars",
     },
-    buildConstellationsBranch(
-      readBranchChildren(byValue, "branch:constellations").filter((item) =>
-        CONSTELLATION_OPTION_VALUES.has(item.value),
-      ),
-    ),
+    buildConstellationsBranch(sky.constellations),
     {
       checkable: true,
       children: [
-        ...eclipticStyle,
+        ...sky.ecliptic,
         {
           icon: createElement(PieChart, { "aria-hidden": "true" }),
           label: "Pie divisions across sky",
@@ -233,26 +230,9 @@ function buildDisplayItems(
       note: "Toggle the ecliptic path, pie divisions, and line style.",
       value: "sky:ecliptic",
     },
+    ...(isBackdrop ? [] : [buildCardsBranch()]),
     {
-      children: [
-        {
-          label: "Constellation info cards",
-          note: "Show name, designation, star/edge counts, and stars when hovering a constellation.",
-          value: "sky:constellationCards",
-        },
-        {
-          label: "Star info cards",
-          note: "Show Hipparcos number, magnitude, and coordinates when hovering individual stars.",
-          value: "sky:starCards",
-        },
-      ],
-      icon: createElement(Info, { "aria-hidden": "true" }),
-      label: "Info cards",
-      note: "Toggle hover info cards for constellations and stars.",
-      value: "branch:display-cards",
-    },
-    {
-      children: readBranchChildren(byValue, "branch:background"),
+      children: sky.background,
       icon: createElement(Palette, { "aria-hidden": "true" }),
       label: "Sky colors",
       note: "Top and bottom gradient colors of the sky background.",
@@ -272,6 +252,7 @@ function buildDisplayValues(
     signPie: boolean;
     starCards: boolean;
     stars: boolean;
+    visible: boolean;
   }>,
 ): string[] {
   const values: string[] = [];
@@ -288,6 +269,7 @@ function buildDisplayValues(
     [context.constellationCards, "sky:constellationCards"],
     [context.starCards, "sky:starCards"],
     [context.signPie, "signs:pie"],
+    [context.visible, "sky:visible"],
   ];
 
   for (const [enabled, value] of toggles) {
@@ -362,9 +344,8 @@ function pickRows(
     change: (next: SkySearchChange) => void;
     controls: ReturnType<typeof useSkyfieldControls>;
     isTicked: boolean;
-    onSkyPick: (leaf: string) => boolean;
+    onSkyPick: (leaf: string) => void;
     picked: readonly string[];
-    settings: ReturnType<typeof useSkyfieldSettings>["settings"];
     shownConstellations: ReadonlySet<string>;
   }>,
 ): void {
@@ -396,14 +377,6 @@ function pickRows(
   }
 
   for (const leaf of turned.slice(0, 1)) {
-    applyDisplayPick(leaf, context);
+    context.onSkyPick(leaf);
   }
-}
-
-/** Returns child nodes for a named sky settings branch, or an empty list. */
-function readBranchChildren(
-  byValue: ReadonlyMap<string, QueryMenuNode>,
-  key: string,
-): QueryMenuNode[] {
-  return [...(byValue.get(key)?.children ?? [])];
 }

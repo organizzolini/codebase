@@ -96,7 +96,10 @@ export class CallablesService {
         workspaceRelativePath === undefined ||
         args.fileFilter.isExcluded(workspaceRelativePath) ||
         (!includeTests &&
-          this.workspaceService.isTestFile(workspaceRelativePath))
+          this.workspaceService.isTestFile(
+            workspaceRelativePath,
+            args.testFolders,
+          ))
       ) {
         continue;
       }
@@ -127,7 +130,6 @@ export class CallablesService {
           declaration,
           workspaceRelativePath,
         }),
-        isExported: this.callableIdentityService.isExported(declaration),
         kind: this.callableIdentityService.readKind(declaration),
         location: this.callableIdentityService.readLocation({
           declaration,

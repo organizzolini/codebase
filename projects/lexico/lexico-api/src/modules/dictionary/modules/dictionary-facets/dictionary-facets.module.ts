@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { QueryPathsModule } from "@codebase/interface";
 import { Lexeme, TypeOrmModule } from "@codebase/lexico-db";
 import {
   AnalyticalIngestModule,
@@ -25,6 +26,7 @@ import { DictionaryFacetsService } from "./dictionary-facets.service";
     TypeOrmModule.forFeature([Lexeme]),
     AttributesModule,
     AnalyticalIngestModule,
+    QueryPathsModule,
     QuerySqlGroupingModule,
   ],
   providers: [DictionaryFacetsResolver, DictionaryFacetsService],

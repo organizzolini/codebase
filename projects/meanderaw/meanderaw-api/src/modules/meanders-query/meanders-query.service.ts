@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
-import { queryInputSchema } from "@codebase/interface";
+import { queryInputSchema, QueryPathsService } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
 import {
   AnalyticalIngestService,
@@ -33,6 +33,7 @@ import type {
   AttributeCatalog,
   MeanderRow,
   NamedAttribute,
+  PageRow,
   SelectionRow,
   SqlStatement,
 } from "./modules/query-lookup/query-lookup.types";
@@ -56,6 +57,7 @@ export class MeandersQueryService {
     private readonly meandersHeadingsService: MeandersHeadingsService,
     private readonly meandersMapService: MeandersMapService,
     private readonly queryLookupService: QueryLookupService,
+    private readonly queryPathsService: QueryPathsService,
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly analyticalIngestService: AnalyticalIngestService,
     private readonly querySqlGroupingService: QuerySqlGroupingService,
@@ -77,13 +79,16 @@ export class MeandersQueryService {
 
   // 🔏 Private Methods
 
-  /** Every attribute a query names, and every required one. */
+  /** Every attribute the queries name, counted as sent, and every required one. */
   private async catalogOf(
-    sent: QueryInputValue,
-    { path }: GraphQLData<QueryInput>,
+    queries: readonly GraphQLData<QueryInput>[],
   ): Promise<AttributeCatalog> {
+    const input = this.queryPathsService.firstOf(queries);
+    const sent = this.validated({ ...input, path: null }, this.sentSchema);
     // Not yet counted, so only as many headings as could be opened are read.
-    const headings = path?.slice(0, EXPANDED_MAXIMUM_FACETS) ?? [];
+    const headings = queries.flatMap(
+      ({ path }) => path?.slice(0, EXPANDED_MAXIMUM_FACETS) ?? [],
+    );
 
     return this.queryLookupService.readAttributes([
       ...this.namedBy(sent),
@@ -91,9 +96,11 @@ export class MeandersQueryService {
     ]);
   }
 
-  /** The columns of the page's meanders, in the page's order. */
-  private async meandersOf(ids: readonly string[]): Promise<MeanderRow[]> {
-    if (ids.length === 0) return [];
+  /** The columns of the pages' meanders, by id. */
+  private async meandersOf(
+    ids: readonly string[],
+  ): Promise<Map<string, MeanderRow>> {
+    if (ids.length === 0) return new Map();
 
     // Cast, so `in` keeps each type: several times faster here than `or`.
     const held = ids.map((_, index) => `$${String(index + 1)}::text::uuid`);
@@ -102,9 +109,8 @@ export class MeandersQueryService {
       sort: [`"meander".id`],
       sql: `select "meander".id, "meander".code, "meander"."columns", "meander"."rows", "meander".repeats, "meander".lattice, "meander".is_hardcoded, "meander".symmetrical_codes from meanders as "meander" where "meander".id in (${held.join(", ")})`,
     });
-    const found = new Map(rows.map((row) => [row.id, row]));
 
-    return ids.flatMap((id) => found.get(id) ?? []);
+    return new Map(rows.map((row) => [row.id, row]));
   }
 
   /** Every slug the counted parts of a query name. */
@@ -120,6 +126,58 @@ export class MeandersQueryService {
       ...(sorting?.facets.map(({ field }) => field) ?? []),
       ...(selecting?.attributes ?? []),
     ];
+  }
+
+  /** A page for each query, alike but for their paths, from one statement. */
+  private async pagesOf(
+    queries: readonly GraphQLData<QueryInput>[],
+  ): Promise<GraphQLData<MeandersPageEntity>[]> {
+    const { catalog, facet, pagination, selected, statement } =
+      await this.compile(queries);
+
+    if (facet) {
+      const headings = await this.read<HeadingRow>(statement);
+
+      return this.queryPathsService
+        .rowsOf(headings, queries.length)
+        .map((rows) =>
+          this.meandersHeadingsService.pageOf(rows, {
+            catalog,
+            field: facet,
+            pagination,
+          }),
+        );
+    }
+
+    // A page with no meander is one row, its `id` null.
+    const rows = await this.read<PageRow>(statement);
+    // Once each: a meander may be on several paths' pages.
+    const ids = [
+      ...new Set(rows.flatMap(({ id }) => (id === null ? [] : [id]))),
+    ];
+    const found = await this.meandersOf(ids);
+    const selectionsOf = await this.selectionsOf(ids, selected);
+
+    return this.queryPathsService.rowsOf(rows, queries.length).map((page) => ({
+      groups: null,
+      meanders: page
+        .flatMap(({ id }) => found.get(id ?? "") ?? [])
+        .map((row) => ({
+          attributes: selectionsOf(row.id),
+          code: row.code,
+          columns: Number(row.columns),
+          id: row.id,
+          isHardcoded: row.is_hardcoded,
+          lattice: row.lattice,
+          repeats: Number(row.repeats),
+          rows: Number(row.rows),
+          symmetricalCodes:
+            row.symmetrical_codes === ""
+              ? []
+              : row.symmetrical_codes.split(","),
+        })),
+      pageInfo: { ...pagination, total: page[0]?.total ?? 0 },
+    }));
   }
 
   /** Runs one statement on the copies. */
@@ -198,12 +256,13 @@ export class MeandersQueryService {
     const sorted = ids.toSorted();
     // Bounds as well as each id, so row groups are skipped.
     const bounds = `"link".meander_id between ${bind(sorted[0] ?? "")} and ${bind(sorted.at(-1) ?? "")}`;
-    const held = sorted.map((id) => `"link".meander_id = ${bind(id)}`);
+    // Cast, so `in` keeps the type: 30 times faster for thousands than `or`.
+    const held = sorted.map((id) => `${bind(id)}::text::uuid`);
 
     return {
       parameters,
       sort: [`"link".meander_id`, `"option"."value"`, `"option".slug`],
-      sql: `select "link".meander_id, "option".id, "option".slug, "option".parent_id, "option"."value" from meander_attributes as "link" inner join attributes as "option" on "option".id = "link".attribute_id where ${named} and ${bounds} and (${held.join(" or ")})`,
+      sql: `select "link".meander_id, "option".id, "option".slug, "option".parent_id, "option"."value" from meander_attributes as "link" inner join attributes as "option" on "option".id = "link".attribute_id where ${named} and ${bounds} and "link".meander_id in (${held.join(", ")})`,
     };
   }
 
@@ -228,7 +287,7 @@ export class MeandersQueryService {
     });
   }
 
-  /** The facet's headings, or the page's meanders where there is no facet. */
+  /** Each path's headings, or its meanders where there is no facet. */
   private async statementOf(
     {
       filtering,
@@ -237,10 +296,11 @@ export class MeandersQueryService {
     {
       catalog,
       facet,
-      opened,
+      paths,
       sorting,
-    }: GroupingPlan & {
+    }: Pick<GroupingPlan, "facet"> & {
       catalog: AttributeCatalog;
+      paths: readonly GroupingPlan["opened"][];
       sorting: readonly QuerySqlSorting[];
     },
   ): Promise<SqlStatement> {
@@ -253,7 +313,7 @@ export class MeandersQueryService {
         limit: pagination.size,
         offset: (pagination.page - 1) * pagination.size,
       },
-      path: opened,
+      paths,
     };
     const statement = facet
       ? await this.querySqlGroupingService.compileFacet(
@@ -308,20 +368,25 @@ export class MeandersQueryService {
   // 🌎 Public Methods
 
   /**
-   * The statement for a page of headings or meanders, and what it selects.
+   * The statement for the pages of queries alike but for their paths, and what
+   * it selects.
    * @throws NOT_FOUND or BAD_USER_INPUT for a bad query.
    */
-  public async compile(input: GraphQLData<QueryInput>): Promise<{
+  public async compile(queries: readonly GraphQLData<QueryInput>[]): Promise<{
     catalog: AttributeCatalog;
     facet: NamedAttribute | undefined;
     pagination: QueryInputValue["pagination"];
     selected: NamedAttribute[];
     statement: SqlStatement;
   }> {
-    const sent = this.validated({ ...input, path: null }, this.sentSchema);
-    const catalog = await this.catalogOf(sent, input);
-    const query = this.writtenOut(input, catalog);
-    const { facet, opened } = this.meandersHeadingsService.plan(query, catalog);
+    const catalog = await this.catalogOf(queries);
+    const plans = queries.map((each) => {
+      const query = this.writtenOut(each, catalog);
+
+      return { query, ...this.meandersHeadingsService.plan(query, catalog) };
+    });
+    // Equally deep, so every path opens the same facet.
+    const { facet, query } = this.queryPathsService.firstOf(plans);
     this.meandersCheckService.check(query.filtering?.root, catalog);
     // Checked at every facet, though only meanders are sorted and selected.
     const selected = this.selectedOf(
@@ -337,7 +402,7 @@ export class MeandersQueryService {
       selected,
       statement: await this.statementOf(query, {
         catalog,
-        opened,
+        paths: plans.map(({ opened }) => opened),
         sorting,
         ...(facet && { facet }),
       }),
@@ -351,42 +416,17 @@ export class MeandersQueryService {
   public async meanders(
     input: GraphQLData<QueryInput>,
   ): Promise<GraphQLData<MeandersPageEntity>> {
-    const { catalog, facet, pagination, selected, statement } =
-      await this.compile(input);
+    return this.queryPathsService.firstOf(await this.pagesOf([input]));
+  }
 
-    if (facet) {
-      const headings = await this.read<HeadingRow>(statement);
-
-      return this.meandersHeadingsService.pageOf(headings, {
-        catalog,
-        field: facet,
-        pagination,
-      });
-    }
-
-    // A page with no meander is one row, its `id` null.
-    const rows = await this.read<{ id: null | string; total: number }>(
-      statement,
-    );
-    const ids = rows.flatMap(({ id }) => (id === null ? [] : [id]));
-    const found = await this.meandersOf(ids);
-    const selectionsOf = await this.selectionsOf(ids, selected);
-
-    return {
-      groups: null,
-      meanders: found.map((row) => ({
-        attributes: selectionsOf(row.id),
-        code: row.code,
-        columns: Number(row.columns),
-        id: row.id,
-        isHardcoded: row.is_hardcoded,
-        lattice: row.lattice,
-        repeats: Number(row.repeats),
-        rows: Number(row.rows),
-        symmetricalCodes:
-          row.symmetrical_codes === "" ? [] : row.symmetrical_codes.split(","),
-      })),
-      pageInfo: { ...pagination, total: rows[0]?.total ?? 0 },
-    };
+  /**
+   * What `meanders` answers for each path, all from one statement.
+   * @throws as `compile` does, or BAD_USER_INPUT for bad paths.
+   */
+  public async meandersByPath(
+    input: GraphQLData<QueryInput>,
+    paths: readonly (readonly string[])[],
+  ): Promise<GraphQLData<MeandersPageEntity>[]> {
+    return this.pagesOf(this.queryPathsService.queriesOf(input, paths));
   }
 }

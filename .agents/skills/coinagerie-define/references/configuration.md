@@ -69,7 +69,7 @@ lowercase entries. Prefer it to a `fold` entry mapping the trimmed form back.
 
 ## outputs
 
-With none, a run only prints, and `--check` and `--write` refuse to run.
+With none, `measure --format` still prints, and checking or writing is refused.
 
 | Destination                                | Holds                                                               |
 | ------------------------------------------ | ------------------------------------------------------------------- |
@@ -82,10 +82,11 @@ are judged independently, so keep one authoritative destination per scope.
 
 ## Flags and shared bases
 
-Each flag replaces one field for one run: `--include`, `--exclude-paths`,
-`--output-json`, `--output-markdown`, `--description`; `--format json|markdown`
-sets what a bare run prints. `exclude.words`, `fold`, and `unfolded` have no
-flag. A bare run shows the effect of a change without writing.
+Each `measure` flag replaces one field for one run: `--include`,
+`--exclude-paths`, `--output-json`, `--output-markdown`, `--description`.
+`--format json|markdown` prints the words instead of checking. `exclude.words`,
+`fold`, and `unfolded` have no flag, so `measure --format markdown` is how to
+see the effect of changing them without writing.
 
 Shared choices can live in one module and be spread into each folder's file;
 the spread is shallow, so overriding `exclude` replaces all of it. Under a task

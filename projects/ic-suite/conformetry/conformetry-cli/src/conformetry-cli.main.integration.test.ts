@@ -67,7 +67,7 @@ describe(ConformetryCliModule, () => {
     expect(command.parseLanguages("typescript")).toStrictEqual(["typescript"]);
   });
 
-  describe("the required --config option", () => {
+  describe("the options", () => {
     const originalArguments = process.argv;
 
     afterEach(() => {
@@ -90,6 +90,63 @@ describe(ConformetryCliModule, () => {
         );
       },
     );
+
+    it.each([
+      ["validate", "--languages", "<names>"],
+      ["validate", "--instances", "<globs>"],
+      ["validate", "--templates", "<names>"],
+      ["validate", "--threshold", "<ratio>"],
+      ["templates", "--instances", "<globs>"],
+      ["instances", "--templates", "<names>"],
+      ["generate", "--directory", "<path>"],
+      ["generate", "--parent", "<name>"],
+      ["generate", "--template", "<name>"],
+    ])("refuses `%s %s` given no value", async (commandName, flag, value) => {
+      const output = captureOutput();
+
+      process.argv = [
+        "node",
+        "conformetry",
+        commandName,
+        "--config",
+        "a.config.ts",
+        flag,
+      ];
+
+      await CommandFactory.run(ConformetryCliModule, false);
+
+      expect(output.stderr()).toContain(
+        `error: option '${flag} ${value}' argument missing\n`,
+      );
+    });
+
+    // A shell variable nobody set leaves one blank, and a blank threshold passes anything.
+    it.each([
+      ["validate", "--languages"],
+      ["validate", "--instances"],
+      ["validate", "--templates"],
+      ["validate", "--threshold"],
+      ["templates", "--instances"],
+      ["instances", "--templates"],
+      ["generate", "--directory"],
+      ["generate", "--parent"],
+      ["generate", "--template"],
+    ])("refuses `%s %s=` with nothing after it", async (commandName, flag) => {
+      const output = captureOutput();
+
+      process.argv = [
+        "node",
+        "conformetry",
+        commandName,
+        "--config",
+        "a.config.ts",
+        `${flag}=`,
+      ];
+
+      await CommandFactory.run(ConformetryCliModule, false);
+
+      expect(output.stderr()).toContain(`${flag} must not be empty`);
+    });
 
     it("refuses a blank --config in the configuration layer's words", async () => {
       const output = captureOutput();

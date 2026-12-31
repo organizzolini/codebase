@@ -38,8 +38,8 @@ describe(useNumbersReads, () => {
       layout: "table",
     };
 
-    it("drops the layout and display, and names no path for the top", async () => {
-      await expect(readApiQuery([], state, [])).resolves.toStrictEqual({
+    it("drops the layout and display", async () => {
+      await expect(readApiQuery([], state)).resolves.toStrictEqual({
         grouping: { facets: ["parity"] },
         pagination: { page: 1, size: 50 },
       });
@@ -49,18 +49,12 @@ describe(useNumbersReads, () => {
       const selecting = { attributes: ["ds"], metrics: ["mean"] };
 
       await expect(
-        readApiQuery([], { ...state, selecting }, []).then(
+        readApiQuery([], { ...state, selecting }).then(
           (sent) => sent.selecting,
         ),
       ).resolves.toStrictEqual({
         attributes: ["ds"],
       });
-    });
-
-    it("carries the path of the heading opened", async () => {
-      await expect(
-        readApiQuery([], state, ["parity/even"]).then((sent) => sent.path),
-      ).resolves.toStrictEqual(["parity/even"]);
     });
   });
 
@@ -85,7 +79,7 @@ describe(useNumbersReads, () => {
       "asks the API for what %s sets, never for the view",
       async (view, sets) => {
         await expect(
-          readApiQuery(VIEWS, { ...link, viewing: { view } }, []),
+          readApiQuery(VIEWS, { ...link, viewing: { view } }),
         ).resolves.toStrictEqual({ ...sets, pagination });
       },
     );
@@ -98,7 +92,7 @@ describe(useNumbersReads, () => {
         viewing: { view: "perfect-family" },
       };
 
-      await expect(readApiQuery(VIEWS, state, [])).resolves.toStrictEqual({
+      await expect(readApiQuery(VIEWS, state)).resolves.toStrictEqual({
         grouping: { facets: ["parity"] },
         pagination,
         sorting: { facets: [] },
@@ -109,7 +103,7 @@ describe(useNumbersReads, () => {
       const viewing = { view: "digit-sums" };
 
       await expect(
-        readApiQuery(CATALOG.views, { ...link, viewing }, []).then(
+        readApiQuery(CATALOG.views, { ...link, viewing }).then(
           (sent) => sent.selecting,
         ),
       ).resolves.toStrictEqual({ attributes: ["digit-sum"] });
@@ -144,10 +138,10 @@ describe(useNumbersReads, () => {
       };
       serveGraphqlApi(
         enumerransApi.query(FacetDocument, () =>
-          HttpResponse.json({ data: { numbers: none } }),
+          HttpResponse.json({ data: { numbersByPath: [none] } }),
         ),
         enumerransApi.query(NumbersDocument, () =>
-          HttpResponse.json({ data: { numbers: none } }),
+          HttpResponse.json({ data: { numbersByPath: [none] } }),
         ),
       );
       const asked = { path: [], query };

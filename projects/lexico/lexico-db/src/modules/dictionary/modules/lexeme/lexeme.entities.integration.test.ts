@@ -73,7 +73,7 @@ async function addWord(
   return word;
 }
 
-describe("lexeme first letter and frequency columns", () => {
+describe("lexeme first letter, sort key and frequency columns", () => {
   beforeAll(async (): Promise<void> => {
     container = await startPostgresContainer({
       migrations: [...LEXICO_DATABASE_MIGRATIONS],
@@ -128,6 +128,18 @@ describe("lexeme first letter and frequency columns", () => {
     ).resolves.toMatchObject({ firstLetter: letter, frequency: 0 });
   });
 
+  it.each([
+    ["Amō", "amo"],
+    ["-que", "que"],
+    ["Œdipus", "oedipus"],
+  ])("sorts %s as %s", async (lemma, alphabetical) => {
+    const lexeme = await addLexeme(`${lemma}rum`);
+
+    await expect(
+      dataSource.getRepository(Lexeme).findOneByOrFail({ id: lexeme.id }),
+    ).resolves.toMatchObject({ alphabetical: `${alphabetical}rum` });
+  });
+
   it("drops both columns on reversal, and fills them in for present rows", async () => {
     const lexeme = await addLexeme("video");
     const word = await addWord("videos", lexeme);
@@ -136,8 +148,8 @@ describe("lexeme first letter and frequency columns", () => {
     const deleted = await addToken(word);
     await dataSource.getRepository(Token).softDelete(deleted.id);
 
-    // Newest first: ingestion tables, meaning vectors, analytical copies, the columns.
-    await undoMigrations(container, dataSource, 4);
+    // Newest first: the sort key, ingestion tables, meaning vectors, analytical copies, the columns.
+    await undoMigrations(container, dataSource, 5);
     await expect(
       dataSource.query<{ column_name: string }[]>(
         `SELECT column_name FROM information_schema.columns WHERE table_name = 'lexemes' AND column_name IN ('first_letter', 'frequency')`,

@@ -3,6 +3,8 @@ import { createMock } from "@golevelup/ts-vitest";
 import { NestFactory } from "@nestjs/core";
 import { vi } from "vitest";
 
+import { WeighedFilesService } from "../src/modules/weighed-files/weighed-files.service";
+
 import type {
   MeasuredDirectory,
   MeasurementRun,
@@ -96,6 +98,9 @@ export function spyOnRun(): RunSpies {
       return context;
     },
   );
+
+  // No workspace is there to have built anything.
+  vi.spyOn(WeighedFilesService.prototype, "checkBuilt").mockResolvedValue();
 
   const measure = vi
     .spyOn(RunService.prototype, "measureDirectory")

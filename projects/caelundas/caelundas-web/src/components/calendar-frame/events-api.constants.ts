@@ -47,13 +47,15 @@ export const queryApi = createApiReader({
 });
 
 /**
- * Validates a `calendarEvents` response's data.
+ * Validates the data of a `calendarEventsByPath` read of one path.
  */
 export const calendarEventsSchema = z.object({
-  calendarEvents: z.custom<CalendarEventsResultFieldsFragment>(
-    (value: unknown): value is CalendarEventsResultFieldsFragment =>
-      typeof value === "object" && value !== null,
-  ),
+  calendarEventsByPath: z.tuple([
+    z.custom<CalendarEventsResultFieldsFragment>(
+      (value: unknown): value is CalendarEventsResultFieldsFragment =>
+        typeof value === "object" && value !== null,
+    ),
+  ]),
 });
 
 /**
@@ -90,8 +92,11 @@ export const PERIOD_KEY_PREFIX = /^(?:end-)?(?:day|month)-/u;
 /** The API's name for the `duration` metric, as `duration` selects the column. */
 export const TOTAL_DURATION_NAME = "total-duration";
 
-/** The most groups one count read asks for: the API's most. */
+/** The top facet's counts a page: the API's most. */
 export const COUNT_PAGE_SIZE = 25_000;
+
+/** An opened path's counts a page, for 32 paths together. */
+export const OPENED_COUNT_PAGE_SIZE = 750;
 
 /** The path key of a facet's Other group. */
 export const OTHER_PATH_KEY = "other";

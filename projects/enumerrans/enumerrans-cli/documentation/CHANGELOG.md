@@ -1,3 +1,31 @@
+## 0.0.42 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.44
+
+## 0.0.41 (2026-12-30)
+
+### 🚀 Features
+
+- **coinagerie,integration:** ✨ measure and compare vocabulary ([#4242](https://github.com/organizzolini/codebase/pull/4242), [#4052](https://github.com/organizzolini/codebase/issues/4052))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.43
+
+## 0.0.40 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.42
+
+## 0.0.39 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.41
+
 ## 0.0.38 (2026-12-30)
 
 ### 🚀 Features

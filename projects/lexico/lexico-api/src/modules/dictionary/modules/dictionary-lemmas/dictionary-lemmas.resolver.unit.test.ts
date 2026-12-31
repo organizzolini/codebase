@@ -33,4 +33,16 @@ describe(DictionaryLemmasResolver, () => {
     await expect(instance.dictionaryLemmas(query)).resolves.toBe(page);
     expect(lemmas).toHaveBeenCalledWith(query);
   });
+  it("passes the paths beside the query", async () => {
+    const lemmasByPath = vi.fn<DictionaryLemmasService["lemmasByPath"]>();
+    const { instance } = await buildTestingModule(DictionaryLemmasResolver, {
+      providers: [
+        { provide: DictionaryLemmasService, useValue: { lemmasByPath } },
+      ],
+    });
+    const query = { pagination: { page: 1, size: 1 } };
+    await instance.dictionaryLemmasByPath(query, [["gender/neuter"]]);
+
+    expect(lemmasByPath).toHaveBeenCalledWith(query, [["gender/neuter"]]);
+  });
 });

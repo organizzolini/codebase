@@ -7,7 +7,7 @@ a configuration or destination cannot run.
 
 ```bash
 cd examples/configuration-failures/project
-coinagerie --config bad-shape.config.ts --check
+coinagerie measure --config bad-shape.config.ts --check
 ```
 
 That exits 1. Swap `bad-shape` for another configuration name to reproduce the

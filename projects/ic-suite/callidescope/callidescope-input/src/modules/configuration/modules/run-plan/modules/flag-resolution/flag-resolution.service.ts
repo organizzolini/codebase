@@ -1,10 +1,7 @@
 import { CALLIDESCOPE_OUTPUT_FORMATS } from "@callidescope/interface";
 import { Injectable } from "@nestjs/common";
 
-import {
-  DEFAULT_EXCLUDE_GLOBS,
-  DEFAULT_OUTPUT_FORMAT,
-} from "../../../../configuration.constants";
+import { DEFAULT_OUTPUT_FORMAT } from "../../../../configuration.constants";
 
 import {
   buildUndeclaredDestinationMessage,
@@ -24,6 +21,7 @@ import type {
 } from "../../../../configuration.types";
 import type {
   CallidescopeRunFlags,
+  ResolveDirectoriesArguments,
   ResolvedRunFlags,
 } from "./flag-resolution.types";
 import type { CallidescopeOutputFormat } from "@callidescope/interface";
@@ -128,11 +126,11 @@ export class FlagResolutionService {
         configured: configured.decorators,
         flagged: flags.entryPointDecorators,
       }),
-      includeExportedFunctions: this.resolveSwitch({
-        configured: configured.includeExportedFunctions,
+      includeExports: this.resolveSwitch({
+        configured: configured.includeExports,
         errors,
-        flag: "--include-exported-functions",
-        flagged: flags.includeExportedFunctions,
+        flag: "--include-exports",
+        flagged: flags.includeExports,
       }),
       includeOrphans: this.resolveSwitch({
         configured: configured.includeOrphans,
@@ -150,18 +148,19 @@ export class FlagResolutionService {
   }
 
   /**
-   * Reads `--exclude` over the globs no repository wants traced, never instead of them.
-   * Replacing the defaults would trace `node_modules`.
+   * Reads `--exclude` over the default globs, never instead of them. Replacing those would
+   * trace `node_modules`.
    */
   private resolveExclude(args: {
     configured: string[];
+    defaults: readonly string[];
     flagged: readonly string[] | undefined;
   }): string[] {
     if (args.flagged === undefined || args.flagged.length === 0) {
       return args.configured;
     }
 
-    return [...new Set([...DEFAULT_EXCLUDE_GLOBS, ...args.flagged])];
+    return [...new Set([...args.defaults, ...args.flagged])];
   }
 
   // A deliberate misspelling: the example of a `--format` value nobody
@@ -393,6 +392,14 @@ export class FlagResolutionService {
 
   // 🌎 Public Methods
 
+  /** The directories a run covers: the ones named, else the configured ones. */
+  public resolveDirectories(args: ResolveDirectoriesArguments): string[] {
+    return this.resolveList({
+      configured: args.configured,
+      flagged: args.named,
+    });
+  }
+
   /**
    * Resolves a whole command line against one configuration. Every complaint is collected,
    * and nothing is traced or written by the time it returns.
@@ -413,9 +420,9 @@ export class FlagResolutionService {
     return {
       configuration: {
         ...configuration,
-        directories: this.resolveList({
+        directories: this.resolveDirectories({
           configured: configuration.directories,
-          flagged: flags.directories,
+          named: flags.directories,
         }),
         entryPoints: this.resolveEntryPoints({
           configured: configuration.entryPoints,
@@ -424,6 +431,7 @@ export class FlagResolutionService {
         }),
         exclude: this.resolveExclude({
           configured: configuration.exclude,
+          defaults: configuration.defaultExclude,
           flagged: flags.exclude,
         }),
         excludeCallees: this.resolveList({

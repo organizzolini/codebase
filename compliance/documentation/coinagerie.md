@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **analyzer**: A codometer or callidescope component that inspects one input language's source to produce measurements, such as a TypeScript or Python analyzer.
 - **conclusion**: How GitHub says a finished check run ended, read by `checkRunPagesSchema` in `pull-request-mergeability.constants.ts`, such as `success`, `skipped` or `failure`. It is null while the check is still running.

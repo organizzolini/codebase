@@ -68,11 +68,6 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
       DEFAULT_OPTIONS.faintestMagnitude,
     ),
     ...readStrokes(search),
-    latitudeDegrees: readNumber(
-      search["skyfield.lat"],
-      z.number().min(-90).max(90),
-      DEFAULT_OBSERVER.latitudeDegrees,
-    ),
     lines: z
       .boolean()
       .catch(DEFAULT_OPTIONS.lines)
@@ -94,7 +89,7 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
       OPACITY_RANGE,
       DEFAULT_OPTIONS.skyOpacity,
     ),
-    starCards: z.boolean().catch(false).parse(search["skyfield.starCards"]),
+    starCards: z.boolean().catch(true).parse(search["skyfield.starCards"]),
     stars: z.boolean().catch(true).parse(search["skyfield.stars"]),
     starScale: readNumber(
       search["skyfield.starScale"],

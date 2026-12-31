@@ -1,7 +1,7 @@
 import { ConfigurationModule, ConfigurationService } from "@callidescope/input";
 import { ProjectReportsService } from "@callidescope/output";
 import { createMock } from "@golevelup/ts-vitest";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -9,33 +9,38 @@ import { RUN_MODULES } from "../../../testing/modules";
 import {
   buildFixtureProgram,
   buildFixtureServices,
-  collectFixtureCallables,
+  FIXTURE_PROJECT,
   FIXTURE_ROOT,
 } from "../../../testing/programs";
 import { CallableAddressService } from "../callables/modules/callable-address/callable-address.service";
-import { GraphService } from "../graph/graph.service";
-import { CallableBreadthService } from "../graph/modules/callable-breadth/callable-breadth.service";
-import { CallablePathsService } from "../graph/modules/callable-depth/modules/callable-paths/callable-paths.service";
-import { DocumentationService } from "../graph/modules/callable-depth/modules/callable-paths/modules/documentation/documentation.service";
-import { CallableGraphService } from "../graph/modules/callable-graph/callable-graph.service";
-import { ComponentTemplatesService } from "../graph/modules/component-templates/component-templates.service";
-import { GraphDepthService } from "../graph/modules/graph-depth/graph-depth.service";
-import { ComponentChildrenService } from "../graph/modules/react-graph/modules/component-children/component-children.service";
-import { ComponentGraphService } from "../graph/modules/react-graph/modules/component-graph/component-graph.service";
-import { ComponentMeasurementService } from "../graph/modules/react-graph/modules/component-measurement/component-measurement.service";
-import { ComponentTreeService } from "../graph/modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.service";
-import { DomGraphService } from "../graph/modules/react-graph/modules/dom-graph/dom-graph.service";
-import { DomMeasurementService } from "../graph/modules/react-graph/modules/dom-measurement/dom-measurement.service";
-import { DomTreeService } from "../graph/modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.service";
-import { ReactGraphService } from "../graph/modules/react-graph/react-graph.service";
-import { StronglyConnectedComponentsService } from "../graph/modules/strongly-connected-components/strongly-connected-components.service";
 import { SignaturesService } from "../signatures/signatures.service";
 
+import { ROOT_LEFT_OUT } from "./callidescope.constants";
 import { CallidescopeService } from "./callidescope.service";
 import { EntriesService } from "./modules/entries/entries.service";
+import { GraphService } from "./modules/graph/graph.service";
+import { CallableBreadthService } from "./modules/graph/modules/callable-breadth/callable-breadth.service";
+import { CallablePathsService } from "./modules/graph/modules/callable-depth/modules/callable-paths/callable-paths.service";
+import { DocumentationService } from "./modules/graph/modules/callable-depth/modules/callable-paths/modules/documentation/documentation.service";
+import { CallableGraphService } from "./modules/graph/modules/callable-graph/callable-graph.service";
+import { ComponentTemplatesService } from "./modules/graph/modules/component-templates/component-templates.service";
+import { GraphDepthService } from "./modules/graph/modules/graph-depth/graph-depth.service";
+import { ComponentChildrenService } from "./modules/graph/modules/react-graph/modules/component-children/component-children.service";
+import { ComponentGraphService } from "./modules/graph/modules/react-graph/modules/component-graph/component-graph.service";
+import { ComponentMeasurementService } from "./modules/graph/modules/react-graph/modules/component-measurement/component-measurement.service";
+import { ComponentTreeService } from "./modules/graph/modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.service";
+import { DomGraphService } from "./modules/graph/modules/react-graph/modules/dom-graph/dom-graph.service";
+import { DomMeasurementService } from "./modules/graph/modules/react-graph/modules/dom-measurement/dom-measurement.service";
+import { DomTreeService } from "./modules/graph/modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.service";
+import { ReactGraphService } from "./modules/graph/modules/react-graph/react-graph.service";
+import { StronglyConnectedComponentsService } from "./modules/graph/modules/strongly-connected-components/strongly-connected-components.service";
 import { ReportBuilderService } from "./modules/report-builder/report-builder.service";
 
 import type { FixtureServices } from "../../../testing/programs";
+import type { TracedProjectsService } from "../workspace/modules/traced-projects/traced-projects.service";
+import type { CallidescopeMeasurement } from "./callidescope.types";
+import type { CallStacksService } from "./modules/call-stacks/call-stacks.service";
+import type { PackageExportsService } from "./modules/entries/modules/package-exports/package-exports.service";
 import type {
   LoadedProjectConfiguration,
   ProjectLimits,
@@ -52,34 +57,13 @@ import type { LoggerService } from "@codebase/observability";
 let configurationService: ConfigurationService;
 let componentTemplatesService: ComponentTemplatesService;
 
-/** Analyzes in-memory files end to end, short of reading the disk. */
-function analyze(args: {
-  configuration?: ResolvedCallidescopeConfiguration;
-  files: Record<string, string>;
-  projectLimits?: ProjectLimitsLookup;
-}): CallGraphResult {
-  const projectProgram = buildFixtureProgram(args.files);
-  const fixture = buildFixtureServices({ projectProgram });
-  const collection = collectFixtureCallables({
-    projectProgram,
-    services: fixture,
-  });
-  const configuration = args.configuration ?? buildConfiguration();
+/** The result of measuring in-memory files. */
+async function analyze(
+  args: Parameters<typeof measure>[0],
+): Promise<CallGraphResult> {
+  const { result } = await measure(args);
 
-  return buildSubject({ fixture }).analyze({
-    callablesById: collection.byId,
-    collection,
-    configuration,
-    entryPointsByProject: new Map(),
-    fileCount: collection.fileCount,
-    fileCountByProject: collection.fileCountByProject,
-    projectCount: 1,
-    projectLimits:
-      args.projectLimits ??
-      resolveLimits({ workspaceConfiguration: configuration }),
-    projectNames: ["example"],
-    workspaceRoot: FIXTURE_ROOT,
-  }).result;
+  return result;
 }
 
 /** Builds a resolved configuration with the defaults this suite assumes. */
@@ -87,11 +71,12 @@ function buildConfiguration(
   overrides: Partial<ResolvedCallidescopeConfiguration> = {},
 ): ResolvedCallidescopeConfiguration {
   return {
+    defaultExclude: [],
     directories: [],
     entryPoints: {
       addresses: [],
       decorators: ["Command", "Get"],
-      includeExportedFunctions: true,
+      includeExports: true,
       includeOrphans: true,
       includeTests: true,
     },
@@ -106,6 +91,8 @@ function buildConfiguration(
       maximumDomBreadth: undefined,
       maximumDomDepth: undefined,
     },
+    skipsHiddenFolders: true,
+    testFolders: ["testing"],
     write: {
       json: undefined,
       markdown: undefined,
@@ -119,7 +106,14 @@ function buildConfiguration(
 function buildSubject(args: {
   entryPointsService?: EntriesService;
   fixture: FixtureServices;
+  isRootLeftOut?: boolean;
+  logger?: LoggerService;
+  projectLimits: ProjectLimitsLookup;
 }): CallidescopeService {
+  const declarations = createMock<ConfigurationService>({
+    resolveLimits: () => args.projectLimits,
+  });
+  declarations.loadProjectConfigurations.mockResolvedValue([]);
   const stronglyConnectedComponentsService =
     new StronglyConnectedComponentsService();
   const depthService = new GraphDepthService();
@@ -133,12 +127,13 @@ function buildSubject(args: {
   );
 
   return new CallidescopeService(
+    createMock<CallStacksService>(),
     args.fixture.callables,
-    args.fixture.hierarchy,
     args.entryPointsService ??
       new EntriesService(
         new CallableAddressService(),
         createMock<LoggerService>(),
+        createMock<PackageExportsService>({ collect: () => new Set<string>() }),
       ),
     args.fixture.external,
     args.fixture.fileFilter,
@@ -164,7 +159,7 @@ function buildSubject(args: {
       ),
     ),
     args.fixture.programService,
-    createMock<ConfigurationService>(),
+    declarations,
     new ProjectReportsService(),
     new ReportBuilderService(
       new CallablePathsService(
@@ -173,8 +168,56 @@ function buildSubject(args: {
       ),
       new SignaturesService(),
     ),
-    args.fixture.workspace,
+    createMock<TracedProjectsService>({
+      select: () => ({
+        fileFilter: { isExcluded: () => false },
+        isRootLeftOut: args.isRootLeftOut ?? false,
+        startingProjects: [FIXTURE_PROJECT],
+        workspaceProjects: [FIXTURE_PROJECT],
+      }),
+    }),
+    args.logger ?? createMock<LoggerService>(),
   );
+}
+
+/** Measures in-memory files end to end, short of reading the disk. */
+async function measure(args: {
+  configuration?: ResolvedCallidescopeConfiguration;
+  entryPointsService?: EntriesService;
+  files: Record<string, string>;
+  isRootLeftOut?: boolean;
+  logger?: LoggerService;
+  projectLimits?: ProjectLimitsLookup;
+}): Promise<CallidescopeMeasurement> {
+  const projectProgram = buildFixtureProgram(args.files);
+  const fixture = buildFixtureServices({ projectProgram });
+  const configuration = args.configuration ?? buildConfiguration();
+  const fileFilter = { isExcluded: (): boolean => false };
+  vi.spyOn(fixture.fileFilter, "buildProjectFileFilter").mockReturnValue(
+    fileFilter,
+  );
+  vi.spyOn(fixture.programService, "buildPrograms").mockReturnValue({
+    ownerByFilePath: new Map(
+      [...projectProgram.ownedFilePaths].map((filePath) => [
+        filePath,
+        projectProgram,
+      ]),
+    ),
+    programs: [projectProgram],
+  });
+
+  return buildSubject({
+    ...args,
+    fixture,
+    projectLimits:
+      args.projectLimits ??
+      resolveLimits({ workspaceConfiguration: configuration }),
+  }).measure({
+    configuration,
+    configurationPath: "callidescope.config.ts",
+    directories: [],
+    workspaceRoot: FIXTURE_ROOT,
+  });
 }
 
 /**
@@ -216,8 +259,26 @@ describe(CallidescopeService, () => {
     expect(instance).toBeInstanceOf(CallidescopeService);
   });
 
-  it("reports a stack deeper than the configured limit", () => {
-    const result = analyze({
+  it.each([true, false])(
+    "says in one line that a root was left out: %s",
+    async (isRootLeftOut) => {
+      const logger = createMock<LoggerService>();
+      await measure({
+        files: { "src/index.ts": "export function entry(): void {}\n" },
+        isRootLeftOut,
+        logger,
+      });
+
+      expect(logger.info.mock.calls.map(([message]) => message)).toStrictEqual(
+        isRootLeftOut ? [ROOT_LEFT_OUT] : [],
+      );
+    },
+  );
+
+  it("reports a stack deeper than the configured limit", async () => {
+    expect.hasAssertions();
+
+    const result = await analyze({
       files: {
         "packages/example/src/index.ts": `
           function three(): void {}
@@ -231,8 +292,10 @@ describe(CallidescopeService, () => {
     expect(result.deepStacks[0]?.depth).toBe(3);
   });
 
-  it("reports nothing when every stack is within the limit", () => {
-    const result = analyze({
+  it("reports nothing when every stack is within the limit", async () => {
+    expect.hasAssertions();
+
+    const result = await analyze({
       files: {
         "packages/example/src/index.ts": "export function one(): void {}",
       },
@@ -241,8 +304,10 @@ describe(CallidescopeService, () => {
     expect(result.deepStacks).toStrictEqual([]);
   });
 
-  it("leaves a project alone when it declared a limit above the workspace's", () => {
-    const result = analyze({
+  it("leaves a project alone when it declared a limit above the workspace's", async () => {
+    expect.hasAssertions();
+
+    const result = await analyze({
       files: {
         "packages/example/src/index.ts": `
           function three(): void {}
@@ -270,8 +335,10 @@ describe(CallidescopeService, () => {
     expect(result.deepStacks).toStrictEqual([]);
   });
 
-  it("stamps a finding with the limit the project declared for itself", () => {
-    const result = analyze({
+  it("stamps a finding with the limit the project declared for itself", async () => {
+    expect.hasAssertions();
+
+    const result = await analyze({
       files: {
         "packages/example/src/index.ts": `
           function three(): void {}
@@ -299,8 +366,10 @@ describe(CallidescopeService, () => {
     expect(result.deepStacks[0]?.limit).toBe(1);
   });
 
-  it("names every frame of a reported stack", () => {
-    const result = analyze({
+  it("names every frame of a reported stack", async () => {
+    expect.hasAssertions();
+
+    const result = await analyze({
       files: {
         "packages/example/src/index.ts": `
           function three(): void {}
@@ -315,8 +384,10 @@ describe(CallidescopeService, () => {
     ).toStrictEqual(["one", "two", "three"]);
   });
 
-  it("marks a stack running through an unfollowable call as a lower bound", () => {
-    const result = analyze({
+  it("marks a stack running through an unfollowable call as a lower bound", async () => {
+    expect.hasAssertions();
+
+    const result = await analyze({
       files: {
         "packages/example/src/index.ts": `
           function three(callback: () => void): void { callback(); }
@@ -329,8 +400,10 @@ describe(CallidescopeService, () => {
     expect(result.deepStacks[0]?.isLowerBound).toBe(true);
   });
 
-  it("orders reported stacks deepest first", () => {
-    const result = analyze({
+  it("orders reported stacks deepest first", async () => {
+    expect.hasAssertions();
+
+    const result = await analyze({
       files: {
         "packages/example/src/index.ts": `
           function four(): void {}
@@ -347,8 +420,10 @@ describe(CallidescopeService, () => {
     expect(depths).toStrictEqual([...depths].toSorted((a, b) => b - a));
   });
 
-  it("counts what it traced in the summary", () => {
-    const result = analyze({
+  it("counts what it traced in the summary", async () => {
+    expect.hasAssertions();
+
+    const result = await analyze({
       files: {
         "packages/example/src/index.ts": `
           function helper(): void {}
@@ -365,8 +440,10 @@ describe(CallidescopeService, () => {
     });
   });
 
-  it("counts the recursive cycles it found", () => {
-    const result = analyze({
+  it("counts the recursive cycles it found", async () => {
+    expect.hasAssertions();
+
+    const result = await analyze({
       files: {
         "packages/example/src/index.ts": `
           export function ping(): void { pong(); }
@@ -378,8 +455,10 @@ describe(CallidescopeService, () => {
     expect(result.summary.cyclicComponentCount).toBe(1);
   });
 
-  it("reports the deepest stack in the workspace", () => {
-    const result = analyze({
+  it("reports the deepest stack in the workspace", async () => {
+    expect.hasAssertions();
+
+    const result = await analyze({
       files: {
         "packages/example/src/index.ts": `
           function three(): void {}
@@ -394,42 +473,30 @@ describe(CallidescopeService, () => {
 
   // 📮 Roots a callable the configuration declared by address
 
-  it("roots a callable the configuration declared as an entry point", () => {
-    const projectProgram = buildFixtureProgram({
-      "packages/example/src/modules/a/a.service.ts": `
-        export class Service {
-          public read(): void { this.parse(); }
-          private parse(): void {}
-        }
-      `,
-    });
-    const fixture = buildFixtureServices({ projectProgram });
-    const collection = collectFixtureCallables({
-      projectProgram,
-      services: fixture,
-    });
+  it("roots a callable the configuration declared as an entry point", async () => {
+    expect.hasAssertions();
 
-    const { result } = buildSubject({ fixture }).analyze({
-      callablesById: collection.byId,
-      collection,
+    const result = await analyze({
       configuration: buildConfiguration({
         entryPoints: {
           addresses: [
             "packages/example/src/modules/a/a.service.ts#Service.read",
           ],
           decorators: [],
-          includeExportedFunctions: false,
+          includeExports: false,
           includeOrphans: false,
           includeTests: true,
         },
       }),
-      entryPointsByProject: new Map(),
-      fileCount: collection.fileCount,
-      fileCountByProject: collection.fileCountByProject,
-      projectCount: 1,
+      files: {
+        "packages/example/src/modules/a/a.service.ts": `
+          export class Service {
+            public read(): void { this.parse(); }
+            private parse(): void {}
+          }
+        `,
+      },
       projectLimits: resolveLimits({}),
-      projectNames: ["example"],
-      workspaceRoot: FIXTURE_ROOT,
     });
 
     expect(result.projects[0]?.stacks).toStrictEqual([
@@ -437,36 +504,24 @@ describe(CallidescopeService, () => {
     ]);
   });
 
-  it("reports a declared address that named no callable", () => {
-    const projectProgram = buildFixtureProgram({
-      "packages/example/src/modules/a/a.service.ts":
-        "export class Service { public read(): void {} }",
-    });
-    const fixture = buildFixtureServices({ projectProgram });
-    const collection = collectFixtureCallables({
-      projectProgram,
-      services: fixture,
-    });
+  it("reports a declared address that named no callable", async () => {
+    expect.hasAssertions();
 
-    const { unresolvedAddresses } = buildSubject({ fixture }).analyze({
-      callablesById: collection.byId,
-      collection,
+    const { unresolvedAddresses } = await measure({
       configuration: buildConfiguration({
         entryPoints: {
           addresses: ["packages/example/src/modules/a/a.service.ts#Gone.away"],
           decorators: [],
-          includeExportedFunctions: false,
+          includeExports: false,
           includeOrphans: false,
           includeTests: true,
         },
       }),
-      entryPointsByProject: new Map(),
-      fileCount: collection.fileCount,
-      fileCountByProject: collection.fileCountByProject,
-      projectCount: 1,
+      files: {
+        "packages/example/src/modules/a/a.service.ts":
+          "export class Service { public read(): void {} }",
+      },
       projectLimits: resolveLimits({}),
-      projectNames: ["example"],
-      workspaceRoot: FIXTURE_ROOT,
     });
 
     expect(unresolvedAddresses).toStrictEqual([
@@ -478,18 +533,9 @@ describe(CallidescopeService, () => {
     ]);
   });
 
-  it("skips address roots missing from the collected callable set", () => {
-    const projectProgram = buildFixtureProgram({
-      "packages/example/src/index.tsx": `
-        export function Root() { return <Child />; }
-        function Child() { return <div />; }
-      `,
-    });
-    const fixture = buildFixtureServices({ projectProgram });
-    const collection = collectFixtureCallables({
-      projectProgram,
-      services: fixture,
-    });
+  it("skips address roots missing from the collected callable set", async () => {
+    expect.hasAssertions();
+
     const entryPointsService = createMock<EntriesService>();
     const emptyLimits: ProjectLimits = {
       maximumCallableBreadth: undefined,
@@ -501,26 +547,23 @@ describe(CallidescopeService, () => {
       path: undefined,
     };
 
-    entryPointsService.resolve.mockReturnValue({
+    entryPointsService.resolve.mockImplementation(({ callablesById }) => ({
       addressCallableIds: [
-        ...collection.byId.keys(),
+        ...callablesById.keys(),
         "packages/example/src/missing.ts#0",
       ],
       entryPoints: [],
       unresolvedAddresses: [],
-    });
+    }));
 
-    const result = buildSubject({
+    const result = await analyze({
       entryPointsService,
-      fixture,
-    }).analyze({
-      callablesById: collection.byId,
-      collection,
-      configuration: buildConfiguration(),
-      entryPointsByProject: new Map(),
-      fileCount: collection.fileCount,
-      fileCountByProject: collection.fileCountByProject,
-      projectCount: 1,
+      files: {
+        "packages/example/src/index.tsx": `
+          export function Root() { return <Child />; }
+          function Child() { return <div />; }
+        `,
+      },
       projectLimits: {
         byProject: new Map([
           ["example", emptyLimits],
@@ -534,9 +577,7 @@ describe(CallidescopeService, () => {
         ]),
         workspace: emptyLimits,
       },
-      projectNames: ["example"],
-      workspaceRoot: FIXTURE_ROOT,
-    }).result;
+    });
 
     expect(result.reactResults).toStrictEqual([]);
   });

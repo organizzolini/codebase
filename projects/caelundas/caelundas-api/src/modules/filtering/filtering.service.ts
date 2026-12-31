@@ -12,8 +12,10 @@ import type { DateRange, ReadDates } from "./filtering.types";
 import type { EventsBinder } from "./modules/events-binder/events-binder.entities";
 import type {
   QuerySqlCondition,
+  QuerySqlHeading,
   QuerySqlMap,
   QuerySqlNode,
+  QuerySqlPaginationQuery,
 } from "@codebase/persistence";
 
 /**
@@ -36,6 +38,21 @@ export class FilteringService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The days from the first to the last of every range; none when one has none. */
+  private coverDays(ranges: readonly (DateRange | null)[]): DateRange | null {
+    const known = ranges.filter((range) => range !== null);
+    const first = known.map(([day]) => day).toSorted()[0];
+    const last = known
+      .map(([, day]) => day)
+      .toSorted()
+      .at(-1);
+    const isCovered = known.length === ranges.length;
+
+    return isCovered && first !== undefined && last !== undefined
+      ? [first, last]
+      : null;
+  }
 
   /** The conditions every event must meet: the top level of the tree. */
   private listTopConditions(root: null | QuerySqlNode): QuerySqlCondition[] {
@@ -66,6 +83,19 @@ export class FilteringService {
       : null;
   }
 
+  /** The days of the first conditions' values that are time keys bounding some. */
+  private readKeys(
+    conditions: readonly (readonly string[])[],
+  ): DateRange | null {
+    for (const values of conditions) {
+      const days = this.eventFilterTimeKeysService.readDateRange(values);
+
+      if (days !== null) return days;
+    }
+
+    return null;
+  }
+
   // 🌎 Public Methods
 
   /** Runs the shared builder over the calendar's fields. */
@@ -86,22 +116,25 @@ export class FilteringService {
     }
   }
 
-  /** The filter as a condition on `events e`. */
+  /** The events `e` a filter keeps, once for each opened path they are under. */
   public async compile(
-    root: null | QuerySqlNode,
+    query: Pick<QuerySqlPaginationQuery, "filter" | "paths">,
     index: AttributeIndex,
     binder: EventsBinder,
-  ): Promise<string> {
+  ): ReturnType<QuerySqlFilteringService["compileKept"]> {
     return this.build(index, binder, async (map) =>
-      this.querySqlFilteringService.compileFilter(root, map, binder),
+      this.querySqlFilteringService.compileKept(query, map, binder),
     );
   }
 
   /**
-   * The days of the filter's date range, else of its first time keys that bound
-   * some; both from the top level alone.
+   * The days of the filter's date range, else of the first time keys that bound
+   * some, its own or each path's; both from the top level alone.
    */
-  public readDates(root: null | QuerySqlNode): ReadDates {
+  public readDates(
+    root: null | QuerySqlNode,
+    paths: readonly (readonly QuerySqlHeading[])[] = [[]],
+  ): ReadDates {
     const conditions = this.listTopConditions(root);
 
     for (const condition of conditions) {
@@ -110,15 +143,13 @@ export class FilteringService {
       if (days !== null) return { dates: days, spanDates: days };
     }
 
-    for (const { operator, values } of conditions) {
-      const days =
-        operator === "is"
-          ? this.eventFilterTimeKeysService.readDateRange(values)
-          : null;
+    const keys = conditions.flatMap(({ operator, values }) =>
+      operator === "is" ? [values] : [],
+    );
+    const dates = paths.map((path) =>
+      this.readKeys([...keys, ...path.map(({ value }) => [value])]),
+    );
 
-      if (days !== null) return { dates: days, spanDates: null };
-    }
-
-    return { dates: null, spanDates: null };
+    return { dates: this.coverDays(dates), spanDates: null };
   }
 }

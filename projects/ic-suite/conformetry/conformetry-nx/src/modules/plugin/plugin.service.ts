@@ -5,6 +5,7 @@ import { RunService, TemplateDiscoveryService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
 import { MissingTemplateError } from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
+import { logger as nxLogger } from "@nx/devkit";
 
 import { LoggerService } from "@codebase/observability";
 
@@ -17,19 +18,20 @@ import { GeneratorService } from "../generator/generator.service";
 import { InstancesService } from "../instances/instances.service";
 import {
   CONFORMETRY_NX_PLUGIN_NAME,
-  EXECUTION_OPTION_SURFACE,
   PLUGIN_OPTION_SURFACE,
 } from "../options/options.constants";
 import { OptionsService } from "../options/options.service";
 import { PathsService } from "../paths/paths.service";
 
+import { CacheInputsService } from "./modules/cache-inputs/cache-inputs.service";
 import { ProjectsService } from "./modules/projects/projects.service";
-import {
-  PROJECT_CONFIGURATION_FILENAME,
-  TEMPLATE_HASH_SOURCE,
-  WORKSPACE_PROJECT_ROOT,
-} from "./plugin.constants";
+import { NAMED_INSTANCE_COUNT } from "./plugin.constants";
 
+import type { EmittedFile } from "../generator/generator.types";
+import type {
+  FindUncheckedInstancesArguments,
+  ProjectScope,
+} from "../instances/instances.types";
 import type { ConformetryPluginOptions } from "../options/options.types";
 import type {
   InferredTargets,
@@ -54,6 +56,7 @@ export class PluginService {
 
   constructor(
     private readonly adapterService: AdapterService,
+    private readonly cacheInputsService: CacheInputsService,
     private readonly instancesService: InstancesService,
     private readonly configurationService: ConfigurationService,
     private readonly generatorService: GeneratorService,
@@ -82,10 +85,8 @@ export class PluginService {
     configurationPath: string;
     workspaceRoot: string;
   }): Promise<void> {
-    const emittedFiles = await this.generatorService.emitPlugin({
-      configurationPath: args.configurationPath,
-      outputPath: DEFAULT_OUTPUT_PATH,
-      packageName: DEFAULT_PACKAGE_NAME,
+    const emittedFiles = await this.emitExpectedPlugin({
+      ...args,
       projects: this.projectsService.listWorkspaceProjects(args.workspaceRoot),
     });
 
@@ -152,6 +153,33 @@ export class PluginService {
     }
   }
 
+  /** The files `nx sync` emits from a configuration: none unless its registration is the first. */
+  private async emitExpectedPlugin(args: {
+    configurationPath: string;
+    projects: ProjectScope[];
+    workspaceRoot: string;
+  }): Promise<EmittedFile[]> {
+    const { configurationPath, projects, workspaceRoot } = args;
+    const emitted = this.readRegisteredPath(workspaceRoot);
+
+    return emitted === undefined ||
+      path.resolve(workspaceRoot, emitted) === configurationPath
+      ? this.generatorService.emitPlugin({
+          configurationPath,
+          outputPath: DEFAULT_OUTPUT_PATH,
+          packageName: DEFAULT_PACKAGE_NAME,
+          projects,
+        })
+      : [];
+  }
+
+  /** The configuration that `nx.json` registers this plugin with first, if any. */
+  private readRegisteredPath(workspaceRoot: string): string | undefined {
+    return this.optionsService.readRegisteredConfigurationPath(
+      this.projectsService.readNxConfiguration(workspaceRoot),
+    );
+  }
+
   /** Finds a configured generator by name, or refuses naming the real ones. */
   private async resolveGeneratorDefinition(args: {
     configurationPath: string;
@@ -161,7 +189,7 @@ export class PluginService {
       await this.configurationService.loadConformetryConfiguration(
         args.configurationPath,
       );
-    const definition = configuration.find((generator) => {
+    const definition = configuration.generators.find((generator) => {
       return generator.name === args.generatorName;
     });
 
@@ -170,7 +198,7 @@ export class PluginService {
         generator: args.generatorName,
       });
       throw new Error(
-        `Unknown conformetry generator: ${args.generatorName}. Configured generators: ${configuration.map((generator) => generator.name).join(", ")}.`,
+        `Unknown conformetry generator: ${args.generatorName}. Configured generators: ${configuration.generators.map((generator) => generator.name).join(", ")}.`,
       );
     }
 
@@ -180,17 +208,13 @@ export class PluginService {
   /**
    * Resolves this plugin's options against the workspace's registration.
    *
-   * Nx passes options to `createNodes` but not to a generator, so `nx.json` supplies the path.
+   * Nx passes no options to a generator, so `nx.json` supplies the path.
    */
   private resolveOptions(args: {
-    configuration?: string;
     options: unknown;
-    surface?: string;
     workspaceRoot: string;
   }): ConformetryPluginOptions {
-    const registered = this.optionsService.readRegisteredConfigurationPath(
-      this.projectsService.readNxConfiguration(args.workspaceRoot),
-    );
+    const registered = this.readRegisteredPath(args.workspaceRoot);
     const passed: Record<string, unknown> =
       typeof args.options === "object" && args.options !== null
         ? { ...args.options }
@@ -200,61 +224,28 @@ export class PluginService {
       {
         ...(registered === undefined ? {} : { configurationPath: registered }),
         ...passed,
-        ...(args.configuration === undefined
-          ? {}
-          : { configurationPath: args.configuration }),
       },
-      args.surface ?? PLUGIN_OPTION_SURFACE,
+      PLUGIN_OPTION_SURFACE,
     );
   }
 
-  /**
-   * Inputs that invalidate validation when a template changes.
-   *
-   * Template files sit outside the configuration, so cache hits would survive edits.
-   */
-  private async resolveTemplateInputs(args: {
-    configurationPath: string;
-  }): Promise<(string | { runtime: string })[]> {
-    const configuration =
-      await this.configurationService.loadConformetryConfiguration(
-        args.configurationPath,
-      );
-    const templatePaths = [
-      ...new Set(configuration.map((generator) => generator.templatePath)),
-    ];
+  /** Says which instances no target checks. */
+  private warnOfUncheckedInstances(
+    args: FindUncheckedInstancesArguments,
+  ): void {
+    const instances = this.instancesService.findUncheckedInstances(args);
 
-    return [
-      ...templatePaths.map(
-        (templatePath) => `{workspaceRoot}/${templatePath}/**/*`,
-      ),
-      { runtime: this.buildTemplateHashCommand(templatePaths) },
-    ];
+    if (instances.length === 0) return;
+
+    const named = instances.slice(0, NAMED_INSTANCE_COUNT);
+    const others = instances.length - named.length;
+
+    nxLogger.warn(
+      `👔 Left ${instances.length} ${instances.length === 1 ? "instance" : "instances"} unchecked, as no project given to @conformetry/nx holds them: ${named.join(", ")}${others === 0 ? "" : ` and ${others} more`}. Declare a project around them, let the plugin's registration in nx.json include theirs, or exclude them from their instance group.`,
+    );
   }
 
   // 🌎 Public Methods
-
-  /**
-   * Builds the command that digests the template folders.
-   *
-   * A Node program, not `find` and `shasum`, so it behaves the same everywhere.
-   * The program travels base64-encoded, so no path can alter the shell command.
-   */
-  public buildTemplateHashCommand(templatePaths: string[]): string {
-    const encoded = Buffer.from(
-      this.buildTemplateHashProgram(templatePaths),
-    ).toString("base64");
-
-    return `node -e 'eval(Buffer.from("${encoded}","base64").toString())'`;
-  }
-
-  /** Builds the Node program that prints one digest of the template folders. */
-  public buildTemplateHashProgram(templatePaths: string[]): string {
-    return TEMPLATE_HASH_SOURCE.replace(
-      "DIRECTORIES",
-      JSON.stringify(templatePaths),
-    );
-  }
 
   /**
    * Infers a validation target onto each project with instances.
@@ -272,58 +263,49 @@ export class PluginService {
       args.workspaceRoot,
       pluginOptions.configurationPath,
     );
-    const templateInputs = await this.resolveTemplateInputs({
-      configurationPath,
-    });
-    const targetsByProjectRoot = new Map<string, InferredTargets>();
-    const discoveryCache = new Map<string, Instance[]>();
-
-    for (const projectConfigurationFile of args.projectConfigurationFiles.filter(
-      (filePath) => {
-        return path.basename(filePath) === PROJECT_CONFIGURATION_FILENAME;
-      },
-    )) {
-      const project = this.projectsService.readProjectScope({
-        projectConfigurationFile,
-        workspaceRoot: args.workspaceRoot,
-      });
-
-      if (project.root === WORKSPACE_PROJECT_ROOT) {
-        continue;
-      }
-
-      const instances = await this.instancesService.findProjectInstances({
+    const configuration =
+      await this.configurationService.loadConformetryConfiguration(
         configurationPath,
-        discoveryCache,
-        project,
+      );
+    const matched = await this.projectsService.readProjects({
+      files: args.projectConfigurationFiles,
+      workspaceRoot: args.workspaceRoot,
+    });
+    const search = {
+      configuration,
+      discoveryCache: new Map<string, Instance[]>(),
+      workspaceRoot: args.workspaceRoot,
+      ...matched,
+    };
+
+    this.warnOfUncheckedInstances(search);
+
+    const inputsByProject = this.cacheInputsService.list({
+      configuration,
+      configurationPath,
+      expectedPlugin: await this.emitExpectedPlugin({
+        configurationPath,
+        projects: [...matched.projects, ...matched.excludedProjects],
         workspaceRoot: args.workspaceRoot,
-      });
+      }),
+      instances: this.instancesService.findInstancesByProject(search),
+      workspaceRoot: args.workspaceRoot,
+    });
 
-      if (instances.length === 0) {
-        continue;
-      }
-
-      targetsByProjectRoot.set(project.root, {
-        [pluginOptions.validateTargetName]: {
-          cache: true,
-          executor: `${CONFORMETRY_NX_PLUGIN_NAME}:validate`,
-          // The executor refuses to run against a drifted plugin, so the
-          // configuration and the emitted plugin are inputs: without them a
-          // cache hit would skip that check entirely. Every configured
-          // template folder, and a hash of their contents, joins them for the
-          // same reason — see `resolveTemplateInputs`.
-          inputs: [
-            "default",
-            `{workspaceRoot}/${pluginOptions.configurationPath}`,
-            `{workspaceRoot}/${DEFAULT_OUTPUT_PATH}/**/*`,
-            ...templateInputs,
-          ],
-          options: {},
+    return new Map(
+      [...inputsByProject].map(([projectRoot, inputs]) => [
+        projectRoot,
+        {
+          [pluginOptions.validateTargetName]: {
+            cache: true,
+            executor: `${CONFORMETRY_NX_PLUGIN_NAME}:validate`,
+            inputs,
+            // The registration's own, as `nx.json` may hold several.
+            options: { configurationPath: pluginOptions.configurationPath },
+          },
         },
-      });
-    }
-
-    return targetsByProjectRoot;
+      ]),
+    );
   }
 
   /**
@@ -381,39 +363,66 @@ export class PluginService {
     return generatedFilePaths;
   }
 
-  /** Validates one project's instances and renders the report. */
+  /** Validates one project's instances and renders the report, or says there were none. */
   public async runValidation(
     args: RunValidationArguments,
   ): Promise<RunValidationResult> {
+    const threshold =
+      args.threshold === undefined
+        ? undefined
+        : this.configurationService.parseThresholdOption(
+            String(args.threshold),
+          );
     const pluginOptions = this.resolveOptions({
-      ...(args.configuration === undefined
-        ? {}
-        : { configuration: args.configuration }),
       options: args.options,
-      surface: EXECUTION_OPTION_SURFACE,
       workspaceRoot: args.workspaceRoot,
     });
     const configurationPath = path.resolve(
       args.workspaceRoot,
       pluginOptions.configurationPath,
     );
+
+    this.cacheInputsService.assertInputsInferred({
+      configurationPath,
+      target: args.target,
+      workspaceRoot: args.workspaceRoot,
+    });
     await this.assertPluginInSync({
       configurationPath,
       workspaceRoot: args.workspaceRoot,
     });
 
-    const result = this.runService.validateInstances({
-      configuration:
-        await this.configurationService.loadConformetryConfiguration(
-          configurationPath,
-        ),
-      instances: await this.instancesService.findProjectInstances({
+    const configuration =
+      await this.configurationService.loadConformetryConfiguration(
         configurationPath,
-        project: args.project,
-        workspaceRoot: args.workspaceRoot,
-      }),
+      );
+    // As inference read it, so both find the instances whose files are hashed.
+    const project = this.projectsService.readProject({
+      root: args.projectRoot,
+      workspaceRoot: args.workspaceRoot,
+    });
+    const instances = this.instancesService.findProjectInstances({
+      configuration,
+      project,
+      workspaceRoot: args.workspaceRoot,
+    });
+
+    if (instances.length === 0) {
+      this.logger.info("🫙 Validated nothing", undefined, {
+        project: project.name,
+      });
+
+      return {
+        ok: true,
+        report: `No instances belong to ${project.name}, so nothing was checked.`,
+      };
+    }
+
+    const result = this.runService.validateInstances({
+      configuration,
+      instances,
       languageNames: args.languageNames,
-      threshold: args.threshold,
+      threshold,
       workingDirectory: args.workspaceRoot,
     });
 

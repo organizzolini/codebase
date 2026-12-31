@@ -107,6 +107,22 @@ export class SkyfieldSignLabelEntity {
 }
 
 /**
+ * Where the glyph of one portion of a sign sits.
+ */
+@ObjectType("SkyfieldSignPortionLabel")
+export class SkyfieldSignPortionLabelEntity {
+  @Field(() => [Float], {
+    description: "Where the glyph sits, as [hours, degrees].",
+  })
+  point!: SkyPoint;
+
+  @Field(() => String, {
+    description: "Slug of the portion, such as first_decan.",
+  })
+  portion!: string;
+}
+
+/**
  * The perihelion or aphelion marker.
  */
 @ObjectType("SkyfieldSolarApsis")
@@ -267,6 +283,11 @@ export class SkyfieldSkyEntity {
     description: "Glyph places of the requested signs.",
   })
   signLabels!: SkyfieldSignLabelEntity[];
+
+  @Field(() => [SkyfieldSignPortionLabelEntity], {
+    description: "Glyph places of the requested portions, in each sign drawn.",
+  })
+  signPortionLabels!: SkyfieldSignPortionLabelEntity[];
 
   @Field(() => [[[Float]]], {
     description: "Decan and half-sign ticks, each as [hours, degrees] pairs.",

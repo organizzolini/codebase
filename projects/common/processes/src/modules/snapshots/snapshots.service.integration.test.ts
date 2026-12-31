@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
@@ -24,9 +23,14 @@ import {
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import {
+  commit,
+  createRepository,
+  git,
+  LINES,
+} from "../../../testing/repository";
 // The package's surface, which callers name these from.
 import {
-  GIT_LOCATION_VARIABLES,
   InvalidPrefixError,
   NoSharedCommitError,
   NotARepositoryError,
@@ -34,13 +38,11 @@ import {
 } from "../../index";
 import { ExecutionService } from "../execution/execution.service";
 
+import { LinksService } from "./modules/links/links.service";
 import { ScratchService } from "./modules/scratch/scratch.service";
 import { SnapshotsService } from "./snapshots.service";
 
 import type { Branch, ChangedFile } from "./snapshots.types";
-
-/** Ten lines, so one edit still reads as a rename. */
-const LINES = "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n";
 
 /** The prefix these tests' temporary folders are named from. */
 const PREFIX = "tool-changes-";
@@ -51,16 +53,10 @@ const readRoot = (branch: Branch): string => branch.root;
 /** The service, over the real execution service. */
 async function build(): Promise<SnapshotsService> {
   const { instance } = await buildTestingModule(SnapshotsService, {
-    providers: [ExecutionService, ScratchService],
+    providers: [ExecutionService, LinksService, ScratchService],
   });
 
   return instance;
-}
-
-/** Commits everything in the working tree. */
-function commit(directory: string): void {
-  git(directory, "add", "--all");
-  git(directory, "commit", "--allow-empty", "--message", "change");
 }
 
 /** Compares a repository's branch with `main` and reads what came back. */
@@ -83,36 +79,6 @@ async function compare<Result>(
   } finally {
     instance.remove(branch);
   }
-}
-
-/** A repository whose `main` holds `files`, checked out on a branch off it. */
-function createRepository(files: Record<string, string>): string {
-  const root = createTemporaryDirectory("snapshots");
-
-  git(root, "init", "--initial-branch", "main");
-  git(root, "config", "user.name", "Test");
-  git(root, "config", "user.email", "test@example.com");
-  git(root, "config", "commit.gpgsign", "false");
-  writeFileTree(root, files);
-  commit(root);
-  git(root, "switch", "--create", "branch");
-
-  return root;
-}
-
-/** Runs git in a test repository, clear of the variables a hook would set. */
-function git(directory: string, ...args: string[]): string {
-  const environment = Object.fromEntries(
-    Object.entries(process.env).filter(
-      ([name]) => !GIT_LOCATION_VARIABLES.has(name),
-    ),
-  );
-
-  return execFileSync("git", ["-C", directory, ...args], {
-    encoding: "utf8",
-    env: environment,
-    stdio: "pipe",
-  });
 }
 
 /** The changed files, ordered by whichever path each has. */
@@ -502,6 +468,41 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
     expect(paths).toStrictEqual(["a.txt"]);
   });
 
+  it("readies both sides: each its own repository, then the installed links", async () => {
+    expect.hasAssertions();
+
+    const root = createRepository({ ".gitignore": "*.log\n", "a.txt": "a\n" });
+    git(root, "add", "--force", ".gitignore");
+    const service = await build();
+    const branch = service.open({
+      base: "main",
+      prefix: PREFIX,
+      workingDirectory: root,
+    });
+    writeFileSync(path.join(branch.after.directory, "kept.log"), "log\n");
+    writeFileTree(root, { "node_modules/installed/index.js": "" });
+    const sides = [branch.after.directory, branch.before.directory];
+    const index = readFileSync(path.join(root, ".git/index"));
+    overrideEnvironment({
+      GIT_DIR: path.join(root, ".git"),
+      GIT_INDEX_FILE: path.join(root, ".git/index"),
+      GIT_WORK_TREE: root,
+    });
+
+    service.prepare({ branch, workingDirectory: root });
+    const listed = git(branch.after.directory, "ls-files");
+
+    expect(listed).toBe(".gitignore\na.txt\nkept.log\n");
+    expect(
+      sides.map((side) =>
+        existsSync(path.join(side, "node_modules/installed")),
+      ),
+    ).toStrictEqual([true, true]);
+    expect(readFileSync(path.join(root, ".git/index"))).toStrictEqual(index);
+
+    service.remove(branch);
+  });
+
   it("removes both folders when their reader throws", async () => {
     expect.hasAssertions();
 
@@ -546,7 +547,9 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
       const failure = compare(root, readRoot, ref);
 
       await expect(failure).rejects.toThrow(UnknownRevisionError);
-      await expect(failure).rejects.toThrow(`git fetch origin ${ref}`);
+      await expect(failure).rejects.toThrow(
+        `"${ref}" names no commit of this repository. Fetch it, or name another with --head.`,
+      );
     },
   );
 
@@ -582,38 +585,6 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
     overrideEnvironment({ PATH: "" });
 
     await expect(compare(root, readRoot)).rejects.toThrow("ENOENT");
-  });
-
-  describe("reading an entry of a side", () => {
-    it.each([
-      ["a file's bytes", "a.txt", Buffer.from("a\n")],
-      ["where a link points, unfollowed", "link", "link to a.txt"],
-      ["where a dangling link points", "dangling", "link to nowhere"],
-      ["nothing for a folder", "folder", undefined],
-      ["nothing for a missing path", "missing", undefined],
-      ["nothing for a path through a file", "a.txt/inside", undefined],
-    ])("returns %s", async (_, filePath, expected) => {
-      expect.hasAssertions();
-
-      const directory = createTemporaryDirectory("entry");
-      writeFileTree(directory, { "a.txt": "a\n", "folder/b.txt": "b\n" });
-      symlinkSync("a.txt", path.join(directory, "link"));
-      symlinkSync("nowhere", path.join(directory, "dangling"));
-      const instance = await build();
-
-      expect(instance.readEntry(directory, filePath)).toStrictEqual(expected);
-    });
-
-    it("raises what is no question of what the path holds", async () => {
-      expect.hasAssertions();
-
-      const directory = createTemporaryDirectory("entry");
-      const instance = await build();
-
-      expect(() => instance.readEntry(directory, "a".repeat(5000))).toThrow(
-        "ENAMETOOLONG",
-      );
-    });
   });
 
   describe("what interrupted runs left", () => {
@@ -734,15 +705,47 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
       return branch.files;
     }
 
+    /** Gives the repository origin's `trunk`, as its default branch. */
+    function addDefaultBranch(root: string): void {
+      git(root, "update-ref", "refs/remotes/origin/trunk", "main");
+      git(
+        root,
+        "symbolic-ref",
+        "refs/remotes/origin/HEAD",
+        "refs/remotes/origin/trunk",
+      );
+    }
+
+    /** What a branch of its own commit alone changed. */
+    const OWN = [{ after: "own.txt", before: undefined, edits: 1 }];
+
+    it("compares with origin's default branch, ahead of main", async () => {
+      expect.hasAssertions();
+
+      const root = createBranch();
+      addDefaultBranch(root);
+      git(root, "branch", "--force", "main", "HEAD");
+
+      await expect(listDefaultChanges(root)).resolves.toStrictEqual(OWN);
+    });
+
+    it("compares with main when origin has deleted its default branch", async () => {
+      expect.hasAssertions();
+
+      const root = createBranch();
+      addDefaultBranch(root);
+      git(root, "update-ref", "-d", "refs/remotes/origin/trunk");
+
+      await expect(listDefaultChanges(root)).resolves.toStrictEqual(OWN);
+    });
+
     it("compares with the local main, ahead of origin's", async () => {
       expect.hasAssertions();
 
       const root = createBranch();
       git(root, "update-ref", "refs/remotes/origin/main", "HEAD");
 
-      await expect(listDefaultChanges(root)).resolves.toStrictEqual([
-        { after: "own.txt", before: undefined, edits: 1 },
-      ]);
+      await expect(listDefaultChanges(root)).resolves.toStrictEqual(OWN);
     });
 
     it("compares with origin/main when there is no local main", async () => {
@@ -752,19 +755,17 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
       git(root, "update-ref", "refs/remotes/origin/main", "main");
       git(root, "branch", "--delete", "--force", "main");
 
-      await expect(listDefaultChanges(root)).resolves.toStrictEqual([
-        { after: "own.txt", before: undefined, edits: 1 },
-      ]);
+      await expect(listDefaultChanges(root)).resolves.toStrictEqual(OWN);
     });
 
-    it("says how to fetch main when there is neither", async () => {
+    it("says to name a base when there is no main either", async () => {
       expect.hasAssertions();
 
       const root = createBranch();
       git(root, "branch", "--delete", "--force", "main");
 
       await expect(listDefaultChanges(root)).rejects.toThrow(
-        /"origin\/main" names no commit.*`git fetch origin main`/,
+        '"main" names no commit of this repository. Fetch it, or name another with --base.',
       );
     });
   });

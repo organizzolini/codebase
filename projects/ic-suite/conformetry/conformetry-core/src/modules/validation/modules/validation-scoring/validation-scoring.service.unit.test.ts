@@ -189,6 +189,27 @@ describe(ValidationScoringService, () => {
       ).toBe(true);
     });
 
+    it.each(["placeholder", "unchecked"] as const)(
+      "fails an instance with a finding that is %s, whatever the threshold",
+      (differenceType) => {
+        const fileResult = buildFileResult(1);
+
+        expect(
+          service.scoreInstance({
+            fileResults: [
+              {
+                ...fileResult,
+                differences: [{ differenceType, fix: "", message: "" }],
+              },
+            ],
+            instance: buildInstance({}),
+            runThreshold: 0,
+            totalWeight: 10,
+          }).ok,
+        ).toBe(false);
+      },
+    );
+
     it("adds up the findings across every file", () => {
       const score = service.scoreInstance({
         fileResults: [buildFileResult(3), buildFileResult(4)],
@@ -204,6 +225,7 @@ describe(ValidationScoringService, () => {
   describe("scoreInstances", () => {
     it("reports one score per instance and template pair", () => {
       const group = {
+        comparedCount: 1,
         fileResults: [],
         instance: buildInstance({}),
         totalWeight: 20,
@@ -230,11 +252,17 @@ describe(ValidationScoringService, () => {
         service.scoreInstances({
           groups: [
             {
+              comparedCount: 1,
               fileResults: [buildFileResult(5)],
               instance: gears,
               totalWeight: 20,
             },
-            { fileResults: [], instance: widgets, totalWeight: 20 },
+            {
+              comparedCount: 1,
+              fileResults: [],
+              instance: widgets,
+              totalWeight: 20,
+            },
           ],
         }),
       ).toHaveLength(2);
@@ -250,16 +278,36 @@ describe(ValidationScoringService, () => {
       expect(
         service.scoreInstances({
           groups: [
-            { fileResults: [], instance: lenient, totalWeight: 20 },
-            { fileResults: [], instance: strict, totalWeight: 20 },
+            {
+              comparedCount: 1,
+              fileResults: [],
+              instance: lenient,
+              totalWeight: 20,
+            },
+            {
+              comparedCount: 1,
+              fileResults: [],
+              instance: strict,
+              totalWeight: 20,
+            },
           ],
         })[0]?.threshold,
       ).toBe(0.95);
       expect(
         service.scoreInstances({
           groups: [
-            { fileResults: [], instance: strict, totalWeight: 20 },
-            { fileResults: [], instance: lenient, totalWeight: 20 },
+            {
+              comparedCount: 1,
+              fileResults: [],
+              instance: strict,
+              totalWeight: 20,
+            },
+            {
+              comparedCount: 1,
+              fileResults: [],
+              instance: lenient,
+              totalWeight: 20,
+            },
           ],
         })[0]?.threshold,
       ).toBe(0.95);
@@ -271,8 +319,9 @@ describe(ValidationScoringService, () => {
       expect(
         service.scoreInstances({
           groups: [
-            { fileResults: [], instance, totalWeight: 20 },
+            { comparedCount: 1, fileResults: [], instance, totalWeight: 20 },
             {
+              comparedCount: 1,
               fileResults: [],
               instance: {
                 ...instance,
@@ -288,7 +337,12 @@ describe(ValidationScoringService, () => {
     it("applies the run-level threshold to every instance", () => {
       const scores = service.scoreInstances({
         groups: [
-          { fileResults: [], instance: buildInstance({}), totalWeight: 20 },
+          {
+            comparedCount: 1,
+            fileResults: [],
+            instance: buildInstance({}),
+            totalWeight: 20,
+          },
         ],
         runThreshold: 0.8,
       });

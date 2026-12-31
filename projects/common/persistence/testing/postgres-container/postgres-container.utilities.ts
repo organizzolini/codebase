@@ -225,7 +225,14 @@ export async function startPostgresContainer({
     throw new Error(`${ANALYTICAL_SETTINGS_URL} must set cron.database_name`);
   }
   const container = await new PostgreSqlContainer(image)
-    .withCommand(["postgres", ...settings])
+    // DuckLake's own upkeep rewrites files under a test's ingest and fails it;
+    // in production the next scheduled run retries.
+    .withCommand([
+      "postgres",
+      ...settings,
+      "-c",
+      "ducklake.maintenance_enabled=off",
+    ])
     .withEnvironment({
       POSTGRES_INITDB_ARGS: "--locale-provider=builtin --locale=C.UTF-8",
     })

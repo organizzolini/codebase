@@ -11,7 +11,7 @@ describe(useSkyfieldDisplay, () => {
   it("returns its result", async () => {
     const { wrapper } = await createSearchWrapper({ layout: "skyfield" });
     const { result } = renderHook(
-      () => useSkyfieldDisplay({ sky: useDisplaySky() }),
+      () => useSkyfieldDisplay({ isBackdrop: false, sky: useDisplaySky() }),
       { wrapper },
     );
 
@@ -20,20 +20,12 @@ describe(useSkyfieldDisplay, () => {
       onPick: expect.any(Function),
       picked: expect.any(Array),
     });
-
-    const disabled = renderHook(
-      () => useSkyfieldDisplay({ enabled: false, sky: useDisplaySky() }),
-      { wrapper },
-    );
-
-    expect(disabled.result.current.items).toStrictEqual([]);
-    expect(disabled.result.current.picked).toStrictEqual([]);
   });
 
   it("folds Stars, Constellations, Ecliptic, Info cards, and styling into Skyfield Display without a Zodiac folder", async () => {
     const { wrapper } = await createSearchWrapper({ layout: "skyfield" });
     const { result } = renderHook(
-      () => useSkyfieldDisplay({ sky: useDisplaySky() }),
+      () => useSkyfieldDisplay({ isBackdrop: false, sky: useDisplaySky() }),
       { wrapper },
     );
     const [stars, constellations, ecliptic] = result.current.items;
@@ -69,12 +61,36 @@ describe(useSkyfieldDisplay, () => {
     );
   });
 
+  it("puts the same rows, less the info cards, after the backdrop's own in one branch", async () => {
+    const { wrapper } = await createSearchWrapper({ layout: "table" });
+    const { result } = renderHook(
+      () => useSkyfieldDisplay({ isBackdrop: true, sky: useDisplaySky() }),
+      { wrapper },
+    );
+
+    expect(result.current.items).toHaveLength(1);
+    expect(
+      result.current.items[0]?.children?.map((child) => child.label),
+    ).toStrictEqual([
+      "Show the skyfield",
+      "Default skyfield",
+      "Opacity",
+      "Star drift speed",
+      "Longitude",
+      "Zoom",
+      "Stars",
+      "Constellations",
+      "Ecliptic",
+      "Sky colors",
+    ]);
+  });
+
   it("writes each row ticked and cleared to the link", async () => {
     const { getSearch, wrapper } = await createSearchWrapper({
       layout: "skyfield",
     });
     const { result } = renderHook(
-      () => useSkyfieldDisplay({ sky: useDisplaySky() }),
+      () => useSkyfieldDisplay({ isBackdrop: false, sky: useDisplaySky() }),
       { wrapper },
     );
     const pick = async (value: string): Promise<void> => {
@@ -105,7 +121,7 @@ describe(useSkyfieldDisplay, () => {
       layout: "skyfield",
     });
     const { result } = renderHook(
-      () => useSkyfieldDisplay({ sky: useDisplaySky() }),
+      () => useSkyfieldDisplay({ isBackdrop: false, sky: useDisplaySky() }),
       { wrapper },
     );
     const pick = async (value: string): Promise<void> => {
@@ -116,8 +132,7 @@ describe(useSkyfieldDisplay, () => {
     };
 
     expect(result.current.picked).toContain("branch:constellations-zodiac");
-    // Boundaries are off, so not everything beneath the top box is ticked.
-    expect(result.current.picked).not.toContain("branch:lines-constellations");
+    expect(result.current.picked).toContain("branch:lines-constellations");
 
     await pick("branch:constellations-other");
 
@@ -149,9 +164,10 @@ describe(useSkyfieldDisplay, () => {
   it("turns the boundaries on from the top box once every figure is drawn, then clears the figures first", async () => {
     const { getSearch, wrapper } = await createSearchWrapper({
       layout: "skyfield",
+      "skyfield.boundaries": false,
     });
     const { result } = renderHook(
-      () => useSkyfieldDisplay({ sky: useDisplaySky() }),
+      () => useSkyfieldDisplay({ isBackdrop: false, sky: useDisplaySky() }),
       { wrapper },
     );
     const pick = async (value: string): Promise<void> => {
@@ -163,7 +179,7 @@ describe(useSkyfieldDisplay, () => {
 
     await pick("branch:lines-constellations");
 
-    expect(getSearch()["skyfield.boundaries"]).toBe(true);
+    expect(getSearch()).not.toHaveProperty("skyfield.boundaries");
     expect(result.current.picked).toContain("branch:lines-constellations");
 
     await pick("branch:lines-constellations");

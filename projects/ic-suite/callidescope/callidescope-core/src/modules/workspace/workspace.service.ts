@@ -11,9 +11,8 @@ import {
 } from "../program/program.constants";
 
 import {
-  EXCLUDED_SCAN_DIRECTORY_NAMES,
-  PACKAGE_MANIFEST_NAME,
-  TEST_DIRECTORY_SEGMENT,
+  ROOT_PROJECT_NAME,
+  SKIPPED_FOLDER_NAMES,
   TEST_FILE_PATTERN,
 } from "./workspace.constants";
 
@@ -39,63 +38,32 @@ export class WorkspaceService {
 
   // 🔏 Private Methods
 
-  /** Walks the whole workspace for every directory holding a file at `projectTsconfigPath`. */
-  private findAllProjectDirectories(args: {
-    projectTsconfigPath: string;
-    workspaceRoot: string;
-  }): string[] {
-    const found: string[] = [];
-
-    this.findProjectDirectories({
-      directory: args.workspaceRoot,
-      found,
-      projectTsconfigPath: args.projectTsconfigPath,
-      workspaceRoot: args.workspaceRoot,
-    });
-
-    return found;
-  }
-
   /**
-   * Walks a directory recursively, collecting every subdirectory holding a file at
-   * `projectTsconfigPath`, including nested ones. The project's root is that directory,
-   * never the folder the file sits in.
+   * Collects every directory holding a file at `projectTsconfigPath`, nested ones included.
+   * The project's root is that directory, never the folder the file sits in.
    */
-  private findProjectDirectories(args: {
-    directory: string;
-    found: string[];
-    projectTsconfigPath: string;
-    workspaceRoot: string;
-  }): void {
-    if (existsSync(path.join(args.directory, args.projectTsconfigPath))) {
-      args.found.push(
-        this.toWorkspaceRelative({
-          absolutePath: args.directory,
-          workspaceRoot: args.workspaceRoot,
-        }),
+  private findProjectDirectories(
+    args: DiscoverProjectsArguments,
+    directory: string = args.workspaceRoot,
+  ): string[] {
+    const nested = readdirSync(directory, { withFileTypes: true })
+      .filter(
+        (entry) =>
+          entry.isDirectory() && !this.isSkippedFolder(entry.name, args),
+      )
+      .flatMap((entry) =>
+        this.findProjectDirectories(args, path.join(directory, entry.name)),
       );
-    }
 
-    for (const entry of readdirSync(args.directory, { withFileTypes: true })) {
-      if (!entry.isDirectory() || this.isExcludedFromScan(entry.name)) {
-        continue;
-      }
-
-      this.findProjectDirectories({
-        directory: path.join(args.directory, entry.name),
-        found: args.found,
-        projectTsconfigPath: args.projectTsconfigPath,
-        workspaceRoot: args.workspaceRoot,
-      });
-    }
-  }
-
-  /**
-   * True when a project may join another's closure. Roots without a `package.json`,
-   * and the workspace root, are refused.
-   */
-  private isClosureDestination(project: WorkspaceProject): boolean {
-    return project.root !== "" && project.hasPackageManifest;
+    return existsSync(path.join(directory, args.projectTsconfigPath))
+      ? [
+          this.toWorkspaceRelative({
+            absolutePath: directory,
+            workspaceRoot: args.workspaceRoot,
+          }),
+          ...nested,
+        ]
+      : nested;
   }
 
   /**
@@ -110,20 +78,6 @@ export class WorkspaceService {
       args.root === "" ||
       args.workspaceRelativePath === args.root ||
       args.workspaceRelativePath.startsWith(`${args.root}/`)
-    );
-  }
-
-  /**
-   * True for a directory a whole-workspace scan should never enter, including
-   * scaffolding placeholders named with `{{` and `}}`.
-   */
-  private isExcludedFromScan(directoryName: string): boolean {
-    return (
-      directoryName.startsWith(".") ||
-      directoryName.includes("{{") ||
-      (EXCLUDED_SCAN_DIRECTORY_NAMES as readonly string[]).includes(
-        directoryName,
-      )
     );
   }
 
@@ -147,7 +101,8 @@ export class WorkspaceService {
 
   /**
    * Resolves the project directories a run will trace. Named directories are trusted,
-   * and one with no file at `projectTsconfigPath` ends the run.
+   * and one with no file at `projectTsconfigPath` ends the run. An excluded project is
+   * flagged, not dropped.
    */
   public discoverProjects(args: DiscoverProjectsArguments): WorkspaceProject[] {
     const roots =
@@ -158,7 +113,7 @@ export class WorkspaceService {
               workspaceRoot: args.workspaceRoot,
             }),
           )
-        : this.findAllProjectDirectories(args);
+        : this.findProjectDirectories(args);
 
     const projects: WorkspaceProject[] = [];
 
@@ -169,20 +124,17 @@ export class WorkspaceService {
         args.projectTsconfigPath,
       );
 
-      if (
-        this.isExcludedProject({
-          configurationPath,
-          fileFilter: args.fileFilter,
-          workspaceRoot: args.workspaceRoot,
-        })
-      ) {
+      const isExcluded = this.isExcludedProject({
+        configurationPath,
+        fileFilter: args.fileFilter,
+        workspaceRoot: args.workspaceRoot,
+      });
+
+      if (isExcluded) {
         this.logger.debug("🔬 Skipped an excluded project", undefined, {
           root,
         });
-        continue;
-      }
-
-      if (!existsSync(configurationPath)) {
+      } else if (!existsSync(configurationPath)) {
         throw new ProgramConfigurationError({
           configurationPath,
           messages: [MISSING_PROJECT_CONFIGURATION_MESSAGE],
@@ -191,13 +143,8 @@ export class WorkspaceService {
 
       projects.push({
         configurationPath,
-        // Read here, where each root is already being stat-ed: it is a fixed
-        // fact about a project, and asking again once per file a program
-        // pulled in is tens of thousands of calls for the same answer.
-        hasPackageManifest: existsSync(
-          path.join(args.workspaceRoot, root, PACKAGE_MANIFEST_NAME),
-        ),
-        name: root,
+        isExcluded,
+        name: root || ROOT_PROJECT_NAME,
         root,
       });
     }
@@ -210,11 +157,34 @@ export class WorkspaceService {
     );
   }
 
-  /** True when a path names a test file, or scaffolding written for tests. */
-  public isTestFile(filePath: string): boolean {
+  /**
+   * True when other projects' calls are traced into a project, which an excluded one and the
+   * root, holding every other, are not.
+   */
+  public isClosureDestination(project: WorkspaceProject): boolean {
+    return project.root !== "" && !project.isExcluded;
+  }
+
+  /** True for a folder a whole-workspace scan never enters. */
+  public isSkippedFolder(
+    folderName: string,
+    {
+      skipsHiddenFolders = true,
+    }: Pick<DiscoverProjectsArguments, "skipsHiddenFolders">,
+  ): boolean {
+    return (
+      SKIPPED_FOLDER_NAMES.has(folderName) ||
+      (folderName.startsWith(".") && skipsHiddenFolders)
+    );
+  }
+
+  /** True when a path names a test file, or lies in a folder that holds tests. */
+  public isTestFile(filePath: string, testFolders: readonly string[]): boolean {
+    const folders = new Set(filePath.split("/").slice(0, -1));
+
     return (
       TEST_FILE_PATTERN.test(filePath) ||
-      filePath.split("/").includes(TEST_DIRECTORY_SEGMENT)
+      testFolders.some((folder) => folders.has(folder))
     );
   }
 

@@ -1,6 +1,10 @@
 import { hashKey } from "@tanstack/react-query";
 
-import { readRules, toKnownQuery } from "@codebase/presentation";
+import {
+  listMissingRules,
+  readRules,
+  toKnownQuery,
+} from "@codebase/presentation";
 
 import { VIEWS } from "./hooks/use-calendar-catalog/calendar-views.constants";
 
@@ -8,7 +12,7 @@ import type {
   ViewLink,
   ViewSearch,
 } from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
-import type { QueryFilterRule } from "@codebase/presentation";
+import type { QueryFilterRule, RequiredFilter } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -34,10 +38,11 @@ export function listAttributeKeys(
 }
 
 /**
- * Each view naming only attributes the database has, as the API refuses others; one matching nothing is left out.
+ * Each view naming only attributes the database has, as the API refuses others, and each required filter; one matching nothing is left out.
  */
 export function listKnownViews(
   valuedAttributes: Parameters<typeof listAttributeKeys>[0],
+  attributes: readonly RequiredFilter[],
 ): ViewLink[] {
   const known = listAttributeKeys(valuedAttributes);
   const views: ViewLink[] = [];
@@ -46,18 +51,31 @@ export function listKnownViews(
   for (const view of VIEWS) {
     const search = toKnownQuery(view.search, known);
 
-    if (search !== undefined) views.push({ ...view, search });
+    if (search === undefined) continue;
+
+    const rules = listRules(search);
+
+    views.push({
+      ...view,
+      search: {
+        ...search,
+        filtering: {
+          rules: [...listMissingRules(rules, attributes), ...rules],
+        },
+      },
+    });
   }
 
   return views;
 }
 
 /**
- * What the database has of the view a link holds; none where it holds none, or has all of it.
+ * What a link is to hold: its view's known parts and each required filter's default; none where it holds both.
  */
-export function toKnownView(
+export function toCompleteLink(
   search: Readonly<ViewSearch>,
   valuedAttributes: Parameters<typeof listAttributeKeys>[0],
+  attributes: readonly RequiredFilter[],
 ): undefined | ViewSearch {
   const held = hashView(search);
   const views = new Map<string, ViewSearch>();
@@ -68,17 +86,23 @@ export function toKnownView(
   }
 
   const view = views.get(held);
+  const present =
+    view && (toKnownQuery(view, listAttributeKeys(valuedAttributes)) ?? {});
+  const kept = listRules(present ?? search);
+  const missing = listMissingRules(kept, attributes);
+  const filtering = { rules: [...missing, ...kept] };
 
-  if (view === undefined) return undefined;
+  // A link that is no view keeps all but what it lacks.
+  if (present === undefined) {
+    return missing.length > 0 ? { filtering } : undefined;
+  }
 
-  const known = toKnownQuery(view, listAttributeKeys(valuedAttributes)) ?? {};
+  const known = { ...present, filtering };
 
   if (hashView(known) === held) return undefined;
 
-  const rules = listShownRules(search, known);
-
   return {
-    filtering: rules.length > 0 ? { rules } : undefined,
+    filtering: toShownFilter(search, known),
     grouping: known.grouping,
     sorting: known.sorting,
   };
@@ -98,16 +122,22 @@ function hashView({ filtering, grouping, sorting }: ViewSearch): string {
   return hashKey([rules, grouping?.facets ?? [], sorting?.facets ?? []]);
 }
 
-/** The days a link shows, which are no part of its view, then a view's rules. */
-function listShownRules(
-  { filtering }: ViewSearch,
-  view: ViewSearch,
-): QueryFilterRule[] {
-  const rules = filtering?.rules ?? [];
-  const narrowing = new Set(readRules(rules));
+/** The rules a link or a view holds. */
+function listRules({ filtering }: ViewSearch): readonly QueryFilterRule[] {
+  return filtering?.rules ?? [];
+}
 
-  return [
-    ...rules.filter((rule) => !narrowing.has(rule)),
-    ...(view.filtering?.rules ?? []),
+/** The days a link shows, which are no part of its view, then a view's rules; none where there are neither. */
+function toShownFilter(
+  search: ViewSearch,
+  view: ViewSearch,
+): ViewSearch["filtering"] {
+  const shown = listRules(search);
+  const narrowing = new Set(readRules(search.filtering?.rules));
+  const rules = [
+    ...shown.filter((rule) => !narrowing.has(rule)),
+    ...listRules(view),
   ];
+
+  return rules.length > 0 ? { rules } : undefined;
 }

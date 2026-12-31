@@ -64,7 +64,7 @@ export async function startLexicoDatabaseTestingModule(
     });
 
     try {
-      await pauseIngest(database);
+      await pauseCronJob(database.container.admin, ANALYTICAL_INGEST_JOB);
     } catch (error) {
       await database.close();
       throw error;
@@ -84,23 +84,4 @@ export async function startLexicoDatabaseTestingModule(
     vi.unstubAllEnvs();
     throw error;
   }
-}
-
-/** Stops what could overlap a test's own ingest: DuckLake's maintenance and the schedule. */
-async function pauseIngest({
-  container,
-}: Readonly<Pick<DatabaseTestingModule, "container">>): Promise<void> {
-  const admin = await new DataSource({
-    type: "postgres",
-    ...container.admin,
-  }).initialize();
-
-  try {
-    await admin.query("ALTER SYSTEM SET ducklake.maintenance_enabled = off");
-    await admin.query("SELECT pg_reload_conf()");
-  } finally {
-    await admin.destroy();
-  }
-
-  await pauseCronJob(container.admin, ANALYTICAL_INGEST_JOB);
 }

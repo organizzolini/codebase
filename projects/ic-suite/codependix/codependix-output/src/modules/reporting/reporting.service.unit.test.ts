@@ -273,20 +273,37 @@ describe(ReportingService, () => {
 
   describe("reportEmptySelection", () => {
     it("stays quiet when at least one project was selected", () => {
-      service.reportEmptySelection(1);
+      service.reportEmptySelection(1, {});
 
       expect(loggerService.warn).not.toHaveBeenCalled();
     });
 
-    it("warns when no project was selected", () => {
-      service.reportEmptySelection(0);
+    it("points at include when nothing was selected on the command line", () => {
+      service.reportEmptySelection(0, {});
 
       expect(loggerService.warn).toHaveBeenCalledWith(
         "🕸️ Selected no project to export",
         undefined,
-        expect.objectContaining({ hint: expect.any(String) as unknown }),
+        {
+          hint: "name the projects that participate in the configuration's include list",
+        },
       );
     });
+
+    it.each([{ projects: "a" }, { tags: "scope:a" }])(
+      "does not point at include under the selection %o, which ignores it",
+      (selection) => {
+        service.reportEmptySelection(0, selection);
+
+        expect(loggerService.warn).toHaveBeenCalledWith(
+          "🕸️ Selected no project to export",
+          undefined,
+          {
+            hint: "the selected projects have no export configured or are excluded; the workspace's files are written only without --projects or --tags",
+          },
+        );
+      },
+    );
   });
 
   describe("reportFailure", () => {
@@ -513,7 +530,13 @@ describe(ReportingService, () => {
 
     it("fails when the boundary pass reports a violation, even with a passing export pass", () => {
       const passed = service.reportPassOutcomes({
-        boundaryOutcome: { failures: [], violations: [VIOLATION] },
+        boundaryOutcome: {
+          failures: [],
+          judgedLevels: ["nxProjects"],
+          judgedProjects: [],
+          unjudgedLevels: [],
+          violations: [VIOLATION],
+        },
         exportRun: CURRENT_RUN,
         selectedProjects: JUDGED_PROJECTS.map((name) => ({ name })),
       });
@@ -523,7 +546,13 @@ describe(ReportingService, () => {
 
     it("passes when both passes ran and both are clean", () => {
       const passed = service.reportPassOutcomes({
-        boundaryOutcome: { failures: [], violations: [] },
+        boundaryOutcome: {
+          failures: [],
+          judgedLevels: ["nxProjects"],
+          judgedProjects: [],
+          unjudgedLevels: [],
+          violations: [],
+        },
         exportRun: CURRENT_RUN,
         selectedProjects: JUDGED_PROJECTS.map((name) => ({ name })),
       });
@@ -564,9 +593,61 @@ describe(ReportingService, () => {
       );
     });
 
+    it.each([
+      {
+        details: {
+          hint: "no selected project has a graph at the unjudged levels",
+          judged: ["nxProjects"],
+          unjudged: ["python"],
+        },
+        judgedLevels: ["nxProjects" as const],
+        judgedProjects: [],
+        unjudgedLevels: ["python" as const],
+      },
+      {
+        details: {
+          hint: "declare a rule under boundaries for a graph type the run includes",
+          judged: [],
+          unjudged: [],
+        },
+        judgedLevels: [],
+        judgedProjects: [],
+        unjudgedLevels: [],
+      },
+    ])(
+      "never says every boundary holds when it judged $judgedLevels and not $unjudgedLevels",
+      ({ details, judgedLevels, unjudgedLevels }) => {
+        service.reportSuccess({
+          boundaryOutcome: {
+            failures: [],
+            judgedLevels,
+            judgedProjects: [],
+            unjudgedLevels,
+            violations: [],
+          },
+          exportOutcome: undefined,
+        });
+
+        expect(loggerService.info).not.toHaveBeenCalled();
+        expect(loggerService.warn).toHaveBeenCalledExactlyOnceWith(
+          judgedLevels.length === 0
+            ? "🕸️ Judged no codependix boundary"
+            : "🕸️ Verified codependix boundaries at some levels alone",
+          undefined,
+          details,
+        );
+      },
+    );
+
     it("logs that the boundary pass held", () => {
       service.reportSuccess({
-        boundaryOutcome: { failures: [], violations: [] },
+        boundaryOutcome: {
+          failures: [],
+          judgedLevels: ["nxProjects"],
+          judgedProjects: [],
+          unjudgedLevels: [],
+          violations: [],
+        },
         exportOutcome: undefined,
       });
 

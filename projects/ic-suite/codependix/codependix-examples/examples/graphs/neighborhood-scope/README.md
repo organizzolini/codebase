@@ -37,6 +37,7 @@ graph LR
   atlas_application["atlas-application"]
   atlas_core["atlas-core"]
   atlas_service["atlas-service"]
+  atlas_workspace["atlas-workspace"]
   atlas_application --> atlas_service
   atlas_service --> atlas_core
 ```
@@ -103,12 +104,13 @@ _This project has no immediate Nx dependencies or dependents._
 
 ## The workspace root project
 
-`atlas-workspace` is rooted at `.` and is absent from the projects list entirely: it contains every project rather than depending on them, so its Neighborhood would say nothing.
+`atlas-workspace` is rooted at `.` and is a project like any other, told by the folder `.`. It contains the others without depending on them, and their files are never read as its own.
 
 ```text
 atlas-application
 atlas-core
 atlas-service
+atlas-workspace
 ```
 
 ## Next

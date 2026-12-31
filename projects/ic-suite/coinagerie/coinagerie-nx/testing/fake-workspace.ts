@@ -1,5 +1,8 @@
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+
+import { ExecutionService, GIT_LOCATION_VARIABLES } from "@codebase/processes";
 
 /** Fake workspaces in gitignored `tmp/`; system temp fails on Linux. */
 const TEMPORARY_ROOT = path.join(import.meta.dirname, "..", "tmp");
@@ -12,16 +15,17 @@ export interface FakeWorkspace {
   readonly root: string;
 }
 
-/**
- * Writes a workspace from relative paths to contents. Only named files exist, so
- * a folder is a project only if it has a `project.json`.
- */
+/** Writes a workspace from relative paths to contents, a repository of its own as this one's rules ignore `tmp/`. */
 export function createFakeWorkspace(
   files: Readonly<Record<string, string>>,
 ): FakeWorkspace {
   mkdirSync(TEMPORARY_ROOT, { recursive: true });
 
   const root = mkdtempSync(path.join(TEMPORARY_ROOT, "workspace-"));
+
+  execFileSync("git", ["init", "--quiet", root], {
+    env: new ExecutionService().readEnvironmentWithout(GIT_LOCATION_VARIABLES),
+  });
 
   for (const [relativePath, content] of Object.entries(files)) {
     const absolutePath = path.join(root, relativePath);

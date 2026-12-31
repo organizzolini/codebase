@@ -256,7 +256,7 @@ describe("numbers-page utilities", () => {
 
       expect(search.filtering).toStrictEqual({ rules: [rule] });
       await expect(
-        readApiQuery([], search, []).then((sent) => sent.filtering),
+        readApiQuery([], search).then((sent) => sent.filtering),
       ).resolves.toStrictEqual({
         root: { and: [{ not: { condition } }] },
       });
