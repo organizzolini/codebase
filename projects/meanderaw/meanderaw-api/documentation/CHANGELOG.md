@@ -1,3 +1,13 @@
+## 0.0.25 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** ♻️ declare the repeated build targets once ([#4519](https://github.com/organizzolini/codebase/pull/4519), [#4518](https://github.com/organizzolini/codebase/issues/4518))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.48
+
 ## 0.0.24 (2026-12-31)
 
 ### 🧱 Updated Dependencies

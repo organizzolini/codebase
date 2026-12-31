@@ -1,3 +1,16 @@
+## 0.0.171 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** ♻️ declare the repeated build targets once ([#4519](https://github.com/organizzolini/codebase/pull/4519), [#4518](https://github.com/organizzolini/codebase/issues/4518))
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-interface to 0.0.166
+- Updated callidescope-output to 0.0.170
+- Updated callidescope-input to 0.0.170
+- Updated callidescope-core to 0.0.170
+
 ## 0.0.170 (2026-12-31)
 
 ### 💅 Refactors

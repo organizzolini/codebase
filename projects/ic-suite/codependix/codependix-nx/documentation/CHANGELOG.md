@@ -1,3 +1,18 @@
+## 0.0.158 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** 🔥 remove the unused test mock files ([#4517](https://github.com/organizzolini/codebase/pull/4517), [#4516](https://github.com/organizzolini/codebase/issues/4516))
+- **configuration,ic-suite:** ♻️ declare the repeated build targets once ([#4519](https://github.com/organizzolini/codebase/pull/4519), [#4518](https://github.com/organizzolini/codebase/issues/4518))
+- **testing,ic-suite:** ♻️ share the nx plugins' test helpers ([#4515](https://github.com/organizzolini/codebase/pull/4515), [#4514](https://github.com/organizzolini/codebase/issues/4514))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.165
+- Updated codependix-output to 0.0.171
+- Updated codependix-input to 0.0.170
+- Updated codependix-core to 0.0.169
+
 ## 0.0.157 (2026-12-31)
 
 ### 🧱 Updated Dependencies

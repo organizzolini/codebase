@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.30.2](https://github.com/organizzolini/codebase/compare/v8.30.1...v8.30.2) (2026-12-31)
+
+### ♻️ Code Refactoring
+
+* **configuration,ic-suite:** ♻️ declare the repeated build targets once ([#4519](https://github.com/organizzolini/codebase/issues/4519)) ([1741922](https://github.com/organizzolini/codebase/commit/174192215a25f11db2b61a94bc678c17e328456c)), closes [#4518](https://github.com/organizzolini/codebase/issues/4518)
+* **configuration,ic-suite:** 🔥 remove the unused test mock files ([#4517](https://github.com/organizzolini/codebase/issues/4517)) ([6c88fe3](https://github.com/organizzolini/codebase/commit/6c88fe36f664aad4d259dbc75a6a650cb6ab6137)), closes [#4516](https://github.com/organizzolini/codebase/issues/4516)
+* **testing,ic-suite:** ♻️ share the nx plugins' test helpers ([#4515](https://github.com/organizzolini/codebase/issues/4515)) ([6d0178d](https://github.com/organizzolini/codebase/commit/6d0178dccee01ee2dd725327a1c39c0531ac11e3)), closes [#4514](https://github.com/organizzolini/codebase/issues/4514)
+
 ## [8.30.1](https://github.com/organizzolini/codebase/compare/v8.30.0...v8.30.1) (2026-12-31)
 
 ### ♻️ Code Refactoring
