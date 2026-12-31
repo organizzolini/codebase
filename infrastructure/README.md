@@ -59,7 +59,7 @@ kubectl get applications -n argocd   # every Application Synced and Healthy
 
 ### Ingest and Copy Data in the Cluster
 
-Two commands start a project's command line as a Job inside the cluster, against its production or staging database. They need `helm`, and `kubectl` with the administrator's kubeconfig. Without it, as cloud agents are, start [the workflows](#start-a-workflow) that run them. The projects are `caelundas`, `enumerrans`, `lexico` and `meanderaw`.
+Two commands start a project's command line as a Job inside the cluster, against its production or staging database. They need `helm`, and `kubectl` with the administrator's kubeconfig. Cloud agents, which lack it, start [the workflows](#start-a-workflow) that run them. The projects are `caelundas`, `enumerrans`, `lexico` and `meanderaw`.
 
 **Ingest** with the command and arguments the project's `*-cli` takes, after `--`:
 
@@ -98,15 +98,17 @@ Either is one transaction, so a copy that fails leaves the target as it was. A f
 The `<project>-cli` workflows in Actions run `ingest-data`, and **copy-data** runs the command of its name: pick the project, direction and mode, and clear `dry-run`, which is set to begin with. From a shell, `gh workflow run` starts either. Where only GitHub's REST API is allowed, as in a cloud agent's session, use `gh api`, which needs write access to Actions:
 
 ```bash
-gh workflow run copy-data.yml -f project=lexico -f direction=staging-to-production -f mode=merge -f dry-run=false
+gh workflow run copy-data.yml -f project=lexico -f direction=staging-to-production -f mode=merge -f dry-run=true
 
 gh api --method POST 'repos/{owner}/{repo}/actions/workflows/copy-data.yml/dispatches' -f ref=main \
-  -f 'inputs[project]=lexico' -f 'inputs[direction]=staging-to-production' -f 'inputs[mode]=merge' -f 'inputs[dry-run]=false'
+  -f 'inputs[project]=lexico' -f 'inputs[direction]=staging-to-production' -f 'inputs[mode]=merge' -f 'inputs[dry-run]=true'
 ```
+
+Once the dry run's log looks right, repeat it with `false`.
 
 ### Read-Only Access for Agents
 
-Cloud agents get the `cluster-reader` account, never the administrator's kubeconfig. It reads namespaced resources, pod logs, nodes, volumes and the operators' resources, forwards ports in `organizzolini`, `caelundas`, `enumerrans`, `meanderaw`, and `lexico`, and reads each project's `<project>-postgres-reader` Secret, by name. RBAC gives it no exec and no write to any Kubernetes object. Agents ingest and copy data through [the workflows](#start-a-workflow), and follow the Job with this account.
+Cloud agents get the `cluster-reader` account, never the administrator's kubeconfig. It reads namespaced resources, pod logs, nodes, volumes and the operators' resources, forwards ports in `organizzolini`, `caelundas`, `enumerrans`, `meanderaw`, and `lexico`, and reads each project's `<project>-postgres-reader` Secret, by name. RBAC gives it no exec and no write to any Kubernetes object. Agents ingest and copy data through [the workflows](#start-a-workflow), and follow the Job with this account, which cannot stop it.
 
 Each Secret holds that project's `<project>_reader` database login, for its production and staging databases alike. It may read only that project's schema, has no write grant on any table, and cannot read DuckLake tables. It gets its grants when the project's API or CLI next starts against a database. Never give it `pg_read_all_data` or DuckLake access: DuckDB reads server files.
 
