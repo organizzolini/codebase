@@ -3926,7 +3926,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `anonymous` | 1 | `closeChoices` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/skyfield-panel.tsx:90` |
 | `useMemo(…)` | 1 | `toLayoutAttributes` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.ts:78` |
 | `anonymous` | 1 | `toGlyph` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.ts:132` |
-| `toStandingSorts` | 1 | `isPagedLayout` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.ts:283` |
+| `toStandingSorts` | 1 | `isPagedLayout` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.ts:280` |
 | `toFacets` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-group-capabilities/use-group-capabilities.ts:46` |
 | `map(…)` | 1 | `toWord` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-group-capabilities/use-group-capabilities.ts:47` |
 | `onPick` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-display-projection/use-display-projection.ts:61` |

@@ -6,13 +6,13 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 
 | Measure | Value |
 | --- | --- |
-| Callables | 19180 |
-| Files | 5506 |
-| Calls traced | 20889 |
-| Call stacks | 5751 |
+| Callables | 19160 |
+| Files | 5497 |
+| Calls traced | 20874 |
+| Call stacks | 5739 |
 | Deepest stack | 23 |
 | Stacks through recursion | 62 |
-| Unfollowable calls | 2564 |
+| Unfollowable calls | 2546 |
 
 ### Projects
 
@@ -65,7 +65,7 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | `projects/ic-suite/conformetry/conformetry-interface` | 0 | 1 | 1 | 0 | 0 |
 | `projects/ic-suite/conformetry/conformetry-nx` | 23 | 24 | 1 | 8 | 0 |
 | `projects/lexico/lexico-api` | 16 | 17 | 1 | 8 | 0 |
-| `projects/meanderaw/meanderaw-web` | 5 | 6 | 1 | 7 | 78 |
+| `projects/meanderaw/meanderaw-web` | 5 | 6 | 1 | 7 | 77 |
 | `projects/sempientor/sempientor-cli` | 16 | 17 | 1 | 6 | 0 |
 | `projects/sempientor/sempientor-core` | 15 | 16 | 1 | 8 | 0 |
 | `projects/affirmancy/affirmancy-core` | 15 | 17 | 2 | 8 | 0 |
@@ -104,7 +104,7 @@ None.
 
 None.
 
-### React results (164)
+### React results (163)
 
 **1. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
@@ -1719,7 +1719,7 @@ None.
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
         └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
-          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:90]
+          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
               └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
                 └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:141]
@@ -1736,7 +1736,7 @@ None.
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
         └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
-          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:90]
+          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
               └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
                 └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:141]
@@ -1759,7 +1759,7 @@ None.
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
         └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
-          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:90]
+          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
               └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
                 └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:141]
@@ -1782,7 +1782,7 @@ None.
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
         └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
-          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:90]
+          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
               └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
                 └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:141]
@@ -1805,9 +1805,9 @@ None.
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
         └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
-          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:90]
+          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:66]
-              └─> component <LayoutStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:70]
+              └─> component <LayoutStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:69]
                 └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip.tsx:57]
                   └─> dom-element <div> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:108]
                     └─> component <StripMenuContext> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:115]
@@ -1821,9 +1821,9 @@ None.
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
         └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
-          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:90]
+          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:66]
-              └─> component <DisplayStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:76]
+              └─> component <DisplayStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:75]
                 └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip.tsx:58]
                   └─> dom-element <div> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:108]
                     └─> component <StripMenuContext> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:115]
@@ -1837,9 +1837,9 @@ None.
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
         └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
-          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:90]
+          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:66]
-              └─> component <ViewStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:83]
+              └─> component <ViewStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:82]
                 └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/view-strip/view-strip.tsx:109]
                   └─> dom-element <div> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:108]
                     └─> component <StripMenuContext> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:115]
@@ -1853,12 +1853,10 @@ None.
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
         └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
-          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:90]
-            └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:66]
-              └─> component <SelectStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:90]
-                └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/select-strip/select-strip.tsx:97]
-                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:108]
-                    └─> component <StripMenuContext> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:115]
+          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
+            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:76]
+              └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:80]
+                └─> component <Button> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:64]
 ```
 
 **118. `dom-depth` — unresolved DOM output (floor ≥ 3)**
@@ -1869,27 +1867,13 @@ None.
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
         └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
-          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:90]
-            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:76]
-              └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:80]
-                └─> component <Button> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:64]
-```
-
-**119. `dom-depth` — unresolved DOM output (floor ≥ 3)**
-
-```text
-🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
-  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
-    └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
-      └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
-          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:90]
+          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:76]
               └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:80]
                 └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:90]
 ```
 
-**120. `dom-depth` — unresolved DOM output (floor ≥ 5)**
+**119. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1897,8 +1881,8 @@ None.
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
         └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
-          └─> component <SheetStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:106]
-            └─> component <QuerySheet> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:73]
+          └─> component <SheetStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:101]
+            └─> component <QuerySheet> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:80]
               └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:104]
                 └─> component <SheetBar> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:108]
                   └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:57]
@@ -1907,7 +1891,7 @@ None.
                         └─> component <Button> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-buttons/sheet-buttons.tsx:51]
 ```
 
-**121. `dom-depth` — unresolved DOM output (floor ≥ 4)**
+**120. `dom-depth` — unresolved DOM output (floor ≥ 4)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1915,15 +1899,15 @@ None.
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
         └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
-          └─> component <SheetStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:106]
-            └─> component <QuerySheet> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:73]
+          └─> component <SheetStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:101]
+            └─> component <QuerySheet> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:80]
               └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:104]
                 └─> component <SheetBar> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:108]
                   └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:57]
                     └─> component <Button> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:75]
 ```
 
-**122. `dom-depth` — unresolved DOM output (floor ≥ 3)**
+**121. `dom-depth` — unresolved DOM output (floor ≥ 3)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1931,13 +1915,13 @@ None.
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
         └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
-          └─> component <SheetStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:106]
-            └─> component <QuerySheet> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:73]
+          └─> component <SheetStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:101]
+            └─> component <QuerySheet> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:80]
               └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:104]
                 └─> component <Drawer> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:117]
 ```
 
-**123. `dom-depth` — unresolved DOM output (floor ≥ 5)**
+**122. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1951,7 +1935,7 @@ None.
                 └─> component <Input> [projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:96]
 ```
 
-**124. `dom-depth` — unresolved DOM output (floor ≥ 3)**
+**123. `dom-depth` — unresolved DOM output (floor ≥ 3)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1963,7 +1947,7 @@ None.
             └─> component <Alert> [projects/common/presentation/src/components/querying/query-results/components/query-failure/query-failure.tsx:47]
 ```
 
-**125. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**124. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1975,7 +1959,7 @@ None.
             └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:81]
 ```
 
-**126. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**125. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1987,7 +1971,7 @@ None.
             └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:118]
 ```
 
-**127. `dom-depth` — unresolved DOM output (floor ≥ 5)**
+**126. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2002,7 +1986,7 @@ None.
                   └─> component <Skeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:153]
 ```
 
-**128. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**127. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2016,7 +2000,7 @@ None.
                 └─> vendored-component <ChevronRight> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:75]
 ```
 
-**129. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**128. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2030,7 +2014,7 @@ None.
                 └─> component <Badge> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:83]
 ```
 
-**130. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**129. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2044,7 +2028,7 @@ None.
                 └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:104]
 ```
 
-**131. `dom-depth` — unresolved DOM output (floor ≥ 3)**
+**130. `dom-depth` — unresolved DOM output (floor ≥ 3)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2059,7 +2043,7 @@ None.
                   └─> component <Card> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:146]
 ```
 
-**132. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**131. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2074,7 +2058,7 @@ None.
                   └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:81]
 ```
 
-**133. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**132. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2089,7 +2073,7 @@ None.
                   └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:118]
 ```
 
-**134. `dom-depth` — unresolved DOM output (floor ≥ 5)**
+**133. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2107,7 +2091,7 @@ None.
                         └─> component <Skeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:153]
 ```
 
-**135. `dom-depth` — unresolved DOM output (floor ≥ 4)**
+**134. `dom-depth` — unresolved DOM output (floor ≥ 4)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2125,7 +2109,7 @@ None.
                         └─> component <Alert> [projects/common/presentation/src/components/querying/query-results/components/query-failure/query-failure.tsx:47]
 ```
 
-**136. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**135. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2140,7 +2124,7 @@ None.
                   └─> component <Button> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:64]
 ```
 
-**137. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**136. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2155,7 +2139,7 @@ None.
                   └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:90]
 ```
 
-**138. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**137. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2170,7 +2154,7 @@ None.
                   └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:195]
 ```
 
-**139. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**138. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2186,7 +2170,7 @@ None.
                     └─> component <TableCell> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:56]
 ```
 
-**140. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**139. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2202,7 +2186,7 @@ None.
                     └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:82]
 ```
 
-**141. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**140. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2218,7 +2202,7 @@ None.
                     └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:106]
 ```
 
-**142. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**141. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2234,7 +2218,7 @@ None.
                     └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:81]
 ```
 
-**143. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**142. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2250,7 +2234,7 @@ None.
                     └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:118]
 ```
 
-**144. `dom-depth` — unresolved DOM output (floor ≥ 5)**
+**143. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2269,7 +2253,7 @@ None.
                           └─> component <Skeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:153]
 ```
 
-**145. `dom-depth` — unresolved DOM output (floor ≥ 4)**
+**144. `dom-depth` — unresolved DOM output (floor ≥ 4)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2288,7 +2272,7 @@ None.
                           └─> component <Alert> [projects/common/presentation/src/components/querying/query-results/components/query-failure/query-failure.tsx:47]
 ```
 
-**146. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**145. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2304,7 +2288,7 @@ None.
                     └─> component <Button> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:64]
 ```
 
-**147. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**146. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2320,7 +2304,7 @@ None.
                     └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:90]
 ```
 
-**148. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**147. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2336,7 +2320,7 @@ None.
                     └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:195]
 ```
 
-**149. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**148. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2350,7 +2334,7 @@ None.
                 └─> component <TableCell> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:56]
 ```
 
-**150. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**149. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2364,7 +2348,7 @@ None.
                 └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:82]
 ```
 
-**151. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**150. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2378,7 +2362,7 @@ None.
                 └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:106]
 ```
 
-**152. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**151. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2392,7 +2376,7 @@ None.
                 └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:81]
 ```
 
-**153. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**152. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2406,7 +2390,7 @@ None.
                 └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:118]
 ```
 
-**154. `dom-depth` — unresolved DOM output (floor ≥ 5)**
+**153. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2423,7 +2407,7 @@ None.
                       └─> component <Skeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:153]
 ```
 
-**155. `dom-depth` — unresolved DOM output (floor ≥ 4)**
+**154. `dom-depth` — unresolved DOM output (floor ≥ 4)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2440,7 +2424,7 @@ None.
                       └─> component <Alert> [projects/common/presentation/src/components/querying/query-results/components/query-failure/query-failure.tsx:47]
 ```
 
-**156. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**155. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2454,7 +2438,7 @@ None.
                 └─> component <Button> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:64]
 ```
 
-**157. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**156. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2468,7 +2452,7 @@ None.
                 └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:90]
 ```
 
-**158. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**157. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2482,7 +2466,7 @@ None.
                 └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:195]
 ```
 
-**159. `dom-depth` — unresolved DOM output (floor ≥ 3)**
+**158. `dom-depth` — unresolved DOM output (floor ≥ 3)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2494,7 +2478,7 @@ None.
             └─> component <Spinner> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:100]
 ```
 
-**160. `dom-depth` — unresolved DOM output (floor ≥ 6)**
+**159. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2510,7 +2494,7 @@ None.
                     └─> component <Table> [projects/common/presentation/src/components/querying/query-results/components/results-table/results-table.tsx:63]
 ```
 
-**161. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**160. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2522,7 +2506,7 @@ None.
             └─> component <TableCell> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-entry/meander-entry.tsx:86]
 ```
 
-**162. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**161. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2534,7 +2518,7 @@ None.
             └─> component <TableCell> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-entry/meander-entry.tsx:92]
 ```
 
-**163. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**162. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2546,7 +2530,7 @@ None.
             └─> component <TableCell> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-entry/meander-entry.tsx:86]
 ```
 
-**164. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**163. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
