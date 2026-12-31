@@ -248,9 +248,11 @@ matches sharing a name) and `pickOnEnter`. A `QueryMenuTree` also takes
 for its rows, which scroll by themselves unless what holds them does, as the sheet.
 
 With `columns`, a `QueryMenuTree` draws an open branch's rows in a column beside it,
-as the attribute menu does. One branch is open in each column: the pick's at first,
-else the first with rows, whatever `defaultOpen` and `revealPicks` say. A search still
-lists its matches in one list. The Layout strip sets it when a layout has `children`,
+as the attribute menu does. At most one branch is open in each column: those
+leading to the pick at first, else the first with rows, whatever `defaultOpen` and
+`revealPicks` say. Until something is typed, Down goes from the search box into the
+open row, where the arrows move between rows and columns; a search lists its matches
+in one list, with the keys below. The Layout strip sets it when a layout has `children`,
 in its opener's menu and its facet's; the sheet, one column wide, never does.
 
 A menu's search box is a combobox: Up and Down highlight a row while typing goes

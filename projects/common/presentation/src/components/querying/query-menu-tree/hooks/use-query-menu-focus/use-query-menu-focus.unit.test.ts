@@ -16,6 +16,14 @@ const ROWS: readonly QueryMenuRow[] = ["even", "odd"].map((value) => ({
   parent: undefined,
 }));
 
+/** No modifier held. */
+const MODIFIERS = {
+  altKey: false,
+  ctrlKey: false,
+  metaKey: false,
+  shiftKey: false,
+};
+
 describe(useQueryMenuFocus, () => {
   it("starts on the first row, and follows a move to a row shown", () => {
     const { result } = renderHook(() => useQueryMenuFocus(ROWS));
@@ -44,7 +52,11 @@ describe(useQueryMenuFocus, () => {
 
       act(() => {
         if (first !== undefined) {
-          result.current.followKey({ key, preventDefault }, first, press);
+          result.current.followKey(
+            { ...MODIFIERS, key, preventDefault },
+            first,
+            press,
+          );
         }
       });
 

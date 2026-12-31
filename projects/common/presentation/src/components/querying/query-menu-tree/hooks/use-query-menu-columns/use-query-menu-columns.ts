@@ -21,7 +21,9 @@ export function useQueryMenuColumns(
 
   // 🏗 Setup
   const open = listPath(
-    shown ?? toDeepest(listPickedBranches(items, picked)) ?? findFirst(items),
+    shown ??
+      toDeepest(listPickedBranches(items, picked)) ??
+      findFirstBranch(items),
   );
 
   // 💪 Handlers
@@ -38,7 +40,7 @@ export function useQueryMenuColumns(
 // 🔏 Private Functions
 
 /** The first branch with rows to show. */
-function findFirst(items: readonly QueryMenuNode[]): string | undefined {
+function findFirstBranch(items: readonly QueryMenuNode[]): string | undefined {
   for (const { children = [], disabled, value } of items) {
     if (disabled !== true && children.length > 0) return value;
   }

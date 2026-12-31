@@ -68,12 +68,14 @@ export function QueryMenuTree(
 ): ReactNode {
   const {
     className = "flex min-w-0 flex-col",
+    columns = false,
     items,
     label = "Search",
     limit,
     multiple,
     onValueChange,
     placeholder,
+    revealPicks = false,
     value,
   } = properties;
 
@@ -81,14 +83,12 @@ export function QueryMenuTree(
   const { hasBox } = useMenuValues();
   const { listRows } = useMenuRows();
   const [query, setQuery] = useState("");
-  const columns = useQueryMenuColumns(items, value);
-  const branches = useQueryMenuOpen(
-    items,
-    properties.revealPicks === true ? value : [],
-  );
-  const { open, toggle } = properties.columns === true ? columns : branches;
+  // A tree has no columns to open, so its items are not walked for them.
+  const drilled = useQueryMenuColumns(columns ? items : [], value);
+  const branches = useQueryMenuOpen(items, revealPicks ? value : []);
+  const { open, toggle } = columns ? drilled : branches;
   // A search lists its matches in one column.
-  const isColumns = properties.columns === true && query.trim() === "";
+  const isColumns = columns && query.trim() === "";
   const { isCut, rows } = listRows(items, {
     noteBranches: properties.noteBranches,
     open,
@@ -125,7 +125,7 @@ export function QueryMenuTree(
   });
   const tree = {
     active: activeKey,
-    columns: properties.columns,
+    columns,
     highlighted: search.highlighted,
     idPrefix: search.idPrefix,
     isBlocked: picks.isBlocked,

@@ -3,7 +3,11 @@ import { useEffect, useRef as useReference, useState } from "react";
 import { useMenuKeys } from "../use-menu-keys/use-menu-keys";
 import { useMenuValues } from "../use-menu-values/use-menu-values";
 
-import type { QueryMenuRow } from "../../query-menu-tree.types";
+import type {
+  Modifiers,
+  QueryMenuColumnAction,
+  QueryMenuRow,
+} from "../../query-menu-tree.types";
 import type { UseQueryMenuFocusResult } from "./use-query-menu-focus.types";
 
 // 🧩 Hook
@@ -18,7 +22,7 @@ export function useQueryMenuFocus(
 ): UseQueryMenuFocusResult {
   // 🪝 Hooks
   const { hasBox } = useMenuValues();
-  const { readColumnKey, readKey } = useMenuKeys();
+  const { isModified, readColumnKey, readKey } = useMenuKeys();
   const [active, setActive] = useState<string>();
   const [focusRequest, setFocusRequest] = useState<{ key: string }>();
   const treeReference = useReference<HTMLDivElement>(null);
@@ -34,6 +38,26 @@ export function useQueryMenuFocus(
   const moveTo = (key: string): void => {
     setActive(key);
     setFocusRequest({ key });
+  };
+
+  const focusSearch = (): void => {
+    treeReference.current?.parentElement
+      ?.querySelector<HTMLElement>('[role="combobox"]')
+      ?.focus();
+  };
+
+  const readAction = (
+    event: Modifiers & { key: string },
+    row: QueryMenuRow,
+  ): QueryMenuColumnAction | undefined => {
+    if (!isColumns) {
+      return readKey(event.key, rows, { at: rows.indexOf(row), hasBox });
+    }
+
+    // A modified arrow is the browser's, such as Alt and Left to go back.
+    return isModified(event)
+      ? undefined
+      : readColumnKey(event.key, rows, { hasBox, row });
   };
 
   const enterColumns: UseQueryMenuFocusResult["enterColumns"] = (event) => {
@@ -52,9 +76,7 @@ export function useQueryMenuFocus(
     row,
     press,
   ) => {
-    const action = isColumns
-      ? readColumnKey(event.key, rows, { hasBox, row })
-      : readKey(event.key, rows, { at: rows.indexOf(row), hasBox });
+    const action = readAction(event, row);
 
     if (action === undefined) {
       return;
@@ -74,9 +96,7 @@ export function useQueryMenuFocus(
         break;
       }
       case "leave": {
-        treeReference.current?.parentElement
-          ?.querySelector<HTMLElement>('[role="combobox"]')
-          ?.focus();
+        focusSearch();
         break;
       }
       case "move": {

@@ -1175,6 +1175,33 @@ describe(QueryMenuTree, () => {
       expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["dome"]);
     });
 
+    it("ticks a branch's own box with Space, without opening it", () => {
+      const [calendar, ...others] = DRILLED;
+      const onValueChange = renderColumns(
+        ["dome"],
+        calendar === undefined
+          ? []
+          : [{ ...calendar, checkable: true }, ...others],
+      );
+
+      row(/^Calendar/).focus();
+      fireEvent.keyDown(row(/^Calendar/), { key: " " });
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["calendar"]);
+      expect(document.activeElement).toBe(row(/^Calendar/));
+      expect(columns()[1]).toStrictEqual(["dome", "whole"]);
+    });
+
+    it("leaves a modified arrow to the browser", () => {
+      renderColumns(["dome"]);
+      row(/^Calendar/).focus();
+
+      expect(
+        fireEvent.keyDown(row(/^Calendar/), { altKey: true, key: "ArrowLeft" }),
+      ).toBe(true);
+      expect(document.activeElement).toBe(row(/^Calendar/));
+    });
+
     it("stays on a branch that opens nothing", () => {
       renderColumns([], ITEMS);
 
