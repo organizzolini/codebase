@@ -83,9 +83,12 @@ async function findBestLemma(
 ): Promise<
   undefined | { id: string; match: null | Omit<ResultNode, "lexeme"> }
 > {
-  const { dictionaryLemmas } = await readApi(
+  const {
+    dictionaryLemmasByPath: [page],
+  } = await readApi(
     DictionaryLemmasDocument,
     {
+      paths: [[]],
       query: {
         filtering: {
           root: {
@@ -103,5 +106,5 @@ async function findBestLemma(
     { signal, timeLimit: READ_TIME_LIMIT },
   );
 
-  return dictionaryLemmas.lemmas[0];
+  return page?.lemmas[0];
 }

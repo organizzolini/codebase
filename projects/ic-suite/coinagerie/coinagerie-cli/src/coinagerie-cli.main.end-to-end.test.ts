@@ -8,8 +8,6 @@ import { createFileTree } from "@codebase/testing";
 import { readExample } from "../testing/examples";
 import { FIXTURE_OPTIONS, run, SPAWN_TIMEOUT } from "../testing/run-command";
 
-import { environmentSchema } from "./coinagerie-cli.constants";
-
 const START = "<!-- coinagerie:start -->";
 
 /** The words of the `minimal-config` example, one file per language. */
@@ -87,13 +85,6 @@ describe("main end-to-end suite", () => {
     );
     return root;
   }
-
-  describe("environment schema e2e", () => {
-    it("allows an empty schema by default", () => {
-      expect.hasAssertions();
-      expect(environmentSchema.parse({})).toStrictEqual({});
-    });
-  });
 
   it(
     "prints the glossary of every language and writes nothing when asked for a format",

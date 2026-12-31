@@ -14,4 +14,14 @@ callables and React component trees in Callidescope. It depends on
 - `entries/` — Decides which callables are the roots of a call stack (`EntriesService`).
 - `program/` — Builds compiler hosts that share parsed source files across programs (`CompilerHostService`).
 - `signatures/` — Reads what a callable takes and what it gives back (`SignaturesService`).
-- `workspace/` — Decides which files a run leaves out of the graph (`FileFilterService`).
+- `workspace/` — Decides which files a run leaves out of the graph (`FileFilterService`) and finds the workspace's projects (`WorkspaceService`); its `traced-projects/` submodule decides which of them a run traces, the root included (`TracedProjectsService`).
+
+## Test
+
+```bash
+nx run callidescope-core:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-service-project` template in `configuration/ic-suite/conformetry-templates/`.

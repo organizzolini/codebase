@@ -2,7 +2,11 @@ import path from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { useTemporaryDirectory, writeFileTree } from "@codebase/testing";
+import {
+  createTemporaryDirectory,
+  useTemporaryDirectory,
+  writeFileTree,
+} from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TemplateDiscoveryModule } from "../template-discovery/template-discovery.module";
@@ -11,6 +15,8 @@ import { InstanceDiscoveryModule } from "./instance-discovery.module";
 import { InstanceDiscoveryService } from "./instance-discovery.service";
 import { InstanceGroupService } from "./modules/instance-group/instance-group.service";
 
+import type { TemplateDefinition } from "../template-discovery/template-discovery.types";
+import type { Instance } from "./instance-discovery.types";
 import type { ConformetryConfiguration } from "@conformetry/interface";
 
 /** The glob every generator below declares its instances with. */
@@ -42,29 +48,31 @@ function populateWorkspace(workingDirectory: string): void {
 }
 
 /** Both templates, each declaring the one instance glob. */
-const CONFIGURATION: ConformetryConfiguration = [
-  {
-    description: "Generate a widget",
-    inputs: {},
-    instances: [{ patterns: [INSTANCE_PATTERN] }],
-    name: "widget",
-    templatePath: "configuration/templates/widget",
-  },
-  {
-    inputs: {},
-    instances: [{ patterns: [INSTANCE_PATTERN] }],
-    name: "gadget",
-    templatePath: "configuration/templates/gadget",
-  },
-  {
-    // A group declaring no globs of its own: the generator is reachable but
-    // contributes nothing to the default search.
-    inputs: {},
-    instances: [{}],
-    name: "sprocket",
-    templatePath: "configuration/templates/sprocket",
-  },
-];
+const CONFIGURATION: ConformetryConfiguration = {
+  generators: [
+    {
+      description: "Generate a widget",
+      inputs: {},
+      instances: [{ patterns: [INSTANCE_PATTERN] }],
+      name: "widget",
+      templatePath: "configuration/templates/widget",
+    },
+    {
+      inputs: {},
+      instances: [{ patterns: [INSTANCE_PATTERN] }],
+      name: "gadget",
+      templatePath: "configuration/templates/gadget",
+    },
+    {
+      // A group declaring no globs of its own: the generator is reachable but
+      // contributes nothing to the default search.
+      inputs: {},
+      instances: [{}],
+      name: "sprocket",
+      templatePath: "configuration/templates/sprocket",
+    },
+  ],
+};
 
 describe(InstanceDiscoveryService, () => {
   let service: InstanceDiscoveryService;
@@ -218,16 +226,18 @@ describe(InstanceDiscoveryService, () => {
     it("ignores a group whose globs are scoped by project tags", () => {
       expect(
         service.takeInventory({
-          configuration: [
-            {
-              inputs: {},
-              instances: [
-                { patterns: ["packages/*/src/modules/*"], tags: ["nestjs"] },
-              ],
-              name: "widget",
-              templatePath: "configuration/templates/widget",
-            },
-          ],
+          configuration: {
+            generators: [
+              {
+                inputs: {},
+                instances: [
+                  { patterns: ["packages/*/src/modules/*"], tags: ["nestjs"] },
+                ],
+                name: "widget",
+                templatePath: "configuration/templates/widget",
+              },
+            ],
+          },
           workingDirectory,
         }).weighed,
       ).toStrictEqual([]);
@@ -238,14 +248,16 @@ describe(InstanceDiscoveryService, () => {
     it("still honours the caller's own globs alongside a tagged group", () => {
       expect(
         service.takeInventory({
-          configuration: [
-            {
-              inputs: {},
-              instances: [{ patterns: ["src/modules/*"], tags: ["nestjs"] }],
-              name: "widget",
-              templatePath: "configuration/templates/widget",
-            },
-          ],
+          configuration: {
+            generators: [
+              {
+                inputs: {},
+                instances: [{ patterns: ["src/modules/*"], tags: ["nestjs"] }],
+                name: "widget",
+                templatePath: "configuration/templates/widget",
+              },
+            ],
+          },
           instancePatterns: [INSTANCE_PATTERN],
           workingDirectory,
         }).weighed,
@@ -383,6 +395,54 @@ describe(InstanceDiscoveryService, () => {
           templateNames: ["nowhere"],
         }),
       ).toStrictEqual([]);
+    });
+  });
+
+  describe("findDescribedFiles", () => {
+    it("finds each file of an instance that a template describes, and no other", () => {
+      const root = createTemporaryDirectory("described");
+
+      writeFileTree(root, {
+        "one/gears/data": "",
+        "one/gears/extra.ts": "",
+        "one/gears/gears.service.ts": "",
+        "one/gears/node_modules/gears.service.ts": "",
+        "one/other/other.service.ts": "",
+        "two/gears/data/gears.json": "",
+      });
+
+      const template = (name: string, files: string[]): TemplateDefinition => ({
+        directoryPath: "/templates",
+        filePaths: files.map((file) => `/templates/{{nameKebabCase}}/${file}`),
+        name,
+      });
+      const instance = (folder: string, name: string): Instance => ({
+        name,
+        path: path.join(root, folder),
+      });
+
+      expect(
+        service.findDescribedFiles({
+          instances: [
+            instance("one", "gears"),
+            instance("one", "gears"),
+            instance("two", "gears"),
+          ],
+          templates: [
+            template("a", ["{{nameKebabCase}}.service.ts", "data"]),
+            template("b", [
+              "{{nameKebabCase}}.service.ts",
+              "data/{{nameKebabCase}}.json",
+              "absent/{{nameKebabCase}}.ts",
+              "{{missing}}.ts",
+            ]),
+          ],
+        }),
+      ).toStrictEqual([
+        path.join(root, "one/gears/gears.service.ts"),
+        path.join(root, "one/gears/data"),
+        path.join(root, "two/gears/data/gears.json"),
+      ]);
     });
   });
 });

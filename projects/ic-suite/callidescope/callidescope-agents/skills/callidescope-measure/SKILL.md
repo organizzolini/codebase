@@ -38,9 +38,6 @@ nx run <project>:callidescope-measure --output-style=static
 nx run <project>:callidescope-compare --base origin/main --head HEAD --output-style=static
 ```
 
-In the repository that builds callidescope, prefix these with `pnpm exec`, and
-run a command from source with `pnpm exec nx run callidescope-cli:start -- <command> --config configuration/ic-suite/callidescope.config.ts`.
-
 `--config` is required on all four and is never searched for or defaulted.
 Each traced project must also have its own complete configuration, or the run
 is refused before tracing.

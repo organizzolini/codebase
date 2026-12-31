@@ -12,6 +12,7 @@
     "pino": "catalog:",
     "pino-pretty": "catalog:",
     "reflect-metadata": "catalog:",
+    "semver": "catalog:",
     "zod": "catalog:"
   },
   "description": "TypeScript AST call-graph builder and call-stack depth and breadth traversal engine for Callidescope",
@@ -52,7 +53,7 @@
   "main": "src/index.ts",
   "name": "@callidescope/core",
   "peerDependencies": {
-    "typescript": "catalog:"
+    "typescript": "catalog:ic-suite"
   },
   "publishConfig": {
     "access": "public",
@@ -82,5 +83,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.165"
+  "version": "0.0.166"
 }

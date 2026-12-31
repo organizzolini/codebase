@@ -6,7 +6,7 @@ Call stacks traced through `compliance`, deepest first. Each frame shows what it
 
 | Measure | Value |
 | --- | --- |
-| Callables | 406 |
+| Callables | 405 |
 | Files | 112 |
 | Calls traced | 499 |
 | Call stacks | 7 |
@@ -62,7 +62,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Reads issues, one JSON document per line.
             └─> GithubCliService.run(commandArguments: readonly string[]): GithubCliResult [compliance/src/modules/github-cli/github-cli.service.ts:81]
                ↳ Invokes `gh` with these arguments, capturing each stream on its own.
-              └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+              └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
                  ↳ Runs a command to completion, returning its output and exit code.
 ```
 
@@ -135,7 +135,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Validates JSON returned by a GitHub CLI read command.
       └─> GithubCliService.run(commandArguments: readonly string[]): GithubCliResult [compliance/src/modules/github-cli/github-cli.service.ts:81]
          ↳ Invokes `gh` with these arguments, capturing each stream on its own.
-        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
            ↳ Runs a command to completion, returning its output and exit code.
 ```
 
@@ -144,7 +144,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 main(): Promise<void> [compliance/src/compliance.main.ts:8]
    ↳ Starts the compliance command-line interface.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [compliance/src/compliance.constants.ts:12]
+  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [compliance/src/compliance.constants.ts:10]
      ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
 ```
 

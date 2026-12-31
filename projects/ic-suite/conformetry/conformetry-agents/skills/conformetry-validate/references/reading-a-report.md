@@ -1,6 +1,8 @@
 # Reading a report and the kinds of difference
 
-A clean run prints `All checked files conform.` A report with differences opens
+A clean run prints `All checked files conform.` One ending in _"so nothing was
+checked"_ found no instance, or no file in the `--languages` asked for, and is no
+pass. A report with differences opens
 with a score summary when anything scored below a perfect match, then lists each
 file with its own requirements-met fraction, the instance and template it
 compared, and every difference with a suggested fix:
@@ -8,7 +10,7 @@ compared, and every difference with a suggested fix:
 ```text
   1. file: orders.service.ts — 13/14 requirements met (92.9%)
      Instance: packages/widgets/src/modules/orders/orders.service.ts
-     Template: configuration/ic-suite/conformetry-templates/nestjs-service-module/…
+     Template: templates/nestjs-service-module/…
 
      1. Missing Decorator "Injectable"
         Instance: Line 12, Column 1
@@ -46,6 +48,10 @@ group's `substitutions`. When the value _was_ read, a later use that disagrees
 with it shows up as an ordinary difference instead — fix whichever occurrence is
 wrong. The `conformetry-generate` skill explains how the value is read.
 
+**A file that could not be compared** — Python did not run, or the file or its
+template does not parse. The score reads `not wholly checked` and the instance
+fails at any threshold. Fix the interpreter or the syntax, then re-run.
+
 **An unmatched instance** — no template explains this path: it is not generated
 code and should not be in the instance globs, or it has drifted past
 recognition. It fails at any threshold.
@@ -60,7 +66,7 @@ are the hardest to act on from the report alone. Diagnose them by asking which
 templates explain the path:
 
 ```bash
-conformetry templates --config configuration/ic-suite/conformetry.config.ts --instances packages/widgets/src/modules/orders
+conformetry templates --config conformetry.config.ts --instances packages/widgets/src/modules/orders
 ```
 
 ```text
@@ -80,8 +86,8 @@ The complement asks the other direction — what generated code exists, and what
 each piece answers to:
 
 ```bash
-conformetry instances --config configuration/ic-suite/conformetry.config.ts
-conformetry instances --config configuration/ic-suite/conformetry.config.ts --templates nestjs-service-module
+conformetry instances --config conformetry.config.ts
+conformetry instances --config conformetry.config.ts --templates nestjs-service-module
 ```
 
 Each path it prints is usable as `--instances` above, and `--templates` lists

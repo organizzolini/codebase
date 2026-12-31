@@ -304,6 +304,29 @@ describe(MetricTablesService, () => {
       ]);
     });
 
+    it("calls a size new only where its baseline is known", () => {
+      expect(
+        service
+          .renderSizes({
+            baselineUrl: "https://example.test/runs/1",
+            sizes: [
+              {
+                after: buildReport({ size: 2000 }),
+                before: undefined,
+                isBaselineUnknown: true,
+                project: "api",
+              },
+              {
+                after: buildReport({ size: 900 }),
+                before: undefined,
+                project: "web",
+              },
+            ],
+          })
+          .slice(2),
+      ).toStrictEqual(["- `api`: 2.00 kB", "- `web`: 0.90 kB (new)"]);
+    });
+
     it.each([
       ["grew", 1_234_000, 1_234_004],
       ["shrank", 1_234_000, 1_233_996],

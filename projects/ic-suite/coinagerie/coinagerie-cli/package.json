@@ -11,7 +11,6 @@
     "@coinagerie/interface": "workspace:*",
     "@coinagerie/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
-    "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:ic-suite",
     "nest-commander": "catalog:",
     "pino": "catalog:",
@@ -79,5 +78,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.104"
+  "version": "0.0.105"
 }

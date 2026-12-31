@@ -15,6 +15,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { CallidescopeModule } from "../../../callidescope/callidescope.module";
 import { CallidescopeService } from "../../../callidescope/callidescope.service";
+import { TracedProjectsModule } from "../../../workspace/modules/traced-projects/traced-projects.module";
+import { TracedProjectsService } from "../../../workspace/modules/traced-projects/traced-projects.service";
 
 import { sideOutcomeSchema } from "./side-measurement.constants";
 import { SideMeasurementService } from "./side-measurement.service";
@@ -44,6 +46,7 @@ const MEASUREMENT = createMock<CallidescopeMeasurement>({
 describe(SideMeasurementService, () => {
   const callidescopeService = createMock<CallidescopeService>();
   const configurationService = createMock<ConfigurationService>();
+  const tracedProjectsService = createMock<TracedProjectsService>();
   let root: string;
   let measure: (
     directories: string[],
@@ -56,6 +59,7 @@ describe(SideMeasurementService, () => {
         { provide: CallidescopeService, useValue: callidescopeService },
         { provide: ConfigurationService, useValue: configurationService },
         ProjectMovesService,
+        { provide: TracedProjectsService, useValue: tracedProjectsService },
       ],
     });
     const service: SideMeasurementService = instance;
@@ -101,7 +105,12 @@ describe(SideMeasurementService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SideMeasurementService, {
-      imports: [CallidescopeModule, ConfigurationModule, ProjectMovesModule],
+      imports: [
+        CallidescopeModule,
+        ConfigurationModule,
+        ProjectMovesModule,
+        TracedProjectsModule,
+      ],
     });
 
     expect(instance).toBeInstanceOf(SideMeasurementService);
@@ -126,6 +135,28 @@ describe(SideMeasurementService, () => {
       projectConfigurationRoot: root,
     });
   });
+
+  it.each([
+    [true, { absent: [], callStacks: CALL_STACKS }],
+    [false, { absent: ["."], callStacks: { callables: [] } }],
+  ])(
+    "asks whether the workspace traces a root it is named: %s",
+    async (isTraced, expected) => {
+      expect.hasAssertions();
+
+      writeFileSync(path.join(root, "tsconfig.json"), "{}");
+      tracedProjectsService.tracesRoot.mockReturnValue(isTraced);
+
+      await expect(measure(["."])).resolves.toMatchObject(expected);
+      expect(tracedProjectsService.tracesRoot.mock.lastCall?.[0]).toMatchObject(
+        {
+          configuration: { excludeFrom: [path.join(root, ".ignore")] },
+          projectConfigurationRoot: root,
+          workspaceRoot: root,
+        },
+      );
+    },
+  );
 
   it.each([
     { directory: "./packages/moved/", side: "before", what: "its new folder" },

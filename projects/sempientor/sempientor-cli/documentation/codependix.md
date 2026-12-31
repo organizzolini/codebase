@@ -54,6 +54,7 @@ flowchart LR
   EmbedSensesModule
   EscapeMarkdownModule
   ExportCoinagesModule
+  FileImportModule
   GraphRunsModule
   ImportReviewModule
   InduceDefinitionsModule
@@ -141,6 +142,8 @@ flowchart LR
   EmbedSensesModule --> GraphRunsModule
   EmbedSensesModule --> ModelModule
   EmbedSensesModule --> VectorsModule
+  FileImportModule --> DatabaseModule
+  FileImportModule --> GraphRunsModule
   GraphRunsModule --> LineBatchesModule
   InduceDefinitionsModule --> ClusterAffixSensesModule
   InduceDefinitionsModule --> GraphRunsModule
@@ -150,20 +153,18 @@ flowchart LR
   InferenceModule --> EmbeddingsModule
   InferenceModule --> InferenceFailuresModule
   InferenceModule --> RateLimiterModule
-  IngestionModule --> DatabaseModule
-  IngestionModule --> GraphRunsModule
+  IngestionModule --> FileImportModule
   IngestModule --> CoreModule
   LearnPhonotacticsModule --> LearnPhonotacticsModule
   LearnPhonotacticsModule --> TranscriptionsModule
-  LoadFrequenciesModule --> GraphRunsModule
+  LoadFrequenciesModule --> FileImportModule
   LoadFrequenciesModule --> LoadFrequenciesModule
   MatchMorphemesModule --> ModelModule
   MatchMorphemesModule --> SimilarSensesModule
   MatchMorphemesModule --> VectorsModule
   ModelModule --> InferenceModule
   MorphemizeModule --> CoreModule
-  MorphemizeModule --> DatabaseModule
-  MorphemizeModule --> GraphRunsModule
+  MorphemizeModule --> FileImportModule
   MorphemizeModule --> ReadDecompositionsModule
   MorphemizeWordModule --> ComposeReadingsModule
   PlaceAxesModule --> ProbeExpressionsModule
@@ -175,8 +176,7 @@ flowchart LR
   ProbePointsModule --> ModelModule
   ProbePointsModule --> ProbeExpressionsModule
   ProbePointsModule --> SimilarSensesModule
-  PronunciationBackfillModule --> DatabaseModule
-  PronunciationBackfillModule --> GraphRunsModule
+  PronunciationBackfillModule --> FileImportModule
   RankCandidatesModule --> ModelModule
   RankCandidatesModule --> ModelRepliesModule
   ReduceDomainModule --> PlaceAxesModule
@@ -357,9 +357,9 @@ graph LR
   file_src_sempientor_cli_module_ts["src/sempientor-cli.module.ts"]
   file_src_sempientor_cli_repl_ts["src/sempientor-cli.repl.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
+  file_testing_run_command_ts["testing/run-command.ts"]
   file_testing_sempientor_cli_main_unit_test_ts["testing/sempientor-cli.main.unit.test.ts"]
   file_testing_sempientor_cli_repl_unit_test_ts["testing/sempientor-cli.repl.unit.test.ts"]
-  file_testing_standard_output_ts["testing/standard-output.ts"]
   file_src_modules_backfill_pronunciations_backfill_pronunciations_command_ts --> file_src_modules_backfill_pronunciations_backfill_pronunciations_types_ts
   file_src_modules_backfill_pronunciations_backfill_pronunciations_command_unit_test_ts --> file_src_modules_backfill_pronunciations_backfill_pronunciations_command_ts
   file_src_modules_backfill_pronunciations_backfill_pronunciations_module_ts --> file_src_modules_backfill_pronunciations_backfill_pronunciations_command_ts
@@ -389,16 +389,14 @@ graph LR
   file_src_modules_morphemize_modules_discover_affixes_discover_affixes_command_ts --> file_src_sempientor_cli_constants_ts
   file_src_modules_morphemize_modules_discover_affixes_discover_affixes_command_unit_test_ts --> file_src_modules_morphemize_modules_discover_affixes_discover_affixes_command_ts
   file_src_modules_morphemize_modules_discover_affixes_discover_affixes_module_ts --> file_src_modules_morphemize_modules_discover_affixes_discover_affixes_command_ts
-  file_src_modules_morphemize_modules_semant_semant_command_integration_test_ts --> file_testing_standard_output_ts
+  file_src_modules_morphemize_modules_semant_semant_command_integration_test_ts --> file_testing_run_command_ts
   file_src_modules_morphemize_modules_semant_semant_command_ts --> file_src_modules_morphemize_modules_semant_semant_types_ts
   file_src_modules_morphemize_modules_semant_semant_command_ts --> file_src_sempientor_cli_constants_ts
   file_src_modules_morphemize_modules_semant_semant_command_unit_test_ts --> file_src_modules_morphemize_modules_semant_semant_command_ts
-  file_src_modules_morphemize_modules_semant_semant_command_unit_test_ts --> file_testing_standard_output_ts
   file_src_modules_morphemize_modules_semant_semant_module_ts --> file_src_modules_morphemize_modules_semant_semant_command_ts
-  file_src_modules_morphemize_modules_syntax_syntax_command_integration_test_ts --> file_testing_standard_output_ts
+  file_src_modules_morphemize_modules_syntax_syntax_command_integration_test_ts --> file_testing_run_command_ts
   file_src_modules_morphemize_modules_syntax_syntax_command_ts --> file_src_modules_morphemize_modules_syntax_syntax_types_ts
   file_src_modules_morphemize_modules_syntax_syntax_command_unit_test_ts --> file_src_modules_morphemize_modules_syntax_syntax_command_ts
-  file_src_modules_morphemize_modules_syntax_syntax_command_unit_test_ts --> file_testing_standard_output_ts
   file_src_modules_morphemize_modules_syntax_syntax_module_ts --> file_src_modules_morphemize_modules_syntax_syntax_command_ts
   file_src_modules_morphemize_morphemize_command_ts --> file_src_modules_morphemize_morphemize_types_ts
   file_src_modules_morphemize_morphemize_command_unit_test_ts --> file_src_modules_morphemize_morphemize_command_ts

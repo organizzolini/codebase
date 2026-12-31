@@ -35,10 +35,7 @@ export interface PlanRunsArguments {
 export interface RunGateBatchTask {
   /** Whether Nx caches the target this task runs as. */
   readonly cached: boolean;
-  /**
-   * The workspace configuration this task is judged against, resolved by the
-   * executor so a batch never reads `nx.json`.
-   */
+  /** The workspace configuration this task is judged against. */
   readonly configurationPath: string;
   /** Nx's id for the task, which the result is keyed by. */
   readonly id: string;

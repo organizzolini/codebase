@@ -18,7 +18,6 @@ describe("codependix-output index", () => {
       "FILE_IMPORTS_MARKDOWN_SUBHEADING",
       "FORMAT_MARKDOWN",
       "FORMAT_NAMES",
-      "MARKDOWN_SECTION_INTRO_LINE",
       "MermaidModule",
       "MermaidService",
       "NESTJS_MODULES_MARKDOWN_SUBHEADING",

@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
-import { NxService, SnapshotsService } from "@codebase/processes";
+import { FileChangesService, NxService } from "@codebase/processes";
 
-import { PROJECT_MANIFEST_SUFFIX } from "./affected-projects.constants";
+import { PROJECT_FILE_FOLDER } from "./affected-projects.constants";
 
 import type {
   AffectedProjects,
@@ -18,7 +18,7 @@ export class AffectedProjectsService {
 
   constructor(
     private readonly nxService: NxService,
-    private readonly snapshotsService: SnapshotsService,
+    private readonly fileChangesService: FileChangesService,
   ) {}
 
   // 🔐 Private Fields
@@ -33,7 +33,7 @@ export class AffectedProjectsService {
    * Affected and deleted project folders since the base. Affected, because dependents' graphs move too.
    */
   public list(args: ListAffectedProjectsArguments): AffectedProjects {
-    const { base, deleted } = this.snapshotsService.listDeletions({
+    const { base, deleted } = this.fileChangesService.list({
       base: args.base,
       head: args.head,
       workingDirectory: args.workspaceRoot,
@@ -47,10 +47,13 @@ export class AffectedProjectsService {
     return {
       base,
       directories: affected.map(({ directory }) => directory).toSorted(),
-      formerDirectories: deleted
-        .filter((file) => file.endsWith(PROJECT_MANIFEST_SUFFIX))
-        .map((file) => file.slice(0, -PROJECT_MANIFEST_SUFFIX.length))
-        .toSorted(),
+      formerDirectories: [
+        ...new Set(
+          deleted.flatMap(
+            (file) => PROJECT_FILE_FOLDER.exec(file)?.groups?.["folder"] ?? [],
+          ),
+        ),
+      ].toSorted(),
     };
   }
 }

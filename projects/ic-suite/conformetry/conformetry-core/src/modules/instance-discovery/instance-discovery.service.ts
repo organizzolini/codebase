@@ -66,7 +66,7 @@ export class InstanceDiscoveryService {
       };
     }
 
-    const groups = args.configuration.flatMap((generator) => {
+    const groups = args.configuration.generators.flatMap((generator) => {
       return this.readWorkspaceGroups(generator.instances);
     });
 
@@ -103,6 +103,35 @@ export class InstanceDiscoveryService {
   }
 
   // 🌎 Public Methods
+
+  /**
+   * Finds the instances' files that any template describes, once each.
+   *
+   * A validation reads no others.
+   */
+  public findDescribedFiles(args: {
+    instances: readonly Instance[];
+    templates: readonly TemplateDefinition[];
+  }): string[] {
+    const tree = this.templateDiscoveryService.buildTemplateTree(
+      args.templates,
+    );
+
+    return [
+      ...new Set(
+        args.instances.flatMap((instance) =>
+          this.templateDiscoveryService.findDescribedFiles({
+            instancePath: instance.path,
+            substitutions:
+              this.instanceDiscoveryMatchingService.buildSubstitutions(
+                instance,
+              ),
+            tree,
+          }),
+        ),
+      ),
+    ];
+  }
 
   /** Expands instance groups into the instances inside one folder. */
   public findGroupInstances(args: FindGroupInstancesArguments): Instance[] {
@@ -183,6 +212,13 @@ export class InstanceDiscoveryService {
     });
   }
 
+  /** The folder an instance's files are in: its own, or for a file instance the one around it. */
+  public resolveInstanceFolder(instance: Instance): string {
+    return this.instanceDiscoveryLocatingService.resolveInstanceFolder(
+      instance,
+    );
+  }
+
   /**
    * Lists every instance found, paired with the templates that explain it.
    *
@@ -217,7 +253,7 @@ export class InstanceDiscoveryService {
     const { weighed } = this.takeInventory(args);
     const filtering = args.instancePatterns !== undefined;
 
-    return args.configuration
+    return args.configuration.generators
       .filter(
         (generator) =>
           args.templateNames === undefined ||

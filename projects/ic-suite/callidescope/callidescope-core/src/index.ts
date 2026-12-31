@@ -56,12 +56,19 @@ export type {
   TracedRunArguments,
 } from "./modules/callidescope/modules/run/run.types";
 export { NOTHING_CHANGED } from "./modules/comparison/comparison.constants";
+export { NothingComparedError } from "./modules/comparison/modules/branch-comparison/branch-comparison.constants";
 export { BranchComparisonModule } from "./modules/comparison/modules/branch-comparison/branch-comparison.module";
 export { BranchComparisonService } from "./modules/comparison/modules/branch-comparison/branch-comparison.service";
 export type { CompareReferencesArguments } from "./modules/comparison/modules/branch-comparison/branch-comparison.types";
 export { ProgramConfigurationError } from "./modules/program/program.constants";
 export type { ProjectProgram } from "./modules/program/program.types";
 export { FileFilterService } from "./modules/workspace/file-filter.service";
+export { TracedProjectsModule } from "./modules/workspace/modules/traced-projects/traced-projects.module";
+export { TracedProjectsService } from "./modules/workspace/modules/traced-projects/traced-projects.service";
+export type {
+  TracedProjects,
+  TracedProjectsArguments,
+} from "./modules/workspace/modules/traced-projects/traced-projects.types";
 export { WorkspaceModule } from "./modules/workspace/workspace.module";
 export type {
   BuildExclusionsArguments,

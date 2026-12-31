@@ -84,6 +84,7 @@ describe("coinagerie plugin", () => {
                 "coinagerie-compare": {
                   cache: false,
                   executor: "@coinagerie/nx:compare",
+                  inputs: ["default", "^default"],
                   options: {
                     projectConfigurationPath: "coinagerie.config.ts",
                     projectDirectory: "packages/alpha",

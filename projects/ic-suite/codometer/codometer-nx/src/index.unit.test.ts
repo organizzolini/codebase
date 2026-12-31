@@ -14,6 +14,10 @@ import type { CreateNodesContext } from "@nx/devkit";
 /** The registration every case runs with, unless it brings its own. */
 const OPTIONS = { projectConfigurationPath: "codometer.config.ts" };
 
+/** A configuration writing both files. */
+const CONFIGURATION =
+  'export default { format: "json", outputs: [{ path: "codometer-report.json", type: "json" }, { path: "documentation/codometer.md", type: "markdown" }] };';
+
 describe("codometer plugin", () => {
   let workspace: FakeWorkspace | undefined;
 
@@ -30,7 +34,10 @@ describe("codometer plugin", () => {
     return await callback(
       args.matched,
       args.options ?? OPTIONS,
-      createMock<CreateNodesContext>({ workspaceRoot: workspace.root }),
+      createMock<CreateNodesContext>({
+        nxJsonConfiguration: { namedInputs: { production: ["default"] } },
+        workspaceRoot: workspace.root,
+      }),
     );
   }
 
@@ -57,6 +64,7 @@ describe("codometer plugin", () => {
     expect(Object.keys(pluginExports).toSorted()).toStrictEqual(
       [
         "CODOMETER_NX_PLUGIN_NAME",
+        "DEFAULT_BUILD_TARGET_NAME",
         "DEFAULT_COMPARE_TARGET_NAME",
         "DEFAULT_MEASURE_BUILD_TARGET_NAME",
         "DEFAULT_MEASURE_TARGET_NAME",
@@ -77,7 +85,7 @@ describe("codometer plugin", () => {
     const nodes = await createNodes({
       files: {
         "codometer.workspace.ts": "",
-        "packages/alpha/codometer.config.ts": "",
+        "packages/alpha/codometer.config.ts": CONFIGURATION,
         "packages/alpha/project.json": "{}",
         "packages/beta/project.json": "{}",
         "project.json": "{}",
@@ -155,7 +163,7 @@ describe("codometer plugin", () => {
     const nodes = await createNodes({
       files: {
         "codometer.workspace.ts": "",
-        "packages/alpha/codometer.config.ts": "",
+        "packages/alpha/codometer.config.ts": CONFIGURATION,
         "packages/alpha/package.json": '{"name":"alpha"}',
         "packages/alpha/project.json": "{}",
       },

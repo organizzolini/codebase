@@ -5,10 +5,10 @@
   "properties": {
     "base": {
       "anyOf": [{ "type": "string" }, { "type": "number" }],
-      "description": "Compare with the point where the branch left this ref: main, else origin/main, by default."
+      "description": "Compare with the point where the branch left this ref: nx.json's defaultBase, else origin's default branch, else main, by default."
     },
     "configuration": {
-      "description": "Path to the codependix configuration file, relative to the workspace root. The path this plugin is registered with in nx.json when omitted.",
+      "description": "Required. Path to the codependix configuration file, relative to the workspace root.",
       "type": "string"
     },
     "head": {
@@ -28,7 +28,7 @@
       "type": "string"
     }
   },
-  "required": [],
+  "required": ["configuration"],
   "title": "Codependix compare",
   "type": "object"
 }

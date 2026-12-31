@@ -6,7 +6,6 @@
     "@graphql-codegen/cli": "catalog:",
     "@nestjs/apollo": "catalog:",
     "@nestjs/common": "catalog:ic-suite",
-    "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:ic-suite",
     "@nestjs/graphql": "catalog:",
     "graphql": "catalog:",

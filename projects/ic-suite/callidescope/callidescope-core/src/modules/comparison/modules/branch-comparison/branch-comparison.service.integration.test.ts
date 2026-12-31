@@ -15,6 +15,8 @@ import {
 import { RUN_MODULES } from "../../../../../testing/modules";
 import { CallidescopeService } from "../../../callidescope/callidescope.service";
 
+import { NothingComparedError } from "./branch-comparison.constants";
+
 /** A command reaching a library two calls deep. */
 const APP = {
   "src/index.ts": `
@@ -51,6 +53,12 @@ const DEEPER = `
 
 /** What two refs with the same call stacks give. */
 const UNCHANGED = { created: [], deleted: [], unresolved: [], updated: [] };
+
+/** A single project at the root, judged by the workspace's own configuration. */
+const ROOT_PROJECT = {
+  "src/index.ts": LIBRARY["src/index.ts"],
+  "tsconfig.json": LIBRARY_PROJECT["packages/lib/tsconfig.json"] ?? "",
+};
 
 /** Two projects, the first calling the second. */
 const FILES = { ...projectFiles("app", APP), ...LIBRARY_PROJECT };
@@ -424,6 +432,68 @@ describe("branchComparisonService (integration)", PROCESSES, () => {
     );
   });
 
+  it.each([
+    { directories: [], files: {}, what: "holds a project" },
+    {
+      directories: ["packages/lib"],
+      files: {
+        ...LIBRARY_PROJECT,
+        "callidescope.config.js": WORKSPACE_CONFIGURATION.replace(
+          "export default {",
+          'export default { exclude: ["packages/**"],',
+        ),
+      },
+      what: "traces the one named",
+    },
+  ])(
+    "refuses to compare when neither side $what",
+    async ({ directories, files }) => {
+      expect.hasAssertions();
+
+      const repository = await comparedRepository(files);
+
+      await expect(repository.compare({ directories })).rejects.toThrow(
+        NothingComparedError,
+      );
+    },
+  );
+
+  it.each([
+    {
+      change: "that others came to lie beneath",
+      created: ["packages/lib/src/index.ts#read"],
+      deleted: ["src/index.ts#read"],
+      files: ROOT_PROJECT,
+      written: LIBRARY_PROJECT,
+    },
+    {
+      change: "that neither side traces",
+      created: [],
+      deleted: [],
+      files: { ...ROOT_PROJECT, ...LIBRARY_PROJECT },
+      written: { "src/index.ts": DEEPER },
+    },
+  ])(
+    "compares an optional root $change on the side tracing it",
+    async ({ created, deleted, files, written }) => {
+      expect.hasAssertions();
+
+      const repository = await comparedRepository(files);
+      repository.write(written);
+
+      await expect(
+        repository.compare({
+          directories: ["packages/lib"],
+          optionalDirectories: ["."],
+        }),
+      ).resolves.toMatchObject({
+        created: created.map((address) => ({ address })),
+        deleted: deleted.map((address) => ({ address })),
+        updated: [],
+      });
+    },
+  );
+
   it("measures a side as the checkout is measured", async () => {
     expect.hasAssertions();
 
@@ -510,18 +580,6 @@ describe("branchComparisonService (integration)", PROCESSES, () => {
     await expect(repository.compare()).rejects.toThrow(
       expect.objectContaining({ name: "UnmeasuredSideError" }),
     );
-  });
-
-  it("gives each side a heap that holds a whole workspace", async () => {
-    expect.hasAssertions();
-
-    const repository = await comparedRepository(FILES);
-    const exchange = vi.spyOn(SidesService.prototype, "exchange");
-    await repository.compare();
-
-    expect(exchange.mock.lastCall?.[0].nodeFlags).toStrictEqual([
-      "--max-old-space-size=7168",
-    ]);
   });
 
   it(

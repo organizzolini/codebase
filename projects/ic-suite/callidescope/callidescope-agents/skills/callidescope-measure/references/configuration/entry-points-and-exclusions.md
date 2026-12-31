@@ -16,8 +16,8 @@ exported function, and each public method of an exported class or function held
 by an exported object, is a root even when something calls it. Re-exports are
 followed, but only to callables of the same project. A project without
 `exports` exports nothing; `main`, `types`, and `publishConfig` are not read.
-Files the project's tsconfig leaves out, and test files (`testing/` included)
-unless `includeTests`, are never traced.
+Files the project's tsconfig leaves out, and test files (those in `testFolders`
+included) unless `includeTests`, are never traced.
 
 **`addresses` states the surface a package means to be measured on**, in the
 form frames print (`:<line>` when a name is declared twice):
@@ -38,8 +38,13 @@ decorators in use are missing.
 
 ## Keeping code out of a run
 
-- **`exclude`**: globs, additive to built-in defaults (`node_modules`, `dist`,
-  `coverage`, `output`, `.nx`).
+- **`exclude`**: globs, additive to `node_modules` and `defaultExclude`.
+- **`defaultExclude`**: workspace-only; `.nx`, `coverage`, `dist`, and projects
+  in folders whose name starts with a dot (`**/.*/**`) when omitted. `[]` turns
+  them off. Files a project's own tsconfig includes from such a folder are
+  traced either way.
+- **`testFolders`**: workspace-only; folder names whose files are tests,
+  `["testing"]` when omitted.
 - **`excludeFrom`**: gitignore-syntax files, workspace-only. The home for a
   long exclusion list and for deliberately bad fixture packages.
 - **`excludeCallees`**: globs on a callable's display name (`Type.member`),

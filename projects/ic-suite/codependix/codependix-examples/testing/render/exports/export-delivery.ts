@@ -2,7 +2,7 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { MARKDOWN_SECTION_INTRO_LINE } from "@codependix/output";
+import { DEFAULT_DESCRIPTION } from "@codependix/input";
 
 import {
   anchorsService,
@@ -110,7 +110,7 @@ export function deliver(args: {
     jsonContent: undefined,
     markdownContent: args.content,
     markdownSection: {
-      introLine: MARKDOWN_SECTION_INTRO_LINE,
+      introLine: DEFAULT_DESCRIPTION,
       subheading: "Nx Neighborhood",
     },
     mode: args.mode,
@@ -132,7 +132,7 @@ export function deliverUnwrittenJson(): string[] {
     jsonContent: deliveryService.renderJson({ unwritten: true }),
     markdownContent: SAMPLE_DIAGRAM,
     markdownSection: {
-      introLine: MARKDOWN_SECTION_INTRO_LINE,
+      introLine: DEFAULT_DESCRIPTION,
       subheading: "Nx Neighborhood",
     },
     mode: "write",
@@ -161,7 +161,7 @@ export function seedReadme(): string {
     "",
     "## 🕸️ Codependix",
     "",
-    MARKDOWN_SECTION_INTRO_LINE,
+    DEFAULT_DESCRIPTION,
     "",
     "### Nx Neighborhood",
     "",
@@ -285,7 +285,7 @@ function deliverAtTarget(target: CodependixExportTarget): string[] {
     jsonContent: deliveryService.renderJson({ target }),
     markdownContent: SAMPLE_DIAGRAM,
     markdownSection: {
-      introLine: MARKDOWN_SECTION_INTRO_LINE,
+      introLine: DEFAULT_DESCRIPTION,
       subheading: "Nx Neighborhood",
     },
     mode: "write",

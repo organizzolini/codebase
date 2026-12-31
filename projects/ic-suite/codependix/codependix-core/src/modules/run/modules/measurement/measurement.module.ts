@@ -1,10 +1,15 @@
+import {
+  ConfigurationModule,
+  PythonModule,
+  TypescriptModule,
+} from "@codependix/input";
 import { Module } from "@nestjs/common";
+
+import { LoggerModule } from "@codebase/observability";
 
 import { ModuleGraphModule } from "../../../module-graph/module-graph.module";
 import { NeighborhoodModule } from "../../../neighborhood/neighborhood.module";
 import { NestjsProjectModule } from "../../../nestjs-project/nestjs-project.module";
-import { PythonModule } from "../../../python/python.module";
-import { TypescriptModule } from "../../../typescript/typescript.module";
 
 import { MeasurementService } from "./measurement.service";
 import { FileImportsWorkspaceGraphModule } from "./modules/file-imports-workspace-graph/file-imports-workspace-graph.module";
@@ -16,7 +21,9 @@ import { WorkspaceGraphModule } from "./modules/workspace-graph/workspace-graph.
   controllers: [],
   exports: [MeasurementService],
   imports: [
+    ConfigurationModule,
     FileImportsWorkspaceGraphModule,
+    LoggerModule,
     ModuleGraphModule,
     NeighborhoodModule,
     NestjsModulesWorkspaceGraphModule,

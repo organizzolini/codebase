@@ -12,17 +12,20 @@
     "@conformetry/interface": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/core": "catalog:ic-suite",
-    "@nx/devkit": "catalog:",
+    "jiti": "catalog:",
     "pino": "catalog:",
     "pino-pretty": "catalog:",
-    "reflect-metadata": "catalog:"
+    "reflect-metadata": "catalog:",
+    "zod": "catalog:"
   },
   "description": "Nx plugin providing dynamic generator scaffolding and conformance verification targets for Conformetry",
   "devDependencies": {
     "@codebase/observability": "workspace:*",
+    "@codebase/processes": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
+    "@nx/devkit": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
@@ -68,6 +71,9 @@
     "executors": "./executors.json",
     "generators": "./generators.json"
   },
+  "peerDependencies": {
+    "@nx/devkit": "catalog:ic-suite"
+  },
   "publishConfig": {
     "access": "public",
     "bin": {
@@ -99,5 +105,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.171"
+  "version": "0.0.172"
 }

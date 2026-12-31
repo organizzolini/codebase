@@ -8,6 +8,7 @@ const packageDirectory = path.dirname(
 );
 
 export default createViteLibraryConfig({
+  bundledPackages: ["@codebase/processes"],
   entry: {
     "src/conformetry-nx.main": path.resolve(
       packageDirectory,

@@ -68,6 +68,7 @@ export class MeasureCommand extends CommandRunner {
 
     if (printed !== undefined) {
       process.stdout.write(printed);
+      this.logger.debug("🪙 Printed the words of a project");
     }
 
     if (failed) {

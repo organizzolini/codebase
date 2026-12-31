@@ -63,7 +63,7 @@ export default async function measureBatchExecutor(
     await runContext.close();
   }
 
-  printFailures(results);
+  printOutput(results);
 
   return results;
 }
@@ -93,7 +93,6 @@ function planBatch(args: {
       options: options[id] ?? overrides,
       pluginService: args.pluginService,
       project: task.target.project,
-      workspaceRoot: context.root,
     });
 
     if ("failure" in resolved) {
@@ -112,11 +111,11 @@ function planBatch(args: {
 }
 
 /**
- * Prints each failed task's findings under its id, since Nx does not print batch output.
+ * Prints what each task found or could not judge under its id, since Nx does not print batch output.
  */
-function printFailures(results: Record<string, GateVerdict>): void {
+function printOutput(results: Record<string, GateVerdict>): void {
   for (const [taskId, result] of Object.entries(results)) {
-    if (!result.success) {
+    if (result.terminalOutput !== "") {
       process.stdout.write(`\n> ${taskId}\n${result.terminalOutput}\n`);
     }
   }
@@ -132,16 +131,14 @@ function resolveTask(args: {
   options: GateOptions;
   pluginService: PluginService;
   project: string;
-  workspaceRoot: string;
 }): ResolvedTask {
   try {
     return {
       task: {
         cached: args.cached,
-        configurationPath: args.pluginService.resolveConfigurationPath({
-          configuration: args.options.configuration,
-          workspaceRoot: args.workspaceRoot,
-        }),
+        configurationPath: args.pluginService.resolveConfigurationPath(
+          args.options.configuration,
+        ),
         id: args.id,
         options: args.options,
         project: args.project,

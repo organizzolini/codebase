@@ -21,3 +21,6 @@ try {
 } finally {
   await context.close();
 }
+
+// A server that a measured project started would keep this process alive.
+process.exit();

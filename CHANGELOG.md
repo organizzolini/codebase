@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.28.1](https://github.com/organizzolini/codebase/compare/v8.28.0...v8.28.1) (2026-12-30)
+
+### ⚡ Performance Improvements
+
+* **presentation:** ⚡️ send the groups opened together as one query ([#4452](https://github.com/organizzolini/codebase/issues/4452)) ([a7df330](https://github.com/organizzolini/codebase/commit/a7df33018df6d96fc68f6c54e3d15c7b01b7b2a1)), closes [#4423](https://github.com/organizzolini/codebase/issues/4423), references [#4451](https://github.com/organizzolini/codebase/issues/4451)
+
+## [8.28.0](https://github.com/organizzolini/codebase/compare/v8.27.0...v8.28.0) (2026-12-30)
+
+### ✨ Features
+
+* **caelundas:** ✨ draw the glyphs of the decans and halves filtered for ([#4439](https://github.com/organizzolini/codebase/issues/4439)) ([079786f](https://github.com/organizzolini/codebase/commit/079786f51504fd28eb5e2c958672e19f4d1f57ca)), closes [#4427](https://github.com/organizzolini/codebase/issues/4427), references [#4462](https://github.com/organizzolini/codebase/issues/4462)
+* **ic-suite:** ✨ measure any workspace, not only this one ([#4312](https://github.com/organizzolini/codebase/issues/4312)) ([e843635](https://github.com/organizzolini/codebase/commit/e8436357028b1d07a284cc6a1e63bb85ac47e163)), closes [#4233](https://github.com/organizzolini/codebase/issues/4233), references [#4046](https://github.com/organizzolini/codebase/issues/4046) [#4242](https://github.com/organizzolini/codebase/issues/4242)
+
+### ⚡ Performance Improvements
+
+* **persistence:** ⚡️ run analytical queries in parallel under one shared limit ([#4457](https://github.com/organizzolini/codebase/issues/4457)) ([73c7b44](https://github.com/organizzolini/codebase/commit/73c7b44473ac0f5eab0605f5cdefd7005176a22a)), closes [#4455](https://github.com/organizzolini/codebase/issues/4455)
+
 ## [8.27.0](https://github.com/organizzolini/codebase/compare/v8.26.0...v8.27.0) (2026-12-30)
 
 ### ✨ Features

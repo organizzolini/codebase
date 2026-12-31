@@ -1,3 +1,13 @@
+## 0.0.166 (2026-12-30)
+
+### 🚀 Features
+
+- **ic-suite:** ✨ measure any workspace, not only this one ([#4312](https://github.com/organizzolini/codebase/pull/4312), [#4233](https://github.com/organizzolini/codebase/issues/4233))
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-interface to 0.0.162
+
 ## 0.0.165 (2026-12-30)
 
 ### 🚀 Features

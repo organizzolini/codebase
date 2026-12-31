@@ -10,8 +10,12 @@ and a cached validation target inferred onto every project that holds
 instances.
 
 ```bash
-npm install --save-dev @conformetry/nx
+npm install --save-dev @conformetry/nx @nx/devkit@<version of nx>
 ```
+
+It needs Nx 23 (23.2.0 or later) or 24, and `@nx/devkit` at the version of
+your `nx`. It brings its own TypeScript, so the one your workspace has does not
+matter.
 
 ## Setup
 
@@ -23,7 +27,7 @@ Register the plugin in `nx.json` and wire the bootstrap into `postinstall`:
     {
       "plugin": "@conformetry/nx",
       "options": {
-        "configurationPath": "configuration/ic-suite/conformetry.config.ts",
+        "configurationPath": "conformetry.config.ts",
         "validateTargetName": "conformetry-validate"
       }
     }
@@ -39,12 +43,16 @@ Register the plugin in `nx.json` and wire the bootstrap into `postinstall`:
 The `configurationPath` option is **required**: no default file is assumed and
 no filename is searched for. A plugin entry without it fails with a
 `ConfigurationPathRequiredError` from `@conformetry/interface` naming the
-option, and so does the bootstrap, which reads it from `nx.json`. The executor
-and the `sync` generator take the same path as a `configuration` option, which
-wins over the registration when both are set. The path is relative to the
-workspace root, whatever directory a command runs from. The plugin matches only
-`project.json` files, since the configuration's name is an option and no glob
-can name it, so an edit to the configuration alone does not re-run inference.
+option, and so does the bootstrap, which reads it from `nx.json`. Each inferred
+target checks against the path of its own registration. Only the `sync`
+generator takes a `configuration` option, which wins over the registration when
+both are set. The path is relative to the workspace root, whatever directory a
+command runs from.
+
+An edited configuration, or file it imports, is read again with the Nx daemon
+and without it, since Nx runs plugins in a new process for each project graph.
+Only JavaScript or JSON it imports, edited within about a second of the last
+graph or with `NX_ISOLATE_PLUGINS=false`, can be missed: run `nx reset`.
 
 Then type your configuration as `ConformetryNxConfiguration` rather than
 `ConformetryConfiguration`, so instance groups are checked against what Nx can
@@ -65,9 +73,9 @@ build artifact), and links it into the root `node_modules` so
 addressable, since Nx resolves a generator's package prefix by requiring it by
 name rather than by matching an Nx project.
 
-| Default | Value |
-| ------- | ----- |
-| Output path | `.conformetry/nx-generators` |
+| Default      | Value                                                       |
+| ------------ | ----------------------------------------------------------- |
+| Output path  | `.conformetry/nx-generators`                                |
 | Package name | `conformetry` — so generators are `nx g conformetry:<name>` |
 
 The bootstrap warns rather than exiting non-zero when the configuration cannot
@@ -87,7 +95,7 @@ emitted plugin.
 ## Generating
 
 ```bash
-nx g conformetry:nestjs-service-module --name=billing --project=lexico
+nx g conformetry:nestjs-service-module --name=billing --project=<project>
 ```
 
 Nx prompts for missing inputs from the generator's own schema and writes
@@ -105,10 +113,62 @@ nx run-many --target=conformetry-validate --all
 nx affected --target=conformetry-validate --base=main
 ```
 
-| Executor option | Purpose |
-| --------------- | ------- |
-| `configuration` | Configuration file, workspace-root relative. Taken from the `configurationPath` plugin option in `nx.json` when omitted; one of the two is required |
-| `languages` | Restrict the run to named validators; all run when omitted |
+Projects are found the way Nx finds them: by a `project.json`, comments
+included, or by a `package.json` the workspace lists. Names and tags are those
+Nx merges from both files, so `--project=<name>` takes a name only the
+`package.json` holds. A single project at the root is validated like any other.
+An instance belongs to the deepest project holding it, so a root with projects
+beneath it gets the target only for files of its own.
+
+A project whose instance groups locate nothing gets no target. Running the
+executor on it says that nothing was checked, as it does when `languages` fits
+none of the project's files.
+
+An instance no project holds is checked by no target, and a warning names it
+while Nx builds its graph. A project Nx leaves out, such as one in `.nxignore`,
+holds nothing: its instances belong to the project above it. One that the
+plugin's `exclude` in `nx.json` matches still holds its instances, so no target
+checks them, the root's included, and the same warning names them.
+
+While the Nx daemon runs, that warning goes to the daemon's log rather than the
+terminal. With `NX_DAEMON=false` the terminal shows it.
+
+A cached result is reused only while everything the validation reads stays as it
+was: the project's files, its instances, the configuration, all it imports, the
+template folders, the emitted plugin, and the projects that shape it. The
+contents of each count even where git or Nx ignores the file, a link leads to
+it, another project holds it, it is outside the workspace, or the `default`
+input leaves it out. Two things do not:
+
+- A new file the Nx daemon does not watch, while it runs: one that git or Nx
+  ignores, or one outside the workspace that a link leads to. It goes unseen
+  until `nx reset` or a change to a tracked file. An edit to a file already
+  seen, or its removal, always counts.
+- The Python interpreter, for which `--skip-nx-cache` checks again.
+
+The inferred `inputs` are what makes this true, so a cached target without them
+is refused rather than checked:
+
+- **`inputs` overridden**, in `targetDefaults` or by the project: add `"..."`,
+  which keeps the inferred ones, as in
+  `"inputs": ["...", "{workspaceRoot}/extra.txt"]`.
+- **A target written by hand** with `"executor": "@conformetry/nx:validate"` must
+  not be cached. Use the inferred one, or leave out `cache`, which runs the
+  check every time.
+
+The report goes to standard output and log lines go to standard error.
+
+| Executor option     | Purpose                                                                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `configurationPath` | The configuration to check against. Each target has the one of its registration in `nx.json`; a cached run that names another is refused, as its result depends on the target's |
+| `languages`         | Restrict the run to named validators; all run when omitted                                                                                                                      |
+| `threshold`         | Lowest score an instance may have, from 0 to 1, where neither its group nor its generator sets one; `1` when omitted. A blank value is refused                                  |
+
+An option the executor does not have is refused.
+
+To check against a second configuration, register the plugin again in `nx.json`,
+with its own `configurationPath` and `validateTargetName`. Generators are emitted
+from the first registration alone.
 
 ## Tag-scoped instances
 
@@ -140,16 +200,6 @@ to the projects the template suits.
 instance-group types, and the NestJS services behind them (`PluginService`,
 `AdapterService`, `InstancesService`, `ScopeService`, `OptionsService`).
 
-## Test
-
-```bash
-nx run conformetry-nx:vitest
-```
-
 ## License
 
-MIT — see [LICENSE](../../../../LICENSE).
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-service-project](../../../configuration/conformetry-templates/nestjs-service-project) conformetry template.
+MIT, see [LICENSE](https://github.com/Organizzolini/codebase/blob/main/LICENSE).

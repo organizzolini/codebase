@@ -25,7 +25,7 @@ python/
 | ------- | -------- | ---------------- |
 | [`default-interpreter.config.ts`](default-interpreter.config.ts) | nothing — `python3` on PATH | 3 |
 | [`uv.config.ts`](uv.config.ts) | `python: { command: "uv run python" }` | 3 |
-| [`unreachable-interpreter.config.ts`](unreachable-interpreter.config.ts) | an interpreter that is not installed | 0 |
+| [`unreachable-interpreter.config.ts`](unreachable-interpreter.config.ts) | an interpreter that is not installed | none: the input fails |
 
 The first two agree **on a machine whose `python3` is adequate**, and the test
 asserts that agreement rather than assuming it. Naming the interpreter is what
@@ -33,27 +33,22 @@ stops the numbers depending on which machine the run happened on — a continuou
 integration runner without `python3`, or with one too old for a sample's syntax,
 gets the third row.
 
-## The failure to recognize by shape
+## A missing interpreter is a failure
 
-The third row **exits 0**, warns once on standard error, and reports every
-`python.*` counter at 0 — including `python.files`, so the file is found and
-simply cannot be read:
+The third row fails its input rather than counting no Python, and says what to
+set:
 
 ```text
-🐍 Skipped Python analysis
-   { reason: "Command failed: python-that-is-not-installed …: command not found" }
+could not measure Python with `python-that-is-not-installed`: /bin/sh: 1: python-that-is-not-installed: not found. Install Python 3, or set `python: { command }` in the codometer configuration to the command that starts it, such as `uv run python`.
 ```
 
-Nothing in the report says the interpreter was the problem. **A Python counter
-reading zero for a directory you know has Python in it means the interpreter,
-not the corpus.**
+The run exits 1 under any `--check`. Without one it exits 0, as every run that
+only prints does, but its report holds the failure and no target.
 
 ## One missing interpreter, two groups
 
-The notebook shows the seam plainly: `jupyter.cells` stays at 5 and
-`jupyter.markdownCells` at 2, while `jupyter.classes` and `jupyter.functions`
-fall to 0 alongside the standalone module — because a notebook's code cells go
-to the same interpreter. That is
+A notebook's code cells go to the same interpreter, so a folder with notebooks
+and no Python file fails the same way. That is
 [composition](../../README.md#notebooks-measured-by-composition) seen from the
 failure side.
 

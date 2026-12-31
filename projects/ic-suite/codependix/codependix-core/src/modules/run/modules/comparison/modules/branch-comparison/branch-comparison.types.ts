@@ -4,7 +4,7 @@ import type { ProjectSelection } from "../side-measurement/side-measurement.type
 
 /** Which two refs to compare, and what of them. */
 export interface CompareReferencesArguments extends ProjectSelection {
-  /** The ref the branch left, `main` or `origin/main` by default. */
+  /** The ref the branch left; origin's default, else `main`, when undefined. */
   readonly base?: string | undefined;
   /** The configuration file both sides are measured under. */
   readonly configurationPath: string;

@@ -7,7 +7,8 @@
   select projects with `include`/`exclude`, `--projects`, or `--tags`.
 - `-f, --format markdown|json` picks what prints to standard output;
   `--json-output <path>` and `--markdown-output <path>` also write the combined
-  output. Diagnostics go to standard error, so JSON stays parseable.
+  output. Diagnostics go to standard error, so JSON stays parseable, unless a
+  NestJS project's own file prints when imported: `--json-output` avoids that.
 - `--no-nx-projects`, `--no-nestjs-modules`, and `--no-file-imports` skip one
   graph type. **A skipped type also skips its boundary rules**, so a green
   `--check boundaries` run with one is a weaker gate: local iteration only.
@@ -40,8 +41,8 @@ matching in part is warned about on stderr.
 ## The per-project gate
 
 In an Nx workspace the `@codependix/nx` plugin infers a cached
-`codependix-measure` target, and a `codependix-compare`, for every project with
-a `project.json` except the workspace root:
+`codependix-measure` target, and a `codependix-compare`, for every project
+except the workspace root, declared by a `project.json` or a `package.json`:
 
 ```bash
 nx run my-project:codependix-measure   # one project

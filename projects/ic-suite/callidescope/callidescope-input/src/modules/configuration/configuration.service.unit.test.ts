@@ -34,6 +34,7 @@ function buildConfiguration(
   overrides: Partial<ResolvedCallidescopeConfiguration> = {},
 ): ResolvedCallidescopeConfiguration {
   return {
+    defaultExclude: [],
     directories: [],
     entryPoints: {
       addresses: [],
@@ -52,6 +53,8 @@ function buildConfiguration(
       maximumDomBreadth: undefined,
       maximumDomDepth: undefined,
     },
+    skipsHiddenFolders: true,
+    testFolders: [],
     write: {
       json: undefined,
       markdown: undefined,
@@ -113,7 +116,10 @@ describe(ConfigurationService, () => {
 
     await expect(
       service.resolveFormatOption(optionsWithoutFormat),
-    ).resolves.toStrictEqual({ config: "a.ts", format: "mermaid" });
+    ).resolves.toStrictEqual({
+      config: "a.ts",
+      format: "mermaid",
+    });
   });
 
   // The configuration already declares a format, so this one value is offered
@@ -123,7 +129,9 @@ describe(ConfigurationService, () => {
 
     await expect(
       service.resolveFormatOption(optionsWithoutFormat),
-    ).resolves.toStrictEqual({ config: "a.ts" });
+    ).resolves.toStrictEqual({
+      config: "a.ts",
+    });
     expect(promptRunner).not.toHaveBeenCalled();
   });
 
@@ -181,6 +189,19 @@ describe(ConfigurationService, () => {
         name: "loadConfigurationFile",
         read: ({ configurationFileService }) =>
           configurationFileService.loadConfigurationFile.mock.calls[0]?.[0],
+      },
+      {
+        ask: (subject) =>
+          subject.hasProjectConfiguration({
+            project: "",
+            projectConfigurationPath: undefined,
+            workspaceConfigurationPath: "/workspace/callidescope.config.ts",
+            workspaceRoot: "/workspace",
+          }),
+        name: "hasProjectConfiguration",
+        read: ({ projectConfigurationService }) =>
+          projectConfigurationService.hasProjectConfiguration.mock
+            .calls[0]?.[0],
       },
       {
         ask: (subject) => subject.resolveConfiguration({}),

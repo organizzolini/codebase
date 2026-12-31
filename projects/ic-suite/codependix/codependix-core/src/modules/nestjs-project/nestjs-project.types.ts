@@ -1,7 +1,19 @@
-import type { ProjectFolder } from "../project-files/project-files.types";
+import type {
+  ModuleSource,
+  ResolvedCodependixConfiguration,
+} from "@codependix/input";
 import type { Type } from "@nestjs/common";
 
 // 🏷️ Types
+
+/** What the configuration says of NestJS projects. */
+export type NestjsConfiguration = Pick<
+  ResolvedCodependixConfiguration,
+  | "nestjsRootModules"
+  | "nestjsSourceFolder"
+  | "projectDetection"
+  | "projectTsconfigPath"
+>;
 
 /** A module in an explored NestJS container. */
 export interface NestjsExploredModule {
@@ -20,28 +32,14 @@ export interface NestjsExploredModule {
   readonly name: string;
 }
 
-/** A workspace project tagged `framework:nestjs`. */
-export interface NestjsProject extends ProjectFolder {
+/** A workspace project whose NestJS container is explored. */
+export interface NestjsProject extends ModuleSource {
   /**
    * Name of the class the root module file exports, when it has one.
    *
    * Defined exactly when `rootModuleFile` is.
    */
   readonly rootModuleExport: string | undefined;
-  /**
-   * Absolute path of the project's root module file, when it has one.
-   * Undefined for a library, whose container is synthetic.
-   */
-  readonly rootModuleFile: string | undefined;
-}
-
-/**
- * Where a project's root module lives, as the workspace configuration
- * declares it.
- */
-export interface NestjsRootModule {
-  /** Name of the class the file exports. */
-  readonly export: string;
-  /** Path of the root module file, relative to the project root. */
-  readonly file: string;
+  /** Absolute path of the TypeScript configuration its modules compile under. */
+  readonly tsconfigPath: string;
 }

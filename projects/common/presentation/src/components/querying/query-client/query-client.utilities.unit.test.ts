@@ -6,7 +6,8 @@ import * as z from "zod/mini";
 import {
   ApiError,
   MAXIMUM_BATCH_BYTES,
-  MAXIMUM_BATCH_READS,
+  MAXIMUM_BATCH_PATHS,
+  MAXIMUM_BATCH_ROWS,
 } from "./query-client.constants";
 import {
   createApiReader,
@@ -26,6 +27,24 @@ const DOCUMENT: TypedDocumentNode<{ name: string }, { id: string }> = parse(
   "query Named($id: ID!) { name(id: $id) }",
 );
 
+const PATHS_DOCUMENT: TypedDocumentNode<
+  { names: { name: string }[]; zone: string },
+  PathVariables
+> = parse(
+  "query Names($page: Int, $paths: [[String!]!]!) { names(page: $page, paths: $paths) { name } zone }",
+);
+
+const operationSchema = z.object({
+  variables: z.object({
+    page: z.optional(z.number()),
+    paths: z.array(z.array(z.string())),
+    query: z.optional(z.object({ pagination: z.object({ size: z.number() }) })),
+  }),
+});
+
+/** The variables of a read of paths. */
+type PathVariables = z.infer<typeof operationSchema>["variables"];
+
 /** Answers every request with one body, returning the stand-in. */
 function answer(body: unknown, status = 200): Mock<typeof fetch> {
   const text = typeof body === "string" ? body : JSON.stringify(body);
@@ -41,35 +60,51 @@ function answer(body: unknown, status = 200): Mock<typeof fetch> {
   return standIn;
 }
 
-/** Answers each operation of a request by its `id`, one in `failing` with an error; returns the requests. */
-function answerEach(failing: readonly string[] = [], status = 200): string[][] {
-  const requests: string[][] = [];
-  const operations = z.array(
-    z.object({ variables: z.object({ id: z.string() }) }),
-  );
+/** Answers each path of a request by its last heading, or refuses the request for one in `refused`; returns the requests' variables. */
+function answerPaths(
+  refused: readonly string[] = [],
+  { code, status = 200 }: { code?: string; status?: number } = {},
+): PathVariables[] {
+  const requests: PathVariables[] = [];
   vi.stubGlobal(
     "fetch",
     vi.fn<typeof fetch>(async (_url, init) => {
       await Promise.resolve();
 
-      const body: unknown = JSON.parse(z.string().parse(init?.body));
-      const ids = operations
-        .parse([body].flat())
-        .map(({ variables }) => variables.id);
-      const answers = ids.map((id) =>
-        failing.includes(id)
-          ? { errors: [{ message: `No ${id}.` }] }
-          : { data: { name: id } },
+      const { variables } = operationSchema.parse(
+        JSON.parse(z.string().parse(init?.body)),
       );
-      requests.push(ids);
+      requests.push(variables);
+      const headings = variables.paths.map((path) => path.at(-1) ?? "top");
+      const bad = headings.find((heading) => refused.includes(heading));
 
-      return Response.json(Array.isArray(body) ? answers : answers[0], {
-        status,
-      });
+      return bad === undefined
+        ? Response.json({
+            data: { names: headings.map((name) => ({ name })), zone: "UTC" },
+          })
+        : Response.json(
+            {
+              errors: [
+                {
+                  message: `No ${bad}.`,
+                  ...(code && { extensions: { code } }),
+                },
+              ],
+            },
+            { status },
+          );
     }),
   );
 
   return requests;
+}
+
+/** What a read of the path ending in this heading resolves to. */
+function named(name: string): PromiseSettledResult<unknown> {
+  return {
+    status: "fulfilled",
+    value: { names: [{ name }], zone: "UTC" },
+  };
 }
 
 /** Reads the document through a new client, retrying without delay. */
@@ -83,14 +118,14 @@ async function read(): Promise<unknown> {
   });
 }
 
-/** Reads each id through one reader, batched. */
-async function readBatched(
-  ids: readonly string[],
-): Promise<PromiseSettledResult<{ name: string }>[]> {
+/** Reads each of the variables through one reader, together. */
+async function readTogether(
+  reads: readonly PathVariables[],
+): Promise<PromiseSettledResult<unknown>[]> {
   const queryApi = createApiReader({ url: URL_OF_API });
 
   return Promise.allSettled(
-    ids.map(async (id) => queryApi(DOCUMENT, { id }, { isBatched: true })),
+    reads.map(async (variables) => queryApi(PATHS_DOCUMENT, variables)),
   );
 }
 
@@ -206,101 +241,213 @@ describe("query client", () => {
     });
   });
 
-  describe("batched reads", () => {
-    it("share a request when started together, each with its own answer", async () => {
+  describe("reads of one path", () => {
+    it("are one operation when started together, each with its own path's answer", async () => {
       expect.hasAssertions();
 
-      const requests = answerEach();
+      const requests = answerPaths();
 
-      await expect(readBatched(["1", "2"])).resolves.toStrictEqual([
-        { status: "fulfilled", value: { name: "1" } },
-        { status: "fulfilled", value: { name: "2" } },
+      await expect(
+        readTogether([{ paths: [["a"]] }, { paths: [["b"]] }]),
+      ).resolves.toStrictEqual([named("a"), named("b")]);
+      expect(requests).toStrictEqual([{ paths: [["a"], ["b"]] }]);
+    });
+
+    it("go apart when their depth or any other variable differs", async () => {
+      expect.hasAssertions();
+
+      const requests = answerPaths();
+
+      await readTogether([
+        { page: 1, paths: [["a"]] },
+        { page: 1, paths: [["a", "b"]] },
+        { page: 2, paths: [["a"]] },
+        { page: 1, paths: [["c"]] },
+        { page: 1, paths: [[]] },
       ]);
-      expect(requests).toStrictEqual([["1", "2"]]);
+
+      expect(requests).toStrictEqual([
+        { page: 1, paths: [["a"], ["c"]] },
+        { page: 1, paths: [["a", "b"]] },
+        { page: 2, paths: [["a"]] },
+        { page: 1, paths: [[]] },
+      ]);
     });
 
-    it("go as a plain operation when alone", async () => {
+    it("ask once for a path several read", async () => {
       expect.hasAssertions();
 
-      const fetched = answer({ data: { name: "one" } });
+      const requests = answerPaths();
 
-      await readBatched(["1"]);
-
-      expect(fetched).toHaveBeenCalledExactlyOnceWith(
-        URL_OF_API,
-        expect.objectContaining({
-          body: expect.stringMatching(/^\{"query"/u) as string,
-        }),
-      );
+      await expect(
+        readTogether([
+          { paths: [["a"]] },
+          { paths: [["b"]] },
+          { paths: [["a"]] },
+        ]),
+      ).resolves.toStrictEqual([named("a"), named("b"), named("a")]);
+      expect(requests).toStrictEqual([{ paths: [["a"], ["b"]] }]);
     });
 
-    it("fill a request to its most reads, and go on in the next", async () => {
+    it("leave a read of several paths to go as it is, at once", async () => {
       expect.hasAssertions();
 
-      const requests = answerEach();
+      const requests = answerPaths();
+      const reads = readTogether([{ paths: [["a"], ["b"]] }]);
+      await Promise.resolve();
 
-      await readBatched(
-        Array.from({ length: MAXIMUM_BATCH_READS + 2 }, (_, at) => String(at)),
+      expect(fetch).toHaveBeenCalledTimes(1);
+      await expect(reads).resolves.toStrictEqual([
+        {
+          status: "fulfilled",
+          value: { names: [{ name: "a" }, { name: "b" }], zone: "UTC" },
+        },
+      ]);
+      expect(requests).toHaveLength(1);
+    });
+
+    it("fill a request to its most paths, and go on in the next", async () => {
+      expect.hasAssertions();
+
+      const requests = answerPaths();
+
+      await readTogether(
+        Array.from({ length: MAXIMUM_BATCH_PATHS + 2 }, (_, at) => ({
+          paths: [[String(at)]],
+        })),
       );
 
-      expect(requests.map((ids) => ids.length)).toStrictEqual([
-        MAXIMUM_BATCH_READS,
+      expect(requests.map(({ paths }) => paths.length)).toStrictEqual([
+        MAXIMUM_BATCH_PATHS,
         2,
       ]);
     });
 
+    it.each([
+      [MAXIMUM_BATCH_ROWS / MAXIMUM_BATCH_PATHS, [5]],
+      [MAXIMUM_BATCH_ROWS / 2, [2, 2, 1]],
+      // One path keeps the API's own page limit.
+      [MAXIMUM_BATCH_ROWS + 1, [1, 1, 1, 1, 1]],
+    ])(
+      "start another request before pages of %i are too many rows",
+      async (size, lengths) => {
+        expect.hasAssertions();
+
+        const requests = answerPaths();
+
+        await readTogether(
+          ["a", "b", "c", "d", "e"].map((heading) => ({
+            paths: [[heading]],
+            query: { pagination: { size } },
+          })),
+        );
+
+        expect(requests.map(({ paths }) => paths.length)).toStrictEqual(
+          lengths,
+        );
+      },
+    );
+
     it("start another request before one is too large for the API", async () => {
       expect.hasAssertions();
 
-      const requests = answerEach();
+      const requests = answerPaths();
       // Two bytes a letter.
       const wide = "é".repeat(MAXIMUM_BATCH_BYTES / 5);
 
-      await readBatched([wide, wide, wide]);
+      await readTogether(
+        ["a", "b", "c"].map((letter) => ({ paths: [[letter + wide]] })),
+      );
 
-      expect(requests.map((ids) => ids.length)).toStrictEqual([2, 1]);
+      expect(requests.map(({ paths }) => paths.length)).toStrictEqual([2, 1]);
     });
 
-    // An API gives the whole request the status of an operation it cannot run.
-    it.each([200, 400, 500])(
-      "fail alone when the API refuses one, with status %i",
-      async (status) => {
+    it.each([
+      ["BAD_USER_INPUT", 200],
+      ["BAD_USER_INPUT", 400],
+      ["INTERNAL_SERVER_ERROR", 200],
+    ])(
+      "fail alone when the API answers one's path with %s, status %i",
+      async (code, status) => {
         expect.hasAssertions();
 
-        answerEach(["2"], status);
+        const requests = answerPaths(["b"], { code, status });
 
-        await expect(readBatched(["1", "2", "3"])).resolves.toStrictEqual([
-          { status: "fulfilled", value: { name: "1" } },
-          {
-            reason: new ApiError("No 2.", undefined, status),
-            status: "rejected",
-          },
-          { status: "fulfilled", value: { name: "3" } },
+        await expect(
+          readTogether([
+            { paths: [["a"]] },
+            { paths: [["b"]] },
+            { paths: [["c"]] },
+          ]),
+        ).resolves.toStrictEqual([
+          named("a"),
+          { reason: new ApiError("No b.", code, status), status: "rejected" },
+          named("c"),
+        ]);
+        expect(requests).toStrictEqual([
+          { paths: [["a"], ["b"], ["c"]] },
+          { paths: [["a"]] },
+          { paths: [["b"]] },
+          { paths: [["c"]] },
         ]);
       },
     );
 
+    it("fail together, asked once, when the network fails", async () => {
+      expect.hasAssertions();
+
+      const failure = new TypeError("fetch failed");
+      const fetched = vi.fn<typeof fetch>().mockRejectedValue(failure);
+      vi.stubGlobal("fetch", fetched);
+
+      await expect(
+        readTogether([{ paths: [["a"]] }, { paths: [["b"]] }]),
+      ).resolves.toStrictEqual(
+        ["a", "b"].map(() => ({ reason: failure, status: "rejected" })),
+      );
+      expect(fetched).toHaveBeenCalledTimes(1);
+    });
+
+    it("fail together, asked once, when the API is down", async () => {
+      expect.hasAssertions();
+
+      const requests = answerPaths(["b"], { status: 500 });
+
+      await expect(
+        readTogether([{ paths: [["a"]] }, { paths: [["b"]] }]),
+      ).resolves.toStrictEqual(
+        ["a", "b"].map(() => ({
+          reason: new ApiError("No b.", undefined, 500),
+          status: "rejected",
+        })),
+      );
+      expect(requests).toHaveLength(1);
+    });
+
     it("share a request again after one is sent, whenever they start", async () => {
       expect.hasAssertions();
 
-      const requests = answerEach();
+      const requests = answerPaths();
 
-      await readBatched(["1"]);
-      await readBatched(["2", "3"]);
+      await readTogether([{ paths: [["a"]] }]);
+      await readTogether([{ paths: [["b"]] }, { paths: [["c"]] }]);
 
-      expect(requests).toStrictEqual([["1"], ["2", "3"]]);
+      expect(requests).toStrictEqual([
+        { paths: [["a"]] },
+        { paths: [["b"], ["c"]] },
+      ]);
     });
 
     it("end when cancelled before the request, and are left out of it", async () => {
       expect.hasAssertions();
 
-      const requests = answerEach();
+      const requests = answerPaths();
       const stop = new AbortController();
       const queryApi = createApiReader({ url: URL_OF_API });
       const reads = Promise.allSettled(
         [stop.signal, AbortSignal.abort("early"), undefined].map(
           async (signal, at) =>
-            queryApi(DOCUMENT, { id: String(at) }, { isBatched: true, signal }),
+            queryApi(PATHS_DOCUMENT, { paths: [[String(at)]] }, { signal }),
         ),
       );
       stop.abort("late");
@@ -308,9 +455,9 @@ describe("query client", () => {
       await expect(reads).resolves.toStrictEqual([
         { reason: "late", status: "rejected" },
         { reason: "early", status: "rejected" },
-        { status: "fulfilled", value: { name: "2" } },
+        named("2"),
       ]);
-      expect(requests).toStrictEqual([["2"]]);
+      expect(requests).toStrictEqual([{ paths: [["2"]] }]);
     });
 
     it("end when cancelled in flight, and stop the request with the last", async () => {
@@ -327,8 +474,8 @@ describe("query client", () => {
       vi.stubGlobal("fetch", fetched);
       const queryApi = createApiReader({ url: URL_OF_API });
       const stops = [new AbortController(), new AbortController()];
-      const [first, second] = stops.map(async ({ signal }) =>
-        queryApi(DOCUMENT, { id: "1" }, { isBatched: true, signal }),
+      const [first, second] = stops.map(async ({ signal }, at) =>
+        queryApi(PATHS_DOCUMENT, { paths: [[String(at)]] }, { signal }),
       );
       await vi.waitFor(() => {
         expect(fetched).toHaveBeenCalledTimes(1);
@@ -344,19 +491,7 @@ describe("query client", () => {
 
       await expect(second).rejects.toThrow("second");
       expect(sent?.aborted).toBe(true);
-    });
-
-    it("fail together when the API refuses the request", async () => {
-      expect.hasAssertions();
-
-      answer({ errors: [{ message: "No lists." }] }, 400);
-
-      await expect(readBatched(["1", "2"])).resolves.toStrictEqual(
-        ["1", "2"].map(() => ({
-          reason: new ApiError("No lists.", undefined, 400),
-          status: "rejected",
-        })),
-      );
+      expect(fetched).toHaveBeenCalledTimes(1);
     });
   });
 

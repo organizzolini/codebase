@@ -40,7 +40,7 @@ describe(CompareTaskService, () => {
 
     await expect(
       service.runExecutor({
-        context: { root: "/workspace" },
+        context: { nxJsonConfiguration: {}, root: "/workspace" },
         options: { config: "codometer.config.ts" },
       }),
     ).resolves.toStrictEqual({ success: false });

@@ -140,10 +140,10 @@ export class ExecutionService {
 
     return {
       cwd: options.cwd,
-      env:
-        options.replaceEnvironment === true
-          ? { ...options.env }
-          : { ...process.env, ...options.env },
+      env: {
+        ...(options.replaceEnvironment === true ? {} : process.env),
+        ...options.env,
+      },
       killSignal: "SIGKILL",
       signal: deadline,
       stdio: [
@@ -234,10 +234,10 @@ export class ExecutionService {
       completion = spawnSync(executable, args, {
         cwd: options.cwd,
         encoding: "utf8",
-        env:
-          options.replaceEnvironment === true
-            ? { ...options.env }
-            : { ...process.env, ...options.env },
+        env: {
+          ...(options.replaceEnvironment === true ? {} : process.env),
+          ...options.env,
+        },
         input: options.input,
         maxBuffer: options.maxBuffer ?? MAXIMUM_CAPTURED_BYTES,
         stdio: [

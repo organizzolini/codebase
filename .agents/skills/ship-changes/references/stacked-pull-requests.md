@@ -29,7 +29,7 @@ gh api -X PUT repos/{owner}/{repo}/pulls/<top-pr>/merge-async -f merge_action=me
 gh api repos/{owner}/{repo}/pulls/<top-pr>/merge-async/<uuid> --jq .status   # until not `pending`
 ```
 
-`enqueued` means the whole stack is in the queue, and `failed` says which rule refused it. The plain `merge` endpoint does not take a stack.
+`enqueued` means the whole stack is in the queue, and `failed` says which rule refused it. A refusal that calls required checks `expected` means a re-run has not finished: let it, then ask again. The plain `merge` endpoint does not take a stack.
 
 When GitHub has rebased a layer, the local branch no longer matches. Fetch it. When the squash commit's tree equals the lower branch's last tip, the rebased tip's tree must equal your old tip's own. Otherwise compare `git rev-parse origin/<branch>^{tree}` with the tree `git merge-tree --write-tree <old tip> <the main it was rebased from>` prints. When they are equal nothing was lost: keep the old tip on a backup branch, then `git reset --hard origin/<branch>`.
 

@@ -105,15 +105,22 @@ export const SUPPORTED_CONFIGURATION_EXTENSIONS = new Set([
   ".ts",
 ]);
 
-/** Directories no repository wants traced, kept out even when unmentioned. */
+/** Excluded whatever a configuration says: installed packages are no project's own code. */
+export const DEPENDENCY_EXCLUDE_GLOBS = ["**/node_modules/**"] as const;
+
+/** Bars projects alone: a tsconfig may name files there, such as `.storybook`. */
+export const HIDDEN_FOLDERS_GLOB = "**/.*/**";
+
+/** Hidden, cache and generated folders, left out unless `defaultExclude` replaces them. */
 export const DEFAULT_EXCLUDE_GLOBS = [
-  "**/.conformetry/**",
+  HIDDEN_FOLDERS_GLOB,
   "**/.nx/**",
   "**/coverage/**",
   "**/dist/**",
-  "**/node_modules/**",
-  "**/output/**",
 ] as const;
+
+/** Folders whose files count as tests unless `testFolders` replaces them. */
+export const DEFAULT_TEST_FOLDERS = ["testing"] as const;
 
 /** Frames a call stack may hold, counting its entry point. */
 export const DEFAULT_MAXIMUM_DEPTH = 6;
@@ -129,6 +136,7 @@ export const DEFAULT_PREVIEW_COUNT = 3;
 
 /** Whether a project may set each field. Keyed by interface. */
 export const PROJECT_CONFIGURATION_FIELD_PERMISSIONS = {
+  defaultExclude: "forbidden",
   directories: "forbidden",
   entryPoints: "permitted",
   exclude: "permitted",
@@ -137,6 +145,7 @@ export const PROJECT_CONFIGURATION_FIELD_PERMISSIONS = {
   limits: "permitted",
   projectConfigurationPath: "forbidden",
   projectTsconfigPath: "forbidden",
+  testFolders: "forbidden",
   write: {
     json: "forbidden",
     markdown: "permitted",
@@ -198,6 +207,7 @@ export const PROJECT_CONFIGURATION_REQUIRED_FIELDS = {
 /** Validates a configuration file; strict, so unknown fields are refused. */
 export const callidescopeConfigurationSchema: z.ZodType<CallidescopeConfiguration> =
   z.strictObject({
+    defaultExclude: z.array(z.string()).optional(),
     directories: z.array(z.string()).optional(),
     entryPoints: entryPointsSchema,
     exclude: z.array(z.string()).optional(),
@@ -210,6 +220,7 @@ export const callidescopeConfigurationSchema: z.ZodType<CallidescopeConfiguratio
     output: z.never().optional(),
     projectConfigurationPath: z.string().min(1).optional(),
     projectTsconfigPath: z.string().min(1).optional(),
+    testFolders: z.array(z.string().min(1)).optional(),
     write: writeSchema,
   });
 

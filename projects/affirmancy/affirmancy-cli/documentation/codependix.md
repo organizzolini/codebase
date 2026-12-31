@@ -223,7 +223,6 @@ graph LR
   file_src_modules_thread_thread_module_ts["src/modules/thread/thread.module.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_run_command_ts["testing/run-command.ts"]
-  file_testing_standard_output_ts["testing/standard-output.ts"]
   file_src_affirmancy_cli_main_end_to_end_test_ts --> file_src_affirmancy_cli_constants_ts
   file_src_affirmancy_cli_main_ts --> file_src_affirmancy_cli_constants_ts
   file_src_affirmancy_cli_main_ts --> file_src_affirmancy_cli_module_ts
@@ -261,6 +260,7 @@ graph LR
   file_src_modules_preflight_preflight_module_ts --> file_src_modules_preflight_preflight_service_ts
   file_src_modules_preflight_preflight_service_ts --> file_src_modules_preflight_preflight_constants_ts
   file_src_modules_preflight_preflight_service_unit_test_ts --> file_src_modules_preflight_preflight_service_ts
+  file_src_modules_seed_seed_command_integration_test_ts --> file_testing_run_command_ts
   file_src_modules_seed_seed_command_ts --> file_src_modules_seed_seed_constants_ts
   file_src_modules_seed_seed_command_unit_test_ts --> file_src_modules_seed_seed_command_ts
   file_src_modules_seed_seed_command_unit_test_ts --> file_src_modules_seed_seed_constants_ts
@@ -272,7 +272,6 @@ graph LR
   file_src_modules_thread_modules_threads_threads_command_ts --> file_src_modules_input_input_types_ts
   file_src_modules_thread_modules_threads_threads_command_unit_test_ts --> file_src_modules_input_input_service_ts
   file_src_modules_thread_modules_threads_threads_command_unit_test_ts --> file_src_modules_thread_modules_threads_threads_command_ts
-  file_src_modules_thread_modules_threads_threads_command_unit_test_ts --> file_testing_standard_output_ts
   file_src_modules_thread_modules_threads_threads_module_ts --> file_src_modules_input_input_module_ts
   file_src_modules_thread_modules_threads_threads_module_ts --> file_src_modules_thread_modules_threads_threads_command_ts
   file_src_modules_thread_thread_command_integration_test_ts --> file_testing_run_command_ts
@@ -282,9 +281,7 @@ graph LR
   file_src_modules_thread_thread_command_unit_test_ts --> file_src_modules_input_input_service_ts
   file_src_modules_thread_thread_command_unit_test_ts --> file_src_modules_thread_thread_command_ts
   file_src_modules_thread_thread_command_unit_test_ts --> file_src_modules_thread_thread_constants_ts
-  file_src_modules_thread_thread_command_unit_test_ts --> file_testing_standard_output_ts
   file_src_modules_thread_thread_module_ts --> file_src_modules_input_input_module_ts
   file_src_modules_thread_thread_module_ts --> file_src_modules_thread_thread_command_ts
-  file_testing_run_command_ts --> file_testing_standard_output_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

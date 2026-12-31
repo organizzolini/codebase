@@ -276,7 +276,7 @@ describe("calendar events api", () => {
       expect(stub).not.toHaveBeenCalled();
     });
 
-    it("sends its calls in one request, answers in call order, and caches by input", async () => {
+    it("sends unlike calls apart, answers in call order, and caches by input", async () => {
       expect.hasAssertions();
 
       const makeResult = (
@@ -294,7 +294,9 @@ describe("calendar events api", () => {
         timezone: "America/New_York",
       });
       const stub = stubFetch(
-        toReadResponse(makeResult("First", 1), makeResult("Second", 2), {
+        toReadResponse(makeResult("First", 1)),
+        toReadResponse(makeResult("Second", 2)),
+        toReadResponse({
           eventPage: {
             nodes: [
               {
@@ -328,7 +330,7 @@ describe("calendar events api", () => {
       ];
       const firstRead = await readCalendarEvents(client, calls);
 
-      expect(stub).toHaveBeenCalledTimes(1);
+      expect(stub).toHaveBeenCalledTimes(3);
 
       const [firstCall, secondCall] = calls;
 
@@ -336,13 +338,16 @@ describe("calendar events api", () => {
         throw new Error("Expected calls");
       }
 
-      const sent = stub.mock.calls[0]?.[1]?.body;
-      const operations = JSON.parse(typeof sent === "string" ? sent : "") as {
-        query: string;
-        variables: Record<string, unknown>;
-      }[];
+      const sent = stub.mock.calls.map(([, init]): unknown =>
+        JSON.parse(typeof init?.body === "string" ? init.body : ""),
+      );
 
-      expect(operations.map(({ variables }) => variables)).toStrictEqual(calls);
+      expect(sent).toStrictEqual(
+        calls.map((call) => ({
+          query: expect.any(String) as string,
+          variables: { ...call, paths: [[]] },
+        })),
+      );
 
       expect(firstRead[0]?.groupPage?.nodes[0]?.label).toBe("First");
       expect(firstRead[1]?.groupPage?.nodes[0]?.label).toBe("Second");
@@ -361,7 +366,7 @@ describe("calendar events api", () => {
         firstCall,
       ]);
 
-      expect(stub).toHaveBeenCalledTimes(1);
+      expect(stub).toHaveBeenCalledTimes(3);
       expect(cachedRead[0]?.groupPage?.nodes[0]?.label).toBe("Second");
       expect(cachedRead[1]?.groupPage?.nodes[0]?.label).toBe("First");
     });
@@ -495,7 +500,7 @@ describe("calendar events api", () => {
 
       const failure = { data: null, errors: [{ message: "c1 failed" }] };
 
-      stubFetch(Response.json([failure, failure]));
+      stubFetch(Response.json(failure), Response.json(failure));
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       const first = readCalendarEvents(client, [flat(1)]);

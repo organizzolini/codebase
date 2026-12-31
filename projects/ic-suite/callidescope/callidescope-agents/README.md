@@ -1,6 +1,6 @@
 # @callidescope/agents
 
-Agent skills for the [callidescope](../callidescope-cli) toolchain.
+Agent skills for the [callidescope](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-cli) toolchain.
 
 Callidescope traces call stacks across a TypeScript workspace — following calls
 through injected dependencies — and flags the ones that got too deep. This
@@ -69,18 +69,6 @@ way it consumes any installed skill, through `skills-lock.json`, so a copy also
 appears under the repository's agent skills directory — edit the copy in this
 package, never that one.
 
-## Validating
-
-```bash
-pnpm exec nx run callidescope-agents:lint-code --configuration=write
-pnpm exec nx run callidescope-agents:lint-code --configuration=check
-pnpm exec nx run callidescope-agents:test-code
-```
-
-Coverage is empty by nature here — there is no source to instrument — so the
-corpus test in `testing/skills.unit.test.ts` is what protects the shipped
-output.
-
 ## License
 
-MIT — see [LICENSE](../../../../LICENSE).
+MIT, see [LICENSE](https://github.com/Organizzolini/codebase/blob/main/LICENSE).

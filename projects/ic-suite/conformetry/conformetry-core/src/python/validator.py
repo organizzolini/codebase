@@ -10,7 +10,7 @@ from python.types import ConformetryDifference
 def _syntax_error(*, source: str, difference: SyntaxError) -> ConformetryDifference:
     """Describes a file that could not be parsed at all."""
     return ConformetryDifference(
-        difference_type="code",
+        difference_type="unchecked",
         language="python",
         message=f"{source} syntax error: {difference}",
         fix=f"Fix the syntax error in the {source.lower()} file.",

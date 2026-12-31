@@ -2,13 +2,18 @@ import { ConfigurationService } from "@callidescope/input";
 import { ProjectReportsService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
 
+import { LoggerService } from "@codebase/observability";
+
 import { CallablesService } from "../callables/callables.service";
 import { ExternalService } from "../classes/modules/external/external.service";
 import { ProgramService } from "../program/program.service";
 import { FileFilterService } from "../workspace/file-filter.service";
-import { WorkspaceService } from "../workspace/workspace.service";
+import { TracedProjectsService } from "../workspace/modules/traced-projects/traced-projects.service";
 
-import { INCLUDE_CONSTRUCTOR_EDGES } from "./callidescope.constants";
+import {
+  INCLUDE_CONSTRUCTOR_EDGES,
+  ROOT_LEFT_OUT,
+} from "./callidescope.constants";
 import { CallStacksService } from "./modules/call-stacks/call-stacks.service";
 import { EntriesService } from "./modules/entries/entries.service";
 import { GraphService } from "./modules/graph/graph.service";
@@ -66,8 +71,11 @@ export class CallidescopeService {
     private readonly configurationService: ConfigurationService,
     private readonly projectReportsService: ProjectReportsService,
     private readonly reportBuilderService: ReportBuilderService,
-    private readonly workspaceService: WorkspaceService,
-  ) {}
+    private readonly tracedProjectsService: TracedProjectsService,
+    private readonly logger: LoggerService,
+  ) {
+    this.logger.setContext(CallidescopeService.name);
+  }
 
   // 🔐 Private Fields
 
@@ -197,8 +205,13 @@ export class CallidescopeService {
   private async discoverCallables(
     args: MeasureArguments,
   ): Promise<DiscoveredWorkspace> {
-    const { fileFilter, programSet, projects, startingProjects } =
-      this.discoverPrograms(args);
+    const {
+      fileFilter,
+      isRootLeftOut,
+      programSet,
+      projects,
+      startingProjects,
+    } = this.discoverPrograms(args);
     const projectNames = projects.map((project) => project.name);
     // Between discovery and collection, which is the only moment either
     // answer can be had: a project's own file sits at a root discovery is
@@ -233,12 +246,14 @@ export class CallidescopeService {
         ]),
       ),
       ownerByFilePath: programSet.ownerByFilePath,
+      testFolders: args.configuration.testFolders,
       workspaceRoot: args.workspaceRoot,
     });
 
     return {
       ...declarations,
       collection,
+      isRootLeftOut,
       projectNames,
       // The starting projects rather than the closure: measurement reaches
       // into a project's dependencies, publishing does not. A run scoped to
@@ -256,37 +271,13 @@ export class CallidescopeService {
    */
   private discoverPrograms(args: MeasureArguments): {
     fileFilter: FileFilter;
+    isRootLeftOut: boolean;
     programSet: ProgramSet;
     projects: WorkspaceProject[];
     startingProjects: WorkspaceProject[];
   } {
-    const fileFilter = this.fileFilterService.buildFileFilter({
-      exclude: args.configuration.exclude,
-      excludeFrom: args.configuration.excludeFrom,
-      workspaceRoot: args.workspaceRoot,
-    });
-    const projectTsconfigPath =
-      this.configurationService.requireProjectTsconfigPath(
-        args.configuration.projectTsconfigPath,
-        `The projectTsconfigPath setting of ${args.configurationPath}`,
-      );
-    const startingProjects = this.workspaceService.discoverProjects({
-      directories: args.directories,
-      fileFilter,
-      projectTsconfigPath,
-      workspaceRoot: args.workspaceRoot,
-    });
-    // A run naming no directory already asked for every project, so the walk
-    // that would find them again is the one it just did.
-    const workspaceProjects =
-      args.directories.length === 0
-        ? startingProjects
-        : this.workspaceService.discoverProjects({
-            directories: [],
-            fileFilter,
-            projectTsconfigPath,
-            workspaceRoot: args.workspaceRoot,
-          });
+    const { fileFilter, isRootLeftOut, startingProjects, workspaceProjects } =
+      this.tracedProjectsService.select(args);
     const programSet = this.programService.buildPrograms({
       startingProjects,
       workspaceProjects,
@@ -295,6 +286,7 @@ export class CallidescopeService {
 
     return {
       fileFilter,
+      isRootLeftOut,
       programSet,
       // The closure rather than the starting roots: a scoped run traces the
       // projects its imports reach as well, so a call into a dependency lands
@@ -347,14 +339,12 @@ export class CallidescopeService {
       ),
       excludeByProject: new Map(
         loaded
-          .filter(
-            (projectConfiguration) =>
-              projectConfiguration.configuration.exclude.length > 0,
+          // As authored: the defaults are the workspace configuration's to change.
+          .map(
+            ({ authored, project }) =>
+              [project, authored.exclude ?? []] as const,
           )
-          .map((projectConfiguration) => [
-            projectConfiguration.project,
-            projectConfiguration.configuration.exclude,
-          ]),
+          .filter(([, exclude]) => exclude.length > 0),
       ),
       projectLimits: this.configurationService.resolveLimits({
         limitOverrides: args.limitOverrides,
@@ -412,11 +402,19 @@ export class CallidescopeService {
     const {
       collection,
       entryPointsByProject,
+      isRootLeftOut,
       projectLimits,
       projectNames,
       startingProjectRoots,
       writeByProject,
     } = await this.discoverCallables(args);
+
+    if (isRootLeftOut) {
+      this.logger.info(ROOT_LEFT_OUT, undefined, {
+        projectConfigurationPath: args.configuration.projectConfigurationPath,
+      });
+    }
+
     const assembled = this.graphService.assembleCallables({
       callablesById: collection.byId,
       excludeCallees: args.configuration.excludeCallees,

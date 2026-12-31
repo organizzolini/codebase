@@ -7,10 +7,12 @@
 One package holds all of codependix's analysis, in four parts that were once packages of their own, each a few modules under `src/modules/`, and the run that drives them:
 
 - Boundaries: `boundaries/`, with `boundaries/modules/boundary-check/`, evaluate rules against a graph and check every level of a workspace.
-- File imports: `python/` and `typescript/` build file-level import graphs.
+- File imports: `@codependix/input` builds the file-level import graphs this package judges.
 - NestJS modules: `module-graph/` and `nestjs-project/` explore containers and build module graphs.
 - Nx projects: `neighborhood/` reads the Nx project graph, and `run/modules/measurement/modules/workspace-graph/` draws it whole.
 - The run: `run/` resolves the configuration, drives every graph export and the boundary check through the output package, and answers path queries. It takes the working directory as an argument and returns what its host should log rather than logging it; `@codependix/cli` logs that and sets the exit code. A refusal raised while resolving the mode or format or building the context is returned as a `rejection`, never thrown; `failure` is only a fault in the tool. A refusal raised before any run starts, such as the commander `--config` parser's, stays the host's. The analysis services beneath it still log the inputs they skip through `LoggerService`.
+
+It needs Nx 23 (23.2.0 or later) or 24, with `@nx/devkit` at the version of your `nx`, and TypeScript 5 (5.0.2 or later) or 6 (6.0.2 or later). Nx 24 itself needs TypeScript 5.9 or later in its newest releases. TypeScript 7 does not work: its package has no JavaScript compiler API.
 
 Codependix draws graphs at three levels and says nothing about whether their
 shape is allowed. This turns it from a documentation tool into a gate, at all
@@ -19,7 +21,7 @@ edges, judged separately per language even though TypeScript and Python are
 exported together as one `fileImports` graph type.
 
 ```bash
-codependix measure --check boundaries --config configuration/ic-suite/codependix.config.ts
+codependix measure --check boundaries --config codependix.config.ts
 ```
 
 ## Why not an ESLint rule
@@ -39,23 +41,17 @@ Three facts it structurally cannot see:
    project's dependents, is a statement about a shape, and a rule that sees
    one file at a time cannot make one.
 
-What this deliberately does **not** replace: the layered `depConstraints`
-graph in
-[`configuration/eslint.config.ts`](../../../configuration/eslint.config.ts), which
-reports at the import site with a line number, and `dependency-cruiser`'s
-`no-circular`, which is already this repository's file-cycle gate.
+What this deliberately does **not** replace: the layered `depConstraints` of an
+ESLint configuration, which reports at the import site with a line number, and
+`dependency-cruiser`'s `no-circular`, a file-cycle gate.
 
-The two were checked against each other rather than assumed equivalent. All 32
-of this repository's `depConstraints` translate mechanically —
-`onlyDependOnLibsWithTags` is an `allow` rule, `notDependOnLibsWithTags` is a
-`forbid` rule, and an empty `onlyDependOnLibsWithTags` is a `forbid` reaching
-everything — and with `edges: { implicit: false }` all 32 pass, exactly as
-ESLint reports them. Without that narrowing one more edge is reported:
-`conformetry-examples → conformetry-cli`, declared by an `implicitDependencies`
-entry with no import statement behind it. Its own `depConstraint` comment says
-that dependency should not exist, and ESLint has nothing to flag. Whether that
-is a finding or a false positive is the question `edges` exists to let a rule
-answer.
+`depConstraints` translate mechanically: `onlyDependOnLibsWithTags` is an `allow`
+rule, `notDependOnLibsWithTags` is a `forbid` rule, and an empty
+`onlyDependOnLibsWithTags` is a `forbid` reaching everything. With
+`edges: { implicit: false }` they judge the edges ESLint does. Without that
+narrowing an edge declared by an `implicitDependencies` entry, with no import
+statement behind it, is reported too. Whether that is a finding or a false
+positive is the question `edges` exists to let a rule answer.
 
 ## The rule model
 
@@ -148,9 +144,8 @@ nested in it too.
 The root is one more project in the Nx graph. When it depends on another
 project, that one's Neighborhood lists it as a dependent.
 
-Nothing here depends on `@codependix/cli` — the host calls in, never the
-reverse — and a rule in `configuration/ic-suite/codependix.config.ts` says so, so the
-two cannot close a cycle.
+Nothing here depends on `@codependix/cli`: the host calls in, never the
+reverse.
 
 ## One measurement
 
@@ -180,7 +175,8 @@ result as markdown.
 - `projects` and `tags` select as `measure`'s do, on each side, and a project
   either side selects is compared on both. They limit what is compared to the Nx
   edges touching those projects, their own containers' module edges, and their
-  own file imports. An entry neither side matches is refused.
+  own file imports. An entry neither side matches is refused, and so is a
+  comparison in which neither side holds a project.
 - A NestJS or file import from a project that was not selected into one that was is
   not listed, since only a changed source file changes an import.
 - A project without the after side's `projectTsconfigPath` file shows no file
@@ -189,13 +185,3 @@ result as markdown.
   git find one.
 - **Both sides use the packages installed now**: a dependency the branch upgraded
   is read at its new version on both sides.
-
-## Test
-
-```bash
-nx run codependix-core:vitest
-```
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-service-project](../../../configuration/conformetry-templates/nestjs-service-project) conformetry template.

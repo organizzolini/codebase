@@ -207,7 +207,15 @@ describe(MeasureCommand, () => {
 
     // The boundary gate reads no include, so an empty one says nothing there.
     it("stays quiet on a boundaries-only run", async () => {
-      resolveRun({ boundaryOutcome: { failures: [], violations: [] } });
+      resolveRun({
+        boundaryOutcome: {
+          failures: [],
+          judgedLevels: ["nxProjects"],
+          judgedProjects: [],
+          unjudgedLevels: [],
+          violations: [],
+        },
+      });
 
       await run({ check: "boundaries" });
 
@@ -219,7 +227,13 @@ describe(MeasureCommand, () => {
     // The names that did match were judged, so the run is no worse for it.
     it("warns naming each unmatched entry and leaves the exit code alone", async () => {
       resolveRun({
-        boundaryOutcome: { failures: [], violations: [] },
+        boundaryOutcome: {
+          failures: [],
+          judgedLevels: ["nxProjects"],
+          judgedProjects: [],
+          unjudgedLevels: [],
+          violations: [],
+        },
         unmatched: { projects: ["typo"], tags: ["scope:nothing"] },
       });
 
@@ -361,7 +375,15 @@ describe(MeasureCommand, () => {
 
   describe("the passes it weighs", () => {
     it("verifies a boundary pass that found nothing", async () => {
-      resolveRun({ boundaryOutcome: { failures: [], violations: [] } });
+      resolveRun({
+        boundaryOutcome: {
+          failures: [],
+          judgedLevels: ["nxProjects"],
+          judgedProjects: [],
+          unjudgedLevels: [],
+          violations: [],
+        },
+      });
 
       await run({ check: "boundaries" });
 
@@ -413,6 +435,9 @@ describe(MeasureCommand, () => {
     it("fails and names every boundary violation it found", async () => {
       const outcome: BoundaryCheckOutcome = {
         failures: [],
+        judgedLevels: ["nxProjects"],
+        judgedProjects: [],
+        unjudgedLevels: [],
         violations: [VIOLATION],
       };
 
@@ -442,6 +467,9 @@ describe(MeasureCommand, () => {
               verdict: "fail",
             },
           ],
+          judgedLevels: ["nxProjects"],
+          judgedProjects: [],
+          unjudgedLevels: [],
           violations: [],
         },
       });
@@ -458,7 +486,13 @@ describe(MeasureCommand, () => {
 
     it("reports a stale export and a broken boundary in the same run", async () => {
       resolveRun({
-        boundaryOutcome: { failures: [], violations: [VIOLATION] },
+        boundaryOutcome: {
+          failures: [],
+          judgedLevels: ["nxProjects"],
+          judgedProjects: [],
+          unjudgedLevels: [],
+          violations: [VIOLATION],
+        },
         exportRun: exportRunOf(STALE_OUTCOME),
       });
 
@@ -491,6 +525,9 @@ describe(MeasureCommand, () => {
       resolveRun({
         boundaryOutcome: {
           failures: [],
+          judgedLevels: ["nxProjects"],
+          judgedProjects: [],
+          unjudgedLevels: [],
           violations: [{ ...VIOLATION, verdict: "note" }],
         },
         selectedProjects: [{ name: "b" }],

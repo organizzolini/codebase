@@ -41,8 +41,9 @@ A syntax tree, superset requirement, descending less far: a module compares its
 body, a class its decorators and body, a function **only its decorators** (bodies
 are never entered). Identity: import by joined alias names, from-import by
 module, class or function by name, string by value, call by callee, attribute by
-name. Comments work as in TypeScript. Comparison runs in a subprocess, so
-**`python3` must be on `PATH`**; if not, that is reported as a difference.
+name. Comments work as in TypeScript. Comparison runs in a subprocess, `python3`
+or the configuration's `python: { command }`; if it cannot start, that is
+reported as a difference.
 
 ## JSON — `.json`, `.jsonc`
 
@@ -75,4 +76,4 @@ Composed from the languages above: the envelope compared as JSON (only
 per kind; paired cells compared positionally _within kind_ (markdown via
 markdown, code via Python, raw not compared). Inserting a markdown cell before a
 required one shifts every later one, so put new cells after the declared ones.
-Code cells need `python3`.
+Code cells need the same interpreter.

@@ -4,6 +4,9 @@ import type { LanguageValidatorDescriptor } from "../../languages.types";
 
 // 🔑 Public Constants
 
+/** Starts Python where the configuration names no command. */
+export const DEFAULT_PYTHON_COMMAND = "python3";
+
 /** Extensions the Python validator claims; notebooks are absent. */
 export const PYTHON_VALIDATOR_FILE_EXTENSIONS = [".py"];
 

@@ -14,10 +14,6 @@ import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext } from "@nx/devkit";
 import type * as ChildProcessModule from "node:child_process";
 
-vi.mock("../../modules/gate/gate-transpiler.utilities", () => ({
-  registerTranspiler: (): (() => void) => vi.fn<() => void>(),
-}));
-
 vi.mock("node:child_process", async (importOriginal) => ({
   ...(await importOriginal<typeof ChildProcessModule>()),
   spawn: vi.fn<typeof spawn>(),
@@ -119,7 +115,9 @@ describe(measureExecutor, () => {
 
     await expect(
       measureExecutor(OPTIONS, buildContext("alpha")),
-    ).resolves.toStrictEqual({ success: true });
+    ).resolves.toStrictEqual({
+      success: true,
+    });
   });
 
   it("fails the task, printing the finding, when a violation is charged to it", async () => {
@@ -127,7 +125,9 @@ describe(measureExecutor, () => {
 
     await expect(
       measureExecutor(OPTIONS, buildContext("bad-alpha")),
-    ).resolves.toStrictEqual({ success: false });
+    ).resolves.toStrictEqual({
+      success: false,
+    });
     expect(output.stdout()).toContain("a-is-a-leaf");
   });
 
@@ -136,7 +136,9 @@ describe(measureExecutor, () => {
 
     await expect(
       measureExecutor(OPTIONS, buildContext("crash-alpha")),
-    ).resolves.toStrictEqual({ success: false });
+    ).resolves.toStrictEqual({
+      success: false,
+    });
     expect(output.stdout()).toContain("something broke");
   });
 

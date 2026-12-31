@@ -14,6 +14,7 @@ import { OverrideResolutionService } from "../override-resolution/override-resol
 
 import {
   codependixProjectConfigurationSchema,
+  DEFAULT_DESCRIPTION,
   DEFAULT_EXPORT_TARGET,
   DEFAULT_INCLUDE_GLOBS,
   DEFAULT_MARKDOWN_PATH,
@@ -26,6 +27,7 @@ import { FlagResolutionService } from "./modules/flag-resolution/flag-resolution
 import type { ResolvedCodependixBoundariesConfiguration } from "./configuration-boundaries.types";
 import type {
   CodependixSelectionArguments,
+  ExcludedProjectArguments,
   LoadConfigurationArguments,
   LoadProjectConfigurationArguments,
   ProjectSelectionArguments,
@@ -165,6 +167,15 @@ export class ConfigurationService {
     return selection.projects.length > 0 || selection.tags.length > 0;
   }
 
+  /** Whether `exclude` names a project, which no level but `nxProjects` then reads. */
+  public isProjectExcluded({
+    configuration,
+    projectName,
+    projectRoot,
+  }: ExcludedProjectArguments): boolean {
+    return this.matchesAnyName(projectName, projectRoot, configuration.exclude);
+  }
+
   /**
    * Whether a project gets graphs: named by `--projects` or `--tags`, else matched by `include`.
    * `exclude` wins over both.
@@ -174,13 +185,8 @@ export class ConfigurationService {
     const isIncluded = this.hasCommandLineSelection(configuration.selection)
       ? this.isProjectNamedOnCommandLine(args)
       : this.matchesAnyName(projectName, projectRoot, configuration.include);
-    const isExcluded = this.matchesAnyName(
-      projectName,
-      projectRoot,
-      configuration.exclude,
-    );
 
-    return isIncluded && !isExcluded;
+    return isIncluded && !this.isProjectExcluded(args);
   }
 
   /**
@@ -367,10 +373,13 @@ export class ConfigurationService {
   ): ResolvedCodependixConfiguration {
     return {
       boundaries: this.resolveBoundaries(configuration.boundaries),
+      description: configuration.description ?? DEFAULT_DESCRIPTION,
       exclude: configuration.exclude ?? [],
       include: configuration.include ?? [...DEFAULT_INCLUDE_GLOBS],
       nestjsRootModules: configuration.nestjsModules?.rootModules ?? {},
+      nestjsSourceFolder: configuration.nestjsModules?.sourceFolder,
       projectConfigurationPath: configuration.projectConfigurationPath,
+      projectDetection: configuration.projectDetection ?? "contents",
       projectGraph: configuration.projectGraph,
       projectTsconfigPath: configuration.projectTsconfigPath,
       selection: this.resolveSelection(selection),

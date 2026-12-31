@@ -5,7 +5,7 @@
   "properties": {
     "base": {
       "anyOf": [{ "type": "string" }, { "type": "number" }],
-      "description": "Compare with the point where the branch left this ref: main, else origin/main, by default."
+      "description": "Compare with the point where the branch left this ref: nx.json's defaultBase, else origin's default branch, else main, by default."
     },
     "head": {
       "anyOf": [{ "type": "string" }, { "type": "number" }],

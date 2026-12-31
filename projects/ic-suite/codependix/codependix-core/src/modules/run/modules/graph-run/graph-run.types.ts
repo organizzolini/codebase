@@ -12,17 +12,24 @@ import type {
   CombinedGraphExports,
 } from "@codependix/output";
 
+/** One project's graph as each destination takes it. */
+export interface DescribedGraph {
+  /** What a JSON destination holds. */
+  readonly data: unknown;
+  readonly renderMarkdown: () => string;
+  /** Heading of a Markdown section written for the first time. */
+  readonly subheading: string;
+}
+
 /** What exporting every project's own graph of one type reads. */
 export interface ExportProjectsArguments<Graph> {
   readonly context: GraphRunContext;
+  readonly describe: (graph: Graph) => DescribedGraph;
   readonly graphType: CodependixGraphType;
   readonly projects: readonly Measured<
     { readonly absoluteRoot: string; readonly name: string },
     Graph | Promise<Graph>
   >[];
-  readonly render: (graph: Graph) => string;
-  /** Heading of a Markdown section written for the first time. */
-  readonly subheading: string;
 }
 
 /** What exporting one graph of the whole workspace reads. */

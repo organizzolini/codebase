@@ -11,3 +11,13 @@ Mermaid diagram rendering, Markdown anchor splicing, and JSON export for Codepen
 - `mermaid/` — Renders graphs as Mermaid diagrams (`MermaidService`).
 - `path-report/` — Renders the connecting paths a query found (`PathReportService`).
 - `reporting/` — Logs what `MeasureCommand`'s passes found, and decides whether each pass should fail the run (`ReportingService`). Its `modules/comparison-report/` renders what two refs' dependencies differ in (`ComparisonReportService`), a section for each project, and its `modules/comparison-layout/` nests long lines, folds long lists and fits a character limit (`ComparisonLayoutService`).
+
+## Test
+
+```bash
+nx run codependix-output:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-service-project` template in `configuration/ic-suite/conformetry-templates/`.

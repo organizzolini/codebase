@@ -1,3 +1,15 @@
+## 0.0.105 (2026-12-30)
+
+### 🚀 Features
+
+- **ic-suite:** ✨ measure any workspace, not only this one ([#4312](https://github.com/organizzolini/codebase/pull/4312), [#4233](https://github.com/organizzolini/codebase/issues/4233))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.101
+- Updated coinagerie-output to 0.0.105
+- Updated coinagerie-core to 0.0.105
+
 ## 0.0.104 (2026-12-30)
 
 ### 🚀 Features

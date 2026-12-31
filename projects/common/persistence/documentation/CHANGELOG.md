@@ -1,3 +1,9 @@
+## 0.0.44 (2026-12-30)
+
+### 🔥 Performance
+
+- **persistence:** ⚡️ run analytical queries in parallel under one shared limit ([#4457](https://github.com/organizzolini/codebase/pull/4457), [#4455](https://github.com/organizzolini/codebase/issues/4455))
+
 ## 0.0.43 (2026-12-30)
 
 ### 🚀 Features

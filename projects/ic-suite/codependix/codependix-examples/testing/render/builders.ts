@@ -12,18 +12,27 @@ import {
   NestjsModulesWorkspaceGraphService,
   NestjsProjectService,
   PathQueryService,
+  RunContextService,
+  WorkspaceGraphService,
+} from "@codependix/core";
+import {
+  ConfigurationModule,
+  ConfigurationService,
+  InertFactoriesService,
+  ModuleClassesService,
+  ModuleDeclarationsService,
+  NestjsSourceService,
   ProjectFilesService,
   PythonImportGraphService,
   PythonImportParserService,
   PythonProjectService,
   PythonService,
-  RunContextService,
+  TypescriptCompilerService,
   TypescriptImportGraphService,
+  TypescriptLoaderService,
   TypescriptProjectService,
   TypescriptService,
-  WorkspaceGraphService,
-} from "@codependix/core";
-import { ConfigurationModule, ConfigurationService } from "@codependix/input";
+} from "@codependix/input";
 import {
   AnchorsService,
   BoundaryOutcomeReportService,
@@ -66,25 +75,44 @@ export const workspaceGraphService = new WorkspaceGraphService(
 /** Lists a project's files and joins their imports into a graph. */
 const projectFilesService = new ProjectFilesService();
 
-/** Explores a NestJS project's container in preview mode. */
-export const nestjsProjectService = new NestjsProjectService(
-  logger,
-  projectFilesService,
-);
-
 /** Reduces an explored container to a module graph and renders it. */
 export const moduleGraphService = new ModuleGraphService();
 
 /** Discovers TypeScript projects and builds each one's `ts.Program`. */
 export const typescriptProjectService = new TypescriptProjectService();
 
+/** Compiles the files of a project that is being loaded. */
+const typescriptCompilerService = new TypescriptCompilerService(
+  typescriptProjectService,
+);
+
 /** Builds and renders a project's TypeScript file-level import graph. */
 export const typescriptService = new TypescriptService(
+  typescriptCompilerService,
   new TypescriptImportGraphService(
     projectFilesService,
     typescriptProjectService,
   ),
+  new TypescriptLoaderService(
+    new InertFactoriesService(),
+    typescriptCompilerService,
+  ),
   typescriptProjectService,
+);
+
+/** Finds the module files of a NestJS project. */
+const nestjsSourceService = new NestjsSourceService(
+  new ModuleDeclarationsService(typescriptService),
+  projectFilesService,
+  typescriptService,
+);
+
+/** Explores a NestJS project's container in preview mode. */
+export const nestjsProjectService = new NestjsProjectService(
+  logger,
+  new ModuleClassesService(nestjsSourceService),
+  nestjsSourceService,
+  typescriptService,
 );
 
 /** Discovers Python projects and lists each one's source files. */
@@ -168,7 +196,9 @@ export const nestjsModulesWorkspaceGraphService =
 
 /** Measures each graph once, for every pass. */
 export const measurementService = new MeasurementService(
+  await getConfigurationService(),
   fileImportsWorkspaceGraphService,
+  logger,
   moduleGraphService,
   neighborhoodService,
   nestjsModulesWorkspaceGraphService,
@@ -183,6 +213,7 @@ export const boundaryCheckService = new BoundaryCheckService(
   boundariesService,
   new BoundaryFailureService(neighborhoodService),
   new BoundaryGraphService(),
+  logger,
   measurementService,
 );
 

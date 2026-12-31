@@ -15,9 +15,13 @@ export interface AssembleReportArguments {
   args: ReportChangesArguments;
   branch: Branch;
   classified: Classification;
+  /** The top configuration's path. */
+  configurationPath: string;
   outcomes: ProjectOutcome[];
   /** The one project's folder; every project when undefined. */
   project: string | undefined;
+  /** The name of the project at the root. */
+  rootName: string;
   settings: ResolvedCodometerChanges;
 }
 
@@ -29,7 +33,7 @@ export interface BranchReport {
 
 /** What `report` reads. */
 export interface ReportChangesArguments {
-  /** The ref the branch left: `main`, else `origin/main`, when undefined. */
+  /** The ref the branch left; origin's default, else `main`, when undefined. */
   base?: string | undefined;
   /** Holds the reports of an earlier build, for bundle sizes; undefined without one. */
   baselineDirectory: string | undefined;
@@ -51,4 +55,6 @@ export interface ReportScope {
   holds: ((file: FilePaths) => boolean) | undefined;
   /** The project's folder in the tree; every project when undefined. */
   project: string | undefined;
+  /** The name of the project at the root. */
+  rootName: string;
 }

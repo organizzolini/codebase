@@ -1,3 +1,4 @@
+import pino from "pino";
 import {
   afterEach,
   beforeAll,
@@ -11,6 +12,7 @@ import {
 import { overrideEnvironment } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { STANDARD_ERROR_KEY } from "./logger.constants";
 import { LoggerService } from "./logger.service";
 
 /** Builder mocks `LoggerService`; custom providers restore the real one. */
@@ -58,7 +60,9 @@ describe(LoggerService, () => {
 
   describe("environment initialization", () => {
     afterEach(() => {
+      vi.restoreAllMocks();
       vi.resetModules();
+      Reflect.deleteProperty(globalThis, STANDARD_ERROR_KEY);
     });
 
     // That the bytes actually leave on file descriptor 2 is proved where it can
@@ -105,6 +109,35 @@ describe(LoggerService, () => {
       }).not.toThrow();
     });
 
+    // Each built package carries this module, so one process holds several copies.
+    it("sends the lines of every copy of the module to standard error once one is asked to", async () => {
+      overrideEnvironment({ LOG_LEVEL: "info", NODE_ENV: "production" });
+      vi.resetModules();
+      const { LoggerService: FirstCopy } = await import("./logger.service");
+      vi.resetModules();
+      const { LoggerService: SecondCopy } = await import("./logger.service");
+      const destination = vi.spyOn(pino, "destination");
+
+      expect(SecondCopy).not.toBe(FirstCopy);
+
+      FirstCopy.logToStandardError();
+      new SecondCopy().setContext("SecondCopyContext");
+
+      expect(destination).toHaveBeenCalledExactlyOnceWith(2);
+    });
+
+    it("keeps logging to standard output when no copy is asked otherwise", async () => {
+      overrideEnvironment({ LOG_LEVEL: "info", NODE_ENV: "production" });
+      vi.resetModules();
+      const { LoggerService: LoggerServiceForEnvironment } =
+        await import("./logger.service");
+      const destination = vi.spyOn(pino, "destination");
+
+      new LoggerServiceForEnvironment().setContext("StandardOutputContext");
+
+      expect(destination).not.toHaveBeenCalled();
+    });
+
     // The next adopter's hazard: a second command-line tool calling this after
     // its first log line would otherwise get no signal and quietly corrupt its
     // own piped output.
@@ -132,6 +165,24 @@ describe(LoggerService, () => {
           "was called after the first log line",
         ) as string,
       );
+
+      emitWarningSpy.mockRestore();
+    });
+
+    it("stays quiet when asked again, its lines already going there", async () => {
+      overrideEnvironment({ LOG_LEVEL: "silent", NODE_ENV: "development" });
+      vi.resetModules();
+      const { LoggerService: LoggerServiceForEnvironment } =
+        await import("./logger.service");
+      const emitWarningSpy = vi
+        .spyOn(process, "emitWarning")
+        .mockReturnValue(undefined);
+
+      LoggerServiceForEnvironment.logToStandardError();
+      new LoggerServiceForEnvironment().setContext("AskedTwiceContext");
+      LoggerServiceForEnvironment.logToStandardError();
+
+      expect(emitWarningSpy).not.toHaveBeenCalled();
 
       emitWarningSpy.mockRestore();
     });

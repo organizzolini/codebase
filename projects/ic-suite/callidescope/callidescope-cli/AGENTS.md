@@ -19,3 +19,19 @@ All six limit fields are flat under `limits`: `maximumCallableDepth`,
 `maximumCallableBreadth`, `maximumComponentDepth`,
 `maximumComponentBreadth`, `maximumDomDepth`, and `maximumDomBreadth`.
 `CallGraphSummary.maximumDepth` remains the measured summary value, not a limit.
+
+## Start
+
+```bash
+nx run callidescope-cli:start
+```
+
+## Test
+
+```bash
+nx run callidescope-cli:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-command-project` template in `configuration/ic-suite/conformetry-templates/`.

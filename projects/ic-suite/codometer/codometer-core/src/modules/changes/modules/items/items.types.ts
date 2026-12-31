@@ -12,6 +12,8 @@ import type { ReportFailure } from "@codometer/interface";
 export interface FindItemsArguments {
   /** Every path either side of the branch changed. */
   changedPaths: string[];
+  /** The name of the project at the root. */
+  rootName: string;
   settings: ResolvedCodometerChanges;
   snapshot: Snapshot;
 }

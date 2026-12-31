@@ -56,7 +56,9 @@ describe("conformetry plugin", () => {
 
   describe("createNodes", () => {
     it("matches project descriptions only, never a configuration file name", () => {
-      expect(conformetryPlugin.createNodes[0]).toBe("**/project.json");
+      expect(conformetryPlugin.createNodes[0]).toBe(
+        "**/{project.json,package.json}",
+      );
     });
 
     it("attaches the inferred target to the project that holds instances", async () => {
@@ -68,6 +70,15 @@ describe("conformetry plugin", () => {
           { projects: { "packages/widgets": { targets: TARGET } } },
         ],
       ]);
+    });
+
+    it("attaches it once to a folder holding both manifests", async () => {
+      await expect(
+        createNodes([
+          "packages/widgets/package.json",
+          "packages/widgets/project.json",
+        ]),
+      ).resolves.toHaveLength(1);
     });
 
     it("returns nothing for a project with no instances to validate", async () => {

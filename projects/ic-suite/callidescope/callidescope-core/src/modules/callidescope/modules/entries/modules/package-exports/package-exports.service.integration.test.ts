@@ -160,7 +160,9 @@ describe(`${PackageExportsService.name} (integration)`, () => {
 
     const { instance, module } = await buildTestingModule(
       PackageExportsService,
-      { imports: [...RUN_MODULES] },
+      {
+        imports: [...RUN_MODULES],
+      },
     );
     const workspace = module.get(WorkspaceService, { strict: false });
     const projects = workspace.discoverProjects({
@@ -180,6 +182,7 @@ describe(`${PackageExportsService.name} (integration)`, () => {
       includeTests: false,
       includeTestsByProject: new Map(),
       ownerByFilePath: programSet.ownerByFilePath,
+      testFolders: ["testing"],
       workspaceRoot,
     });
     vi.spyOn(LoggerService.prototype, "warn").mockImplementation(

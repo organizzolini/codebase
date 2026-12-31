@@ -14,7 +14,8 @@ pnpm exec nx run conformetry-examples:nx-host
 
 ```text
 No instances were found. Check the instance globs in the configuration.
-All checked files conform.
+No instances were found, so nothing was checked.
+nx-module locates instances by project tag, which this host cannot resolve. Run validation through @conformetry/nx, or pass --instances with the paths to check.
 No instances belong to nx-module, so nothing was checked.
 nx-module locates instances by project tag, which this host cannot resolve. Run validation through @conformetry/nx, or pass --instances with the paths to check.
 ```
@@ -32,26 +33,27 @@ would match whatever sits there and measure it against a template scoped to
 entirely different projects. The group is not addressed to this host, so it is
 not read by it.
 
-The third command is what that looks like when you ask for the template by
-name. A run with no template filter has a whole workspace to report on and says the
-ordinary thing; a run narrowed to `nx-module` alone would otherwise render an empty
-findings list as a clean report, so it says which template it could not locate
-and which host can.
+The last two commands validate, without a template filter and then narrowed to
+`nx-module`. Neither finds an instance, and an empty findings list would read as
+a clean report. So each says that nothing was checked, which template it could
+not locate, and which host can.
 
 ## The configuration
 
 ```ts
 import { type ConformetryNxConfiguration } from "@conformetry/nx";
 
-const conformetryConfiguration: ConformetryNxConfiguration = [
-  {
-    // …
-    instances: [
-      { patterns: ["src/modules/*"], tags: ["framework:nestjs"] },
-      { tags: ["framework:react"] },
-    ],
-  },
-];
+const conformetryConfiguration: ConformetryNxConfiguration = {
+  generators: [
+    {
+      // …
+      instances: [
+        { patterns: ["src/modules/*"], tags: ["framework:nestjs"] },
+        { tags: ["framework:react"] },
+      ],
+    },
+  ],
+};
 ```
 
 Two things differ from every other example here:
@@ -76,7 +78,7 @@ Two things differ from every other example here:
     {
       "plugin": "@conformetry/nx",
       "options": {
-        "configurationPath": "configuration/ic-suite/conformetry.config.ts",
+        "configurationPath": "conformetry.config.ts",
         "validateTargetName": "conformetry-validate"
       }
     }
@@ -92,9 +94,10 @@ Two things differ from every other example here:
 The `configurationPath` option is **required**: no default file is assumed and
 no filename is searched for. A plugin entry without it fails with a
 `ConfigurationPathRequiredError` from `@conformetry/interface` naming the
-option, and so does the bootstrap, which reads it from `nx.json`. The executor
-and the `sync` generator take the same path as a `configuration` option, which
-wins over the registration when both are set.
+option, and so does the bootstrap, which reads it from `nx.json`. Each inferred
+target checks against the path of its own registration. The `sync` generator
+takes one as a `configuration` option, which wins over the registration when
+both are set.
 
 Which generators a workspace has is a property of _its_ configuration rather
 than of the package, so the plugin exposing them is **emitted rather than
@@ -116,21 +119,26 @@ This repository _is_ an Nx host, so the difference is visible without leaving
 it. Every project that holds instances gets a target nobody wrote:
 
 ```bash
-pnpm exec nx show project logging --json
+pnpm exec nx show project observability --json
 ```
 
 Trimmed to the inferred target, which is what nobody wrote — a real run also
-lists every other target the project has, and one input per template:
+lists every other target the project has, one input per template, and the
+commands that hash what Nx may leave out:
 
 ```json
 {
   "cache": true,
   "executor": "@conformetry/nx:validate",
   "inputs": [
-    "default",
+    "{projectRoot}/**/*",
     "{workspaceRoot}/configuration/ic-suite/conformetry.config.ts",
+    "{workspaceRoot}/.conformetry/nx-generators/**/*",
     "{workspaceRoot}/configuration/ic-suite/conformetry-templates/nestjs-service-module/**/*"
-  ]
+  ],
+  "options": {
+    "configurationPath": "configuration/ic-suite/conformetry.config.ts"
+  }
 }
 ```
 
@@ -138,15 +146,16 @@ Because it is a real target with real inputs, validation is cached and joins
 `nx affected`:
 
 ```bash
-pnpm exec nx run logging:conformetry-validate
+pnpm exec nx run observability:conformetry-validate
 pnpm exec nx run-many --target=conformetry-validate --all
 pnpm exec nx affected --target=conformetry-validate --base=main
 ```
 
-| Executor option | Purpose |
-| --------------- | ------- |
-| `configuration` | Configuration file, workspace-root relative. Taken from the `configurationPath` plugin option in `nx.json` when omitted; one of the two is required |
-| `languages` | Restrict the run to named validators; all run when omitted |
+| Executor option     | Purpose                                                                                       |
+| ------------------- | --------------------------------------------------------------------------------------------- |
+| `configurationPath` | The configuration to check against, which the target takes from its registration in `nx.json` |
+| `languages`         | Restrict the run to named validators; all run when omitted                                    |
+| `threshold`         | Lowest score an instance may have, where neither its group nor its generator sets one         |
 
 ### Generators by name
 

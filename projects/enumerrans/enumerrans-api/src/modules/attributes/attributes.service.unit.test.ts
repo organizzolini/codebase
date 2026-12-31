@@ -44,6 +44,7 @@ import { RequestsService } from "../requests/requests.service";
 import { AttributesService } from "./attributes.service";
 
 import type { AttributeDefinition } from "./attributes.types";
+import type { AnalyticalStatement } from "@codebase/persistence";
 
 /** The query bar's strips a row's flags offer it to. */
 const stripsFor = ({
@@ -78,40 +79,36 @@ const PROVIDERS = [
 
 const statement = vi.fn<(sql: string) => unknown>();
 
-/** The analytical session `AnalyticalIngestService.query` opens, its statement answered. */
-const runner = {
-  commitTransaction: vi.fn<() => void>(),
-  query: (sql: string): unknown => {
-    if (sql.startsWith("select (count(*)")) return statement(sql);
-
-    return sql.startsWith("select * from") ? buckets(sql) : [];
-  },
-  release: vi.fn<() => void>(),
-  rollbackTransaction: vi.fn<() => void>(),
-  startTransaction: vi.fn<() => void>(),
-};
-
 /** Reads the snapshot the copies are at. */
-const snapshot = vi.fn<() => Promise<unknown>>();
+const readSnapshot = vi.fn<() => Promise<string>>();
 
 /** Each bucket set's rows, its second the numbers without a value. */
 const buckets = vi.fn<(sql: string) => unknown>();
 
+/** Answers each statement as `AnalyticalIngestService.query` sends it, sorted. */
+const analyticalIngestService = {
+  query: (
+    _dataSource: unknown,
+    { sort, sql }: AnalyticalStatement,
+  ): unknown => {
+    const answer = sql.startsWith("select * from") ? buckets : statement;
+
+    return answer(`${sql}\norder by ${sort.join(", ")}`);
+  },
+  readSnapshot,
+};
+
 const build = async (): Promise<AttributesService> => {
   const { instance } = await buildTestingModule(AttributesService, {
     providers: [
-      {
-        provide: getDataSourceToken(),
-        useValue: {
-          createQueryRunner: (): typeof runner => runner,
-          options: { schema: "enumerrans", type: "postgres" },
-          query: snapshot,
-        },
-      },
+      { provide: getDataSourceToken(), useValue: {} },
       FacetsService,
       ...PROVIDERS,
+      {
+        provide: AnalyticalIngestService,
+        useValue: analyticalIngestService,
+      },
       AnalyticalAnswersService,
-      AnalyticalIngestService,
     ],
   });
 
@@ -273,7 +270,7 @@ describe(AttributesService, () => {
 
   beforeEach(() => {
     statement.mockReset().mockReturnValue([counts]);
-    snapshot.mockReset().mockResolvedValue([{ snapshot: "1" }]);
+    readSnapshot.mockReset().mockResolvedValue("1");
     buckets.mockReset().mockReturnValue(
       BUCKETS.flatMap(({ slug: set }) => [
         { count: 1, set, slug: "10" },
@@ -503,7 +500,7 @@ describe(AttributesService, () => {
     await service.isDisabled("divisor-sum");
     await service.isDisabled("quasi-perfect");
 
-    expect(snapshot).not.toHaveBeenCalled();
+    expect(readSnapshot).not.toHaveBeenCalled();
     expect(statement).not.toHaveBeenCalled();
     expect(buckets).not.toHaveBeenCalled();
   });
@@ -520,7 +517,7 @@ describe(AttributesService, () => {
       ]),
     );
 
-    expect(snapshot).toHaveBeenCalledTimes(2);
+    expect(readSnapshot).toHaveBeenCalledTimes(2);
     expect(statement).toHaveBeenCalledTimes(1);
     expect(buckets).toHaveBeenCalledTimes(1);
   });
@@ -545,7 +542,7 @@ describe(AttributesService, () => {
 
     expect(rows).toHaveBeenCalledTimes(1);
 
-    snapshot.mockResolvedValue([{ snapshot: "2" }]);
+    readSnapshot.mockResolvedValue("2");
     await ask(service);
 
     expect(rows).toHaveBeenCalledTimes(2);

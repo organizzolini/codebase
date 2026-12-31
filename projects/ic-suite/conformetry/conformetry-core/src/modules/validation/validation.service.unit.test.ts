@@ -122,6 +122,25 @@ describe(ValidationService, () => {
       expect(result.checkedPaths).toStrictEqual([instancePath]);
     });
 
+    it.each([
+      [undefined, 2],
+      [["markdown"], 1],
+      [["python"], 0],
+    ])("counts the files compared for %s", (languageNames, expected) => {
+      const instancePath = createInstance({
+        configuration: '{\n  "kind": "widget",\n  "name": "my-widget"\n}\n',
+        withNotes: true,
+      });
+
+      expect(
+        service.validate({
+          instances: [{ name: "my-widget", path: instancePath }],
+          ...(languageNames === undefined ? {} : { languageNames }),
+          templates,
+        }).comparedCount,
+      ).toBe(expected);
+    });
+
     it("reports a key the template requires and the instance lacks", () => {
       const instancePath = createInstance({
         configuration: '{\n  "name": "my-widget"\n}\n',
@@ -356,6 +375,16 @@ describe(ValidationService, () => {
       });
 
       expect(result.ok).toBe(true);
+    });
+
+    it("refuses a language that does not exist, which would check no contents", () => {
+      expect(() => {
+        service.validate({
+          instances: [],
+          languageNames: ["javascript"],
+          templates,
+        });
+      }).toThrow('Unknown language "javascript"');
     });
 
     it("runs every language when the filter is empty", () => {

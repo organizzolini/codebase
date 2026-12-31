@@ -1,19 +1,16 @@
 // 🏷️ Types
 
-import type { ProjectScope } from "../instances/instances.types";
+import type { InferredInput } from "./modules/cache-inputs/cache-inputs.types";
 import type { PLUGIN_CONTEXT_GLOBAL_KEY } from "./plugin.constants";
 import type { INestApplicationContext } from "@nestjs/common";
-import type { Tree } from "@nx/devkit";
+import type { TargetConfiguration, Tree } from "@nx/devkit";
 
 /** A target this plugin infers onto a project. */
 export interface InferredTarget {
   readonly cache: boolean;
   readonly executor: string;
-  /**
-   * What must invalidate the cached result: files and globs, or the output of
-   * a command (`runtime`).
-   */
-  readonly inputs?: (string | { readonly runtime: string })[];
+  /** What must invalidate the cached result. */
+  readonly inputs?: InferredInput[];
   readonly options: Record<string, unknown>;
 }
 
@@ -43,13 +40,14 @@ export interface RunGeneratorArguments {
 
 /** Arguments for validating one project. */
 export interface RunValidationArguments {
-  /** The executor's `configuration` option, taking precedence over `nx.json`. */
-  readonly configuration?: string;
   readonly languageNames?: string[];
   readonly options: unknown;
-  readonly project: ProjectScope;
-  /** Run-level conformance floor; the weakest of the three threshold levels. */
-  readonly threshold?: number;
+  /** The project's folder, from the workspace root. */
+  readonly projectRoot: string;
+  /** The target Nx runs this for, whose cached result must not outlive what is read. */
+  readonly target?: TargetConfiguration<unknown> | undefined;
+  /** Run-level conformance floor, the weakest of the three; text from a command line. */
+  readonly threshold?: number | string;
   readonly workspaceRoot: string;
 }
 

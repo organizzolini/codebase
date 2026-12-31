@@ -25,10 +25,10 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ### Call stacks (depth)
 
-**1. `anonymous`** — depth 5 · orphan-root
+**1. `*`** — depth 5 · orphan-root
 
 ```text
-🚀 anonymous(files: string[]): string[] [configuration/repository/lint-staged.config.ts:176]
+🚀 *(files: string[]): string[] [configuration/repository/lint-staged.config.ts:175]
   └─> getStagedChangeFlags(files: string[]): string [configuration/repository/lint-staged.config.ts:118]
      ↳ Hands `nx affected` the staged changes: template flags when a template is staged, otherwise two revisions.
     └─> getStagedTemplateFlags(files: string[]): string | undefined [configuration/repository/lint-staged.config.ts:102]
@@ -95,28 +95,28 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Where a workspace package's build writes its declarations.
 ```
 
-**7. `words`** — depth 2 · orphan-root
-
-```text
-🚀 words(): (string | RegExp)[] [configuration/ic-suite/coinagerie.config.ts:3275]
-  └─> flatMap(…)(this: undefined, [project, words]: [string, string[]]): string[] [configuration/ic-suite/coinagerie.config.ts:3282]
-```
-
-**8. `selectAllLabels`** — depth 2 · orphan-root
-
-```text
-🚀 selectAllLabels(statistics: readonly CodometerCustomStatistic[]): string[] [configuration/ic-suite/codometer.config.ts:114]
-   ↳ Every custom statistic's own label, in declaration order.
-  └─> map(…)(statistic: CodometerCustomStatistic): string [configuration/ic-suite/codometer.config.ts:117]
-```
-
-**9. `customStatisticsFor`** — depth 2 · orphan-root
+**7. `customStatisticsFor`** — depth 2 · exported
 
 ```text
 🚀 customStatisticsFor(): CodometerCustomStatistic[] [configuration/ic-suite/codometer.config.ts:181]
    ↳ Every counter a project measures, including the fixed directory ceilings.
   └─> treeStatisticsFor(): CodometerCustomStatistic[] [configuration/ic-suite/codometer.config.ts:161]
      ↳ Directory ceilings each project gates: entries per folder, and depth.
+```
+
+**8. `words`** — depth 2 · orphan-root
+
+```text
+🚀 words(): (string | RegExp)[] [configuration/ic-suite/coinagerie.config.ts:3275]
+  └─> flatMap(…)(this: undefined, [project, words]: [string, string[]]): string[] [configuration/ic-suite/coinagerie.config.ts:3282]
+```
+
+**9. `selectAllLabels`** — depth 2 · orphan-root
+
+```text
+🚀 selectAllLabels(statistics: readonly CodometerCustomStatistic[]): string[] [configuration/ic-suite/codometer.config.ts:114]
+   ↳ Every custom statistic's own label, in declaration order.
+  └─> map(…)(statistic: CodometerCustomStatistic): string [configuration/ic-suite/codometer.config.ts:117]
 ```
 
 **10. `bodyCoAuthoredOnly`** — depth 2 · orphan-root
@@ -172,7 +172,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `selectAllLabels` | 1 | `map(…)` | `configuration/ic-suite/codometer.config.ts:114` |
 | `customStatisticsFor` | 1 | `treeStatisticsFor` | `configuration/ic-suite/codometer.config.ts:181` |
 | `getStagedFilesFlags` | 1 | `map(…)` | `configuration/repository/lint-staged.config.ts:59` |
-| `anonymous` | 1 | `getStagedChangeFlags` | `configuration/repository/lint-staged.config.ts:176` |
+| `*` | 1 | `getStagedChangeFlags` | `configuration/repository/lint-staged.config.ts:175` |
 | `map(…)` | 1 | `storeEntry` | `configuration/typescript/rolldown.application.config.ts:165` |
 | `neededDependencies` | 1 | `filter(…)` | `configuration/typescript/rolldown.application.config.ts:329` |
 | `filter(…)` | 1 | `isInstalledSpecifier` | `configuration/typescript/rolldown.application.config.ts:358` |

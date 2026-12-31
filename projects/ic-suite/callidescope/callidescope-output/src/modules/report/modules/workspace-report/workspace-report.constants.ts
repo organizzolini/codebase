@@ -2,9 +2,6 @@
 
 // 🔑 Public Constants
 
-/** Names the workspace root when it is a traced project. */
-export const ROOT_PROJECT_LABEL = ".";
-
 /** Header of the per-project index table. */
 export const MARKDOWN_PROJECT_INDEX_HEADER =
   "| Project | Deepest | Limit | Headroom | Widest |\n| --- | --- | --- | --- | --- |";

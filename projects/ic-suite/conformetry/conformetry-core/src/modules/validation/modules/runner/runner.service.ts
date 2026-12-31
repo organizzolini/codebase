@@ -2,7 +2,10 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import type { ConformetryLanguageValidator } from "../../../languages/languages.types";
+import type {
+  ConformetryLanguageValidator,
+  PythonInterpreter,
+} from "../../../languages/languages.types";
 import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type {
   LanguageValidatorResult,
@@ -43,10 +46,12 @@ export class RunnerService {
   /** Compares one document and keeps its findings with its requirement size. */
   private validateDocument(args: {
     document: PreparedValidationDocument;
+    python: PythonInterpreter;
     validator: ConformetryLanguageValidator;
   }): ValidationFileResult {
     const { differences, totalWeight } = args.validator.validateDocument(
       args.document,
+      args.python,
     );
 
     return {
@@ -67,6 +72,7 @@ export class RunnerService {
    */
   public captureDocuments(args: {
     documents: PreparedValidationDocument[];
+    python: PythonInterpreter;
     validators: ConformetryLanguageValidator[];
   }): Record<string, string> {
     return args.documents.reduce<Record<string, string>>(
@@ -76,7 +82,7 @@ export class RunnerService {
         });
 
         return {
-          ...validator?.validateDocument(document).captures,
+          ...validator?.validateDocument(document, args.python).captures,
           ...captures,
         };
       },
@@ -97,7 +103,11 @@ export class RunnerService {
         return this.claimsDocument({ document, validator: args.validator });
       })
       .map((document) => {
-        return this.validateDocument({ document, validator: args.validator });
+        return this.validateDocument({
+          document,
+          python: args.python,
+          validator: args.validator,
+        });
       });
     const fileResults = documentResults.filter((fileResult) => {
       return fileResult.differences.length > 0;

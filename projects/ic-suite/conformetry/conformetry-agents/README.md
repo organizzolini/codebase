@@ -1,6 +1,6 @@
 # @conformetry/agents
 
-Agent skills for the [conformetry](../conformetry-cli) toolchain.
+Agent skills for the [conformetry](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/conformetry/conformetry-cli) toolchain.
 
 Conformetry generators render templates into instances, and language validators
 measure those instances back against their templates. This package documents

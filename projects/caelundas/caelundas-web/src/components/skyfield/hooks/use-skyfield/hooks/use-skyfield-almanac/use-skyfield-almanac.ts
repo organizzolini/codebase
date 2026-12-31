@@ -177,7 +177,10 @@ function initializeScanState(
     hasExplicitBodyFilter: /(?:^| )body-/u.test(joinedIncluded),
     hasExplicitSignFilter:
       /(?:^| )(?:sign-(?!portion)|element-|modality-)/u.test(joinedIncluded),
-    signSlugs: new Set(referenced.length === 0 ? ZODIAC_SIGN_SLUGS : undefined),
+    signSlugs: new Set([
+      ...(referenced.length === 0 ? ZODIAC_SIGN_SLUGS : []),
+      ...listPortionSlugs(included, excluded),
+    ]),
     wheelTokens: new Set(
       referenced.length === 0 ? ["quarters", "eighths", "helios"] : [],
     ),
@@ -198,6 +201,20 @@ function initializeScanState(
   }
 
   return state;
+}
+
+/** The decans and halves a filter names and does not rule out, as the sky's `signs` spells them. */
+function listPortionSlugs(
+  included: readonly string[],
+  excluded: readonly string[],
+): string[] {
+  return included
+    .filter(
+      (key) =>
+        /^sign-portion-.+-(?:decan|half)$/u.test(key) &&
+        !excluded.includes(key),
+    )
+    .map((key) => key.slice("sign-portion-".length).replaceAll("-", "_"));
 }
 
 /** The "or" names narrowing nothing: two fields, or a rule naming nothing the events have. */

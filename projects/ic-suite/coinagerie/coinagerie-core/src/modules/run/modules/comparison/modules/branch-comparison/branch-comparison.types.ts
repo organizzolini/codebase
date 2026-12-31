@@ -11,7 +11,7 @@ export interface ComparedDirectories {
 
 /** Which two refs to compare, and what of them. */
 export interface CompareReferencesArguments {
-  /** The ref the branch left, `main` or `origin/main` by default. */
+  /** The ref the branch left; origin's default, else `main`, when undefined. */
   readonly base?: string | undefined;
   /** Project folders from the working directory, a moved one's old or new; all when empty. */
   readonly directories?: readonly string[] | undefined;

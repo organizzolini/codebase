@@ -216,7 +216,7 @@ export async function classify({
       [old, after].filter((each) => each !== undefined),
     );
     const search = (snapshot: typeof branch.after): ItemSearch =>
-      items.find({ changedPaths, settings, snapshot });
+      items.find({ changedPaths, rootName: "whole", settings, snapshot });
 
     return classification.classify({
       after: search(branch.after),

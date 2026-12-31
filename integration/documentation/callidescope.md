@@ -6,10 +6,10 @@ Call stacks traced through `integration`, deepest first. Each frame shows what i
 
 | Measure | Value |
 | --- | --- |
-| Callables | 513 |
-| Files | 165 |
-| Calls traced | 584 |
-| Call stacks | 41 |
+| Callables | 535 |
+| Files | 169 |
+| Calls traced | 610 |
+| Call stacks | 52 |
 | Deepest stack | 8 |
 | Stacks through recursion | 0 |
 | Unfollowable calls | 31 |
@@ -25,7 +25,28 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ### Call stacks (depth)
 
-**1. `PullRequestScreenshotsCommand.run`** — depth 8 · decorated-method
+**1. `CommentComparisonCommand.run`** — depth 8 · decorated-method
+
+```text
+🚀 CommentComparisonCommand.run([tool]: string[]): Promise<void> [integration/src/modules/comment-comparison/comment-comparison.command.ts:40]
+   ↳ Comments the comparison, prints what happened, and sets the exit code.
+  └─> CommentComparisonService.comment(name: string): CommentComparisonOutcome [integration/src/modules/comment-comparison/comment-comparison.service.ts:303]
+     ↳ Compares with the base and comments what changed.
+    └─> CommentComparisonService.compareAndComment(request: ComparisonRequest): CommentComparisonOutcome [integration/src/modules/comment-comparison/comment-comparison.service.ts:126]
+       ↳ Compares, comments, and removes the old section.
+      └─> CommentComparisonService.post(…): CommentComparisonOutcome [integration/src/modules/comment-comparison/comment-comparison.service.ts:208]
+         ↳ Creates or updates the tool's comment; with nothing changed, only updates.
+        └─> composeComment(tool: string, report: string, note: string): string [integration/src/modules/comment-comparison/comment-comparison.constants.ts:164]
+           ↳ The comment's body; only a fully measured report claims nothing changes.
+          └─> fitReport(report: string, tool: string, note?: string): string [integration/src/modules/comment-comparison/comment-comparison.constants.ts:147]
+             ↳ The report, shortened to fit, then any note.
+            └─> maximumReportCharacters(tool: string, note?: string): number [integration/src/modules/comment-comparison/comment-comparison.constants.ts:140]
+               ↳ The most a report may hold, beside marker and note.
+              └─> buildMarker(tool: string): string [integration/src/modules/comment-comparison/comment-comparison.constants.ts:137]
+                 ↳ The hidden line that finds a tool's comment again.
+```
+
+**2. `PullRequestScreenshotsCommand.run`** — depth 8 · decorated-method
 
 ```text
 🚀 PullRequestScreenshotsCommand.run(passedParameters: string[]): Promise<void> [integration/src/modules/pull-request-screenshots/pull-request-screenshots.command.ts:42]
@@ -45,7 +66,7 @@ What this project is judged against, as declared in its own `callidescope.config
                  ↳ A slug in sentence case: `focus-menu` is "Focus menu".
 ```
 
-**2. `ConventionalConfigCommand.run`** — depth 8 · decorated-method
+**3. `ConventionalConfigCommand.run`** — depth 8 · decorated-method
 
 ```text
 🚀 ConventionalConfigCommand.run(passedParameters: string[], _options?: Record<string, unknown>): Promise<void> [integration/src/modules/synchronization/modules/conventional-config/conventional-config.command.ts:54]
@@ -66,7 +87,10 @@ What this project is judged against, as declared in its own `callidescope.config
                  ↳ Logs the items missing from and extra in the target compared to the source.
 ```
 
-**3. `dependencyCruiserBatchExecutor`** — depth 8 · orphan-root
+<details>
+<summary>49 more call stacks</summary>
+
+**4. `dependencyCruiserBatchExecutor`** — depth ≥ 8 · orphan-root
 
 ```text
 🚀 dependencyCruiserBatchExecutor(…): Promise<NxBatchResults> [integration/src/executors/dependency-cruiser/batch-executor.ts:11]
@@ -75,21 +99,19 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs the tasks Nx batched, with one run for each distinct command.
     └─> NxExecutorService.judgeGroup<Options>(group: NxBatchGroup<Options>): Promise<NxBatchResults> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:140]
        ↳ Judges a group from one run: charged projects fail, or all of them when a failing run charges none.
-      └─> NxExecutorService.chargedRoots(…): ReadonlySet<string> | undefined [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:48]
-         ↳ The roots a run charges, as its tool reads them.
-        └─> DependencyCruiserService.chargedRoots(…): ReadonlySet<string> | undefined [integration/src/executors/dependency-cruiser/dependency-cruiser.service.ts:59]
-           ↳ The projects with an error. Unreadable output, or an error outside them all, charges none.
-          └─> NxExecutorService.ownersOf(files: readonly string[], roots: readonly string[]): NxOwnedFiles [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:245]
-             ↳ The deepest root holding each file, so a nested project's parent is not charged.
-            └─> NxExecutorService.rootsHolding(file: string, roots: readonly string[]): string[] [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:186]
-               ↳ The roots whose directory holds a file, matched on whole path segments.
-              └─> NxExecutorService.filter(…)(root: string): boolean [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:189]
+      └─> NxExecutorService.explain(…): Promise<NxTaskResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:65]
+         ↳ Reruns a charged project alone for the tool's own report. It stays failed even if the rerun passes.
+        └─> NxExecutorService.runAlone(…): Promise<NxTaskResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:205]
+           ↳ Runs a group's tool over one task's project, keeping what it printed.
+          └─> NxExecutorService.run(command: Command, workspaceRoot: string): Promise<ExecutionResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:193]
+             ↳ Runs a tool from the workspace root. One that never started printed nothing, so its reason joins `stderr`.
+            └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
+               ↳ Runs a command to completion without blocking. Never rejects.
+              └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
+                 ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
-<details>
-<summary>38 more call stacks</summary>
-
-**4. `knipBatchExecutor`** — depth 8 · orphan-root
+**5. `knipBatchExecutor`** — depth ≥ 8 · orphan-root
 
 ```text
 🚀 knipBatchExecutor(…): Promise<NxBatchResults> [integration/src/executors/knip/batch-executor.ts:11]
@@ -98,18 +120,19 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs the tasks Nx batched, with one run for each distinct command.
     └─> NxExecutorService.judgeGroup<Options>(group: NxBatchGroup<Options>): Promise<NxBatchResults> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:140]
        ↳ Judges a group from one run: charged projects fail, or all of them when a failing run charges none.
-      └─> NxExecutorService.chargedRoots(…): ReadonlySet<string> | undefined [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:48]
-         ↳ The roots a run charges, as its tool reads them.
-        └─> DependencyCruiserService.chargedRoots(…): ReadonlySet<string> | undefined [integration/src/executors/dependency-cruiser/dependency-cruiser.service.ts:59]
-           ↳ The projects with an error. Unreadable output, or an error outside them all, charges none.
-          └─> NxExecutorService.ownersOf(files: readonly string[], roots: readonly string[]): NxOwnedFiles [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:245]
-             ↳ The deepest root holding each file, so a nested project's parent is not charged.
-            └─> NxExecutorService.rootsHolding(file: string, roots: readonly string[]): string[] [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:186]
-               ↳ The roots whose directory holds a file, matched on whole path segments.
-              └─> NxExecutorService.filter(…)(root: string): boolean [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:189]
+      └─> NxExecutorService.explain(…): Promise<NxTaskResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:65]
+         ↳ Reruns a charged project alone for the tool's own report. It stays failed even if the rerun passes.
+        └─> NxExecutorService.runAlone(…): Promise<NxTaskResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:205]
+           ↳ Runs a group's tool over one task's project, keeping what it printed.
+          └─> NxExecutorService.run(command: Command, workspaceRoot: string): Promise<ExecutionResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:193]
+             ↳ Runs a tool from the workspace root. One that never started printed nothing, so its reason joins `stderr`.
+            └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
+               ↳ Runs a command to completion without blocking. Never rejects.
+              └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
+                 ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
-**5. `markdownLintBatchExecutor`** — depth 8 · orphan-root
+**6. `markdownLintBatchExecutor`** — depth ≥ 8 · orphan-root
 
 ```text
 🚀 markdownLintBatchExecutor(…): Promise<NxBatchResults> [integration/src/executors/markdown-lint/batch-executor.ts:11]
@@ -118,18 +141,19 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs the tasks Nx batched, with one run for each distinct command.
     └─> NxExecutorService.judgeGroup<Options>(group: NxBatchGroup<Options>): Promise<NxBatchResults> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:140]
        ↳ Judges a group from one run: charged projects fail, or all of them when a failing run charges none.
-      └─> NxExecutorService.chargedRoots(…): ReadonlySet<string> | undefined [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:48]
-         ↳ The roots a run charges, as its tool reads them.
-        └─> DependencyCruiserService.chargedRoots(…): ReadonlySet<string> | undefined [integration/src/executors/dependency-cruiser/dependency-cruiser.service.ts:59]
-           ↳ The projects with an error. Unreadable output, or an error outside them all, charges none.
-          └─> NxExecutorService.ownersOf(files: readonly string[], roots: readonly string[]): NxOwnedFiles [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:245]
-             ↳ The deepest root holding each file, so a nested project's parent is not charged.
-            └─> NxExecutorService.rootsHolding(file: string, roots: readonly string[]): string[] [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:186]
-               ↳ The roots whose directory holds a file, matched on whole path segments.
-              └─> NxExecutorService.filter(…)(root: string): boolean [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:189]
+      └─> NxExecutorService.explain(…): Promise<NxTaskResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:65]
+         ↳ Reruns a charged project alone for the tool's own report. It stays failed even if the rerun passes.
+        └─> NxExecutorService.runAlone(…): Promise<NxTaskResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:205]
+           ↳ Runs a group's tool over one task's project, keeping what it printed.
+          └─> NxExecutorService.run(command: Command, workspaceRoot: string): Promise<ExecutionResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:193]
+             ↳ Runs a tool from the workspace root. One that never started printed nothing, so its reason joins `stderr`.
+            └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
+               ↳ Runs a command to completion without blocking. Never rejects.
+              └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
+                 ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
-**6. `oxfmtBatchExecutor`** — depth 8 · orphan-root
+**7. `oxfmtBatchExecutor`** — depth ≥ 8 · orphan-root
 
 ```text
 🚀 oxfmtBatchExecutor(…): Promise<NxBatchResults> [integration/src/executors/oxfmt/batch-executor.ts:11]
@@ -138,18 +162,19 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs the tasks Nx batched, with one run for each distinct command.
     └─> NxExecutorService.judgeGroup<Options>(group: NxBatchGroup<Options>): Promise<NxBatchResults> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:140]
        ↳ Judges a group from one run: charged projects fail, or all of them when a failing run charges none.
-      └─> NxExecutorService.chargedRoots(…): ReadonlySet<string> | undefined [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:48]
-         ↳ The roots a run charges, as its tool reads them.
-        └─> DependencyCruiserService.chargedRoots(…): ReadonlySet<string> | undefined [integration/src/executors/dependency-cruiser/dependency-cruiser.service.ts:59]
-           ↳ The projects with an error. Unreadable output, or an error outside them all, charges none.
-          └─> NxExecutorService.ownersOf(files: readonly string[], roots: readonly string[]): NxOwnedFiles [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:245]
-             ↳ The deepest root holding each file, so a nested project's parent is not charged.
-            └─> NxExecutorService.rootsHolding(file: string, roots: readonly string[]): string[] [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:186]
-               ↳ The roots whose directory holds a file, matched on whole path segments.
-              └─> NxExecutorService.filter(…)(root: string): boolean [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:189]
+      └─> NxExecutorService.explain(…): Promise<NxTaskResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:65]
+         ↳ Reruns a charged project alone for the tool's own report. It stays failed even if the rerun passes.
+        └─> NxExecutorService.runAlone(…): Promise<NxTaskResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:205]
+           ↳ Runs a group's tool over one task's project, keeping what it printed.
+          └─> NxExecutorService.run(command: Command, workspaceRoot: string): Promise<ExecutionResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:193]
+             ↳ Runs a tool from the workspace root. One that never started printed nothing, so its reason joins `stderr`.
+            └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
+               ↳ Runs a command to completion without blocking. Never rejects.
+              └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
+                 ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
-**7. `oxlintBatchExecutor`** — depth 8 · orphan-root
+**8. `oxlintBatchExecutor`** — depth ≥ 8 · orphan-root
 
 ```text
 🚀 oxlintBatchExecutor(…): Promise<NxBatchResults> [integration/src/executors/oxlint/batch-executor.ts:11]
@@ -158,18 +183,19 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs the tasks Nx batched, with one run for each distinct command.
     └─> NxExecutorService.judgeGroup<Options>(group: NxBatchGroup<Options>): Promise<NxBatchResults> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:140]
        ↳ Judges a group from one run: charged projects fail, or all of them when a failing run charges none.
-      └─> NxExecutorService.chargedRoots(…): ReadonlySet<string> | undefined [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:48]
-         ↳ The roots a run charges, as its tool reads them.
-        └─> DependencyCruiserService.chargedRoots(…): ReadonlySet<string> | undefined [integration/src/executors/dependency-cruiser/dependency-cruiser.service.ts:59]
-           ↳ The projects with an error. Unreadable output, or an error outside them all, charges none.
-          └─> NxExecutorService.ownersOf(files: readonly string[], roots: readonly string[]): NxOwnedFiles [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:245]
-             ↳ The deepest root holding each file, so a nested project's parent is not charged.
-            └─> NxExecutorService.rootsHolding(file: string, roots: readonly string[]): string[] [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:186]
-               ↳ The roots whose directory holds a file, matched on whole path segments.
-              └─> NxExecutorService.filter(…)(root: string): boolean [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:189]
+      └─> NxExecutorService.explain(…): Promise<NxTaskResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:65]
+         ↳ Reruns a charged project alone for the tool's own report. It stays failed even if the rerun passes.
+        └─> NxExecutorService.runAlone(…): Promise<NxTaskResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:205]
+           ↳ Runs a group's tool over one task's project, keeping what it printed.
+          └─> NxExecutorService.run(command: Command, workspaceRoot: string): Promise<ExecutionResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:193]
+             ↳ Runs a tool from the workspace root. One that never started printed nothing, so its reason joins `stderr`.
+            └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
+               ↳ Runs a command to completion without blocking. Never rejects.
+              └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
+                 ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
-**8. `spellCheckBatchExecutor`** — depth 8 · orphan-root
+**9. `spellCheckBatchExecutor`** — depth ≥ 8 · orphan-root
 
 ```text
 🚀 spellCheckBatchExecutor(…): Promise<NxBatchResults> [integration/src/executors/spell-check/batch-executor.ts:11]
@@ -178,18 +204,19 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs the tasks Nx batched, with one run for each distinct command.
     └─> NxExecutorService.judgeGroup<Options>(group: NxBatchGroup<Options>): Promise<NxBatchResults> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:140]
        ↳ Judges a group from one run: charged projects fail, or all of them when a failing run charges none.
-      └─> NxExecutorService.chargedRoots(…): ReadonlySet<string> | undefined [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:48]
-         ↳ The roots a run charges, as its tool reads them.
-        └─> DependencyCruiserService.chargedRoots(…): ReadonlySet<string> | undefined [integration/src/executors/dependency-cruiser/dependency-cruiser.service.ts:59]
-           ↳ The projects with an error. Unreadable output, or an error outside them all, charges none.
-          └─> NxExecutorService.ownersOf(files: readonly string[], roots: readonly string[]): NxOwnedFiles [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:245]
-             ↳ The deepest root holding each file, so a nested project's parent is not charged.
-            └─> NxExecutorService.rootsHolding(file: string, roots: readonly string[]): string[] [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:186]
-               ↳ The roots whose directory holds a file, matched on whole path segments.
-              └─> NxExecutorService.filter(…)(root: string): boolean [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:189]
+      └─> NxExecutorService.explain(…): Promise<NxTaskResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:65]
+         ↳ Reruns a charged project alone for the tool's own report. It stays failed even if the rerun passes.
+        └─> NxExecutorService.runAlone(…): Promise<NxTaskResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:205]
+           ↳ Runs a group's tool over one task's project, keeping what it printed.
+          └─> NxExecutorService.run(command: Command, workspaceRoot: string): Promise<ExecutionResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:193]
+             ↳ Runs a tool from the workspace root. One that never started printed nothing, so its reason joins `stderr`.
+            └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
+               ↳ Runs a command to completion without blocking. Never rejects.
+              └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
+                 ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
-**9. `yamlLintBatchExecutor`** — depth 8 · orphan-root
+**10. `yamlLintBatchExecutor`** — depth ≥ 8 · orphan-root
 
 ```text
 🚀 yamlLintBatchExecutor(…): Promise<NxBatchResults> [integration/src/executors/yaml-lint/batch-executor.ts:11]
@@ -198,18 +225,19 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs the tasks Nx batched, with one run for each distinct command.
     └─> NxExecutorService.judgeGroup<Options>(group: NxBatchGroup<Options>): Promise<NxBatchResults> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:140]
        ↳ Judges a group from one run: charged projects fail, or all of them when a failing run charges none.
-      └─> NxExecutorService.chargedRoots(…): ReadonlySet<string> | undefined [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:48]
-         ↳ The roots a run charges, as its tool reads them.
-        └─> DependencyCruiserService.chargedRoots(…): ReadonlySet<string> | undefined [integration/src/executors/dependency-cruiser/dependency-cruiser.service.ts:59]
-           ↳ The projects with an error. Unreadable output, or an error outside them all, charges none.
-          └─> NxExecutorService.ownersOf(files: readonly string[], roots: readonly string[]): NxOwnedFiles [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:245]
-             ↳ The deepest root holding each file, so a nested project's parent is not charged.
-            └─> NxExecutorService.rootsHolding(file: string, roots: readonly string[]): string[] [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:186]
-               ↳ The roots whose directory holds a file, matched on whole path segments.
-              └─> NxExecutorService.filter(…)(root: string): boolean [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:189]
+      └─> NxExecutorService.explain(…): Promise<NxTaskResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:65]
+         ↳ Reruns a charged project alone for the tool's own report. It stays failed even if the rerun passes.
+        └─> NxExecutorService.runAlone(…): Promise<NxTaskResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:205]
+           ↳ Runs a group's tool over one task's project, keeping what it printed.
+          └─> NxExecutorService.run(command: Command, workspaceRoot: string): Promise<ExecutionResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:193]
+             ↳ Runs a tool from the workspace root. One that never started printed nothing, so its reason joins `stderr`.
+            └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
+               ↳ Runs a command to completion without blocking. Never rejects.
+              └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
+                 ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
-**10. `RunAffectedCommand.run`** — depth ≥ 7 · decorated-method
+**11. `RunAffectedCommand.run`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 RunAffectedCommand.run(): Promise<void> [integration/src/modules/run-affected/run-affected.command.ts:63]
@@ -225,7 +253,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> TargetGroupsService.filter(…)(name: unknown): name is string [integration/src/modules/run-affected/modules/target-groups/target-groups.service.ts:41]
 ```
 
-**11. `ProjectPortsCommand.run`** — depth 7 · decorated-method
+**12. `ProjectPortsCommand.run`** — depth 7 · decorated-method
 
 ```text
 🚀 ProjectPortsCommand.run(passedParameters: string[], _options?: Record<string, unknown>): Promise<void> [integration/src/modules/synchronization/modules/project-ports/project-ports.command.ts:239]
@@ -242,7 +270,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Whether a directory is an Nx project.
 ```
 
-**12. `VscodeExtensionsCommand.run`** — depth 7 · decorated-method
+**13. `VscodeExtensionsCommand.run`** — depth 7 · decorated-method
 
 ```text
 🚀 VscodeExtensionsCommand.run(passedParameters: string[], _options?: Record<string, unknown>): Promise<void> [integration/src/modules/synchronization/modules/vscode-extensions/vscode-extensions.command.ts:189]
@@ -260,7 +288,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Whether two lists hold the same entries, in any order.
 ```
 
-**13. `VerifyCodeqlCommand.run`** — depth ≥ 7 · decorated-method
+**14. `VerifyCodeqlCommand.run`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 VerifyCodeqlCommand.run(): Promise<void> [integration/src/modules/verify-codeql/verify-codeql.command.ts:39]
@@ -275,11 +303,11 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Returns the newest CodeQL default-setup workflow run for the commit.
           └─> VerifyCodeqlService.fetchPages<T>(endpoint: string, pageSchema: z.ZodType<T>): T[] [integration/src/modules/verify-codeql/verify-codeql.service.ts:144]
              ↳ Queries one paginated GitHub API endpoint and validates every page.
-            └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+            └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
                ↳ Runs a command to completion, returning its output and exit code.
 ```
 
-**14. `ImportPrTaskCacheCommand.run`** — depth 6 · decorated-method
+**15. `ImportPrTaskCacheCommand.run`** — depth 6 · decorated-method
 
 ```text
 🚀 ImportPrTaskCacheCommand.run(): Promise<void> [integration/src/modules/setup-codebase/modules/import-pr-task-cache/import-pr-task-cache.command.ts:42]
@@ -292,11 +320,11 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Finds the pull request a merge group tests, when it comes from this repository, or says why there is nothing to import.
         └─> ImportPrTaskCacheService.api(args: readonly string[]): string [integration/src/modules/setup-codebase/modules/import-pr-task-cache/import-pr-task-cache.service.ts:57]
            ↳ Runs `gh api` and returns its trimmed output, or fails the import.
-          └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+          └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
              ↳ Runs a command to completion, returning its output and exit code.
 ```
 
-**15. `SetupCodebaseCommand.run`** — depth 6 · decorated-method
+**16. `SetupCodebaseCommand.run`** — depth 6 · decorated-method
 
 ```text
 🚀 SetupCodebaseCommand.run(): Promise<void> [integration/src/modules/setup-codebase/setup-codebase.command.ts:86]
@@ -309,11 +337,11 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Finds the pull request a merge group tests, when it comes from this repository, or says why there is nothing to import.
         └─> ImportPrTaskCacheService.api(args: readonly string[]): string [integration/src/modules/setup-codebase/modules/import-pr-task-cache/import-pr-task-cache.service.ts:57]
            ↳ Runs `gh api` and returns its trimmed output, or fails the import.
-          └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+          └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
              ↳ Runs a command to completion, returning its output and exit code.
 ```
 
-**16. `PackageManifestsCommand.run`** — depth 6 · decorated-method
+**17. `PackageManifestsCommand.run`** — depth 6 · decorated-method
 
 ```text
 🚀 PackageManifestsCommand.run(passedParameters: string[]): Promise<void> [integration/src/modules/synchronization/modules/package-manifests/package-manifests.command.ts:52]
@@ -329,7 +357,7 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> PackageManifestsService.toSorted(…)(leftKey: string, rightKey: string): number [integration/src/modules/synchronization/modules/package-manifests/package-manifests.service.ts:85]
 ```
 
-**17. `CatalogManifestsCommand.run`** — depth 6 · decorated-method
+**18. `CatalogManifestsCommand.run`** — depth 6 · decorated-method
 
 ```text
 🚀 CatalogManifestsCommand.run(): Promise<void> [integration/src/modules/synchronization/modules/readme-projects/modules/catalog-manifests/catalog-manifests.command.ts:50]
@@ -344,7 +372,7 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> CatalogManifestsService.some(…)(scope: string): boolean [integration/src/modules/synchronization/modules/readme-projects/modules/catalog-manifests/catalog-manifests.service.ts:40]
 ```
 
-**18. `SkillExclusionsCommand.run`** — depth ≥ 6 · decorated-method
+**19. `SkillExclusionsCommand.run`** — depth ≥ 6 · decorated-method
 
 ```text
 🚀 SkillExclusionsCommand.run(passedParameters: string[]): Promise<void> [integration/src/modules/synchronization/modules/skill-descriptions/modules/skill-exclusions/skill-exclusions.command.ts:161]
@@ -360,7 +388,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ The comment opening this file's generated block, in its own syntax.
 ```
 
-**19. `SkillDescriptionsCommand.run`** — depth 6 · decorated-method
+**20. `SkillDescriptionsCommand.run`** — depth 6 · decorated-method
 
 ```text
 🚀 SkillDescriptionsCommand.run(): Promise<void> [integration/src/modules/synchronization/modules/skill-descriptions/skill-descriptions.command.ts:53]
@@ -375,33 +403,18 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> SkillDescriptionsService.filter(…)(word: string): boolean [integration/src/modules/synchronization/modules/skill-descriptions/skill-descriptions.service.ts:82]
 ```
 
-**20. `CollectCodometerBaselineCommand.run`** — depth 5 · decorated-method
+**21. `CollectCodometerBaselineCommand.run`** — depth 5 · decorated-method
 
 ```text
-🚀 CollectCodometerBaselineCommand.run(): Promise<void> [integration/src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.command.ts:42]
+🚀 CollectCodometerBaselineCommand.run(): Promise<void> [integration/src/modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.command.ts:42]
    ↳ Gathers the reports and prints what it found.
-  └─> CollectCodometerBaselineService.collect(root?: string): CollectCodometerBaselineReport [integration/src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:172]
+  └─> CollectCodometerBaselineService.collect(root?: string): CollectCodometerBaselineReport [integration/src/modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:175]
      ↳ Restores the earlier baseline, then overlays each report beneath `root`.
-    └─> CollectCodometerBaselineService.restorePrevious(root: string): string [integration/src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:122]
+    └─> CollectCodometerBaselineService.restorePrevious(root: string): string [integration/src/modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:124]
        ↳ Downloads the newest earlier baseline into the baseline directory.
       └─> GithubService.downloadRunArtifact(runId: string, name: string, directory: string): ExecutionResult [projects/common/processes/src/modules/github/github.service.ts:29]
          ↳ Downloads the named artifact of a workflow run into `directory`.
-        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
-           ↳ Runs a command to completion, returning its output and exit code.
-```
-
-**21. `ReportCodometerChangesCommand.run`** — depth 5 · decorated-method
-
-```text
-🚀 ReportCodometerChangesCommand.run(): Promise<void> [integration/src/modules/report-codometer-changes/report-codometer-changes.command.ts:42]
-   ↳ Reports the changes, prints what happened, and sets the exit code.
-  └─> ReportCodometerChangesService.report(): ReportCodometerChangesOutcome [integration/src/modules/report-codometer-changes/report-codometer-changes.service.ts:245]
-     ↳ Fetches the baseline and writes the pull request's changes into its body.
-    └─> ReportCodometerChangesService.fetchBaseline(): CodometerBaseline [integration/src/modules/report-codometer-changes/report-codometer-changes.service.ts:77]
-       ↳ Downloads the newest baseline artifact `main` uploaded, if there is one.
-      └─> GithubService.downloadRunArtifact(runId: string, name: string, directory: string): ExecutionResult [projects/common/processes/src/modules/github/github.service.ts:29]
-         ↳ Downloads the named artifact of a workflow run into `directory`.
-        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
            ↳ Runs a command to completion, returning its output and exit code.
 ```
 
@@ -431,7 +444,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Runs `pnpm install --frozen-lockfile --lockfile-only`: the bare name, then the Node's own directory, as a git hook may…
       └─> LockfileService.runFrozenInstall(packageManagerPath: string): FrozenInstallResult [integration/src/modules/synchronization/modules/lockfile/lockfile.service.ts:34]
          ↳ Runs one candidate pnpm, merging both of its streams.
-        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
            ↳ Runs a command to completion, returning its output and exit code.
 ```
 
@@ -477,7 +490,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> TaskDatabaseService.map(…)(name: string): string [integration/src/modules/task-database/task-database.service.ts:214]
 ```
 
-**27. `dependencyCruiserExecutor`** — depth 5 · orphan-root
+**27. `dependencyCruiserExecutor`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 dependencyCruiserExecutor(…): Promise<{ success: boolean; }> [integration/src/executors/dependency-cruiser/executor.ts:11]
@@ -486,13 +499,13 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs one project's task, when batching is off or a task stands alone.
     └─> NxExecutorService.run(command: Command, workspaceRoot: string): Promise<ExecutionResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:193]
        ↳ Runs a tool from the workspace root. One that never started printed nothing, so its reason joins `stderr`.
-      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:292]
+      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
          ↳ Runs a command to completion without blocking. Never rejects.
-        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:124]
+        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
            ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
-**28. `knipExecutor`** — depth 5 · orphan-root
+**28. `knipExecutor`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 knipExecutor(…): Promise<{ success: boolean; }> [integration/src/executors/knip/executor.ts:11]
@@ -501,13 +514,13 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs one project's task, when batching is off or a task stands alone.
     └─> NxExecutorService.run(command: Command, workspaceRoot: string): Promise<ExecutionResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:193]
        ↳ Runs a tool from the workspace root. One that never started printed nothing, so its reason joins `stderr`.
-      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:292]
+      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
          ↳ Runs a command to completion without blocking. Never rejects.
-        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:124]
+        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
            ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
-**29. `markdownLintExecutor`** — depth 5 · orphan-root
+**29. `markdownLintExecutor`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 markdownLintExecutor(…): Promise<{ success: boolean; }> [integration/src/executors/markdown-lint/executor.ts:11]
@@ -516,13 +529,13 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs one project's task, when batching is off or a task stands alone.
     └─> NxExecutorService.run(command: Command, workspaceRoot: string): Promise<ExecutionResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:193]
        ↳ Runs a tool from the workspace root. One that never started printed nothing, so its reason joins `stderr`.
-      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:292]
+      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
          ↳ Runs a command to completion without blocking. Never rejects.
-        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:124]
+        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
            ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
-**30. `oxfmtExecutor`** — depth 5 · orphan-root
+**30. `oxfmtExecutor`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 oxfmtExecutor(…): Promise<{ success: boolean; }> [integration/src/executors/oxfmt/executor.ts:11]
@@ -531,13 +544,13 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs one project's task, when batching is off or a task stands alone.
     └─> NxExecutorService.run(command: Command, workspaceRoot: string): Promise<ExecutionResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:193]
        ↳ Runs a tool from the workspace root. One that never started printed nothing, so its reason joins `stderr`.
-      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:292]
+      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
          ↳ Runs a command to completion without blocking. Never rejects.
-        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:124]
+        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
            ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
-**31. `oxlintExecutor`** — depth 5 · orphan-root
+**31. `oxlintExecutor`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 oxlintExecutor(…): Promise<{ success: boolean; }> [integration/src/executors/oxlint/executor.ts:11]
@@ -546,13 +559,13 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs one project's task, when batching is off or a task stands alone.
     └─> NxExecutorService.run(command: Command, workspaceRoot: string): Promise<ExecutionResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:193]
        ↳ Runs a tool from the workspace root. One that never started printed nothing, so its reason joins `stderr`.
-      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:292]
+      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
          ↳ Runs a command to completion without blocking. Never rejects.
-        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:124]
+        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
            ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
-**32. `spellCheckExecutor`** — depth 5 · orphan-root
+**32. `spellCheckExecutor`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 spellCheckExecutor(…): Promise<{ success: boolean; }> [integration/src/executors/spell-check/executor.ts:11]
@@ -561,13 +574,13 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs one project's task, when batching is off or a task stands alone.
     └─> NxExecutorService.run(command: Command, workspaceRoot: string): Promise<ExecutionResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:193]
        ↳ Runs a tool from the workspace root. One that never started printed nothing, so its reason joins `stderr`.
-      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:292]
+      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
          ↳ Runs a command to completion without blocking. Never rejects.
-        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:124]
+        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
            ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
-**33. `yamlLintExecutor`** — depth 5 · orphan-root
+**33. `yamlLintExecutor`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 yamlLintExecutor(…): Promise<{ success: boolean; }> [integration/src/executors/yaml-lint/executor.ts:11]
@@ -576,9 +589,9 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs one project's task, when batching is off or a task stands alone.
     └─> NxExecutorService.run(command: Command, workspaceRoot: string): Promise<ExecutionResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:193]
        ↳ Runs a tool from the workspace root. One that never started printed nothing, so its reason joins `stderr`.
-      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:292]
+      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
          ↳ Runs a command to completion without blocking. Never rejects.
-        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:124]
+        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
            ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
@@ -644,7 +657,91 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> TaskDatabaseService.map(…)(name: string): string [integration/src/modules/task-database/task-database.service.ts:214]
 ```
 
-**39. `BoundBaseToPushCommand.run`** — depth 3 · decorated-method
+**39. `DependencyCruiserService.chargedRoots`** — depth 4 · orphan-root
+
+```text
+🚀 DependencyCruiserService.chargedRoots(…): ReadonlySet<string> | undefined [integration/src/executors/dependency-cruiser/dependency-cruiser.service.ts:59]
+   ↳ The projects with an error. Unreadable output, or an error outside them all, charges none.
+  └─> NxExecutorService.ownersOf(files: readonly string[], roots: readonly string[]): NxOwnedFiles [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:245]
+     ↳ The deepest root holding each file, so a nested project's parent is not charged.
+    └─> NxExecutorService.rootsHolding(file: string, roots: readonly string[]): string[] [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:186]
+       ↳ The roots whose directory holds a file, matched on whole path segments.
+      └─> NxExecutorService.filter(…)(root: string): boolean [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:189]
+```
+
+**40. `KnipService.chargedRoots`** — depth 4 · orphan-root
+
+```text
+🚀 KnipService.chargedRoots(…): ReadonlySet<string> | undefined [integration/src/executors/knip/knip.service.ts:57]
+   ↳ The workspaces with an issue. An issue outside them all is not theirs, and unreadable output charges none.
+  └─> NxExecutorService.ownersOf(files: readonly string[], roots: readonly string[]): NxOwnedFiles [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:245]
+     ↳ The deepest root holding each file, so a nested project's parent is not charged.
+    └─> NxExecutorService.rootsHolding(file: string, roots: readonly string[]): string[] [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:186]
+       ↳ The roots whose directory holds a file, matched on whole path segments.
+      └─> NxExecutorService.filter(…)(root: string): boolean [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:189]
+```
+
+**41. `MarkdownLintService.chargedRoots`** — depth 4 · orphan-root
+
+```text
+🚀 MarkdownLintService.chargedRoots(…): ReadonlySet<string> [integration/src/executors/markdown-lint/markdown-lint.service.ts:47]
+   ↳ The projects holding a file a finding names.
+  └─> NxExecutorService.holdersOf(files: readonly string[], roots: readonly string[]): ReadonlySet<string> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:229]
+     ↳ Every root whose directory holds a file, so a nested project's parent too.
+    └─> NxExecutorService.rootsHolding(file: string, roots: readonly string[]): string[] [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:186]
+       ↳ The roots whose directory holds a file, matched on whole path segments.
+      └─> NxExecutorService.filter(…)(root: string): boolean [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:189]
+```
+
+**42. `OxfmtService.chargedRoots`** — depth 4 · orphan-root
+
+```text
+🚀 OxfmtService.chargedRoots(…): ReadonlySet<string> [integration/src/executors/oxfmt/oxfmt.service.ts:51]
+   ↳ The projects holding a file `--list-different` names, one a line.
+  └─> NxExecutorService.holdersOf(files: readonly string[], roots: readonly string[]): ReadonlySet<string> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:229]
+     ↳ Every root whose directory holds a file, so a nested project's parent too.
+    └─> NxExecutorService.rootsHolding(file: string, roots: readonly string[]): string[] [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:186]
+       ↳ The roots whose directory holds a file, matched on whole path segments.
+      └─> NxExecutorService.filter(…)(root: string): boolean [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:189]
+```
+
+**43. `OxlintService.chargedRoots`** — depth 4 · orphan-root
+
+```text
+🚀 OxlintService.chargedRoots(…): ReadonlySet<string> | undefined [integration/src/executors/oxlint/oxlint.service.ts:61]
+   ↳ The projects with an error. Unreadable output, or an error outside them all, charges none.
+  └─> NxExecutorService.ownersOf(files: readonly string[], roots: readonly string[]): NxOwnedFiles [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:245]
+     ↳ The deepest root holding each file, so a nested project's parent is not charged.
+    └─> NxExecutorService.rootsHolding(file: string, roots: readonly string[]): string[] [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:186]
+       ↳ The roots whose directory holds a file, matched on whole path segments.
+      └─> NxExecutorService.filter(…)(root: string): boolean [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:189]
+```
+
+**44. `SpellCheckService.chargedRoots`** — depth 4 · orphan-root
+
+```text
+🚀 SpellCheckService.chargedRoots(…): ReadonlySet<string> [integration/src/executors/spell-check/spell-check.service.ts:55]
+   ↳ The projects holding a file a finding names.
+  └─> NxExecutorService.holdersOf(files: readonly string[], roots: readonly string[]): ReadonlySet<string> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:229]
+     ↳ Every root whose directory holds a file, so a nested project's parent too.
+    └─> NxExecutorService.rootsHolding(file: string, roots: readonly string[]): string[] [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:186]
+       ↳ The roots whose directory holds a file, matched on whole path segments.
+      └─> NxExecutorService.filter(…)(root: string): boolean [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:189]
+```
+
+**45. `YamlLintService.chargedRoots`** — depth 4 · orphan-root
+
+```text
+🚀 YamlLintService.chargedRoots(…): ReadonlySet<string> [integration/src/executors/yaml-lint/yaml-lint.service.ts:48]
+   ↳ The projects holding a file an error names.
+  └─> NxExecutorService.holdersOf(files: readonly string[], roots: readonly string[]): ReadonlySet<string> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:229]
+     ↳ Every root whose directory holds a file, so a nested project's parent too.
+    └─> NxExecutorService.rootsHolding(file: string, roots: readonly string[]): string[] [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:186]
+       ↳ The roots whose directory holds a file, matched on whole path segments.
+      └─> NxExecutorService.filter(…)(root: string): boolean [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:189]
+```
+
+**46. `BoundBaseToPushCommand.run`** — depth 3 · decorated-method
 
 ```text
 🚀 BoundBaseToPushCommand.run(): Promise<void> [integration/src/modules/setup-codebase/modules/bound-base-to-push/bound-base-to-push.command.ts:40]
@@ -655,7 +752,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Reads one variable, an absent one as empty.
 ```
 
-**40. `VerifyCodeqlService.anonymous`** — depth 3 · orphan-root
+**47. `VerifyCodeqlService.anonymous`** — depth 3 · orphan-root
 
 ```text
 🚀 VerifyCodeqlService.anonymous(milliseconds: number): Promise<void> [integration/src/modules/verify-codeql/verify-codeql.service.ts:294]
@@ -664,13 +761,45 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> VerifyCodeqlService.anonymous(resolve: (value: void | PromiseLike<void>) => void): void [integration/src/modules/verify-codeql/verify-codeql.service.ts:56]
 ```
 
-**41. `main`** — depth 2 · module-bootstrap
+**48. `main`** — depth 2 · module-bootstrap
 
 ```text
 🚀 main(): Promise<void> [integration/src/integration.main.ts:8]
    ↳ Bootstraps the integration CLI application.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [integration/src/integration.constants.ts:21]
+  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [integration/src/integration.constants.ts:25]
      ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+```
+
+**49. `DependencyCruiserService.buildCommand`** — depth 2 · orphan-root
+
+```text
+🚀 DependencyCruiserService.buildCommand(…): Command [integration/src/executors/dependency-cruiser/dependency-cruiser.service.ts:43]
+   ↳ Names each project's `src`, and asks for JSON only to judge.
+  └─> DependencyCruiserService.map(…)(root: string): string [integration/src/executors/dependency-cruiser/dependency-cruiser.service.ts:51]
+```
+
+**50. `KnipService.buildCommand`** — depth 2 · orphan-root
+
+```text
+🚀 KnipService.buildCommand(…): Command [integration/src/executors/knip/knip.service.ts:38]
+   ↳ Names each project as a workspace, and asks for JSON only to judge.
+  └─> KnipService.flatMap(…)(this: undefined, root: string): string[] [integration/src/executors/knip/knip.service.ts:52]
+```
+
+**51. `MarkdownLintService.buildCommand`** — depth 2 · orphan-root
+
+```text
+🚀 MarkdownLintService.buildCommand(…): Command [integration/src/executors/markdown-lint/markdown-lint.service.ts:31]
+   ↳ Names every Markdown file under each project.
+  └─> MarkdownLintService.map(…)(root: string): string [integration/src/executors/markdown-lint/markdown-lint.service.ts:42]
+```
+
+**52. `SpellCheckService.buildCommand`** — depth 2 · orphan-root
+
+```text
+🚀 SpellCheckService.buildCommand(…): Command [integration/src/executors/spell-check/spell-check.service.ts:36]
+   ↳ Names every file cspell reads under each project.
+  └─> SpellCheckService.map(…)(root: string): string [integration/src/executors/spell-check/spell-check.service.ts:45]
 ```
 
 </details>
@@ -679,19 +808,21 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
+| `CommentComparisonService.post` | 8 | `composeComment`, `CommentComparisonService.write`, `buildMarker`, `commentedMessage`, `nothingChangedMessage`, `ExecutionService.describeError`, `isRefused`, `refusedCommentMessage` | `integration/src/modules/comment-comparison/comment-comparison.service.ts:208` |
 | `ConventionalConfigService.handleCheckMode` | 8 | `ConventionalConfigValidatorsService.checkSettingsSync`, `ConventionalConfigValidatorsService.checkAllSkillsSync`, `ConventionalConfigValidatorsService.checkAllTemplatesSync`, `ConventionalConfigService.loadReleaseConfig`, `ConventionalConfigValidatorsService.checkReleaseRulesSync`, `ConventionalConfigIoService.getReleaseRulesTypes`, `ConventionalConfigValidatorsService.checkPresetConfigSync`, `ConventionalConfigIoService.getPresetConfigTypes` | `integration/src/modules/synchronization/modules/conventional-config/conventional-config.service.ts:128` |
-| `PullRequestScreenshotsService.readState` | 7 | `PullRequestScreenshotsService.request`, `PullRequestScreenshotsService.readCaptures`, `PullRequestScreenshotsService.map(…)`, `PullRequestScreenshotsService.filter(…)`, `PullRequestScreenshotsService.readTree`, `PullRequestScreenshotsService.collectViews`, `PullRequestScreenshotsService.rewriteBody` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.service.ts:226` |
-| `CollectCodometerBaselineService.restorePrevious` | 7 | `ExecutionService.execute`, `buildFindBaselineArguments`, `previousBaselineSkippedMessage`, `ExecutionService.stderrOf`, `GithubService.downloadRunArtifact`, `restoredMessage`, `CollectCodometerBaselineService.findBaselineReports` | `integration/src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:122` |
+| `CommentComparisonService.fetchBaseline` | 7 | `ExecutionService.execute`, `buildFindBaselineArguments`, `failedBaseline`, `ExecutionService.stderrOf`, `missingBaseline`, `GithubService.downloadRunArtifact`, `CommentComparisonService.readRepositoryUrl` | `integration/src/modules/comment-comparison/comment-comparison.service.ts:168` |
 
 <details>
-<summary>227 more callables</summary>
+<summary>236 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
+| `CollectCodometerBaselineService.restorePrevious` | 7 | `ExecutionService.execute`, `buildFindBaselineArguments`, `previousBaselineSkippedMessage`, `ExecutionService.stderrOf`, `GithubService.downloadRunArtifact`, `restoredMessage`, `CollectCodometerBaselineService.findBaselineReports` | `integration/src/modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:124` |
+| `PullRequestScreenshotsService.readState` | 7 | `PullRequestScreenshotsService.request`, `PullRequestScreenshotsService.readCaptures`, `PullRequestScreenshotsService.map(…)`, `PullRequestScreenshotsService.filter(…)`, `PullRequestScreenshotsService.readTree`, `PullRequestScreenshotsService.collectViews`, `PullRequestScreenshotsService.rewriteBody` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.service.ts:226` |
 | `ConventionalConfigService.handleWriteMode` | 7 | `ConventionalConfigValidatorsService.checkSettingsSync`, `ConventionalConfigService.filter(…)`, `ConventionalConfigService.filter(…)`, `ConventionalConfigIoService.writeSettingsSync`, `ConventionalConfigIoService.writeSkillSync`, `ConventionalConfigIoService.writeIssueTemplateSync`, `ConventionalConfigService.syncReleaseConfigIfNeeded` | `integration/src/modules/synchronization/modules/conventional-config/conventional-config.service.ts:184` |
 | `TaskDatabaseService.planMerge` | 6 | `TaskDatabaseService.cacheDirectory`, `TaskDatabaseService.directory`, `TaskDatabaseService.list`, `TaskDatabaseService.newest`, `TaskDatabaseService.schemaOf`, `schemaMismatchReason` | `integration/src/modules/task-database/task-database.service.ts:272` |
 | `TaskDatabaseService.adopt` | 6 | `TaskDatabaseService.list`, `TaskDatabaseService.planAdoption`, `TaskDatabaseService.discardOthers`, `TaskDatabaseService.rename`, `adoptedMessage`, `TaskDatabaseService.countCachedResults` | `integration/src/modules/task-database/task-database.service.ts:349` |
-| `ReportCodometerChangesService.rewriteBody` | 6 | `ReportCodometerChangesService.readBody`, `ReportCodometerChangesService.failure`, `ReportCodometerChangesService.createBodyFile`, `ReportCodometerChangesService.measureChanges`, `ReportCodometerChangesService.replace(…)`, `ExecutionService.execute` | `integration/src/modules/report-codometer-changes/report-codometer-changes.service.ts:180` |
+| `CommentComparisonService.compareAndComment` | 6 | `CommentComparisonService.fetchBaseline`, `describeBaseline`, `CommentComparisonService.compare`, `compareFailedMessage`, `CommentComparisonService.post`, `DescriptionSectionService.remove` | `integration/src/modules/comment-comparison/comment-comparison.service.ts:126` |
 | `ImportPrTaskCacheService.import` | 6 | `ImportPrTaskCacheService.read`, `ImportPrTaskCacheService.locate`, `ImportPrTaskCacheService.download`, `importingMessage`, `TaskDatabaseService.merge`, `couldNotImportMessage` | `integration/src/modules/setup-codebase/modules/import-pr-task-cache/import-pr-task-cache.service.ts:172` |
 | `ConventionalConfigIoService.writeReleaseConfigSync` | 6 | `ConventionalConfigIoService.map(…)`, `ConventionalConfigIoService.filter(…)`, `ConventionalConfigIoService.getReleaseRulesTypes`, `ConventionalConfigIoService.getPresetConfigTypes`, `ConventionalConfigIoService.appendToReleaseRules`, `ConventionalConfigIoService.appendToPresetTypes` | `integration/src/modules/synchronization/modules/conventional-config/modules/conventional-config-io/conventional-config-io.service.ts:297` |
 | `ConventionalConfigService.runSynchronization` | 6 | `ConventionalConfigService.loadConventionalConfig`, `ConventionalConfigService.map(…)`, `ConventionalConfigIoService.parseSettingsScopes`, `ConventionalConfigService.map(…)`, `ConventionalConfigService.handleCheckMode`, `ConventionalConfigService.handleWriteMode` | `integration/src/modules/synchronization/modules/conventional-config/conventional-config.service.ts:242` |
@@ -701,9 +832,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `TaskDatabaseService.mergeRows` | 5 | `TaskDatabaseService.query`, `TaskDatabaseService.copyMissingOutputs`, `TaskDatabaseService.cacheDirectory`, `TaskDatabaseService.insertRows`, `mergedMessage` | `integration/src/modules/task-database/task-database.service.ts:221` |
 | `TaskDatabaseService.keep` | 5 | `TaskDatabaseService.list`, `TaskDatabaseService.newest`, `TaskDatabaseService.discardOthers`, `duplicateMessage`, `TaskDatabaseService.map(…)` | `integration/src/modules/task-database/task-database.service.ts:377` |
 | `TaskDatabaseService.merge` | 5 | `TaskDatabaseService.checkSource`, `notMergingMessage`, `TaskDatabaseService.planMerge`, `TaskDatabaseService.adoptSource`, `TaskDatabaseService.mergeRows` | `integration/src/modules/task-database/task-database.service.ts:430` |
+| `CollectCodometerBaselineService.collect` | 5 | `CollectCodometerBaselineService.restorePrevious`, `CollectCodometerBaselineService.findReports`, `CollectCodometerBaselineService.prune`, `prunedMessage`, `collectedMessage` | `integration/src/modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:175` |
 | `PullRequestScreenshotsService.findFolderProblems` | 5 | `PullRequestScreenshotsService.readCaptures`, `PullRequestScreenshotsService.map(…)`, `PullRequestScreenshotsService.map(…)`, `PullRequestScreenshotsService.filter(…)`, `PullRequestScreenshotsService.findLoneHalves` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.service.ts:131` |
-| `CollectCodometerBaselineService.collect` | 5 | `CollectCodometerBaselineService.restorePrevious`, `CollectCodometerBaselineService.findReports`, `CollectCodometerBaselineService.prune`, `prunedMessage`, `collectedMessage` | `integration/src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:172` |
-| `ReportCodometerChangesService.fetchBaseline` | 5 | `ExecutionService.execute`, `buildFindBaselineArguments`, `baselineSkippedMessage`, `ExecutionService.stderrOf`, `GithubService.downloadRunArtifact` | `integration/src/modules/report-codometer-changes/report-codometer-changes.service.ts:77` |
 | `ShareCacheHitsService.uploadAll` | 5 | `ShareCacheHitsService.within`, `ShareCacheHitsService.upload`, `ShareCacheHitsService.filter(…)`, `sharedMessage`, `outOfTimeMessage` | `integration/src/modules/run-affected/modules/share-cache-hits/share-cache-hits.service.ts:75` |
 | `RunAffectedService.plan` | 5 | `RunAffectedService.readInputs`, `RunAffectedService.templatesChanged`, `TargetGroupsService.expand`, `RunAffectedService.excluding`, `RunAffectedService.runOf` | `integration/src/modules/run-affected/run-affected.service.ts:208` |
 | `RunAffectedCommand.run` | 5 | `RunAffectedService.plan`, `RunAffectedCommand.report`, `templateFilesHeading`, `RunAffectedService.execute`, `RunAffectedCommand.exit` | `integration/src/modules/run-affected/run-affected.command.ts:63` |
@@ -713,8 +843,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ProjectPortsCommand.synchronizeProject` | 5 | `ProjectPortsCommand.readCurrentPort`, `ProjectPortsCommand.map(…)`, `ProjectPortsCommand.filter(…)`, `ProjectPortsCommand.listFiles`, `ProjectPortsCommand.resolveScope` | `integration/src/modules/synchronization/modules/project-ports/project-ports.command.ts:159` |
 | `TaskDatabaseService.planAdoption` | 4 | `TaskDatabaseService.readMachineId`, `TaskDatabaseService.newest`, `noSchemaMessage`, `TaskDatabaseService.directory` | `integration/src/modules/task-database/task-database.service.ts:245` |
 | `TaskDatabaseService.verify` | 4 | `TaskDatabaseService.list`, `TaskDatabaseService.integrityOf`, `corruptMessage`, `TaskDatabaseService.discard` | `integration/src/modules/task-database/task-database.service.ts:468` |
+| `DescriptionSectionService.describeFailure` | 4 | `ExecutionService.stderrOf`, `isRefused`, `refusedMessage`, `failedMessage` | `integration/src/modules/comment-comparison/modules/description-section/description-section.service.ts:32` |
+| `DescriptionSectionService.remove` | 4 | `ExecutionService.execute`, `DescriptionSectionService.describeFailure`, `DescriptionSectionService.strip`, `removedMessage` | `integration/src/modules/comment-comparison/modules/description-section/description-section.service.ts:68` |
 | `PullRequestScreenshotsService.check` | 4 | `PullRequestScreenshotsService.findFileProblems`, `PullRequestScreenshotsService.isPosted`, `PullRequestScreenshotsService.map(…)`, `PullRequestScreenshotsService.countOf` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.service.ts:66` |
-| `ReportCodometerChangesService.report` | 4 | `ExecutionService.execute`, `ReportCodometerChangesService.fetchBaseline`, `ReportCodometerChangesService.rewriteBody`, `baselineFoundMessage` | `integration/src/modules/report-codometer-changes/report-codometer-changes.service.ts:245` |
 | `TargetGroupsService.expand` | 4 | `TargetGroupsService.readTargets`, `TargetGroupsService.flatMap(…)`, `TargetGroupsService.map(…)`, `TargetGroupsService.filter(…)` | `integration/src/modules/run-affected/modules/target-groups/target-groups.service.ts:80` |
 | `ImportPrTaskCacheService.findPullRequest` | 4 | `ImportPrTaskCacheService.read`, `ImportPrTaskCacheService.require`, `ImportPrTaskCacheService.api`, `untrustedMessage` | `integration/src/modules/setup-codebase/modules/import-pr-task-cache/import-pr-task-cache.service.ts:100` |
 | `SetupCodebaseCommand.run` | 4 | `SetupCodebaseCommand.boundBase`, `ImportPrTaskCacheService.import`, `TaskDatabaseService.verify`, `TaskDatabaseService.adopt` | `integration/src/modules/setup-codebase/setup-codebase.command.ts:86` |
@@ -744,6 +875,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `yamlLintBatchExecutor` | 4 | `NxExecutorService.constructor`, `ExecutionService.constructor`, `NxExecutorService.runBatch`, `YamlLintService.constructor` | `integration/src/executors/yaml-lint/batch-executor.ts:11` |
 | `yamlLintExecutor` | 4 | `NxExecutorService.constructor`, `ExecutionService.constructor`, `NxExecutorService.runProject`, `YamlLintService.constructor` | `integration/src/executors/yaml-lint/executor.ts:11` |
 | `TaskDatabaseService.adoptSource` | 3 | `TaskDatabaseService.cacheDirectory`, `TaskDatabaseService.directory`, `nothingToMergeIntoMessage` | `integration/src/modules/task-database/task-database.service.ts:67` |
+| `CommentComparisonService.readRequest` | 3 | `CommentComparisonService.find(…)`, `unknownToolMessage`, `ExecutionService.execute` | `integration/src/modules/comment-comparison/comment-comparison.service.ts:247` |
+| `CommentComparisonService.write` | 3 | `GithubService.findComment`, `ExecutionService.requireSuccess`, `GithubService.upsertComment` | `integration/src/modules/comment-comparison/comment-comparison.service.ts:281` |
 | `PullRequestScreenshotsService.findFileProblems` | 3 | `PullRequestScreenshotsService.findFolderProblems`, `PullRequestScreenshotsService.findLoneHalves`, `PullRequestScreenshotsService.findRepeatedSides` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.service.ts:118` |
 | `PullRequestScreenshotsService.readCaptures` | 3 | `PullRequestScreenshotsService.flatMap(…)`, `PullRequestScreenshotsService.toSorted(…)`, `PullRequestScreenshotsService.filter(…)` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.service.ts:202` |
 | `PullRequestScreenshotsService.runGithub` | 3 | `ExecutionService.execute`, `requestFailedMessage`, `ExecutionService.stderrOf` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.service.ts:299` |
@@ -770,16 +903,19 @@ What this project is judged against, as declared in its own `callidescope.config
 | `TaskDatabaseService.list` | 2 | `TaskDatabaseService.map(…)`, `TaskDatabaseService.filter(…)` | `integration/src/modules/task-database/task-database.service.ts:205` |
 | `TaskDatabaseService.listCacheHits` | 2 | `TaskDatabaseService.flatMap(…)`, `TaskDatabaseService.list` | `integration/src/modules/task-database/task-database.service.ts:402` |
 | `CleanupCodebaseCommand.run` | 2 | `TaskDatabaseService.verify`, `TaskDatabaseService.keep` | `integration/src/modules/cleanup-codebase/cleanup-codebase.command.ts:45` |
+| `composeComment` | 2 | `unchangedComment`, `fitReport` | `integration/src/modules/comment-comparison/comment-comparison.constants.ts:164` |
+| `DescriptionSectionService.strip` | 2 | `DescriptionSectionService.replace(…)`, `buildSectionPattern` | `integration/src/modules/comment-comparison/modules/description-section/description-section.service.ts:44` |
+| `CommentComparisonService.buildCompareArguments` | 2 | `CommentComparisonService.readRepositoryUrl`, `maximumReportCharacters` | `integration/src/modules/comment-comparison/comment-comparison.service.ts:78` |
+| `CommentComparisonService.compare` | 2 | `NxService.run`, `CommentComparisonService.buildCompareArguments` | `integration/src/modules/comment-comparison/comment-comparison.service.ts:108` |
+| `CommentComparisonService.comment` | 2 | `CommentComparisonService.readRequest`, `CommentComparisonService.compareAndComment` | `integration/src/modules/comment-comparison/comment-comparison.service.ts:303` |
+| `CollectCodometerBaselineService.findReports` | 2 | `CollectCodometerBaselineService.toSorted(…)`, `CollectCodometerBaselineService.isProjectReport` | `integration/src/modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:66` |
+| `CollectCodometerBaselineService.prune` | 2 | `CollectCodometerBaselineService.findBaselineReports`, `CollectCodometerBaselineService.isProjectReport` | `integration/src/modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:102` |
 | `PullRequestScreenshotsService.collectViews` | 2 | `PullRequestScreenshotsService.map(…)`, `PullRequestScreenshotsService.filter(…)` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.service.ts:90` |
 | `PullRequestScreenshotsService.map(…)` | 2 | `PullRequestScreenshotsService.find(…)`, `PullRequestScreenshotsService.addressOf` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.service.ts:96` |
 | `PullRequestScreenshotsService.findLoneHalves` | 2 | `PullRequestScreenshotsService.map(…)`, `PullRequestScreenshotsService.filter(…)` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.service.ts:144` |
 | `PullRequestScreenshotsService.findRepeatedSides` | 2 | `PullRequestScreenshotsService.map(…)`, `PullRequestScreenshotsService.filter(…)` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.service.ts:157` |
 | `PullRequestScreenshotsService.post` | 2 | `PullRequestScreenshotsService.runGithub`, `PullRequestScreenshotsService.countOf` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.service.ts:188` |
 | `PullRequestScreenshotsService.readTree` | 2 | `PullRequestScreenshotsService.filter(…)`, `PullRequestScreenshotsService.request` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.service.ts:251` |
-| `CollectCodometerBaselineService.findReports` | 2 | `CollectCodometerBaselineService.toSorted(…)`, `CollectCodometerBaselineService.isProjectReport` | `integration/src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:64` |
-| `CollectCodometerBaselineService.prune` | 2 | `CollectCodometerBaselineService.findBaselineReports`, `CollectCodometerBaselineService.isProjectReport` | `integration/src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:100` |
-| `ReportCodometerChangesService.measureChanges` | 2 | `ExecutionService.execute`, `maximumSectionCharacters` | `integration/src/modules/report-codometer-changes/report-codometer-changes.service.ts:125` |
-| `ReportCodometerChangesService.failure` | 2 | `failedMessage`, `ExecutionService.stderrOf` | `integration/src/modules/report-codometer-changes/report-codometer-changes.service.ts:185` |
 | `TargetGroupsService.readTargets` | 2 | `NxService.graph`, `TargetGroupsService.map(…)` | `integration/src/modules/run-affected/modules/target-groups/target-groups.service.ts:51` |
 | `TargetGroupsService.filter(…)` | 2 | `TargetGroupsService.some(…)`, `TargetGroupsService.some(…)` | `integration/src/modules/run-affected/modules/target-groups/target-groups.service.ts:88` |
 | `RunAffectedService.templatesChanged` | 2 | `RunAffectedService.listChangedFiles`, `RunAffectedService.filter(…)` | `integration/src/modules/run-affected/run-affected.service.ts:168` |
@@ -825,6 +961,13 @@ What this project is judged against, as declared in its own `callidescope.config
 | `TaskDatabaseService.newest` | 1 | `TaskDatabaseService.reduce(…)` | `integration/src/modules/task-database/task-database.service.ts:236` |
 | `TaskDatabaseService.readMachineId` | 1 | `TaskDatabaseService.filter(…)` | `integration/src/modules/task-database/task-database.service.ts:313` |
 | `TaskDatabaseService.flatMap(…)` | 1 | `TaskDatabaseService.map(…)` | `integration/src/modules/task-database/task-database.service.ts:409` |
+| `unknownToolMessage` | 1 | `map(…)` | `integration/src/modules/comment-comparison/comment-comparison.constants.ts:129` |
+| `maximumReportCharacters` | 1 | `buildMarker` | `integration/src/modules/comment-comparison/comment-comparison.constants.ts:140` |
+| `fitReport` | 1 | `maximumReportCharacters` | `integration/src/modules/comment-comparison/comment-comparison.constants.ts:147` |
+| `CommentComparisonCommand.run` | 1 | `CommentComparisonService.comment` | `integration/src/modules/comment-comparison/comment-comparison.command.ts:40` |
+| `CollectCodometerBaselineService.findBaselineReports` | 1 | `CollectCodometerBaselineService.flatMap(…)` | `integration/src/modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:51` |
+| `CollectCodometerBaselineService.flatMap(…)` | 1 | `CollectCodometerBaselineService.findBaselineReports` | `integration/src/modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:54` |
+| `CollectCodometerBaselineCommand.run` | 1 | `CollectCodometerBaselineService.collect` | `integration/src/modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.command.ts:42` |
 | `PullRequestScreenshotsService.map(…)` | 1 | `layoutMessage` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.service.ts:138` |
 | `PullRequestScreenshotsService.filter(…)` | 1 | `PullRequestScreenshotsService.some(…)` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.service.ts:147` |
 | `PullRequestScreenshotsService.map(…)` | 1 | `missingAfterMessage` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.service.ts:153` |
@@ -835,11 +978,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PullRequestScreenshotsService.rewriteBody` | 1 | `PullRequestScreenshotsService.map(…)` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.service.ts:281` |
 | `PullRequestScreenshotsService.map(…)` | 1 | `PullRequestScreenshotsService.renderView` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.service.ts:292` |
 | `PullRequestScreenshotsCommand.run` | 1 | `PullRequestScreenshotsService.synchronize` | `integration/src/modules/pull-request-screenshots/pull-request-screenshots.command.ts:42` |
-| `CollectCodometerBaselineService.findBaselineReports` | 1 | `CollectCodometerBaselineService.flatMap(…)` | `integration/src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:49` |
-| `CollectCodometerBaselineService.flatMap(…)` | 1 | `CollectCodometerBaselineService.findBaselineReports` | `integration/src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.service.ts:52` |
-| `CollectCodometerBaselineCommand.run` | 1 | `CollectCodometerBaselineService.collect` | `integration/src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.command.ts:42` |
-| `ReportCodometerChangesService.readBody` | 1 | `ExecutionService.execute` | `integration/src/modules/report-codometer-changes/report-codometer-changes.service.ts:165` |
-| `ReportCodometerChangesCommand.run` | 1 | `ReportCodometerChangesService.report` | `integration/src/modules/report-codometer-changes/report-codometer-changes.command.ts:42` |
 | `ShareCacheHitsService.upload` | 1 | `ShareCacheHitsService.warning` | `integration/src/modules/run-affected/modules/share-cache-hits/share-cache-hits.service.ts:55` |
 | `ShareCacheHitsService.within` | 1 | `ShareCacheHitsService.anonymous` | `integration/src/modules/run-affected/modules/share-cache-hits/share-cache-hits.service.ts:131` |
 | `TargetGroupsService.membersOf` | 1 | `TargetGroupsService.flatMap(…)` | `integration/src/modules/run-affected/modules/target-groups/target-groups.service.ts:35` |
