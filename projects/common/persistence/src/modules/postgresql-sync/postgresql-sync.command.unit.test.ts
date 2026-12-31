@@ -65,6 +65,7 @@ describe(PostgresqlSyncCommand, () => {
 
     expect(exitCode).toBe(0);
     expect(transfer).toHaveBeenCalledExactlyOnceWith({
+      direct: false,
       dryRun: false,
       filters: new Map<string, string>(),
       local: DEFAULT_LOCAL_CONNECTION,
@@ -103,6 +104,7 @@ describe(PostgresqlSyncCommand, () => {
     );
 
     expect(transfer).toHaveBeenCalledExactlyOnceWith({
+      direct: false,
       dryRun: true,
       filters: new Map<string, string>(),
       local: { ...DEFAULT_LOCAL_CONNECTION, port: 5433 },
@@ -208,6 +210,26 @@ describe(PostgresqlSyncCommand, () => {
     );
   });
 
+  it("passes --direct on", async () => {
+    expect.hasAssertions();
+
+    const transfer = stubTransfer();
+
+    await runSync([
+      "--project",
+      "fixture",
+      "--source",
+      "staging",
+      "--target",
+      "production",
+      "--direct",
+    ]);
+
+    expect(transfer).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ direct: true }),
+    );
+  });
+
   it("names the project's variables when they cannot be used", async () => {
     expect.hasAssertions();
 
@@ -265,6 +287,19 @@ describe(PostgresqlSyncCommand, () => {
       "the same source and target",
       ["--project", "fixture", "--source", "staging", "--target", "staging"],
       "--source and --target must differ",
+    ],
+    [
+      "--direct with a local end",
+      [
+        "--project",
+        "fixture",
+        "--source",
+        "local",
+        "--target",
+        "staging",
+        "--direct",
+      ],
+      "--direct copies between production and staging",
     ],
     [
       "a mode that does not exist",

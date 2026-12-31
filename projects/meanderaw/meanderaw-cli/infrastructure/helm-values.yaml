@@ -20,9 +20,12 @@ args:
   - main.js
   - draw
 
-# The draw workflow replaces these with the database its `environment` input names and its `edges` input.
+# `ingest-data` replaces the database with the one its `--target` names, and the edge budget when given another.
 database: meanderaw_staging
-edgeBudget: "16"
+settings:
+  DRAW_EDGE_BUDGET: "16"
+  # One core: draw on the main thread. A worker is no faster there and takes about 250 MiB more.
+  DRAW_WORKERS: "0"
 
 resources:
   requests:
@@ -49,8 +52,3 @@ env:
       secretKeyRef:
         name: meanderaw-postgres
         key: password
-  - name: DRAW_EDGE_BUDGET
-    value: "{{ .Values.edgeBudget }}"
-  # One core: draw on the main thread. A worker is no faster there and takes about 250 MiB more.
-  - name: DRAW_WORKERS
-    value: "0"

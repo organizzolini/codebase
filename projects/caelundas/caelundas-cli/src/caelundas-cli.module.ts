@@ -3,6 +3,7 @@ import { ConfigModule } from "@nestjs/config";
 import { DiscoveryModule } from "@nestjs/core";
 
 import { LoggerModule } from "@codebase/observability";
+import { PostgresqlSyncModule } from "@codebase/persistence";
 
 import { environmentSchema } from "./caelundas-cli.constants";
 import { DetectEventsModule } from "./modules/calendar-events/modules/detect-events/detect-events.module";
@@ -24,6 +25,7 @@ import { SkyfieldModule } from "./modules/skyfield/skyfield.module";
     LoggerModule,
     DetectEventsModule,
     MetricExpressionsModule,
+    PostgresqlSyncModule,
     SkyfieldModule,
   ],
 })
