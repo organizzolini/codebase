@@ -15,23 +15,11 @@
     "build": {},
     "build-projects": {},
     "codegen": {
-      "configurations": {
-        "check": {
-          "command": "pnpm run codegen --check"
-        }
-      },
-      "description": "Generate typed GraphQL operations",
       "executor": "nx:run-commands",
       "inputs": [
-        "{projectRoot}/configuration/codegen.ts",
-        "{projectRoot}/src/graphql/operations/**/*.graphql",
+        "...",
         "{workspaceRoot}/projects/enumerrans/enumerrans-api/src/schema.gql"
-      ],
-      "options": {
-        "command": "pnpm run codegen",
-        "cwd": "{projectRoot}"
-      },
-      "outputs": ["{projectRoot}/src/graphql/generated/operations.ts"]
+      ]
     },
     "codegen-watch": {},
     "dependency-cruiser": {},
@@ -49,14 +37,7 @@
     "preview": {},
     "spell-check": {},
     "start": {
-      "continuous": true,
-      "dependsOn": ["enumerrans-api:await-health", "enumerrans-api:start"],
-      "description": "Start the development server with hot reload",
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "vite dev --config configuration/vite.config.mts",
-        "cwd": "{projectRoot}"
-      }
+      "dependsOn": ["enumerrans-api:await-health", "enumerrans-api:start"]
     },
     "stylelint": {},
     "test-code": {},
