@@ -86,8 +86,7 @@ describe(CallableReportService, () => {
       workspace: buildWorkspace(),
     });
     logger = createMock<LoggerService>();
-    // Not a terminal by default, so a test that does not opt into prompting
-    // exercises the refusal a scripted run gets.
+    // Not a terminal, so a test that does not prompt gets a scripted run's refusal.
     process.stdin.isTTY = false;
 
     service = new CallableReportService(
@@ -101,6 +100,7 @@ describe(CallableReportService, () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     process.stdin.isTTY = originalIsTty;
   });
 
