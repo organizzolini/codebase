@@ -107,7 +107,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
   reads the other way round: Zoom doubles as the degrees of sky halve. A field of
   `SkySliderControl` in `skyfield-controls.types.ts`.
 - **division**: One of the eight Wheel of the Year points on the ecliptic (solstices, equinoxes and cross-quarter days) listed in `SKYFIELD_DIVISIONS`.
-- **dome**: The whole sky as the Skyfield layout shows it, about the pole, rather than the backdrop's band along the ecliptic; also the Layout menu's name for the stereographic projection.
+- **dome**: The whole sky as the Skyfield layout shows it, about the pole, rather than the backdrop's band along the ecliptic.
 - **domicile**: Strongest dignity, a planet in its home sign, drawn as a blue skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **dormant**: A group the link names that the current layout does not offer. It stays in the link, so it returns with a layout that offers it, but it changes nothing in this one. Ordinary use is asleep; here it is kept, not lost. See `mergeDormantGroups`.
 - **drain**:
@@ -142,7 +142,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **fire**: A value of the Element filter that marks a sign as belonging to the fire element.
 - **flight**:
 - **forget**:
-- **formal**: Of a projection's name as mapmakers know it (`formalName`), such as Mollweide, which a menu search finds beneath its short label.
+- **formal**: Of a projection's name as mapmakers know it (`formalName`), such as Mollweide, which a menu search finds beneath its label of property and class.
 - **fov**: The vertical angle in degrees the night sky shows, set by the skyfield.vFov link key read from the page link.
 - **funnel**:
 - **galactic**: Belonging to the Milky Way, as in the Galactic Center and Galactic North Pole deep-sky points.
@@ -247,7 +247,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **orion**: The compact equatorial constellation the skyfield framing tests fit as their narrower figure.
 - **orthographic**: The sky map that shows half the sphere as if from far away, from the chosen pole to the equator, its edge.
 - **ostara**: Seasonal festival event, the spring equinox name here, mapped to an SVG icon in the glyph set.
-- **oval**: The Layout menu's name for the Mollweide projection, which draws the whole sky in an ellipse with sizes kept true.
+- **oval**: The header menus list the ellipse projections under, Mollweide and Hammer, for the outline of the whole sky.
 - **painter**:
 - **pallas**: A Main Belt asteroid, named in event labels such as Mars biquintile Pallas, with its own glyph.
 - **pause**: Stopping the Skyfield layout's playback where it stands, from its Play strip.
@@ -290,7 +290,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **quintuple**: Label for a compound aspect or stellium of five bodies.
 - **radial**: A canvas radial gradient, the star glow and ground shading drawn behind the night sky.
 - **radius**:
-- **rainbow**: The icon of the Dome (stereographic) projection in the Layout menu.
+- **rainbow**: The icon of the stereographic projection in the Layout menu.
 - **recoverable**: Describes an error React repairs by itself, as when the browser's first render differs from the page the build drew; React's `onRecoverableError` reports it.
 - **rectangle**: Shape word in the Mystic Rectangle aspect name, mapped to its own SVG icon via a door emoji.
 - **redraw**: Rendering the camera strips again once the pose they show changes.

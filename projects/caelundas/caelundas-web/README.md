@@ -122,18 +122,21 @@ which cannot be told from the color it was meant to be, so a number is refused.
   default and for a name it does not know. The Layout menu lists all nine beside
   Skyfield, and the Display menu beneath the backdrop's Projection:
 
-  | Link                   | Menu       | Family      | Shows                  |
-  | ---------------------- | ---------- | ----------- | ---------------------- |
-  | `stereographic`        | Dome       | polar       | shapes kept true       |
-  | `azimuthalEquidistant` | Disc       | polar       | distances kept true    |
-  | `lambertEqualArea`     | Equal area | polar       | sizes kept true        |
-  | `orthographic`         | Globe      | polar       | half the sky, a ball   |
-  | `gnomonic`             | Window     | polar       | half the sky, straight |
-  | `equirectangular`      | Grid       | cylindrical | an even grid           |
-  | `mercator`             | Mercator   | cylindrical | stretched at the poles |
-  | `mollweide`            | Oval       | ellipse     | sizes kept true        |
-  | `hammer`               | Hammer     | ellipse     | curved parallels       |
+  | Header    | Menu                        | Link                   | Also known as                | Family      | Shows                                |
+  | --------- | --------------------------- | ---------------------- | ---------------------------- | ----------- | ------------------------------------ |
+  | Circle    | Conformal azimuthal         | `stereographic`        | Stereographic                | polar       | shapes kept true                     |
+  | Circle    | Equidistant azimuthal       | `azimuthalEquidistant` | Azimuthal equidistant        | polar       | distances from the pole true         |
+  | Circle    | Equiareal azimuthal         | `lambertEqualArea`     | Lambert azimuthal equal-area | polar       | areas kept true                      |
+  | Circle    | Orthographic azimuthal      | `orthographic`         | Orthographic                 | polar       | half the sky, a globe                |
+  | Circle    | Gnomonic azimuthal          | `gnomonic`             | Gnomonic                     | polar       | half the sky, great circles straight |
+  | Rectangle | Equidistant cylindrical     | `equirectangular`      | Equirectangular              | cylindrical | an even grid                         |
+  | Rectangle | Conformal cylindrical       | `mercator`             | Mercator                     | cylindrical | shapes kept true                     |
+  | Oval      | Equiareal pseudocylindrical | `mollweide`            | Mollweide                    | ellipse     | areas kept true, straight parallels  |
+  | Oval      | Equiareal pseudoazimuthal   | `hammer`               | Hammer                       | ellipse     | areas kept true, curved parallels    |
 
+  Each is named by what it keeps true, then by its class: azimuthal onto a plane,
+  cylindrical onto a cylinder, and pseudo- for one whose meridians curve. The header
+  is the outline of its whole map, and a search finds each by its other name too.
   Picking one of another family removes `skyfield.altBottom`, which means
   something else there.
 
@@ -144,8 +147,8 @@ which cannot be told from the color it was meant to be, so a number is refused.
 - Behind a layout the sky follows the link's filter, as the Skyfield layout does: its
   bodies, signs, aspects and eclipses, on the first day of the date rule, or of the
   layout's period without one. The view keeps to the ecliptic and opens on the Sun, or on
-  the first body kept when the filter leaves the Sun out. The Globe and the Window show
-  half the sky about their pole, so the ecliptic's other half is past their edge. An
+  the first body kept when the filter leaves the Sun out. The orthographic and
+  gnomonic maps show half the sky about their pole, so the ecliptic's other half is past their edge. An
   ellipse shows the whole sky, and neither drifts nor zooms.
 - `skyfield.lon` turns the sky about its pole, -74 (New York's longitude) by default,
   which leaves the backdrop on its opening point. `skyfield.lat` is accepted and does

@@ -363,16 +363,18 @@ describe(useCalendarCatalog, () => {
     const rows = skyfield?.children ?? [];
 
     expect(skyfield).toMatchObject({ folder: true, name: "Skyfield" });
-    expect(rows.map(({ name, slug }) => [name, slug])).toStrictEqual([
-      ["Dome", "skyfield-stereographic"],
-      ["Disc", "skyfield-azimuthalEquidistant"],
-      ["Equal area", "skyfield-lambertEqualArea"],
-      ["Globe", "skyfield-orthographic"],
-      ["Window", "skyfield-gnomonic"],
-      ["Grid", "skyfield-equirectangular"],
-      ["Mercator", "skyfield-mercator"],
-      ["Oval", "skyfield-mollweide"],
-      ["Hammer", "skyfield-hammer"],
+    expect(
+      rows.map(({ header, name, slug }) => [header, name, slug]),
+    ).toStrictEqual([
+      ["Circle", "Conformal azimuthal", "skyfield-stereographic"],
+      ["Circle", "Equidistant azimuthal", "skyfield-azimuthalEquidistant"],
+      ["Circle", "Equiareal azimuthal", "skyfield-lambertEqualArea"],
+      ["Circle", "Orthographic azimuthal", "skyfield-orthographic"],
+      ["Circle", "Gnomonic azimuthal", "skyfield-gnomonic"],
+      ["Rectangle", "Equidistant cylindrical", "skyfield-equirectangular"],
+      ["Rectangle", "Conformal cylindrical", "skyfield-mercator"],
+      ["Oval", "Equiareal pseudocylindrical", "skyfield-mollweide"],
+      ["Oval", "Equiareal pseudoazimuthal", "skyfield-hammer"],
     ]);
     expect(rows[1]?.keywords).toStrictEqual(["Azimuthal equidistant"]);
     expect(new Set(rows.map(({ icon }): unknown => icon)).size).toBe(9);

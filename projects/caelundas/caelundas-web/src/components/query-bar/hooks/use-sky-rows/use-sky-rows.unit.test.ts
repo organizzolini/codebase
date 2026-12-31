@@ -288,11 +288,12 @@ describe(useSkyRows, () => {
       )?.children?.filter(({ radio }) => radio);
 
       expect(
-        radios?.map(({ keywords, label, note, value }) => ({
+        radios?.map(({ header, keywords, label, note, value }) => ({
           formalName: keywords?.[0],
           label,
           name: value.slice("projection:".length),
           note,
+          shape: header,
         })),
       ).toStrictEqual(SKYFIELD_PROJECTIONS);
       expect(result.current.picked).toContain("projection:stereographic");
@@ -354,9 +355,9 @@ describe(useSkyRows, () => {
           "sky:ecliptic",
           "branch:background",
         ]);
-        expect(listValues(result, "branch:projection").slice(9)).toStrictEqual(
-          own,
-        );
+        expect(
+          listValues(result, "branch:projection").slice(0, -9),
+        ).toStrictEqual(own);
       },
     );
 

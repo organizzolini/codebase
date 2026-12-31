@@ -57,7 +57,7 @@ export function useDisplaySky(): UseDisplaySkyResult {
     ecliptic: toOptions(ECLIPTIC_OPTIONS, tools),
     onPick,
     picked: projection.picked,
-    projection: [...projection.items, ...parallel],
+    projection: [...parallel, ...projection.items],
     stars: toOptions(STAR_OPTIONS, tools),
   };
 }

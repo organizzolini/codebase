@@ -188,8 +188,9 @@ picker, drawn by the shared query menu tree's input parts and written to the lin
 drag or pick goes, a slider on each step its thumb reaches.
 
 **Projections.** `skyfield.projection` holds a map's id, listed in menu order in
-`SKYFIELD_PROJECTION_NAMES`, and `SKYFIELD_PROJECTIONS` (`layout-names.constants.ts`) the label,
-formal name and note every menu gives it. `projection-tables.constants.ts` says how far each map
+`SKYFIELD_PROJECTION_NAMES`, and `SKYFIELD_PROJECTIONS` (`layout-names.constants.ts`) the label
+(what it keeps true, then its class, as Conformal azimuthal), formal name, note and `shape`, the header
+every menu lists it under, which its family settles. `projection-tables.constants.ts` says how far each map
 can zoom and tilt, and its family (`SKYFIELD_PROJECTION_FAMILIES`): polar, about the pole
 `skyfield.pole` picks; cylindrical, whose altitude is a declination and
 whose `equirectangular` alone reads `skyfield.standardParallel`; and ellipse, which has no
@@ -276,7 +277,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   layouts: a pick writes `timeline` and that period's days (`readLayoutOption`), and the row ticked is read back
   from the days (`toLayoutOptionSlug`), so the link has no key for it.
   Its Skyfield branch holds the nine projections (`skyfield-mercator`) the same way: a pick writes `skyfield`
-  and `skyfield.projection` at once, and a `skyfield` link without that key is Dome.
+  and `skyfield.projection` at once, and a `skyfield` link without that key is Conformal azimuthal.
   Without it, the layout follows the width: the table below 768 pixels, the
   month above, read synchronously so the first render is already right.
 - The List (`LayoutDatabaseList`) draws the table's rows (`useTableRows`) as cards nested by depth, group cards
