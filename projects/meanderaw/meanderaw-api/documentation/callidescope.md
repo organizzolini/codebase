@@ -10,7 +10,7 @@ Call stacks traced through `projects/meanderaw/meanderaw-api`, deepest first. Ea
 | Files | 35 |
 | Calls traced | 153 |
 | Call stacks | 8 |
-| Deepest stack | 17 |
+| Deepest stack | 16 |
 | Stacks through recursion | 0 |
 | Unfollowable calls | 2 |
 
@@ -25,83 +25,81 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ### Call stacks (depth)
 
-**1. `MeandersQueryResolver.meanders`** — depth ≥ 17 · decorated-method
+**1. `MeandersQueryResolver.meanders`** — depth ≥ 16 · decorated-method
 
 ```text
 🚀 MeandersQueryResolver.meanders(query: GraphQLData<QueryInput>): Promise<GraphQLData<MeandersPageEntity>> [projects/meanderaw/meanderaw-api/src/modules/meanders-query/meanders-query.resolver.ts:24]
    ↳ One page of the query's headings or meanders.
   └─> MeandersQueryService.meanders(input: GraphQLData<QueryInput>): Promise<GraphQLData<MeandersPageEntity>> [projects/meanderaw/meanderaw-api/src/modules/meanders-query/meanders-query.service.ts:416]
      ↳ A page of headings, or of the path's meanders, with totals.
-    └─> MeandersQueryService.pagesOf(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; }[]; pageInfo: { page: number; size: number; total: number; }; } | null; meanders?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/meanderaw/meanderaw-api/src/modules/meanders-query/meanders-query.service.ts:132]
+    └─> MeandersQueryService.pagesOf(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; properties?: { slug: string; values: string[]; }[] | null | undefined; }[]; pageInfo: { ...; }; } | null; meanders?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/meanderaw/meanderaw-api/src/modules/meanders-query/meanders-query.service.ts:132]
        ↳ A page for each query, alike but for their paths, from one statement.
       └─> MeandersQueryService.compile(…): Promise<{ catalog: AttributeCatalog; facet: NamedAttribute | undefined; pagination: QueryInputValue["pagination"]; selected: NamedAttribute[]; statement: SqlStatement; }> [projects/meanderaw/meanderaw-api/src/modules/meanders-query/meanders-query.service.ts:375]
          ↳ The statement for the pages of queries alike but for their paths, and what it selects.
         └─> MeandersQueryService.statementOf(…): Promise<SqlStatement> [projects/meanderaw/meanderaw-api/src/modules/meanders-query/meanders-query.service.ts:291]
            ↳ Each path's headings, or its meanders where there is no facet.
-          └─> QuerySqlPaginationService.compilePage(…): Promise<AnalyticalStatement> [projects/common/persistence/src/modules/query-sql/modules/query-sql-pagination/query-sql-pagination.service.ts:64]
-             ↳ A page of the records kept under each `path`: `total`, `id` and `columns`.
-            └─> QuerySqlSortingService.compileSorting(…): QuerySqlSortTerm[] [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:87]
-               ↳ Each sorting facet's term, then the map's ties.
-              └─> QuerySqlSortingService.map(…)(…): { direction: "asc" | "desc"; field: string; term: string; } [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:93]
-                └─> QuerySqlSortingService.sortTerm(field: string, map: QuerySqlMap, binder: QuerySqlBinder): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:57]
-                   ↳ The term records are sorted by, null for a record with no value.
-                  └─> QuerySqlSortingService.placeTerm(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:31]
-                     ↳ The place of the first value a record holds, in menu order.
-                    └─> QuerySqlSortingService.map(…)(slug: string, place: number): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:44]
-                      └─> QuerySqlFilteringService.compileValueHeading(slug: string, context: ValuesContext): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:439]
-                         ↳ The condition `IS slug` puts on flags or links, built in place for a facet.
-                        └─> QuerySqlFilteringService.valuesSql(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:295]
-                           ↳ Flags or links compared, one function deep to spare the call stack.
-                          └─> QuerySqlFilteringService.map(…)({ isNegated, slugs }: ValuesPart): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:300]
-                            └─> QuerySqlBinder.holds(table: QuerySqlLinkTable, ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:149]
-                               ↳ Whether a record holds any of the ids in a link table, null for one holding nothing read; read by `joins`.
-                              └─> QuerySqlLinks.holds(ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:61]
-                                 ↳ Whether a record holds any of the ids, null for one with no links read.
-                                └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
-                                   ↳ The place of a question among those asked, once each.
+          └─> QuerySqlGroupingService.compileFacet(…): Promise<AnalyticalStatement> [projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:311]
+             ↳ A page of a facet's headings for each `path`: `total`, `items`, `slug`, `count`, metrics, properties.
+            └─> QuerySqlFilteringService.compileKept(…): Promise<QuerySqlKept> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:417]
+               ↳ The records a filter keeps, once for each opened path they are under.
+              └─> QuerySqlFilteringService.compileFilter(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:368]
+                 ↳ A filter tree's condition, never null. The binder's `joins` answers its links.
+                └─> QuerySqlFilteringService.map(…)(condition: QuerySqlCondition): Promise<readonly [QuerySqlCondition, string]> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:379]
+                  └─> QuerySqlFilteringService.compileCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:73]
+                     ↳ One condition, true or false and never null.
+                    └─> QuerySqlFilteringService.storedCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:211]
+                       ↳ One condition on what a record stores itself.
+                      └─> QuerySqlFilteringService.valuesParts(…): ValuesPart[] | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:282]
+                         ↳ What flags or links must hold, or undefined when not comparable so.
+                        └─> QuerySqlFilteringService.namedValues(…): QuerySqlCondition [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:122]
+                           ↳ A condition on the numbers a link's values stand for, as `is` the values meeting it; else the condition as it is.
+                          └─> QuerySqlFilteringService.numberTest(…): ((number: number) => boolean) | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:160]
+                             ↳ The numbers meeting a condition, or undefined when they are not compared so.
+                            └─> QuerySqlFilteringService.map(…)(value: string): number | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:166]
+                              └─> QuerySqlFilteringService.isNumber(value: string): boolean [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:109]
+                                 ↳ Whether a reader's value is a number.
 ```
 
-**2. `MeandersQueryResolver.meandersByPath`** — depth ≥ 17 · decorated-method
+**2. `MeandersQueryResolver.meandersByPath`** — depth ≥ 16 · decorated-method
 
 ```text
-🚀 MeandersQueryResolver.meandersByPath(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; }[]; pageInfo: { page: number; size: number; total: number; }; } | null; meanders?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/meanderaw/meanderaw-api/src/modules/meanders-query/meanders-query.resolver.ts:37]
+🚀 MeandersQueryResolver.meandersByPath(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; properties?: { slug: string; values: string[]; }[] | null | undefined; }[]; pageInfo: { ...; }; } | null; meanders?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/meanderaw/meanderaw-api/src/modules/meanders-query/meanders-query.resolver.ts:37]
    ↳ The same page for each of several opened paths.
-  └─> MeandersQueryService.meandersByPath(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; }[]; pageInfo: { page: number; size: number; total: number; }; } | null; meanders?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/meanderaw/meanderaw-api/src/modules/meanders-query/meanders-query.service.ts:426]
+  └─> MeandersQueryService.meandersByPath(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; properties?: { slug: string; values: string[]; }[] | null | undefined; }[]; pageInfo: { ...; }; } | null; meanders?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/meanderaw/meanderaw-api/src/modules/meanders-query/meanders-query.service.ts:426]
      ↳ What `meanders` answers for each path, all from one statement.
-    └─> MeandersQueryService.pagesOf(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; }[]; pageInfo: { page: number; size: number; total: number; }; } | null; meanders?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/meanderaw/meanderaw-api/src/modules/meanders-query/meanders-query.service.ts:132]
+    └─> MeandersQueryService.pagesOf(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; properties?: { slug: string; values: string[]; }[] | null | undefined; }[]; pageInfo: { ...; }; } | null; meanders?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/meanderaw/meanderaw-api/src/modules/meanders-query/meanders-query.service.ts:132]
        ↳ A page for each query, alike but for their paths, from one statement.
       └─> MeandersQueryService.compile(…): Promise<{ catalog: AttributeCatalog; facet: NamedAttribute | undefined; pagination: QueryInputValue["pagination"]; selected: NamedAttribute[]; statement: SqlStatement; }> [projects/meanderaw/meanderaw-api/src/modules/meanders-query/meanders-query.service.ts:375]
          ↳ The statement for the pages of queries alike but for their paths, and what it selects.
         └─> MeandersQueryService.statementOf(…): Promise<SqlStatement> [projects/meanderaw/meanderaw-api/src/modules/meanders-query/meanders-query.service.ts:291]
            ↳ Each path's headings, or its meanders where there is no facet.
-          └─> QuerySqlPaginationService.compilePage(…): Promise<AnalyticalStatement> [projects/common/persistence/src/modules/query-sql/modules/query-sql-pagination/query-sql-pagination.service.ts:64]
-             ↳ A page of the records kept under each `path`: `total`, `id` and `columns`.
-            └─> QuerySqlSortingService.compileSorting(…): QuerySqlSortTerm[] [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:87]
-               ↳ Each sorting facet's term, then the map's ties.
-              └─> QuerySqlSortingService.map(…)(…): { direction: "asc" | "desc"; field: string; term: string; } [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:93]
-                └─> QuerySqlSortingService.sortTerm(field: string, map: QuerySqlMap, binder: QuerySqlBinder): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:57]
-                   ↳ The term records are sorted by, null for a record with no value.
-                  └─> QuerySqlSortingService.placeTerm(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:31]
-                     ↳ The place of the first value a record holds, in menu order.
-                    └─> QuerySqlSortingService.map(…)(slug: string, place: number): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:44]
-                      └─> QuerySqlFilteringService.compileValueHeading(slug: string, context: ValuesContext): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:439]
-                         ↳ The condition `IS slug` puts on flags or links, built in place for a facet.
-                        └─> QuerySqlFilteringService.valuesSql(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:295]
-                           ↳ Flags or links compared, one function deep to spare the call stack.
-                          └─> QuerySqlFilteringService.map(…)({ isNegated, slugs }: ValuesPart): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:300]
-                            └─> QuerySqlBinder.holds(table: QuerySqlLinkTable, ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:149]
-                               ↳ Whether a record holds any of the ids in a link table, null for one holding nothing read; read by `joins`.
-                              └─> QuerySqlLinks.holds(ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:61]
-                                 ↳ Whether a record holds any of the ids, null for one with no links read.
-                                └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
-                                   ↳ The place of a question among those asked, once each.
+          └─> QuerySqlGroupingService.compileFacet(…): Promise<AnalyticalStatement> [projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:311]
+             ↳ A page of a facet's headings for each `path`: `total`, `items`, `slug`, `count`, metrics, properties.
+            └─> QuerySqlFilteringService.compileKept(…): Promise<QuerySqlKept> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:417]
+               ↳ The records a filter keeps, once for each opened path they are under.
+              └─> QuerySqlFilteringService.compileFilter(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:368]
+                 ↳ A filter tree's condition, never null. The binder's `joins` answers its links.
+                └─> QuerySqlFilteringService.map(…)(condition: QuerySqlCondition): Promise<readonly [QuerySqlCondition, string]> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:379]
+                  └─> QuerySqlFilteringService.compileCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:73]
+                     ↳ One condition, true or false and never null.
+                    └─> QuerySqlFilteringService.storedCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:211]
+                       ↳ One condition on what a record stores itself.
+                      └─> QuerySqlFilteringService.valuesParts(…): ValuesPart[] | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:282]
+                         ↳ What flags or links must hold, or undefined when not comparable so.
+                        └─> QuerySqlFilteringService.namedValues(…): QuerySqlCondition [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:122]
+                           ↳ A condition on the numbers a link's values stand for, as `is` the values meeting it; else the condition as it is.
+                          └─> QuerySqlFilteringService.numberTest(…): ((number: number) => boolean) | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:160]
+                             ↳ The numbers meeting a condition, or undefined when they are not compared so.
+                            └─> QuerySqlFilteringService.map(…)(value: string): number | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:166]
+                              └─> QuerySqlFilteringService.isNumber(value: string): boolean [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:109]
+                                 ↳ Whether a reader's value is a number.
 ```
 
 **3. `AttributesService.constructor`** — depth ≥ 10 · orphan-root
 
 ```text
 🚀 AttributesService.constructor(…): AttributesService [projects/meanderaw/meanderaw-api/src/modules/attributes/attributes.service.ts:43]
-  └─> AttributesService.keep(…)(…): Promise<{ attributes: { name: string; note: string; operators: ConditionOperator[]; slug: string; count?: null | number | undefined | undefined; defaultFilter?: { operator: ConditionOperator; values: string[]; } | null | undefined; ... 18 more ...; valueType?: AttributeValueType | ... 1 more ... | undefined; }[]; li... [projects/meanderaw/meanderaw-api/src/modules/attributes/attributes.service.ts:48]
+  └─> AttributesService.keep(…)(…): Promise<{ attributes: { name: string; note: string; operators: ConditionOperator[]; slug: string; count?: null | number | undefined | undefined; defaultFilter?: { operator: ConditionOperator; values: string[]; } | null | undefined; ... 19 more ...; valueType?: AttributeValueType | ... 1 more ... | undefined; }[]; li... [projects/meanderaw/meanderaw-api/src/modules/attributes/attributes.service.ts:48]
     └─> AttributesService.build(): Promise<GraphQLData<Attributes>> [projects/meanderaw/meanderaw-api/src/modules/attributes/attributes.service.ts:102]
        ↳ Every attribute as the copies hold it now.
       └─> AnalyticalIngestService.query(…): Promise<Row[]> [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:326]

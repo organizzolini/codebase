@@ -54,9 +54,11 @@ flowchart LR
   QueryLookupModule
   QueryPathsModule
   QueryRootsModule
+  QuerySqlEntityModule
   QuerySqlFilteringModule
   QuerySqlGroupingModule
   QuerySqlPaginationModule
+  QuerySqlPropertiesModule
   QuerySqlSelectingModule
   QuerySqlSortingModule
   SvgModule
@@ -100,12 +102,17 @@ flowchart LR
   QueryLookupModule --> AnalyticalIngestModule
   QueryLookupModule --> DatabaseModule
   QueryLookupModule --> QueryRootsModule
+  QuerySqlFilteringModule --> QuerySqlEntityModule
+  QuerySqlGroupingModule --> QuerySqlEntityModule
   QuerySqlGroupingModule --> QuerySqlFilteringModule
+  QuerySqlGroupingModule --> QuerySqlPropertiesModule
   QuerySqlGroupingModule --> QuerySqlSelectingModule
   QuerySqlPaginationModule --> QuerySqlFilteringModule
+  QuerySqlPaginationModule --> QuerySqlPropertiesModule
   QuerySqlPaginationModule --> QuerySqlSelectingModule
   QuerySqlPaginationModule --> QuerySqlSortingModule
-  QuerySqlSortingModule --> QuerySqlFilteringModule
+  QuerySqlPropertiesModule --> QuerySqlEntityModule
+  QuerySqlPropertiesModule --> QuerySqlSortingModule
   SymmetryModule --> TileModule
 ```
 

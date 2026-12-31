@@ -55,9 +55,11 @@ flowchart LR
   PostgresqlModule
   QueryPathsModule
   QueryRootsModule
+  QuerySqlEntityModule
   QuerySqlFilteringModule
   QuerySqlGroupingModule
   QuerySqlPaginationModule
+  QuerySqlPropertiesModule
   QuerySqlSelectingModule
   QuerySqlSortingModule
   RequestsModule
@@ -104,12 +106,17 @@ flowchart LR
   NumbersQueryModule --> RequestsModule
   PostgresqlModule --> PostgresqlConnectionModule
   PostgresqlModule --> TypeOrmModule
+  QuerySqlFilteringModule --> QuerySqlEntityModule
+  QuerySqlGroupingModule --> QuerySqlEntityModule
   QuerySqlGroupingModule --> QuerySqlFilteringModule
+  QuerySqlGroupingModule --> QuerySqlPropertiesModule
   QuerySqlGroupingModule --> QuerySqlSelectingModule
   QuerySqlPaginationModule --> QuerySqlFilteringModule
+  QuerySqlPaginationModule --> QuerySqlPropertiesModule
   QuerySqlPaginationModule --> QuerySqlSelectingModule
   QuerySqlPaginationModule --> QuerySqlSortingModule
-  QuerySqlSortingModule --> QuerySqlFilteringModule
+  QuerySqlPropertiesModule --> QuerySqlEntityModule
+  QuerySqlPropertiesModule --> QuerySqlSortingModule
   RequestsModule --> QueryPathsModule
   RequestsModule --> QueryRootsModule
 ```

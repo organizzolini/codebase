@@ -10,7 +10,7 @@ Call stacks traced through `projects/enumerrans/enumerrans-api`, deepest first. 
 | Files | 44 |
 | Calls traced | 272 |
 | Call stacks | 20 |
-| Deepest stack | 17 |
+| Deepest stack | 16 |
 | Stacks through recursion | 1 |
 | Unfollowable calls | 3 |
 
@@ -25,74 +25,72 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ### Call stacks (depth)
 
-**1. `NumbersResolver.numbers`** — depth ≥ 17 · decorated-method
+**1. `NumbersResolver.numbers`** — depth ≥ 16 · decorated-method
 
 ```text
-🚀 NumbersResolver.numbers(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; }[]; pageInfo: { page: number; size: number; total: number; }; } | null; numbers?: { ...; }[] | null; pageInfo: { ...; }; }> [projects/enumerrans/enumerrans-api/src/modules/numbers/numbers.resolver.ts:25]
+🚀 NumbersResolver.numbers(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; properties?: { slug: string; values: string[]; }[] | null | undefined; }[]; pageInfo: { ...; }; } | null; numbers?: { ...; }[] | null; pageInfo: { ...; }; }> [projects/enumerrans/enumerrans-api/src/modules/numbers/numbers.resolver.ts:25]
    ↳ One page of the numbers the opened heading holds.
-  └─> NumbersService.pages(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; }[]; pageInfo: { page: number; size: number; total: number; }; } | null; numbers?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/enumerrans/enumerrans-api/src/modules/numbers/numbers.service.ts:147]
+  └─> NumbersService.pages(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; properties?: { slug: string; values: string[]; }[] | null | undefined; }[]; pageInfo: { ...; }; } | null; numbers?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/enumerrans/enumerrans-api/src/modules/numbers/numbers.service.ts:147]
      ↳ One statement's page for each of queries alike but for their paths: headings, then numbers.
-    └─> NumbersService.guarded(…)(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; }[]; pageInfo: { page: number; size: number; total: number; }; } | null; numbers?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/enumerrans/enumerrans-api/src/modules/numbers/numbers.service.ts:151]
-      └─> NumbersService.numberPagesOf(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; }[]; pageInfo: { page: number; size: number; total: number; }; } | null; numbers?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/enumerrans/enumerrans-api/src/modules/numbers/numbers.service.ts:53]
-         ↳ A page of numbers for each path of a request.
-        └─> NumbersQueryService.compileNumbers(…): Promise<NumbersStatement> [projects/enumerrans/enumerrans-api/src/modules/numbers-query/numbers-query.service.ts:103]
-           ↳ A page of numbers a path: `path`, `total` and `id`.
-          └─> QuerySqlPaginationService.compilePage(…): Promise<AnalyticalStatement> [projects/common/persistence/src/modules/query-sql/modules/query-sql-pagination/query-sql-pagination.service.ts:64]
-             ↳ A page of the records kept under each `path`: `total`, `id` and `columns`.
-            └─> QuerySqlSortingService.compileSorting(…): QuerySqlSortTerm[] [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:87]
-               ↳ Each sorting facet's term, then the map's ties.
-              └─> QuerySqlSortingService.map(…)(…): { direction: "asc" | "desc"; field: string; term: string; } [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:93]
-                └─> QuerySqlSortingService.sortTerm(field: string, map: QuerySqlMap, binder: QuerySqlBinder): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:57]
-                   ↳ The term records are sorted by, null for a record with no value.
-                  └─> QuerySqlSortingService.placeTerm(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:31]
-                     ↳ The place of the first value a record holds, in menu order.
-                    └─> QuerySqlSortingService.map(…)(slug: string, place: number): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:44]
-                      └─> QuerySqlFilteringService.compileValueHeading(slug: string, context: ValuesContext): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:439]
-                         ↳ The condition `IS slug` puts on flags or links, built in place for a facet.
-                        └─> QuerySqlFilteringService.valuesSql(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:295]
-                           ↳ Flags or links compared, one function deep to spare the call stack.
-                          └─> QuerySqlFilteringService.map(…)({ isNegated, slugs }: ValuesPart): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:300]
-                            └─> QuerySqlBinder.holds(table: QuerySqlLinkTable, ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:149]
-                               ↳ Whether a record holds any of the ids in a link table, null for one holding nothing read; read by `joins`.
-                              └─> QuerySqlLinks.holds(ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:61]
-                                 ↳ Whether a record holds any of the ids, null for one with no links read.
-                                └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
-                                   ↳ The place of a question among those asked, once each.
+    └─> NumbersService.guarded(…)(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; properties?: { slug: string; values: string[]; }[] | null | undefined; }[]; pageInfo: { ...; }; } | null; numbers?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/enumerrans/enumerrans-api/src/modules/numbers/numbers.service.ts:151]
+      └─> FacetsService.pages(…): Promise<{ groups: GraphQLData<FacetPage>; items: number; }[]> [projects/enumerrans/enumerrans-api/src/modules/facets/facets.service.ts:102]
+         ↳ The headings a validated query opens under each path, and how many numbers the path holds.
+        └─> NumbersQueryService.compileFacet(…): Promise<NumbersStatement> [projects/enumerrans/enumerrans-api/src/modules/numbers-query/numbers-query.service.ts:69]
+           ↳ A page of headings a path: `path`, `total`, `items`, `slug`, `count`, metrics.
+          └─> QuerySqlGroupingService.compileFacet(…): Promise<AnalyticalStatement> [projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:311]
+             ↳ A page of a facet's headings for each `path`: `total`, `items`, `slug`, `count`, metrics, properties.
+            └─> QuerySqlFilteringService.compileKept(…): Promise<QuerySqlKept> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:417]
+               ↳ The records a filter keeps, once for each opened path they are under.
+              └─> QuerySqlFilteringService.compileFilter(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:368]
+                 ↳ A filter tree's condition, never null. The binder's `joins` answers its links.
+                └─> QuerySqlFilteringService.map(…)(condition: QuerySqlCondition): Promise<readonly [QuerySqlCondition, string]> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:379]
+                  └─> QuerySqlFilteringService.compileCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:73]
+                     ↳ One condition, true or false and never null.
+                    └─> QuerySqlFilteringService.storedCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:211]
+                       ↳ One condition on what a record stores itself.
+                      └─> QuerySqlFilteringService.valuesParts(…): ValuesPart[] | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:282]
+                         ↳ What flags or links must hold, or undefined when not comparable so.
+                        └─> QuerySqlFilteringService.namedValues(…): QuerySqlCondition [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:122]
+                           ↳ A condition on the numbers a link's values stand for, as `is` the values meeting it; else the condition as it is.
+                          └─> QuerySqlFilteringService.numberTest(…): ((number: number) => boolean) | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:160]
+                             ↳ The numbers meeting a condition, or undefined when they are not compared so.
+                            └─> QuerySqlFilteringService.map(…)(value: string): number | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:166]
+                              └─> QuerySqlFilteringService.isNumber(value: string): boolean [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:109]
+                                 ↳ Whether a reader's value is a number.
 ```
 
-**2. `NumbersResolver.numbersByPath`** — depth ≥ 17 · decorated-method
+**2. `NumbersResolver.numbersByPath`** — depth ≥ 16 · decorated-method
 
 ```text
-🚀 NumbersResolver.numbersByPath(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; }[]; pageInfo: { page: number; size: number; total: number; }; } | null; numbers?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/enumerrans/enumerrans-api/src/modules/numbers/numbers.resolver.ts:42]
+🚀 NumbersResolver.numbersByPath(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; properties?: { slug: string; values: string[]; }[] | null | undefined; }[]; pageInfo: { ...; }; } | null; numbers?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/enumerrans/enumerrans-api/src/modules/numbers/numbers.resolver.ts:42]
    ↳ The same page for each of several opened paths.
-  └─> NumbersService.pages(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; }[]; pageInfo: { page: number; size: number; total: number; }; } | null; numbers?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/enumerrans/enumerrans-api/src/modules/numbers/numbers.service.ts:147]
+  └─> NumbersService.pages(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; properties?: { slug: string; values: string[]; }[] | null | undefined; }[]; pageInfo: { ...; }; } | null; numbers?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/enumerrans/enumerrans-api/src/modules/numbers/numbers.service.ts:147]
      ↳ One statement's page for each of queries alike but for their paths: headings, then numbers.
-    └─> NumbersService.guarded(…)(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; }[]; pageInfo: { page: number; size: number; total: number; }; } | null; numbers?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/enumerrans/enumerrans-api/src/modules/numbers/numbers.service.ts:151]
-      └─> NumbersService.numberPagesOf(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; }[]; pageInfo: { page: number; size: number; total: number; }; } | null; numbers?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/enumerrans/enumerrans-api/src/modules/numbers/numbers.service.ts:53]
-         ↳ A page of numbers for each path of a request.
-        └─> NumbersQueryService.compileNumbers(…): Promise<NumbersStatement> [projects/enumerrans/enumerrans-api/src/modules/numbers-query/numbers-query.service.ts:103]
-           ↳ A page of numbers a path: `path`, `total` and `id`.
-          └─> QuerySqlPaginationService.compilePage(…): Promise<AnalyticalStatement> [projects/common/persistence/src/modules/query-sql/modules/query-sql-pagination/query-sql-pagination.service.ts:64]
-             ↳ A page of the records kept under each `path`: `total`, `id` and `columns`.
-            └─> QuerySqlSortingService.compileSorting(…): QuerySqlSortTerm[] [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:87]
-               ↳ Each sorting facet's term, then the map's ties.
-              └─> QuerySqlSortingService.map(…)(…): { direction: "asc" | "desc"; field: string; term: string; } [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:93]
-                └─> QuerySqlSortingService.sortTerm(field: string, map: QuerySqlMap, binder: QuerySqlBinder): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:57]
-                   ↳ The term records are sorted by, null for a record with no value.
-                  └─> QuerySqlSortingService.placeTerm(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:31]
-                     ↳ The place of the first value a record holds, in menu order.
-                    └─> QuerySqlSortingService.map(…)(slug: string, place: number): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:44]
-                      └─> QuerySqlFilteringService.compileValueHeading(slug: string, context: ValuesContext): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:439]
-                         ↳ The condition `IS slug` puts on flags or links, built in place for a facet.
-                        └─> QuerySqlFilteringService.valuesSql(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:295]
-                           ↳ Flags or links compared, one function deep to spare the call stack.
-                          └─> QuerySqlFilteringService.map(…)({ isNegated, slugs }: ValuesPart): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:300]
-                            └─> QuerySqlBinder.holds(table: QuerySqlLinkTable, ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:149]
-                               ↳ Whether a record holds any of the ids in a link table, null for one holding nothing read; read by `joins`.
-                              └─> QuerySqlLinks.holds(ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:61]
-                                 ↳ Whether a record holds any of the ids, null for one with no links read.
-                                └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
-                                   ↳ The place of a question among those asked, once each.
+    └─> NumbersService.guarded(…)(…): Promise<{ groups?: { headings: { count: number; filter: string; metrics: { slug: string; value?: null | number; }[]; name: string; note?: null | string; properties?: { slug: string; values: string[]; }[] | null | undefined; }[]; pageInfo: { ...; }; } | null; numbers?: { ...; }[] | null; pageInfo: { ...; }; }[]> [projects/enumerrans/enumerrans-api/src/modules/numbers/numbers.service.ts:151]
+      └─> FacetsService.pages(…): Promise<{ groups: GraphQLData<FacetPage>; items: number; }[]> [projects/enumerrans/enumerrans-api/src/modules/facets/facets.service.ts:102]
+         ↳ The headings a validated query opens under each path, and how many numbers the path holds.
+        └─> NumbersQueryService.compileFacet(…): Promise<NumbersStatement> [projects/enumerrans/enumerrans-api/src/modules/numbers-query/numbers-query.service.ts:69]
+           ↳ A page of headings a path: `path`, `total`, `items`, `slug`, `count`, metrics.
+          └─> QuerySqlGroupingService.compileFacet(…): Promise<AnalyticalStatement> [projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:311]
+             ↳ A page of a facet's headings for each `path`: `total`, `items`, `slug`, `count`, metrics, properties.
+            └─> QuerySqlFilteringService.compileKept(…): Promise<QuerySqlKept> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:417]
+               ↳ The records a filter keeps, once for each opened path they are under.
+              └─> QuerySqlFilteringService.compileFilter(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:368]
+                 ↳ A filter tree's condition, never null. The binder's `joins` answers its links.
+                └─> QuerySqlFilteringService.map(…)(condition: QuerySqlCondition): Promise<readonly [QuerySqlCondition, string]> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:379]
+                  └─> QuerySqlFilteringService.compileCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:73]
+                     ↳ One condition, true or false and never null.
+                    └─> QuerySqlFilteringService.storedCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:211]
+                       ↳ One condition on what a record stores itself.
+                      └─> QuerySqlFilteringService.valuesParts(…): ValuesPart[] | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:282]
+                         ↳ What flags or links must hold, or undefined when not comparable so.
+                        └─> QuerySqlFilteringService.namedValues(…): QuerySqlCondition [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:122]
+                           ↳ A condition on the numbers a link's values stand for, as `is` the values meeting it; else the condition as it is.
+                          └─> QuerySqlFilteringService.numberTest(…): ((number: number) => boolean) | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:160]
+                             ↳ The numbers meeting a condition, or undefined when they are not compared so.
+                            └─> QuerySqlFilteringService.map(…)(value: string): number | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:166]
+                              └─> QuerySqlFilteringService.isNumber(value: string): boolean [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:109]
+                                 ↳ Whether a reader's value is a number.
 ```
 
 **3. `NumbersMapService.filter`** — depth 10 · orphan-root

@@ -6,10 +6,10 @@ Call stacks traced through `projects/common/interface`, deepest first. Each fram
 
 | Measure | Value |
 | --- | --- |
-| Callables | 208 |
-| Files | 42 |
-| Calls traced | 104 |
-| Call stacks | 23 |
+| Callables | 217 |
+| Files | 44 |
+| Calls traced | 107 |
+| Call stacks | 24 |
 | Deepest stack | 7 |
 | Stacks through recursion | 2 |
 | Unfollowable calls | 13 |
@@ -71,7 +71,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>20 more call stacks</summary>
+<summary>21 more call stacks</summary>
 
 **4. `QueryRootsService.expandRoots`** — depth 5 · exported
 
@@ -116,7 +116,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> findBetweenProblem(values: readonly string[]): string | undefined [projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:19]
      ↳ Why a BETWEEN's start and end are refused; an empty side is open.
     └─> map(…)(side: string): number [projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:29]
-      └─> readNumber(value: string): number [projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:135]
+      └─> readNumber(value: string): number [projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:97]
          ↳ A plain decimal, or the exponent form `String(number)` writes, else NaN.
 ```
 
@@ -126,9 +126,9 @@ What this project is judged against, as declared in its own `callidescope.config
 🚀 superRefine(…)(filtering: unknown, context: z.core.$RefinementCtx<unknown>): void [projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:132]
   └─> isWithinFilterTreeLimits(root: unknown, limits: FilterTreeLimits): boolean [projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:73]
      ↳ Whether a raw filter tree stays within both limits, walked without recursion.
-    └─> countValues(node: unknown, rangeOperator: string): number [projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:114]
+    └─> countValues(node: unknown, rangeOperator: string): number [projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:121]
        ↳ The nodes a raw condition's values add; a range's two bounds add none.
-      └─> isRecord(value: unknown): value is RawFilterNode [projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:130]
+      └─> isRecord(value: unknown): value is RawFilterNode [projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:137]
          ↳ Whether a value is a non-null object, read as a raw filter node.
 ```
 
@@ -239,7 +239,15 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> superRefine(…)(…): void [projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:194]
 ```
 
-**21. `main`** — depth 2 · module-bootstrap
+**21. `QueryPropertiesService.facetOf`** — depth 2 · exported
+
+```text
+🚀 QueryPropertiesService.facetOf(…): number | undefined [projects/common/interface/src/modules/query-outputs/modules/query-properties/query-properties.service.ts:27]
+   ↳ The index of the outermost facet fixing a slug: the slug itself, or an attribute listing it. Undefined when none does.
+  └─> QueryPropertiesService.map(…)(attribute: { slug: string; properties?: string[] | null | undefined; }): string [projects/common/interface/src/modules/query-outputs/modules/query-properties/query-properties.service.ts:36]
+```
+
+**22. `main`** — depth 2 · module-bootstrap
 
 ```text
 🚀 main(): Promise<void> [projects/common/interface/src/interface.main.ts:12]
@@ -248,7 +256,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
-**22. `bootstrapApi`** — depth 2 · exported
+**23. `bootstrapApi`** — depth 2 · exported
 
 ```text
 🚀 bootstrapApi(options: ApiBootstrapOptions): Promise<void> [projects/common/interface/src/modules/api-bootstrap/api-bootstrap.utilities.ts:18]
@@ -257,7 +265,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ CORS options for the allowed origins: `*` allows all, an empty list none. `maxAge` is a preflight's lifetime in seconds.
 ```
 
-**23. `GraphqlClientService.createCodegenConfig`** — depth 2 · orphan-root
+**24. `GraphqlClientService.createCodegenConfig`** — depth 2 · orphan-root
 
 ```text
 🚀 GraphqlClientService.createCodegenConfig(options: Readonly<GraphqlCodegenOptions>): CodegenConfig [projects/common/interface/src/modules/graphql-client/graphql-client.service.ts:27]
@@ -277,13 +285,14 @@ What this project is judged against, as declared in its own `callidescope.config
 | `findBetweenProblem` | 4 | `filter(…)`, `every(…)`, `map(…)`, `every(…)` | `projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:19` |
 
 <details>
-<summary>57 more callables</summary>
+<summary>58 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `QueryRootsService.childrenOfRoot` | 4 | `QueryRootsService.some(…)`, `QueryRootsService.map(…)`, `QueryRootsService.toSorted(…)`, `QueryRootsService.flatMap(…)` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:70` |
 | `Numbered` | 3 | `Field(…)`, `Field(…)`, `Field(…)` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:67` |
 | `superRefine(…)` | 3 | `findBetweenProblem`, `findNumberProblem`, `findTextProblem` | `projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:96` |
+| `QueryPropertiesService.facetOf` | 3 | `QueryPropertiesService.map(…)`, `QueryPropertiesService.filter(…)`, `QueryPropertiesService.findIndex(…)` | `projects/common/interface/src/modules/query-outputs/modules/query-properties/query-properties.service.ts:27` |
 | `QueryRootsService.flatMap(…)` | 3 | `QueryRootsService.some(…)`, `QueryRootsService.map(…)`, `QueryRootsService.filter(…)` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:30` |
 | `QueryRootsService.expandRootFilters` | 3 | `QueryRootsService.map(…)`, `QueryRootsService.map(…)`, `QueryRootsService.anyOfRoot` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:92` |
 | `GraphqlSchemaService.collectProviders` | 3 | `GraphqlSchemaService.filter(…)`, `GraphqlSchemaService.readMetadata`, `GraphqlSchemaService.flatMap(…)` | `projects/common/interface/src/modules/graphql-schema/graphql-schema.service.ts:50` |
@@ -293,8 +302,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `GraphqlServerService.mapRelationConnection` | 2 | `GraphqlServerService.createConnection`, `GraphqlServerService.map(…)` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:133` |
 | `GraphqlServerService.map(…)` | 2 | `GraphqlServerService.createEdge`, `GraphqlServerService.encodeOffsetCursor` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:142` |
 | `isWithinFilterTreeLimits` | 2 | `countValues`, `childrenOf` | `projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:73` |
-| `childrenOf` | 2 | `isRecord`, `isList` | `projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:104` |
-| `countValues` | 2 | `isRecord`, `isList` | `projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:114` |
+| `childrenOf` | 2 | `isRecord`, `isList` | `projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:111` |
+| `countValues` | 2 | `isRecord`, `isList` | `projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:121` |
 | `superRefine(…)` | 2 | `isWithinFilterTreeLimits`, `readRoot` | `projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:132` |
 | `QueryPathsService.findProblem` | 2 | `QueryPathsService.map(…)`, `QueryPathsService.map(…)` | `projects/common/interface/src/modules/query-roots/modules/query-paths/query-paths.service.ts:29` |
 | `QueryPathsService.queriesOf` | 2 | `QueryPathsService.findProblem`, `QueryPathsService.map(…)` | `projects/common/interface/src/modules/query-roots/modules/query-paths/query-paths.service.ts:68` |
@@ -315,7 +324,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `map(…)` | 1 | `readNumber` | `projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:29` |
 | `findNumberProblem` | 1 | `readNumber` | `projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:43` |
 | `findTextProblem` | 1 | `some(…)` | `projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:54` |
-| `readRoot` | 1 | `isRecord` | `projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:97` |
+| `readRoot` | 1 | `isRecord` | `projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:104` |
 | `lazy(…)` | 1 | `refine(…)` | `projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:114` |
 | `refine(…)` | 1 | `countSetKeys` | `projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:122` |
 | `queryInputSchema` | 1 | `superRefine(…)` | `projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:156` |

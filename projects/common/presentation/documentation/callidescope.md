@@ -6,13 +6,13 @@ Call stacks traced through `projects/common/presentation`, deepest first. Each f
 
 | Measure | Value |
 | --- | --- |
-| Callables | 887 |
-| Files | 278 |
-| Calls traced | 657 |
-| Call stacks | 199 |
+| Callables | 917 |
+| Files | 287 |
+| Calls traced | 690 |
+| Call stacks | 207 |
 | Deepest stack | 3 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 460 |
+| Unfollowable calls | 475 |
 
 ### Limits
 
@@ -28,11 +28,11 @@ What this project is judged against, as declared in its own `callidescope.config
 **1. `QueryMenuTree`** — depth ≥ 3 · exported
 
 ```text
-🚀 QueryMenuTree(properties: Readonly<QueryMenuTreeProperties>): ReactNode [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:62]
+🚀 QueryMenuTree(properties: Readonly<QueryMenuTreeProperties>): ReactNode [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:66]
    ↳ Renders a searchable tree of options: a press picks a leaf, or opens a branch.
-  └─> useQueryMenuOpen(…): UseQueryMenuOpenResult [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-open/use-query-menu-open.ts:13]
-     ↳ Holds a menu's open branches: those open by default, as the reader left them.
-    └─> useMenuRows(): UseMenuRowsResult [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-rows/use-menu-rows.ts:19]
+  └─> useQueryMenuColumns(…): UseQueryMenuColumnsResult [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-columns/use-query-menu-columns.ts:14]
+     ↳ Holds the one branch open in each column: the pick's at first, else the first there is.
+    └─> useMenuRows(): UseMenuRowsResult [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-rows/use-menu-rows.ts:20]
        ↳ Lists and nests a menu tree's rows.
 ```
 
@@ -57,7 +57,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>196 more call stacks</summary>
+<summary>204 more call stacks</summary>
 
 **4. `QueryStrip`** — depth ≥ 3 · exported
 
@@ -99,10 +99,10 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The sort facets, less relevance while nothing is scored.
 ```
 
-**8. `QueryResults`** — depth 3 · exported
+**8. `QueryResults`** — depth ≥ 3 · exported
 
 ```text
-🚀 QueryResults<TRow>(properties: Readonly<QueryResultsProperties<TRow>>): ReactNode [projects/common/presentation/src/components/querying/query-results/query-results.tsx:38]
+🚀 QueryResults<TRow>(properties: Readonly<QueryResultsProperties<TRow>>): ReactNode [projects/common/presentation/src/components/querying/query-results/query-results.tsx:42]
    ↳ Renders the results of a query as one table, or cards, under lazy headings when grouped.
   └─> toQueryInput(state: QueryState, pageSizes?: readonly number[]): QueryInputShape [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:68]
      ↳ The query as the API takes it: no layout or display, the page named, and the slices copied as plain mutable lists.
@@ -110,7 +110,18 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The sort facets, less relevance while nothing is scored.
 ```
 
-**9. `QueryOptionLine`** — depth ≥ 3 · orphan-root
+**9. `listRows`** — depth 3 · orphan-root
+
+```text
+🚀 listRows(…): QueryMenuDrawn [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-rows/use-menu-rows.ts:216]
+   ↳ The rows to draw: open branches as a tree, or a search's first matches.
+  └─> listOpenRows(items: readonly QueryMenuNode[], open: readonly string[]): QueryMenuRow[] [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-rows/use-menu-rows.ts:144]
+     ↳ A row per node, followed by its children's while it is open.
+    └─> toHeaded(nodes: readonly QueryMenuNode[]): Pick<QueryMenuRow, "heading" | "node">[] [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-rows/use-menu-rows.ts:294]
+       ↳ Neighbors, each with the heading it is the first under.
+```
+
+**10. `QueryOptionLine`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 QueryOptionLine(properties: Readonly<QueryOptionLineProperties>): ReactNode [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:40]
@@ -120,18 +131,37 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useEffect(…)(): void [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/hooks/use-input-tab-stop/use-input-tab-stop.ts:23]
 ```
 
-**10. `QueryOption`** — depth ≥ 3 · orphan-root
+**11. `readColumnKey`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 QueryOption(properties: Readonly<QueryOptionProperties>): ReactNode [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:33]
+🚀 readColumnKey(…): QueryMenuColumnAction | undefined [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:106]
+   ↳ What a key does on a row of a column: Up and Down stay in it, Right and Left leave it.
+  └─> toColumnStep(…): string | undefined [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:175]
+     ↳ The row a key moves to in its column, or out to the branch it belongs to.
+    └─> filter(…)({ parent }: QueryMenuRow): boolean [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:180]
+```
+
+**12. `QueryOption`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 QueryOption(properties: Readonly<QueryOptionProperties>): ReactNode [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:34]
    ↳ Renders one row of a menu's tree, then the rows beneath it when it is open, as its group.
   └─> useQueryOptionHandlers(…): UseQueryOptionHandlersResult [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/hooks/use-query-option-handlers/use-query-option-handlers.ts:22]
      ↳ Tells a row's own clicks, focus and keys from those of what it holds.
-    └─> useMenuKeys(): UseMenuKeysResult [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:16]
+    └─> useMenuKeys(): UseMenuKeysResult [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:21]
        ↳ Reads what a key or press does to a menu row.
 ```
 
-**11. `toLinkedViews`** — depth ≥ 3 · orphan-root
+**13. `QueryMenuColumns`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 QueryMenuColumns(properties: Readonly<QueryMenuColumnsProperties>): ReactNode [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx:28]
+   ↳ Renders a menu's rows in columns, each open branch's beside it, scrolling sideways inside itself so the page never does.
+  └─> map(…)({ branch, rows: column }: QueryMenuColumn): JSX.Element [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx:74]
+    └─> map(…)(row: QueryMenuRow): JSX.Element [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx:83]
+```
+
+**14. `toLinkedViews`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 toLinkedViews(…): QueryCatalogNodeOption[] [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view.ts:119]
@@ -142,7 +172,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The required rules on attributes a view has no rule of its own on.
 ```
 
-**12. `findUnknownSlug`** — depth 3 · orphan-root
+**15. `findUnknownSlug`** — depth 3 · orphan-root
 
 ```text
 🚀 findUnknownSlug(catalog: QueryCatalog, value: QueryState): QueryUnknownSlug | undefined [projects/common/presentation/src/components/querying/query-link/hooks/use-query-slices/use-query-slices.ts:84]
@@ -153,7 +183,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ What each strip offers: its attributes, and for sorting the extra sorts.
 ```
 
-**13. `toChosen`** — depth 3 · orphan-root
+**16. `toChosen`** — depth 3 · orphan-root
 
 ```text
 🚀 toChosen(…): QueryState [projects/common/presentation/src/components/querying/query-link/hooks/use-query-slices/use-query-slices.ts:176]
@@ -164,7 +194,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether relevance alone sorts a query.
 ```
 
-**14. `withRequiredFilters`** — depth ≥ 3 · orphan-root
+**17. `withRequiredFilters`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 withRequiredFilters(…): QueryState [projects/common/presentation/src/components/querying/query-link/hooks/use-query-slices/use-query-slices.ts:338]
@@ -175,7 +205,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether a rule meets a required filter: on its attribute, no alternative, finished.
 ```
 
-**15. `QueryPagerMenu`** — depth ≥ 3 · orphan-root
+**18. `QueryPagerMenu`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 QueryPagerMenu(properties: Readonly<QueryPagerMenuProperties>): ReactNode [projects/common/presentation/src/components/querying/query-pager/components/query-pager-menu/query-pager-menu.tsx:34]
@@ -186,7 +216,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The rows from one to another, as a menu says them.
 ```
 
-**16. `FacetActions`** — depth ≥ 3 · orphan-root
+**19. `FacetActions`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 FacetActions(properties: Readonly<FacetActionsProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/facet-actions/facet-actions.tsx:48]
@@ -196,7 +226,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> to(next: QueryState): (() => void) | undefined [projects/common/presentation/src/components/querying/query-bar/components/facet-actions/facet-actions.tsx:114]
 ```
 
-**17. `QueryFacetLocked`** — depth ≥ 3 · orphan-root
+**20. `QueryFacetLocked`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 QueryFacetLocked(properties: Readonly<QueryFacetLockedProperties>): ReactNode [projects/common/presentation/src/components/querying/query-strip/components/query-facet/components/query-facet-locked/query-facet-locked.tsx:34]
@@ -206,7 +236,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useCallback(…)(next: boolean, { reason }: { reason: string; }): void [projects/common/presentation/src/components/querying/query-strip/components/query-facet/components/query-facet-locked/hooks/use-tap-tooltip/use-tap-tooltip.ts:29]
 ```
 
-**18. `QueryFacet`** — depth 3 · orphan-root
+**21. `QueryFacet`** — depth 3 · orphan-root
 
 ```text
 🚀 QueryFacet(properties: Readonly<QueryFacetProperties>): ReactNode [projects/common/presentation/src/components/querying/query-strip/components/query-facet/query-facet.tsx:35]
@@ -215,7 +245,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> toButton(segment: QueryFacetSegmentModel, arrow?: ReactNode): ReactElement [projects/common/presentation/src/components/querying/query-strip/components/query-facet/query-facet.tsx:52]
 ```
 
-**19. `observeStripLines`** — depth 3 · orphan-root
+**22. `observeStripLines`** — depth 3 · orphan-root
 
 ```text
 🚀 observeStripLines(root: HTMLDivElement): () => void [projects/common/presentation/src/components/querying/query-strip/hooks/use-strip-lines/use-strip-lines.ts:62]
@@ -226,7 +256,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Writes each item's flags from its top edge; whether any opener changed.
 ```
 
-**20. `update`** — depth 3 · orphan-root
+**23. `update`** — depth 3 · orphan-root
 
 ```text
 🚀 update(): void [projects/common/presentation/src/components/querying/query-strip/hooks/use-strip-lines/use-strip-lines.ts:63]
@@ -236,7 +266,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Writes each item's flags from its top edge; whether any opener changed.
 ```
 
-**21. `toRows`** — depth ≥ 3 · orphan-root
+**24. `toRows`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 toRows(…): AttributeRowModel[] [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-row/hooks/use-attribute-rows/use-attribute-rows.ts:186]
@@ -246,7 +276,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> map(…)({ attribute, path, trail }: AttributeRowModel): string | undefined [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-row/hooks/use-attribute-rows/use-attribute-rows.ts:48]
 ```
 
-**22. `AttributeRow`** — depth ≥ 3 · orphan-root
+**25. `AttributeRow`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 AttributeRow(properties: Readonly<AttributeRowProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-row/attribute-row.tsx:57]
@@ -257,7 +287,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Reads the catalog and writes slices of the query.
 ```
 
-**23. `SheetRow`** — depth ≥ 3 · orphan-root
+**26. `SheetRow`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 SheetRow(properties: Readonly<SheetRowProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-attributes/components/attribute-list/components/sheet-row/sheet-row.tsx:36]
@@ -267,7 +297,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ One of the attribute's references.
 ```
 
-**24. `DateRow`** — depth ≥ 3 · orphan-root
+**27. `DateRow`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 DateRow(properties: Readonly<DateRowProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-attributes/components/picked-list/components/date-row/date-row.tsx:24]
@@ -276,7 +306,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> map(…)(day: string, at: number): JSX.Element [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-attributes/components/picked-list/components/date-row/date-row.tsx:88]
 ```
 
-**25. `PickedList`** — depth ≥ 3 · orphan-root
+**28. `PickedList`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 PickedList(properties: Readonly<PickedListProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-attributes/components/picked-list/picked-list.tsx:56]
@@ -287,7 +317,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Each rule or facet as a pick, keyed so that moving keeps it.
 ```
 
-**26. `SheetAttributes`** — depth ≥ 3 · orphan-root
+**29. `SheetAttributes`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 SheetAttributes(properties: Readonly<SheetAttributesProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-attributes/sheet-attributes.tsx:35]
@@ -298,7 +328,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Moves focus between an attribute menu's columns with the keyboard.
 ```
 
-**27. `QuerySheet`** — depth ≥ 3 · orphan-root
+**30. `QuerySheet`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 QuerySheet(properties: Readonly<QuerySheetProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:59]
@@ -309,7 +339,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Counts what the query has picked.
 ```
 
-**28. `anonymous`** — depth ≥ 3 · orphan-root
+**31. `anonymous`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 anonymous(next: QuerySheetView, button: HTMLElement): void [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:110]
@@ -318,7 +348,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> find(…)({ strip }: QuerySheetRow): boolean [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:230]
 ```
 
-**29. `AttributeMenu`** — depth ≥ 3 · orphan-root
+**32. `AttributeMenu`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 AttributeMenu(properties: Readonly<AttributeMenuProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/attribute-menu.tsx:63]
@@ -329,7 +359,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Moves focus between an attribute menu's columns with the keyboard.
 ```
 
-**30. `AttributeQueryStrip`** — depth ≥ 3 · orphan-root
+**33. `AttributeQueryStrip`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 AttributeQueryStrip(properties: Readonly<AttributeQueryStripProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/attribute-query-strip/attribute-query-strip.tsx:56]
@@ -340,7 +370,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Reads and fills in what a query's slices name.
 ```
 
-**31. `OptionGroups`** — depth ≥ 3 · orphan-root
+**34. `OptionGroups`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 OptionGroups(properties: Readonly<OptionGroupsProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/components/option-groups/option-groups.tsx:40]
@@ -351,7 +381,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The group of the attribute's own values, where it lists any.
 ```
 
-**32. `SearchBox`** — depth ≥ 3 · orphan-root
+**35. `SearchBox`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 SearchBox(properties: Readonly<SearchBoxProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:26]
@@ -361,7 +391,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> map(…)({ field }: QuerySearchWay): string [projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:138]
 ```
 
-**33. `write`** — depth ≥ 3 · orphan-root
+**36. `write`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 write(typed: string): string | undefined [projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:48]
@@ -371,7 +401,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ What the box shows: the first text of the rules it writes.
 ```
 
-**34. `anonymous`** — depth ≥ 3 · orphan-root
+**37. `anonymous`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 anonymous(…): Promise<TRead> [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:39]
@@ -380,7 +410,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> ApiError.constructor(message: string, code: string | undefined, status?: number): ApiError [projects/common/presentation/src/components/querying/query-client/query-client.constants.ts:9]
 ```
 
-**35. `toLoadingCatalog`** — depth 3 · orphan-root
+**38. `toLoadingCatalog`** — depth 3 · orphan-root
 
 ```text
 🚀 toLoadingCatalog(…): TCatalog [projects/common/presentation/src/components/querying/query-link/hooks/use-loading-catalog/use-loading-catalog.ts:92]
@@ -391,7 +421,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ A slug in words, such as "Event type" for `event-type`.
 ```
 
-**36. `toDatesSearch`** — depth 3 · orphan-root
+**39. `toDatesSearch`** — depth 3 · orphan-root
 
 ```text
 🚀 toDatesSearch(…): TSearch [projects/common/presentation/src/components/querying/query-link/hooks/use-date-rules/use-date-rules.ts:67]
@@ -402,7 +432,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ A filter's rules but the days: what the strips and the reads take.
 ```
 
-**37. `changeQuery`** — depth ≥ 3 · orphan-root
+**40. `changeQuery`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 changeQuery(next: QueryState, options: QueryNavigationOptions | undefined): void [projects/common/presentation/src/components/querying/query-link/hooks/use-open-paths/use-open-paths.ts:39]
@@ -412,7 +442,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ How long text is once written into a link's search.
 ```
 
-**38. `expandAll`** — depth ≥ 3 · orphan-root
+**41. `expandAll`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 expandAll(level: number): void [projects/common/presentation/src/components/querying/query-link/hooks/use-open-paths/use-open-paths.ts:49]
@@ -422,7 +452,18 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ How long text is once written into a link's search.
 ```
 
-**39. `look`** — depth 3 · orphan-root
+**42. `HeadingFacts`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 HeadingFacts(properties: Readonly<HeadingFactsProperties>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/components/heading-facts/heading-facts.tsx:39]
+   ↳ Renders what a heading stands for, then its metrics, as words in its button.
+  └─> useHeadingProperties(): UseHeadingPropertiesResult [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/components/heading-facts/hooks/use-heading-properties/use-heading-properties.ts:17]
+     ↳ Words the properties of what a heading stands for.
+    └─> useFacetName(): UseFacetNameResult [projects/common/presentation/src/components/querying/query-bar/components/facet-actions/components/facet-name/hooks/use-facet-name/use-facet-name.ts:27]
+       ↳ Words a facet for strips, menus and sheets, and typed values anywhere.
+```
+
+**43. `look`** — depth 3 · orphan-root
 
 ```text
 🚀 look(): void [projects/common/presentation/src/components/querying/query-results/hooks/use-results/hooks/use-held-reads/use-held-reads.ts:61]
@@ -432,7 +473,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> filter(…)(heading: HTMLElement): boolean [projects/common/presentation/src/components/querying/query-results/hooks/use-results/hooks/use-held-reads/use-held-reads.ts:37]
 ```
 
-**40. `FacetSkeleton`** — depth ≥ 3 · orphan-root
+**44. `FacetSkeleton`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 FacetSkeleton(properties: Readonly<FacetSkeletonProperties>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:45]
@@ -441,7 +482,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> from(…)(_: unknown, column: number): JSX.Element [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:101]
 ```
 
-**41. `FacetFooter`** — depth ≥ 3 · orphan-root
+**45. `FacetFooter`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 FacetFooter<TRow>(properties: Readonly<FacetFooterProperties<TRow>>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:49]
@@ -452,7 +493,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Opens, collapses and lists the headings drawn.
 ```
 
-**42. `ResultsView`** — depth ≥ 3 · orphan-root
+**46. `ResultsView`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 ResultsView<TRow>(properties: Readonly<ResultsViewProperties<TRow>>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:32]
@@ -463,7 +504,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Finds the total a page's read holds.
 ```
 
-**43. `HeadingList`** — depth ≥ 3 · orphan-root
+**47. `HeadingList`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 HeadingList<TRow>(properties: Readonly<HeadingListProperties<TRow>>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:41]
@@ -473,7 +514,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The name a heading's path goes by in the query's `open`.
 ```
 
-**44. `HeadingFacet`** — depth ≥ 3 · orphan-root
+**48. `HeadingFacet`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 HeadingFacet<TRow>(properties: Readonly<HeadingFacetProperties<TRow>>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:32]
@@ -484,7 +525,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Finds the total a page's read holds.
 ```
 
-**45. `value`** — depth 3 · orphan-root
+**49. `value`** — depth 3 · orphan-root
 
 ```text
 🚀 value(…): Attribute [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/attribute-menu.fixtures.ts:27]
@@ -493,10 +534,10 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> map(…)([parent, order]: readonly [string, number]): { order: number; slug: string; } [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/attribute-menu.fixtures.ts:22]
 ```
 
-**46. `toFacetOptions`** — depth 3 · orphan-root
+**50. `toFacetOptions`** — depth 3 · orphan-root
 
 ```text
-🚀 toFacetOptions(…): QueryPageRead<QueryFacetAnswer> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:161]
+🚀 toFacetOptions(…): QueryPageRead<QueryFacetAnswer> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:171]
    ↳ Reads one page of the headings at a path as the drawn results do.
   └─> toQueryInput(state: QueryState, pageSizes?: readonly number[]): QueryInputShape [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:68]
      ↳ The query as the API takes it: no layout or display, the page named, and the slices copied as plain mutable lists.
@@ -504,10 +545,10 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The sort facets, less relevance while nothing is scored.
 ```
 
-**47. `toRowsOptions`** — depth 3 · orphan-root
+**51. `toRowsOptions`** — depth 3 · orphan-root
 
 ```text
-🚀 toRowsOptions(…): QueryPageRead<QueryRowsAnswer<TRow>> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:181]
+🚀 toRowsOptions(…): QueryPageRead<QueryRowsAnswer<TRow>> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:191]
    ↳ Reads one page of the rows at a path as the drawn results do.
   └─> toQueryInput(state: QueryState, pageSizes?: readonly number[]): QueryInputShape [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:68]
      ↳ The query as the API takes it: no layout or display, the page named, and the slices copied as plain mutable lists.
@@ -515,10 +556,10 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The sort facets, less relevance while nothing is scored.
 ```
 
-**48. `toSettings`** — depth 3 · orphan-root
+**52. `toSettings`** — depth 3 · orphan-root
 
 ```text
-🚀 toSettings(…): QueryResultsSettings<Item> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:196]
+🚀 toSettings(…): QueryResultsSettings<Item> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:206]
    ↳ What a facet is drawn with, over fake reads.
   └─> toQueryInput(state: QueryState, pageSizes?: readonly number[]): QueryInputShape [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:68]
      ↳ The query as the API takes it: no layout or display, the page named, and the slices copied as plain mutable lists.
@@ -526,7 +567,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The sort facets, less relevance while nothing is scored.
 ```
 
-**49. `expandGrouping`** — depth 2 · exported
+**53. `expandGrouping`** — depth 2 · exported
 
 ```text
 🚀 expandGrouping(…): { facets: string[]; } | undefined [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities.ts:50]
@@ -535,7 +576,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A grouping's facets or a sort's fields as the APIs count them: a root as its attributes, disabled too, each once.
 ```
 
-**50. `expandSorting`** — depth 2 · exported
+**54. `expandSorting`** — depth 2 · exported
 
 ```text
 🚀 expandSorting(…): { facets: TFacet[]; } | undefined [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities.ts:68]
@@ -544,7 +585,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A grouping's facets or a sort's fields as the APIs count them: a root as its attributes, disabled too, each once.
 ```
 
-**51. `toQueryInput`** — depth 2 · exported
+**55. `toQueryInput`** — depth 2 · exported
 
 ```text
 🚀 toQueryInput(state: QueryState, pageSizes?: readonly number[]): QueryInputShape [projects/common/presentation/src/components/querying/query-bar/query-bar.utilities.ts:68]
@@ -553,7 +594,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The sort facets, less relevance while nothing is scored.
 ```
 
-**52. `listChosenRules`** — depth 2 · exported
+**56. `listChosenRules`** — depth 2 · exported
 
 ```text
 🚀 listChosenRules(…): QueryFilterRule[] [projects/common/presentation/src/components/querying/query-link/query-rules.utilities.ts:64]
@@ -562,7 +603,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ What a rule asks, as one key.
 ```
 
-**53. `listMissingRules`** — depth 2 · exported
+**57. `listMissingRules`** — depth 2 · exported
 
 ```text
 🚀 listMissingRules(…): QueryFilterRule[] [projects/common/presentation/src/components/querying/query-link/query-rules.utilities.ts:85]
@@ -571,7 +612,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a rule meets a required filter: on its attribute, no alternative, finished.
 ```
 
-**54. `readDates`** — depth 2 · exported
+**58. `readDates`** — depth 2 · exported
 
 ```text
 🚀 readDates(…): readonly [string, string] | undefined [projects/common/presentation/src/components/querying/query-link/query-rules.utilities.ts:106]
@@ -580,7 +621,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a value names a current period.
 ```
 
-**55. `toKnownQuery`** — depth 2 · exported
+**59. `toKnownQuery`** — depth 2 · exported
 
 ```text
 🚀 toKnownQuery(…): Pick<QueryState, "filtering" | "grouping" | "sorting"> | undefined [projects/common/presentation/src/components/querying/query-link/query-rules.utilities.ts:142]
@@ -589,7 +630,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The rules naming only known attributes; none when nothing could meet them.
 ```
 
-**56. `useTapTooltip`** — depth ≥ 2 · exported
+**60. `useTapTooltip`** — depth ≥ 2 · exported
 
 ```text
 🚀 useTapTooltip(): UseTapTooltipResult [projects/common/presentation/src/components/querying/query-strip/components/query-facet/components/query-facet-locked/hooks/use-tap-tooltip/use-tap-tooltip.ts:16]
@@ -597,7 +638,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> useCallback(…)(next: boolean, { reason }: { reason: string; }): void [projects/common/presentation/src/components/querying/query-strip/components/query-facet/components/query-facet-locked/hooks/use-tap-tooltip/use-tap-tooltip.ts:29]
 ```
 
-**57. `createApiReader`** — depth 2 · exported
+**61. `createApiReader`** — depth 2 · exported
 
 ```text
 🚀 createApiReader({ name, url, }: Readonly<{ name?: string; url: string; }>): QueryApi [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:32]
@@ -606,7 +647,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Makes what reads one path, in one operation with the reads alike started at about the same time.
 ```
 
-**58. `useCatalogQuery`** — depth ≥ 2 · exported
+**62. `useCatalogQuery`** — depth ≥ 2 · exported
 
 ```text
 🚀 useCatalogQuery(…): TCatalog [projects/common/presentation/src/components/querying/query-link/hooks/use-catalog-query/use-catalog-query.ts:13]
@@ -615,7 +656,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Makes the catalog of a query whose attributes are unread, so that its bar shows and changes it meanwhile.
 ```
 
-**59. `useOpenPaths`** — depth ≥ 2 · exported
+**63. `useOpenPaths`** — depth ≥ 2 · exported
 
 ```text
 🚀 useOpenPaths(properties: Readonly<UseOpenPathsProperties>): UseOpenPathsResult [projects/common/presentation/src/components/querying/query-link/hooks/use-open-paths/use-open-paths.ts:19]
@@ -624,16 +665,16 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Opens, collapses and lists the headings drawn.
 ```
 
-**60. `HeadingItem`** — depth ≥ 2 · exported
+**64. `HeadingItem`** — depth ≥ 2 · exported
 
 ```text
-🚀 HeadingItem(properties: Readonly<HeadingItemProperties>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:49]
+🚀 HeadingItem(properties: Readonly<HeadingItemProperties>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:57]
    ↳ Renders one heading, a row or a card; only an open one draws what it holds.
   └─> useResultFormat(): UseResultFormatResult [projects/common/presentation/src/components/querying/query-results/hooks/use-result-format/use-result-format.ts:9]
      ↳ Words and lays out what the results draw.
 ```
 
-**61. `countFilterNodes`** — depth 2 · orphan-root
+**65. `countFilterNodes`** — depth 2 · orphan-root
 
 ```text
 🚀 countFilterNodes(rules: readonly QueryFilterRule[]): number [projects/common/presentation/src/components/querying/query-link/hooks/use-query-catalog/use-query-catalog.ts:64]
@@ -642,7 +683,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A finished rule's values, less blank ones; a range keeps both places.
 ```
 
-**62. `setSlice`** — depth 2 · orphan-root
+**66. `setSlice`** — depth 2 · orphan-root
 
 ```text
 🚀 setSlice(…): QueryState [projects/common/presentation/src/components/querying/query-link/hooks/use-query-catalog/use-query-catalog.ts:181]
@@ -651,7 +692,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The first page at the size held; none for the standard size, where one is given.
 ```
 
-**63. `toOverReason`** — depth 2 · orphan-root
+**67. `toOverReason`** — depth 2 · orphan-root
 
 ```text
 🚀 toOverReason(…): string | undefined [projects/common/presentation/src/components/querying/query-link/hooks/use-query-catalog/use-query-catalog.ts:254]
@@ -660,7 +701,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Why a change may not grow the filter past its cap.
 ```
 
-**64. `toRankedQuery`** — depth 2 · orphan-root
+**68. `toRankedQuery`** — depth 2 · orphan-root
 
 ```text
 🚀 toRankedQuery(next: QueryState): QueryState [projects/common/presentation/src/components/querying/query-link/hooks/use-query-catalog/use-query-catalog.ts:314]
@@ -669,14 +710,14 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a finished rule scores its matches, so relevance can sort.
 ```
 
-**65. `onOpenChange`** — depth 2 · orphan-root
+**69. `onOpenChange`** — depth 2 · orphan-root
 
 ```text
 🚀 onOpenChange(open: boolean): void [projects/common/presentation/src/components/querying/query-strip/hooks/use-strip-menu/use-strip-menu.ts:23]
   └─> setOpenId(…)(current: string | undefined): string | undefined [projects/common/presentation/src/components/querying/query-strip/hooks/use-strip-menu/use-strip-menu.ts:24]
 ```
 
-**66. `indexAttributes`** — depth 2 · orphan-root
+**70. `indexAttributes`** — depth 2 · orphan-root
 
 ```text
 🚀 indexAttributes(attributes: readonly MenuAttribute[]): AttributeIndex [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index.ts:44]
@@ -685,7 +726,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Each parent's children, in the order of their link to it.
 ```
 
-**67. `splitFacets`** — depth 2 · orphan-root
+**71. `splitFacets`** — depth 2 · orphan-root
 
 ```text
 🚀 splitFacets(…): string[] [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index.ts:116]
@@ -694,7 +735,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A grouping's facets or a sort's fields as the APIs count them: a root as its attributes, disabled too, each once.
 ```
 
-**68. `findTypedRule`** — depth ≥ 2 · orphan-root
+**72. `findTypedRule`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 findTypedRule(…): QueryFilterRule | undefined [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons.ts:44]
@@ -702,7 +743,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> find(…)(rule: QueryFilterRule): boolean [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons.ts:59]
 ```
 
-**69. `listChoices`** — depth ≥ 2 · orphan-root
+**73. `listChoices`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 listChoices(…): FacetChoice[] [projects/common/presentation/src/components/querying/query-bar/components/facet-actions/components/facet-operator/hooks/use-operator-choices/use-operator-choices.ts:45]
@@ -711,7 +752,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A group facet's steps, each grouping by it in place of the old one.
 ```
 
-**70. `FacetOperator`** — depth ≥ 2 · orphan-root
+**74. `FacetOperator`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 FacetOperator(properties: Readonly<FacetOperatorProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/facet-actions/components/facet-operator/facet-operator.tsx:47]
@@ -720,16 +761,15 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Indexes the catalog's attributes and counts their facets.
 ```
 
-**71. `listRows`** — depth 2 · orphan-root
+**75. `listColumns`** — depth 2 · orphan-root
 
 ```text
-🚀 listRows(…): QueryMenuDrawn [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-rows/use-menu-rows.ts:190]
-   ↳ The rows to draw: open branches as a tree, or a search's first matches.
-  └─> listOpenRows(items: readonly QueryMenuNode[], open: readonly string[]): QueryMenuRow[] [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-rows/use-menu-rows.ts:120]
-     ↳ A row per node, followed by its children's while it is open.
+🚀 listColumns(rows: readonly QueryMenuRow[]): QueryMenuColumn[] [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-rows/use-menu-rows.ts:43]
+   ↳ The rows a column for each depth, as one branch at most is open in each.
+  └─> find(…)({ key }: QueryMenuRow): boolean [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-rows/use-menu-rows.ts:48]
 ```
 
-**72. `toChecked`** — depth 2 · orphan-root
+**76. `toChecked`** — depth 2 · orphan-root
 
 ```text
 🚀 toChecked(…): "mixed" | boolean [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:86]
@@ -738,7 +778,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether all, some or none of some values are picked.
 ```
 
-**73. `toCounts`** — depth 2 · orphan-root
+**77. `toCounts`** — depth 2 · orphan-root
 
 ```text
 🚀 toCounts(node: QueryMenuNode, picked: readonly string[]): string | undefined [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:107]
@@ -747,7 +787,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The distinct values of some nodes.
 ```
 
-**74. `toggleAll`** — depth ≥ 2 · orphan-root
+**78. `toggleAll`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 toggleAll(…): string[] | undefined [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:123]
@@ -755,7 +795,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> filter(…)(value: string): boolean [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:132]
 ```
 
-**75. `QueryOptionBox`** — depth 2 · orphan-root
+**79. `QueryOptionBox`** — depth 2 · orphan-root
 
 ```text
 🚀 QueryOptionBox(properties: Readonly<QueryOptionBoxProperties>): ReactNode [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-box/query-option-box.tsx:23]
@@ -764,7 +804,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ What a box's state is named.
 ```
 
-**76. `QueryOptionButtons`** — depth 2 · orphan-root
+**80. `QueryOptionButtons`** — depth 2 · orphan-root
 
 ```text
 🚀 QueryOptionButtons(properties: Readonly<QueryOptionButtonsProperties>): ReactNode [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-buttons/query-option-buttons.tsx:20]
@@ -772,7 +812,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(option: QueryMenuInputOption): JSX.Element [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-buttons/query-option-buttons.tsx:43]
 ```
 
-**77. `onChange`** — depth ≥ 2 · orphan-root
+**81. `onChange`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onChange(next: number | readonly number[]): void [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-slider/hooks/use-query-option-slider/use-query-option-slider.ts:31]
@@ -780,7 +820,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The nearest step of the range, to the step's decimals, so 0.1 thrice reads 0.3.
 ```
 
-**78. `QueryOptionSlider`** — depth ≥ 2 · orphan-root
+**82. `QueryOptionSlider`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 QueryOptionSlider(properties: Readonly<QueryOptionSliderProperties>): ReactNode [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-slider/query-option-slider.tsx:22]
@@ -789,25 +829,25 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Gives a slider's number, held while dragged, writing each step as it is reached.
 ```
 
-**79. `pressInputOrLink`** — depth 2 · orphan-root
+**83. `pressInputOrLink`** — depth 2 · orphan-root
 
 ```text
-🚀 pressInputOrLink(element: Element, row: QueryMenuRow, event: Readonly<Modifiers>): boolean [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:77]
+🚀 pressInputOrLink(element: Element, row: QueryMenuRow, event: Readonly<Modifiers>): boolean [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:82]
    ↳ Focuses a row's input or follows its link, and says whether it had either.
-  └─> focusInput(slot: Element | null): void [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:49]
+  └─> focusInput(slot: Element | null): void [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:54]
      ↳ Focuses the picked control of a row's input, else its first.
 ```
 
-**80. `readKey`** — depth ≥ 2 · orphan-root
+**84. `readKey`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 readKey(…): QueryMenuKeyAction | undefined [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:101]
+🚀 readKey(…): QueryMenuKeyAction | undefined [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:133]
    ↳ What a key does on the row at an index, if anything: arrows move, Enter and Space press.
-  └─> toStep(key: string, rows: readonly QueryMenuRow[], index: number): string | undefined [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:143]
+  └─> toStep(key: string, rows: readonly QueryMenuRow[], index: number): string | undefined [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:203]
      ↳ The row Down or Up moves to.
 ```
 
-**81. `onKeyDown`** — depth ≥ 2 · orphan-root
+**85. `onKeyDown`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onKeyDown(event: KeyboardEvent<HTMLElement>): void [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/hooks/use-query-option-handlers/use-query-option-handlers.ts:66]
@@ -815,7 +855,16 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Takes Escape from a row's input back to the row, keeping the menu open.
 ```
 
-**82. `QuerySearch`** — depth 2 · orphan-root
+**86. `QueryMenuList`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 QueryMenuList(properties: Readonly<QueryMenuListProperties>): ReactNode [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-list/query-menu-list.tsx:28]
+   ↳ Renders a menu's rows in one list, each open branch's nested under it.
+  └─> useMenuRows(): UseMenuRowsResult [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-rows/use-menu-rows.ts:20]
+     ↳ Lists and nests a menu tree's rows.
+```
+
+**87. `QuerySearch`** — depth 2 · orphan-root
 
 ```text
 🚀 QuerySearch(properties: Readonly<QuerySearchProperties>): ReactNode [projects/common/presentation/src/components/querying/query-menu-tree/components/query-search/query-search.tsx:35]
@@ -823,21 +872,28 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> useEffect(…)(): void [projects/common/presentation/src/components/querying/query-menu-tree/components/query-search/query-search.tsx:58]
 ```
 
-**83. `followKey`** — depth ≥ 2 · orphan-root
+**88. `enterColumns`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 followKey(…): void [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-focus/use-query-menu-focus.ts:35]
-  └─> moveTo(key: string): void [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-focus/use-query-menu-focus.ts:30]
+🚀 enterColumns(…): void [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-focus/use-query-menu-focus.ts:63]
+  └─> moveTo(key: string): void [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-focus/use-query-menu-focus.ts:38]
 ```
 
-**84. `onRowFocus`** — depth ≥ 2 · orphan-root
+**89. `followKey`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 followKey(…): void [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-focus/use-query-menu-focus.ts:74]
+  └─> readAction(…): QueryMenuColumnAction | undefined [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-focus/use-query-menu-focus.ts:49]
+```
+
+**90. `onRowFocus`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onRowFocus(key: string): void [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-highlight/use-query-menu-highlight.ts:51]
   └─> clear(): void [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-highlight/use-query-menu-highlight.ts:47]
 ```
 
-**85. `onKeyDown`** — depth ≥ 2 · orphan-root
+**91. `onKeyDown`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onKeyDown(event: KeyboardEvent<HTMLInputElement>): void [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-highlight/use-query-menu-highlight.ts:55]
@@ -845,14 +901,14 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Where Down or Up comes in while no row is highlighted.
 ```
 
-**86. `onCheck`** — depth ≥ 2 · orphan-root
+**92. `onCheck`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 onCheck(checked: QueryMenuRow): void [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:126]
-  └─> handlePress(row: QueryMenuRow, isCheck?: boolean): void [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:102]
+🚀 onCheck(checked: QueryMenuRow): void [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:134]
+  └─> handlePress(row: QueryMenuRow, isCheck?: boolean): void [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:109]
 ```
 
-**87. `findMatchingView`** — depth 2 · orphan-root
+**93. `findMatchingView`** — depth 2 · orphan-root
 
 ```text
 🚀 findMatchingView(…): string | undefined [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view.ts:37]
@@ -861,7 +917,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether two values hold the same, an absent key as good as undefined.
 ```
 
-**88. `toShownView`** — depth ≥ 2 · orphan-root
+**94. `toShownView`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 toShownView(…): string | undefined [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view.ts:171]
@@ -870,7 +926,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The required rules on attributes a view has no rule of its own on.
 ```
 
-**89. `lenient`** — depth 2 · orphan-root
+**95. `lenient`** — depth 2 · orphan-root
 
 ```text
 🚀 lenient(…): z.ZodOptional<z.ZodPipe<z.ZodUnknown, z.ZodTransform<z.output<TSchema> | undefined, unknown>>> [projects/common/presentation/src/components/querying/query-link/query-link.constants.ts:17]
@@ -878,14 +934,14 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> transform(…)(value: unknown): z.core.output<TSchema> | undefined [projects/common/presentation/src/components/querying/query-link/query-link.constants.ts:24]
 ```
 
-**90. `transform(…)`** — depth 2 · orphan-root
+**96. `transform(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 transform(…)(…): { rules: QueryFilterRule[]; } | undefined [projects/common/presentation/src/components/querying/query-link/query-link.constants.ts:121]
   └─> filter(…)(rule: QueryFilterRule | undefined): rule is QueryFilterRule [projects/common/presentation/src/components/querying/query-link/query-link.constants.ts:122]
 ```
 
-**91. `findRequired`** — depth 2 · orphan-root
+**97. `findRequired`** — depth 2 · orphan-root
 
 ```text
 🚀 findRequired(…): { only: Set<QueryFilterRule>; required: Set<QueryFilterRule>; } [projects/common/presentation/src/components/querying/query-link/hooks/use-query-slices/use-query-slices.ts:63]
@@ -894,7 +950,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a rule meets a required filter: on its attribute, no alternative, finished.
 ```
 
-**92. `withOpen`** — depth 2 · orphan-root
+**98. `withOpen`** — depth 2 · orphan-root
 
 ```text
 🚀 withOpen(value: QueryState, path: readonly string[], isOpen: boolean): QueryState [projects/common/presentation/src/components/querying/query-link/hooks/use-query-slices/use-query-slices.ts:321]
@@ -903,7 +959,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The name a heading's path goes by in the query's `open`.
 ```
 
-**93. `QueryMenuPopover`** — depth ≥ 2 · orphan-root
+**99. `QueryMenuPopover`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 QueryMenuPopover(properties: Readonly<QueryMenuPopoverProperties>): ReactNode [projects/common/presentation/src/components/querying/query-strip/components/query-menu-popover/query-menu-popover.tsx:39]
@@ -912,14 +968,14 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Holds one menu's open state, so that opening it closes the strip's others; alone, its own.
 ```
 
-**94. `handleValueChange`** — depth ≥ 2 · orphan-root
+**100. `handleValueChange`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 handleValueChange(next: string[]): void [projects/common/presentation/src/components/querying/query-strip/components/query-menu-popover/query-menu-popover.tsx:56]
   └─> close(): void [projects/common/presentation/src/components/querying/query-strip/components/query-menu-popover/query-menu-popover.tsx:53]
 ```
 
-**95. `toCallerMenu`** — depth 2 · orphan-root
+**101. `toCallerMenu`** — depth 2 · orphan-root
 
 ```text
 🚀 toCallerMenu(…): Pick<QueryMenuModel, "items" | "onValueChange" | "value"> [projects/common/presentation/src/components/querying/query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes.ts:49]
@@ -927,7 +983,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(entry: string): string [projects/common/presentation/src/components/querying/query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes.ts:63]
 ```
 
-**96. `onValueChange`** — depth ≥ 2 · orphan-root
+**102. `onValueChange`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onValueChange(next: string[]): void [projects/common/presentation/src/components/querying/query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes.ts:68]
@@ -935,14 +991,14 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A menu's values apart: the caller's as they gave them, then the catalog's.
 ```
 
-**97. `anonymous`** — depth ≥ 2 · orphan-root
+**103. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/common/presentation/src/components/querying/query-pager/components/query-pager-menu/query-pager-menu.tsx:79]
   └─> goTo(next: { page: number; size: number; }): void [projects/common/presentation/src/components/querying/query-pager/components/query-pager-menu/query-pager-menu.tsx:55]
 ```
 
-**98. `toPager`** — depth 2 · orphan-root
+**104. `toPager`** — depth 2 · orphan-root
 
 ```text
 🚀 toPager(…): Omit<QueryPagerProperties, "className"> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/page-strip/hooks/use-pager/use-pager.ts:27]
@@ -951,7 +1007,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The default page size where offered, else the first size offered.
 ```
 
-**99. `pickedSlugs`** — depth 2 · orphan-root
+**105. `pickedSlugs`** — depth 2 · orphan-root
 
 ```text
 🚀 pickedSlugs(…): ReadonlySet<string> [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/hooks/use-attribute-picks/use-attribute-picks.ts:87]
@@ -960,7 +1016,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ What each rule of picked values ticks, and the rules that must stay.
 ```
 
-**100. `toggleFilter`** — depth 2 · orphan-root
+**106. `toggleFilter`** — depth 2 · orphan-root
 
 ```text
 🚀 toggleFilter(…): QueryState [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/hooks/use-attribute-picks/use-attribute-picks.ts:253]
@@ -969,7 +1025,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ What each rule of picked values ticks, and the rules that must stay.
 ```
 
-**101. `toPlaces`** — depth 2 · orphan-root
+**107. `toPlaces`** — depth 2 · orphan-root
 
 ```text
 🚀 toPlaces(…): ReadonlyMap<string, number> [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/hooks/use-attribute-picks/use-attribute-picks.ts:357]
@@ -978,7 +1034,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A query's grouping, selection or sorting facets, shaped alike.
 ```
 
-**102. `toWrittenQuery`** — depth 2 · orphan-root
+**108. `toWrittenQuery`** — depth 2 · orphan-root
 
 ```text
 🚀 toWrittenQuery(…): QueryState [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/hooks/use-attribute-picks/use-attribute-picks.ts:420]
@@ -987,7 +1043,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Changed rules with any required filter they lost put back, else `previous`.
 ```
 
-**103. `FacetMenu`** — depth 2 · orphan-root
+**109. `FacetMenu`** — depth 2 · orphan-root
 
 ```text
 🚀 FacetMenu(properties: Readonly<FacetMenuProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/facet-actions/components/facet-menu/facet-menu.tsx:40]
@@ -996,7 +1052,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Holds one menu's open state, so that opening it closes the strip's others; alone, its own.
 ```
 
-**104. `keepOnly`** — depth ≥ 2 · orphan-root
+**110. `keepOnly`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 keepOnly(…): QueryState [projects/common/presentation/src/components/querying/query-bar/components/facet-actions/hooks/use-facet-edits/use-facet-edits.ts:149]
@@ -1005,7 +1061,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The query with one filter, made plain, and the required ones.
 ```
 
-**105. `moveFacet`** — depth ≥ 2 · orphan-root
+**111. `moveFacet`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 moveFacet(…): QueryState [projects/common/presentation/src/components/querying/query-bar/components/facet-actions/hooks/use-facet-edits/use-facet-edits.ts:180]
@@ -1014,7 +1070,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The query with these facets.
 ```
 
-**106. `removeFacet`** — depth ≥ 2 · orphan-root
+**112. `removeFacet`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 removeFacet(…): QueryState [projects/common/presentation/src/components/querying/query-bar/components/facet-actions/hooks/use-facet-edits/use-facet-edits.ts:219]
@@ -1023,14 +1079,14 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Makes each "or" filter of one part plain, bar the search box's. Run as menus close.
 ```
 
-**107. `onRemove`** — depth ≥ 2 · orphan-root
+**113. `onRemove`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onRemove(): void [projects/common/presentation/src/components/querying/query-strip/hooks/use-removal-focus/use-removal-focus.ts:41]
   └─> remember(): void [projects/common/presentation/src/components/querying/query-strip/hooks/use-removal-focus/use-removal-focus.ts:28]
 ```
 
-**108. `DisplayStrip`** — depth ≥ 2 · orphan-root
+**114. `DisplayStrip`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 DisplayStrip(…): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip.tsx:16]
@@ -1039,7 +1095,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Builds the menu rows of attributes, options and callers.
 ```
 
-**109. `LayoutStrip`** — depth ≥ 2 · orphan-root
+**115. `LayoutStrip`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 LayoutStrip(…): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip.tsx:18]
@@ -1048,16 +1104,16 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the catalog and writes slices of the query.
 ```
 
-**110. `ViewStrip`** — depth ≥ 2 · orphan-root
+**116. `ViewStrip`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 ViewStrip(properties: Readonly<ViewStripProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/view-strip/view-strip.tsx:36]
    ↳ Renders the view strip: a preset view of the query, or Custom while none is picked.
-  └─> useMenuKeys(): UseMenuKeysResult [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:16]
+  └─> useMenuKeys(): UseMenuKeysResult [projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:21]
      ↳ Reads what a key or press does to a menu row.
 ```
 
-**111. `PresentationStrips`** — depth 2 · orphan-root
+**117. `PresentationStrips`** — depth 2 · orphan-root
 
 ```text
 🚀 PresentationStrips(properties: Readonly<PresentationStripsProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:40]
@@ -1065,7 +1121,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> isDrawn(name: NonNullable<PresentationStripsProperties["only"]>): boolean [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:55]
 ```
 
-**112. `SheetSetting`** — depth ≥ 2 · orphan-root
+**118. `SheetSetting`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 SheetSetting(properties: Readonly<SheetSettingProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:30]
@@ -1074,7 +1130,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the catalog and writes slices of the query.
 ```
 
-**113. `toCollapseHandlers`** — depth 2 · orphan-root
+**119. `toCollapseHandlers`** — depth 2 · orphan-root
 
 ```text
 🚀 toCollapseHandlers(…): CollapseHandlers [projects/common/presentation/src/components/querying/query-bar/components/attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip.ts:90]
@@ -1082,7 +1138,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> toHandler<Result>(handle: (level: number) => Result): (at: number) => Result [projects/common/presentation/src/components/querying/query-bar/components/attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip.ts:105]
 ```
 
-**114. `anonymous`** — depth ≥ 2 · orphan-root
+**120. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(at: number): Result [projects/common/presentation/src/components/querying/query-bar/components/attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip.ts:106]
@@ -1090,7 +1146,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A grouping's facets or a sort's fields as the APIs count them: a root as its attributes, disabled too, each once.
 ```
 
-**115. `toDrawing`** — depth ≥ 2 · orphan-root
+**121. `toDrawing`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 toDrawing(…): QueryDrawing [projects/common/presentation/src/components/querying/query-bar/components/attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip.ts:122]
@@ -1099,7 +1155,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a finished rule scores its matches, so relevance can sort.
 ```
 
-**116. `toFacets`** — depth ≥ 2 · orphan-root
+**122. `toFacets`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 toFacets(…): QueryFacetModel[] [projects/common/presentation/src/components/querying/query-bar/components/attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip.ts:214]
@@ -1108,7 +1164,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Each facet's place in the query, in the order drawn: an "or" together.
 ```
 
-**117. `toWritten`** — depth ≥ 2 · orphan-root
+**123. `toWritten`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 toWritten(…): QueryState [projects/common/presentation/src/components/querying/query-bar/components/attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip.ts:417]
@@ -1117,7 +1173,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A drawn selection, its metrics apart again.
 ```
 
-**118. `toMenuAttributes`** — depth 2 · orphan-root
+**124. `toMenuAttributes`** — depth 2 · orphan-root
 
 ```text
 🚀 toMenuAttributes(…): readonly MenuAttribute[] [projects/common/presentation/src/components/querying/query-bar/components/attribute-query-strip/hooks/use-menu-attributes/use-menu-attributes.ts:78]
@@ -1126,7 +1182,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The attributes, then the sorts that are none of them, under Results.
 ```
 
-**119. `toggleFacet`** — depth ≥ 2 · orphan-root
+**125. `toggleFacet`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 toggleFacet(…): QueryState [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/hooks/use-facet-toggle/use-facet-toggle.ts:76]
@@ -1135,7 +1191,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Ticks or clears a box in Select, whose root writes out what it holds. The last pick of a required selection stays.
 ```
 
-**120. `AttributeTree`** — depth ≥ 2 · orphan-root
+**126. `AttributeTree`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 AttributeTree(properties: Readonly<AttributeTreeProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-tree/attribute-tree.tsx:46]
@@ -1143,14 +1199,14 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> useCallback(…)(item: HTMLDivElement): () => void [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-tree/attribute-tree.tsx:57]
 ```
 
-**121. `anonymous`** — depth ≥ 2 · orphan-root
+**127. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(event: KeyboardEvent<HTMLDivElement>): void [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-tree/attribute-tree.tsx:154]
   └─> handleKeyDown(event: KeyboardEvent<HTMLDivElement>, row: AttributeRowModel): void [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-tree/attribute-tree.tsx:73]
 ```
 
-**122. `AttributeResults`** — depth ≥ 2 · orphan-root
+**128. `AttributeResults`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 AttributeResults(properties: Readonly<AttributeResultsProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-results/attribute-results.tsx:33]
@@ -1159,7 +1215,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Works out what each row of an attribute menu draws and does.
 ```
 
-**123. `listMatches`** — depth 2 · orphan-root
+**129. `listMatches`** — depth 2 · orphan-root
 
 ```text
 🚀 listMatches(…): { isCut: boolean; paths: { path: string[]; trail: string; }[]; } [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-state/hooks/use-attribute-matches/use-attribute-matches.ts:34]
@@ -1168,7 +1224,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Every node a strip lists, depth first, with those above it.
 ```
 
-**124. `AttributeState`** — depth ≥ 2 · orphan-root
+**130. `AttributeState`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 AttributeState(properties: Readonly<AttributeStateProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-state/attribute-state.tsx:59]
@@ -1177,7 +1233,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Lists the attributes and values a menu search matches.
 ```
 
-**125. `leaveOnKey`** — depth ≥ 2 · orphan-root
+**131. `leaveOnKey`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 leaveOnKey(…): void [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/hooks/use-menu-navigation/hooks/use-column-focus/use-column-focus.ts:69]
@@ -1186,14 +1242,14 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Focuses a column: its tab stop, else its first control.
 ```
 
-**126. `show`** — depth ≥ 2 · orphan-root
+**132. `show`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 show(row: AttributeRowModel, byKey: boolean): void [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/hooks/use-menu-navigation/use-menu-navigation.ts:58]
   └─> focus(request: ColumnFocus): void [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/hooks/use-menu-navigation/use-menu-navigation.ts:51]
 ```
 
-**127. `toFacetName`** — depth ≥ 2 · orphan-root
+**133. `toFacetName`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 toFacetName(…): FacetName [projects/common/presentation/src/components/querying/query-bar/components/facet-actions/components/facet-name/hooks/use-facet-name/use-facet-name.ts:43]
@@ -1202,7 +1258,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A filter over picked values in words; any value's are its exceptions.
 ```
 
-**128. `ScopeNotice`** — depth ≥ 2 · orphan-root
+**134. `ScopeNotice`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 ScopeNotice(properties: Readonly<ScopeNoticeProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-attributes/components/scope-notice/scope-notice.tsx:26]
@@ -1211,7 +1267,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Indexes the catalog's attributes and counts their facets.
 ```
 
-**129. `SheetChip`** — depth ≥ 2 · orphan-root
+**135. `SheetChip`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 SheetChip(properties: Readonly<SheetChipProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-attributes/components/attribute-list/components/sheet-chip/sheet-chip.tsx:25]
@@ -1220,7 +1276,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Indexes the catalog's attributes and counts their facets.
 ```
 
-**130. `AttributeValues`** — depth ≥ 2 · orphan-root
+**136. `AttributeValues`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 AttributeValues(properties: Readonly<AttributeValuesProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-attributes/components/attribute-list/components/attribute-values/attribute-values.tsx:33]
@@ -1229,7 +1285,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Lists the paths through an attribute tree.
 ```
 
-**131. `AttributeSection`** — depth ≥ 2 · orphan-root
+**137. `AttributeSection`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 AttributeSection(properties: Readonly<AttributeSectionProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-attributes/components/attribute-list/components/attribute-section/attribute-section.tsx:24]
@@ -1238,7 +1294,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Lists the paths through an attribute tree.
 ```
 
-**132. `AttributeList`** — depth ≥ 2 · orphan-root
+**138. `AttributeList`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 AttributeList(properties: Readonly<AttributeListProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-attributes/components/attribute-list/attribute-list.tsx:24]
@@ -1247,7 +1303,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Lists the paths through an attribute tree.
 ```
 
-**133. `getRangeMode`** — depth 2 · orphan-root
+**139. `getRangeMode`** — depth 2 · orphan-root
 
 ```text
 🚀 getRangeMode(range: DateRangeValue): DatePickerMode [projects/common/presentation/src/components/querying/query-bar/components/date-facet/components/date-picker/components/date-picker-panel/hooks/use-date-periods/use-date-periods.ts:167]
@@ -1256,7 +1312,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The span of a mode that holds a day, moved a number of spans along.
 ```
 
-**134. `listPeriodCells`** — depth 2 · orphan-root
+**140. `listPeriodCells`** — depth 2 · orphan-root
 
 ```text
 🚀 listPeriodCells(mode: GridMode, cursor: number): PeriodCell[] [projects/common/presentation/src/components/querying/query-bar/components/date-facet/components/date-picker/components/date-picker-panel/hooks/use-date-periods/use-date-periods.ts:220]
@@ -1265,7 +1321,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The span of a mode that holds a day, moved a number of spans along.
 ```
 
-**135. `listWeekCells`** — depth 2 · orphan-root
+**141. `listWeekCells`** — depth 2 · orphan-root
 
 ```text
 🚀 listWeekCells(cursor: string): PeriodCell[] [projects/common/presentation/src/components/querying/query-bar/components/date-facet/components/date-picker/components/date-picker-panel/hooks/use-date-periods/use-date-periods.ts:249]
@@ -1274,7 +1330,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The span of a mode that holds a day, moved a number of spans along.
 ```
 
-**136. `resolveMode`** — depth 2 · orphan-root
+**142. `resolveMode`** — depth 2 · orphan-root
 
 ```text
 🚀 resolveMode(mode: DatePickerMode, smallest?: DatePickerMode): DatePickerMode [projects/common/presentation/src/components/querying/query-bar/components/date-facet/components/date-picker/components/date-picker-panel/hooks/use-date-periods/use-date-periods.ts:265]
@@ -1283,7 +1339,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The modes offered: none smaller than the smallest period.
 ```
 
-**137. `shiftMonthCursor`** — depth 2 · orphan-root
+**143. `shiftMonthCursor`** — depth 2 · orphan-root
 
 ```text
 🚀 shiftMonthCursor(cursor: string, direction: -1 | 1): string [projects/common/presentation/src/components/querying/query-bar/components/date-facet/components/date-picker/components/date-picker-panel/hooks/use-date-periods/use-date-periods.ts:288]
@@ -1292,7 +1348,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The span of a mode that holds a day, moved a number of spans along.
 ```
 
-**138. `DatePickerFooter`** — depth ≥ 2 · orphan-root
+**144. `DatePickerFooter`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 DatePickerFooter(properties: Readonly<DatePickerFooterProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/date-facet/components/date-picker/components/date-picker-panel/components/date-picker-footer/date-picker-footer.tsx:36]
@@ -1301,7 +1357,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads, writes and steps through the date picker's days and periods.
 ```
 
-**139. `DatePickerModes`** — depth ≥ 2 · orphan-root
+**145. `DatePickerModes`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 DatePickerModes(properties: Readonly<DatePickerModesProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/date-facet/components/date-picker/components/date-picker-panel/components/date-picker-modes/date-picker-modes.tsx:28]
@@ -1310,7 +1366,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads, writes and steps through the date picker's days and periods.
 ```
 
-**140. `DatePickerPeriods`** — depth ≥ 2 · orphan-root
+**146. `DatePickerPeriods`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 DatePickerPeriods(properties: Readonly<DatePickerPeriodsProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/date-facet/components/date-picker/components/date-picker-panel/components/date-picker-periods/date-picker-periods.tsx:27]
@@ -1319,7 +1375,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads, writes and steps through the date picker's days and periods.
 ```
 
-**141. `DatePickerWeeks`** — depth ≥ 2 · orphan-root
+**147. `DatePickerWeeks`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 DatePickerWeeks(properties: Readonly<DatePickerWeeksProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/date-facet/components/date-picker/components/date-picker-panel/components/date-picker-weeks/date-picker-weeks.tsx:27]
@@ -1328,7 +1384,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads, writes and steps through the date picker's days and periods.
 ```
 
-**142. `DatePickerPanel`** — depth ≥ 2 · orphan-root
+**148. `DatePickerPanel`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 DatePickerPanel(properties: Readonly<DatePickerPanelProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/date-facet/components/date-picker/components/date-picker-panel/date-picker-panel.tsx:38]
@@ -1337,28 +1393,28 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads, writes and steps through the date picker's days and periods.
 ```
 
-**143. `handleDayClick`** — depth ≥ 2 · orphan-root
+**149. `handleDayClick`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 handleDayClick(date: Date): void [projects/common/presentation/src/components/querying/query-bar/components/date-facet/components/date-picker/components/date-picker-panel/date-picker-panel.tsx:69]
   └─> handleCommit(next: DateRangeValue): void [projects/common/presentation/src/components/querying/query-bar/components/date-facet/components/date-picker/components/date-picker-panel/date-picker-panel.tsx:64]
 ```
 
-**144. `handleToday`** — depth ≥ 2 · orphan-root
+**150. `handleToday`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 handleToday(): void [projects/common/presentation/src/components/querying/query-bar/components/date-facet/components/date-picker/components/date-picker-panel/date-picker-panel.tsx:85]
   └─> handleCommit(next: DateRangeValue): void [projects/common/presentation/src/components/querying/query-bar/components/date-facet/components/date-picker/components/date-picker-panel/date-picker-panel.tsx:64]
 ```
 
-**145. `anonymous`** — depth ≥ 2 · orphan-root
+**151. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(event: KeyboardEvent<HTMLDivElement>): void [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-attributes/components/picked-list/components/date-row/date-row.tsx:54]
   └─> close(): void [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-attributes/components/picked-list/components/date-row/date-row.tsx:40]
 ```
 
-**146. `PickedFacet`** — depth ≥ 2 · orphan-root
+**152. `PickedFacet`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 PickedFacet(properties: Readonly<PickedFacetProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-attributes/components/picked-list/components/picked-facet/picked-facet.tsx:57]
@@ -1367,7 +1423,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Indexes the catalog's attributes and counts their facets.
 ```
 
-**147. `anonymous`** — depth 2 · orphan-root
+**153. `anonymous`** — depth 2 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-attributes/components/picked-list/picked-list.tsx:168]
@@ -1375,14 +1431,14 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The one drawn next, or before, by its place once a pick is removed.
 ```
 
-**148. `goTo`** — depth ≥ 2 · orphan-root
+**154. `goTo`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 goTo(path: readonly string[]): void [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-attributes/hooks/use-open-attributes/use-open-attributes.ts:26]
   └─> setOpened(…)(last: ReadonlySet<string>): Set<string> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-attributes/hooks/use-open-attributes/use-open-attributes.ts:31]
 ```
 
-**149. `SheetButtons`** — depth 2 · orphan-root
+**155. `SheetButtons`** — depth 2 · orphan-root
 
 ```text
 🚀 SheetButtons(properties: Readonly<SheetButtonsProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-buttons/sheet-buttons.tsx:28]
@@ -1390,7 +1446,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(row: QuerySheetRow): JSX.Element [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-buttons/sheet-buttons.tsx:50]
 ```
 
-**150. `SheetBar`** — depth 2 · orphan-root
+**156. `SheetBar`** — depth 2 · orphan-root
 
 ```text
 🚀 SheetBar(properties: Readonly<SheetBarProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:28]
@@ -1398,7 +1454,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> filter(…)({ isListedOnly, view }: QuerySheetRow): boolean [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:36]
 ```
 
-**151. `SheetBack`** — depth 2 · orphan-root
+**157. `SheetBack`** — depth 2 · orphan-root
 
 ```text
 🚀 SheetBack(properties: Readonly<SheetBackProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-back/sheet-back.tsx:23]
@@ -1406,7 +1462,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> useEffect(…)(): void [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-back/sheet-back.tsx:37]
 ```
 
-**152. `SheetList`** — depth ≥ 2 · orphan-root
+**158. `SheetList`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 SheetList(properties: Readonly<SheetListProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-list/sheet-list.tsx:34]
@@ -1414,14 +1470,14 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> useEffect(…)(): void [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-list/sheet-list.tsx:52]
 ```
 
-**153. `anonymous`** — depth ≥ 2 · orphan-root
+**159. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(event: KeyboardEvent<HTMLDivElement>): void [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-list/sheet-list.tsx:68]
   └─> goBack(): void [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-list/sheet-list.tsx:47]
 ```
 
-**154. `SheetTabs`** — depth 2 · orphan-root
+**160. `SheetTabs`** — depth 2 · orphan-root
 
 ```text
 🚀 SheetTabs(properties: Readonly<SheetTabsProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-tabs/sheet-tabs.tsx:22]
@@ -1429,14 +1485,14 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> filter(…)({ view }: QuerySheetRow): boolean [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-tabs/sheet-tabs.tsx:56]
 ```
 
-**155. `toRows`** — depth ≥ 2 · orphan-root
+**161. `toRows`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 toRows(options: Readonly<SheetRowsOptions>): QuerySheetRow[] [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/hooks/use-sheet-rows/use-sheet-rows.ts:21]
   └─> map(…)(…): { count: number; icon: LucideIcon | null | undefined; isListedOnly: boolean; name: string; strip: AttributeStrip; value: string; view: { menu: AttributeStrip; }; } [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/hooks/use-sheet-rows/use-sheet-rows.ts:27]
 ```
 
-**156. `anonymous`** — depth ≥ 2 · orphan-root
+**162. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(isOpen: boolean, details: DrawerRootChangeEventDetails): void [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:120]
@@ -1444,28 +1500,28 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether an Escape was pressed outside any dialog, as in the page.
 ```
 
-**157. `anonymous`** — depth ≥ 2 · orphan-root
+**163. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(event: KeyboardEvent<HTMLDivElement>): void [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:148]
   └─> turnTo(next?: QuerySheetView): void [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:88]
 ```
 
-**158. `anonymous`** — depth ≥ 2 · orphan-root
+**164. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(next: string | undefined): void [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:167]
   └─> turnTo(next?: QuerySheetView): void [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:88]
 ```
 
-**159. `anonymous`** — depth ≥ 2 · orphan-root
+**165. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:177]
   └─> turnTo(next?: QuerySheetView): void [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:88]
 ```
 
-**160. `AttributeColumns`** — depth ≥ 2 · orphan-root
+**166. `AttributeColumns`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 AttributeColumns(properties: Readonly<AttributeColumnsProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-columns/attribute-columns.tsx:46]
@@ -1474,7 +1530,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Lists the paths through an attribute tree.
 ```
 
-**161. `RowActions`** — depth 2 · orphan-root
+**167. `RowActions`** — depth 2 · orphan-root
 
 ```text
 🚀 RowActions(properties: Readonly<RowActionsProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/facet-actions/components/row-actions/row-actions.tsx:32]
@@ -1482,7 +1538,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)({ either: held, field }: QueryFilterRule): boolean [projects/common/presentation/src/components/querying/query-bar/components/facet-actions/components/row-actions/row-actions.tsx:52]
 ```
 
-**162. `SheetStrips`** — depth ≥ 2 · orphan-root
+**168. `SheetStrips`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 SheetStrips(properties: Readonly<SheetStripsProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:51]
@@ -1491,7 +1547,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads and fills in what a query's slices name.
 ```
 
-**163. `toSheetEntries`** — depth ≥ 2 · orphan-root
+**169. `toSheetEntries`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 toSheetEntries(…): QuerySheetEntry[] [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/hooks/use-sheet-entries/use-sheet-entries.ts:50]
@@ -1499,7 +1555,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> flatMap(…)(this: undefined, { name, slug }: QueryCatalogOption): string[] [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/hooks/use-sheet-entries/use-sheet-entries.ts:71]
 ```
 
-**164. `toStrips`** — depth 2 · orphan-root
+**170. `toStrips`** — depth 2 · orphan-root
 
 ```text
 🚀 toStrips(hidden: readonly string[]): AttributeStrip[] [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/hooks/use-sheet-entries/use-sheet-entries.ts:103]
@@ -1507,7 +1563,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> filter(…)(strip: AttributeStrip): boolean [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/hooks/use-sheet-entries/use-sheet-entries.ts:104]
 ```
 
-**165. `ArrangementSheet`** — depth ≥ 2 · orphan-root
+**171. `ArrangementSheet`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 ArrangementSheet(properties: Readonly<ArrangementSheetProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:63]
@@ -1516,7 +1572,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the catalog and writes slices of the query.
 ```
 
-**166. `BoundsForm`** — depth 2 · orphan-root
+**172. `BoundsForm`** — depth 2 · orphan-root
 
 ```text
 🚀 BoundsForm(properties: Readonly<BoundsFormProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/components/bounds-form/bounds-form.tsx:34]
@@ -1524,7 +1580,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(…): JSX.Element [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/components/bounds-form/bounds-form.tsx:71]
 ```
 
-**167. `ComparisonSelect`** — depth 2 · orphan-root
+**173. `ComparisonSelect`** — depth 2 · orphan-root
 
 ```text
 🚀 ComparisonSelect(properties: Readonly<ComparisonSelectProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/components/comparison-select/comparison-select.tsx:19]
@@ -1532,7 +1588,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(comparison: AttributeComparison): JSX.Element [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/components/comparison-select/comparison-select.tsx:50]
 ```
 
-**168. `OptionGroup`** — depth ≥ 2 · orphan-root
+**174. `OptionGroup`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 OptionGroup(properties: Readonly<OptionGroupProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/components/option-groups/components/option-group/option-group.tsx:44]
@@ -1541,14 +1597,14 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the catalog and writes slices of the query.
 ```
 
-**169. `anonymous`** — depth ≥ 2 · orphan-root
+**175. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/components/option-groups/hooks/use-option-groups/use-option-groups.ts:55]
   └─> toggle(field: string): void [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/components/option-groups/hooks/use-option-groups/use-option-groups.ts:45]
 ```
 
-**170. `onTick`** — depth ≥ 2 · orphan-root
+**176. `onTick`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onTick(slug: string): void [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/components/option-groups/hooks/use-option-groups/use-option-groups.ts:77]
@@ -1556,7 +1612,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The query with an option ticked or cleared: one filter, in the options' order, gone with its last one.
 ```
 
-**171. `ValuePanel`** — depth ≥ 2 · orphan-root
+**177. `ValuePanel`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 ValuePanel(properties: Readonly<ValuePanelProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/value-panel.tsx:45]
@@ -1565,7 +1621,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads what the query picks, and writes ticks and typed rules, keeping required filters.
 ```
 
-**172. `write`** — depth ≥ 2 · orphan-root
+**178. `write`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 write(typed: string | readonly string[]): string | readonly string[] | undefined [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/value-panel.tsx:80]
@@ -1573,21 +1629,21 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The rule a comparison writes of these values, in the filter named.
 ```
 
-**173. `anonymous`** — depth ≥ 2 · orphan-root
+**179. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/value-panel.tsx:275]
   └─> map(…)(…): string [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/value-panel.tsx:279]
 ```
 
-**174. `expect`** — depth ≥ 2 · orphan-root
+**180. `expect`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 expect(own: string): void [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/value-panel.tsx:334]
   └─> setState(…)(…): { count: number; seen: string; own: string; } [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/value-panel.tsx:335]
 ```
 
-**175. `ValueInputs`** — depth ≥ 2 · orphan-root
+**181. `ValueInputs`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 ValueInputs(…): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/value-panel.tsx:341]
@@ -1596,7 +1652,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the catalog and writes slices of the query.
 ```
 
-**176. `PageStrip`** — depth ≥ 2 · orphan-root
+**182. `PageStrip`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 PageStrip(properties: Readonly<PageStripProperties>): ReactNode [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/page-strip/page-strip.tsx:24]
@@ -1605,35 +1661,35 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the catalog and writes slices of the query.
 ```
 
-**177. `onSubmit`** — depth ≥ 2 · orphan-root
+**183. `onSubmit`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onSubmit(): void [projects/common/presentation/src/components/querying/query-bar/components/search-box/hooks/use-search-text/use-search-text.ts:55]
   └─> setState(…)(…): { seen: string; text: string; isPending: false; sent: readonly string[]; } [projects/common/presentation/src/components/querying/query-bar/components/search-box/hooks/use-search-text/use-search-text.ts:60]
 ```
 
-**178. `onType`** — depth ≥ 2 · orphan-root
+**184. `onType`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onType(next: string): void [projects/common/presentation/src/components/querying/query-bar/components/search-box/hooks/use-search-text/use-search-text.ts:69]
   └─> setState(…)(…): { seen: string; sent: readonly string[]; isPending: true; text: string; } [projects/common/presentation/src/components/querying/query-bar/components/search-box/hooks/use-search-text/use-search-text.ts:70]
 ```
 
-**179. `drawStrips`** — depth ≥ 2 · orphan-root
+**185. `drawStrips`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 drawStrips(properties: BarStripsProperties): ReactNode [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:234]
   └─> map(…)(name: AttributeStrip): JSX.Element [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:267]
 ```
 
-**180. `anonymous`** — depth 2 · orphan-root
+**186. `anonymous`** — depth 2 · orphan-root
 
 ```text
 🚀 anonymous(read: Omit<WaitingRead, "reject" | "resolve">): Promise<unknown> [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:86]
   └─> anonymous(resolve: (value: unknown) => void, reject: (reason?: any) => void): void [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:95]
 ```
 
-**181. `isRetried`** — depth 2 · orphan-root
+**187. `isRetried`** — depth 2 · orphan-root
 
 ```text
 🚀 isRetried(failureCount: number, error: Error): boolean [projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:129]
@@ -1642,7 +1698,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether reading again may work: a network failure or a server error, never a refusal.
 ```
 
-**182. `readLinkDays`** — depth 2 · orphan-root
+**188. `readLinkDays`** — depth 2 · orphan-root
 
 ```text
 🚀 readLinkDays(filter: readonly QueryFilterRule[] | undefined): LinkDays | undefined [projects/common/presentation/src/components/querying/query-link/hooks/use-date-rules/use-date-rules.ts:36]
@@ -1651,7 +1707,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a value names a current period.
 ```
 
-**183. `collapseFacet`** — depth 2 · orphan-root
+**189. `collapseFacet`** — depth 2 · orphan-root
 
 ```text
 🚀 collapseFacet(value: QueryState, level: number): QueryState [projects/common/presentation/src/components/querying/query-link/hooks/use-open-paths/hooks/use-open-facets/use-open-facets.ts:35]
@@ -1660,7 +1716,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The query with these headings open; none leaves no `open` behind.
 ```
 
-**184. `expandFacet`** — depth 2 · orphan-root
+**190. `expandFacet`** — depth 2 · orphan-root
 
 ```text
 🚀 expandFacet(value: QueryState, keys: readonly string[]): QueryState [projects/common/presentation/src/components/querying/query-link/hooks/use-open-paths/hooks/use-open-facets/use-open-facets.ts:45]
@@ -1669,7 +1725,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The query with these headings open; none leaves no `open` behind.
 ```
 
-**185. `withHeadingPagination`** — depth 2 · orphan-root
+**191. `withHeadingPagination`** — depth 2 · orphan-root
 
 ```text
 🚀 withHeadingPagination(…): QueryState [projects/common/presentation/src/components/querying/query-link/hooks/use-open-paths/hooks/use-open-facets/use-open-facets.ts:103]
@@ -1678,7 +1734,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The name a heading's path goes by in the query's `open`.
 ```
 
-**186. `toTickedDisplay`** — depth 2 · orphan-root
+**192. `toTickedDisplay`** — depth 2 · orphan-root
 
 ```text
 🚀 toTickedDisplay(…): TSlug[] [projects/common/presentation/src/components/querying/query-link/hooks/use-stated-query/use-stated-query.ts:103]
@@ -1686,7 +1742,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> filter(…)(slug: TSlug): boolean [projects/common/presentation/src/components/querying/query-link/hooks/use-stated-query/use-stated-query.ts:112]
 ```
 
-**187. `findHeldTotal`** — depth 2 · orphan-root
+**193. `findHeldTotal`** — depth 2 · orphan-root
 
 ```text
 🚀 findHeldTotal(…): number | undefined [projects/common/presentation/src/components/querying/query-results/hooks/use-query-read/hooks/use-facet-reads/use-facet-reads.ts:31]
@@ -1695,7 +1751,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The total of a facet or its rows, from any page of it the client holds.
 ```
 
-**188. `paginate`** — depth ≥ 2 · orphan-root
+**194. `paginate`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 paginate(pagination: { page: number; size: number; }): void [projects/common/presentation/src/components/querying/query-link/hooks/use-heading-paging/use-heading-paging.ts:26]
@@ -1703,7 +1759,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The name a heading's path goes by in the query's `open`.
 ```
 
-**189. `turn`** — depth ≥ 2 · orphan-root
+**195. `turn`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 turn(pagination: { page: number; size: number; }): void [projects/common/presentation/src/components/querying/query-results/components/facet-footer/hooks/use-kept-height/use-kept-height.ts:26]
@@ -1711,7 +1767,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ How tall the rows between a facet's heading row and its footer row are.
 ```
 
-**190. `FooterRow`** — depth ≥ 2 · orphan-root
+**196. `FooterRow`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 FooterRow(…): ReactNode [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:179]
@@ -1720,7 +1776,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Words and lays out what the results draw.
 ```
 
-**191. `ResultsRow`** — depth ≥ 2 · orphan-root
+**197. `ResultsRow`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 ResultsRow<TRow>(properties: Readonly<ResultsRowProperties<TRow>>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:32]
@@ -1729,15 +1785,15 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Words and lays out what the results draw.
 ```
 
-**192. `handlePress`** — depth ≥ 2 · orphan-root
+**198. `handlePress`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 handlePress(event: MouseEvent<HTMLElement>): void [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:64]
-  └─> isOwnPress({ currentTarget, target, }: MouseEvent<HTMLElement>): boolean [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:170]
+🚀 handlePress(event: MouseEvent<HTMLElement>): void [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:65]
+  └─> isOwnPress({ currentTarget, target, }: MouseEvent<HTMLElement>): boolean [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:171]
      ↳ Whether a press is the row's: not a link's or a button's.
 ```
 
-**193. `ResultsEntries`** — depth ≥ 2 · orphan-root
+**199. `ResultsEntries`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 ResultsEntries<TRow>(properties: Readonly<ResultsEntriesProperties<TRow>>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:26]
@@ -1746,7 +1802,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Words and lays out what the results draw.
 ```
 
-**194. `toHeadingEntries`** — depth 2 · orphan-root
+**200. `toHeadingEntries`** — depth 2 · orphan-root
 
 ```text
 🚀 toHeadingEntries(…): HeadingEntry[] [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/hooks/use-heading-entries/use-heading-entries.ts:30]
@@ -1755,7 +1811,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The name a heading's path goes by in the query's `open`.
 ```
 
-**195. `ResultsTable`** — depth 2 · orphan-root
+**201. `ResultsTable`** — depth 2 · orphan-root
 
 ```text
 🚀 ResultsTable(properties: Readonly<ResultsTableProperties>): ReactNode [projects/common/presentation/src/components/querying/query-results/components/results-table/results-table.tsx:34]
@@ -1763,7 +1819,16 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)({ name, slug }: QueryCatalogOption): JSX.Element [projects/common/presentation/src/components/querying/query-results/components/results-table/results-table.tsx:72]
 ```
 
-**196. `writeQuery`** — depth 2 · orphan-root
+**202. `toShownColumns`** — depth 2 · orphan-root
+
+```text
+🚀 toShownColumns(…): readonly QueryCatalogOption[] [projects/common/presentation/src/components/querying/query-results/hooks/use-shown-columns/use-shown-columns.ts:31]
+   ↳ The columns, less each that a facet fixes: one its attribute lists as a property, or is.
+  └─> expandFacets(…): string[] [projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities.ts:9]
+     ↳ A grouping's facets or a sort's fields as the APIs count them: a root as its attributes, disabled too, each once.
+```
+
+**203. `writeQuery`** — depth 2 · orphan-root
 
 ```text
 🚀 writeQuery(query: Partial<QueryState>): Record<string, unknown> [projects/common/presentation/src/components/querying/query-bar/query-bar.fixtures.ts:136]
@@ -1771,27 +1836,35 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)([key, text]: [string, string]): [string, unknown] [projects/common/presentation/src/components/querying/query-bar/query-bar.fixtures.ts:147]
 ```
 
-**197. `readFacet`** — depth 2 · orphan-root
+**204. `renderCells`** — depth 2 · orphan-root
 
 ```text
-🚀 readFacet(…): Promise<QueryFacetAnswer> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:120]
-  └─> answer<TAnswer>(given: TAnswer): Promise<TAnswer> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:111]
+🚀 renderCells(…): ReactElement<unknown, string | JSXElementConstructor<any>> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:97]
+   ↳ An item's cells, a row header first, then its weight where that is a column.
+  └─> some(…)({ slug }: QueryCatalogOption): boolean [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:106]
+```
+
+**205. `readFacet`** — depth 2 · orphan-root
+
+```text
+🚀 readFacet(…): Promise<QueryFacetAnswer> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:130]
+  └─> answer<TAnswer>(given: TAnswer): Promise<TAnswer> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:121]
      ↳ Answers once the gate open when it was asked opens.
 ```
 
-**198. `readRows`** — depth 2 · orphan-root
+**206. `readRows`** — depth 2 · orphan-root
 
 ```text
-🚀 readRows(…): Promise<{ rows: Item[]; total: number; }> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:125]
-  └─> answer<TAnswer>(given: TAnswer): Promise<TAnswer> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:111]
+🚀 readRows(…): Promise<{ rows: Item[]; total: number; }> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:135]
+  └─> answer<TAnswer>(given: TAnswer): Promise<TAnswer> [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:121]
      ↳ Answers once the gate open when it was asked opens.
 ```
 
-**199. `hold`** — depth 2 · orphan-root
+**207. `hold`** — depth 2 · orphan-root
 
 ```text
-🚀 hold(): () => void [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:137]
-  └─> anonymous(resolve: (value: void | PromiseLike<void>) => void): void [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:139]
+🚀 hold(): () => void [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:147]
+  └─> anonymous(resolve: (value: void | PromiseLike<void>) => void): void [projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:149]
 ```
 
 </details>
@@ -1801,11 +1874,11 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `FacetOperator` | 7 | `useAttributeIndex`, `useQueryCatalog`, `useOperatorChoices`, `useValueComparisons`, `useStripMenu`, `find(…)`, `map(…)` | `projects/common/presentation/src/components/querying/query-bar/components/facet-actions/components/facet-operator/facet-operator.tsx:47` |
-| `QueryMenuTree` | 7 | `useMenuValues`, `useMenuRows`, `useQueryMenuOpen`, `useQueryMenuFocus`, `useQueryMenuPicks`, `useQueryMenuHighlight`, `map(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:62` |
+| `QueryMenuTree` | 7 | `useMenuValues`, `useMenuRows`, `useQueryMenuColumns`, `useQueryMenuOpen`, `useQueryMenuFocus`, `useQueryMenuPicks`, `useQueryMenuHighlight` | `projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:66` |
 | `toggleFilter` | 7 | `readRules`, `toChange`, `toClearedRules`, `toTickedRules`, `toJoin`, `toJoinedRules`, `keepRequired` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/hooks/use-attribute-picks/use-attribute-picks.ts:253` |
 
 <details>
-<summary>263 more callables</summary>
+<summary>276 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
@@ -1830,7 +1903,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `HeadingList` | 6 | `useQuerySlices`, `useHeadingEntries`, `map(…)`, `useEffect(…)`, `map(…)`, `map(…)` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:41` |
 | `toOverReason` | 5 | `toFilterLimitReason`, `toSelectingReason`, `expandFacets`, `map(…)`, `map(…)` | `projects/common/presentation/src/components/querying/query-link/hooks/use-query-catalog/use-query-catalog.ts:254` |
 | `QueryOptionLine` | 5 | `useMenuValues`, `useInputTabStop`, `toMark`, `toLinks`, `toTrailing` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:40` |
-| `QueryOption` | 5 | `useMenuValues`, `useMenuRows`, `useQueryOptionHandlers`, `toAttributes`, `map(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:33` |
+| `QueryOption` | 5 | `useMenuValues`, `useMenuRows`, `useQueryOptionHandlers`, `toAttributes`, `map(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:34` |
+| `useQueryMenuFocus` | 5 | `useMenuValues`, `useMenuKeys`, `find(…)`, `some(…)`, `useEffect(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-focus/use-query-menu-focus.ts:18` |
 | `toWritten` | 5 | `toSplitSelection`, `toOwnGrouping`, `toNextFacets`, `toChosenBeside`, `toOwnFacets` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip.ts:417` |
 | `useMenuNavigation` | 5 | `useColumnFocus`, `useOpenPath`, `useCallback(…)`, `useEffect(…)`, `useEffect(…)` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/hooks/use-menu-navigation/use-menu-navigation.ts:24` |
 | `toFacetName` | 5 | `toPicked`, `find(…)`, `toTyped`, `toStepName`, `toName` | `projects/common/presentation/src/components/querying/query-bar/components/facet-actions/components/facet-name/hooks/use-facet-name/use-facet-name.ts:43` |
@@ -1838,13 +1912,15 @@ What this project is judged against, as declared in its own `callidescope.config
 | `RowActions` | 5 | `map(…)`, `map(…)`, `map(…)`, `map(…)`, `useEffect(…)` | `projects/common/presentation/src/components/querying/query-bar/components/facet-actions/components/row-actions/row-actions.tsx:32` |
 | `ArrangementSheet` | 5 | `useQueryCatalog`, `useQuerySlices`, `useSheetEntries`, `useShownView`, `toSheetEntries(…)` | `projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:63` |
 | `SearchBox` | 5 | `useQueryCatalog`, `listWritten`, `findSearchText`, `toSearchRules`, `useSearchText` | `projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:26` |
+| `HeadingFacts` | 5 | `useHeadingProperties`, `useQueryCatalog`, `useResultFormat`, `map(…)`, `map(…)` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/components/heading-facts/heading-facts.tsx:39` |
 | `FacetFooter` | 5 | `useFacetEnd`, `useHeadingPaging`, `toFacetPage`, `useKeptHeight`, `toPathKey` | `projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:49` |
-| `toFacetOptions` | 5 | `toDefaultPageSize`, `toRequest`, `toQueryInput`, `toFacetPage`, `toFacetRead` | `projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:161` |
-| `toRowsOptions` | 5 | `toDefaultPageSize`, `toRequest`, `toQueryInput`, `toFacetPage`, `toRowsRead` | `projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:181` |
-| `useQueryMenuFocus` | 4 | `useMenuValues`, `useMenuKeys`, `some(…)`, `useEffect(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-focus/use-query-menu-focus.ts:14` |
+| `toFacetOptions` | 5 | `toDefaultPageSize`, `toRequest`, `toQueryInput`, `toFacetPage`, `toFacetRead` | `projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:171` |
+| `toRowsOptions` | 5 | `toDefaultPageSize`, `toRequest`, `toQueryInput`, `toFacetPage`, `toRowsRead` | `projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:191` |
+| `useQueryMenuColumns` | 4 | `useMenuRows`, `listPath`, `toDeepest`, `findFirstBranch` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-columns/use-query-menu-columns.ts:14` |
 | `toShownView` | 4 | `listOwnRules`, `isSame`, `toFiltering`, `filter(…)` | `projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view.ts:171` |
 | `QueryPagerMenu` | 4 | `useMenuNodes`, `toItems`, `map(…)`, `toSingle(…)` | `projects/common/presentation/src/components/querying/query-pager/components/query-pager-menu/query-pager-menu.tsx:34` |
 | `removeFacet` | 4 | `tidyFilters`, `isRequiredFacet`, `isLoneDefault`, `writeFacets` | `projects/common/presentation/src/components/querying/query-bar/components/facet-actions/hooks/use-facet-edits/use-facet-edits.ts:219` |
+| `LayoutStrip` | 4 | `useQueryCatalog`, `useMenuNodes`, `some(…)`, `toSingle(…)` | `projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip.tsx:18` |
 | `toDrawing` | 4 | `hasScoredRule`, `listSortFacets`, `toChosenBeside`, `toSelected` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip.ts:122` |
 | `AttributeRow` | 4 | `useAttributeIndex`, `useAttributeRows`, `useBlockedRow`, `toText` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-row/attribute-row.tsx:57` |
 | `AttributeTree` | 4 | `useCallback(…)`, `map(…)`, `findIndex(…)`, `map(…)` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-tree/attribute-tree.tsx:46` |
@@ -1857,11 +1933,15 @@ What this project is judged against, as declared in its own `callidescope.config
 | `withHeadingPagination` | 4 | `toPathKey`, `toHeldRows`, `resized`, `withOpenPaths` | `projects/common/presentation/src/components/querying/query-link/hooks/use-open-paths/hooks/use-open-facets/use-open-facets.ts:103` |
 | `look` | 4 | `findHeadings`, `hasPendingRead`, `stop`, `scrollToHeading` | `projects/common/presentation/src/components/querying/query-results/hooks/use-results/hooks/use-held-reads/use-held-reads.ts:61` |
 | `FacetSkeleton` | 4 | `useResultFormat`, `from(…)`, `map(…)`, `map(…)` | `projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:45` |
+| `QueryResults` | 4 | `useShownColumns`, `toDefaultPageSize`, `toRequest`, `toQueryInput` | `projects/common/presentation/src/components/querying/query-results/query-results.tsx:42` |
 | `listChoices` | 3 | `listSteps`, `toPickingComparisons`, `toCompared` | `projects/common/presentation/src/components/querying/query-bar/components/facet-actions/components/facet-operator/hooks/use-operator-choices/use-operator-choices.ts:45` |
-| `listRows` | 3 | `listOpenRows`, `listMatches`, `noteShared` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-rows/use-menu-rows.ts:190` |
+| `listRows` | 3 | `listOpenRows`, `listMatches`, `noteShared` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-rows/use-menu-rows.ts:216` |
 | `toChecked` | 3 | `toPickState`, `listValues`, `listLeaves` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:86` |
 | `toCounts` | 3 | `listValues`, `listLeaves`, `filter(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:107` |
-| `readKey` | 3 | `toStep`, `toBranchMove`, `isPress` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:101` |
+| `readColumnKey` | 3 | `toColumnStep`, `isPress`, `toFirstChild` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:106` |
+| `readKey` | 3 | `toStep`, `toBranchMove`, `isPress` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:133` |
+| `QueryMenuColumns` | 3 | `useMenuRows`, `useEffect(…)`, `map(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx:28` |
+| `followKey` | 3 | `readAction`, `moveTo`, `focusSearch` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-focus/use-query-menu-focus.ts:74` |
 | `onKeyDown` | 3 | `toEndMove`, `isRowKey`, `isBoxKey` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-highlight/use-query-menu-highlight.ts:55` |
 | `useQueryMenuOpen` | 3 | `useMenuRows`, `filter(…)`, `map(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-open/use-query-menu-open.ts:13` |
 | `toLinkedViews` | 3 | `toViewed`, `toLink(…)`, `toLink` | `projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view.ts:119` |
@@ -1874,7 +1954,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `FacetMenu` | 3 | `useStripMenu`, `map(…)`, `filter(…)` | `projects/common/presentation/src/components/querying/query-bar/components/facet-actions/components/facet-menu/facet-menu.tsx:40` |
 | `keepOnly` | 3 | `keepFilter`, `isRequiredFacet`, `writeFacets` | `projects/common/presentation/src/components/querying/query-bar/components/facet-actions/hooks/use-facet-edits/use-facet-edits.ts:149` |
 | `FacetActions` | 3 | `useAttributePicks`, `useFacetEdits`, `toItems` | `projects/common/presentation/src/components/querying/query-bar/components/facet-actions/facet-actions.tsx:48` |
-| `LayoutStrip` | 3 | `useQueryCatalog`, `useMenuNodes`, `toSingle(…)` | `projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip.tsx:18` |
 | `useBlockedRow` | 3 | `useQueryCatalog`, `useAttributePicks`, `useFacetToggle` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-row/hooks/use-blocked-row/use-blocked-row.ts:16` |
 | `ScopeNotice` | 3 | `useAttributeIndex`, `useFacetName`, `useValueComparisons` | `projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-attributes/components/scope-notice/scope-notice.tsx:26` |
 | `AttributeValues` | 3 | `useAttributePaths`, `useAttributeRows`, `map(…)` | `projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-attributes/components/attribute-list/components/attribute-values/attribute-values.tsx:33` |
@@ -1891,20 +1970,20 @@ What this project is judged against, as declared in its own `callidescope.config
 | `toSearchRules` | 3 | `findSearchText`, `filter(…)`, `toEditedValues` | `projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:164` |
 | `anonymous` | 3 | `anonymous`, `then(…)`, `anonymous` | `projects/common/presentation/src/components/querying/query-client/query-client.utilities.ts:86` |
 | `useStatedQuery` | 3 | `useQueryCatalog`, `useCallback(…)`, `useCallback(…)` | `projects/common/presentation/src/components/querying/query-link/hooks/use-stated-query/use-stated-query.ts:13` |
-| `HeadingItem` | 3 | `useResultFormat`, `useQueryCatalog`, `map(…)` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:49` |
+| `useHeadingProperties` | 3 | `useFacetName`, `useQueryCatalog`, `useResultFormat` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/components/heading-facts/hooks/use-heading-properties/use-heading-properties.ts:17` |
 | `useQueryRead` | 3 | `useFacetReads`, `useEffect(…)`, `toError` | `projects/common/presentation/src/components/querying/query-results/hooks/use-query-read/use-query-read.ts:15` |
 | `ResultsRow` | 3 | `useResultFormat`, `toPathKey`, `useState(…)` | `projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:32` |
-| `handlePress` | 3 | `isOwnPress`, `isSelecting`, `handleToggle` | `projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:64` |
+| `handlePress` | 3 | `isOwnPress`, `isSelecting`, `handleToggle` | `projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:65` |
 | `ResultsEntries` | 3 | `useResultFormat`, `map(…)`, `map(…)` | `projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:26` |
 | `ResultsView` | 3 | `useQueryRead`, `toRowsRead`, `toFacetPage` | `projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:32` |
 | `HeadingFacet` | 3 | `useQueryRead`, `toFacetRead`, `toFacetPage` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:32` |
-| `QueryResults` | 3 | `toDefaultPageSize`, `toRequest`, `toQueryInput` | `projects/common/presentation/src/components/querying/query-results/query-results.tsx:38` |
-| `toSettings` | 3 | `toRequest`, `toQueryInput`, `toMemory` | `projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:196` |
+| `toSettings` | 3 | `toRequest`, `toQueryInput`, `toMemory` | `projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:206` |
 | `expandGrouping` | 2 | `expandFacets`, `isRoot` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities.ts:50` |
 | `expandSorting` | 2 | `expandFacets`, `isRoot` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities.ts:68` |
 | `toRankedQuery` | 2 | `hasScoredRule`, `listSortFacets` | `projects/common/presentation/src/components/querying/query-link/hooks/use-query-catalog/use-query-catalog.ts:314` |
 | `toggleAll` | 2 | `filter(…)`, `filter(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts:123` |
-| `pressInputOrLink` | 2 | `focusInput`, `clickLink` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:77` |
+| `pressInputOrLink` | 2 | `focusInput`, `clickLink` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:82` |
+| `QueryMenuList` | 2 | `useMenuRows`, `map(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-list/query-menu-list.tsx:28` |
 | `useQueryMenuPicks` | 2 | `useMenuValues`, `filter(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-picks/use-query-menu-picks.ts:14` |
 | `fitOpen` | 2 | `toEncodedLength`, `withOpenPaths` | `projects/common/presentation/src/components/querying/query-link/query-link.utilities.ts:14` |
 | `readQuery` | 2 | `fitOpen`, `latestSortFacets` | `projects/common/presentation/src/components/querying/query-link/query-link.utilities.ts:36` |
@@ -1946,25 +2025,30 @@ What this project is judged against, as declared in its own `callidescope.config
 | `expandAll` | 2 | `fitOpen`, `setRefusal(…)` | `projects/common/presentation/src/components/querying/query-link/hooks/use-open-paths/use-open-paths.ts:49` |
 | `useCallback(…)` | 2 | `filter(…)`, `toStatedSelecting` | `projects/common/presentation/src/components/querying/query-link/hooks/use-stated-query/use-stated-query.ts:44` |
 | `findHeldTotal` | 2 | `findPageTotal`, `toReadKey` | `projects/common/presentation/src/components/querying/query-results/hooks/use-query-read/hooks/use-facet-reads/use-facet-reads.ts:31` |
-| `readFacet` | 2 | `answer`, `toFacet` | `projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:120` |
-| `readRows` | 2 | `answer`, `toRows` | `projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:125` |
+| `toShownColumns` | 2 | `expandFacets`, `filter(…)` | `projects/common/presentation/src/components/querying/query-results/hooks/use-shown-columns/use-shown-columns.ts:31` |
+| `readFacet` | 2 | `answer`, `toFacet` | `projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:130` |
+| `readRows` | 2 | `answer`, `toRows` | `projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:135` |
 | `countFilterNodes` | 1 | `toSentValues` | `projects/common/presentation/src/components/querying/query-link/hooks/use-query-catalog/use-query-catalog.ts:64` |
 | `setSlice` | 1 | `toFirstPage` | `projects/common/presentation/src/components/querying/query-link/hooks/use-query-catalog/use-query-catalog.ts:181` |
 | `onOpenChange` | 1 | `setOpenId(…)` | `projects/common/presentation/src/components/querying/query-strip/hooks/use-strip-menu/use-strip-menu.ts:23` |
 | `splitFacets` | 1 | `expandFacets` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index.ts:116` |
 | `findTypedRule` | 1 | `find(…)` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons.ts:44` |
+| `listColumns` | 1 | `find(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-rows/use-menu-rows.ts:43` |
+| `listOpenRows` | 1 | `toHeaded` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-rows/use-menu-rows.ts:144` |
 | `QueryOptionBox` | 1 | `toState` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-box/query-option-box.tsx:23` |
 | `QueryOptionButtons` | 1 | `map(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-buttons/query-option-buttons.tsx:20` |
 | `onChange` | 1 | `toStep` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-slider/hooks/use-query-option-slider/use-query-option-slider.ts:31` |
 | `QueryOptionSlider` | 1 | `useQueryOptionSlider` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-slider/query-option-slider.tsx:22` |
 | `useInputTabStop` | 1 | `useEffect(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/hooks/use-input-tab-stop/use-input-tab-stop.ts:10` |
-| `toLinks` | 1 | `map(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:151` |
+| `toLinks` | 1 | `map(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:164` |
+| `toColumnStep` | 1 | `filter(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-menu-keys/use-menu-keys.ts:175` |
 | `useQueryOptionHandlers` | 1 | `useMenuKeys` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/hooks/use-query-option-handlers/use-query-option-handlers.ts:22` |
 | `onKeyDown` | 1 | `leaveInput` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/hooks/use-query-option-handlers/use-query-option-handlers.ts:66` |
+| `map(…)` | 1 | `map(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx:74` |
 | `QuerySearch` | 1 | `useEffect(…)` | `projects/common/presentation/src/components/querying/query-menu-tree/components/query-search/query-search.tsx:35` |
-| `followKey` | 1 | `moveTo` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-focus/use-query-menu-focus.ts:35` |
+| `enterColumns` | 1 | `moveTo` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-focus/use-query-menu-focus.ts:63` |
 | `onRowFocus` | 1 | `clear` | `projects/common/presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-highlight/use-query-menu-highlight.ts:51` |
-| `onCheck` | 1 | `handlePress` | `projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:126` |
+| `onCheck` | 1 | `handlePress` | `projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:134` |
 | `findMatchingView` | 1 | `isSame` | `projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view.ts:37` |
 | `toViewed` | 1 | `listOwnRules` | `projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view.ts:210` |
 | `lenient` | 1 | `transform(…)` | `projects/common/presentation/src/components/querying/query-link/query-link.constants.ts:17` |
@@ -2055,6 +2139,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `expandFacet` | 1 | `withOpenPaths` | `projects/common/presentation/src/components/querying/query-link/hooks/use-open-paths/hooks/use-open-facets/use-open-facets.ts:45` |
 | `useOpenPaths` | 1 | `useOpenFacets` | `projects/common/presentation/src/components/querying/query-link/hooks/use-open-paths/use-open-paths.ts:19` |
 | `toTickedDisplay` | 1 | `filter(…)` | `projects/common/presentation/src/components/querying/query-link/hooks/use-stated-query/use-stated-query.ts:103` |
+| `HeadingItem` | 1 | `useResultFormat` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:57` |
 | `toFacetRead` | 1 | `toReadKey` | `projects/common/presentation/src/components/querying/query-results/hooks/use-query-read/use-query-read.utilities.ts:12` |
 | `toRowsRead` | 1 | `toReadKey` | `projects/common/presentation/src/components/querying/query-results/hooks/use-query-read/use-query-read.utilities.ts:46` |
 | `findHeadings` | 1 | `filter(…)` | `projects/common/presentation/src/components/querying/query-results/hooks/use-results/hooks/use-held-reads/use-held-reads.ts:31` |
@@ -2066,12 +2151,13 @@ What this project is judged against, as declared in its own `callidescope.config
 | `FooterRow` | 1 | `useResultFormat` | `projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:179` |
 | `toHeadingEntries` | 1 | `toPathKey` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/hooks/use-heading-entries/use-heading-entries.ts:30` |
 | `map(…)` | 1 | `toPathKey` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:64` |
-| `useEffect(…)` | 1 | `toPathKey` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:100` |
+| `useEffect(…)` | 1 | `toPathKey` | `projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:102` |
 | `ResultsTable` | 1 | `map(…)` | `projects/common/presentation/src/components/querying/query-results/components/results-table/results-table.tsx:34` |
 | `writeQuery` | 1 | `map(…)` | `projects/common/presentation/src/components/querying/query-bar/query-bar.fixtures.ts:136` |
 | `toSample` | 1 | `map(…)` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/attribute-menu.fixtures.ts:12` |
 | `value` | 1 | `toSample` | `projects/common/presentation/src/components/querying/query-bar/components/attribute-menu/attribute-menu.fixtures.ts:27` |
-| `hold` | 1 | `anonymous` | `projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:137` |
+| `renderCells` | 1 | `some(…)` | `projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:97` |
+| `hold` | 1 | `anonymous` | `projects/common/presentation/src/components/querying/query-results/query-results.fixtures.ts:147` |
 
 </details>
 <!-- callidescope:end -->

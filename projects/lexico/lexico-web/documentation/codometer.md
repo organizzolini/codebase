@@ -4,15 +4,15 @@
 
 ### Project
 
-![Lines of Code](https://img.shields.io/badge/Lines_of_Code-30116-22c55e?style=flat-square)
+![Lines of Code](https://img.shields.io/badge/Lines_of_Code-30182-22c55e?style=flat-square)
 ![Repository Size](https://img.shields.io/badge/Repository_Size-5.67_MB-6b7280?style=flat-square)
 ![Folders](https://img.shields.io/badge/Folders-178-4a4a4a?style=flat-square)
 ![Source Files](https://img.shields.io/badge/Source_Files-365-3178c6?style=flat-square)
 
 ### Measured Targets
 
-![Client entry JavaScript Size](https://img.shields.io/badge/Client_entry_JavaScript_Size-214.36_kB_gzip-6b7280?style=flat-square)
-![Client route JavaScript Size](https://img.shields.io/badge/Client_route_JavaScript_Size-229.38_kB_gzip-6b7280?style=flat-square)
+![Client entry JavaScript Size](https://img.shields.io/badge/Client_entry_JavaScript_Size-214.35_kB_gzip-6b7280?style=flat-square)
+![Client route JavaScript Size](https://img.shields.io/badge/Client_route_JavaScript_Size-230.88_kB_gzip-6b7280?style=flat-square)
 ![Client CSS Size](https://img.shields.io/badge/Client_CSS_Size-38.09_kB_gzip-6b7280?style=flat-square)
 
 ### TypeScript
@@ -22,7 +22,7 @@
 ![Generic Declarations](https://img.shields.io/badge/Generic_Declarations-8-0369a1?style=flat-square)
 ![Enums](https://img.shields.io/badge/Enums-9-f97316?style=flat-square)
 ![Decorators](https://img.shields.io/badge/Decorators-0-db2777?style=flat-square)
-![Doc Comments](https://img.shields.io/badge/Doc_Comments-965-6366f1?style=flat-square)
+![Doc Comments](https://img.shields.io/badge/Doc_Comments-980-6366f1?style=flat-square)
 ![Static Methods](https://img.shields.io/badge/Static_Methods-0-166534?style=flat-square)
 
 ### JavaScript
@@ -31,15 +31,15 @@
 ![Test Files](https://img.shields.io/badge/Test_Files-124-10b981?style=flat-square)
 ![External Packages](https://img.shields.io/badge/External_Packages-24-8b5cf6?style=flat-square)
 ![Classes](https://img.shields.io/badge/Classes-2-7c3aed?style=flat-square)
-![Functions](https://img.shields.io/badge/Functions-2223-16a34a?style=flat-square)
+![Functions](https://img.shields.io/badge/Functions-2225-16a34a?style=flat-square)
 ![Methods](https://img.shields.io/badge/Methods-3-15803d?style=flat-square)
-![Sync Functions](https://img.shields.io/badge/Sync_Functions-1917-4ade80?style=flat-square)
+![Sync Functions](https://img.shields.io/badge/Sync_Functions-1919-4ade80?style=flat-square)
 ![Async Functions](https://img.shields.io/badge/Async_Functions-309-059669?style=flat-square)
 ![Constants](https://img.shields.io/badge/Constants-1497-dc2626?style=flat-square)
 ![Imports](https://img.shields.io/badge/Imports-1423-0284c7?style=flat-square)
-![Exported Symbols](https://img.shields.io/badge/Exported_Symbols-610-ea580c?style=flat-square)
-![Comments](https://img.shields.io/badge/Comments-2049-64748b?style=flat-square)
-![Comment Lines](https://img.shields.io/badge/Comment_Lines-2447-475569?style=flat-square)
+![Exported Symbols](https://img.shields.io/badge/Exported_Symbols-616-ea580c?style=flat-square)
+![Comments](https://img.shields.io/badge/Comments-2064-64748b?style=flat-square)
+![Comment Lines](https://img.shields.io/badge/Comment_Lines-2462-475569?style=flat-square)
 ![TODO Comments](https://img.shields.io/badge/TODO_Comments-32-ca8a04?style=flat-square)
 
 ### Python
@@ -177,7 +177,7 @@
 ![Method JSDoc Budget](https://img.shields.io/badge/Method_JSDoc_Budget-0-7c3aed?style=flat-square)
 ![Property JSDoc Budget](https://img.shields.io/badge/Property_JSDoc_Budget-0-0284c7?style=flat-square)
 ![Setter JSDoc Budget](https://img.shields.io/badge/Setter_JSDoc_Budget-0-16a34a?style=flat-square)
-![Signature JSDoc Budget](https://img.shields.io/badge/Signature_JSDoc_Budget-2-ea580c?style=flat-square)
+![Signature JSDoc Budget](https://img.shields.io/badge/Signature_JSDoc_Budget-4-ea580c?style=flat-square)
 ![Type JSDoc Budget](https://img.shields.io/badge/Type_JSDoc_Budget-7-db2777?style=flat-square)
 ![Variable JSDoc Budget](https://img.shields.io/badge/Variable_JSDoc_Budget-42-0ea5e9?style=flat-square)
 
@@ -207,20 +207,20 @@
 ### Markdown
 
 ![Markdown Files](https://img.shields.io/badge/Markdown_Files-7-083fa1?style=flat-square)
-![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-3045-1f6feb?style=flat-square)
+![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-3058-1f6feb?style=flat-square)
 ![H1](https://img.shields.io/badge/H1-3-7c3aed?style=flat-square)
-![H2](https://img.shields.io/badge/H2-42-8b5cf6?style=flat-square)
-![H3](https://img.shields.io/badge/H3-20-a78bfa?style=flat-square)
+![H2](https://img.shields.io/badge/H2-44-8b5cf6?style=flat-square)
+![H3](https://img.shields.io/badge/H3-22-a78bfa?style=flat-square)
 ![H4](https://img.shields.io/badge/H4-0-c4b5fd?style=flat-square)
 ![H5](https://img.shields.io/badge/H5-0-ddd6fe?style=flat-square)
 ![H6](https://img.shields.io/badge/H6-0-ede9fe?style=flat-square)
-![Paragraphs](https://img.shields.io/badge/Paragraphs-271-64748b?style=flat-square)
-![Lists](https://img.shields.io/badge/Lists-19-16a34a?style=flat-square)
-![List Items](https://img.shields.io/badge/List_Items-109-22c55e?style=flat-square)
+![Paragraphs](https://img.shields.io/badge/Paragraphs-274-64748b?style=flat-square)
+![Lists](https://img.shields.io/badge/Lists-21-16a34a?style=flat-square)
+![List Items](https://img.shields.io/badge/List_Items-112-22c55e?style=flat-square)
 ![Task List Items](https://img.shields.io/badge/Task_List_Items-0-4ade80?style=flat-square)
 ![Tables](https://img.shields.io/badge/Tables-6-0284c7?style=flat-square)
 ![Table Rows](https://img.shields.io/badge/Table_Rows-255-0ea5e9?style=flat-square)
-![Links](https://img.shields.io/badge/Links-64-059669?style=flat-square)
+![Links](https://img.shields.io/badge/Links-70-059669?style=flat-square)
 ![Images](https://img.shields.io/badge/Images-0-10b981?style=flat-square)
 ![Code Blocks](https://img.shields.io/badge/Code_Blocks-130-dc2626?style=flat-square)
 ![Inline Code](https://img.shields.io/badge/Inline_Code-1199-ef4444?style=flat-square)
@@ -280,8 +280,10 @@
 
 ### 📝 Signature JSDoc Budget
 
-- `src/graphql/generated/operations.ts:791` — measured 39
-- `src/graphql/generated/operations.ts:795` — measured 39
+- `src/graphql/generated/operations.ts:642` — measured 32
+- `src/graphql/generated/operations.ts:833` — measured 39
+- `src/graphql/generated/operations.ts:837` — measured 39
+- `src/graphql/generated/operations.ts:849` — measured 31
 
 ### 📝 Type JSDoc Budget
 

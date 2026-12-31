@@ -90,6 +90,9 @@ graph LR
   file_src_modules_query_inputs_query_inputs_types_ts["src/modules/query-inputs/query-inputs.types.ts"]
   file_src_modules_query_inputs_query_inputs_utilities_ts["src/modules/query-inputs/query-inputs.utilities.ts"]
   file_src_modules_query_inputs_query_inputs_utilities_unit_test_ts["src/modules/query-inputs/query-inputs.utilities.unit.test.ts"]
+  file_src_modules_query_outputs_modules_query_properties_query_properties_module_ts["src/modules/query-outputs/modules/query-properties/query-properties.module.ts"]
+  file_src_modules_query_outputs_modules_query_properties_query_properties_service_ts["src/modules/query-outputs/modules/query-properties/query-properties.service.ts"]
+  file_src_modules_query_outputs_modules_query_properties_query_properties_service_unit_test_ts["src/modules/query-outputs/modules/query-properties/query-properties.service.unit.test.ts"]
   file_src_modules_query_outputs_query_outputs_attributes_entities_ts["src/modules/query-outputs/query-outputs-attributes.entities.ts"]
   file_src_modules_query_outputs_query_outputs_attributes_entities_unit_test_ts["src/modules/query-outputs/query-outputs-attributes.entities.unit.test.ts"]
   file_src_modules_query_outputs_query_outputs_entities_ts["src/modules/query-outputs/query-outputs.entities.ts"]
@@ -170,6 +173,10 @@ graph LR
   file_src_modules_query_inputs_query_inputs_types_ts --> file_src_modules_query_inputs_query_inputs_entities_ts
   file_src_modules_query_inputs_query_inputs_utilities_ts --> file_src_modules_query_inputs_query_inputs_types_ts
   file_src_modules_query_inputs_query_inputs_utilities_unit_test_ts --> file_src_modules_query_inputs_query_inputs_utilities_ts
+  file_src_modules_query_outputs_modules_query_properties_query_properties_module_ts --> file_src_modules_query_outputs_modules_query_properties_query_properties_service_ts
+  file_src_modules_query_outputs_modules_query_properties_query_properties_service_ts --> file_src_modules_graphql_server_graphql_server_types_ts
+  file_src_modules_query_outputs_modules_query_properties_query_properties_service_ts --> file_src_modules_query_outputs_query_outputs_attributes_entities_ts
+  file_src_modules_query_outputs_modules_query_properties_query_properties_service_unit_test_ts --> file_src_modules_query_outputs_modules_query_properties_query_properties_service_ts
   file_src_modules_query_outputs_query_outputs_attributes_entities_ts --> file_src_modules_graphql_server_graphql_server_types_ts
   file_src_modules_query_outputs_query_outputs_attributes_entities_ts --> file_src_modules_query_inputs_query_inputs_entities_ts
   file_src_modules_query_outputs_query_outputs_attributes_entities_ts --> file_src_modules_query_outputs_query_outputs_entities_ts
@@ -225,6 +232,7 @@ flowchart LR
   InterfaceModule
   LoggerModule([LoggerModule])
   QueryPathsModule
+  QueryPropertiesModule
   QueryRootsModule
   InterfaceModule --> DiscoveryModule
   InterfaceModule --> GraphqlClientModule

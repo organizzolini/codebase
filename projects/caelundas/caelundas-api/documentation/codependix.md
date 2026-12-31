@@ -69,9 +69,11 @@ flowchart LR
   PostgresqlModule
   QueryPathsModule
   QueryRootsModule
+  QuerySqlEntityModule
   QuerySqlFilteringModule
   QuerySqlGroupingModule
   QuerySqlPaginationModule
+  QuerySqlPropertiesModule
   QuerySqlSelectingModule
   QuerySqlSortingModule
   SelectionModule
@@ -167,12 +169,17 @@ flowchart LR
   MetricsModule --> MeasuresModule
   PostgresqlModule --> PostgresqlConnectionModule
   PostgresqlModule --> TypeOrmModule
+  QuerySqlFilteringModule --> QuerySqlEntityModule
+  QuerySqlGroupingModule --> QuerySqlEntityModule
   QuerySqlGroupingModule --> QuerySqlFilteringModule
+  QuerySqlGroupingModule --> QuerySqlPropertiesModule
   QuerySqlGroupingModule --> QuerySqlSelectingModule
   QuerySqlPaginationModule --> QuerySqlFilteringModule
+  QuerySqlPaginationModule --> QuerySqlPropertiesModule
   QuerySqlPaginationModule --> QuerySqlSelectingModule
   QuerySqlPaginationModule --> QuerySqlSortingModule
-  QuerySqlSortingModule --> QuerySqlFilteringModule
+  QuerySqlPropertiesModule --> QuerySqlEntityModule
+  QuerySqlPropertiesModule --> QuerySqlSortingModule
   SelectionModule --> AttributesModule
   SkyfieldCatalogModule --> SkyfieldColorsModule
   SkyfieldCatalogModule --> SkyfieldLinesModule

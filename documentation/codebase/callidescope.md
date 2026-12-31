@@ -6,13 +6,13 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 
 | Measure | Value |
 | --- | --- |
-| Callables | 19161 |
-| Files | 5497 |
-| Calls traced | 20875 |
-| Call stacks | 5739 |
+| Callables | 19469 |
+| Files | 5555 |
+| Calls traced | 21198 |
+| Call stacks | 5837 |
 | Deepest stack | 23 |
-| Stacks through recursion | 62 |
-| Unfollowable calls | 2546 |
+| Stacks through recursion | 64 |
+| Unfollowable calls | 2586 |
 
 ### Projects
 
@@ -29,10 +29,8 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | `projects/caelundas/caelundas-web` | 6 | 6 | 0 | 8 | 60 |
 | `projects/common/interface` | 7 | 7 | 0 | 5 | 0 |
 | `projects/common/observability` | 4 | 4 | 0 | 2 | 0 |
-| `projects/common/persistence` | 12 | 12 | 0 | 7 | 0 |
 | `projects/common/presentation` | 3 | 3 | 0 | 7 | 0 |
 | `projects/common/testing` | 7 | 7 | 0 | 8 | 0 |
-| `projects/enumerrans/enumerrans-api` | 17 | 17 | 0 | 7 | 0 |
 | `projects/ic-suite/callidescope/callidescope-cli` | 15 | 15 | 0 | 8 | 0 |
 | `projects/ic-suite/callidescope/callidescope-core` | 13 | 13 | 0 | 8 | 0 |
 | `projects/ic-suite/callidescope/callidescope-nx` | 17 | 17 | 0 | 7 | 0 |
@@ -54,8 +52,9 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | `projects/ic-suite/coinagerie/coinagerie-output` | 10 | 10 | 0 | 4 | 0 |
 | `projects/ic-suite/conformetry/conformetry-output` | 6 | 6 | 0 | 3 | 0 |
 | `projects/lexico/lexico-cli` | 17 | 17 | 0 | 8 | 0 |
-| `projects/meanderaw/meanderaw-api` | 17 | 17 | 0 | 8 | 0 |
 | `projects/meanderaw/meanderaw-cli` | 16 | 16 | 0 | 7 | 0 |
+| `projects/common/persistence` | 11 | 12 | 1 | 7 | 0 |
+| `projects/enumerrans/enumerrans-api` | 16 | 17 | 1 | 7 | 0 |
 | `projects/enumerrans/enumerrans-web` | 5 | 6 | 1 | 5 | 0 |
 | `projects/ic-suite/callidescope/callidescope-input` | 7 | 8 | 1 | 8 | 0 |
 | `projects/ic-suite/codependix/codependix-interface` | 0 | 1 | 1 | 0 | 0 |
@@ -65,7 +64,8 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | `projects/ic-suite/conformetry/conformetry-interface` | 0 | 1 | 1 | 0 | 0 |
 | `projects/ic-suite/conformetry/conformetry-nx` | 23 | 24 | 1 | 8 | 0 |
 | `projects/lexico/lexico-api` | 16 | 17 | 1 | 8 | 0 |
-| `projects/meanderaw/meanderaw-web` | 5 | 6 | 1 | 7 | 77 |
+| `projects/meanderaw/meanderaw-api` | 16 | 17 | 1 | 8 | 0 |
+| `projects/meanderaw/meanderaw-web` | 5 | 6 | 1 | 7 | 82 |
 | `projects/sempientor/sempientor-cli` | 16 | 17 | 1 | 6 | 0 |
 | `projects/sempientor/sempientor-core` | 15 | 16 | 1 | 8 | 0 |
 | `projects/affirmancy/affirmancy-core` | 15 | 17 | 2 | 8 | 0 |
@@ -80,7 +80,7 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | `projects/meanderaw/meanderaw-core` | 8 | 17 | 9 | 5 | 0 |
 | `configuration` | 5 | 17 | 12 | 5 | 0 |
 | `projects/meanderaw/meanderaw-db` | 4 | 17 | 13 | 2 | 0 |
-| `projects/lexico/lexico-db` | 3 | 17 | 14 | 1 | 0 |
+| `projects/lexico/lexico-db` | 3 | 17 | 14 | 2 | 0 |
 | `projects/enumerrans/enumerrans-db` | 2 | 17 | 15 | 1 | 0 |
 | `projects/ic-suite/callidescope/callidescope-interface` | 0 | 17 | 17 | 0 | 0 |
 | `projects/sempientor/sempientor-db` | 0 | 17 | 17 | 0 | 0 |
@@ -90,8 +90,8 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | Headroom | Projects |
 | --- | --- |
 | over limit | 0 |
-| 0 — at limit | 38 |
-| 1 | 8 |
+| 0 — at limit | 35 |
+| 1 | 11 |
 | 2–3 | 4 |
 | 4+ | 10 |
 | no stacks | 6 |
@@ -104,7 +104,7 @@ None.
 
 None.
 
-### React results (163)
+### React results (168)
 
 **1. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
@@ -1722,13 +1722,13 @@ None.
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
               └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
-                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:141]
-                  └─> component <QuerySearch> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:145]
+                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:149]
+                  └─> component <QuerySearch> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:153]
                     └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-search/query-search.tsx:68]
                       └─> component <InputGroup> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-search/query-search.tsx:72]
 ```
 
-**111. `dom-depth` — unresolved DOM output (floor ≥ 9)**
+**111. `dom-depth` — unresolved DOM output (floor ≥ 10)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1739,19 +1739,21 @@ None.
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
               └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
-                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:141]
-                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:163]
-                    └─> component <QueryOption> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:177]
-                      └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:68]
-                        └─> component <QueryOptionLine> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:92]
-                          └─> dom-element <span> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:64]
-                            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:81]
-                              └─> component <QueryOptionButtons> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:89]
-                                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-buttons/query-option-buttons.tsx:38]
-                                  └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-buttons/query-option-buttons.tsx:42]
+                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:149]
+                  └─> component <QueryMenuColumns> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:172]
+                    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx:65]
+                      └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx:75]
+                        └─> component <QueryOption> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx:86]
+                          └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:69]
+                            └─> component <QueryOptionLine> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:94]
+                              └─> dom-element <span> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:66]
+                                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:87]
+                                  └─> component <QueryOptionButtons> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:95]
+                                    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-buttons/query-option-buttons.tsx:38]
+                                      └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-buttons/query-option-buttons.tsx:42]
 ```
 
-**112. `dom-depth` — unresolved DOM output (floor ≥ 9)**
+**112. `dom-depth` — unresolved DOM output (floor ≥ 10)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1762,19 +1764,21 @@ None.
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
               └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
-                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:141]
-                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:163]
-                    └─> component <QueryOption> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:177]
-                      └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:68]
-                        └─> component <QueryOptionLine> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:92]
-                          └─> dom-element <span> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:64]
-                            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:81]
-                              └─> component <QueryOptionColor> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:92]
-                                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-color/query-option-color.tsx:56]
-                                  └─> component <ColorPicker> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-color/query-option-color.tsx:60]
+                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:149]
+                  └─> component <QueryMenuColumns> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:172]
+                    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx:65]
+                      └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx:75]
+                        └─> component <QueryOption> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx:86]
+                          └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:69]
+                            └─> component <QueryOptionLine> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:94]
+                              └─> dom-element <span> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:66]
+                                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:87]
+                                  └─> component <QueryOptionColor> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:98]
+                                    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-color/query-option-color.tsx:56]
+                                      └─> component <ColorPicker> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-color/query-option-color.tsx:60]
 ```
 
-**113. `dom-depth` — unresolved DOM output (floor ≥ 9)**
+**113. `dom-depth` — unresolved DOM output (floor ≥ 10)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1785,19 +1789,21 @@ None.
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
               └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
-                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:141]
-                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:163]
-                    └─> component <QueryOption> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:177]
-                      └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:68]
-                        └─> component <QueryOptionLine> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:92]
-                          └─> dom-element <span> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:64]
-                            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:81]
-                              └─> component <QueryOptionSlider> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:98]
-                                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-slider/query-option-slider.tsx:45]
-                                  └─> component <Slider> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-slider/query-option-slider.tsx:49]
+                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:149]
+                  └─> component <QueryMenuColumns> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:172]
+                    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx:65]
+                      └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx:75]
+                        └─> component <QueryOption> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx:86]
+                          └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:69]
+                            └─> component <QueryOptionLine> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:94]
+                              └─> dom-element <span> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:66]
+                                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:87]
+                                  └─> component <QueryOptionSlider> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:104]
+                                    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-slider/query-option-slider.tsx:45]
+                                      └─> component <Slider> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-slider/query-option-slider.tsx:49]
 ```
 
-**114. `dom-depth` — unresolved DOM output (floor ≥ 3)**
+**114. `dom-depth` — unresolved DOM output (floor ≥ 7)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1806,14 +1812,127 @@ None.
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
         └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
-            └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:66]
+            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
+              └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
+                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:149]
+                  └─> component <QueryMenuColumns> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:172]
+                    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx:65]
+                      └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx:75]
+                        └─> component <QueryOption> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx:86]
+                          └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:69]
+                            └─> component <QueryOptionLine> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:94]
+                              └─> vendored-component <ChevronRight> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:114]
+```
+
+**115. `dom-depth` — unresolved DOM output (floor ≥ 9)**
+
+```text
+🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
+  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
+    └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
+      └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
+          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
+            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
+              └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
+                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:149]
+                  └─> component <QueryMenuList> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:178]
+                    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-list/query-menu-list.tsx:51]
+                      └─> component <QueryOption> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-list/query-menu-list.tsx:66]
+                        └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:69]
+                          └─> component <QueryOptionLine> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:94]
+                            └─> dom-element <span> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:66]
+                              └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:87]
+                                └─> component <QueryOptionButtons> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:95]
+                                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-buttons/query-option-buttons.tsx:38]
+                                    └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-buttons/query-option-buttons.tsx:42]
+```
+
+**116. `dom-depth` — unresolved DOM output (floor ≥ 9)**
+
+```text
+🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
+  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
+    └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
+      └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
+          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
+            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
+              └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
+                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:149]
+                  └─> component <QueryMenuList> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:178]
+                    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-list/query-menu-list.tsx:51]
+                      └─> component <QueryOption> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-list/query-menu-list.tsx:66]
+                        └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:69]
+                          └─> component <QueryOptionLine> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:94]
+                            └─> dom-element <span> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:66]
+                              └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:87]
+                                └─> component <QueryOptionColor> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:98]
+                                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-color/query-option-color.tsx:56]
+                                    └─> component <ColorPicker> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-color/query-option-color.tsx:60]
+```
+
+**117. `dom-depth` — unresolved DOM output (floor ≥ 9)**
+
+```text
+🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
+  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
+    └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
+      └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
+          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
+            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
+              └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
+                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:149]
+                  └─> component <QueryMenuList> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:178]
+                    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-list/query-menu-list.tsx:51]
+                      └─> component <QueryOption> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-list/query-menu-list.tsx:66]
+                        └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:69]
+                          └─> component <QueryOptionLine> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:94]
+                            └─> dom-element <span> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:66]
+                              └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:87]
+                                └─> component <QueryOptionSlider> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:104]
+                                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-slider/query-option-slider.tsx:45]
+                                    └─> component <Slider> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-slider/query-option-slider.tsx:49]
+```
+
+**118. `dom-depth` — unresolved DOM output (floor ≥ 6)**
+
+```text
+🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
+  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
+    └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
+      └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
+          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
+            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
+              └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
+                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:149]
+                  └─> component <QueryMenuList> [projects/common/presentation/src/components/querying/query-menu-tree/query-menu-tree.tsx:178]
+                    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-list/query-menu-list.tsx:51]
+                      └─> component <QueryOption> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-menu-list/query-menu-list.tsx:66]
+                        └─> dom-element <div> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:69]
+                          └─> component <QueryOptionLine> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/query-option.tsx:94]
+                            └─> vendored-component <ChevronRight> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:114]
+```
+
+**119. `dom-depth` — unresolved DOM output (floor ≥ 3)**
+
+```text
+🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
+  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
+    └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
+      └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
+          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
+            └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:68]
               └─> component <LayoutStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:69]
-                └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip.tsx:57]
+                └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip.tsx:58]
                   └─> dom-element <div> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:108]
                     └─> component <StripMenuContext> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:115]
 ```
 
-**115. `dom-depth` — unresolved DOM output (floor ≥ 3)**
+**120. `dom-depth` — unresolved DOM output (floor ≥ 3)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1822,14 +1941,14 @@ None.
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
         └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
-            └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:66]
+            └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:68]
               └─> component <DisplayStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:75]
                 └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip.tsx:58]
                   └─> dom-element <div> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:108]
                     └─> component <StripMenuContext> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:115]
 ```
 
-**116. `dom-depth` — unresolved DOM output (floor ≥ 3)**
+**121. `dom-depth` — unresolved DOM output (floor ≥ 3)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1838,14 +1957,14 @@ None.
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
         └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
-            └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:66]
+            └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:68]
               └─> component <ViewStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:82]
                 └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/view-strip/view-strip.tsx:109]
                   └─> dom-element <div> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:108]
                     └─> component <StripMenuContext> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:115]
 ```
 
-**117. `dom-depth` — unresolved DOM output (floor ≥ 3)**
+**122. `dom-depth` — unresolved DOM output (floor ≥ 3)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1854,12 +1973,12 @@ None.
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
         └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
-            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:76]
-              └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:80]
+            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:78]
+              └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:82]
                 └─> component <Button> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:64]
 ```
 
-**118. `dom-depth` — unresolved DOM output (floor ≥ 3)**
+**123. `dom-depth` — unresolved DOM output (floor ≥ 3)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1868,12 +1987,12 @@ None.
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
         └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:189]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
-            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:76]
-              └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:80]
+            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:78]
+              └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:82]
                 └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:90]
 ```
 
-**119. `dom-depth` — unresolved DOM output (floor ≥ 5)**
+**124. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1891,7 +2010,7 @@ None.
                         └─> component <Button> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-buttons/sheet-buttons.tsx:51]
 ```
 
-**120. `dom-depth` — unresolved DOM output (floor ≥ 4)**
+**125. `dom-depth` — unresolved DOM output (floor ≥ 4)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1907,7 +2026,7 @@ None.
                     └─> component <Button> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:75]
 ```
 
-**121. `dom-depth` — unresolved DOM output (floor ≥ 3)**
+**126. `dom-depth` — unresolved DOM output (floor ≥ 3)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1921,7 +2040,7 @@ None.
                 └─> component <Drawer> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:117]
 ```
 
-**122. `dom-depth` — unresolved DOM output (floor ≥ 5)**
+**127. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1935,7 +2054,7 @@ None.
                 └─> component <Input> [projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:96]
 ```
 
-**123. `dom-depth` — unresolved DOM output (floor ≥ 3)**
+**128. `dom-depth` — unresolved DOM output (floor ≥ 3)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -1947,73 +2066,6 @@ None.
             └─> component <Alert> [projects/common/presentation/src/components/querying/query-results/components/query-failure/query-failure.tsx:47]
 ```
 
-**124. `dom-depth` — unresolved DOM output (floor ≥ 2)**
-
-```text
-🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
-  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
-    └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
-      └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
-        └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:65]
-            └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:81]
-```
-
-**125. `dom-depth` — unresolved DOM output (floor ≥ 2)**
-
-```text
-🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
-  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
-    └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
-      └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
-        └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:65]
-            └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:118]
-```
-
-**126. `dom-depth` — unresolved DOM output (floor ≥ 5)**
-
-```text
-🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
-  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
-    └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
-      └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
-        └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:65]
-            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:136]
-              └─> dom-element <ul> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:142]
-                └─> dom-element <li> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:149]
-                  └─> component <Skeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:153]
-```
-
-**127. `dom-depth` — unresolved DOM output (floor ≥ 2)**
-
-```text
-🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
-  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
-    └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
-      └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
-        └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
-            └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
-              └─> component <HeadingItem> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:67]
-                └─> vendored-component <ChevronRight> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:75]
-```
-
-**128. `dom-depth` — unresolved DOM output (floor ≥ 2)**
-
-```text
-🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
-  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
-    └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
-      └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
-        └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
-            └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
-              └─> component <HeadingItem> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:67]
-                └─> component <Badge> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:83]
-```
-
 **129. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
@@ -2022,13 +2074,11 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
-            └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
-              └─> component <HeadingItem> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:67]
-                └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:104]
+          └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:77]
+            └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:81]
 ```
 
-**130. `dom-depth` — unresolved DOM output (floor ≥ 3)**
+**130. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2036,14 +2086,11 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
-            └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
-              └─> component <HeadingItem> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:67]
-                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:142]
-                  └─> component <Card> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:146]
+          └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:77]
+            └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:118]
 ```
 
-**131. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**131. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2051,11 +2098,11 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
-            └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
-              └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:83]
-                └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:99]
-                  └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:81]
+          └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:77]
+            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:136]
+              └─> dom-element <ul> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:142]
+                └─> dom-element <li> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:149]
+                  └─> component <Skeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:153]
 ```
 
 **132. `dom-depth` — unresolved DOM output (floor ≥ 2)**
@@ -2066,14 +2113,13 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
-              └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:83]
-                └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:99]
-                  └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:118]
+              └─> component <HeadingItem> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:67]
+                └─> vendored-component <ChevronRight> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:84]
 ```
 
-**133. `dom-depth` — unresolved DOM output (floor ≥ 5)**
+**133. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2081,17 +2127,14 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
-              └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:83]
-                └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:99]
-                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:136]
-                    └─> dom-element <ul> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:142]
-                      └─> dom-element <li> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:149]
-                        └─> component <Skeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:153]
+              └─> component <HeadingItem> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:67]
+                └─> component <HeadingFacts> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:90]
+                  └─> component <Badge> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/components/heading-facts/heading-facts.tsx:76]
 ```
 
-**134. `dom-depth` — unresolved DOM output (floor ≥ 4)**
+**134. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2099,17 +2142,13 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
-              └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:83]
-                └─> component <FacetStatus> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:115]
-                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/components/facet-status/facet-status.tsx:61]
-                    └─> component <QueryFailure> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/components/facet-status/facet-status.tsx:68]
-                      └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/query-failure/query-failure.tsx:43]
-                        └─> component <Alert> [projects/common/presentation/src/components/querying/query-results/components/query-failure/query-failure.tsx:47]
+              └─> component <HeadingItem> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:67]
+                └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:114]
 ```
 
-**135. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**135. `dom-depth` — unresolved DOM output (floor ≥ 3)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2117,11 +2156,11 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
-              └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:83]
-                └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:124]
-                  └─> component <Button> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:64]
+              └─> component <HeadingItem> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:67]
+                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:152]
+                  └─> component <Card> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx:156]
 ```
 
 **136. `dom-depth` — unresolved DOM output (floor ≥ 2)**
@@ -2132,11 +2171,11 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
-              └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:83]
-                └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:124]
-                  └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:90]
+              └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:85]
+                └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:99]
+                  └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:81]
 ```
 
 **137. `dom-depth` — unresolved DOM output (floor ≥ 2)**
@@ -2147,14 +2186,14 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
-              └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:83]
-                └─> component <FooterRow> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:150]
-                  └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:195]
+              └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:85]
+                └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:99]
+                  └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:118]
 ```
 
-**138. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**138. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2162,15 +2201,17 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
-              └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
-                └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
-                  └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
-                    └─> component <TableCell> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:56]
+              └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:85]
+                └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:99]
+                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:136]
+                    └─> dom-element <ul> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:142]
+                      └─> dom-element <li> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:149]
+                        └─> component <Skeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:153]
 ```
 
-**139. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**139. `dom-depth` — unresolved DOM output (floor ≥ 4)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2178,12 +2219,14 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
-              └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
-                └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
-                  └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
-                    └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:82]
+              └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:85]
+                └─> component <FacetStatus> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:115]
+                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/components/facet-status/facet-status.tsx:61]
+                    └─> component <QueryFailure> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/components/facet-status/facet-status.tsx:68]
+                      └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/query-failure/query-failure.tsx:43]
+                        └─> component <Alert> [projects/common/presentation/src/components/querying/query-results/components/query-failure/query-failure.tsx:47]
 ```
 
 **140. `dom-depth` — unresolved DOM output (floor ≥ 2)**
@@ -2194,12 +2237,11 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
-              └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
-                └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
-                  └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
-                    └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:106]
+              └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:85]
+                └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:124]
+                  └─> component <Button> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:64]
 ```
 
 **141. `dom-depth` — unresolved DOM output (floor ≥ 2)**
@@ -2210,12 +2252,11 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
-              └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
-                └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
-                  └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:99]
-                    └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:81]
+              └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:85]
+                └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:124]
+                  └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:90]
 ```
 
 **142. `dom-depth` — unresolved DOM output (floor ≥ 2)**
@@ -2226,15 +2267,14 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
-              └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
-                └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
-                  └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:99]
-                    └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:118]
+              └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/components/heading-list/heading-list.tsx:85]
+                └─> component <FooterRow> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:150]
+                  └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:195]
 ```
 
-**143. `dom-depth` — unresolved DOM output (floor ≥ 5)**
+**143. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2242,18 +2282,15 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
               └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
-                └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
-                  └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:99]
-                    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:136]
-                      └─> dom-element <ul> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:142]
-                        └─> dom-element <li> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:149]
-                          └─> component <Skeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:153]
+                └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
+                  └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
+                    └─> component <TableCell> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:57]
 ```
 
-**144. `dom-depth` — unresolved DOM output (floor ≥ 4)**
+**144. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2261,15 +2298,12 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
               └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
-                └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
-                  └─> component <FacetStatus> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:115]
-                    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/components/facet-status/facet-status.tsx:61]
-                      └─> component <QueryFailure> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/components/facet-status/facet-status.tsx:68]
-                        └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/query-failure/query-failure.tsx:43]
-                          └─> component <Alert> [projects/common/presentation/src/components/querying/query-results/components/query-failure/query-failure.tsx:47]
+                └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
+                  └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
+                    └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:83]
 ```
 
 **145. `dom-depth` — unresolved DOM output (floor ≥ 2)**
@@ -2280,12 +2314,12 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
               └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
-                └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
-                  └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:124]
-                    └─> component <Button> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:64]
+                └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
+                  └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
+                    └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:107]
 ```
 
 **146. `dom-depth` — unresolved DOM output (floor ≥ 2)**
@@ -2296,12 +2330,12 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
               └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
                 └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
-                  └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:124]
-                    └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:90]
+                  └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:99]
+                    └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:81]
 ```
 
 **147. `dom-depth` — unresolved DOM output (floor ≥ 2)**
@@ -2312,15 +2346,15 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:74]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
               └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
                 └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
-                  └─> component <FooterRow> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:150]
-                    └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:195]
+                  └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:99]
+                    └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:118]
 ```
 
-**148. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**148. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2328,13 +2362,18 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:80]
-            └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
-              └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
-                └─> component <TableCell> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:56]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
+            └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
+              └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
+                └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
+                  └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:99]
+                    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:136]
+                      └─> dom-element <ul> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:142]
+                        └─> dom-element <li> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:149]
+                          └─> component <Skeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:153]
 ```
 
-**149. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**149. `dom-depth` — unresolved DOM output (floor ≥ 4)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2342,10 +2381,15 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:80]
-            └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
-              └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
-                └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:82]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
+            └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
+              └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
+                └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
+                  └─> component <FacetStatus> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:115]
+                    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/components/facet-status/facet-status.tsx:61]
+                      └─> component <QueryFailure> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/components/facet-status/facet-status.tsx:68]
+                        └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/query-failure/query-failure.tsx:43]
+                          └─> component <Alert> [projects/common/presentation/src/components/querying/query-results/components/query-failure/query-failure.tsx:47]
 ```
 
 **150. `dom-depth` — unresolved DOM output (floor ≥ 2)**
@@ -2356,10 +2400,12 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:80]
-            └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
-              └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
-                └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:106]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
+            └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
+              └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
+                └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
+                  └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:124]
+                    └─> component <Button> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:64]
 ```
 
 **151. `dom-depth` — unresolved DOM output (floor ≥ 2)**
@@ -2370,10 +2416,12 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:80]
-            └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
-              └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:99]
-                └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:81]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
+            └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
+              └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
+                └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
+                  └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:124]
+                    └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:90]
 ```
 
 **152. `dom-depth` — unresolved DOM output (floor ≥ 2)**
@@ -2384,13 +2432,15 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:80]
-            └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
-              └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:99]
-                └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:118]
+          └─> component <HeadingFacet> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:86]
+            └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
+              └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
+                └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
+                  └─> component <FooterRow> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:150]
+                    └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:195]
 ```
 
-**153. `dom-depth` — unresolved DOM output (floor ≥ 5)**
+**153. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2398,16 +2448,13 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:80]
-            └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
-              └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:99]
-                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:136]
-                  └─> dom-element <ul> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:142]
-                    └─> dom-element <li> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:149]
-                      └─> component <Skeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:153]
+          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:92]
+            └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
+              └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
+                └─> component <TableCell> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:57]
 ```
 
-**154. `dom-depth` — unresolved DOM output (floor ≥ 4)**
+**154. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2415,13 +2462,10 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:80]
-            └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
-              └─> component <FacetStatus> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:115]
-                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/components/facet-status/facet-status.tsx:61]
-                  └─> component <QueryFailure> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/components/facet-status/facet-status.tsx:68]
-                    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/query-failure/query-failure.tsx:43]
-                      └─> component <Alert> [projects/common/presentation/src/components/querying/query-results/components/query-failure/query-failure.tsx:47]
+          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:92]
+            └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
+              └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
+                └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:83]
 ```
 
 **155. `dom-depth` — unresolved DOM output (floor ≥ 2)**
@@ -2432,10 +2476,10 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:80]
-            └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
-              └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:124]
-                └─> component <Button> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:64]
+          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:92]
+            └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
+              └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
+                └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:107]
 ```
 
 **156. `dom-depth` — unresolved DOM output (floor ≥ 2)**
@@ -2446,10 +2490,10 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:80]
+          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:92]
             └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
-              └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:124]
-                └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:90]
+              └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:99]
+                └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:81]
 ```
 
 **157. `dom-depth` — unresolved DOM output (floor ≥ 2)**
@@ -2460,13 +2504,89 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:80]
+          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:92]
+            └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
+              └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:99]
+                └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:118]
+```
+
+**158. `dom-depth` — unresolved DOM output (floor ≥ 5)**
+
+```text
+🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
+  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
+    └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
+      └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
+        └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
+          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:92]
+            └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
+              └─> component <FacetSkeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:99]
+                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:136]
+                  └─> dom-element <ul> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:142]
+                    └─> dom-element <li> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:149]
+                      └─> component <Skeleton> [projects/common/presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx:153]
+```
+
+**159. `dom-depth` — unresolved DOM output (floor ≥ 4)**
+
+```text
+🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
+  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
+    └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
+      └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
+        └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
+          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:92]
+            └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
+              └─> component <FacetStatus> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:115]
+                └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/components/facet-status/facet-status.tsx:61]
+                  └─> component <QueryFailure> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/components/facet-status/facet-status.tsx:68]
+                    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/query-failure/query-failure.tsx:43]
+                      └─> component <Alert> [projects/common/presentation/src/components/querying/query-results/components/query-failure/query-failure.tsx:47]
+```
+
+**160. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+
+```text
+🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
+  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
+    └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
+      └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
+        └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
+          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:92]
+            └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
+              └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:124]
+                └─> component <Button> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:64]
+```
+
+**161. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+
+```text
+🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
+  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
+    └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
+      └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
+        └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
+          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:92]
+            └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
+              └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:124]
+                └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:90]
+```
+
+**162. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+
+```text
+🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
+  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
+    └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
+      └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
+        └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
+          └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:92]
             └─> component <FacetFooter> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:62]
               └─> component <FooterRow> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:150]
                 └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/facet-footer/facet-footer.tsx:195]
 ```
 
-**158. `dom-depth` — unresolved DOM output (floor ≥ 3)**
+**163. `dom-depth` — unresolved DOM output (floor ≥ 3)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2474,11 +2594,11 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:95]
-            └─> component <Spinner> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:100]
+          └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:107]
+            └─> component <Spinner> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:112]
 ```
 
-**159. `dom-depth` — unresolved DOM output (floor ≥ 6)**
+**164. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2486,15 +2606,15 @@ None.
     └─> component <MeanderResults> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:115]
       └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:49]
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:61]
-          └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:95]
-            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:102]
-              └─> component <ResultsTable> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:107]
+          └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:107]
+            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:114]
+              └─> component <ResultsTable> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:119]
                 └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/results-table/results-table.tsx:57]
                   └─> dom-element <div> [projects/common/presentation/src/components/querying/query-results/components/results-table/results-table.tsx:62]
                     └─> component <Table> [projects/common/presentation/src/components/querying/query-results/components/results-table/results-table.tsx:63]
 ```
 
-**160. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**165. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2506,7 +2626,7 @@ None.
             └─> component <TableCell> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-entry/meander-entry.tsx:86]
 ```
 
-**161. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**166. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2518,7 +2638,7 @@ None.
             └─> component <TableCell> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-entry/meander-entry.tsx:92]
 ```
 
-**162. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**167. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
@@ -2530,7 +2650,7 @@ None.
             └─> component <TableCell> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-entry/meander-entry.tsx:86]
 ```
 
-**163. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**168. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]

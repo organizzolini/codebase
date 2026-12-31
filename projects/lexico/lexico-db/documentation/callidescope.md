@@ -6,10 +6,10 @@ Call stacks traced through `projects/lexico/lexico-db`, deepest first. Each fram
 
 | Measure | Value |
 | --- | --- |
-| Callables | 43 |
-| Files | 48 |
-| Calls traced | 9 |
-| Call stacks | 5 |
+| Callables | 47 |
+| Files | 49 |
+| Calls traced | 13 |
+| Call stacks | 7 |
 | Deepest stack | 3 |
 | Stacks through recursion | 0 |
 | Unfollowable calls | 1 |
@@ -54,7 +54,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>2 more call stacks</summary>
+<summary>4 more call stacks</summary>
 
 **4. `Migration1798300000000.up`** — depth 2 · orphan-root
 
@@ -74,21 +74,41 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Sets the ingest job, replacing the one of its name, to copy `tables`.
 ```
 
+**6. `Migration1798600000000.up`** — depth 2 · orphan-root
+
+```text
+🚀 Migration1798600000000.up(queryRunner: QueryRunner): Promise<void> [projects/lexico/lexico-db/migrations/1798600000000-migration.ts:65]
+   ↳ Run the migrations.
+  └─> Migration1798600000000.emptyCopies(…): Promise<void> [projects/lexico/lexico-db/migrations/1798600000000-migration.ts:13]
+     ↳ Changes how the ingest empties a copy, keeping the rest of its procedure.
+```
+
+**7. `Migration1798600000000.down`** — depth 2 · orphan-root
+
+```text
+🚀 Migration1798600000000.down(queryRunner: QueryRunner): Promise<void> [projects/lexico/lexico-db/migrations/1798600000000-migration.ts:382]
+   ↳ Reverse the migrations.
+  └─> Migration1798600000000.emptyCopies(…): Promise<void> [projects/lexico/lexico-db/migrations/1798600000000-migration.ts:13]
+     ↳ Changes how the ingest empties a copy, keeping the rest of its procedure.
+```
+
 </details>
 
 ### Breadth
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
+| `Migration1798600000000.up` | 2 | `Migration1798600000000.emptyCopies`, `Migration1798600000000.scheduleIngest` | `projects/lexico/lexico-db/migrations/1798600000000-migration.ts:65` |
+| `Migration1798600000000.down` | 2 | `Migration1798600000000.emptyCopies`, `Migration1798600000000.scheduleIngest` | `projects/lexico/lexico-db/migrations/1798600000000-migration.ts:382` |
 | `duplicateCheck` | 1 | `map(…)` | `projects/lexico/lexico-db/migrations/1796500000000-migration.ts:4` |
-| `Migration1796500000000.up` | 1 | `duplicateCheck` | `projects/lexico/lexico-db/migrations/1796500000000-migration.ts:19` |
-| `Migration1798200000000.up` | 1 | `Migration1798200000000.queryCronDatabase` | `projects/lexico/lexico-db/migrations/1798200000000-migration.ts:42` |
 
 <details>
-<summary>3 more callables</summary>
+<summary>5 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
+| `Migration1796500000000.up` | 1 | `duplicateCheck` | `projects/lexico/lexico-db/migrations/1796500000000-migration.ts:19` |
+| `Migration1798200000000.up` | 1 | `Migration1798200000000.queryCronDatabase` | `projects/lexico/lexico-db/migrations/1798200000000-migration.ts:42` |
 | `Migration1798200000000.down` | 1 | `Migration1798200000000.queryCronDatabase` | `projects/lexico/lexico-db/migrations/1798200000000-migration.ts:263` |
 | `Migration1798300000000.up` | 1 | `Migration1798300000000.scheduleIngest` | `projects/lexico/lexico-db/migrations/1798300000000-migration.ts:46` |
 | `Migration1798300000000.down` | 1 | `Migration1798300000000.scheduleIngest` | `projects/lexico/lexico-db/migrations/1798300000000-migration.ts:97` |

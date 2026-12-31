@@ -11,7 +11,7 @@ Call stacks traced through `projects/caelundas/caelundas-api`, deepest first. Ea
 | Calls traced | 614 |
 | Call stacks | 17 |
 | Deepest stack | 17 |
-| Stacks through recursion | 1 |
+| Stacks through recursion | 3 |
 | Unfollowable calls | 7 |
 
 ### Limits
@@ -25,82 +25,12 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ### Call stacks (depth)
 
-**1. `CalendarEventsResolver.calendarEvents`** — depth ≥ 17 · decorated-method
+**1. `CalendarAttributesResolver.attributes`** — depth ≥ 17 · decorated-method
 
 ```text
-🚀 CalendarEventsResolver.calendarEvents(…): Promise<{ eventPage?: { nodes: { attributes: { depth: number; id: string; name: string; names: string[]; path: string; slug: string; }[]; durationMinutes: null | number; end: Date | null | string; id: string; ... 5 more ...; timezone: string; }[]; pageInfo: { ...; }; totalCount: number; } | null; groupPage?: { ...; ... [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/calendar-events.resolver.ts:32]
-   ↳ Filters, groups, sorts, selects and pages calendar events in one query.
-  └─> CalendarEventsReadService.read(input: CalendarEventsInputs): Promise<CalendarEventsAnswer[]> [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-read/calendar-events-read.service.ts:199]
-     ↳ An answer for each query, alike but for their paths, from one statement.
-    └─> EventsQueryService.compile(query: EventsQuery): Promise<EventsStatement> [projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:354]
-       ↳ One statement, each path's rows by its `path`: a row a group of the page, one row for the whole set when only metrics…
-      └─> EventPageService.compile(query: EventsQuery): Promise<EventsStatement> [projects/caelundas/caelundas-api/src/modules/events/modules/events-query/modules/event-page/event-page.service.ts:67]
-         ↳ One statement: each path's `total`, and the `id` of each event of its page.
-        └─> EventPageService.build(…)(map: QuerySqlMap): Promise<AnalyticalStatement> [projects/caelundas/caelundas-api/src/modules/events/modules/events-query/modules/event-page/event-page.service.ts:90]
-          └─> QuerySqlPaginationService.compilePage(…): Promise<AnalyticalStatement> [projects/common/persistence/src/modules/query-sql/modules/query-sql-pagination/query-sql-pagination.service.ts:64]
-             ↳ A page of the records kept under each `path`: `total`, `id` and `columns`.
-            └─> QuerySqlSortingService.compileSorting(…): QuerySqlSortTerm[] [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:87]
-               ↳ Each sorting facet's term, then the map's ties.
-              └─> QuerySqlSortingService.map(…)(…): { direction: "asc" | "desc"; field: string; term: string; } [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:93]
-                └─> QuerySqlSortingService.sortTerm(field: string, map: QuerySqlMap, binder: QuerySqlBinder): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:57]
-                   ↳ The term records are sorted by, null for a record with no value.
-                  └─> QuerySqlSortingService.placeTerm(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:31]
-                     ↳ The place of the first value a record holds, in menu order.
-                    └─> QuerySqlSortingService.map(…)(slug: string, place: number): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:44]
-                      └─> QuerySqlFilteringService.compileValueHeading(slug: string, context: ValuesContext): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:439]
-                         ↳ The condition `IS slug` puts on flags or links, built in place for a facet.
-                        └─> QuerySqlFilteringService.valuesSql(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:295]
-                           ↳ Flags or links compared, one function deep to spare the call stack.
-                          └─> QuerySqlFilteringService.map(…)({ isNegated, slugs }: ValuesPart): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:300]
-                            └─> QuerySqlBinder.holds(table: QuerySqlLinkTable, ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:149]
-                               ↳ Whether a record holds any of the ids in a link table, null for one holding nothing read; read by `joins`.
-                              └─> QuerySqlLinks.holds(ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:61]
-                                 ↳ Whether a record holds any of the ids, null for one with no links read.
-                                └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
-                                   ↳ The place of a question among those asked, once each.
-```
-
-**2. `CalendarEventsResolver.calendarEventsByPath`** — depth ≥ 17 · decorated-method
-
-```text
-🚀 CalendarEventsResolver.calendarEventsByPath(…): Promise<{ eventPage?: { nodes: { attributes: { depth: number; id: string; name: string; names: string[]; path: string; slug: string; }[]; durationMinutes: null | number; end: Date | null | string; id: string; ... 5 more ...; timezone: string; }[]; pageInfo: { ...; }; totalCount: number; } | null; groupPage?: { ...; ... [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/calendar-events.resolver.ts:56]
-   ↳ The same answer for each of several opened paths.
-  └─> CalendarEventsReadService.read(input: CalendarEventsInputs): Promise<CalendarEventsAnswer[]> [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-read/calendar-events-read.service.ts:199]
-     ↳ An answer for each query, alike but for their paths, from one statement.
-    └─> EventsQueryService.compile(query: EventsQuery): Promise<EventsStatement> [projects/caelundas/caelundas-api/src/modules/events/modules/events-query/events-query.service.ts:354]
-       ↳ One statement, each path's rows by its `path`: a row a group of the page, one row for the whole set when only metrics…
-      └─> EventPageService.compile(query: EventsQuery): Promise<EventsStatement> [projects/caelundas/caelundas-api/src/modules/events/modules/events-query/modules/event-page/event-page.service.ts:67]
-         ↳ One statement: each path's `total`, and the `id` of each event of its page.
-        └─> EventPageService.build(…)(map: QuerySqlMap): Promise<AnalyticalStatement> [projects/caelundas/caelundas-api/src/modules/events/modules/events-query/modules/event-page/event-page.service.ts:90]
-          └─> QuerySqlPaginationService.compilePage(…): Promise<AnalyticalStatement> [projects/common/persistence/src/modules/query-sql/modules/query-sql-pagination/query-sql-pagination.service.ts:64]
-             ↳ A page of the records kept under each `path`: `total`, `id` and `columns`.
-            └─> QuerySqlSortingService.compileSorting(…): QuerySqlSortTerm[] [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:87]
-               ↳ Each sorting facet's term, then the map's ties.
-              └─> QuerySqlSortingService.map(…)(…): { direction: "asc" | "desc"; field: string; term: string; } [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:93]
-                └─> QuerySqlSortingService.sortTerm(field: string, map: QuerySqlMap, binder: QuerySqlBinder): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:57]
-                   ↳ The term records are sorted by, null for a record with no value.
-                  └─> QuerySqlSortingService.placeTerm(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:31]
-                     ↳ The place of the first value a record holds, in menu order.
-                    └─> QuerySqlSortingService.map(…)(slug: string, place: number): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:44]
-                      └─> QuerySqlFilteringService.compileValueHeading(slug: string, context: ValuesContext): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:439]
-                         ↳ The condition `IS slug` puts on flags or links, built in place for a facet.
-                        └─> QuerySqlFilteringService.valuesSql(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:295]
-                           ↳ Flags or links compared, one function deep to spare the call stack.
-                          └─> QuerySqlFilteringService.map(…)({ isNegated, slugs }: ValuesPart): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:300]
-                            └─> QuerySqlBinder.holds(table: QuerySqlLinkTable, ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:149]
-                               ↳ Whether a record holds any of the ids in a link table, null for one holding nothing read; read by `joins`.
-                              └─> QuerySqlLinks.holds(ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:61]
-                                 ↳ Whether a record holds any of the ids, null for one with no links read.
-                                └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
-                                   ↳ The place of a question among those asked, once each.
-```
-
-**3. `CalendarAttributesResolver.attributes`** — depth ≥ 17 · decorated-method
-
-```text
-🚀 CalendarAttributesResolver.attributes(…): Promise<{ attributes: { name: string; note: string; operators: ConditionOperator[]; slug: string; count?: null | number | undefined | undefined; defaultFilter?: { operator: ConditionOperator; values: string[]; } | null | undefined; ... 18 more ...; valueType?: AttributeValueType | ... 1 more ... | undefined; }[]; li... [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-attributes/calendar-attributes.resolver.ts:26]
+🚀 CalendarAttributesResolver.attributes(…): Promise<{ attributes: { name: string; note: string; operators: ConditionOperator[]; slug: string; count?: null | number | undefined | undefined; defaultFilter?: { operator: ConditionOperator; values: string[]; } | null | undefined; ... 19 more ...; valueType?: AttributeValueType | ... 1 more ... | undefined; }[]; li... [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-attributes/calendar-attributes.resolver.ts:26]
    ↳ Everything a query can name.
-  └─> CalendarAttributesService.read(…): Promise<{ attributes: { name: string; note: string; operators: ConditionOperator[]; slug: string; count?: null | number | undefined | undefined; defaultFilter?: { operator: ConditionOperator; values: string[]; } | null | undefined; ... 18 more ...; valueType?: AttributeValueType | ... 1 more ... | undefined; }[]; li... [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-attributes/calendar-attributes.service.ts:38]
+  └─> CalendarAttributesService.read(…): Promise<{ attributes: { name: string; note: string; operators: ConditionOperator[]; slug: string; count?: null | number | undefined | undefined; defaultFilter?: { operator: ConditionOperator; values: string[]; } | null | undefined; ... 19 more ...; valueType?: AttributeValueType | ... 1 more ... | undefined; }[]; li... [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-attributes/calendar-attributes.service.ts:38]
      ↳ Validates the filter, then answers the rows, limits, metrics and zone.
     └─> EventsService.countAttributes(…): Promise<Map<string, number>> [projects/caelundas/caelundas-api/src/modules/events/events.service.ts:128]
        ↳ The events meeting the filter that hold each attribute, by its id.
@@ -111,24 +41,86 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> FilteringService.compile(…): Promise<QuerySqlKept> [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:120]
              ↳ The events `e` a filter keeps, once for each opened path they are under.
             └─> FilteringService.build(…)(map: QuerySqlMap): Promise<QuerySqlKept> [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:125]
-              └─> QuerySqlFilteringService.compileKept(…): Promise<QuerySqlKept> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:392]
+              └─> QuerySqlFilteringService.compileKept(…): Promise<QuerySqlKept> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:417]
                  ↳ The records a filter keeps, once for each opened path they are under.
-                └─> QuerySqlFilteringService.compileFilter(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:343]
+                └─> QuerySqlFilteringService.compileFilter(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:368]
                    ↳ A filter tree's condition, never null. The binder's `joins` answers its links.
-                  └─> QuerySqlFilteringService.map(…)(condition: QuerySqlCondition): Promise<readonly [QuerySqlCondition, string]> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:354]
-                    └─> QuerySqlFilteringService.compileCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:72]
+                  └─> QuerySqlFilteringService.map(…)(condition: QuerySqlCondition): Promise<readonly [QuerySqlCondition, string]> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:379]
+                    └─> QuerySqlFilteringService.compileCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:73]
                        ↳ One condition, true or false and never null.
-                      └─> QuerySqlFilteringService.heldSql(…): string | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:127]
-                         ↳ A condition on flags or links, or undefined when they do not take it.
-                        └─> QuerySqlFilteringService.valuesSql(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:295]
-                           ↳ Flags or links compared, one function deep to spare the call stack.
-                          └─> QuerySqlFilteringService.map(…)({ isNegated, slugs }: ValuesPart): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:300]
-                            └─> QuerySqlBinder.holds(table: QuerySqlLinkTable, ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:149]
-                               ↳ Whether a record holds any of the ids in a link table, null for one holding nothing read; read by `joins`.
-                              └─> QuerySqlLinks.holds(ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:61]
-                                 ↳ Whether a record holds any of the ids, null for one with no links read.
-                                └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
-                                   ↳ The place of a question among those asked, once each.
+                      └─> QuerySqlFilteringService.storedCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:211]
+                         ↳ One condition on what a record stores itself.
+                        └─> QuerySqlFilteringService.valuesParts(…): ValuesPart[] | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:282]
+                           ↳ What flags or links must hold, or undefined when not comparable so.
+                          └─> QuerySqlFilteringService.namedValues(…): QuerySqlCondition [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:122]
+                             ↳ A condition on the numbers a link's values stand for, as `is` the values meeting it; else the condition as it is.
+                            └─> QuerySqlFilteringService.numberTest(…): ((number: number) => boolean) | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:160]
+                               ↳ The numbers meeting a condition, or undefined when they are not compared so.
+                              └─> QuerySqlFilteringService.map(…)(value: string): number | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:166]
+                                └─> QuerySqlFilteringService.isNumber(value: string): boolean [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:109]
+                                   ↳ Whether a reader's value is a number.
+```
+
+**2. `CalendarEventsResolver.calendarEvents`** — depth ≥ 16 · decorated-method
+
+```text
+🚀 CalendarEventsResolver.calendarEvents(…): Promise<{ eventPage?: { nodes: { attributes: { depth: number; id: string; name: string; names: string[]; path: string; slug: string; }[]; durationMinutes: null | number; end: Date | null | string; id: string; ... 5 more ...; timezone: string; }[]; pageInfo: { ...; }; totalCount: number; } | null; groupPage?: { ...; ... [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/calendar-events.resolver.ts:32]
+   ↳ Filters, groups, sorts, selects and pages calendar events in one query.
+  └─> CalendarEventsReadService.read(input: CalendarEventsInputs): Promise<CalendarEventsAnswer[]> [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-read/calendar-events-read.service.ts:199]
+     ↳ An answer for each query, alike but for their paths, from one statement.
+    └─> CalendarEventsReadService.prepare(…): Promise<{ index: AttributeIndex; parsed: ParsedCalendarEventsInput; query: EventsQuery; }> [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-read/calendar-events-read.service.ts:136]
+       ↳ The queries checked, and what their one statement compiles from.
+      └─> CalendarEventsInputService.parse(…): ParsedCalendarEventsInput [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.service.ts:214]
+         ↳ Validates and parses calendarEvents queries, one a path, and their metrics.
+        └─> CalendarEventsInputService.readPaths(…): { paths: QuerySqlHeading[][]; query: QueryInputValue; } [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.service.ts:77]
+           ↳ The first path's query, for what all share, and every path's headings.
+          └─> CalendarEventsInputService.map(…)(…): QueryInputValue [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.service.ts:81]
+            └─> CalendarEventsInputService.readQuery(query: unknown, index: AttributeIndex): QueryInputValue [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.service.ts:90]
+               ↳ The query within its limits, its roots then written out.
+              └─> CalendarEventsRootsService.expandQuery(…): QueryInputValue [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-input/modules/calendar-events-roots/calendar-events-roots.service.ts:96]
+                 ↳ A query with every root written out, by the rows of the attributes answer, once the limits have counted it as sent.
+                └─> CalendarEventsRootsService.expandFiltering(…): { root: FilterNodeValue; } | null | undefined [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-input/modules/calendar-events-roots/calendar-events-roots.service.ts:35]
+                   ↳ A filter with each root's `ANY` written as its attributes'.
+                  └─> QueryRootsService.expandRootFilters(node: FilterNodeValue, attributes: readonly FilterRow[]): FilterNodeValue (cycle) [projects/common/interface/src/modules/query-roots/query-roots.service.ts:92]
+                     ↳ Rewrites each `ANY` on a root in a filter tree as its attributes.
+                    └─> QueryRootsService.map(…)(child: FilterNodeValue): FilterNodeValue (cycle) [projects/common/interface/src/modules/query-roots/query-roots.service.ts:98]
+                      └─> QueryRootsService.map(…)(child: FilterNodeValue): FilterNodeValue (cycle) [projects/common/interface/src/modules/query-roots/query-roots.service.ts:103]
+                        └─> QueryRootsService.anyOfRoot(…): FilterNodeValue | undefined [projects/common/interface/src/modules/query-roots/query-roots.service.ts:26]
+                           ↳ `ANY` on a root; an exception none lists stays on the first, to be refused.
+                          └─> QueryRootsService.flatMap(…)(this: undefined, slug: string): { listed: Set<string>; slug: string; }[] [projects/common/interface/src/modules/query-roots/query-roots.service.ts:30]
+                            └─> QueryRootsService.filter(…)({ parents }: FilterRow): boolean [projects/common/interface/src/modules/query-roots/query-roots.service.ts:36]
+                              └─> QueryRootsService.some(…)(parent: { order: number; slug: string; }): boolean [projects/common/interface/src/modules/query-roots/query-roots.service.ts:37]
+```
+
+**3. `CalendarEventsResolver.calendarEventsByPath`** — depth ≥ 16 · decorated-method
+
+```text
+🚀 CalendarEventsResolver.calendarEventsByPath(…): Promise<{ eventPage?: { nodes: { attributes: { depth: number; id: string; name: string; names: string[]; path: string; slug: string; }[]; durationMinutes: null | number; end: Date | null | string; id: string; ... 5 more ...; timezone: string; }[]; pageInfo: { ...; }; totalCount: number; } | null; groupPage?: { ...; ... [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/calendar-events.resolver.ts:56]
+   ↳ The same answer for each of several opened paths.
+  └─> CalendarEventsReadService.read(input: CalendarEventsInputs): Promise<CalendarEventsAnswer[]> [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-read/calendar-events-read.service.ts:199]
+     ↳ An answer for each query, alike but for their paths, from one statement.
+    └─> CalendarEventsReadService.prepare(…): Promise<{ index: AttributeIndex; parsed: ParsedCalendarEventsInput; query: EventsQuery; }> [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-read/calendar-events-read.service.ts:136]
+       ↳ The queries checked, and what their one statement compiles from.
+      └─> CalendarEventsInputService.parse(…): ParsedCalendarEventsInput [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.service.ts:214]
+         ↳ Validates and parses calendarEvents queries, one a path, and their metrics.
+        └─> CalendarEventsInputService.readPaths(…): { paths: QuerySqlHeading[][]; query: QueryInputValue; } [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.service.ts:77]
+           ↳ The first path's query, for what all share, and every path's headings.
+          └─> CalendarEventsInputService.map(…)(…): QueryInputValue [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.service.ts:81]
+            └─> CalendarEventsInputService.readQuery(query: unknown, index: AttributeIndex): QueryInputValue [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.service.ts:90]
+               ↳ The query within its limits, its roots then written out.
+              └─> CalendarEventsRootsService.expandQuery(…): QueryInputValue [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-input/modules/calendar-events-roots/calendar-events-roots.service.ts:96]
+                 ↳ A query with every root written out, by the rows of the attributes answer, once the limits have counted it as sent.
+                └─> CalendarEventsRootsService.expandFiltering(…): { root: FilterNodeValue; } | null | undefined [projects/caelundas/caelundas-api/src/modules/events/modules/calendar-events/modules/calendar-events-input/modules/calendar-events-roots/calendar-events-roots.service.ts:35]
+                   ↳ A filter with each root's `ANY` written as its attributes'.
+                  └─> QueryRootsService.expandRootFilters(node: FilterNodeValue, attributes: readonly FilterRow[]): FilterNodeValue (cycle) [projects/common/interface/src/modules/query-roots/query-roots.service.ts:92]
+                     ↳ Rewrites each `ANY` on a root in a filter tree as its attributes.
+                    └─> QueryRootsService.map(…)(child: FilterNodeValue): FilterNodeValue (cycle) [projects/common/interface/src/modules/query-roots/query-roots.service.ts:98]
+                      └─> QueryRootsService.map(…)(child: FilterNodeValue): FilterNodeValue (cycle) [projects/common/interface/src/modules/query-roots/query-roots.service.ts:103]
+                        └─> QueryRootsService.anyOfRoot(…): FilterNodeValue | undefined [projects/common/interface/src/modules/query-roots/query-roots.service.ts:26]
+                           ↳ `ANY` on a root; an exception none lists stays on the first, to be refused.
+                          └─> QueryRootsService.flatMap(…)(this: undefined, slug: string): { listed: Set<string>; slug: string; }[] [projects/common/interface/src/modules/query-roots/query-roots.service.ts:30]
+                            └─> QueryRootsService.filter(…)({ parents }: FilterRow): boolean [projects/common/interface/src/modules/query-roots/query-roots.service.ts:36]
+                              └─> QueryRootsService.some(…)(parent: { order: number; slug: string; }): boolean [projects/common/interface/src/modules/query-roots/query-roots.service.ts:37]
 ```
 
 <details>
@@ -146,22 +138,22 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ The hour an event starts in, as numbers, a range of them, or time keys.
         └─> EventFilterMapService.compileStored(…): Promise<string> [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-map/event-filter-map.service.ts:217]
            ↳ One condition on a field, through the shared builder.
-          └─> QuerySqlFilteringService.compileFilter(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:343]
+          └─> QuerySqlFilteringService.compileFilter(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:368]
              ↳ A filter tree's condition, never null. The binder's `joins` answers its links.
-            └─> QuerySqlFilteringService.map(…)(condition: QuerySqlCondition): Promise<readonly [QuerySqlCondition, string]> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:354]
-              └─> QuerySqlFilteringService.compileCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:72]
+            └─> QuerySqlFilteringService.map(…)(condition: QuerySqlCondition): Promise<readonly [QuerySqlCondition, string]> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:379]
+              └─> QuerySqlFilteringService.compileCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:73]
                  ↳ One condition, true or false and never null.
-                └─> QuerySqlFilteringService.heldSql(…): string | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:127]
-                   ↳ A condition on flags or links, or undefined when they do not take it.
-                  └─> QuerySqlFilteringService.valuesSql(…): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:295]
-                     ↳ Flags or links compared, one function deep to spare the call stack.
-                    └─> QuerySqlFilteringService.map(…)({ isNegated, slugs }: ValuesPart): string [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:300]
-                      └─> QuerySqlBinder.holds(table: QuerySqlLinkTable, ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:149]
-                         ↳ Whether a record holds any of the ids in a link table, null for one holding nothing read; read by `joins`.
-                        └─> QuerySqlLinks.holds(ids: readonly string[]): string [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:61]
-                           ↳ Whether a record holds any of the ids, null for one with no links read.
-                          └─> QuerySqlLinks.placeOf<Asked>(questions: Map<string, Asked>, asked: Asked, key: string): number [projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:26]
-                             ↳ The place of a question among those asked, once each.
+                └─> QuerySqlFilteringService.storedCondition(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:211]
+                   ↳ One condition on what a record stores itself.
+                  └─> QuerySqlFilteringService.valuesParts(…): ValuesPart[] | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:282]
+                     ↳ What flags or links must hold, or undefined when not comparable so.
+                    └─> QuerySqlFilteringService.namedValues(…): QuerySqlCondition [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:122]
+                       ↳ A condition on the numbers a link's values stand for, as `is` the values meeting it; else the condition as it is.
+                      └─> QuerySqlFilteringService.numberTest(…): ((number: number) => boolean) | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:160]
+                         ↳ The numbers meeting a condition, or undefined when they are not compared so.
+                        └─> QuerySqlFilteringService.map(…)(value: string): number | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:166]
+                          └─> QuerySqlFilteringService.isNumber(value: string): boolean [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:109]
+                             ↳ Whether a reader's value is a number.
 ```
 
 **5. `SkyfieldResolver.skyfield`** — depth 12 · decorated-method

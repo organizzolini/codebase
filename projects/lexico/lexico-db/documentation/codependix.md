@@ -66,6 +66,7 @@ graph LR
   file_migrations_1798300000000_migration_ts["migrations/1798300000000-migration.ts"]
   file_migrations_1798400000000_migration_ts["migrations/1798400000000-migration.ts"]
   file_migrations_1798500000000_migration_ts["migrations/1798500000000-migration.ts"]
+  file_migrations_1798600000000_migration_ts["migrations/1798600000000-migration.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_modules_database_data_source_constants_ts["src/modules/database/data-source.constants.ts"]
   file_src_modules_database_database_constants_ts["src/modules/database/database.constants.ts"]
@@ -103,6 +104,7 @@ graph LR
   file_src_modules_dictionary_modules_word_word_entities_ts["src/modules/dictionary/modules/word/word.entities.ts"]
   file_src_modules_ingestion_ingestion_entities_integration_test_ts["src/modules/ingestion/ingestion.entities.integration.test.ts"]
   file_src_modules_ingestion_ingestion_entities_ts["src/modules/ingestion/ingestion.entities.ts"]
+  file_src_modules_literature_literature_entities_integration_test_ts["src/modules/literature/literature.entities.integration.test.ts"]
   file_src_modules_literature_literature_entities_ts["src/modules/literature/literature.entities.ts"]
   file_src_modules_literature_literature_module_ts["src/modules/literature/literature.module.ts"]
   file_src_modules_literature_literature_service_ts["src/modules/literature/literature.service.ts"]
@@ -119,6 +121,7 @@ graph LR
   file_src_modules_database_data_source_constants_ts --> file_migrations_1798300000000_migration_ts
   file_src_modules_database_data_source_constants_ts --> file_migrations_1798400000000_migration_ts
   file_src_modules_database_data_source_constants_ts --> file_migrations_1798500000000_migration_ts
+  file_src_modules_database_data_source_constants_ts --> file_migrations_1798600000000_migration_ts
   file_src_modules_database_data_source_constants_ts --> file_src_modules_database_database_constants_ts
   file_src_modules_database_data_source_constants_ts --> file_src_modules_dictionary_modules_embedding_embedding_entities_ts
   file_src_modules_database_data_source_constants_ts --> file_src_modules_dictionary_modules_form_form_entities_ts
@@ -216,6 +219,8 @@ graph LR
   file_src_modules_ingestion_ingestion_entities_integration_test_ts --> file_src_modules_database_data_source_constants_ts
   file_src_modules_ingestion_ingestion_entities_integration_test_ts --> file_src_modules_ingestion_ingestion_entities_ts
   file_src_modules_ingestion_ingestion_entities_integration_test_ts --> file_testing_undo_migrations_ts
+  file_src_modules_literature_literature_entities_integration_test_ts --> file_src_modules_database_data_source_constants_ts
+  file_src_modules_literature_literature_entities_integration_test_ts --> file_testing_undo_migrations_ts
   file_src_modules_literature_literature_entities_ts --> file_src_modules_database_database_constants_ts
   file_src_modules_literature_literature_entities_ts --> file_src_modules_dictionary_modules_word_word_entities_ts
   file_src_modules_literature_literature_module_ts --> file_src_modules_literature_literature_service_ts

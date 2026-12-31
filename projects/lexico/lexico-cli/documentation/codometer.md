@@ -11,7 +11,7 @@
 
 ### Measured Targets
 
-![Compiled JavaScript Size](https://img.shields.io/badge/Compiled_JavaScript_Size-299.40_kB_gzip-6b7280?style=flat-square)
+![Compiled JavaScript Size](https://img.shields.io/badge/Compiled_JavaScript_Size-309.00_kB_gzip-6b7280?style=flat-square)
 
 ### TypeScript
 
@@ -205,16 +205,16 @@
 ### Markdown
 
 ![Markdown Files](https://img.shields.io/badge/Markdown_Files-13-083fa1?style=flat-square)
-![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-6656-1f6feb?style=flat-square)
+![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-6662-1f6feb?style=flat-square)
 ![H1](https://img.shields.io/badge/H1-9-7c3aed?style=flat-square)
-![H2](https://img.shields.io/badge/H2-44-8b5cf6?style=flat-square)
-![H3](https://img.shields.io/badge/H3-45-a78bfa?style=flat-square)
+![H2](https://img.shields.io/badge/H2-45-8b5cf6?style=flat-square)
+![H3](https://img.shields.io/badge/H3-46-a78bfa?style=flat-square)
 ![H4](https://img.shields.io/badge/H4-0-c4b5fd?style=flat-square)
 ![H5](https://img.shields.io/badge/H5-0-ddd6fe?style=flat-square)
 ![H6](https://img.shields.io/badge/H6-0-ede9fe?style=flat-square)
-![Paragraphs](https://img.shields.io/badge/Paragraphs-2129-64748b?style=flat-square)
-![Lists](https://img.shields.io/badge/Lists-45-16a34a?style=flat-square)
-![List Items](https://img.shields.io/badge/List_Items-198-22c55e?style=flat-square)
+![Paragraphs](https://img.shields.io/badge/Paragraphs-2130-64748b?style=flat-square)
+![Lists](https://img.shields.io/badge/Lists-46-16a34a?style=flat-square)
+![List Items](https://img.shields.io/badge/List_Items-199-22c55e?style=flat-square)
 ![Task List Items](https://img.shields.io/badge/Task_List_Items-0-4ade80?style=flat-square)
 ![Tables](https://img.shields.io/badge/Tables-10-0284c7?style=flat-square)
 ![Table Rows](https://img.shields.io/badge/Table_Rows-392-0ea5e9?style=flat-square)

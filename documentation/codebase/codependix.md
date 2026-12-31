@@ -586,9 +586,11 @@ graph LR
   module_caelundas_api_PostgresqlModule["caelundas-api/PostgresqlModule"]
   module_caelundas_api_QueryPathsModule["caelundas-api/QueryPathsModule"]
   module_caelundas_api_QueryRootsModule["caelundas-api/QueryRootsModule"]
+  module_caelundas_api_QuerySqlEntityModule["caelundas-api/QuerySqlEntityModule"]
   module_caelundas_api_QuerySqlFilteringModule["caelundas-api/QuerySqlFilteringModule"]
   module_caelundas_api_QuerySqlGroupingModule["caelundas-api/QuerySqlGroupingModule"]
   module_caelundas_api_QuerySqlPaginationModule["caelundas-api/QuerySqlPaginationModule"]
+  module_caelundas_api_QuerySqlPropertiesModule["caelundas-api/QuerySqlPropertiesModule"]
   module_caelundas_api_QuerySqlSelectingModule["caelundas-api/QuerySqlSelectingModule"]
   module_caelundas_api_QuerySqlSortingModule["caelundas-api/QuerySqlSortingModule"]
   module_caelundas_api_SelectionModule["caelundas-api/SelectionModule"]
@@ -1752,6 +1754,7 @@ graph LR
   module_deployment_FileMovesModule["deployment/FileMovesModule"]
   module_deployment_GithubModule["deployment/GithubModule"]
   module_deployment_GitModule["deployment/GitModule"]
+  module_deployment_GrowVolumeModule["deployment/GrowVolumeModule"]
   module_deployment_HelmLintModule["deployment/HelmLintModule"]
   module_deployment_HelmModule["deployment/HelmModule"]
   module_deployment_HelmReleasesModule["deployment/HelmReleasesModule"]
@@ -1806,9 +1809,11 @@ graph LR
   module_enumerrans_api_PostgresqlModule["enumerrans-api/PostgresqlModule"]
   module_enumerrans_api_QueryPathsModule["enumerrans-api/QueryPathsModule"]
   module_enumerrans_api_QueryRootsModule["enumerrans-api/QueryRootsModule"]
+  module_enumerrans_api_QuerySqlEntityModule["enumerrans-api/QuerySqlEntityModule"]
   module_enumerrans_api_QuerySqlFilteringModule["enumerrans-api/QuerySqlFilteringModule"]
   module_enumerrans_api_QuerySqlGroupingModule["enumerrans-api/QuerySqlGroupingModule"]
   module_enumerrans_api_QuerySqlPaginationModule["enumerrans-api/QuerySqlPaginationModule"]
+  module_enumerrans_api_QuerySqlPropertiesModule["enumerrans-api/QuerySqlPropertiesModule"]
   module_enumerrans_api_QuerySqlSelectingModule["enumerrans-api/QuerySqlSelectingModule"]
   module_enumerrans_api_QuerySqlSortingModule["enumerrans-api/QuerySqlSortingModule"]
   module_enumerrans_api_RequestsModule["enumerrans-api/RequestsModule"]
@@ -1998,14 +2003,15 @@ graph LR
   module_interface_InterfaceModule["interface/InterfaceModule"]
   module_interface_LoggerModule["interface/LoggerModule"]
   module_interface_QueryPathsModule["interface/QueryPathsModule"]
+  module_interface_QueryPropertiesModule["interface/QueryPropertiesModule"]
   module_interface_QueryRootsModule["interface/QueryRootsModule"]
+  module_lexico_api_AnalyticalAnswersModule["lexico-api/AnalyticalAnswersModule"]
   module_lexico_api_AnalyticalIngestModule["lexico-api/AnalyticalIngestModule"]
   module_lexico_api_ApiBootstrapModule["lexico-api/ApiBootstrapModule"]
   module_lexico_api_AttributesModule["lexico-api/AttributesModule"]
   module_lexico_api_AuthorQueriesModule["lexico-api/AuthorQueriesModule"]
   module_lexico_api_AuthorsModule["lexico-api/AuthorsModule"]
   module_lexico_api_DatabaseModule["lexico-api/DatabaseModule"]
-  module_lexico_api_DictionaryErrorsModule["lexico-api/DictionaryErrorsModule"]
   module_lexico_api_DictionaryFacetsModule["lexico-api/DictionaryFacetsModule"]
   module_lexico_api_DictionaryFilteringModule["lexico-api/DictionaryFilteringModule"]
   module_lexico_api_DictionaryLemmasModule["lexico-api/DictionaryLemmasModule"]
@@ -2030,8 +2036,15 @@ graph LR
   module_lexico_api_LexemesModule["lexico-api/LexemesModule"]
   module_lexico_api_LexemeWordFormsModule["lexico-api/LexemeWordFormsModule"]
   module_lexico_api_LexicoApiModule["lexico-api/LexicoApiModule"]
+  module_lexico_api_LibraryAttributesModule["lexico-api/LibraryAttributesModule"]
+  module_lexico_api_LibraryFacetsModule["lexico-api/LibraryFacetsModule"]
+  module_lexico_api_LibraryMapModule["lexico-api/LibraryMapModule"]
+  module_lexico_api_LibraryMatchingModule["lexico-api/LibraryMatchingModule"]
   module_lexico_api_LibraryModule["lexico-api/LibraryModule"]
   module_lexico_api_LibraryQueryModule["lexico-api/LibraryQueryModule"]
+  module_lexico_api_LibraryRequestsModule["lexico-api/LibraryRequestsModule"]
+  module_lexico_api_LibrarySelectionModule["lexico-api/LibrarySelectionModule"]
+  module_lexico_api_LibraryTextsModule["lexico-api/LibraryTextsModule"]
   module_lexico_api_LineQueriesModule["lexico-api/LineQueriesModule"]
   module_lexico_api_LinesModule["lexico-api/LinesModule"]
   module_lexico_api_LiteratureMappingModule["lexico-api/LiteratureMappingModule"]
@@ -2045,11 +2058,17 @@ graph LR
   module_lexico_api_PaginationModule["lexico-api/PaginationModule"]
   module_lexico_api_PostgresqlConnectionModule["lexico-api/PostgresqlConnectionModule"]
   module_lexico_api_PostgresqlModule["lexico-api/PostgresqlModule"]
+  module_lexico_api_QueriesModule["lexico-api/QueriesModule"]
+  module_lexico_api_QueryErrorsModule["lexico-api/QueryErrorsModule"]
+  module_lexico_api_QueryFiltersModule["lexico-api/QueryFiltersModule"]
   module_lexico_api_QueryPathsModule["lexico-api/QueryPathsModule"]
+  module_lexico_api_QueryPropertiesModule["lexico-api/QueryPropertiesModule"]
   module_lexico_api_QueryRootsModule["lexico-api/QueryRootsModule"]
+  module_lexico_api_QuerySqlEntityModule["lexico-api/QuerySqlEntityModule"]
   module_lexico_api_QuerySqlFilteringModule["lexico-api/QuerySqlFilteringModule"]
   module_lexico_api_QuerySqlGroupingModule["lexico-api/QuerySqlGroupingModule"]
   module_lexico_api_QuerySqlPaginationModule["lexico-api/QuerySqlPaginationModule"]
+  module_lexico_api_QuerySqlPropertiesModule["lexico-api/QuerySqlPropertiesModule"]
   module_lexico_api_QuerySqlSelectingModule["lexico-api/QuerySqlSelectingModule"]
   module_lexico_api_QuerySqlSortingModule["lexico-api/QuerySqlSortingModule"]
   module_lexico_api_RateLimiterModule["lexico-api/RateLimiterModule"]
@@ -2164,9 +2183,11 @@ graph LR
   module_meanderaw_api_QueryLookupModule["meanderaw-api/QueryLookupModule"]
   module_meanderaw_api_QueryPathsModule["meanderaw-api/QueryPathsModule"]
   module_meanderaw_api_QueryRootsModule["meanderaw-api/QueryRootsModule"]
+  module_meanderaw_api_QuerySqlEntityModule["meanderaw-api/QuerySqlEntityModule"]
   module_meanderaw_api_QuerySqlFilteringModule["meanderaw-api/QuerySqlFilteringModule"]
   module_meanderaw_api_QuerySqlGroupingModule["meanderaw-api/QuerySqlGroupingModule"]
   module_meanderaw_api_QuerySqlPaginationModule["meanderaw-api/QuerySqlPaginationModule"]
+  module_meanderaw_api_QuerySqlPropertiesModule["meanderaw-api/QuerySqlPropertiesModule"]
   module_meanderaw_api_QuerySqlSelectingModule["meanderaw-api/QuerySqlSelectingModule"]
   module_meanderaw_api_QuerySqlSortingModule["meanderaw-api/QuerySqlSortingModule"]
   module_meanderaw_api_SvgModule["meanderaw-api/SvgModule"]
@@ -2280,10 +2301,12 @@ graph LR
   module_persistence_PostgresqlTransferModule["persistence/PostgresqlTransferModule"]
   module_persistence_PostgresqlUtilitiesModule["persistence/PostgresqlUtilitiesModule"]
   module_persistence_PostgresqlViewsModule["persistence/PostgresqlViewsModule"]
+  module_persistence_QuerySqlEntityModule["persistence/QuerySqlEntityModule"]
   module_persistence_QuerySqlFilteringModule["persistence/QuerySqlFilteringModule"]
   module_persistence_QuerySqlGroupingModule["persistence/QuerySqlGroupingModule"]
   module_persistence_QuerySqlModule["persistence/QuerySqlModule"]
   module_persistence_QuerySqlPaginationModule["persistence/QuerySqlPaginationModule"]
+  module_persistence_QuerySqlPropertiesModule["persistence/QuerySqlPropertiesModule"]
   module_persistence_QuerySqlSelectingModule["persistence/QuerySqlSelectingModule"]
   module_persistence_QuerySqlSortingModule["persistence/QuerySqlSortingModule"]
   module_persistence_RenderCommandModule["persistence/RenderCommandModule"]
@@ -2749,12 +2772,17 @@ graph LR
   module_caelundas_api_MetricsModule --> module_caelundas_api_MeasuresModule
   module_caelundas_api_PostgresqlModule --> module_caelundas_api_PostgresqlConnectionModule
   module_caelundas_api_PostgresqlModule --> module_caelundas_api_TypeOrmModule
+  module_caelundas_api_QuerySqlFilteringModule --> module_caelundas_api_QuerySqlEntityModule
+  module_caelundas_api_QuerySqlGroupingModule --> module_caelundas_api_QuerySqlEntityModule
   module_caelundas_api_QuerySqlGroupingModule --> module_caelundas_api_QuerySqlFilteringModule
+  module_caelundas_api_QuerySqlGroupingModule --> module_caelundas_api_QuerySqlPropertiesModule
   module_caelundas_api_QuerySqlGroupingModule --> module_caelundas_api_QuerySqlSelectingModule
   module_caelundas_api_QuerySqlPaginationModule --> module_caelundas_api_QuerySqlFilteringModule
+  module_caelundas_api_QuerySqlPaginationModule --> module_caelundas_api_QuerySqlPropertiesModule
   module_caelundas_api_QuerySqlPaginationModule --> module_caelundas_api_QuerySqlSelectingModule
   module_caelundas_api_QuerySqlPaginationModule --> module_caelundas_api_QuerySqlSortingModule
-  module_caelundas_api_QuerySqlSortingModule --> module_caelundas_api_QuerySqlFilteringModule
+  module_caelundas_api_QuerySqlPropertiesModule --> module_caelundas_api_QuerySqlEntityModule
+  module_caelundas_api_QuerySqlPropertiesModule --> module_caelundas_api_QuerySqlSortingModule
   module_caelundas_api_SelectionModule --> module_caelundas_api_AttributesModule
   module_caelundas_api_SkyfieldCatalogModule --> module_caelundas_api_SkyfieldColorsModule
   module_caelundas_api_SkyfieldCatalogModule --> module_caelundas_api_SkyfieldLinesModule
@@ -4650,6 +4678,8 @@ graph LR
   module_deployment_FileMovesModule --> module_deployment_ProjectMovesModule
   module_deployment_GithubModule --> module_deployment_ExecutionModule
   module_deployment_GitModule --> module_deployment_ExecutionModule
+  module_deployment_GrowVolumeModule --> module_deployment_ClusterJobsModule
+  module_deployment_GrowVolumeModule --> module_deployment_ProcessesModule
   module_deployment_HelmLintModule --> module_deployment_HelmReleasesModule
   module_deployment_HelmLintModule --> module_deployment_ProcessesModule
   module_deployment_HelmModule --> module_deployment_ExecutionModule
@@ -4666,6 +4696,7 @@ graph LR
   module_deployment_LinkPackagesModule --> module_deployment_ReleaseGroupModule
   module_deployment_MainModule --> module_deployment_CopyDataModule
   module_deployment_MainModule --> module_deployment_DiscoveryModule
+  module_deployment_MainModule --> module_deployment_GrowVolumeModule
   module_deployment_MainModule --> module_deployment_HelmLintModule
   module_deployment_MainModule --> module_deployment_HelmRenderModule
   module_deployment_MainModule --> module_deployment_IngestDataModule
@@ -4766,12 +4797,17 @@ graph LR
   module_enumerrans_api_NumbersQueryModule --> module_enumerrans_api_RequestsModule
   module_enumerrans_api_PostgresqlModule --> module_enumerrans_api_PostgresqlConnectionModule
   module_enumerrans_api_PostgresqlModule --> module_enumerrans_api_TypeOrmModule
+  module_enumerrans_api_QuerySqlFilteringModule --> module_enumerrans_api_QuerySqlEntityModule
+  module_enumerrans_api_QuerySqlGroupingModule --> module_enumerrans_api_QuerySqlEntityModule
   module_enumerrans_api_QuerySqlGroupingModule --> module_enumerrans_api_QuerySqlFilteringModule
+  module_enumerrans_api_QuerySqlGroupingModule --> module_enumerrans_api_QuerySqlPropertiesModule
   module_enumerrans_api_QuerySqlGroupingModule --> module_enumerrans_api_QuerySqlSelectingModule
   module_enumerrans_api_QuerySqlPaginationModule --> module_enumerrans_api_QuerySqlFilteringModule
+  module_enumerrans_api_QuerySqlPaginationModule --> module_enumerrans_api_QuerySqlPropertiesModule
   module_enumerrans_api_QuerySqlPaginationModule --> module_enumerrans_api_QuerySqlSelectingModule
   module_enumerrans_api_QuerySqlPaginationModule --> module_enumerrans_api_QuerySqlSortingModule
-  module_enumerrans_api_QuerySqlSortingModule --> module_enumerrans_api_QuerySqlFilteringModule
+  module_enumerrans_api_QuerySqlPropertiesModule --> module_enumerrans_api_QuerySqlEntityModule
+  module_enumerrans_api_QuerySqlPropertiesModule --> module_enumerrans_api_QuerySqlSortingModule
   module_enumerrans_api_RequestsModule --> module_enumerrans_api_QueryPathsModule
   module_enumerrans_api_RequestsModule --> module_enumerrans_api_QueryRootsModule
   module_enumerrans_cli_ClassifyModule --> module_enumerrans_cli_DivisorsModule
@@ -5053,7 +5089,7 @@ graph LR
   module_interface_InterfaceModule --> module_interface_GraphqlClientModule
   module_interface_InterfaceModule --> module_interface_GraphqlSchemaModule
   module_interface_InterfaceModule --> module_interface_GraphqlServerModule
-  module_lexico_api_AttributesModule --> module_lexico_api_DictionaryErrorsModule
+  module_lexico_api_AnalyticalAnswersModule --> module_lexico_api_AnalyticalIngestModule
   module_lexico_api_AuthorQueriesModule --> module_lexico_api_PaginationModule
   module_lexico_api_AuthorQueriesModule --> module_lexico_api_TypeOrmModule
   module_lexico_api_AuthorsModule --> module_lexico_api_AuthorQueriesModule
@@ -5068,10 +5104,10 @@ graph LR
   module_lexico_api_DictionaryFacetsModule --> module_lexico_api_QuerySqlGroupingModule
   module_lexico_api_DictionaryFacetsModule --> module_lexico_api_TypeOrmModule
   module_lexico_api_DictionaryFilteringModule --> module_lexico_api_AttributesModule
-  module_lexico_api_DictionaryFilteringModule --> module_lexico_api_DictionaryErrorsModule
   module_lexico_api_DictionaryFilteringModule --> module_lexico_api_DictionaryMapModule
   module_lexico_api_DictionaryFilteringModule --> module_lexico_api_DictionaryTextModule
   module_lexico_api_DictionaryFilteringModule --> module_lexico_api_MeaningModule
+  module_lexico_api_DictionaryFilteringModule --> module_lexico_api_QueryFiltersModule
   module_lexico_api_DictionaryFilteringModule --> module_lexico_api_QuerySqlFilteringModule
   module_lexico_api_DictionaryLemmasModule --> module_lexico_api_DictionaryRankingModule
   module_lexico_api_DictionaryLemmasModule --> module_lexico_api_DictionaryRequestsModule
@@ -5079,7 +5115,7 @@ graph LR
   module_lexico_api_DictionaryLemmasModule --> module_lexico_api_DictionaryTextModule
   module_lexico_api_DictionaryLemmasModule --> module_lexico_api_QueryPathsModule
   module_lexico_api_DictionaryLemmasModule --> module_lexico_api_SearchMatchingModule
-  module_lexico_api_DictionaryMapModule --> module_lexico_api_DictionaryErrorsModule
+  module_lexico_api_DictionaryMapModule --> module_lexico_api_QueryErrorsModule
   module_lexico_api_DictionaryModule --> module_lexico_api_AttributesModule
   module_lexico_api_DictionaryModule --> module_lexico_api_DictionaryFacetsModule
   module_lexico_api_DictionaryModule --> module_lexico_api_DictionaryLemmasModule
@@ -5088,15 +5124,12 @@ graph LR
   module_lexico_api_DictionaryRankingModule --> module_lexico_api_QuerySqlPaginationModule
   module_lexico_api_DictionaryRankingModule --> module_lexico_api_TypeOrmModule
   module_lexico_api_DictionaryRequestsModule --> module_lexico_api_AttributesModule
-  module_lexico_api_DictionaryRequestsModule --> module_lexico_api_DictionaryErrorsModule
-  module_lexico_api_DictionaryRequestsModule --> module_lexico_api_QueryRootsModule
-  module_lexico_api_DictionarySelectionModule --> module_lexico_api_AttributesModule
-  module_lexico_api_DictionarySelectionModule --> module_lexico_api_DictionaryErrorsModule
+  module_lexico_api_DictionaryRequestsModule --> module_lexico_api_QueriesModule
   module_lexico_api_DictionarySelectionModule --> module_lexico_api_LexemesModule
   module_lexico_api_DictionarySelectionModule --> module_lexico_api_TypeOrmModule
-  module_lexico_api_DictionaryTextModule --> module_lexico_api_DictionaryErrorsModule
   module_lexico_api_DictionaryTextModule --> module_lexico_api_DictionaryTiersModule
   module_lexico_api_DictionaryTextModule --> module_lexico_api_MacronsModule
+  module_lexico_api_DictionaryTextModule --> module_lexico_api_QueryErrorsModule
   module_lexico_api_DictionaryTextModule --> module_lexico_api_SearchMatchingModule
   module_lexico_api_DictionaryTextModule --> module_lexico_api_TypeOrmModule
   module_lexico_api_EmbeddingsModule --> module_lexico_api_RateLimiterModule
@@ -5122,9 +5155,38 @@ graph LR
   module_lexico_api_LexicoApiModule --> module_lexico_api_LexemesModule
   module_lexico_api_LexicoApiModule --> module_lexico_api_LiteratureModule
   module_lexico_api_LexicoApiModule --> module_lexico_api_WordsModule
+  module_lexico_api_LibraryAttributesModule --> module_lexico_api_AnalyticalAnswersModule
+  module_lexico_api_LibraryAttributesModule --> module_lexico_api_AnalyticalIngestModule
+  module_lexico_api_LibraryAttributesModule --> module_lexico_api_TypeOrmModule
+  module_lexico_api_LibraryFacetsModule --> module_lexico_api_LibraryRequestsModule
+  module_lexico_api_LibraryFacetsModule --> module_lexico_api_QueryErrorsModule
+  module_lexico_api_LibraryFacetsModule --> module_lexico_api_QueryPathsModule
+  module_lexico_api_LibraryFacetsModule --> module_lexico_api_QueryPropertiesModule
+  module_lexico_api_LibraryFacetsModule --> module_lexico_api_QuerySqlGroupingModule
+  module_lexico_api_LibraryMapModule --> module_lexico_api_QueryErrorsModule
+  module_lexico_api_LibraryMapModule --> module_lexico_api_QuerySqlFilteringModule
+  module_lexico_api_LibraryModule --> module_lexico_api_LibraryAttributesModule
+  module_lexico_api_LibraryModule --> module_lexico_api_LibraryFacetsModule
+  module_lexico_api_LibraryModule --> module_lexico_api_LibraryMatchingModule
   module_lexico_api_LibraryModule --> module_lexico_api_LibraryQueryModule
+  module_lexico_api_LibraryModule --> module_lexico_api_LibraryTextsModule
   module_lexico_api_LibraryModule --> module_lexico_api_TypeOrmModule
   module_lexico_api_LibraryQueryModule --> module_lexico_api_LiteratureMappingModule
+  module_lexico_api_LibraryRequestsModule --> module_lexico_api_AnalyticalIngestModule
+  module_lexico_api_LibraryRequestsModule --> module_lexico_api_LibraryAttributesModule
+  module_lexico_api_LibraryRequestsModule --> module_lexico_api_LibraryMapModule
+  module_lexico_api_LibraryRequestsModule --> module_lexico_api_QueriesModule
+  module_lexico_api_LibraryRequestsModule --> module_lexico_api_QueryFiltersModule
+  module_lexico_api_LibraryRequestsModule --> module_lexico_api_QueryPathsModule
+  module_lexico_api_LibraryRequestsModule --> module_lexico_api_QuerySqlFilteringModule
+  module_lexico_api_LibraryRequestsModule --> module_lexico_api_TypeOrmModule
+  module_lexico_api_LibrarySelectionModule --> module_lexico_api_LibraryMapModule
+  module_lexico_api_LibrarySelectionModule --> module_lexico_api_QueryPropertiesModule
+  module_lexico_api_LibraryTextsModule --> module_lexico_api_LibraryMatchingModule
+  module_lexico_api_LibraryTextsModule --> module_lexico_api_LibraryRequestsModule
+  module_lexico_api_LibraryTextsModule --> module_lexico_api_LibrarySelectionModule
+  module_lexico_api_LibraryTextsModule --> module_lexico_api_QueryPathsModule
+  module_lexico_api_LibraryTextsModule --> module_lexico_api_QuerySqlPaginationModule
   module_lexico_api_LineQueriesModule --> module_lexico_api_PaginationModule
   module_lexico_api_LineQueriesModule --> module_lexico_api_TypeOrmModule
   module_lexico_api_LinesModule --> module_lexico_api_LineQueriesModule
@@ -5157,12 +5219,21 @@ graph LR
   module_lexico_api_PaginationModule --> module_lexico_api_GraphqlServerModule
   module_lexico_api_PostgresqlModule --> module_lexico_api_PostgresqlConnectionModule
   module_lexico_api_PostgresqlModule --> module_lexico_api_TypeOrmModule
+  module_lexico_api_QueriesModule --> module_lexico_api_QueryErrorsModule
+  module_lexico_api_QueriesModule --> module_lexico_api_QueryFiltersModule
+  module_lexico_api_QueriesModule --> module_lexico_api_QueryRootsModule
+  module_lexico_api_QueryFiltersModule --> module_lexico_api_QueryErrorsModule
+  module_lexico_api_QuerySqlFilteringModule --> module_lexico_api_QuerySqlEntityModule
+  module_lexico_api_QuerySqlGroupingModule --> module_lexico_api_QuerySqlEntityModule
   module_lexico_api_QuerySqlGroupingModule --> module_lexico_api_QuerySqlFilteringModule
+  module_lexico_api_QuerySqlGroupingModule --> module_lexico_api_QuerySqlPropertiesModule
   module_lexico_api_QuerySqlGroupingModule --> module_lexico_api_QuerySqlSelectingModule
   module_lexico_api_QuerySqlPaginationModule --> module_lexico_api_QuerySqlFilteringModule
+  module_lexico_api_QuerySqlPaginationModule --> module_lexico_api_QuerySqlPropertiesModule
   module_lexico_api_QuerySqlPaginationModule --> module_lexico_api_QuerySqlSelectingModule
   module_lexico_api_QuerySqlPaginationModule --> module_lexico_api_QuerySqlSortingModule
-  module_lexico_api_QuerySqlSortingModule --> module_lexico_api_QuerySqlFilteringModule
+  module_lexico_api_QuerySqlPropertiesModule --> module_lexico_api_QuerySqlEntityModule
+  module_lexico_api_QuerySqlPropertiesModule --> module_lexico_api_QuerySqlSortingModule
   module_lexico_api_TextQueriesModule --> module_lexico_api_PaginationModule
   module_lexico_api_TextQueriesModule --> module_lexico_api_TypeOrmModule
   module_lexico_api_TextsModule --> module_lexico_api_PaginationModule
@@ -5360,12 +5431,17 @@ graph LR
   module_meanderaw_api_QueryLookupModule --> module_meanderaw_api_AnalyticalIngestModule
   module_meanderaw_api_QueryLookupModule --> module_meanderaw_api_DatabaseModule
   module_meanderaw_api_QueryLookupModule --> module_meanderaw_api_QueryRootsModule
+  module_meanderaw_api_QuerySqlFilteringModule --> module_meanderaw_api_QuerySqlEntityModule
+  module_meanderaw_api_QuerySqlGroupingModule --> module_meanderaw_api_QuerySqlEntityModule
   module_meanderaw_api_QuerySqlGroupingModule --> module_meanderaw_api_QuerySqlFilteringModule
+  module_meanderaw_api_QuerySqlGroupingModule --> module_meanderaw_api_QuerySqlPropertiesModule
   module_meanderaw_api_QuerySqlGroupingModule --> module_meanderaw_api_QuerySqlSelectingModule
   module_meanderaw_api_QuerySqlPaginationModule --> module_meanderaw_api_QuerySqlFilteringModule
+  module_meanderaw_api_QuerySqlPaginationModule --> module_meanderaw_api_QuerySqlPropertiesModule
   module_meanderaw_api_QuerySqlPaginationModule --> module_meanderaw_api_QuerySqlSelectingModule
   module_meanderaw_api_QuerySqlPaginationModule --> module_meanderaw_api_QuerySqlSortingModule
-  module_meanderaw_api_QuerySqlSortingModule --> module_meanderaw_api_QuerySqlFilteringModule
+  module_meanderaw_api_QuerySqlPropertiesModule --> module_meanderaw_api_QuerySqlEntityModule
+  module_meanderaw_api_QuerySqlPropertiesModule --> module_meanderaw_api_QuerySqlSortingModule
   module_meanderaw_api_SymmetryModule --> module_meanderaw_api_TileModule
   module_meanderaw_cli_AttributeCatalogModule --> module_meanderaw_cli_AttributeDefinitionsModule
   module_meanderaw_cli_AttributeContextModule --> module_meanderaw_cli_CodeModule
@@ -5514,17 +5590,24 @@ graph LR
   module_persistence_PostgresqlUtilitiesModule --> module_persistence_PostgresqlTablesModule
   module_persistence_PostgresqlUtilitiesModule --> module_persistence_PostgresqlViewsModule
   module_persistence_PostgresqlViewsModule --> module_persistence_PostgresqlCredentialsModule
+  module_persistence_QuerySqlFilteringModule --> module_persistence_QuerySqlEntityModule
+  module_persistence_QuerySqlGroupingModule --> module_persistence_QuerySqlEntityModule
   module_persistence_QuerySqlGroupingModule --> module_persistence_QuerySqlFilteringModule
+  module_persistence_QuerySqlGroupingModule --> module_persistence_QuerySqlPropertiesModule
   module_persistence_QuerySqlGroupingModule --> module_persistence_QuerySqlSelectingModule
+  module_persistence_QuerySqlModule --> module_persistence_QuerySqlEntityModule
   module_persistence_QuerySqlModule --> module_persistence_QuerySqlFilteringModule
   module_persistence_QuerySqlModule --> module_persistence_QuerySqlGroupingModule
   module_persistence_QuerySqlModule --> module_persistence_QuerySqlPaginationModule
+  module_persistence_QuerySqlModule --> module_persistence_QuerySqlPropertiesModule
   module_persistence_QuerySqlModule --> module_persistence_QuerySqlSelectingModule
   module_persistence_QuerySqlModule --> module_persistence_QuerySqlSortingModule
   module_persistence_QuerySqlPaginationModule --> module_persistence_QuerySqlFilteringModule
+  module_persistence_QuerySqlPaginationModule --> module_persistence_QuerySqlPropertiesModule
   module_persistence_QuerySqlPaginationModule --> module_persistence_QuerySqlSelectingModule
   module_persistence_QuerySqlPaginationModule --> module_persistence_QuerySqlSortingModule
-  module_persistence_QuerySqlSortingModule --> module_persistence_QuerySqlFilteringModule
+  module_persistence_QuerySqlPropertiesModule --> module_persistence_QuerySqlEntityModule
+  module_persistence_QuerySqlPropertiesModule --> module_persistence_QuerySqlSortingModule
   module_persistence_RenderCommandModule --> module_persistence_RenderEntitiesModule
   module_persistence_RenderCommandModule --> module_persistence_RenderOptionsModule
   module_persistence_RenderDirectedAcyclicGraphDataModule --> module_persistence_RenderCommandModule
@@ -10526,6 +10609,13 @@ graph LR
   file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_constants_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/copy-data/copy-data.constants.ts"]
   file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_module_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/copy-data/copy-data.module.ts"]
   file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_types_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/copy-data/copy-data.types.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_command_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/grow-volume/grow-volume.command.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_command_unit_test_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/grow-volume/grow-volume.command.unit.test.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_constants_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/grow-volume/grow-volume.constants.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_module_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/grow-volume/grow-volume.module.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_service_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/grow-volume/grow-volume.service.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_service_unit_test_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/grow-volume/grow-volume.service.unit.test.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_types_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/grow-volume/grow-volume.types.ts"]
   file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.command.ts"]
   file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_unit_test_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.command.unit.test.ts"]
   file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_constants_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.constants.ts"]
@@ -11422,6 +11512,9 @@ graph LR
   file_interface_src_modules_query_inputs_query_inputs_types_ts["interface/src/modules/query-inputs/query-inputs.types.ts"]
   file_interface_src_modules_query_inputs_query_inputs_utilities_ts["interface/src/modules/query-inputs/query-inputs.utilities.ts"]
   file_interface_src_modules_query_inputs_query_inputs_utilities_unit_test_ts["interface/src/modules/query-inputs/query-inputs.utilities.unit.test.ts"]
+  file_interface_src_modules_query_outputs_modules_query_properties_query_properties_module_ts["interface/src/modules/query-outputs/modules/query-properties/query-properties.module.ts"]
+  file_interface_src_modules_query_outputs_modules_query_properties_query_properties_service_ts["interface/src/modules/query-outputs/modules/query-properties/query-properties.service.ts"]
+  file_interface_src_modules_query_outputs_modules_query_properties_query_properties_service_unit_test_ts["interface/src/modules/query-outputs/modules/query-properties/query-properties.service.unit.test.ts"]
   file_interface_src_modules_query_outputs_query_outputs_attributes_entities_ts["interface/src/modules/query-outputs/query-outputs-attributes.entities.ts"]
   file_interface_src_modules_query_outputs_query_outputs_attributes_entities_unit_test_ts["interface/src/modules/query-outputs/query-outputs-attributes.entities.unit.test.ts"]
   file_interface_src_modules_query_outputs_query_outputs_entities_ts["interface/src/modules/query-outputs/query-outputs.entities.ts"]
@@ -11469,9 +11562,6 @@ graph LR
   file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_ts["lexico-api/src/modules/dictionary/modules/attributes/attributes.service.ts"]
   file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_unit_test_ts["lexico-api/src/modules/dictionary/modules/attributes/attributes.service.unit.test.ts"]
   file_lexico_api_src_modules_dictionary_modules_attributes_attributes_types_ts["lexico-api/src/modules/dictionary/modules/attributes/attributes.types.ts"]
-  file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_module_ts["lexico-api/src/modules/dictionary/modules/dictionary-errors/dictionary-errors.module.ts"]
-  file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts["lexico-api/src/modules/dictionary/modules/dictionary-errors/dictionary-errors.service.ts"]
-  file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_unit_test_ts["lexico-api/src/modules/dictionary/modules/dictionary-errors/dictionary-errors.service.unit.test.ts"]
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_module_ts["lexico-api/src/modules/dictionary/modules/dictionary-facets/dictionary-facets.module.ts"]
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_resolver_ts["lexico-api/src/modules/dictionary/modules/dictionary-facets/dictionary-facets.resolver.ts"]
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_resolver_unit_test_ts["lexico-api/src/modules/dictionary/modules/dictionary-facets/dictionary-facets.resolver.unit.test.ts"]
@@ -11518,11 +11608,9 @@ graph LR
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_module_ts["lexico-api/src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-selection/dictionary-selection.module.ts"]
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts["lexico-api/src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-selection/dictionary-selection.service.ts"]
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_unit_test_ts["lexico-api/src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-selection/dictionary-selection.service.unit.test.ts"]
-  file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_constants_ts["lexico-api/src/modules/dictionary/modules/dictionary-requests/dictionary-requests.constants.ts"]
   file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_module_ts["lexico-api/src/modules/dictionary/modules/dictionary-requests/dictionary-requests.module.ts"]
   file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts["lexico-api/src/modules/dictionary/modules/dictionary-requests/dictionary-requests.service.ts"]
   file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_unit_test_ts["lexico-api/src/modules/dictionary/modules/dictionary-requests/dictionary-requests.service.unit.test.ts"]
-  file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_types_ts["lexico-api/src/modules/dictionary/modules/dictionary-requests/dictionary-requests.types.ts"]
   file_lexico_api_src_modules_dictionary_modules_macrons_macrons_constants_ts["lexico-api/src/modules/dictionary/modules/macrons/macrons.constants.ts"]
   file_lexico_api_src_modules_dictionary_modules_macrons_macrons_module_ts["lexico-api/src/modules/dictionary/modules/macrons/macrons.module.ts"]
   file_lexico_api_src_modules_dictionary_modules_macrons_macrons_service_ts["lexico-api/src/modules/dictionary/modules/macrons/macrons.service.ts"]
@@ -11596,6 +11684,22 @@ graph LR
   file_lexico_api_src_modules_literature_modules_library_library_service_unit_test_ts["lexico-api/src/modules/literature/modules/library/library.service.unit.test.ts"]
   file_lexico_api_src_modules_literature_modules_library_modules_cards_cards_entities_ts["lexico-api/src/modules/literature/modules/library/modules/cards/cards.entities.ts"]
   file_lexico_api_src_modules_literature_modules_library_modules_filtering_filtering_entities_ts["lexico-api/src/modules/literature/modules/library/modules/filtering/filtering.entities.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_constants_ts["lexico-api/src/modules/literature/modules/library/modules/library-attributes/library-attributes.constants.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_module_ts["lexico-api/src/modules/literature/modules/library/modules/library-attributes/library-attributes.module.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_resolver_integration_test_ts["lexico-api/src/modules/literature/modules/library/modules/library-attributes/library-attributes.resolver.integration.test.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_resolver_ts["lexico-api/src/modules/literature/modules/library/modules/library-attributes/library-attributes.resolver.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_resolver_unit_test_ts["lexico-api/src/modules/literature/modules/library/modules/library-attributes/library-attributes.resolver.unit.test.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_service_ts["lexico-api/src/modules/literature/modules/library/modules/library-attributes/library-attributes.service.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_service_unit_test_ts["lexico-api/src/modules/literature/modules/library/modules/library-attributes/library-attributes.service.unit.test.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_types_ts["lexico-api/src/modules/literature/modules/library/modules/library-attributes/library-attributes.types.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_constants_ts["lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.constants.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_module_ts["lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.module.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_resolver_integration_test_ts["lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.resolver.integration.test.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_resolver_ts["lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.resolver.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_resolver_unit_test_ts["lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.resolver.unit.test.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_service_ts["lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.service.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_service_unit_test_ts["lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.service.unit.test.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_types_ts["lexico-api/src/modules/literature/modules/library/modules/library-facets/library-facets.types.ts"]
   file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_constants_ts["lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.constants.ts"]
   file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_module_ts["lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.module.ts"]
   file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_service_ts["lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.service.ts"]
@@ -11603,6 +11707,32 @@ graph LR
   file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_types_ts["lexico-api/src/modules/literature/modules/library/modules/library-query/library-query.types.ts"]
   file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_functions_ts["lexico-api/src/modules/literature/modules/library/modules/library-query/library.functions.ts"]
   file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_functions_unit_test_ts["lexico-api/src/modules/literature/modules/library/modules/library-query/library.functions.unit.test.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_module_ts["lexico-api/src/modules/literature/modules/library/modules/library-requests/library-requests.module.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_ts["lexico-api/src/modules/literature/modules/library/modules/library-requests/library-requests.service.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_unit_test_ts["lexico-api/src/modules/literature/modules/library/modules/library-requests/library-requests.service.unit.test.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_types_ts["lexico-api/src/modules/literature/modules/library/modules/library-requests/library-requests.types.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_constants_ts["lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.constants.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_module_ts["lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.module.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_integration_test_ts["lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.integration.test.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_ts["lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_unit_test_ts["lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.service.unit.test.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_types_ts["lexico-api/src/modules/literature/modules/library/modules/library-requests/modules/library-map/library-map.types.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_entities_ts["lexico-api/src/modules/literature/modules/library/modules/library-texts/library-texts.entities.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_module_ts["lexico-api/src/modules/literature/modules/library/modules/library-texts/library-texts.module.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_resolver_integration_test_ts["lexico-api/src/modules/literature/modules/library/modules/library-texts/library-texts.resolver.integration.test.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_resolver_ts["lexico-api/src/modules/literature/modules/library/modules/library-texts/library-texts.resolver.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_resolver_unit_test_ts["lexico-api/src/modules/literature/modules/library/modules/library-texts/library-texts.resolver.unit.test.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_ts["lexico-api/src/modules/literature/modules/library/modules/library-texts/library-texts.service.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_unit_test_ts["lexico-api/src/modules/literature/modules/library/modules/library-texts/library-texts.service.unit.test.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_constants_ts["lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.constants.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_entities_ts["lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.entities.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_module_ts["lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.module.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_service_ts["lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.service.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_service_unit_test_ts["lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-matching/library-matching.service.unit.test.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_module_ts["lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-selection/library-selection.module.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_service_ts["lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-selection/library-selection.service.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_service_unit_test_ts["lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-selection/library-selection.service.unit.test.ts"]
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_types_ts["lexico-api/src/modules/literature/modules/library/modules/library-texts/modules/library-selection/library-selection.types.ts"]
   file_lexico_api_src_modules_literature_modules_library_modules_sort_library_sort_resolver_end_to_end_test_ts["lexico-api/src/modules/literature/modules/library/modules/sort/library-sort.resolver.end-to-end.test.ts"]
   file_lexico_api_src_modules_literature_modules_library_modules_sort_sort_entities_ts["lexico-api/src/modules/literature/modules/library/modules/sort/sort.entities.ts"]
   file_lexico_api_src_modules_literature_modules_lines_lines_module_ts["lexico-api/src/modules/literature/modules/lines/lines.module.ts"]
@@ -11680,6 +11810,17 @@ graph LR
   file_lexico_api_src_modules_pagination_pagination_service_ts["lexico-api/src/modules/pagination/pagination.service.ts"]
   file_lexico_api_src_modules_pagination_pagination_service_unit_test_ts["lexico-api/src/modules/pagination/pagination.service.unit.test.ts"]
   file_lexico_api_src_modules_pagination_pagination_types_ts["lexico-api/src/modules/pagination/pagination.types.ts"]
+  file_lexico_api_src_modules_queries_modules_query_errors_query_errors_module_ts["lexico-api/src/modules/queries/modules/query-errors/query-errors.module.ts"]
+  file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts["lexico-api/src/modules/queries/modules/query-errors/query-errors.service.ts"]
+  file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_unit_test_ts["lexico-api/src/modules/queries/modules/query-errors/query-errors.service.unit.test.ts"]
+  file_lexico_api_src_modules_queries_modules_query_filters_query_filters_module_ts["lexico-api/src/modules/queries/modules/query-filters/query-filters.module.ts"]
+  file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_ts["lexico-api/src/modules/queries/modules/query-filters/query-filters.service.ts"]
+  file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_unit_test_ts["lexico-api/src/modules/queries/modules/query-filters/query-filters.service.unit.test.ts"]
+  file_lexico_api_src_modules_queries_modules_query_filters_query_filters_types_ts["lexico-api/src/modules/queries/modules/query-filters/query-filters.types.ts"]
+  file_lexico_api_src_modules_queries_queries_module_ts["lexico-api/src/modules/queries/queries.module.ts"]
+  file_lexico_api_src_modules_queries_queries_service_ts["lexico-api/src/modules/queries/queries.service.ts"]
+  file_lexico_api_src_modules_queries_queries_service_unit_test_ts["lexico-api/src/modules/queries/queries.service.unit.test.ts"]
+  file_lexico_api_src_modules_queries_queries_types_ts["lexico-api/src/modules/queries/queries.types.ts"]
   file_lexico_api_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_loader_ts["lexico-api/src/modules/words/modules/lexeme-word-forms/lexeme-word-form.loader.ts"]
   file_lexico_api_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_loader_unit_test_ts["lexico-api/src/modules/words/modules/lexeme-word-forms/lexeme-word-form.loader.unit.test.ts"]
   file_lexico_api_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_resolver_ts["lexico-api/src/modules/words/modules/lexeme-word-forms/lexeme-word-form.resolver.ts"]
@@ -11726,8 +11867,10 @@ graph LR
   file_lexico_api_testing_fixtures_library_catalog_ts["lexico-api/testing/fixtures/library-catalog.ts"]
   file_lexico_api_testing_fixtures_literature_search_corpus_ts["lexico-api/testing/fixtures/literature-search-corpus.ts"]
   file_lexico_api_testing_fixtures_reading_passage_ts["lexico-api/testing/fixtures/reading-passage.ts"]
+  file_lexico_api_testing_fixtures_sample_attributes_ts["lexico-api/testing/fixtures/sample-attributes.ts"]
   file_lexico_api_testing_fixtures_word_candidates_passage_ts["lexico-api/testing/fixtures/word-candidates-passage.ts"]
   file_lexico_api_testing_lexico_api_unit_test_ts["lexico-api/testing/lexico-api.unit.test.ts"]
+  file_lexico_api_testing_literature_library_texts_ts["lexico-api/testing/literature/library-texts.ts"]
   file_lexico_api_testing_literature_literature_search_pagination_ts["lexico-api/testing/literature/literature-search-pagination.ts"]
   file_lexico_api_testing_literature_literature_services_ts["lexico-api/testing/literature/literature-services.ts"]
   file_lexico_api_testing_literature_page_stubs_ts["lexico-api/testing/literature/page-stubs.ts"]
@@ -11973,6 +12116,7 @@ graph LR
   file_lexico_db_migrations_1798300000000_migration_ts["lexico-db/migrations/1798300000000-migration.ts"]
   file_lexico_db_migrations_1798400000000_migration_ts["lexico-db/migrations/1798400000000-migration.ts"]
   file_lexico_db_migrations_1798500000000_migration_ts["lexico-db/migrations/1798500000000-migration.ts"]
+  file_lexico_db_migrations_1798600000000_migration_ts["lexico-db/migrations/1798600000000-migration.ts"]
   file_lexico_db_src_index_ts["lexico-db/src/index.ts"]
   file_lexico_db_src_modules_database_data_source_constants_ts["lexico-db/src/modules/database/data-source.constants.ts"]
   file_lexico_db_src_modules_database_database_constants_ts["lexico-db/src/modules/database/database.constants.ts"]
@@ -12010,6 +12154,7 @@ graph LR
   file_lexico_db_src_modules_dictionary_modules_word_word_entities_ts["lexico-db/src/modules/dictionary/modules/word/word.entities.ts"]
   file_lexico_db_src_modules_ingestion_ingestion_entities_integration_test_ts["lexico-db/src/modules/ingestion/ingestion.entities.integration.test.ts"]
   file_lexico_db_src_modules_ingestion_ingestion_entities_ts["lexico-db/src/modules/ingestion/ingestion.entities.ts"]
+  file_lexico_db_src_modules_literature_literature_entities_integration_test_ts["lexico-db/src/modules/literature/literature.entities.integration.test.ts"]
   file_lexico_db_src_modules_literature_literature_entities_ts["lexico-db/src/modules/literature/literature.entities.ts"]
   file_lexico_db_src_modules_literature_literature_module_ts["lexico-db/src/modules/literature/literature.module.ts"]
   file_lexico_db_src_modules_literature_literature_service_ts["lexico-db/src/modules/literature/literature.service.ts"]
@@ -12921,6 +13066,10 @@ graph LR
   file_persistence_src_modules_postgresql_postgresql_service_ts["persistence/src/modules/postgresql/postgresql.service.ts"]
   file_persistence_src_modules_postgresql_postgresql_service_unit_test_ts["persistence/src/modules/postgresql/postgresql.service.unit.test.ts"]
   file_persistence_src_modules_postgresql_postgresql_types_ts["persistence/src/modules/postgresql/postgresql.types.ts"]
+  file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_module_ts["persistence/src/modules/query-sql/modules/query-sql-entity/query-sql-entity.module.ts"]
+  file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_ts["persistence/src/modules/query-sql/modules/query-sql-entity/query-sql-entity.service.ts"]
+  file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_unit_test_ts["persistence/src/modules/query-sql/modules/query-sql-entity/query-sql-entity.service.unit.test.ts"]
+  file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_types_ts["persistence/src/modules/query-sql/modules/query-sql-entity/query-sql-entity.types.ts"]
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_constants_ts["persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.constants.ts"]
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_module_ts["persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.module.ts"]
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_integration_test_ts["persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.integration.test.ts"]
@@ -12937,12 +13086,19 @@ graph LR
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_integration_test_ts["persistence/src/modules/query-sql/modules/query-sql-pagination/query-sql-pagination.service.integration.test.ts"]
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_ts["persistence/src/modules/query-sql/modules/query-sql-pagination/query-sql-pagination.service.ts"]
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_unit_test_ts["persistence/src/modules/query-sql/modules/query-sql-pagination/query-sql-pagination.service.unit.test.ts"]
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_constants_ts["persistence/src/modules/query-sql/modules/query-sql-properties/query-sql-properties.constants.ts"]
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_module_ts["persistence/src/modules/query-sql/modules/query-sql-properties/query-sql-properties.module.ts"]
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_ts["persistence/src/modules/query-sql/modules/query-sql-properties/query-sql-properties.service.ts"]
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_unit_test_ts["persistence/src/modules/query-sql/modules/query-sql-properties/query-sql-properties.service.unit.test.ts"]
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_types_ts["persistence/src/modules/query-sql/modules/query-sql-properties/query-sql-properties.types.ts"]
   file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_module_ts["persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.module.ts"]
   file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_service_ts["persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.ts"]
   file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_service_unit_test_ts["persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service.unit.test.ts"]
+  file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_types_ts["persistence/src/modules/query-sql/modules/query-sql-selecting/query-sql-selecting.types.ts"]
   file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_module_ts["persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.module.ts"]
   file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_ts["persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts"]
   file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_unit_test_ts["persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.unit.test.ts"]
+  file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_types_ts["persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.types.ts"]
   file_persistence_src_modules_query_sql_query_sql_constants_ts["persistence/src/modules/query-sql/query-sql.constants.ts"]
   file_persistence_src_modules_query_sql_query_sql_entities_ts["persistence/src/modules/query-sql/query-sql.entities.ts"]
   file_persistence_src_modules_query_sql_query_sql_entities_unit_test_ts["persistence/src/modules/query-sql/query-sql.entities.unit.test.ts"]
@@ -13231,8 +13387,6 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_hooks_use_attribute_paths_use_attribute_paths_ts["presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-tree/hooks/use-attribute-paths/use-attribute-paths.ts"]
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_hooks_use_attribute_paths_use_attribute_paths_types_ts["presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-tree/hooks/use-attribute-paths/use-attribute-paths.types.ts"]
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_hooks_use_attribute_paths_use_attribute_paths_unit_test_ts["presentation/src/components/querying/query-bar/components/attribute-menu/components/attribute-tree/hooks/use-attribute-paths/use-attribute-paths.unit.test.ts"]
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_heading_value_heading_tsx["presentation/src/components/querying/query-bar/components/attribute-menu/components/value-heading/value-heading.tsx"]
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_heading_value_heading_unit_test_tsx["presentation/src/components/querying/query-bar/components/attribute-menu/components/value-heading/value-heading.unit.test.tsx"]
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_bounds_form_bounds_form_tsx["presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/components/bounds-form/bounds-form.tsx"]
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_bounds_form_bounds_form_unit_test_tsx["presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/components/bounds-form/bounds-form.unit.test.tsx"]
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_comparison_select_comparison_select_tsx["presentation/src/components/querying/query-bar/components/attribute-menu/components/value-panel/components/comparison-select/comparison-select.tsx"]
@@ -13343,6 +13497,7 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_display_strip_display_strip_tsx["presentation/src/components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip.tsx"]
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_display_strip_display_strip_unit_test_tsx["presentation/src/components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip.unit.test.tsx"]
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_layout_strip_layout_strip_tsx["presentation/src/components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip.tsx"]
+  file_presentation_src_components_querying_query_bar_components_presentation_strips_components_layout_strip_layout_strip_unit_test_tsx["presentation/src/components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip.unit.test.tsx"]
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_ts["presentation/src/components/querying/query-bar/components/presentation-strips/components/page-strip/hooks/use-pager/use-pager.ts"]
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_types_ts["presentation/src/components/querying/query-bar/components/presentation-strips/components/page-strip/hooks/use-pager/use-pager.types.ts"]
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_unit_test_ts["presentation/src/components/querying/query-bar/components/presentation-strips/components/page-strip/hooks/use-pager/use-pager.unit.test.ts"]
@@ -13459,6 +13614,10 @@ graph LR
   file_presentation_src_components_querying_query_menu_nodes_hooks_use_menu_nodes_use_menu_nodes_ts["presentation/src/components/querying/query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes.ts"]
   file_presentation_src_components_querying_query_menu_nodes_hooks_use_menu_nodes_use_menu_nodes_types_ts["presentation/src/components/querying/query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes.types.ts"]
   file_presentation_src_components_querying_query_menu_nodes_hooks_use_menu_nodes_use_menu_nodes_unit_test_ts["presentation/src/components/querying/query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes.unit.test.ts"]
+  file_presentation_src_components_querying_query_menu_tree_components_query_menu_columns_query_menu_columns_tsx["presentation/src/components/querying/query-menu-tree/components/query-menu-columns/query-menu-columns.tsx"]
+  file_presentation_src_components_querying_query_menu_tree_components_query_menu_heading_query_menu_heading_tsx["presentation/src/components/querying/query-menu-tree/components/query-menu-heading/query-menu-heading.tsx"]
+  file_presentation_src_components_querying_query_menu_tree_components_query_menu_heading_query_menu_heading_unit_test_tsx["presentation/src/components/querying/query-menu-tree/components/query-menu-heading/query-menu-heading.unit.test.tsx"]
+  file_presentation_src_components_querying_query_menu_tree_components_query_menu_list_query_menu_list_tsx["presentation/src/components/querying/query-menu-tree/components/query-menu-list/query-menu-list.tsx"]
   file_presentation_src_components_querying_query_menu_tree_components_query_menu_reason_query_menu_reason_tsx["presentation/src/components/querying/query-menu-tree/components/query-menu-reason/query-menu-reason.tsx"]
   file_presentation_src_components_querying_query_menu_tree_components_query_menu_reason_query_menu_reason_unit_test_tsx["presentation/src/components/querying/query-menu-tree/components/query-menu-reason/query-menu-reason.unit.test.tsx"]
   file_presentation_src_components_querying_query_menu_tree_components_query_option_components_query_option_box_query_option_box_tsx["presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-box/query-option-box.tsx"]
@@ -13494,6 +13653,9 @@ graph LR
   file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_values_use_menu_values_ts["presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.ts"]
   file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_values_use_menu_values_types_ts["presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.types.ts"]
   file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_values_use_menu_values_unit_test_ts["presentation/src/components/querying/query-menu-tree/hooks/use-menu-values/use-menu-values.unit.test.ts"]
+  file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_columns_use_query_menu_columns_ts["presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-columns/use-query-menu-columns.ts"]
+  file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_columns_use_query_menu_columns_types_ts["presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-columns/use-query-menu-columns.types.ts"]
+  file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_columns_use_query_menu_columns_unit_test_ts["presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-columns/use-query-menu-columns.unit.test.ts"]
   file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_focus_use_query_menu_focus_ts["presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-focus/use-query-menu-focus.ts"]
   file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_focus_use_query_menu_focus_types_ts["presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-focus/use-query-menu-focus.types.ts"]
   file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_focus_use_query_menu_focus_unit_test_ts["presentation/src/components/querying/query-menu-tree/hooks/use-query-menu-focus/use-query-menu-focus.unit.test.ts"]
@@ -13528,6 +13690,11 @@ graph LR
   file_presentation_src_components_querying_query_results_components_facet_skeleton_facet_skeleton_constants_ts["presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.constants.ts"]
   file_presentation_src_components_querying_query_results_components_facet_skeleton_facet_skeleton_tsx["presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.tsx"]
   file_presentation_src_components_querying_query_results_components_facet_skeleton_facet_skeleton_unit_test_tsx["presentation/src/components/querying/query-results/components/facet-skeleton/facet-skeleton.unit.test.tsx"]
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_heading_facts_tsx["presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/components/heading-facts/heading-facts.tsx"]
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_heading_facts_unit_test_tsx["presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/components/heading-facts/heading-facts.unit.test.tsx"]
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_hooks_use_heading_properties_use_heading_properties_ts["presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/components/heading-facts/hooks/use-heading-properties/use-heading-properties.ts"]
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_hooks_use_heading_properties_use_heading_properties_types_ts["presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/components/heading-facts/hooks/use-heading-properties/use-heading-properties.types.ts"]
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_hooks_use_heading_properties_use_heading_properties_unit_test_ts["presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/components/heading-facts/hooks/use-heading-properties/use-heading-properties.unit.test.ts"]
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_constants_ts["presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.constants.ts"]
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_tsx["presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.tsx"]
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_unit_test_tsx["presentation/src/components/querying/query-results/components/heading-facet/components/heading-item/heading-item.unit.test.tsx"]
@@ -13569,6 +13736,9 @@ graph LR
   file_presentation_src_components_querying_query_results_hooks_use_results_use_results_ts["presentation/src/components/querying/query-results/hooks/use-results/use-results.ts"]
   file_presentation_src_components_querying_query_results_hooks_use_results_use_results_types_ts["presentation/src/components/querying/query-results/hooks/use-results/use-results.types.ts"]
   file_presentation_src_components_querying_query_results_hooks_use_results_use_results_unit_test_ts["presentation/src/components/querying/query-results/hooks/use-results/use-results.unit.test.ts"]
+  file_presentation_src_components_querying_query_results_hooks_use_shown_columns_use_shown_columns_ts["presentation/src/components/querying/query-results/hooks/use-shown-columns/use-shown-columns.ts"]
+  file_presentation_src_components_querying_query_results_hooks_use_shown_columns_use_shown_columns_types_ts["presentation/src/components/querying/query-results/hooks/use-shown-columns/use-shown-columns.types.ts"]
+  file_presentation_src_components_querying_query_results_hooks_use_shown_columns_use_shown_columns_unit_test_ts["presentation/src/components/querying/query-results/hooks/use-shown-columns/use-shown-columns.unit.test.ts"]
   file_presentation_src_components_querying_query_results_query_results_fixtures_ts["presentation/src/components/querying/query-results/query-results.fixtures.ts"]
   file_presentation_src_components_querying_query_results_query_results_tsx["presentation/src/components/querying/query-results/query-results.tsx"]
   file_presentation_src_components_querying_query_results_query_results_types_ts["presentation/src/components/querying/query-results/query-results.types.ts"]
@@ -21240,6 +21410,7 @@ graph LR
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_use_layout_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_use_layout_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_use_layout_unit_test_ts --> file_caelundas_web_testing_event_filters_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_names_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
@@ -26646,6 +26817,7 @@ graph LR
   file_deployment_src_deployment_main_ts --> file_deployment_src_deployment_module_ts
   file_deployment_src_deployment_module_ts --> file_deployment_src_deployment_constants_ts
   file_deployment_src_deployment_module_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_module_ts
+  file_deployment_src_deployment_module_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_module_ts
   file_deployment_src_deployment_module_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_module_ts
   file_deployment_src_deployment_module_ts --> file_deployment_src_modules_helm_releases_modules_helm_lint_helm_lint_module_ts
   file_deployment_src_deployment_module_ts --> file_deployment_src_modules_helm_releases_modules_helm_render_helm_render_module_ts
@@ -26684,6 +26856,22 @@ graph LR
   file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_constants_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_constants_ts
   file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_module_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_module_ts
   file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_module_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_command_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_constants_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_command_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_service_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_command_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_types_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_command_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_command_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_command_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_service_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_command_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_types_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_constants_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_types_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_module_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_module_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_module_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_command_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_module_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_service_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_service_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_service_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_constants_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_service_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_types_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_service_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_service_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_service_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_service_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_grow_volume_grow_volume_types_ts
   file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts
   file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_constants_ts
   file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_types_ts
@@ -28457,6 +28645,10 @@ graph LR
   file_interface_src_modules_query_inputs_query_inputs_types_ts --> file_interface_src_modules_query_inputs_query_inputs_entities_ts
   file_interface_src_modules_query_inputs_query_inputs_utilities_ts --> file_interface_src_modules_query_inputs_query_inputs_types_ts
   file_interface_src_modules_query_inputs_query_inputs_utilities_unit_test_ts --> file_interface_src_modules_query_inputs_query_inputs_utilities_ts
+  file_interface_src_modules_query_outputs_modules_query_properties_query_properties_module_ts --> file_interface_src_modules_query_outputs_modules_query_properties_query_properties_service_ts
+  file_interface_src_modules_query_outputs_modules_query_properties_query_properties_service_ts --> file_interface_src_modules_graphql_server_graphql_server_types_ts
+  file_interface_src_modules_query_outputs_modules_query_properties_query_properties_service_ts --> file_interface_src_modules_query_outputs_query_outputs_attributes_entities_ts
+  file_interface_src_modules_query_outputs_modules_query_properties_query_properties_service_unit_test_ts --> file_interface_src_modules_query_outputs_modules_query_properties_query_properties_service_ts
   file_interface_src_modules_query_outputs_query_outputs_attributes_entities_ts --> file_interface_src_modules_graphql_server_graphql_server_types_ts
   file_interface_src_modules_query_outputs_query_outputs_attributes_entities_ts --> file_interface_src_modules_query_inputs_query_inputs_entities_ts
   file_interface_src_modules_query_outputs_query_outputs_attributes_entities_ts --> file_interface_src_modules_query_outputs_query_outputs_entities_ts
@@ -28522,21 +28714,15 @@ graph LR
   file_lexico_api_src_modules_dictionary_modules_attributes_attributes_constants_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_types_ts
   file_lexico_api_src_modules_dictionary_modules_attributes_attributes_module_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_resolver_ts
   file_lexico_api_src_modules_dictionary_modules_attributes_attributes_module_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_ts
-  file_lexico_api_src_modules_dictionary_modules_attributes_attributes_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_module_ts
   file_lexico_api_src_modules_dictionary_modules_attributes_attributes_resolver_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_entities_ts
   file_lexico_api_src_modules_dictionary_modules_attributes_attributes_resolver_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_ts
   file_lexico_api_src_modules_dictionary_modules_attributes_attributes_resolver_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_resolver_ts
   file_lexico_api_src_modules_dictionary_modules_attributes_attributes_resolver_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_ts
-  file_lexico_api_src_modules_dictionary_modules_attributes_attributes_resolver_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
   file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_constants_ts
   file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_entities_ts
   file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_types_ts
-  file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
   file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_constants_ts
   file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_ts
-  file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_module_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_module_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_resolver_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_ts
@@ -28546,7 +28732,6 @@ graph LR
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_resolver_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_resolver_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_resolver_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_integration_test_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_integration_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_integration_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_integration_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_integration_test_ts --> file_lexico_api_testing_database_ts
@@ -28555,34 +28740,33 @@ graph LR
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_types_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_types_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_ts --> file_lexico_api_src_modules_queries_queries_types_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_facets_dictionary_facets_service_unit_test_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_module_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_module_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_module_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_module_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_module_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_module_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_module_ts --> file_lexico_api_src_modules_queries_modules_query_filters_query_filters_module_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_integration_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_integration_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_integration_test_ts --> file_lexico_api_testing_database_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_integration_test_ts --> file_lexico_api_testing_fixtures_dictionary_queries_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_constants_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_types_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_types_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_constants_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts --> file_lexico_api_src_modules_queries_queries_types_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts
@@ -28590,39 +28774,41 @@ graph LR
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_meaning_meaning_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_macrons_macrons_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_search_matching_search_matching_service_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_unit_test_ts --> file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_types_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_types_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_constants_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_types_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_module_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_module_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_module_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_constants_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_constants_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_types_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_constants_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_constants_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_types_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_unit_test_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_constants_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_types_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_constants_ts --> file_lexico_api_src_modules_dictionary_modules_search_matching_search_matching_constants_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_module_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_module_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_module_ts --> file_lexico_api_src_modules_dictionary_modules_macrons_macrons_module_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_module_ts --> file_lexico_api_src_modules_dictionary_modules_search_matching_search_matching_module_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_types_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_module_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_module_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_constants_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_types_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts --> file_lexico_api_src_modules_dictionary_modules_macrons_macrons_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts --> file_lexico_api_src_modules_dictionary_modules_search_matching_search_matching_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts --> file_lexico_api_src_modules_queries_queries_types_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_types_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_macrons_macrons_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_search_matching_search_matching_service_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_unit_test_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_constants_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_modules_dictionary_tiers_dictionary_tiers_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_types_ts
@@ -28661,7 +28847,6 @@ graph LR
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_integration_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_integration_test_ts --> file_lexico_api_testing_database_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_integration_test_ts --> file_lexico_api_testing_fixtures_dictionary_queries_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_types_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_entities_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts
@@ -28671,49 +28856,42 @@ graph LR
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts --> file_lexico_api_src_modules_dictionary_modules_search_matching_search_matching_constants_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts --> file_lexico_api_src_modules_dictionary_modules_search_matching_search_matching_entities_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts --> file_lexico_api_src_modules_dictionary_modules_search_matching_search_matching_service_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts --> file_lexico_api_src_modules_queries_queries_types_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_search_matching_search_matching_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_constants_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_types_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_constants_ts --> file_lexico_api_src_modules_queries_queries_types_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_module_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_constants_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_types_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_types_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts --> file_lexico_api_src_modules_queries_queries_types_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_module_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_module_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_module_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_ranking_dictionary_ranking_service_unit_test_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_module_ts --> file_lexico_api_src_modules_lexemes_lexemes_module_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_dictionary_lemmas_entities_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_constants_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts --> file_lexico_api_src_modules_lexemes_lexemes_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_lemmas_modules_dictionary_selection_dictionary_selection_service_unit_test_ts --> file_lexico_api_src_modules_lexemes_lexemes_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_constants_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_constants_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_module_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_module_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_module_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_module_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_constants_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_module_ts --> file_lexico_api_src_modules_queries_queries_module_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_constants_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_types_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts --> file_lexico_api_src_modules_queries_queries_service_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts --> file_lexico_api_src_modules_queries_queries_types_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
   file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_ts
-  file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_types_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_types_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_unit_test_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_unit_test_ts --> file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_ts
+  file_lexico_api_src_modules_dictionary_modules_dictionary_requests_dictionary_requests_service_unit_test_ts --> file_lexico_api_src_modules_queries_queries_service_ts
   file_lexico_api_src_modules_dictionary_modules_macrons_macrons_module_ts --> file_lexico_api_src_modules_dictionary_modules_macrons_macrons_service_ts
   file_lexico_api_src_modules_dictionary_modules_macrons_macrons_service_ts --> file_lexico_api_src_modules_dictionary_modules_macrons_macrons_constants_ts
   file_lexico_api_src_modules_dictionary_modules_macrons_macrons_service_unit_test_ts --> file_lexico_api_src_modules_dictionary_modules_macrons_macrons_service_ts
@@ -28901,7 +29079,11 @@ graph LR
   file_lexico_api_src_modules_literature_modules_library_library_hierarchy_resolver_end_to_end_test_ts --> file_lexico_api_testing_fixtures_library_catalog_ts
   file_lexico_api_src_modules_literature_modules_library_library_module_ts --> file_lexico_api_src_modules_literature_modules_library_library_resolver_ts
   file_lexico_api_src_modules_literature_modules_library_library_module_ts --> file_lexico_api_src_modules_literature_modules_library_library_service_ts
+  file_lexico_api_src_modules_literature_modules_library_library_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_module_ts
+  file_lexico_api_src_modules_literature_modules_library_library_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_module_ts
   file_lexico_api_src_modules_literature_modules_library_library_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_module_ts
+  file_lexico_api_src_modules_literature_modules_library_library_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_module_ts
+  file_lexico_api_src_modules_literature_modules_library_library_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_module_ts
   file_lexico_api_src_modules_literature_modules_library_library_resolver_end_to_end_test_ts --> file_lexico_api_testing_applications_seeded_application_ts
   file_lexico_api_src_modules_literature_modules_library_library_resolver_end_to_end_test_ts --> file_lexico_api_testing_database_ts
   file_lexico_api_src_modules_literature_modules_library_library_resolver_end_to_end_test_ts --> file_lexico_api_testing_fixtures_library_catalog_ts
@@ -28921,15 +29103,53 @@ graph LR
   file_lexico_api_src_modules_literature_modules_library_library_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_service_ts
   file_lexico_api_src_modules_literature_modules_library_library_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_types_ts
   file_lexico_api_src_modules_literature_modules_library_library_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_functions_ts
+  file_lexico_api_src_modules_literature_modules_library_library_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_service_ts
   file_lexico_api_src_modules_literature_modules_library_library_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_sort_sort_entities_ts
   file_lexico_api_src_modules_literature_modules_library_library_service_ts --> file_lexico_api_src_modules_pagination_pagination_types_ts
   file_lexico_api_src_modules_literature_modules_library_library_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_library_service_ts
   file_lexico_api_src_modules_literature_modules_library_library_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_service_ts
+  file_lexico_api_src_modules_literature_modules_library_library_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_service_ts
   file_lexico_api_src_modules_literature_modules_library_library_service_unit_test_ts --> file_lexico_api_testing_mocks_ts
   file_lexico_api_src_modules_literature_modules_library_modules_cards_cards_entities_ts --> file_lexico_api_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_cards_cards_entities_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_entities_ts
   file_lexico_api_src_modules_literature_modules_library_modules_cards_cards_entities_ts --> file_lexico_api_src_modules_literature_modules_texts_modules_text_queries_text_queries_entities_ts
   file_lexico_api_src_modules_literature_modules_library_modules_filtering_filtering_entities_ts --> file_lexico_api_src_modules_literature_modules_authors_modules_author_queries_author_queries_entities_ts
   file_lexico_api_src_modules_literature_modules_library_modules_filtering_filtering_entities_ts --> file_lexico_api_src_modules_literature_modules_library_modules_sort_sort_entities_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_constants_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_resolver_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_resolver_integration_test_ts --> file_lexico_api_testing_applications_seeded_application_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_resolver_integration_test_ts --> file_lexico_api_testing_database_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_resolver_integration_test_ts --> file_lexico_api_testing_fixtures_library_catalog_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_resolver_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_resolver_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_resolver_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_resolver_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_constants_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_resolver_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_module_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_module_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_module_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_resolver_integration_test_ts --> file_lexico_api_testing_applications_seeded_application_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_resolver_integration_test_ts --> file_lexico_api_testing_database_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_resolver_integration_test_ts --> file_lexico_api_testing_literature_library_texts_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_resolver_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_resolver_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_resolver_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_resolver_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_constants_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_service_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_constants_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_constants_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_facets_library_facets_service_unit_test_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
   file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_constants_ts --> file_lexico_api_src_modules_literature_modules_library_modules_sort_sort_entities_ts
   file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_service_ts
   file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_module_ts --> file_lexico_api_src_modules_literature_modules_literature_mapping_literature_mapping_module_ts
@@ -28937,6 +29157,7 @@ graph LR
   file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_filtering_filtering_entities_ts
   file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_constants_ts
   file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_entities_ts
   file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_sort_sort_entities_ts
   file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_service_ts --> file_lexico_api_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
   file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_constants_ts
@@ -28950,6 +29171,91 @@ graph LR
   file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_functions_ts --> file_lexico_api_src_modules_literature_modules_library_modules_sort_sort_entities_ts
   file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_functions_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_functions_ts
   file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_functions_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_sort_sort_entities_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_module_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_module_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_module_ts --> file_lexico_api_src_modules_queries_modules_query_filters_query_filters_module_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_module_ts --> file_lexico_api_src_modules_queries_queries_module_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_constants_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_ts --> file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_ts --> file_lexico_api_src_modules_queries_queries_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_unit_test_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_unit_test_ts --> file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_unit_test_ts --> file_lexico_api_src_modules_queries_queries_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_types_ts --> file_lexico_api_src_modules_queries_queries_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_constants_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_constants_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_constants_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_module_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_module_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_integration_test_ts --> file_lexico_api_src_modules_literature_modules_library_library_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_integration_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_integration_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_integration_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_query_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_integration_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_query_library_functions_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_integration_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_integration_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_integration_test_ts --> file_lexico_api_src_modules_literature_modules_literature_mapping_literature_mapping_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_integration_test_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_integration_test_ts --> file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_integration_test_ts --> file_lexico_api_src_modules_queries_queries_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_integration_test_ts --> file_lexico_api_testing_database_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_integration_test_ts --> file_lexico_api_testing_literature_library_texts_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_constants_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_constants_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_unit_test_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_entities_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_entities_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_module_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_resolver_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_module_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_module_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_resolver_integration_test_ts --> file_lexico_api_testing_applications_seeded_application_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_resolver_integration_test_ts --> file_lexico_api_testing_database_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_resolver_integration_test_ts --> file_lexico_api_testing_literature_library_texts_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_resolver_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_entities_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_resolver_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_resolver_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_resolver_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_resolver_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_entities_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_constants_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_library_texts_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_constants_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_constants_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_entities_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_constants_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_constants_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_matching_library_matching_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_module_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_module_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_service_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_constants_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_library_requests_types_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_requests_modules_library_map_library_map_service_ts
+  file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_service_unit_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_texts_modules_library_selection_library_selection_service_ts
   file_lexico_api_src_modules_literature_modules_library_modules_sort_library_sort_resolver_end_to_end_test_ts --> file_lexico_api_src_modules_literature_modules_library_modules_sort_sort_entities_ts
   file_lexico_api_src_modules_literature_modules_library_modules_sort_library_sort_resolver_end_to_end_test_ts --> file_lexico_api_testing_applications_seeded_application_ts
   file_lexico_api_src_modules_literature_modules_library_modules_sort_library_sort_resolver_end_to_end_test_ts --> file_lexico_api_testing_database_ts
@@ -29227,6 +29533,30 @@ graph LR
   file_lexico_api_src_modules_pagination_pagination_service_unit_test_ts --> file_lexico_api_src_modules_pagination_pagination_service_ts
   file_lexico_api_src_modules_pagination_pagination_service_unit_test_ts --> file_lexico_api_src_modules_pagination_pagination_types_ts
   file_lexico_api_src_modules_pagination_pagination_service_unit_test_ts --> file_lexico_api_testing_mocks_ts
+  file_lexico_api_src_modules_queries_modules_query_errors_query_errors_module_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
+  file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts --> file_lexico_api_src_modules_queries_queries_types_ts
+  file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_unit_test_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
+  file_lexico_api_src_modules_queries_modules_query_filters_query_filters_module_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_module_ts
+  file_lexico_api_src_modules_queries_modules_query_filters_query_filters_module_ts --> file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_ts
+  file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
+  file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_ts --> file_lexico_api_src_modules_queries_modules_query_filters_query_filters_types_ts
+  file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_ts --> file_lexico_api_src_modules_queries_queries_types_ts
+  file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_unit_test_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
+  file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_unit_test_ts --> file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_ts
+  file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_unit_test_ts --> file_lexico_api_src_modules_queries_modules_query_filters_query_filters_types_ts
+  file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_unit_test_ts --> file_lexico_api_src_modules_queries_queries_types_ts
+  file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_unit_test_ts --> file_lexico_api_testing_fixtures_sample_attributes_ts
+  file_lexico_api_src_modules_queries_modules_query_filters_query_filters_types_ts --> file_lexico_api_src_modules_queries_queries_types_ts
+  file_lexico_api_src_modules_queries_queries_module_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_module_ts
+  file_lexico_api_src_modules_queries_queries_module_ts --> file_lexico_api_src_modules_queries_modules_query_filters_query_filters_module_ts
+  file_lexico_api_src_modules_queries_queries_module_ts --> file_lexico_api_src_modules_queries_queries_service_ts
+  file_lexico_api_src_modules_queries_queries_service_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
+  file_lexico_api_src_modules_queries_queries_service_ts --> file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_ts
+  file_lexico_api_src_modules_queries_queries_service_ts --> file_lexico_api_src_modules_queries_queries_types_ts
+  file_lexico_api_src_modules_queries_queries_service_unit_test_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
+  file_lexico_api_src_modules_queries_queries_service_unit_test_ts --> file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_ts
+  file_lexico_api_src_modules_queries_queries_service_unit_test_ts --> file_lexico_api_src_modules_queries_queries_service_ts
+  file_lexico_api_src_modules_queries_queries_service_unit_test_ts --> file_lexico_api_testing_fixtures_sample_attributes_ts
   file_lexico_api_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_loader_ts --> file_lexico_api_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_ts
   file_lexico_api_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_loader_unit_test_ts --> file_lexico_api_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_loader_ts
   file_lexico_api_src_modules_words_modules_lexeme_word_forms_lexeme_word_form_loader_unit_test_ts --> file_lexico_api_src_modules_words_modules_lexeme_word_forms_lexeme_word_forms_service_ts
@@ -29367,6 +29697,7 @@ graph LR
   file_lexico_api_testing_applications_graphql_application_ts --> file_lexico_api_testing_applications_graphql_client_ts
   file_lexico_api_testing_applications_graphql_application_ts --> file_lexico_api_testing_database_ts
   file_lexico_api_testing_applications_graphql_application_ts --> file_lexico_api_testing_word_lookups_ts
+  file_lexico_api_testing_applications_graphql_client_ts --> file_lexico_api_src_modules_literature_modules_library_modules_library_attributes_library_attributes_service_ts
   file_lexico_api_testing_applications_reading_application_ts --> file_lexico_api_src_lexico_api_constants_ts
   file_lexico_api_testing_applications_reading_application_ts --> file_lexico_api_src_modules_literature_literature_module_ts
   file_lexico_api_testing_applications_reading_application_ts --> file_lexico_api_testing_applications_seeded_application_ts
@@ -29376,7 +29707,6 @@ graph LR
   file_lexico_api_testing_applications_seeded_application_ts --> file_lexico_api_testing_database_ts
   file_lexico_api_testing_database_ts --> file_lexico_api_src_lexico_api_constants_ts
   file_lexico_api_testing_fixtures_dictionary_queries_ts --> file_lexico_api_src_modules_dictionary_modules_attributes_attributes_service_ts
-  file_lexico_api_testing_fixtures_dictionary_queries_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_errors_dictionary_errors_service_ts
   file_lexico_api_testing_fixtures_dictionary_queries_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_dictionary_filtering_service_ts
   file_lexico_api_testing_fixtures_dictionary_queries_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_map_dictionary_map_service_ts
   file_lexico_api_testing_fixtures_dictionary_queries_ts --> file_lexico_api_src_modules_dictionary_modules_dictionary_filtering_modules_dictionary_text_dictionary_text_service_ts
@@ -29392,6 +29722,10 @@ graph LR
   file_lexico_api_testing_fixtures_dictionary_queries_ts --> file_lexico_api_src_modules_lexemes_modules_inflections_inflections_service_ts
   file_lexico_api_testing_fixtures_dictionary_queries_ts --> file_lexico_api_src_modules_lexemes_modules_lexeme_details_lexeme_details_service_ts
   file_lexico_api_testing_fixtures_dictionary_queries_ts --> file_lexico_api_src_modules_lexemes_modules_lexeme_queries_lexeme_queries_service_ts
+  file_lexico_api_testing_fixtures_dictionary_queries_ts --> file_lexico_api_src_modules_queries_modules_query_errors_query_errors_service_ts
+  file_lexico_api_testing_fixtures_dictionary_queries_ts --> file_lexico_api_src_modules_queries_modules_query_filters_query_filters_service_ts
+  file_lexico_api_testing_fixtures_dictionary_queries_ts --> file_lexico_api_src_modules_queries_queries_service_ts
+  file_lexico_api_testing_fixtures_sample_attributes_ts --> file_lexico_api_src_modules_queries_queries_types_ts
   file_lexico_api_testing_fixtures_word_candidates_passage_ts --> file_lexico_api_testing_fixtures_forms_ts
   file_lexico_api_testing_literature_literature_search_pagination_ts --> file_lexico_api_testing_literature_relay_connection_walk_ts
   file_lexico_api_testing_literature_literature_services_ts --> file_lexico_api_src_modules_literature_literature_service_ts
@@ -30034,6 +30368,7 @@ graph LR
   file_lexico_db_src_modules_database_data_source_constants_ts --> file_lexico_db_migrations_1798300000000_migration_ts
   file_lexico_db_src_modules_database_data_source_constants_ts --> file_lexico_db_migrations_1798400000000_migration_ts
   file_lexico_db_src_modules_database_data_source_constants_ts --> file_lexico_db_migrations_1798500000000_migration_ts
+  file_lexico_db_src_modules_database_data_source_constants_ts --> file_lexico_db_migrations_1798600000000_migration_ts
   file_lexico_db_src_modules_database_data_source_constants_ts --> file_lexico_db_src_modules_database_database_constants_ts
   file_lexico_db_src_modules_database_data_source_constants_ts --> file_lexico_db_src_modules_dictionary_modules_embedding_embedding_entities_ts
   file_lexico_db_src_modules_database_data_source_constants_ts --> file_lexico_db_src_modules_dictionary_modules_form_form_entities_ts
@@ -30131,6 +30466,8 @@ graph LR
   file_lexico_db_src_modules_ingestion_ingestion_entities_integration_test_ts --> file_lexico_db_src_modules_database_data_source_constants_ts
   file_lexico_db_src_modules_ingestion_ingestion_entities_integration_test_ts --> file_lexico_db_src_modules_ingestion_ingestion_entities_ts
   file_lexico_db_src_modules_ingestion_ingestion_entities_integration_test_ts --> file_lexico_db_testing_undo_migrations_ts
+  file_lexico_db_src_modules_literature_literature_entities_integration_test_ts --> file_lexico_db_src_modules_database_data_source_constants_ts
+  file_lexico_db_src_modules_literature_literature_entities_integration_test_ts --> file_lexico_db_testing_undo_migrations_ts
   file_lexico_db_src_modules_literature_literature_entities_ts --> file_lexico_db_src_modules_database_database_constants_ts
   file_lexico_db_src_modules_literature_literature_entities_ts --> file_lexico_db_src_modules_dictionary_modules_word_word_entities_ts
   file_lexico_db_src_modules_literature_literature_module_ts --> file_lexico_db_src_modules_literature_literature_service_ts
@@ -32158,97 +32495,151 @@ graph LR
   file_persistence_src_modules_postgresql_postgresql_service_unit_test_ts --> file_persistence_src_modules_postgresql_postgresql_constants_ts
   file_persistence_src_modules_postgresql_postgresql_service_unit_test_ts --> file_persistence_src_modules_postgresql_postgresql_service_ts
   file_persistence_src_modules_postgresql_postgresql_types_ts --> file_persistence_src_modules_postgresql_postgresql_constants_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_types_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_types_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_unit_test_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_unit_test_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_unit_test_ts --> file_persistence_testing_database_testing_fixtures_query_sql_query_sql_fixtures_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_types_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_types_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_constants_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_module_ts
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_integration_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_integration_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_integration_test_ts --> file_persistence_src_modules_query_sql_query_sql_constants_ts
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_integration_test_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_integration_test_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_integration_test_ts --> file_persistence_testing_database_testing_fixtures_query_sql_query_sql_fixtures_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_constants_ts
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_types_ts
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_ts --> file_persistence_src_modules_query_sql_query_sql_constants_ts
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_unit_test_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_unit_test_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_unit_test_ts --> file_persistence_testing_database_testing_fixtures_query_sql_query_sql_fixtures_ts
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_types_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
   file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_types_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_module_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_module_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_module_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_module_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_integration_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_integration_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_integration_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_integration_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_integration_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_integration_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_integration_test_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_integration_test_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_integration_test_ts --> file_persistence_testing_database_testing_fixtures_query_sql_query_sql_fixtures_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_ts --> file_persistence_src_modules_postgresql_postgresql_types_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_types_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_types_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_constants_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_types_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_ts --> file_persistence_src_modules_query_sql_query_sql_constants_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_types_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_unit_test_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_unit_test_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_service_unit_test_ts --> file_persistence_testing_database_testing_fixtures_query_sql_query_sql_fixtures_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_types_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_types_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_types_ts --> file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_types_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_types_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
   file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_types_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_module_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_module_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_module_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_module_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_integration_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_integration_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_integration_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_integration_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_integration_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_integration_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_integration_test_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_integration_test_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_integration_test_ts --> file_persistence_testing_database_testing_fixtures_query_sql_query_sql_fixtures_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_ts --> file_persistence_src_modules_postgresql_postgresql_types_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_types_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_unit_test_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_unit_test_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
   file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_service_unit_test_ts --> file_persistence_testing_database_testing_fixtures_query_sql_query_sql_fixtures_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_module_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_module_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_types_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_constants_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_types_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_unit_test_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_service_unit_test_ts --> file_persistence_testing_database_testing_fixtures_query_sql_query_sql_fixtures_ts
   file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_service_ts
-  file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_service_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_types_ts
   file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_service_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
   file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_service_unit_test_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
   file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_service_unit_test_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
-  file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_module_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_types_ts --> file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_types_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_types_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_types_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
   file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_ts
-  file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_ts --> file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_types_ts
   file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
   file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
-  file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_unit_test_ts --> file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_ts
   file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_unit_test_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
   file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_service_unit_test_ts --> file_persistence_testing_database_testing_fixtures_query_sql_query_sql_fixtures_ts
+  file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_types_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_types_ts
   file_persistence_src_modules_query_sql_query_sql_entities_ts --> file_persistence_src_modules_query_sql_query_sql_constants_ts
   file_persistence_src_modules_query_sql_query_sql_entities_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
   file_persistence_src_modules_query_sql_query_sql_entities_unit_test_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
+  file_persistence_src_modules_query_sql_query_sql_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_entity_query_sql_entity_module_ts
   file_persistence_src_modules_query_sql_query_sql_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_filtering_query_sql_filtering_module_ts
   file_persistence_src_modules_query_sql_query_sql_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_grouping_query_sql_grouping_module_ts
   file_persistence_src_modules_query_sql_query_sql_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_pagination_query_sql_pagination_module_ts
+  file_persistence_src_modules_query_sql_query_sql_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_properties_query_sql_properties_module_ts
   file_persistence_src_modules_query_sql_query_sql_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_selecting_query_sql_selecting_module_ts
   file_persistence_src_modules_query_sql_query_sql_module_ts --> file_persistence_src_modules_query_sql_modules_query_sql_sorting_query_sql_sorting_module_ts
   file_persistence_src_modules_query_sql_query_sql_module_ts --> file_persistence_src_modules_query_sql_query_sql_service_ts
@@ -32696,6 +33087,7 @@ graph LR
   file_persistence_testing_database_testing_fixtures_fixture_persistence_module_ts --> file_persistence_testing_fixtures_widget_entities_ts
   file_persistence_testing_database_testing_fixtures_query_sql_query_sql_fixtures_ts --> file_persistence_src_modules_postgresql_modules_analytical_ingest_analytical_ingest_service_ts
   file_persistence_testing_database_testing_fixtures_query_sql_query_sql_fixtures_ts --> file_persistence_src_modules_postgresql_modules_postgresql_connection_postgresql_connection_utilities_ts
+  file_persistence_testing_database_testing_fixtures_query_sql_query_sql_fixtures_ts --> file_persistence_src_modules_query_sql_query_sql_entities_ts
   file_persistence_testing_database_testing_fixtures_query_sql_query_sql_fixtures_ts --> file_persistence_src_modules_query_sql_query_sql_types_ts
   file_persistence_testing_database_testing_fixtures_query_sql_query_sql_fixtures_ts --> file_persistence_testing_postgres_container_postgres_container_utilities_ts
   file_persistence_testing_database_testing_fixtures_sample_greeting_module_ts --> file_persistence_testing_database_testing_fixtures_sample_greeting_constants_ts
@@ -33057,7 +33449,7 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_state_hooks_use_attribute_matches_use_attribute_matches_unit_test_ts --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_constants_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_attribute_tree_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_attribute_tree_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_row_attribute_row_tsx
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_attribute_tree_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_heading_value_heading_tsx
+  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_attribute_tree_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_menu_heading_query_menu_heading_tsx
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_attribute_tree_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_attribute_tree_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_attribute_tree_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_attribute_tree_tsx
@@ -33069,10 +33461,6 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_hooks_use_attribute_paths_use_attribute_paths_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_hooks_use_attribute_paths_use_attribute_paths_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_hooks_use_attribute_paths_use_attribute_paths_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_hooks_use_attribute_paths_use_attribute_paths_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_heading_value_heading_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_heading_value_heading_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_heading_value_heading_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_heading_value_heading_tsx
-  file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_heading_value_heading_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_bounds_form_bounds_form_tsx --> file_presentation_src_components_ui_button_tsx
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_bounds_form_bounds_form_tsx --> file_presentation_src_components_ui_input_tsx
   file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_bounds_form_bounds_form_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_panel_components_bounds_form_bounds_form_tsx
@@ -33458,6 +33846,8 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_layout_strip_layout_strip_tsx --> file_presentation_src_components_querying_query_menu_nodes_hooks_use_menu_nodes_use_menu_nodes_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_layout_strip_layout_strip_tsx --> file_presentation_src_components_querying_query_strip_query_strip_tsx
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_layout_strip_layout_strip_tsx --> file_presentation_src_components_querying_query_strip_query_strip_types_ts
+  file_presentation_src_components_querying_query_bar_components_presentation_strips_components_layout_strip_layout_strip_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_presentation_strips_components_layout_strip_layout_strip_tsx
+  file_presentation_src_components_querying_query_bar_components_presentation_strips_components_layout_strip_layout_strip_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_ts --> file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_bar_components_presentation_strips_components_page_strip_hooks_use_pager_use_pager_ts --> file_presentation_src_components_querying_query_bar_query_bar_utilities_ts
@@ -33542,11 +33932,11 @@ graph LR
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_attribute_list_components_attribute_values_attribute_values_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_row_attribute_row_tsx
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_attribute_list_components_attribute_values_attribute_values_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_row_hooks_use_attribute_rows_use_attribute_rows_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_attribute_list_components_attribute_values_attribute_values_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_tree_hooks_use_attribute_paths_use_attribute_paths_ts
-  file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_attribute_list_components_attribute_values_attribute_values_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_value_heading_value_heading_tsx
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_attribute_list_components_attribute_values_attribute_values_tsx --> file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_attribute_list_components_sheet_chip_sheet_chip_tsx
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_attribute_list_components_attribute_values_attribute_values_tsx --> file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_constants_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_attribute_list_components_attribute_values_attribute_values_tsx --> file_presentation_src_components_querying_query_bar_components_query_sheet_query_sheet_types_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_attribute_list_components_attribute_values_attribute_values_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
+  file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_attribute_list_components_attribute_values_attribute_values_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_menu_heading_query_menu_heading_tsx
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_attribute_list_components_attribute_values_attribute_values_tsx --> file_presentation_src_components_ui_button_tsx
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_attribute_list_components_attribute_values_attribute_values_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_fixtures_ts
   file_presentation_src_components_querying_query_bar_components_query_sheet_components_sheet_attributes_components_attribute_list_components_attribute_values_attribute_values_unit_test_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_hooks_use_attribute_index_use_attribute_index_ts
@@ -33883,6 +34273,15 @@ graph LR
   file_presentation_src_components_querying_query_menu_nodes_hooks_use_menu_nodes_use_menu_nodes_types_ts --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_types_ts
   file_presentation_src_components_querying_query_menu_nodes_hooks_use_menu_nodes_use_menu_nodes_types_ts --> file_presentation_src_components_querying_query_strip_query_strip_types_ts
   file_presentation_src_components_querying_query_menu_nodes_hooks_use_menu_nodes_use_menu_nodes_unit_test_ts --> file_presentation_src_components_querying_query_menu_nodes_hooks_use_menu_nodes_use_menu_nodes_ts
+  file_presentation_src_components_querying_query_menu_tree_components_query_menu_columns_query_menu_columns_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_menu_heading_query_menu_heading_tsx
+  file_presentation_src_components_querying_query_menu_tree_components_query_menu_columns_query_menu_columns_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_option_query_option_tsx
+  file_presentation_src_components_querying_query_menu_tree_components_query_menu_columns_query_menu_columns_tsx --> file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_rows_use_menu_rows_ts
+  file_presentation_src_components_querying_query_menu_tree_components_query_menu_columns_query_menu_columns_tsx --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_types_ts
+  file_presentation_src_components_querying_query_menu_tree_components_query_menu_heading_query_menu_heading_unit_test_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_menu_heading_query_menu_heading_tsx
+  file_presentation_src_components_querying_query_menu_tree_components_query_menu_list_query_menu_list_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_menu_heading_query_menu_heading_tsx
+  file_presentation_src_components_querying_query_menu_tree_components_query_menu_list_query_menu_list_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_option_query_option_tsx
+  file_presentation_src_components_querying_query_menu_tree_components_query_menu_list_query_menu_list_tsx --> file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_rows_use_menu_rows_ts
+  file_presentation_src_components_querying_query_menu_tree_components_query_menu_list_query_menu_list_tsx --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_types_ts
   file_presentation_src_components_querying_query_menu_tree_components_query_menu_reason_query_menu_reason_unit_test_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_menu_reason_query_menu_reason_tsx
   file_presentation_src_components_querying_query_menu_tree_components_query_option_components_query_option_box_query_option_box_unit_test_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_option_components_query_option_box_query_option_box_tsx
   file_presentation_src_components_querying_query_menu_tree_components_query_option_components_query_option_line_components_query_option_buttons_query_option_buttons_tsx --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_types_ts
@@ -33922,6 +34321,7 @@ graph LR
   file_presentation_src_components_querying_query_menu_tree_components_query_option_hooks_use_query_option_handlers_use_query_option_handlers_ts --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_types_ts
   file_presentation_src_components_querying_query_menu_tree_components_query_option_hooks_use_query_option_handlers_use_query_option_handlers_unit_test_ts --> file_presentation_src_components_querying_query_menu_tree_components_query_option_hooks_use_query_option_handlers_use_query_option_handlers_ts
   file_presentation_src_components_querying_query_menu_tree_components_query_option_hooks_use_query_option_handlers_use_query_option_handlers_unit_test_ts --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_types_ts
+  file_presentation_src_components_querying_query_menu_tree_components_query_option_query_option_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_menu_heading_query_menu_heading_tsx
   file_presentation_src_components_querying_query_menu_tree_components_query_option_query_option_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_option_components_query_option_line_query_option_line_tsx
   file_presentation_src_components_querying_query_menu_tree_components_query_option_query_option_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_option_hooks_use_query_option_handlers_use_query_option_handlers_ts
   file_presentation_src_components_querying_query_menu_tree_components_query_option_query_option_tsx --> file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_rows_use_menu_rows_ts
@@ -33953,6 +34353,13 @@ graph LR
   file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_values_use_menu_values_types_ts --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_types_ts
   file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_values_use_menu_values_unit_test_ts --> file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_values_use_menu_values_ts
   file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_values_use_menu_values_unit_test_ts --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_types_ts
+  file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_columns_use_query_menu_columns_ts --> file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_rows_use_menu_rows_ts
+  file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_columns_use_query_menu_columns_ts --> file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_columns_use_query_menu_columns_types_ts
+  file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_columns_use_query_menu_columns_ts --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_constants_ts
+  file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_columns_use_query_menu_columns_ts --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_types_ts
+  file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_columns_use_query_menu_columns_types_ts --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_types_ts
+  file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_columns_use_query_menu_columns_unit_test_ts --> file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_columns_use_query_menu_columns_ts
+  file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_columns_use_query_menu_columns_unit_test_ts --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_types_ts
   file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_focus_use_query_menu_focus_ts --> file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_keys_use_menu_keys_ts
   file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_focus_use_query_menu_focus_ts --> file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_values_use_menu_values_ts
   file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_focus_use_query_menu_focus_ts --> file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_focus_use_query_menu_focus_types_ts
@@ -33981,11 +34388,13 @@ graph LR
   file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_picks_use_query_menu_picks_types_ts --> file_presentation_src_components_querying_query_menu_tree_query_menu_tree_types_ts
   file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_picks_use_query_menu_picks_unit_test_ts --> file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_rows_use_menu_rows_ts
   file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_picks_use_query_menu_picks_unit_test_ts --> file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_picks_use_query_menu_picks_ts
+  file_presentation_src_components_querying_query_menu_tree_query_menu_tree_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_menu_columns_query_menu_columns_tsx
+  file_presentation_src_components_querying_query_menu_tree_query_menu_tree_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_menu_list_query_menu_list_tsx
   file_presentation_src_components_querying_query_menu_tree_query_menu_tree_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_menu_reason_query_menu_reason_tsx
-  file_presentation_src_components_querying_query_menu_tree_query_menu_tree_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_option_query_option_tsx
   file_presentation_src_components_querying_query_menu_tree_query_menu_tree_tsx --> file_presentation_src_components_querying_query_menu_tree_components_query_search_query_search_tsx
   file_presentation_src_components_querying_query_menu_tree_query_menu_tree_tsx --> file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_rows_use_menu_rows_ts
   file_presentation_src_components_querying_query_menu_tree_query_menu_tree_tsx --> file_presentation_src_components_querying_query_menu_tree_hooks_use_menu_values_use_menu_values_ts
+  file_presentation_src_components_querying_query_menu_tree_query_menu_tree_tsx --> file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_columns_use_query_menu_columns_ts
   file_presentation_src_components_querying_query_menu_tree_query_menu_tree_tsx --> file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_focus_use_query_menu_focus_ts
   file_presentation_src_components_querying_query_menu_tree_query_menu_tree_tsx --> file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_highlight_use_query_menu_highlight_ts
   file_presentation_src_components_querying_query_menu_tree_query_menu_tree_tsx --> file_presentation_src_components_querying_query_menu_tree_hooks_use_query_menu_open_use_query_menu_open_ts
@@ -34035,16 +34444,39 @@ graph LR
   file_presentation_src_components_querying_query_results_components_facet_skeleton_facet_skeleton_tsx --> file_presentation_src_components_ui_skeleton_tsx
   file_presentation_src_components_querying_query_results_components_facet_skeleton_facet_skeleton_tsx --> file_presentation_src_components_ui_table_tsx
   file_presentation_src_components_querying_query_results_components_facet_skeleton_facet_skeleton_unit_test_tsx --> file_presentation_src_components_querying_query_results_components_facet_skeleton_facet_skeleton_tsx
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_heading_facts_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_heading_facts_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_heading_facts_tsx --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_heading_facts_tsx --> file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_hooks_use_heading_properties_use_heading_properties_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_heading_facts_tsx --> file_presentation_src_components_querying_query_results_hooks_use_result_format_use_result_format_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_heading_facts_tsx --> file_presentation_src_components_querying_query_results_query_results_types_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_heading_facts_tsx --> file_presentation_src_components_ui_badge_tsx
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_heading_facts_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_heading_facts_unit_test_tsx --> file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_heading_facts_tsx
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_hooks_use_heading_properties_use_heading_properties_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_hooks_use_heading_properties_use_heading_properties_ts --> file_presentation_src_components_querying_query_bar_components_facet_actions_components_facet_name_hooks_use_facet_name_use_facet_name_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_hooks_use_heading_properties_use_heading_properties_ts --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_hooks_use_heading_properties_use_heading_properties_ts --> file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_hooks_use_heading_properties_use_heading_properties_types_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_hooks_use_heading_properties_use_heading_properties_ts --> file_presentation_src_components_querying_query_results_hooks_use_result_format_use_result_format_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_hooks_use_heading_properties_use_heading_properties_ts --> file_presentation_src_components_querying_query_results_query_results_types_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_hooks_use_heading_properties_use_heading_properties_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_hooks_use_heading_properties_use_heading_properties_types_ts --> file_presentation_src_components_querying_query_results_query_results_types_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_hooks_use_heading_properties_use_heading_properties_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_hooks_use_heading_properties_use_heading_properties_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_hooks_use_heading_properties_use_heading_properties_unit_test_ts --> file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_hooks_use_heading_properties_use_heading_properties_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_tsx --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_tsx --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
-  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_tsx --> file_presentation_src_components_querying_query_link_hooks_use_query_catalog_use_query_catalog_ts
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_tsx --> file_presentation_src_components_querying_query_pager_query_pager_constants_ts
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_tsx --> file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_components_heading_facts_heading_facts_tsx
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_tsx --> file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_constants_ts
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_tsx --> file_presentation_src_components_querying_query_results_hooks_use_result_format_use_result_format_ts
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_tsx --> file_presentation_src_components_querying_query_results_query_results_types_ts
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_tsx --> file_presentation_src_components_ui_badge_tsx
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_tsx --> file_presentation_src_components_ui_card_tsx
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_tsx --> file_presentation_src_components_ui_table_tsx
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_unit_test_tsx --> file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_tsx
+  file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_item_heading_item_unit_test_tsx --> file_presentation_src_components_querying_query_results_query_results_types_ts
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_list_heading_list_tsx --> file_presentation_src_components_querying_query_link_hooks_use_query_slices_use_query_slices_ts
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_list_heading_list_tsx --> file_presentation_src_components_querying_query_link_query_link_utilities_ts
   file_presentation_src_components_querying_query_results_components_heading_facet_components_heading_list_heading_list_tsx --> file_presentation_src_components_querying_query_results_components_facet_footer_facet_footer_tsx
@@ -34146,6 +34578,15 @@ graph LR
   file_presentation_src_components_querying_query_results_hooks_use_results_use_results_unit_test_ts --> file_presentation_src_components_querying_query_results_hooks_use_results_use_results_ts
   file_presentation_src_components_querying_query_results_hooks_use_results_use_results_unit_test_ts --> file_presentation_src_components_querying_query_results_query_results_fixtures_ts
   file_presentation_src_components_querying_query_results_hooks_use_results_use_results_unit_test_ts --> file_presentation_src_components_querying_query_results_query_results_tsx
+  file_presentation_src_components_querying_query_results_hooks_use_shown_columns_use_shown_columns_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
+  file_presentation_src_components_querying_query_results_hooks_use_shown_columns_use_shown_columns_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_components_attribute_index_attribute_index_utilities_ts
+  file_presentation_src_components_querying_query_results_hooks_use_shown_columns_use_shown_columns_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_results_hooks_use_shown_columns_use_shown_columns_ts --> file_presentation_src_components_querying_query_results_hooks_use_shown_columns_use_shown_columns_types_ts
+  file_presentation_src_components_querying_query_results_hooks_use_shown_columns_use_shown_columns_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
+  file_presentation_src_components_querying_query_results_hooks_use_shown_columns_use_shown_columns_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
+  file_presentation_src_components_querying_query_results_hooks_use_shown_columns_use_shown_columns_unit_test_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
+  file_presentation_src_components_querying_query_results_hooks_use_shown_columns_use_shown_columns_unit_test_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
+  file_presentation_src_components_querying_query_results_hooks_use_shown_columns_use_shown_columns_unit_test_ts --> file_presentation_src_components_querying_query_results_hooks_use_shown_columns_use_shown_columns_ts
   file_presentation_src_components_querying_query_results_query_results_fixtures_ts --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
   file_presentation_src_components_querying_query_results_query_results_fixtures_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_results_query_results_fixtures_ts --> file_presentation_src_components_querying_query_bar_query_bar_utilities_ts
@@ -34161,9 +34602,11 @@ graph LR
   file_presentation_src_components_querying_query_results_query_results_tsx --> file_presentation_src_components_querying_query_results_components_heading_facet_heading_facet_tsx
   file_presentation_src_components_querying_query_results_query_results_tsx --> file_presentation_src_components_querying_query_results_components_results_table_results_table_tsx
   file_presentation_src_components_querying_query_results_query_results_tsx --> file_presentation_src_components_querying_query_results_components_results_view_results_view_tsx
+  file_presentation_src_components_querying_query_results_query_results_tsx --> file_presentation_src_components_querying_query_results_hooks_use_shown_columns_use_shown_columns_ts
   file_presentation_src_components_querying_query_results_query_results_tsx --> file_presentation_src_components_querying_query_results_query_results_types_ts
   file_presentation_src_components_querying_query_results_query_results_tsx --> file_presentation_src_components_querying_query_results_query_results_utilities_ts
   file_presentation_src_components_querying_query_results_query_results_tsx --> file_presentation_src_components_ui_spinner_tsx
+  file_presentation_src_components_querying_query_results_query_results_types_ts --> file_presentation_src_components_querying_query_bar_components_attribute_menu_attribute_menu_types_ts
   file_presentation_src_components_querying_query_results_query_results_types_ts --> file_presentation_src_components_querying_query_bar_query_bar_types_ts
   file_presentation_src_components_querying_query_results_query_results_types_ts --> file_presentation_src_components_querying_query_link_query_link_types_ts
   file_presentation_src_components_querying_query_results_query_results_unit_test_tsx --> file_presentation_src_components_querying_query_bar_query_bar_constants_ts
