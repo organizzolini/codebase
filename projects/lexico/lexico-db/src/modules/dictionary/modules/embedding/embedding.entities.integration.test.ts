@@ -252,13 +252,14 @@ describe("meaning vectors", { timeout: 60_000 }, () => {
   it("leaves the database as before on revert, job included, and installs again", async () => {
     const installed = await jobCommand();
 
-    // The sort key's and ingestion tables' migrations are newer than the vectors'.
+    // The library copies', sort key's and ingestion tables' migrations are newer.
+    await owner.undoLastMigration();
     await owner.undoLastMigration();
     await owner.undoLastMigration();
     await owner.undoLastMigration();
 
     await expect(jobCommand()).resolves.toBe(
-      installed.replace("'lexeme_embeddings', ", ""),
+      installed.replace(/ARRAY\[.*\]/, "ARRAY['inflections', 'lexemes']"),
     );
     await expect(
       owner.query<unknown[]>(

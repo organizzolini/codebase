@@ -12,6 +12,7 @@ import { Migration1798200000000 } from "../../../migrations/1798200000000-migrat
 import { Migration1798300000000 } from "../../../migrations/1798300000000-migration";
 import { Migration1798400000000 } from "../../../migrations/1798400000000-migration";
 import { Migration1798500000000 } from "../../../migrations/1798500000000-migration";
+import { Migration1798600000000 } from "../../../migrations/1798600000000-migration";
 import {
   LexemeEmbedding,
   QueryEmbedding,
@@ -101,6 +102,7 @@ export const LEXICO_DATABASE_MIGRATIONS = [
   Migration1798300000000,
   Migration1798400000000,
   Migration1798500000000,
+  Migration1798600000000,
 ] as const;
 
 /** TypeORM migration source: reads `LEXICO_POSTGRES_*`, never synchronizes. */

@@ -138,7 +138,7 @@ export class IngestAnalyticalDataCommand extends CommandRunner {
   /** Collects each repeated `--table` into one list. */
   @Option({
     description:
-      "Table to ingest, in the schema; repeat for several. Without it, every table the analytical schema holds that the source also has",
+      "Table to ingest, in the schema; repeat for several. Without it, every table the analytical schema holds that has a source",
     flags: "--table <name>",
   })
   parseTable(value: string, previous: string[] = []): string[] {

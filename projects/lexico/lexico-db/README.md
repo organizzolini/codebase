@@ -198,8 +198,9 @@ readable in a diff — those files are linted by `sqlfluff` and checked by
 
 ## Analytical copies
 
-`lexico_analytical` holds DuckLake copies of `lexemes`, `inflections` and
-`lexeme_embeddings`, kept current by a pg_cron job; see
+`lexico_analytical` holds DuckLake copies of `lexemes`, `inflections`,
+`lexeme_embeddings`, and the library's `texts`, `authors` and `works`, kept
+current by a pg_cron job; see
 [documentation/analytical-tables.md](documentation/analytical-tables.md). The
 migrations therefore need a database with DuckLake, as the
 [persistence README](../../common/persistence/README.md) sets up; every test

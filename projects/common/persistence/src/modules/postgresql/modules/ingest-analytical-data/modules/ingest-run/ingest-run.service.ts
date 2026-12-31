@@ -11,6 +11,7 @@ import {
   ingestPreviewMessage,
   IngestRunError,
   ingestStartMessage,
+  SOURCE_VIEW_SUFFIX,
 } from "./ingest-run.constants";
 
 import type { IngestRunPlan, IngestRunSession } from "./ingest-run.types";
@@ -94,19 +95,45 @@ export class IngestRunService {
     };
   }
 
-  /** Logs each table's row count, from the transactional table; writes nothing. */
+  /** Logs the row count of what each table is copied from; writes nothing. */
   private async preview(
     dataSource: DataSource,
-    schema: string,
-    tables: readonly string[],
+    sources: ReadonlyMap<string, string>,
   ): Promise<void> {
-    for (const table of tables) {
+    for (const [table, source] of sources) {
       // count(*) always returns exactly one row.
       const [{ rows }] = await dataSource.query<[{ rows: number }]>(
-        `SELECT count(*)::int AS rows FROM ${schema}.${table}`,
+        `SELECT count(*)::int AS rows FROM ${source}`,
       );
       this.logger.log(ingestPreviewMessage(table, rows));
     }
+  }
+
+  /**
+   * What the procedure reads for each table: its `<table>_source` view, or the
+   * schema's own relation.
+   */
+  private async sourcesIn(
+    dataSource: DataSource,
+    schema: string,
+  ): Promise<Map<string, string>> {
+    const analytical = `${schema}_analytical`;
+    const [relations, views] = await Promise.all([
+      this.tablesIn(dataSource, schema, ["r", "p", "v", "m"]),
+      this.tablesIn(dataSource, analytical, ["v"]),
+    ]);
+    return new Map([
+      ...relations.map((name) => [name, `${schema}.${name}`] as const),
+      ...views
+        .filter((name) => name.endsWith(SOURCE_VIEW_SUFFIX))
+        .map(
+          (name) =>
+            [
+              name.slice(0, -SOURCE_VIEW_SUFFIX.length),
+              `${analytical}.${name}`,
+            ] as const,
+        ),
+    ]);
   }
 
   /** The relations in `schema` of the given `pg_class` kinds, in name order. */
@@ -122,33 +149,34 @@ export class IngestRunService {
     return rows.map(({ table_name: name }) => name);
   }
 
-  /**
-   * Tables to copy: the named ones, which must exist in both schemas, else every
-   * analytical table the source has.
-   */
+  /** The tables to copy, each with its source: the named ones, else every analytical table with a source. */
   private async tablesOf(
     dataSource: DataSource,
     plan: IngestRunPlan,
-  ): Promise<string[]> {
+  ): Promise<Map<string, string>> {
     const analytical = `${plan.schema}_analytical`;
-    const [source, twins] = await Promise.all([
-      this.tablesIn(dataSource, plan.schema, ["r", "p", "v", "m"]),
+    const [sources, twins] = await Promise.all([
+      this.sourcesIn(dataSource, plan.schema),
       // Nothing can be copied into a view, so one is never a twin.
       this.tablesIn(dataSource, analytical, ["r", "p"]),
     ]);
 
     if (plan.tables === undefined) {
-      const tables = twins.filter((table) => source.includes(table));
+      const tables = [...sources]
+        .filter(([table]) => twins.includes(table))
+        .toSorted(([first], [second]) => first.localeCompare(second));
       if (tables.length === 0) {
         throw new IngestRunError(
           `${analytical} holds no table that ${plan.schema} also has, so there is nothing to ingest`,
         );
       }
-      return tables;
+      return new Map(tables);
     }
 
+    const tables = new Map<string, string>();
     for (const table of plan.tables) {
-      if (!source.includes(table)) {
+      const source = sources.get(table);
+      if (source === undefined) {
         throw new IngestRunError(`${table} is not a table in ${plan.schema}`);
       }
       if (!twins.includes(table)) {
@@ -156,8 +184,9 @@ export class IngestRunService {
           `${table} has no analytical table in ${analytical}`,
         );
       }
+      tables.set(table, source);
     }
-    return [...new Set(plan.tables)];
+    return tables;
   }
 
   // 🌎 Public Methods
@@ -179,10 +208,11 @@ export class IngestRunService {
       await dataSource.initialize();
 
       try {
-        const tables = await this.tablesOf(dataSource, plan);
+        const sources = await this.tablesOf(dataSource, plan);
+        const tables = [...sources.keys()];
         this.logger.log(ingestStartMessage(plan, tables, session.label));
         await (plan.dryRun
-          ? this.preview(dataSource, plan.schema, tables)
+          ? this.preview(dataSource, sources)
           : this.call(dataSource, plan, tables));
         this.logger.log(ingestDoneMessage(plan.dryRun, session.label));
       } finally {
