@@ -142,7 +142,7 @@ function advanceTransition(motion: SkyfieldMotionState, now: number): void {
   }
 }
 
-/** Turns the backdrop about the pole, or slides it, at the link's speed, saying whether it stays still instead. */
+/** Turns the backdrop along the ecliptic at the link's speed, saying whether it stays still instead. */
 function driftBackdrop(
   { computeBackdropView, measurePixelsPerRadian }: Readonly<EasingProjection>,
   motion: SkyfieldMotionState,
@@ -162,14 +162,10 @@ function driftBackdrop(
 
   const siderealDegrees =
     motion.currentSidereal ?? sky.sky.localSiderealDegrees;
-  // The speed is at the window's middle; an ellipse stands still.
+  // The speed is the ecliptic's, at the window's middle or around a wheel.
   const distance = measurePixelsPerRadian(
     computeBackdropView({ ...options, siderealDegrees }, viewport),
   );
-
-  if (distance === 0) {
-    return true;
-  }
 
   const degrees =
     ((options.pixelsPerSecond / distance) * seconds) / RADIANS_PER_DEGREE;

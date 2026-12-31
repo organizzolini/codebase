@@ -74,7 +74,8 @@ export const SKY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "sky:lines": "Draw the lines joining each constellation's stars.",
   "sky:reset": "Put every skyfield setting back to its default.",
   "sky:visible": "Draw the skyfield behind the layout.",
-  "skyfield.altBottom": "The lowest altitude shown above the horizon.",
+  "skyfield.altBottom":
+    "The lowest altitude shown, or declination on an unrolled map.",
   "skyfield.bottom": "The color at the bottom of the sky.",
   "skyfield.boundaryColor": "The color of the constellations' borders.",
   "skyfield.boundaryOpacity": "How see-through the borders are.",

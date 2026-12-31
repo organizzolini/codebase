@@ -1,4 +1,3 @@
-import { SKYFIELD_PROJECTION_FAMILIES } from "../../../../../skyfield/hooks/use-skyfield/projection-tables.constants";
 import {
   BACKDROP_OPTIONS,
   BACKGROUND_OPTIONS,
@@ -9,10 +8,7 @@ import {
 } from "../../use-sky-rows.constants";
 
 import { useDisplayProjection } from "./hooks/use-display-projection/use-display-projection";
-import {
-  ELLIPSE_UNUSED_KEYS,
-  STANDARD_PARALLEL_SLIDER,
-} from "./hooks/use-skyfield-controls/skyfield-controls.constants";
+import { STANDARD_PARALLEL_SLIDER } from "./hooks/use-skyfield-controls/skyfield-controls.constants";
 import { useSkyfieldControls } from "./hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "./hooks/use-skyfield-settings/use-skyfield-settings";
 
@@ -156,25 +152,17 @@ function toOptionNode(
 }
 
 /**
- * The rows of some options, without those that change nothing on the map drawn.
+ * The rows of some options.
  */
 function toOptions(
   options: readonly SkyOption[],
   tools: SkyTools,
 ): QueryMenuNode[] {
+  // A loop, as a callback would pass the call depth limit.
   const nodes: QueryMenuNode[] = [];
 
-  const isEllipse =
-    SKYFIELD_PROJECTION_FAMILIES[tools.sky.settings.projection] === "ellipse";
-
   for (const option of options) {
-    if (
-      !isEllipse ||
-      option.kind !== "slider" ||
-      !ELLIPSE_UNUSED_KEYS.includes(option.control.key)
-    ) {
-      nodes.push(toOptionNode(option, tools));
-    }
+    nodes.push(toOptionNode(option, tools));
   }
 
   return nodes;

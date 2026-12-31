@@ -321,25 +321,18 @@ describe(useSkyRows, () => {
     });
 
     it.each([
-      [
-        "gnomonic",
-        ["skyfield.pixelsPerSecond", "skyfield.lon", "skyfield.vFov"],
-        ["branch:pole"],
-      ],
-      [
-        "equirectangular",
-        ["skyfield.pixelsPerSecond", "skyfield.lon", "skyfield.vFov"],
-        ["skyfield.standardParallel"],
-      ],
-      [
-        "mercator",
-        ["skyfield.pixelsPerSecond", "skyfield.lon", "skyfield.vFov"],
-        [],
-      ],
-      ["mollweide", ["skyfield.lon"], []],
+      ["stereographic", []],
+      ["azimuthalEquidistant", ["branch:pole"]],
+      ["lambertEqualArea", ["branch:pole"]],
+      ["orthographic", []],
+      ["gnomonic", []],
+      ["equirectangular", ["skyfield.standardParallel"]],
+      ["mercator", []],
+      ["mollweide", []],
+      ["hammer", []],
     ])(
       "offers behind a calendar only what changes a %s map",
-      async (projection, sliders, own) => {
+      async (projection, own) => {
         const { result } = await render("table", {
           "skyfield.projection": projection,
         });
@@ -348,7 +341,9 @@ describe(useSkyRows, () => {
           "sky:visible",
           "sky:reset",
           "skyfield.opacity",
-          ...sliders,
+          "skyfield.pixelsPerSecond",
+          "skyfield.lon",
+          "skyfield.vFov",
           "branch:projection",
           "sky:stars",
           "branch:lines-constellations",
@@ -385,7 +380,9 @@ describe(useSkyRows, () => {
     it.each(["table", "skyfield"] as const)(
       "writes the pole in the %s layout, unless it is the north",
       async (layout) => {
-        const { getSearch, result } = await render(layout);
+        const { getSearch, result } = await render(layout, {
+          "skyfield.projection": "lambertEqualArea",
+        });
 
         expect(result.current.picked).toContain("pole:north");
 

@@ -62,12 +62,6 @@ export const ANGLE_SLIDERS: readonly SkySliderControl[] = [
   },
 ];
 
-/** The settings an ellipse's backdrop ignores, as it stands still, whole. */
-export const ELLIPSE_UNUSED_KEYS: readonly SkyParameterKey[] = [
-  "skyfield.pixelsPerSecond",
-  "skyfield.vFov",
-];
-
 /** The latitude an even grid keeps its shapes at. */
 export const STANDARD_PARALLEL_SLIDER: SkySliderControl = {
   field: "standardParallelDegrees",

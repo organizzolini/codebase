@@ -208,68 +208,26 @@ describe(useSkyfieldMotionLoop, () => {
     },
   );
 
-  describe("behind the page on an ellipse", () => {
-    /** Counts the frames the loop asks for, run 16 ms apart. */
-    const run = (motion: SkyfieldMotionState): number => {
-      const frames: FrameRequestCallback[] = [];
-      let count = 0;
-      let now = performance.now();
+  it("asks for frame after frame of an ellipse behind the page, which drifts as any map", () => {
+    const frames: FrameRequestCallback[] = [];
 
-      vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation(
-        (frame) => frames.push(frame),
-      );
-      startMotionLoop(motion);
-
-      for (
-        let frame = frames.shift();
-        frame && count < 500;
-        frame = frames.shift()
-      ) {
-        count += 1;
-        now += 16;
-        frame(now);
-      }
-
-      return count;
-    };
-
-    it.each(["mollweide", "hammer"] as const)(
-      "asks for no frame of a %s map at rest",
-      (projection) => {
-        const motion = createMotionState({ projection });
-
-        expect(run(motion)).toBe(0);
-        expect(motion.frameId).toBe(0);
-        // The other maps drift for as long as they are watched.
-        expect(run(createMotionState({ projection: "mercator" }))).toBe(500);
-      },
+    vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((frame) =>
+      frames.push(frame),
     );
 
-    it("glides in from the Skyfield layout, then rests at once however slow the drift", () => {
-      const layout = createMotionState({
-        interactive: true,
-        projection: "hammer",
-      });
-      const from = draw(layout)?.frame;
-      const motion = createMotionState({
-        pixelsPerSecond: 0.01,
-        projection: "hammer",
-      });
+    const motion = createMotionState({ projection: "hammer" });
+    const before = motion.currentSidereal ?? 0;
 
-      motion.transition = from && {
-        from,
-        progress: 0,
-        startedAt: undefined,
-        turnDegrees: 0,
-      };
+    startMotionLoop(motion);
 
-      // 1400 ms of 16 ms frames, with one to start from.
-      expect(run(motion)).toBe(89);
-      expect(motion.frameId).toBe(0);
-      expect(getSkyfieldDrawing()?.frame).toStrictEqual(
-        draw(createMotionState({ projection: "hammer" }))?.frame,
-      );
-    });
+    const start = performance.now();
+
+    for (let count = 1; count <= 100; count += 1) {
+      frames.shift()?.(start + count * 16);
+    }
+
+    expect(frames).toHaveLength(1);
+    expect(motion.currentSidereal).toBeGreaterThan(before);
   });
 
   it("holds the drawing while the sky is not yet the layout's own", () => {

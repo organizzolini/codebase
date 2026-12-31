@@ -11,12 +11,16 @@ import {
 import { createElement } from "react";
 
 import { normalizeSlug } from "../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
+import { SKYFIELD_WHEELS } from "../../../../../skyfield/hooks/use-skyfield/projection-tables.constants";
 import { CONSTELLATIONS } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import { SKY_DESCRIPTIONS } from "../../use-sky-rows.constants";
 import { useSkyfieldControls } from "../use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "../use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 
-import type { ConstellationRegion } from "../../../../../skyfield/hooks/use-skyfield/skyfield.types";
+import type {
+  ConstellationRegion,
+  SkyfieldProjectionName,
+} from "../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type { SkySearchChange } from "../use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types";
 import type { UseDisplaySkyResult } from "../use-display-sky/use-display-sky.types";
 import type {
@@ -45,7 +49,9 @@ export function useSkyfieldDisplay(
     CONSTELLATIONS,
   );
   const rows = buildDisplayItems(sky, isBackdrop);
-  const items = isBackdrop ? [buildBackdropBranch(sky, rows)] : rows;
+  const items = isBackdrop
+    ? [buildBackdropBranch(sky, rows, settings.projection)]
+    : rows;
   const branches = listBranchLeaves(items);
   const picked = [
     ...sky.picked,
@@ -95,6 +101,7 @@ export function useSkyfieldDisplay(
 function buildBackdropBranch(
   sky: Readonly<UseDisplaySkyResult>,
   rows: readonly QueryMenuNode[],
+  projection: SkyfieldProjectionName,
 ): QueryMenuNode {
   const note = SKY_DESCRIPTIONS["branch:sky"];
 
@@ -103,7 +110,10 @@ function buildBackdropBranch(
     children: [
       ...sky.backdrop,
       {
-        children: sky.projection,
+        // Only a map centered on its pole has one to choose behind a layout.
+        children: SKYFIELD_WHEELS.includes(projection)
+          ? sky.projection
+          : sky.projection.filter(({ value }) => value !== "branch:pole"),
         label: "Projection",
         note: "How the sky is flattened onto the screen.",
         value: "branch:projection",

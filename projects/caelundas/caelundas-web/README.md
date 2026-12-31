@@ -142,20 +142,29 @@ which cannot be told from the color it was meant to be, so a number is refused.
   something else there.
 
 - `skyfield.pole`, `north` by default or `south`, is the pole a polar map is drawn
-  around.
+  around. Behind a layout it is the ecliptic's own, and changes only the equidistant
+  and equiareal azimuthal maps.
 - `skyfield.standardParallel`, from 0 to 80 and 0 by default, is the declination
   `equirectangular` keeps shapes true at; a higher one draws a narrower map.
 - Behind a layout the sky follows the link's filter, as the Skyfield layout does: its
   bodies, signs, aspects and eclipses, on the first day of the date rule, or of the
-  layout's period without one. The view keeps to the ecliptic and opens on the Sun, or on
-  the first body kept when the filter leaves the Sun out. The orthographic and
-  gnomonic maps show half the sky about their pole, so the ecliptic's other half is past their edge. An
-  ellipse shows the whole sky, and neither drifts nor zooms.
-- `skyfield.lon` turns the sky about its pole, -74 (New York's longitude) by default,
-  which leaves the backdrop on its opening point. `skyfield.lat` is accepted and does
+  layout's period without one. Every map keeps to the ecliptic and opens on the Sun, or on
+  the first body kept when the filter leaves the Sun out, then drifts along it:
+
+  | Menu                                | Behind a layout                                               |
+  | ----------------------------------- | ------------------------------------------------------------- |
+  | Conformal azimuthal                 | a close-up of the ecliptic, 30 degrees tall                   |
+  | Equidistant and Equiareal azimuthal | a zodiac wheel turning in place, the Sun starting at its foot |
+  | Orthographic azimuthal              | a globe spinning on the ecliptic's axis                       |
+  | Gnomonic azimuthal                  | a view 75 degrees tall, gliding along the ecliptic            |
+  | Both cylindrical                    | the ecliptic across the middle, the sky scrolling past        |
+  | Both ellipses (Oval)                | the whole sky, its stars streaming from one edge to the other |
+
+- `skyfield.lon` turns the sky about its pole, or along the ecliptic behind a layout, -74
+  (New York's longitude) by default, which leaves the backdrop on its opening point. `skyfield.lat` is accepted and does
   nothing.
-- `skyfield.vFov` sets how much sky is shown, 90 by default, which is the backdrop's
-  30 degrees from top to bottom; half of it draws the sky twice as close.
+- `skyfield.vFov` sets how much sky is shown, 90 by default, which draws each backdrop at
+  the size above; half of it draws the sky twice as close.
   `skyfield.altBottom`, from -90 to 90 and 0 by default, sets the lowest altitude of the
   Skyfield layout alone, held to what the map can show; on a cylindrical map it is the
   declination in the middle, and an ellipse has none.
@@ -204,7 +213,9 @@ which cannot be told from the color it was meant to be, so a number is refused.
   goes back to the default drift, dropping the focus: both clear
   `skyfield.altBottom`, `skyfield.lon` and `skyfield.vFov`. The view glides between the two, unless
   the reader prefers reduced motion. A link opened in either draws as written.
-- `skyfield.debug=true` draws the zoomed-out tuning view.
+- `skyfield.debug=true` draws the backdrop's zoomed-out tuning view for the conformal
+  azimuthal map, and changes
+  nothing for the other maps, which already show how they fit the window.
 
 ## Stars and constellations
 

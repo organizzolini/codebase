@@ -14,10 +14,7 @@ import type {
  * What a backdrop is worked out from.
  */
 export type BackdropSettings = Readonly<{
-  /** The ecliptic's, in the window's middle. */
-  declinationDegrees: number;
-  /** How far the window reaches from there, up and down. */
-  reachDegrees: number;
+  verticalFieldOfViewDegrees: number;
 }> &
   SkyfieldMapSettings;
 
@@ -26,18 +23,8 @@ export type BackdropSettings = Readonly<{
  */
 export type FlatMap = Pick<
   UseSkyfieldProjectionResult,
-  | "computeMapEdge"
-  | "crossesSeam"
-  | "measurePixelsPerRadian"
-  | "projectCoordinates"
-  | "unprojectScreenPoint"
-> &
-  Readonly<{
-    computeBackdropView: (
-      settings: BackdropSettings,
-      viewport: Viewport,
-    ) => SkyfieldFrame;
-  }>;
+  "computeMapEdge" | "projectCoordinates" | "unprojectScreenPoint"
+>;
 
 /**
  * What turns and shapes a map.
@@ -47,6 +34,18 @@ export type SkyfieldMapSettings = Pick<
   "pole" | "projection" | "standardParallelDegrees"
 > &
   Readonly<{ siderealDegrees: number }>;
+
+/**
+ * Where a line leaves a map's side and comes back in.
+ */
+export interface SkyfieldSeamCut {
+  enter: ScreenPoint;
+  leave: ScreenPoint;
+  /**
+   * The part of the line before it, from 0 to 1.
+   */
+  part: number;
+}
 
 /**
  * What useSkyfieldProjection returns.
@@ -67,10 +66,7 @@ export interface UseSkyfieldProjectionResult {
    * The backdrop's view, along the ecliptic.
    */
   computeBackdropView: (
-    settings: Readonly<{
-      verticalFieldOfViewDegrees: number;
-    }> &
-      SkyfieldMapSettings,
+    settings: BackdropSettings,
     viewport: Viewport,
   ) => SkyfieldFrame;
   /**
@@ -108,13 +104,21 @@ export interface UseSkyfieldProjectionResult {
     >,
   ) => SkyfieldFrame;
   /**
-   * Whether a line would cross the whole map from one side edge to the other.
+   * Whether a line would cross the map from edge to edge.
    */
   crossesSeam: (
     frame: SkyfieldFrame,
     from: ScreenPoint,
     to: ScreenPoint,
   ) => boolean;
+  /**
+   * Where a line that would cross the whole map is cut instead.
+   */
+  cutAtSeam: (
+    frame: SkyfieldFrame,
+    from: ScreenPoint,
+    to: ScreenPoint,
+  ) => SkyfieldSeamCut | undefined;
   /**
    * Whether a place's reach meets the canvas.
    */
@@ -124,7 +128,7 @@ export interface UseSkyfieldProjectionResult {
     reach: number,
   ) => boolean;
   /**
-   * Pixels the window's middle drifts as the sky turns a radian, 0 on an ellipse, which stands still.
+   * Pixels a backdrop drifts as the sky turns a radian.
    */
   measurePixelsPerRadian: (frame: SkyfieldFrame) => number;
   /**

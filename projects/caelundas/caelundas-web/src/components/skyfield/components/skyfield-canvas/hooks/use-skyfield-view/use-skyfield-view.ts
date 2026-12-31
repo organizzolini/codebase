@@ -37,6 +37,7 @@ export function useSkyfieldView(
     computeEclipticLongitude,
     computeMapEdge,
     crossesSeam,
+    cutAtSeam,
     projectCoordinates,
   } = useSkyfieldProjection();
   const view = useMemo(
@@ -46,6 +47,7 @@ export function useSkyfieldView(
           computeEclipticLongitude,
           computeMapEdge,
           crossesSeam,
+          cutAtSeam,
           projectCoordinates,
         },
         { almanac, bodies, sky },
@@ -57,6 +59,7 @@ export function useSkyfieldView(
       computeEclipticLongitude,
       computeMapEdge,
       crossesSeam,
+      cutAtSeam,
       frame,
       projectCoordinates,
       sky,
@@ -93,6 +96,33 @@ function computeMoonPhase(
   return ((east % 360) + 360) % 360;
 }
 
+/** The straight line between two places, in two where a map's side edges cut it. */
+function joinPlaces(
+  start: ScreenPoint,
+  end: ScreenPoint,
+  cut: ReturnType<ViewProjection["cutAtSeam"]>,
+): Pick<SkyfieldChord<unknown>, "middle" | "runs"> {
+  const runs: SkyfieldChord<unknown>["runs"] =
+    cut === undefined
+      ? [[start, end]]
+      : [
+          [start, cut.leave],
+          [cut.enter, end],
+        ];
+  const part = cut?.part ?? 1;
+  // Half of the whole way falls on the longer of the two.
+  const [from, to] = (part < 0.5 ? runs[1] : runs[0]) ?? [start, end];
+  const along = part < 0.5 ? (0.5 - part) / (1 - part) : 0.5 / part;
+
+  return {
+    middle: {
+      x: from.x + (to.x - from.x) * along,
+      y: from.y + (to.y - from.y) * along,
+    },
+    runs,
+  };
+}
+
 /** Whether the box around any segment of the runs meets the canvas. */
 function meetsCanvas(
   { height, width }: Viewport,
@@ -124,7 +154,14 @@ function meetsCanvas(
  * none, an eclipse, joins the Sun to the Moon.
  */
 function projectChords<Row extends object>(
-  computeEclipticLongitude: ViewProjection["computeEclipticLongitude"],
+  {
+    computeEclipticLongitude,
+    cutAtSeam,
+    frame,
+  }: Readonly<
+    Pick<ViewPlane, "cutAtSeam" | "frame"> &
+      Pick<ViewProjection, "computeEclipticLongitude">
+  >,
   bodies: readonly SkyfieldMarked<SkyfieldSceneBody>[],
   rows: readonly (Row & { bodyASlug?: string; bodyBSlug?: string })[],
 ): SkyfieldChord<Row>[] {
@@ -145,12 +182,15 @@ function projectChords<Row extends object>(
         computeEclipticLongitude(second.row.point);
 
       chords.push({
-        end: second.point,
+        ...joinPlaces(
+          first.point,
+          second.point,
+          cutAtSeam(frame, first.point, second.point),
+        ),
         row,
         separationDegrees: Math.abs(
           ((((apart + 540) % 360) + 360) % 360) - 180,
         ),
-        start: first.point,
       });
     }
   }
@@ -230,16 +270,16 @@ function projectSkyfield(
   }: Readonly<Pick<SkyfieldScene, "almanac" | "bodies" | "sky">>,
   frame: SkyfieldFrame,
 ): SkyfieldView {
-  const { computeEclipticLongitude, crossesSeam, projectCoordinates } =
-    projection;
-  const plane = { crossesSeam, frame, projectCoordinates };
+  const { computeEclipticLongitude, crossesSeam, cutAtSeam } = projection;
+  const { projectCoordinates } = projection;
+  const plane = { crossesSeam, cutAtSeam, frame, projectCoordinates };
   const placed = projectMarks(plane, bodies, "point");
   const arc = sky.activeSeasonArc;
 
   return {
     apsides: projectMarks(plane, sky.solarApsides, "point"),
     aspects: projectChords(
-      computeEclipticLongitude,
+      { ...plane, computeEclipticLongitude },
       placed,
       almanac?.aspects ?? [],
     ),
@@ -247,7 +287,7 @@ function projectSkyfield(
     borders: projectCurves(plane, selectBorders(sky)),
     divisionLabels: projectMarks(plane, sky.wheelDivisions, "labelPoint"),
     eclipses: projectChords(
-      computeEclipticLongitude,
+      { ...plane, computeEclipticLongitude },
       placed,
       almanac?.eclipses ?? [],
     ),

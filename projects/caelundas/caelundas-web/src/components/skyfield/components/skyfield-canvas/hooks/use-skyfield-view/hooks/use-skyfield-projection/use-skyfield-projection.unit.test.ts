@@ -21,8 +21,8 @@ const {
   computeTuningView,
   createPlaneFrame,
   crossesSeam,
+  cutAtSeam,
   isOnCanvas,
-  measurePixelsPerRadian,
   projectCoordinates,
   projectSkyPoint,
   unprojectScreenPoint,
@@ -39,6 +39,7 @@ const BACKDROP_SETTINGS: Parameters<typeof computeBackdropView>[0] = {
 };
 
 const FRAME: SkyfieldFrame = {
+  aimDegrees: 0,
   center: { x: 0, y: 0 },
   centerDeclinationDegrees: 0,
   origin: { x: 0, y: 0 },
@@ -48,6 +49,7 @@ const FRAME: SkyfieldFrame = {
   rotationDegrees: 0,
   scale: 100,
   standardParallelDegrees: 0,
+  tiltDegrees: 0,
   viewport: VIEWPORT,
   zoom: 1,
 };
@@ -123,6 +125,7 @@ describe(useSkyfieldProjection, () => {
       computeTuningView: expect.any(Function) as unknown,
       createPlaneFrame: expect.any(Function) as unknown,
       crossesSeam: expect.any(Function) as unknown,
+      cutAtSeam: expect.any(Function) as unknown,
       isOnCanvas: expect.any(Function) as unknown,
       measurePixelsPerRadian: expect.any(Function) as unknown,
       projectCoordinates: expect.any(Function) as unknown,
@@ -393,69 +396,6 @@ describe(useSkyfieldProjection, () => {
     );
   });
 
-  describe("computeBackdropView in every projection", () => {
-    it.each(PROJECTIONS)(
-      "spans the window with 30 degrees about the ecliptic of a $projection map",
-      ({ maximum, projection }) => {
-        const frame = computeBackdropView(
-          { ...BACKDROP_SETTINGS, projection, siderealDegrees: 270 },
-          VIEWPORT,
-        );
-
-        // The solstice, far enough north for a map of half the sky.
-        expect(project(frame, [6, 8.44]).y).toBeCloseTo(800, 0);
-        expect(project(frame, [6, 38.44]).y).toBeCloseTo(0, 0);
-        expect(frame.outerPolarDegrees).toBe(maximum);
-      },
-    );
-
-    it.each([
-      ["orthographic", 90],
-      ["gnomonic", 85],
-    ] as const)(
-      "holds the %s bottom edge on the map",
-      (projection, maximum) => {
-        const frame = computeBackdropView(
-          { ...BACKDROP_SETTINGS, projection },
-          VIEWPORT,
-        );
-
-        expect(project(frame, [12, 90 - maximum]).y).toBeCloseTo(800, 6);
-        expect(project(frame, [12, 120 - maximum]).y).toBeCloseTo(0, 6);
-      },
-    );
-
-    it("reaches past the pole on a wide gnomonic view", () => {
-      const frame = computeBackdropView(
-        {
-          ...BACKDROP_SETTINGS,
-          projection: "gnomonic",
-          verticalFieldOfViewDegrees: 270,
-        },
-        VIEWPORT,
-      );
-
-      expect(project(frame, [0, 85]).y).toBeCloseTo(0, 6);
-      expect(project(frame, [12, 5]).y).toBeCloseTo(800, 6);
-    });
-
-    it("mirrors the northern view about the south pole, half a turn on", () => {
-      const north = computeBackdropView(
-        { ...BACKDROP_SETTINGS, siderealDegrees: 30 },
-        VIEWPORT,
-      );
-      const south = computeBackdropView(
-        { ...BACKDROP_SETTINGS, pole: "south", siderealDegrees: 210 },
-        VIEWPORT,
-      );
-      const { x, y } = project(north, [9, 25]);
-      const mirrored = project(south, [21, -25]);
-
-      expect(mirrored.x).toBeCloseTo(1200 - x, 9);
-      expect(mirrored.y).toBeCloseTo(y, 9);
-    });
-  });
-
   describe(computeBackdropView, () => {
     it.each([
       [0, 0],
@@ -691,67 +631,6 @@ describe(useSkyfieldProjection, () => {
     );
   });
 
-  describe("computeBackdropView on a cylindrical map", () => {
-    const TALL = { height: 1200, width: 400 };
-
-    it.each(CYLINDERS)(
-      "spans the window with 30 degrees about the ecliptic of a $projection map",
-      ({ projection }) => {
-        const frame = computeBackdropView(
-          { ...BACKDROP_SETTINGS, projection, siderealDegrees: 90 },
-          TALL,
-        );
-
-        // Right ascension 270 degrees is in the middle.
-        expect(project(frame, [18, -38.44])).toStrictEqual({
-          x: 200,
-          y: expect.closeTo(1200, 0) as number,
-        });
-        expect(project(frame, [18, -8.44]).y).toBeCloseTo(0, 0);
-        expect(frame.centerDeclinationDegrees).toBe(0);
-        expect(frame.zoom).toBe(1);
-      },
-    );
-
-    it.each([
-      ["equirectangular", 600, 45],
-      ["mercator", 600, 45],
-      ["equirectangular", 1, 1],
-      ["mercator", 1, 1],
-    ] as const)(
-      "spans the %s field of view of %i as %i degrees either way",
-      (projection, verticalFieldOfViewDegrees, reach) => {
-        const frame = computeBackdropView(
-          { ...BACKDROP_SETTINGS, projection, verticalFieldOfViewDegrees },
-          TALL,
-        );
-
-        expect(project(frame, [12, -reach]).y).toBeCloseTo(1200, 6);
-        expect(project(frame, [12, reach]).y).toBeCloseTo(0, 6);
-      },
-    );
-
-    it.each(CYLINDERS)(
-      "fills a wide window with the $projection map, cropping both edges alike",
-      ({ projection }) => {
-        const frame = computeBackdropView(
-          {
-            ...BACKDROP_SETTINGS,
-            projection,
-            siderealDegrees: 270,
-            standardParallelDegrees: 50,
-          },
-          { height: 200, width: 3000 },
-        );
-        const top = project(frame, [6, 38.44]).y;
-
-        expect(2 * computeMapEdge(frame).halfWidth).toBeCloseTo(3000, 6);
-        expect(top).toBeLessThan(0);
-        expect(project(frame, [6, 8.44]).y).toBeCloseTo(200 - top, 0);
-      },
-    );
-  });
-
   describe("on an ellipse", () => {
     const settings = {
       pole: "north",
@@ -796,31 +675,6 @@ describe(useSkyfieldProjection, () => {
         expect(project(frame, [18, 0]).x).toBeCloseTo(600 - halfWidth, 6);
         expect(crossesSeam(frame, at(17.5), at(18.5))).toBe(true);
         expect(crossesSeam(frame, at(5), at(7))).toBe(false);
-      },
-    );
-
-    it.each(ELLIPSES)(
-      "draws the %s backdrop whole, whatever field of view the link asks for",
-      (projection) => {
-        const frame = computeBackdropView(
-          { ...BACKDROP_SETTINGS, projection },
-          VIEWPORT,
-        );
-        const { halfHeight, halfWidth } = computeMapEdge(frame);
-
-        expect(halfWidth).toBeLessThan(600);
-        expect(halfHeight).toBeLessThan(400);
-        expect(
-          computeBackdropView(
-            {
-              ...BACKDROP_SETTINGS,
-              projection,
-              verticalFieldOfViewDegrees: 20,
-            },
-            VIEWPORT,
-          ),
-        ).toStrictEqual(frame);
-        expect(measurePixelsPerRadian(frame)).toBe(0);
       },
     );
   });
@@ -883,14 +737,11 @@ describe(useSkyfieldProjection, () => {
     });
   });
 
-  describe(measurePixelsPerRadian, () => {
-    it("is the pole's height above the middle, or a radian's width", () => {
-      const pole = { ...FRAME, origin: { x: 0, y: -250 } };
-
-      expect(measurePixelsPerRadian(pole)).toBe(250);
+  describe(cutAtSeam, () => {
+    it("cuts no line on a polar map", () => {
       expect(
-        measurePixelsPerRadian({ ...CYLINDER, standardParallelDegrees: 60 }),
-      ).toBeCloseTo(50, 9);
+        cutAtSeam(FRAME, { x: -500, y: 0 }, { x: 500, y: 0 }),
+      ).toBeUndefined();
     });
   });
 
@@ -1006,6 +857,62 @@ describe(useSkyfieldProjection, () => {
     });
   });
 
+  describe("blendFrames between a pole and the ecliptic", () => {
+    const camera = { altitudeDegrees: 70, longitudeDegrees: -74, zoom: 1.4 };
+    const point: SkyPoint = [16, -30];
+
+    it.each([
+      ["orthographic", "south"],
+      ["gnomonic", "south"],
+      ["stereographic", "south"],
+      ["orthographic", "north"],
+      ["lambertEqualArea", "south"],
+      ["hammer", "south"],
+      ["equirectangular", "north"],
+    ] as const)(
+      "leaves and reaches a %s map about the %s pole without a jump, either way",
+      (projection, pole) => {
+        const settings = {
+          ...BACKDROP_SETTINGS,
+          pole,
+          projection,
+          siderealDegrees: 60,
+        };
+        const dome = computeCameraView(camera, VIEWPORT, settings);
+        const backdrop = computeBackdropView(settings, VIEWPORT);
+
+        for (const [from, to] of [
+          [dome, backdrop],
+          [backdrop, dome],
+        ] as const) {
+          const at = (progress: number): ScreenPoint | undefined =>
+            projectSkyPoint(
+              blendFrames({ from, progress, startedAt: 0, turnDegrees: 0 }, to),
+              point,
+            );
+
+          for (const [end, whole] of [
+            [0, from],
+            [1, to],
+          ] as const) {
+            const goal = projectSkyPoint(whole, point);
+            const next = at(Math.abs(end - 0.001));
+
+            expect(at(end)?.x ?? 0).toBeCloseTo(goal?.x ?? 0, 6);
+            expect(at(end)?.y ?? 0).toBeCloseTo(goal?.y ?? 0, 6);
+            // Slow at both ends.
+            expect(
+              Math.hypot(
+                (next?.x ?? 0) - (goal?.x ?? 0),
+                (next?.y ?? 0) - (goal?.y ?? 0),
+              ),
+            ).toBeLessThan(0.1);
+          }
+        }
+      },
+    );
+  });
+
   describe("blendFrames toward a moving goal", () => {
     it("keeps turning the way it started once the other way is shorter", () => {
       const transition = {
@@ -1049,6 +956,26 @@ describe(useSkyfieldProjection, () => {
       );
     });
 
+    it.each([
+      "azimuthalEquidistant",
+      "gnomonic",
+      "mercator",
+      "hammer",
+    ] as const)(
+      "leaves a %s backdrop, which has no ring, as it is",
+      (projection) => {
+        const backdrop = computeBackdropView(
+          { ...BACKDROP_SETTINGS, projection },
+          VIEWPORT,
+        );
+
+        expect(computeTuningView(backdrop, "red")).toStrictEqual({
+          background: "red",
+          frame: backdrop,
+        });
+      },
+    );
+
     it("hides what the rings leave out", () => {
       const ringed = {
         ...FRAME,
@@ -1060,30 +987,6 @@ describe(useSkyfieldProjection, () => {
       expect(projectSkyPoint(ringed, [0, 89])).toBeUndefined();
       expect(projectSkyPoint(ringed, [0, -45])).toBeUndefined();
     });
-  });
-
-  describe("computeTuningView in every projection", () => {
-    it.each(PROJECTIONS)(
-      "shrinks the $projection backdrop evenly about the middle",
-      ({ projection }) => {
-        const backdrop = computeBackdropView(
-          { ...BACKDROP_SETTINGS, projection },
-          VIEWPORT,
-        );
-        const { frame } = computeTuningView(backdrop, "red");
-        const place = project(backdrop, [11, 10]);
-        const tuned = project(frame, [11, 10]);
-
-        expect(tuned.x).toBeCloseTo(
-          600 + (place.x - backdrop.origin.x) * frame.zoom,
-          9,
-        );
-        expect(tuned.y).toBeCloseTo(
-          400 + (place.y - backdrop.origin.y) * frame.zoom,
-          9,
-        );
-      },
-    );
   });
 
   describe(createPlaneFrame, () => {

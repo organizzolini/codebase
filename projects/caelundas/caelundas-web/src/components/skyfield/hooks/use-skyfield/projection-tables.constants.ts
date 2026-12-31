@@ -56,6 +56,12 @@ export const SKYFIELD_PROJECTION_FAMILIES: Readonly<
   stereographic: "polar",
 };
 
+/** The maps centered on the pole behind a layout, as wheels. */
+export const SKYFIELD_WHEELS: readonly SkyfieldProjectionName[] = [
+  "azimuthalEquidistant",
+  "lambertEqualArea",
+];
+
 /** Each map's maximum vertical field of view. */
 export const WIDEST_FIELDS_OF_VIEW: Readonly<
   Record<SkyfieldProjectionName, number>
