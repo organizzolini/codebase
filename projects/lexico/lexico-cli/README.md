@@ -208,12 +208,16 @@ nothing between its end and the switch.
 
 ## Running in the cluster
 
-The `lexico-cli` workflow runs one step as a Job that writes `lexico_staging`.
+The `lexico-cli` workflow runs one step as a Job that writes `lexico_staging`, or
+`lexico_production` when `environment` is `production`.
 Start it from Actions, then **lexico-cli**, then **Run workflow**, or with:
 
 ```bash
 gh workflow run lexico-cli.yml -f step=dictionary -f start=a -f end=c
 ```
+
+To start one from a shell instead, or copy staging onto production, see
+[Ingest and Copy Data in the Cluster](../../../infrastructure/README.md#ingest-and-copy-data-in-the-cluster).
 
 `step` is `wiktionary`, `dictionary`, `perseus`, `latin-library`,
 `corpus-scriptorum-ecclesiasticorum-latinorum`,

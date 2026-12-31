@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 
-import { useSkyfieldFraming } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing";
 import { useSkyfieldTargetLinks } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
 import { parseSkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import {
@@ -20,8 +19,8 @@ import type { UseSkyfieldHiddenRowsResult } from "./use-skyfield-hidden-rows.typ
  */
 export function useSkyfieldHiddenRows(): UseSkyfieldHiddenRowsResult {
   // 🪝 Hooks
-  const { formatSkyfieldTarget } = useSkyfieldTargetLinks();
-  const { listTargetBodySlugs } = useSkyfieldFraming();
+  const { formatSkyfieldTarget, listTargetBodySlugs } =
+    useSkyfieldTargetLinks();
 
   // 🏗 Setup
 

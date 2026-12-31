@@ -4,7 +4,8 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { createCommandFactoryOptions } from "./callidescope-cli.constants";
+import { createCommandFactoryOptions } from "@codebase/observability";
+
 import { CallidescopeCliModule } from "./callidescope-cli.module";
 
 /**
@@ -14,7 +15,7 @@ import { CallidescopeCliModule } from "./callidescope-cli.module";
 async function main(): Promise<void> {
   await CommandFactory.run(
     CallidescopeCliModule,
-    createCommandFactoryOptions(),
+    createCommandFactoryOptions({ logsToStandardError: true }),
   );
 }
 

@@ -70,7 +70,8 @@ export function SkyfieldDial(
       <input
         aria-label={strip.title}
         aria-valuetext={toText(place)}
-        className="accent-primary h-11 min-w-0 flex-1 touch-none"
+        className="accent-primary h-11 min-w-0 flex-1 touch-none disabled:opacity-50"
+        disabled={maximum === minimum}
         max={maximum}
         min={minimum}
         onBlur={release}

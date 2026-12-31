@@ -21,6 +21,9 @@ export type PostgresqlTransferMode = "merge" | "replace";
 
 /** A validated transfer: which tables move, from where to where, and how. */
 export interface PostgresqlTransferPlan {
+  /** Reach the cluster's databases as `local` does its own, with no forward. */
+  readonly direct: boolean;
+
   /** Do everything but the writes, and say what they would be. */
   readonly dryRun: boolean;
 

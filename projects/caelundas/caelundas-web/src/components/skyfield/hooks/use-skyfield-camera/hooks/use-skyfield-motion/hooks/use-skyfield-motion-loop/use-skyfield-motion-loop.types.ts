@@ -28,7 +28,7 @@ export type LoopSteps = Pick<UseSkyfieldFramingResult, "frameSkyfieldTarget"> &
     UseSkyfieldProjectionResult,
     | "blendFrames"
     | "computeBackdropView"
-    | "computePolarView"
+    | "computeCameraView"
     | "computeTuningView"
     | "createPlaneFrame"
   > &

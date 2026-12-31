@@ -2,23 +2,18 @@ import { RunService } from "@codependix/core";
 import { NestFactory } from "@nestjs/core";
 import { vi } from "vitest";
 
+import { countApplicationContexts } from "@codebase/testing/nestjs";
+
+import type { ApplicationContexts } from "@codebase/testing/nestjs";
 import type { MeasureRun } from "@codependix/core";
 import type { MeasureCommandOptions } from "@codependix/interface";
 import type { BoundaryViolation } from "@codependix/output";
-import type { INestApplicationContext } from "@nestjs/common";
 import type { MockInstance } from "vitest";
 
-/** The real boot, kept before any spy replaces it. */
-const create = NestFactory.createApplicationContext.bind(NestFactory);
-
 /** The run's `measureWorkspace`, spied on, and its contexts' counts. */
-export interface RunSpies {
-  /** How many contexts were closed. */
-  readonly closed: () => number;
+export interface RunSpies extends ApplicationContexts {
   /** Every call the run's `measureWorkspace` received. */
   readonly measureWorkspace: MockInstance<RunService["measureWorkspace"]>;
-  /** How many contexts were booted. */
-  readonly opened: () => number;
 }
 
 /** A run that judged `projects` and found nothing. */
@@ -99,23 +94,7 @@ export function judge(options: MeasureCommandOptions): MeasureRun {
  * code under test opens and closes around it.
  */
 export function spyOnRun(): RunSpies {
-  const contexts: INestApplicationContext[] = [];
-  const closes = vi.fn<() => void>();
-
-  vi.spyOn(NestFactory, "createApplicationContext").mockImplementation(
-    async (...parameters: Parameters<typeof create>) => {
-      const context = await create(...parameters);
-      const close = context.close.bind(context);
-
-      vi.spyOn(context, "close").mockImplementation(async () => {
-        closes();
-        await close();
-      });
-      contexts.push(context);
-
-      return context;
-    },
-  );
+  const contexts = countApplicationContexts(NestFactory);
 
   const measureWorkspace = vi
     .spyOn(RunService.prototype, "measureWorkspace")
@@ -123,11 +102,7 @@ export function spyOnRun(): RunSpies {
       async (options) => await Promise.resolve(judge(options)),
     );
 
-  return {
-    closed: () => closes.mock.calls.length,
-    measureWorkspace,
-    opened: () => contexts.length,
-  };
+  return { ...contexts, measureWorkspace };
 }
 
 /** A violation charged to `projects`, judged as `verdict`. */

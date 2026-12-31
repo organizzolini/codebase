@@ -1,14 +1,27 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { mockProcessExit } from "@codebase/testing";
+import { expectProcessExitOne } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { SynchronizationService } from "./synchronization.service";
 
+import type { SynchronizationMode } from "./synchronization.types";
 import type { LoggerService } from "@codebase/observability";
 
 describe(SynchronizationService, () => {
+  const loggerService = createMock<LoggerService>();
+  const synchronize = vi.fn<(mode: SynchronizationMode) => Promise<boolean>>();
+
+  /** Runs a command whose Nx target is `example` with these arguments. */
+  async function run(...passedParameters: string[]): Promise<void> {
+    await new SynchronizationService().run({
+      command: { synchronizationLabel: "example", synchronize },
+      loggerService,
+      passedParameters,
+    });
+  }
+
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
@@ -17,51 +30,37 @@ describe(SynchronizationService, () => {
     expect(instance).toBeInstanceOf(SynchronizationService);
   });
 
-  it("returns true only for supported synchronization modes", () => {
-    const synchronizationService = new SynchronizationService();
+  it.each([
+    { mode: "check", parameters: [] },
+    { mode: "check", parameters: ["check"] },
+    { mode: "write", parameters: ["write"] },
+  ])("synchronizes in $mode mode given $parameters", async (scenario) => {
+    synchronize.mockResolvedValue(true);
 
-    expect(synchronizationService.isSynchronizationMode("check")).toBe(true);
-    expect(synchronizationService.isSynchronizationMode("write")).toBe(true);
-    expect(synchronizationService.isSynchronizationMode("invalid")).toBe(false);
+    await run(...scenario.parameters);
+
+    expect(synchronize).toHaveBeenCalledExactlyOnceWith(scenario.mode);
   });
 
-  it("resolves to default check mode when no argument is passed", () => {
-    const service = new SynchronizationService();
-    const loggerService = createMock<LoggerService>();
+  it("exits 1 when the command reports drift", async () => {
+    synchronize.mockResolvedValue(false);
 
-    const mode = service.resolveSynchronizationModeOrExit({
-      invalidModeLabel: "Invalid mode",
-      loggerService,
-      passedParameters: [],
-      usageMessage: "Usage",
-    });
+    await expectProcessExitOne(async () => run("check"));
 
-    expect(mode).toBe("check");
+    expect(synchronize).toHaveBeenCalledExactlyOnceWith("check");
   });
 
-  it("exits the process when mode is invalid", () => {
-    const service = new SynchronizationService();
-    const loggerService = createMock<LoggerService>();
-    const processExitSpy = mockProcessExit();
+  it("exits 1 on an unknown mode without synchronizing", async () => {
+    await expectProcessExitOne(async () => run("invalid-mode"));
 
-    expect(() => {
-      service.resolveSynchronizationModeOrExit({
-        invalidModeLabel: "Invalid mode",
-        loggerService,
-        passedParameters: ["invalid-mode"],
-        usageMessage: "Usage",
-      });
-    }).toThrow("process.exit:1");
+    expect(synchronize).not.toHaveBeenCalled();
     expect(loggerService.error).toHaveBeenCalledWith(
       "🚦 Rejected an unusable mode",
       undefined,
       {
         mode: "invalid-mode",
-        reason: "Invalid mode",
-        usage: "Usage",
+        usage: "nx run integration:example (or integration:example:write)",
       },
     );
-
-    processExitSpy.mockRestore();
   });
 });

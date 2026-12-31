@@ -2,11 +2,13 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import {
+  buildReactNode,
+  buildReactTemplates,
+} from "../../../../../../../testing/component-templates";
 import { ANALYSIS_MODULES } from "../../../../../../../testing/modules";
 
 import { ReactGraphService } from "./react-graph.service";
-
-import type { ReactNode, ReactTemplate } from "../../graph.types";
 
 describe(ReactGraphService, () => {
   let service: ReactGraphService;
@@ -26,19 +28,11 @@ describe(ReactGraphService, () => {
   });
 
   it("lists each root's component findings before its DOM ones", () => {
-    const div: ReactNode = {
-      children: [],
-      kind: "dom-element",
-      location: { column: 1, filePath: "src/example.tsx", line: 1 },
-      tagName: "div",
-      targetId: undefined,
-    };
-    const templates = new Map(
-      ["Card", "Panel"].map((componentId): [string, ReactTemplate] => [
-        componentId,
-        { childrenSlot: undefined, componentId, roots: [div] },
-      ]),
-    );
+    const roots = [buildReactNode("dom-element", "div")];
+    const templates = buildReactTemplates({
+      Card: { roots },
+      Panel: { roots },
+    });
 
     const findings = service.measureReact({
       limits: { maximumComponentDepth: 0, maximumDomDepth: 0 },

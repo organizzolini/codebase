@@ -20,10 +20,12 @@ const TARGET = {
 /** What the redraw of a dome, before any sky, takes. */
 function toParameters(
   motion: SkyfieldMotionState,
+  animates = false,
 ): Parameters<typeof useSkyfieldCameraRedraw>[0] {
   return {
     motionReference: { current: motion },
     options: createSkyfieldOptions({ interactive: true }),
+    receiveSky: vi.fn<() => boolean>(() => animates),
     renderMotionFrame: vi.fn<() => void>(),
     sky: undefined,
     startMotionLoop: vi.fn<() => void>(),
@@ -44,17 +46,22 @@ describe(useSkyfieldCameraRedraw, () => {
     expect(parameters.renderMotionFrame).toHaveBeenCalledWith(motion);
   });
 
-  it("lets go of the layout's bodies and leaves the backdrop to drift", () => {
-    const motion = {
-      ...createMotionState(),
-      currentSidereal: 120,
-      initialized: true,
-      targetSidereal: 120,
-    };
-    const parameters = toParameters(motion);
-    renderHook(() => useSkyfieldCameraRedraw(parameters));
+  it.each([true, false])(
+    "runs the loop for a sky that animates (%s)",
+    (animates) => {
+      const motion = createMotionState();
+      const parameters = toParameters(motion, animates);
 
-    expect(parameters.startMotionLoop).toHaveBeenCalledWith(motion);
-    expect(motion.initialized).toBe(false);
-  });
+      renderHook(() => useSkyfieldCameraRedraw(parameters));
+
+      expect(parameters.receiveSky).toHaveBeenCalledWith(
+        motion,
+        undefined,
+        TARGET,
+      );
+      expect(parameters.startMotionLoop).toHaveBeenCalledTimes(
+        animates ? 1 : 0,
+      );
+    },
+  );
 });

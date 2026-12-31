@@ -5,11 +5,17 @@ import { useSkyfieldProjection } from "../../../../../../components/skyfield-can
 import { useSkyfieldGeometry } from "../../../../../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldStore } from "../../../../../use-skyfield-store/use-skyfield-store";
 import { useSkyfieldFraming } from "../../../../../use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing";
-import { SKYFIELD_DETAILS_STORE } from "../../../../../use-skyfield/skyfield.constants";
+import {
+  MINIMUM_ZOOMS,
+  SKYFIELD_ALTITUDES,
+} from "../../../../../use-skyfield/projection-tables.constants";
+import {
+  DEFAULT_OPTIONS,
+  SKYFIELD_DETAILS_STORE,
+} from "../../../../../use-skyfield/skyfield.constants";
 import {
   DRIFT_STEP_PIXELS,
   MAXIMUM_ZOOM,
-  MINIMUM_ZOOM,
 } from "../../../../use-skyfield-camera.constants";
 import { useSkyfieldEasing } from "../use-skyfield-easing/use-skyfield-easing";
 import { useSkyfieldMotionTargets } from "../use-skyfield-motion-targets/use-skyfield-motion-targets";
@@ -19,7 +25,10 @@ import type {
   SkyfieldFramingContext,
   SkyfieldTarget,
 } from "../../../../../use-skyfield-target/use-skyfield-target.types";
-import type { SkyfieldCameraPose } from "../../../../../use-skyfield/skyfield.types";
+import type {
+  SkyfieldCameraPose,
+  SkyfieldProjectionName,
+} from "../../../../../use-skyfield/skyfield.types";
 import type {
   SkyfieldCommitted,
   SkyfieldOptions,
@@ -53,7 +62,7 @@ export function useSkyfieldMotionLoop(): UseSkyfieldMotionLoopResult {
   const {
     blendFrames,
     computeBackdropView,
-    computePolarView,
+    computeCameraView,
     computeTuningView,
     createPlaneFrame,
   } = useSkyfieldProjection();
@@ -75,7 +84,7 @@ export function useSkyfieldMotionLoop(): UseSkyfieldMotionLoopResult {
       blendFrames,
       clampNumber,
       computeBackdropView,
-      computePolarView,
+      computeCameraView,
       computeTuningView,
       createPlaneFrame,
       driftSidereal,
@@ -106,7 +115,7 @@ export function useSkyfieldMotionLoop(): UseSkyfieldMotionLoopResult {
     blendFrames,
     clampNumber,
     computeBackdropView,
-    computePolarView,
+    computeCameraView,
     computeTuningView,
     createPlaneFrame,
     driftSidereal,
@@ -143,12 +152,10 @@ function applyFramedPose(
   motion: SkyfieldMotionState,
   framed: SkyfieldCameraPose | undefined,
 ): void {
+  const { projection } = motion.options ?? DEFAULT_OPTIONS;
+
   if (framed === undefined) {
-    // The position holds, and the zoom stays the user's to change.
-    motion.targetCamera = {
-      ...motion.camera,
-      zoom: motion.focusZoom ?? motion.camera.zoom,
-    };
+    motion.targetCamera = holdCamera(steps, motion, projection);
     motion.followPose = undefined;
 
     if (steps.prefersReducedMotion()) {
@@ -163,7 +170,7 @@ function applyFramedPose(
     active: true,
     zoom:
       motion.focusZoom ??
-      steps.clampNumber(framed.zoom, MINIMUM_ZOOM, MAXIMUM_ZOOM),
+      steps.clampNumber(framed.zoom, MINIMUM_ZOOMS[projection], MAXIMUM_ZOOM),
   };
 
   if (steps.prefersReducedMotion()) {
@@ -206,7 +213,10 @@ function createFrameRenderer(
     const siderealDegrees =
       motion.currentSidereal ?? sky.sky.localSiderealDegrees;
     const view = options.interactive
-      ? steps.computePolarView(motion.camera, viewport, { siderealDegrees })
+      ? steps.computeCameraView(motion.camera, viewport, {
+          ...options,
+          siderealDegrees,
+        })
       : steps.computeBackdropView({ ...options, siderealDegrees }, viewport);
     const { background, frame } = options.debug
       ? steps.computeTuningView(view, gradient)
@@ -231,6 +241,7 @@ function createFrameRenderer(
       steps.publishSkyfieldCameraPose({
         altitudeDegrees,
         longitudeDegrees,
+        projection: options.projection,
         zoom,
       });
     }
@@ -334,6 +345,25 @@ function createLoopStarter(
   };
 }
 
+/** The camera where it is, brought onto this map if another left it off, its zoom the user's to change. */
+function holdCamera(
+  { clampNumber }: Readonly<LoopSteps>,
+  { camera, focusZoom }: Readonly<SkyfieldMotionState>,
+  projection: SkyfieldProjectionName,
+): SkyfieldCameraState {
+  const { maximum, minimum } = SKYFIELD_ALTITUDES[projection];
+
+  return {
+    ...camera,
+    altitudeDegrees: clampNumber(camera.altitudeDegrees, minimum, maximum),
+    zoom: clampNumber(
+      focusZoom ?? camera.zoom,
+      MINIMUM_ZOOMS[projection],
+      MAXIMUM_ZOOM,
+    ),
+  };
+}
+
 /** The plotted bodies where they now stand. */
 function listDrawnBodies(
   motion: Readonly<SkyfieldMotionState>,
@@ -387,10 +417,11 @@ function readFollowed(
   motion: Readonly<SkyfieldMotionState>,
 ): undefined | { context: SkyfieldFramingContext; focus: SkyfieldTarget } {
   const focus = steps.followedTarget(motion);
-  const { sky, viewport } = motion;
+  const { options, sky, viewport } = motion;
 
   if (
     focus === undefined ||
+    options === undefined ||
     viewport === undefined ||
     sky?.interactive !== true
   ) {
@@ -402,7 +433,7 @@ function readFollowed(
       bodies: motion.currentBodies,
       constellations: steps.getSkyfieldDetails().constellations,
       findStar: steps.findSkyfieldStar,
-      plane: steps.createPlaneFrame(viewport),
+      plane: steps.createPlaneFrame(viewport, options),
       siderealDegrees: motion.currentSidereal ?? sky.sky.localSiderealDegrees,
       viewport,
     },

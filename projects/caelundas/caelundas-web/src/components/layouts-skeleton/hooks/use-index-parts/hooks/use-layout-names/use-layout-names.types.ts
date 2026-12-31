@@ -2,7 +2,6 @@ import type {
   GridLayoutName,
   LayoutName,
   LayoutPick,
-  TimelineScale,
 } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { CalendarView } from "@codebase/presentation";
 
@@ -27,5 +26,5 @@ export interface UseLayoutNamesResult {
   /**
    * The row of the Layout menu ticked for a layout.
    */
-  toLayoutOptionSlug: (layout: LayoutName, scale: TimelineScale) => string;
+  toLayoutOptionSlug: (pick: LayoutPick & { layout: LayoutName }) => string;
 }

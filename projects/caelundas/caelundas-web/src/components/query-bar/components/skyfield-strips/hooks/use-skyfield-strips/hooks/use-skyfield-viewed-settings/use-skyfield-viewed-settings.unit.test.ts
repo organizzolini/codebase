@@ -37,6 +37,7 @@ describe(useSkyfieldViewedSettings, () => {
       publishSkyfieldCameraPose({
         altitudeDegrees: 20.3,
         longitudeDegrees: 10.45,
+        projection: "stereographic",
         zoom: 1.39,
       });
     });
@@ -54,6 +55,57 @@ describe(useSkyfieldViewedSettings, () => {
     });
   });
 
+  it("reads the altitude by the map on screen", () => {
+    const settings = { ...SETTINGS, projection: "mercator" } as const;
+
+    publishSkyfieldCameraPose({
+      altitudeDegrees: 20,
+      longitudeDegrees: 0,
+      projection: "mercator",
+      zoom: 1,
+    });
+    const { result, unmount } = renderHook(() =>
+      useSkyfieldViewedSettings(settings, true),
+    );
+
+    expect(result.current.viewed.bottomAltitudeDegrees).toBe(20);
+
+    unmount();
+    publishSkyfieldCameraPose(undefined);
+  });
+
+  it("shows the lowest altitude a map has, not a lower one of the link", () => {
+    const { result } = renderHook(() =>
+      useSkyfieldViewedSettings(
+        {
+          ...SETTINGS,
+          bottomAltitudeDegrees: -90,
+          projection: "orthographic",
+        },
+        false,
+      ),
+    );
+
+    expect(result.current.viewed.bottomAltitudeDegrees).toBe(-45);
+  });
+
+  it.each([
+    ["stereographic", 450],
+    ["mercator", 750],
+  ] as const)(
+    "shows the widest view a %s map has, %d°, not a wider one of the link",
+    (projection, widest) => {
+      const { result } = renderHook(() =>
+        useSkyfieldViewedSettings(
+          { ...SETTINGS, projection, verticalFieldOfViewDegrees: 750 },
+          false,
+        ),
+      );
+
+      expect(result.current.viewed.verticalFieldOfViewDegrees).toBe(widest);
+    },
+  );
+
   it("redraws a moving camera once at the start and once at the end of 100 ms", () => {
     vi.useFakeTimers();
     let renders = 0;
@@ -68,6 +120,7 @@ describe(useSkyfieldViewedSettings, () => {
           publishSkyfieldCameraPose({
             altitudeDegrees: 0,
             longitudeDegrees: longitude,
+            projection: "stereographic",
             zoom: 1,
           });
         });
@@ -118,6 +171,7 @@ describe(useSkyfieldViewedSettings, () => {
       publishSkyfieldCameraPose({
         altitudeDegrees: 20.4,
         longitudeDegrees: 189.6,
+        projection: "stereographic",
         zoom: 2.001,
       });
     });
@@ -127,6 +181,7 @@ describe(useSkyfieldViewedSettings, () => {
       publishSkyfieldCameraPose({
         altitudeDegrees: 19.6,
         longitudeDegrees: -170.1,
+        projection: "stereographic",
         zoom: 1.999,
       });
     });
@@ -160,6 +215,7 @@ describe(useSkyfieldViewedSettings, () => {
     publishSkyfieldCameraPose({
       altitudeDegrees: 0,
       longitudeDegrees,
+      projection: "stereographic",
       zoom: 1,
     });
     const { result, unmount } = renderHook(() =>

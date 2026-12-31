@@ -1,5 +1,5 @@
 import { ConfigurationService } from "@coinagerie/input";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   ConfigurationSourcesService,
@@ -15,7 +15,6 @@ import { OptionsService } from "../options/options.service";
 import { TargetsService } from "./modules/targets/targets.service";
 import { PluginService } from "./plugin.service";
 
-import type { FakeWorkspace } from "../../../testing/fake-workspace";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 /** What the PluginService is built with. */
@@ -40,25 +39,12 @@ const CONFIGURATION =
 
 describe(PluginService, () => {
   let service: PluginService;
-  let workspace: FakeWorkspace | undefined;
-
-  /** Builds the fake workspace the case under test runs against. */
-  function build(files: Record<string, string>): FakeWorkspace {
-    workspace = createFakeWorkspace(files);
-
-    return workspace;
-  }
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       PluginService,
       DEPENDENCIES,
     ));
-  });
-
-  afterEach(() => {
-    workspace?.remove();
-    workspace = undefined;
   });
 
   it("resolves with its dependencies", async () => {
@@ -71,7 +57,7 @@ describe(PluginService, () => {
     it("gives a target to each project that holds the configuration, and to no other", async () => {
       expect.hasAssertions();
 
-      const { root } = build({
+      const root = createFakeWorkspace({
         "package.json": '{"workspaces":["packages/*"]}',
         "packages/alpha/coinagerie.config.ts": "",
         "packages/alpha/project.json": "{}",
@@ -100,7 +86,7 @@ describe(PluginService, () => {
     it("looks for the configuration only at the configured path", async () => {
       expect.hasAssertions();
 
-      const { root } = build({
+      const root = createFakeWorkspace({
         "packages/alpha/coinagerie.config.ts": "",
         "packages/alpha/project.json": "{}",
         "packages/beta/configuration/coinagerie.config.ts": "",
@@ -124,7 +110,7 @@ describe(PluginService, () => {
     it("gives the workspace root a target when the root holds the configuration", async () => {
       expect.hasAssertions();
 
-      const { root } = build({
+      const root = createFakeWorkspace({
         "coinagerie.config.ts": "",
         "package.json": '{"nx":{}}',
       });
@@ -140,7 +126,7 @@ describe(PluginService, () => {
     it("gives no target to a configuration in a folder that is no project", async () => {
       expect.hasAssertions();
 
-      const { root } = build({
+      const root = createFakeWorkspace({
         "fixtures/sample/coinagerie.config.ts": "",
         "fixtures/sample/package.json": '{"name":"sample"}',
         "package.json": '{"workspaces":["packages/*"]}',
@@ -157,7 +143,7 @@ describe(PluginService, () => {
     it("gives a project holding two manifests one set of targets", async () => {
       expect.hasAssertions();
 
-      const { root } = build({
+      const root = createFakeWorkspace({
         "packages/alpha/coinagerie.config.ts": "",
         "packages/alpha/package.json": '{"name":"alpha"}',
         "packages/alpha/project.json": "{}",
@@ -180,7 +166,7 @@ describe(PluginService, () => {
       const inferred = await service.inferTargets({
         options: OPTIONS,
         projectFiles: [],
-        workspaceRoot: build({}).root,
+        workspaceRoot: createFakeWorkspace({}),
       });
       expect(inferred.size).toBe(0);
     });
@@ -192,7 +178,7 @@ describe(PluginService, () => {
         service.inferTargets({
           options: {},
           projectFiles: [],
-          workspaceRoot: build({}).root,
+          workspaceRoot: createFakeWorkspace({}),
         }),
       ).rejects.toThrow("projectConfigurationPath is required");
     });
@@ -200,7 +186,7 @@ describe(PluginService, () => {
     it("infers a cached measure and an uncached compare onto the project", async () => {
       expect.hasAssertions();
 
-      const { root } = build({
+      const root = createFakeWorkspace({
         "packages/alpha/coinagerie.config.ts": CONFIGURATION,
         "packages/alpha/project.json": "{}",
       });
@@ -236,7 +222,7 @@ describe(PluginService, () => {
     it("compares every affected project from the one holding the workspace configuration", async () => {
       expect.hasAssertions();
 
-      const { root } = build({
+      const root = createFakeWorkspace({
         "tools/coinagerie.config.ts": CONFIGURATION,
         "tools/project.json": "{}",
         "tools/shared/base/coinagerie.config.ts": "",
@@ -277,7 +263,7 @@ describe(PluginService, () => {
       async (_place, configurationPath, project) => {
         expect.hasAssertions();
 
-        const { root } = build({
+        const root = createFakeWorkspace({
           "coinagerie.config.ts": "",
           "project.json": "{}",
           "shared.ts": "",
@@ -304,7 +290,7 @@ describe(PluginService, () => {
         service.inferTargets({
           options: { ...OPTIONS, configurationPath: "typo.ts" },
           projectFiles: [],
-          workspaceRoot: build({}).root,
+          workspaceRoot: createFakeWorkspace({}),
         }),
       ).rejects.toThrow('"typo.ts", which is not a file of the workspace');
     });
@@ -317,7 +303,7 @@ describe(PluginService, () => {
       async (_place, configurationPath) => {
         expect.hasAssertions();
 
-        const { root } = build({
+        const root = createFakeWorkspace({
           "configuration/shared.ts": "",
           "packages/alpha/coinagerie.config.ts": "",
           "packages/alpha/project.json": "{}",
@@ -344,7 +330,7 @@ describe(PluginService, () => {
       async (manifest, contents) => {
         expect.hasAssertions();
 
-        const { root } = build({
+        const root = createFakeWorkspace({
           [`tools/${manifest}`]: contents,
           "package.json": '{"workspaces":["tools"]}',
           "packages/alpha/coinagerie.config.ts": "",
@@ -371,7 +357,7 @@ describe(PluginService, () => {
     it("leaves uncached only the measure whose glossary git ignores, asking git once", async () => {
       expect.hasAssertions();
 
-      const { root } = build({
+      const root = createFakeWorkspace({
         ".gitignore": "ignored.md\n",
         "packages/alpha/coinagerie.config.ts": CONFIGURATION.replace(
           "GLOSSARY.md",
@@ -410,7 +396,7 @@ describe(PluginService, () => {
     it("names the configured configuration and every file the project holds as cache inputs", async () => {
       expect.hasAssertions();
 
-      const { root } = build({
+      const root = createFakeWorkspace({
         "packages/alpha/configuration/coinagerie.config.ts": "",
         "packages/alpha/project.json": "{}",
       });
@@ -433,7 +419,7 @@ describe(PluginService, () => {
     it("adds every declared input after the ones it always names", async () => {
       expect.hasAssertions();
 
-      const { root } = build({
+      const root = createFakeWorkspace({
         "packages/alpha/coinagerie.config.ts": "",
         "packages/alpha/project.json": "{}",
       });
@@ -459,7 +445,7 @@ describe(PluginService, () => {
     it("honors registered target names", async () => {
       expect.hasAssertions();
 
-      const { root } = build({
+      const root = createFakeWorkspace({
         "packages/alpha/coinagerie.config.ts": "",
         "packages/alpha/project.json": "{}",
       });

@@ -1,19 +1,12 @@
-import { AddressLookupService } from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import {
-  readRefusalHeadline,
-  readRejectionHeadline,
-  REJECTED_ADDRESS,
-} from "../measure/measure.constants";
+import { CallableReportService } from "../callable-report/callable-report.service";
 
-import type { LocatedWorkspace } from "@callidescope/core";
 import type { AddressCommandOptions } from "@callidescope/input";
-import type { LogData } from "@codebase/observability";
 
 /**
  * CLI entry point that prints the call stacks above and below one callable.
@@ -28,7 +21,7 @@ export class DepthCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly addressLookupService: AddressLookupService,
+    private readonly callableReportService: CallableReportService,
     private readonly configurationService: ConfigurationService,
     private readonly logger: LoggerService,
   ) {
@@ -41,74 +34,6 @@ export class DepthCommand extends CommandRunner {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** Traces every path above and below each resolved address, and prints them. */
-  private async printDepth(options: AddressCommandOptions): Promise<void> {
-    const resolvedOptions =
-      await this.configurationService.resolveFormatOption(options);
-    // Traced before the addresses are read, not after: the trace is what the
-    // prompt completes against, and it is the same trace the lookup needs, so
-    // asking first would either offer nothing or cost a second one.
-    const located = await this.addressLookupService.locate(
-      resolvedOptions,
-      process.cwd(),
-    );
-
-    if (located.failed) {
-      this.reject(readRejectionHeadline(located.rejection), {
-        reason: located.rejection.reasons.join(" "),
-      });
-      return;
-    }
-
-    const { workspace } = located;
-    const addresses = await this.resolveAddresses({
-      options: resolvedOptions,
-      workspace,
-    });
-    const rendered = this.addressLookupService.renderDepth({
-      addresses,
-      workspace,
-    });
-
-    if (rendered.failed) {
-      this.reject(REJECTED_ADDRESS, { problems: rendered.rejection.reasons });
-      return;
-    }
-
-    process.stdout.write(rendered.report);
-  }
-
-  /**
-   * Logs one refusal under its headline and fails the run.
-   * Shows a message, not a stack trace, since the cause is user input.
-   */
-  private reject(headline: string, data: LogData): void {
-    this.logger.error(headline, undefined, data);
-    process.exitCode = 1;
-  }
-
-  /**
-   * Reads `--addresses`, prompting with the traced callables when the flag is absent.
-   * Refuses rather than prompting when stdin is not a terminal.
-   */
-  private async resolveAddresses(args: {
-    options: AddressCommandOptions;
-    workspace: LocatedWorkspace;
-  }): Promise<readonly string[]> {
-    const addresses = args.options.addresses ?? [];
-
-    if (addresses.length > 0) {
-      return addresses;
-    }
-
-    return this.configurationService.promptForAutocompleteMultiselect({
-      message: "Which callables? (file#qualified-name)",
-      subject:
-        'At least one callable address, as in "depth --addresses src/foo.service.ts#FooService.bar"',
-      suggestions: this.addressLookupService.listAddresses(args.workspace),
-    });
-  }
 
   // 🌎 Public Methods
 
@@ -230,16 +155,6 @@ export class DepthCommand extends CommandRunner {
     _passedParameters: string[],
     options: AddressCommandOptions,
   ): Promise<void> {
-    try {
-      await this.printDepth(options);
-    } catch (error) {
-      const headline = readRefusalHeadline(error);
-
-      if (headline === undefined || !(error instanceof Error)) {
-        throw error;
-      }
-
-      this.reject(headline, { reason: error.message });
-    }
+    await this.callableReportService.print({ command: "depth", options });
   }
 }

@@ -15,7 +15,10 @@ import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
 
 import { useSkyfieldCamera } from "./use-skyfield-camera";
 
-import type { SkyfieldCommitted } from "../use-skyfield/use-skyfield.types";
+import type {
+  SkyfieldCommitted,
+  SkyfieldOptions,
+} from "../use-skyfield/use-skyfield.types";
 
 const {
   advanceSkyfieldPlayback,
@@ -106,7 +109,7 @@ function buildSky(
 function cameraOf(): undefined | { poleY: number; zoom: number } {
   const frame = getSkyfieldDrawing()?.frame;
 
-  return frame && { poleY: frame.pole.y, zoom: frame.zoom };
+  return frame && { poleY: frame.origin.y, zoom: frame.zoom };
 }
 
 /** Queues animation frames so a test runs them itself. */
@@ -140,12 +143,16 @@ function controlFrames(): (limit?: number) => number {
 }
 
 /** Mounts the camera over a sky; `draw` swaps in another. */
-function mountCamera(initial: SkyfieldCommitted | undefined): {
+function mountCamera(
+  initial: SkyfieldCommitted | undefined,
+  map: Partial<SkyfieldOptions> = {},
+): {
   draw: (next?: SkyfieldCommitted) => void;
   unmount: () => void;
 } {
   let sky = initial;
   const options = createSkyfieldOptions({
+    ...map,
     interactive: initial?.interactive ?? true,
   });
   const { rerender, unmount } = renderHook(() =>
@@ -257,6 +264,234 @@ describe(useSkyfieldCamera, () => {
     expect(result.current).toStrictEqual({});
   });
 
+  it.each([
+    ["stereographic", 10, 55],
+    ["stereographic", -90, -45],
+    ["orthographic", -90, 0],
+    ["gnomonic", -90, 5],
+    ["equirectangular", 0, 0],
+    ["mercator", -90, -90],
+    ["hammer", 45, 0],
+  ] as const)(
+    "reads the link's altitude for a %s map: %d is %d",
+    (projection, linked, altitudeDegrees) => {
+      const run = controlFrames();
+
+      router.search = {
+        layout: "skyfield",
+        "skyfield.altBottom": linked,
+        "skyfield.projection": projection,
+      };
+      mountCamera(buildSky({}));
+      run();
+
+      expect(getSkyfieldCameraPose()?.altitudeDegrees).toBeCloseTo(
+        altitudeDegrees,
+        9,
+      );
+    },
+  );
+
+  it.each([
+    ["stereographic", 450],
+    ["orthographic", 450],
+    ["mercator", 750],
+    ["hammer", 750],
+  ] as const)(
+    "stops a %s map at its widest, %d°, in the link and a preview alike",
+    (projection, widest) => {
+      const run = controlFrames();
+      const zoom = 90 / widest;
+
+      router.search = {
+        layout: "skyfield",
+        "skyfield.projection": projection,
+        "skyfield.vFov": 750,
+      };
+      const { unmount } = mountCamera(buildSky({}), { projection });
+
+      run();
+
+      expect(getSkyfieldCameraPose()?.zoom).toBeCloseTo(zoom, 9);
+
+      unmount();
+      router.search = { layout: "skyfield", "skyfield.focus": "sky:whole" };
+      mountCamera(buildSky({}), { projection });
+      run();
+      act(() => {
+        publishLiveSkyfieldCamera(
+          { altitudeDegrees: 0, longitudeDegrees: 0, zoom: 0.01 },
+          "zoom",
+        );
+      });
+      run();
+
+      expect(getSkyfieldCameraPose()?.zoom).toBeCloseTo(zoom, 9);
+    },
+  );
+
+  it("glides an ellipse backdrop to a new date, then drifts on", () => {
+    const run = controlFrames();
+    const backdrop = (lst: number): SkyfieldCommitted => ({
+      ...buildSky({}, { lst }),
+      interactive: false,
+    });
+    const turn = (): number =>
+      getSkyfieldDrawing()?.frame.rotationDegrees ?? Number.NaN;
+
+    router.search = { "skyfield.projection": "mollweide" };
+    const { draw } = mountCamera(backdrop(120), { projection: "mollweide" });
+    const before = turn();
+
+    draw(backdrop(160));
+
+    expect(turn()).toBeCloseTo(before, 6);
+
+    run(45);
+    const between = turn();
+
+    expect(between).toBeLessThan(before - 5);
+    expect(run(75)).toBe(1);
+    // About 40 degrees along the ecliptic, and what it drifted since.
+    expect(before - turn()).toBeGreaterThan(35);
+    expect(before - turn()).toBeLessThan(45);
+  });
+
+  it("glides from the chosen map's own backdrop when the Skyfield layout brings another map", () => {
+    const run = controlFrames();
+    const backdrop = { ...buildSky({}), interactive: false };
+    let sky: SkyfieldCommitted = backdrop;
+    let options = createSkyfieldOptions({ interactive: false });
+
+    router.search = {};
+
+    const { rerender } = renderHook(() => useSkyfieldCamera({ options, sky }));
+
+    options = createSkyfieldOptions({
+      interactive: true,
+      projection: "orthographic",
+    });
+    router.search = {
+      layout: "skyfield",
+      "skyfield.projection": "orthographic",
+    };
+    rerender();
+    sky = buildSky({});
+    rerender();
+
+    // The globe over the ecliptic, not Dome's numbers read as a globe's.
+    expect(getSkyfieldDrawing()?.frame).toMatchObject({
+      aimDegrees: 90,
+      origin: { x: 500, y: 400 },
+      projection: "orthographic",
+      tiltDegrees: 23.44,
+    });
+
+    expect(run()).toBe(0);
+    expect(getSkyfieldDrawing()?.frame).toMatchObject({
+      aimDegrees: 0,
+      tiltDegrees: 0,
+    });
+  });
+
+  it("draws a map chosen in the middle of a glide as its own, and keeps to that", () => {
+    const run = controlFrames();
+    let sky = { ...buildSky({}), interactive: false };
+    let options = createSkyfieldOptions({ interactive: false });
+
+    router.search = {};
+
+    const { rerender } = renderHook(() => useSkyfieldCamera({ options, sky }));
+
+    sky = { ...buildSky({}, { lst: 160 }), interactive: false };
+    rerender();
+    run(5);
+    options = createSkyfieldOptions({
+      interactive: false,
+      projection: "orthographic",
+    });
+    rerender();
+
+    const globe = {
+      aimDegrees: 90,
+      origin: { x: 500, y: 400 },
+      projection: "orthographic",
+      scale: expect.closeTo(736, 6) as number,
+      tiltDegrees: 23.44,
+    };
+
+    expect(getSkyfieldDrawing()?.frame).toMatchObject(globe);
+
+    run(5);
+
+    expect(getSkyfieldDrawing()?.frame).toMatchObject(globe);
+
+    options = createSkyfieldOptions({ interactive: false });
+    rerender();
+
+    const dome = getSkyfieldDrawing()?.frame.rotationDegrees ?? 0;
+
+    run(1);
+
+    // The glide it left is over, so Dome only drifts.
+    expect(getSkyfieldDrawing()?.frame.rotationDegrees).toBeCloseTo(dome, 0);
+  });
+
+  it("glides from the chosen map's own view when leaving the Skyfield layout brings another map", () => {
+    const run = controlFrames();
+    let sky = buildSky({});
+    let options = createSkyfieldOptions({ interactive: true });
+
+    router.search = { layout: "skyfield" };
+
+    const { rerender } = renderHook(() => useSkyfieldCamera({ options, sky }));
+
+    options = createSkyfieldOptions({
+      interactive: false,
+      projection: "orthographic",
+    });
+    router.search = { "skyfield.projection": "orthographic" };
+    rerender();
+    sky = { ...buildSky({}), interactive: false };
+    rerender();
+
+    // The globe about its pole, not yet over the ecliptic.
+    expect(getSkyfieldDrawing()?.frame).toMatchObject({
+      aimDegrees: 0,
+      projection: "orthographic",
+      tiltDegrees: 0,
+    });
+
+    run(120);
+
+    expect(getSkyfieldDrawing()?.frame).toMatchObject({
+      aimDegrees: 90,
+      tiltDegrees: 23.44,
+    });
+  });
+
+  it("still eases the camera and the turn of an ellipse in the Skyfield layout", () => {
+    const run = controlFrames();
+
+    router.search = {
+      layout: "skyfield",
+      "skyfield.projection": "hammer",
+    };
+    const { draw } = mountCamera(buildSky({}), { projection: "hammer" });
+
+    run();
+    draw(buildSky({}, { lst: 160 }));
+    run(1);
+
+    const turned = getSkyfieldDrawing()?.frame.rotationDegrees ?? 0;
+
+    expect(turned).toBeLessThan(-120);
+    expect(turned).toBeGreaterThan(-160);
+
+    expect(run()).toBe(0);
+    expect(getSkyfieldDrawing()?.frame.rotationDegrees).toBe(-160);
+  });
+
   it("frames the dome, eases bodies and the turn across skies, and takes live previews", () => {
     const run = controlFrames();
 
@@ -272,7 +507,7 @@ describe(useSkyfieldCamera, () => {
     );
 
     expect(getSkyfieldDrawing()?.frame).toMatchObject({
-      pole: { x: 500, y: 400 },
+      origin: { x: 500, y: 400 },
       rotationDegrees: -120,
       zoom: 0.4,
     });
@@ -324,7 +559,7 @@ describe(useSkyfieldCamera, () => {
     const frame = (): undefined | { poleY: number; scale: number } => {
       const drawn = getSkyfieldDrawing()?.frame;
 
-      return drawn && { poleY: drawn.pole.y, scale: drawn.scale };
+      return drawn && { poleY: drawn.origin.y, scale: drawn.scale };
     };
     let sky: SkyfieldCommitted = backdrop;
     let options = createSkyfieldOptions({ interactive: false });
@@ -372,7 +607,7 @@ describe(useSkyfieldCamera, () => {
     const run = controlFrames();
     const backdrop = { ...buildSky({}), interactive: false };
     const poleY = (): number =>
-      getSkyfieldDrawing()?.frame.pole.y ?? Number.NaN;
+      getSkyfieldDrawing()?.frame.origin.y ?? Number.NaN;
     let sky: SkyfieldCommitted = backdrop;
     let options = createSkyfieldOptions({ interactive: false });
 
@@ -427,7 +662,7 @@ describe(useSkyfieldCamera, () => {
     run(1);
 
     expect(getSkyfieldDrawing()?.frame).toMatchObject({
-      pole: { x: 500, y: 400 },
+      origin: { x: 500, y: 400 },
       zoom: 0.4,
     });
   });
@@ -1150,6 +1385,43 @@ describe(useSkyfieldCamera, () => {
     // The target's own zoom, not the previewed one
     expect(cameraOf()).toHaveProperty("zoom", 1.8);
   });
+
+  it.each([false, true])(
+    "frames the focus again on a new map, with reduced motion %s",
+    (isReduced) => {
+      const run = controlFrames();
+      const sky = buildSky({ mars: [300, 200] });
+      let options = createSkyfieldOptions({
+        interactive: true,
+        projection: "mollweide",
+      });
+
+      if (isReduced) reduceMotion();
+
+      router.search = { layout: "skyfield", "skyfield.focus": "body:mars" };
+
+      const { rerender } = renderHook(() =>
+        useSkyfieldCamera({ options, sky }),
+      );
+
+      run();
+
+      expect(getSkyfieldCameraPose()?.altitudeDegrees).toBe(0);
+
+      // The link's own camera is the same for both, so only the map says so.
+      options = createSkyfieldOptions({
+        interactive: true,
+        projection: "mercator",
+      });
+      rerender();
+      run();
+
+      expect(getSkyfieldCameraPose()?.altitudeDegrees).toBeCloseTo(
+        sky.bodies[0]?.declinationDegrees ?? Number.NaN,
+        1,
+      );
+    },
+  );
 
   it("ignores the focus outside the Skyfield layout", () => {
     const run = controlFrames();

@@ -15,19 +15,8 @@
     "build": {
       "executor": "@nx/js:tsc",
       "options": {
-        "assets": [
-          {
-            "glob": "README.md",
-            "input": "projects/sempientor/sempientor-cli",
-            "output": "."
-          }
-        ],
-        "generatePackageJson": false,
-        "main": "projects/sempientor/sempientor-cli/src/sempientor-cli.main.ts",
-        "outputPath": "projects/sempientor/sempientor-cli/dist",
-        "tsConfig": "projects/sempientor/sempientor-cli/configuration/tsconfig.build.json"
-      },
-      "outputs": ["{options.outputPath}"]
+        "main": "{projectRoot}/src/sempientor-cli.main.ts"
+      }
     },
     "dependency-cruiser": {},
     "deprecate-code": {},

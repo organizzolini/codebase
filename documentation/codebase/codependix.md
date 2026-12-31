@@ -648,6 +648,7 @@ graph LR
   module_caelundas_cli_EphemerisModule["caelundas-cli/EphemerisModule"]
   module_caelundas_cli_EphemerisPhenomenaModule["caelundas-cli/EphemerisPhenomenaModule"]
   module_caelundas_cli_EphemerisTimeModule["caelundas-cli/EphemerisTimeModule"]
+  module_caelundas_cli_ExecutionModule["caelundas-cli/ExecutionModule"]
   module_caelundas_cli_GraphRepositoryModule["caelundas-cli/GraphRepositoryModule"]
   module_caelundas_cli_IngressesComposerModule["caelundas-cli/IngressesComposerModule"]
   module_caelundas_cli_IngressesModule["caelundas-cli/IngressesModule"]
@@ -668,7 +669,22 @@ graph LR
   module_caelundas_cli_PhasesEdgesModule["caelundas-cli/PhasesEdgesModule"]
   module_caelundas_cli_PhasesModule["caelundas-cli/PhasesModule"]
   module_caelundas_cli_PostgresqlConnectionModule["caelundas-cli/PostgresqlConnectionModule"]
+  module_caelundas_cli_PostgresqlCredentialsModule["caelundas-cli/PostgresqlCredentialsModule"]
+  module_caelundas_cli_PostgresqlDumpModule["caelundas-cli/PostgresqlDumpModule"]
+  module_caelundas_cli_PostgresqlMergeCatalogModule["caelundas-cli/PostgresqlMergeCatalogModule"]
+  module_caelundas_cli_PostgresqlMergeLimitsModule["caelundas-cli/PostgresqlMergeLimitsModule"]
+  module_caelundas_cli_PostgresqlMergeLinksModule["caelundas-cli/PostgresqlMergeLinksModule"]
+  module_caelundas_cli_PostgresqlMergeModule["caelundas-cli/PostgresqlMergeModule"]
+  module_caelundas_cli_PostgresqlMergeRowsModule["caelundas-cli/PostgresqlMergeRowsModule"]
+  module_caelundas_cli_PostgresqlMergeSqlModule["caelundas-cli/PostgresqlMergeSqlModule"]
   module_caelundas_cli_PostgresqlModule["caelundas-cli/PostgresqlModule"]
+  module_caelundas_cli_PostgresqlPortForwardModule["caelundas-cli/PostgresqlPortForwardModule"]
+  module_caelundas_cli_PostgresqlRefreshModule["caelundas-cli/PostgresqlRefreshModule"]
+  module_caelundas_cli_PostgresqlSyncModule["caelundas-cli/PostgresqlSyncModule"]
+  module_caelundas_cli_PostgresqlTablesModule["caelundas-cli/PostgresqlTablesModule"]
+  module_caelundas_cli_PostgresqlTransferModule["caelundas-cli/PostgresqlTransferModule"]
+  module_caelundas_cli_PostgresqlUtilitiesModule["caelundas-cli/PostgresqlUtilitiesModule"]
+  module_caelundas_cli_PostgresqlViewsModule["caelundas-cli/PostgresqlViewsModule"]
   module_caelundas_cli_ProgressiveAspectModule["caelundas-cli/ProgressiveAspectModule"]
   module_caelundas_cli_ProgressiveModule["caelundas-cli/ProgressiveModule"]
   module_caelundas_cli_ProgressiveUtilitiesModule["caelundas-cli/ProgressiveUtilitiesModule"]
@@ -699,6 +715,7 @@ graph LR
   module_callidescope_cli_CallableDepthModule["callidescope-cli/CallableDepthModule"]
   module_callidescope_cli_CallableGraphModule["callidescope-cli/CallableGraphModule"]
   module_callidescope_cli_CallablePathsModule["callidescope-cli/CallablePathsModule"]
+  module_callidescope_cli_CallableReportModule["callidescope-cli/CallableReportModule"]
   module_callidescope_cli_CallablesModule["callidescope-cli/CallablesModule"]
   module_callidescope_cli_CallidescopeCliModule["callidescope-cli/CallidescopeCliModule"]
   module_callidescope_cli_CallidescopeModule["callidescope-cli/CallidescopeModule"]
@@ -712,17 +729,12 @@ graph LR
   module_callidescope_cli_ComparisonReportModule["callidescope-cli/ComparisonReportModule"]
   module_callidescope_cli_ComponentChildrenModule["callidescope-cli/ComponentChildrenModule"]
   module_callidescope_cli_ComponentGraphModule["callidescope-cli/ComponentGraphModule"]
-  module_callidescope_cli_ComponentMeasurementModule["callidescope-cli/ComponentMeasurementModule"]
   module_callidescope_cli_ComponentTemplatesModule["callidescope-cli/ComponentTemplatesModule"]
-  module_callidescope_cli_ComponentTreeModule["callidescope-cli/ComponentTreeModule"]
   module_callidescope_cli_ConfigurationFileModule["callidescope-cli/ConfigurationFileModule"]
   module_callidescope_cli_ConfigurationModule["callidescope-cli/ConfigurationModule"]
   module_callidescope_cli_DepthModule["callidescope-cli/DepthModule"]
   module_callidescope_cli_DiscoveryModule["callidescope-cli/DiscoveryModule"]
   module_callidescope_cli_DocumentationModule["callidescope-cli/DocumentationModule"]
-  module_callidescope_cli_DomGraphModule["callidescope-cli/DomGraphModule"]
-  module_callidescope_cli_DomMeasurementModule["callidescope-cli/DomMeasurementModule"]
-  module_callidescope_cli_DomTreeModule["callidescope-cli/DomTreeModule"]
   module_callidescope_cli_EdgesModule["callidescope-cli/EdgesModule"]
   module_callidescope_cli_EntriesModule["callidescope-cli/EntriesModule"]
   module_callidescope_cli_ExecutionModule["callidescope-cli/ExecutionModule"]
@@ -745,6 +757,7 @@ graph LR
   module_callidescope_cli_ProjectMovesModule["callidescope-cli/ProjectMovesModule"]
   module_callidescope_cli_ProjectReportsModule["callidescope-cli/ProjectReportsModule"]
   module_callidescope_cli_ReactGraphModule["callidescope-cli/ReactGraphModule"]
+  module_callidescope_cli_ReactTreeModule["callidescope-cli/ReactTreeModule"]
   module_callidescope_cli_RenderLimitsModule["callidescope-cli/RenderLimitsModule"]
   module_callidescope_cli_ReportBuilderModule["callidescope-cli/ReportBuilderModule"]
   module_callidescope_cli_ReportFindingsModule["callidescope-cli/ReportFindingsModule"]
@@ -778,15 +791,10 @@ graph LR
   module_callidescope_core_ComparisonModule["callidescope-core/ComparisonModule"]
   module_callidescope_core_ComponentChildrenModule["callidescope-core/ComponentChildrenModule"]
   module_callidescope_core_ComponentGraphModule["callidescope-core/ComponentGraphModule"]
-  module_callidescope_core_ComponentMeasurementModule["callidescope-core/ComponentMeasurementModule"]
   module_callidescope_core_ComponentTemplatesModule["callidescope-core/ComponentTemplatesModule"]
-  module_callidescope_core_ComponentTreeModule["callidescope-core/ComponentTreeModule"]
   module_callidescope_core_ConfigurationFileModule["callidescope-core/ConfigurationFileModule"]
   module_callidescope_core_ConfigurationModule["callidescope-core/ConfigurationModule"]
   module_callidescope_core_DocumentationModule["callidescope-core/DocumentationModule"]
-  module_callidescope_core_DomGraphModule["callidescope-core/DomGraphModule"]
-  module_callidescope_core_DomMeasurementModule["callidescope-core/DomMeasurementModule"]
-  module_callidescope_core_DomTreeModule["callidescope-core/DomTreeModule"]
   module_callidescope_core_EdgesModule["callidescope-core/EdgesModule"]
   module_callidescope_core_EntriesModule["callidescope-core/EntriesModule"]
   module_callidescope_core_ExecutionModule["callidescope-core/ExecutionModule"]
@@ -808,6 +816,7 @@ graph LR
   module_callidescope_core_ProjectMovesModule["callidescope-core/ProjectMovesModule"]
   module_callidescope_core_ProjectReportsModule["callidescope-core/ProjectReportsModule"]
   module_callidescope_core_ReactGraphModule["callidescope-core/ReactGraphModule"]
+  module_callidescope_core_ReactTreeModule["callidescope-core/ReactTreeModule"]
   module_callidescope_core_ReportBuilderModule["callidescope-core/ReportBuilderModule"]
   module_callidescope_core_ReportModule["callidescope-core/ReportModule"]
   module_callidescope_core_RunModule["callidescope-core/RunModule"]
@@ -853,17 +862,12 @@ graph LR
   module_callidescope_nx_ComparisonReportModule["callidescope-nx/ComparisonReportModule"]
   module_callidescope_nx_ComponentChildrenModule["callidescope-nx/ComponentChildrenModule"]
   module_callidescope_nx_ComponentGraphModule["callidescope-nx/ComponentGraphModule"]
-  module_callidescope_nx_ComponentMeasurementModule["callidescope-nx/ComponentMeasurementModule"]
   module_callidescope_nx_ComponentTemplatesModule["callidescope-nx/ComponentTemplatesModule"]
-  module_callidescope_nx_ComponentTreeModule["callidescope-nx/ComponentTreeModule"]
   module_callidescope_nx_ConfigurationFileModule["callidescope-nx/ConfigurationFileModule"]
   module_callidescope_nx_ConfigurationInputsModule["callidescope-nx/ConfigurationInputsModule"]
   module_callidescope_nx_ConfigurationModule["callidescope-nx/ConfigurationModule"]
   module_callidescope_nx_ConfigurationSourcesModule["callidescope-nx/ConfigurationSourcesModule"]
   module_callidescope_nx_DocumentationModule["callidescope-nx/DocumentationModule"]
-  module_callidescope_nx_DomGraphModule["callidescope-nx/DomGraphModule"]
-  module_callidescope_nx_DomMeasurementModule["callidescope-nx/DomMeasurementModule"]
-  module_callidescope_nx_DomTreeModule["callidescope-nx/DomTreeModule"]
   module_callidescope_nx_EdgesModule["callidescope-nx/EdgesModule"]
   module_callidescope_nx_EntriesModule["callidescope-nx/EntriesModule"]
   module_callidescope_nx_ExecutionModule["callidescope-nx/ExecutionModule"]
@@ -893,6 +897,7 @@ graph LR
   module_callidescope_nx_ProjectsModule["callidescope-nx/ProjectsModule"]
   module_callidescope_nx_PublishModule["callidescope-nx/PublishModule"]
   module_callidescope_nx_ReactGraphModule["callidescope-nx/ReactGraphModule"]
+  module_callidescope_nx_ReactTreeModule["callidescope-nx/ReactTreeModule"]
   module_callidescope_nx_ReportBuilderModule["callidescope-nx/ReportBuilderModule"]
   module_callidescope_nx_ReportModule["callidescope-nx/ReportModule"]
   module_callidescope_nx_ReportOutputsModule["callidescope-nx/ReportOutputsModule"]
@@ -1218,6 +1223,7 @@ graph LR
   module_codometer_cli_SidesModule["codometer-cli/SidesModule"]
   module_codometer_cli_SizeModule["codometer-cli/SizeModule"]
   module_codometer_cli_SnapshotsModule["codometer-cli/SnapshotsModule"]
+  module_codometer_cli_SourceFilesModule["codometer-cli/SourceFilesModule"]
   module_codometer_cli_SourceScopeModule["codometer-cli/SourceScopeModule"]
   module_codometer_cli_SqlCommentsModule["codometer-cli/SqlCommentsModule"]
   module_codometer_cli_SqlModule["codometer-cli/SqlModule"]
@@ -1298,6 +1304,7 @@ graph LR
   module_codometer_core_SidesModule["codometer-core/SidesModule"]
   module_codometer_core_SizeModule["codometer-core/SizeModule"]
   module_codometer_core_SnapshotsModule["codometer-core/SnapshotsModule"]
+  module_codometer_core_SourceFilesModule["codometer-core/SourceFilesModule"]
   module_codometer_core_SourceScopeModule["codometer-core/SourceScopeModule"]
   module_codometer_core_SqlCommentsModule["codometer-core/SqlCommentsModule"]
   module_codometer_core_SqlModule["codometer-core/SqlModule"]
@@ -1390,6 +1397,7 @@ graph LR
   module_codometer_nx_SidesModule["codometer-nx/SidesModule"]
   module_codometer_nx_SizeModule["codometer-nx/SizeModule"]
   module_codometer_nx_SnapshotsModule["codometer-nx/SnapshotsModule"]
+  module_codometer_nx_SourceFilesModule["codometer-nx/SourceFilesModule"]
   module_codometer_nx_SourceScopeModule["codometer-nx/SourceScopeModule"]
   module_codometer_nx_SqlCommentsModule["codometer-nx/SqlCommentsModule"]
   module_codometer_nx_SqlModule["codometer-nx/SqlModule"]
@@ -1732,9 +1740,11 @@ graph LR
   module_conformetry_nx_WorkspaceProjectModule["conformetry-nx/WorkspaceProjectModule"]
   module_conformetry_output_InventoryModule["conformetry-output/InventoryModule"]
   module_conformetry_output_ReportingModule["conformetry-output/ReportingModule"]
+  module_deployment_ClusterJobsModule["deployment/ClusterJobsModule"]
   module_deployment_ComparisonDeliveryModule["deployment/ComparisonDeliveryModule"]
   module_deployment_ConfigurationInputsModule["deployment/ConfigurationInputsModule"]
   module_deployment_ConfigurationSourcesModule["deployment/ConfigurationSourcesModule"]
+  module_deployment_CopyDataModule["deployment/CopyDataModule"]
   module_deployment_DiscoveryModule["deployment/DiscoveryModule"]
   module_deployment_EntriesModule["deployment/EntriesModule"]
   module_deployment_ExecutionModule["deployment/ExecutionModule"]
@@ -1748,6 +1758,7 @@ graph LR
   module_deployment_HelmRenderModule["deployment/HelmRenderModule"]
   module_deployment_ImageBuildFilesModule["deployment/ImageBuildFilesModule"]
   module_deployment_ImageInputsModule["deployment/ImageInputsModule"]
+  module_deployment_IngestDataModule["deployment/IngestDataModule"]
   module_deployment_LandCommitModule["deployment/LandCommitModule"]
   module_deployment_LinkPackagesModule["deployment/LinkPackagesModule"]
   module_deployment_LinksModule["deployment/LinksModule"]
@@ -1809,12 +1820,28 @@ graph LR
   module_enumerrans_cli_DiscoveryModule["enumerrans-cli/DiscoveryModule"]
   module_enumerrans_cli_DivisorsModule["enumerrans-cli/DivisorsModule"]
   module_enumerrans_cli_EnumerransCliModule["enumerrans-cli/EnumerransCliModule"]
+  module_enumerrans_cli_ExecutionModule["enumerrans-cli/ExecutionModule"]
   module_enumerrans_cli_FriendlinessModule["enumerrans-cli/FriendlinessModule"]
   module_enumerrans_cli_IngestModule["enumerrans-cli/IngestModule"]
   module_enumerrans_cli_LoggerModule["enumerrans-cli/LoggerModule"]
   module_enumerrans_cli_NumbersIngestModule["enumerrans-cli/NumbersIngestModule"]
   module_enumerrans_cli_PostgresqlConnectionModule["enumerrans-cli/PostgresqlConnectionModule"]
+  module_enumerrans_cli_PostgresqlCredentialsModule["enumerrans-cli/PostgresqlCredentialsModule"]
+  module_enumerrans_cli_PostgresqlDumpModule["enumerrans-cli/PostgresqlDumpModule"]
+  module_enumerrans_cli_PostgresqlMergeCatalogModule["enumerrans-cli/PostgresqlMergeCatalogModule"]
+  module_enumerrans_cli_PostgresqlMergeLimitsModule["enumerrans-cli/PostgresqlMergeLimitsModule"]
+  module_enumerrans_cli_PostgresqlMergeLinksModule["enumerrans-cli/PostgresqlMergeLinksModule"]
+  module_enumerrans_cli_PostgresqlMergeModule["enumerrans-cli/PostgresqlMergeModule"]
+  module_enumerrans_cli_PostgresqlMergeRowsModule["enumerrans-cli/PostgresqlMergeRowsModule"]
+  module_enumerrans_cli_PostgresqlMergeSqlModule["enumerrans-cli/PostgresqlMergeSqlModule"]
   module_enumerrans_cli_PostgresqlModule["enumerrans-cli/PostgresqlModule"]
+  module_enumerrans_cli_PostgresqlPortForwardModule["enumerrans-cli/PostgresqlPortForwardModule"]
+  module_enumerrans_cli_PostgresqlRefreshModule["enumerrans-cli/PostgresqlRefreshModule"]
+  module_enumerrans_cli_PostgresqlSyncModule["enumerrans-cli/PostgresqlSyncModule"]
+  module_enumerrans_cli_PostgresqlTablesModule["enumerrans-cli/PostgresqlTablesModule"]
+  module_enumerrans_cli_PostgresqlTransferModule["enumerrans-cli/PostgresqlTransferModule"]
+  module_enumerrans_cli_PostgresqlUtilitiesModule["enumerrans-cli/PostgresqlUtilitiesModule"]
+  module_enumerrans_cli_PostgresqlViewsModule["enumerrans-cli/PostgresqlViewsModule"]
   module_enumerrans_cli_SequencesModule["enumerrans-cli/SequencesModule"]
   module_enumerrans_cli_SievesModule["enumerrans-cli/SievesModule"]
   module_enumerrans_cli_TypeOrmModule["enumerrans-cli/TypeOrmModule"]
@@ -2047,6 +2074,7 @@ graph LR
   module_lexico_cli_EmbeddingsModule["lexico-cli/EmbeddingsModule"]
   module_lexico_cli_EpigraphikDatenbankClaussSlabyModule["lexico-cli/EpigraphikDatenbankClaussSlabyModule"]
   module_lexico_cli_EtymologyModule["lexico-cli/EtymologyModule"]
+  module_lexico_cli_ExecutionModule["lexico-cli/ExecutionModule"]
   module_lexico_cli_FormsBuilderModule["lexico-cli/FormsBuilderModule"]
   module_lexico_cli_FormsModule["lexico-cli/FormsModule"]
   module_lexico_cli_FormsTransientWordsModule["lexico-cli/FormsTransientWordsModule"]
@@ -2078,7 +2106,22 @@ graph LR
   module_lexico_cli_PerseusLibraryTextExtractionModule["lexico-cli/PerseusLibraryTextExtractionModule"]
   module_lexico_cli_PerseusModule["lexico-cli/PerseusModule"]
   module_lexico_cli_PostgresqlConnectionModule["lexico-cli/PostgresqlConnectionModule"]
+  module_lexico_cli_PostgresqlCredentialsModule["lexico-cli/PostgresqlCredentialsModule"]
+  module_lexico_cli_PostgresqlDumpModule["lexico-cli/PostgresqlDumpModule"]
+  module_lexico_cli_PostgresqlMergeCatalogModule["lexico-cli/PostgresqlMergeCatalogModule"]
+  module_lexico_cli_PostgresqlMergeLimitsModule["lexico-cli/PostgresqlMergeLimitsModule"]
+  module_lexico_cli_PostgresqlMergeLinksModule["lexico-cli/PostgresqlMergeLinksModule"]
+  module_lexico_cli_PostgresqlMergeModule["lexico-cli/PostgresqlMergeModule"]
+  module_lexico_cli_PostgresqlMergeRowsModule["lexico-cli/PostgresqlMergeRowsModule"]
+  module_lexico_cli_PostgresqlMergeSqlModule["lexico-cli/PostgresqlMergeSqlModule"]
   module_lexico_cli_PostgresqlModule["lexico-cli/PostgresqlModule"]
+  module_lexico_cli_PostgresqlPortForwardModule["lexico-cli/PostgresqlPortForwardModule"]
+  module_lexico_cli_PostgresqlRefreshModule["lexico-cli/PostgresqlRefreshModule"]
+  module_lexico_cli_PostgresqlSyncModule["lexico-cli/PostgresqlSyncModule"]
+  module_lexico_cli_PostgresqlTablesModule["lexico-cli/PostgresqlTablesModule"]
+  module_lexico_cli_PostgresqlTransferModule["lexico-cli/PostgresqlTransferModule"]
+  module_lexico_cli_PostgresqlUtilitiesModule["lexico-cli/PostgresqlUtilitiesModule"]
+  module_lexico_cli_PostgresqlViewsModule["lexico-cli/PostgresqlViewsModule"]
   module_lexico_cli_PrincipalPartsModule["lexico-cli/PrincipalPartsModule"]
   module_lexico_cli_PronunciationClassicalModule["lexico-cli/PronunciationClassicalModule"]
   module_lexico_cli_PronunciationClassifierModule["lexico-cli/PronunciationClassifierModule"]
@@ -2154,6 +2197,7 @@ graph LR
   module_meanderaw_cli_EmbeddedUCountAttributeModule["meanderaw-cli/EmbeddedUCountAttributeModule"]
   module_meanderaw_cli_EndUtilitiesModule["meanderaw-cli/EndUtilitiesModule"]
   module_meanderaw_cli_EnumerationModule["meanderaw-cli/EnumerationModule"]
+  module_meanderaw_cli_ExecutionModule["meanderaw-cli/ExecutionModule"]
   module_meanderaw_cli_GeometryModule["meanderaw-cli/GeometryModule"]
   module_meanderaw_cli_GraphModule["meanderaw-cli/GraphModule"]
   module_meanderaw_cli_HistoricalCorpusModule["meanderaw-cli/HistoricalCorpusModule"]
@@ -2167,7 +2211,22 @@ graph LR
   module_meanderaw_cli_PatternAttributesModule["meanderaw-cli/PatternAttributesModule"]
   module_meanderaw_cli_PointUtilitiesModule["meanderaw-cli/PointUtilitiesModule"]
   module_meanderaw_cli_PostgresqlConnectionModule["meanderaw-cli/PostgresqlConnectionModule"]
+  module_meanderaw_cli_PostgresqlCredentialsModule["meanderaw-cli/PostgresqlCredentialsModule"]
+  module_meanderaw_cli_PostgresqlDumpModule["meanderaw-cli/PostgresqlDumpModule"]
+  module_meanderaw_cli_PostgresqlMergeCatalogModule["meanderaw-cli/PostgresqlMergeCatalogModule"]
+  module_meanderaw_cli_PostgresqlMergeLimitsModule["meanderaw-cli/PostgresqlMergeLimitsModule"]
+  module_meanderaw_cli_PostgresqlMergeLinksModule["meanderaw-cli/PostgresqlMergeLinksModule"]
+  module_meanderaw_cli_PostgresqlMergeModule["meanderaw-cli/PostgresqlMergeModule"]
+  module_meanderaw_cli_PostgresqlMergeRowsModule["meanderaw-cli/PostgresqlMergeRowsModule"]
+  module_meanderaw_cli_PostgresqlMergeSqlModule["meanderaw-cli/PostgresqlMergeSqlModule"]
   module_meanderaw_cli_PostgresqlModule["meanderaw-cli/PostgresqlModule"]
+  module_meanderaw_cli_PostgresqlPortForwardModule["meanderaw-cli/PostgresqlPortForwardModule"]
+  module_meanderaw_cli_PostgresqlRefreshModule["meanderaw-cli/PostgresqlRefreshModule"]
+  module_meanderaw_cli_PostgresqlSyncModule["meanderaw-cli/PostgresqlSyncModule"]
+  module_meanderaw_cli_PostgresqlTablesModule["meanderaw-cli/PostgresqlTablesModule"]
+  module_meanderaw_cli_PostgresqlTransferModule["meanderaw-cli/PostgresqlTransferModule"]
+  module_meanderaw_cli_PostgresqlUtilitiesModule["meanderaw-cli/PostgresqlUtilitiesModule"]
+  module_meanderaw_cli_PostgresqlViewsModule["meanderaw-cli/PostgresqlViewsModule"]
   module_meanderaw_cli_RectangleUtilitiesModule["meanderaw-cli/RectangleUtilitiesModule"]
   module_meanderaw_cli_ReversesAtItsTightestTurnAttributeModule["meanderaw-cli/ReversesAtItsTightestTurnAttributeModule"]
   module_meanderaw_cli_RunUtilitiesModule["meanderaw-cli/RunUtilitiesModule"]
@@ -2190,26 +2249,13 @@ graph LR
   module_observability_LoggerModule["observability/LoggerModule"]
   module_persistence_AnalyticalAnswersModule["persistence/AnalyticalAnswersModule"]
   module_persistence_AnalyticalIngestModule["persistence/AnalyticalIngestModule"]
-  module_persistence_ComparisonDeliveryModule["persistence/ComparisonDeliveryModule"]
-  module_persistence_ConfigurationInputsModule["persistence/ConfigurationInputsModule"]
-  module_persistence_ConfigurationSourcesModule["persistence/ConfigurationSourcesModule"]
   module_persistence_DiscoveryModule["persistence/DiscoveryModule"]
-  module_persistence_EntriesModule["persistence/EntriesModule"]
   module_persistence_ExecutionModule["persistence/ExecutionModule"]
-  module_persistence_FileChangesModule["persistence/FileChangesModule"]
-  module_persistence_FileMovesModule["persistence/FileMovesModule"]
-  module_persistence_GithubModule["persistence/GithubModule"]
-  module_persistence_GitModule["persistence/GitModule"]
   module_persistence_GraphRepositoryModule["persistence/GraphRepositoryModule"]
-  module_persistence_HelmModule["persistence/HelmModule"]
   module_persistence_IngestAnalyticalDataModule["persistence/IngestAnalyticalDataModule"]
   module_persistence_IngestRunModule["persistence/IngestRunModule"]
-  module_persistence_LinksModule["persistence/LinksModule"]
-  module_persistence_LocatorModule["persistence/LocatorModule"]
   module_persistence_LoggerModule["persistence/LoggerModule"]
   module_persistence_MainModule["persistence/MainModule"]
-  module_persistence_NxExecutorModule["persistence/NxExecutorModule"]
-  module_persistence_NxModule["persistence/NxModule"]
   module_persistence_PostgresqlConnectionModule["persistence/PostgresqlConnectionModule"]
   module_persistence_PostgresqlCredentialsModule["persistence/PostgresqlCredentialsModule"]
   module_persistence_PostgresqlDumpModule["persistence/PostgresqlDumpModule"]
@@ -2234,8 +2280,6 @@ graph LR
   module_persistence_PostgresqlTransferModule["persistence/PostgresqlTransferModule"]
   module_persistence_PostgresqlUtilitiesModule["persistence/PostgresqlUtilitiesModule"]
   module_persistence_PostgresqlViewsModule["persistence/PostgresqlViewsModule"]
-  module_persistence_ProcessesModule["persistence/ProcessesModule"]
-  module_persistence_ProjectMovesModule["persistence/ProjectMovesModule"]
   module_persistence_QuerySqlFilteringModule["persistence/QuerySqlFilteringModule"]
   module_persistence_QuerySqlGroupingModule["persistence/QuerySqlGroupingModule"]
   module_persistence_QuerySqlModule["persistence/QuerySqlModule"]
@@ -2263,13 +2307,7 @@ graph LR
   module_persistence_RenderTreesBatchesModule["persistence/RenderTreesBatchesModule"]
   module_persistence_RenderTreesGraphModule["persistence/RenderTreesGraphModule"]
   module_persistence_RenderTreesModule["persistence/RenderTreesModule"]
-  module_persistence_ScratchModule["persistence/ScratchModule"]
-  module_persistence_SidesModule["persistence/SidesModule"]
-  module_persistence_SnapshotsModule["persistence/SnapshotsModule"]
-  module_persistence_SupervisorModule["persistence/SupervisorModule"]
-  module_persistence_TaskOutputsModule["persistence/TaskOutputsModule"]
   module_persistence_TypeormMigrationSqlModule["persistence/TypeormMigrationSqlModule"]
-  module_persistence_WorkspaceProjectModule["persistence/WorkspaceProjectModule"]
   module_processes_ComparisonDeliveryModule["processes/ComparisonDeliveryModule"]
   module_processes_ConfigurationInputsModule["processes/ConfigurationInputsModule"]
   module_processes_ConfigurationSourcesModule["processes/ConfigurationSourcesModule"]
@@ -2865,6 +2903,7 @@ graph LR
   module_caelundas_cli_MainModule --> module_caelundas_cli_DetectEventsModule
   module_caelundas_cli_MainModule --> module_caelundas_cli_DiscoveryModule
   module_caelundas_cli_MainModule --> module_caelundas_cli_MetricExpressionsModule
+  module_caelundas_cli_MainModule --> module_caelundas_cli_PostgresqlSyncModule
   module_caelundas_cli_MainModule --> module_caelundas_cli_SkyfieldModule
   module_caelundas_cli_MartianPhaseModule --> module_caelundas_cli_PhaseCalculationModule
   module_caelundas_cli_MetricExpressionsModule --> module_caelundas_cli_DatabaseModule
@@ -2901,8 +2940,29 @@ graph LR
   module_caelundas_cli_PhasesModule --> module_caelundas_cli_MartianPhaseModule
   module_caelundas_cli_PhasesModule --> module_caelundas_cli_MathModule
   module_caelundas_cli_PhasesModule --> module_caelundas_cli_ProgressiveUtilitiesModule
+  module_caelundas_cli_PostgresqlMergeCatalogModule --> module_caelundas_cli_PostgresqlTablesModule
+  module_caelundas_cli_PostgresqlMergeLinksModule --> module_caelundas_cli_PostgresqlMergeSqlModule
+  module_caelundas_cli_PostgresqlMergeModule --> module_caelundas_cli_PostgresqlCredentialsModule
+  module_caelundas_cli_PostgresqlMergeModule --> module_caelundas_cli_PostgresqlMergeCatalogModule
+  module_caelundas_cli_PostgresqlMergeModule --> module_caelundas_cli_PostgresqlMergeLimitsModule
+  module_caelundas_cli_PostgresqlMergeModule --> module_caelundas_cli_PostgresqlMergeLinksModule
+  module_caelundas_cli_PostgresqlMergeModule --> module_caelundas_cli_PostgresqlMergeRowsModule
+  module_caelundas_cli_PostgresqlMergeRowsModule --> module_caelundas_cli_PostgresqlMergeSqlModule
   module_caelundas_cli_PostgresqlModule --> module_caelundas_cli_PostgresqlConnectionModule
   module_caelundas_cli_PostgresqlModule --> module_caelundas_cli_TypeOrmModule
+  module_caelundas_cli_PostgresqlRefreshModule --> module_caelundas_cli_PostgresqlUtilitiesModule
+  module_caelundas_cli_PostgresqlSyncModule --> module_caelundas_cli_PostgresqlTablesModule
+  module_caelundas_cli_PostgresqlSyncModule --> module_caelundas_cli_PostgresqlTransferModule
+  module_caelundas_cli_PostgresqlTransferModule --> module_caelundas_cli_PostgresqlMergeModule
+  module_caelundas_cli_PostgresqlTransferModule --> module_caelundas_cli_PostgresqlPortForwardModule
+  module_caelundas_cli_PostgresqlTransferModule --> module_caelundas_cli_PostgresqlRefreshModule
+  module_caelundas_cli_PostgresqlTransferModule --> module_caelundas_cli_PostgresqlUtilitiesModule
+  module_caelundas_cli_PostgresqlUtilitiesModule --> module_caelundas_cli_ExecutionModule
+  module_caelundas_cli_PostgresqlUtilitiesModule --> module_caelundas_cli_PostgresqlCredentialsModule
+  module_caelundas_cli_PostgresqlUtilitiesModule --> module_caelundas_cli_PostgresqlDumpModule
+  module_caelundas_cli_PostgresqlUtilitiesModule --> module_caelundas_cli_PostgresqlTablesModule
+  module_caelundas_cli_PostgresqlUtilitiesModule --> module_caelundas_cli_PostgresqlViewsModule
+  module_caelundas_cli_PostgresqlViewsModule --> module_caelundas_cli_PostgresqlCredentialsModule
   module_caelundas_cli_ProgressiveAspectModule --> module_caelundas_cli_EphemerisConstantsModule
   module_caelundas_cli_ProgressiveAspectModule --> module_caelundas_cli_ProgressiveUtilitiesModule
   module_caelundas_cli_ProgressiveModule --> module_caelundas_cli_AnnualSolarCycleEdgesModule
@@ -2964,7 +3024,7 @@ graph LR
   module_callidescope_cli_BranchComparisonModule --> module_callidescope_cli_ProjectMovesModule
   module_callidescope_cli_BranchComparisonModule --> module_callidescope_cli_SidesModule
   module_callidescope_cli_BranchComparisonModule --> module_callidescope_cli_SnapshotsModule
-  module_callidescope_cli_BreadthModule --> module_callidescope_cli_AddressLookupModule
+  module_callidescope_cli_BreadthModule --> module_callidescope_cli_CallableReportModule
   module_callidescope_cli_BreadthModule --> module_callidescope_cli_ConfigurationModule
   module_callidescope_cli_CallableDepthModule --> module_callidescope_cli_CallablePathsModule
   module_callidescope_cli_CallableGraphModule --> module_callidescope_cli_CallableBreadthModule
@@ -2972,6 +3032,8 @@ graph LR
   module_callidescope_cli_CallableGraphModule --> module_callidescope_cli_StronglyConnectedComponentsModule
   module_callidescope_cli_CallablePathsModule --> module_callidescope_cli_DocumentationModule
   module_callidescope_cli_CallablePathsModule --> module_callidescope_cli_SignaturesModule
+  module_callidescope_cli_CallableReportModule --> module_callidescope_cli_AddressLookupModule
+  module_callidescope_cli_CallableReportModule --> module_callidescope_cli_ConfigurationModule
   module_callidescope_cli_CallablesModule --> module_callidescope_cli_CallableAddressModule
   module_callidescope_cli_CallablesModule --> module_callidescope_cli_ProgramModule
   module_callidescope_cli_CallablesModule --> module_callidescope_cli_WorkspaceModule
@@ -3004,21 +3066,14 @@ graph LR
   module_callidescope_cli_ComparisonReportModule --> module_callidescope_cli_ComparisonItemsModule
   module_callidescope_cli_ComponentGraphModule --> module_callidescope_cli_GraphDepthModule
   module_callidescope_cli_ComponentGraphModule --> module_callidescope_cli_StronglyConnectedComponentsModule
-  module_callidescope_cli_ComponentMeasurementModule --> module_callidescope_cli_ComponentGraphModule
-  module_callidescope_cli_ComponentMeasurementModule --> module_callidescope_cli_ComponentTreeModule
   module_callidescope_cli_ComponentTemplatesModule --> module_callidescope_cli_CallablesModule
   module_callidescope_cli_ComponentTemplatesModule --> module_callidescope_cli_TagsModule
-  module_callidescope_cli_ComponentTreeModule --> module_callidescope_cli_ComponentChildrenModule
   module_callidescope_cli_ConfigurationModule --> module_callidescope_cli_ConfigurationFileModule
   module_callidescope_cli_ConfigurationModule --> module_callidescope_cli_InputModule
   module_callidescope_cli_ConfigurationModule --> module_callidescope_cli_ProjectConfigurationModule
   module_callidescope_cli_ConfigurationModule --> module_callidescope_cli_RunPlanModule
-  module_callidescope_cli_DepthModule --> module_callidescope_cli_AddressLookupModule
+  module_callidescope_cli_DepthModule --> module_callidescope_cli_CallableReportModule
   module_callidescope_cli_DepthModule --> module_callidescope_cli_ConfigurationModule
-  module_callidescope_cli_DomGraphModule --> module_callidescope_cli_StronglyConnectedComponentsModule
-  module_callidescope_cli_DomMeasurementModule --> module_callidescope_cli_DomGraphModule
-  module_callidescope_cli_DomMeasurementModule --> module_callidescope_cli_DomTreeModule
-  module_callidescope_cli_DomTreeModule --> module_callidescope_cli_ComponentChildrenModule
   module_callidescope_cli_EdgesModule --> module_callidescope_cli_CallSitesModule
   module_callidescope_cli_EdgesModule --> module_callidescope_cli_ClassesModule
   module_callidescope_cli_EdgesModule --> module_callidescope_cli_ProgramModule
@@ -3051,9 +3106,8 @@ graph LR
   module_callidescope_cli_ProjectConfigurationModule --> module_callidescope_cli_ConfigurationFileModule
   module_callidescope_cli_ReactGraphModule --> module_callidescope_cli_ComponentChildrenModule
   module_callidescope_cli_ReactGraphModule --> module_callidescope_cli_ComponentGraphModule
-  module_callidescope_cli_ReactGraphModule --> module_callidescope_cli_ComponentMeasurementModule
-  module_callidescope_cli_ReactGraphModule --> module_callidescope_cli_DomGraphModule
-  module_callidescope_cli_ReactGraphModule --> module_callidescope_cli_DomMeasurementModule
+  module_callidescope_cli_ReactGraphModule --> module_callidescope_cli_ReactTreeModule
+  module_callidescope_cli_ReactTreeModule --> module_callidescope_cli_ComponentChildrenModule
   module_callidescope_cli_ReportBuilderModule --> module_callidescope_cli_GraphModule
   module_callidescope_cli_ReportBuilderModule --> module_callidescope_cli_SignaturesModule
   module_callidescope_cli_ReportModule --> module_callidescope_cli_MermaidReportModule
@@ -3113,19 +3167,12 @@ graph LR
   module_callidescope_core_ClassesModule --> module_callidescope_core_ProgramModule
   module_callidescope_core_ComponentGraphModule --> module_callidescope_core_GraphDepthModule
   module_callidescope_core_ComponentGraphModule --> module_callidescope_core_StronglyConnectedComponentsModule
-  module_callidescope_core_ComponentMeasurementModule --> module_callidescope_core_ComponentGraphModule
-  module_callidescope_core_ComponentMeasurementModule --> module_callidescope_core_ComponentTreeModule
   module_callidescope_core_ComponentTemplatesModule --> module_callidescope_core_CallablesModule
   module_callidescope_core_ComponentTemplatesModule --> module_callidescope_core_TagsModule
-  module_callidescope_core_ComponentTreeModule --> module_callidescope_core_ComponentChildrenModule
   module_callidescope_core_ConfigurationModule --> module_callidescope_core_ConfigurationFileModule
   module_callidescope_core_ConfigurationModule --> module_callidescope_core_InputModule
   module_callidescope_core_ConfigurationModule --> module_callidescope_core_ProjectConfigurationModule
   module_callidescope_core_ConfigurationModule --> module_callidescope_core_RunPlanModule
-  module_callidescope_core_DomGraphModule --> module_callidescope_core_StronglyConnectedComponentsModule
-  module_callidescope_core_DomMeasurementModule --> module_callidescope_core_DomGraphModule
-  module_callidescope_core_DomMeasurementModule --> module_callidescope_core_DomTreeModule
-  module_callidescope_core_DomTreeModule --> module_callidescope_core_ComponentChildrenModule
   module_callidescope_core_EdgesModule --> module_callidescope_core_CallSitesModule
   module_callidescope_core_EdgesModule --> module_callidescope_core_ClassesModule
   module_callidescope_core_EdgesModule --> module_callidescope_core_ProgramModule
@@ -3151,9 +3198,8 @@ graph LR
   module_callidescope_core_ProjectConfigurationModule --> module_callidescope_core_ConfigurationFileModule
   module_callidescope_core_ReactGraphModule --> module_callidescope_core_ComponentChildrenModule
   module_callidescope_core_ReactGraphModule --> module_callidescope_core_ComponentGraphModule
-  module_callidescope_core_ReactGraphModule --> module_callidescope_core_ComponentMeasurementModule
-  module_callidescope_core_ReactGraphModule --> module_callidescope_core_DomGraphModule
-  module_callidescope_core_ReactGraphModule --> module_callidescope_core_DomMeasurementModule
+  module_callidescope_core_ReactGraphModule --> module_callidescope_core_ReactTreeModule
+  module_callidescope_core_ReactTreeModule --> module_callidescope_core_ComponentChildrenModule
   module_callidescope_core_ReportBuilderModule --> module_callidescope_core_GraphModule
   module_callidescope_core_ReportBuilderModule --> module_callidescope_core_SignaturesModule
   module_callidescope_core_ReportModule --> module_callidescope_core_MermaidReportModule
@@ -3237,21 +3283,14 @@ graph LR
   module_callidescope_nx_ComparisonReportModule --> module_callidescope_nx_ComparisonItemsModule
   module_callidescope_nx_ComponentGraphModule --> module_callidescope_nx_GraphDepthModule
   module_callidescope_nx_ComponentGraphModule --> module_callidescope_nx_StronglyConnectedComponentsModule
-  module_callidescope_nx_ComponentMeasurementModule --> module_callidescope_nx_ComponentGraphModule
-  module_callidescope_nx_ComponentMeasurementModule --> module_callidescope_nx_ComponentTreeModule
   module_callidescope_nx_ComponentTemplatesModule --> module_callidescope_nx_CallablesModule
   module_callidescope_nx_ComponentTemplatesModule --> module_callidescope_nx_TagsModule
-  module_callidescope_nx_ComponentTreeModule --> module_callidescope_nx_ComponentChildrenModule
   module_callidescope_nx_ConfigurationInputsModule --> module_callidescope_nx_ConfigurationSourcesModule
   module_callidescope_nx_ConfigurationInputsModule --> module_callidescope_nx_TaskOutputsModule
   module_callidescope_nx_ConfigurationModule --> module_callidescope_nx_ConfigurationFileModule
   module_callidescope_nx_ConfigurationModule --> module_callidescope_nx_InputModule
   module_callidescope_nx_ConfigurationModule --> module_callidescope_nx_ProjectConfigurationModule
   module_callidescope_nx_ConfigurationModule --> module_callidescope_nx_RunPlanModule
-  module_callidescope_nx_DomGraphModule --> module_callidescope_nx_StronglyConnectedComponentsModule
-  module_callidescope_nx_DomMeasurementModule --> module_callidescope_nx_DomGraphModule
-  module_callidescope_nx_DomMeasurementModule --> module_callidescope_nx_DomTreeModule
-  module_callidescope_nx_DomTreeModule --> module_callidescope_nx_ComponentChildrenModule
   module_callidescope_nx_EdgesModule --> module_callidescope_nx_CallSitesModule
   module_callidescope_nx_EdgesModule --> module_callidescope_nx_ClassesModule
   module_callidescope_nx_EdgesModule --> module_callidescope_nx_ProgramModule
@@ -3305,9 +3344,8 @@ graph LR
   module_callidescope_nx_PublishModule --> module_callidescope_nx_VerdictModule
   module_callidescope_nx_ReactGraphModule --> module_callidescope_nx_ComponentChildrenModule
   module_callidescope_nx_ReactGraphModule --> module_callidescope_nx_ComponentGraphModule
-  module_callidescope_nx_ReactGraphModule --> module_callidescope_nx_ComponentMeasurementModule
-  module_callidescope_nx_ReactGraphModule --> module_callidescope_nx_DomGraphModule
-  module_callidescope_nx_ReactGraphModule --> module_callidescope_nx_DomMeasurementModule
+  module_callidescope_nx_ReactGraphModule --> module_callidescope_nx_ReactTreeModule
+  module_callidescope_nx_ReactTreeModule --> module_callidescope_nx_ComponentChildrenModule
   module_callidescope_nx_ReportBuilderModule --> module_callidescope_nx_GraphModule
   module_callidescope_nx_ReportBuilderModule --> module_callidescope_nx_SignaturesModule
   module_callidescope_nx_ReportModule --> module_callidescope_nx_MermaidReportModule
@@ -3740,6 +3778,7 @@ graph LR
   module_codometer_cli_ConfigurationModule --> module_codometer_cli_RunModule
   module_codometer_cli_ContentsModule --> module_codometer_cli_EntriesModule
   module_codometer_cli_ContentsModule --> module_codometer_cli_SyntaxModule
+  module_codometer_cli_CssModule --> module_codometer_cli_SourceFilesModule
   module_codometer_cli_CustomizationModule --> module_codometer_cli_TreeModule
   module_codometer_cli_DecisionsModule --> module_codometer_cli_ContentsModule
   module_codometer_cli_DecisionsModule --> module_codometer_cli_ItemsModule
@@ -3749,14 +3788,17 @@ graph LR
   module_codometer_cli_DeliveryModule --> module_codometer_cli_MarkdownModule
   module_codometer_cli_DiscoveryModule --> module_codometer_cli_IgnoreRulesModule
   module_codometer_cli_HclCommentsModule --> module_codometer_cli_BlockCommentsModule
+  module_codometer_cli_HclModule --> module_codometer_cli_SourceFilesModule
   module_codometer_cli_HclModule --> module_codometer_cli_SyntaxModule
   module_codometer_cli_ItemsModule --> module_codometer_cli_EntriesModule
   module_codometer_cli_ItemsModule --> module_codometer_cli_NamesModule
   module_codometer_cli_ItemsModule --> module_codometer_cli_ProjectsModule
   module_codometer_cli_ItemsModule --> module_codometer_cli_SyntaxModule
+  module_codometer_cli_JsonModule --> module_codometer_cli_SourceFilesModule
   module_codometer_cli_JupyterModule --> module_codometer_cli_JsonModule
   module_codometer_cli_JupyterModule --> module_codometer_cli_MarkdownModule
   module_codometer_cli_JupyterModule --> module_codometer_cli_PythonModule
+  module_codometer_cli_JupyterModule --> module_codometer_cli_SourceFilesModule
   module_codometer_cli_LanguagesModule --> module_codometer_cli_CommentsModule
   module_codometer_cli_LanguagesModule --> module_codometer_cli_CssModule
   module_codometer_cli_LanguagesModule --> module_codometer_cli_JsonModule
@@ -3770,6 +3812,7 @@ graph LR
   module_codometer_cli_MarkdownGroupsModule --> module_codometer_cli_MarkdownBadgeModule
   module_codometer_cli_MarkdownModule --> module_codometer_cli_MarkdownBadgeModule
   module_codometer_cli_MarkdownModule --> module_codometer_cli_MarkdownGroupsModule
+  module_codometer_cli_MarkdownModule --> module_codometer_cli_SourceFilesModule
   module_codometer_cli_MeasureModule --> module_codometer_cli_ConfigurationModule
   module_codometer_cli_MeasureModule --> module_codometer_cli_CustomizationModule
   module_codometer_cli_MeasureModule --> module_codometer_cli_DiscoveryModule
@@ -3815,18 +3858,22 @@ graph LR
   module_codometer_cli_RunModule --> module_codometer_cli_RenderModule
   module_codometer_cli_RunModule --> module_codometer_cli_ReportModule
   module_codometer_cli_RunModule --> module_codometer_cli_SourceScopeModule
+  module_codometer_cli_ShellModule --> module_codometer_cli_SourceFilesModule
   module_codometer_cli_SidesModule --> module_codometer_cli_ExecutionModule
   module_codometer_cli_SidesModule --> module_codometer_cli_ScratchModule
   module_codometer_cli_SnapshotsModule --> module_codometer_cli_ExecutionModule
   module_codometer_cli_SnapshotsModule --> module_codometer_cli_LinksModule
   module_codometer_cli_SnapshotsModule --> module_codometer_cli_ScratchModule
   module_codometer_cli_SqlCommentsModule --> module_codometer_cli_BlockCommentsModule
+  module_codometer_cli_SqlModule --> module_codometer_cli_SourceFilesModule
   module_codometer_cli_SyntaxModule --> module_codometer_cli_HclSyntaxModule
   module_codometer_cli_SyntaxModule --> module_codometer_cli_ScriptSyntaxModule
+  module_codometer_cli_TomlModule --> module_codometer_cli_SourceFilesModule
   module_codometer_cli_TypescriptModule --> module_codometer_cli_CommentsModule
   module_codometer_cli_UnlistedModule --> module_codometer_cli_ContentsModule
   module_codometer_cli_UnlistedModule --> module_codometer_cli_ItemsModule
   module_codometer_cli_UnlistedModule --> module_codometer_cli_OwnershipModule
+  module_codometer_cli_YamlModule --> module_codometer_cli_SourceFilesModule
   module_codometer_core_BranchMeasurementModule --> module_codometer_core_SidesModule
   module_codometer_core_BundleSizesModule --> module_codometer_core_ReportsModule
   module_codometer_core_ChangeProblemsModule --> module_codometer_core_RenderFormatModule
@@ -3858,6 +3905,7 @@ graph LR
   module_codometer_core_ConfigurationModule --> module_codometer_core_ConfigurationResolverModule
   module_codometer_core_ContentsModule --> module_codometer_core_EntriesModule
   module_codometer_core_ContentsModule --> module_codometer_core_SyntaxModule
+  module_codometer_core_CssModule --> module_codometer_core_SourceFilesModule
   module_codometer_core_CustomizationModule --> module_codometer_core_TreeModule
   module_codometer_core_DecisionsModule --> module_codometer_core_ContentsModule
   module_codometer_core_DecisionsModule --> module_codometer_core_ItemsModule
@@ -3867,14 +3915,17 @@ graph LR
   module_codometer_core_DeliveryModule --> module_codometer_core_MarkdownModule
   module_codometer_core_DiscoveryModule --> module_codometer_core_IgnoreRulesModule
   module_codometer_core_HclCommentsModule --> module_codometer_core_BlockCommentsModule
+  module_codometer_core_HclModule --> module_codometer_core_SourceFilesModule
   module_codometer_core_HclModule --> module_codometer_core_SyntaxModule
   module_codometer_core_ItemsModule --> module_codometer_core_EntriesModule
   module_codometer_core_ItemsModule --> module_codometer_core_NamesModule
   module_codometer_core_ItemsModule --> module_codometer_core_ProjectsModule
   module_codometer_core_ItemsModule --> module_codometer_core_SyntaxModule
+  module_codometer_core_JsonModule --> module_codometer_core_SourceFilesModule
   module_codometer_core_JupyterModule --> module_codometer_core_JsonModule
   module_codometer_core_JupyterModule --> module_codometer_core_MarkdownModule
   module_codometer_core_JupyterModule --> module_codometer_core_PythonModule
+  module_codometer_core_JupyterModule --> module_codometer_core_SourceFilesModule
   module_codometer_core_LanguagesModule --> module_codometer_core_CommentsModule
   module_codometer_core_LanguagesModule --> module_codometer_core_CssModule
   module_codometer_core_LanguagesModule --> module_codometer_core_JsonModule
@@ -3888,6 +3939,7 @@ graph LR
   module_codometer_core_MarkdownGroupsModule --> module_codometer_core_MarkdownBadgeModule
   module_codometer_core_MarkdownModule --> module_codometer_core_MarkdownBadgeModule
   module_codometer_core_MarkdownModule --> module_codometer_core_MarkdownGroupsModule
+  module_codometer_core_MarkdownModule --> module_codometer_core_SourceFilesModule
   module_codometer_core_MeasureModule --> module_codometer_core_ConfigurationModule
   module_codometer_core_MeasureModule --> module_codometer_core_CustomizationModule
   module_codometer_core_MeasureModule --> module_codometer_core_DiscoveryModule
@@ -3932,6 +3984,7 @@ graph LR
   module_codometer_core_RunModule --> module_codometer_core_RenderModule
   module_codometer_core_RunModule --> module_codometer_core_ReportModule
   module_codometer_core_RunModule --> module_codometer_core_SourceScopeModule
+  module_codometer_core_ShellModule --> module_codometer_core_SourceFilesModule
   module_codometer_core_SideMeasurementModule --> module_codometer_core_ConfigurationModule
   module_codometer_core_SideMeasurementModule --> module_codometer_core_DestinationsModule
   module_codometer_core_SideMeasurementModule --> module_codometer_core_MeasureModule
@@ -3943,12 +3996,15 @@ graph LR
   module_codometer_core_SnapshotsModule --> module_codometer_core_LinksModule
   module_codometer_core_SnapshotsModule --> module_codometer_core_ScratchModule
   module_codometer_core_SqlCommentsModule --> module_codometer_core_BlockCommentsModule
+  module_codometer_core_SqlModule --> module_codometer_core_SourceFilesModule
   module_codometer_core_SyntaxModule --> module_codometer_core_HclSyntaxModule
   module_codometer_core_SyntaxModule --> module_codometer_core_ScriptSyntaxModule
+  module_codometer_core_TomlModule --> module_codometer_core_SourceFilesModule
   module_codometer_core_TypescriptModule --> module_codometer_core_CommentsModule
   module_codometer_core_UnlistedModule --> module_codometer_core_ContentsModule
   module_codometer_core_UnlistedModule --> module_codometer_core_ItemsModule
   module_codometer_core_UnlistedModule --> module_codometer_core_OwnershipModule
+  module_codometer_core_YamlModule --> module_codometer_core_SourceFilesModule
   module_codometer_input_ConfigurationModule --> module_codometer_input_ConfigurationFlagsModule
   module_codometer_input_ConfigurationModule --> module_codometer_input_ConfigurationLoaderModule
   module_codometer_input_ConfigurationModule --> module_codometer_input_ConfigurationResolverModule
@@ -3987,6 +4043,7 @@ graph LR
   module_codometer_nx_ConfigurationModule --> module_codometer_nx_ConfigurationResolverModule
   module_codometer_nx_ContentsModule --> module_codometer_nx_EntriesModule
   module_codometer_nx_ContentsModule --> module_codometer_nx_SyntaxModule
+  module_codometer_nx_CssModule --> module_codometer_nx_SourceFilesModule
   module_codometer_nx_CustomizationModule --> module_codometer_nx_TreeModule
   module_codometer_nx_DecisionsModule --> module_codometer_nx_ContentsModule
   module_codometer_nx_DecisionsModule --> module_codometer_nx_ItemsModule
@@ -3996,14 +4053,17 @@ graph LR
   module_codometer_nx_DeliveryModule --> module_codometer_nx_MarkdownModule
   module_codometer_nx_DiscoveryModule --> module_codometer_nx_IgnoreRulesModule
   module_codometer_nx_HclCommentsModule --> module_codometer_nx_BlockCommentsModule
+  module_codometer_nx_HclModule --> module_codometer_nx_SourceFilesModule
   module_codometer_nx_HclModule --> module_codometer_nx_SyntaxModule
   module_codometer_nx_ItemsModule --> module_codometer_nx_EntriesModule
   module_codometer_nx_ItemsModule --> module_codometer_nx_NamesModule
   module_codometer_nx_ItemsModule --> module_codometer_nx_ProjectsModule
   module_codometer_nx_ItemsModule --> module_codometer_nx_SyntaxModule
+  module_codometer_nx_JsonModule --> module_codometer_nx_SourceFilesModule
   module_codometer_nx_JupyterModule --> module_codometer_nx_JsonModule
   module_codometer_nx_JupyterModule --> module_codometer_nx_MarkdownModule
   module_codometer_nx_JupyterModule --> module_codometer_nx_PythonModule
+  module_codometer_nx_JupyterModule --> module_codometer_nx_SourceFilesModule
   module_codometer_nx_LanguagesModule --> module_codometer_nx_CommentsModule
   module_codometer_nx_LanguagesModule --> module_codometer_nx_CssModule
   module_codometer_nx_LanguagesModule --> module_codometer_nx_JsonModule
@@ -4021,6 +4081,7 @@ graph LR
   module_codometer_nx_MarkdownGroupsModule --> module_codometer_nx_MarkdownBadgeModule
   module_codometer_nx_MarkdownModule --> module_codometer_nx_MarkdownBadgeModule
   module_codometer_nx_MarkdownModule --> module_codometer_nx_MarkdownGroupsModule
+  module_codometer_nx_MarkdownModule --> module_codometer_nx_SourceFilesModule
   module_codometer_nx_MeasurementFilesModule --> module_codometer_nx_ConfigurationModule
   module_codometer_nx_MeasurementFilesModule --> module_codometer_nx_ConfigurationSourcesModule
   module_codometer_nx_MeasurementFilesModule --> module_codometer_nx_TaskOutputsModule
@@ -4075,18 +4136,21 @@ graph LR
   module_codometer_nx_RunModule --> module_codometer_nx_RenderModule
   module_codometer_nx_RunModule --> module_codometer_nx_ReportModule
   module_codometer_nx_RunModule --> module_codometer_nx_SourceScopeModule
+  module_codometer_nx_ShellModule --> module_codometer_nx_SourceFilesModule
   module_codometer_nx_SidesModule --> module_codometer_nx_ExecutionModule
   module_codometer_nx_SidesModule --> module_codometer_nx_ScratchModule
   module_codometer_nx_SnapshotsModule --> module_codometer_nx_ExecutionModule
   module_codometer_nx_SnapshotsModule --> module_codometer_nx_LinksModule
   module_codometer_nx_SnapshotsModule --> module_codometer_nx_ScratchModule
   module_codometer_nx_SqlCommentsModule --> module_codometer_nx_BlockCommentsModule
+  module_codometer_nx_SqlModule --> module_codometer_nx_SourceFilesModule
   module_codometer_nx_SyntaxModule --> module_codometer_nx_HclSyntaxModule
   module_codometer_nx_SyntaxModule --> module_codometer_nx_ScriptSyntaxModule
   module_codometer_nx_TargetsModule --> module_codometer_nx_HashedFilesModule
   module_codometer_nx_TargetsModule --> module_codometer_nx_MeasurementFilesModule
   module_codometer_nx_TargetsModule --> module_codometer_nx_WeighedInputsModule
   module_codometer_nx_TaskOutputsModule --> module_codometer_nx_ExecutionModule
+  module_codometer_nx_TomlModule --> module_codometer_nx_SourceFilesModule
   module_codometer_nx_TypescriptModule --> module_codometer_nx_CommentsModule
   module_codometer_nx_UnlistedModule --> module_codometer_nx_ContentsModule
   module_codometer_nx_UnlistedModule --> module_codometer_nx_ItemsModule
@@ -4095,6 +4159,7 @@ graph LR
   module_codometer_nx_WeighedFilesModule --> module_codometer_nx_InputsModule
   module_codometer_nx_WeighedFilesModule --> module_codometer_nx_TaskOutputsModule
   module_codometer_nx_WeighedInputsModule --> module_codometer_nx_WeighedFilesModule
+  module_codometer_nx_YamlModule --> module_codometer_nx_SourceFilesModule
   module_codometer_output_ChangeProblemsModule --> module_codometer_output_RenderFormatModule
   module_codometer_output_ChangeTableModule --> module_codometer_output_RenderFormatModule
   module_codometer_output_DeliveryModule --> module_codometer_output_JsonModule
@@ -4575,8 +4640,12 @@ graph LR
   module_conformetry_nx_ValidationModule --> module_conformetry_nx_ValidationFindingsModule
   module_conformetry_nx_ValidationModule --> module_conformetry_nx_ValidationScoringModule
   module_conformetry_nx_ValidationScoringModule --> module_conformetry_nx_ScoringModule
+  module_deployment_ClusterJobsModule --> module_deployment_HelmReleasesModule
+  module_deployment_ClusterJobsModule --> module_deployment_ProcessesModule
   module_deployment_ConfigurationInputsModule --> module_deployment_ConfigurationSourcesModule
   module_deployment_ConfigurationInputsModule --> module_deployment_TaskOutputsModule
+  module_deployment_CopyDataModule --> module_deployment_ClusterJobsModule
+  module_deployment_CopyDataModule --> module_deployment_ProcessesModule
   module_deployment_FileChangesModule --> module_deployment_SnapshotsModule
   module_deployment_FileMovesModule --> module_deployment_ProjectMovesModule
   module_deployment_GithubModule --> module_deployment_ExecutionModule
@@ -4589,13 +4658,17 @@ graph LR
   module_deployment_ImageBuildFilesModule --> module_deployment_ProcessesModule
   module_deployment_ImageBuildFilesModule --> module_deployment_ReleaseGroupModule
   module_deployment_ImageInputsModule --> module_deployment_ProcessesModule
+  module_deployment_IngestDataModule --> module_deployment_ClusterJobsModule
+  module_deployment_IngestDataModule --> module_deployment_ProcessesModule
   module_deployment_LandCommitModule --> module_deployment_MainTipModule
   module_deployment_LandCommitModule --> module_deployment_ProcessesModule
   module_deployment_LinkPackagesModule --> module_deployment_ProcessesModule
   module_deployment_LinkPackagesModule --> module_deployment_ReleaseGroupModule
+  module_deployment_MainModule --> module_deployment_CopyDataModule
   module_deployment_MainModule --> module_deployment_DiscoveryModule
   module_deployment_MainModule --> module_deployment_HelmLintModule
   module_deployment_MainModule --> module_deployment_HelmRenderModule
+  module_deployment_MainModule --> module_deployment_IngestDataModule
   module_deployment_MainModule --> module_deployment_LandCommitModule
   module_deployment_MainModule --> module_deployment_LinkPackagesModule
   module_deployment_MainModule --> module_deployment_PublishPackagesModule
@@ -4706,6 +4779,7 @@ graph LR
   module_enumerrans_cli_DatabaseModule --> module_enumerrans_cli_PostgresqlModule
   module_enumerrans_cli_EnumerransCliModule --> module_enumerrans_cli_DiscoveryModule
   module_enumerrans_cli_EnumerransCliModule --> module_enumerrans_cli_IngestModule
+  module_enumerrans_cli_EnumerransCliModule --> module_enumerrans_cli_PostgresqlSyncModule
   module_enumerrans_cli_FriendlinessModule --> module_enumerrans_cli_SievesModule
   module_enumerrans_cli_IngestModule --> module_enumerrans_cli_CatalogIngestModule
   module_enumerrans_cli_IngestModule --> module_enumerrans_cli_DatabaseModule
@@ -4714,8 +4788,29 @@ graph LR
   module_enumerrans_cli_NumbersIngestModule --> module_enumerrans_cli_FriendlinessModule
   module_enumerrans_cli_NumbersIngestModule --> module_enumerrans_cli_SequencesModule
   module_enumerrans_cli_NumbersIngestModule --> module_enumerrans_cli_SievesModule
+  module_enumerrans_cli_PostgresqlMergeCatalogModule --> module_enumerrans_cli_PostgresqlTablesModule
+  module_enumerrans_cli_PostgresqlMergeLinksModule --> module_enumerrans_cli_PostgresqlMergeSqlModule
+  module_enumerrans_cli_PostgresqlMergeModule --> module_enumerrans_cli_PostgresqlCredentialsModule
+  module_enumerrans_cli_PostgresqlMergeModule --> module_enumerrans_cli_PostgresqlMergeCatalogModule
+  module_enumerrans_cli_PostgresqlMergeModule --> module_enumerrans_cli_PostgresqlMergeLimitsModule
+  module_enumerrans_cli_PostgresqlMergeModule --> module_enumerrans_cli_PostgresqlMergeLinksModule
+  module_enumerrans_cli_PostgresqlMergeModule --> module_enumerrans_cli_PostgresqlMergeRowsModule
+  module_enumerrans_cli_PostgresqlMergeRowsModule --> module_enumerrans_cli_PostgresqlMergeSqlModule
   module_enumerrans_cli_PostgresqlModule --> module_enumerrans_cli_PostgresqlConnectionModule
   module_enumerrans_cli_PostgresqlModule --> module_enumerrans_cli_TypeOrmModule
+  module_enumerrans_cli_PostgresqlRefreshModule --> module_enumerrans_cli_PostgresqlUtilitiesModule
+  module_enumerrans_cli_PostgresqlSyncModule --> module_enumerrans_cli_PostgresqlTablesModule
+  module_enumerrans_cli_PostgresqlSyncModule --> module_enumerrans_cli_PostgresqlTransferModule
+  module_enumerrans_cli_PostgresqlTransferModule --> module_enumerrans_cli_PostgresqlMergeModule
+  module_enumerrans_cli_PostgresqlTransferModule --> module_enumerrans_cli_PostgresqlPortForwardModule
+  module_enumerrans_cli_PostgresqlTransferModule --> module_enumerrans_cli_PostgresqlRefreshModule
+  module_enumerrans_cli_PostgresqlTransferModule --> module_enumerrans_cli_PostgresqlUtilitiesModule
+  module_enumerrans_cli_PostgresqlUtilitiesModule --> module_enumerrans_cli_ExecutionModule
+  module_enumerrans_cli_PostgresqlUtilitiesModule --> module_enumerrans_cli_PostgresqlCredentialsModule
+  module_enumerrans_cli_PostgresqlUtilitiesModule --> module_enumerrans_cli_PostgresqlDumpModule
+  module_enumerrans_cli_PostgresqlUtilitiesModule --> module_enumerrans_cli_PostgresqlTablesModule
+  module_enumerrans_cli_PostgresqlUtilitiesModule --> module_enumerrans_cli_PostgresqlViewsModule
+  module_enumerrans_cli_PostgresqlViewsModule --> module_enumerrans_cli_PostgresqlCredentialsModule
   module_enumerrans_cli_SequencesModule --> module_enumerrans_cli_SievesModule
   module_enumerrans_cli_SievesModule --> module_enumerrans_cli_DivisorsModule
   module_enumerrans_core_CatalogModule --> module_enumerrans_core_AttributesModule
@@ -5181,14 +5276,36 @@ graph LR
   module_lexico_cli_LiteratureWordLinkingModule --> module_lexico_cli_TypeOrmModule
   module_lexico_cli_MainModule --> module_lexico_cli_DiscoveryModule
   module_lexico_cli_MainModule --> module_lexico_cli_LexicoIngestionModule
+  module_lexico_cli_MainModule --> module_lexico_cli_PostgresqlSyncModule
   module_lexico_cli_ManualModule --> module_lexico_cli_FormsBuilderModule
   module_lexico_cli_ManualModule --> module_lexico_cli_FormsTransientWordsModule
   module_lexico_cli_ManualModule --> module_lexico_cli_NumeralsModule
   module_lexico_cli_ManualModule --> module_lexico_cli_TypeOrmModule
   module_lexico_cli_ManualModule --> module_lexico_cli_WordsModule
   module_lexico_cli_PerseusModule --> module_lexico_cli_TeiSourcesModule
+  module_lexico_cli_PostgresqlMergeCatalogModule --> module_lexico_cli_PostgresqlTablesModule
+  module_lexico_cli_PostgresqlMergeLinksModule --> module_lexico_cli_PostgresqlMergeSqlModule
+  module_lexico_cli_PostgresqlMergeModule --> module_lexico_cli_PostgresqlCredentialsModule
+  module_lexico_cli_PostgresqlMergeModule --> module_lexico_cli_PostgresqlMergeCatalogModule
+  module_lexico_cli_PostgresqlMergeModule --> module_lexico_cli_PostgresqlMergeLimitsModule
+  module_lexico_cli_PostgresqlMergeModule --> module_lexico_cli_PostgresqlMergeLinksModule
+  module_lexico_cli_PostgresqlMergeModule --> module_lexico_cli_PostgresqlMergeRowsModule
+  module_lexico_cli_PostgresqlMergeRowsModule --> module_lexico_cli_PostgresqlMergeSqlModule
   module_lexico_cli_PostgresqlModule --> module_lexico_cli_PostgresqlConnectionModule
   module_lexico_cli_PostgresqlModule --> module_lexico_cli_TypeOrmModule
+  module_lexico_cli_PostgresqlRefreshModule --> module_lexico_cli_PostgresqlUtilitiesModule
+  module_lexico_cli_PostgresqlSyncModule --> module_lexico_cli_PostgresqlTablesModule
+  module_lexico_cli_PostgresqlSyncModule --> module_lexico_cli_PostgresqlTransferModule
+  module_lexico_cli_PostgresqlTransferModule --> module_lexico_cli_PostgresqlMergeModule
+  module_lexico_cli_PostgresqlTransferModule --> module_lexico_cli_PostgresqlPortForwardModule
+  module_lexico_cli_PostgresqlTransferModule --> module_lexico_cli_PostgresqlRefreshModule
+  module_lexico_cli_PostgresqlTransferModule --> module_lexico_cli_PostgresqlUtilitiesModule
+  module_lexico_cli_PostgresqlUtilitiesModule --> module_lexico_cli_ExecutionModule
+  module_lexico_cli_PostgresqlUtilitiesModule --> module_lexico_cli_PostgresqlCredentialsModule
+  module_lexico_cli_PostgresqlUtilitiesModule --> module_lexico_cli_PostgresqlDumpModule
+  module_lexico_cli_PostgresqlUtilitiesModule --> module_lexico_cli_PostgresqlTablesModule
+  module_lexico_cli_PostgresqlUtilitiesModule --> module_lexico_cli_PostgresqlViewsModule
+  module_lexico_cli_PostgresqlViewsModule --> module_lexico_cli_PostgresqlCredentialsModule
   module_lexico_cli_PrincipalPartsModule --> module_lexico_cli_TypeOrmModule
   module_lexico_cli_PronunciationClassifierModule --> module_lexico_cli_PronunciationClassicalModule
   module_lexico_cli_PronunciationClassifierModule --> module_lexico_cli_PronunciationEcclesiasticalModule
@@ -5313,11 +5430,33 @@ graph LR
   module_meanderaw_cli_MainModule --> module_meanderaw_cli_DrawingModule
   module_meanderaw_cli_MainModule --> module_meanderaw_cli_DrawModule
   module_meanderaw_cli_MainModule --> module_meanderaw_cli_MatrixModule
+  module_meanderaw_cli_MainModule --> module_meanderaw_cli_PostgresqlSyncModule
   module_meanderaw_cli_MatrixModule --> module_meanderaw_cli_CodeModule
   module_meanderaw_cli_PathCountAttributesModule --> module_meanderaw_cli_ConnectivityModule
   module_meanderaw_cli_PathCountAttributesModule --> module_meanderaw_cli_PathUtilitiesModule
+  module_meanderaw_cli_PostgresqlMergeCatalogModule --> module_meanderaw_cli_PostgresqlTablesModule
+  module_meanderaw_cli_PostgresqlMergeLinksModule --> module_meanderaw_cli_PostgresqlMergeSqlModule
+  module_meanderaw_cli_PostgresqlMergeModule --> module_meanderaw_cli_PostgresqlCredentialsModule
+  module_meanderaw_cli_PostgresqlMergeModule --> module_meanderaw_cli_PostgresqlMergeCatalogModule
+  module_meanderaw_cli_PostgresqlMergeModule --> module_meanderaw_cli_PostgresqlMergeLimitsModule
+  module_meanderaw_cli_PostgresqlMergeModule --> module_meanderaw_cli_PostgresqlMergeLinksModule
+  module_meanderaw_cli_PostgresqlMergeModule --> module_meanderaw_cli_PostgresqlMergeRowsModule
+  module_meanderaw_cli_PostgresqlMergeRowsModule --> module_meanderaw_cli_PostgresqlMergeSqlModule
   module_meanderaw_cli_PostgresqlModule --> module_meanderaw_cli_PostgresqlConnectionModule
   module_meanderaw_cli_PostgresqlModule --> module_meanderaw_cli_TypeOrmModule
+  module_meanderaw_cli_PostgresqlRefreshModule --> module_meanderaw_cli_PostgresqlUtilitiesModule
+  module_meanderaw_cli_PostgresqlSyncModule --> module_meanderaw_cli_PostgresqlTablesModule
+  module_meanderaw_cli_PostgresqlSyncModule --> module_meanderaw_cli_PostgresqlTransferModule
+  module_meanderaw_cli_PostgresqlTransferModule --> module_meanderaw_cli_PostgresqlMergeModule
+  module_meanderaw_cli_PostgresqlTransferModule --> module_meanderaw_cli_PostgresqlPortForwardModule
+  module_meanderaw_cli_PostgresqlTransferModule --> module_meanderaw_cli_PostgresqlRefreshModule
+  module_meanderaw_cli_PostgresqlTransferModule --> module_meanderaw_cli_PostgresqlUtilitiesModule
+  module_meanderaw_cli_PostgresqlUtilitiesModule --> module_meanderaw_cli_ExecutionModule
+  module_meanderaw_cli_PostgresqlUtilitiesModule --> module_meanderaw_cli_PostgresqlCredentialsModule
+  module_meanderaw_cli_PostgresqlUtilitiesModule --> module_meanderaw_cli_PostgresqlDumpModule
+  module_meanderaw_cli_PostgresqlUtilitiesModule --> module_meanderaw_cli_PostgresqlTablesModule
+  module_meanderaw_cli_PostgresqlUtilitiesModule --> module_meanderaw_cli_PostgresqlViewsModule
+  module_meanderaw_cli_PostgresqlViewsModule --> module_meanderaw_cli_PostgresqlCredentialsModule
   module_meanderaw_cli_RectangleUtilitiesModule --> module_meanderaw_cli_SubmatrixUtilitiesModule
   module_meanderaw_cli_ReversesAtItsTightestTurnAttributeModule --> module_meanderaw_cli_ConnectivityModule
   module_meanderaw_cli_ReversesAtItsTightestTurnAttributeModule --> module_meanderaw_cli_PointUtilitiesModule
@@ -5333,13 +5472,6 @@ graph LR
   module_meanderaw_db_PostgresqlModule --> module_meanderaw_db_PostgresqlConnectionModule
   module_meanderaw_db_PostgresqlModule --> module_meanderaw_db_TypeOrmModule
   module_persistence_AnalyticalAnswersModule --> module_persistence_AnalyticalIngestModule
-  module_persistence_ConfigurationInputsModule --> module_persistence_ConfigurationSourcesModule
-  module_persistence_ConfigurationInputsModule --> module_persistence_TaskOutputsModule
-  module_persistence_FileChangesModule --> module_persistence_SnapshotsModule
-  module_persistence_FileMovesModule --> module_persistence_ProjectMovesModule
-  module_persistence_GithubModule --> module_persistence_ExecutionModule
-  module_persistence_GitModule --> module_persistence_ExecutionModule
-  module_persistence_HelmModule --> module_persistence_ExecutionModule
   module_persistence_IngestAnalyticalDataModule --> module_persistence_IngestRunModule
   module_persistence_IngestRunModule --> module_persistence_PostgresqlPortForwardModule
   module_persistence_MainModule --> module_persistence_DiscoveryModule
@@ -5353,8 +5485,6 @@ graph LR
   module_persistence_MainModule --> module_persistence_RenderGraphDataModule
   module_persistence_MainModule --> module_persistence_RenderTreeDataModule
   module_persistence_MainModule --> module_persistence_TypeormMigrationSqlModule
-  module_persistence_NxExecutorModule --> module_persistence_ExecutionModule
-  module_persistence_NxModule --> module_persistence_ExecutionModule
   module_persistence_PostgresqlErdModule --> module_persistence_PostgresqlErdModelModule
   module_persistence_PostgresqlErdModule --> module_persistence_PostgresqlErdRenderModule
   module_persistence_PostgresqlErdRenderModule --> module_persistence_PostgresqlErdSectionsModule
@@ -5378,33 +5508,12 @@ graph LR
   module_persistence_PostgresqlTransferModule --> module_persistence_PostgresqlPortForwardModule
   module_persistence_PostgresqlTransferModule --> module_persistence_PostgresqlRefreshModule
   module_persistence_PostgresqlTransferModule --> module_persistence_PostgresqlUtilitiesModule
+  module_persistence_PostgresqlUtilitiesModule --> module_persistence_ExecutionModule
   module_persistence_PostgresqlUtilitiesModule --> module_persistence_PostgresqlCredentialsModule
   module_persistence_PostgresqlUtilitiesModule --> module_persistence_PostgresqlDumpModule
   module_persistence_PostgresqlUtilitiesModule --> module_persistence_PostgresqlTablesModule
   module_persistence_PostgresqlUtilitiesModule --> module_persistence_PostgresqlViewsModule
-  module_persistence_PostgresqlUtilitiesModule --> module_persistence_ProcessesModule
   module_persistence_PostgresqlViewsModule --> module_persistence_PostgresqlCredentialsModule
-  module_persistence_ProcessesModule --> module_persistence_ComparisonDeliveryModule
-  module_persistence_ProcessesModule --> module_persistence_ConfigurationInputsModule
-  module_persistence_ProcessesModule --> module_persistence_ConfigurationSourcesModule
-  module_persistence_ProcessesModule --> module_persistence_EntriesModule
-  module_persistence_ProcessesModule --> module_persistence_ExecutionModule
-  module_persistence_ProcessesModule --> module_persistence_FileChangesModule
-  module_persistence_ProcessesModule --> module_persistence_FileMovesModule
-  module_persistence_ProcessesModule --> module_persistence_GithubModule
-  module_persistence_ProcessesModule --> module_persistence_GitModule
-  module_persistence_ProcessesModule --> module_persistence_HelmModule
-  module_persistence_ProcessesModule --> module_persistence_LinksModule
-  module_persistence_ProcessesModule --> module_persistence_LocatorModule
-  module_persistence_ProcessesModule --> module_persistence_NxExecutorModule
-  module_persistence_ProcessesModule --> module_persistence_NxModule
-  module_persistence_ProcessesModule --> module_persistence_ProjectMovesModule
-  module_persistence_ProcessesModule --> module_persistence_ScratchModule
-  module_persistence_ProcessesModule --> module_persistence_SidesModule
-  module_persistence_ProcessesModule --> module_persistence_SnapshotsModule
-  module_persistence_ProcessesModule --> module_persistence_SupervisorModule
-  module_persistence_ProcessesModule --> module_persistence_TaskOutputsModule
-  module_persistence_ProcessesModule --> module_persistence_WorkspaceProjectModule
   module_persistence_QuerySqlGroupingModule --> module_persistence_QuerySqlFilteringModule
   module_persistence_QuerySqlGroupingModule --> module_persistence_QuerySqlSelectingModule
   module_persistence_QuerySqlModule --> module_persistence_QuerySqlFilteringModule
@@ -5459,13 +5568,6 @@ graph LR
   module_persistence_RenderTreesModule --> module_persistence_RenderOptionsModule
   module_persistence_RenderTreesModule --> module_persistence_RenderTreesBatchesModule
   module_persistence_RenderTreesModule --> module_persistence_RenderTreesGraphModule
-  module_persistence_SidesModule --> module_persistence_ExecutionModule
-  module_persistence_SidesModule --> module_persistence_ScratchModule
-  module_persistence_SnapshotsModule --> module_persistence_ExecutionModule
-  module_persistence_SnapshotsModule --> module_persistence_LinksModule
-  module_persistence_SnapshotsModule --> module_persistence_ScratchModule
-  module_persistence_SupervisorModule --> module_persistence_ExecutionModule
-  module_persistence_TaskOutputsModule --> module_persistence_ExecutionModule
   module_processes_ConfigurationInputsModule --> module_processes_ConfigurationSourcesModule
   module_processes_ConfigurationInputsModule --> module_processes_TaskOutputsModule
   module_processes_FileChangesModule --> module_processes_SnapshotsModule
@@ -6698,6 +6800,7 @@ graph LR
   file_caelundas_db_migrations_1798800000000_migration_ts["caelundas-db/migrations/1798800000000-migration.ts"]
   file_caelundas_db_migrations_1798900000000_migration_ts["caelundas-db/migrations/1798900000000-migration.ts"]
   file_caelundas_db_migrations_1799000000000_migration_ts["caelundas-db/migrations/1799000000000-migration.ts"]
+  file_caelundas_db_migrations_1799100000000_migration_ts["caelundas-db/migrations/1799100000000-migration.ts"]
   file_caelundas_db_src_index_ts["caelundas-db/src/index.ts"]
   file_caelundas_db_src_modules_database_data_source_constants_ts["caelundas-db/src/modules/database/data-source.constants.ts"]
   file_caelundas_db_src_modules_database_database_constants_ts["caelundas-db/src/modules/database/database.constants.ts"]
@@ -6716,6 +6819,7 @@ graph LR
   file_caelundas_db_src_modules_database_modules_calendar_events_calendar_events_utilities_unit_test_ts["caelundas-db/src/modules/database/modules/calendar-events/calendar-events.utilities.unit.test.ts"]
   file_caelundas_db_src_modules_database_modules_facets_facet_levels_entities_integration_test_ts["caelundas-db/src/modules/database/modules/facets/facet-levels.entities.integration.test.ts"]
   file_caelundas_db_src_modules_database_modules_facets_facet_merges_entities_integration_test_ts["caelundas-db/src/modules/database/modules/facets/facet-merges.entities.integration.test.ts"]
+  file_caelundas_db_src_modules_database_modules_facets_facet_names_entities_integration_test_ts["caelundas-db/src/modules/database/modules/facets/facet-names.entities.integration.test.ts"]
   file_caelundas_db_src_modules_database_modules_facets_facets_entities_integration_test_ts["caelundas-db/src/modules/database/modules/facets/facets.entities.integration.test.ts"]
   file_caelundas_db_src_modules_database_modules_facets_facets_entities_ts["caelundas-db/src/modules/database/modules/facets/facets.entities.ts"]
   file_caelundas_db_src_modules_database_modules_measures_measures_entities_ts["caelundas-db/src/modules/database/modules/measures/measures.entities.ts"]
@@ -8135,6 +8239,10 @@ graph LR
   file_callidescope_cli_src_modules_breadth_breadth_command_ts["callidescope-cli/src/modules/breadth/breadth.command.ts"]
   file_callidescope_cli_src_modules_breadth_breadth_command_unit_test_ts["callidescope-cli/src/modules/breadth/breadth.command.unit.test.ts"]
   file_callidescope_cli_src_modules_breadth_breadth_module_ts["callidescope-cli/src/modules/breadth/breadth.module.ts"]
+  file_callidescope_cli_src_modules_callable_report_callable_report_module_ts["callidescope-cli/src/modules/callable-report/callable-report.module.ts"]
+  file_callidescope_cli_src_modules_callable_report_callable_report_service_ts["callidescope-cli/src/modules/callable-report/callable-report.service.ts"]
+  file_callidescope_cli_src_modules_callable_report_callable_report_service_unit_test_ts["callidescope-cli/src/modules/callable-report/callable-report.service.unit.test.ts"]
+  file_callidescope_cli_src_modules_callable_report_callable_report_types_ts["callidescope-cli/src/modules/callable-report/callable-report.types.ts"]
   file_callidescope_cli_src_modules_compare_compare_command_ts["callidescope-cli/src/modules/compare/compare.command.ts"]
   file_callidescope_cli_src_modules_compare_compare_command_unit_test_ts["callidescope-cli/src/modules/compare/compare.command.unit.test.ts"]
   file_callidescope_cli_src_modules_compare_compare_module_ts["callidescope-cli/src/modules/compare/compare.module.ts"]
@@ -8154,6 +8262,7 @@ graph LR
   file_callidescope_cli_src_modules_measure_measure_command_unit_test_ts["callidescope-cli/src/modules/measure/measure.command.unit.test.ts"]
   file_callidescope_cli_src_modules_measure_measure_constants_ts["callidescope-cli/src/modules/measure/measure.constants.ts"]
   file_callidescope_cli_src_modules_measure_measure_module_ts["callidescope-cli/src/modules/measure/measure.module.ts"]
+  file_callidescope_cli_testing_callable_report_command_ts["callidescope-cli/testing/callable-report-command.ts"]
   file_callidescope_cli_testing_callidescope_cli_command_unit_test_ts["callidescope-cli/testing/callidescope-cli.command.unit.test.ts"]
   file_callidescope_cli_testing_callidescope_cli_main_unit_test_ts["callidescope-cli/testing/callidescope-cli.main.unit.test.ts"]
   file_callidescope_cli_testing_callidescope_cli_packed_test_ts["callidescope-cli/testing/callidescope-cli.packed.test.ts"]
@@ -8259,27 +8368,16 @@ graph LR
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/component-graph/component-graph.service.ts"]
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_unit_test_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/component-graph/component-graph.service.unit.test.ts"]
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_types_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/component-graph/component-graph.types.ts"]
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_constants_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/component-measurement/component-measurement.constants.ts"]
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_module_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/component-measurement/component-measurement.module.ts"]
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/component-measurement/component-measurement.service.ts"]
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/component-measurement/component-measurement.service.unit.test.ts"]
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_module_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.module.ts"]
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.service.ts"]
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.service.unit.test.ts"]
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_module_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-graph/dom-graph.module.ts"]
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-graph/dom-graph.service.ts"]
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_unit_test_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-graph/dom-graph.service.unit.test.ts"]
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_types_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-graph/dom-graph.types.ts"]
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_constants_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-measurement/dom-measurement.constants.ts"]
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_module_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-measurement/dom-measurement.module.ts"]
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-measurement/dom-measurement.service.ts"]
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_unit_test_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-measurement/dom-measurement.service.unit.test.ts"]
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_module_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.module.ts"]
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.service.ts"]
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.service.unit.test.ts"]
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_constants_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/react-tree/react-tree.constants.ts"]
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_module_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/react-tree/react-tree.module.ts"]
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/react-tree/react-tree.service.ts"]
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_unit_test_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/react-tree/react-tree.service.unit.test.ts"]
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_types_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/modules/react-tree/react-tree.types.ts"]
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_constants_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/react-graph.constants.ts"]
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_module_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/react-graph.module.ts"]
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/react-graph.service.ts"]
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_unit_test_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/react-graph.service.unit.test.ts"]
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_types_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/react-graph/react-graph.types.ts"]
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_constants_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/strongly-connected-components/strongly-connected-components.constants.ts"]
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_module_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/strongly-connected-components/strongly-connected-components.module.ts"]
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts["callidescope-core/src/modules/callidescope/modules/graph/modules/strongly-connected-components/strongly-connected-components.service.ts"]
@@ -8436,7 +8534,9 @@ graph LR
   file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_service_ts["callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts"]
   file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_service_unit_test_ts["callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.unit.test.ts"]
   file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_types_ts["callidescope-input/src/modules/configuration/modules/run-plan/run-plan.types.ts"]
+  file_callidescope_input_testing_index_ts["callidescope-input/testing/index.ts"]
   file_callidescope_input_testing_mocks_ts["callidescope-input/testing/mocks.ts"]
+  file_callidescope_input_testing_resolved_configuration_ts["callidescope-input/testing/resolved-configuration.ts"]
   file_callidescope_interface_configuration_callidescope_config_ts["callidescope-interface/configuration/callidescope.config.ts"]
   file_callidescope_interface_configuration_codependix_config_ts["callidescope-interface/configuration/codependix.config.ts"]
   file_callidescope_interface_configuration_codometer_config_ts["callidescope-interface/configuration/codometer.config.ts"]
@@ -8748,6 +8848,7 @@ graph LR
   file_codependix_core_src_side_ts["codependix-core/src/side.ts"]
   file_codependix_core_testing_branch_repository_ts["codependix-core/testing/branch-repository.ts"]
   file_codependix_core_testing_codependix_nestjs_modules_module_ts["codependix-core/testing/codependix-nestjs-modules.module.ts"]
+  file_codependix_core_testing_graph_run_context_ts["codependix-core/testing/graph-run-context.ts"]
   file_codependix_core_testing_measured_workspace_ts["codependix-core/testing/measured-workspace.ts"]
   file_codependix_core_testing_measurements_ts["codependix-core/testing/measurements.ts"]
   file_codependix_core_testing_mocks_ts["codependix-core/testing/mocks.ts"]
@@ -9170,6 +9271,10 @@ graph LR
   file_codometer_core_src_modules_discovery_modules_ignore_rules_ignore_rules_service_ts["codometer-core/src/modules/discovery/modules/ignore-rules/ignore-rules.service.ts"]
   file_codometer_core_src_modules_discovery_modules_ignore_rules_ignore_rules_service_unit_test_ts["codometer-core/src/modules/discovery/modules/ignore-rules/ignore-rules.service.unit.test.ts"]
   file_codometer_core_src_modules_discovery_modules_ignore_rules_ignore_rules_types_ts["codometer-core/src/modules/discovery/modules/ignore-rules/ignore-rules.types.ts"]
+  file_codometer_core_src_modules_discovery_modules_source_files_source_files_module_ts["codometer-core/src/modules/discovery/modules/source-files/source-files.module.ts"]
+  file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts["codometer-core/src/modules/discovery/modules/source-files/source-files.service.ts"]
+  file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_unit_test_ts["codometer-core/src/modules/discovery/modules/source-files/source-files.service.unit.test.ts"]
+  file_codometer_core_src_modules_discovery_modules_source_files_source_files_types_ts["codometer-core/src/modules/discovery/modules/source-files/source-files.types.ts"]
   file_codometer_core_src_modules_languages_languages_module_ts["codometer-core/src/modules/languages/languages.module.ts"]
   file_codometer_core_src_modules_languages_languages_service_ts["codometer-core/src/modules/languages/languages.service.ts"]
   file_codometer_core_src_modules_languages_languages_service_unit_test_ts["codometer-core/src/modules/languages/languages.service.unit.test.ts"]
@@ -9310,6 +9415,7 @@ graph LR
   file_codometer_core_testing_change_report_ts["codometer-core/testing/change-report.ts"]
   file_codometer_core_testing_fixture_tree_ts["codometer-core/testing/fixture-tree.ts"]
   file_codometer_core_testing_mocks_ts["codometer-core/testing/mocks.ts"]
+  file_codometer_core_testing_source_files_ts["codometer-core/testing/source-files.ts"]
   file_codometer_core_testing_target_tree_ts["codometer-core/testing/target-tree.ts"]
   file_codometer_examples_configuration_callidescope_config_ts["codometer-examples/configuration/callidescope.config.ts"]
   file_codometer_examples_configuration_codependix_config_ts["codometer-examples/configuration/codependix.config.ts"]
@@ -10430,6 +10536,21 @@ graph LR
   file_deployment_src_modules_helm_releases_helm_releases_service_ts["deployment/src/modules/helm-releases/helm-releases.service.ts"]
   file_deployment_src_modules_helm_releases_helm_releases_service_unit_test_ts["deployment/src/modules/helm-releases/helm-releases.service.unit.test.ts"]
   file_deployment_src_modules_helm_releases_helm_releases_types_ts["deployment/src/modules/helm-releases/helm-releases.types.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_constants_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.constants.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_module_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.module.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_unit_test_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.unit.test.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_types_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.types.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/copy-data/copy-data.command.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_unit_test_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/copy-data/copy-data.command.unit.test.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_constants_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/copy-data/copy-data.constants.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_module_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/copy-data/copy-data.module.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_types_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/copy-data/copy-data.types.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.command.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_unit_test_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.command.unit.test.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_constants_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.constants.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_module_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.module.ts"]
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_types_ts["deployment/src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.types.ts"]
   file_deployment_src_modules_helm_releases_modules_helm_lint_helm_lint_command_ts["deployment/src/modules/helm-releases/modules/helm-lint/helm-lint.command.ts"]
   file_deployment_src_modules_helm_releases_modules_helm_lint_helm_lint_command_unit_test_ts["deployment/src/modules/helm-releases/modules/helm-lint/helm-lint.command.unit.test.ts"]
   file_deployment_src_modules_helm_releases_modules_helm_lint_helm_lint_module_ts["deployment/src/modules/helm-releases/modules/helm-lint/helm-lint.module.ts"]
@@ -13709,6 +13830,8 @@ graph LR
   file_processes_src_modules_nx_modules_nx_executor_nx_executor_service_ts["processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts"]
   file_processes_src_modules_nx_modules_nx_executor_nx_executor_service_unit_test_ts["processes/src/modules/nx/modules/nx-executor/nx-executor.service.unit.test.ts"]
   file_processes_src_modules_nx_modules_nx_executor_nx_executor_types_ts["processes/src/modules/nx/modules/nx-executor/nx-executor.types.ts"]
+  file_processes_src_modules_nx_modules_nx_executor_nx_executor_utilities_ts["processes/src/modules/nx/modules/nx-executor/nx-executor.utilities.ts"]
+  file_processes_src_modules_nx_modules_nx_executor_nx_executor_utilities_unit_test_ts["processes/src/modules/nx/modules/nx-executor/nx-executor.utilities.unit.test.ts"]
   file_processes_src_modules_nx_modules_task_outputs_task_outputs_constants_ts["processes/src/modules/nx/modules/task-outputs/task-outputs.constants.ts"]
   file_processes_src_modules_nx_modules_task_outputs_task_outputs_module_ts["processes/src/modules/nx/modules/task-outputs/task-outputs.module.ts"]
   file_processes_src_modules_nx_modules_task_outputs_task_outputs_service_ts["processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts"]
@@ -17648,6 +17771,9 @@ graph LR
   file_caelundas_db_src_modules_database_modules_facets_facet_merges_entities_integration_test_ts --> file_caelundas_db_src_modules_database_data_source_constants_ts
   file_caelundas_db_src_modules_database_modules_facets_facet_merges_entities_integration_test_ts --> file_caelundas_db_src_modules_database_database_module_ts
   file_caelundas_db_src_modules_database_modules_facets_facet_merges_entities_integration_test_ts --> file_caelundas_db_testing_undo_migrations_ts
+  file_caelundas_db_src_modules_database_modules_facets_facet_names_entities_integration_test_ts --> file_caelundas_db_src_modules_database_data_source_constants_ts
+  file_caelundas_db_src_modules_database_modules_facets_facet_names_entities_integration_test_ts --> file_caelundas_db_src_modules_database_database_module_ts
+  file_caelundas_db_src_modules_database_modules_facets_facet_names_entities_integration_test_ts --> file_caelundas_db_testing_undo_migrations_ts
   file_caelundas_db_src_modules_database_modules_facets_facets_entities_integration_test_ts --> file_caelundas_db_src_modules_database_data_source_constants_ts
   file_caelundas_db_src_modules_database_modules_facets_facets_entities_integration_test_ts --> file_caelundas_db_src_modules_database_database_module_ts
   file_caelundas_db_src_modules_database_modules_facets_facets_entities_integration_test_ts --> file_caelundas_db_testing_undo_migrations_ts
@@ -22229,15 +22355,25 @@ graph LR
   file_callidescope_cli_src_callidescope_cli_module_ts --> file_callidescope_cli_src_modules_limits_limits_module_ts
   file_callidescope_cli_src_callidescope_cli_module_ts --> file_callidescope_cli_src_modules_measure_measure_module_ts
   file_callidescope_cli_src_callidescope_cli_repl_ts --> file_callidescope_cli_src_callidescope_cli_module_ts
-  file_callidescope_cli_src_modules_breadth_breadth_command_ts --> file_callidescope_cli_src_modules_measure_measure_constants_ts
+  file_callidescope_cli_src_modules_breadth_breadth_command_ts --> file_callidescope_cli_src_modules_callable_report_callable_report_service_ts
   file_callidescope_cli_src_modules_breadth_breadth_command_unit_test_ts --> file_callidescope_cli_src_modules_breadth_breadth_command_ts
+  file_callidescope_cli_src_modules_breadth_breadth_command_unit_test_ts --> file_callidescope_cli_src_modules_callable_report_callable_report_service_ts
+  file_callidescope_cli_src_modules_breadth_breadth_command_unit_test_ts --> file_callidescope_cli_testing_callable_report_command_ts
   file_callidescope_cli_src_modules_breadth_breadth_module_ts --> file_callidescope_cli_src_modules_breadth_breadth_command_ts
+  file_callidescope_cli_src_modules_breadth_breadth_module_ts --> file_callidescope_cli_src_modules_callable_report_callable_report_module_ts
+  file_callidescope_cli_src_modules_callable_report_callable_report_module_ts --> file_callidescope_cli_src_modules_callable_report_callable_report_service_ts
+  file_callidescope_cli_src_modules_callable_report_callable_report_service_ts --> file_callidescope_cli_src_modules_callable_report_callable_report_types_ts
+  file_callidescope_cli_src_modules_callable_report_callable_report_service_ts --> file_callidescope_cli_src_modules_measure_measure_constants_ts
+  file_callidescope_cli_src_modules_callable_report_callable_report_service_unit_test_ts --> file_callidescope_cli_src_modules_callable_report_callable_report_service_ts
   file_callidescope_cli_src_modules_compare_compare_command_ts --> file_callidescope_cli_src_modules_compare_compare_types_ts
   file_callidescope_cli_src_modules_compare_compare_command_ts --> file_callidescope_cli_src_modules_measure_measure_constants_ts
   file_callidescope_cli_src_modules_compare_compare_command_unit_test_ts --> file_callidescope_cli_src_modules_compare_compare_command_ts
   file_callidescope_cli_src_modules_compare_compare_module_ts --> file_callidescope_cli_src_modules_compare_compare_command_ts
-  file_callidescope_cli_src_modules_depth_depth_command_ts --> file_callidescope_cli_src_modules_measure_measure_constants_ts
+  file_callidescope_cli_src_modules_depth_depth_command_ts --> file_callidescope_cli_src_modules_callable_report_callable_report_service_ts
+  file_callidescope_cli_src_modules_depth_depth_command_unit_test_ts --> file_callidescope_cli_src_modules_callable_report_callable_report_service_ts
   file_callidescope_cli_src_modules_depth_depth_command_unit_test_ts --> file_callidescope_cli_src_modules_depth_depth_command_ts
+  file_callidescope_cli_src_modules_depth_depth_command_unit_test_ts --> file_callidescope_cli_testing_callable_report_command_ts
+  file_callidescope_cli_src_modules_depth_depth_module_ts --> file_callidescope_cli_src_modules_callable_report_callable_report_module_ts
   file_callidescope_cli_src_modules_depth_depth_module_ts --> file_callidescope_cli_src_modules_depth_depth_command_ts
   file_callidescope_cli_src_modules_limits_limits_command_ts --> file_callidescope_cli_src_modules_limits_limits_types_ts
   file_callidescope_cli_src_modules_limits_limits_command_ts --> file_callidescope_cli_src_modules_limits_modules_render_limits_render_limits_service_ts
@@ -22254,6 +22390,10 @@ graph LR
   file_callidescope_cli_src_modules_measure_measure_command_unit_test_ts --> file_callidescope_cli_src_modules_measure_measure_constants_ts
   file_callidescope_cli_src_modules_measure_measure_command_unit_test_ts --> file_callidescope_cli_testing_mocks_ts
   file_callidescope_cli_src_modules_measure_measure_module_ts --> file_callidescope_cli_src_modules_measure_measure_command_ts
+  file_callidescope_cli_testing_callable_report_command_ts --> file_callidescope_cli_src_modules_breadth_breadth_command_ts
+  file_callidescope_cli_testing_callable_report_command_ts --> file_callidescope_cli_src_modules_callable_report_callable_report_service_ts
+  file_callidescope_cli_testing_callable_report_command_ts --> file_callidescope_cli_src_modules_callable_report_callable_report_types_ts
+  file_callidescope_cli_testing_callable_report_command_ts --> file_callidescope_cli_src_modules_depth_depth_command_ts
   file_callidescope_cli_testing_callidescope_cli_command_unit_test_ts --> file_callidescope_cli_src_callidescope_cli_command_ts
   file_callidescope_core_src_index_unit_test_ts --> file_callidescope_core_src_index_ts
   file_callidescope_core_src_modules_callables_callable_identity_service_ts --> file_callidescope_core_src_modules_callables_callables_constants_ts
@@ -22334,11 +22474,7 @@ graph LR
   file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
   file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
   file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
-  file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts
-  file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts
-  file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts
-  file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts
-  file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts
+  file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_ts
   file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts
   file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
   file_callidescope_core_src_modules_callidescope_callidescope_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_report_builder_report_builder_service_ts
@@ -22461,11 +22597,7 @@ graph LR
   file_callidescope_core_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_graph_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
@@ -22479,9 +22611,9 @@ graph LR
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_callidescope_core_testing_discovered_callable_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_callidescope_core_testing_index_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_ts
@@ -22501,6 +22633,7 @@ graph LR
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_callidescope_core_src_modules_signatures_signatures_service_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_callidescope_core_testing_discovered_callable_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_callidescope_core_testing_index_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_callable_depth_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts
@@ -22515,10 +22648,10 @@ graph LR
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_callidescope_core_src_modules_signatures_signatures_service_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_callidescope_core_testing_discovered_callable_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_callidescope_core_testing_index_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_callable_paths_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_depth_modules_callable_paths_modules_documentation_documentation_service_ts
@@ -22542,9 +22675,9 @@ graph LR
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_callidescope_core_testing_discovered_callable_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_types_ts --> file_callidescope_core_src_modules_callables_callables_types_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_types_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
@@ -22617,9 +22750,9 @@ graph LR
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_callidescope_core_testing_discovered_callable_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
@@ -22637,86 +22770,42 @@ graph LR
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_unit_test_ts --> file_callidescope_core_testing_component_templates_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_types_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_constants_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_module_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_module_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_constants_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_module_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_constants_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts --> file_callidescope_core_testing_component_templates_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_modules_component_tree_component_tree_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_module_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_types_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_constants_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_module_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_module_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_constants_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_module_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_constants_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_callidescope_core_testing_component_templates_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_modules_dom_tree_dom_tree_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_types_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_types_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_constants_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_constants_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_types_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_module_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_service_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_types_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_constants_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_types_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_component_templates_modules_tags_tags_service_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_unit_test_ts --> file_callidescope_core_testing_component_templates_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_constants_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_children_component_children_module_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_module_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_module_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_module_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_module_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_module_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_graph_component_graph_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_component_measurement_component_measurement_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_graph_dom_graph_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_dom_measurement_dom_measurement_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_constants_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_service_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_constants_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_types_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_unit_test_ts --> file_callidescope_core_testing_component_templates_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_types_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_react_graph_types_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_react_graph_modules_react_tree_react_tree_types_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_module_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_constants_ts
@@ -22724,9 +22813,9 @@ graph LR
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_graph_types_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_breadth_callable_breadth_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_callable_graph_callable_graph_service_ts
-  file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_graph_depth_graph_depth_service_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_ts
+  file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_callidescope_core_testing_discovered_callable_ts
   file_callidescope_core_src_modules_callidescope_modules_graph_modules_strongly_connected_components_strongly_connected_components_service_unit_test_ts --> file_callidescope_core_testing_modules_ts
   file_callidescope_core_src_modules_callidescope_modules_limits_limits_module_ts --> file_callidescope_core_src_modules_callidescope_modules_limits_limits_service_ts
   file_callidescope_core_src_modules_callidescope_modules_limits_limits_module_ts --> file_callidescope_core_src_modules_workspace_modules_traced_projects_traced_projects_module_ts
@@ -22899,6 +22988,7 @@ graph LR
   file_callidescope_core_testing_component_templates_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_component_templates_component_templates_service_ts
   file_callidescope_core_testing_component_templates_ts --> file_callidescope_core_testing_programs_ts
   file_callidescope_core_testing_discovered_callable_ts --> file_callidescope_core_src_modules_callables_callables_types_ts
+  file_callidescope_core_testing_discovered_callable_ts --> file_callidescope_core_src_modules_callidescope_modules_graph_modules_edges_edges_types_ts
   file_callidescope_core_testing_modules_ts --> file_callidescope_core_src_modules_callables_callables_module_ts
   file_callidescope_core_testing_modules_ts --> file_callidescope_core_src_modules_callidescope_modules_call_stacks_call_stacks_module_ts
   file_callidescope_core_testing_modules_ts --> file_callidescope_core_src_modules_callidescope_modules_entries_entries_module_ts
@@ -22951,12 +23041,12 @@ graph LR
   file_callidescope_input_src_modules_configuration_configuration_service_ts --> file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_service_ts
   file_callidescope_input_src_modules_configuration_configuration_service_ts --> file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_types_ts
   file_callidescope_input_src_modules_configuration_configuration_service_unit_test_ts --> file_callidescope_input_src_modules_configuration_configuration_service_ts
-  file_callidescope_input_src_modules_configuration_configuration_service_unit_test_ts --> file_callidescope_input_src_modules_configuration_configuration_types_ts
   file_callidescope_input_src_modules_configuration_configuration_service_unit_test_ts --> file_callidescope_input_src_modules_configuration_modules_configuration_file_configuration_file_service_ts
   file_callidescope_input_src_modules_configuration_configuration_service_unit_test_ts --> file_callidescope_input_src_modules_configuration_modules_input_input_service_ts
   file_callidescope_input_src_modules_configuration_configuration_service_unit_test_ts --> file_callidescope_input_src_modules_configuration_modules_input_input_types_ts
   file_callidescope_input_src_modules_configuration_configuration_service_unit_test_ts --> file_callidescope_input_src_modules_configuration_modules_project_configuration_project_configuration_service_ts
   file_callidescope_input_src_modules_configuration_configuration_service_unit_test_ts --> file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_service_ts
+  file_callidescope_input_src_modules_configuration_configuration_service_unit_test_ts --> file_callidescope_input_testing_resolved_configuration_ts
   file_callidescope_input_src_modules_configuration_modules_configuration_file_configuration_file_module_ts --> file_callidescope_input_src_modules_configuration_modules_configuration_file_configuration_file_service_ts
   file_callidescope_input_src_modules_configuration_modules_configuration_file_configuration_file_service_ts --> file_callidescope_input_src_modules_configuration_configuration_constants_ts
   file_callidescope_input_src_modules_configuration_modules_configuration_file_configuration_file_service_ts --> file_callidescope_input_src_modules_configuration_configuration_types_ts
@@ -22995,11 +23085,12 @@ graph LR
   file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_service_ts --> file_callidescope_input_src_modules_configuration_modules_run_plan_modules_flag_resolution_flag_resolution_types_ts
   file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_service_ts --> file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_constants_ts
   file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_service_ts --> file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_types_ts
-  file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_service_unit_test_ts --> file_callidescope_input_src_modules_configuration_configuration_types_ts
   file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_service_unit_test_ts --> file_callidescope_input_src_modules_configuration_modules_configuration_file_configuration_file_service_ts
   file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_service_unit_test_ts --> file_callidescope_input_src_modules_configuration_modules_run_plan_modules_flag_resolution_flag_resolution_service_ts
   file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_service_unit_test_ts --> file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_service_ts
+  file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_service_unit_test_ts --> file_callidescope_input_testing_resolved_configuration_ts
   file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_types_ts --> file_callidescope_input_src_modules_configuration_configuration_types_ts
+  file_callidescope_input_testing_resolved_configuration_ts --> file_callidescope_input_src_modules_configuration_configuration_types_ts
   file_callidescope_interface_src_index_unit_test_ts --> file_callidescope_interface_src_index_ts
   file_callidescope_interface_src_modules_callidescope_interface_callidescope_interface_module_ts --> file_callidescope_interface_src_modules_callidescope_interface_callidescope_interface_service_ts
   file_callidescope_interface_src_modules_callidescope_interface_callidescope_interface_service_unit_test_ts --> file_callidescope_interface_src_modules_callidescope_interface_callidescope_interface_service_ts
@@ -23373,11 +23464,11 @@ graph LR
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_types_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_failure_boundary_failure_service_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_service_ts
-  file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_constants_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts
+  file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_codependix_core_testing_graph_run_context_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_types_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_types_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_types_ts --> file_codependix_core_src_modules_run_modules_boundaries_boundaries_types_ts
   file_codependix_core_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_types_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_types_ts
@@ -23497,8 +23588,8 @@ graph LR
   file_codependix_core_src_modules_run_modules_graph_run_graph_run_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_graph_run_graph_run_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_graph_run_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_graph_run_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts
-  file_codependix_core_src_modules_run_modules_graph_run_graph_run_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_constants_ts
   file_codependix_core_src_modules_run_modules_graph_run_graph_run_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_types_ts
+  file_codependix_core_src_modules_run_modules_graph_run_graph_run_service_unit_test_ts --> file_codependix_core_testing_graph_run_context_ts
   file_codependix_core_src_modules_run_modules_graph_run_graph_run_types_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_types_ts
   file_codependix_core_src_modules_run_modules_graph_run_graph_run_types_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_types_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_module_ts --> file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts
@@ -23510,14 +23601,15 @@ graph LR
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_types_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_module_graph_module_graph_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_service_ts
+  file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_types_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts
-  file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_constants_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_types_ts
+  file_codependix_core_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_codependix_core_testing_graph_run_context_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_module_ts --> file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_module_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_module_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts --> file_codependix_core_src_modules_run_modules_graph_run_graph_run_constants_ts
@@ -23527,14 +23619,13 @@ graph LR
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_module_graph_module_graph_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts
-  file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_graph_run_graph_run_constants_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts
-  file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_constants_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_types_ts
+  file_codependix_core_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_codependix_core_testing_graph_run_context_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_constants_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_types_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_module_ts --> file_codependix_core_src_modules_module_graph_module_graph_module_ts
   file_codependix_core_src_modules_run_modules_measurement_measurement_module_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_module_ts
@@ -23586,13 +23677,13 @@ graph LR
   file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_module_graph_module_graph_service_ts
   file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_service_ts
   file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_nestjs_project_nestjs_project_service_ts
-  file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_constants_ts
   file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_service_ts
   file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts
   file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_path_query_path_query_service_ts
   file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_types_ts
+  file_codependix_core_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_codependix_core_testing_graph_run_context_ts
   file_codependix_core_src_modules_run_modules_path_query_path_query_types_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_types_ts
   file_codependix_core_src_modules_run_modules_run_context_run_context_module_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_module_ts
   file_codependix_core_src_modules_run_modules_run_context_run_context_module_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_service_ts
@@ -23639,6 +23730,8 @@ graph LR
   file_codependix_core_testing_branch_repository_ts --> file_codependix_core_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts
   file_codependix_core_testing_branch_repository_ts --> file_codependix_core_testing_measured_workspace_ts
   file_codependix_core_testing_branch_repository_ts --> file_codependix_core_testing_project_graph_ts
+  file_codependix_core_testing_graph_run_context_ts --> file_codependix_core_src_modules_run_modules_measurement_measurement_constants_ts
+  file_codependix_core_testing_graph_run_context_ts --> file_codependix_core_src_modules_run_modules_run_context_run_context_types_ts
   file_codependix_core_testing_project_graph_ts --> file_codependix_core_src_modules_neighborhood_neighborhood_types_ts
   file_codependix_core_testing_project_graph_ts --> file_codependix_core_testing_measured_workspace_ts
   file_codependix_examples_testing_boundary_charges_integration_test_ts --> file_codependix_examples_testing_render_boundaries_boundary_boot_failures_ts
@@ -24482,6 +24575,10 @@ graph LR
   file_codometer_core_src_modules_discovery_modules_ignore_rules_ignore_rules_service_ts --> file_codometer_core_src_modules_discovery_modules_ignore_rules_ignore_rules_types_ts
   file_codometer_core_src_modules_discovery_modules_ignore_rules_ignore_rules_service_unit_test_ts --> file_codometer_core_src_modules_discovery_modules_ignore_rules_ignore_rules_service_ts
   file_codometer_core_src_modules_discovery_modules_ignore_rules_ignore_rules_service_unit_test_ts --> file_codometer_core_src_modules_discovery_modules_ignore_rules_ignore_rules_types_ts
+  file_codometer_core_src_modules_discovery_modules_source_files_source_files_module_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
+  file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_types_ts
+  file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_unit_test_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
+  file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_unit_test_ts --> file_codometer_core_testing_source_files_ts
   file_codometer_core_src_modules_languages_languages_module_ts --> file_codometer_core_src_modules_comments_comments_module_ts
   file_codometer_core_src_modules_languages_languages_module_ts --> file_codometer_core_src_modules_languages_languages_service_ts
   file_codometer_core_src_modules_languages_languages_module_ts --> file_codometer_core_src_modules_languages_modules_css_css_module_ts
@@ -24539,62 +24636,92 @@ graph LR
   file_codometer_core_src_modules_languages_languages_types_ts --> file_codometer_core_src_modules_languages_modules_typescript_typescript_types_ts
   file_codometer_core_src_modules_languages_languages_types_ts --> file_codometer_core_src_modules_languages_modules_yaml_yaml_types_ts
   file_codometer_core_src_modules_languages_modules_css_css_constants_ts --> file_codometer_core_src_modules_languages_modules_css_css_types_ts
+  file_codometer_core_src_modules_languages_modules_css_css_module_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_module_ts
   file_codometer_core_src_modules_languages_modules_css_css_module_ts --> file_codometer_core_src_modules_languages_modules_css_css_service_ts
+  file_codometer_core_src_modules_languages_modules_css_css_service_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
   file_codometer_core_src_modules_languages_modules_css_css_service_ts --> file_codometer_core_src_modules_languages_modules_css_css_constants_ts
   file_codometer_core_src_modules_languages_modules_css_css_service_ts --> file_codometer_core_src_modules_languages_modules_css_css_types_ts
+  file_codometer_core_src_modules_languages_modules_css_css_service_unit_test_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
   file_codometer_core_src_modules_languages_modules_css_css_service_unit_test_ts --> file_codometer_core_src_modules_languages_modules_css_css_service_ts
+  file_codometer_core_src_modules_languages_modules_css_css_service_unit_test_ts --> file_codometer_core_testing_source_files_ts
   file_codometer_core_src_modules_languages_modules_json_json_constants_ts --> file_codometer_core_src_modules_languages_modules_json_json_types_ts
+  file_codometer_core_src_modules_languages_modules_json_json_module_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_module_ts
   file_codometer_core_src_modules_languages_modules_json_json_module_ts --> file_codometer_core_src_modules_languages_modules_json_json_service_ts
+  file_codometer_core_src_modules_languages_modules_json_json_service_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
   file_codometer_core_src_modules_languages_modules_json_json_service_ts --> file_codometer_core_src_modules_languages_modules_json_json_constants_ts
   file_codometer_core_src_modules_languages_modules_json_json_service_ts --> file_codometer_core_src_modules_languages_modules_json_json_types_ts
+  file_codometer_core_src_modules_languages_modules_json_json_service_unit_test_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
   file_codometer_core_src_modules_languages_modules_json_json_service_unit_test_ts --> file_codometer_core_src_modules_languages_modules_json_json_service_ts
   file_codometer_core_src_modules_languages_modules_jupyter_jupyter_constants_ts --> file_codometer_core_src_modules_languages_modules_jupyter_jupyter_types_ts
+  file_codometer_core_src_modules_languages_modules_jupyter_jupyter_module_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_module_ts
   file_codometer_core_src_modules_languages_modules_jupyter_jupyter_module_ts --> file_codometer_core_src_modules_languages_modules_json_json_module_ts
   file_codometer_core_src_modules_languages_modules_jupyter_jupyter_module_ts --> file_codometer_core_src_modules_languages_modules_jupyter_jupyter_service_ts
   file_codometer_core_src_modules_languages_modules_jupyter_jupyter_module_ts --> file_codometer_core_src_modules_languages_modules_markdown_markdown_module_ts
   file_codometer_core_src_modules_languages_modules_jupyter_jupyter_module_ts --> file_codometer_core_src_modules_languages_modules_python_python_module_ts
+  file_codometer_core_src_modules_languages_modules_jupyter_jupyter_service_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
   file_codometer_core_src_modules_languages_modules_jupyter_jupyter_service_ts --> file_codometer_core_src_modules_languages_modules_json_json_service_ts
   file_codometer_core_src_modules_languages_modules_jupyter_jupyter_service_ts --> file_codometer_core_src_modules_languages_modules_jupyter_jupyter_constants_ts
   file_codometer_core_src_modules_languages_modules_jupyter_jupyter_service_ts --> file_codometer_core_src_modules_languages_modules_jupyter_jupyter_types_ts
   file_codometer_core_src_modules_languages_modules_jupyter_jupyter_service_ts --> file_codometer_core_src_modules_languages_modules_markdown_markdown_service_ts
   file_codometer_core_src_modules_languages_modules_jupyter_jupyter_service_ts --> file_codometer_core_src_modules_languages_modules_markdown_markdown_types_ts
   file_codometer_core_src_modules_languages_modules_jupyter_jupyter_service_ts --> file_codometer_core_src_modules_languages_modules_python_python_service_ts
+  file_codometer_core_src_modules_languages_modules_jupyter_jupyter_service_unit_test_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
   file_codometer_core_src_modules_languages_modules_jupyter_jupyter_service_unit_test_ts --> file_codometer_core_src_modules_languages_modules_json_json_service_ts
   file_codometer_core_src_modules_languages_modules_jupyter_jupyter_service_unit_test_ts --> file_codometer_core_src_modules_languages_modules_jupyter_jupyter_service_ts
   file_codometer_core_src_modules_languages_modules_jupyter_jupyter_service_unit_test_ts --> file_codometer_core_src_modules_languages_modules_markdown_markdown_service_ts
   file_codometer_core_src_modules_languages_modules_jupyter_jupyter_service_unit_test_ts --> file_codometer_core_src_modules_languages_modules_python_python_constants_ts
   file_codometer_core_src_modules_languages_modules_jupyter_jupyter_service_unit_test_ts --> file_codometer_core_src_modules_languages_modules_python_python_service_ts
   file_codometer_core_src_modules_languages_modules_markdown_markdown_constants_ts --> file_codometer_core_src_modules_languages_modules_markdown_markdown_types_ts
+  file_codometer_core_src_modules_languages_modules_markdown_markdown_module_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_module_ts
   file_codometer_core_src_modules_languages_modules_markdown_markdown_module_ts --> file_codometer_core_src_modules_languages_modules_markdown_markdown_service_ts
+  file_codometer_core_src_modules_languages_modules_markdown_markdown_service_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
   file_codometer_core_src_modules_languages_modules_markdown_markdown_service_ts --> file_codometer_core_src_modules_languages_modules_markdown_markdown_constants_ts
   file_codometer_core_src_modules_languages_modules_markdown_markdown_service_ts --> file_codometer_core_src_modules_languages_modules_markdown_markdown_types_ts
+  file_codometer_core_src_modules_languages_modules_markdown_markdown_service_unit_test_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
   file_codometer_core_src_modules_languages_modules_markdown_markdown_service_unit_test_ts --> file_codometer_core_src_modules_languages_modules_markdown_markdown_service_ts
+  file_codometer_core_src_modules_languages_modules_markdown_markdown_service_unit_test_ts --> file_codometer_core_testing_source_files_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_constants_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_types_ts
+  file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_module_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_module_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_module_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_service_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_module_ts --> file_codometer_core_src_modules_syntax_syntax_module_ts
+  file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_service_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_service_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_constants_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_service_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_types_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_service_ts --> file_codometer_core_src_modules_syntax_modules_hcl_syntax_hcl_syntax_types_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_service_ts --> file_codometer_core_src_modules_syntax_syntax_service_ts
+  file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_service_unit_test_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_service_unit_test_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_service_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_service_unit_test_ts --> file_codometer_core_src_modules_syntax_modules_hcl_syntax_hcl_syntax_service_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_service_unit_test_ts --> file_codometer_core_src_modules_syntax_modules_script_syntax_script_syntax_service_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_service_unit_test_ts --> file_codometer_core_src_modules_syntax_syntax_service_ts
+  file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_service_unit_test_ts --> file_codometer_core_testing_source_files_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_shell_shell_constants_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_shell_shell_types_ts
+  file_codometer_core_src_modules_languages_modules_pattern_languages_modules_shell_shell_module_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_module_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_shell_shell_module_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_shell_shell_service_ts
+  file_codometer_core_src_modules_languages_modules_pattern_languages_modules_shell_shell_service_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_shell_shell_service_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_shell_shell_constants_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_shell_shell_service_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_shell_shell_types_ts
+  file_codometer_core_src_modules_languages_modules_pattern_languages_modules_shell_shell_service_unit_test_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_shell_shell_service_unit_test_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_shell_shell_service_ts
+  file_codometer_core_src_modules_languages_modules_pattern_languages_modules_shell_shell_service_unit_test_ts --> file_codometer_core_testing_source_files_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_sql_sql_constants_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_sql_sql_types_ts
+  file_codometer_core_src_modules_languages_modules_pattern_languages_modules_sql_sql_module_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_module_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_sql_sql_module_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_sql_sql_service_ts
+  file_codometer_core_src_modules_languages_modules_pattern_languages_modules_sql_sql_service_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_sql_sql_service_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_sql_sql_constants_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_sql_sql_service_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_sql_sql_types_ts
+  file_codometer_core_src_modules_languages_modules_pattern_languages_modules_sql_sql_service_unit_test_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_sql_sql_service_unit_test_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_sql_sql_service_ts
+  file_codometer_core_src_modules_languages_modules_pattern_languages_modules_sql_sql_service_unit_test_ts --> file_codometer_core_testing_source_files_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_toml_toml_constants_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_toml_toml_types_ts
+  file_codometer_core_src_modules_languages_modules_pattern_languages_modules_toml_toml_module_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_module_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_toml_toml_module_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_toml_toml_service_ts
+  file_codometer_core_src_modules_languages_modules_pattern_languages_modules_toml_toml_service_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_toml_toml_service_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_toml_toml_constants_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_toml_toml_service_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_toml_toml_types_ts
+  file_codometer_core_src_modules_languages_modules_pattern_languages_modules_toml_toml_service_unit_test_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_modules_toml_toml_service_unit_test_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_toml_toml_service_ts
+  file_codometer_core_src_modules_languages_modules_pattern_languages_modules_toml_toml_service_unit_test_ts --> file_codometer_core_testing_source_files_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_pattern_languages_module_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_hcl_hcl_module_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_pattern_languages_module_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_shell_shell_module_ts
   file_codometer_core_src_modules_languages_modules_pattern_languages_pattern_languages_module_ts --> file_codometer_core_src_modules_languages_modules_pattern_languages_modules_sql_sql_module_ts
@@ -24649,10 +24776,14 @@ graph LR
   file_codometer_core_src_modules_languages_modules_typescript_typescript_service_unit_test_ts --> file_codometer_core_src_modules_languages_modules_typescript_typescript_types_ts
   file_codometer_core_src_modules_languages_modules_typescript_typescript_types_ts --> file_codometer_core_src_modules_comments_comments_types_ts
   file_codometer_core_src_modules_languages_modules_yaml_yaml_constants_ts --> file_codometer_core_src_modules_languages_modules_yaml_yaml_types_ts
+  file_codometer_core_src_modules_languages_modules_yaml_yaml_module_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_module_ts
   file_codometer_core_src_modules_languages_modules_yaml_yaml_module_ts --> file_codometer_core_src_modules_languages_modules_yaml_yaml_service_ts
+  file_codometer_core_src_modules_languages_modules_yaml_yaml_service_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
   file_codometer_core_src_modules_languages_modules_yaml_yaml_service_ts --> file_codometer_core_src_modules_languages_modules_yaml_yaml_constants_ts
   file_codometer_core_src_modules_languages_modules_yaml_yaml_service_ts --> file_codometer_core_src_modules_languages_modules_yaml_yaml_types_ts
+  file_codometer_core_src_modules_languages_modules_yaml_yaml_service_unit_test_ts --> file_codometer_core_src_modules_discovery_modules_source_files_source_files_service_ts
   file_codometer_core_src_modules_languages_modules_yaml_yaml_service_unit_test_ts --> file_codometer_core_src_modules_languages_modules_yaml_yaml_service_ts
+  file_codometer_core_src_modules_languages_modules_yaml_yaml_service_unit_test_ts --> file_codometer_core_testing_source_files_ts
   file_codometer_core_src_modules_measure_measure_module_ts --> file_codometer_core_src_modules_discovery_discovery_module_ts
   file_codometer_core_src_modules_measure_measure_module_ts --> file_codometer_core_src_modules_languages_languages_module_ts
   file_codometer_core_src_modules_measure_measure_module_ts --> file_codometer_core_src_modules_measure_measure_service_ts
@@ -26432,6 +26563,8 @@ graph LR
   file_deployment_src_deployment_main_ts --> file_deployment_src_deployment_constants_ts
   file_deployment_src_deployment_main_ts --> file_deployment_src_deployment_module_ts
   file_deployment_src_deployment_module_ts --> file_deployment_src_deployment_constants_ts
+  file_deployment_src_deployment_module_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_module_ts
+  file_deployment_src_deployment_module_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_module_ts
   file_deployment_src_deployment_module_ts --> file_deployment_src_modules_helm_releases_modules_helm_lint_helm_lint_module_ts
   file_deployment_src_deployment_module_ts --> file_deployment_src_modules_helm_releases_modules_helm_render_helm_render_module_ts
   file_deployment_src_deployment_module_ts --> file_deployment_src_modules_land_commit_land_commit_module_ts
@@ -26448,6 +26581,36 @@ graph LR
   file_deployment_src_modules_helm_releases_helm_releases_service_ts --> file_deployment_src_modules_helm_releases_helm_releases_types_ts
   file_deployment_src_modules_helm_releases_helm_releases_service_unit_test_ts --> file_deployment_src_modules_helm_releases_helm_releases_service_ts
   file_deployment_src_modules_helm_releases_helm_releases_service_unit_test_ts --> file_deployment_testing_mocks_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_module_ts --> file_deployment_src_modules_helm_releases_helm_releases_module_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_module_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts --> file_deployment_src_modules_helm_releases_helm_releases_constants_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts --> file_deployment_src_modules_helm_releases_helm_releases_service_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts --> file_deployment_src_modules_helm_releases_helm_releases_types_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_constants_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_types_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_unit_test_ts --> file_deployment_src_modules_helm_releases_helm_releases_service_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_types_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_unit_test_ts --> file_deployment_testing_mocks_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_types_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_constants_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_constants_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_types_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_types_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_constants_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_constants_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_module_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_module_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_module_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_constants_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_types_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_types_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_constants_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_constants_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_module_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_module_ts
+  file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_module_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_ts
   file_deployment_src_modules_helm_releases_modules_helm_lint_helm_lint_command_ts --> file_deployment_src_modules_helm_releases_modules_helm_lint_helm_lint_service_ts
   file_deployment_src_modules_helm_releases_modules_helm_lint_helm_lint_command_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_helm_lint_helm_lint_command_ts
   file_deployment_src_modules_helm_releases_modules_helm_lint_helm_lint_command_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_helm_lint_helm_lint_service_ts
@@ -26629,6 +26792,8 @@ graph LR
   file_deployment_src_modules_version_packages_version_packages_service_unit_test_ts --> file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_ts
   file_deployment_src_modules_version_packages_version_packages_service_unit_test_ts --> file_deployment_src_modules_version_packages_version_packages_service_ts
   file_deployment_src_modules_version_packages_version_packages_service_unit_test_ts --> file_deployment_testing_mocks_ts
+  file_deployment_testing_deployment_main_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_module_ts
+  file_deployment_testing_deployment_main_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_module_ts
   file_deployment_testing_deployment_main_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_helm_lint_helm_lint_module_ts
   file_deployment_testing_deployment_main_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_helm_render_helm_render_module_ts
   file_deployment_testing_deployment_main_unit_test_ts --> file_deployment_src_modules_land_commit_land_commit_module_ts
@@ -27727,51 +27892,44 @@ graph LR
   file_installation_testing_environment_ts --> file_installation_testing_temporary_workspace_ts
   file_installation_testing_installed_skills_fixtures_ts --> file_installation_src_modules_dependencies_modules_installed_skills_installed_skills_types_ts
   file_integration_src_executors_dependency_cruiser_batch_executor_ts --> file_integration_src_executors_dependency_cruiser_dependency_cruiser_service_ts
-  file_integration_src_executors_dependency_cruiser_batch_executor_ts --> file_integration_src_executors_dependency_cruiser_dependency_cruiser_types_ts
   file_integration_src_executors_dependency_cruiser_dependency_cruiser_service_ts --> file_integration_src_executors_dependency_cruiser_dependency_cruiser_types_ts
   file_integration_src_executors_dependency_cruiser_dependency_cruiser_service_unit_test_ts --> file_integration_src_executors_dependency_cruiser_dependency_cruiser_service_ts
+  file_integration_src_executors_dependency_cruiser_dependency_cruiser_service_unit_test_ts --> file_integration_testing_mocks_ts
   file_integration_src_executors_dependency_cruiser_executor_ts --> file_integration_src_executors_dependency_cruiser_dependency_cruiser_service_ts
-  file_integration_src_executors_dependency_cruiser_executor_ts --> file_integration_src_executors_dependency_cruiser_dependency_cruiser_types_ts
   file_integration_src_executors_knip_batch_executor_ts --> file_integration_src_executors_knip_knip_service_ts
-  file_integration_src_executors_knip_batch_executor_ts --> file_integration_src_executors_knip_knip_types_ts
   file_integration_src_executors_knip_executor_ts --> file_integration_src_executors_knip_knip_service_ts
-  file_integration_src_executors_knip_executor_ts --> file_integration_src_executors_knip_knip_types_ts
   file_integration_src_executors_knip_knip_service_ts --> file_integration_src_executors_knip_knip_types_ts
   file_integration_src_executors_knip_knip_service_unit_test_ts --> file_integration_src_executors_knip_knip_service_ts
+  file_integration_src_executors_knip_knip_service_unit_test_ts --> file_integration_testing_mocks_ts
   file_integration_src_executors_markdown_lint_batch_executor_ts --> file_integration_src_executors_markdown_lint_markdown_lint_service_ts
-  file_integration_src_executors_markdown_lint_batch_executor_ts --> file_integration_src_executors_markdown_lint_markdown_lint_types_ts
   file_integration_src_executors_markdown_lint_executor_ts --> file_integration_src_executors_markdown_lint_markdown_lint_service_ts
-  file_integration_src_executors_markdown_lint_executor_ts --> file_integration_src_executors_markdown_lint_markdown_lint_types_ts
   file_integration_src_executors_markdown_lint_markdown_lint_service_ts --> file_integration_src_executors_markdown_lint_markdown_lint_constants_ts
   file_integration_src_executors_markdown_lint_markdown_lint_service_ts --> file_integration_src_executors_markdown_lint_markdown_lint_types_ts
   file_integration_src_executors_markdown_lint_markdown_lint_service_unit_test_ts --> file_integration_src_executors_markdown_lint_markdown_lint_service_ts
+  file_integration_src_executors_markdown_lint_markdown_lint_service_unit_test_ts --> file_integration_testing_mocks_ts
   file_integration_src_executors_oxfmt_batch_executor_ts --> file_integration_src_executors_oxfmt_oxfmt_service_ts
-  file_integration_src_executors_oxfmt_batch_executor_ts --> file_integration_src_executors_oxfmt_oxfmt_types_ts
   file_integration_src_executors_oxfmt_executor_ts --> file_integration_src_executors_oxfmt_oxfmt_service_ts
-  file_integration_src_executors_oxfmt_executor_ts --> file_integration_src_executors_oxfmt_oxfmt_types_ts
   file_integration_src_executors_oxfmt_oxfmt_service_ts --> file_integration_src_executors_oxfmt_oxfmt_constants_ts
   file_integration_src_executors_oxfmt_oxfmt_service_ts --> file_integration_src_executors_oxfmt_oxfmt_types_ts
   file_integration_src_executors_oxfmt_oxfmt_service_unit_test_ts --> file_integration_src_executors_oxfmt_oxfmt_service_ts
+  file_integration_src_executors_oxfmt_oxfmt_service_unit_test_ts --> file_integration_testing_mocks_ts
   file_integration_src_executors_oxlint_batch_executor_ts --> file_integration_src_executors_oxlint_oxlint_service_ts
-  file_integration_src_executors_oxlint_batch_executor_ts --> file_integration_src_executors_oxlint_oxlint_types_ts
   file_integration_src_executors_oxlint_executor_ts --> file_integration_src_executors_oxlint_oxlint_service_ts
-  file_integration_src_executors_oxlint_executor_ts --> file_integration_src_executors_oxlint_oxlint_types_ts
   file_integration_src_executors_oxlint_oxlint_service_ts --> file_integration_src_executors_oxlint_oxlint_constants_ts
   file_integration_src_executors_oxlint_oxlint_service_ts --> file_integration_src_executors_oxlint_oxlint_types_ts
   file_integration_src_executors_oxlint_oxlint_service_unit_test_ts --> file_integration_src_executors_oxlint_oxlint_service_ts
+  file_integration_src_executors_oxlint_oxlint_service_unit_test_ts --> file_integration_testing_mocks_ts
   file_integration_src_executors_spell_check_batch_executor_ts --> file_integration_src_executors_spell_check_spell_check_service_ts
-  file_integration_src_executors_spell_check_batch_executor_ts --> file_integration_src_executors_spell_check_spell_check_types_ts
   file_integration_src_executors_spell_check_executor_ts --> file_integration_src_executors_spell_check_spell_check_service_ts
-  file_integration_src_executors_spell_check_executor_ts --> file_integration_src_executors_spell_check_spell_check_types_ts
   file_integration_src_executors_spell_check_spell_check_service_ts --> file_integration_src_executors_spell_check_spell_check_types_ts
   file_integration_src_executors_spell_check_spell_check_service_unit_test_ts --> file_integration_src_executors_spell_check_spell_check_service_ts
+  file_integration_src_executors_spell_check_spell_check_service_unit_test_ts --> file_integration_testing_mocks_ts
   file_integration_src_executors_yaml_lint_batch_executor_ts --> file_integration_src_executors_yaml_lint_yaml_lint_service_ts
-  file_integration_src_executors_yaml_lint_batch_executor_ts --> file_integration_src_executors_yaml_lint_yaml_lint_types_ts
   file_integration_src_executors_yaml_lint_executor_ts --> file_integration_src_executors_yaml_lint_yaml_lint_service_ts
-  file_integration_src_executors_yaml_lint_executor_ts --> file_integration_src_executors_yaml_lint_yaml_lint_types_ts
   file_integration_src_executors_yaml_lint_yaml_lint_service_ts --> file_integration_src_executors_yaml_lint_yaml_lint_constants_ts
   file_integration_src_executors_yaml_lint_yaml_lint_service_ts --> file_integration_src_executors_yaml_lint_yaml_lint_types_ts
   file_integration_src_executors_yaml_lint_yaml_lint_service_unit_test_ts --> file_integration_src_executors_yaml_lint_yaml_lint_service_ts
+  file_integration_src_executors_yaml_lint_yaml_lint_service_unit_test_ts --> file_integration_testing_mocks_ts
   file_integration_src_integration_main_end_to_end_test_ts --> file_integration_src_integration_constants_ts
   file_integration_src_integration_main_ts --> file_integration_src_integration_constants_ts
   file_integration_src_integration_main_ts --> file_integration_src_integration_module_ts
@@ -28112,6 +28270,7 @@ graph LR
   file_integration_src_modules_synchronization_synchronization_module_ts --> file_integration_src_modules_synchronization_synchronization_types_ts
   file_integration_src_modules_synchronization_synchronization_service_ts --> file_integration_src_modules_synchronization_synchronization_types_ts
   file_integration_src_modules_synchronization_synchronization_service_unit_test_ts --> file_integration_src_modules_synchronization_synchronization_service_ts
+  file_integration_src_modules_synchronization_synchronization_service_unit_test_ts --> file_integration_src_modules_synchronization_synchronization_types_ts
   file_integration_src_modules_task_database_modules_adopt_task_database_adopt_task_database_command_ts --> file_integration_src_modules_task_database_task_database_service_ts
   file_integration_src_modules_task_database_modules_adopt_task_database_adopt_task_database_command_unit_test_ts --> file_integration_src_modules_task_database_modules_adopt_task_database_adopt_task_database_command_ts
   file_integration_src_modules_task_database_modules_adopt_task_database_adopt_task_database_command_unit_test_ts --> file_integration_src_modules_task_database_task_database_service_ts
@@ -28172,6 +28331,7 @@ graph LR
   file_integration_testing_lint_executors_unit_test_ts --> file_integration_src_executors_spell_check_executor_ts
   file_integration_testing_lint_executors_unit_test_ts --> file_integration_src_executors_yaml_lint_batch_executor_ts
   file_integration_testing_lint_executors_unit_test_ts --> file_integration_src_executors_yaml_lint_executor_ts
+  file_integration_testing_mocks_ts --> file_integration_src_modules_task_database_task_database_service_ts
   file_integration_testing_publishing_aggregators_integration_test_ts --> file_integration_testing_mocks_ts
   file_interface_src_index_unit_test_ts --> file_interface_src_index_ts
   file_interface_src_index_unit_test_ts --> file_interface_src_modules_graphql_schema_graphql_schema_service_ts
@@ -34407,6 +34567,13 @@ graph LR
   file_processes_src_modules_nx_modules_nx_executor_nx_executor_service_unit_test_ts --> file_processes_src_modules_nx_modules_nx_executor_nx_executor_service_ts
   file_processes_src_modules_nx_modules_nx_executor_nx_executor_service_unit_test_ts --> file_processes_src_modules_nx_modules_nx_executor_nx_executor_types_ts
   file_processes_src_modules_nx_modules_nx_executor_nx_executor_types_ts --> file_processes_src_modules_execution_execution_types_ts
+  file_processes_src_modules_nx_modules_nx_executor_nx_executor_utilities_ts --> file_processes_src_modules_execution_execution_service_ts
+  file_processes_src_modules_nx_modules_nx_executor_nx_executor_utilities_ts --> file_processes_src_modules_nx_modules_nx_executor_nx_executor_service_ts
+  file_processes_src_modules_nx_modules_nx_executor_nx_executor_utilities_ts --> file_processes_src_modules_nx_modules_nx_executor_nx_executor_types_ts
+  file_processes_src_modules_nx_modules_nx_executor_nx_executor_utilities_unit_test_ts --> file_processes_src_modules_execution_execution_service_ts
+  file_processes_src_modules_nx_modules_nx_executor_nx_executor_utilities_unit_test_ts --> file_processes_src_modules_execution_execution_types_ts
+  file_processes_src_modules_nx_modules_nx_executor_nx_executor_utilities_unit_test_ts --> file_processes_src_modules_nx_modules_nx_executor_nx_executor_types_ts
+  file_processes_src_modules_nx_modules_nx_executor_nx_executor_utilities_unit_test_ts --> file_processes_src_modules_nx_modules_nx_executor_nx_executor_utilities_ts
   file_processes_src_modules_nx_modules_task_outputs_task_outputs_module_ts --> file_processes_src_modules_execution_execution_module_ts
   file_processes_src_modules_nx_modules_task_outputs_task_outputs_module_ts --> file_processes_src_modules_nx_modules_task_outputs_task_outputs_service_ts
   file_processes_src_modules_nx_modules_task_outputs_task_outputs_service_ts --> file_processes_src_modules_execution_execution_constants_ts

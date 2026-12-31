@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { SKYFIELD_PROJECTIONS } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
+
 import { useSkyfieldOverrides } from "./use-skyfield-overrides";
 
 import type { SkyfieldOverrides } from "../use-skyfield/use-skyfield.types";
@@ -103,6 +105,60 @@ describe(useSkyfieldOverrides, () => {
         readSkyfieldOverrides({ "skyfield.constellations": "zodiac,none" })
           .constellations,
       ).toStrictEqual([]);
+    });
+  });
+
+  it("reads a field of view up to a whole map's widest, 750°", () => {
+    expect(readSkyfieldOverrides({ "skyfield.vFov": 750 })).toMatchObject({
+      verticalFieldOfViewDegrees: 750,
+    });
+    expect(readSkyfieldOverrides({ "skyfield.vFov": 751 })).toMatchObject({
+      verticalFieldOfViewDegrees: 90,
+    });
+  });
+
+  describe("the projection", () => {
+    it.each(SKYFIELD_PROJECTIONS)("reads $name", ({ name }) => {
+      expect(
+        readSkyfieldOverrides({ "skyfield.projection": name }),
+      ).toMatchObject({
+        projection: name,
+      });
+    });
+
+    it.each([undefined, "globe", "Mercator", 5])(
+      "falls back to stereographic for %o",
+      (value) => {
+        expect(
+          readSkyfieldOverrides({ "skyfield.projection": value }),
+        ).toMatchObject({
+          projection: "stereographic",
+        });
+      },
+    );
+
+    it.each([
+      [{}, "north"],
+      [{ "skyfield.lat": -40 }, "north"],
+      [{ "skyfield.pole": "south" }, "south"],
+      [{ "skyfield.pole": "east" }, "north"],
+    ])("reads the pole of %o as %s", (search, pole) => {
+      expect(readSkyfieldOverrides(search)).toMatchObject({ pole });
+    });
+
+    it.each([
+      [undefined, 0],
+      [0, 0],
+      [80, 80],
+      [81, 0],
+      [-1, 0],
+      ["40", 0],
+    ])("reads a standard parallel of %o as %d", (value, degrees) => {
+      expect(
+        readSkyfieldOverrides({ "skyfield.standardParallel": value }),
+      ).toMatchObject({
+        standardParallelDegrees: degrees,
+      });
     });
   });
 

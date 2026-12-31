@@ -1,7 +1,26 @@
 // 🏷️ Types
 
 import type { STANDARD_ERROR_KEY } from "./logger.constants";
-import type { ConsoleLogger } from "@nestjs/common";
+import type { ConsoleLogger, NestApplicationOptions } from "@nestjs/common";
+
+/** What a command line's main file gives `CommandFactory.run`. */
+export type CommandFactoryOptions = Readonly<
+  NestApplicationOptions & {
+    /** Given a command line that commander refuses. */
+    errorHandler?: (error: Error) => void;
+    logger: LoggerServiceContract;
+    /** Given what a command throws. */
+    serviceErrorHandler: (error: Error) => void;
+  }
+>;
+
+/** How a command line logs, each false by default. */
+export interface CommandLoggingOptions {
+  /** Whether a refused command line is logged, not left to commander. */
+  readonly logsRefusals?: boolean;
+  /** Whether standard output carries only what a command reports. */
+  readonly logsToStandardError?: boolean;
+}
 
 /** Values beside the log line, kept as queryable fields. */
 export interface LogData {

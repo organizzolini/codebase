@@ -12,13 +12,14 @@ import {
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { buildResolvedConfiguration } from "../../../testing/resolved-configuration";
+
 import { ConfigurationService } from "./configuration.service";
 import { ConfigurationFileService } from "./modules/configuration-file/configuration-file.service";
 import { InputService } from "./modules/input/input.service";
 import { ProjectConfigurationService } from "./modules/project-configuration/project-configuration.service";
 import { RunPlanService } from "./modules/run-plan/run-plan.service";
 
-import type { ResolvedCallidescopeConfiguration } from "./configuration.types";
 import type { CallidescopeFormatOptions } from "./modules/input/input.types";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
@@ -28,41 +29,6 @@ const promptRunner = vi.mocked(prompts);
 // A deliberate misspelling: the example of a `--format` value nobody
 // recognizes, which is exactly what the refusal below is about.
 // cspell:ignore markdwon
-
-/** A resolved configuration with the defaults this suite assumes. */
-function buildConfiguration(
-  overrides: Partial<ResolvedCallidescopeConfiguration> = {},
-): ResolvedCallidescopeConfiguration {
-  return {
-    defaultExclude: [],
-    directories: [],
-    entryPoints: {
-      addresses: [],
-      decorators: [],
-      includeExports: true,
-      includeOrphans: true,
-      includeTests: false,
-    },
-    exclude: [],
-    excludeCallees: [],
-    excludeFrom: [],
-    limits: {
-      maximumCallableDepth: 6,
-      maximumComponentBreadth: undefined,
-      maximumComponentDepth: undefined,
-      maximumDomBreadth: undefined,
-      maximumDomDepth: undefined,
-    },
-    skipsHiddenFolders: true,
-    testFolders: [],
-    write: {
-      json: undefined,
-      markdown: undefined,
-      mermaid: undefined,
-    },
-    ...overrides,
-  };
-}
 
 describe(ConfigurationService, () => {
   let service: ConfigurationService;
@@ -167,7 +133,7 @@ describe(ConfigurationService, () => {
       projectConfigurations: [],
       projects: ["packages/example"],
       workspaceAuthoredLimits: undefined,
-      workspaceConfiguration: buildConfiguration(),
+      workspaceConfiguration: buildResolvedConfiguration(),
       workspaceConfigurationPath: "/workspace/callidescope.config.ts",
     };
 

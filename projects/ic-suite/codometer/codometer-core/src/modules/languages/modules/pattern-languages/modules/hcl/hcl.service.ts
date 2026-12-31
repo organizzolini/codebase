@@ -1,10 +1,6 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-
 import { Injectable } from "@nestjs/common";
 
-import { LoggerService } from "@codebase/observability";
-
+import { SourceFilesService } from "../../../../../discovery/modules/source-files/source-files.service";
 import { SyntaxService } from "../../../../../syntax/syntax.service";
 
 import {
@@ -31,10 +27,8 @@ export class HclService {
 
   constructor(
     private readonly syntax: SyntaxService,
-    private readonly logger: LoggerService,
-  ) {
-    this.logger.setContext(HclService.name);
-  }
+    private readonly sourceFilesService: SourceFilesService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -99,12 +93,9 @@ export class HclService {
   analyze({ hclFiles, workingDirectory }: HclInput): HclResult {
     const result: HclResult = { ...EMPTY_HCL_RESULT };
 
-    for (const filePath of hclFiles) {
-      try {
-        const content = readFileSync(
-          path.resolve(workingDirectory, filePath),
-          "utf8",
-        );
+    this.sourceFilesService.readEach({
+      files: hclFiles,
+      read: (content) => {
         const { body } = this.syntax.parseHcl(content);
         const lines = content.split("\n");
 
@@ -116,15 +107,10 @@ export class HclService {
         }
 
         this.countBlocks(body, result);
-      } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : String(error);
-        this.logger.warn("🏗️ Skipped HCL analysis", undefined, {
-          filePath,
-          reason: message,
-        });
-        continue;
-      }
-    }
+      },
+      skippedMessage: "🏗️ Skipped HCL analysis",
+      workingDirectory,
+    });
 
     return result;
   }

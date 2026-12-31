@@ -1,7 +1,8 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { createCommandFactoryOptions } from "./affirmancy-cli.constants";
+import { createCommandFactoryOptions } from "@codebase/observability";
+
 import { AffirmancyCliModule } from "./affirmancy-cli.module";
 
 /**

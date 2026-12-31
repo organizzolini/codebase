@@ -15,23 +15,7 @@
     "build": {},
     "dependency-cruiser": {},
     "deprecate-code": {},
-    "erd": {
-      "configurations": {
-        "check": {
-          "command": "SWC_NODE_PROJECT=../../../projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/persistence/src/persistence.main.ts postgresql-erd --entities \"src/**/*.entities.ts\" --output-markdown documentation/entity-relationship-diagram.md --check"
-        },
-        "write": {
-          "command": "SWC_NODE_PROJECT=../../../projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/persistence/src/persistence.main.ts postgresql-erd --entities \"src/**/*.entities.ts\" --output-markdown documentation/entity-relationship-diagram.md"
-        }
-      },
-      "defaultConfiguration": "check",
-      "description": "Check or write the project entity relationship diagram from its TypeORM entity files",
-      "executor": "nx:run-commands",
-      "options": {
-        "cwd": "{projectRoot}"
-      },
-      "outputs": ["{projectRoot}/documentation/entity-relationship-diagram.md"]
-    },
+    "erd": {},
     "eslint": {},
     "format-code": {},
     "guard-code": {},

@@ -1,3 +1,40 @@
+## 0.0.174 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** 🔥 remove the unused test mock files ([#4517](https://github.com/organizzolini/codebase/pull/4517), [#4516](https://github.com/organizzolini/codebase/issues/4516))
+- **configuration,ic-suite:** ♻️ declare the repeated build targets once ([#4519](https://github.com/organizzolini/codebase/pull/4519), [#4518](https://github.com/organizzolini/codebase/issues/4518))
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-input to 0.0.172
+- Updated conformetry-core to 0.0.172
+
+## 0.0.173 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** ♻️ share the command lines' start-up options ([#4512](https://github.com/organizzolini/codebase/pull/4512), [#4511](https://github.com/organizzolini/codebase/issues/4511))
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-input to 0.0.171
+- Updated conformetry-core to 0.0.171
+
+## 0.0.172 (2026-12-31)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-input to 0.0.170
+- Updated conformetry-core to 0.0.170
+
+## 0.0.171 (2026-12-31)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-input to 0.0.169
+- Updated conformetry-core to 0.0.169
+
 ## 0.0.170 (2026-12-30)
 
 ### 🚀 Features

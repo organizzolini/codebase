@@ -1,3 +1,39 @@
+## 0.0.25 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** ♻️ declare the repeated build targets once ([#4519](https://github.com/organizzolini/codebase/pull/4519), [#4518](https://github.com/organizzolini/codebase/issues/4518))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.48
+
+## 0.0.24 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** ♻️ share the command lines' start-up options ([#4512](https://github.com/organizzolini/codebase/pull/4512), [#4511](https://github.com/organizzolini/codebase/issues/4511))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.47
+
+## 0.0.23 (2026-12-31)
+
+### 🚀 Features
+
+- **infrastructure,deployment,persistence:** ✨ ingest and copy staging to production in the cluster ([#4445](https://github.com/organizzolini/codebase/pull/4445), [#4440](https://github.com/organizzolini/codebase/issues/4440))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.46
+
+## 0.0.22 (2026-12-31)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.45
+
 ## 0.0.21 (2026-12-30)
 
 ### 🧱 Updated Dependencies

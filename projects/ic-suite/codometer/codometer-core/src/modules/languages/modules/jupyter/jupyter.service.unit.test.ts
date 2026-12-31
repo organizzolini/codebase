@@ -7,6 +7,7 @@ import { LoggerService } from "@codebase/observability";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { SourceFilesService } from "../../../discovery/modules/source-files/source-files.service";
 import { JsonService } from "../json/json.service";
 import { MarkdownService } from "../markdown/markdown.service";
 import { EMPTY_PYTHON_RESULT } from "../python/python.constants";
@@ -14,31 +15,8 @@ import { PythonService } from "../python/python.service";
 
 import { JupyterService } from "./jupyter.service";
 
-import type * as TestingPackage from "@codebase/testing";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";
-import type * as NodeFileSystem from "node:fs";
-
-// Reads stay real except for one sentinel path, which throws a bare string:
-// a rejected promise or a thrown literal is not an Error, and the analyzer
-// still has to report which file it gave up on.
-vi.mock("node:fs", async (importOriginal) => {
-  const { mockFileSystem } =
-    await vi.importActual<typeof TestingPackage>("@codebase/testing");
-  const notAnError: unknown = "not an Error";
-  const actual = await importOriginal<typeof NodeFileSystem>();
-
-  return mockFileSystem({
-    ...actual,
-    readFileSync: (filePath: string, encoding: "utf8") => {
-      if (filePath.endsWith("throws-a-string.ipynb")) {
-        throw notAnError;
-      }
-
-      return actual.readFileSync(filePath, encoding);
-    },
-  });
-});
 
 /** A notebook holding one markdown cell and one executed code cell. */
 const sampleNotebook = {
@@ -62,7 +40,7 @@ const sampleNotebook = {
 
 /** What the JupyterService is built with. */
 const DEPENDENCIES = {
-  providers: [JsonService, MarkdownService, PythonService],
+  providers: [SourceFilesService, JsonService, MarkdownService, PythonService],
 } satisfies TestingModuleOptions;
 
 describe(JupyterService, () => {
@@ -308,28 +286,6 @@ describe(JupyterService, () => {
       "📓 Skipped notebook analysis",
       undefined,
       expect.objectContaining({ filePath: "broken.ipynb" }),
-    );
-  });
-
-  it("reports a thrown value that is not an Error", () => {
-    vi.spyOn(pythonService, "analyzeContents").mockReturnValue({
-      ...EMPTY_PYTHON_RESULT,
-    });
-    const { notebookFiles, workingDirectory } = writeNotebooks({
-      "throws-a-string.ipynb": "",
-    });
-
-    const result = service.analyze({
-      notebookFiles,
-      pythonCommand: "python3",
-      workingDirectory,
-    });
-
-    expect(result.files).toBe(0);
-    expect(loggerService.warn).toHaveBeenCalledWith(
-      "📓 Skipped notebook analysis",
-      undefined,
-      { filePath: "throws-a-string.ipynb", reason: "not an Error" },
     );
   });
 

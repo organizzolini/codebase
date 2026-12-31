@@ -109,8 +109,20 @@ export function createRolldownApplicationConfig({
 
       return { external: true, id: source };
     },
-    writeBundle() {
-      const names = new Set([...origins.keys(), ...roots]);
+    // Only what the emitted files import: resolving also saw packages that
+    // tree shaking left no importer of.
+    writeBundle(_options, bundle) {
+      const imported = Object.values(bundle)
+        .flatMap((output) =>
+          output.type === "chunk"
+            ? [...output.imports, ...output.dynamicImports]
+            : [],
+        )
+        .map((specifier) => packageName(specifier));
+      const names = new Set([
+        ...[...origins.keys()].filter((name) => imported.includes(name)),
+        ...roots,
+      ]);
       const packages = [...names].map((name) => ({
         directory: locatePackage(name, [
           packageDirectory,

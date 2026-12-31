@@ -16,7 +16,6 @@ import { createFakeWorkspace } from "../../../../../testing/fake-workspace";
 
 import { ComparedProjectsService } from "./compared-projects.service";
 
-import type { FakeWorkspace } from "../../../../../testing/fake-workspace";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type { MockInstance } from "vitest";
 
@@ -28,14 +27,12 @@ const DEPENDENCIES = {
 describe(ComparedProjectsService, () => {
   let service: ComparedProjectsService;
   let warn: MockInstance<typeof logger.warn>;
-  let workspace: FakeWorkspace | undefined;
-
   /** Asks which of four projects a workspace configuration compares. */
   async function find(
     configuration: string,
     workspaceProject?: string,
   ): Promise<string[] | undefined> {
-    workspace = createFakeWorkspace({
+    const workspace = createFakeWorkspace({
       "codometer.config.json": "{}",
       "package.json": "{}",
       "packages/a/codometer.config.json": "{}",
@@ -50,7 +47,7 @@ describe(ComparedProjectsService, () => {
       projectConfigurationPath: "codometer.config.json",
       projectRoots: [".", "packages/a", "packages/b", "packages/other"],
       workspaceProject,
-      workspaceRoot: workspace.root,
+      workspaceRoot: workspace,
     });
 
     return compared && [...compared];
@@ -79,8 +76,6 @@ describe(ComparedProjectsService, () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-    workspace?.remove();
-    workspace = undefined;
   });
 
   it("resolves with its dependencies", async () => {

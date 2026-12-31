@@ -372,6 +372,16 @@ describe(NxExecutorService, () => {
       ).toStrictEqual(new Set(["projects/a", "projects/a/nested"]));
     });
 
+    it("charges the projects holding what a pattern finds on either stream", () => {
+      expect(
+        service.holdersOfFindings(
+          { stderr: "projects/b/y.ts: bad", stdout: "projects/a/x.ts: bad\n" },
+          /^(\S+): bad$/gmu,
+          roots,
+        ),
+      ).toStrictEqual(new Set(["projects/a", "projects/b"]));
+    });
+
     it("gives a file to the deepest project, counting those in none", () => {
       expect(
         service.ownersOf(

@@ -1,9 +1,6 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-
 import { Injectable } from "@nestjs/common";
 
-import { LoggerService } from "@codebase/observability";
+import { SourceFilesService } from "../../../../../discovery/modules/source-files/source-files.service";
 
 import {
   EMPTY_TOML_RESULT,
@@ -26,9 +23,7 @@ import type { TomlInput, TomlResult } from "./toml.types";
 export class TomlService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
-    this.logger.setContext(TomlService.name);
-  }
+  constructor(private readonly sourceFilesService: SourceFilesService) {}
 
   // 🔐 Private Fields
 
@@ -94,12 +89,9 @@ export class TomlService {
   analyze({ tomlFiles, workingDirectory }: TomlInput): TomlResult {
     const result: TomlResult = { ...EMPTY_TOML_RESULT };
 
-    for (const filePath of tomlFiles) {
-      try {
-        const content = readFileSync(
-          path.resolve(workingDirectory, filePath),
-          "utf8",
-        );
+    this.sourceFilesService.readEach({
+      files: tomlFiles,
+      read: (content) => {
         const lines = content.split("\n");
         let isInsideString = false;
 
@@ -113,15 +105,10 @@ export class TomlService {
 
           isInsideString = this.isInsideMultilineString(line, isInsideString);
         }
-      } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : String(error);
-        this.logger.warn("🧰 Skipped TOML analysis", undefined, {
-          filePath,
-          reason: message,
-        });
-        continue;
-      }
-    }
+      },
+      skippedMessage: "🧰 Skipped TOML analysis",
+      workingDirectory,
+    });
 
     return result;
   }

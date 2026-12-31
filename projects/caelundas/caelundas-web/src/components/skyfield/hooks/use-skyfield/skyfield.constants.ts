@@ -10,6 +10,7 @@ import type {
   SkyfieldCameraGesture,
   SkyfieldCameraPose,
   SkyfieldDetailsSnapshot,
+  SkyfieldDrawnPose,
   SkyfieldPlaybackKeyframe,
   SkyfieldPlaybackSpeed,
   SkyfieldPlaybackState,
@@ -42,7 +43,10 @@ export const DEFAULT_OPTIONS = {
   lines: true,
   lineWidth: 0.8,
   pixelsPerSecond: 3,
+  pole: "north",
+  projection: "stereographic",
   skyOpacity: 0.25,
+  standardParallelDegrees: 0,
   starScale: 1,
   verticalFieldOfViewDegrees: 90,
 } as const;
@@ -55,20 +59,17 @@ export const DEFAULT_OBSERVER = {
   longitudeDegrees: -74,
 } as const;
 
-/** Center altitude offset added to `skyfield.altBottom`. */
-export const CENTER_ALTITUDE_OFFSET_DEGREES = 45;
-
-/** Minimum `skyfield.altBottom` value (-45° southern declination). */
-export const MINIMUM_ALTITUDE_OFFSET_DEGREES = -90;
-
-/** Maximum `skyfield.altBottom` value (135° past Polaris). */
-export const MAXIMUM_ALTITUDE_OFFSET_DEGREES = 90;
-
 /** Minimum vertical field of view (12× zoom). */
 export const MINIMUM_FIELD_OF_VIEW_DEGREES = 7.5;
 
-/** Maximum vertical field of view (0.2× zoom). */
+/** Most polar maps' maximum vertical field of view (0.2× zoom). */
 export const MAXIMUM_FIELD_OF_VIEW_DEGREES = 450;
+
+/** Maximum vertical field of view elsewhere (0.12× zoom), fitting phones. */
+export const WHOLE_MAP_FIELD_OF_VIEW_DEGREES = 750;
+
+/** The highest standard parallel: at 90° a grid has no width. */
+export const MAXIMUM_STANDARD_PARALLEL_DEGREES = 80;
 
 /** Multiplier applied per zoom button step. */
 export const ZOOM_STEP_FACTOR = 0.88;
@@ -405,9 +406,9 @@ export const SKYFIELD_DETAILS_STORE: {
   cameraListeners: Set<
     (pose: SkyfieldCameraPose, gesture?: SkyfieldCameraGesture) => void
   >;
-  cameraPose: SkyfieldCameraPose | undefined;
+  cameraPose: SkyfieldDrawnPose | undefined;
   cameraPoseListeners: Set<() => void>;
-  displayedCameraPose: SkyfieldCameraPose | undefined;
+  displayedCameraPose: SkyfieldDrawnPose | undefined;
   drawing: SkyfieldDrawn | undefined;
   drawingListeners: Set<() => void>;
   eventListeners: Set<() => void>;

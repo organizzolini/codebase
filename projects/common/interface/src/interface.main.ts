@@ -1,7 +1,8 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { createCommandFactoryOptions } from "./interface.constants";
+import { createCommandFactoryOptions } from "@codebase/observability";
+
 import { InterfaceModule } from "./interface.module";
 
 /**

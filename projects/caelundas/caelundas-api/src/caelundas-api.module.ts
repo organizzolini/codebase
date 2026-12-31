@@ -51,7 +51,7 @@ import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
 export class CaelundasApiModule implements NestModule {
   /**
    * Compresses what the GraphQL endpoint answers, for a client that accepts
-   * it, since a night sky is a large SVG.
+   * it, since a night sky is thousands of stars.
    */
   public configure(consumer: MiddlewareConsumer): void {
     consumer.apply(compression()).forRoutes("graphql");

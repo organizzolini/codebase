@@ -66,6 +66,16 @@ describe(SkyfieldDial, () => {
     ).toBe(true);
   });
 
+  it("disables a slider with nowhere to go", () => {
+    const { rerender } = render(<SkyfieldDial dial={DIAL} />);
+
+    expect(screen.getByRole<HTMLInputElement>("slider").disabled).toBe(false);
+
+    rerender(<SkyfieldDial dial={{ ...DIAL, maximum: 0, minimum: 0 }} />);
+
+    expect(screen.getByRole<HTMLInputElement>("slider").disabled).toBe(true);
+  });
+
   it("stays where it is dragged until the setting changes", () => {
     const { rerender } = render(<SkyfieldDial dial={DIAL} />);
     fireEvent.change(screen.getByRole("slider"), { target: { value: "60" } });

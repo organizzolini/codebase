@@ -1,3 +1,40 @@
+## 0.0.109 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** 🔥 remove the unused test mock files ([#4517](https://github.com/organizzolini/codebase/pull/4517), [#4516](https://github.com/organizzolini/codebase/issues/4516))
+- **configuration,ic-suite:** ♻️ declare the repeated build targets once ([#4519](https://github.com/organizzolini/codebase/pull/4519), [#4518](https://github.com/organizzolini/codebase/issues/4518))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.105
+- Updated coinagerie-output to 0.0.109
+- Updated coinagerie-input to 0.0.108
+
+## 0.0.108 (2026-12-31)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.104
+- Updated coinagerie-output to 0.0.108
+- Updated coinagerie-input to 0.0.107
+
+## 0.0.107 (2026-12-31)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.103
+- Updated coinagerie-output to 0.0.107
+- Updated coinagerie-input to 0.0.106
+
+## 0.0.106 (2026-12-31)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.102
+- Updated coinagerie-output to 0.0.106
+- Updated coinagerie-input to 0.0.105
+
 ## 0.0.105 (2026-12-30)
 
 ### 🚀 Features

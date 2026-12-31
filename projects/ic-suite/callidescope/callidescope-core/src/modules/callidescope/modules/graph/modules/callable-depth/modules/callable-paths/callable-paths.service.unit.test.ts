@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { buildDiscoveredCallable } from "../../../../../../../../../testing";
+import { buildCallEdge } from "../../../../../../../../../testing/discovered-callable";
 import { ANALYSIS_MODULES } from "../../../../../../../../../testing/modules";
 import { SignaturesService } from "../../../../../../../signatures/signatures.service";
 import { CallableBreadthService } from "../../../callable-breadth/callable-breadth.service";
@@ -16,7 +17,6 @@ import { CallablePathsService } from "./callable-paths.service";
 import { DocumentationService } from "./modules/documentation/documentation.service";
 
 import type { DiscoveredCallable } from "../../../../../../../callables/callables.types";
-import type { CallEdge } from "../../../edges/edges.types";
 import type { CallableId } from "@callidescope/interface";
 import type ts from "typescript";
 
@@ -50,7 +50,7 @@ function buildPath(args: {
   ).assemble({
     callableIds: args.ids,
     edges: {
-      edges: args.pairs.map(([from, to]) => edge(from, to)),
+      edges: args.pairs.map(([from, to]) => buildCallEdge(from, to)),
       unresolvedCalls: [],
     },
   });
@@ -69,17 +69,6 @@ function buildPath(args: {
       displayName: frame.displayName,
       isCycle: frame.isCycle,
     }));
-}
-
-/** Builds an edge between two identifiers. */
-function edge(from: string, to: string): CallEdge {
-  return {
-    calleeId: to,
-    callerId: from,
-    callSite: { column: 1, filePath: "example.ts", line: 1 },
-    candidateCount: 1,
-    resolution: "direct",
-  };
 }
 
 describe(CallablePathsService, () => {

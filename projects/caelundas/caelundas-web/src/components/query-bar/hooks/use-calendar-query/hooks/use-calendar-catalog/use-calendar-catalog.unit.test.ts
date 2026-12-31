@@ -20,6 +20,7 @@ import {
   MetricCatalogContext,
 } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.constants";
 import { METRIC_BRANCHES } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.constants";
+import { SKYFIELD_PROJECTIONS } from "../../../use-layout-parameters/layout-names.constants";
 
 import { OPENING_VIEW_ID, VIEWS } from "./calendar-views.constants";
 import { useCalendarCatalog } from "./use-calendar-catalog";
@@ -353,6 +354,31 @@ describe(useCalendarCatalog, () => {
         slug: "eclipses",
       });
     });
+  });
+
+  it("lists the nine projections under Skyfield, each found by its formal name", () => {
+    const skyfield = toCatalog().layouts.find(
+      ({ slug }) => slug === "skyfield",
+    );
+    const rows = skyfield?.children ?? [];
+
+    expect(skyfield).toMatchObject({ folder: true, name: "Skyfield" });
+    expect(rows.map(({ name, slug }) => [name, slug])).toStrictEqual([
+      ["Dome", "skyfield-stereographic"],
+      ["Disc", "skyfield-azimuthalEquidistant"],
+      ["Equal area", "skyfield-lambertEqualArea"],
+      ["Globe", "skyfield-orthographic"],
+      ["Window", "skyfield-gnomonic"],
+      ["Grid", "skyfield-equirectangular"],
+      ["Mercator", "skyfield-mercator"],
+      ["Oval", "skyfield-mollweide"],
+      ["Hammer", "skyfield-hammer"],
+    ]);
+    expect(rows[1]?.keywords).toStrictEqual(["Azimuthal equidistant"]);
+    expect(new Set(rows.map(({ icon }): unknown => icon)).size).toBe(9);
+    expect(rows.map(({ note }) => note)).toStrictEqual(
+      SKYFIELD_PROJECTIONS.map(({ note }) => note),
+    );
   });
 
   describe("its icons", () => {

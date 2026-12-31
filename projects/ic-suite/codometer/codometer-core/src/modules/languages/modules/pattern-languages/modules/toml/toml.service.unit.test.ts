@@ -1,76 +1,38 @@
-import { writeFileSync } from "node:fs";
-import path from "node:path";
-
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
-import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { writeSourceFiles } from "../../../../../../../testing/source-files";
+import { SourceFilesService } from "../../../../../discovery/modules/source-files/source-files.service";
 
 import { TomlService } from "./toml.service";
 
-import type * as TestingPackage from "@codebase/testing";
 import type { DeepMocked } from "@golevelup/ts-vitest";
-import type * as NodeFileSystem from "node:fs";
-
-// Reads stay real except for one sentinel path, which throws a bare string:
-// a rejected promise or a thrown literal is not an Error, and the analyzer
-// still has to report which file it gave up on.
-vi.mock("node:fs", async (importOriginal) => {
-  const { mockFileSystem } =
-    await vi.importActual<typeof TestingPackage>("@codebase/testing");
-  const notAnError: unknown = "not an Error";
-  const actual = await importOriginal<typeof NodeFileSystem>();
-
-  return mockFileSystem({
-    ...actual,
-    readFileSync: (filePath: string, encoding: "utf8") => {
-      if (filePath.endsWith("throws-a-string.toml")) {
-        throw notAnError;
-      }
-
-      return actual.readFileSync(filePath, encoding);
-    },
-  });
-});
 
 describe(TomlService, () => {
   let service: TomlService;
   let loggerService: DeepMocked<LoggerService>;
 
-  /** Writes sources into a fresh directory and returns it with their names. */
-  function writeSources(files: Record<string, string>): {
-    tomlFiles: string[];
-    workingDirectory: string;
-  } {
-    const workingDirectory = createTemporaryDirectory("toml");
-
-    for (const [fileName, content] of Object.entries(files)) {
-      writeFileSync(path.join(workingDirectory, fileName), content, "utf8");
-    }
-
-    return { tomlFiles: Object.keys(files), workingDirectory };
-  }
-
   beforeAll(async () => {
-    const { instance, module } = await buildTestingModule(TomlService);
+    const { instance, module } = await buildTestingModule(TomlService, {
+      providers: [SourceFilesService],
+    });
 
     service = instance;
     loggerService = await module.resolve(LoggerService);
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(TomlService);
+    const { instance } = await buildTestingModule(TomlService, {
+      providers: [SourceFilesService],
+    });
 
     expect(instance).toBeInstanceOf(TomlService);
   });
 
   it("counts tables, keys, and arrays", () => {
-    const { tomlFiles, workingDirectory } = writeSources({
+    const { files: tomlFiles, workingDirectory } = writeSourceFiles({
       "pyproject.toml": [
         "# Project metadata",
         "[project]",
@@ -94,7 +56,7 @@ describe(TomlService, () => {
   });
 
   it("reads a hash inside a multi-line string as content", () => {
-    const { tomlFiles, workingDirectory } = writeSources({
+    const { files: tomlFiles, workingDirectory } = writeSourceFiles({
       "docs.toml": [
         'description = """',
         "# not a comment",
@@ -112,7 +74,7 @@ describe(TomlService, () => {
   });
 
   it("ignores a line that assigns nothing", () => {
-    const { tomlFiles, workingDirectory } = writeSources({
+    const { files: tomlFiles, workingDirectory } = writeSourceFiles({
       "sparse.toml": "[table]\n\nbare-word-with-no-assignment\n",
     });
 
@@ -120,21 +82,6 @@ describe(TomlService, () => {
 
     expect(result.tables).toBe(1);
     expect(result.keys).toBe(0);
-  });
-
-  it("reports a thrown value that is not an Error", () => {
-    const { tomlFiles, workingDirectory } = writeSources({
-      "throws-a-string.toml": "",
-    });
-
-    const result = service.analyze({ tomlFiles, workingDirectory });
-
-    expect(result.files).toBe(0);
-    expect(loggerService.warn).toHaveBeenCalledWith(
-      "🧰 Skipped TOML analysis",
-      undefined,
-      { filePath: "throws-a-string.toml", reason: "not an Error" },
-    );
   });
 
   it("skips an unreadable file and warns", () => {

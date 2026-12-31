@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { captureOutput } from "@codebase/testing";
+import { captureOutput, createTaskGraph } from "@codebase/testing";
 
 import { spyOnRun } from "../../../testing/run-spies";
 
@@ -32,14 +32,7 @@ function buildArguments(
   options: Record<string, MeasureExecutorOptions> = {},
 ): MeasureBatchExecutorArguments {
   return [
-    {
-      tasks: Object.fromEntries(
-        names.map((name) => [
-          `${name}:coinagerie-measure`,
-          { target: { project: name } },
-        ]),
-      ),
-    },
+    createTaskGraph("coinagerie-measure", names),
     options,
     OPTIONS,
     {

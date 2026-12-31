@@ -49,6 +49,7 @@ export const POSTGRESQL_SYNC_FILTER_SCHEMA = z
 /** The options, their defaults, and the message each bad one fails with. */
 export const POSTGRESQL_SYNC_OPTIONS_SCHEMA = z
   .object({
+    direct: z.boolean().optional(),
     dryRun: z.boolean().optional(),
     filter: z.array(POSTGRESQL_SYNC_FILTER_SCHEMA).default([]),
     mode: z
@@ -75,7 +76,16 @@ export const POSTGRESQL_SYNC_OPTIONS_SCHEMA = z
   .refine(({ source, target }) => source !== target, {
     error: "--source and --target must differ",
     path: ["target"],
-  });
+  })
+  .refine(
+    ({ direct, source, target }) =>
+      direct !== true || (source !== "local" && target !== "local"),
+    {
+      error:
+        "--direct copies between production and staging: neither end can be local",
+      path: ["direct"],
+    },
+  );
 
 /** Message: two filters on one table. */
 export const repeatedFilterMessage = (table: string): string =>

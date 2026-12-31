@@ -207,6 +207,47 @@ describe(useSkyfieldShapes, () => {
       ).toStrictEqual(["#000002", "#000002"]);
     });
 
+    it("frames a cylindrical map in a closed rectangle", () => {
+      const recording = paintShapes(
+        shapeGround(
+          createSkyfieldView(
+            createSkyfieldScene(),
+            createSkyfieldFrame({ projection: "equirectangular" }),
+          ),
+          createSkyfieldOptions({ ecliptic: false, interactive: true }),
+        ),
+      );
+      const left = expect.closeTo(400 - 50 * Math.PI, 6) as number;
+      const right = expect.closeTo(400 + 50 * Math.PI, 6) as number;
+      const top = expect.closeTo(300 - 25 * Math.PI, 6) as number;
+      const bottom = expect.closeTo(300 + 25 * Math.PI, 6) as number;
+
+      expect(recording.named("arc")).toHaveLength(0);
+      expect(recording.named("moveTo")[0]?.args).toStrictEqual([left, top]);
+      expect(recording.named("lineTo").map(({ args }) => args)).toStrictEqual([
+        [right, top],
+        [right, bottom],
+        [left, bottom],
+      ]);
+      expect(recording.named("closePath")).toHaveLength(1);
+    });
+
+    it("rings a map wider than it is tall with an ellipse", () => {
+      const recording = paintShapes(
+        shapeGround(
+          {
+            ...createSkyfieldView(),
+            mapEdge: { halfHeight: 50, halfWidth: 100, isRectangle: false },
+          },
+          createSkyfieldOptions({ ecliptic: false, interactive: true }),
+        ),
+      );
+
+      expect(recording.named("ellipse")[0]?.args.slice(0, 4)).toStrictEqual([
+        400, 300, 100, 50,
+      ]);
+    });
+
     it("rings the interactive sky at the catalog's edge", () => {
       const recording = paintShapes(
         shapeGround(
@@ -223,6 +264,26 @@ describe(useSkyfieldShapes, () => {
         lineDash: [6, 4],
       });
     });
+  });
+
+  it("rings no interactive tuning view, whose own rings bound it", () => {
+    const frame = createSkyfieldFrame();
+    const tuned = createSkyfieldFrame({
+      tuning: { backdrop: frame, inner: 0, outer: 200 },
+    });
+    const options = createSkyfieldOptions({
+      debug: true,
+      ecliptic: false,
+      interactive: true,
+    });
+    const countArcs = (at: typeof frame): number =>
+      paintShapes(
+        shapeGround(createSkyfieldView(createSkyfieldScene(), at), options),
+      ).named("arc").length;
+
+    expect(countArcs(tuned)).toBe(0);
+    // A map with no tuning view keeps its edge.
+    expect(countArcs(frame)).toBe(1);
   });
 
   describe("shapeFigures", () => {
