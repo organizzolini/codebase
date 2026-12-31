@@ -12,7 +12,6 @@
 | [helm/kubernetes-deployment](helm/kubernetes-deployment)                                  | Reusable Helm chart for long-running services                                                         |
 | [persistence postgres chart](../projects/common/persistence/infrastructure/helm/postgres) | Shared PostgreSQL on CloudNativePG, with PgBouncer and backups                                        |
 | [helm/cloudflared](helm/cloudflared)                                                      | Cloudflare Tunnel connector, routed from Cloudflare                                                   |
-| [helm/cluster-jobs](helm/cluster-jobs)                                                    | The Jobs the agents' account may start, as a role and admission policies                              |
 | [helm/argocd](helm/argocd)                                                                | Argo CD app-of-apps tree, synced in waves, plus `batch-low`                                           |
 | [terraform](terraform)                                                                    | The one Terraform root: cluster, Cloudflare, Argo CD, GitHub settings, OpenRouter, and Object Storage |
 
@@ -60,7 +59,7 @@ kubectl get applications -n argocd   # every Application Synced and Healthy
 
 ### Ingest and Copy Data in the Cluster
 
-Two commands start a project's command line as a Job inside the cluster, against its production or staging database. They need `helm`, and `kubectl` pointed at the cluster: the administrator's kubeconfig and the agents' both do. The projects are `caelundas`, `enumerrans`, `lexico` and `meanderaw`.
+Two commands start a project's command line as a Job inside the cluster, against its production or staging database. They need `helm`, and `kubectl` with the administrator's kubeconfig. Without it, as cloud agents are, start [the workflows](#start-a-workflow) that run them. The projects are `caelundas`, `enumerrans`, `lexico` and `meanderaw`.
 
 **Ingest** with the command and arguments the project's `*-cli` takes, after `--`:
 
@@ -72,7 +71,7 @@ nx run deployment:start:ingest-data --output-style=static -- --project caelundas
   --set LATITUDE=39.949309 --set LONGITUDE=-75.17169 --set START_DATE=2026-07-01 --set END_DATE=2026-07-31 -- caelundas
 ```
 
-`--target` has no default. `--set` gives the command an environment variable it reads a setting from. The `<project>-cli` workflows in Actions run the same command.
+`--target` has no default. `--set` gives the command an environment variable it reads a setting from.
 
 **Copy staging onto production, or the reverse**, dry run first. Never copy `enumerrans` onto production, but ingest there: [its README](../projects/enumerrans/enumerrans-cli/README.md#staging-then-production) says why.
 
@@ -80,8 +79,6 @@ nx run deployment:start:ingest-data --output-style=static -- --project caelundas
 nx run deployment:start:copy-data --output-style=static -- --project lexico --source staging --target production --mode merge --dry-run
 nx run deployment:start:copy-data --output-style=static -- --project lexico --source staging --target production --mode merge
 ```
-
-The **copy-data** workflow in Actions runs the same command: pick the project, direction and mode, and clear `dry-run`, which is set to begin with. From a shell it is `gh workflow run copy-data.yml -f project=lexico -f direction=staging-to-production -f mode=merge -f dry-run=false`.
 
 `--source`, `--target` and `--mode` have no defaults either:
 
@@ -96,11 +93,20 @@ Either is one transaction, so a copy that fails leaves the target as it was. A f
 
 **Each command returns once the Job is created**, and prints how to follow, wait for and stop it. A project runs one Job at a time, so a copy never reads a database that an ingestion is filling: a second is refused while one runs, and otherwise removes the finished one, with its logs, once the cluster has accepted the new one.
 
-### Agents' Access
+#### Start a Workflow
 
-Cloud agents get the `cluster-reader` account, never the administrator's kubeconfig. It reads namespaced resources, pod logs, nodes, volumes and the operators' resources, forwards ports in `organizzolini`, `caelundas`, `enumerrans`, `meanderaw`, and `lexico`, and reads each project's `<project>-postgres-reader` Secret, by name. RBAC gives it no exec, and one write: it may start and stop the Jobs above, one per project.
+The `<project>-cli` workflows in Actions run `ingest-data`, and **copy-data** runs the command of its name: pick the project, direction and mode, and clear `dry-run`, which is set to begin with. From a shell, `gh workflow run` starts either. Where only GitHub's REST API is allowed, as in a cloud agent's session, use `gh api`, which needs write access to Actions:
 
-**The Jobs it may start are held to a policy**, because whoever creates a Job chooses its image and its Secrets. The [cluster-jobs](helm/cluster-jobs) chart gives each project a `ValidatingAdmissionPolicy` beside the role. It allows only the project's released `*-cli` image, a command listed in the chart, that project's own databases, and the pod the `kubernetes-job` chart renders, so the account never sees the password that writes them. A copy it starts goes from staging onto production and takes no `--filter`, and its `skyfield` takes no options. It still can change production's data, by an ingestion or a copy.
+```bash
+gh workflow run copy-data.yml -f project=lexico -f direction=staging-to-production -f mode=merge -f dry-run=false
+
+gh api --method POST 'repos/{owner}/{repo}/actions/workflows/copy-data.yml/dispatches' -f ref=main \
+  -f 'inputs[project]=lexico' -f 'inputs[direction]=staging-to-production' -f 'inputs[mode]=merge' -f 'inputs[dry-run]=false'
+```
+
+### Read-Only Access for Agents
+
+Cloud agents get the `cluster-reader` account, never the administrator's kubeconfig. It reads namespaced resources, pod logs, nodes, volumes and the operators' resources, forwards ports in `organizzolini`, `caelundas`, `enumerrans`, `meanderaw`, and `lexico`, and reads each project's `<project>-postgres-reader` Secret, by name. RBAC gives it no exec and no write to any Kubernetes object. Agents ingest and copy data through [the workflows](#start-a-workflow), and follow the Job with this account.
 
 Each Secret holds that project's `<project>_reader` database login, for its production and staging databases alike. It may read only that project's schema, has no write grant on any table, and cannot read DuckLake tables. It gets its grants when the project's API or CLI next starts against a database. Never give it `pg_read_all_data` or DuckLake access: DuckDB reads server files.
 
@@ -120,7 +126,7 @@ kubectl auth can-i get secret/caelundas-postgres -n organizzolini         # no
 kubectl auth can-i get pods --subresource=exec -n organizzolini           # no
 kubectl auth can-i create pods --subresource=exec -n organizzolini        # no
 kubectl auth can-i delete deployments --all-namespaces                    # no
-kubectl auth can-i create jobs -n lexico                                  # yes
+kubectl auth can-i create jobs -n lexico                                  # no
 ```
 
 **Rotate the token** by replacing its Secret, which revokes the old token at once. It is an ordinary apply of the root, so export the variables [Manage Terraform](#manage-terraform) lists, and run it from an up-to-date `main`. Then extract the kubeconfig again and replace the agents' copy.

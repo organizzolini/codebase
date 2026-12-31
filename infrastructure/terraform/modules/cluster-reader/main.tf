@@ -9,8 +9,7 @@ terraform {
   }
 }
 
-# The account that agents reach the cluster with, which reads only. The cluster-jobs
-# chart adds the one write it has, starting Jobs. No rule here may name
+# The read-only account that agents reach the cluster with. No rule here may name
 # pods/exec, pods/* or a core wildcard: Kubernetes can authorize an exec as a get.
 locals {
   name = "cluster-reader"

@@ -94,13 +94,6 @@ applications:
     valueFiles:
       - values/base.yaml
 
-  - name: cluster-jobs
-    syncWave: 4
-    namespace: organizzolini
-    path: infrastructure/helm/cluster-jobs
-    valueFiles:
-      - values/base.yaml
-
   - name: caelundas-api
     syncWave: 5
     namespace: caelundas
