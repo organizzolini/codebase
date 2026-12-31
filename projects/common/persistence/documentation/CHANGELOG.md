@@ -1,3 +1,7 @@
+## 0.0.49 (2026-12-31)
+
+This was a version bump only for persistence to align it with other projects, there were no code changes.
+
 ## 0.0.48 (2026-12-31)
 
 ### 💅 Refactors

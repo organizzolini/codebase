@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.32.0](https://github.com/organizzolini/codebase/compare/v8.31.0...v8.32.0) (2026-12-31)
+
+### ✨ Features
+
+* **caelundas:** ✨ rename the event type attribute to kind ([#4496](https://github.com/organizzolini/codebase/issues/4496)) ([3429bce](https://github.com/organizzolini/codebase/commit/3429bce0bbed1d3eea723483bbf49eb4208b94e9)), closes [#4488](https://github.com/organizzolini/codebase/issues/4488), references [#4466](https://github.com/organizzolini/codebase/issues/4466)
+
 ## [8.31.0](https://github.com/organizzolini/codebase/compare/v8.30.2...v8.31.0) (2026-12-31)
 
 ### ✨ Features

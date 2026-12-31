@@ -1,3 +1,13 @@
+## 0.0.111 (2026-12-31)
+
+### 🚀 Features
+
+- **caelundas:** ✨ rename the event type attribute to kind ([#4496](https://github.com/organizzolini/codebase/pull/4496), [#4488](https://github.com/organizzolini/codebase/issues/4488))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.49
+
 ## 0.0.110 (2026-12-31)
 
 ### 🚀 Features
