@@ -29,17 +29,7 @@
     "pack": {},
     "prettier": {},
     "spell-check": {},
-    "start": {
-      "cache": false,
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "node --import @swc-node/register/esm-register projects/ic-suite/coinagerie/coinagerie-cli/src/coinagerie-cli.main.ts",
-        "cwd": "{workspaceRoot}",
-        "env": {
-          "SWC_NODE_PROJECT": "projects/ic-suite/coinagerie/coinagerie-cli/configuration/tsconfig.json"
-        }
-      }
-    },
+    "start": {},
     "test-code": {},
     "type-coverage": {},
     "typecheck": {},
