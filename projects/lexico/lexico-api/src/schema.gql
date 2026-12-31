@@ -575,76 +575,6 @@ type LexemeWordFormEdge {
   node: LexemeWordForm!
 }
 
-type LibraryAuthor {
-  author: Author!
-  matches: [LibraryMatch!]!
-
-  """Every top-level work in scope, even when works omits some."""
-  workCount: Int!
-
-  """
-  The card's top-level works in scope, at most 50. A work whose child matches is in scope.
-  """
-  works: [LibraryText!]!
-}
-
-type LibraryFacetValue {
-  """How many Texts carry this value."""
-  count: Int!
-
-  """The stored value."""
-  value: String!
-}
-
-type LibraryFacets {
-  """Distinct inscription types, sorted by value."""
-  inscriptionTypes: [LibraryFacetValue!]!
-
-  """Distinct inscription materials, sorted by value."""
-  materials: [LibraryFacetValue!]!
-
-  """Distinct inscription provinces, sorted by value."""
-  provinces: [LibraryFacetValue!]!
-}
-
-input LibraryFilters {
-  """
-  Authors whose years overlap this range. Authors missing a start or end year are left out, even when the range has one bound.
-  """
-  authorYears: LibraryRange
-
-  """Authors in any of these eras."""
-  eras: [AuthorEra!]
-
-  """Inscriptions of any of these EDCS types."""
-  inscriptionTypes: [String!]
-
-  """
-  Inscriptions whose dating overlaps this range. Texts missing a start or end year are left out, even when the range has one bound.
-  """
-  inscriptionYears: LibraryRange
-
-  """Texts with a line count in this range."""
-  lineCount: LibraryRange
-
-  """Inscriptions made of any of these materials."""
-  materials: [String!]
-
-  """Texts whose edition was printed in this range."""
-  printYears: LibraryRange
-
-  """Inscriptions found in any of these provinces."""
-  provinces: [String!]
-
-  """Texts with a word count in this range."""
-  wordCount: LibraryRange
-}
-
-"""An attribute the library's authors are grouped by."""
-enum LibraryGroupField {
-  ERA
-}
-
 type LibraryMatch {
   """Offset just past the match."""
   end: Int!
@@ -656,68 +586,7 @@ type LibraryMatch {
   start: Int!
 }
 
-type LibraryPage {
-  authors: [LibraryAuthor!]!
-  pageCount: Int!
-  totalCount: Int!
-}
-
-input LibraryRange {
-  """The highest value kept, inclusive."""
-  max: Int
-
-  """The lowest value kept, inclusive."""
-  min: Int
-}
-
-input LibrarySort {
-  """The direction to order in. Defaults to ascending."""
-  direction: LibrarySortDirection
-
-  """The attribute to order by."""
-  field: LibrarySortField!
-}
-
-"""The direction a library page is ordered in."""
-enum LibrarySortDirection {
-  ASC
-  DESC
-}
-
-"""An attribute the library can be ordered by."""
-enum LibrarySortField {
-  AUTHOR_END_YEAR
-  AUTHOR_ERA
-  AUTHOR_FULL_NAME
-  AUTHOR_NAME
-  AUTHOR_START_YEAR
-  TEXT_COLLECTION
-  TEXT_EDITION
-  TEXT_END_YEAR
-  TEXT_LINE_COUNT
-  TEXT_PRINT_YEAR
-  TEXT_RECOGNISED_WORD_COUNT
-  TEXT_START_YEAR
-  TEXT_TITLE
-  TEXT_WORD_COUNT
-}
-
 type LibraryText {
-  """The Texts directly under this one, whatever the search."""
-  childCount: Int!
-  matches: [LibraryMatch!]!
-
-  """The Text. Its parentText is the book it belongs to, if any."""
-  text: Text!
-}
-
-type LibraryTextPage {
-  """The page's place and size, and how many texts there are."""
-  pageInfo: FacetPageInfo!
-  texts: [LibraryTextRow!]!
-}
-
-type LibraryTextRow {
   """
   Where a search is in what the row shows, `title` or an attribute's slug: offsets into its text, or into its value's name. A field's are together, in order, and never overlap.
   """
@@ -733,10 +602,10 @@ type LibraryTextRow {
   title: String!
 }
 
-type LibraryTextsPage {
-  pageCount: Int!
+type LibraryTextPage {
+  """The page's place and size, and how many texts there are."""
+  pageInfo: FacetPageInfo!
   texts: [LibraryText!]!
-  totalCount: Int!
 }
 
 type Line {
@@ -962,47 +831,11 @@ type Query {
     """List of lexeme IDs to retrieve."""
     ids: [ID!]!
   ): [Lexeme!]!
-  library(
-    """Narrows the authors and Texts the library keeps."""
-    filters: LibraryFilters
-
-    """
-    The attributes to group authors by, first is the outermost. Each leads the order.
-    """
-    group: [LibraryGroupField!]
-
-    """The 1-based page to return. Defaults to 1."""
-    page: Int
-
-    """Authors per page. Defaults to 24, at most 100."""
-    pageSize: Int
-
-    """
-    Matches every searchable attribute of authors and texts. Blank means no search.
-    """
-    search: String
-
-    """
-    The attributes to order by, first is the primary key. Defaults to author name.
-    """
-    sort: [LibrarySort!]
-  ): LibraryPage! @deprecated(reason: "Read libraryFacet.")
 
   """
   Every root, attribute and value a library query can name, its limits, and the metrics of a heading.
   """
   libraryAttributes: Attributes!
-  libraryChildren(
-    """The 1-based page to return. Defaults to 1."""
-    page: Int
-
-    """Texts per page. Defaults to 100, at most 100."""
-    pageSize: Int
-    parentTextId: ID!
-
-    """Marks matches in the children; never narrows them."""
-    search: String
-  ): LibraryTextsPage! @deprecated(reason: "Read libraryTexts.")
 
   """
   One page of headings: the values of the facet the path opens, with how many texts each holds, the metrics asked for, and the properties selected of what it stands for.
@@ -1013,7 +846,6 @@ type Query {
   What `libraryFacet` answers for each opened path, in the paths' order: 1 to 32 different ones, all equally deep, with no `path` in the query. Several take at most 25,000 rows in all, their number times the page's size.
   """
   libraryFacetByPath(metrics: [String!], paths: [[String!]!]!, query: QueryInput!): [FacetPage!]!
-  libraryFacets: LibraryFacets! @deprecated(reason: "Read libraryAttributes.")
 
   """
   One page of the readable texts at the query's path, in the order of its sorts and then by title, with the attributes selected.
@@ -1024,33 +856,6 @@ type Query {
   What `libraryTexts` answers for each opened path, in the paths' order: 1 to 32 different ones, all equally deep, with no `path` in the query. Several take at most 25,000 rows in all, their number times the page's size.
   """
   libraryTextsByPath(paths: [[String!]!]!, query: QueryInput!): [LibraryTextPage!]!
-  libraryWorks(
-    authorId: ID!
-
-    """Narrows the authors and Texts the library keeps."""
-    filters: LibraryFilters
-
-    """
-    The attributes to group authors by, first is the outermost. Each leads the order.
-    """
-    group: [LibraryGroupField!]
-
-    """The 1-based page to return. Defaults to 1."""
-    page: Int
-
-    """Authors per page. Defaults to 24, at most 100."""
-    pageSize: Int
-
-    """
-    Matches every searchable attribute of authors and texts. Blank means no search.
-    """
-    search: String
-
-    """
-    The attributes to order by, first is the primary key. Defaults to author name.
-    """
-    sort: [LibrarySort!]
-  ): LibraryTextsPage! @deprecated(reason: "Read libraryFacet.")
   lines(
     """Returns edges after the given cursor."""
     after: String

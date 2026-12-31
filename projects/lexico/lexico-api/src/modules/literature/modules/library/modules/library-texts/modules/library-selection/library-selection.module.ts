@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { QueryPropertiesModule } from "@codebase/interface";
 
-import { LibraryMapModule } from "../../../library-requests/modules/library-map/library-map.module";
+import { LibraryMapModule } from "../../../library-map/library-map.module";
 
 import { LibrarySelectionService } from "./library-selection.service";
 

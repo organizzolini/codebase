@@ -5,7 +5,7 @@ import {
   QuerySqlFilteringService,
 } from "@codebase/persistence";
 
-import { QueryErrorsService } from "../../../../../../../queries/modules/query-errors/query-errors.service";
+import { QueryErrorsService } from "../../../../../queries/modules/query-errors/query-errors.service";
 
 import {
   LIBRARY_COLUMNS,

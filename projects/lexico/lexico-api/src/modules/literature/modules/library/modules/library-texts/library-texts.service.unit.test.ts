@@ -12,8 +12,8 @@ import {
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LIBRARY_ROW_DEFAULTS } from "../library-attributes/library-attributes.constants";
+import { LibraryMapService } from "../library-map/library-map.service";
 import { LibraryRequestsService } from "../library-requests/library-requests.service";
-import { LibraryMapService } from "../library-requests/modules/library-map/library-map.service";
 
 import { LibraryTextsService } from "./library-texts.service";
 import { LibraryMatchingService } from "./modules/library-matching/library-matching.service";

@@ -7,7 +7,7 @@ import { LIBRARY_SEARCH_ATTRIBUTE } from "../../../library-attributes/library-at
 import { LIBRARY_SEARCHED_ATTRIBUTES } from "./library-matching.constants";
 
 import type { LibraryRequest } from "../../../library-requests/library-requests.types";
-import type { LibraryMatchType } from "./library-matching.entities";
+import type { LibraryMatchEntity } from "./library-matching.entities";
 import type { GraphQLData, HeadingProperty } from "@codebase/interface";
 import type { QuerySqlNode } from "@codebase/persistence";
 
@@ -29,12 +29,9 @@ export class LibraryMatchingService {
   /** Every non-overlapping place of a term in a field, in any case, as offsets into the original value. */
   private findMatchRanges(
     field: string,
-    value: null | string | undefined,
-    term: null | string,
-  ): GraphQLData<LibraryMatchType>[] {
-    if (term === null || term.length === 0 || !value) {
-      return [];
-    }
+    value: string,
+    term: string,
+  ): GraphQLData<LibraryMatchEntity>[] {
     const pattern = new RegExp(
       term.replaceAll(/[$()*+.?[\\\]^{|}]/g, String.raw`\$&`),
       "giu",
@@ -48,9 +45,9 @@ export class LibraryMatchingService {
 
   /** One field's ranges in order, those that overlap as one. */
   private joinRanges(
-    ranges: readonly GraphQLData<LibraryMatchType>[],
-  ): GraphQLData<LibraryMatchType>[] {
-    const joined: GraphQLData<LibraryMatchType>[] = [];
+    ranges: readonly GraphQLData<LibraryMatchEntity>[],
+  ): GraphQLData<LibraryMatchEntity>[] {
+    const joined: GraphQLData<LibraryMatchEntity>[] = [];
     for (const range of ranges.toSorted(
       (first, second) => first.start - second.start,
     )) {
@@ -68,7 +65,9 @@ export class LibraryMatchingService {
     const { and, condition, or } = filter ?? {};
     const terms =
       condition?.field === LIBRARY_SEARCH_ATTRIBUTE
-        ? condition.values.map((value) => value.trim().toLowerCase())
+        ? condition.values
+            .map((value) => value.trim().toLowerCase())
+            .filter((term) => term !== "")
         : (and ?? or ?? []).flatMap((node) => this.searchesOf(node));
 
     return [...new Set(terms)];
@@ -86,12 +85,12 @@ export class LibraryMatchingService {
       title: string;
     },
     { attributes, filter }: Pick<LibraryRequest, "attributes" | "filter">,
-  ): GraphQLData<LibraryMatchType>[] {
+  ): GraphQLData<LibraryMatchEntity>[] {
     const terms = this.searchesOf(filter);
     if (terms.length === 0) return [];
 
     const rows = new Map(attributes.map((row) => [row.slug, row]));
-    const fields: Record<string, string | undefined> = { title };
+    const fields: Record<string, string> = { title };
     for (const { slug, values } of properties) {
       if (!LIBRARY_SEARCHED_ATTRIBUTES.has(slug)) continue;
 
@@ -99,7 +98,7 @@ export class LibraryMatchingService {
       // A category's value is a slug, shown by its name.
       fields[slug] =
         rows.get(slug)?.valueType === AttributeValueType.CATEGORY
-          ? rows.get(value)?.name
+          ? (rows.get(value)?.name ?? "")
           : value;
     }
 
@@ -107,16 +106,6 @@ export class LibraryMatchingService {
       this.joinRanges(
         terms.flatMap((term) => this.findMatchRanges(field, value, term)),
       ),
-    );
-  }
-
-  /** The match ranges of every named field against a lowercased term. */
-  public matchRangesOf(
-    fields: Record<string, null | string | undefined>,
-    term: null | string,
-  ): GraphQLData<LibraryMatchType>[] {
-    return Object.entries(fields).flatMap(([field, value]) =>
-      this.findMatchRanges(field, value, term),
     );
   }
 }

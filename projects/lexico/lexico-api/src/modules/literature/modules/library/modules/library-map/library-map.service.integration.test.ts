@@ -26,25 +26,15 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   ingestAnalytical,
   startLexicoDatabaseTestingModule,
-} from "../../../../../../../../../testing/database";
-import { seedLibraryTexts } from "../../../../../../../../../testing/literature/library-texts";
-import { QueryErrorsService } from "../../../../../../../queries/modules/query-errors/query-errors.service";
-import { QueryFiltersService } from "../../../../../../../queries/modules/query-filters/query-filters.service";
-import { LiteratureMappingService } from "../../../../../literature-mapping/literature-mapping.service";
-import { LibraryService } from "../../../../library.service";
-import { LibraryAttributesService } from "../../../library-attributes/library-attributes.service";
-import { LibraryQueryService } from "../../../library-query/library-query.service";
-import {
-  andClauses,
-  authorFilterClause,
-  textScopeClause,
-} from "../../../library-query/library.functions";
-import { LibraryMatchingService } from "../../../library-texts/modules/library-matching/library-matching.service";
+} from "../../../../../../../testing/database";
+import { seedLibraryTexts } from "../../../../../../../testing/literature/library-texts";
+import { QueryErrorsService } from "../../../../../queries/modules/query-errors/query-errors.service";
+import { QueryFiltersService } from "../../../../../queries/modules/query-filters/query-filters.service";
+import { LibraryAttributesService } from "../library-attributes/library-attributes.service";
 
 import { LibraryMapService } from "./library-map.service";
 
-import type { QueryFiltering } from "../../../../../../../queries/queries.types";
-import type { LibraryFilters } from "../../../library-query/library-query.types";
+import type { QueryFiltering } from "../../../../../queries/queries.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 type Node = QueryFiltering["root"];
@@ -75,70 +65,47 @@ const inscriptions = (...numbers: number[]): string[] =>
   numbers.map((number) => `hands/regions/${String(number)}`);
 const HANDS = inscriptions(1, 2, 3, 4);
 
-/** A request of today's library, the new filter, and both's texts. */
-const CASES: [
-  name: string,
-  today: { filters?: LibraryFilters; search?: string },
-  root: Node,
-  expected: string[],
-][] = [
-  [
-    "an era of two words",
-    { filters: { eras: ["Neo-Latin"] } },
-    where("era", IS, "neo-latin"),
-    [LATEST],
-  ],
+/** Each filter and search, and the texts it finds. */
+const CASES: [name: string, root: Node, expected: string[]][] = [
+  ["an era of two words", where("era", IS, "neo-latin"), [LATEST]],
   [
     "either of two eras",
-    { filters: { eras: ["Classical", "Imperial"] } },
     where("era", IS, "classical", "imperial"),
     [OPEN_YEARS, ...CICERO, ...OVID],
   ],
   [
     "author years from BCE to CE",
-    { filters: { authorYears: { max: 10, min: -50 } } },
     where("author-years", BETWEEN, "-50", "10"),
     [...CICERO, ...OVID],
   ],
   [
     "author years from a year on, but not an author with no last year",
-    { filters: { authorYears: { min: 0 } } },
     where("author-years", BETWEEN, "0", ""),
     [LATEST, ...OVID],
   ],
   [
     "author years up to a year, but not an author with no last year",
-    { filters: { authorYears: { max: 200 } } },
     where("author-years", BETWEEN, "", "200"),
     [...CICERO, ...OVID],
   ],
   [
     "author years that only touch the range",
-    { filters: { authorYears: { max: 1466, min: 17 } } },
     where("author-years", BETWEEN, "17", "1466"),
     [LATEST, ...OVID],
   ],
-  [
-    "a province",
-    { filters: { provinces: ["Roma"] } },
-    where("province", IS, "roma"),
-    inscriptions(1, 2),
-  ],
+  ["a province", where("province", IS, "roma"), inscriptions(1, 2)],
   [
     "either of two inscription types",
-    { filters: { inscriptionTypes: ["altar", "tombstone"] } },
     where("inscription-type", IS, "altar", "tombstone"),
     inscriptions(1, 2, 3),
   ],
   [
     "a material written with a slash",
-    { filters: { materials: ["marble / limestone"] } },
     where("material", IS, "marble-limestone"),
     inscriptions(4),
   ],
   [
     "province is Roma and material is marble",
-    { filters: { materials: ["marble"], provinces: ["Roma"] } },
     {
       and: [where("province", IS, "roma"), where("material", IS, "marble")],
     },
@@ -146,105 +113,58 @@ const CASES: [
   ],
   [
     "inscription years from BCE to CE",
-    { filters: { inscriptionYears: { max: 40, min: -10 } } },
     where("inscription-years", BETWEEN, "-10", "40"),
     inscriptions(1, 2),
   ],
   [
     "inscription years from a year on, but not one with no last year",
-    { filters: { inscriptionYears: { min: 45 } } },
     where("inscription-years", BETWEEN, "45", ""),
     inscriptions(2, 3),
   ],
   [
     "inscription years up to a year",
-    { filters: { inscriptionYears: { max: 55 } } },
     where("inscription-years", BETWEEN, "", "55"),
     inscriptions(1, 2),
   ],
   [
     "line counts, both ends included",
-    { filters: { lineCount: { max: 20, min: 5 } } },
     where("line-count", BETWEEN, "5", "20"),
     [...inscriptions(2), ...BOOKS],
   ],
-  [
-    "a first print year",
-    { filters: { printYears: { min: 1908 } } },
-    where("print-year", AT_LEAST, "1908"),
-    CICERO,
-  ],
+  ["a first print year", where("print-year", AT_LEAST, "1908"), CICERO],
   [
     "a most word count",
-    { filters: { wordCount: { max: 100 } } },
     where("word-count", AT_MOST, "100"),
     [...inscriptions(1, 2), "ovid/metamorphoses/2"],
   ],
   [
     "a search with a filter",
-    { filters: { wordCount: { min: 500 } }, search: "ovid" },
     { and: [search("ovid"), where("word-count", AT_LEAST, "500")] },
     ["ovid/fasti", "ovid/metamorphoses/10"],
   ],
-  ["an author's name", { search: "OVID" }, search("OVID"), OVID],
-  ["an author's full name", { search: "naso" }, search("naso"), OVID],
-  ["a title", { search: "encomium" }, search("encomium"), [LATEST]],
-  [
-    "an edition",
-    { search: "teubner" },
-    search("teubner"),
-    ["cicero/de-officiis", "ovid/fasti"],
-  ],
-  ["editors", { search: "r. merkel" }, search("r. merkel"), ["ovid/fasti"]],
+  ["an author's name", search("OVID"), OVID],
+  ["an author's full name", search("naso"), OVID],
+  ["a title", search("encomium"), [LATEST]],
+  ["an edition", search("teubner"), ["cicero/de-officiis", "ovid/fasti"]],
+  ["editors", search("r. merkel"), ["ovid/fasti"]],
   [
     "a province and a title",
-    { search: "dacia" },
     search("dacia"),
     ["cicero/oratio", ...inscriptions(3)],
   ],
-  ["a find spot", { search: "via app" }, search("via app"), inscriptions(1)],
-  [
-    "an inscription type",
-    { search: "altar" },
-    search("altar"),
-    inscriptions(2),
-  ],
-  ["a material", { search: "marble" }, search("marble"), inscriptions(1, 3, 4)],
-  [
-    "a collection",
-    { search: "latin library" },
-    search("latin library"),
-    [LATEST, "ovid/fasti"],
-  ],
-  [
-    "a text between blanks",
-    { search: "  fasti " },
-    search("  fasti "),
-    ["ovid/fasti"],
-  ],
-  ["words of two fields", { search: "roma marble" }, search("roma marble"), []],
-  [
-    "words in another order",
-    { search: "naso ovidius" },
-    search("naso ovidius"),
-    [],
-  ],
-  [
-    "a percent sign as itself",
-    { search: "%" },
-    search("%"),
-    ["cicero/de-officiis"],
-  ],
-  ["an underscore as itself", { search: "t_e" }, search("t_e"), ["ovid/fasti"]],
-  ["a backslash as itself", { search: "\\" }, search("\\"), []],
-  ["a quote as itself", { search: "' or 1=1" }, search("' or 1=1"), []],
-  [
-    "an accent in any case",
-    { search: "ĀPULEIUS" },
-    search("ĀPULEIUS"),
-    [OPEN_YEARS],
-  ],
-  ["an accent left out", { search: "apuleius" }, search("apuleius"), []],
+  ["a find spot", search("via app"), inscriptions(1)],
+  ["an inscription type", search("altar"), inscriptions(2)],
+  ["a material", search("marble"), inscriptions(1, 3, 4)],
+  ["a collection", search("latin library"), [LATEST, "ovid/fasti"]],
+  ["a text between blanks", search("  fasti "), ["ovid/fasti"]],
+  ["words of two fields", search("roma marble"), []],
+  ["words in another order", search("naso ovidius"), []],
+  ["a percent sign as itself", search("%"), ["cicero/de-officiis"]],
+  ["an underscore as itself", search("t_e"), ["ovid/fasti"]],
+  ["a backslash as itself", search("\\"), []],
+  ["a quote as itself", search("' or 1=1"), []],
+  ["an accent in any case", search("ĀPULEIUS"), [OPEN_YEARS]],
+  ["an accent left out", search("apuleius"), []],
 ];
 
 /** Each category: texts without it, a value, and texts of others. */
@@ -298,8 +218,6 @@ describe("library map integration suite", () => {
   let facets: QuerySqlGroupingService;
   let pages: QuerySqlPaginationService;
   let mapping: LibraryMapService;
-  let library: LibraryService;
-  let requests: LibraryQueryService;
 
   beforeAll(async () => {
     database = await startLexicoDatabaseTestingModule([Author, Text]);
@@ -311,13 +229,6 @@ describe("library map integration suite", () => {
         AnalyticalAnswersService,
         AnalyticalIngestService,
         LibraryAttributesService,
-        LibraryMatchingService,
-        LibraryQueryService,
-        LibraryService,
-        {
-          provide: LiteratureMappingService,
-          useValue: createMock<LiteratureMappingService>(),
-        },
         QueryErrorsService,
         QueryFiltersService,
         QueryRootsService,
@@ -346,8 +257,6 @@ describe("library map integration suite", () => {
     facets = module.get(QuerySqlGroupingService);
     pages = module.get(QuerySqlPaginationService);
     mapping = module.get(LibraryMapService);
-    library = module.get(LibraryService);
-    requests = module.get(LibraryQueryService);
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
@@ -375,40 +284,6 @@ describe("library map integration suite", () => {
 
     return found.map(({ slug }) => slug).toSorted();
   }
-
-  /** The readable texts today's library keeps, and the works it lists. */
-  async function findToday(request: {
-    filters?: LibraryFilters;
-    search?: string;
-  }): Promise<{ texts: string[]; works: string[] }> {
-    const query = requests.parseLibraryArguments({ ...request, pageSize: 100 });
-    const { pattern } = requests.searchPatternsOf(query.search);
-    const scope = andClauses([
-      authorFilterClause(query.filters),
-      textScopeClause("text", pattern, query.filters),
-    ]);
-    const texts = await database
-      .repository(Text)
-      .createQueryBuilder("text")
-      .innerJoin("text.author", "author")
-      .where("text.type <> 'book'")
-      .andWhere(scope.sql, scope.parameters)
-      .getMany();
-    const { authors } = await library.listLibraryPage(query);
-
-    return {
-      texts: texts.map(({ slug }) => slug).toSorted(),
-      works: authors
-        .flatMap(({ works }) => works.map(({ text }) => text.slug))
-        .toSorted(),
-    };
-  }
-
-  /** The topmost texts of some texts. */
-  const worksOf = (slugs: readonly string[]): string[] =>
-    [
-      ...new Set(slugs.map((slug) => slug.split("/").slice(0, 2).join("/"))),
-    ].toSorted();
 
   /** A facet's headings as `slug|count`, then each property. */
   async function readFacet(
@@ -460,38 +335,21 @@ describe("library map integration suite", () => {
     return rows.map((row) => row["slug"]);
   }
 
-  it.each(CASES)(
-    "finds the same texts as today by %s",
-    async (_name, today, root, expected) => {
-      expect.hasAssertions();
-
-      const before = await findToday(today);
-      const found = await find(root);
-
-      expect(found).toStrictEqual(expected.toSorted());
-      expect(before.texts).toStrictEqual(found);
-      expect(before.works).toStrictEqual(worksOf(found));
-    },
-  );
-
-  it("finds the texts of a work today's search finds by its title", async () => {
+  it.each(CASES)("finds the texts by %s", async (_name, root, expected) => {
     expect.hasAssertions();
 
-    // Today lists the work, which holds the books but is none itself.
-    await expect(findToday({ search: "metamorph" })).resolves.toStrictEqual({
-      texts: [],
-      works: ["ovid/metamorphoses"],
-    });
+    await expect(find(root)).resolves.toStrictEqual(expected.toSorted());
+  });
+
+  it("finds the texts of a work by its title", async () => {
+    expect.hasAssertions();
+
     await expect(find(search("metamorph"))).resolves.toStrictEqual(BOOKS);
   });
 
-  it("finds more than today on purpose: a work's title beside a filter its text meets", async () => {
+  it("finds a text by its work's title beside a filter the text meets", async () => {
     expect.hasAssertions();
 
-    // Today asks one text for both, and only the work has the title.
-    await expect(
-      findToday({ filters: { wordCount: { min: 500 } }, search: "metamorph" }),
-    ).resolves.toStrictEqual({ texts: [], works: [] });
     await expect(
       find({
         and: [search("metamorph"), where("word-count", AT_LEAST, "500")],

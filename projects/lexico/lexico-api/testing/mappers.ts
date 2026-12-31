@@ -5,7 +5,6 @@ import { FormsService } from "../src/modules/lexemes/modules/forms/forms.service
 import { InflectionsService } from "../src/modules/lexemes/modules/inflections/inflections.service";
 import { LexemeDetailsService } from "../src/modules/lexemes/modules/lexeme-details/lexeme-details.service";
 import { LexemeQueriesService } from "../src/modules/lexemes/modules/lexeme-queries/lexeme-queries.service";
-import { LibraryQueryService } from "../src/modules/literature/modules/library/modules/library-query/library-query.service";
 import { LiteratureMappingService } from "../src/modules/literature/modules/literature-mapping/literature-mapping.service";
 import { WordFormsService } from "../src/modules/words/modules/word-forms/word-forms.service";
 import { WordLexemesService } from "../src/modules/words/modules/word-lexemes/word-lexemes.service";
@@ -26,11 +25,6 @@ export function createLexemesMapper(): LexemesService {
     new LexemeDetailsService(graphqlServerService),
     graphqlServerService,
   );
-}
-
-/** A library query service over a literature mapper. */
-export function createLibraryQuery(): LibraryQueryService {
-  return new LibraryQueryService(createLiteratureMapper());
 }
 
 /** A literature mapping service over a words service whose repositories are mocks. */

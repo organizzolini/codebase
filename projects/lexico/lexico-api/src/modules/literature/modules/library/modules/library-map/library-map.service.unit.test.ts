@@ -7,8 +7,8 @@ import {
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { QueryErrorsService } from "../../../../../../../queries/modules/query-errors/query-errors.service";
-import { LIBRARY_ATTRIBUTES } from "../../../library-attributes/library-attributes.constants";
+import { QueryErrorsService } from "../../../../../queries/modules/query-errors/query-errors.service";
+import { LIBRARY_ATTRIBUTES } from "../library-attributes/library-attributes.constants";
 
 import { LibraryMapService } from "./library-map.service";
 
