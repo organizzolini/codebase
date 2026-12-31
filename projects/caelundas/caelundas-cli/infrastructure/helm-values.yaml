@@ -16,13 +16,6 @@ args:
   - caelundas
 database: caelundas_staging
 
-resources:
-  requests:
-    cpu: 250m
-    memory: 1Gi
-  limits:
-    memory: 1536Mi
-
 env:
   - name: CAELUNDAS_POSTGRES_HOST
     value: postgres-rw.organizzolini.svc.cluster.local
