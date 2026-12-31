@@ -42,6 +42,12 @@ There is no `lint`, `format`, or `clean` target, and `nx affected --target=lint`
 | `validate-branch-name`                       | Rename with [checkout-branch](../../checkout-branch/SKILL.md#rename-a-branch).                                                                                                                                                                                                                                                                   |
 | `guard-code` gates                           | Each IC-suite gate's skill covers its failures: [callidescope-measure](../../callidescope-measure/SKILL.md), [codependix-measure](../../codependix-measure/SKILL.md), [codometer-measure](../../codometer-measure/SKILL.md), [coinagerie-define](../../coinagerie-define/SKILL.md), [conformetry-validate](../../conformetry-validate/SKILL.md). |
 
+### Code only tests call
+
+Passing `knip` and `fallow-dead-code` does not prove that code is used: a test counts as a caller, and so does an export from `index.ts`. `fallow dead-code --production` leaves the tests out, but neither tool reports every method, so ask the TypeScript language service for each method's references (`findReferences`) and drop those in tests. Searching by name misses exports renamed with `as`.
+
+Before removing a method from a published package, check that no other project and no consumer of the package would call it, then run `nx run-many --targets=typecheck --all`, because a caller can sit in a project the search left out. When the unused method repeats something a run does inline, make the run call the method instead of deleting it.
+
 ## Sync Checks
 
 Each derivation is its own Nx target, run directly; there is no `sync-*` target or aggregate besides `integration:start`. A failure means a source of truth changed without its counterpart, so run the `write` configuration and review what it rewrites.
