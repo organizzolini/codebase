@@ -9,7 +9,6 @@ import { createFakeWorkspace } from "../../../testing/fake-workspace";
 
 import { WeighedFilesService } from "./weighed-files.service";
 
-import type { FakeWorkspace } from "../../../testing/fake-workspace";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 /** What the WeighedFilesService is built with. */
@@ -20,15 +19,13 @@ const DEPENDENCIES = {
 
 describe(WeighedFilesService, () => {
   let service: WeighedFilesService;
-  let workspace: FakeWorkspace | undefined;
-
   /** Checks `packages/app`, which weighs `include`, after tasks writing `outputs`. */
   async function check(
     include: string | undefined,
     outputs: string[] = [],
     files: Record<string, string> = {},
   ): Promise<void> {
-    workspace = createFakeWorkspace({
+    const workspace = createFakeWorkspace({
       ".gitignore": "out/\ndist/\nreport.json\n",
       "packages/app/codometer.config.json": JSON.stringify({
         format: "json",
@@ -42,10 +39,10 @@ describe(WeighedFilesService, () => {
     });
 
     await service.checkBuilt({
-      configurationPath: `${workspace.root}/packages/app/codometer.config.json`,
+      configurationPath: `${workspace}/packages/app/codometer.config.json`,
       outputs,
       projectRoot: "packages/app",
-      workspaceRoot: workspace.root,
+      workspaceRoot: workspace,
     });
   }
 
@@ -58,8 +55,6 @@ describe(WeighedFilesService, () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-    workspace?.remove();
-    workspace = undefined;
   });
 
   it("resolves with its dependencies", async () => {
@@ -154,7 +149,7 @@ describe(WeighedFilesService, () => {
   });
 
   it("says why nothing tells source from a build outside a repository", async () => {
-    workspace = createFakeWorkspace({
+    const workspace = createFakeWorkspace({
       "packages/app/codometer.config.json": JSON.stringify({
         format: "json",
         inputs: [{ analyses: ["size"], include: ["src/**"], name: "Source" }],
@@ -168,10 +163,10 @@ describe(WeighedFilesService, () => {
 
     await expect(
       service.checkBuilt({
-        configurationPath: `${workspace.root}/packages/app/codometer.config.json`,
+        configurationPath: `${workspace}/packages/app/codometer.config.json`,
         outputs: [],
         projectRoot: "packages/app",
-        workspaceRoot: workspace.root,
+        workspaceRoot: workspace,
       }),
     ).rejects.toThrow(
       "git could not say whether it is source: fatal: not a git repository",

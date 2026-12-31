@@ -11,7 +11,7 @@ import {
   vi,
 } from "vitest";
 
-import { captureOutput } from "@codebase/testing";
+import { captureOutput, createExecutorContext } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { OptionsService } from "../options/options.service";
@@ -23,7 +23,6 @@ import { AddressService } from "./address.service";
 import type { ResolvedTraceScope } from "../plugin/plugin.types";
 import type { LocatedWorkspace } from "@callidescope/core";
 import type { CapturedOutput } from "@codebase/testing";
-import type { ExecutorContext } from "@nx/devkit";
 import type { MockInstance } from "vitest";
 
 /** The workspace configuration every run must name. */
@@ -31,19 +30,6 @@ const CONFIGURATION_PATH = "configuration/callidescope.config.ts";
 
 /** The address every test looks up. */
 const ADDRESS = "src/foo.service.ts#FooService.bar";
-
-/** An executor context for a run against one project, or against none. */
-function buildContext(projectName?: string): ExecutorContext {
-  return {
-    cwd: "/workspace",
-    isVerbose: false,
-    nxJsonConfiguration: {},
-    projectGraph: { dependencies: {}, nodes: {} },
-    projectsConfigurations: { projects: {}, version: 2 },
-    root: "/workspace",
-    ...(projectName === undefined ? {} : { projectName }),
-  };
-}
 
 /** A resolved scope with nothing refused. */
 function buildScope(
@@ -283,7 +269,7 @@ describe(AddressService, () => {
 
         await expect(
           service.runExecutor({
-            context: buildContext("alpha"),
+            context: createExecutorContext({ projectName: "alpha" }),
             kind,
             options: {
               addresses: [ADDRESS],
@@ -299,7 +285,7 @@ describe(AddressService, () => {
       expect.hasAssertions();
 
       await service.runExecutor({
-        context: buildContext("alpha"),
+        context: createExecutorContext({ projectName: "alpha" }),
         kind: "depth",
         options: { addresses: [ADDRESS], configuration: CONFIGURATION_PATH },
       });
@@ -321,7 +307,7 @@ describe(AddressService, () => {
       expect.hasAssertions();
 
       await service.runExecutor({
-        context: buildContext("alpha"),
+        context: createExecutorContext({ projectName: "alpha" }),
         kind: "breadth",
         options: {
           addresses: [ADDRESS],
@@ -339,7 +325,7 @@ describe(AddressService, () => {
       expect.hasAssertions();
 
       await service.runExecutor({
-        context: buildContext("alpha"),
+        context: createExecutorContext({ projectName: "alpha" }),
         kind: "depth",
         options: {
           addresses: [ADDRESS],
@@ -373,7 +359,7 @@ describe(AddressService, () => {
 
       await expect(
         service.runExecutor({
-          context: buildContext("alpha"),
+          context: createExecutorContext({ projectName: "alpha" }),
           kind: "depth",
           options,
         }),
@@ -386,7 +372,7 @@ describe(AddressService, () => {
 
       await expect(
         service.runExecutor({
-          context: buildContext(),
+          context: createExecutorContext(),
           kind: "depth",
           options: {
             addresses: [ADDRESS],
@@ -405,7 +391,7 @@ describe(AddressService, () => {
 
       await expect(
         service.runExecutor({
-          context: buildContext("alpha"),
+          context: createExecutorContext({ projectName: "alpha" }),
           kind: "depth",
           options: {
             addresses: [ADDRESS],
@@ -427,7 +413,7 @@ describe(AddressService, () => {
 
       await expect(
         service.runExecutor({
-          context: buildContext("alpha"),
+          context: createExecutorContext({ projectName: "alpha" }),
           kind: "depth",
           options: {
             addresses: [ADDRESS],

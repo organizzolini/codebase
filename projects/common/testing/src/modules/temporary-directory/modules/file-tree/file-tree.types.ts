@@ -8,6 +8,8 @@ export interface FileTreeOptions {
   readonly label?: string;
   /** Directory holding the root, created when missing; defaults to the system temporary directory. */
   readonly parent?: string;
+  /** Initializes a real git repository at the root, for code that asks git. */
+  readonly repository?: boolean;
   /** Symbolic links to make, each `linkPath` to a `targetPath` under the root. */
   readonly symlinks?: Readonly<Record<string, string>>;
 }

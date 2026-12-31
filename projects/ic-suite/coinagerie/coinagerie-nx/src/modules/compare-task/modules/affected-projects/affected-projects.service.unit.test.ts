@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { FileChangesService, NxService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -7,18 +7,9 @@ import { createFakeWorkspace } from "../../../../../testing/fake-workspace";
 
 import { AffectedProjectsService } from "./affected-projects.service";
 
-import type { FakeWorkspace } from "../../../../../testing/fake-workspace";
-
 const MODULE_OPTIONS = { mocks: [FileChangesService, NxService] };
 
 describe(AffectedProjectsService, () => {
-  let workspace: FakeWorkspace | undefined;
-
-  afterEach(() => {
-    workspace?.remove();
-    workspace = undefined;
-  });
-
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       AffectedProjectsService,
@@ -29,7 +20,7 @@ describe(AffectedProjectsService, () => {
   });
 
   it("sorts both lists, against the base it resolved", async () => {
-    workspace = createFakeWorkspace({
+    const workspace = createFakeWorkspace({
       "c/words.config.ts": "",
       "d/words.config.ts": "",
     });
@@ -52,7 +43,7 @@ describe(AffectedProjectsService, () => {
       instance.list({
         projectConfigurationPath: "words.config.ts",
         target: "coinagerie-compare",
-        workspaceRoot: workspace.root,
+        workspaceRoot: workspace,
       }),
     ).toStrictEqual({
       base: "origin/main",
@@ -62,7 +53,7 @@ describe(AffectedProjectsService, () => {
   });
 
   it("leaves out the workspace's own project when it holds no configuration", async () => {
-    workspace = createFakeWorkspace({
+    const workspace = createFakeWorkspace({
       "c/words.config.ts": "",
       "tools/project.json": "{}",
     });
@@ -85,7 +76,7 @@ describe(AffectedProjectsService, () => {
       instance.list({
         projectConfigurationPath: "./words.config.ts",
         target: "coinagerie-compare",
-        workspaceRoot: workspace.root,
+        workspaceRoot: workspace,
       }),
     ).toStrictEqual({
       base: "main",
