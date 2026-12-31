@@ -1,5 +1,5 @@
 import { Compass, Sparkles, Sun, Waypoints } from "lucide-react";
-import { createElement, useMemo } from "react";
+import { createElement, Fragment, useMemo } from "react";
 
 import { AttributeLead } from "../../../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import { normalizeSlug } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
@@ -31,6 +31,7 @@ import type {
   UseSkyfieldFocusMenuResult,
 } from "./use-skyfield-focus-menu.types";
 import type { QueryMenuNode } from "@codebase/presentation";
+import type { ReactNode } from "react";
 
 // 🧩 Hook
 
@@ -116,16 +117,19 @@ function buildAspectsBranch(
     }
 
     const value = links.formatSkyfieldTarget(listed);
-    const names: (string | undefined)[] = [];
+    const names: string[] = [];
 
-    // A pattern's name leaves its bodies out, so the note says them.
-    for (const slug of listed.bodySlugs.length > 2 ? listed.bodySlugs : []) {
-      names.push(SKYFIELD_TARGET_NAMES.body[slug]);
+    for (const slug of listed.bodySlugs) {
+      names.push(SKYFIELD_TARGET_NAMES.body[slug] ?? slug);
     }
 
+    const label = links.nameSkyfieldTarget(listed);
+
     rows.set(value, {
-      ...(names.length > 0 && { note: names.join(", ") }),
-      label: links.nameSkyfieldTarget(listed),
+      // A pattern's name leaves its bodies out, so the note says them.
+      ...(names.length > 2 && { note: names.join(", ") }),
+      icon: drawAspectIcon(listed.slug, label, names),
+      label,
       value,
     });
   }
@@ -291,19 +295,24 @@ function buildEclipsesBranch(
     target: SkyfieldTarget | undefined;
   }>,
 ): QueryMenuNode[] {
-  const kinds = new Set<"lunar" | "solar">();
+  const kinds = new Map<"lunar" | "solar", string>();
   const children: QueryMenuNode[] = [];
 
   for (const eclipse of almanac.eclipses) {
-    kinds.add(eclipse.kind);
+    // Its type, such as "Total Lunar", has a symbol of its own.
+    kinds.set(
+      eclipse.kind,
+      eclipse.name.replace(/^.*?(\S+ \S+) Eclipse.*$/u, "$1"),
+    );
   }
 
-  if (target?.kind === "eclipse") {
-    kinds.add(target.slug);
+  if (target?.kind === "eclipse" && !kinds.has(target.slug)) {
+    kinds.set(target.slug, "");
   }
 
-  for (const slug of kinds) {
+  for (const [slug, type] of kinds) {
     children.push({
+      icon: createElement(AttributeLead, { icon: "eclipse", label: type }),
       label: SKYFIELD_TARGET_NAMES.eclipse[slug],
       value: links.formatSkyfieldTarget({ kind: "eclipse", slug }),
     });
@@ -334,6 +343,7 @@ function buildSeasonsBranch(links: Readonly<FocusMenuLinks>): QueryMenuNode {
 
     if (seasonName !== undefined) {
       seasons.push({
+        icon: createElement(AttributeLead, { label: seasonName }),
         label: seasonName,
         note: `${String(longitudeDegrees)}°–${String(longitudeDegrees + 90)}° ecliptic`,
         value: links.formatSkyfieldTarget({ kind: "season", slug }),
@@ -341,6 +351,7 @@ function buildSeasonsBranch(links: Readonly<FocusMenuLinks>): QueryMenuNode {
     }
 
     divisions.push({
+      icon: createElement(AttributeLead, { label: name }),
       label: name,
       note: `${String(longitudeDegrees)}° ecliptic`,
       value: links.formatSkyfieldTarget({ kind: "division", slug }),
@@ -349,6 +360,9 @@ function buildSeasonsBranch(links: Readonly<FocusMenuLinks>): QueryMenuNode {
 
   for (const slug of ["perihelion", "aphelion"] as const) {
     divisions.push({
+      icon: createElement(AttributeLead, {
+        label: SKYFIELD_APSIDES[slug].name,
+      }),
       label: SKYFIELD_APSIDES[slug].name,
       note: `${String(SKYFIELD_APSIDES[slug].longitudeDegrees)}° ecliptic`,
       value: links.formatSkyfieldTarget({ kind: "apsis", slug }),
@@ -433,6 +447,29 @@ function buildStarsBranch(
           value: "branch:focus-stars",
         },
       ];
+}
+
+/** An aspect's symbol between its bodies', as its name reads, or a pattern's alone. */
+function drawAspectIcon(
+  slug: string,
+  label: string,
+  [first = "", second = "", ...others]: readonly string[],
+): ReactNode {
+  const symbol = createElement(AttributeLead, {
+    icon: "triangle",
+    id: slug.replaceAll("_", "-"),
+    label,
+  });
+
+  return others.length > 0
+    ? symbol
+    : createElement(
+        Fragment,
+        null,
+        createElement(AttributeLead, { label: first }),
+        symbol,
+        createElement(AttributeLead, { label: second }),
+      );
 }
 
 /** Whether the filter leaves a loaded constellation no star to show. */
