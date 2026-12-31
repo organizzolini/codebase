@@ -47,8 +47,8 @@ The bound appears in four places, each on purpose: this command's default
 
 ## At 1,000,000
 
-Measured in a container limited as the
-Job is (1,536 MiB, 1 CPU), against the repository's Postgres image limited to 1 GB
+Measured in a container limited to
+1,536 MiB and 1 CPU, which the Job is not, against the repository's Postgres image limited to 1 GB
 and 2 CPUs on the same machine. It writes 1,000,000 numbers, 9,249,518 tag links,
 2,853,708 divisor edges and 1,921,500 aliquot edges.
 
