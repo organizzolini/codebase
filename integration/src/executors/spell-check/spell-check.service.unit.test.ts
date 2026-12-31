@@ -1,24 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { ExecutionService, NxExecutorService } from "@codebase/processes";
+import { buildLintTool, CONFIGURATION } from "../../../testing/mocks";
 
 import { SpellCheckService } from "./spell-check.service";
 
-const CONFIGURATION = "configuration/tool.config";
-
-const service = new SpellCheckService(
-  new NxExecutorService(new ExecutionService()),
-);
-
-/** The command line over two projects, for one purpose. */
-function commandFor(purpose: "fix" | "judge" | "report"): readonly string[] {
-  return service.buildCommand({
-    options: { configuration: CONFIGURATION },
-    purpose,
-    roots: ["projects/a", "projects/b"],
-    workspaceRoot: "/workspace",
-  });
-}
+const { commandFor, service } = buildLintTool(SpellCheckService);
 
 describe(SpellCheckService, () => {
   it("names the configuration and a glob under each project", () => {

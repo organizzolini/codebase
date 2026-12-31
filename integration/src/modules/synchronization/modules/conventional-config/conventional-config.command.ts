@@ -31,7 +31,7 @@ export class ConventionalConfigCommand
   constructor(
     private readonly conventionalConfigService: ConventionalConfigService,
     private readonly logger: LoggerService,
-    private readonly synchronizationModeService: SynchronizationService,
+    private readonly synchronizationService: SynchronizationService,
   ) {
     super();
     this.logger.setContext(ConventionalConfigCommand.name);
@@ -51,22 +51,12 @@ export class ConventionalConfigCommand
   // 🌎 Public Methods
 
   /** Runs the conventional-config sync command, delegating to helpers and exiting 1 on drift. */
-  async run(
-    passedParameters: string[],
-    _options?: Record<string, unknown>,
-  ): Promise<void> {
-    const mode =
-      this.synchronizationModeService.resolveSynchronizationModeOrExit({
-        invalidModeLabel: "Invalid mode",
-        loggerService: this.logger,
-        passedParameters,
-        usageMessage:
-          "💡 Usage: nx run integration:conventional-config:check (or integration:conventional-config:write)",
-      });
-
-    if (!(await this.synchronize(mode))) {
-      process.exit(1);
-    }
+  async run(passedParameters: string[]): Promise<void> {
+    await this.synchronizationService.run({
+      command: this,
+      loggerService: this.logger,
+      passedParameters,
+    });
   }
 
   /** Synchronizes conventional-commit config and reports success without exiting. */

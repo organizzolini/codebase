@@ -43,7 +43,7 @@ export class ProjectPortsCommand
   constructor(
     private readonly logger: LoggerService,
     private readonly projectPortsService: ProjectPortsService,
-    private readonly synchronizationModeService: SynchronizationService,
+    private readonly synchronizationService: SynchronizationService,
   ) {
     super();
     this.logger.setContext(ProjectPortsCommand.name);
@@ -236,22 +236,12 @@ export class ProjectPortsCommand
   // 🌎 Public Methods
 
   /** Runs the project-ports sync command in check or write mode. */
-  async run(
-    passedParameters: string[],
-    _options?: Record<string, unknown>,
-  ): Promise<void> {
-    const mode =
-      this.synchronizationModeService.resolveSynchronizationModeOrExit({
-        invalidModeLabel: "Invalid mode",
-        loggerService: this.logger,
-        passedParameters,
-        usageMessage:
-          "💡 Usage: nx run integration:project-ports:check (or integration:project-ports:write)",
-      });
-
-    if (!(await this.synchronize(mode))) {
-      process.exit(1);
-    }
+  async run(passedParameters: string[]): Promise<void> {
+    await this.synchronizationService.run({
+      command: this,
+      loggerService: this.logger,
+      passedParameters,
+    });
   }
 
   /** Synchronizes every application's port and reports success without exiting. */
