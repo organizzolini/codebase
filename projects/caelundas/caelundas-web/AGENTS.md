@@ -639,7 +639,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   each, so a row's height stays put as its bars come and go; overlapping
   bars in one row are drawn over each other rather than stacked.
 
-- The Group, Sort and Filter strips are the shared bar's over `useCalendarCatalog`, with
+- The Select, Group, Sort and Filter strips are the shared bar's over `useCalendarCatalog`, with
   the date range first in Filter. A rule with no value yet is kept in the link and not sent. Hour, Weekday
   and Text are rows of `attributes` only Filter takes.
 - The View strip's views (`calendar-views.constants.ts`: Aspects,
