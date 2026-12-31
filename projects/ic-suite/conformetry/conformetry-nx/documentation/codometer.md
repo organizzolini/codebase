@@ -5,7 +5,7 @@
 ### Project
 
 ![Lines of Code](https://img.shields.io/badge/Lines_of_Code-9435-22c55e?style=flat-square)
-![Repository Size](https://img.shields.io/badge/Repository_Size-473.69_kB-6b7280?style=flat-square)
+![Repository Size](https://img.shields.io/badge/Repository_Size-474.05_kB-6b7280?style=flat-square)
 ![Folders](https://img.shields.io/badge/Folders-23-4a4a4a?style=flat-square)
 ![Source Files](https://img.shields.io/badge/Source_Files-76-3178c6?style=flat-square)
 
@@ -205,16 +205,16 @@
 ### Markdown
 
 ![Markdown Files](https://img.shields.io/badge/Markdown_Files-6-083fa1?style=flat-square)
-![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-2932-1f6feb?style=flat-square)
+![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-2948-1f6feb?style=flat-square)
 ![H1](https://img.shields.io/badge/H1-2-7c3aed?style=flat-square)
-![H2](https://img.shields.io/badge/H2-181-8b5cf6?style=flat-square)
-![H3](https://img.shields.io/badge/H3-217-a78bfa?style=flat-square)
+![H2](https://img.shields.io/badge/H2-183-8b5cf6?style=flat-square)
+![H3](https://img.shields.io/badge/H3-219-a78bfa?style=flat-square)
 ![H4](https://img.shields.io/badge/H4-0-c4b5fd?style=flat-square)
 ![H5](https://img.shields.io/badge/H5-0-ddd6fe?style=flat-square)
 ![H6](https://img.shields.io/badge/H6-0-ede9fe?style=flat-square)
-![Paragraphs](https://img.shields.io/badge/Paragraphs-742-64748b?style=flat-square)
-![Lists](https://img.shields.io/badge/Lists-215-16a34a?style=flat-square)
-![List Items](https://img.shields.io/badge/List_Items-683-22c55e?style=flat-square)
+![Paragraphs](https://img.shields.io/badge/Paragraphs-748-64748b?style=flat-square)
+![Lists](https://img.shields.io/badge/Lists-217-16a34a?style=flat-square)
+![List Items](https://img.shields.io/badge/List_Items-689-22c55e?style=flat-square)
 ![Task List Items](https://img.shields.io/badge/Task_List_Items-0-4ade80?style=flat-square)
 ![Tables](https://img.shields.io/badge/Tables-6-0284c7?style=flat-square)
 ![Table Rows](https://img.shields.io/badge/Table_Rows-111-0ea5e9?style=flat-square)

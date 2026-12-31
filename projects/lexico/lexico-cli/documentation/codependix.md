@@ -39,6 +39,7 @@ flowchart LR
   EmbeddingsModule
   EpigraphikDatenbankClaussSlabyModule
   EtymologyModule
+  ExecutionModule
   FormsBuilderModule
   FormsModule
   FormsTransientWordsModule
@@ -70,7 +71,22 @@ flowchart LR
   PerseusLibraryTextExtractionModule
   PerseusModule
   PostgresqlConnectionModule
+  PostgresqlCredentialsModule
+  PostgresqlDumpModule
+  PostgresqlMergeCatalogModule
+  PostgresqlMergeLimitsModule
+  PostgresqlMergeLinksModule
+  PostgresqlMergeModule
+  PostgresqlMergeRowsModule
+  PostgresqlMergeSqlModule
   PostgresqlModule
+  PostgresqlPortForwardModule
+  PostgresqlRefreshModule
+  PostgresqlSyncModule
+  PostgresqlTablesModule
+  PostgresqlTransferModule
+  PostgresqlUtilitiesModule
+  PostgresqlViewsModule
   PrincipalPartsModule
   PronunciationClassicalModule
   PronunciationClassifierModule
@@ -172,14 +188,36 @@ flowchart LR
   LiteratureWordLinkingModule --> TypeOrmModule
   MainModule --> DiscoveryModule
   MainModule --> LexicoIngestionModule
+  MainModule --> PostgresqlSyncModule
   ManualModule --> FormsBuilderModule
   ManualModule --> FormsTransientWordsModule
   ManualModule --> NumeralsModule
   ManualModule --> TypeOrmModule
   ManualModule --> WordsModule
   PerseusModule --> TeiSourcesModule
+  PostgresqlMergeCatalogModule --> PostgresqlTablesModule
+  PostgresqlMergeLinksModule --> PostgresqlMergeSqlModule
+  PostgresqlMergeModule --> PostgresqlCredentialsModule
+  PostgresqlMergeModule --> PostgresqlMergeCatalogModule
+  PostgresqlMergeModule --> PostgresqlMergeLimitsModule
+  PostgresqlMergeModule --> PostgresqlMergeLinksModule
+  PostgresqlMergeModule --> PostgresqlMergeRowsModule
+  PostgresqlMergeRowsModule --> PostgresqlMergeSqlModule
   PostgresqlModule --> PostgresqlConnectionModule
   PostgresqlModule --> TypeOrmModule
+  PostgresqlRefreshModule --> PostgresqlUtilitiesModule
+  PostgresqlSyncModule --> PostgresqlTablesModule
+  PostgresqlSyncModule --> PostgresqlTransferModule
+  PostgresqlTransferModule --> PostgresqlMergeModule
+  PostgresqlTransferModule --> PostgresqlPortForwardModule
+  PostgresqlTransferModule --> PostgresqlRefreshModule
+  PostgresqlTransferModule --> PostgresqlUtilitiesModule
+  PostgresqlUtilitiesModule --> ExecutionModule
+  PostgresqlUtilitiesModule --> PostgresqlCredentialsModule
+  PostgresqlUtilitiesModule --> PostgresqlDumpModule
+  PostgresqlUtilitiesModule --> PostgresqlTablesModule
+  PostgresqlUtilitiesModule --> PostgresqlViewsModule
+  PostgresqlViewsModule --> PostgresqlCredentialsModule
   PrincipalPartsModule --> TypeOrmModule
   PronunciationClassifierModule --> PronunciationClassicalModule
   PronunciationClassifierModule --> PronunciationEcclesiasticalModule

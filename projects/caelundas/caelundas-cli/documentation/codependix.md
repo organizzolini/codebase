@@ -72,6 +72,7 @@ flowchart LR
   EphemerisModule
   EphemerisPhenomenaModule
   EphemerisTimeModule
+  ExecutionModule
   GraphRepositoryModule
   IngressesComposerModule
   IngressesModule
@@ -92,7 +93,22 @@ flowchart LR
   PhasesEdgesModule
   PhasesModule
   PostgresqlConnectionModule
+  PostgresqlCredentialsModule
+  PostgresqlDumpModule
+  PostgresqlMergeCatalogModule
+  PostgresqlMergeLimitsModule
+  PostgresqlMergeLinksModule
+  PostgresqlMergeModule
+  PostgresqlMergeRowsModule
+  PostgresqlMergeSqlModule
   PostgresqlModule
+  PostgresqlPortForwardModule
+  PostgresqlRefreshModule
+  PostgresqlSyncModule
+  PostgresqlTablesModule
+  PostgresqlTransferModule
+  PostgresqlUtilitiesModule
+  PostgresqlViewsModule
   ProgressiveAspectModule
   ProgressiveModule
   ProgressiveUtilitiesModule
@@ -241,6 +257,7 @@ flowchart LR
   MainModule --> DetectEventsModule
   MainModule --> DiscoveryModule
   MainModule --> MetricExpressionsModule
+  MainModule --> PostgresqlSyncModule
   MainModule --> SkyfieldModule
   MartianPhaseModule --> PhaseCalculationModule
   MetricExpressionsModule --> DatabaseModule
@@ -277,8 +294,29 @@ flowchart LR
   PhasesModule --> MartianPhaseModule
   PhasesModule --> MathModule
   PhasesModule --> ProgressiveUtilitiesModule
+  PostgresqlMergeCatalogModule --> PostgresqlTablesModule
+  PostgresqlMergeLinksModule --> PostgresqlMergeSqlModule
+  PostgresqlMergeModule --> PostgresqlCredentialsModule
+  PostgresqlMergeModule --> PostgresqlMergeCatalogModule
+  PostgresqlMergeModule --> PostgresqlMergeLimitsModule
+  PostgresqlMergeModule --> PostgresqlMergeLinksModule
+  PostgresqlMergeModule --> PostgresqlMergeRowsModule
+  PostgresqlMergeRowsModule --> PostgresqlMergeSqlModule
   PostgresqlModule --> PostgresqlConnectionModule
   PostgresqlModule --> TypeOrmModule
+  PostgresqlRefreshModule --> PostgresqlUtilitiesModule
+  PostgresqlSyncModule --> PostgresqlTablesModule
+  PostgresqlSyncModule --> PostgresqlTransferModule
+  PostgresqlTransferModule --> PostgresqlMergeModule
+  PostgresqlTransferModule --> PostgresqlPortForwardModule
+  PostgresqlTransferModule --> PostgresqlRefreshModule
+  PostgresqlTransferModule --> PostgresqlUtilitiesModule
+  PostgresqlUtilitiesModule --> ExecutionModule
+  PostgresqlUtilitiesModule --> PostgresqlCredentialsModule
+  PostgresqlUtilitiesModule --> PostgresqlDumpModule
+  PostgresqlUtilitiesModule --> PostgresqlTablesModule
+  PostgresqlUtilitiesModule --> PostgresqlViewsModule
+  PostgresqlViewsModule --> PostgresqlCredentialsModule
   ProgressiveAspectModule --> EphemerisConstantsModule
   ProgressiveAspectModule --> ProgressiveUtilitiesModule
   ProgressiveModule --> AnnualSolarCycleEdgesModule
