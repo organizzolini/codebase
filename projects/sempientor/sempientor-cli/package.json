@@ -11,7 +11,6 @@
     "nest-commander": "catalog:",
     "reflect-metadata": "catalog:",
     "tslib": "catalog:",
-    "vitest": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -21,7 +20,8 @@
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   },
   "type": "module",
   "typeCoverage": {
