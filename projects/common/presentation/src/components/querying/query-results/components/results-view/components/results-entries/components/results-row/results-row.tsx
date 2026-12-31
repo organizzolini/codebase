@@ -4,13 +4,13 @@ import { useId, useRef, useState } from "react";
 
 import { TableCell, TableRow } from "../../../../../../../../ui/table";
 import { toPathKey } from "../../../../../../../query-link/query-link.utilities";
-import { useResultFormat } from "../../../../../../hooks/use-result-format/use-result-format";
+import { useTableRow } from "../../../../../results-table/hooks/use-table-row/use-table-row";
 
 import type {
   QueryResultsDetail,
   QueryResultsSettings,
 } from "../../../../../../query-results.types";
-import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 // 🔖 Type
 
@@ -37,7 +37,7 @@ export function ResultsRow<TRow>(
     settings;
 
   // 🪝 Hooks
-  const { toIndent } = useResultFormat();
+  const { placeRow } = useTableRow();
   const detailId = useId();
   const openKey = toPathKey([...path, rowKey(row)]);
   // The memory outlasts the row, which skeletons replace while a page is read.
@@ -49,10 +49,7 @@ export function ResultsRow<TRow>(
   const content = detail?.render(row);
   const canOpen = content !== undefined;
   const isOpen = canOpen && isToggled;
-  // The application draws the cells, so the row indents its row header.
-  const indent: CSSProperties & Record<"--query-indent", string> = {
-    "--query-indent": toIndent(path.length),
-  };
+  const place = placeRow({ depth: path.length });
   // Under a heading, the first column is the carets'.
   const headingCell = path.length > 0 ? <TableCell /> : null;
 
@@ -82,12 +79,12 @@ export function ResultsRow<TRow>(
     <>
       <TableRow
         className={cn(
-          "[&>th]:ps-(--query-indent)",
+          place.className,
           canOpen && "cursor-pointer",
           isOpen && "border-b-0",
         )}
         onClick={handlePress}
-        style={indent}
+        style={place.style}
       >
         {headingCell}
         {renderCells(row, isOpen, columns)}
@@ -107,7 +104,7 @@ export function ResultsRow<TRow>(
         <TableRow
           className="bg-muted/50"
           id={detailId}
-          style={indent}
+          style={place.style}
         >
           {headingCell}
           <TableCell

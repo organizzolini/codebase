@@ -95,6 +95,10 @@ export * from "./components/querying/query-results/components/open-notice-region
 export * from "./components/querying/query-results/components/query-failure/query-failure";
 export * from "./components/querying/query-results/components/result-cards/result-cards";
 export type * from "./components/querying/query-results/components/result-cards/result-cards.types";
+export * from "./components/querying/query-results/components/results-table/hooks/use-table-row/use-table-row";
+export type * from "./components/querying/query-results/components/results-table/hooks/use-table-row/use-table-row.types";
+export * from "./components/querying/query-results/components/results-table/results-table";
+export type * from "./components/querying/query-results/components/results-table/results-table.types";
 export * from "./components/querying/query-results/hooks/use-result-format/use-result-format";
 export type * from "./components/querying/query-results/hooks/use-result-format/use-result-format.types";
 export * from "./components/querying/query-results/hooks/use-results/use-results";

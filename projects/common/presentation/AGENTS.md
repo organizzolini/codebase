@@ -138,6 +138,14 @@ as a pager, is `ResultCards`' children or its sibling, never a card. A phone is
 too narrow for columns, so there `useSheetCatalog` leaves a catalog's `grid`
 layout out and `usePhoneLayout` replaces a link to it with `list`.
 
+`ResultsTable` draws every table, in Caelundas too. `useTableRow` places a row by
+its depth: it sets `--query-indent`, which the cell that names the row takes as
+its padding. It is a hook, as a component around every row would take the pages
+past their component depth. With `hasPinnedHeadings` the table fills its parent, its
+columns keep the `width` each is given, and an `isPinned` heading stays over its
+rows. `useTableSticky` then clips each row where a heading covers it instead of
+painting the heading over it, so a page may show through both.
+
 With a `detail`, a table's row opens into a second row under it, by its caret at
 the row's end or a press anywhere on it. `useResults` remembers which are open,
 by heading and `rowKey`, through a re-sort or page turn, and `renderCells` is

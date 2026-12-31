@@ -65,6 +65,6 @@ function toCardsLayout({
 }
 
 /** The indent of a table row's first cell at a depth. */
-function toIndent(depth: number): string {
-  return `${0.5 + depth * 1.5}rem`;
+function toIndent(depth: number, step = 1.5): string {
+  return `${0.5 + depth * step}rem`;
 }
