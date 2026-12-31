@@ -17,7 +17,7 @@ export interface DatabaseListNode {
 /**
  * The days the list steps by, and its group colors.
  */
-export type UseLayoutDatabaseListOptions = Readonly<
+export type UseLayoutDatabaseCardsOptions = Readonly<
   Pick<
     TableLayoutProperties,
     | "anchor"
@@ -32,7 +32,7 @@ export type UseLayoutDatabaseListOptions = Readonly<
 /**
  * The list's nested rows, and what tints its groups.
  */
-export interface UseLayoutDatabaseListResult {
+export interface UseLayoutDatabaseCardsResult {
   /** Group colors by group id; absent when colors are off. */
   nodeColors: ReadonlyMap<string, string> | undefined;
   nodes: readonly DatabaseListNode[];

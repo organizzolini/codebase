@@ -5,7 +5,7 @@ import { DERIVED_ATTRIBUTES } from "../../../../../../../testing/calendar/calend
 import { createEventRecord } from "../../../../../../../testing/calendar/calendar-records";
 import { emptyStore } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-store.utilities";
 
-import { LayoutDatabaseList } from "./layout-database-list";
+import { LayoutDatabaseCards } from "./layout-database-cards";
 
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type { useGroupFacets as UseGroupFacets } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets";
@@ -59,13 +59,14 @@ const FACETS: UseGroupFacetsResult = {
 };
 
 function renderList(
-  properties: Partial<Parameters<typeof LayoutDatabaseList>[0]> = {},
+  properties: Partial<Parameters<typeof LayoutDatabaseCards>[0]> = {},
 ): void {
   render(
-    <LayoutDatabaseList
+    <LayoutDatabaseCards
       anchor={new Date("2026-03-01T12:00:00.000Z")}
       events={[EVENT]}
       grouping={{ facets: ["type"] }}
+      layout="list"
       onNavigationChange={() => {}}
       timeZone="UTC"
       tree={{
@@ -78,7 +79,7 @@ function renderList(
   );
 }
 
-describe(LayoutDatabaseList, () => {
+describe(LayoutDatabaseCards, () => {
   beforeEach(() => {
     useGroupFacets.mockReset();
     useGroupFacets.mockReturnValue(FACETS);
@@ -86,11 +87,12 @@ describe(LayoutDatabaseList, () => {
 
   it("applies its class name", () => {
     render(
-      <LayoutDatabaseList
+      <LayoutDatabaseCards
         anchor={new Date("2026-03-01T12:00:00.000Z")}
-        className="layout-database-list"
+        className="layout-database-cards"
         events={[]}
         grouping={{ facets: [] }}
+        layout="list"
         onNavigationChange={() => {}}
         timeZone="UTC"
         tree={null}
@@ -98,8 +100,8 @@ describe(LayoutDatabaseList, () => {
       />,
     );
 
-    expect(screen.getByTestId("layout-database-list").className).toBe(
-      "layout-database-list",
+    expect(screen.getByTestId("layout-database-cards").className).toBe(
+      "layout-database-cards",
     );
   });
 
@@ -108,9 +110,9 @@ describe(LayoutDatabaseList, () => {
     renderList({ tree: null });
 
     expect(
-      screen.getByTestId("layout-database-list").getAttribute("aria-busy"),
+      screen.getByTestId("layout-database-cards").getAttribute("aria-busy"),
     ).toBe("true");
-    expect(screen.getByTestId("layout-database-list-skeleton")).toBeDefined();
+    expect(screen.getByTestId("layout-database-cards-skeleton")).toBeDefined();
   });
 
   it("opens a group's card on its events' cards, and closes it", () => {

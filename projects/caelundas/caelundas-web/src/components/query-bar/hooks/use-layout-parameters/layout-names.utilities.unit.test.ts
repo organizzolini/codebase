@@ -52,10 +52,11 @@ describe("layout-names utilities", () => {
   });
 
   describe(isPagedLayout, () => {
-    it("is true for the Table and the List only", () => {
+    it("is true for the Table, the List and the Grid only", () => {
       expect(LAYOUT_NAMES.filter((view) => isPagedLayout(view))).toStrictEqual([
         "table",
         "list",
+        "grid",
       ]);
     });
 
@@ -68,7 +69,7 @@ describe("layout-names utilities", () => {
     it("is true for every Database layout", () => {
       expect(
         LAYOUT_NAMES.filter((view) => isDatabaseLayout(view)),
-      ).toStrictEqual(["table", "list", "charts", "totals"]);
+      ).toStrictEqual(["table", "list", "grid", "charts", "totals"]);
     });
   });
 });

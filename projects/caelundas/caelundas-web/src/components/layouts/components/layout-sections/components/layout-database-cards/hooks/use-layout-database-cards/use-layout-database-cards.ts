@@ -6,19 +6,19 @@ import { useTableGroupRow } from "../../../layout-database-table/hooks/use-table
 import type { TableRowModel } from "../../../layout-database-table/layout-database-table.types";
 import type {
   DatabaseListNode,
-  UseLayoutDatabaseListOptions,
-  UseLayoutDatabaseListResult,
-} from "./use-layout-database-list.types";
+  UseLayoutDatabaseCardsOptions,
+  UseLayoutDatabaseCardsResult,
+} from "./use-layout-database-cards.types";
 
 // 🧩 Hook
 
 /**
  * Nests the table's rows for the list, colors its groups, and tells the toolbar how to step by its days.
  */
-export function useLayoutDatabaseList(
-  options: UseLayoutDatabaseListOptions,
+export function useLayoutDatabaseCards(
+  options: UseLayoutDatabaseCardsOptions,
   rows: readonly TableRowModel[],
-): UseLayoutDatabaseListResult {
+): UseLayoutDatabaseCardsResult {
   const {
     anchor,
     groupColors,
