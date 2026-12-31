@@ -750,6 +750,8 @@ describe("callidescope examples (integration)", () => {
         ["ForwardingStackService.handle", 5],
         ["FrameAnnotationsService.trace", 5],
         ["LoggerService.log", 4],
+        ["errorHandler", 4],
+        ["serviceErrorHandler", 4],
         ["ProjectDepthLimitService.judge", 5],
         ["LoggerService.debug", 4],
         ["LoggerService.error", 4],
@@ -792,7 +794,11 @@ describe("callidescope examples (integration)", () => {
           finding.breadth,
           finding.limit,
         ]),
-      ).toStrictEqual([["GatedLeafService.read", 3, 2]]);
+      ).toStrictEqual([
+        // From the logger package the examples depend on, not a fixture.
+        ["createCommandFactoryOptions", 3, 2],
+        ["GatedLeafService.read", 3, 2],
+      ]);
     });
   });
 

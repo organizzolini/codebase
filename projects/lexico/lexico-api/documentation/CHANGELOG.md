@@ -1,3 +1,15 @@
+## 0.0.26 (2026-12-31)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.47
+
+## 0.0.25 (2026-12-31)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.46
+
 ## 0.0.24 (2026-12-31)
 
 ### 🧱 Updated Dependencies

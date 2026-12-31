@@ -1,3 +1,15 @@
+## 0.0.169 (2026-12-31)
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-interface to 0.0.165
+
+## 0.0.168 (2026-12-31)
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-interface to 0.0.164
+
 ## 0.0.167 (2026-12-31)
 
 ### 🧱 Updated Dependencies

@@ -4,8 +4,8 @@
 
 ### Project
 
-![Lines of Code](https://img.shields.io/badge/Lines_of_Code-6165-22c55e?style=flat-square)
-![Repository Size](https://img.shields.io/badge/Repository_Size-376.84_kB-6b7280?style=flat-square)
+![Lines of Code](https://img.shields.io/badge/Lines_of_Code-6166-22c55e?style=flat-square)
+![Repository Size](https://img.shields.io/badge/Repository_Size-376.85_kB-6b7280?style=flat-square)
 ![Folders](https://img.shields.io/badge/Folders-33-4a4a4a?style=flat-square)
 ![Source Files](https://img.shields.io/badge/Source_Files-101-3178c6?style=flat-square)
 

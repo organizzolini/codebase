@@ -1,3 +1,19 @@
+## 0.0.170 (2026-12-31)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.164
+
+## 0.0.169 (2026-12-31)
+
+### 💅 Refactors
+
+- **codependix:** ♻️ share repeated graph export tests ([#4504](https://github.com/organizzolini/codebase/pull/4504), [#4503](https://github.com/organizzolini/codebase/issues/4503))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.163
+
 ## 0.0.168 (2026-12-31)
 
 ### 🧱 Updated Dependencies

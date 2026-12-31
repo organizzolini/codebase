@@ -1,7 +1,8 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { createCommandFactoryOptions } from "./installation.constants";
+import { createCommandFactoryOptions } from "@codebase/observability";
+
 import { MainModule } from "./installation.module";
 
 /**
@@ -9,7 +10,10 @@ import { MainModule } from "./installation.module";
  * since standard output is a command's result that the skills hook reads whole.
  */
 async function main(): Promise<void> {
-  await CommandFactory.run(MainModule, createCommandFactoryOptions());
+  await CommandFactory.run(
+    MainModule,
+    createCommandFactoryOptions({ logsToStandardError: true }),
+  );
 }
 
 void main();

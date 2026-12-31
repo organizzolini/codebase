@@ -1,3 +1,25 @@
+## 0.0.171 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** ♻️ share the command lines' start-up options ([#4512](https://github.com/organizzolini/codebase/pull/4512), [#4511](https://github.com/organizzolini/codebase/issues/4511))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.164
+- Updated codependix-output to 0.0.170
+- Updated codependix-input to 0.0.169
+- Updated codependix-core to 0.0.168
+
+## 0.0.170 (2026-12-31)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.163
+- Updated codependix-output to 0.0.169
+- Updated codependix-input to 0.0.168
+- Updated codependix-core to 0.0.167
+
 ## 0.0.169 (2026-12-31)
 
 ### 🧱 Updated Dependencies

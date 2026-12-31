@@ -1,3 +1,25 @@
+## 0.0.171 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** ♻️ share the command lines' start-up options ([#4512](https://github.com/organizzolini/codebase/pull/4512), [#4511](https://github.com/organizzolini/codebase/issues/4511))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.165
+- Updated codometer-output to 0.0.170
+- Updated codometer-input to 0.0.168
+- Updated codometer-core to 0.0.169
+
+## 0.0.170 (2026-12-31)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.164
+- Updated codometer-output to 0.0.169
+- Updated codometer-input to 0.0.167
+- Updated codometer-core to 0.0.168
+
 ## 0.0.169 (2026-12-31)
 
 ### 🧱 Updated Dependencies
