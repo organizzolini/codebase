@@ -50,7 +50,7 @@ export async function buildPathQueriesDocuments(): Promise<ExampleDocument[]> {
   ];
 }
 
-// 🛤️ Sections
+// 🕸️ Context
 
 /** Builds a run context for Nx projects graph queries over the atlas chain. */
 function buildNxContext(): GraphRunContext {
@@ -93,7 +93,7 @@ function buildNxContext(): GraphRunContext {
   };
 }
 
-// 📄 Documents
+// 🛤️ Sections
 
 /** Section showing what one path query over the atlas chain prints. */
 async function buildPathSection(args: {
