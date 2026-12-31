@@ -19,7 +19,9 @@ describe(AttributeMetadataService, () => {
   beforeAll(async () => {
     ({ instance: attributePathsService } = await buildTestingModule(
       AttributePathsService,
-      { providers: [EphemerisConstantsService, AttributeMapService] },
+      {
+        providers: [EphemerisConstantsService, AttributeMapService],
+      },
     ));
   });
 
@@ -119,7 +121,7 @@ describe(AttributeMetadataService, () => {
       "Compound Size",
       "Duration",
       "Eclipse Type",
-      "Event Type",
+      "Kind",
       "Sign Portion",
       "Synodic Phase",
       "Year Division",
@@ -147,10 +149,10 @@ describe(AttributeMetadataService, () => {
     expect(mars).toBe(venus + 2);
   });
 
-  it("offers a field in every menu, and only Event Type and Body by default, but Duration as no column", () => {
+  it("offers a field in every menu, and only Kind and Body by default, but Duration as no column", () => {
     for (const { name } of subject.taxonomy) {
       expect(subject.attributeFields([name])).toMatchObject({
-        isDefaultGroup: name === "Event Type" || name === "Body",
+        isDefaultGroup: name === "Kind" || name === "Body",
         isFilterable: true,
         isGroupable: true,
         isSelectable: name !== "Duration",

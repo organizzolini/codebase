@@ -20,7 +20,7 @@ import {
 } from "./attribute-metadata-cycles.constants";
 import {
   ASPECT_NOTES,
-  EVENT_TYPES,
+  KINDS,
   HARMONIC_NOTES,
   PATTERN_NOTES,
   SIGN_FIGURES,
@@ -220,11 +220,7 @@ const ASPECT_FIELDS: readonly AttributeFieldDefinition[] = [
 
 /** Every field and value, in rank order; the service names the body values. */
 export const ATTRIBUTE_TAXONOMY: readonly AttributeFieldDefinition[] = [
-  field(
-    "Event",
-    ["Event Type", "tags", "What kind of event it is."],
-    EVENT_TYPES,
-  ),
+  field("Event", ["Kind", "tags", "What kind of event it is."], KINDS),
   ...EVENT_TIME_FIELDS,
   field("Body", ["Body", "globe", "The bodies an event involves."], []),
   field(

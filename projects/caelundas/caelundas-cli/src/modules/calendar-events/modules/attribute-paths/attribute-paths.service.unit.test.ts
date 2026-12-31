@@ -84,7 +84,7 @@ describe(AttributePathsService, () => {
           "Dignity: Domicile",
           "Duration: Days",
           "Element: Fire",
-          "Event Type: Sign",
+          "Kind: Sign",
           "Modality: Cardinal",
           "Sign Polarity: Positive",
           "Sign Portion: Whole Sign",
@@ -103,8 +103,8 @@ describe(AttributePathsService, () => {
           "Body Type: Luminary",
           "Body: Moon",
           "Body: Sun",
-          "Event Type: Aspect",
           "Harmonic: Harmonic 3",
+          "Kind: Aspect",
           "Simple Aspect: Trine",
           "Temporality: Perfective",
         ],
@@ -128,9 +128,9 @@ describe(AttributePathsService, () => {
           "Body: Sun",
           "Compound Aspect: T Square",
           "Compound Size: 3 Bodies",
-          "Event Type: Aspect",
           "Focal Body: Sun Focal",
           "Harmonic: Harmonic 4",
+          "Kind: Aspect",
           "Temporality: Perfective",
         ],
       ],
@@ -143,8 +143,8 @@ describe(AttributePathsService, () => {
           "Aspect Type: Compound",
           "Compound Aspect: Stellium",
           "Compound Size: 4 Bodies",
-          "Event Type: Aspect",
           "Harmonic: Harmonic 1",
+          "Kind: Aspect",
           "Temporality: Perfective",
         ],
       ],
@@ -157,7 +157,7 @@ describe(AttributePathsService, () => {
           "Body Type: Asteroid",
           "Body: Chiron",
           "Direction: Retrograde",
-          "Event Type: Planetary",
+          "Kind: Planetary",
           "Temporality: Boundary",
         ],
       ],
@@ -168,7 +168,7 @@ describe(AttributePathsService, () => {
         [
           "Direction: Retrograde",
           "Duration: Days",
-          "Event Type: Planetary",
+          "Kind: Planetary",
           "Temporality: Progressive",
         ],
       ],
@@ -181,7 +181,7 @@ describe(AttributePathsService, () => {
           "Body Polarity: Benefic",
           "Body Type: Planet",
           "Body: Venus",
-          "Event Type: Planetary",
+          "Kind: Planetary",
           "Synodic Phase: Morning Rise",
           "Temporality: Perfective",
         ],
@@ -193,7 +193,7 @@ describe(AttributePathsService, () => {
         [
           "Body Type: Planet",
           "Body: Earth",
-          "Event Type: Solar",
+          "Kind: Solar",
           "Season: Spring",
           "Temporality: Perfective",
           "Year Division: Quarters",
@@ -208,7 +208,7 @@ describe(AttributePathsService, () => {
           "Body Type: Planet",
           "Body: Earth",
           "Duration: Days",
-          "Event Type: Solar",
+          "Kind: Solar",
           "Season: Winter",
           "Temporality: Progressive",
           "Year Division: Quarters",
@@ -222,7 +222,7 @@ describe(AttributePathsService, () => {
         [
           "Body Type: Planet",
           "Body: Earth",
-          "Event Type: Solar",
+          "Kind: Solar",
           "Solar Apsides: Perihelion",
           "Temporality: Perfective",
         ],
@@ -231,11 +231,7 @@ describe(AttributePathsService, () => {
         "a lunar phase",
         ["Monthly Lunar Cycle", "Lunar", "Full"],
         AT,
-        [
-          "Event Type: Lunar",
-          "Lunar Phase: Full Moon",
-          "Temporality: Perfective",
-        ],
+        ["Kind: Lunar", "Lunar Phase: Full Moon", "Temporality: Perfective"],
       ],
       [
         "a lunar apsis",
@@ -244,7 +240,7 @@ describe(AttributePathsService, () => {
         [
           "Body Type: Planet",
           "Body: Earth",
-          "Event Type: Lunar",
+          "Kind: Lunar",
           "Lunar Apsides: Apogee",
           "Temporality: Perfective",
         ],
@@ -256,7 +252,7 @@ describe(AttributePathsService, () => {
         [
           "Body Type: Planet",
           "Body: Earth",
-          "Event Type: Terrestrial",
+          "Kind: Terrestrial",
           "Solar Day: Sunrise",
           "Temporality: Perfective",
         ],
@@ -268,7 +264,7 @@ describe(AttributePathsService, () => {
         [
           "Body Type: Planet",
           "Body: Earth",
-          "Event Type: Terrestrial",
+          "Kind: Terrestrial",
           "Lunar Day: Moonrise",
           "Temporality: Perfective",
         ],
@@ -280,7 +276,7 @@ describe(AttributePathsService, () => {
         [
           "Body Type: Planet",
           "Body: Earth",
-          "Event Type: Terrestrial",
+          "Kind: Terrestrial",
           "Temporality: Perfective",
           "Twilight: Civil Dawn",
         ],
@@ -292,7 +288,7 @@ describe(AttributePathsService, () => {
         [
           "Body Type: Planet",
           "Body: Earth",
-          "Event Type: Terrestrial",
+          "Kind: Terrestrial",
           "Solar Day: Night",
           "Temporality: Perfective",
         ],
@@ -307,7 +303,7 @@ describe(AttributePathsService, () => {
           "Eclipse Stage: Maximum",
           "Eclipse Type: Total Lunar",
           "Eclipse Viewpoint: Geocentric",
-          "Event Type: Eclipse",
+          "Kind: Eclipse",
           "Temporality: Perfective",
         ],
       ],
@@ -400,7 +396,7 @@ describe(AttributePathsService, () => {
         for (const tags of tagSets) {
           const paths = classify(["Astronomy", "Astrology", ...tags]);
 
-          expect(under(paths, "Event Type")).toStrictEqual([type]);
+          expect(under(paths, "Kind")).toStrictEqual([type]);
         }
       },
     );
@@ -411,7 +407,7 @@ describe(AttributePathsService, () => {
       ).toStrictEqual([
         ["Body", "Earth"],
         ["Body Type", "Planet"],
-        ["Event Type", "Terrestrial"],
+        ["Kind", "Terrestrial"],
         ["Solar Day", "Night"],
         ["Temporality", "Perfective"],
       ]);
