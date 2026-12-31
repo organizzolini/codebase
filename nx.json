@@ -211,6 +211,26 @@
     "globalGenerators": ["@conformetry/nx:sync"]
   },
   "targetDefaults": {
+    "@nx/js:tsc": {
+      "cache": true,
+      "dependsOn": ["^build"],
+      "description": "Compile a package with `tsc` from its `configuration/tsconfig.build.json`. A project opts in by naming the executor; a command line sets `options.main` to its own main file.",
+      "inputs": ["^production", "dependency-versions", "production"],
+      "options": {
+        "assets": [
+          {
+            "glob": "README.md",
+            "input": "{projectRoot}",
+            "output": "."
+          }
+        ],
+        "generatePackageJson": false,
+        "main": "{projectRoot}/src/index.ts",
+        "outputPath": "{projectRoot}/dist",
+        "tsConfig": "{projectRoot}/configuration/tsconfig.build.json"
+      },
+      "outputs": ["{options.outputPath}"]
+    },
     "actionlint": [
       {
         "cache": true,
@@ -282,7 +302,8 @@
       {
         "cache": true,
         "dependsOn": ["^build"],
-        "description": "The `projects/ic-suite/<suite>/` override of the default `build` entry above: every field is identical except the one extra input. Each ic-suite `vite.config.ts` builds from `configuration/typescript/vite.library.config.ts`, which belongs to the `configuration` project, so without it a change there neither invalidates a cached build nor makes these packages affected — and Nx release reads that same affected set to decide which packages a commit republishes. Kept as a full second entry because Nx does not merge across matching targetDefaults array entries; the last one whose `filter` matches a project replaces the earlier entry wholesale.",
+        "description": "The `projects/ic-suite/<suite>/` override of the default `build` entry above: it builds with Vite and hashes one extra input. A project that builds opts in with `\"build\": {}`. Each ic-suite `vite.config.ts` builds from `configuration/typescript/vite.library.config.ts`, which belongs to the `configuration` project, so without it a change there neither invalidates a cached build nor makes these packages affected — and Nx release reads that same affected set to decide which packages a commit republishes. Kept as a full second entry because Nx does not merge across matching targetDefaults array entries; the last one whose `filter` matches a project replaces the earlier entry wholesale.",
+        "executor": "nx:run-commands",
         "filter": {
           "projects": ["projects/ic-suite/*/*"]
         },
@@ -291,7 +312,27 @@
           "{workspaceRoot}/configuration/typescript/vite.library.config.ts",
           "dependency-versions",
           "production"
-        ]
+        ],
+        "options": {
+          "command": "vite build --config configuration/vite.config.ts",
+          "cwd": "{projectRoot}"
+        },
+        "outputs": ["{projectRoot}/dist"]
+      },
+      {
+        "cache": true,
+        "dependsOn": ["^build"],
+        "description": "Build a web application for production.",
+        "executor": "nx:run-commands",
+        "filter": {
+          "projects": ["tag:generator:tanstack-application"]
+        },
+        "inputs": ["^production", "dependency-versions", "production"],
+        "options": {
+          "command": "vite build --config configuration/vite.config.mts",
+          "cwd": "{projectRoot}"
+        },
+        "outputs": ["{projectRoot}/dist"]
       }
     ],
     "build-projects": {
@@ -300,6 +341,30 @@
       "description": "Build every buildable project and measure it. An nx:noop aggregator; `build` carries its own ^build dependency, and `codometer-measure-build` gates each project's declared packaged size.",
       "executor": "nx:noop",
       "inputs": ["production"]
+    },
+    "bundle": {
+      "description": "Bundle an application and its workspace packages to dist/{projectName} with a production-only node_modules, ready to run with node",
+      "executor": "nx:run-commands",
+      "inputs": [
+        "^production",
+        "{workspaceRoot}/configuration/typescript/rolldown.application.config.ts",
+        "dependency-versions",
+        "production"
+      ],
+      "options": {
+        "command": "rolldown --config configuration/rolldown.config.ts",
+        "cwd": "{projectRoot}"
+      },
+      "outputs": ["{workspaceRoot}/dist/{projectName}"]
+    },
+    "codegen-watch": {
+      "continuous": true,
+      "description": "Regenerate GraphQL artifacts when schema or operations change",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run codegen:watch",
+        "cwd": "{projectRoot}"
+      }
     },
     "dependency-cruiser": [
       {
@@ -385,6 +450,23 @@
         "command": "pnpm exec vitest run --root . --config \"$NX_WORKSPACE_ROOT/configuration/typescript/vitest.packed.config.mts\"",
         "cwd": "{projectRoot}"
       }
+    },
+    "erd": {
+      "configurations": {
+        "check": {
+          "command": "SWC_NODE_PROJECT=../../../projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/persistence/src/persistence.main.ts postgresql-erd --entities \"src/**/*.entities.ts\" --output-markdown documentation/entity-relationship-diagram.md --check"
+        },
+        "write": {
+          "command": "SWC_NODE_PROJECT=../../../projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/persistence/src/persistence.main.ts postgresql-erd --entities \"src/**/*.entities.ts\" --output-markdown documentation/entity-relationship-diagram.md"
+        }
+      },
+      "defaultConfiguration": "check",
+      "description": "Check or write the project entity relationship diagram from its TypeORM entity files",
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "{projectRoot}"
+      },
+      "outputs": ["{projectRoot}/documentation/entity-relationship-diagram.md"]
     },
     "eslint": [
       {
@@ -929,6 +1011,15 @@
         }
       }
     ],
+    "prepare-local-env": {
+      "cache": false,
+      "description": "Create the local API environment from defaults if it is missing",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "test -f configuration/.env || cp configuration/.env.default configuration/.env",
+        "cwd": "{projectRoot}"
+      }
+    },
     "prettier": [
       {
         "cache": true,
@@ -959,6 +1050,15 @@
         }
       }
     ],
+    "preview": {
+      "dependsOn": ["build"],
+      "description": "Serve the production build locally",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vite preview --config configuration/vite.config.mts",
+        "cwd": "{projectRoot}"
+      }
+    },
     "pyright": [
       {
         "cache": true,
