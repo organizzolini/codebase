@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createMotionState } from "../../../../../../../../../testing/browser/skyfield-motion";
 import { createSkyfieldOptions } from "../../../../../../../../../testing/browser/skyfield-scene";
@@ -13,14 +13,16 @@ import type {
   SkyfieldMotionState,
 } from "../../../../use-skyfield-camera.types";
 
-const { renderMotionFrame } = renderHook(() => useSkyfieldMotionLoop()).result
-  .current;
+const { renderMotionFrame, startMotionLoop } = renderHook(() =>
+  useSkyfieldMotionLoop(),
+).result.current;
 const {
   clearSkyfieldPlaybackKeyframes,
   resetSkyfieldPlayback,
   setSkyfieldPlaybackRange,
 } = renderHook(() => useSkyfieldPlayback()).result.current;
 const {
+  getSkyfieldCameraPose,
   getSkyfieldDrawing,
   publishSkyfieldCameraPose,
   publishSkyfieldDrawing,
@@ -40,6 +42,7 @@ describe(useSkyfieldMotionLoop, () => {
     clearSkyfieldPlaybackKeyframes();
     publishSkyfieldDrawing();
     publishSkyfieldCameraPose();
+    vi.restoreAllMocks();
   });
 
   it("returns its result", () => {
@@ -92,6 +95,139 @@ describe(useSkyfieldMotionLoop, () => {
         bodies: [{ name: "Sun", point: [2, 10], slug: "sun" }],
       },
     });
+  });
+
+  it.each([true, false])(
+    "draws the chosen projection and pole, interactive or not: %s",
+    (interactive) => {
+      const map = { pole: "south", projection: "lambertEqualArea" } as const;
+
+      expect(
+        draw(createMotionState({ interactive, ...map }))?.frame,
+      ).toMatchObject(map);
+    },
+  );
+
+  it("draws a cylindrical map about the camera's declination, saying which map it is", () => {
+    const motion = createMotionState({
+      interactive: true,
+      projection: "equirectangular",
+      standardParallelDegrees: 30,
+    });
+
+    motion.camera = { ...motion.camera, altitudeDegrees: 25 };
+
+    expect(draw(motion)?.frame).toMatchObject({
+      centerDeclinationDegrees: 25,
+      origin: { x: 400, y: 300 },
+      projection: "equirectangular",
+      standardParallelDegrees: 30,
+    });
+    expect(getSkyfieldCameraPose()).toMatchObject({
+      altitudeDegrees: 25,
+      projection: "equirectangular",
+    });
+  });
+
+  it("has no tuning view of a cylindrical map", () => {
+    const map = { projection: "mercator" } as const;
+    const plain = draw(createMotionState(map));
+    const tuned = draw(createMotionState({ ...map, debug: true }));
+
+    expect(tuned?.frame).toStrictEqual(plain?.frame);
+    expect(tuned?.background).toBe(plain?.background);
+  });
+
+  it.each([
+    ["the Sun on the south pole's own map", "stereographic", -10],
+    ["nothing off a half-sky map, holding the view", "orthographic", 90],
+    ["the Sun on a cylindrical map, whatever the pole", "mercator", 10],
+  ] as const)("follows %s", (_case, projection, altitude) => {
+    const motion = createMotionState({
+      interactive: true,
+      pole: "south",
+      projection,
+    });
+    const frames: FrameRequestCallback[] = [];
+
+    motion.focus = { kind: "body", slug: "sun" };
+    vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((frame) =>
+      frames.push(frame),
+    );
+    startMotionLoop(motion);
+    frames[0]?.(performance.now() + 16);
+
+    expect(motion.targetCamera.altitudeDegrees).toBeCloseTo(altitude, 6);
+  });
+
+  it.each([
+    ["orthographic", -60, 0],
+    ["mollweide", 60, 0],
+    ["equirectangular", 120, 90],
+    ["stereographic", 100, 100],
+  ] as const)(
+    "holds the view on the %s map, within its altitudes, while the target is off it",
+    (projection, held, altitudeDegrees) => {
+      const motion = createMotionState({ interactive: true, projection });
+      const frames: FrameRequestCallback[] = [];
+
+      // As another map left it; no such body is on the sky.
+      motion.camera = { ...motion.camera, altitudeDegrees: held };
+      motion.focus = { kind: "body", slug: "mars" };
+      vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation(
+        (frame) => frames.push(frame),
+      );
+      startMotionLoop(motion);
+      frames[0]?.(performance.now() + 16);
+
+      expect(motion.targetCamera).toMatchObject({
+        altitudeDegrees,
+        longitudeDegrees: -74,
+      });
+    },
+  );
+
+  it.each([
+    ["polar", "stereographic", 0.2],
+    ["cylindrical", "mercator", 0.15],
+  ] as const)(
+    "holds the zoom within a %s map's widest while the target is off it",
+    (_case, projection, zoom) => {
+      const motion = createMotionState({ interactive: true, projection });
+      const frames: FrameRequestCallback[] = [];
+
+      motion.camera = { ...motion.camera, zoom: 0.15 };
+      motion.focus = { kind: "body", slug: "mars" };
+      vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation(
+        (frame) => frames.push(frame),
+      );
+      startMotionLoop(motion);
+      frames[0]?.(performance.now() + 16);
+
+      expect(motion.targetCamera.zoom).toBe(zoom);
+    },
+  );
+
+  it("asks for frame after frame of an ellipse behind the page, which drifts as any map", () => {
+    const frames: FrameRequestCallback[] = [];
+
+    vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((frame) =>
+      frames.push(frame),
+    );
+
+    const motion = createMotionState({ projection: "hammer" });
+    const before = motion.currentSidereal ?? 0;
+
+    startMotionLoop(motion);
+
+    const start = performance.now();
+
+    for (let count = 1; count <= 100; count += 1) {
+      frames.shift()?.(start + count * 16);
+    }
+
+    expect(frames).toHaveLength(1);
+    expect(motion.currentSidereal).toBeGreaterThan(before);
   });
 
   it("holds the drawing while the sky is not yet the layout's own", () => {

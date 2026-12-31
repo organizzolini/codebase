@@ -9,6 +9,8 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **1m**:
 - **6h**:
 - **abbreviate**: To write a duration's units by their short symbols, `8 y 11 mo 3 w`, rather than by name; every span under a day does, and a compact one always.
+- **about**: Around a pole: `projectAboutPole` and `unprojectAboutPole` map the sky around the chosen one.
+- **aim**: What a polar map has in its middle instead of its pole (`aimDegrees`), as Globe and Window look at the ecliptic behind a layout.
 - **air**: One of the four sign elements used as a filter field, with a value of fire, earth, air or water.
 - **almanac**:
 - **altitude**: Height of a star above the horizon in degrees, where the pole observer sees altitude equal declination, shown by the night sky.
@@ -27,6 +29,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **apside**: Stem of Apsides, the Moon's nearest and farthest points, in the glyph key for its Advancing and Retreating values.
 - **aquarius**: Zodiac sign and constellation name whose sign glyph maps to its icon file in the calendar glyphs.
 - **ascension**: Celestial east-west coordinate (`rightAscensionHours`) used for star, body, and focus calculations in `skyfield-details.utilities.ts`.
+- **asinh**: The inverse hyperbolic sine, which turns a latitude's tangent into its height on a Mercator map.
 - **aspect**: Angular relationship between two bodies, such as a conjunction or a harmonic, filtered and colored as an attribute.
 - **asteroid**:
 - **astraea**: The event glyph for the minor planet Astraea, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
@@ -37,6 +40,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **autumnal**: Names the September equinox in the Yearly cycle values, when the Sun crosses the celestial equator southward.
 - **average**: The mean over a group's events, as in the Average Duration metric.
 - **away**:
+- **azimuthal**: Part of azimuthal equidistant, the sky map drawn about a pole on which every degree from it is as wide as the last.
 - **band**: The bar above the month, or above each of its weeks, that lists as groups the events running through every day of its span, so no day cell repeats them.
 - **belt**: Part of Main Belt, the asteroids orbiting between Mars and Jupiter, a value with its own icon.
 - **beltane**: Cross-quarter festival date, which the calendar marks with a flower glyph and its own icon image.
@@ -79,6 +83,8 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **crescent**: Moon phase between new and quarter, offered as a filter value and drawn with waxing or waning crescent icons.
 - **crosshair**:
 - **curve**: A run of `[hours, degrees]` points of the sky, stroked as one path and split where it leaves the sky.
+- **cut**: Where a line leaves one side edge of a flat map and comes back in at the other (`cutAtSeam`), drawn as two.
+- **cylinder**: The surface a cylindrical map is unrolled from; `projectOntoCylinder` and `unprojectFromCylinder` map to and from it.
 - **damp**: Exponential smoothing rate (`CAMERA_DAMPING_RATE`) easing camera transitions in `useSkyfieldCamera`.
 - **darken**: The year's half of shortening days, value and event Darkening, drawn with its own glyph.
 - **darker**: The year's half from autumn to spring equinox, when nights outlast days, drawn with its own glyph.
@@ -102,7 +108,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
   reads the other way round: Zoom doubles as the degrees of sky halve. A field of
   `SkySliderControl` in `skyfield-controls.types.ts`.
 - **division**: One of the eight Wheel of the Year points on the ecliptic (solstices, equinoxes and cross-quarter days) listed in `SKYFIELD_DIVISIONS`.
-- **dome**: The whole sky as the Skyfield layout shows it, about the pole, rather than the backdrop's band along the ecliptic.
+- **dome**: The whole sky as the Skyfield layout shows it, about the pole, rather than the backdrop's band along the ecliptic; also the Layout menu's name for the stereographic projection.
 - **domicile**: Strongest dignity, a planet in its home sign, drawn as a blue skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **dormant**: A group the link names that the current layout does not offer. It stays in the link, so it returns with a layout that offers it, but it changes nothing in this one. Ordinary use is asleep; here it is kept, not lost. See `mergeDormantGroups`.
 - **drain**:
@@ -114,18 +120,22 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **ease**: To move the camera, the turn and the bodies one damped step toward where they are heading.
 - **eclipse**: Event type for solar or lunar eclipses, colored red in the Type color scheme and offered, by type, in the Eclipse Type filter.
 - **ecliptic**: Yearly path the Sun appears to follow across the sky, drawn as a line with style keys for color and width.
+- **egg**: The icon of the Oval (Mollweide) projection in the Layout menu.
 - **eighth**: One of the points halfway between a solstice and an equinox, such as Beltane, and the value and icon that group them.
 - **either**:
 - **elapse**:
 - **elongation**: Angular distance of a planet from the Sun, its stage shown by east or west arrow glyphs on the calendar.
 - **epoch**:
 - **equatorial**: Right ascension and declination coordinates converted from ecliptic longitude by `eclipticToEquatorial`.
+- **equidistant**: Part of azimuthal equidistant, the sky map whose distances from the pole are true to scale.
 - **equinox**: The moment the Sun crosses the celestial equator and day and night are near equal, a vernal or autumnal event in the Yearly cycle values.
+- **equirectangular**: The cylindrical projection with declinations evenly spaced, true to scale at its standard parallel.
 - **eris**: The event glyph for the trans-Neptunian dwarf planet Eris, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **exaltation**: Strong dignity of a planet in the sign that honors it, drawn as a green skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **expandable**:
 - **explorer**: Interactive drag, wheel, zoom, and hover controller (`useSkyfieldExplorer`) mounted by `LayoutSkyfield`.
 - **fall**: Weak dignity of a planet opposite its exaltation, drawn as an orange skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
+- **family**: The shape of map a projection draws: polar, cylindrical or an ellipse (`SkyfieldProjectionFamily`).
 - **fault**: Why a link's filter rule is refused, which the error screen then states.
 - **few**:
 - **filterable**:
@@ -133,6 +143,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **fire**: A value of the Element filter that marks a sign as belonging to the fire element.
 - **flight**:
 - **forget**:
+- **formal**: Of a projection's name as mapmakers know it (`formalName`), such as Mollweide, which a menu search finds beneath its short label.
 - **fov**: The vertical angle in degrees the night sky shows, set by the skyfield.vFov link key read from the page link.
 - **funnel**:
 - **galactic**: Belonging to the Milky Way, as in the Galactic Center and Galactic North Pole deep-sky points.
@@ -141,13 +152,14 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **geocentric**: An Earth-centered eclipse marker, drawn as a globe emoji with its own SVG icon in the event glyph table.
 - **gibbous**: The Moon's phase between quarter and full, as the phase filter and its waxing and waning icons name it.
 - **glide**: Eased move of the sky view between the backdrop and the Skyfield layout, and of the backdrop to where a new date or first body opens it.
+- **gnomonic**: The sky map seen from the middle of the sphere, which stretches fast away from the pole and stops at `GNOMONIC_OUTER_DEGREES`, short of the equator.
 - **gonggong**: The event glyph for the trans-Neptunian dwarf planet Gonggong, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **grand**: Part of a three-or-more-body aspect pattern name, like grand trine or grand cross, in the collections and icon table.
 - **great**: Part of the Great Attractor's name, the deep-sky point nearby galaxies stream toward.
 - **groupable**:
 - **guess**:
 - **halo**:
-- **hammer**: The event glyph for the hammer emoji, mapped to its SVG icon file in the calendar icon table.
+- **hammer**: The event glyph for the hammer emoji, mapped to its SVG icon file in the calendar icon table; also the ellipse projection that keeps areas true, its parallels curved.
 - **hard**: The nature of an aspect that brings tension, such as a square. Everyday "hard" means difficult; here it is a class with its own value and icon.
 - **harmonic**: A numbered aspect family, such as Harmonic 4, whose values the calendar filters and groups under Type.
 - **haumea**: The event glyph for the trans-Neptunian dwarf planet Haumea, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
@@ -176,6 +188,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **keyless**:
 - **kite**: An aspect pattern shape named in the focal body filter, whose emoji 🪁 maps to kite-icon.svg.
 - **lack**:
+- **lambert**: Part of Lambert equal-area, the sky map drawn about a pole on which equal patches of sky cover equal areas of screen.
 - **lammas**: The cross-quarter festival of early August, mapped to its SVG icon in the event glyph table.
 - **latitude**: The north-south angle a calendar event was calculated for, a column of each event. The sky is seen from the pole, so it takes none.
 - **lay**:
@@ -198,11 +211,13 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **makemake**: The event glyph for the trans-Neptunian dwarf planet Makemake, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **malefic**:
 - **mantissa**:
+- **mercator**: The cylindrical projection that keeps angles true, drawn to 89° from its center line as the poles are endlessly far.
 - **mercury**: The innermost planet, named in the calendar's color scheme tests and in a Mercury retrograde filter fixture.
 - **meridian**: A sign boundary drawn pole to pole across the whole skyfield, in the pie view.
 - **microtask**: The queued callback a test image uses to finish loading just after it is made.
 - **midpoint**: Center ecliptic longitude (`midpointLongitude`) of each zodiac sign in `ZODIAC_SIGNS` used when focusing a sign.
 - **modality**: How a sign acts, one of cardinal, fixed or mutable, and the value and icon that group the three.
+- **mollweide**: The ellipse projection that keeps areas true, its parallels straight and spaced by an angle found with Newton's method.
 - **monochrome**:
 - **moon**: Attribute value naming the Moon, whose events a without-the-Moon collection excludes from its planetary aspect set.
 - **moonrise**: The Moon crossing the horizon upward, a value of Lunar Day.
@@ -226,11 +241,14 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **observer**: The viewer position on Earth, from which local times, horizons and eclipses are measured.
 - **octile**: An aspect at 45 degrees, the eighth harmonic, mapped to its own SVG icon.
 - **octuple**: Stellium label for a cluster of eight bodies, mapped to a symbol in the stellium constants.
+- **onto**: To the surface a point is projected on, as in `projectOntoCylinder`.
 - **ophicus**: Constellation name for a body or sign outside the twelve zodiac signs, unused by any code here.
 - **opposition**: The 180-degree aspect, harmonic 2, mapped to its own SVG icon in the glyph set.
 - **orcus**: The event glyph for the trans-Neptunian object Orcus, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **orion**: The compact equatorial constellation the skyfield framing tests fit as their narrower figure.
+- **orthographic**: The sky map that shows half the sphere as if from far away, from the chosen pole to the equator, its edge.
 - **ostara**: Seasonal festival event, the spring equinox name here, mapped to an SVG icon in the glyph set.
+- **oval**: The Layout menu's name for the Mollweide projection, which draws the whole sky in an ellipse with sizes kept true.
 - **painter**:
 - **pallas**: A Main Belt asteroid, named in event labels such as Mars biquintile Pallas, with its own glyph.
 - **pause**: Stopping the Skyfield layout's playback where it stands, from its Play strip.
@@ -256,7 +274,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **pluto**: Dwarf-planet body whose glyph maps to its own SVG icon and appears in event names.
 - **polar**:
 - **polarity**:
-- **pole**: The north celestial pole at the top of the night-sky view, where altitude equals declination.
+- **pole**: The celestial pole, north or south, that a sky map is drawn about (`SkyfieldPole`); the north one by default, where altitude equals declination.
 - **polygon**: Closed straight-sided shape in the skyfield: a synodic stage's outline (`SKYFIELD_SYNODIC_STYLES`), a motion arrowhead, or a compound aspect's chords.
 - **portion**: One decan or half of a zodiac sign, as in the Sign Portion field, whose glyph `SKYFIELD_PORTION_SYMBOLS` draws on the sky.
 - **pose**: Where the camera stands, as altitude, longitude and zoom, published by `useSkyfieldCamera` for the controls.
@@ -273,6 +291,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **quintuple**: Label for a compound aspect or stellium of five bodies.
 - **radial**: A canvas radial gradient, the star glow and ground shading drawn behind the night sky.
 - **radius**:
+- **rainbow**: The icon of the Dome (stereographic) projection in the Layout menu.
 - **recoverable**: Describes an error React repairs by itself, as when the browser's first render differs from the page the build drew; React's `onRecoverableError` reports it.
 - **rectangle**: Shape word in the Mystic Rectangle aspect name, mapped to its own SVG icon via a door emoji.
 - **redraw**: Rendering the camera strips again once the pose they show changes.
@@ -301,7 +320,8 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **sextile**: The 60-degree aspect, a harmonic-six pattern, shown in event names with the star glyph.
 - **sextuple**: Stellium label for six bodies clustered together, mapped to its own SVG icon in the glyph set.
 - **shapley**: The Shapley Attractor, the supercluster of galaxies beyond the Great Attractor, named for the astronomer Harlow Shapley.
-- **sidereal**: Local sidereal time as an angle, which turns the sky; `computePolarView` and `computeBackdropView` take it.
+- **sidereal**: Local sidereal time as an angle, which turns the sky; `computeCameraView` and `computeBackdropView` take it.
+- **sinh**: The hyperbolic sine, which turns a height on a Mercator map back into a latitude's tangent.
 - **sirius**: The brightest star in the night sky, `star:32349`, the example of a named star in skyfield tests.
 - **sixteenth**: A cut of the Sun's year between a named point and the hexadecan beside it, the finest Year Division.
 - **sizer**:
@@ -310,6 +330,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **social**:
 - **solar**:
 - **solstice**: The moment the Sun reaches its farthest north or south of the equator, a summer or winter event in the Yearly cycle values.
+- **solve**: Finding by Newton's method the angle that spaces a Mollweide map's parallels.
 - **south**: The descending lunar node glyph, mapped to its own SVG icon beside the north node.
 - **southern**:
 - **spring**: The March equinox division on the Wheel of the Year, marked by its blossom glyph on the skyfield.
@@ -318,6 +339,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **star**: Celestial point in the night sky, as in the morning-star and evening-star icons and the sky backdrop.
 - **station**: The moment a planet stands still before it turns, drawn as an S ahead of the direction it turns to.
 - **stellium**: Three or more bodies all in conjunction with one another, named by its count and given a glyph icon.
+- **stereographic**: The default sky map, drawn about a pole and keeping the shape of small figures; bodies always ease across it. Its radius is in `POLAR_PROJECTIONS`.
 - **stretch**: A crowded part of one day in the hour grid: every event touching a time with more than the crowding limit side by side, where events merge into blocks by group. Found by `useFindStretches` in `use-find-stretches.ts`.
 - **subdivision**: A decan or half-sign tick within a zodiac sign, served to the web as `signSubdivisions` in the skyfield `sky` data.
 - **subtotal**:
@@ -334,6 +356,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **taurus**: Zodiac sign of the bull, whose glyph maps to its own SVG icon, and a constellation in the sky menu.
 - **taxonomy**: The roots, attributes and values `caelundas-cli` declares; a site test reads its listing to check the keys the site writes.
 - **terrestrial**: Event type for the days of the Sun and the Moon, and for twilight, as seen from the Earth.
+- **tilt**: The sky's turn about the equinoxes (`tiltDegrees`) that lays the ecliptic along a backdrop's equator.
 - **topocentric**: Seen from one place on Earth's surface, as an eclipse from the observer's own location, unlike geocentric.
 - **tran**: Stem of Trans in Trans-Neptunian, meaning beyond, in the value and icon for bodies past Neptune.
 - **transit**: Sign Transit, the Event Type of a body moving through a sign, a decan or a half, which the Signs view filters by.
@@ -368,7 +391,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **water**: Elemental class of a zodiac sign, one of fire, earth, air or water, offered as a filter value.
 - **waypoint**: Lucide `Waypoints` network icon representing constellation and line controls in `useSkyRows` and `useSkyfieldLines`.
 - **weekday**: Calendar day of the week as a grouping and color field, such as Monday through Sunday.
-- **window**: The browser's global object, read for the viewport's width and its media queries.
+- **window**: The browser's global object, read for the viewport's width and its media queries; also the Layout menu's name for the gnomonic projection.
 - **winter**: Names the December solstice in the Yearly cycle values, the Sun's southernmost point.
 - **writer**: What changes the link: the event menu, a column header or a chart's sort button.
 - **yod**: Compound aspect pattern, the Yod, a Compound Aspect variant in the color path tests.

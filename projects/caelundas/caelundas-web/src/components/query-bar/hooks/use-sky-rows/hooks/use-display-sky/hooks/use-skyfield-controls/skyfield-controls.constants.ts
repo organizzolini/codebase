@@ -2,6 +2,7 @@ import {
   DEFAULT_OBSERVER,
   DEFAULT_OPTIONS,
   LINE_OPACITY_RANGE,
+  MAXIMUM_STANDARD_PARALLEL_DEGREES,
   OPACITY_RANGE,
 } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 
@@ -60,6 +61,17 @@ export const ANGLE_SLIDERS: readonly SkySliderControl[] = [
     unit: "°",
   },
 ];
+
+/** The latitude an even grid keeps its shapes at. */
+export const STANDARD_PARALLEL_SLIDER: SkySliderControl = {
+  field: "standardParallelDegrees",
+  key: "skyfield.standardParallel",
+  label: "Standard parallel",
+  maximum: MAXIMUM_STANDARD_PARALLEL_DEGREES,
+  minimum: 0,
+  step: 1,
+  unit: "°",
+};
 
 /**
  * How the sky behind a layout moves and is framed.
@@ -190,6 +202,7 @@ export const ECLIPTIC_SLIDERS: readonly SkySliderControl[] = [
 export const SKY_SLIDERS: readonly SkySliderControl[] = [
   ...BACKDROP_SLIDERS,
   ...ANGLE_SLIDERS,
+  STANDARD_PARALLEL_SLIDER,
   ...STAR_SLIDERS,
   ...LINE_SLIDERS,
   ...BOUNDARY_SLIDERS,
@@ -270,6 +283,7 @@ export const SKY_DEFAULTS: Readonly<
   "skyfield.maxMag": DEFAULT_OPTIONS.faintestMagnitude,
   "skyfield.opacity": DEFAULT_OPTIONS.skyOpacity,
   "skyfield.pixelsPerSecond": DEFAULT_OPTIONS.pixelsPerSecond,
+  "skyfield.standardParallel": DEFAULT_OPTIONS.standardParallelDegrees,
   "skyfield.starScale": DEFAULT_OPTIONS.starScale,
   "skyfield.top": DEFAULT_OPTIONS.backgroundTopColor,
   "skyfield.vFov": DEFAULT_OPTIONS.verticalFieldOfViewDegrees,
@@ -285,6 +299,8 @@ export const RESET_SKY_KEYS: readonly SkyParameterKey[] = [
   "skyfield.ecliptic",
   "skyfield.lat",
   "skyfield.lines",
+  "skyfield.pole",
+  "skyfield.projection",
   "skyfield.signPie",
   "skyfield.stars",
   ...SKY_SLIDERS.map((slider) => slider.key),

@@ -1,3 +1,8 @@
+import type {
+  SKYFIELD_POLAR_PROJECTION_NAMES,
+  SKYFIELD_POLES,
+  SKYFIELD_PROJECTION_NAMES,
+} from "./projection-names.constants";
 import type { QueryFilterRule } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -173,6 +178,11 @@ export interface SkyfieldDignityStyle {
   reason: string;
 }
 
+/** The camera pose on screen, and its altitude's map. */
+export interface SkyfieldDrawnPose extends SkyfieldCameraPose {
+  projection: SkyfieldProjectionName;
+}
+
 /** A point on the celestial sphere. */
 export interface SkyfieldEquatorialPoint {
   declinationDegrees: number;
@@ -251,6 +261,19 @@ export interface SkyfieldPlaybackState {
   rangeStartMs: number;
   speed: SkyfieldPlaybackSpeed;
 }
+
+/** The map projections drawn about a pole. */
+export type SkyfieldPolarProjectionName =
+  (typeof SKYFIELD_POLAR_PROJECTION_NAMES)[number];
+
+/** The celestial pole a sky is drawn about. */
+export type SkyfieldPole = (typeof SKYFIELD_POLES)[number];
+
+/** A disc about a pole, an unrolled cylinder, or an ellipse. */
+export type SkyfieldProjectionFamily = "cylindrical" | "ellipse" | "polar";
+
+/** The map projections a sky is drawn in. */
+export type SkyfieldProjectionName = (typeof SKYFIELD_PROJECTION_NAMES)[number];
 
 /** How one synodic stage looks and reads. */
 export interface SkyfieldSynodicStyle {

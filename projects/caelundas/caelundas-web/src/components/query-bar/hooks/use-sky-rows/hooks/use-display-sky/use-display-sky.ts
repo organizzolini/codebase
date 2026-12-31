@@ -7,6 +7,8 @@ import {
   STAR_OPTIONS,
 } from "../../use-sky-rows.constants";
 
+import { useDisplayProjection } from "./hooks/use-display-projection/use-display-projection";
+import { STANDARD_PARALLEL_SLIDER } from "./hooks/use-skyfield-controls/skyfield-controls.constants";
 import { useSkyfieldControls } from "./hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "./hooks/use-skyfield-settings/use-skyfield-settings";
 
@@ -24,13 +26,21 @@ export function useDisplaySky(): UseDisplaySkyResult {
   // 🪝 Hooks
   const sky = useSkyfieldSettings();
   const controls = useSkyfieldControls();
+  const projection = useDisplayProjection(sky);
 
   // 🏗 Setup
   const tools: SkyTools = { controls, sky };
+  // Only an even grid has a parallel to choose.
+  const parallel = toOptions(
+    sky.settings.projection === "equirectangular"
+      ? [{ control: STANDARD_PARALLEL_SLIDER, kind: "slider" }]
+      : [],
+    tools,
+  );
 
   // 💪 Handlers
   const onPick = (leaf: string): void => {
-    pickLeaf(leaf, tools);
+    if (!projection.onPick(leaf)) pickLeaf(leaf, tools);
   };
 
   // ♻️ Lifecycle
@@ -42,6 +52,8 @@ export function useDisplaySky(): UseDisplaySkyResult {
     constellations: toOptions(CONSTELLATION_OPTIONS, tools),
     ecliptic: toOptions(ECLIPTIC_OPTIONS, tools),
     onPick,
+    picked: projection.picked,
+    projection: [...projection.items, ...parallel],
     stars: toOptions(STAR_OPTIONS, tools),
   };
 }
@@ -146,6 +158,7 @@ function toOptions(
   options: readonly SkyOption[],
   tools: SkyTools,
 ): QueryMenuNode[] {
+  // A loop, as a callback would pass the call depth limit.
   const nodes: QueryMenuNode[] = [];
 
   for (const option of options) {

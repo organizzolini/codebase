@@ -118,16 +118,53 @@ the router reads an all-digit value such as `123456` or `1e5` as a number,
 which cannot be told from the color it was meant to be, so a number is refused.
 
 - `skyfield=off` removes the backdrop.
+- `skyfield.projection` names the map the sky is drawn as, `stereographic` by
+  default and for a name it does not know. The Layout menu lists all nine beneath
+  Skyfield, and the Display menu beneath the backdrop's Projection:
+
+  | Link                   | Menu       | Family      | Shows                  |
+  | ---------------------- | ---------- | ----------- | ---------------------- |
+  | `stereographic`        | Dome       | polar       | shapes kept true       |
+  | `azimuthalEquidistant` | Disc       | polar       | distances kept true    |
+  | `lambertEqualArea`     | Equal area | polar       | sizes kept true        |
+  | `orthographic`         | Globe      | polar       | half the sky, a ball   |
+  | `gnomonic`             | Window     | polar       | half the sky, straight |
+  | `equirectangular`      | Grid       | cylindrical | an even grid           |
+  | `mercator`             | Mercator   | cylindrical | stretched at the poles |
+  | `mollweide`            | Oval       | ellipse     | sizes kept true        |
+  | `hammer`               | Hammer     | ellipse     | curved parallels       |
+
+  Picking one of another family removes `skyfield.altBottom`, which means
+  something else there.
+
+- `skyfield.pole`, `north` by default or `south`, is the pole a polar map is drawn
+  around. Behind a layout it is the ecliptic's own, and changes only the Disc and Equal area.
+- `skyfield.standardParallel`, from 0 to 80 and 0 by default, is how far from
+  its middle line, the ecliptic behind a layout, `equirectangular` keeps shapes true. A higher
+  one draws a map taller for its width: narrower in the Skyfield layout, while behind a
+  layout it still covers the window.
 - Behind a layout the sky follows the link's filter, as the Skyfield layout does: its
   bodies, signs, aspects and eclipses, on the first day of the date rule, or of the
-  layout's period without one. The view keeps to the ecliptic and opens on the Sun, or on
-  the first body kept when the filter leaves the Sun out.
-- `skyfield.lon` turns the sky about its pole, -74 (New York's longitude) by default,
-  which leaves the backdrop on its opening point. `skyfield.lat` is accepted and does
+  layout's period without one. Every map keeps to the ecliptic and opens on the Sun, or on
+  the first body kept when the filter leaves the Sun out, then drifts along it:
+
+  | Menu             | Behind a layout                                               |
+  | ---------------- | ------------------------------------------------------------- |
+  | Dome             | a close-up of the ecliptic, 30 degrees tall                   |
+  | Disc, Equal area | a zodiac wheel turning in place, the Sun starting at its foot |
+  | Globe            | a globe spinning on the ecliptic's axis                       |
+  | Window           | a view 75 degrees tall, gliding along the ecliptic            |
+  | Grid, Mercator   | the ecliptic across the middle, the sky scrolling past        |
+  | Oval, Hammer     | the whole sky, its stars streaming from one edge to the other |
+
+- `skyfield.lon` turns the sky about its pole, or along the ecliptic behind a layout, -74
+  (New York's longitude) by default, which leaves the backdrop on its opening point. `skyfield.lat` is accepted and does
   nothing.
-- `skyfield.vFov` sets how much sky is shown, 90 by default, which is the backdrop's
-  30 degrees from top to bottom; half of it draws the sky twice as close.
-  `skyfield.altBottom` sets the lowest altitude of the Skyfield layout alone.
+- `skyfield.vFov` sets how much sky is shown, 90 by default, which draws each backdrop at
+  the size above; half of it draws the sky twice as close.
+  `skyfield.altBottom`, from -90 to 90 and 0 by default, sets the lowest altitude of the
+  Skyfield layout alone, held to what the map can show; on a cylindrical map it is the
+  declination in the middle, and an ellipse has none.
 - `skyfield.pixelsPerSecond` sets the drift speed in on-screen pixels per second,
   3 by default.
 - `skyfield.maxMag` sets the faintest magnitude drawn, and `skyfield.starScale`
@@ -173,7 +210,8 @@ which cannot be told from the color it was meant to be, so a number is refused.
   goes back to the default drift, dropping the focus: both clear
   `skyfield.altBottom`, `skyfield.lon` and `skyfield.vFov`. The view glides between the two, unless
   the reader prefers reduced motion. A link opened in either draws as written.
-- `skyfield.debug=true` draws the zoomed-out tuning view.
+- `skyfield.debug=true` draws the backdrop's zoomed-out tuning view for Dome, and changes
+  nothing for the other maps, which already show how they fit the window.
 
 ## Stars and constellations
 
@@ -184,7 +222,7 @@ The list of all 88 constellations in the Display menu is a constant in
 `skyfield.constants.ts`.
 
 The stars are the [HYG star database](https://github.com/astronexus/HYG-Database)
-v4.1, stored to magnitude 6.5 at declination -45 degrees or north, plus any
+v4.1, stored from pole to pole to magnitude 6.5, plus any
 fainter star a figure joins. HYG is licensed
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and the stored
 catalog is a derived work, so it carries the same license and credit to David

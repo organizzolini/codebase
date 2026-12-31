@@ -1,5 +1,5 @@
 import { useSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target";
-import { CENTER_ALTITUDE_OFFSET_DEGREES } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
+import { SKYFIELD_ALTITUDES } from "../../../../../skyfield/hooks/use-skyfield/projection-tables.constants";
 import { useSkyfieldControls } from "../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 
@@ -47,7 +47,8 @@ export function useSkyfieldStrips(): UseSkyfieldStripsResult {
     timestamp,
   } = useSkyfieldNavigation({
     centerAltitude:
-      viewed.bottomAltitudeDegrees + CENTER_ALTITUDE_OFFSET_DEGREES,
+      viewed.bottomAltitudeDegrees +
+      SKYFIELD_ALTITUDES[viewed.projection].offset,
     change,
     controls,
     playback,

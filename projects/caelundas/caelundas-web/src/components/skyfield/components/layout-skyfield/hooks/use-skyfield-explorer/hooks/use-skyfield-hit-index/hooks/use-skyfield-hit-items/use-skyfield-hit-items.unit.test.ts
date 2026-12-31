@@ -185,6 +185,24 @@ describe(useSkyfieldHitItems, () => {
       ]);
     });
 
+    it("lists both parts of a chord cut at the map's edge", () => {
+      const view = createSkyfieldView(
+        {
+          ...createChordScene(),
+          bodies: [body("sun", 23), body("mars", 3), body("moon", 3)],
+        },
+        createSkyfieldFrame({ projection: "equirectangular" }),
+      );
+      const chords = listSkyfieldHitItems(view, [], OPTIONS).slice(3);
+
+      expect(chords).toHaveLength(4);
+      expect(chords).toMatchObject(
+        [...view.aspects, ...view.eclipses].flatMap(({ runs }) =>
+          runs.map(([start, end]) => ({ end, start })),
+        ),
+      );
+    });
+
     it("lists one item a figure, its segments split where they leave the sky", () => {
       const scene = createSkyfieldScene({
         constellationSegments: [

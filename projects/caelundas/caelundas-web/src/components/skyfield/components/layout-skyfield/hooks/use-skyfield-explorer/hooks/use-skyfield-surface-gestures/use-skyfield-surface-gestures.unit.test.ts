@@ -14,8 +14,9 @@ import type { PointerEvent } from "react";
 const SETTINGS = {
   bottomAltitudeDegrees: 0,
   longitudeDegrees: 0,
+  projection: "stereographic",
   verticalFieldOfViewDegrees: 90,
-};
+} as const;
 
 describe(useSkyfieldSurfaceGestures, () => {
   it("returns its result", async () => {
@@ -32,7 +33,10 @@ describe(useSkyfieldSurfaceGestures, () => {
             readHit,
             starCards: true,
           }),
-          pendingWrite: useSkyfieldPendingWrite(targeting.current.target),
+          pendingWrite: useSkyfieldPendingWrite(
+            targeting.current.target,
+            SETTINGS.projection,
+          ),
           settings: SETTINGS,
           surfaceReference: { current: null },
           targeting: targeting.current,

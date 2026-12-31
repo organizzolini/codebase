@@ -4,25 +4,28 @@ import type { SkyfieldPlaybackState } from "../../../../../../../skyfield/hooks/
 import type { SkySearchChange } from "../../../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types";
 import type { useSkyfieldControls } from "../../../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import type { useSkyfieldSettings } from "../../../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
+import type { UseStepperStripResult } from "./hooks/use-stepper-strip/use-stepper-strip.types";
 import type { QueryStripModel } from "@codebase/presentation";
 
 // 🏷️ Types
 
-/** The playback controls the Play strip presses. */
+/** What the Play strip is built with, and the controls it presses. */
 export type PlaybackControls = Pick<
   UseSkyfieldPlaybackResult,
   | "resetSkyfieldPlayback"
   | "setSkyfieldPlaybackSpeed"
   | "toggleSkyfieldPlayback"
   | "toggleSkyfieldPlaybackLoop"
->;
+> &
+  UseStepperStripResult;
 
 /** What a camera strip is built from. */
 export type StripContext = Pick<
   UseSkyfieldGeometryResult,
   "clampNumber" | "roundAngle" | "wrapLongitude"
 > &
-  UseSkyfieldNavigationParameters;
+  UseSkyfieldNavigationParameters &
+  UseStepperStripResult;
 
 /** Inputs for the Playback, Altitude, Longitude, and Zoom stepper strips. */
 export interface UseSkyfieldNavigationParameters {

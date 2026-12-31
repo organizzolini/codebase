@@ -33,12 +33,23 @@ export function useSkyfieldView(
   const { almanac, bodies, sky } = scene;
 
   // 🪝 Hooks
-  const { computeEclipticLongitude, projectCoordinates, projectSkyPoint } =
-    useSkyfieldProjection();
+  const {
+    computeEclipticLongitude,
+    computeMapEdge,
+    crossesSeam,
+    cutAtSeam,
+    projectCoordinates,
+  } = useSkyfieldProjection();
   const view = useMemo(
     () =>
       projectSkyfield(
-        { computeEclipticLongitude, projectCoordinates, projectSkyPoint },
+        {
+          computeEclipticLongitude,
+          computeMapEdge,
+          crossesSeam,
+          cutAtSeam,
+          projectCoordinates,
+        },
         { almanac, bodies, sky },
         frame,
       ),
@@ -46,9 +57,11 @@ export function useSkyfieldView(
       almanac,
       bodies,
       computeEclipticLongitude,
+      computeMapEdge,
+      crossesSeam,
+      cutAtSeam,
       frame,
       projectCoordinates,
-      projectSkyPoint,
       sky,
     ],
   );
@@ -83,6 +96,33 @@ function computeMoonPhase(
   return ((east % 360) + 360) % 360;
 }
 
+/** The straight line between two places, in two where a map's side edges cut it. */
+function joinPlaces(
+  start: ScreenPoint,
+  end: ScreenPoint,
+  cut: ReturnType<ViewProjection["cutAtSeam"]>,
+): Pick<SkyfieldChord<unknown>, "middle" | "runs"> {
+  const runs: SkyfieldChord<unknown>["runs"] =
+    cut === undefined
+      ? [[start, end]]
+      : [
+          [start, cut.leave],
+          [cut.enter, end],
+        ];
+  const part = cut?.part ?? 1;
+  // Half of the whole way falls on the longer of the two.
+  const [from, to] = (part < 0.5 ? runs[1] : runs[0]) ?? [start, end];
+  const along = part < 0.5 ? (0.5 - part) / (1 - part) : 0.5 / part;
+
+  return {
+    middle: {
+      x: from.x + (to.x - from.x) * along,
+      y: from.y + (to.y - from.y) * along,
+    },
+    runs,
+  };
+}
+
 /** Whether the box around any segment of the runs meets the canvas. */
 function meetsCanvas(
   { height, width }: Viewport,
@@ -114,7 +154,14 @@ function meetsCanvas(
  * none, an eclipse, joins the Sun to the Moon.
  */
 function projectChords<Row extends object>(
-  computeEclipticLongitude: ViewProjection["computeEclipticLongitude"],
+  {
+    computeEclipticLongitude,
+    cutAtSeam,
+    frame,
+  }: Readonly<
+    Pick<ViewPlane, "cutAtSeam" | "frame"> &
+      Pick<ViewProjection, "computeEclipticLongitude">
+  >,
   bodies: readonly SkyfieldMarked<SkyfieldSceneBody>[],
   rows: readonly (Row & { bodyASlug?: string; bodyBSlug?: string })[],
 ): SkyfieldChord<Row>[] {
@@ -135,12 +182,15 @@ function projectChords<Row extends object>(
         computeEclipticLongitude(second.row.point);
 
       chords.push({
-        end: second.point,
+        ...joinPlaces(
+          first.point,
+          second.point,
+          cutAtSeam(frame, first.point, second.point),
+        ),
         row,
         separationDegrees: Math.abs(
           ((((apart + 540) % 360) + 360) % 360) - 180,
         ),
-        start: first.point,
       });
     }
   }
@@ -150,9 +200,10 @@ function projectChords<Row extends object>(
 
 /** Each curve in runs of two points or more. */
 function projectCurves<Row extends { points: readonly (readonly number[])[] }>(
-  { frame, projectCoordinates }: Readonly<ViewPlane>,
+  plane: Readonly<ViewPlane>,
   rows: readonly Row[],
 ): SkyfieldCurve<Row>[] {
+  const { frame, projectCoordinates } = plane;
   const curves: SkyfieldCurve<Row>[] = [];
 
   for (const row of rows) {
@@ -169,7 +220,7 @@ function projectCurves<Row extends { points: readonly (readonly number[])[] }>(
       SKY_COORDINATES.set(row.points, coordinates);
     }
 
-    const runs = splitRuns(projectCoordinates(frame, coordinates));
+    const runs = splitRuns(plane, projectCoordinates(frame, coordinates));
 
     curves.push({ row, runs, visible: meetsCanvas(frame.viewport, runs) });
   }
@@ -219,16 +270,16 @@ function projectSkyfield(
   }: Readonly<Pick<SkyfieldScene, "almanac" | "bodies" | "sky">>,
   frame: SkyfieldFrame,
 ): SkyfieldView {
-  const { computeEclipticLongitude, projectCoordinates } = projection;
-  const plane = { frame, projectCoordinates };
-  const edge = projection.projectSkyPoint(frame, [0, -45]);
+  const { computeEclipticLongitude, crossesSeam, cutAtSeam } = projection;
+  const { projectCoordinates } = projection;
+  const plane = { crossesSeam, cutAtSeam, frame, projectCoordinates };
   const placed = projectMarks(plane, bodies, "point");
   const arc = sky.activeSeasonArc;
 
   return {
     apsides: projectMarks(plane, sky.solarApsides, "point"),
     aspects: projectChords(
-      computeEclipticLongitude,
+      { ...plane, computeEclipticLongitude },
       placed,
       almanac?.aspects ?? [],
     ),
@@ -236,7 +287,7 @@ function projectSkyfield(
     borders: projectCurves(plane, selectBorders(sky)),
     divisionLabels: projectMarks(plane, sky.wheelDivisions, "labelPoint"),
     eclipses: projectChords(
-      computeEclipticLongitude,
+      { ...plane, computeEclipticLongitude },
       placed,
       almanac?.eclipses ?? [],
     ),
@@ -244,8 +295,7 @@ function projectSkyfield(
     figures: projectCurves(plane, sky.constellationSegments),
     frame,
     hexadecans: projectCurves(plane, wrapCurves(sky.hexadecans)),
-    mapEdgeRadius:
-      edge && Math.hypot(edge.x - frame.pole.x, edge.y - frame.pole.y),
+    mapEdge: projection.computeMapEdge(frame),
     moonPhaseDegrees: computeMoonPhase(computeEclipticLongitude, bodies),
     seasonArc: projectCurves(plane, arc ? [arc] : []),
     seasonLabels: projectMarks(plane, sky.seasonLabels, "point"),
@@ -295,8 +345,11 @@ function selectBorders({
   );
 }
 
-/** Screen places split where the sky is not drawn; a lone point is no run. */
-function splitRuns(places: Float64Array): ScreenPoint[][] {
+/** Screen places split where the sky is not drawn and at the map's side edges; a lone point is no run. */
+function splitRuns(
+  { crossesSeam, frame }: Readonly<ViewPlane>,
+  places: Float64Array,
+): ScreenPoint[][] {
   const runs: ScreenPoint[][] = [];
   let run: ScreenPoint[] = [];
 
@@ -306,6 +359,12 @@ function splitRuns(places: Float64Array): ScreenPoint[][] {
     if (Number.isNaN(point.x)) {
       run = [];
       continue;
+    }
+
+    const previous = run.at(-1);
+
+    if (previous && crossesSeam(frame, previous, point)) {
+      run = [];
     }
 
     run.push(point);

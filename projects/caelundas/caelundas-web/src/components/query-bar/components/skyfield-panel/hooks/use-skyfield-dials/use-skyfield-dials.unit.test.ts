@@ -6,15 +6,17 @@ import { useSkyfieldStrips } from "../../../skyfield-strips/hooks/use-skyfield-s
 
 import { useSkyfieldDials } from "./use-skyfield-dials";
 
+import type { SkyfieldProjectionName } from "../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type { SkyfieldDialModel } from "./use-skyfield-dials.types";
 
 /** The dials of a skyfield link, and what the link then says. */
-async function draw(): Promise<{
+async function draw(projection?: SkyfieldProjectionName): Promise<{
   getDials: () => SkyfieldDialModel[];
   getSearch: () => Record<string, unknown>;
 }> {
   const { getSearch, wrapper } = await createSearchWrapper({
     layout: "skyfield",
+    "skyfield.projection": projection,
   });
   const { result } = renderHook(() => useSkyfieldDials(useSkyfieldStrips()), {
     wrapper,
@@ -70,6 +72,49 @@ describe(useSkyfieldDials, () => {
     expect(getDials().find(({ strip }) => strip.title === title)?.value).toBe(
       place,
     );
+  });
+
+  it.each([
+    ["stereographic", -45, 135, 45],
+    ["orthographic", 0, 135, 45],
+    ["gnomonic", 5, 135, 45],
+    ["mercator", -90, 90, 0],
+  ] as const)(
+    "turns the altitude of a %s map from %d to %d",
+    async (projection, minimum, maximum, value) => {
+      const { getDials, getSearch } = await draw(projection);
+
+      expect(getDials()[0]).toMatchObject({ maximum, minimum, value });
+
+      act(() => {
+        getDials()[0]?.onValueChange(value + 20);
+      });
+      await waitFor(() => {
+        expect(getSearch()["skyfield.altBottom"]).toBe(20);
+      });
+
+      expect(getDials()[0]?.value).toBe(value + 20);
+    },
+  );
+
+  it("holds an ellipse's altitude at 0", async () => {
+    const { getDials } = await draw("mollweide");
+    const [altitude] = getDials();
+
+    expect(altitude).toMatchObject({ maximum: 0, minimum: 0, value: 0 });
+    expect(altitude?.strip.title).toBe("Altitude");
+    expect(altitude?.strip.facets[0]?.onPress).toBeUndefined();
+  });
+
+  it.each([
+    ["stereographic", "0.2×"],
+    ["mercator", "0.12×"],
+    ["hammer", "0.12×"],
+  ] as const)("zooms a %s map out to %s", async (projection, widest) => {
+    const { getDials } = await draw(projection);
+    const zoom = getDials().at(-1);
+
+    expect(zoom?.toText(zoom.minimum)).toBe(widest);
   });
 
   it("runs each slider the way its buttons step", async () => {

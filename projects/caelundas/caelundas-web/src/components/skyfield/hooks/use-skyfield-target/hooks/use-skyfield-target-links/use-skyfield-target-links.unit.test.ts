@@ -6,11 +6,21 @@ import { parseSkyfieldTarget } from "../../skyfield-target.utilities";
 
 import { useSkyfieldTargetLinks } from "./use-skyfield-target-links";
 
-const { mergeSkyfieldChange, nameSkyfieldTarget, toLayoutViewSearch } =
-  renderHook(() => useSkyfieldTargetLinks()).result.current;
+const {
+  listTargetBodySlugs,
+  mergeSkyfieldChange,
+  nameSkyfieldTarget,
+  toLayoutViewSearch,
+  toProjectionSearch,
+} = renderHook(() => useSkyfieldTargetLinks()).result.current;
 const { toPoseSearch } = renderHook(() => useSkyfieldGeometry()).result.current;
 
-const pose = { altitudeDegrees: 20, longitudeDegrees: 10, zoom: 2 };
+const pose = {
+  altitudeDegrees: 20,
+  longitudeDegrees: 10,
+  projection: "stereographic",
+  zoom: 2,
+} as const;
 
 describe(useSkyfieldTargetLinks, () => {
   it("returns its result", () => {
@@ -18,10 +28,27 @@ describe(useSkyfieldTargetLinks, () => {
 
     expect(result.current).toStrictEqual({
       formatSkyfieldTarget: expect.any(Function) as unknown,
+      listTargetBodySlugs: expect.any(Function) as unknown,
       mergeSkyfieldChange: expect.any(Function) as unknown,
       nameSkyfieldTarget: expect.any(Function) as unknown,
       toLayoutViewSearch: expect.any(Function) as unknown,
+      toProjectionSearch: expect.any(Function) as unknown,
       toTargetSearch: expect.any(Function) as unknown,
+    });
+  });
+
+  describe(listTargetBodySlugs, () => {
+    it.each([
+      [{ kind: "body", slug: "mars" }, ["mars"]],
+      [
+        { bodySlugs: ["mars", "venus"], kind: "aspect", slug: "opposite" },
+        ["mars", "venus"],
+      ],
+      [{ kind: "eclipse", slug: "lunar" }, ["sun", "moon"]],
+      [{ kind: "sign", slug: "leo" }, []],
+      [undefined, []],
+    ] as const)("lists the bodies of %o", (target, slugs) => {
+      expect(listTargetBodySlugs(target)).toStrictEqual(slugs);
     });
   });
 
@@ -54,6 +81,39 @@ describe(useSkyfieldTargetLinks, () => {
       ["skyfield", "skyfield"],
     ])("leaves the view alone from %s to %s", (from, to) => {
       expect(toLayoutViewSearch(from, to)).toStrictEqual({});
+    });
+  });
+
+  describe(toProjectionSearch, () => {
+    it.each([
+      ["gnomonic", "orthographic"],
+      ["equirectangular", "mercator"],
+      ["mollweide", "hammer"],
+      [undefined, "gnomonic"],
+    ] as const)("keeps the altitude from %s to %s", (from, to) => {
+      expect(toProjectionSearch(from, to)).toStrictEqual({
+        "skyfield.projection": to,
+      });
+    });
+
+    it.each([
+      [undefined, "mercator"],
+      ["mercator", "hammer"],
+      ["hammer", "orthographic"],
+    ] as const)(
+      "drops the altitude, which means another thing, from %s to %s",
+      (from, to) => {
+        expect(toProjectionSearch(from, to)).toStrictEqual({
+          "skyfield.altBottom": undefined,
+          "skyfield.projection": to,
+        });
+      },
+    );
+
+    it("removes the key for the default projection", () => {
+      expect(toProjectionSearch("gnomonic", "stereographic")).toStrictEqual({
+        "skyfield.projection": undefined,
+      });
     });
   });
 

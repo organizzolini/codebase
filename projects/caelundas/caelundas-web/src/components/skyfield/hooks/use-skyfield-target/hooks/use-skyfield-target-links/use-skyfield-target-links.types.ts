@@ -1,4 +1,5 @@
 import type { SkyfieldParameters } from "../../../use-skyfield-parameters/use-skyfield-parameters.types";
+import type { SkyfieldProjectionName } from "../../../use-skyfield/skyfield.types";
 import type { SkyfieldTarget } from "../../use-skyfield-target.types";
 
 // 🏷️ Types
@@ -11,6 +12,12 @@ export interface UseSkyfieldTargetLinksResult {
    * A target's `skyfield.focus` value.
    */
   formatSkyfieldTarget: (target: SkyfieldTarget) => string;
+  /**
+   * The bodies a target is made of.
+   */
+  listTargetBodySlugs: (
+    target: SkyfieldTarget | undefined,
+  ) => readonly string[];
   /**
    * The link after a change.
    */
@@ -35,6 +42,13 @@ export interface UseSkyfieldTargetLinksResult {
   toLayoutViewSearch: (
     from: unknown,
     to: unknown,
+  ) => Partial<SkyfieldParameters>;
+  /**
+   * The change to another projection, from the link's own.
+   */
+  toProjectionSearch: (
+    from: SkyfieldProjectionName | undefined,
+    to: SkyfieldProjectionName,
   ) => Partial<SkyfieldParameters>;
   /**
    * A target as link keys, or none.

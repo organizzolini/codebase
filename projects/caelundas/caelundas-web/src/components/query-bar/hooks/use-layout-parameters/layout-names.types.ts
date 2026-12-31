@@ -1,3 +1,4 @@
+import type { SkyfieldProjectionName } from "../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type {
   LAYOUT_NAMES,
   METRIC_LAYOUTS,
@@ -21,10 +22,11 @@ export type GridLayoutName = Exclude<
 export type LayoutName = (typeof LAYOUT_NAMES)[number];
 
 /**
- * What a Layout menu pick shows; only the timeline has a scale.
+ * What a pick shows; scale is the timeline's, projection the skyfield's.
  */
 export interface LayoutPick {
   layout: LayoutName | undefined;
+  projection?: SkyfieldProjectionName | undefined;
   scale?: TimelineScale;
 }
 

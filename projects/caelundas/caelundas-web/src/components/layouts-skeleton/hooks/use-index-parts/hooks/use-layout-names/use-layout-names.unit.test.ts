@@ -5,6 +5,7 @@ import {
   LAYOUT_LABELS,
   LAYOUT_NAMES,
   LAYOUT_PERIODS,
+  SKYFIELD_PROJECTIONS,
   TIMELINE_SCALES,
 } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 
@@ -43,7 +44,7 @@ describe(useLayoutNames, () => {
     ).result.current;
 
     it.each(TIMELINE_SCALES)("reads the timeline's %s back", (scale) => {
-      const slug = toLayoutOptionSlug("timeline", scale);
+      const slug = toLayoutOptionSlug({ layout: "timeline", scale });
 
       expect(slug).toBe(`timeline-${scale}`);
       expect(readLayoutOption(slug)).toStrictEqual({
@@ -52,8 +53,24 @@ describe(useLayoutNames, () => {
       });
     });
 
-    it("reads any other row as its layout, with no scale", () => {
-      expect(toLayoutOptionSlug("calendar-week", "week")).toBe("calendar-week");
+    it.each(SKYFIELD_PROJECTIONS)(
+      "reads the skyfield's $label back",
+      ({ name }) => {
+        const pick = { layout: "skyfield", projection: name } as const;
+
+        expect(toLayoutOptionSlug(pick)).toBe(`skyfield-${name}`);
+        expect(readLayoutOption(`skyfield-${name}`)).toStrictEqual(pick);
+      },
+    );
+
+    it("reads any other row as its layout, with no scale or projection", () => {
+      expect(
+        toLayoutOptionSlug({
+          layout: "calendar-week",
+          projection: "mercator",
+          scale: "week",
+        }),
+      ).toBe("calendar-week");
       expect(readLayoutOption("calendar-week")).toStrictEqual({
         layout: "calendar-week",
       });

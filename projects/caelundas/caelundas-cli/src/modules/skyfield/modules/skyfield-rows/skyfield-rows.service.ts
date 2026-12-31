@@ -16,7 +16,6 @@ import {
   linesFileSchema,
   MATCH_TOLERANCE_DEGREES,
   MAXIMUM_MAGNITUDE,
-  MINIMUM_DECLINATION_DEGREES,
   MISSING_COLOR_INDEX,
   SPLIT_CONSTELLATION_NAMES,
   ZODIAC_DESIGNATIONS,
@@ -111,8 +110,8 @@ export class SkyfieldRowsService {
   }
 
   /**
-   * Reads one catalog row; undefined for the Sun, an unnumbered or southern star,
-   * or an unreadable row.
+   * Reads one catalog row; undefined for the Sun, an unnumbered star, or an
+   * unreadable row.
    */
   private readCatalogStar(fields: readonly string[]): CatalogStar | undefined {
     const [id, hipparcosNumber, name, ra, dec, mag, ci] = fields;
@@ -133,9 +132,7 @@ export class SkyfieldRowsService {
       return undefined;
     }
 
-    return star.declinationDegrees < MINIMUM_DECLINATION_DEGREES
-      ? undefined
-      : this.roundStar(star);
+    return this.roundStar(star);
   }
 
   /**
@@ -340,8 +337,7 @@ export class SkyfieldRowsService {
   }
 
   /**
-   * Reads the HYG CSV's Hipparcos-numbered stars at -45° or north, of any
-   * magnitude; throws when a column is missing.
+   * Reads the HYG CSV's Hipparcos-numbered stars, of any magnitude; throws when a column is missing.
    */
   public parseStarCatalog(text: string): CatalogStar[] {
     const [header = "", ...lines] = text.split(/\r?\n/u);

@@ -54,7 +54,7 @@ describe(SkyfieldRowsService, () => {
   });
 
   describe("parseStarCatalog", () => {
-    it("reads every star with a Hipparcos number at -45 degrees or north", () => {
+    it("reads every star with a Hipparcos number, from pole to pole", () => {
       const catalog = createCatalog(
         "0,,Sol,0.0,0.0,-26.7,0.656",
         '54060,54061,"Dubhe",11.062130,61.751033,1.81,1.061',
@@ -67,6 +67,14 @@ describe(SkyfieldRowsService, () => {
       expect(subject.parseStarCatalog(catalog)).toStrictEqual([
         DUBHE,
         FAINT,
+        {
+          colorIndex: 0.1,
+          declinationDegrees: -60,
+          hipparcosNumber: 3,
+          magnitude: 1,
+          name: null,
+          rightAscensionHours: 3,
+        },
         {
           colorIndex: 0.6,
           declinationDegrees: -44.9,

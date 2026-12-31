@@ -7,7 +7,7 @@ import { filteringSchema } from "../../../../../query-bar/hooks/use-layout-param
 import { layoutNameSchema } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import { useConstellationName } from "../../../use-constellation-name/use-constellation-name";
 import { useSkyfieldOverrides } from "../../../use-skyfield-overrides/use-skyfield-overrides";
-import { useSkyfieldFraming } from "../../../use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing";
+import { useSkyfieldTargetLinks } from "../../../use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
 import { parseSkyfieldTarget } from "../../../use-skyfield-target/skyfield-target.utilities";
 import {
   CONSTELLATION_WORDS,
@@ -18,7 +18,7 @@ import {
 
 import { useSkyfieldPeriod } from "./hooks/use-skyfield-period/use-skyfield-period";
 
-import type { UseSkyfieldFramingResult } from "../../../use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing.types";
+import type { UseSkyfieldTargetLinksResult } from "../../../use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links.types";
 import type {
   SkyfieldOptions,
   SkyfieldOverrides,
@@ -35,7 +35,7 @@ export function useSkyfieldLink(): UseSkyfieldLinkResult {
   // 🪝 Hooks
   const { normalizeConstellationName } = useConstellationName();
   const { readSkyfieldOverrides } = useSkyfieldOverrides();
-  const { listTargetBodySlugs } = useSkyfieldFraming();
+  const { listTargetBodySlugs } = useSkyfieldTargetLinks();
   const { readSkyfieldPeriod } = useSkyfieldPeriod();
   const options = useRouterState({
     select: (state: {
@@ -44,7 +44,10 @@ export function useSkyfieldLink(): UseSkyfieldLinkResult {
       toSkyfieldOptions(
         readSkyfieldOverrides(state.location.search),
         state.location.search,
-        { listTargetBodySlugs, readSkyfieldPeriod },
+        {
+          listTargetBodySlugs,
+          readSkyfieldPeriod,
+        },
       ),
     structuralSharing: true,
   });
@@ -128,7 +131,7 @@ function toSkyfieldOptions(
     listTargetBodySlugs,
     readSkyfieldPeriod,
   }: Readonly<
-    Pick<UseSkyfieldFramingResult, "listTargetBodySlugs"> &
+    Pick<UseSkyfieldTargetLinksResult, "listTargetBodySlugs"> &
       UseSkyfieldPeriodResult
   >,
 ): SkyfieldOptions {

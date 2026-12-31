@@ -1,5 +1,6 @@
 import type { UseSkyfieldGeometryResult } from "../../../../../../hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry.types";
 import type { UseSkyfieldStoreResult } from "../../../../../../hooks/use-skyfield-store/use-skyfield-store.types";
+import type { SkyfieldProjectionName } from "../../../../../../hooks/use-skyfield/skyfield.types";
 import type {
   SkyfieldExplorerState,
   SkyfieldViewPosition,
@@ -34,7 +35,10 @@ export type PreviewCamera = Pick<
     | "getSkyfieldCameraPose"
     | "getSkyfieldProjection"
     | "publishLiveSkyfieldCamera"
-  >;
+  > & {
+    /** The map the gestures move. */
+    projection: SkyfieldProjectionName;
+  };
 
 /**
  * What a preview is scheduled with.

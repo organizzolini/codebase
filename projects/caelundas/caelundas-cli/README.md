@@ -497,13 +497,13 @@ gh workflow run caelundas-cli.yml -f command=skyfield -f environment=staging
 gh workflow run caelundas-cli.yml -f command=skyfield -f environment=production
 ```
 
-It stores the stars to magnitude 6.5 at declination -45 degrees or north,
+It stores the stars of the whole sky to magnitude 6.5,
 keyed by Hipparcos number, plus any fainter star a figure joins, each with its
 proper `name` where HYG's `proper` column gives one; the 88 IAU
 constellations, the twelve of the zodiac flagged (`is_zodiac`); and each figure's segments
 between two stored stars. d3-celestial draws its figures by position, so each
 vertex is matched to the catalog star within 0.05 degrees of it, and a segment
-south of the stored sky is left out. Each border between two constellations
+with an end that matches none is left out. Each border between two constellations
 is stored as a polyline in `constellation_boundaries`, its pair sorted
 alphabetically and its borders numbered by `sequence`, with every declination
 kept, so the borders reach the whole sphere.

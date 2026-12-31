@@ -3,10 +3,9 @@ import { useEffect } from "react";
 import { useSkyfieldPlayback } from "../../../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
 import { useSkyfieldGeometry } from "../../../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldStore } from "../../../use-skyfield-store/use-skyfield-store";
-import {
-  MAXIMUM_ZOOM,
-  MINIMUM_ZOOM,
-} from "../../use-skyfield-camera.constants";
+import { MINIMUM_ZOOMS } from "../../../use-skyfield/projection-tables.constants";
+import { DEFAULT_OPTIONS } from "../../../use-skyfield/skyfield.constants";
+import { MAXIMUM_ZOOM } from "../../use-skyfield-camera.constants";
 import { useSkyfieldEasing } from "../use-skyfield-motion/hooks/use-skyfield-easing/use-skyfield-easing";
 
 import type { UseSkyfieldGeometryResult } from "../../../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry.types";
@@ -119,7 +118,12 @@ function applyLivePose(
   }
 
   if (gesture === "zoom" && motion.focus !== undefined && !motion.released) {
-    const zoom = clampNumber(pose.zoom, MINIMUM_ZOOM, MAXIMUM_ZOOM);
+    const { projection } = motion.options ?? DEFAULT_OPTIONS;
+    const zoom = clampNumber(
+      pose.zoom,
+      MINIMUM_ZOOMS[projection],
+      MAXIMUM_ZOOM,
+    );
 
     motion.focusZoom = zoom;
     motion.camera = { ...motion.camera, zoom };

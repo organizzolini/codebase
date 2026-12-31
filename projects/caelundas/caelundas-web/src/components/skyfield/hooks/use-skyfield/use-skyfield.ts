@@ -111,7 +111,10 @@ function fitSkyfield(
     Pick<
       UseSkyfieldGeometryResult,
       "computeSiderealDegrees" | "computeSunAscensionDegrees"
-    > & { interactive: boolean; timeMs: number }
+    > & {
+      interactive: boolean;
+      timeMs: number;
+    }
   >,
 ): SkyfieldCommitted {
   if (interactive && lastSky.interactive) {

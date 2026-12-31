@@ -25,7 +25,10 @@ export const BACKDROP_OPTIONS: readonly SkyOption[] = [
 
 /** The gradient's rows, beneath Sky colors. */
 export const BACKGROUND_OPTIONS: readonly SkyOption[] = BACKGROUND_COLORS.map(
-  (control) => ({ control, kind: "color" as const }),
+  (control) => ({
+    control,
+    kind: "color" as const,
+  }),
 );
 
 /** The lines rows, then the boundaries rows, beneath Constellations. */
@@ -53,19 +56,28 @@ export const ECLIPTIC_OPTIONS: readonly SkyOption[] = [
 
 /** The rows beneath Stars. */
 export const STAR_OPTIONS: readonly SkyOption[] = STAR_SLIDERS.map(
-  (control) => ({ control, kind: "slider" as const }),
+  (control) => ({
+    control,
+    kind: "slider" as const,
+  }),
 );
 
 /**
  * What each row does, by the value of its row.
  */
 export const SKY_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  "branch:pole": "Which half of the sky is in the middle.",
   "branch:sky": "The skyfield drawn behind the layout.",
+  "pole:north":
+    "The sky around the north pole, the ecliptic's behind a layout.",
+  "pole:south":
+    "The sky around the south pole, the ecliptic's behind a layout.",
   "sky:boundaries": "Draw the borders of the constellations.",
   "sky:lines": "Draw the lines joining each constellation's stars.",
   "sky:reset": "Put every skyfield setting back to its default.",
   "sky:visible": "Draw the skyfield behind the layout.",
-  "skyfield.altBottom": "The lowest altitude shown above the horizon.",
+  "skyfield.altBottom":
+    "The lowest altitude shown, or declination on an unrolled map.",
   "skyfield.bottom": "The color at the bottom of the sky.",
   "skyfield.boundaryColor": "The color of the constellations' borders.",
   "skyfield.boundaryOpacity": "How see-through the borders are.",
@@ -80,6 +92,8 @@ export const SKY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "skyfield.maxMag": "The dimmest stars drawn.",
   "skyfield.opacity": "How see-through the whole sky is.",
   "skyfield.pixelsPerSecond": "How fast the stars drift across the sky.",
+  "skyfield.standardParallel":
+    "How far from its middle line the grid keeps shapes true; higher is taller for its width.",
   "skyfield.starScale": "How large the stars are drawn.",
   "skyfield.top": "The color at the top of the sky.",
   "skyfield.vFov": "How close the sky is drawn.",

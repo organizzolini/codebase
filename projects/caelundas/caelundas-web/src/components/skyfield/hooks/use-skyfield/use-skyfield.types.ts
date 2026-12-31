@@ -4,7 +4,11 @@ import type {
   SkyfieldInput,
   SkyfieldSkyFieldsFragment,
 } from "../../../../graphql/generated/operations";
-import type { SkyfieldBodyDetail } from "./skyfield.types";
+import type {
+  SkyfieldBodyDetail,
+  SkyfieldPole,
+  SkyfieldProjectionName,
+} from "./skyfield.types";
 import type { QueryFilterRule } from "@codebase/presentation";
 
 /** A sky the API answered. */
@@ -67,6 +71,9 @@ export interface SkyfieldOverrides {
   /** `skyfield=off` removes the backdrop. */
   off: boolean;
   pixelsPerSecond: number;
+  /** The pole in the middle of the map. */
+  pole: SkyfieldPole;
+  projection: SkyfieldProjectionName;
   /**
    * The `skyfield.line*`, `ecliptic*` and `boundary*` keys whose values could not be read, so they fell back
    * to their defaults.
@@ -76,6 +83,8 @@ export interface SkyfieldOverrides {
   signPie: boolean;
   /** `skyfield.opacity`: how opaque the whole sky is drawn, from 0 to 1. */
   skyOpacity: number;
+  /** Declination an equirectangular map is true to scale at. */
+  standardParallelDegrees: number;
   /** Whether star hover info cards are enabled in the Skyfield layout. */
   starCards: boolean;
   /** Whether catalog stars are drawn on the skyfield. Defaults to true. */
