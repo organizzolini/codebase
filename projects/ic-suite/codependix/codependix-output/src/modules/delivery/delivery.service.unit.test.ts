@@ -180,11 +180,7 @@ describe(DeliveryService, () => {
       deliver({
         markdownContent: "fresh",
         mode: "write",
-        resolvedOutput: {
-          json: undefined,
-          markdown: { anchor: "nx", path: "README.md" },
-          target: "markdown",
-        },
+        resolvedOutput: toMarkdown("README.md", "nx"),
       });
 
       expect(fs.writeFileSync).not.toHaveBeenCalledWith(
