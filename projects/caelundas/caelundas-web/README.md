@@ -134,7 +134,8 @@ which cannot be told from the color it was meant to be, so a number is refused.
   | Oval      | Equiareal pseudocylindrical | `mollweide`            | Mollweide                    | ellipse     | areas kept true, straight parallels  |
   | Oval      | Equiareal pseudoazimuthal   | `hammer`               | Hammer                       | ellipse     | areas kept true, curved parallels    |
 
-  Each is named by what it keeps true, then by its class: azimuthal onto a plane,
+  Each is named by what it keeps true, or for the orthographic and gnomonic by where it
+  is seen from, then by its class: azimuthal onto a plane,
   cylindrical onto a cylinder, and pseudo- for one whose meridians curve. The header
   is the outline of its whole map, and a search finds each by its other name too.
   Picking one of another family removes `skyfield.altBottom`, which means

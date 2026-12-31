@@ -189,7 +189,7 @@ drag or pick goes, a slider on each step its thumb reaches.
 
 **Projections.** `skyfield.projection` holds a map's id, listed in menu order in
 `SKYFIELD_PROJECTION_NAMES`, and `SKYFIELD_PROJECTIONS` (`layout-names.constants.ts`) the label
-(what it keeps true, then its class, as Conformal azimuthal), formal name, note and `shape`, the header
+(what it keeps true or where it is seen from, then its class, as Conformal azimuthal), formal name, note and `shape`, the header
 every menu lists it under, which its family settles. `projection-tables.constants.ts` says how far each map
 can zoom and tilt, and its family (`SKYFIELD_PROJECTION_FAMILIES`): polar, about the pole
 `skyfield.pole` picks; cylindrical, whose altitude is a declination and

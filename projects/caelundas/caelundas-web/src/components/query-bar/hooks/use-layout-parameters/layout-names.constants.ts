@@ -145,7 +145,7 @@ export const TIMELINE_NOTES: Readonly<
 };
 
 /**
- * Each projection as menus list it: property, then class.
+ * Each projection as menus list it: property or viewpoint, then class.
  */
 export const SKYFIELD_PROJECTIONS = SKYFIELD_PROJECTION_NAMES.map((name) => ({
   ...PROJECTION_TEXTS[name],

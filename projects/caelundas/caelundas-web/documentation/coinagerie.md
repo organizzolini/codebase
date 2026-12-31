@@ -119,7 +119,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **ease**: To move the camera, the turn and the bodies one damped step toward where they are heading.
 - **eclipse**: Event type for solar or lunar eclipses, colored red in the Type color scheme and offered, by type, in the Eclipse Type filter.
 - **ecliptic**: Yearly path the Sun appears to follow across the sky, drawn as a line with style keys for color and width.
-- **egg**: The icon of the Oval (Mollweide) projection in the Layout menu.
+- **egg**: The icon of the Mollweide projection in the Layout menu.
 - **eighth**: One of the points halfway between a solstice and an equinox, such as Beltane, and the value and icon that group them.
 - **either**:
 - **elapse**:
@@ -389,7 +389,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **water**: Elemental class of a zodiac sign, one of fire, earth, air or water, offered as a filter value.
 - **waypoint**: Lucide `Waypoints` network icon representing constellation and line controls in `useSkyRows` and `useSkyfieldLines`.
 - **weekday**: Calendar day of the week as a grouping and color field, such as Monday through Sunday.
-- **window**: The browser's global object, read for the viewport's width and its media queries; also the Layout menu's name for the gnomonic projection.
+- **window**: The browser's global object, read for the viewport's width and its media queries.
 - **winter**: Names the December solstice in the Yearly cycle values, the Sun's southernmost point.
 - **writer**: What changes the link: the event menu, a column header or a chart's sort button.
 - **yod**: Compound aspect pattern, the Yod, a Compound Aspect variant in the color path tests.
