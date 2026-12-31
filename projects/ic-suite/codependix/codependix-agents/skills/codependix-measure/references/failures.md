@@ -75,19 +75,61 @@ file, or a root module not exporting what the pass expects. A value-import
 cycle between entity files surfaces as `Cannot access 'X' before
 initialization`: a boot failure, not an `acyclic` finding.
 
+`Could not load <project>, at <file>: <reason>` is any failure to import the
+project's files. Fix the reason in that file. A project that cannot be loaded
+outside its own environment can be named in `exclude`, which leaves it out of
+every graph but the Nx one, on both sides of a comparison: use it for that, not
+to hide a broken rule. No rule but those of the Nx level judges it then, which
+`measure` says in one line naming each such project.
+
 The failure is charged to the project whose container failed, and names the
 owner of the failing class when it differs; repair goes to the owner. An
 application is rooted in its `rootModules` entry; a library is rooted in a
-synthetic module built from every `*.module.ts` it defines, so a module file
+synthetic module built from every module it defines, so a module file
 that cannot be imported alone fails a library an application would not notice.
 
-Not fixes: starting or seeding a database, or building the project first. If
-the CLI runs from TypeScript through another loader, check that decorator
-metadata survives: constructor injection reads metadata plain type-stripping
-erases, and the failure looks like a container unable to resolve its own
-providers. The published binary and the Nx gate register a decorator-preserving
-loader themselves; a hand-rolled invocation must too, and the workspace root's
-`tsconfig.json` must emit decorator metadata.
+Other reasons it may give:
+
+- **"Cannot find module" for a package of this workspace:** its manifest's
+  `main` or `exports` names a `dist` that is not built. Build it, or have them,
+  or a `paths` alias in the importing project's tsconfig, name its source.
+- **"Cannot find module" for an installed package of nothing but types:** a
+  CommonJS project imports it for a decorated class. Each file is compiled
+  alone, which cannot tell a type from a value: write `import type`.
+- **"needs Node.js 22.15 or newer in the 22 line, or 24 or newer":** older
+  versions cannot import the modules at all. Every other level still works
+  there.
+- **"Cannot read properties of undefined (reading 'exports')":** early releases
+  of Node.js 22 and 24, 22.15.0 and 24.0.0 among them, fail so when an ES module
+  project imports a CommonJS package that requires NestJS 12. Update Node.js.
+- **"it references …, which does not exist":** a tsconfig names another
+  under `references` that is gone. Correct the path, or drop the entry.
+
+**Importing a file runs it.** `NestFactory` and `CommandFactory` start nothing
+while codependix imports a project, so a `main.ts` that calls them is harmless,
+and modules declared beside such a call are read. Any other statement at the top
+level of a file, or in a function called there, does run: a plain server started
+there does start, until the command ends. What a file prints with `console.log`
+lands on standard output, before the command's own JSON or Markdown: take the
+result from `--json-output` or `--markdown-output` then.
+
+`Ignored a rejection that a project's code did not handle` is a warning, not a
+failure: a promise the named project's code left alone failed, such as a
+connection to a database that is not there. The project was read all the same.
+
+Not fixes: starting or seeding a database, or a TypeScript loader in
+`NODE_OPTIONS`. codependix compiles the project's own modules itself, decorators
+and their metadata included, under its tsconfig, so its path aliases apply.
+
+## Rules, but no project to judge
+
+"declares rules, but no project of the workspace …, so none was judged" fails
+every judged project: no project has a graph with anything in it at that level.
+Either none is a NestJS or Python project or has the file `projectTsconfigPath`
+names, or those that are hold nothing. `🫙 Read a project that holds nothing to
+judge` names each of the latter with the reason: no such `sourceFolder`, no
+exported module, no `.py` file, or a tsconfig that names no source file. Correct
+the configuration or the project's setup, or remove the level's rules.
 
 ## A green run that judged less than expected
 
@@ -95,7 +137,12 @@ A `--projects` or `--tags` list naming one project that exists beside one that
 does not still runs and judges only the matches, logging
 `🕸️ Ignored selection entries that matched no project` on stderr. Read stderr
 after a green run from a typed list and fix the spelling. A selection matching
-nothing at all is refused.
+nothing at all is refused, as is a workspace where Nx finds no project.
+
+`🕸️ Verified codependix boundaries at some levels alone` names the `unjudged`
+levels, which have rules but no graph among the selected projects. An Nx target
+says `Judged nothing at <levels>`. A dependency's graph does not count.
+`🕸️ Judged no codependix boundary` means no rule applied at all.
 
 ## A comparison that failed
 
@@ -105,6 +152,7 @@ history, or name another `--base`. A side that could not be measured is named:
 `measure` takes no ref, so check that ref out and run `measure` there.
 `compare` uses the after side's configuration on both sides. An argument, a `--projects` entry
 neither ref matches, and an `--output` in a missing folder are refused first.
+"neither side holds a project" means Nx finds none on either ref.
 
 ## A rejected command line
 

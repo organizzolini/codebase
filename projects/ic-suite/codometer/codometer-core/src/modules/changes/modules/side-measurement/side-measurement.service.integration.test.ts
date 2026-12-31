@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ProjectsService } from "../projects/projects.service";
+import { LinesService } from "../classification/modules/lines/lines.service";
 
 import { sideOutputSchema } from "./side-measurement.constants";
 import { SideMeasurementModule } from "./side-measurement.module";
@@ -17,7 +17,7 @@ import type { SideProject } from "./side-measurement.types";
 /** The real service, with all it measures with. */
 async function build(): Promise<SideMeasurementService> {
   // The class under test needs a module to sit in; this one needs nothing.
-  const { module } = await buildTestingModule(ProjectsService, {
+  const { module } = await buildTestingModule(LinesService, {
     imports: [SideMeasurementModule],
   });
 

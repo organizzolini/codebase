@@ -6,13 +6,13 @@ license: MIT
 
 # Reviewing a change by its new words
 
-`--check` is deterministic: it says the glossary is in step with the code. It
-cannot say whether the words the change introduced are the right ones. This
+`coinagerie measure` is deterministic: it says the glossary is in step with the
+code. It cannot say whether the words the change introduced are the right ones. This
 skill is the semantic counterpart. If a change added words, each should be a
 well-defined concept, or give way to a word the codebase already has.
 
-A green `--check` passes with empty definitions, so a passing check is where
-this review starts, never where it ends. The `coinagerie-define` skill owns the
+A passing `measure` allows empty definitions, so it is where this review
+starts, never where it ends. The `coinagerie-define` skill owns the
 mechanics: running the tool, writing definitions, failures, and configuration.
 Other toolchains have their own review skills (`callidescope-review`,
 `codometer-review`, `codependix-review`); a finding seen in two views outranks
@@ -20,37 +20,33 @@ one seen in one.
 
 ## Get the changed words
 
-1. Bring each touched glossary up to date, so the diff shows the new words:
+```bash
+coinagerie compare --project-configuration-path coinagerie.config.ts --base <ref>
+```
 
-   ```bash
-   coinagerie --config <path> --write
-   ```
+It compares every folder holding a configuration at that path, from where the
+branch left `<ref>` (`main` by default) to the working tree, and writes no
+glossary. No `--write` is needed to see new words. Compare every project, not
+only the touched ones, or a moved word reads as deleted. The
+`coinagerie-define` skill covers the flags and failures.
 
-   A bare run (no mode flag) prints the code's words, every definition empty,
-   and writes nothing; compare it with the committed glossary when you must not
-   touch files. Revert what a review-only run writes.
+| Section                  | Review it as                                                       |
+| ------------------------ | ------------------------------------------------------------------ |
+| **Created**, `undefined` | a new word nobody defined: sort it below                           |
+| **Created**, defined     | a new word: sort it, then read its definition                      |
+| `also in ...`            | another project already lists the word: reuse that meaning         |
+| **Moved**                | does the word belong there, and did its definition survive?        |
+| **Redefined**            | read the new text as a definition; is the change true of the code? |
+| **Deleted**              | a removal, or a rename that lost its text?                         |
 
-2. Diff the glossary against the base git ref:
+## Sort each created word
 
-   ```bash
-   git diff <base>...HEAD -- <glossary path>
-   ```
-
-   An added `- **word**:` bullet (or JSON key) is a word the change introduced.
-   A removed one left the code. A changed definition is the change's own prose.
-
-A glossary is judged per folder: review each touched project's own. See
-`references/gathering.md` for several projects and for a branch that
-has not rewritten its glossary.
-
-## Sort each added word
-
-| Bin                             | How to tell                                                         | Action                                                                      |
-| ------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| **Defined concept**             | Names a thing this codebase owns, with a home (type, folder, const) | Define it with `coinagerie-define`, in the same commit as the code          |
-| **Synonym of an existing word** | A glossary in scope (this folder's or a parent's) already says this | Change the code to the existing word, then `--write` drops the stale bullet |
-| **Plain programming word**      | `index`, `value`, `item`: no specific meaning here                  | One short sentence, or an `exclude.words` entry if the owner agrees         |
-| **Accident**                    | A typo, an abbreviation (`cfg`), or a lemmatizer artifact           | Fix the spelling or write the word out                                      |
+| Bin                             | How to tell                                                         | Action                                                                              |
+| ------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| **Defined concept**             | Names a thing this codebase owns, with a home (type, folder, const) | Define it with `coinagerie-define`, in the same commit as the code                  |
+| **Synonym of an existing word** | A glossary in scope (this folder's or a parent's) already says this | Change the code to the existing word, then `measure --write` drops the stale bullet |
+| **Plain programming word**      | `index`, `value`, `item`: no specific meaning here                  | One short sentence, or an `exclude.words` entry if the owner agrees                 |
+| **Accident**                    | A typo, an abbreviation (`cfg`), or a lemmatizer artifact           | Fix the spelling or write the word out                                              |
 
 Headwords are folded: `settings` is listed as `set`, a plural as its singular,
 `configured` as `configure`. Search identifiers for the stem before calling a
@@ -67,10 +63,10 @@ word invented, and search inside camelCase names (`CallGateService` gives
   `meandering`) are two names for one thing. Pick one.
 - **A concept another glossary already defines**, re-coined here. Reuse the
   original or lift the definition where both can see it.
-- **A removed defined word** that was really a rename. `--write` deletes a
-  stale word with its definition, so a rename that did not carry the text lost
-  the only statement of the meaning. Recover it from the glossary's history and
-  put it on the new word.
+- **A deleted word** that was really a rename. `measure --write` deletes a
+  stale word with its definition, and the comparison shows only the word. Read
+  the old glossary (`git show <ref>:<glossary>`, with the commit the branch
+  left), and put the text on the new word.
 
 ## Read the definitions the change wrote
 
@@ -85,13 +81,13 @@ report must name.
 - Add to `exclude.words` or `fold` just to make a word vanish: that hides the
   smell, and an excluded word loses its definition on the next write.
 - Widen `exclude.paths` until nothing is new.
-- Call a branch reviewed because `--check` is green.
+- Call a branch reviewed because `measure` passes.
 
 ## Report
 
 Rank: (1) words that signal a subdomain or re-coined concept, (2) a lost
 definition, (3) synonyms, (4) bare bullets and weak definitions, (5) accidents.
 Mark each **rename**, **definition**, or **question**; questions go to the user.
-Quote evidence, and state any glossary you could not gather. See
+Quote evidence, and state anything you could not compare. See
 `references/report.md` for the shape and `references/examples.md` for two
 worked reviews.

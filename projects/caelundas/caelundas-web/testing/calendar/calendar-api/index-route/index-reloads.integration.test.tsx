@@ -143,18 +143,17 @@ describe("index", () => {
         expect(
           readServedApi().requests.calendarEvents.filter(
             isCalendarEventsTotalsCall,
-          ).length,
-        ).toBeGreaterThan(0);
+          ),
+        ).toHaveLength(2);
       }, BUILDER_WAIT);
 
+      // Two requests sent at once may arrive in either order.
       expect(
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsTotalsCall)
-          .map((call) => readCalendarEventsDays(call.filtering)),
-      ).toStrictEqual([
-        ["2026-03-01", "2026-03-31"],
-        ["2026-01-29", "2026-02-28"],
-      ]);
+          .map((call) => readCalendarEventsDays(call.filtering)?.join(","))
+          .toSorted(),
+      ).toStrictEqual(["2026-01-29,2026-02-28", "2026-03-01,2026-03-31"]);
     });
   });
 

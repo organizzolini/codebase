@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync } from "node:fs";
+import { readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 
 import { vi } from "vitest";
@@ -89,7 +89,7 @@ export async function comparedRepository(
   git("commit", "--message", "main");
   git("switch", "--create", "branch");
   // Linking a side needs the checkout installed.
-  mkdirSync(path.join(root, "node_modules"));
+  write({ "node_modules/installed/index.js": "" });
 
   // The class under test needs a module to sit in; this one needs nothing.
   const { module } = await buildTestingModule(ComparisonService, {

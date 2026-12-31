@@ -740,6 +740,15 @@ describe(
           names([{ not: on("weekday", "IS", "3") }]),
         ).resolves.toStrictEqual(onlyOpen);
         await expect(
+          names([on("month", "IS", "other", "month-2026-07")]),
+        ).resolves.toStrictEqual(both);
+        await expect(
+          names([on("month", "IS", "month-2026-07", "other")]),
+        ).resolves.toStrictEqual(both);
+        await expect(
+          names([on("month", "IS", "other")]),
+        ).resolves.toStrictEqual(onlyOpen);
+        await expect(
           names([], [{ field: "duration", order: "ASCENDING" }]),
         ).resolves.toStrictEqual(["Moon Trine Venus", "Pluto Trine Neptune"]);
       });
@@ -781,6 +790,17 @@ describe(
           [null, 1],
           ["hour-12", 1],
         ]);
+
+        for (const facet of ["hour", "weekday", "end-month"]) {
+          const { eventPage } = await read({
+            facets: [facet],
+            filtering: [DATES],
+            path: [`${facet}/other`],
+          });
+
+          expect(eventPage?.nodes.map(({ id }) => id)).toStrictEqual([open.id]);
+        }
+
         await expect(
           groups({
             attributes: ["start", "end", "duration"],

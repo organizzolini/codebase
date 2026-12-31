@@ -10,23 +10,30 @@
     "@codependix/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/core": "catalog:ic-suite",
-    "@nx/devkit": "catalog:",
-    "@swc-node/register": "catalog:",
-    "@swc/core": "catalog:",
+    "ignore": "catalog:",
+    "jiti": "catalog:",
+    "pino": "catalog:",
+    "pino-pretty": "catalog:",
     "reflect-metadata": "catalog:",
+    "semver": "catalog:",
     "zod": "catalog:"
   },
   "description": "Nx plugin that checks codependix boundaries per project and compares dependencies between refs",
   "devDependencies": {
+    "@codebase/observability": "workspace:*",
     "@codebase/processes": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
+    "@nx/devkit": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
+  },
+  "engines": {
+    "node": "^22.15.0 || >=24.0.0"
   },
   "executors": "./executors.json",
   "exports": {
@@ -62,7 +69,8 @@
     "executors": "./executors.json"
   },
   "peerDependencies": {
-    "typescript": "catalog:"
+    "@nx/devkit": "catalog:ic-suite",
+    "typescript": "catalog:ic-suite"
   },
   "publishConfig": {
     "access": "public",
@@ -90,5 +98,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.152"
+  "version": "0.0.154"
 }

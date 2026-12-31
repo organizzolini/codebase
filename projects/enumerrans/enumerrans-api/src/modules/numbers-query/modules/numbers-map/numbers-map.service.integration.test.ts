@@ -9,6 +9,7 @@ import {
   ConditionOperator,
   FILTER_MAXIMUM_NODES,
   queryInputSchema,
+  QueryPathsService,
   QueryRootsService,
 } from "@codebase/interface";
 import {
@@ -125,6 +126,7 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
           QuerySqlPaginationService,
           QuerySqlSelectingService,
           QuerySqlSortingService,
+          QueryPathsService,
           QueryRootsService,
         ],
       },

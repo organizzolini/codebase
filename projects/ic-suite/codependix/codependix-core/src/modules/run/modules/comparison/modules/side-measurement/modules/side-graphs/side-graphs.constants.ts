@@ -15,7 +15,7 @@ const namePlugin = (error: Error): string =>
 
 // 🔑 Public Constants
 
-/** An error's own words, with every error and cause under it. */
+/** An error's own words, with every error and cause under it that they do not repeat. */
 export const describeError = (error: unknown): string => {
   const tuple = listSchema.safeParse(error);
 
@@ -33,7 +33,7 @@ export const describeError = (error: unknown): string => {
     error.cause,
   ]
     .map((nested) => describeError(nested))
-    .filter((nested) => nested !== "");
+    .filter((nested) => nested !== "" && !error.message.includes(nested));
 
   return [`${namePlugin(error)}${error.message}`, ...inner].join("\n");
 };

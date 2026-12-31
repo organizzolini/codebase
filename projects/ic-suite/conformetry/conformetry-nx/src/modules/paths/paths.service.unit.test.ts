@@ -17,6 +17,7 @@ import { PathsModule } from "./paths.module";
 import { PathsService } from "./paths.service";
 
 import type { InstancesService } from "../instances/instances.service";
+import type { ProjectsService } from "../plugin/modules/projects/projects.service";
 import type { ScopeService } from "../scope/scope.service";
 import type { Instance, InstanceGroupService } from "@conformetry/core";
 import type { ConfigurationService } from "@conformetry/input";
@@ -61,13 +62,15 @@ async function populateWorkspace(workspaceRoot: string): Promise<void> {
 
   await writeFile(
     path.join(workspaceRoot, "conformetry.config.json"),
-    JSON.stringify([
-      {
-        instances: [{ patterns: ["packages/*/src/*/*"] }],
-        name: "widget",
-        templatePath: "templates/widget",
-      },
-    ]),
+    JSON.stringify({
+      generators: [
+        {
+          instances: [{ patterns: ["packages/*/src/*/*"] }],
+          name: "widget",
+          templatePath: "templates/widget",
+        },
+      ],
+    }),
     "utf8",
   );
 }
@@ -132,15 +135,17 @@ describe(PathsService, () => {
 
       await writeFile(
         scopedPath,
-        JSON.stringify([
-          {
-            instances: [
-              { patterns: ["src/widgets/*"], tags: ["type:package"] },
-            ],
-            name: "widget",
-            templatePath: "templates/widget",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [
+                { patterns: ["src/widgets/*"], tags: ["type:package"] },
+              ],
+              name: "widget",
+              templatePath: "templates/widget",
+            },
+          ],
+        }),
         "utf8",
       );
 
@@ -235,15 +240,17 @@ describe(PathsService, () => {
 
       await writeFile(
         nestedPath,
-        JSON.stringify([
-          {
-            instances: [
-              { patterns: ["src/widgets/*"], tags: ["type:package"] },
-            ],
-            name: "widget",
-            templatePath: "templates/widget",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [
+                { patterns: ["src/widgets/*"], tags: ["type:package"] },
+              ],
+              name: "widget",
+              templatePath: "templates/widget",
+            },
+          ],
+        }),
         "utf8",
       );
       await mkdir(path.join(nestedRoot, existing), { recursive: true });
@@ -362,13 +369,15 @@ describe(PathsService, () => {
       directoriesPath = path.join(workspaceRoot, "directories.config.json");
       await writeFile(
         directoriesPath,
-        JSON.stringify([
-          {
-            instances: [{ patterns: ["projects/**/*-web"] }],
-            name: "web",
-            templatePath: "templates/web",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [{ patterns: ["projects/**/*-web"] }],
+              name: "web",
+              templatePath: "templates/web",
+            },
+          ],
+        }),
         "utf8",
       );
     });
@@ -431,13 +440,15 @@ describe(PathsService, () => {
 
       await writeFile(
         mixedPath,
-        JSON.stringify([
-          {
-            instances: [{}, { patterns: ["projects/**/*-web"] }],
-            name: "web",
-            templatePath: "templates/web",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [{}, { patterns: ["projects/**/*-web"] }],
+              name: "web",
+              templatePath: "templates/web",
+            },
+          ],
+        }),
         "utf8",
       );
 
@@ -459,13 +470,15 @@ describe(PathsService, () => {
 
       await writeFile(
         literalPath,
-        JSON.stringify([
-          {
-            instances: [{ patterns: ["projects/known"] }],
-            name: "known",
-            templatePath: "templates/known",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [{ patterns: ["projects/known"] }],
+              name: "known",
+              templatePath: "templates/known",
+            },
+          ],
+        }),
         "utf8",
       );
 
@@ -501,7 +514,7 @@ describe(PathsService, () => {
         createMock<InstancesService>({
           findProjectInstances: vi
             .fn<InstancesService["findProjectInstances"]>()
-            .mockResolvedValue(instances),
+            .mockReturnValue(instances),
         }),
         createMock<ConfigurationService>(),
         directoriesService,
@@ -509,6 +522,13 @@ describe(PathsService, () => {
         createMock<ScopeService>(),
         new PatternsService(directoriesService),
         new ParentService(),
+        createMock<ProjectsService>({
+          findProject: () => ({
+            name: "widgets",
+            root: "packages/widgets",
+            tags: [],
+          }),
+        }),
       );
     }
 

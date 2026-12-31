@@ -5,6 +5,8 @@
  * A field, or one value of it, listed in rank order.
  */
 export interface FixtureAttribute {
+  /** The values a required filter starts on; not required without them. */
+  defaultValues?: readonly string[];
   /**
    * Menus a test takes the attribute out of, beyond those its flags already do.
    */

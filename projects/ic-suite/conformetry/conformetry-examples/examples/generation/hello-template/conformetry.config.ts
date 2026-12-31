@@ -4,16 +4,18 @@ import type { ConformetryConfiguration } from "@conformetry/interface";
 const EXAMPLE_PATH =
   "projects/ic-suite/conformetry/conformetry-examples/examples/generation/hello-template";
 
-const conformetryConfiguration: ConformetryConfiguration = [
-  {
-    description: "The smallest generator there is: one template file",
-    inputs: {
-      name: { description: "Greeting name in kebab-case", type: "string" },
+const conformetryConfiguration: ConformetryConfiguration = {
+  generators: [
+    {
+      description: "The smallest generator there is: one template file",
+      inputs: {
+        name: { description: "Greeting name in kebab-case", type: "string" },
+      },
+      instances: [{ patterns: [`${EXAMPLE_PATH}/instances/*`] }],
+      name: "hello",
+      templatePath: `${EXAMPLE_PATH}/templates/hello`,
     },
-    instances: [{ patterns: [`${EXAMPLE_PATH}/instances/*`] }],
-    name: "hello",
-    templatePath: `${EXAMPLE_PATH}/templates/hello`,
-  },
-];
+  ],
+};
 
 export default conformetryConfiguration;

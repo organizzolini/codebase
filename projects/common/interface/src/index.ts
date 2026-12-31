@@ -37,6 +37,7 @@ export {
   metricsSchema,
   PAGE_MAXIMUM_SIZE,
   PATH_MAXIMUM_LENGTH,
+  PATHS_MAXIMUM_LENGTH,
   queryInputSchema,
   SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_FACETS,
@@ -67,5 +68,7 @@ export {
   Heading,
   HeadingMetric,
 } from "./modules/query-outputs/query-outputs.entities";
+export { QueryPathsModule } from "./modules/query-roots/modules/query-paths/query-paths.module";
+export { QueryPathsService } from "./modules/query-roots/modules/query-paths/query-paths.service";
 export { QueryRootsModule } from "./modules/query-roots/query-roots.module";
 export { QueryRootsService } from "./modules/query-roots/query-roots.service";

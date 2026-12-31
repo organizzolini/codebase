@@ -14,6 +14,7 @@ import type {
 export { MainModule } from "./codometer-nx.module";
 export {
   CODOMETER_NX_PLUGIN_NAME,
+  DEFAULT_BUILD_TARGET_NAME,
   DEFAULT_COMPARE_TARGET_NAME,
   DEFAULT_MEASURE_BUILD_TARGET_NAME,
   DEFAULT_MEASURE_TARGET_NAME,
@@ -38,7 +39,8 @@ const createNodes: CreateNodes = [
     context: CreateNodesContext,
   ): Promise<CreateNodesResultArray> => {
     const pluginService = await resolvePluginService();
-    const targetsByProjectRoot = pluginService.inferTargets({
+    const targetsByProjectRoot = await pluginService.inferTargets({
+      namedInputs: context.nxJsonConfiguration.namedInputs,
       options,
       projectFiles,
       workspaceRoot: context.workspaceRoot,

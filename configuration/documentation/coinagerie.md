@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **anchor**: A named block marker in a README that codependix fills with its generated dependency graph, so the rendered diagram stays current.
 - **aware**: Describes linting that reads types, as in the oxlint option `typeAware`, which turns on the rules that need oxlint-tsgolint.

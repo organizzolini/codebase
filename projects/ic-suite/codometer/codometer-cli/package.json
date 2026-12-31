@@ -12,13 +12,11 @@
     "@codometer/interface": "workspace:*",
     "@codometer/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
-    "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:ic-suite",
     "nest-commander": "catalog:",
     "pino": "catalog:",
     "pino-pretty": "catalog:",
-    "reflect-metadata": "catalog:",
-    "zod": "catalog:"
+    "reflect-metadata": "catalog:"
   },
   "description": "Command-line tool for measuring repository size, counts, and comments against configured limits",
   "devDependencies": {
@@ -82,5 +80,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.166"
+  "version": "0.0.168"
 }

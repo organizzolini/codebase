@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { QueryPathsModule } from "@codebase/interface";
 import { AnalyticalIngestModule } from "@codebase/persistence";
 
 import { FacetsModule } from "../facets/facets.module";
@@ -18,6 +19,7 @@ import { NumbersService } from "./numbers.service";
   imports: [
     FacetsModule,
     NumbersQueryModule,
+    QueryPathsModule,
     RequestsModule,
     AnalyticalIngestModule,
   ],

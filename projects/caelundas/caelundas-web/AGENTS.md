@@ -38,12 +38,12 @@ flows one way:
 
 1. `caelundas-cli` ingests events into the Caelundas Postgres and rewrites its
    read model; `caelundas-db` owns the schema.
-2. `caelundas-api` answers GraphQL over that read model through five queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or groups at every grouping facet asked, with metrics), `attributes` (every attribute and value a query can name, as flat rows), `metrics` (the metric and measure catalog), `skyfield`, and `health`; views are client constants in `calendar-views.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
-3. The browser sends `attributes`, `metrics`, and `skyfield` through `queryApi`, and sends every `calendarEvents` call through `readCalendarEvents`, batched (`isBatched`, in [Presentation](../../common/presentation/AGENTS.md#query-client)): the calls started within a few milliseconds of each other share one request, whatever started them, such as the page's load, a link's open groups, Expand all or several presses. Each call keeps its own answer, error and abort. A request answers when its slowest call does. Every read but the sky's goes through the router's TanStack Query client (see Reads below). The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`, and the tree of groups a layout draws.
+2. `caelundas-api` answers GraphQL over that read model through six queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or groups at every grouping facet asked, with metrics), `calendarEventsByPath` (the same for a list of opened paths, the one this site sends), `attributes` (every attribute and value a query can name, as flat rows), `metrics` (the metric and measure catalog), `skyfield`, and `health`; views are client constants in `calendar-views.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
+3. The browser sends `attributes`, `metrics`, and `skyfield` through `queryApi`, and sends every `calendarEvents` call through `readCalendarEvents`, as `calendarEventsByPath` with the call's one path (`[]` at the top level). `queryApi` merges those started within a few milliseconds of each other and alike but for their path ([Presentation](../../common/presentation/AGENTS.md#query-client)), so the groups of one depth opened together, by a link, Expand all or several presses, are one operation. Each call keeps its own answer, error and abort. Every read but the sky's goes through the router's TanStack Query client (see Reads below). The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`, and the tree of groups a layout draws.
 
 Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
 in `testing/api/caelundas-api.ts` is the link to the API's URL, and `serveCaelundasApi(...handlers)`
-beside it serves handlers on it, answering a batched request call by call; importing it registers the shared server for `@codebase/testing/react/setup` to run around each test file. The server then runs for later files in the same worker, when `isolate` is false, until one resets the registry. A test file that reaches the API must import it. A test gets its own query client from `testing/api/query-client.tsx` (retrying at once), and each rendered route its own. Fixtures come from `testing/calendar/calendar-api/calendar-api.ts`, whose `calendar-request.ts` reads each query back into the flat rules the mock answers and tests assert.
+beside it serves handlers on it, answering each path of a `calendarEventsByPath` as a call of its own; importing it registers the shared server for `@codebase/testing/react/setup` to run around each test file. The server then runs for later files in the same worker, when `isolate` is false, until one resets the registry. A test file that reaches the API must import it. A test gets its own query client from `testing/api/query-client.tsx` (retrying at once), and each rendered route its own. Fixtures come from `testing/calendar/calendar-api/calendar-api.ts`, whose `calendar-request.ts` reads each query back into the flat rules the mock answers and tests assert.
 
 ## GraphQL Code Generation
 
@@ -150,7 +150,7 @@ The app draws the skyfield (the star-field behind the calendar) on a canvas. The
 `skyfield` command fills and returns the sky's coordinates, which `useSkyfield` asks for.
 `useSkyfieldCamera` runs the one animation loop, which eases the Skyfield layout's camera and
 drifts the backdrop behind the others, gliding between the two as the layout changes (`blendFrames` in `use-skyfield-projection`), over the last sky until the
-layout's own arrives (`carrySkyfield` in `use-skyfield-queue`), and publishing a `{ background, frame, options, scene }` drawing each frame;
+layout's own arrives, and publishing a `{ background, frame, options, scene }` drawing each frame;
 `SkyfieldCanvas` projects and paints it, and hover and click read the published view.
 The `use-skyfield-projection` hook alone holds the projection. The stars are the HYG star database v4.1 (CC BY-SA 4.0, David Nash
 and the HYG contributors, <https://github.com/astronexus/HYG-Database>), stored
@@ -162,7 +162,7 @@ lists are a constant in `skyfield.constants.ts`. This app owns the link:
 `readSkyfieldOverrides` reads `skyfield.*` keys, reading a color like `skyfield.top`,
 clamping the opacity to 0-1 and the width to 0-10 pixels, and falling back to
 the `DEFAULT_OPTIONS` default with one console warning for a value it cannot
-read, as for an unknown constellation name; `toSkyfieldInput` sends the API the few it
+read, as for an unknown constellation name; `useSkyfieldRequestInput` sends the API the few it
 answers by, and the canvas draws with the rest, so a new color or view asks for nothing. `skyfield.constellations` (the zodiac when absent, none for `none`
 or empty) selects the figures, `skyfield.lines` (drawn unless `false`, which the link
 writes when hidden) their lines, `skyfield.boundaries` (likewise) the constellation borders
@@ -181,6 +181,22 @@ Default skyfield row removes them all but `skyfield.debug`. The strip's rows are
 data (`use-sky-rows.constants.ts`): checkbox, slider or color
 picker, drawn by the shared query menu tree's input parts and written to the link as a
 drag or pick goes, a slider on each step its thumb reaches.
+
+A filter also shapes the sky (`initializeScanState` in `use-skyfield-almanac`): its bodies, signs, wheel and,
+for `sign-portion`, each decan or half it names (`first_decan` in the query's `signs`), whose glyph places are
+`signPortionLabels`. An event under way in a decan or half adds only that kind's ticks.
+
+**Backdrop.** Behind every other layout the same sky is drawn with the bodies, signs, aspects and
+eclipses the Skyfield layout would show for the link's filter, less its cards, focus and playback.
+`readSkyfieldPeriod` dates it at the first day of the date rule, else of the layout's period, and only
+the stars drift: the date stays. The view keeps to the ecliptic (`computeBackdropView`), about 30 degrees of
+sky from top to bottom, and opens on the Sun, or on the first body kept when the filter leaves the Sun out.
+A new date or first body glides it back there, and `skyfield.lon` turns it at once. `useSkyfieldOverlays` reads
+the events its lines come from, and the period's bodies, once the page's own query has settled, so the
+backdrop never slows a page. The Display strip shows both layouts the same star, constellation, ecliptic and
+color rows; the backdrop adds its switch, Opacity, Star drift speed, Longitude and Zoom. `skyfield.lat`
+does nothing anywhere, and `skyfield.altBottom` nothing behind a layout. While a filter that names no body
+waits for those of its events, the last sky stays, so the view never swings to the Sun in between.
 
 **Focus.** `skyfield.focus` in the link (`body:mars`, `star:32349`,
 `aspect:trine:mars:venus`) is the only record of what the view is centered on;
@@ -436,7 +452,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   children, so tests and standalone uses are unchanged. Group appends the item
   as the innermost facet through `moveToEnd` (one already grouped moves
   to the end), Sort appends an ascending sort or flips one, and Filter adds the
-  value to its field's `IS_ANY_OF` rule, or removes it when it is ticked. Timings
+  value to its field's `IS_ANY_OF` rule, or removes it when it is ticked. The bodies'
+  default is no pick (`listChosenRules`), so the first body picked replaces it. Timings
   group by every start and end period; sort by Start, End and Duration; and
   filter only by the day (the Date rule, overlapping), the start's weekday and
   hour, and the duration, as the other periods have no filter field. Hover
@@ -639,8 +656,16 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   the three differ from every view. A link with none of `filtering`, `grouping` and
   `sorting` redirects in place to Signs inside the route's `beforeLoad` (`readOpeningView`),
   which waits for no read: while the attributes are unread the link takes the whole view, the loader reads what
-  the database has of it (`toKnownView`), and `useKnownView` then rewrites the link in place. A link edited before then is the reader's own and is not trimmed, so it is refused where it names an attribute the database lacks. An omitted `filtering` when `grouping` or
-  `sorting` is set means unfiltered.
+  the database has of it (`toCompleteLink`), and `useCompleteLink` then rewrites the link in place. A link edited before then is the reader's own and is not trimmed, so it is refused where it names an attribute the database lacks. An omitted `filtering` when `grouping` or
+  `sorting` is set means the required filters alone.
+- **The bodies are always filtered**, as the days are. `attributes` marks Body with
+  `isFilteringRequired` and a `defaultFilter`, the Sun, Moon and planets. `toCompleteLink` gives a
+  link that has no rule on Body that default, in the loader's reads and then, by `useCompleteLink`,
+  in the link, so whatever reads the link agrees; the layouts show their skeleton until it does.
+  `listKnownViews` gives it to each view but Aspects, whose rule on the Moon counts, and
+  `toQueryString` to whatever a strip, menu or Clear filters writes. Only a plain, finished rule on
+  Body itself counts, "is any" and a negated one included; Body Type and Body Class do not.
+  The Skyfield draws the bodies it names, and all the signs and the wheel unless another rule names something.
 - A link holds keys, a root's, an attribute's or a value's, everywhere (filter fields and
   values, `grouping`, `sorting` `field`, `selecting` and `open` group ids), and display
   `name`s come from the API. `caelundas-api` rejects an attribute that
@@ -683,7 +708,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   "No events yet" for an empty dataset, "Outside the data" with a jump to the
   first covered day, or "No events this month" (or week, or day) inside the
   covered dates. It is announced as a status. When the filters are what
-  emptied the period, "No events match the filters" offers Clear filters.
+  emptied the period, "No events match the filters" offers Clear filters,
+  which leaves the days and the default bodies; the notice asks whether those hold an event.
   While a reload runs the page is marked busy and the notice waits.
 - **The period is a filter.** The link's one `date` rule names the days shown: there
   is no other date key. With none, the layout's period holding today is shown and no

@@ -87,6 +87,14 @@
         "cwd": "{workspaceRoot}"
       }
     },
+    "coinagerie-comment": {
+      "cache": false,
+      "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register integration/src/integration.main.ts comment-comparison coinagerie",
+      "description": "Comments what coinagerie's comparison found on the pull request `PULL_REQUEST` names; it runs `configuration:coinagerie-compare` itself. Uncached because it writes to GitHub.",
+      "options": {
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "conventional-config": {
       "cache": true,
       "configurations": {
@@ -391,6 +399,7 @@
       "inputs": [
         "...",
         "{workspaceRoot}/**/project.json",
+        "{workspaceRoot}/configuration/repository/lint-staged.config.ts",
         "{workspaceRoot}/nx.json",
         "{workspaceRoot}/projects/ic-suite/*/*-nx/src/**"
       ]

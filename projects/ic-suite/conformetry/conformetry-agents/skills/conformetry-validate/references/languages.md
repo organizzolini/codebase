@@ -51,9 +51,11 @@ Classes have their bodies compared; functions have only their decorators
 compared.
 
 **A difference saying Python is unavailable is about your machine, not the
-file.** Comparison runs in a subprocess, and a missing or broken `python3` is
-reported as a difference rather than crashing the run. Install `python3` and
-re-run; do not edit the template.
+file.** Comparison runs in a subprocess, and a missing or broken interpreter is
+reported as a difference that fails at any threshold. Install `python3`, or set
+`python: { command: "uv run python" }` in the configuration, and re-run; do not
+edit the template. When Python started but gave no result, the message holds the
+reason instead.
 
 ## JSON — `.json`, `.jsonc`
 
@@ -119,5 +121,5 @@ differences across several cells usually means one cell was **inserted before a
 declared one**, shifting everything after it. Look for the insertion rather than
 fixing each cell.
 
-Code cells go through the Python bridge, so an unavailable `python3` shows up here
+Code cells go through the Python bridge, so an unavailable interpreter shows up here
 too.

@@ -685,6 +685,90 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     });
   });
 
+  describe("several paths", () => {
+    const SELECTED = `groups { ${HEADINGS} }
+      numbers { value tags fields { slug value } }
+      pageInfo { page size total }`;
+    const TOGETHER = `query ($query: QueryInput!, $paths: [[String!]!]!, $metrics: [String!]) {
+      numbersByPath(query: $query, paths: $paths, metrics: $metrics) { ${SELECTED} }
+    }`;
+    const ALONE = `query ($query: QueryInput!, $metrics: [String!]) {
+      numbers(query: $query, metrics: $metrics) { ${SELECTED} }
+    }`;
+
+    it.each<[string, Record<string, unknown>, string[][]]>([
+      [
+        "the headings and their metrics, one path holding nothing",
+        { grouping: { facets: ["primality", "abundance"] } },
+        [["primality/prime"], ["primality/composite"], ["primality/other"]],
+      ],
+      [
+        "a second page of headings",
+        {
+          grouping: { facets: ["primality", "divisor-count-by-10"] },
+          pagination: { page: 2, size: 1 },
+        },
+        [["primality/composite"], ["primality/prime"]],
+      ],
+      [
+        "a second page of numbers two levels deep",
+        {
+          grouping: { facets: ["abundance", "primality"] },
+          pagination: { page: 2, size: 4 },
+          selecting: { attributes: ["divisor-sum", "abundant", "prime"] },
+          sorting: { facets: [{ field: "divisor-sum", order: "DESCENDING" }] },
+        },
+        [
+          ["abundance/deficient", "primality/prime"],
+          ["abundance/abundant", "primality/composite"],
+          ["abundance/abundant", "primality/prime"],
+        ],
+      ],
+      [
+        "the numbers of two paths",
+        { grouping: { facets: ["primality"] } },
+        [["primality/prime"], ["primality/composite"]],
+      ],
+    ])("answers %s as of each alone", async (_what, part, paths) => {
+      const query = { pagination: PAGE, ...part };
+      const metrics = ["mean-divisor-sum"];
+      const together = await application.query(
+        z.object({ numbersByPath: z.array(z.unknown()) }),
+        TOGETHER,
+        { metrics, paths, query },
+      );
+      const alone = await Promise.all(
+        paths.map(async (path) => {
+          const { numbers } = await application.query(
+            z.object({ numbers: z.unknown() }),
+            ALONE,
+            { metrics, query: { ...query, path } },
+          );
+
+          return numbers;
+        }),
+      );
+
+      expect(together.numbersByPath).toStrictEqual(alone);
+    });
+
+    it.each([
+      ["of several depths", [[], ["primality/prime"]], "equally deep"],
+      ["alike", [["primality/prime"], ["primality/prime"]], "must differ"],
+    ])(
+      "refuses paths %s with BAD_USER_INPUT",
+      async (_what, paths, message) => {
+        const error = await application.fail(TOGETHER, {
+          paths,
+          query: HEADED,
+        });
+
+        expect(error.extensions?.code).toBe("BAD_USER_INPUT");
+        expect(error.message).toContain(message);
+      },
+    );
+  });
+
   describe("conditions", () => {
     const BOTH = `query Both($numbers: QueryInput!, $facet: QueryInput!) {
       numbers(query: $numbers) { numbers { value } pageInfo { total } }

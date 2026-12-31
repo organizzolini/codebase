@@ -2,6 +2,48 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.28.1](https://github.com/organizzolini/codebase/compare/v8.28.0...v8.28.1) (2026-12-30)
+
+### ⚡ Performance Improvements
+
+* **presentation:** ⚡️ send the groups opened together as one query ([#4452](https://github.com/organizzolini/codebase/issues/4452)) ([a7df330](https://github.com/organizzolini/codebase/commit/a7df33018df6d96fc68f6c54e3d15c7b01b7b2a1)), closes [#4423](https://github.com/organizzolini/codebase/issues/4423), references [#4451](https://github.com/organizzolini/codebase/issues/4451)
+
+## [8.28.0](https://github.com/organizzolini/codebase/compare/v8.27.0...v8.28.0) (2026-12-30)
+
+### ✨ Features
+
+* **caelundas:** ✨ draw the glyphs of the decans and halves filtered for ([#4439](https://github.com/organizzolini/codebase/issues/4439)) ([079786f](https://github.com/organizzolini/codebase/commit/079786f51504fd28eb5e2c958672e19f4d1f57ca)), closes [#4427](https://github.com/organizzolini/codebase/issues/4427), references [#4462](https://github.com/organizzolini/codebase/issues/4462)
+* **ic-suite:** ✨ measure any workspace, not only this one ([#4312](https://github.com/organizzolini/codebase/issues/4312)) ([e843635](https://github.com/organizzolini/codebase/commit/e8436357028b1d07a284cc6a1e63bb85ac47e163)), closes [#4233](https://github.com/organizzolini/codebase/issues/4233), references [#4046](https://github.com/organizzolini/codebase/issues/4046) [#4242](https://github.com/organizzolini/codebase/issues/4242)
+
+### ⚡ Performance Improvements
+
+* **persistence:** ⚡️ run analytical queries in parallel under one shared limit ([#4457](https://github.com/organizzolini/codebase/issues/4457)) ([73c7b44](https://github.com/organizzolini/codebase/commit/73c7b44473ac0f5eab0605f5cdefd7005176a22a)), closes [#4455](https://github.com/organizzolini/codebase/issues/4455)
+
+## [8.27.0](https://github.com/organizzolini/codebase/compare/v8.26.0...v8.27.0) (2026-12-30)
+
+### ✨ Features
+
+* **caelundas,presentation:** ✨ require the bodies filter like the date range ([#4443](https://github.com/organizzolini/codebase/issues/4443)) ([d30ed91](https://github.com/organizzolini/codebase/commit/d30ed912017ee5569ebfac46e968411e951daec9)), closes [#4431](https://github.com/organizzolini/codebase/issues/4431), references [#4441](https://github.com/organizzolini/codebase/issues/4441)
+* **caelundas:** ✨ draw the filtered skyfield behind every layout ([#4442](https://github.com/organizzolini/codebase/issues/4442)) ([e9c925c](https://github.com/organizzolini/codebase/commit/e9c925cdf533d03c1393283c22f971d818f1d833)), closes [#4428](https://github.com/organizzolini/codebase/issues/4428)
+* **caelundas:** ✨ name the earth among the bodies of its events ([#4441](https://github.com/organizzolini/codebase/issues/4441)) ([588d649](https://github.com/organizzolini/codebase/commit/588d6494a6d5c84b6433b504228f8771463e4537)), closes [#4430](https://github.com/organizzolini/codebase/issues/4430), references [#4431](https://github.com/organizzolini/codebase/issues/4431)
+* **caelundas:** ✨ place the glyphs of the decans and halves asked for ([#4462](https://github.com/organizzolini/codebase/issues/4462)) ([b6d222c](https://github.com/organizzolini/codebase/commit/b6d222c90f1f11a55cedff49eae18645dc89070a)), closes [#4461](https://github.com/organizzolini/codebase/issues/4461), references [#4439](https://github.com/organizzolini/codebase/issues/4439) [#4427](https://github.com/organizzolini/codebase/issues/4427)
+* **caelundas:** ✨ show constellation boundaries and star cards by default ([#4429](https://github.com/organizzolini/codebase/issues/4429)) ([9ce7453](https://github.com/organizzolini/codebase/commit/9ce74530d49cffcaa0eecfc39c19d28c8a9381c5)), closes [#4426](https://github.com/organizzolini/codebase/issues/4426)
+* **coinagerie,integration:** ✨ measure and compare vocabulary ([#4242](https://github.com/organizzolini/codebase/issues/4242)) ([01b5551](https://github.com/organizzolini/codebase/commit/01b5551f405baca61f419653803ce5cae9fe9d7a)), closes [#4052](https://github.com/organizzolini/codebase/issues/4052), references [#4046](https://github.com/organizzolini/codebase/issues/4046) [#4189](https://github.com/organizzolini/codebase/issues/4189)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 draw the skyfield layout at full opacity on load ([#4425](https://github.com/organizzolini/codebase/issues/4425)) ([c527d24](https://github.com/organizzolini/codebase/commit/c527d243d02066601639e530a2b7810dce25aca2)), closes [#4424](https://github.com/organizzolini/codebase/issues/4424)
+
+### ⚡ Performance Improvements
+
+* **lexico,lexico-db:** ⚡️ store the dictionary's sort key and index its translations ([#4367](https://github.com/organizzolini/codebase/issues/4367)) ([da18911](https://github.com/organizzolini/codebase/commit/da18911ae54a64c97b2302d18da8683e8c526538)), closes [#4336](https://github.com/organizzolini/codebase/issues/4336)
+* **persistence,interface:** ⚡️ read every group opened together in one statement ([#4451](https://github.com/organizzolini/codebase/issues/4451)) ([6c81fab](https://github.com/organizzolini/codebase/commit/6c81fab031de6c351b1ad6c47bccc2974d698e0f)), closes [#4450](https://github.com/organizzolini/codebase/issues/4450), references [#4423](https://github.com/organizzolini/codebase/issues/4423)
+* **persistence,meanderaw,enumerrans:** ⚡️ keep each api's attributes in one shared place, built at the start ([#4379](https://github.com/organizzolini/codebase/issues/4379)) ([0f6baff](https://github.com/organizzolini/codebase/commit/0f6baffe7f64a18af88750b901e908e72c6369ee)), closes [#4378](https://github.com/organizzolini/codebase/issues/4378)
+
+### 📝 Documentation
+
+* **persistence:** 📝 record the lessons from speeding up the applications' queries ([#4397](https://github.com/organizzolini/codebase/issues/4397)) ([149af5e](https://github.com/organizzolini/codebase/commit/149af5e5f97f483b3bec3cce4627e68773a9948e)), closes [#4395](https://github.com/organizzolini/codebase/issues/4395), references [#4367](https://github.com/organizzolini/codebase/issues/4367) [#4379](https://github.com/organizzolini/codebase/issues/4379) [#4367](https://github.com/organizzolini/codebase/issues/4367) [#4379](https://github.com/organizzolini/codebase/issues/4379)
+
 ## [8.26.0](https://github.com/organizzolini/codebase/compare/v8.25.0...v8.26.0) (2026-12-30)
 
 ### ✨ Features

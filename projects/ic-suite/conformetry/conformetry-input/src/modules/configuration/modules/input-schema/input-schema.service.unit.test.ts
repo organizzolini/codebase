@@ -43,6 +43,16 @@ describe(InputSchemaService, () => {
       });
     });
 
+    it("keeps an input named like the prototype as one more property", () => {
+      const { properties } = service.describeInputs(
+        Object.fromEntries([["__proto__", { type: "string" }]]),
+      );
+
+      expect(Object.entries(properties)).toStrictEqual([
+        ["__proto__", { type: "string" }],
+      ]);
+    });
+
     it("reads only a literal true as optional", () => {
       expect(
         service.describeInputs({ name: { optional: "yes", type: "string" } })

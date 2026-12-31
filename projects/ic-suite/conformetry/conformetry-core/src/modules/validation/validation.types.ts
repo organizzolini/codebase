@@ -15,6 +15,8 @@ import type {
 
 /** Every finding one matched instance produced, kept with the instance. */
 export interface InstanceFileResults {
+  /** How many of its files a selected language compared. */
+  readonly comparedCount: number;
   readonly fileResults: ValidationFileResult[];
   readonly instance: MatchedInstance;
   /** Combined weight of everything this instance's template asked for. */
@@ -40,6 +42,11 @@ export interface RunValidationArguments {
    * language runs when this is absent or empty.
    */
   readonly languageNames?: string[];
+  /** How Python is started: `python3` in the current directory when absent. */
+  readonly python?: {
+    readonly command?: string | undefined;
+    readonly workingDirectory?: string | undefined;
+  };
   /**
    * Templates instances are matched against. Supplied, not read from a root,
    * since each template's location belongs to its generator.
@@ -56,6 +63,8 @@ export interface RunValidationArguments {
 export interface RunValidationResult {
   /** Every directory that was compared against a template. */
   readonly checkedPaths: string[];
+  /** How many files a selected language compared. */
+  readonly comparedCount: number;
   readonly fileResults: ScoredFileResult[];
   readonly ok: boolean;
   /** One score per matched instance, in the order they were matched. */

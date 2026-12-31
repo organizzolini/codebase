@@ -22,6 +22,8 @@ export interface MeasureProjectsArguments {
   configurationPath: string;
   /** The folder of the one project to measure; every touched project when undefined. */
   project?: string | undefined;
+  /** The name of the project at the root. */
+  rootName: string;
   settings: ResolvedCodometerChanges;
 }
 

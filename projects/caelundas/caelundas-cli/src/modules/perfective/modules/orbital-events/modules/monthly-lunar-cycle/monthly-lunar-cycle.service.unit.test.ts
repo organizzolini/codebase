@@ -894,7 +894,7 @@ describe(MonthlyLunarCycleService, () => {
       );
     });
 
-    it("puts the Moon, and only the Moon, on the apsides and the spans between them", async () => {
+    it("puts the Moon and the Earth on the apsides and the spans between them", async () => {
       const { instance: apsides } = await buildTestingModule(
         LunarApsidesService,
         testingModuleOptions,
@@ -929,7 +929,7 @@ describe(MonthlyLunarCycleService, () => {
       const events = [...instants, ...spans];
 
       expect(events.map((event) => bodiesOf(event))).toStrictEqual(
-        events.map(() => ["Moon"]),
+        events.map(() => ["Earth", "Moon"]),
       );
     });
   });

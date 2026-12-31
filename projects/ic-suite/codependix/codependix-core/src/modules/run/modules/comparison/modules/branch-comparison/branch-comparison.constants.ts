@@ -1,19 +1,14 @@
 import path from "node:path";
 
-import { followProject } from "../../comparison.constants";
-
 import type {
   ProjectSelection,
   SelectionMatch,
 } from "../side-measurement/side-measurement.types";
-import type { Side } from "@codebase/processes";
+import type { Moves, Side } from "@codebase/processes";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
-
-/** Node flags for each side: a whole workspace outgrows Node's default heap. */
-export const SIDE_NODE_FLAGS: readonly string[] = ["--max-old-space-size=4096"];
 
 /** Prefixes temporary folders, so later runs sweep a killed run's. */
 export const SIDE_PREFIX = "codependix-compare-";
@@ -41,13 +36,15 @@ export class MissingComparedProjectError extends Error {
   }
 }
 
-/** A side that could not be measured. */
-export class UnmeasuredSideError extends Error {
+/** Neither side holds a project, which would read as no change. */
+export class NothingComparedError extends Error {
   // 🏗 Dependency Injection
 
-  constructor(failures: readonly string[]) {
-    super(failures.join("\n"));
-    this.name = "UnmeasuredSideError";
+  constructor() {
+    super(
+      "❌ neither side holds a project to compare, so nothing was measured. A project is one Nx finds, by its project.json or package.json.",
+    );
+    this.name = "NothingComparedError";
   }
 }
 
@@ -87,33 +84,37 @@ export const refuseEmptySelection = ({
 };
 
 /**
- * The folders both sides' matches name, the before side's under their new paths. An optional entry may match none; when nothing else does, they stand for themselves, covering nothing.
+ * The folders each side covers: those its own matches name, and on the after side where those of the before went. An optional entry may match none.
  */
 export const unionMatches = (
   matches: Record<Side, readonly SelectionMatch[]>,
-  renames: ReadonlyMap<string, string>,
+  moves: Moves,
   optional: readonly string[] = [],
-): string[] => {
-  const moved = matches.before.map(({ entry, roots }) => ({
-    entry,
-    roots: roots.map((root) => followProject({ name: root, root }, renames)),
-  }));
-  const named = new Map<string, string[]>();
-
-  for (const { entry, roots } of [...matches.after, ...moved]) {
-    named.set(entry, [...(named.get(entry) ?? []), ...roots]);
-  }
-
-  const unmatched = [...named].filter(
-    ([entry, roots]) => roots.length === 0 && !optional.includes(entry),
+): Record<Side, string[]> => {
+  const matched = [...matches.after, ...matches.before];
+  const isNamed = (name: string): boolean =>
+    optional.includes(name) ||
+    matched.some(({ entry, roots }) => entry === name && roots.length > 0);
+  const unmatched = new Set(
+    matched.map(({ entry }) => entry).filter((entry) => !isNamed(entry)),
   );
 
-  if (unmatched.length > 0) {
-    throw new MissingComparedProjectError(unmatched.map(([entry]) => entry));
-  }
+  if (unmatched.size > 0) throw new MissingComparedProjectError([...unmatched]);
 
-  const roots = [...new Set([...named.values()].flat())];
+  // A folder's own name asks for the project there now, not the deleted one.
+  const before = matches.before.flatMap(({ entry, roots }) =>
+    roots.filter(
+      (root) => root !== entry || !moves.has(root) || moves.get(root),
+    ),
+  );
 
-  // No folder at all would read as every folder.
-  return roots.length > 0 ? roots : [...optional];
+  return {
+    after: [
+      ...matches.after.flatMap(({ roots }) => roots),
+      ...before.flatMap((root) =>
+        moves.has(root) ? (moves.get(root) ?? []) : root,
+      ),
+    ],
+    before,
+  };
 };

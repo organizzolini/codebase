@@ -12,7 +12,6 @@
     "@codependix/interface": "workspace:*",
     "@codependix/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
-    "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:ic-suite",
     "nest-commander": "catalog:",
     "pino": "catalog:",
@@ -27,11 +26,15 @@
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
+    "@nx/devkit": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
+  },
+  "engines": {
+    "node": "^22.15.0 || >=24.0.0"
   },
   "exports": {
     ".": "./src/index.ts",
@@ -56,6 +59,10 @@
   "license": "MIT",
   "main": "src/index.ts",
   "name": "@codependix/cli",
+  "peerDependencies": {
+    "@nx/devkit": "catalog:ic-suite",
+    "typescript": "catalog:ic-suite"
+  },
   "publishConfig": {
     "access": "public",
     "exports": {
@@ -81,5 +88,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.166"
+  "version": "0.0.168"
 }

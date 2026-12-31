@@ -102,19 +102,25 @@ export class ValidateCommand extends CommandRunner {
   @Option({
     description:
       "Comma-separated glob patterns to validate, overriding the configuration",
-    flags: "--instances [globs]",
+    flags: "--instances <globs>",
   })
-  public parseInstances(value: string | undefined): string[] | undefined {
-    return this.configurationService.parseCommaDelimitedOption(value);
+  public parseInstances(value: string): string[] {
+    return this.configurationService.parseCommaDelimitedOption({
+      optionName: "--instances",
+      value,
+    });
   }
 
   /** Parses the optional language filter. */
   @Option({
     description: "Comma-separated language names to run",
-    flags: "--languages [languages]",
+    flags: "--languages <names>",
   })
-  public parseLanguages(value: string | undefined): string[] | undefined {
-    return this.configurationService.parseCommaDelimitedOption(value);
+  public parseLanguages(value: string): string[] {
+    return this.configurationService.parseCommaDelimitedOption({
+      optionName: "--languages",
+      value,
+    });
   }
 
   /**
@@ -125,19 +131,22 @@ export class ValidateCommand extends CommandRunner {
    */
   @Option({
     description: `Comma-separated template names to validate, or "${ALL_TEMPLATES_SELECTION}" for every one`,
-    flags: "--templates [names]",
+    flags: "--templates <names>",
   })
-  public parseTemplates(value: string | undefined): string[] | undefined {
-    return this.configurationService.parseCommaDelimitedOption(value);
+  public parseTemplates(value: string): string[] {
+    return this.configurationService.parseCommaDelimitedOption({
+      optionName: "--templates",
+      value,
+    });
   }
 
   /** Parses the optional run-level conformance threshold. */
   @Option({
     description:
       "Lowest conformance score an instance may have, from 0 to 1. Overridden by a generator's own threshold and by an instance group's",
-    flags: "--threshold [ratio]",
+    flags: "--threshold <ratio>",
   })
-  public parseThreshold(value: string | undefined): number | undefined {
+  public parseThreshold(value: string): number {
     return this.configurationService.parseThresholdOption(value);
   }
 

@@ -91,7 +91,9 @@ describe(EdgesService, () => {
     expect(logger.info).toHaveBeenCalledWith(
       "🔬 Built call graph edges",
       undefined,
-      { edgeCount: 0 },
+      {
+        edgeCount: 0,
+      },
     );
   });
 
@@ -476,6 +478,7 @@ describe(EdgesService, () => {
           projectProgram,
         ]),
       ),
+      testFolders: ["testing"],
       workspaceRoot: FIXTURE_ROOT,
     });
     const collected = services.edges.build({

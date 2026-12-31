@@ -9,8 +9,8 @@
   "dependencies": {
     "@coinagerie/core": "workspace:*",
     "@coinagerie/interface": "workspace:*",
+    "@coinagerie/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
-    "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:ic-suite",
     "nest-commander": "catalog:",
     "pino": "catalog:",
@@ -21,6 +21,7 @@
   "description": "Command-line tool that lists the vocabulary of a codebase and keeps a glossary of it in step with the code",
   "devDependencies": {
     "@codebase/observability": "workspace:*",
+    "@codebase/processes": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
@@ -77,5 +78,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.103"
+  "version": "0.0.105"
 }

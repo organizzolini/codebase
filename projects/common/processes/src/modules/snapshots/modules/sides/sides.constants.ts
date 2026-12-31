@@ -23,6 +23,12 @@ export const SIDE_NAMES = {
 /** What a `data:` URL holds, in base64. */
 export const DATA_URL_PAYLOAD = /data:[^,\s"']*;base64,([A-Za-z0-9+/=]+)/g;
 
+/** A Node flag that sizes the heap, `_` read as `-`. */
+export const HEAP_FLAG = /--max[-_](old[-_]space|heap)[-_]size/;
+
+/** Each side's heap, of the memory: two leave 40% for the rest. */
+export const HEAP_SHARE = 0.3;
+
 /** A TypeScript loader, by name or by the path of one. */
 export const TYPESCRIPT_LOADER_NAME =
   /(^|[\s"'/=\\])(@swc-node[/\\]register|ts-node|tsx)($|[\s"'/\\])/;
@@ -113,11 +119,19 @@ export class SidesFailedError extends Error {
     ...[side, signal, stderr]: [Side, NodeJS.Signals, string]
   ): string {
     const memory = OUT_OF_MEMORY_SIGNALS.has(signal)
-      ? ": it probably ran out of memory"
+      ? ": it probably ran out of memory; NODE_OPTIONS=--max-old-space-size=<megabytes> sets its heap"
       : "";
     const [logged = ""] = stderr.split(NATIVE_STACK_MARKER);
     const tail = logged.trim().slice(-STDERR_TAIL_CHARACTERS);
 
     return `❌ ${SIDE_NAMES[side]} was killed by ${signal}${memory}${tail && `\n${tail}`}`;
+  }
+}
+
+/** Raised when a side answered, but not with what was asked of it. */
+export class UnmeasuredSideError extends Error {
+  constructor(failures: readonly string[]) {
+    super(failures.join("\n"));
+    this.name = "UnmeasuredSideError";
   }
 }

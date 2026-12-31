@@ -1,5 +1,5 @@
-query DictionaryLemmas($query: QueryInput!) {
-  dictionaryLemmas(query: $query) {
+query DictionaryLemmas($paths: [[String!]!]!, $query: QueryInput!) {
+  dictionaryLemmasByPath(paths: $paths, query: $query) {
     lemmas {
       id
       etymology
@@ -61,8 +61,8 @@ query DictionaryLemmas($query: QueryInput!) {
   }
 }
 
-query DictionaryFacet($query: QueryInput!) {
-  dictionaryFacet(query: $query) {
+query DictionaryFacet($paths: [[String!]!]!, $query: QueryInput!) {
+  dictionaryFacetByPath(paths: $paths, query: $query) {
     headings {
       count
       filter

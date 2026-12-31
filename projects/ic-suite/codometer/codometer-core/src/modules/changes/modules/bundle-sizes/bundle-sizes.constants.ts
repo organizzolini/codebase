@@ -1,6 +1,16 @@
+import { BEFORE_BRANCH_PREFIX } from "../../changes.constants";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
-/** A build's report beside each project, holding its bundle sizes. */
-export const REPORT_FILE_NAME = "codometer-report.json";
+/** Why sizes are missing when nothing names the baseline's report now. */
+export const REPORT_NOT_NAMED_REASON =
+  "holds the project's bundle sizes in the baseline, but no configuration of the project names a JSON report now, so they are not shown.";
+
+/** Why sizes are not compared: what named their baseline cannot be read. */
+export const UNREADABLE_BASELINE_REASON = `${BEFORE_BRANCH_PREFIX}could not be loaded, so the baseline's bundle sizes were not found and are not compared.`;
+
+/** Why sizes only the baseline has are missing. */
+export const explainMissingReport = (saved: string | undefined): string =>
+  `is missing though the baseline has it${saved === undefined ? "" : ` in ${saved}`}, so the project's bundle sizes are not shown. Build and measure the project first.`;

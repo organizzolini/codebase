@@ -1,11 +1,6 @@
-import path from "node:path";
-
-import type { MeasuredNode, MeasuredProject } from "@codependix/interface";
+import type { MeasuredEdge, MeasuredNode } from "@codependix/interface";
 
 // 🔐 Private Constants
-
-/** The files marking a folder as a project. */
-const MANIFEST_NAMES = ["project.json", "package.json"] as const;
 
 // 🔑 Public Constants
 
@@ -20,19 +15,13 @@ export const compareNodes = (
   first.name.localeCompare(second.name) ||
   (first.file ?? "").localeCompare(second.file ?? "");
 
-/** A project's folder after the renames its manifest went through. */
-export const followProject = (
-  { root }: MeasuredProject,
-  renames: ReadonlyMap<string, string>,
-): string => {
-  for (const manifest of MANIFEST_NAMES) {
-    const moved = renames.get(path.posix.join(root, manifest));
-
-    if (moved !== undefined) return path.posix.dirname(moved);
-  }
-
-  return root;
-};
+/** Orders edges by source, then by target. */
+export const compareEdges = (
+  first: Pick<MeasuredEdge, "source" | "target">,
+  second: Pick<MeasuredEdge, "source" | "target">,
+): number =>
+  compareNodes(first.source, second.source) ||
+  compareNodes(first.target, second.target);
 
 /** A node's identity: its name, within the file declaring it. */
 export const identifyNode = ({ file, name }: MeasuredNode): string =>

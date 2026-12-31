@@ -47,12 +47,39 @@ export default projectConfiguration;
 ```
 
 The graph types are `nxProjects`, `nestjsModules`, and `fileImports`
-(TypeScript and Python share the last). There is no `defaults` and no
+(TypeScript and Python share the last: a project with both draws a diagram of
+each, and its JSON holds a `python` and a `typescript` graph). There is no `defaults` and no
 `projects` field. To share settings, export one object from a shared module and
 spread it into each project file. A graph type a project does not have costs
 nothing: a non-NestJS project never appears in the NestJS pass, and a project
-with no tsconfig at `projectTsconfigPath` and no `language:python` tag never
+that is not a Python one, with no tsconfig at `projectTsconfigPath`, never
 appears in file imports.
+
+## Which projects are NestJS or Python
+
+`projectDetection` says what counts:
+
+| Value | NestJS project | Python project |
+| ----- | -------------- | -------------- |
+| `"contents"` (default) | It lists NestJS (below), or it is tagged `framework:nestjs` | It holds a `pyproject.toml`, or `.py` files and no TypeScript source; or it is tagged `language:python` |
+| `"tags"` | It is tagged `framework:nestjs` | It is tagged `language:python` |
+
+A project lists NestJS when its `package.json` names `@nestjs/core` or
+`@nestjs/common` under `dependencies`, `peerDependencies` or
+`optionalDependencies`. Named only under `devDependencies`, or only in a
+`package.json` above it in the workspace, it counts when the project's source
+imports either package.
+
+The tags are Nx tags, in a project's `project.json`. Set `"tags"` when files say
+too much. Python files in `.venv`, `venv`, `build`, `dist` and `node_modules`
+are never read.
+
+## The line under the heading
+
+codependix adds a `## 🕸️ Codependix` heading to a file that has none, and under
+it one line saying what regenerates the graphs: `codependix measure --write`.
+Set the workspace configuration's `description` to say something else, such as
+the Nx target that runs it. A line already in a file is left as it is.
 
 ## Where files are found
 
@@ -92,24 +119,48 @@ Globs matched against a project's Nx name and its workspace-relative root.
 `include: ["**"]` for the whole workspace. An excluded project exports nothing,
 whatever its own file says. `--include` and `--exclude` override a list for one
 run and are refused when the configuration never declared it; `--projects` and
-`--tags` replace `include` for the run, and `exclude` still wins. `include` and
-`exclude` never reach the boundary gate or the whole-workspace exports, which is
-why a configuration without `include` exports no project while
-`--check boundaries` stays green.
+`--tags` replace `include` for the run, and `exclude` still wins.
+
+`include` never reaches the boundary gate or the whole-workspace exports, which
+is why a configuration without it exports no project while `--check boundaries`
+stays green. `exclude` does: an excluded project's NestJS modules and files are
+in no graph and never imported, by any command, on either side of `compare`.
+That is the way out for a project that cannot be loaded. No NestJS or file rule
+judges it any more, so `measure` names, in one line, each project that a level
+with rules would otherwise have judged. It stays in the Nx project graph, whose
+rules still judge it.
 
 ## The whole-workspace graph
 
 `workspace` takes all three graph types with the same destination shapes, each
-exported **once for the repository**, unaffected by `include`/`exclude`, with
-files and modules qualified `project/name`.
+exported **once for the repository**, unaffected by `include`, with files
+and modules qualified `project/name`.
 
 ## NestJS containers
 
 `nestjsModules.rootModules` maps an Nx project name to the module that
 bootstraps it: `export` is the class, `file` its path relative to the project
-root. A `framework:nestjs` project named there is explored outward from it, so
-a module nothing imports is absent. A project not named is a library, rooted in
-a synthetic module built from every `*.module.ts` under `src/`.
+root. A NestJS project named there is explored outward from it, so a module
+nothing imports is absent. A project not named is a library, rooted in a
+synthetic module built from every module it defines.
+
+A module is an exported class decorated with NestJS's `@Module`, whatever it and
+its file are named, or an exported `…Module` class of a `*.module.ts` or
+`*.module.js` file. A decorator of the project's own that calls `@Module` counts,
+through re-exports and imports of its files. One that an installed package
+provides is not followed: put such a class in a `*.module.ts` file under a name
+ending in `Module`.
+
+`nestjsModules.sourceFolder` is the folder of each project they are read from:
+`src` by default, or the whole project where it has no `src`. Tests,
+declarations, `dist`, `node_modules`, and JavaScript beside the TypeScript it was
+compiled from are never read.
+
+## TypeScript configurations
+
+The file at `projectTsconfigPath` decides which files are read and how imports
+resolve. One that names no files but has `references`, as Nx writes it, stands
+for the configurations it references inside the project's folder.
 
 ## `projectGraph`
 

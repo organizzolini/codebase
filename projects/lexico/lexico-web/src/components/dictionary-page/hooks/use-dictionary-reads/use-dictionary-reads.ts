@@ -59,18 +59,18 @@ export function useDictionaryReads(): UseDictionaryReadsResult {
       path: readonly string[],
       read: Readonly<{ signal?: AbortSignal }> = {},
     ): Promise<QueryRowsAnswer<LexemeResult>> => {
-      const { dictionaryLemmas } = await readApi(
+      const {
+        dictionaryLemmasByPath: [page],
+      } = await readApi(
         DictionaryLemmasDocument,
-        { query: toApiQuery(query, path) },
+        { paths: [[...path]], query: toApiQuery(query) },
         { signal: read.signal, timeLimit: READ_TIME_LIMIT },
       );
       const search = findSearch(query).toLowerCase();
 
       return {
-        rows: dictionaryLemmas.lemmas.map((lemma) =>
-          toLemmaResult(lemma, search),
-        ),
-        total: dictionaryLemmas.pageInfo.total,
+        rows: (page?.lemmas ?? []).map((lemma) => toLemmaResult(lemma, search)),
+        total: page?.pageInfo.total ?? 0,
       };
     },
     [toLemmaResult],
@@ -90,20 +90,22 @@ async function readFacet(
   path: readonly string[],
   read: Readonly<{ signal?: AbortSignal }> = {},
 ): Promise<QueryFacetAnswer> {
-  const { dictionaryFacet } = await readApi(
+  const {
+    dictionaryFacetByPath: [page],
+  } = await readApi(
     DictionaryFacetDocument,
-    { query: toApiQuery(query, path) },
+    { paths: [[...path]], query: toApiQuery(query) },
     { signal: read.signal, timeLimit: READ_TIME_LIMIT },
   );
 
   return {
-    headings: dictionaryFacet.headings,
-    total: dictionaryFacet.pageInfo.total,
+    headings: page?.headings ?? [],
+    total: page?.pageInfo.total ?? 0,
   };
 }
 
-/** The API's query for one heading's page. */
-function toApiQuery(state: QueryState, path: readonly string[]): QueryInput {
+/** The API's query for a page. */
+function toApiQuery(state: QueryState): QueryInput {
   const { selecting, ...query } = toQueryInput(state);
 
   return z.custom<QueryInput>().parse({
@@ -116,7 +118,6 @@ function toApiQuery(state: QueryState, path: readonly string[]): QueryInput {
         ),
       },
     }),
-    ...(path.length === 0 ? {} : { path }),
   });
 }
 

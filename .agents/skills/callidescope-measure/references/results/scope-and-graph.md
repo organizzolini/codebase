@@ -35,8 +35,12 @@ was never pointed at. That is the closure, not a leak.
 
 - **Only the caller's own program supplies implementations**: a port call does
   not reach an adapter the calling project never imports.
-- **The workspace root and projects without a `package.json`** are not traced
-  into from other projects.
+- **The workspace root and excluded projects** are not traced into from other
+  projects. A project is a folder with a tsconfig at `projectTsconfigPath`,
+  whatever manifest it has.
+- **A root above other projects** is traced only when it has a configuration of
+  its own, and for its own files alone. A single project at the root is traced
+  like any other. Reports name the root `.`.
 - **Structural matching is not optional**: classes satisfy interfaces without
   `implements`. A caller list may therefore include a class that never calls
   the callable at runtime. The cap is a fixed constant; an implausibly wide

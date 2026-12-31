@@ -115,7 +115,6 @@ async function measureFolder(root: string): Promise<SideOutcome> {
     request,
     JSON.stringify({
       configurationPath: path.join(root, FIXTURE_CONFIGURATION),
-      directories: [],
       workspaceRoot: root,
     }),
   );

@@ -53,6 +53,7 @@ graph LR
   file_src_index_ts["src/index.ts"]
   file_src_index_unit_test_ts["src/index.unit.test.ts"]
   file_src_modules_codependix_interface_codependix_boundary_report_types_ts["src/modules/codependix-interface/codependix-boundary-report.types.ts"]
+  file_src_modules_codependix_interface_codependix_comparison_types_ts["src/modules/codependix-interface/codependix-comparison.types.ts"]
   file_src_modules_codependix_interface_codependix_graphs_types_ts["src/modules/codependix-interface/codependix-graphs.types.ts"]
   file_src_modules_codependix_interface_codependix_interface_constants_ts["src/modules/codependix-interface/codependix-interface.constants.ts"]
   file_src_modules_codependix_interface_codependix_interface_module_ts["src/modules/codependix-interface/codependix-interface.module.ts"]
@@ -61,6 +62,7 @@ graph LR
   file_src_modules_codependix_interface_codependix_interface_types_ts["src/modules/codependix-interface/codependix-interface.types.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
+  file_src_modules_codependix_interface_codependix_comparison_types_ts --> file_src_modules_codependix_interface_codependix_interface_types_ts
   file_src_modules_codependix_interface_codependix_graphs_types_ts --> file_src_modules_codependix_interface_codependix_interface_types_ts
   file_src_modules_codependix_interface_codependix_interface_constants_ts --> file_src_modules_codependix_interface_codependix_interface_types_ts
   file_src_modules_codependix_interface_codependix_interface_module_ts --> file_src_modules_codependix_interface_codependix_interface_service_ts

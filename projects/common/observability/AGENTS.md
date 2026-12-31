@@ -64,6 +64,10 @@ repository and domain dependencies.
 
 `LOG_LEVEL` sets the pino level in both modes and defaults to `info`.
 
+`LoggerService.logToStandardError()` sends every later line to standard error
+instead, for a command whose standard output is its result. One call covers the
+whole process, however many built packages carry their own copy of the class.
+
 `pino-pretty` is named as a **string** transport target, never imported, so
 static analysis cannot see the reference. It is declared here as a real
 dependency so it resolves from wherever `pino` lives, and it is excluded from

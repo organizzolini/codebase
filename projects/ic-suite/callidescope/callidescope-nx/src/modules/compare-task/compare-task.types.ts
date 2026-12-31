@@ -25,4 +25,6 @@ export interface ComparisonSelection {
   configurationPath: string;
   directories: string[];
   head: string | undefined;
+  /** Compared on a side that traces them, which neither may. */
+  optionalDirectories?: string[] | undefined;
 }

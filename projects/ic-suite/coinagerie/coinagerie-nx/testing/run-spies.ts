@@ -2,25 +2,28 @@ import { RunService } from "@coinagerie/core";
 import { NestFactory } from "@nestjs/core";
 import { vi } from "vitest";
 
-import type { BatchArguments, BatchVerdict } from "@coinagerie/core";
+import type {
+  DirectoryVerdict,
+  MeasureDirectoriesArguments,
+} from "@coinagerie/core";
 import type { INestApplicationContext } from "@nestjs/common";
 import type { MockInstance } from "vitest";
 
 /** The real boot, kept before any spy replaces it. */
 const create = NestFactory.createApplicationContext.bind(NestFactory);
 
-/** The run's batch, spied on, and its contexts' counts. */
+/** The run over directories, spied on, and its contexts' counts. */
 export interface RunSpies {
-  /** Every call the run's `batch` received. */
-  readonly batch: MockInstance<RunService["batch"]>;
   /** How many contexts were closed. */
   readonly closed: () => number;
+  /** Every call the run's `measureDirectories` received. */
+  readonly measureDirectories: MockInstance<RunService["measureDirectories"]>;
   /** How many contexts were booted. */
   readonly opened: () => number;
 }
 
 /** Judges names: `bad` fails, `crash` throws, `silent` gets no verdict, others pass. */
-export function judge(args: BatchArguments): BatchVerdict[] {
+export function judge(args: MeasureDirectoriesArguments): DirectoryVerdict[] {
   return args.directories
     .filter((directory) => !directory.includes("silent"))
     .map((directory) => {
@@ -39,7 +42,7 @@ export function judge(args: BatchArguments): BatchVerdict[] {
 }
 
 /**
- * Stands in for the run's `batch` with `judge` and counts the contexts the
+ * Stands in for the run's `measureDirectories` with `judge` and counts the contexts the
  * code under test opens and closes around it.
  */
 export function spyOnRun(): RunSpies {
@@ -60,13 +63,13 @@ export function spyOnRun(): RunSpies {
     },
   );
 
-  const batch = vi
-    .spyOn(RunService.prototype, "batch")
+  const measureDirectories = vi
+    .spyOn(RunService.prototype, "measureDirectories")
     .mockImplementation(async (args) => await Promise.resolve(judge(args)));
 
   return {
-    batch,
     closed: () => closes.mock.calls.length,
+    measureDirectories,
     opened: () => contexts.length,
   };
 }

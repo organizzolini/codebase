@@ -159,6 +159,7 @@ erDiagram
   }
   lexemes {
     string id PK "not nullable"
+    string alphabetical "nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
     date deletedAt "nullable"

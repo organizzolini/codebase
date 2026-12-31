@@ -40,10 +40,9 @@ const GADGET_TEMPLATE: ConformetryGeneratorDefinition = {
 };
 
 /** Two templates, so a narrowing has something to leave behind. */
-const TWO_TEMPLATES: ConformetryConfiguration = [
-  WIDGET_TEMPLATE,
-  GADGET_TEMPLATE,
-];
+const TWO_TEMPLATES: ConformetryConfiguration = {
+  generators: [WIDGET_TEMPLATE, GADGET_TEMPLATE],
+};
 
 describe(RunSelectionService, () => {
   let service: RunSelectionService;
@@ -98,7 +97,7 @@ describe(RunSelectionService, () => {
           configuration: TWO_TEMPLATES,
           templateNames: ["gadget"],
         }),
-      ).resolves.toStrictEqual([GADGET_TEMPLATE]);
+      ).resolves.toStrictEqual({ generators: [GADGET_TEMPLATE] });
     });
 
     it("names the real templates when given one that does not exist", async () => {
@@ -151,11 +150,11 @@ describe(RunSelectionService, () => {
           configuration: TWO_TEMPLATES,
           templateNames: undefined,
         }),
-      ).resolves.toStrictEqual([GADGET_TEMPLATE]);
-      // The loaded configuration itself, not a mapping of it: the picker can
+      ).resolves.toStrictEqual({ generators: [GADGET_TEMPLATE] });
+      // The loaded definitions themselves, not a mapping of it: the picker can
       // then never disagree with what the run would actually do.
       expect(configurationService.promptForTemplates).toHaveBeenCalledWith(
-        TWO_TEMPLATES,
+        TWO_TEMPLATES.generators,
       );
     });
 
@@ -206,7 +205,7 @@ describe(RunSelectionService, () => {
         service.selectInstances({
           configuration: TWO_TEMPLATES,
           instanceGlobs: undefined,
-          selectedTemplates: [GADGET_TEMPLATE],
+          selectedTemplates: { generators: [GADGET_TEMPLATE] },
           workingDirectory: WORKING_DIRECTORY,
         }),
       ).toStrictEqual([GADGET_INSTANCE]);
@@ -246,7 +245,7 @@ describe(RunSelectionService, () => {
         service.selectInstances({
           configuration: TWO_TEMPLATES,
           instanceGlobs: ["tools/*"],
-          selectedTemplates: [GADGET_TEMPLATE],
+          selectedTemplates: { generators: [GADGET_TEMPLATE] },
           workingDirectory: WORKING_DIRECTORY,
         }),
       ).toStrictEqual([GADGET_INSTANCE]);
@@ -254,21 +253,23 @@ describe(RunSelectionService, () => {
 
     it("passes a group's substitutions, threshold and exclusions to glob expansion", () => {
       service.selectInstances({
-        configuration: [
-          {
-            inputs: {},
-            instances: [
-              {
-                exclude: ["packages/skipped"],
-                patterns: ["packages/*"],
-                substitutions: { type: "packages" },
-                threshold: 0.75,
-              },
-            ],
-            name: "widget",
-            templatePath: "configuration/templates/widget",
-          },
-        ],
+        configuration: {
+          generators: [
+            {
+              inputs: {},
+              instances: [
+                {
+                  exclude: ["packages/skipped"],
+                  patterns: ["packages/*"],
+                  substitutions: { type: "packages" },
+                  threshold: 0.75,
+                },
+              ],
+              name: "widget",
+              templatePath: "configuration/templates/widget",
+            },
+          ],
+        },
         instanceGlobs: undefined,
         selectedTemplates: undefined,
         workingDirectory: WORKING_DIRECTORY,
@@ -285,14 +286,16 @@ describe(RunSelectionService, () => {
 
     it("expands a group that names no patterns to an empty glob list", () => {
       service.selectInstances({
-        configuration: [
-          {
-            inputs: {},
-            instances: [{ tags: ["language:typescript"] }],
-            name: "widget",
-            templatePath: "configuration/templates/widget",
-          },
-        ],
+        configuration: {
+          generators: [
+            {
+              inputs: {},
+              instances: [{ tags: ["language:typescript"] }],
+              name: "widget",
+              templatePath: "configuration/templates/widget",
+            },
+          ],
+        },
         instanceGlobs: undefined,
         selectedTemplates: undefined,
         workingDirectory: WORKING_DIRECTORY,
@@ -327,7 +330,11 @@ describe(RunSelectionService, () => {
     // narrowing that matches nothing produces no findings, and an empty
     // findings list is what a clean report looks like.
     it("says nothing matched rather than reporting a vacuous pass", () => {
-      const selection = service.describeEmptySelection([WIDGET_TEMPLATE]);
+      const selection = service.describeEmptySelection({
+        configuration: TWO_TEMPLATES,
+        instanceGlobs: undefined,
+        selectedTemplates: { generators: [WIDGET_TEMPLATE] },
+      });
 
       expect(selection).toStrictEqual({
         kind: "empty",
@@ -345,19 +352,72 @@ describe(RunSelectionService, () => {
         [],
       );
 
-      const selection = service.describeEmptySelection([
-        {
-          inputs: {},
-          instances: [
-            { patterns: ["src/modules/*"], tags: ["framework:nestjs"] },
+      const selection = service.describeEmptySelection({
+        configuration: TWO_TEMPLATES,
+        instanceGlobs: undefined,
+        selectedTemplates: {
+          generators: [
+            {
+              inputs: {},
+              instances: [
+                { patterns: ["src/modules/*"], tags: ["framework:nestjs"] },
+              ],
+              name: "widget",
+              templatePath: "configuration/templates/widget",
+            },
           ],
-          name: "widget",
-          templatePath: "configuration/templates/widget",
         },
-      ]);
+      });
 
       expect(selection.tagScopedNames).toStrictEqual(["widget"]);
       expect(selection.message).toContain("locates instances by project tag");
+    });
+  });
+
+  describe("describeEmptySelection without a template filter", () => {
+    it("says the whole configuration has no instance", () => {
+      expect(
+        service.describeEmptySelection({
+          configuration: TWO_TEMPLATES,
+          instanceGlobs: undefined,
+          selectedTemplates: undefined,
+        }),
+      ).toStrictEqual({
+        kind: "empty",
+        message: "No instances were found, so nothing was checked.\n",
+        tagScopedNames: [],
+        templateNames: [],
+      });
+    });
+
+    it("names the globs that matched nothing, and no template", () => {
+      vi.mocked(instanceDiscoveryService.readWorkspaceGroups).mockReturnValue(
+        [],
+      );
+
+      expect(
+        service.describeEmptySelection({
+          configuration: TWO_TEMPLATES,
+          instanceGlobs: ["tools/*", "scripts/*"],
+          selectedTemplates: undefined,
+        }).message,
+      ).toBe(
+        "No instances match tools/*, scripts/*, so nothing was checked.\n",
+      );
+    });
+
+    it("names the tag-scoped templates this host cannot search", () => {
+      vi.mocked(instanceDiscoveryService.readWorkspaceGroups).mockReturnValue(
+        [],
+      );
+
+      expect(
+        service.describeEmptySelection({
+          configuration: TWO_TEMPLATES,
+          instanceGlobs: undefined,
+          selectedTemplates: undefined,
+        }).tagScopedNames,
+      ).toStrictEqual(["widget", "gadget"]);
     });
   });
 
@@ -389,7 +449,7 @@ describe(RunSelectionService, () => {
         }),
       ).resolves.toBe("gadget");
       expect(configurationService.promptForTemplate).toHaveBeenCalledWith(
-        TWO_TEMPLATES,
+        TWO_TEMPLATES.generators,
       );
     });
 

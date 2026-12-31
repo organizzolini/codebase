@@ -45,7 +45,7 @@ describe("classification of a real branch", () => {
           edits: 2,
           name: "C",
           path: "store/a.entities.ts",
-          project: "codebase",
+          project: "whole",
           type: "entity",
         },
       ],

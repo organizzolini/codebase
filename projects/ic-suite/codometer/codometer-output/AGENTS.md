@@ -10,3 +10,13 @@ Markdown badge rendering and JSON report formatting for Codometer measurements. 
 - `render-format/` — Formats and groups what a report shows (`RenderFormatService`), imported by every module that renders.
 - `render-configuration/` — Renders a configuration listing as markdown or JSON (`RenderConfigurationService`).
 - `reports/` — Reads and validates the reports on disk (`ReportsService`).
+
+## Test
+
+```bash
+nx run codometer-output:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-service-project` template in `configuration/ic-suite/conformetry-templates/`.

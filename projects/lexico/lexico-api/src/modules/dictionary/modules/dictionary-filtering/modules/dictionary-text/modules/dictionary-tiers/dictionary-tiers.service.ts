@@ -182,7 +182,7 @@ export class DictionaryTiersService {
     const within = (column: string): string =>
       `levenshtein_less_equal(${column}, ${text}, ${allowed}) <= ${allowed}`;
 
-    // Translations have no trigram index; the length bound also keeps them short.
+    // Similar translations can share too few trigrams for `%`, so length narrows them.
     return this.tier(writer, {
       condition: (column) =>
         source === "translation"
@@ -214,7 +214,7 @@ export class DictionaryTiersService {
 
     return this.tier(writer, {
       condition: () =>
-        `(strpos(${column}, ${text}) > 0 or ${this.sharesStem(words)})`,
+        `(${column} like ${writer.bind(`%${this.escapePattern(term)}%`)} or ${this.sharesStem(words)})`,
       score: `case when ${column} = ${text} then ${String(SCORE_TRANSLATION_EXACT)} when starts_with(${column}, ${text}) then ${String(SCORE_TRANSLATION_PREFIX)} else ${String(SCORE_TRANSLATION_FULLTEXT)} end`,
       source: "translation",
     });

@@ -32,6 +32,7 @@ export type {
   DocumentValidationResult,
   JsonValue,
   LanguageValidatorDescriptor,
+  PythonInterpreter,
   ResolveValidatorsArguments,
 } from "./modules/languages/languages.types";
 export { DifferencesModule } from "./modules/languages/modules/differences/differences.module";

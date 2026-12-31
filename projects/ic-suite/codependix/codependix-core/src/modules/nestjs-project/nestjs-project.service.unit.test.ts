@@ -1,5 +1,10 @@
 import path from "node:path";
 
+import {
+  ModuleClassesService,
+  NestjsSourceService,
+  TypescriptService,
+} from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { ModulesContainer, NestFactory } from "@nestjs/core";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,18 +16,61 @@ import { MainModule } from "../../../testing/codependix-nestjs-modules.module";
 
 import { NestjsProjectService } from "./nestjs-project.service";
 
-import type { NestjsProject } from "./nestjs-project.types";
+import type {
+  NestjsConfiguration,
+  NestjsProject,
+} from "./nestjs-project.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
+import type { ImportFile, ModuleFile } from "@codependix/input";
 import type { INestApplicationContext } from "@nestjs/common";
 
-/** Paths the mocked workspace reports as existing. */
-const existingPaths = new Set<string>();
+/** Imports a module file as the test runner compiles it. */
+const LOADER = {
+  provide: TypescriptService,
+  useValue: {
+    loadProject: async <Result>(
+      _project: NestjsProject,
+      load: (importFile: ImportFile) => Promise<Result>,
+      onRejection: (reason: unknown) => void,
+    ): Promise<Result> => {
+      onRejection(new Error("no database\nmore"));
+      onRejection("no reason");
 
-/** Entries the mocked workspace reports beneath a directory, by basename. */
-const workspaceEntries = new Map<string, string[]>();
+      return load(
+        async (fileName) =>
+          (await import(fileName)) as Readonly<Record<string, unknown>>,
+      );
+    },
+  },
+};
 
-/** Entry names the mocked workspace reports as files rather than directories. */
-const workspaceFileEntries = new Set<string>();
+/** The configuration of a workspace naming no root module. */
+const CONFIGURATION: NestjsConfiguration = {
+  nestjsRootModules: {},
+  nestjsSourceFolder: undefined,
+  projectDetection: "contents",
+  projectTsconfigPath: "tsconfig.json",
+};
+
+/** A real module file of this package, as the source reader tells. */
+const MODULE_GRAPH_FILE: ModuleFile = {
+  fileName: path.join(
+    process.cwd(),
+    "src/modules/module-graph/module-graph.module.ts",
+  ),
+  isModuleFile: true,
+  moduleNames: [],
+};
+
+/** This package's test application, as the source reader tells it. */
+const MAIN_FILE: ModuleFile = {
+  fileName: path.join(
+    process.cwd(),
+    "testing/codependix-nestjs-modules.module.ts",
+  ),
+  isModuleFile: false,
+  moduleNames: ["MainModule"],
+};
 
 /** The part of a NestJS `Module` the explorer reads. */
 interface ContainerModule {
@@ -36,87 +84,62 @@ let containerModules: [name: string, imports: string[]][] = [];
 /** Root modules the mocked container was built from, in call order. */
 const exploredRootModules: unknown[] = [];
 
-vi.mock("node:fs", async (importOriginal) => {
-  const importedModule = await importOriginal();
-  const module =
-    typeof importedModule === "object" && importedModule !== null
-      ? importedModule
-      : {};
-
-  return {
-    ...module,
-    existsSync: vi.fn<(target: string) => boolean>((target: string) =>
-      existingPaths.has(target),
-    ),
-    readdirSync: vi.fn<
-      (target: string) => { isDirectory: () => boolean; name: string }[]
-    >((target: string) =>
-      (workspaceEntries.get(path.basename(target)) ?? []).map((name) => ({
-        isDirectory: () => !workspaceFileEntries.has(name),
-        name,
-      })),
-    ),
-  };
-});
-
-/** Builds a project graph node with the given tags. */
-/** One discovered project, as `codependix-nx-projects` hands it over. */
-function buildTaggedProject(
-  name: string,
-  tags: string[],
-): { absoluteRoot: string; name: string; tags: string[] } {
-  return { absoluteRoot: `/workspace/packages/${name}`, name, tags };
-}
+/** The class behind `NestFactory`, whose own instance the service makes. */
+const factory = Object.getPrototypeOf(NestFactory) as typeof NestFactory;
 
 describe(NestjsProjectService, () => {
+  const createApplicationContext = vi.spyOn(
+    factory,
+    "createApplicationContext",
+  );
   let logger: BuiltTestingModule<unknown>["logger"];
   let service: NestjsProjectService;
+  const nestjsSourceService = createMock<NestjsSourceService>();
 
   beforeAll(async () => {
-    ({ instance: service, logger } =
-      await buildTestingModule(NestjsProjectService));
+    ({ instance: service, logger } = await buildTestingModule(
+      NestjsProjectService,
+      {
+        providers: [
+          LOADER,
+          ModuleClassesService,
+          { provide: NestjsSourceService, useValue: nestjsSourceService },
+        ],
+      },
+    ));
   });
 
   beforeEach(() => {
-    existingPaths.clear();
-    workspaceEntries.clear();
-    workspaceFileEntries.clear();
     containerModules = [];
     exploredRootModules.length = 0;
     vi.clearAllMocks();
+    nestjsSourceService.isNestjsProject.mockImplementation(({ tags }) =>
+      tags.includes("framework:nestjs"),
+    );
+    nestjsSourceService.listModuleFiles.mockImplementation(
+      ({ rootModuleFile }) => (rootModuleFile === undefined ? [] : [MAIN_FILE]),
+    );
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(NestjsProjectService);
+    const { instance } = await buildTestingModule(NestjsProjectService, {
+      providers: [
+        LOADER,
+        ModuleClassesService,
+        { provide: NestjsSourceService, useValue: nestjsSourceService },
+      ],
+    });
 
     expect(instance).toBeInstanceOf(NestjsProjectService);
   });
 
   it("sets logger context", async () => {
-    await expectLoggerContext(NestjsProjectService);
-  });
-
-  describe("isNestjsProject", () => {
-    it("reports true when a project's tags include framework:nestjs", () => {
-      expect(
-        service.isNestjsProject(
-          buildTaggedProject("caelundas", ["framework:nestjs"]),
-        ),
-      ).toBe(true);
-    });
-
-    it("reports false when a project's tags do not include framework:nestjs", () => {
-      expect(
-        service.isNestjsProject(
-          buildTaggedProject("lexico", ["framework:react"]),
-        ),
-      ).toBe(false);
-    });
-
-    it("reports false for a project carrying no tags at all", () => {
-      expect(service.isNestjsProject(buildTaggedProject("unknown", []))).toBe(
-        false,
-      );
+    await expectLoggerContext(NestjsProjectService, {
+      providers: [
+        LOADER,
+        ModuleClassesService,
+        { provide: NestjsSourceService, useValue: nestjsSourceService },
+      ],
     });
   });
 
@@ -125,22 +148,38 @@ describe(NestjsProjectService, () => {
       const absoluteRoot = "/workspace/applications/caelundas";
 
       expect(
-        service.describeProject(absoluteRoot, "caelundas", {
-          export: "CaelundasModule",
-          file: "src/caelundas.module.ts",
-        }),
+        service.describeProject(
+          {
+            absoluteRoot,
+            name: "caelundas",
+            nestedRoots: ["/workspace/nested"],
+          },
+          {
+            ...CONFIGURATION,
+            nestjsRootModules: {
+              caelundas: {
+                export: "CaelundasModule",
+                file: "src/caelundas.module.ts",
+              },
+            },
+            nestjsSourceFolder: "lib",
+          },
+        ),
       ).toStrictEqual({
         absoluteRoot,
         name: "caelundas",
+        nestedRoots: ["/workspace/nested"],
         rootModuleExport: "CaelundasModule",
         rootModuleFile: path.join(absoluteRoot, "src/caelundas.module.ts"),
+        sourceFolder: "lib",
+        tsconfigPath: path.join(absoluteRoot, "tsconfig.json"),
       });
     });
 
     it("leaves the root module undefined for a project the configuration does not name", () => {
       const project = service.describeProject(
-        "/workspace/packages/logging",
-        "logger",
+        { absoluteRoot: "/workspace/packages/logging", name: "logger" },
+        CONFIGURATION,
       );
 
       expect(project.rootModuleFile).toBeUndefined();
@@ -149,7 +188,7 @@ describe(NestjsProjectService, () => {
   });
 
   describe("discoverProjects", () => {
-    it("keeps only the projects tagged framework:nestjs", () => {
+    it("keeps only the NestJS projects", () => {
       const discovered = service.discoverProjects(
         [
           {
@@ -163,7 +202,8 @@ describe(NestjsProjectService, () => {
             tags: ["framework:react"],
           },
         ],
-        {},
+        CONFIGURATION,
+        "/workspace",
       );
 
       expect(discovered.map((project) => project.name)).toStrictEqual([
@@ -177,34 +217,49 @@ describe(NestjsProjectService, () => {
           {
             absoluteRoot: "/workspace/packages/logging",
             name: "logger",
+            nestedRoots: [],
             tags: ["framework:nestjs"],
           },
           {
             absoluteRoot: "/workspace/applications/caelundas",
             name: "caelundas",
+            nestedRoots: ["/workspace/nested"],
             tags: ["framework:nestjs"],
           },
         ],
         {
-          caelundas: { export: "MainModule", file: "src/caelundas.module.ts" },
+          ...CONFIGURATION,
+          nestjsRootModules: {
+            caelundas: {
+              export: "MainModule",
+              file: "src/caelundas.module.ts",
+            },
+          },
         },
+        "/workspace",
       );
 
       expect(discovered).toStrictEqual([
         {
           absoluteRoot: "/workspace/packages/logging",
           name: "logger",
+          nestedRoots: [],
           rootModuleExport: undefined,
           rootModuleFile: undefined,
+          sourceFolder: undefined,
+          tsconfigPath: "/workspace/packages/logging/tsconfig.json",
         },
         {
           absoluteRoot: "/workspace/applications/caelundas",
           name: "caelundas",
+          nestedRoots: ["/workspace/nested"],
           rootModuleExport: "MainModule",
           rootModuleFile: path.join(
             "/workspace/applications/caelundas",
             "src/caelundas.module.ts",
           ),
+          sourceFolder: undefined,
+          tsconfigPath: "/workspace/applications/caelundas/tsconfig.json",
         },
       ]);
     });
@@ -225,6 +280,8 @@ describe(NestjsProjectService, () => {
           rootModuleFile === undefined
             ? undefined
             : path.join(process.cwd(), rootModuleFile),
+        sourceFolder: undefined,
+        tsconfigPath: path.join(process.cwd(), "tsconfig.json"),
       };
     }
 
@@ -252,7 +309,7 @@ describe(NestjsProjectService, () => {
 
     /** Records the root module the container was asked to build. */
     function mockApplicationContext(): void {
-      vi.spyOn(NestFactory, "createApplicationContext").mockImplementation(
+      createApplicationContext.mockImplementation(
         async (rootModule: unknown): Promise<INestApplicationContext> => {
           await Promise.resolve();
           exploredRootModules.push(rootModule);
@@ -299,8 +356,24 @@ describe(NestjsProjectService, () => {
       expect(logger.debug).toHaveBeenCalledWith(
         "🚀 Booted a project's container",
         undefined,
-        { project: "codependix-nestjs-modules" },
+        {
+          project: "codependix-nestjs-modules",
+        },
       );
+    });
+
+    it("warns of each rejection the project's code leaves unhandled", async () => {
+      mockApplicationContext();
+
+      await service.exploreProject(buildProject(undefined));
+
+      for (const reason of ["no database", "no reason"]) {
+        expect(logger.warn).toHaveBeenCalledWith(
+          "🫨 Ignored a rejection that a project's code did not handle",
+          undefined,
+          { project: "codependix-nestjs-modules", reason },
+        );
+      }
     });
 
     it("builds the container in preview mode so nothing is instantiated", async () => {
@@ -310,23 +383,10 @@ describe(NestjsProjectService, () => {
         buildProject("testing/codependix-nestjs-modules.module.ts"),
       );
 
-      expect(NestFactory.createApplicationContext).toHaveBeenCalledWith(
+      expect(createApplicationContext).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({ preview: true }),
       );
-    });
-
-    it("imports a root module file by file URL on Windows, which takes no bare path", async () => {
-      mockApplicationContext();
-      vi.spyOn(process, "platform", "get").mockReturnValue("win32");
-      containerModules = [["MainModule", []]];
-
-      await expect(
-        service.exploreProject(
-          buildProject("testing/codependix-nestjs-modules.module.ts"),
-        ),
-      ).resolves.toHaveLength(1);
-      expect(exploredRootModules).toHaveLength(1);
     });
 
     it("rejects a root module file that does not export the configured class", async () => {
@@ -352,23 +412,9 @@ describe(NestjsProjectService, () => {
       ).rejects.toThrow("MainModule");
     });
 
-    /**
-     * Mirrors this project's own `module-graph` module folder so the module
-     * files the walk finds are real, and the dynamic import that follows
-     * resolves.
-     */
+    /** Has the source reader find this package's own `module-graph` module. */
     function mockPackageTree(): void {
-      existingPaths.add(path.join(process.cwd(), "src"));
-      existingPaths.add(path.join(process.cwd(), "src/modules"));
-      existingPaths.add(path.join(process.cwd(), "src/modules/module-graph"));
-      workspaceEntries.set("src", ["modules"]);
-      workspaceEntries.set("modules", ["module-graph"]);
-      workspaceEntries.set("module-graph", [
-        "module-graph.service.ts",
-        "module-graph.module.ts",
-      ]);
-      workspaceFileEntries.add("module-graph.service.ts");
-      workspaceFileEntries.add("module-graph.module.ts");
+      nestjsSourceService.listModuleFiles.mockReturnValue([MODULE_GRAPH_FILE]);
     }
 
     it("attaches declaring files to explored library modules", async () => {
@@ -412,10 +458,23 @@ describe(NestjsProjectService, () => {
       );
     });
 
+    it("leaves out what a file exports beside the modules it declares", async () => {
+      mockApplicationContext();
+      nestjsSourceService.listModuleFiles.mockReturnValue([
+        {
+          ...MODULE_GRAPH_FILE,
+          isModuleFile: false,
+          moduleNames: ["OtherModule"],
+        },
+      ]);
+
+      await service.exploreProject(buildProject(undefined));
+
+      expect(exploredRootModules[0]).not.toHaveProperty("imports.1");
+    });
+
     it("keeps the synthetic root's config scaffolding out of the graph", async () => {
       mockApplicationContext();
-      existingPaths.add(path.join(process.cwd(), "src"));
-      workspaceEntries.set("src", []);
       containerModules = [
         ["SyntheticRootModule", ["ConfigModule"]],
         ["ConfigModule", []],
@@ -426,7 +485,7 @@ describe(NestjsProjectService, () => {
       expect(tree).toStrictEqual([]);
     });
 
-    it("finds no modules in a package with no source directory", async () => {
+    it("roots a package declaring no module in an empty synthetic one", async () => {
       mockApplicationContext();
 
       await service.exploreProject(buildProject(undefined));

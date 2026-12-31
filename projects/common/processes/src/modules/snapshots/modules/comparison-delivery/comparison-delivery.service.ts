@@ -4,7 +4,10 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { maximumCharactersSchema } from "./comparison-delivery.constants";
+import {
+  maximumCharactersSchema,
+  NO_AFFECTED_PROJECTS,
+} from "./comparison-delivery.constants";
 
 import type {
   ComparisonDestination,
@@ -96,10 +99,11 @@ export class ComparisonDeliveryService {
     );
   }
 
-  /** Leaves an empty report where a file was asked for, when nothing was compared. */
+  /** Says no project is affected, leaving any report file empty. */
   public async deliverNothing(
     destination: ComparisonDestination,
   ): Promise<void> {
+    process.stdout.write(NO_AFFECTED_PROJECTS);
     await this.write("", destination.output);
   }
 

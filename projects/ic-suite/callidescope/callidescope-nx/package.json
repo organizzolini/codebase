@@ -10,10 +10,12 @@
     "@callidescope/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/core": "catalog:ic-suite",
-    "@nx/devkit": "catalog:",
+    "ignore": "catalog:",
+    "jiti": "catalog:",
     "pino": "catalog:",
     "pino-pretty": "catalog:",
     "reflect-metadata": "catalog:",
+    "semver": "catalog:",
     "zod": "catalog:"
   },
   "description": "Nx plugin that measures and compares call stacks per project, along Nx dependency graphs",
@@ -23,6 +25,7 @@
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
+    "@nx/devkit": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
@@ -63,7 +66,8 @@
     "executors": "./executors.json"
   },
   "peerDependencies": {
-    "typescript": "catalog:"
+    "@nx/devkit": "catalog:ic-suite",
+    "typescript": "catalog:ic-suite"
   },
   "publishConfig": {
     "access": "public",
@@ -91,5 +95,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.166"
+  "version": "0.0.168"
 }

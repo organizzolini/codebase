@@ -7,6 +7,7 @@ import { ProjectConfigurationService } from "./modules/project-configuration/pro
 import { RunPlanService } from "./modules/run-plan/run-plan.service";
 
 import type {
+  HasProjectConfigurationArguments,
   LoadConfigurationArguments,
   LoadedCallidescopeConfiguration,
   LoadedProjectConfiguration,
@@ -54,6 +55,13 @@ export class ConfigurationService implements ConfigurationFileReader {
   /** Whether a file exists at exactly this path. */
   public configurationFileExists(filePath: string): boolean {
     return this.configurationFileService.configurationFileExists(filePath);
+  }
+
+  /** Whether a project has a configuration file of its own. */
+  public hasProjectConfiguration(
+    args: HasProjectConfigurationArguments,
+  ): boolean {
+    return this.projectConfigurationService.hasProjectConfiguration(args, this);
   }
 
   /**

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   FILTER_MAXIMUM_NODES,
+  QueryPathsService,
   QueryRootsService,
   SortOrder,
 } from "@codebase/interface";
@@ -119,6 +120,7 @@ function providers(): Provider[] {
   return [
     ...ATTRIBUTES_PROVIDERS,
     CalendarEventsRootsService,
+    QueryPathsService,
     QueryRootsService,
     EventFilterValuesService,
     EventFilterMapService,
@@ -151,11 +153,13 @@ describe(CalendarEventsInputService, () => {
     const index = await createAttributeIndex(ATTRIBUTES);
     const parsed = service.parse(
       {
-        query: {
-          filtering: { root: on("duration", "is", "duration-years") },
-          grouping: { facets: ["duration"] },
-          pagination: PAGE,
-        },
+        queries: [
+          {
+            filtering: { root: on("duration", "is", "duration-years") },
+            grouping: { facets: ["duration"] },
+            pagination: PAGE,
+          },
+        ],
       },
       index,
       createSeedCatalog(),
@@ -174,7 +178,11 @@ describe(CalendarEventsInputService, () => {
       const service = await create();
       const index = await createAttributeIndex(ATTRIBUTES);
       const parse = (query: unknown): unknown =>
-        service.parse({ query } as never, index, createSeedCatalog());
+        service.parse(
+          { queries: [query] } as never,
+          index,
+          createSeedCatalog(),
+        );
       const many = Array.from({ length: FILTER_MAXIMUM_NODES }, () =>
         on("hour", "is", "4"),
       );
@@ -211,12 +219,14 @@ describe(CalendarEventsInputService, () => {
       const index = await createAttributeIndex(ATTRIBUTES);
       const parsed = service.parse(
         {
-          query: {
-            filtering: {
-              root: on("end-day", "is", "end-day-2026-04-02"),
+          queries: [
+            {
+              filtering: {
+                root: on("end-day", "is", "end-day-2026-04-02"),
+              },
+              pagination: PAGE,
             },
-            pagination: PAGE,
-          },
+          ],
         },
         index,
         createSeedCatalog(),
@@ -226,21 +236,23 @@ describe(CalendarEventsInputService, () => {
       expect(parsed.spanDates).toBeNull();
     });
 
-    it("answers the facets after the path, filtering by each opened heading", async () => {
+    it("answers the facets after the path, its headings opened", async () => {
       expect.hasAssertions();
 
       const service = await create();
       const index = await createAttributeIndex(ATTRIBUTES);
       const parsed = service.parse(
         {
-          query: {
-            filtering: { root: { or: [on("hour", "is", "4")] } },
-            grouping: {
-              facets: ["body", "month", "duration"],
+          queries: [
+            {
+              filtering: { root: { or: [on("hour", "is", "4")] } },
+              grouping: {
+                facets: ["body", "month", "duration"],
+              },
+              pagination: PAGE,
+              path: ["body/other", "month/month-2026-03"],
             },
-            pagination: PAGE,
-            path: ["body/other", "month/month-2026-03"],
-          },
+          ],
         },
         index,
         createSeedCatalog(),
@@ -249,23 +261,24 @@ describe(CalendarEventsInputService, () => {
       expect(parsed.grouping).toStrictEqual([
         { attributes: ["years"], field: "attribute:duration" },
       ]);
-      // The path's conditions join the top of the tree, where they bound a read.
-      expect(parsed.filter).toStrictEqual({
-        and: [
-          { or: [on("hour", "is", "4")] },
-          { not: on("body", "is", "body") },
-          on("month", "is", "month-2026-03"),
+      expect(parsed.filter).toStrictEqual({ or: [on("hour", "is", "4")] });
+      expect(parsed.paths).toStrictEqual([
+        [
+          { field: "body", value: "other" },
+          { field: "month", value: "month-2026-03" },
         ],
-      });
+      ]);
       expect(parsed.dates).toStrictEqual(["2026-03-01", "2026-03-31"]);
       expect(() =>
         service.parse(
           {
-            query: {
-              grouping: { facets: ["body"] },
-              pagination: PAGE,
-              path: ["month/other"],
-            },
+            queries: [
+              {
+                grouping: { facets: ["body"] },
+                pagination: PAGE,
+                path: ["month/other"],
+              },
+            ],
           },
           index,
           createSeedCatalog(),
@@ -273,26 +286,67 @@ describe(CalendarEventsInputService, () => {
       ).toThrow(/not a heading of facet 1/u);
     });
 
-    it("filters by the path alone when the query has no filter", async () => {
+    it("reads every query's path, and refuses one of another facet", async () => {
       expect.hasAssertions();
 
       const service = await create();
-      const parsed = service.parse(
-        {
-          query: {
-            grouping: { facets: ["body", "month"] },
-            pagination: PAGE,
-            path: ["body/body-mars"],
+      const index = await createAttributeIndex(ATTRIBUTES);
+      const parse = (...paths: string[]): unknown =>
+        service.parse(
+          {
+            queries: paths.map((path) => ({
+              grouping: { facets: ["month", "body"] },
+              pagination: PAGE,
+              path: [path],
+            })),
           },
-        },
-        await createAttributeIndex(ATTRIBUTES),
-        createSeedCatalog(),
-      );
+          index,
+          createSeedCatalog(),
+        );
 
-      expect(parsed.filter).toStrictEqual({
-        and: [on("body", "is", "body-mars")],
-      });
+      expect(parse("month/month-2026-03", "month/month-2026-05")).toMatchObject(
+        {
+          dates: ["2026-03-01", "2026-05-31"],
+          filter: null,
+          paths: [
+            [{ field: "month", value: "month-2026-03" }],
+            [{ field: "month", value: "month-2026-05" }],
+          ],
+        },
+      );
+      expect(() => parse("month/month-2026-03", "body/body-mars")).toThrow(
+        /not a heading of facet 1/u,
+      );
     });
+
+    it.each([
+      ["events", ["month"], 4, 800, 801],
+      ["events, one path", ["month"], 1, 1000, 1001],
+      ["groups", ["month", "body"], 4, 25_000, 25_001],
+    ])(
+      "limits the page of several paths' %s",
+      async (_name, facets, count, most, over) => {
+        expect.hasAssertions();
+
+        const service = await create();
+        const index = await createAttributeIndex(ATTRIBUTES);
+        const parse = (size: number): unknown =>
+          service.parse(
+            {
+              queries: Array.from({ length: count }, (_, at) => ({
+                grouping: { facets },
+                pagination: { page: 1, size },
+                path: [`month/month-2026-0${String(at + 1)}`],
+              })),
+            },
+            index,
+            createSeedCatalog(),
+          );
+
+        expect(parse(most)).toMatchObject({ page: { size: most } });
+        expect(() => parse(over)).toThrow(BadRequestException);
+      },
+    );
 
     it("reads a filtering alone, as attributes takes it", async () => {
       expect.hasAssertions();
@@ -322,7 +376,7 @@ describe(CalendarEventsInputService, () => {
         query: Record<string, unknown> = {},
       ): unknown =>
         service.parse(
-          { metrics, query: { pagination: PAGE, ...query } },
+          { metrics, queries: [{ pagination: PAGE, ...query }] },
           index,
           catalog,
         );

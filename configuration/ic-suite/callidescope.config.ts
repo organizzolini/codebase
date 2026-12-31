@@ -96,6 +96,8 @@ export const projectDefaults = {
 
 /** Published on main only; branches run just the depth gate. */
 const callidescopeConfiguration: CallidescopeConfiguration = {
+  /** Conformetry's generated baselines, and what the examples and command lines write. */
+  exclude: ["**/.conformetry/**", "**/output/**"],
   /**
    * `LoggerService` sits behind nearly every other callable in this
    * repository. A call to it is a fact about instrumentation, not about

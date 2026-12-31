@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **administrator**: The account that may change anything in the cluster, which a test sets a cluster up with before acting as the agents' account.
 - **expr**: Short for expression: the Kubernetes field that builds a mount's path from environment variables, which could print a password.

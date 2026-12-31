@@ -9,7 +9,7 @@
   },
   "properties": {
     "configuration": {
-      "description": "Path to the codependix configuration file, relative to the workspace root. The path this plugin is registered with in nx.json when omitted; required one way or the other, with no default.",
+      "description": "Required. Path to the codependix configuration file, relative to the workspace root.",
       "type": "string"
     },
     "dependencies": {
@@ -38,7 +38,7 @@
       "type": "boolean"
     }
   },
-  "required": [],
+  "required": ["configuration"],
   "title": "Codependix measure",
   "type": "object"
 }

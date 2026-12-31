@@ -1,6 +1,9 @@
 // 🏷️ Types
 
-import type { ConformetryLanguageValidator } from "../../../languages/languages.types";
+import type {
+  ConformetryLanguageValidator,
+  PythonInterpreter,
+} from "../../../languages/languages.types";
 import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type { ValidationFileResult } from "@conformetry/interface";
 
@@ -21,5 +24,6 @@ export interface LanguageValidatorResult {
 export interface RunLanguageValidatorArguments {
   readonly checkedPaths: string[];
   readonly documents: PreparedValidationDocument[];
+  readonly python: PythonInterpreter;
   readonly validator: ConformetryLanguageValidator;
 }

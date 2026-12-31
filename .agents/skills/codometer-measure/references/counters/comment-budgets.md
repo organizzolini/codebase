@@ -35,5 +35,5 @@ limits: [{ metric: "custom.YAML Comment Budget", value: 0 }],
 - **Parser accuracy varies.** CSS, Python (`tokenize`), YAML, and
   TypeScript/JavaScript use real parsers; shell, TOML, SQL, and HCL use a line
   scanner that reads a `#` or `--` inside a string as a comment. HCL accepts
-  `#`, `//`, and `/* */`. Python's comments need a runnable interpreter, else
-  they go unmeasured.
+  `#`, `//`, and `/* */`. Python needs a runnable interpreter, else the input
+  fails.

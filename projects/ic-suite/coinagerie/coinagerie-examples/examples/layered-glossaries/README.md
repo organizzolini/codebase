@@ -7,8 +7,8 @@ so each package defines only the words the root does not cover.
 
 ```bash
 cd examples/layered-glossaries/project
-coinagerie --config coinagerie.config.ts --check
-coinagerie --config packages/billing/coinagerie.config.ts --check
+coinagerie measure --config coinagerie.config.ts --check
+coinagerie measure --config packages/billing/coinagerie.config.ts --check
 ```
 
 Both exit 0 and print that the glossary is in step with the code.

@@ -5,7 +5,6 @@ import { DictionaryErrorsService } from "../../../dictionary-errors/dictionary-e
 import { TEXT_SOURCES } from "../dictionary-text/dictionary-text.constants";
 
 import {
-  ALPHABETICAL_EXPRESSION,
   DICTIONARY_COLUMNS,
   DICTIONARY_JOINS,
   LIVE_LEXEMES,
@@ -115,7 +114,7 @@ export class DictionaryMapService {
       await Promise.resolve(this.matchedBy(relations.get(condition)));
     // Sorts no one attribute stores, their names no slug.
     const sortKeys = new Map<string, () => string>([
-      ["sort:alphabetical", () => ALPHABETICAL_EXPRESSION],
+      ["sort:alphabetical", () => "lexemes.alphabetical"],
       ["sort:lemma", () => "lexemes.lemma"],
       ["sort:score", score],
       ["sort:uses", () => "lexemes.frequency"],
@@ -137,7 +136,7 @@ export class DictionaryMapService {
 
         return TEXT_SOURCES.has(slug) ? { filter, kind: "custom" } : undefined;
       },
-      ties: [ALPHABETICAL_EXPRESSION, "lexemes.lemma", "lexemes.id"],
+      ties: ["lexemes.alphabetical", "lexemes.lemma", "lexemes.id"],
     };
   }
 }

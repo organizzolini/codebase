@@ -133,21 +133,135 @@ describe("the packed codometer command", () => {
     expect(report.targets[0]?.metrics.length).toBeGreaterThan(0);
   });
 
-  it("compares a branch with its base, starting ./side to measure it", async () => {
+  it("measures Python by the script it ships, and names the option for a missing interpreter", async () => {
     expect.hasAssertions();
 
-    const project = createTemporaryDirectory("codometer-packed-compare");
+    const project = createTemporaryDirectory("codometer-packed-python");
+    const configuration = path.join(project, "codometer.config.json");
+    const measure = [
+      "measure",
+      "--config",
+      "codometer.config.json",
+      "--format",
+      "json",
+      "--output-json",
+      "codometer-report.json",
+    ];
+
+    fs.writeFileSync(
+      path.join(project, "app.py"),
+      "class App:\n    pass  # nothing yet\n",
+    );
+    fs.writeFileSync(configuration, JSON.stringify({ format: "json" }));
+
+    const working = await packed.run(project, measure);
+
+    expect(working.exitCode).toBe(0);
+    expect(
+      (JSON.parse(working.stdout) as CodometerReport).targets
+        .flatMap(({ metrics }) => metrics)
+        .find((metric) => metric.path === "python.classes")?.value,
+    ).toBe(1);
+
+    fs.writeFileSync(
+      configuration,
+      JSON.stringify({ format: "json", python: { command: "no-such-python" } }),
+    );
+
+    const missing = await packed.run(project, measure);
+
+    expect(missing.exitCode).toBe(1);
+    expect(missing.stderr + missing.stdout).toMatch(
+      /no-such-python.*set `python: \{ command \}`/su,
+    );
+  });
+
+  it("measures Python from an install whose path a shell would expand", () => {
+    const install = path.join(
+      createTemporaryDirectory("codometer-packed-path"),
+      'a $HOME "quoted" folder',
+    );
+    const project = createTemporaryDirectory("codometer-packed-elsewhere");
+    fs.cpSync(packed.directory, install, {
+      recursive: true,
+      verbatimSymlinks: true,
+    });
+    fs.writeFileSync(path.join(project, "app.py"), "class App:\n    pass\n");
+    fs.writeFileSync(
+      path.join(project, "codometer.config.json"),
+      JSON.stringify({ format: "json" }),
+    );
+
+    const cli = path.join(install, "node_modules/@codometer/cli");
+    const { bin } = JSON.parse(
+      fs.readFileSync(path.join(cli, "package.json"), "utf8"),
+    ) as { bin: { codometer: string } };
+    const output = execFileSync(
+      process.execPath,
+      [
+        path.join(cli, bin.codometer),
+        "measure",
+        "--config",
+        "codometer.config.json",
+        "--format",
+        "json",
+      ],
+      { cwd: project, encoding: "utf8" },
+    );
+
+    expect(
+      (JSON.parse(output) as CodometerReport).targets
+        .flatMap(({ metrics }) => metrics)
+        .find((metric) => metric.path === "python.classes")?.value,
+    ).toBe(1);
+  }, 300_000);
+
+  it("prints JSON alone on standard output while core and output log", async () => {
+    expect.hasAssertions();
+
+    const project = createTemporaryDirectory("codometer-packed-json");
+
+    // `core` logs that it skipped this one.
+    fs.writeFileSync(path.join(project, "broken.json"), "{");
+    fs.writeFileSync(
+      path.join(project, "codometer.config.json"),
+      JSON.stringify({ format: "json" }),
+    );
+
+    const result = await packed.run(project, [
+      "measure",
+      "--config",
+      "codometer.config.json",
+      "--format",
+      "json",
+      "--output-json",
+      path.join(project, "codometer-report.json"),
+    ]);
+
+    expect(result.exitCode).toBe(0);
+    expect(JSON.parse(result.stdout)).toHaveProperty("targets");
+    expect(result.stderr).toContain("Skipped JSON analysis");
+    // This one is logged by `output`.
+    expect(result.stderr).toContain("Wrote the JSON report");
+  });
+
+  it("compares a workspace below its repository's root with origin's default branch, starting ./side to measure it", async () => {
+    expect.hasAssertions();
+
+    const root = createTemporaryDirectory("codometer-packed-compare");
+    const project = path.join(root, "workspace");
     const environment = Object.fromEntries(
       Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
     );
     const git = (...args: string[]): void => {
-      execFileSync("git", ["-C", project, ...args], {
+      execFileSync("git", ["-C", root, ...args], {
         env: environment,
         stdio: "pipe",
       });
     };
 
-    git("init", "--initial-branch", "main");
+    fs.mkdirSync(project);
+    git("init", "--initial-branch", "trunk");
     git("config", "user.name", "Test");
     git("config", "user.email", "test@example.com");
     git("config", "commit.gpgsign", "false");
@@ -174,8 +288,16 @@ describe("the packed codometer command", () => {
         format: "markdown",
       }),
     );
+    fs.writeFileSync(path.join(project, "project.json"), "{}");
     git("add", "--all");
-    git("commit", "--message", "main");
+    git("commit", "--message", "trunk");
+    // As a clone has it, with a default branch that is not `main`.
+    git("update-ref", "refs/remotes/origin/trunk", "HEAD");
+    git(
+      "symbolic-ref",
+      "refs/remotes/origin/HEAD",
+      "refs/remotes/origin/trunk",
+    );
     fs.writeFileSync(
       path.join(project, "app.module.ts"),
       "export class AppModule {}\n",

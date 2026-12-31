@@ -19,8 +19,18 @@ export interface BoundaryCheckFailure {
   readonly projects: readonly string[];
 }
 
-/** What one boundary pass found, with each finding judged. */
-export interface BoundaryCheckOutcome {
+/** What one boundary pass found, and the levels it looked at. */
+export interface BoundaryCheckOutcome extends BoundaryFindings {
+  /** The levels with rules at which some project was judged. */
+  readonly judgedLevels: readonly CodependixBoundaryLevel[];
+  /** The projects judged at each level with rules, those with nothing left out. */
+  readonly judgedProjects: readonly JudgedProjects[];
+  /** The levels with rules at which no project was. */
+  readonly unjudgedLevels: readonly CodependixBoundaryLevel[];
+}
+
+/** Every broken rule and failed graph, each with its verdict. */
+export interface BoundaryFindings {
   readonly failures: JudgedBoundaryFinding<BoundaryCheckFailure>[];
   readonly violations: JudgedBoundaryFinding<BoundaryViolation>[];
 }
@@ -57,3 +67,9 @@ export interface BoundaryViolation {
 export type JudgedBoundaryFinding<Finding> = Finding & {
   readonly verdict: BoundaryVerdict;
 };
+
+/** The selected projects that held something to judge at one level. */
+export interface JudgedProjects {
+  readonly level: CodependixBoundaryLevel;
+  readonly projects: readonly string[];
+}

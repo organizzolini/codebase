@@ -7,7 +7,11 @@ import { Injectable } from "@nestjs/common";
 import { NeighborhoodService } from "../../../neighborhood/neighborhood.service";
 import { createBuiltGraphs } from "../measurement/measurement.constants";
 
-import { emptySelectionError } from "./run-context.constants";
+import {
+  describeRoot,
+  emptySelectionError,
+  noProjectError,
+} from "./run-context.constants";
 
 import type {
   NxProject,
@@ -141,8 +145,8 @@ export class RunContextService {
   }
 
   /**
-   * Resolves the selection a run judges and the build set. A selection matching no project is refused
-   * here, before any pass runs.
+   * Resolves the selection a run judges and the build set. A workspace without a project, or a
+   * selection matching none, is refused here, before any pass runs.
    */
   private resolveProjectSets(args: {
     configuration: ResolvedCodependixConfiguration;
@@ -152,6 +156,8 @@ export class RunContextService {
   }): Pick<GraphRunContext, "buildProjects" | "selectedProjects"> {
     const { selection } = args.configuration;
     const selectedProjects = this.selectProjects(args);
+
+    if (args.projects.length === 0) throw noProjectError(args.workingDirectory);
 
     if (
       selectedProjects.length === 0 &&
@@ -179,7 +185,7 @@ export class RunContextService {
       this.configurationService.isProjectSelected({
         configuration: args.configuration,
         projectName: project.name,
-        projectRoot: path.relative(args.workingDirectory, project.absoluteRoot),
+        projectRoot: describeRoot(args.workingDirectory, project),
         projectTags: project.tags,
       }),
     );

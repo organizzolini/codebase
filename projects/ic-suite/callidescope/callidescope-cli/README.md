@@ -19,12 +19,15 @@ most of this kind of codebase's control flow actually lives.
 npm install --save-dev @callidescope/cli
 ```
 
+It needs TypeScript 5 (5.0.2 or later) or 6 (6.0.2 or later).
+TypeScript 7 does not work: its package has no JavaScript compiler API.
+
 The package provides the `callidescope` binary. Run it through `npx` by the
 package's full name, never as `npx callidescope`, which would fetch an
 unrelated name:
 
 ```bash
-npx @callidescope/cli measure --config configuration/ic-suite/callidescope.config.ts
+npx @callidescope/cli measure --config callidescope.config.ts
 ```
 
 ```text
@@ -71,7 +74,7 @@ these, prints the help and fails. Logs go to standard error, so standard output
 holds only what a command reports.
 
 ```bash
-npx @callidescope/cli measure --config configuration/ic-suite/callidescope.config.ts --check depth
+npx @callidescope/cli measure --config callidescope.config.ts --check depth
 ```
 
 The flags of `measure`:
@@ -82,7 +85,7 @@ The flags of `measure`:
 | `-d, --directories`           | Comma-separated project directories to trace, each holding a tsconfig at the configuration's `projectTsconfigPath`. The projects their imports reach are traced too. Every such directory under the working directory when omitted |
 | `--entry-point-addresses`     | Comma-separated `path#name` roots, overriding `entryPoints.addresses`                                                                                                                                                              |
 | `--entry-point-decorators`    | Comma-separated decorator names, overriding `entryPoints.decorators`                                                                                                                                                               |
-| `--exclude`                   | Comma-separated globs, overriding an authored `exclude`. The tool's own default globs are kept, exactly as they are under a configured `exclude`                                                                                   |
+| `--exclude`                   | Comma-separated globs, overriding an authored `exclude`. The globs of `defaultExclude` are kept, exactly as they are under a configured `exclude`                                                                                  |
 | `--exclude-callees`           | Comma-separated callee patterns, overriding `excludeCallees`                                                                                                                                                                       |
 | `-f, --format`                | `markdown`, `mermaid`, or `json`, for what it prints. Markdown by default. Anything else is refused rather than rewritten                                                                                                          |
 | `--include-exports`           | `true` or `false`, overriding `entryPoints.includeExports`. The bare flag means `true`                                                                                                                                             |
@@ -105,7 +108,7 @@ call-stack and React thresholds, including which configuration file declared
 each value:
 
 ```bash
-npx @callidescope/cli limits --config configuration/ic-suite/callidescope.config.ts
+npx @callidescope/cli limits --config callidescope.config.ts
 ```
 
 Every flag but `--check`, `--write`, `--format`, and `--config` (which is
@@ -151,7 +154,7 @@ for `--check breadth` to be refused over.
 
 `depth` and `reports` are separate because they belong on opposite sides of a
 pull request. Depth is always gated; breadth and each React metric are gated
-when configured. In this workspace neither flag is invoked directly for that:
+when configured. In an Nx workspace neither flag is needed for that:
 the callidescope Nx plugin infers a `callidescope-measure` target onto every
 project it does not exclude, whose `check` judges depth always and breadth or
 React metrics wherever a project declares their limits — the same rules the
@@ -165,13 +168,13 @@ nx affected -t callidescope-measure --configuration=check
 Opaque vendor render paths are reported as unresolved DOM output, even below a
 limit. They do not fail a check unless a measured metric exceeds its limit.
 
-Staleness is not gated, because a report goes stale whenever the call graph
-moves anywhere, which is nearly every change. The reports are published on the
+Staleness is best left ungated, because a report goes stale whenever the call
+graph moves anywhere, which is nearly every change. Publish the reports on the
 default branch instead, where nothing else is competing to rewrite the same
 block:
 
 ```bash
-nx run configuration:callidescope-measure:write
+npx @callidescope/cli measure --config callidescope.config.ts --write
 ```
 
 Nothing writes unless it is asked to. A run given neither `--write` nor
@@ -180,11 +183,10 @@ request leaves every committed report exactly as it found it.
 `--write --check reports` is refused outright: a report cannot be stale in the
 run that just wrote it.
 
-No aggregator depends on `callidescope-measure`: Nx forwards an explicit
-configuration down `dependsOn`, so `guard-code --configuration=write` would
-publish reports from a branch. The
-[🔬 Callidescope Measure](../../../../.github/workflows/continuous-integration.yml)
-check names the target itself, so it runs on every pull request.
+Let no aggregating target depend on `callidescope-measure`: Nx forwards an
+explicit configuration down `dependsOn`, so its `--configuration=write` would
+publish reports from a branch. Name the target itself in a pull request's
+checks.
 
 ### Two failures no flag turns off
 
@@ -219,9 +221,8 @@ reach this, since it only ever yields directories a tsconfig was found in.
 A project that should not be read at all is a different question, and
 exclusions answer it. They are applied to the project's tsconfig itself, before it
 is opened — excluding a project's _files_ is too late, because opening its
-configuration is the step that fails. This repository's own
-[`.callidescopeignore`](../../../configuration/.callidescopeignore) names one such
-project: a fixture in `codependix-examples` written not to parse.
+configuration is the step that fails. A fixture written not to parse is one such
+project.
 
 ### Where the report goes
 
@@ -245,7 +246,7 @@ Three destinations, each independent:
 A project's own section is not among them. Each project declares its own
 `write.markdown` in its own `callidescope.config.ts`, so where a section lands
 is that project's to say — see
-[Project Configuration](../callidescope-input/README.md#project-configuration).
+[Project Configuration](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-input/README.md#project-configuration).
 
 ### The diagram
 
@@ -259,9 +260,8 @@ what the markdown one prints: the run's call stacks over the depth limit. The
 committed example of one is
 [`projects/ic-suite/callidescope/callidescope-examples/output/diagram.md`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-examples/output/diagram.md),
 where five stacks over that package's limit are drawn as 38 callables and 34
-arrows. This repository publishes no diagram at all — its deepest stack sits
-exactly at the limit, so there is nothing over it to draw, and a `--format
-mermaid` run here prints `None.` under that heading.
+arrows. With no stack over the limit there is nothing to draw, and a `--format
+mermaid` run prints `None.` under that heading.
 
 All the stacks are drawn as **one** flowchart, not one apiece. A single stack is
 a straight line, and a straight line is a list with extra steps. Drawn together
@@ -279,17 +279,12 @@ A diagram stops at 300 callables — GitHub refuses a mermaid block past 50,000
 characters. Whole stacks are dropped rather than trimmed, so the diagram never
 contains an edge into something it did not draw, and it says how many it left
 out. The cap is generous against one project's worth of stacks and tight against
-a workspace's: this repository's widest project, `caelundas`, has 96 call stacks
-spanning 263 distinct callables, 27 of them called from more than one place, so
-a set that size fits whole; the 554 stacks its 53 projects hold between them
-would reach the 300 and leave 451 out. Neither set is drawn here — nothing in
-this workspace is over the depth limit — but they are the scale the cap is set
-against.
+a workspace's: 96 call stacks spanning 263 distinct callables fit whole, while
+554 stacks across 53 projects reach the 300 and leave 451 out.
 
-The `## 🔬 Callidescope` section at the bottom of every package in this
-repository is that package's own declaration rather than anything the run fans
-out. Each project's file names the document its section lands in, and the run
-publishes what it finds declared:
+A project's own section is that project's declaration rather than anything the
+run fans out. Each project's file names the document its section lands in, and
+the run publishes what it finds declared:
 
 ```ts
 write: { markdown: { heading: "## 🔬 Callidescope", path: "README.md" } }
@@ -301,9 +296,7 @@ workspace's, the first three stacks openly and the rest behind a disclosure —
 fact about the document rather than about the run.
 
 Under `--check reports` a stale section fails and names every file that drifted,
-rather than stopping at the first. This repository does not run that on a pull
-request: `nx run configuration:callidescope-measure:write` writes the sections on the
-default branch, and a reporting workflow commits them.
+rather than stopping at the first.
 
 Narrowing with `--directories` is the difference between a whole-workspace
 analysis and a check that finishes in seconds, because each project needs its
@@ -313,25 +306,53 @@ leaves out — is [its own section below](#what-a-scoped-run-measures).
 ## Compare two refs
 
 ```bash
-npx @callidescope/cli compare --config configuration/ic-suite/callidescope.config.ts --base origin/main
+npx @callidescope/cli compare --config callidescope.config.ts --base origin/main
 ```
 
 Both refs are written out and measured, each with the same project
 configuration, and only what changed is printed as markdown: stacks created and
-deleted, and each callable whose depth or breadth moved. Nothing changed prints
+deleted, and each callable whose depth or breadth moved. A project that moved is
+followed, whichever of its folders `--directories` names. Nothing changed prints
 one sentence. It exits `0` whatever changed, and fails only when it cannot
 compare. The workspace must be in a git repository with its packages installed.
+A comparison where neither side holds a project fails, since it measured nothing.
 A positional argument, and an `--output` in a folder that does not exist, are
 refused before anything is compared.
 
 | Flag                   | Meaning                                                                           |
 | ---------------------- | --------------------------------------------------------------------------------- |
 | `--config <path>`      | Required, as for `measure`. The checked-out file configures both refs             |
-| `--base <ref>`         | Compares with where the branch left this ref: `main`, else `origin/main`          |
+| `--base <ref>`         | Compares with where the branch left this ref. Its default is below                |
 | `--head <ref>`         | Compared instead of the working tree                                              |
 | `-d, --directories`    | Comma-separated project directories to compare. Every project when omitted        |
 | `--maximum-characters` | The most the markdown may hold, reached by leaving rows out                       |
 | `--output [file]`      | Writes the markdown to a file, empty when nothing changed, instead of printing it |
+
+Without `--base`, the comparison starts where the branch left origin's default
+branch (`origin/HEAD`, which `git remote set-head origin --auto` records), else
+`main`. A branch that only origin has can be named without `origin/`. A local
+branch of that name wins, even one behind origin's: name `origin/main` to avoid
+a stale `main`.
+
+Packages come from the nearest `node_modules` at or above the folder the command
+runs in that holds any. Yarn Plug'n'Play fills none, so it is not supported. A
+dependency on a package of the repository uses that ref's own copy, the first of
+these that applies:
+
+- `file:`, `link:` and `portal:` mean the folder they name.
+- A link from the dependent's own `node_modules` to a folder of the repository
+  means that folder, whatever the range.
+- Otherwise `workspace:` always means the repository's package of that name.
+- A version range means the package installed from outside the repository when it
+  satisfies the range, else the repository's package of that name whose version
+  does. As in npm, `^1.0.0` is not satisfied by a prerelease such as
+  `1.2.0-beta.1`, so a package renamed at one is not followed.
+- `npm:` and `catalog:` are followed only through what is installed.
+
+Both refs are measured at once, each with a heap of 30% of the memory there is,
+a container's limit included. What other programs already use is not counted, so
+on a busy machine set a smaller one, which each gets:
+`NODE_OPTIONS=--max-old-space-size=<megabytes>`.
 
 ## Depth and breadth for named callables
 
@@ -341,15 +362,15 @@ traceback or an ESLint rule id points at a symbol — the file path and the
 qualified name callidescope already prints in every stack, joined by `#`:
 
 ```bash
-npx @callidescope/cli depth --config configuration/ic-suite/callidescope.config.ts --addresses src/foo.service.ts#FooService.bar
-npx @callidescope/cli breadth --config configuration/ic-suite/callidescope.config.ts --addresses src/foo.service.ts#FooService.bar
+npx @callidescope/cli depth --config callidescope.config.ts --addresses packages/foo/src/foo.service.ts#FooService.bar
+npx @callidescope/cli breadth --config callidescope.config.ts --addresses packages/foo/src/foo.service.ts#FooService.bar
 ```
 
 `--addresses` is comma-separated, so one run can report on several callables —
 which is what a rename spanning a handful of them actually needs:
 
 ```bash
-npx @callidescope/cli depth --config configuration/ic-suite/callidescope.config.ts --addresses src/foo.service.ts#FooService.bar,src/bar.service.ts#BarService.baz
+npx @callidescope/cli depth --config callidescope.config.ts --addresses packages/foo/src/foo.service.ts#FooService.bar,packages/bar/src/bar.service.ts#BarService.baz
 ```
 
 **Every address has to resolve, or the run prints nothing.** A report covering
@@ -412,9 +433,9 @@ leaf, exactly like a call into an installed package. The stack ended at the
 package boundary and reported a plain number, with nothing in the report saying
 it had stopped early.
 
-Scoped to `projects/ic-suite/codometer/codometer-changes`, this repository traces 3 projects, 33
-files, and 102 callables, in about 1.7 seconds. The same command before the
-closure traced 1 project, 8 files, and 31 callables.
+Scoped to one small package that imports two others, a run traced 3 projects,
+33 files, and 102 callables, in about 1.7 seconds. Without the closure it
+traced 1 project, 8 files, and 31 callables.
 
 A closure is derived from what the compiler really read — every file in a
 project's program — rather than from the dependency list a `package.json`
@@ -430,24 +451,31 @@ runs downward too, so a dependent contributes no frames below anything the run
 measures — and leaving it out is what stops an edit in a dependent from moving
 the scoped project's numbers.
 
-**A project root holding no `package.json`.** A manifest is what makes a
-directory something another project can depend _on_. A root holding only a
-`tsconfig.json` is where a repository keeps shared settings, and shared settings
-are read by every project rather than depended on by any. Without this rule one
-such directory drags the whole workspace in: each package's `tsconfig.json`
-includes its own tooling configuration files, each of those imports out of the
-shared directory, and that directory's program then reaches every toolchain the
-repository configures.
+**A project the run excludes.** A project whose tsconfig the workspace
+configuration's `exclude` or `excludeFrom` matches is traced by no run. Exclude a
+folder of shared settings this way: each package's tsconfig includes its own
+tooling configuration files, each of those imports out of the shared folder, and
+that folder's program then reaches every toolchain the repository configures.
+What makes a folder a project is its tsconfig at `projectTsconfigPath` alone, so
+a library with only a `project.json`, or no manifest at all, is followed into.
 
 **The workspace root.** A project whose root contains every other project cannot
 be a meaningful dependency of any of them, whatever else it holds.
 
-Both rules refuse a _destination_ only. Naming a directory is the caller saying
-it should be traced, and a run naming no directory names every project — so
-either kind is still traced in full when asked for directly, and a
-whole-workspace run's findings are exactly what they were. What the rules cost
-is that a call into a refused directory resolves to no frame, the way every call
-out of a package did before closures existed.
+A call into either resolves to no frame, the way every call out of a package did
+before closures existed.
+
+### The workspace root
+
+A single project at the root is measured like any other. Every report, limit
+listing, comparison, and error names it `.`.
+
+A root with other projects beneath it is measured only when it has a
+configuration of its own at `projectConfigurationPath`, and then for its own
+files alone: a file belongs to the deepest project holding it. Without one, a
+whole-workspace run leaves the root out, whatever its tsconfig includes. The
+file `--config` names is the workspace's, so it does not count as the root's own.
+Projects the configuration excludes do not count as beneath it.
 
 ### Numbers that do not move with the scope
 
@@ -468,7 +496,7 @@ for the projects it was scoped to, so a scoped run never rewrites a section in a
 dependency it merely measured — and a whole-workspace run still publishes every
 project's, because a run naming no directory has every project as a scoped one.
 
-[`dependency-closure`](../callidescope-examples/examples/dependency-closure/README.md)
+[`dependency-closure`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-examples/examples/resolution/dependency-closure/README.md)
 works all of this through on a real call that leaves its package, with the
 projects it reaches and why listed one by one.
 
@@ -479,15 +507,15 @@ tool you use — a directory holding a tsconfig at the configured
 `projectTsconfigPath` is the whole contract, and it holds in a monorepo, a single package, or neither.
 
 An Nx workspace can hand the selecting to Nx instead, through
-[`@callidescope/nx`](../callidescope-nx/README.md) — a plugin that infers
+[`@callidescope/nx`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-nx/README.md) — a plugin that infers
 `callidescope-measure` and `callidescope-compare` targets onto every project it
 does not exclude, and `callidescope-depth` and `callidescope-breadth` onto
 every one:
 
 ```bash
-nx run-many -t callidescope-measure --projects=tag:type:package
+nx run-many -t callidescope-measure --projects=tag:<tag>
 nx affected -t callidescope-compare
-nx run callidescope-core:callidescope-depth --addresses="src/foo.service.ts#FooService.bar"
+nx run <project>:callidescope-depth --addresses="packages/foo/src/foo.service.ts#FooService.bar"
 ```
 
 Every command becomes a task — with Nx's own project
@@ -555,14 +583,12 @@ wider than the report can see.
 Every frame is annotated from the type checker, because a stack of bare names
 is a list of places to go look rather than something you can read:
 
-- **The signature** — parameter names and types, and the return type. On this
-  repository that is all 1,338 reported frames.
-- **The documentation summary** — the JSDoc prose, collapsed to one line. 801
-  of those 1,338 have one.
+- **The signature** — parameter names and types, and the return type.
+- **The documentation summary** — the JSDoc prose, collapsed to one line.
 - **Tags**, including `@deprecated`, which marks the frame inline.
 
 Both come from the checker rather than the comment trivia, which is what makes
-them right on the shapes this repository writes. An overload's documentation
+them right on every shape of declaration. An overload's documentation
 lives on the signature rather than the implementation the graph points at; an
 arrow-typed property's lives on the property rather than the arrow; a
 destructured parameter has no name at all in the syntax. The checker resolves
@@ -573,20 +599,18 @@ almost always a NestJS constructor taking a dozen injected services — which
 services those are is noise at the point where you are reading a stack, and a
 440-character line destroys the indentation that makes the stack legible.
 
-A summary longer than 120 characters prints only its opening sentence. Comments
-here state what a callable does and then explain why, and the first half is the
-half that orients someone reading a stack. It prints unmarked, because a whole
+A summary longer than 120 characters prints only its opening sentence. A comment
+that states what a callable does and then explains why orients someone reading a
+stack with its first half. It prints unmarked, because a whole
 sentence is a complete thought rather than an elision and the frame's
 `file:line` already points at the rest. Only a single sentence with no boundary
-to find is cut on a word and marked `…`, which across this repository is 51 of
-those 801 summaries.
+to find is cut on a word and marked `…`.
 
 **Shortening applies to the printed tree only.** The JSON report carries every
-comment in full, because a machine reading it has no line width to respect —
-the longest in the workspace runs 1,507 characters.
+comment in full, because a machine reading it has no line width to respect.
 
-Annotations are read only for the frames a report actually prints, not for all
-4,727 callables. Rendering a type is the one genuinely costly thing the checker
+Annotations are read only for the frames a report actually prints, not for
+every callable. Rendering a type is the one genuinely costly thing the checker
 does, and reports touch a few hundred frames.
 
 ## How it follows a call
@@ -618,8 +642,8 @@ rather than method signatures. A nominal-only index finds none of them.
 
 Only classes in the files the calling project compiles are candidates, so a port
 call does not reach an adapter that project never imports.
-A call into the workspace root's own files, or into a project with no
-`package.json`, is not followed from another project.
+A call into the workspace root's own files, or into an excluded project, is not
+followed from another project.
 
 ## Recursion
 
@@ -661,8 +685,8 @@ codebase written to be traced, with its rendered reports committed. Its
 
 ## Non-goals
 
-**Control flow graphs.** Intra-procedural branching is already capped by this
-repository's ESLint rules (`complexity`, `max-depth`, `max-statements`), and a
+**Control flow graphs.** Intra-procedural branching is already capped by
+ESLint's own rules (`complexity`, `max-depth`, `max-statements`), and a
 CFG is not what call-stack depth needs. Building one would duplicate ESLint at
 much higher cost.
 
@@ -672,37 +696,15 @@ every resolver ends the same way. `jscpd` already covers real duplication.
 
 ## Packages
 
-| Package                                                        | Role                                                                            |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| [`@callidescope/cli`](.)                                       | The command line over the run: parses arguments, prints, and sets the exit code |
-| [`@callidescope/input`](../callidescope-input/README.md)       | Reads `callidescope.config.ts` and resolves the limits                          |
-| [`@callidescope/core`](../callidescope-core/README.md)         | Builds the call graph, measures it, and runs the whole trace the commands wrap  |
-| [`@callidescope/nx`](../callidescope-nx/README.md)             | Nx plugin: per-project `measure`, `compare`, `depth`, and `breadth` targets     |
-| [`@callidescope/output`](../callidescope-output/README.md)     | Renders findings into markdown, mermaid, and JSON                               |
-| [`@callidescope/examples`](../callidescope-examples/README.md) | A traced fixture codebase carrying one worked example of everything above       |
-
-## Start
-
-```bash
-nx run callidescope-cli:start
-```
-
-## Test
-
-```bash
-nx run callidescope-cli:vitest
-```
-
-## Contributing
-
-```bash
-nx run callidescope-cli:lint-code --configuration=check
-```
+| Package                                                                                                                                        | Role                                                                            |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [`@callidescope/cli`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-cli)                     | The command line over the run: parses arguments, prints, and sets the exit code |
+| [`@callidescope/input`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-input/README.md)       | Reads `callidescope.config.ts` and resolves the limits                          |
+| [`@callidescope/core`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-core/README.md)         | Builds the call graph, measures it, and runs the whole trace the commands wrap  |
+| [`@callidescope/nx`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-nx/README.md)             | Nx plugin: per-project `measure`, `compare`, `depth`, and `breadth` targets     |
+| [`@callidescope/output`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-output/README.md)     | Renders findings into markdown, mermaid, and JSON                               |
+| [`@callidescope/examples`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-examples/README.md) | A traced fixture codebase carrying one worked example of everything above       |
 
 ## License
 
-MIT — see [LICENSE](../../../../LICENSE).
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-command-project](../../../configuration/conformetry-templates/nestjs-command-project) conformetry template.
+MIT, see [LICENSE](https://github.com/Organizzolini/codebase/blob/main/LICENSE).

@@ -7,7 +7,6 @@ import { CODEPENDIX_NX_PLUGIN_NAME } from "../../plugin.constants";
 
 import type {
   BuildTargetsArguments,
-  CodependixPluginOptions,
   InferredInput,
   InferredTargets,
 } from "../../plugin.types";
@@ -28,16 +27,16 @@ export class TargetsService {
   // 🔏 Private Methods
 
   /** What a cached verdict hashes, so an edited rule or dependency is never replayed. */
-  private buildInputs(
-    pluginOptions: CodependixPluginOptions,
-    cacheInputs: readonly InferredInput[],
-  ): InferredInput[] {
+  private buildInputs(args: BuildTargetsArguments): InferredInput[] {
+    const { cacheInputs, configurations, pluginOptions } = args;
+
     return [
       "default",
       "^default",
       `{workspaceRoot}/${pluginOptions.configurationPath}`,
       `{projectRoot}/${pluginOptions.projectConfigurationPath}`,
       `{projectRoot}/${pluginOptions.projectTsconfigPath}`,
+      ...configurations.inputs,
       ...cacheInputs,
     ];
   }
@@ -85,7 +84,7 @@ export class TargetsService {
   public async buildTargets(
     args: BuildTargetsArguments,
   ): Promise<InferredTargets> {
-    const { cacheInputs, isWorkspace, pluginOptions, projectRoot } = args;
+    const { configurations, isWorkspace, pluginOptions, projectRoot } = args;
     // The workspace's write reads every project, which no inputs follow.
     const graphFiles = isWorkspace ? {} : await this.readGraphFiles(args);
 
@@ -93,10 +92,15 @@ export class TargetsService {
       [pluginOptions.compareTargetName]: {
         cache: false,
         executor: `${CODEPENDIX_NX_PLUGIN_NAME}:compare`,
-        options: isWorkspace ? {} : { projectDirectory: projectRoot },
+        // Never cached, so these only tell `nx affected` what it reads.
+        inputs: ["default", "^default", ...configurations.inputs],
+        options: {
+          configuration: pluginOptions.configurationPath,
+          ...(isWorkspace ? {} : { projectDirectory: projectRoot }),
+        },
       },
       [pluginOptions.measureTargetName]: {
-        cache: !isWorkspace,
+        cache: !isWorkspace && configurations.isTracked,
         configurations: {
           check: {},
           write: {
@@ -106,8 +110,8 @@ export class TargetsService {
         },
         defaultConfiguration: "check",
         executor: `${CODEPENDIX_NX_PLUGIN_NAME}:measure`,
-        inputs: this.buildInputs(pluginOptions, cacheInputs),
-        options: {},
+        inputs: this.buildInputs(args),
+        options: { configuration: pluginOptions.configurationPath },
         // Nx drops an output whose option is unset, as each is for a check,
         // which therefore restores no graph over a newer one.
         ...(isWorkspace

@@ -43,6 +43,7 @@ src/
       postgresql.types.ts
       modules/base-entities/        # identifiable → creatable → updatable → deletable
       modules/analytical-ingest/    # AnalyticalIngestService: a migration's DuckLake path, change triggers, ingest procedure, and pg_cron job, and the queries on the copies
+        modules/analytical-answers/  # AnalyticalAnswersService: keeps an answer from the copies until they change, built as the application starts
       modules/postgresql-connection/  # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
       modules/shared-columns/       # shared-columns.entities.ts holds Nameable, Sluggable, Emotable, Describable, Sortable, Symbolizable: column mixins beside their check constants
     postgresql-erd/                 # The postgresql-erd command and module
@@ -182,6 +183,14 @@ workspace, which a newer Docker Compose than the runner's allows on its own.
 - **Test a migration against populated tables.** An empty database passes a
   `set not null` or a validated check that aborts on real rows. Insert rows in
   the old shape, migrate, then assert what was kept, moved, and deleted.
+- **Fill a column added to a DuckLake copy in the same migration**, with an
+  `update` of the copy after its `alter table`. Left to the next ingest it is
+  null for up to a minute, and the new API reads it at once. A transaction may
+  write Postgres tables and the copy together this way.
+- **Take the `DataSource` as an argument in a service here**, as
+  `AnalyticalIngestService.query` does, rather than injecting it. Only an
+  application's root module provides one, so a module that injects it fails
+  `codependix-bound`, which starts each module alone.
 - **Write DuckLake SQL that Postgres also parses.** pg_duckdb parses a query
   with Postgres before DuckDB runs it, so `x in ($1, $2)` fails; join `x = $1`
   terms with `or` instead.

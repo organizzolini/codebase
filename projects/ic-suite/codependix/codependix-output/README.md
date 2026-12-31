@@ -17,13 +17,3 @@ characters becomes a nested list, and a list past ten lines is folded.
 It returns an empty string when nothing changed, and shortens to
 `maximumCharacters` by leaving out each whole row that does not fit, saying how
 many. Modules one project declares twice by one name are told apart by file.
-
-## Test
-
-```bash
-nx run codependix-output:vitest
-```
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-service-project](../../../configuration/conformetry-templates/nestjs-service-project) conformetry template.

@@ -181,6 +181,9 @@ export class BoundaryOutcomeReportService {
         verdict: failure.verdict,
       })),
       judgedProjects: [...args.judgedProjects].toSorted(),
+      ...(args.outcome.unjudgedLevels.length > 0 && {
+        unjudgedLevels: args.outcome.unjudgedLevels,
+      }),
       violations: args.outcome.violations.map(
         (violation): BoundaryReportViolation => ({
           cycle: violation.cycle ?? null,
@@ -213,11 +216,14 @@ export class BoundaryOutcomeReportService {
    * first. No judged project prints as "none".
    */
   renderMarkdown(report: BoundaryReport): string {
-    const judged = `Judged projects: ${
-      report.judgedProjects.length === 0
-        ? "none"
-        : report.judgedProjects.join(", ")
-    }.`;
+    const judged = [
+      `Judged projects: ${report.judgedProjects.join(", ") || "none"}.`,
+      ...(report.unjudgedLevels === undefined
+        ? []
+        : [
+            `Levels with rules and no judged project: ${report.unjudgedLevels.join(", ")}.`,
+          ]),
+    ].join("\n\n");
     const workspaceFailures = this.findWorkspaceFailures(report);
     const charged = [
       ...new Set([

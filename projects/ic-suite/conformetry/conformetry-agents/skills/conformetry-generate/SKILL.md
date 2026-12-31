@@ -16,7 +16,7 @@ by hand in a shape a template already describes starts life failing conformance.
 A generator name you guess at is rejected, so read the registry:
 
 ```bash
-conformetry templates --config configuration/ic-suite/conformetry.config.ts
+conformetry templates --config conformetry.config.ts
 nx list conformetry
 ```
 
@@ -107,7 +107,7 @@ pattern is `src/components/**/hooks/use-*` writes to `hooks/` inside a component
 - **Nx plugin:** pass `parent: <unit>` beside `project`. The unit is searched
   for under the generator's scoped directory, such as `src/components`.
 - **Command line:** pass `--parent <unit>`, and `--directory <scope root>` names
-  the folder to search, such as `projects/x/src/components`. Without `--parent`,
+  the folder to search, such as `packages/web/src/components`. Without `--parent`,
   `--directory` is the destination as before.
 
 Both entry points write the same tree: `parent: "events-calendar"` writes

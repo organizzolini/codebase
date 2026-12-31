@@ -1,17 +1,20 @@
 # callidescope-nx
 
 An Nx plugin. It infers `callidescope-measure`, `callidescope-compare`,
-`callidescope-depth`, and `callidescope-breadth` targets onto every project
+`callidescope-depth`, and `callidescope-breadth` targets onto every Nx project
 holding a tsconfig at `projectTsconfigPath`, each backed by an executor that runs
 callidescope. A project the workspace configuration **excludes** gets only the
-two lookups: its own code is never traced. `measure` traces a project **and its
+two lookups: its own code is never traced. A root above other projects gets
+targets only with a callidescope configuration of its own, which
+`TracedProjectsService` of `@callidescope/core` decides for every host. `measure` traces a project **and its
 Nx dependencies**, and **judges** only the projects it was scoped to, so a
 dependency's breach fails the dependency's own task. Its `check` is the one a
 pipeline reads an exit code from, and it fails a project none of whose own files
 were read; its `write` prints the same finding and passes on it. `compare`
 compares a project alone.
 
-The project holding the workspace configuration stands for the workspace: its
+The project holding the workspace configuration, when one does (a `project.json`
+or a `package.json` Nx takes for a project), stands for the workspace: its
 `measure:write` writes every report, and its `compare` covers every affected
 project in one run. No aggregator may depend on a `measure` target, since it
 would forward `write` to it.
@@ -36,8 +39,19 @@ binary would only duplicate it with flags that drift.
 
 `plugin/` nests the modules under it, in `plugin/modules/`:
 
+- `inferred-projects/` — Decides which projects get targets, and what each may be asked of (`InferredProjectsService`).
 - `publish/` — Traces and writes report files (`PublishService`).
 - `report-outputs/` — Names the files each project's configuration writes, which are a `measure` target's outputs (`ReportOutputsService`).
 - `verdict/` — Decides whether a traced result passes, for every target that reads one (`VerdictService`).
 
 `src/index.ts` is the plugin entry Nx loads. `src/plugin-context.utilities.ts` resolves the services for it and for the executors, which is why it sits beside it rather than inside `plugin/`.
+
+## Test
+
+```bash
+nx run callidescope-nx:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-service-project` template in `configuration/ic-suite/conformetry-templates/`.

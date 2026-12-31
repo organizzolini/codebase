@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -10,6 +11,7 @@ import type {
   ExecutionService,
 } from "@codebase/processes";
 import type { createProcessesFake } from "@codebase/processes/testing";
+import type { ProjectGraph } from "nx/src/config/project-graph";
 
 /** Workspaces go in this project, never the OS temp directory. */
 export const TEMPORARY_ROOT = path.resolve(import.meta.dirname, "../tmp");
@@ -19,6 +21,9 @@ export const environmentWithoutGit = (): NodeJS.ProcessEnv =>
   Object.fromEntries(
     Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
   );
+
+/** The repository's root, which the workspace's own checks read. */
+export const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../..");
 
 /** A task-database directory under `.nx`, for a test to fill. */
 export interface TaskDatabaseWorkspace {
@@ -119,6 +124,18 @@ export function readCachedHashes(file: string): string[] {
   } finally {
     connection.close();
   }
+}
+
+/** The project graph Nx runs tasks from, inferred targets included. */
+export function readProjectGraph(): ProjectGraph {
+  const printed = execFileSync("pnpm", ["exec", "nx", "graph", "--print"], {
+    cwd: WORKSPACE_ROOT,
+    encoding: "utf8",
+    env: { ...environmentWithoutGit(), NX_DAEMON: "false" },
+    maxBuffer: 256 * 1024 * 1024,
+  });
+
+  return (JSON.parse(printed) as { graph: ProjectGraph }).graph;
 }
 
 /**

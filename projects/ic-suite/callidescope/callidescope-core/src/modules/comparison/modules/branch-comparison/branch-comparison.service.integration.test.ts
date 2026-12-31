@@ -15,6 +15,8 @@ import {
 import { RUN_MODULES } from "../../../../../testing/modules";
 import { CallidescopeService } from "../../../callidescope/callidescope.service";
 
+import { NothingComparedError } from "./branch-comparison.constants";
+
 /** A command reaching a library two calls deep. */
 const APP = {
   "src/index.ts": `
@@ -36,13 +38,35 @@ const LIBRARY = {
 /** The library alone. */
 const LIBRARY_PROJECT = projectFiles("lib", LIBRARY);
 
+/** The library alone, its manifest naming it. */
+const NAMED_LIBRARY = projectFiles("lib", {
+  ...LIBRARY,
+  "package.json": '{ "name": "lib" }',
+});
+
+/** The library's stack, one call deeper. */
+const DEEPER = `
+    export function read(): void { parse(); }
+    function parse(): void { check(); }
+    function check(): void {}
+  `;
+
+/** What two refs with the same call stacks give. */
+const UNCHANGED = { created: [], deleted: [], unresolved: [], updated: [] };
+
+/** A single project at the root, judged by the workspace's own configuration. */
+const ROOT_PROJECT = {
+  "src/index.ts": LIBRARY["src/index.ts"],
+  "tsconfig.json": LIBRARY_PROJECT["packages/lib/tsconfig.json"] ?? "",
+};
+
 /** Two projects, the first calling the second. */
 const FILES = { ...projectFiles("app", APP), ...LIBRARY_PROJECT };
 
-/** For tests that start a process per side, loading TypeScript. */
+/** For tests that run git, or start a process per side, loading TypeScript. */
 const PROCESSES = { timeout: 30_000 };
 
-describe("branchComparisonService (integration)", () => {
+describe("branchComparisonService (integration)", PROCESSES, () => {
   it("finds nothing comparing a commit with itself", async () => {
     expect.hasAssertions();
 
@@ -107,6 +131,173 @@ describe("branchComparisonService (integration)", () => {
       "packages/extra/src/index.ts#go",
     ]);
     expect([deleted, updated]).toStrictEqual([[], []]);
+  });
+
+  it.each([
+    { directories: ["packages/moved"], what: "alone" },
+    { directories: ["packages/lib"], what: "alone, by the folder it left" },
+    {
+      directories: ["packages/lib", "packages/moved"],
+      what: "by both folders",
+    },
+    { directories: [], what: "with every project" },
+  ])(
+    "reads a moved project's stacks as the same, compared $what",
+    async ({ directories }) => {
+      expect.hasAssertions();
+
+      const repository = await comparedRepository(NAMED_LIBRARY);
+      repository.git("mv", "packages/lib", "packages/moved");
+      repository.write({ "packages/moved/src/index.ts": DEEPER });
+
+      const { created, deleted, updated } = await repository.compare({
+        directories,
+      });
+
+      expect([created, deleted]).toStrictEqual([[], []]);
+      expect(updated).toStrictEqual([
+        expect.objectContaining({
+          address: "packages/moved/src/index.ts#parse",
+          entryPoints: ["packages/moved/src/index.ts#read"],
+          projectName: "packages/moved",
+        }),
+      ]);
+    },
+  );
+
+  it("follows a moved project whose manifest was rewritten, compared alone", async () => {
+    expect.hasAssertions();
+
+    const repository = await comparedRepository(NAMED_LIBRARY);
+    repository.git("mv", "packages/lib", "packages/moved");
+    repository.write({
+      "packages/moved/package.json": JSON.stringify({
+        description: "Nothing the old manifest said.",
+        name: "moved",
+        version: "2.0.0",
+      }),
+    });
+
+    await expect(
+      repository.compare({ directories: ["packages/moved"] }),
+    ).resolves.toStrictEqual(UNCHANGED);
+  });
+
+  it("follows a moved project the configuration names", async () => {
+    expect.hasAssertions();
+
+    const repository = await comparedRepository(NAMED_LIBRARY);
+    repository.git("mv", "packages/lib", "packages/moved");
+    repository.write({
+      "callidescope.config.js": WORKSPACE_CONFIGURATION.replace(
+        "export default {",
+        'export default { directories: ["packages/moved"],',
+      ),
+    });
+
+    await expect(repository.compare()).resolves.toStrictEqual(UNCHANGED);
+  });
+
+  it("compares a project that stayed alone, whatever else moved", async () => {
+    expect.hasAssertions();
+
+    const repository = await comparedRepository({
+      ...NAMED_LIBRARY,
+      ...projectFiles("other", { "package.json": '{ "name": "other" }' }),
+    });
+    repository.git("mv", "packages/other", "packages/moved");
+    repository.write({ "packages/lib/src/index.ts": DEEPER });
+
+    const { created, deleted, updated } = await repository.compare({
+      directories: ["packages/lib"],
+    });
+
+    expect([created, deleted]).toStrictEqual([[], []]);
+    expect(updated.map(({ address }) => address)).toStrictEqual([
+      "packages/lib/src/index.ts#parse",
+    ]);
+  });
+
+  it("takes no moved project for the new one in the folder it left", async () => {
+    expect.hasAssertions();
+
+    const repository = await comparedRepository(NAMED_LIBRARY);
+    repository.git("mv", "packages/lib", "packages/moved");
+    repository.write(
+      projectFiles("lib", {
+        "package.json": '{ "name": "new" }',
+        "src/new.ts":
+          "export function go(): void { on(); }\nfunction on(): void {}\n",
+      }),
+    );
+
+    const { created, deleted, updated } = await repository.compare({
+      directories: ["packages/lib"],
+    });
+
+    expect(created.map(({ address }) => address)).toStrictEqual([
+      "packages/lib/src/new.ts#go",
+    ]);
+    expect([deleted, updated]).toStrictEqual([[], []]);
+  });
+
+  it.each([
+    { deleted: ["read"], directories: [], what: "among all" },
+    { deleted: [], directories: ["packages/lib"], what: "alone" },
+  ])(
+    "takes no deleted project for the new one in its folder, $what",
+    async ({ deleted, directories }) => {
+      expect.hasAssertions();
+
+      const repository = await comparedRepository({
+        ...NAMED_LIBRARY,
+        "packages/lib/src/last.ts": "export const last = 1;\n",
+        "packages/lib/src/more.ts": "export const more = 2;\n",
+        "packages/lib/src/other.ts": "export const other = 3;\n",
+        "packages/lib/src/third.ts": "export const third = 4;\n",
+      });
+      repository.git("rm", "-r", "--quiet", "packages/lib");
+      repository.write(
+        projectFiles("lib", {
+          "package.json": '{ "name": "new" }',
+          "src/index.ts": DEEPER,
+        }),
+      );
+
+      const comparison = await repository.compare({ directories });
+      const name = ({ address }: { address: string }): string | undefined =>
+        address.split("#")[1];
+
+      expect(comparison.created.map((stack) => name(stack))).toStrictEqual([
+        "read",
+      ]);
+      expect(comparison.deleted.map((stack) => name(stack))).toStrictEqual(
+        deleted,
+      );
+      expect(comparison.updated).toStrictEqual([]);
+    },
+  );
+
+  it("shows nothing of a project moved into the folder of a deleted one", async () => {
+    expect.hasAssertions();
+
+    const repository = await comparedRepository({
+      ...NAMED_LIBRARY,
+      ...projectFiles("old", {
+        "package.json": '{ "name": "old" }',
+        "src/index.ts":
+          "export function go(): void { on(); }\nfunction on(): void {}\n",
+      }),
+    });
+    repository.git("rm", "-r", "--quiet", "packages/old");
+    repository.git("mv", "packages/lib", "packages/old");
+
+    const { created, deleted, updated } = await repository.compare();
+
+    expect([created, updated]).toStrictEqual([[], []]);
+    expect(deleted.map(({ address }) => address)).toStrictEqual([
+      "packages/old/src/index.ts#go",
+    ]);
   });
 
   it("finds a declared address through a rename, and says which resolves nowhere", async () => {
@@ -241,6 +432,68 @@ describe("branchComparisonService (integration)", () => {
     );
   });
 
+  it.each([
+    { directories: [], files: {}, what: "holds a project" },
+    {
+      directories: ["packages/lib"],
+      files: {
+        ...LIBRARY_PROJECT,
+        "callidescope.config.js": WORKSPACE_CONFIGURATION.replace(
+          "export default {",
+          'export default { exclude: ["packages/**"],',
+        ),
+      },
+      what: "traces the one named",
+    },
+  ])(
+    "refuses to compare when neither side $what",
+    async ({ directories, files }) => {
+      expect.hasAssertions();
+
+      const repository = await comparedRepository(files);
+
+      await expect(repository.compare({ directories })).rejects.toThrow(
+        NothingComparedError,
+      );
+    },
+  );
+
+  it.each([
+    {
+      change: "that others came to lie beneath",
+      created: ["packages/lib/src/index.ts#read"],
+      deleted: ["src/index.ts#read"],
+      files: ROOT_PROJECT,
+      written: LIBRARY_PROJECT,
+    },
+    {
+      change: "that neither side traces",
+      created: [],
+      deleted: [],
+      files: { ...ROOT_PROJECT, ...LIBRARY_PROJECT },
+      written: { "src/index.ts": DEEPER },
+    },
+  ])(
+    "compares an optional root $change on the side tracing it",
+    async ({ created, deleted, files, written }) => {
+      expect.hasAssertions();
+
+      const repository = await comparedRepository(files);
+      repository.write(written);
+
+      await expect(
+        repository.compare({
+          directories: ["packages/lib"],
+          optionalDirectories: ["."],
+        }),
+      ).resolves.toMatchObject({
+        created: created.map((address) => ({ address })),
+        deleted: deleted.map((address) => ({ address })),
+        updated: [],
+      });
+    },
+  );
+
   it("measures a side as the checkout is measured", async () => {
     expect.hasAssertions();
 
@@ -327,18 +580,6 @@ describe("branchComparisonService (integration)", () => {
     await expect(repository.compare()).rejects.toThrow(
       expect.objectContaining({ name: "UnmeasuredSideError" }),
     );
-  });
-
-  it("gives each side a heap that holds a whole workspace", async () => {
-    expect.hasAssertions();
-
-    const repository = await comparedRepository(FILES);
-    const exchange = vi.spyOn(SidesService.prototype, "exchange");
-    await repository.compare();
-
-    expect(exchange.mock.lastCall?.[0].nodeFlags).toStrictEqual([
-      "--max-old-space-size=7168",
-    ]);
   });
 
   it(

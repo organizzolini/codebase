@@ -1,7 +1,7 @@
 import { getDataSourceToken } from "@nestjs/typeorm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { QueryRootsService } from "@codebase/interface";
+import { QueryPathsService, QueryRootsService } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { NumbersService } from "../numbers/numbers.service";
@@ -19,6 +19,7 @@ const build = async (): Promise<NumberService> => {
       { provide: NumbersService, useValue: { rowsOf } },
       { provide: getDataSourceToken(), useValue: { query } },
       RequestsService,
+      QueryPathsService,
       QueryRootsService,
     ],
   });
@@ -39,6 +40,7 @@ describe(NumberService, () => {
         { provide: NumbersService, useValue: {} },
         { provide: getDataSourceToken(), useValue: {} },
         RequestsService,
+        QueryPathsService,
         QueryRootsService,
       ],
     });

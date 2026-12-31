@@ -1,12 +1,18 @@
 // 🏷️ Types
 
 import type {
+  ConformetryConfiguration,
   ConformetryGeneratorDefinition,
   ConformetryInstanceGroup,
 } from "@conformetry/interface";
 
 /** Configuration as this plugin reads it, so groups match Nx. */
-export type ConformetryNxConfiguration = ConformetryNxGeneratorDefinition[];
+export interface ConformetryNxConfiguration extends Omit<
+  ConformetryConfiguration,
+  "generators"
+> {
+  generators: ConformetryNxGeneratorDefinition[];
+}
 
 /** One generator, whose instance groups this plugin resolves against Nx. */
 export interface ConformetryNxGeneratorDefinition extends Omit<

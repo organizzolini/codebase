@@ -4,7 +4,10 @@ import path from "node:path";
 import { ConfigurationService } from "@callidescope/input";
 import { Injectable } from "@nestjs/common";
 
+import { ProjectMovesService } from "@codebase/processes";
+
 import { CallidescopeService } from "../../../callidescope/callidescope.service";
+import { TracedProjectsService } from "../../../workspace/modules/traced-projects/traced-projects.service";
 
 import {
   NO_CALL_STACKS,
@@ -14,6 +17,7 @@ import {
 
 import type { MeasureArguments } from "../../../callidescope/callidescope.types";
 import type { SideOutcome, SideRequest } from "./side-measurement.types";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 
 /**
  * Measures one side of a branch, from a request file into an output file.
@@ -25,6 +29,8 @@ export class SideMeasurementService {
   constructor(
     private readonly callidescopeService: CallidescopeService,
     private readonly configurationService: ConfigurationService,
+    private readonly projectMovesService: ProjectMovesService,
+    private readonly tracedProjectsService: TracedProjectsService,
   ) {}
 
   // 🔐 Private Fields
@@ -43,47 +49,104 @@ export class SideMeasurementService {
     );
   }
 
+  /**
+   * Whether a side holds a project at a folder. A root that only holds other projects is
+   * none, tsconfig or not.
+   */
+  private holdsProject(args: {
+    configuration: ResolvedCallidescopeConfiguration;
+    folder: string;
+    request: SideRequest;
+    workspaceRoot: string;
+  }): boolean {
+    const { configuration, folder, request, workspaceRoot } = args;
+    const { projectTsconfigPath } = configuration;
+
+    if (projectTsconfigPath === undefined) return true;
+
+    return (
+      existsSync(path.join(workspaceRoot, folder, projectTsconfigPath)) &&
+      (folder !== "." ||
+        this.tracedProjectsService.tracesRoot({
+          configuration,
+          configurationPath: request.configurationPath,
+          projectConfigurationRoot: request.configurationRoot,
+          workspaceRoot,
+        }))
+    );
+  }
+
+  /**
+   * Where this side holds the projects asked for, by the folder each has after the branch, and those it lacks.
+   */
+  private locateProjects(
+    request: SideRequest,
+    directories: readonly string[],
+    configuration: ResolvedCallidescopeConfiguration,
+  ): { absent: string[]; present: string[] } {
+    const moves = new Map(request.projectMoves);
+    const isProject = (workspaceRoot: string, folder: string): boolean =>
+      this.holdsProject({ configuration, folder, request, workspaceRoot });
+    const absent: string[] = [];
+    const present = new Set<string>();
+
+    for (const directory of directories) {
+      const named = path.posix.join(directory, ".").replace(/(?<=.)\/$/u, "");
+      const folder = isProject(request.configurationRoot, named)
+        ? named
+        : (moves.get(named) ?? named);
+      const own =
+        request.side === "after"
+          ? folder
+          : this.projectMovesService.findFolderBefore(folder, moves);
+
+      if (own !== undefined && isProject(request.workspaceRoot, own)) {
+        present.add(own);
+      } else {
+        absent.push(folder);
+      }
+    }
+
+    return { absent, present: [...present] };
+  }
+
   /** The arguments of one measurement, and the directories that hold no project. */
   private async prepare(request: SideRequest): Promise<{
     absent: string[];
     isEmpty: boolean;
     measureArguments: MeasureArguments;
   }> {
-    const { configuration } =
-      await this.configurationService.loadConfigurationFile({
-        configurationPath: request.configurationPath,
-      });
-    const workspaceRoot = realpathSync(request.workspaceRoot);
-    const { projectTsconfigPath } = configuration;
+    const loaded = await this.configurationService.loadConfigurationFile({
+      configurationPath: request.configurationPath,
+    });
+    const configuration = {
+      ...loaded.configuration,
+      // The side's own ignore files would report an edited rule as a changed stack.
+      excludeFrom: loaded.configuration.excludeFrom.map((ignoreFile) =>
+        path.resolve(request.configurationRoot, ignoreFile),
+      ),
+    };
     const directories = this.configurationService.resolveDirectories({
       configured: configuration.directories,
       named: request.directories,
     });
-    const absent = directories.filter(
-      (directory) =>
-        projectTsconfigPath !== undefined &&
-        !existsSync(path.join(workspaceRoot, directory, projectTsconfigPath)),
+    const { absent, present } = this.locateProjects(
+      request,
+      directories,
+      configuration,
     );
 
     return {
       absent,
       // No directory at all means every project, so none left means nothing.
-      isEmpty: directories.length > 0 && absent.length === directories.length,
+      isEmpty: directories.length > 0 && present.length === 0,
       measureArguments: {
         addressRenames: new Map(request.addressRenames),
-        configuration: {
-          ...configuration,
-          // The side's own ignore files would report an edited rule as a changed stack.
-          excludeFrom: configuration.excludeFrom.map((ignoreFile) =>
-            path.resolve(request.configurationRoot, ignoreFile),
-          ),
-        },
+        configuration,
         configurationPath: request.configurationPath,
-        directories: directories.filter(
-          (directory) => !absent.includes(directory),
-        ),
+        directories: present,
         projectConfigurationRoot: request.configurationRoot,
-        workspaceRoot,
+        workspaceRoot: realpathSync(request.workspaceRoot),
       },
     };
   }

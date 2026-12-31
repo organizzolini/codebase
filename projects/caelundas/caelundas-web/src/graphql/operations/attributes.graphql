@@ -9,6 +9,10 @@ query Attributes($filtering: FilteringInput) {
 
 fragment AttributeFields on Attribute {
   count
+  defaultFilter {
+    operator
+    values
+  }
   groupingSteps {
     name
     slug

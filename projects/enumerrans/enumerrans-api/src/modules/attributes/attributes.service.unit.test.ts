@@ -16,11 +16,13 @@ import {
   ConditionOperator,
   FILTER_MAXIMUM_NODES,
   GROUPING_MAXIMUM_FACETS,
+  QueryPathsService,
   QueryRootsService,
   SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_FACETS,
 } from "@codebase/interface";
 import {
+  AnalyticalAnswersService,
   AnalyticalIngestService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
@@ -42,6 +44,7 @@ import { RequestsService } from "../requests/requests.service";
 import { AttributesService } from "./attributes.service";
 
 import type { AttributeDefinition } from "./attributes.types";
+import type { AnalyticalStatement } from "@codebase/persistence";
 
 /** The query bar's strips a row's flags offer it to. */
 const stripsFor = ({
@@ -70,44 +73,42 @@ const PROVIDERS = [
   QuerySqlPaginationService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
+  QueryPathsService,
   QueryRootsService,
 ];
 
 const statement = vi.fn<(sql: string) => unknown>();
 
-/** The analytical session `AnalyticalIngestService.query` opens, its statement answered. */
-const runner = {
-  commitTransaction: vi.fn<() => void>(),
-  query: (sql: string): unknown => {
-    if (sql.startsWith("select (count(*)")) return statement(sql);
-
-    return sql.startsWith("select * from") ? buckets(sql) : [];
-  },
-  release: vi.fn<() => void>(),
-  rollbackTransaction: vi.fn<() => void>(),
-  startTransaction: vi.fn<() => void>(),
-};
-
 /** Reads the snapshot the copies are at. */
-const snapshot = vi.fn<() => Promise<unknown>>();
+const readSnapshot = vi.fn<() => Promise<string>>();
 
 /** Each bucket set's rows, its second the numbers without a value. */
 const buckets = vi.fn<(sql: string) => unknown>();
 
+/** Answers each statement as `AnalyticalIngestService.query` sends it, sorted. */
+const analyticalIngestService = {
+  query: (
+    _dataSource: unknown,
+    { sort, sql }: AnalyticalStatement,
+  ): unknown => {
+    const answer = sql.startsWith("select * from") ? buckets : statement;
+
+    return answer(`${sql}\norder by ${sort.join(", ")}`);
+  },
+  readSnapshot,
+};
+
 const build = async (): Promise<AttributesService> => {
   const { instance } = await buildTestingModule(AttributesService, {
     providers: [
-      {
-        provide: getDataSourceToken(),
-        useValue: {
-          createQueryRunner: (): typeof runner => runner,
-          options: { schema: "enumerrans", type: "postgres" },
-          query: snapshot,
-        },
-      },
+      { provide: getDataSourceToken(), useValue: {} },
       FacetsService,
       ...PROVIDERS,
-      AnalyticalIngestService,
+      {
+        provide: AnalyticalIngestService,
+        useValue: analyticalIngestService,
+      },
+      AnalyticalAnswersService,
     ],
   });
 
@@ -178,13 +179,14 @@ describe(AttributesService, () => {
 
   beforeAll(async () => {
     ({ instance: requestsService } = await buildTestingModule(RequestsService, {
-      providers: [QueryRootsService],
+      providers: [QueryPathsService, QueryRootsService],
     }));
     ({ instance: numbersService } = await buildTestingModule(NumbersService, {
       providers: [
         { provide: getDataSourceToken(), useValue: {} },
         FacetsService,
         ...PROVIDERS,
+        AnalyticalAnswersService,
         AnalyticalIngestService,
       ],
     }));
@@ -239,10 +241,12 @@ describe(AttributesService, () => {
     operators: readonly ConditionOperator[],
   ): Promise<string[]> => {
     const isGroupable = await isAccepted(() => {
-      const { request } = requestsService.toQueryRequest({
-        grouping: { facets: [slug] },
-        pagination: { page: 1, size: 1 },
-      });
+      const { request } = requestsService.toQueryRequest([
+        {
+          grouping: { facets: [slug] },
+          pagination: { page: 1, size: 1 },
+        },
+      ]);
 
       return numbersCheckService.check(request);
     });
@@ -266,7 +270,7 @@ describe(AttributesService, () => {
 
   beforeEach(() => {
     statement.mockReset().mockReturnValue([counts]);
-    snapshot.mockReset().mockResolvedValue([{ snapshot: "1" }]);
+    readSnapshot.mockReset().mockResolvedValue("1");
     buckets.mockReset().mockReturnValue(
       BUCKETS.flatMap(({ slug: set }) => [
         { count: 1, set, slug: "10" },
@@ -438,12 +442,14 @@ describe(AttributesService, () => {
         NumbersQueryService,
         NumbersCheckService,
         NumbersPagingService,
+        AnalyticalAnswersService,
         AnalyticalIngestService,
         QuerySqlFilteringService,
         QuerySqlGroupingService,
         QuerySqlPaginationService,
         QuerySqlSelectingService,
         QuerySqlSortingService,
+        QueryPathsService,
         QueryRootsService,
       ],
     });
@@ -494,12 +500,12 @@ describe(AttributesService, () => {
     await service.isDisabled("divisor-sum");
     await service.isDisabled("quasi-perfect");
 
-    expect(snapshot).not.toHaveBeenCalled();
+    expect(readSnapshot).not.toHaveBeenCalled();
     expect(statement).not.toHaveBeenCalled();
     expect(buckets).not.toHaveBeenCalled();
   });
 
-  it("reads the snapshot once for every count and bucket asked together", async () => {
+  it("reads the snapshot once for the counts and once for the buckets asked together", async () => {
     const service = await build();
     const { attributes } = service.findAll();
 
@@ -511,7 +517,7 @@ describe(AttributesService, () => {
       ]),
     );
 
-    expect(snapshot).toHaveBeenCalledTimes(1);
+    expect(readSnapshot).toHaveBeenCalledTimes(2);
     expect(statement).toHaveBeenCalledTimes(1);
     expect(buckets).toHaveBeenCalledTimes(1);
   });
@@ -528,41 +534,18 @@ describe(AttributesService, () => {
       async (service: AttributesService) =>
         service.bucketed([{ name: "", note: "", slug: "divisor-count-by-10" }]),
     ],
-  ])(
-    "builds the %s once per snapshot, and again after a failed build",
-    async (_what, rows, ask) => {
-      const service = await build();
-
-      await Promise.all([ask(service), ask(service)]);
-      await ask(service);
-
-      expect(rows).toHaveBeenCalledTimes(1);
-
-      snapshot.mockResolvedValue([{ snapshot: "2" }]);
-      rows.mockImplementationOnce(() => {
-        throw new Error("gone");
-      });
-
-      await expect(ask(service)).rejects.toThrow("gone");
-      await expect(ask(service)).resolves.toBeDefined();
-    },
-  );
-
-  it("tells everyone waiting on a failed build why it failed", async () => {
-    snapshot.mockResolvedValue([{ snapshot: "7" }]);
-    statement.mockImplementation(() => {
-      throw new Error("gone");
-    });
+  ])("builds the %s once per snapshot", async (_what, rows, ask) => {
     const service = await build();
-    const asked = await Promise.allSettled([
-      service.countOf("sociable"),
-      service.countOf("sociable"),
-    ]);
 
-    expect(asked).toMatchObject([
-      { reason: { message: "gone" } },
-      { reason: { message: "gone" } },
-    ]);
+    await Promise.all([ask(service), ask(service)]);
+    await ask(service);
+
+    expect(rows).toHaveBeenCalledTimes(1);
+
+    readSnapshot.mockResolvedValue("2");
+    await ask(service);
+
+    expect(rows).toHaveBeenCalledTimes(2);
   });
 
   it("carries the measures, metrics and sequences of the core constants", async () => {

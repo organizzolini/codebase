@@ -40,6 +40,14 @@ export class InputError extends Error {
   }
 }
 
+/** Raised when a configuration file cannot be read or is not one, naming it. */
+export class InvalidConfigurationError extends Error {
+  constructor(args: { cause: unknown; filePath: string; reason: string }) {
+    super(`${args.filePath}: ${args.reason}`, { cause: args.cause });
+    this.name = "InvalidConfigurationError";
+  }
+}
+
 /** Raised when a generator names a template folder that does not exist. */
 export class MissingTemplateError extends Error {
   constructor(args: { generatorName: string; templatePath: string }) {

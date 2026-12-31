@@ -34,14 +34,6 @@ export interface UseSkyfieldControlsResult {
    */
   toEclipticChange: (visible: boolean) => SkySearchChange;
   /**
-   * Shows or hides one figure among those chosen, naming the choice tersely.
-   */
-  toggleFigure: (
-    words: readonly string[],
-    listing: readonly ConstellationListing[],
-    name: string,
-  ) => string[];
-  /**
    * The change that hides the constellation lines, or removes the key to draw them.
    */
   toLinesChange: (visible: boolean) => SkySearchChange;

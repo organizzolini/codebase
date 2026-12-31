@@ -1,4 +1,8 @@
-import { ConfigurationService } from "@codependix/input";
+import {
+  ConfigurationService,
+  NestjsSourceService,
+  TypescriptService,
+} from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
@@ -12,8 +16,6 @@ import {
 } from "../../../../../../../../../testing/measured-workspace";
 import { projectGraphOf } from "../../../../../../../../../testing/project-graph";
 import { NeighborhoodService } from "../../../../../../../neighborhood/neighborhood.service";
-import { NestjsProjectService } from "../../../../../../../nestjs-project/nestjs-project.service";
-import { TypescriptService } from "../../../../../../../typescript/typescript.service";
 import { BoundaryCyclesService } from "../../../../../boundaries/modules/boundary-cycles/boundary-cycles.service";
 import { MeasurementService } from "../../../../../measurement/measurement.service";
 import { RunContextService } from "../../../../../run-context/run-context.service";
@@ -65,7 +67,6 @@ async function measured(
 
   return service.measure({
     configurationPath: `${root}/${FIXTURE_CONFIGURATION}`,
-    directories: [],
     workingDirectory: root,
     ...overrides,
   });
@@ -100,7 +101,7 @@ describe(SideGraphsService, () => {
         LoggerService,
         MeasurementService,
         ModuleImportsService,
-        NestjsProjectService,
+        NestjsSourceService,
         RunContextService,
       ],
     });
@@ -334,7 +335,6 @@ describe(SideGraphsService, () => {
 
     const measurement = await service.measure({
       configurationPath: `${root}/${FIXTURE_CONFIGURATION}`,
-      directories: [],
       ownConfigurationPath: `${root}/own.json`,
       workingDirectory: root,
     });
@@ -360,7 +360,6 @@ describe(SideGraphsService, () => {
       await expect(
         service.measure({
           configurationPath: `${root}/${FIXTURE_CONFIGURATION}`,
-          directories: [],
           ownConfigurationPath: `${root}/${own}`,
           workingDirectory: root,
         }),
@@ -460,7 +459,6 @@ describe(SideGraphsService, () => {
     await expect(
       failing.measure({
         configurationPath: `${root}/${FIXTURE_CONFIGURATION}`,
-        directories: [],
         workingDirectory: root,
       }),
     ).rejects.toThrow(
@@ -512,7 +510,6 @@ describe(SideGraphsService, () => {
     await expect(
       service.measure({
         configurationPath: `${root}/${FIXTURE_CONFIGURATION}`,
-        directories: [],
         workingDirectory: root,
       }),
     ).rejects.toThrow(

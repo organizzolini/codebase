@@ -20,6 +20,10 @@ export interface UseSkyfieldGeometryResult {
    */
   computeSiderealDegrees: (timeMs: number, longitudeDegrees: number) => number;
   /**
+   * The Sun's right ascension in degrees.
+   */
+  computeSunAscensionDegrees: (timeMs: number) => number;
+  /**
    * Converts an ecliptic longitude to equatorial coordinates.
    */
   eclipticToEquatorial: (longitudeDegrees: number) => {

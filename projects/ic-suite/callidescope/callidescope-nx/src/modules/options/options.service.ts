@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { ConfigurationService } from "@callidescope/input";
 import { CALLIDESCOPE_OUTPUT_FORMATS } from "@callidescope/interface";
 import { Injectable } from "@nestjs/common";
@@ -169,7 +171,7 @@ export class OptionsService {
       compareTargetName:
         this.readString({ key: "compareTargetName", options: record }) ??
         DEFAULT_COMPARE_TARGET_NAME,
-      configurationPath,
+      configurationPath: path.posix.normalize(configurationPath),
       depthTargetName:
         this.readString({ key: "depthTargetName", options: record }) ??
         DEFAULT_DEPTH_TARGET_NAME,

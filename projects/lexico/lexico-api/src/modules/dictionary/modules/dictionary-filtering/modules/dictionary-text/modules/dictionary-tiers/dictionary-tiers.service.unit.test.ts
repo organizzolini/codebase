@@ -56,7 +56,7 @@ describe(DictionaryTiersService, () => {
   });
 
   describe("similarTier", () => {
-    it("bounds the length of a translation, which has no trigram index", () => {
+    it("narrows translations by length, not by shared trigrams", () => {
       const sql = service.similarTier(bindingWriter([]), "translation", {
         edits: 1,
         term: "war",

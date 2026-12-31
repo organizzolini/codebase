@@ -32,17 +32,18 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
+  AnalyticalAnswersModule
   AnalyticalIngestModule
+  ApiBootstrapModule
   AttributesModule
   BucketsModule
   ConfigModule([ConfigModule])
-  CorsModule
   DatabaseModule
   EnumerransApiModule
+  FacetsModule
   FractionModule
   GraphQLModule
   GraphQLSchemaBuilderModule
-  LevelsModule
   LoggerModule([LoggerModule])
   NumberModule
   NumbersCheckModule
@@ -52,29 +53,35 @@ flowchart LR
   NumbersQueryModule
   PostgresqlConnectionModule
   PostgresqlModule
+  QueryPathsModule
   QueryRootsModule
-  QuerySqlFilterModule
-  QuerySqlLevelModule
-  QuerySqlPageModule
+  QuerySqlFilteringModule
+  QuerySqlGroupingModule
+  QuerySqlPaginationModule
+  QuerySqlSelectingModule
+  QuerySqlSortingModule
   RequestsModule
   TypeOrmModule
+  AnalyticalAnswersModule --> AnalyticalIngestModule
+  AttributesModule --> AnalyticalAnswersModule
   AttributesModule --> AnalyticalIngestModule
-  AttributesModule --> LevelsModule
+  AttributesModule --> FacetsModule
   AttributesModule --> NumbersMapModule
   DatabaseModule --> PostgresqlModule
+  EnumerransApiModule --> ApiBootstrapModule
   EnumerransApiModule --> AttributesModule
-  EnumerransApiModule --> CorsModule
   EnumerransApiModule --> DatabaseModule
   EnumerransApiModule --> GraphQLModule
   EnumerransApiModule --> NumberModule
   EnumerransApiModule --> NumbersModule
   EnumerransApiModule --> NumbersQueryModule
   EnumerransApiModule --> RequestsModule
+  FacetsModule --> AnalyticalIngestModule
+  FacetsModule --> BucketsModule
+  FacetsModule --> NumbersQueryModule
+  FacetsModule --> QueryPathsModule
+  FacetsModule --> RequestsModule
   GraphQLModule --> GraphQLSchemaBuilderModule
-  LevelsModule --> AnalyticalIngestModule
-  LevelsModule --> BucketsModule
-  LevelsModule --> NumbersQueryModule
-  LevelsModule --> RequestsModule
   NumberModule --> NumbersModule
   NumberModule --> RequestsModule
   NumbersCheckModule --> NumbersMapModule
@@ -84,20 +91,26 @@ flowchart LR
   NumbersMapModule --> NumbersPagingModule
   NumbersMapModule --> RequestsModule
   NumbersModule --> AnalyticalIngestModule
-  NumbersModule --> LevelsModule
+  NumbersModule --> FacetsModule
   NumbersModule --> NumbersQueryModule
+  NumbersModule --> QueryPathsModule
   NumbersModule --> RequestsModule
   NumbersPagingModule --> RequestsModule
   NumbersQueryModule --> NumbersCheckModule
   NumbersQueryModule --> NumbersMapModule
-  NumbersQueryModule --> QuerySqlFilterModule
-  NumbersQueryModule --> QuerySqlLevelModule
-  NumbersQueryModule --> QuerySqlPageModule
+  NumbersQueryModule --> QuerySqlFilteringModule
+  NumbersQueryModule --> QuerySqlGroupingModule
+  NumbersQueryModule --> QuerySqlPaginationModule
   NumbersQueryModule --> RequestsModule
   PostgresqlModule --> PostgresqlConnectionModule
   PostgresqlModule --> TypeOrmModule
-  QuerySqlLevelModule --> QuerySqlFilterModule
-  QuerySqlPageModule --> QuerySqlFilterModule
+  QuerySqlGroupingModule --> QuerySqlFilteringModule
+  QuerySqlGroupingModule --> QuerySqlSelectingModule
+  QuerySqlPaginationModule --> QuerySqlFilteringModule
+  QuerySqlPaginationModule --> QuerySqlSelectingModule
+  QuerySqlPaginationModule --> QuerySqlSortingModule
+  QuerySqlSortingModule --> QuerySqlFilteringModule
+  RequestsModule --> QueryPathsModule
   RequestsModule --> QueryRootsModule
 ```
 
@@ -130,9 +143,9 @@ graph LR
   file_src_modules_attributes_attributes_service_ts["src/modules/attributes/attributes.service.ts"]
   file_src_modules_attributes_attributes_service_unit_test_ts["src/modules/attributes/attributes.service.unit.test.ts"]
   file_src_modules_attributes_attributes_types_ts["src/modules/attributes/attributes.types.ts"]
-  file_src_modules_levels_levels_module_ts["src/modules/levels/levels.module.ts"]
-  file_src_modules_levels_levels_service_ts["src/modules/levels/levels.service.ts"]
-  file_src_modules_levels_levels_service_unit_test_ts["src/modules/levels/levels.service.unit.test.ts"]
+  file_src_modules_facets_facets_module_ts["src/modules/facets/facets.module.ts"]
+  file_src_modules_facets_facets_service_ts["src/modules/facets/facets.service.ts"]
+  file_src_modules_facets_facets_service_unit_test_ts["src/modules/facets/facets.service.unit.test.ts"]
   file_src_modules_number_number_entities_ts["src/modules/number/number.entities.ts"]
   file_src_modules_number_number_module_ts["src/modules/number/number.module.ts"]
   file_src_modules_number_number_resolver_ts["src/modules/number/number.resolver.ts"]
@@ -188,14 +201,14 @@ graph LR
   file_src_modules_attributes_attributes_constants_ts --> file_src_modules_requests_requests_constants_ts
   file_src_modules_attributes_attributes_module_ts --> file_src_modules_attributes_attributes_resolver_ts
   file_src_modules_attributes_attributes_module_ts --> file_src_modules_attributes_attributes_service_ts
-  file_src_modules_attributes_attributes_module_ts --> file_src_modules_levels_levels_module_ts
+  file_src_modules_attributes_attributes_module_ts --> file_src_modules_facets_facets_module_ts
   file_src_modules_attributes_attributes_module_ts --> file_src_modules_numbers_query_modules_numbers_map_numbers_map_module_ts
   file_src_modules_attributes_attributes_resolver_ts --> file_src_modules_attributes_attributes_entities_ts
   file_src_modules_attributes_attributes_resolver_ts --> file_src_modules_attributes_attributes_service_ts
   file_src_modules_attributes_attributes_resolver_ts --> file_src_modules_attributes_attributes_types_ts
   file_src_modules_attributes_attributes_resolver_unit_test_ts --> file_src_modules_attributes_attributes_resolver_ts
   file_src_modules_attributes_attributes_resolver_unit_test_ts --> file_src_modules_attributes_attributes_service_ts
-  file_src_modules_attributes_attributes_resolver_unit_test_ts --> file_src_modules_levels_levels_service_ts
+  file_src_modules_attributes_attributes_resolver_unit_test_ts --> file_src_modules_facets_facets_service_ts
   file_src_modules_attributes_attributes_resolver_unit_test_ts --> file_src_modules_numbers_query_modules_numbers_check_numbers_check_service_ts
   file_src_modules_attributes_attributes_resolver_unit_test_ts --> file_src_modules_numbers_query_modules_numbers_map_modules_fraction_fraction_service_ts
   file_src_modules_attributes_attributes_resolver_unit_test_ts --> file_src_modules_numbers_query_modules_numbers_map_numbers_map_service_ts
@@ -205,12 +218,12 @@ graph LR
   file_src_modules_attributes_attributes_service_ts --> file_src_modules_attributes_attributes_constants_ts
   file_src_modules_attributes_attributes_service_ts --> file_src_modules_attributes_attributes_entities_ts
   file_src_modules_attributes_attributes_service_ts --> file_src_modules_attributes_attributes_types_ts
-  file_src_modules_attributes_attributes_service_ts --> file_src_modules_levels_levels_service_ts
+  file_src_modules_attributes_attributes_service_ts --> file_src_modules_facets_facets_service_ts
   file_src_modules_attributes_attributes_service_ts --> file_src_modules_numbers_query_modules_numbers_map_numbers_map_service_ts
   file_src_modules_attributes_attributes_service_ts --> file_src_modules_requests_requests_constants_ts
   file_src_modules_attributes_attributes_service_unit_test_ts --> file_src_modules_attributes_attributes_service_ts
   file_src_modules_attributes_attributes_service_unit_test_ts --> file_src_modules_attributes_attributes_types_ts
-  file_src_modules_attributes_attributes_service_unit_test_ts --> file_src_modules_levels_levels_service_ts
+  file_src_modules_attributes_attributes_service_unit_test_ts --> file_src_modules_facets_facets_service_ts
   file_src_modules_attributes_attributes_service_unit_test_ts --> file_src_modules_numbers_query_modules_numbers_check_numbers_check_service_ts
   file_src_modules_attributes_attributes_service_unit_test_ts --> file_src_modules_numbers_query_modules_numbers_map_modules_fraction_fraction_service_ts
   file_src_modules_attributes_attributes_service_unit_test_ts --> file_src_modules_numbers_query_modules_numbers_map_numbers_map_service_ts
@@ -220,18 +233,18 @@ graph LR
   file_src_modules_attributes_attributes_service_unit_test_ts --> file_src_modules_requests_requests_service_ts
   file_src_modules_attributes_attributes_types_ts --> file_src_modules_attributes_attributes_entities_ts
   file_src_modules_attributes_attributes_types_ts --> file_src_modules_numbers_query_numbers_query_types_ts
-  file_src_modules_levels_levels_module_ts --> file_src_modules_levels_levels_service_ts
-  file_src_modules_levels_levels_module_ts --> file_src_modules_numbers_query_numbers_query_module_ts
-  file_src_modules_levels_levels_module_ts --> file_src_modules_requests_requests_module_ts
-  file_src_modules_levels_levels_service_ts --> file_src_modules_numbers_query_numbers_query_service_ts
-  file_src_modules_levels_levels_service_ts --> file_src_modules_numbers_query_numbers_query_types_ts
-  file_src_modules_levels_levels_service_ts --> file_src_modules_requests_requests_constants_ts
-  file_src_modules_levels_levels_service_ts --> file_src_modules_requests_requests_service_ts
-  file_src_modules_levels_levels_service_ts --> file_src_modules_requests_requests_types_ts
-  file_src_modules_levels_levels_service_unit_test_ts --> file_src_modules_levels_levels_service_ts
-  file_src_modules_levels_levels_service_unit_test_ts --> file_src_modules_numbers_query_numbers_query_service_ts
-  file_src_modules_levels_levels_service_unit_test_ts --> file_src_modules_numbers_query_numbers_query_types_ts
-  file_src_modules_levels_levels_service_unit_test_ts --> file_src_modules_requests_requests_service_ts
+  file_src_modules_facets_facets_module_ts --> file_src_modules_facets_facets_service_ts
+  file_src_modules_facets_facets_module_ts --> file_src_modules_numbers_query_numbers_query_module_ts
+  file_src_modules_facets_facets_module_ts --> file_src_modules_requests_requests_module_ts
+  file_src_modules_facets_facets_service_ts --> file_src_modules_numbers_query_numbers_query_service_ts
+  file_src_modules_facets_facets_service_ts --> file_src_modules_numbers_query_numbers_query_types_ts
+  file_src_modules_facets_facets_service_ts --> file_src_modules_requests_requests_constants_ts
+  file_src_modules_facets_facets_service_ts --> file_src_modules_requests_requests_service_ts
+  file_src_modules_facets_facets_service_ts --> file_src_modules_requests_requests_types_ts
+  file_src_modules_facets_facets_service_unit_test_ts --> file_src_modules_facets_facets_service_ts
+  file_src_modules_facets_facets_service_unit_test_ts --> file_src_modules_numbers_query_numbers_query_service_ts
+  file_src_modules_facets_facets_service_unit_test_ts --> file_src_modules_numbers_query_numbers_query_types_ts
+  file_src_modules_facets_facets_service_unit_test_ts --> file_src_modules_requests_requests_service_ts
   file_src_modules_number_number_entities_ts --> file_src_modules_numbers_numbers_entities_ts
   file_src_modules_number_number_module_ts --> file_src_modules_number_number_resolver_ts
   file_src_modules_number_number_module_ts --> file_src_modules_number_number_service_ts
@@ -318,7 +331,7 @@ graph LR
   file_src_modules_numbers_query_numbers_query_service_unit_test_ts --> file_src_modules_numbers_query_numbers_query_service_ts
   file_src_modules_numbers_query_numbers_query_service_unit_test_ts --> file_src_modules_numbers_query_numbers_query_types_ts
   file_src_modules_numbers_query_numbers_query_service_unit_test_ts --> file_src_modules_requests_requests_service_ts
-  file_src_modules_numbers_numbers_module_ts --> file_src_modules_levels_levels_module_ts
+  file_src_modules_numbers_numbers_module_ts --> file_src_modules_facets_facets_module_ts
   file_src_modules_numbers_numbers_module_ts --> file_src_modules_numbers_query_numbers_query_module_ts
   file_src_modules_numbers_numbers_module_ts --> file_src_modules_numbers_numbers_resolver_ts
   file_src_modules_numbers_numbers_module_ts --> file_src_modules_numbers_numbers_service_ts
@@ -329,7 +342,7 @@ graph LR
   file_src_modules_numbers_numbers_resolver_unit_test_ts --> file_src_modules_numbers_numbers_resolver_ts
   file_src_modules_numbers_numbers_resolver_unit_test_ts --> file_src_modules_numbers_numbers_service_ts
   file_src_modules_numbers_numbers_service_ts --> file_src_modules_attributes_attributes_constants_ts
-  file_src_modules_numbers_numbers_service_ts --> file_src_modules_levels_levels_service_ts
+  file_src_modules_numbers_numbers_service_ts --> file_src_modules_facets_facets_service_ts
   file_src_modules_numbers_numbers_service_ts --> file_src_modules_numbers_query_numbers_query_service_ts
   file_src_modules_numbers_numbers_service_ts --> file_src_modules_numbers_query_numbers_query_types_ts
   file_src_modules_numbers_numbers_service_ts --> file_src_modules_numbers_numbers_entities_ts
@@ -337,7 +350,7 @@ graph LR
   file_src_modules_numbers_numbers_service_ts --> file_src_modules_requests_requests_service_ts
   file_src_modules_numbers_numbers_service_ts --> file_src_modules_requests_requests_types_ts
   file_src_modules_numbers_numbers_service_unit_test_ts --> file_src_modules_attributes_attributes_constants_ts
-  file_src_modules_numbers_numbers_service_unit_test_ts --> file_src_modules_levels_levels_service_ts
+  file_src_modules_numbers_numbers_service_unit_test_ts --> file_src_modules_facets_facets_service_ts
   file_src_modules_numbers_numbers_service_unit_test_ts --> file_src_modules_numbers_query_numbers_query_service_ts
   file_src_modules_numbers_numbers_service_unit_test_ts --> file_src_modules_numbers_numbers_service_ts
   file_src_modules_numbers_numbers_service_unit_test_ts --> file_src_modules_requests_requests_service_ts

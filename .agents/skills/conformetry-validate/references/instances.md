@@ -19,7 +19,7 @@ conformetry templates --config <path> --instances <path>
 - **`exclude`** lists globs for paths that are never instances; a match is
   dropped with or without `tags`. It is for code that was never an instance,
   such as vendored or generated output among real ones
-  (`exclude: ["projects/web/src/components/ui/**"]`).
+  (`exclude: ["packages/web/src/components/ui/**"]`).
 - **`tags`**, under the Nx plugin, change a group's meaning:
   - **A group with tags is a project selector**: it applies to a project
     carrying _every_ tag, and its `patterns` are read _inside_ each selected

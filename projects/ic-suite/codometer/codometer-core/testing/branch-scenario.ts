@@ -3,9 +3,11 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import {
+  EntriesService,
   ExecutionService,
   GIT_LOCATION_VARIABLES,
   LinksService,
+  ProjectMovesService,
   ScratchService,
   SnapshotsService,
 } from "@codebase/processes";
@@ -161,6 +163,8 @@ export async function classify({
       ScriptSyntaxService,
       ExecutionService,
       LinksService,
+      EntriesService,
+      ProjectMovesService,
       ScratchService,
       SnapshotsService,
       SyntaxService,
@@ -183,6 +187,8 @@ export async function classify({
         ScriptSyntaxService,
         ExecutionService,
         LinksService,
+        EntriesService,
+        ProjectMovesService,
         ScratchService,
         SnapshotsService,
         SyntaxService,
@@ -210,7 +216,7 @@ export async function classify({
       [old, after].filter((each) => each !== undefined),
     );
     const search = (snapshot: typeof branch.after): ItemSearch =>
-      items.find({ changedPaths, settings, snapshot });
+      items.find({ changedPaths, rootName: "whole", settings, snapshot });
 
     return classification.classify({
       after: search(branch.after),

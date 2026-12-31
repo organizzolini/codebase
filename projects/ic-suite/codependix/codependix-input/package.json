@@ -21,6 +21,9 @@
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
+  "engines": {
+    "node": "^22.15.0 || >=24.0.0"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./package.json": "./package.json"
@@ -42,6 +45,9 @@
   "license": "MIT",
   "main": "src/index.ts",
   "name": "@codependix/input",
+  "peerDependencies": {
+    "typescript": "catalog:ic-suite"
+  },
   "publishConfig": {
     "access": "public",
     "exports": {
@@ -66,5 +72,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.164"
+  "version": "0.0.166"
 }

@@ -4,7 +4,7 @@ Names are illustrative.
 
 ## 1. A burst of new words
 
-The glossary diff adds nine bullets: `lattice`, `weave`, `strand`, `warp`,
+The comparison lists nine created words: `lattice`, `weave`, `strand`, `warp`,
 `weft`, `loom`, `thread`, `knot`, `selvage`.
 
 - `thread`: the glossary already holds `strand`, and the code uses both for one
@@ -20,15 +20,15 @@ the module's language, or rename to the existing pipeline words. Rename
 
 ## 2. A rename that lost its definition
 
-The diff removes `- **hold**: A reservation that keeps one copy aside...` and
-adds a bare `- **reservation**:`. The code renamed `HoldService` to
-`ReservationService`, and `--write` deleted the old bullet with its text.
+The comparison deletes `hold` and creates `reservation`, `undefined`. The code
+renamed `HoldService` to `ReservationService`, and the old glossary reads
+`- **hold**: A reservation that keeps one copy aside...`.
 
 **Finding (definition):** carry the removed prose to `reservation`, fixing the
 symbol and file it names. Recover it from the glossary's history.
 
 ## 3. An accident
 
-The diff adds `set`. No identifier is named `set`; searching shows
+The comparison creates `set`. No identifier is named `set`; searching shows
 `UserSettings` and `settingsPath`. `settings` folds to `set`. **Not a new
 concept.** If `settings` is the meaning, define it there; do not exclude `set`.

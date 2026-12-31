@@ -13,30 +13,30 @@ import {
 
 import { useMeandersReads } from "./use-meanders-reads";
 
-import type { QueryInput } from "../../../../graphql/generated/operations";
+import type { MeanderRowsQueryVariables } from "../../../../graphql/generated/operations";
 import type { QueryState } from "@codebase/presentation";
 
 const { readFacet, readRows } = renderHook(() => useMeandersReads()).result
   .current;
 
-/** The API's query for a page, as the API receives it. */
-const toApiQuery = async (
+/** The variables of a page's read, as the API receives them. */
+const readVariables = async (
   state: QueryState,
   path: readonly string[],
-): Promise<QueryInput> => {
+): Promise<MeanderRowsQueryVariables> => {
   let sent: unknown;
   serveGraphqlApi(
     meanderawApi.query(MeanderRowsDocument, ({ variables }) => {
-      sent = variables.query;
+      sent = variables;
 
       return HttpResponse.json({
-        data: { meanders: { meanders: null, pageInfo: { total: 0 } } },
+        data: { meandersByPath: [{ meanders: null, pageInfo: { total: 0 } }] },
       });
     }),
   );
   await readRows(state, path);
 
-  return z.custom<QueryInput>().parse(sent);
+  return z.custom<MeanderRowsQueryVariables>().parse(sent);
 };
 
 describe(useMeandersReads, () => {
@@ -49,7 +49,7 @@ describe(useMeandersReads, () => {
     });
   });
 
-  describe("toApiQuery", () => {
+  describe("the variables sent", () => {
     it("sends a grouping's facets, and the path where one is opened", async () => {
       const state = {
         display: [],
@@ -58,15 +58,15 @@ describe(useMeandersReads, () => {
       };
 
       await expect(
-        toApiQuery(state, []).then((sent) => sent.grouping),
+        readVariables(state, []).then(({ query }) => query.grouping),
       ).resolves.toStrictEqual(state.grouping);
       await expect(
-        toApiQuery(state, ["density/0-125"]).then((sent) => sent.path),
-      ).resolves.toStrictEqual(["density/0-125"]);
+        readVariables(state, ["density/0-125"]).then(({ paths }) => paths),
+      ).resolves.toStrictEqual([["density/0-125"]]);
     });
     it("never sends viewing, nor a slice with no facets", async () => {
       await expect(
-        toApiQuery(
+        readVariables(
           {
             display: ["repeats-3"],
             grouping: { facets: [] },
@@ -76,12 +76,15 @@ describe(useMeandersReads, () => {
           },
           [],
         ),
-      ).resolves.toStrictEqual({ pagination: { page: 1, size: 50 } });
+      ).resolves.toStrictEqual({
+        paths: [[]],
+        query: { pagination: { page: 1, size: 50 } },
+      });
     });
 
     it("names the opened heading's path", async () => {
       await expect(
-        toApiQuery(
+        readVariables(
           {
             display: [],
             grouping: { facets: ["pattern"] },
@@ -90,9 +93,11 @@ describe(useMeandersReads, () => {
           ["pattern/arcade"],
         ),
       ).resolves.toStrictEqual({
-        grouping: { facets: ["pattern"] },
-        pagination: { page: 1, size: 50 },
-        path: ["pattern/arcade"],
+        paths: [["pattern/arcade"]],
+        query: {
+          grouping: { facets: ["pattern"] },
+          pagination: { page: 1, size: 50 },
+        },
       });
     });
   });
@@ -103,7 +108,7 @@ describe(useMeandersReads, () => {
     it("reads no groups as no headings", async () => {
       serveGraphqlApi(
         meanderawApi.query(FacetDocument, () =>
-          HttpResponse.json({ data: { meanders: { groups: null } } }),
+          HttpResponse.json({ data: { meandersByPath: [{ groups: null }] } }),
         ),
       );
 
@@ -117,7 +122,9 @@ describe(useMeandersReads, () => {
       serveGraphqlApi(
         meanderawApi.query(MeanderRowsDocument, () =>
           HttpResponse.json({
-            data: { meanders: { meanders: null, pageInfo: { total: 0 } } },
+            data: {
+              meandersByPath: [{ meanders: null, pageInfo: { total: 0 } }],
+            },
           }),
         ),
       );

@@ -42,12 +42,18 @@ export const NESTJS_MODULES_WORKSPACE_GRAPH_MERMAID_HEADER = "graph LR";
 export const NESTJS_MODULES_WORKSPACE_GRAPH_UNCONNECTED =
   "_This workspace has no NestJS modules, in any project._";
 
+/** What names the Python diagram of a project that has two. */
+export const PYTHON_DIAGRAM_LABEL = "**Python**";
+
 /** Header declaring the mermaid diagram type and its default layout direction. */
 export const PYTHON_IMPORT_GRAPH_MERMAID_HEADER = "graph LR";
 
 /** Diagram stand-in for a project with no internal file imports. */
 export const PYTHON_IMPORT_GRAPH_UNCONNECTED =
   "_This project has no internal file imports._";
+
+/** What names the TypeScript diagram of a project that has two. */
+export const TYPESCRIPT_DIAGRAM_LABEL = "**TypeScript**";
 
 /** Header declaring the mermaid diagram type and its default layout direction. */
 export const TYPESCRIPT_IMPORT_GRAPH_MERMAID_HEADER = "graph LR";

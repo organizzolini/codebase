@@ -11,7 +11,7 @@ export type ApiAttributes = AttributesQuery["attributes"];
 
 /** One meander as the API lists it. */
 export type MeanderRow = NonNullable<
-  MeanderRowsQuery["meanders"]["meanders"]
+  MeanderRowsQuery["meandersByPath"][number]["meanders"]
 >[number];
 
 /** The query bar's catalog, and what a query that names nothing takes. */

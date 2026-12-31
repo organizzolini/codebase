@@ -1,9 +1,10 @@
 {
   "$schema": "http://json-schema.org/schema",
+  "additionalProperties": false,
   "description": "Validate a project's conformetry instances against their templates.",
   "properties": {
-    "configuration": {
-      "description": "Path to the conformetry configuration file, relative to the workspace root. Falls back to the configurationPath option of the @conformetry/nx plugin in nx.json.",
+    "configurationPath": {
+      "description": "Path to the conformetry configuration, workspace-root relative. The target sets it from the plugin's registration in nx.json, and a cached run cannot change it.",
       "type": "string"
     },
     "languages": {
@@ -12,10 +13,9 @@
       "type": "array"
     },
     "threshold": {
-      "description": "Lowest conformance score an instance may have, from 0 to 1. Overridden by a generator's own threshold and by an instance group's.",
-      "maximum": 1,
-      "minimum": 0,
-      "type": "number"
+      "$comment": "Nx turns a blank value into 0 for a number, and for a oneOf holding one, but keeps an anyOf's text.",
+      "anyOf": [{ "type": "number" }, { "type": "string" }],
+      "description": "Lowest conformance score an instance may have, from 0 to 1. Overridden by a generator's own threshold and by an instance group's."
     }
   },
   "required": [],

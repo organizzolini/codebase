@@ -7,6 +7,7 @@ import { ConfigurationModule } from "@conformetry/input";
 import { Module } from "@nestjs/common";
 
 import { InstancesModule } from "../instances/instances.module";
+import { ProjectsModule } from "../plugin/modules/projects/projects.module";
 import { ScopeModule } from "../scope/scope.module";
 
 import { PatternsModule } from "./modules/patterns/patterns.module";
@@ -29,6 +30,7 @@ import { PathsService } from "./paths.service";
     ParentModule,
     PatternsModule,
     PathsService,
+    ProjectsModule,
     ScopeModule,
   ],
   imports: [
@@ -38,6 +40,7 @@ import { PathsService } from "./paths.service";
     InstanceGroupModule,
     ParentModule,
     PatternsModule,
+    ProjectsModule,
     ScopeModule,
   ],
   providers: [PathsService],

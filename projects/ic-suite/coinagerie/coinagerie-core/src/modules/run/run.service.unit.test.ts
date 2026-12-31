@@ -1,36 +1,34 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { ConfigurationModule } from "@coinagerie/input";
 import {
-  ComparisonModule,
   DeliveryModule,
   DeliveryService,
   JsonModule,
   MarkdownModule,
+  ReconciliationModule,
 } from "@coinagerie/output";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createFileTree, useWorkingDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { VocabularyModule } from "../vocabulary/vocabulary.module";
 import { VocabularyService } from "../vocabulary/vocabulary.service";
 
+import { MeasurementModule } from "./modules/measurement/measurement.module";
 import { RunService } from "./run.service";
 
-import type { CollectOptions, CollectResult } from "./run.types";
+import type { MeasureOptions, MeasureResult } from "./run.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 /** The real layers the run composes. */
 const DEPENDENCIES = {
   imports: [
-    ComparisonModule,
-    ConfigurationModule,
+    ReconciliationModule,
     DeliveryModule,
     JsonModule,
     MarkdownModule,
-    VocabularyModule,
+    MeasurementModule,
   ],
 } satisfies TestingModuleOptions;
 
@@ -48,12 +46,12 @@ const SOURCE = { "main.ts": "const answerValue = 1;\n" };
 const EMPTY_CONFIGURATION = { "coinagerie.config.ts": "export default {};\n" };
 
 /** The entries a run reported as failures. */
-function errorsOf(result: CollectResult): CollectResult["entries"] {
+function errorsOf(result: MeasureResult): MeasureResult["entries"] {
   return result.entries.filter(({ level }) => level === "error");
 }
 
 /** The reason each failure gave, in order. */
-function reasonsOf(result: CollectResult): unknown[] {
+function reasonsOf(result: MeasureResult): unknown[] {
   return errorsOf(result).map(({ context }) => context?.["reason"]);
 }
 
@@ -71,14 +69,14 @@ describe(RunService, () => {
     vi.restoreAllMocks();
   });
 
-  /** Runs the collect in-process with a repository fixture as its working directory. */
+  /** Measures one directory in-process with a repository fixture as its working directory. */
   async function runIn(
     files: Record<string, string>,
-    options: CollectOptions,
-  ): Promise<{ fixture: string; result: CollectResult }> {
-    const fixture = createFileTree(files, { git: true, label: "collect" });
+    options: MeasureOptions,
+  ): Promise<{ fixture: string; result: MeasureResult }> {
+    const fixture = createFileTree(files, { git: true, label: "measure" });
     useWorkingDirectory(fixture);
-    const result = await service.collect(
+    const result = await service.measureDirectory(
       { config: "coinagerie.config.ts", ...options },
       fixture,
     );
@@ -91,8 +89,19 @@ describe(RunService, () => {
     expect(instance).toBeInstanceOf(RunService);
   });
 
-  it("prints the glossary block when given no flag", async () => {
+  it("checks, printing nothing, when no flag asks for anything else", async () => {
     const { result } = await runIn({ ...CONFIGURATION, ...SOURCE }, {});
+
+    expect(result.failed).toBe(true);
+    expect(result.printed).toBeUndefined();
+    expect(result.entries.at(0)?.message).toContain("out of step");
+  });
+
+  it("prints the glossary block when --format markdown asks", async () => {
+    const { result } = await runIn(
+      { ...CONFIGURATION, ...SOURCE },
+      { format: "markdown" },
+    );
 
     expect(result.printed).toContain(
       "- **answer**:\n- **main**:\n- **value**:",
@@ -124,7 +133,11 @@ describe(RunService, () => {
 
     expect(
       JSON.parse(readFileSync(path.join(fixture, "words.json"), "utf8")),
-    ).toMatchObject({ answer: "", main: "", value: "" });
+    ).toMatchObject({
+      answer: "",
+      main: "",
+      value: "",
+    });
     expect(readFileSync(path.join(fixture, "WORDS.md"), "utf8")).toContain(
       "- **answer**:",
     );
@@ -151,7 +164,7 @@ describe(RunService, () => {
       "- **answer**:\n- **main**:\n- **value**:",
     );
 
-    const checked = await service.collect(
+    const checked = await service.measureDirectory(
       { check: true, config: "coinagerie.config.ts" },
       fixture,
     );
@@ -159,7 +172,7 @@ describe(RunService, () => {
     expect(checked.failed).toBe(false);
   });
 
-  it.each<[string, Record<string, string>, CollectOptions]>([
+  it.each<[string, Record<string, string>, MeasureOptions]>([
     [
       "a check against a glossary that is missing words",
       CONFIGURATION,
@@ -204,13 +217,24 @@ describe(RunService, () => {
     expect(result.entries.at(0)?.message).toContain("🪙");
   });
 
+  it.each([
+    ["--check", { check: true, format: "json" }],
+    ["--write", { format: "json", write: true }],
+  ])("refuses --format beside %s", async (_flag, options) => {
+    const { result } = await runIn({ ...CONFIGURATION, ...SOURCE }, options);
+
+    expect(reasonsOf(result)).toStrictEqual([
+      "--format prints the words, so it cannot be combined with --check or --write",
+    ]);
+  });
+
   it("refuses to run without --config, never looking for a file", async () => {
     const fixture = createFileTree(
       { ...CONFIGURATION, ...SOURCE },
-      { git: true, label: "collect" },
+      { git: true, label: "measure" },
     );
 
-    const result = await service.collect({ write: true }, fixture);
+    const result = await service.measureDirectory({ write: true }, fixture);
 
     expect(result).toMatchObject({ failed: true, printed: undefined });
     expect(existsSync(path.join(fixture, "GLOSSARY.md"))).toBe(false);
@@ -295,7 +319,7 @@ describe(RunService, () => {
       { write: true },
     );
 
-    const checked = await service.collect(
+    const checked = await service.measureDirectory(
       { check: true, config: "coinagerie.config.ts" },
       fixture,
     );
@@ -333,7 +357,7 @@ describe(RunService, () => {
       { ...CONFIGURATION, ...SOURCE },
       { write: true },
     );
-    const again = await service.collect(
+    const again = await service.measureDirectory(
       { config: "coinagerie.config.ts", write: true },
       fixture,
     );
@@ -369,7 +393,7 @@ describe(RunService, () => {
     ]);
   });
 
-  it("answers the batch with the verdicts the host prints as JSON", async () => {
+  it("answers several directories with the verdicts the host prints as JSON", async () => {
     expect.hasAssertions();
 
     const root = createFileTree(
@@ -379,7 +403,7 @@ describe(RunService, () => {
         "b/coinagerie.config.ts": EMPTY_CONFIGURATION["coinagerie.config.ts"],
         "b/main.ts": SOURCE["main.ts"],
       },
-      { git: true, label: "batch" },
+      { git: true, label: "measure" },
     );
     const base = {
       directories: ["a", "b"],
@@ -387,9 +411,18 @@ describe(RunService, () => {
       workspaceRoot: root,
     };
 
-    const checked = await service.batch({ ...base, mode: "check" });
-    const written = await service.batch({ ...base, mode: "write" });
-    const rewritten = await service.batch({ ...base, mode: "write" });
+    const checked = await service.measureDirectories({
+      ...base,
+      mode: "check",
+    });
+    const written = await service.measureDirectories({
+      ...base,
+      mode: "write",
+    });
+    const rewritten = await service.measureDirectories({
+      ...base,
+      mode: "write",
+    });
 
     expect(JSON.stringify(checked)).toBe(
       JSON.stringify([
@@ -436,10 +469,10 @@ describe(RunService, () => {
           "<!-- coinagerie:start -->\n- **answer**:\n- **main**:\n- **old**:\n<!-- coinagerie:end -->\n",
         "a/main.ts": SOURCE["main.ts"],
       },
-      { git: true, label: "batch" },
+      { git: true, label: "measure" },
     );
 
-    const verdicts = await service.batch({
+    const verdicts = await service.measureDirectories({
       directories: [path.join(root, "a")],
       mode: "check",
       projectConfigurationPath: "coinagerie.config.ts",
@@ -482,7 +515,7 @@ describe(RunService, () => {
       "plain",
     ],
   ])(
-    "fails one project, not the batch, when %s throws",
+    "fails one project, not the run, when %s throws",
     async (_case, breakIt, reason) => {
       expect.hasAssertions();
 
@@ -491,11 +524,11 @@ describe(RunService, () => {
           "a/coinagerie.config.ts": CONFIGURATION["coinagerie.config.ts"],
           "a/main.ts": SOURCE["main.ts"],
         },
-        { git: true, label: "batch" },
+        { git: true, label: "measure" },
       );
       breakIt();
 
-      const verdicts = await service.batch({
+      const verdicts = await service.measureDirectories({
         directories: ["a", "a"],
         mode: "check",
         projectConfigurationPath: "coinagerie.config.ts",
@@ -535,7 +568,7 @@ describe(RunService, () => {
         "folder/inside.md": "",
       },
     ],
-  ])("fails the project, not the batch, on %s", async (_case, files) => {
+  ])("fails the project, not the run, on %s", async (_case, files) => {
     expect.hasAssertions();
 
     const root = createFileTree(
@@ -545,10 +578,10 @@ describe(RunService, () => {
           content,
         ]),
       ),
-      { git: true, label: "batch" },
+      { git: true, label: "measure" },
     );
 
-    const [verdict] = await service.batch({
+    const [verdict] = await service.measureDirectories({
       directories: ["p"],
       mode: "write",
       projectConfigurationPath: "coinagerie.config.ts",
@@ -564,10 +597,10 @@ describe(RunService, () => {
 
     const root = createFileTree(
       { "p/main.ts": SOURCE["main.ts"] },
-      { git: true, label: "batch" },
+      { git: true, label: "measure" },
     );
 
-    const [verdict] = await service.batch({
+    const [verdict] = await service.measureDirectories({
       directories: ["p"],
       mode: "write",
       projectConfigurationPath: "missing.config.ts",
@@ -596,10 +629,10 @@ describe(RunService, () => {
           ),
         ),
       },
-      { git: true, label: "batch" },
+      { git: true, label: "measure" },
     );
 
-    const verdicts = await service.batch({
+    const verdicts = await service.measureDirectories({
       directories: ["a", "b"],
       mode: "check",
       projectConfigurationPath: "coinagerie.config.ts",
@@ -622,7 +655,7 @@ describe(RunService, () => {
         "a/coinagerie.config.ts": CONFIGURATION["coinagerie.config.ts"],
         "a/main.ts": SOURCE["main.ts"],
       },
-      { git: true, label: "batch" },
+      { git: true, label: "measure" },
     );
     const base = {
       directories: ["a"],
@@ -630,8 +663,14 @@ describe(RunService, () => {
       workspaceRoot: root,
     };
 
-    const written = await service.batch({ ...base, mode: "write" });
-    const checked = await service.batch({ ...base, mode: "check" });
+    const written = await service.measureDirectories({
+      ...base,
+      mode: "write",
+    });
+    const checked = await service.measureDirectories({
+      ...base,
+      mode: "check",
+    });
 
     expect(written.map(({ ok }) => ok)).toStrictEqual([true]);
     expect(checked).toStrictEqual([{ directory: "a", ok: true, report: "" }]);

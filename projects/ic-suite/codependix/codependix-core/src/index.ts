@@ -8,13 +8,7 @@ export { NestjsProjectService } from "./modules/nestjs-project/nestjs-project.se
 export type {
   NestjsExploredModule,
   NestjsProject,
-  NestjsRootModule,
 } from "./modules/nestjs-project/nestjs-project.types";
-export { PythonImportParserService } from "./modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.service";
-export { PythonImportGraphService } from "./modules/python/modules/python-import-graph/python-import-graph.service";
-export { PythonProjectService } from "./modules/python/modules/python-project/python-project.service";
-export { PythonService } from "./modules/python/python.service";
-export type { PythonProject } from "./modules/python/python.types";
 // 📤 Exports
 export { BoundariesService } from "./modules/run/modules/boundaries/boundaries.service";
 export type {
@@ -38,6 +32,7 @@ export { NOTHING_CHANGED } from "./modules/run/modules/comparison/comparison.con
 export { ComparisonModule } from "./modules/run/modules/comparison/comparison.module";
 export { ComparisonService } from "./modules/run/modules/comparison/comparison.service";
 export type { CompareArguments } from "./modules/run/modules/comparison/comparison.types";
+export { NothingComparedError } from "./modules/run/modules/comparison/modules/branch-comparison/branch-comparison.constants";
 export { BranchComparisonModule } from "./modules/run/modules/comparison/modules/branch-comparison/branch-comparison.module";
 export { BranchComparisonService } from "./modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service";
 export type { CompareReferencesArguments } from "./modules/run/modules/comparison/modules/branch-comparison/branch-comparison.types";
@@ -49,6 +44,7 @@ export type {
 } from "./modules/run/modules/measurement/measurement.types";
 export { FileImportsWorkspaceGraphService } from "./modules/run/modules/measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
 export { NestjsModulesWorkspaceGraphService } from "./modules/run/modules/measurement/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
+export { WorkspaceGraphService } from "./modules/run/modules/measurement/modules/workspace-graph/workspace-graph.service";
 export { PathQueryService } from "./modules/run/modules/path-query/path-query.service";
 export type { PathQueryArguments } from "./modules/run/modules/path-query/path-query.types";
 export { RunContextService } from "./modules/run/modules/run-context/run-context.service";
@@ -56,11 +52,3 @@ export type { GraphRunContext } from "./modules/run/modules/run-context/run-cont
 export { RunModule } from "./modules/run/run.module";
 export { RunService } from "./modules/run/run.service";
 export type { MeasureRun, PathRun } from "./modules/run/run.types";
-export { TypescriptImportGraphService } from "./modules/typescript/modules/typescript-import-graph/typescript-import-graph.service";
-export { TypescriptProjectService } from "./modules/typescript/modules/typescript-project/typescript-project.service";
-export { TypescriptService } from "./modules/typescript/typescript.service";
-export type {
-  TypescriptProject,
-  TypescriptProjectProgram,
-} from "./modules/typescript/typescript.types";
-export { WorkspaceGraphService } from "./modules/workspace-graph/workspace-graph.service";

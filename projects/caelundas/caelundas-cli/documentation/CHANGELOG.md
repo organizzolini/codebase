@@ -1,3 +1,20 @@
+## 0.0.105 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.44
+
+## 0.0.104 (2026-12-30)
+
+### 🚀 Features
+
+- **caelundas:** ✨ name the earth among the bodies of its events ([#4441](https://github.com/organizzolini/codebase/pull/4441), [#4430](https://github.com/organizzolini/codebase/issues/4430))
+- **coinagerie,integration:** ✨ measure and compare vocabulary ([#4242](https://github.com/organizzolini/codebase/pull/4242), [#4052](https://github.com/organizzolini/codebase/issues/4052))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.43
+
 ## 0.0.103 (2026-12-30)
 
 ### 🚀 Features

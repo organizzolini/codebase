@@ -1,7 +1,10 @@
 import { Module } from "@nestjs/common";
 
 import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
-import { AnalyticalIngestModule } from "@codebase/persistence";
+import {
+  AnalyticalAnswersModule,
+  AnalyticalIngestModule,
+} from "@codebase/persistence";
 
 import { AttributesResolver } from "./attributes.resolver";
 import { AttributesService } from "./attributes.service";
@@ -13,7 +16,11 @@ import { AttributesService } from "./attributes.service";
 @Module({
   controllers: [],
   exports: [AttributesService],
-  imports: [MeanderawDatabaseModule, AnalyticalIngestModule],
+  imports: [
+    MeanderawDatabaseModule,
+    AnalyticalAnswersModule,
+    AnalyticalIngestModule,
+  ],
   providers: [AttributesResolver, AttributesService],
 })
 export class AttributesModule {}
