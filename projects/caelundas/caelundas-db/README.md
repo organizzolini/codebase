@@ -30,8 +30,8 @@ rollout's first new pod migrates, so every migration must stay expand-only
 the exception: it replaces the tags and their links, so stop the CLI's runs of
 the previous release, which would write the old tags again. `1798700000000`
 renames the tag tables to attributes, `1798800000000` drops the old names and
-rewrites keys, `1798900000000` merges and renames attributes, and
-`1799100000000` renames seven more, so old pods
+rewrites keys, `1798900000000` merges and renames attributes,
+`1799100000000` renames seven more, and `1799200000000` renames `event-type` to `kind`, so old pods
 and the previous release's CLI do not work after them. And the earlier migrations were squashed into one with a new timestamp, so a local
 database that applied them holds their rows in `caelundas.migrations` and
 would try to create its tables again: reset it with

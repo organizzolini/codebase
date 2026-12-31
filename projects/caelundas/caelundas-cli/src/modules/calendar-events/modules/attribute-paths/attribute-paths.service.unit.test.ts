@@ -391,12 +391,12 @@ describe(AttributePathsService, () => {
     });
 
     it.each(DETECTOR_TAGS)(
-      "types every %s event a detector emits as %s",
-      (_kind, type, tagSets) => {
+      "gives every %s event a detector emits the kind %s",
+      (_name, kind, tagSets) => {
         for (const tags of tagSets) {
           const paths = classify(["Astronomy", "Astrology", ...tags]);
 
-          expect(under(paths, "Kind")).toStrictEqual([type]);
+          expect(under(paths, "Kind")).toStrictEqual([kind]);
         }
       },
     );

@@ -615,8 +615,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   weekdays, hours and durations known ahead, or from a key's own text for a
   period. An event with several values, such as an aspect between two planets,
   takes the first in the legend's order; one with none keeps the color of its
-  kind, the API storing no color of its own. With no `color`, events are colored by type, kind by kind
-  (`EVENT_COLOR_RULES`); a `display` without `colors` draws none.
+  kind, the API storing no color of its own. With no `color`, events are colored by the rules
+  of `EVENT_COLOR_RULES`; a `display` without `colors` draws none.
 - The timeline is the vendored ReUI Gantt, composed in `LayoutTimeline`:
   one row per group of the tree, nested only under its parent group and
   collapsible, so an attribute with no group of its own has no row, and a column counting each

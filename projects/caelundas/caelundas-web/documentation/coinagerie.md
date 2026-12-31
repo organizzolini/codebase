@@ -112,7 +112,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **dusk**: Evening twilight stage, labeled Astronomical Dusk, Astronomical Twilight Evening or Civil Dusk, each with its own icon.
 - **earth**: The body of the Body filter, drawn as a globe; also the center that the Eclipse Viewpoint filter looks from, and the element of the earth signs.
 - **ease**: To move the camera, the turn and the bodies one damped step toward where they are heading.
-- **eclipse**: Event kind for solar or lunar eclipses, colored red in the Type color scheme and offered, by type, in the Eclipse Type filter.
+- **eclipse**: Event kind for solar or lunar eclipses, colored red by default and offered, by type, in the Eclipse Type filter.
 - **ecliptic**: Yearly path the Sun appears to follow across the sky, drawn as a line with style keys for color and width.
 - **eighth**: One of the points halfway between a solstice and an equinox, such as Beltane, and the value and icon that group them.
 - **either**:
