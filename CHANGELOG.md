@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.30.1](https://github.com/organizzolini/codebase/compare/v8.30.0...v8.30.1) (2026-12-31)
+
+### ♻️ Code Refactoring
+
+* **configuration,ic-suite:** ♻️ share the command lines' start-up options ([#4512](https://github.com/organizzolini/codebase/issues/4512)) ([c18468f](https://github.com/organizzolini/codebase/commit/c18468ff6a28e9b1b513b213d2bb78a1e77388ea)), closes [#4511](https://github.com/organizzolini/codebase/issues/4511)
+
 ## [8.30.0](https://github.com/organizzolini/codebase/compare/v8.29.0...v8.30.0) (2026-12-31)
 
 ### ✨ Features

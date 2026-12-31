@@ -1,3 +1,9 @@
+## 0.0.47 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** ♻️ share the command lines' start-up options ([#4512](https://github.com/organizzolini/codebase/pull/4512), [#4511](https://github.com/organizzolini/codebase/issues/4511))
+
 ## 0.0.46 (2026-12-31)
 
 ### 🚀 Features
