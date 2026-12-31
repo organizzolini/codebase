@@ -2,44 +2,26 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import { ConfigService } from "@nestjs/config";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
-  createTaskDatabaseWorkspace,
   readCachedHashes,
+  useTaskDatabaseCommand,
   writeTaskDatabase,
 } from "../../../../../testing/mocks";
 import { TaskDatabaseService } from "../../task-database.service";
 
 import { MergeTaskCacheCommand } from "./merge-task-cache.command";
 
-import type { TaskDatabaseWorkspace } from "../../../../../testing/mocks";
-
 describe(MergeTaskCacheCommand, () => {
   const moduleOptions = { mocks: [TaskDatabaseService] };
-  let workspace: TaskDatabaseWorkspace;
-  let printed: string[];
+  const harness = useTaskDatabaseCommand(MergeTaskCacheCommand);
   let cache: string;
   let source: string;
-
-  /** Runs the command over the real service and a real directory. */
-  const runCommand = async (...parameters: string[]): Promise<void> => {
-    const { module } = await buildTestingModule(MergeTaskCacheCommand, {
-      providers: [
-        TaskDatabaseService,
-        { provide: ConfigService, useValue: new ConfigService() },
-      ],
-    });
-
-    const subject = await module.resolve(MergeTaskCacheCommand);
-
-    await subject.run(parameters);
-  };
 
   /** The source's task database path, under its `workspace-data`. */
   const sourceDatabase = (name: string): string =>
@@ -56,23 +38,11 @@ describe(MergeTaskCacheCommand, () => {
       .toSorted();
 
   beforeEach(() => {
-    workspace = createTaskDatabaseWorkspace();
-    const root = path.dirname(workspace.directory);
+    const root = path.dirname(harness.workspace.directory);
 
     cache = path.join(root, "cache");
     source = path.join(root, "source");
-    vi.stubEnv("NX_WORKSPACE_DATA_DIRECTORY", workspace.directory);
     vi.stubEnv("NX_CACHE_DIRECTORY", cache);
-    printed = [];
-    vi.spyOn(console, "info").mockImplementation((line: string) => {
-      printed.push(line);
-    });
-  });
-
-  afterEach(() => {
-    workspace.cleanup();
-    vi.unstubAllEnvs();
-    vi.restoreAllMocks();
   });
 
   it("resolves with its dependencies", async () => {
@@ -95,7 +65,7 @@ describe(MergeTaskCacheCommand, () => {
   it("copies the outputs this cache lacks and inserts the rows it lacks, keeping its own", async () => {
     expect.hasAssertions();
 
-    writeTaskDatabase(path.join(workspace.directory, "runner1-v3.db"), [
+    writeTaskDatabase(path.join(harness.workspace.directory, "runner1-v3.db"), [
       "shared",
       "ours",
     ]);
@@ -106,10 +76,10 @@ describe(MergeTaskCacheCommand, () => {
     writeFileTree(source, { "cache/theirs/out.txt": "their output" });
     writeFileTree(source, { "cache/terminalOutputs/theirs": "their log" });
 
-    await runCommand(source);
+    await harness.runCommand(source);
 
     expect(
-      readCachedHashes(path.join(workspace.directory, "runner1-v3.db")),
+      readCachedHashes(path.join(harness.workspace.directory, "runner1-v3.db")),
     ).toStrictEqual(["ours", "shared", "theirs"]);
     expect(cacheFiles()).toStrictEqual([
       "shared",
@@ -120,7 +90,7 @@ describe(MergeTaskCacheCommand, () => {
     expect(fs.readFileSync(path.join(cache, "shared"), "utf8")).toBe(
       "our shared output",
     );
-    expect(printed).toStrictEqual([
+    expect(harness.printed).toStrictEqual([
       "🧩 Merged 1 task results into the Nx cache (2 before)",
     ]);
   });
@@ -128,11 +98,14 @@ describe(MergeTaskCacheCommand, () => {
   it("copies the empty folder of a task without outputs, which Nx needs for a hit", async () => {
     expect.hasAssertions();
 
-    writeTaskDatabase(path.join(workspace.directory, "runner1-v3.db"), []);
+    writeTaskDatabase(
+      path.join(harness.workspace.directory, "runner1-v3.db"),
+      [],
+    );
     writeTaskDatabase(sourceDatabase("other-v3.db"), ["theirs"]);
     fs.mkdirSync(path.join(source, "cache/theirs"), { recursive: true });
 
-    await runCommand(source);
+    await harness.runCommand(source);
 
     expect(fs.readdirSync(path.join(cache, "theirs"))).toStrictEqual([]);
   });
@@ -140,14 +113,17 @@ describe(MergeTaskCacheCommand, () => {
   it("keeps the outputs' modification times", async () => {
     expect.hasAssertions();
 
-    writeTaskDatabase(path.join(workspace.directory, "runner1-v3.db"), []);
+    writeTaskDatabase(
+      path.join(harness.workspace.directory, "runner1-v3.db"),
+      [],
+    );
     writeTaskDatabase(sourceDatabase("other-v3.db"), ["theirs"]);
     writeFileTree(source, { "cache/theirs": "their output" });
     const when = new Date("2025-01-02T03:04:05Z");
 
     fs.utimesSync(path.join(source, "cache/theirs"), when, when);
 
-    await runCommand(source);
+    await harness.runCommand(source);
 
     expect(fs.statSync(path.join(cache, "theirs")).mtime).toStrictEqual(when);
   });
@@ -155,7 +131,10 @@ describe(MergeTaskCacheCommand, () => {
   it("merges from the newest of several source databases", async () => {
     expect.hasAssertions();
 
-    writeTaskDatabase(path.join(workspace.directory, "runner1-v3.db"), []);
+    writeTaskDatabase(
+      path.join(harness.workspace.directory, "runner1-v3.db"),
+      [],
+    );
     writeTaskDatabase(sourceDatabase("older-v3.db"), ["stale"]);
     writeTaskDatabase(sourceDatabase("newer-v3.db"), ["fresh"]);
     const past = new Date(Date.now() - 60_000);
@@ -163,31 +142,41 @@ describe(MergeTaskCacheCommand, () => {
     fs.utimesSync(sourceDatabase("older-v3.db"), past, past);
     fs.mkdirSync(path.join(source, "cache"));
 
-    await runCommand(source);
+    await harness.runCommand(source);
 
     expect(
-      readCachedHashes(path.join(workspace.directory, "runner1-v3.db")),
+      readCachedHashes(path.join(harness.workspace.directory, "runner1-v3.db")),
     ).toStrictEqual(["fresh"]);
   });
 
   it("merges into the newest database of this cache", async () => {
     expect.hasAssertions();
 
-    writeTaskDatabase(path.join(workspace.directory, "older-v3.db"), []);
-    writeTaskDatabase(path.join(workspace.directory, "newer-v3.db"), []);
+    writeTaskDatabase(
+      path.join(harness.workspace.directory, "older-v3.db"),
+      [],
+    );
+    writeTaskDatabase(
+      path.join(harness.workspace.directory, "newer-v3.db"),
+      [],
+    );
     const past = new Date(Date.now() - 60_000);
 
-    fs.utimesSync(path.join(workspace.directory, "older-v3.db"), past, past);
+    fs.utimesSync(
+      path.join(harness.workspace.directory, "older-v3.db"),
+      past,
+      past,
+    );
     writeTaskDatabase(sourceDatabase("other-v3.db"), ["theirs"]);
     fs.mkdirSync(path.join(source, "cache"));
 
-    await runCommand(source);
+    await harness.runCommand(source);
 
     expect(
-      readCachedHashes(path.join(workspace.directory, "newer-v3.db")),
+      readCachedHashes(path.join(harness.workspace.directory, "newer-v3.db")),
     ).toStrictEqual(["theirs"]);
     expect(
-      readCachedHashes(path.join(workspace.directory, "older-v3.db")),
+      readCachedHashes(path.join(harness.workspace.directory, "older-v3.db")),
     ).toStrictEqual([]);
   });
 
@@ -197,14 +186,14 @@ describe(MergeTaskCacheCommand, () => {
     writeTaskDatabase(sourceDatabase("other-v3.db"), ["theirs"]);
     writeFileTree(source, { "cache/theirs": "their output" });
 
-    await runCommand(source);
+    await harness.runCommand(source);
 
-    expect(workspace.names()).toStrictEqual(["other-v3.db"]);
+    expect(harness.workspace.names()).toStrictEqual(["other-v3.db"]);
     expect(
-      readCachedHashes(path.join(workspace.directory, "other-v3.db")),
+      readCachedHashes(path.join(harness.workspace.directory, "other-v3.db")),
     ).toStrictEqual(["theirs"]);
     expect(cacheFiles()).toStrictEqual(["theirs"]);
-    expect(printed).toStrictEqual([
+    expect(harness.printed).toStrictEqual([
       `🧩 Adopted the Nx cache from ${source}: nothing to merge into`,
     ]);
   });
@@ -212,17 +201,20 @@ describe(MergeTaskCacheCommand, () => {
   it("merges twice without failing or duplicating anything", async () => {
     expect.hasAssertions();
 
-    writeTaskDatabase(path.join(workspace.directory, "runner1-v3.db"), []);
+    writeTaskDatabase(
+      path.join(harness.workspace.directory, "runner1-v3.db"),
+      [],
+    );
     writeTaskDatabase(sourceDatabase("other-v3.db"), ["theirs"]);
     writeFileTree(source, { "cache/theirs": "their output" });
 
-    await runCommand(source);
-    await runCommand(source);
+    await harness.runCommand(source);
+    await harness.runCommand(source);
 
     expect(
-      readCachedHashes(path.join(workspace.directory, "runner1-v3.db")),
+      readCachedHashes(path.join(harness.workspace.directory, "runner1-v3.db")),
     ).toStrictEqual(["theirs"]);
-    expect(printed.at(-1)).toBe(
+    expect(harness.printed.at(-1)).toBe(
       "🧩 Merged 0 task results into the Nx cache (1 before)",
     );
   });
@@ -270,18 +262,18 @@ describe(MergeTaskCacheCommand, () => {
   ])("skips without changing anything when %s", async (reason, arrange) => {
     expect.hasAssertions();
 
-    writeTaskDatabase(path.join(workspace.directory, "runner1-v3.db"), [
+    writeTaskDatabase(path.join(harness.workspace.directory, "runner1-v3.db"), [
       "ours",
     ]);
     arrange();
 
-    await runCommand(source);
+    await harness.runCommand(source);
 
     expect(
-      readCachedHashes(path.join(workspace.directory, "runner1-v3.db")),
+      readCachedHashes(path.join(harness.workspace.directory, "runner1-v3.db")),
     ).toStrictEqual(["ours"]);
     expect(fs.existsSync(path.join(cache, "theirs"))).toBe(false);
-    expect(printed).toStrictEqual([
+    expect(harness.printed).toStrictEqual([
       `::warning::Not merging the Nx cache from ${source}: ${reason}`,
     ]);
   });
@@ -289,18 +281,21 @@ describe(MergeTaskCacheCommand, () => {
   it("inserts no row when an output could not be copied, so no hit lacks its files", async () => {
     expect.hasAssertions();
 
-    writeTaskDatabase(path.join(workspace.directory, "runner1-v3.db"), []);
+    writeTaskDatabase(
+      path.join(harness.workspace.directory, "runner1-v3.db"),
+      [],
+    );
     writeTaskDatabase(sourceDatabase("other-v3.db"), ["theirs"]);
     writeFileTree(source, { "cache/theirs/out.txt": "their output" });
     // A file where the output's directory belongs stops the copy.
     writeFileTree(cache, { theirs: "in the way" });
 
-    await runCommand(source);
+    await harness.runCommand(source);
 
     expect(
-      readCachedHashes(path.join(workspace.directory, "runner1-v3.db")),
+      readCachedHashes(path.join(harness.workspace.directory, "runner1-v3.db")),
     ).toStrictEqual([]);
-    expect(printed[0]).toMatch(
+    expect(harness.printed[0]).toMatch(
       /^::warning::Not merging the Nx cache from .*: /v,
     );
   });
@@ -308,7 +303,7 @@ describe(MergeTaskCacheCommand, () => {
   it("rolls the rows back when an insert fails part way through", async () => {
     expect.hasAssertions();
 
-    const target = path.join(workspace.directory, "runner1-v3.db");
+    const target = path.join(harness.workspace.directory, "runner1-v3.db");
 
     writeTaskDatabase(target, ["ours"]);
     writeFileTree(source, { "cache/theirs": "their output" });
@@ -323,7 +318,7 @@ describe(MergeTaskCacheCommand, () => {
     `);
     connection.close();
 
-    await runCommand(source);
+    await harness.runCommand(source);
 
     expect(readCachedHashes(target)).toStrictEqual(["ours"]);
 
@@ -338,7 +333,7 @@ describe(MergeTaskCacheCommand, () => {
 
     check.close();
 
-    expect(printed[0]).toMatch(
+    expect(harness.printed[0]).toMatch(
       /^::warning::Not merging the Nx cache from .*: /v,
     );
   });
@@ -346,17 +341,20 @@ describe(MergeTaskCacheCommand, () => {
   it("warns rather than fails when the merge itself breaks", async () => {
     expect.hasAssertions();
 
-    writeTaskDatabase(path.join(workspace.directory, "runner1-v3.db"), []);
+    writeTaskDatabase(
+      path.join(harness.workspace.directory, "runner1-v3.db"),
+      [],
+    );
     writeTaskDatabase(sourceDatabase("other-v3.db"), ["theirs"]);
     fs.mkdirSync(path.join(source, "cache"));
     // A directory where the target database should be read breaks the insert.
-    fs.rmSync(path.join(workspace.directory, "runner1-v3.db"));
-    fs.mkdirSync(path.join(workspace.directory, "runner1-v3.db"));
+    fs.rmSync(path.join(harness.workspace.directory, "runner1-v3.db"));
+    fs.mkdirSync(path.join(harness.workspace.directory, "runner1-v3.db"));
 
-    await runCommand(source);
+    await harness.runCommand(source);
 
-    expect(printed).toHaveLength(1);
-    expect(printed[0]).toMatch(
+    expect(harness.printed).toHaveLength(1);
+    expect(harness.printed[0]).toMatch(
       /^::warning::Not merging the Nx cache from .*: /v,
     );
   });
@@ -364,9 +362,9 @@ describe(MergeTaskCacheCommand, () => {
   it("warns when no source directory is given", async () => {
     expect.hasAssertions();
 
-    await runCommand();
+    await harness.runCommand();
 
-    expect(printed).toStrictEqual([
+    expect(harness.printed).toStrictEqual([
       "::warning::Not merging the Nx cache: no source directory was given",
     ]);
   });

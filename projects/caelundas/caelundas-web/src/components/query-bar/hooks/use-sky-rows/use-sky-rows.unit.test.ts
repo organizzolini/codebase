@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createSearchWrapper } from "../../../../../testing/render-with-search";
+import { SKYFIELD_PROJECTIONS } from "../use-layout-parameters/layout-names.constants";
 
 import { useSkyRows } from "./use-sky-rows";
 
@@ -263,6 +264,173 @@ describe(useSkyRows, () => {
       await pick(result, "sky:starCards");
 
       expect(getSearch()).not.toHaveProperty("skyfield.starCards");
+    });
+  });
+
+  describe("projections", () => {
+    /** The values of a branch's rows. */
+    function listValues(
+      result: { current: UseSkyRowsResult },
+      branch: string,
+    ): string[] {
+      return (find(result.current.items, branch)?.children ?? []).map(
+        ({ value }) => value,
+      );
+    }
+
+    it("lists the nine as the Layout menu does, and leaves the layout alone", async () => {
+      const { getSearch, result } = await render("table", {
+        "skyfield.altBottom": 10,
+      });
+      const radios = find(
+        result.current.items,
+        "branch:projection",
+      )?.children?.filter(({ radio }) => radio);
+
+      expect(
+        radios?.map(({ keywords, label, note, value }) => ({
+          formalName: keywords?.[0],
+          label,
+          name: value.slice("projection:".length),
+          note,
+        })),
+      ).toStrictEqual(SKYFIELD_PROJECTIONS);
+      expect(result.current.picked).toContain("projection:stereographic");
+
+      await pick(result, "projection:gnomonic");
+
+      expect(getSearch()).toStrictEqual({
+        layout: "table",
+        "skyfield.altBottom": 10,
+        "skyfield.projection": "gnomonic",
+      });
+      expect(result.current.picked).toContain("projection:gnomonic");
+      expect(result.current.picked).not.toContain("projection:stereographic");
+
+      await pick(result, "projection:hammer");
+
+      expect(getSearch()).toStrictEqual({
+        layout: "table",
+        "skyfield.projection": "hammer",
+      });
+
+      await pick(result, "projection:stereographic");
+
+      expect(getSearch()).toStrictEqual({ layout: "table" });
+    });
+
+    it.each([
+      ["stereographic", []],
+      ["azimuthalEquidistant", ["branch:pole"]],
+      ["lambertEqualArea", ["branch:pole"]],
+      ["orthographic", []],
+      ["gnomonic", []],
+      ["equirectangular", ["skyfield.standardParallel"]],
+      ["mercator", []],
+      ["mollweide", []],
+      ["hammer", []],
+    ])(
+      "offers behind a calendar only what changes a %s map",
+      async (projection, own) => {
+        const { result } = await render("table", {
+          "skyfield.projection": projection,
+        });
+
+        expect(listValues(result, "branch:sky")).toStrictEqual([
+          "sky:visible",
+          "sky:reset",
+          "skyfield.opacity",
+          "skyfield.pixelsPerSecond",
+          "skyfield.lon",
+          "skyfield.vFov",
+          "branch:projection",
+          "sky:stars",
+          "branch:lines-constellations",
+          "sky:ecliptic",
+          "branch:background",
+        ]);
+        expect(listValues(result, "branch:projection").slice(9)).toStrictEqual(
+          own,
+        );
+      },
+    );
+
+    it.each([
+      ["gnomonic", ["pole:north", "pole:south"]],
+      ["equirectangular", []],
+      ["hammer", []],
+    ])(
+      "lists no projections in the skyfield layout, only a %s map's own settings",
+      async (projection, poles) => {
+        const { result } = await render("skyfield", {
+          "skyfield.projection": projection,
+        });
+
+        expect(
+          find(result.current.items, `projection:${projection}`),
+        ).toBeUndefined();
+        expect(listValues(result, "branch:pole")).toStrictEqual(poles);
+        expect(
+          find(result.current.items, "skyfield.standardParallel") !== undefined,
+        ).toBe(projection === "equirectangular");
+      },
+    );
+
+    it.each(["table", "skyfield"] as const)(
+      "writes the pole in the %s layout, unless it is the north",
+      async (layout) => {
+        const { getSearch, result } = await render(layout, {
+          "skyfield.projection": "lambertEqualArea",
+        });
+
+        expect(result.current.picked).toContain("pole:north");
+
+        await pick(result, "pole:south");
+
+        expect(getSearch()["skyfield.pole"]).toBe("south");
+        expect(result.current.picked).toContain("pole:south");
+        expect(result.current.picked).not.toContain("pole:north");
+
+        await pick(result, "pole:north");
+
+        expect(getSearch()).not.toHaveProperty(["skyfield.pole"]);
+      },
+    );
+
+    it("writes the standard parallel, and removes it at 0", async () => {
+      const { getSearch, result } = await render("skyfield", {
+        "skyfield.projection": "equirectangular",
+      });
+      const read = (): Slider =>
+        inputOf(result, "skyfield.standardParallel", "slider");
+
+      expect(read()).toMatchObject({ maximum: 80, minimum: 0, value: 0 });
+
+      await act(async () => {
+        read().onValueChange(40);
+        await Promise.resolve();
+      });
+
+      expect(getSearch()["skyfield.standardParallel"]).toBe(40);
+
+      await act(async () => {
+        read().onValueChange(0);
+        await Promise.resolve();
+      });
+
+      expect(getSearch()).not.toHaveProperty(["skyfield.standardParallel"]);
+    });
+
+    it("clears all three on Default skyfield", async () => {
+      const { getSearch, result } = await render("table", {
+        "skyfield.pole": "south",
+        "skyfield.projection": "equirectangular",
+        "skyfield.standardParallel": 40,
+      });
+
+      await pick(result, "sky:reset");
+
+      expect(getSearch()).toStrictEqual({ layout: "table" });
     });
   });
 

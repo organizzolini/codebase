@@ -3,6 +3,7 @@ import { ConfigModule } from "@nestjs/config";
 import { DiscoveryModule } from "@nestjs/core";
 
 import { LoggerModule } from "@codebase/observability";
+import { PostgresqlSyncModule } from "@codebase/persistence";
 
 import { environmentSchema } from "./lexico-cli.constants";
 import { LexicoIngestionModule } from "./modules/lexico-ingestion/lexico-ingestion.module";
@@ -21,6 +22,7 @@ import { LexicoIngestionModule } from "./modules/lexico-ingestion/lexico-ingesti
     DiscoveryModule,
     LoggerModule,
     LexicoIngestionModule,
+    PostgresqlSyncModule,
   ],
 })
 export class MainModule {}

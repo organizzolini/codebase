@@ -13,7 +13,16 @@ import {
 import { MAXIMUM_OPEN_GROUPS } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/use-open-query.constants";
 import { addCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { parseSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
-import { COLOR_DIGITS_PATTERN } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
+import {
+  SKYFIELD_POLES,
+  skyfieldProjectionSchema,
+} from "../../../../../skyfield/hooks/use-skyfield/projection-names.constants";
+import {
+  COLOR_DIGITS_PATTERN,
+  DEFAULT_OPTIONS,
+  MAXIMUM_STANDARD_PARALLEL_DEGREES,
+  WHOLE_MAP_FIELD_OF_VIEW_DEGREES,
+} from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import {
   displaySchema,
   groupingSchema,
@@ -157,12 +166,18 @@ const SKYFIELD_SHAPE = {
   "skyfield.maxMag": between(-2, 12),
   "skyfield.opacity": between(0, 1),
   "skyfield.pixelsPerSecond": upTo(1000),
+  "skyfield.pole": z.enum(SKYFIELD_POLES),
+  // A name no menu lists still opens the link.
+  "skyfield.projection": skyfieldProjectionSchema.catch(
+    DEFAULT_OPTIONS.projection,
+  ),
   "skyfield.signPie": z.boolean(),
+  "skyfield.standardParallel": between(0, MAXIMUM_STANDARD_PARALLEL_DEGREES),
   "skyfield.starCards": z.boolean(),
   "skyfield.stars": z.boolean(),
   "skyfield.starScale": upTo(10),
   "skyfield.top": colorSchema,
-  "skyfield.vFov": upTo(450),
+  "skyfield.vFov": upTo(WHOLE_MAP_FIELD_OF_VIEW_DEGREES),
 } satisfies Record<(typeof SKYFIELD_KEYS)[number], z.ZodType>;
 
 const pageShape = {

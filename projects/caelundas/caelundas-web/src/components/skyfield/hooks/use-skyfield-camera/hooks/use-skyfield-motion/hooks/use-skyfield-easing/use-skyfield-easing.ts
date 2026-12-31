@@ -34,6 +34,7 @@ export function useSkyfieldEasing(): UseSkyfieldEasingResult {
   const {
     computeBackdropView,
     createPlaneFrame,
+    measurePixelsPerRadian,
     projectSkyPoint,
     unprojectScreenPoint,
   } = useSkyfieldProjection();
@@ -42,19 +43,21 @@ export function useSkyfieldEasing(): UseSkyfieldEasingResult {
     const projection = {
       computeBackdropView,
       createPlaneFrame,
+      measurePixelsPerRadian,
       projectSkyPoint,
       unprojectScreenPoint,
     };
 
     return {
       driftSidereal: (motion: SkyfieldMotionState, seconds: number): boolean =>
-        driftBackdrop(projection.computeBackdropView, motion, seconds),
+        driftBackdrop(projection, motion, seconds),
       easeMotion: (motion: SkyfieldMotionState, seconds: number): boolean =>
         easeView(projection, motion, seconds),
     };
   }, [
     computeBackdropView,
     createPlaneFrame,
+    measurePixelsPerRadian,
     projectSkyPoint,
     unprojectScreenPoint,
   ]);
@@ -139,9 +142,9 @@ function advanceTransition(motion: SkyfieldMotionState, now: number): void {
   }
 }
 
-/** Turns the backdrop about the pole at the link's speed, saying whether it stays still instead. */
+/** Turns the backdrop along the ecliptic at the link's speed, saying whether it stays still instead. */
 function driftBackdrop(
-  computeBackdropView: EasingProjection["computeBackdropView"],
+  { computeBackdropView, measurePixelsPerRadian }: Readonly<EasingProjection>,
   motion: SkyfieldMotionState,
   seconds: number,
 ): boolean {
@@ -159,14 +162,13 @@ function driftBackdrop(
 
   const siderealDegrees =
     motion.currentSidereal ?? sky.sky.localSiderealDegrees;
-  const { center, pole } = computeBackdropView(
-    { ...options, siderealDegrees },
-    viewport,
+  // The speed is the ecliptic's, at the window's middle or around a wheel.
+  const distance = measurePixelsPerRadian(
+    computeBackdropView({ ...options, siderealDegrees }, viewport),
   );
-  // The speed is at the window's middle.
+
   const degrees =
-    ((options.pixelsPerSecond / (center.y - pole.y)) * seconds) /
-    RADIANS_PER_DEGREE;
+    ((options.pixelsPerSecond / distance) * seconds) / RADIANS_PER_DEGREE;
 
   motion.currentSidereal = (siderealDegrees + degrees) % 360;
 

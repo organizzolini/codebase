@@ -38,7 +38,10 @@ export function useSkyfieldSurfaceGestures(
   } = pendingWrite;
 
   // 🪝 Hooks
-  const { preview } = useSkyfieldGesturePreview(toCameraPose);
+  const { preview } = useSkyfieldGesturePreview(
+    toCameraPose,
+    settings.projection,
+  );
   const { formatSkyfieldTarget } = useSkyfieldTargetLinks();
   const pinch = useSkyfieldPinch();
   const [dragging, setDragging] = useState(false);

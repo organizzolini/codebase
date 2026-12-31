@@ -93,7 +93,7 @@ export class AttributePathsService {
     if (rawTags.has("Peak") && !isHalfNamed) {
       portions.push(["Sign Portion", "Second Half"]);
     } else if (!rawTags.has("Peak") && !rawTags.has("Decan")) {
-      portions.push(["Sign Portion", "Whole"]);
+      portions.push(["Sign Portion", "Whole Sign"]);
     }
 
     return [...portions, ...this.dignityPaths(rawTags)];

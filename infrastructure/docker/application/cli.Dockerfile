@@ -56,6 +56,16 @@ RUN apt-get update && \
     cp /usr/bin/tini /tools/usr/bin/tini && \
     ln -s /nodejs/bin/node /tools/usr/local/bin/node
 
+# The Postgres client programs `postgresql-sync` copies a database with, and the libraries distroless lacks. They must be no older than the
+# server, whose version the persistence project's image names.
+FROM postgres:18.4-trixie AS postgres-tools
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+RUN mkdir -p /tools/usr/local/bin /tools/usr/lib/x86_64-linux-gnu && \
+    for tool in pg_dump pg_restore psql; do cp "/usr/lib/postgresql/18/bin/$tool" /tools/usr/local/bin/; done && \
+    ldd /tools/usr/local/bin/* | awk '$2 == "=>" { print $3 }' | sort --unique | \
+    grep --extended-regexp --invert-match '/(libc|libm|libdl|libpthread|librt|libresolv)[.]so' | \
+    xargs -I {} cp --dereference {} /tools/usr/lib/x86_64-linux-gnu/
+
 # A Node application: the build output and its production node_modules, no dev dependencies, on a distroless base
 # (glibc and Node only: no shell, so nothing runs at start but `node main.js`).
 FROM gcr.io/distroless/nodejs26-debian13:nonroot AS runtime
@@ -64,6 +74,7 @@ ENV NODE_ENV=production \
     NODE_OPTIONS=${RUNTIME_NODE_OPTIONS}
 # tini is PID 1, so signals reach Node and orphaned children are reaped.
 COPY --from=runtime-tools /tools/ /
+COPY --from=postgres-tools /tools/ /
 WORKDIR /app
 COPY --from=build /out ./
 USER 10001:10001

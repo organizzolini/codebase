@@ -1,5 +1,5 @@
 import type { SkyfieldParameters } from "../../../use-skyfield-parameters/use-skyfield-parameters.types";
-import type { SkyfieldCameraPose } from "../../../use-skyfield/skyfield.types";
+import type { SkyfieldDrawnPose } from "../../../use-skyfield/skyfield.types";
 
 // 🏷️ Types
 
@@ -38,7 +38,7 @@ export interface UseSkyfieldGeometryResult {
    * A camera pose as link keys.
    */
   toPoseSearch: (
-    pose: Readonly<SkyfieldCameraPose>,
+    pose: Readonly<SkyfieldDrawnPose>,
   ) => Partial<SkyfieldParameters>;
   /**
    * Wraps a longitude into (-180, 180].

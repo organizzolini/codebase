@@ -186,12 +186,12 @@ describe("calendar timeline", () => {
 
   it("nests a row per body under each aspect, one event under both its bodies", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${NESTED_GROUPING}${openGroups("/0:simple-aspect-conjunct", "/0:simple-aspect-conjunct/1:body-mars")}`,
+      `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${NESTED_GROUPING}${openGroups("/0:simple-aspect-conjunction", "/0:simple-aspect-conjunction/1:body-mars")}`,
     );
 
     await waitFor(async () => {
       await expect(findTimelineRows()).resolves.toStrictEqual([
-        "Conjunct1",
+        "Conjunction1",
         "Venus1",
         "Mars1",
         "",
@@ -202,7 +202,7 @@ describe("calendar timeline", () => {
 
   it("collapses and expands a group", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${NESTED_GROUPING}${openGroups("/0:simple-aspect-conjunct", "/0:simple-aspect-conjunct/1:body-mars")}`,
+      `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${NESTED_GROUPING}${openGroups("/0:simple-aspect-conjunction", "/0:simple-aspect-conjunction/1:body-mars")}`,
     );
 
     // The tree pane draws a group's caret toggle and, in its label, a second one: the first is the tree's own.
@@ -210,7 +210,7 @@ describe("calendar timeline", () => {
     const [conjunct] = await within(
       timeline.querySelector<HTMLElement>('[data-slot="gantt-tree-pane"]') ??
         timeline,
-    ).findAllByRole("button", { name: "Conjunct" });
+    ).findAllByRole("button", { name: "Conjunction" });
 
     if (conjunct === undefined) {
       throw new Error("No toggle named Conjunct");
@@ -219,7 +219,7 @@ describe("calendar timeline", () => {
     fireEvent.click(conjunct);
 
     await expect(findTimelineRows()).resolves.toStrictEqual([
-      "Conjunct1",
+      "Conjunction1",
       "Other3",
     ]);
     expect(conjunct.getAttribute("aria-expanded")).toBe("false");
@@ -252,7 +252,7 @@ describe("calendar timeline", () => {
 
     await waitFor(async () => {
       await expect(findTimelineRows()).resolves.toStrictEqual([
-        "Conjunct1",
+        "Conjunction1",
         "Other3",
       ]);
     }, BUILDER_WAIT);
@@ -386,7 +386,7 @@ describe("calendar timeline", () => {
           (call) =>
             call.grouping === undefined &&
             readCalendarEventsOpenKeys(call.filtering).includes(
-              "simple-aspect-conjunct",
+              "simple-aspect-conjunction",
             ),
         ),
       ).toBe(true);

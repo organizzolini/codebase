@@ -1,15 +1,16 @@
 import { Injectable } from "@nestjs/common";
 
 import { ComponentGraphService } from "./modules/component-graph/component-graph.service";
-import { ComponentMeasurementService } from "./modules/component-measurement/component-measurement.service";
-import { DomGraphService } from "./modules/dom-graph/dom-graph.service";
-import { DomMeasurementService } from "./modules/dom-measurement/dom-measurement.service";
+import { EMPTY_NODES } from "./modules/react-tree/react-tree.constants";
+import { ReactTreeService } from "./modules/react-tree/react-tree.service";
+import { REACT_METRIC_LIMITS } from "./react-graph.constants";
 
-import type { ReactRootGroup, ReactTemplate } from "../../graph.types";
-import type { CallableId, ReactResult } from "@callidescope/interface";
+import type { MeasureReactArguments } from "../../graph.types";
+import type { MeasuredReactRoot } from "./react-graph.types";
+import type { ReactResult } from "@callidescope/interface";
 
 /**
- * Builds shared component and DOM contexts and measures React root groups.
+ * Measures the component and DOM trees below one group of React roots.
  */
 @Injectable()
 export class ReactGraphService {
@@ -17,9 +18,7 @@ export class ReactGraphService {
 
   constructor(
     private readonly componentGraphService: ComponentGraphService,
-    private readonly componentMeasurementService: ComponentMeasurementService,
-    private readonly domGraphService: DomGraphService,
-    private readonly domMeasurementService: DomMeasurementService,
+    private readonly reactTreeService: ReactTreeService,
   ) {}
 
   // 🔐 Private Fields
@@ -28,38 +27,64 @@ export class ReactGraphService {
 
   // 🔏 Private Methods
 
+  /** Converts one tree's exceeded limits into reported findings. */
+  private toFindings(
+    root: MeasuredReactRoot,
+    tree: keyof typeof REACT_METRIC_LIMITS,
+  ): ReactResult[] {
+    const { limits, projectName, rootId, summary } = root;
+
+    return REACT_METRIC_LIMITS[tree].flatMap(({ limit, metric, value }) => {
+      const maximum = limits[limit];
+      const measured = summary[tree][value];
+
+      return maximum === undefined || measured.value <= maximum
+        ? []
+        : [{ ...measured, limit: maximum, metric, projectName, rootId }];
+    });
+  }
+
   // 🌎 Public Methods
 
-  /** Builds shared component and DOM contexts once and evaluates each root group. */
-  public measureGroups(args: {
-    readonly rootGroups: readonly ReactRootGroup[];
-    readonly templates: ReadonlyMap<CallableId, ReactTemplate>;
-  }): ReactResult[] {
-    const componentContext = this.componentGraphService.buildContext({
-      templates: args.templates,
-    });
-    const domContext = this.domGraphService.buildContext({
-      templates: args.templates,
-    });
+  /** Reports the component limits one measured root exceeds. */
+  public measureComponents(root: MeasuredReactRoot): ReactResult[] {
+    return this.toFindings(root, "component");
+  }
+
+  /** Reports the DOM limits one measured root exceeds, and its unresolved paths. */
+  public measureDom(root: MeasuredReactRoot): ReactResult[] {
+    return [
+      ...this.toFindings(root, "dom"),
+      ...root.summary.unresolved.map((frames): ReactResult => ({
+        frames,
+        isLowerBound: true,
+        isUnresolved: true,
+        limit: root.limits.maximumDomDepth,
+        metric: "dom-depth",
+        projectName: root.projectName,
+        rootId: root.rootId,
+        value: frames.filter((frame) => frame.kind === "dom-element").length,
+      })),
+    ];
+  }
+
+  /** Measures both trees, listing each root's component findings before its DOM ones. */
+  public measureReact(args: MeasureReactArguments): ReactResult[] {
+    const { limits, projectName, templates } = args;
+    const context = this.componentGraphService.buildContext({ templates });
+
     const findings: ReactResult[] = [];
 
-    for (const rootGroup of args.rootGroups) {
-      for (const rootId of rootGroup.roots) {
-        findings.push(
-          ...this.componentMeasurementService.measureRoot({
-            context: componentContext,
-            limits: rootGroup.limits,
-            projectName: rootGroup.projectName,
-            rootId,
-          }),
-          ...this.domMeasurementService.measureRoot({
-            context: domContext,
-            limits: rootGroup.limits,
-            projectName: rootGroup.projectName,
-            rootId,
-          }),
-        );
-      }
+    for (const rootId of args.roots.filter((id) => templates.has(id))) {
+      const summary = this.reactTreeService.measureComponent({
+        children: EMPTY_NODES,
+        componentId: rootId,
+        context,
+        state: { visitedByComponent: new Map() },
+      });
+      const root = { limits, projectName, rootId, summary };
+
+      findings.push(...this.measureComponents(root), ...this.measureDom(root));
     }
 
     return findings;

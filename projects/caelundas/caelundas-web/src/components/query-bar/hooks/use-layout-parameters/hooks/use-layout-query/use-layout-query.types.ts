@@ -1,3 +1,4 @@
+import type { SkyfieldProjectionName } from "../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type { TimelineScale } from "../../layout-names.types";
 import type { LayoutParameters } from "../../use-layout-parameters.types";
 import type { QueryParameters } from "./calendar-search.types";
@@ -14,6 +15,8 @@ export type LayoutQueryChange = Partial<
     dates: LinkDays;
     /** A day to show the layout's period of. */
     day: string;
+    /** The skyfield's projection to draw. */
+    projection: SkyfieldProjectionName | undefined;
     /** The timeline's period to show, around `day`, else the link's days. */
     scale: TimelineScale;
   }

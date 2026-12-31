@@ -1,5 +1,5 @@
+import { SKYFIELD_ALTITUDES } from "../../../use-skyfield/projection-tables.constants";
 import {
-  CENTER_ALTITUDE_OFFSET_DEGREES,
   DEFAULT_OBSERVER,
   DEFAULT_OPTIONS,
   EPOCH_MILLISECONDS,
@@ -10,7 +10,7 @@ import {
 } from "../../../use-skyfield/skyfield.constants";
 
 import type { SkyfieldParameters } from "../../../use-skyfield-parameters/use-skyfield-parameters.types";
-import type { SkyfieldCameraPose } from "../../../use-skyfield/skyfield.types";
+import type { SkyfieldDrawnPose } from "../../../use-skyfield/skyfield.types";
 import type { UseSkyfieldGeometryResult } from "./use-skyfield-geometry.types";
 
 // 🧩 Hook
@@ -121,10 +121,10 @@ function roundAngle(value: number): number {
 
 /** Writes a camera pose as link keys, leaving a default out. */
 function toPoseSearch(
-  pose: Readonly<SkyfieldCameraPose>,
+  pose: Readonly<SkyfieldDrawnPose>,
 ): Partial<SkyfieldParameters> {
   const altBottom = roundAngle(
-    pose.altitudeDegrees - CENTER_ALTITUDE_OFFSET_DEGREES,
+    pose.altitudeDegrees - SKYFIELD_ALTITUDES[pose.projection].offset,
   );
   const lon = wrapLongitude(pose.longitudeDegrees);
   const vFov = roundAngle(

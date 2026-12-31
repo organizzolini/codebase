@@ -39,7 +39,7 @@ export class DevcontainerConfigurationCommand
 
   constructor(
     private readonly logger: LoggerService,
-    private readonly synchronizationModeService: SynchronizationService,
+    private readonly synchronizationService: SynchronizationService,
   ) {
     super();
     this.logger.setContext(DevcontainerConfigurationCommand.name);
@@ -257,22 +257,12 @@ export class DevcontainerConfigurationCommand
   /**
    * Runs the devcontainer-configuration sync command in check or write mode.
    */
-  async run(
-    passedParameters: string[],
-    _options?: Record<string, unknown>,
-  ): Promise<void> {
-    const mode =
-      this.synchronizationModeService.resolveSynchronizationModeOrExit({
-        invalidModeLabel: "Invalid mode",
-        loggerService: this.logger,
-        passedParameters,
-        usageMessage:
-          "💡 Usage: nx run integration:devcontainer-configuration:check (or integration:devcontainer-configuration:write)",
-      });
-
-    if (!(await this.synchronize(mode))) {
-      process.exit(1);
-    }
+  async run(passedParameters: string[]): Promise<void> {
+    await this.synchronizationService.run({
+      command: this,
+      loggerService: this.logger,
+      passedParameters,
+    });
   }
 
   /** Synchronizes the cloud devcontainer config and reports success without exiting. */

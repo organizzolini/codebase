@@ -6,13 +6,13 @@ Call stacks traced through `projects/common/processes`, deepest first. Each fram
 
 | Measure | Value |
 | --- | --- |
-| Callables | 254 |
-| Files | 79 |
-| Calls traced | 282 |
-| Call stacks | 49 |
+| Callables | 260 |
+| Files | 80 |
+| Calls traced | 290 |
+| Call stacks | 54 |
 | Deepest stack | 8 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 33 |
+| Unfollowable calls | 31 |
 
 ### Limits
 
@@ -65,7 +65,30 @@ What this project is judged against, as declared in its own `callidescope.config
               └─> ExecutionService.filter(…)([name]: [string, string | undefined]): boolean [projects/common/processes/src/modules/execution/execution.service.ts:385]
 ```
 
-**3. `ConfigurationInputsService.list`** — depth 7 · exported
+**3. `anonymous`** — depth ≥ 8 · orphan-root
+
+```text
+🚀 anonymous(…): Promise<NxBatchResults> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.utilities.ts:22]
+  └─> NxExecutorService.runBatch(…): Promise<NxBatchResults> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:293]
+     ↳ Runs the tasks Nx batched, with one run for each distinct command.
+    └─> NxExecutorService.judgeGroup<Options>(group: NxBatchGroup<Options>): Promise<NxBatchResults> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:140]
+       ↳ Judges a group from one run: charged projects fail, or all of them when a failing run charges none.
+      └─> NxExecutorService.explain(…): Promise<NxTaskResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:65]
+         ↳ Reruns a charged project alone for the tool's own report. It stays failed even if the rerun passes.
+        └─> NxExecutorService.runAlone(…): Promise<NxTaskResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:205]
+           ↳ Runs a group's tool over one task's project, keeping what it printed.
+          └─> NxExecutorService.run(command: Command, workspaceRoot: string): Promise<ExecutionResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:193]
+             ↳ Runs a tool from the workspace root. One that never started printed nothing, so its reason joins `stderr`.
+            └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
+               ↳ Runs a command to completion without blocking. Never rejects.
+              └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
+                 ↳ A child's folder, environment, deadline and three standard streams.
+```
+
+<details>
+<summary>51 more call stacks</summary>
+
+**4. `ConfigurationInputsService.list`** — depth 7 · exported
 
 ```text
 🚀 ConfigurationInputsService.list(…): ListedConfigurationInputs<Project> [projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts:34]
@@ -80,13 +103,10 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> ConfigurationSourcesService.filter(…)(real: string): boolean [projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts:50]
 ```
 
-<details>
-<summary>46 more call stacks</summary>
-
-**4. `NxExecutorService.runBatch`** — depth ≥ 7 · exported
+**5. `NxExecutorService.runBatch`** — depth ≥ 7 · exported
 
 ```text
-🚀 NxExecutorService.runBatch(…): Promise<NxBatchResults> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:279]
+🚀 NxExecutorService.runBatch(…): Promise<NxBatchResults> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:293]
    ↳ Runs the tasks Nx batched, with one run for each distinct command.
   └─> NxExecutorService.judgeGroup<Options>(group: NxBatchGroup<Options>): Promise<NxBatchResults> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:140]
      ↳ Judges a group from one run: charged projects fail, or all of them when a failing run charges none.
@@ -102,7 +122,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
-**5. `SnapshotsService.prepare`** — depth ≥ 7 · exported
+**6. `SnapshotsService.prepare`** — depth ≥ 7 · exported
 
 ```text
 🚀 SnapshotsService.prepare({ branch, workingDirectory }: PrepareArguments): void [projects/common/processes/src/modules/snapshots/snapshots.service.ts:306]
@@ -119,7 +139,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ A plain object's entries; nothing for any other value.
 ```
 
-**6. `SnapshotsService.resolve`** — depth ≥ 7 · exported
+**7. `SnapshotsService.resolve`** — depth ≥ 7 · exported
 
 ```text
 🚀 SnapshotsService.resolve({ base, head, workingDirectory, }: Omit<CompareArguments, "prefix">): Revisions [projects/common/processes/src/modules/snapshots/snapshots.service.ts:325]
@@ -137,7 +157,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> ExecutionService.filter(…)([name]: [string, string | undefined]): boolean [projects/common/processes/src/modules/execution/execution.service.ts:385]
 ```
 
-**7. `LinksService.link`** — depth ≥ 6 · exported
+**8. `LinksService.link`** — depth ≥ 6 · exported
 
 ```text
 🚀 LinksService.link({ directory, root, workingDirectory }: LinkArguments): void [projects/common/processes/src/modules/snapshots/modules/links/links.service.ts:325]
@@ -152,7 +172,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ A plain object's entries; nothing for any other value.
 ```
 
-**8. `ProjectMovesService.pairProjects`** — depth ≥ 6 · exported
+**9. `ProjectMovesService.pairProjects`** — depth ≥ 6 · exported
 
 ```text
 🚀 ProjectMovesService.pairProjects(…): Map<string, string | undefined> [projects/common/processes/src/modules/snapshots/modules/project-moves/project-moves.service.ts:115]
@@ -167,7 +187,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Orders the folders above one file; `.` is above them all.
 ```
 
-**9. `FileMovesService.list`** — depth 6 · exported
+**10. `FileMovesService.list`** — depth 6 · exported
 
 ```text
 🚀 FileMovesService.list(…): Map<string, string | undefined> [projects/common/processes/src/modules/snapshots/modules/file-moves/file-moves.service.ts:66]
@@ -182,7 +202,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Orders the folders above one file; `.` is above them all.
 ```
 
-**10. `SidesService.exchange`** — depth ≥ 6 · exported
+**11. `SidesService.exchange`** — depth ≥ 6 · exported
 
 ```text
 🚀 SidesService.exchange(…): Promise<ExchangeResults<Output>> [projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts:250]
@@ -197,7 +217,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ A killed side's line, with the end of what it logged.
 ```
 
-**11. `WorkspaceProjectService.listCurrentProjects`** — depth ≥ 5 · exported
+**12. `WorkspaceProjectService.listCurrentProjects`** — depth ≥ 5 · exported
 
 ```text
 🚀 WorkspaceProjectService.listCurrentProjects(workspaceRoot: string): Promise<string[]> [projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts:157]
@@ -211,7 +231,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> WorkspaceProjectService.locate(file: string): string [projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts:94]
 ```
 
-**12. `WorkspaceProjectService.listProjects`** — depth ≥ 5 · exported
+**13. `WorkspaceProjectService.listProjects`** — depth ≥ 5 · exported
 
 ```text
 🚀 WorkspaceProjectService.listProjects(workspaceRoot: string): string[] [projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts:176]
@@ -225,7 +245,21 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> WorkspaceProjectService.locate(file: string): string [projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts:94]
 ```
 
-**13. `ConfigurationSourcesService.list`** — depth 4 · exported
+**14. `anonymous`** — depth ≥ 5 · orphan-root
+
+```text
+🚀 anonymous(options: Options, context: NxExecutorContext): Promise<{ success: boolean; }> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.utilities.ts:35]
+  └─> NxExecutorService.runProject(…): Promise<{ success: boolean; }> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:326]
+     ↳ Runs one project's task, when batching is off or a task stands alone.
+    └─> NxExecutorService.run(command: Command, workspaceRoot: string): Promise<ExecutionResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:193]
+       ↳ Runs a tool from the workspace root. One that never started printed nothing, so its reason joins `stderr`.
+      └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
+         ↳ Runs a command to completion without blocking. Never rejects.
+        └─> ExecutionService.resolveSpawnOptions(…): SpawnOptions [projects/common/processes/src/modules/execution/execution.service.ts:128]
+           ↳ A child's folder, environment, deadline and three standard streams.
+```
+
+**15. `ConfigurationSourcesService.list`** — depth 4 · exported
 
 ```text
 🚀 ConfigurationSourcesService.list(configurationPath: string): string[] [projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts:59]
@@ -236,7 +270,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> ConfigurationSourcesService.filter(…)(real: string): boolean [projects/common/processes/src/modules/nx/modules/configuration-sources/configuration-sources.service.ts:50]
 ```
 
-**14. `TaskOutputsService.listIgnored`** — depth 4 · exported
+**16. `TaskOutputsService.listIgnored`** — depth 4 · exported
 
 ```text
 🚀 TaskOutputsService.listIgnored(files: readonly string[], workspaceRoot: string): IgnoredFiles [projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts:101]
@@ -248,10 +282,22 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> ExecutionService.filter(…)([name]: [string, string | undefined]): boolean [projects/common/processes/src/modules/execution/execution.service.ts:385]
 ```
 
-**15. `NxExecutorService.runProject`** — depth ≥ 4 · exported
+**17. `NxExecutorService.holdersOfFindings`** — depth 4 · exported
 
 ```text
-🚀 NxExecutorService.runProject(…): Promise<{ success: boolean; }> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:312]
+🚀 NxExecutorService.holdersOfFindings(…): ReadonlySet<string> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:245]
+   ↳ The roots holding a file that a finding names, as its pattern's first group.
+  └─> NxExecutorService.holdersOf(files: readonly string[], roots: readonly string[]): ReadonlySet<string> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:229]
+     ↳ Every root whose directory holds a file, so a nested project's parent too.
+    └─> NxExecutorService.rootsHolding(file: string, roots: readonly string[]): string[] [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:186]
+       ↳ The roots whose directory holds a file, matched on whole path segments.
+      └─> NxExecutorService.filter(…)(root: string): boolean [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:189]
+```
+
+**18. `NxExecutorService.runProject`** — depth ≥ 4 · exported
+
+```text
+🚀 NxExecutorService.runProject(…): Promise<{ success: boolean; }> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:326]
    ↳ Runs one project's task, when batching is off or a task stands alone.
   └─> NxExecutorService.run(command: Command, workspaceRoot: string): Promise<ExecutionResult> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:193]
      ↳ Runs a tool from the workspace root. One that never started printed nothing, so its reason joins `stderr`.
@@ -261,7 +307,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
-**16. `WorkspaceProjectService.find`** — depth ≥ 4 · exported
+**19. `WorkspaceProjectService.find`** — depth ≥ 4 · exported
 
 ```text
 🚀 WorkspaceProjectService.find(…): string | undefined [projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts:123]
@@ -273,7 +319,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> WorkspaceProjectService.locate(file: string): string [projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts:94]
 ```
 
-**17. `WorkspaceProjectService.findProjects`** — depth ≥ 4 · exported
+**20. `WorkspaceProjectService.findProjects`** — depth ≥ 4 · exported
 
 ```text
 🚀 WorkspaceProjectService.findProjects({ files, workspaceRoot }: FindProjectsArguments): string[] [projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts:147]
@@ -285,7 +331,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> WorkspaceProjectService.locate(file: string): string [projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts:94]
 ```
 
-**18. `SnapshotsService.git`** — depth 4 · exported
+**21. `SnapshotsService.git`** — depth 4 · exported
 
 ```text
 🚀 SnapshotsService.git(args: GitArguments): string [projects/common/processes/src/modules/snapshots/snapshots.service.ts:257]
@@ -297,7 +343,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> ExecutionService.filter(…)([name]: [string, string | undefined]): boolean [projects/common/processes/src/modules/execution/execution.service.ts:385]
 ```
 
-**19. `ExecutionService.executeAsyncOrThrow`** — depth 3 · exported
+**22. `ExecutionService.executeAsyncOrThrow`** — depth 3 · exported
 
 ```text
 🚀 ExecutionService.executeAsyncOrThrow(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:359]
@@ -308,7 +354,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
-**20. `GitService.setGlobalConfig`** — depth 3 · exported
+**23. `GitService.setGlobalConfig`** — depth 3 · exported
 
 ```text
 🚀 GitService.setGlobalConfig(name: string, value: string): void [projects/common/processes/src/modules/git/git.service.ts:39]
@@ -319,7 +365,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Runs a command to completion, returning its output and exit code.
 ```
 
-**21. `GithubService.upsertComment`** — depth 3 · exported
+**24. `GithubService.upsertComment`** — depth 3 · exported
 
 ```text
 🚀 GithubService.upsertComment({ body, ...wanted }: UpsertCommentArguments): ExecutionResult [projects/common/processes/src/modules/github/github.service.ts:84]
@@ -330,7 +376,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Returns a finished process's stdout, or throws naming the failed command, as `set -e` did in the shell scripts these…
 ```
 
-**22. `NxExecutorService.holdersOf`** — depth 3 · exported
+**25. `NxExecutorService.holdersOf`** — depth 3 · exported
 
 ```text
 🚀 NxExecutorService.holdersOf(files: readonly string[], roots: readonly string[]): ReadonlySet<string> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:229]
@@ -340,17 +386,17 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> NxExecutorService.filter(…)(root: string): boolean [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:189]
 ```
 
-**23. `NxExecutorService.ownersOf`** — depth 3 · exported
+**26. `NxExecutorService.ownersOf`** — depth 3 · exported
 
 ```text
-🚀 NxExecutorService.ownersOf(files: readonly string[], roots: readonly string[]): NxOwnedFiles [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:245]
+🚀 NxExecutorService.ownersOf(files: readonly string[], roots: readonly string[]): NxOwnedFiles [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:259]
    ↳ The deepest root holding each file, so a nested project's parent is not charged.
   └─> NxExecutorService.rootsHolding(file: string, roots: readonly string[]): string[] [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:186]
      ↳ The roots whose directory holds a file, matched on whole path segments.
     └─> NxExecutorService.filter(…)(root: string): boolean [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:189]
 ```
 
-**24. `NxService.listAffected`** — depth 3 · exported
+**27. `NxService.listAffected`** — depth 3 · exported
 
 ```text
 🚀 NxService.listAffected({ base, head, target, }: AffectedArguments): AffectedProject[] [projects/common/processes/src/modules/nx/nx.service.ts:65]
@@ -361,7 +407,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Runs a command to completion, returning its output and exit code.
 ```
 
-**25. `ScratchService.create`** — depth ≥ 3 · exported
+**28. `ScratchService.create`** — depth ≥ 3 · exported
 
 ```text
 🚀 ScratchService.create(prefix: string): string [projects/common/processes/src/modules/snapshots/modules/scratch/scratch.service.ts:77]
@@ -372,7 +418,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Removes a leftover folder. A link or a younger one stays.
 ```
 
-**26. `ProjectMovesService.findHolder`** — depth 3 · exported
+**29. `ProjectMovesService.findHolder`** — depth 3 · exported
 
 ```text
 🚀 ProjectMovesService.findHolder(…): string | undefined [projects/common/processes/src/modules/snapshots/modules/project-moves/project-moves.service.ts:86]
@@ -382,7 +428,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Orders the folders above one file; `.` is above them all.
 ```
 
-**27. `SupervisorService.detach`** — depth 3 · exported
+**30. `SupervisorService.detach`** — depth 3 · exported
 
 ```text
 🚀 SupervisorService.detach(command: Command): void [projects/common/processes/src/modules/supervisor/supervisor.service.ts:33]
@@ -392,7 +438,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> ExecutionService.on(…)(): void [projects/common/processes/src/modules/execution/execution.service.ts:430]
 ```
 
-**28. `ExecutionService.executeAsync`** — depth 2 · exported
+**31. `ExecutionService.executeAsync`** — depth 2 · exported
 
 ```text
 🚀 ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
@@ -401,7 +447,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A child's folder, environment, deadline and three standard streams.
 ```
 
-**29. `ExecutionService.executeOrThrow`** — depth 2 · exported
+**32. `ExecutionService.executeOrThrow`** — depth 2 · exported
 
 ```text
 🚀 ExecutionService.executeOrThrow(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:371]
@@ -410,7 +456,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs a command to completion, returning its output and exit code.
 ```
 
-**30. `ExecutionService.readEnvironmentWithout`** — depth 2 · exported
+**33. `ExecutionService.readEnvironmentWithout`** — depth 2 · exported
 
 ```text
 🚀 ExecutionService.readEnvironmentWithout(names: ReadonlySet<string>): NodeJS.ProcessEnv [projects/common/processes/src/modules/execution/execution.service.ts:383]
@@ -418,7 +464,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> ExecutionService.filter(…)([name]: [string, string | undefined]): boolean [projects/common/processes/src/modules/execution/execution.service.ts:385]
 ```
 
-**31. `ExecutionService.startDetached`** — depth 2 · exported
+**34. `ExecutionService.startDetached`** — depth 2 · exported
 
 ```text
 🚀 ExecutionService.startDetached(command: Command): void [projects/common/processes/src/modules/execution/execution.service.ts:421]
@@ -426,7 +472,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> ExecutionService.on(…)(): void [projects/common/processes/src/modules/execution/execution.service.ts:430]
 ```
 
-**32. `GitService.getConfig`** — depth 2 · exported
+**35. `GitService.getConfig`** — depth 2 · exported
 
 ```text
 🚀 GitService.getConfig(name: string, options?: { global?: boolean; }): string | undefined [projects/common/processes/src/modules/git/git.service.ts:24]
@@ -435,7 +481,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs a command to completion, returning its output and exit code.
 ```
 
-**33. `GithubService.downloadRunArtifact`** — depth 2 · exported
+**36. `GithubService.downloadRunArtifact`** — depth 2 · exported
 
 ```text
 🚀 GithubService.downloadRunArtifact(runId: string, name: string, directory: string): ExecutionResult [projects/common/processes/src/modules/github/github.service.ts:29]
@@ -444,7 +490,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs a command to completion, returning its output and exit code.
 ```
 
-**34. `GithubService.findComment`** — depth 2 · exported
+**37. `GithubService.findComment`** — depth 2 · exported
 
 ```text
 🚀 GithubService.findComment({ author, marker, pullRequest, }: FindCommentArguments): number | undefined [projects/common/processes/src/modules/github/github.service.ts:48]
@@ -453,7 +499,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Returns a finished process's stdout, or throws naming the failed command, as `set -e` did in the shell scripts these…
 ```
 
-**35. `HelmService.lint`** — depth 2 · exported
+**38. `HelmService.lint`** — depth 2 · exported
 
 ```text
 🚀 HelmService.lint(chartArguments: readonly string[]): ExecutionResult [projects/common/processes/src/modules/helm/helm.service.ts:23]
@@ -462,7 +508,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs a command to completion, returning its output and exit code.
 ```
 
-**36. `HelmService.template`** — depth 2 · exported
+**39. `HelmService.template`** — depth 2 · exported
 
 ```text
 🚀 HelmService.template(…): ExecutionResult [projects/common/processes/src/modules/helm/helm.service.ts:33]
@@ -471,7 +517,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs a command to completion, returning its output and exit code.
 ```
 
-**37. `TaskOutputsService.canRestore`** — depth 2 · exported
+**40. `TaskOutputsService.canRestore`** — depth 2 · exported
 
 ```text
 🚀 TaskOutputsService.canRestore(…): boolean [projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts:91]
@@ -479,7 +525,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> TaskOutputsService.every(…)(output: TaskOutput | undefined): boolean [projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts:96]
 ```
 
-**38. `TaskOutputsService.toOutput`** — depth 2 · exported
+**41. `TaskOutputsService.toOutput`** — depth 2 · exported
 
 ```text
 🚀 TaskOutputsService.toOutput(…): TaskOutput | undefined [projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts:118]
@@ -487,7 +533,23 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> TaskOutputsService.from(root: string): string [projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts:123]
 ```
 
-**39. `NxService.graph`** — depth 2 · exported
+**42. `createBatchExecutor`** — depth 2 · exported
+
+```text
+🚀 createBatchExecutor(…): (taskGraph: { readonly tasks: Readonly<Record<string, { readonly target: { readonly project: string; }; }>>; }, options: Readonly<Record<string, Options>>, overrides: Options, context: NxExecutorContext) => Promise<NxBatchResults> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.utilities.ts:17]
+   ↳ The executor Nx calls for every task of a tool it batched.
+  └─> NxExecutorService.constructor(execution: ExecutionService): NxExecutorService [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:31]
+```
+
+**43. `createProjectExecutor`** — depth 2 · exported
+
+```text
+🚀 createProjectExecutor(…): (options: Options, context: NxExecutorContext) => Promise<{ success: boolean; }> [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.utilities.ts:27]
+   ↳ The executor Nx calls for one project, when batching is off or a task stands alone.
+  └─> NxExecutorService.constructor(execution: ExecutionService): NxExecutorService [projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:31]
+```
+
+**44. `NxService.graph`** — depth 2 · exported
 
 ```text
 🚀 NxService.graph(file: string): void [projects/common/processes/src/modules/nx/nx.service.ts:57]
@@ -496,7 +558,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Returns a finished process's stdout, or throws naming the failed command, as `set -e` did in the shell scripts these…
 ```
 
-**40. `NxService.run`** — depth 2 · exported
+**45. `NxService.run`** — depth 2 · exported
 
 ```text
 🚀 NxService.run(args: readonly string[], options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/nx/nx.service.ts:110]
@@ -505,7 +567,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs a command to completion, returning its output and exit code.
 ```
 
-**41. `NxService.showProjects`** — depth 2 · exported
+**46. `NxService.showProjects`** — depth 2 · exported
 
 ```text
 🚀 NxService.showProjects(patterns: string): string[] [projects/common/processes/src/modules/nx/nx.service.ts:118]
@@ -514,7 +576,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Returns a finished process's stdout, or throws naming the failed command, as `set -e` did in the shell scripts these…
 ```
 
-**42. `ComparisonDeliveryService.deliver`** — depth 2 · exported
+**47. `ComparisonDeliveryService.deliver`** — depth 2 · exported
 
 ```text
 🚀 ComparisonDeliveryService.deliver(args: DeliverReportArguments): Promise<void> [projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts:91]
@@ -523,7 +585,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The text to publish: the renderer gives none when the limit holds none of it.
 ```
 
-**43. `ComparisonDeliveryService.deliverNothing`** — depth 2 · exported
+**48. `ComparisonDeliveryService.deliverNothing`** — depth 2 · exported
 
 ```text
 🚀 ComparisonDeliveryService.deliverNothing(destination: ComparisonDestination): Promise<void> [projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts:103]
@@ -532,7 +594,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Writes a report to the output file, or else prints it.
 ```
 
-**44. `ComparisonDeliveryService.readDestination`** — depth 2 · exported
+**49. `ComparisonDeliveryService.readDestination`** — depth 2 · exported
 
 ```text
 🚀 ComparisonDeliveryService.readDestination(args: ReadDestinationArguments): ComparisonDestination [projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts:111]
@@ -541,7 +603,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Refuses a report file in a folder that does not exist, before comparing.
 ```
 
-**45. `EntriesService.readEntry`** — depth 2 · exported
+**50. `EntriesService.readEntry`** — depth 2 · exported
 
 ```text
 🚀 EntriesService.readEntry(directory: string, filePath: string): Buffer | string | undefined [projects/common/processes/src/modules/snapshots/modules/entries/entries.service.ts:43]
@@ -550,7 +612,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Where a link points; `undefined` for anything else.
 ```
 
-**46. `ProjectMovesService.listRenames`** — depth 2 · exported
+**51. `ProjectMovesService.listRenames`** — depth 2 · exported
 
 ```text
 🚀 ProjectMovesService.listRenames(branch: Branch, workingDirectory: string): Map<string, string> [projects/common/processes/src/modules/snapshots/modules/project-moves/project-moves.service.ts:101]
@@ -559,7 +621,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Writes a path of the repository from one of its folders.
 ```
 
-**47. `SidesService.readSides`** — depth ≥ 2 · exported
+**52. `SidesService.readSides`** — depth ≥ 2 · exported
 
 ```text
 🚀 SidesService.readSides(…): Record<Side, Value> [projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts:295]
@@ -567,7 +629,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> SidesService.forEachSide(…)(side: Side): Value | undefined [projects/common/processes/src/modules/snapshots/modules/sides/sides.service.ts:300]
 ```
 
-**48. `SupervisorService.sequence`** — depth 2 · exported
+**53. `SupervisorService.sequence`** — depth 2 · exported
 
 ```text
 🚀 SupervisorService.sequence(commands: readonly Command[], options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/supervisor/supervisor.service.ts:41]
@@ -576,7 +638,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Runs a command to completion, returning its output and exit code.
 ```
 
-**49. `SupervisorService.wait`** — depth 2 · exported
+**54. `SupervisorService.wait`** — depth 2 · exported
 
 ```text
 🚀 SupervisorService.wait(seconds: number): Promise<void> [projects/common/processes/src/modules/supervisor/supervisor.service.ts:85]
@@ -595,7 +657,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `LinksService.link` | 7 | `LinksService.findHosts`, `LinksService.isInside`, `LinksService.readManifests`, `LinksService.createLink`, `LinksService.resolveDependency`, `LinksService.listInstalled`, `LinksService.resolveTarget` | `projects/common/processes/src/modules/snapshots/modules/links/links.service.ts:325` |
 
 <details>
-<summary>114 more callables</summary>
+<summary>119 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
@@ -609,7 +671,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `NxExecutorService.fixGroup` | 5 | `NxExecutorService.map(…)`, `NxExecutorService.run`, `NxExecutorService.commandOf`, `NxExecutorService.allTasks`, `NxExecutorService.runAlone` | `projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:80` |
 | `GithubService.findComment` | 4 | `ExecutionService.requireSuccess`, `ExecutionService.execute`, `GithubService.filter(…)`, `GithubService.map(…)` | `projects/common/processes/src/modules/github/github.service.ts:48` |
 | `ConfigurationInputsService.list` | 4 | `ConfigurationInputsService.map(…)`, `TaskOutputsService.listIgnored`, `ConfigurationInputsService.flatMap(…)`, `ConfigurationInputsService.map(…)` | `projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts:34` |
-| `NxExecutorService.runBatch` | 4 | `NxExecutorService.groupTasks`, `NxExecutorService.fixGroup`, `NxExecutorService.judgeGroup`, `NxExecutorService.printFailures` | `projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:279` |
+| `NxExecutorService.runBatch` | 4 | `NxExecutorService.groupTasks`, `NxExecutorService.fixGroup`, `NxExecutorService.judgeGroup`, `NxExecutorService.printFailures` | `projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:293` |
 | `LinksService.findHosts` | 4 | `LinksService.listAncestors`, `LinksService.filter(…)`, `NotInstalledError.constructor`, `LinksService.some(…)` | `projects/common/processes/src/modules/snapshots/modules/links/links.service.ts:104` |
 | `LinksService.readManifests` | 4 | `LinksService.findFolders`, `LinksService.map(…)`, `LinksService.toSorted(…)`, `LinksService.filter(…)` | `projects/common/processes/src/modules/snapshots/modules/links/links.service.ts:213` |
 | `FileChangesService.list` | 4 | `SnapshotsService.resolve`, `SnapshotsService.git`, `HeadNotCheckedOutError.constructor`, `FileChangesService.filter(…)` | `projects/common/processes/src/modules/snapshots/modules/file-changes/file-changes.service.ts:34` |
@@ -618,7 +680,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ExecutionService.executeOrThrow` | 3 | `ExecutionService.execute`, `ExecutionService.requireSuccess`, `ExecutionService.commandLine` | `projects/common/processes/src/modules/execution/execution.service.ts:371` |
 | `TaskOutputsService.listIgnoredByGit` | 3 | `ExecutionService.execute`, `ExecutionService.readEnvironmentWithout`, `TaskOutputsService.filter(…)` | `projects/common/processes/src/modules/nx/modules/task-outputs/task-outputs.service.ts:61` |
 | `ConfigurationInputsService.map(…)` | 3 | `ConfigurationInputsService.map(…)`, `ConfigurationInputsService.flatMap(…)`, `ConfigurationInputsService.filter(…)` | `projects/common/processes/src/modules/nx/modules/configuration-inputs/configuration-inputs.service.ts:38` |
-| `NxExecutorService.runProject` | 3 | `NxExecutorService.run`, `NxExecutorService.commandOf`, `NxExecutorService.wantsFix` | `projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:312` |
+| `NxExecutorService.runProject` | 3 | `NxExecutorService.run`, `NxExecutorService.commandOf`, `NxExecutorService.wantsFix` | `projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:326` |
 | `WorkspaceProjectService.loadFromNx` | 3 | `WorkspaceProjectService.locate`, `WorkspaceProjectService.every(…)`, `NxFunctionsMissingError.constructor` | `projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts:87` |
 | `WorkspaceProjectService.find` | 3 | `ConfigurationFileMissingError.constructor`, `WorkspaceProjectService.climbToProject`, `WorkspaceProjectService.buildProjectCheck` | `projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts:123` |
 | `NxService.graph` | 3 | `ExecutionService.requireSuccess`, `ExecutionService.execute`, `NxService.commandOf` | `projects/common/processes/src/modules/nx/nx.service.ts:57` |
@@ -637,7 +699,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `NxExecutorService.groupTasks` | 2 | `NxExecutorService.wantsFix`, `NxExecutorService.commandOf` | `projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:108` |
 | `NxExecutorService.run` | 2 | `ExecutionService.executeAsync`, `ExecutionService.stderrOf` | `projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:193` |
 | `NxExecutorService.runAlone` | 2 | `NxExecutorService.run`, `NxExecutorService.commandOf` | `projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:205` |
-| `NxExecutorService.ownersOf` | 2 | `NxExecutorService.toSorted(…)`, `NxExecutorService.rootsHolding` | `projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:245` |
+| `NxExecutorService.holdersOfFindings` | 2 | `NxExecutorService.holdersOf`, `NxExecutorService.from(…)` | `projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:245` |
+| `NxExecutorService.ownersOf` | 2 | `NxExecutorService.toSorted(…)`, `NxExecutorService.rootsHolding` | `projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:259` |
+| `createBatchExecutor` | 2 | `NxExecutorService.constructor`, `ExecutionService.constructor` | `projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.utilities.ts:17` |
+| `createProjectExecutor` | 2 | `NxExecutorService.constructor`, `ExecutionService.constructor` | `projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.utilities.ts:27` |
 | `WorkspaceProjectService.findProjects` | 2 | `WorkspaceProjectService.map(…)`, `WorkspaceProjectService.buildProjectCheck` | `projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts:147` |
 | `WorkspaceProjectService.listCurrentProjects` | 2 | `WorkspaceProjectService.loadFromNx`, `WorkspaceProjectService.findProjects` | `projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts:157` |
 | `WorkspaceProjectService.listProjects` | 2 | `WorkspaceProjectService.loadFromNx`, `WorkspaceProjectService.findProjects` | `projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts:176` |
@@ -679,6 +744,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `NxExecutorService.explain` | 1 | `NxExecutorService.runAlone` | `projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:65` |
 | `NxExecutorService.rootsHolding` | 1 | `NxExecutorService.filter(…)` | `projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:186` |
 | `NxExecutorService.holdersOf` | 1 | `NxExecutorService.rootsHolding` | `projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.service.ts:229` |
+| `anonymous` | 1 | `NxExecutorService.runBatch` | `projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.utilities.ts:22` |
+| `anonymous` | 1 | `NxExecutorService.runProject` | `projects/common/processes/src/modules/nx/modules/nx-executor/nx-executor.utilities.ts:35` |
 | `WorkspaceProjectService.buildProjectCheck` | 1 | `WorkspaceProjectService.loadFromNx` | `projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts:45` |
 | `ComparisonDeliveryService.deliverNothing` | 1 | `ComparisonDeliveryService.write` | `projects/common/processes/src/modules/snapshots/modules/comparison-delivery/comparison-delivery.service.ts:103` |
 | `EntriesService.readEntry` | 1 | `EntriesService.readTarget` | `projects/common/processes/src/modules/snapshots/modules/entries/entries.service.ts:43` |

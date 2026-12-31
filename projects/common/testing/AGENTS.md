@@ -56,6 +56,9 @@ testing/            # Shared fixtures and entry-level unit tests
   `expectProcessExitOne`, `mockFileSystem`.
 - **Command main**: `describeCommandMain`.
 - **Module**: `bootModule`.
+- **Nx executor**: `createExecutorContext`, `createTaskGraph`,
+  `describePluginManifest`, `describePluginRegistration`,
+  `countApplicationContexts`.
 - **Integration**: `createFileTree`, `createTemporaryDirectory`,
   `useWorkingDirectory`, `overrideEnvironment`, `loadTypescriptInChildren`,
   `mockDates`.

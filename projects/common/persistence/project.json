@@ -14,21 +14,7 @@
   ],
   "targets": {
     "build": {
-      "executor": "@nx/js:tsc",
-      "options": {
-        "assets": [
-          {
-            "glob": "README.md",
-            "input": "projects/common/persistence",
-            "output": "."
-          }
-        ],
-        "generatePackageJson": false,
-        "main": "projects/common/persistence/src/index.ts",
-        "outputPath": "projects/common/persistence/dist",
-        "tsConfig": "projects/common/persistence/configuration/tsconfig.build.json"
-      },
-      "outputs": ["{options.outputPath}"]
+      "executor": "@nx/js:tsc"
     },
     "build-projects": {},
     "compose-config": {

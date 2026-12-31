@@ -1,3 +1,8 @@
+import type {
+  SkyfieldPole,
+  SkyfieldProjectionName,
+} from "../use-skyfield/skyfield.types";
+
 // 🏷️ Types
 
 /**
@@ -28,7 +33,10 @@ export interface SkyfieldParameters {
   "skyfield.maxMag"?: SkySearchValue | undefined;
   "skyfield.opacity"?: SkySearchValue | undefined;
   "skyfield.pixelsPerSecond"?: SkySearchValue | undefined;
+  "skyfield.pole"?: SkyfieldPole | undefined;
+  "skyfield.projection"?: SkyfieldProjectionName | undefined;
   "skyfield.signPie"?: SkySearchValue | undefined;
+  "skyfield.standardParallel"?: SkySearchValue | undefined;
   "skyfield.starCards"?: SkySearchValue | undefined;
   "skyfield.stars"?: SkySearchValue | undefined;
   "skyfield.starScale"?: SkySearchValue | undefined;

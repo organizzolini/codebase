@@ -187,17 +187,6 @@ export class CallidescopeService {
     return rootGroups;
   }
 
-  /** Teaches the external service what the programs own. */
-  private configureExternal(args: {
-    programSet: ProgramSet;
-    workspaceRoot: string;
-  }): void {
-    this.externalService.configure({
-      ownedFilePaths: new Set(args.programSet.ownerByFilePath.keys()),
-      workspaceRoot: args.workspaceRoot,
-    });
-  }
-
   /**
    * Collects every callable, before analysis. Both `measure` and `locate` read the same
    * declarations, so an address resolves against the files a gated run measures.
@@ -226,7 +215,7 @@ export class CallidescopeService {
       workspaceRoot: args.workspaceRoot,
     });
 
-    this.configureExternal({ programSet, workspaceRoot: args.workspaceRoot });
+    this.externalService.configure({ workspaceRoot: args.workspaceRoot });
 
     const collection = this.callablesService.collect({
       fileFilter: this.fileFilterService.buildProjectFileFilter({

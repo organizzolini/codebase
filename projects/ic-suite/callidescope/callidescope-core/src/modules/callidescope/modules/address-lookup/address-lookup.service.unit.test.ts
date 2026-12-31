@@ -1,4 +1,5 @@
 import { ConfigurationService } from "@callidescope/input";
+import { buildResolvedConfiguration } from "@callidescope/input/testing";
 import {
   ConfigurationFileNotFoundError,
   InputError,
@@ -19,40 +20,6 @@ import { AddressLookupService } from "./address-lookup.service";
 import type { DiscoveredCallable } from "../../../callables/callables.types";
 import type { LocateOutcome } from "../../callidescope.types";
 import type { LocatedWorkspace } from "./address-lookup.types";
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
-
-/** Builds a resolved configuration with the defaults this suite assumes. */
-function buildConfiguration(): ResolvedCallidescopeConfiguration {
-  return {
-    defaultExclude: [],
-    directories: [],
-    entryPoints: {
-      addresses: [],
-      decorators: [],
-      includeExports: true,
-      includeOrphans: true,
-      includeTests: false,
-    },
-    exclude: [],
-    excludeCallees: [],
-    excludeFrom: [],
-    limits: {
-      maximumCallableBreadth: undefined,
-      maximumCallableDepth: 6,
-      maximumComponentBreadth: undefined,
-      maximumComponentDepth: undefined,
-      maximumDomBreadth: undefined,
-      maximumDomDepth: undefined,
-    },
-    skipsHiddenFolders: true,
-    testFolders: ["testing"],
-    write: {
-      json: undefined,
-      markdown: undefined,
-      mermaid: undefined,
-    },
-  };
-}
 
 /** Builds an empty located outcome, for tests that only care about the resolution. */
 function buildLocated(): LocateOutcome {
@@ -136,7 +103,7 @@ describe(AddressLookupService, () => {
   // 🔍 Looking up an address
 
   it("resolves the address against what a lookup located", async () => {
-    const configuration = buildConfiguration();
+    const configuration = buildResolvedConfiguration();
     const located = buildLocated();
 
     configurationService.prepareLookup.mockResolvedValue({
@@ -209,7 +176,7 @@ describe(AddressLookupService, () => {
 
     configurationService.prepareLookup.mockResolvedValue({
       authoredLimits: undefined,
-      configuration: buildConfiguration(),
+      configuration: buildResolvedConfiguration(),
       configurationPath: "callidescope.config.ts",
       format: "markdown",
       workspaceRoot: "/workspace",
@@ -233,7 +200,10 @@ describe(AddressLookupService, () => {
   it("scopes the trace to the directories the resolved configuration names", async () => {
     configurationService.prepareLookup.mockResolvedValue({
       authoredLimits: undefined,
-      configuration: { ...buildConfiguration(), directories: ["alpha"] },
+      configuration: {
+        ...buildResolvedConfiguration(),
+        directories: ["alpha"],
+      },
       configurationPath: "callidescope.config.ts",
       format: "markdown",
       workspaceRoot: "/workspace",
@@ -325,7 +295,7 @@ describe(AddressLookupService, () => {
     });
 
     return {
-      configuration: buildConfiguration(),
+      configuration: buildResolvedConfiguration(),
       format: "json",
       located: {
         ...buildLocated(),

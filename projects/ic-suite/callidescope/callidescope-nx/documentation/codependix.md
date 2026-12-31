@@ -56,17 +56,12 @@ flowchart LR
   ComparisonReportModule
   ComponentChildrenModule
   ComponentGraphModule
-  ComponentMeasurementModule
   ComponentTemplatesModule
-  ComponentTreeModule
   ConfigurationFileModule
   ConfigurationInputsModule
   ConfigurationModule
   ConfigurationSourcesModule
   DocumentationModule
-  DomGraphModule
-  DomMeasurementModule
-  DomTreeModule
   EdgesModule
   EntriesModule
   ExecutionModule
@@ -96,6 +91,7 @@ flowchart LR
   ProjectsModule
   PublishModule
   ReactGraphModule
+  ReactTreeModule
   ReportBuilderModule
   ReportModule
   ReportOutputsModule
@@ -168,21 +164,14 @@ flowchart LR
   ComparisonReportModule --> ComparisonItemsModule
   ComponentGraphModule --> GraphDepthModule
   ComponentGraphModule --> StronglyConnectedComponentsModule
-  ComponentMeasurementModule --> ComponentGraphModule
-  ComponentMeasurementModule --> ComponentTreeModule
   ComponentTemplatesModule --> CallablesModule
   ComponentTemplatesModule --> TagsModule
-  ComponentTreeModule --> ComponentChildrenModule
   ConfigurationInputsModule --> ConfigurationSourcesModule
   ConfigurationInputsModule --> TaskOutputsModule
   ConfigurationModule --> ConfigurationFileModule
   ConfigurationModule --> InputModule
   ConfigurationModule --> ProjectConfigurationModule
   ConfigurationModule --> RunPlanModule
-  DomGraphModule --> StronglyConnectedComponentsModule
-  DomMeasurementModule --> DomGraphModule
-  DomMeasurementModule --> DomTreeModule
-  DomTreeModule --> ComponentChildrenModule
   EdgesModule --> CallSitesModule
   EdgesModule --> ClassesModule
   EdgesModule --> ProgramModule
@@ -236,9 +225,8 @@ flowchart LR
   PublishModule --> VerdictModule
   ReactGraphModule --> ComponentChildrenModule
   ReactGraphModule --> ComponentGraphModule
-  ReactGraphModule --> ComponentMeasurementModule
-  ReactGraphModule --> DomGraphModule
-  ReactGraphModule --> DomMeasurementModule
+  ReactGraphModule --> ReactTreeModule
+  ReactTreeModule --> ComponentChildrenModule
   ReportBuilderModule --> GraphModule
   ReportBuilderModule --> SignaturesModule
   ReportModule --> MermaidReportModule

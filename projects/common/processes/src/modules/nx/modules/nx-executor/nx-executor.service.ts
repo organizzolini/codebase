@@ -241,6 +241,20 @@ export class NxExecutorService {
     return holders;
   }
 
+  /** The roots holding a file that a finding names, as its pattern's first group. */
+  public holdersOfFindings(
+    { stderr, stdout }: Pick<ExecutionResult, "stderr" | "stdout">,
+    finding: RegExp,
+    roots: readonly string[],
+  ): ReadonlySet<string> {
+    const findings = `${stdout}${stderr}`.matchAll(finding);
+
+    return this.holdersOf(
+      Array.from(findings, ([, file = ""]) => file),
+      roots,
+    );
+  }
+
   /** The deepest root holding each file, so a nested project's parent is not charged. */
   public ownersOf(
     files: readonly string[],

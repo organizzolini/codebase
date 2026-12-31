@@ -70,26 +70,13 @@ _Dashed edges are dependencies Nx inferred from configuration rather than from c
 flowchart LR
   AnalyticalAnswersModule
   AnalyticalIngestModule
-  ComparisonDeliveryModule
-  ConfigurationInputsModule
-  ConfigurationSourcesModule
   DiscoveryModule
-  EntriesModule
   ExecutionModule
-  FileChangesModule
-  FileMovesModule
-  GithubModule
-  GitModule
   GraphRepositoryModule
-  HelmModule
   IngestAnalyticalDataModule
   IngestRunModule
-  LinksModule
-  LocatorModule
   LoggerModule([LoggerModule])
   MainModule
-  NxExecutorModule
-  NxModule
   PostgresqlConnectionModule
   PostgresqlCredentialsModule
   PostgresqlDumpModule
@@ -114,8 +101,6 @@ flowchart LR
   PostgresqlTransferModule
   PostgresqlUtilitiesModule
   PostgresqlViewsModule
-  ProcessesModule
-  ProjectMovesModule
   QuerySqlFilteringModule
   QuerySqlGroupingModule
   QuerySqlModule
@@ -143,21 +128,8 @@ flowchart LR
   RenderTreesBatchesModule
   RenderTreesGraphModule
   RenderTreesModule
-  ScratchModule
-  SidesModule
-  SnapshotsModule
-  SupervisorModule
-  TaskOutputsModule
   TypeormMigrationSqlModule
-  WorkspaceProjectModule
   AnalyticalAnswersModule --> AnalyticalIngestModule
-  ConfigurationInputsModule --> ConfigurationSourcesModule
-  ConfigurationInputsModule --> TaskOutputsModule
-  FileChangesModule --> SnapshotsModule
-  FileMovesModule --> ProjectMovesModule
-  GithubModule --> ExecutionModule
-  GitModule --> ExecutionModule
-  HelmModule --> ExecutionModule
   IngestAnalyticalDataModule --> IngestRunModule
   IngestRunModule --> PostgresqlPortForwardModule
   MainModule --> DiscoveryModule
@@ -171,8 +143,6 @@ flowchart LR
   MainModule --> RenderGraphDataModule
   MainModule --> RenderTreeDataModule
   MainModule --> TypeormMigrationSqlModule
-  NxExecutorModule --> ExecutionModule
-  NxModule --> ExecutionModule
   PostgresqlErdModule --> PostgresqlErdModelModule
   PostgresqlErdModule --> PostgresqlErdRenderModule
   PostgresqlErdRenderModule --> PostgresqlErdSectionsModule
@@ -196,33 +166,12 @@ flowchart LR
   PostgresqlTransferModule --> PostgresqlPortForwardModule
   PostgresqlTransferModule --> PostgresqlRefreshModule
   PostgresqlTransferModule --> PostgresqlUtilitiesModule
+  PostgresqlUtilitiesModule --> ExecutionModule
   PostgresqlUtilitiesModule --> PostgresqlCredentialsModule
   PostgresqlUtilitiesModule --> PostgresqlDumpModule
   PostgresqlUtilitiesModule --> PostgresqlTablesModule
   PostgresqlUtilitiesModule --> PostgresqlViewsModule
-  PostgresqlUtilitiesModule --> ProcessesModule
   PostgresqlViewsModule --> PostgresqlCredentialsModule
-  ProcessesModule --> ComparisonDeliveryModule
-  ProcessesModule --> ConfigurationInputsModule
-  ProcessesModule --> ConfigurationSourcesModule
-  ProcessesModule --> EntriesModule
-  ProcessesModule --> ExecutionModule
-  ProcessesModule --> FileChangesModule
-  ProcessesModule --> FileMovesModule
-  ProcessesModule --> GithubModule
-  ProcessesModule --> GitModule
-  ProcessesModule --> HelmModule
-  ProcessesModule --> LinksModule
-  ProcessesModule --> LocatorModule
-  ProcessesModule --> NxExecutorModule
-  ProcessesModule --> NxModule
-  ProcessesModule --> ProjectMovesModule
-  ProcessesModule --> ScratchModule
-  ProcessesModule --> SidesModule
-  ProcessesModule --> SnapshotsModule
-  ProcessesModule --> SupervisorModule
-  ProcessesModule --> TaskOutputsModule
-  ProcessesModule --> WorkspaceProjectModule
   QuerySqlGroupingModule --> QuerySqlFilteringModule
   QuerySqlGroupingModule --> QuerySqlSelectingModule
   QuerySqlModule --> QuerySqlFilteringModule
@@ -277,13 +226,6 @@ flowchart LR
   RenderTreesModule --> RenderOptionsModule
   RenderTreesModule --> RenderTreesBatchesModule
   RenderTreesModule --> RenderTreesGraphModule
-  SidesModule --> ExecutionModule
-  SidesModule --> ScratchModule
-  SnapshotsModule --> ExecutionModule
-  SnapshotsModule --> LinksModule
-  SnapshotsModule --> ScratchModule
-  SupervisorModule --> ExecutionModule
-  TaskOutputsModule --> ExecutionModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._

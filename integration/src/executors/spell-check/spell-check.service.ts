@@ -53,14 +53,9 @@ export class SpellCheckService implements NxTool<SpellCheckExecutorOptions> {
 
   /** The projects holding a file a finding names. */
   public chargedRoots(
-    { stderr, stdout }: Pick<ExecutionResult, "stderr" | "stdout">,
+    result: Pick<ExecutionResult, "stderr" | "stdout">,
     roots: readonly string[],
   ): ReadonlySet<string> {
-    const findings = `${stdout}${stderr}`.matchAll(this.finding);
-
-    return this.nxExecutor.holdersOf(
-      Array.from(findings, ([, file = ""]) => file),
-      roots,
-    );
+    return this.nxExecutor.holdersOfFindings(result, this.finding, roots);
   }
 }

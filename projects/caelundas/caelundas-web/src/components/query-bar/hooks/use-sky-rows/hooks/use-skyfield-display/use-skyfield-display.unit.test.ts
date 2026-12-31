@@ -36,6 +36,7 @@ describe(useSkyfieldDisplay, () => {
       "Ecliptic",
       "Info cards",
       "Sky colors",
+      "Pole",
     ]);
     expect(stars).toMatchObject({ checkable: true, value: "sky:stars" });
     expect(stars?.children?.map((child) => child.value)).not.toContain(
@@ -78,6 +79,7 @@ describe(useSkyfieldDisplay, () => {
       "Star drift speed",
       "Longitude",
       "Zoom",
+      "Projection",
       "Stars",
       "Constellations",
       "Ecliptic",

@@ -163,6 +163,8 @@ graph LR
   file_src_modules_nx_modules_nx_executor_nx_executor_service_ts["src/modules/nx/modules/nx-executor/nx-executor.service.ts"]
   file_src_modules_nx_modules_nx_executor_nx_executor_service_unit_test_ts["src/modules/nx/modules/nx-executor/nx-executor.service.unit.test.ts"]
   file_src_modules_nx_modules_nx_executor_nx_executor_types_ts["src/modules/nx/modules/nx-executor/nx-executor.types.ts"]
+  file_src_modules_nx_modules_nx_executor_nx_executor_utilities_ts["src/modules/nx/modules/nx-executor/nx-executor.utilities.ts"]
+  file_src_modules_nx_modules_nx_executor_nx_executor_utilities_unit_test_ts["src/modules/nx/modules/nx-executor/nx-executor.utilities.unit.test.ts"]
   file_src_modules_nx_modules_task_outputs_task_outputs_constants_ts["src/modules/nx/modules/task-outputs/task-outputs.constants.ts"]
   file_src_modules_nx_modules_task_outputs_task_outputs_module_ts["src/modules/nx/modules/task-outputs/task-outputs.module.ts"]
   file_src_modules_nx_modules_task_outputs_task_outputs_service_ts["src/modules/nx/modules/task-outputs/task-outputs.service.ts"]
@@ -297,6 +299,13 @@ graph LR
   file_src_modules_nx_modules_nx_executor_nx_executor_service_unit_test_ts --> file_src_modules_nx_modules_nx_executor_nx_executor_service_ts
   file_src_modules_nx_modules_nx_executor_nx_executor_service_unit_test_ts --> file_src_modules_nx_modules_nx_executor_nx_executor_types_ts
   file_src_modules_nx_modules_nx_executor_nx_executor_types_ts --> file_src_modules_execution_execution_types_ts
+  file_src_modules_nx_modules_nx_executor_nx_executor_utilities_ts --> file_src_modules_execution_execution_service_ts
+  file_src_modules_nx_modules_nx_executor_nx_executor_utilities_ts --> file_src_modules_nx_modules_nx_executor_nx_executor_service_ts
+  file_src_modules_nx_modules_nx_executor_nx_executor_utilities_ts --> file_src_modules_nx_modules_nx_executor_nx_executor_types_ts
+  file_src_modules_nx_modules_nx_executor_nx_executor_utilities_unit_test_ts --> file_src_modules_execution_execution_service_ts
+  file_src_modules_nx_modules_nx_executor_nx_executor_utilities_unit_test_ts --> file_src_modules_execution_execution_types_ts
+  file_src_modules_nx_modules_nx_executor_nx_executor_utilities_unit_test_ts --> file_src_modules_nx_modules_nx_executor_nx_executor_types_ts
+  file_src_modules_nx_modules_nx_executor_nx_executor_utilities_unit_test_ts --> file_src_modules_nx_modules_nx_executor_nx_executor_utilities_ts
   file_src_modules_nx_modules_task_outputs_task_outputs_module_ts --> file_src_modules_execution_execution_module_ts
   file_src_modules_nx_modules_task_outputs_task_outputs_module_ts --> file_src_modules_nx_modules_task_outputs_task_outputs_service_ts
   file_src_modules_nx_modules_task_outputs_task_outputs_service_ts --> file_src_modules_execution_execution_constants_ts

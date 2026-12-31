@@ -1,6 +1,6 @@
 import { InputsModule } from "@codometer/core";
 import { ConfigurationModule } from "@codometer/input";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import {
   ConfigurationSourcesModule,
@@ -21,7 +21,6 @@ import { WeighedInputsService } from "./modules/targets/modules/weighed-inputs/w
 import { TargetsService } from "./modules/targets/targets.service";
 import { PluginService } from "./plugin.service";
 
-import type { FakeWorkspace } from "../../../testing/fake-workspace";
 import type { InferredTargets } from "./plugin.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
@@ -51,25 +50,12 @@ const CONFIGURATION =
 
 describe(PluginService, () => {
   let service: PluginService;
-  let workspace: FakeWorkspace | undefined;
-
-  /** Builds the fake workspace the case under test runs against. */
-  function build(files: Record<string, string>): FakeWorkspace {
-    workspace = createFakeWorkspace(files);
-
-    return workspace;
-  }
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       PluginService,
       DEPENDENCIES,
     ));
-  });
-
-  afterEach(() => {
-    workspace?.remove();
-    workspace = undefined;
   });
 
   it("resolves with its dependencies", async () => {
@@ -82,7 +68,7 @@ describe(PluginService, () => {
     it("gives a target to each project that holds the configuration, and to no other", async () => {
       expect.hasAssertions();
 
-      const { root } = build({
+      const root = createFakeWorkspace({
         "package.json": '{"workspaces":["packages/*"]}',
         "packages/alpha/codometer.config.ts": CONFIGURATION,
         "packages/alpha/project.json": "{}",
@@ -111,7 +97,7 @@ describe(PluginService, () => {
     it("looks for the configuration only at the configured path", async () => {
       expect.hasAssertions();
 
-      const { root } = build({
+      const root = createFakeWorkspace({
         "packages/alpha/codometer.config.ts": CONFIGURATION,
         "packages/alpha/project.json": "{}",
         "packages/beta/configuration/codometer.config.ts": CONFIGURATION,
@@ -135,7 +121,7 @@ describe(PluginService, () => {
     it("gives the workspace root a target when the root holds the configuration", async () => {
       expect.hasAssertions();
 
-      const { root } = build({
+      const root = createFakeWorkspace({
         "codometer.config.ts": CONFIGURATION,
         "package.json": '{"nx":{}}',
       });
@@ -152,7 +138,7 @@ describe(PluginService, () => {
     it("gives no target to a configuration in a folder that is no project", async () => {
       expect.hasAssertions();
 
-      const { root } = build({
+      const root = createFakeWorkspace({
         "fixtures/sample/codometer.config.ts": CONFIGURATION,
         "fixtures/sample/package.json": '{"name":"sample"}',
         "package.json": '{"workspaces":["packages/*"]}',
@@ -170,7 +156,7 @@ describe(PluginService, () => {
     it("gives a project holding two manifests one set of targets", async () => {
       expect.hasAssertions();
 
-      const { root } = build({
+      const root = createFakeWorkspace({
         "packages/alpha/codometer.config.ts": CONFIGURATION,
         "packages/alpha/package.json": '{"name":"alpha"}',
         "packages/alpha/project.json": "{}",
@@ -195,7 +181,7 @@ describe(PluginService, () => {
         service.inferTargets({
           options: OPTIONS,
           projectFiles: [],
-          workspaceRoot: build({}).root,
+          workspaceRoot: createFakeWorkspace({}),
         }),
       ).resolves.toHaveProperty("size", 0);
     });
@@ -207,7 +193,7 @@ describe(PluginService, () => {
         service.inferTargets({
           options: {},
           projectFiles: [],
-          workspaceRoot: build({}).root,
+          workspaceRoot: createFakeWorkspace({}),
         }),
       ).rejects.toThrow("projectConfigurationPath is required");
     });
@@ -216,7 +202,7 @@ describe(PluginService, () => {
     async function inferAlpha(
       options: Record<string, unknown> = OPTIONS,
     ): Promise<InferredTargets | undefined> {
-      const { root } = build({
+      const root = createFakeWorkspace({
         "codometer.workspace.ts": "",
         "packages/alpha/codometer.config.ts": CONFIGURATION,
         "packages/alpha/configuration/codometer.config.ts": CONFIGURATION,
@@ -313,7 +299,7 @@ describe(PluginService, () => {
       files: Record<string, string>,
       projectFiles: string[],
     ): Promise<Map<string, InferredTargets>> {
-      const { root } = build(files);
+      const root = createFakeWorkspace(files);
 
       return service.inferTargets({
         options: WORKSPACE_OPTIONS,
@@ -381,7 +367,7 @@ describe(PluginService, () => {
     it("reads a configuration path written with a leading ./", async () => {
       expect.hasAssertions();
 
-      const { root } = build({
+      const root = createFakeWorkspace({
         "tools/project.json": "{}",
         "tools/shared/codometer.workspace.ts": "",
       });
@@ -441,7 +427,7 @@ describe(PluginService, () => {
       async (_place, configurationPath) => {
         expect.hasAssertions();
 
-        const { root } = build({
+        const root = createFakeWorkspace({
           "alpha/codometer.config.ts": CONFIGURATION,
           "alpha/project.json": "{}",
           [configurationPath]: "",

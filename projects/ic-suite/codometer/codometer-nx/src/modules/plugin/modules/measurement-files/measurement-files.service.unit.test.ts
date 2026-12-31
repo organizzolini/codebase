@@ -18,7 +18,6 @@ import { WeighedFilesService } from "../../../weighed-files/weighed-files.servic
 
 import { MeasurementFilesService } from "./measurement-files.service";
 
-import type { FakeWorkspace } from "../../../../../testing/fake-workspace";
 import type { MeasurementFiles } from "./measurement-files.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
@@ -30,7 +29,7 @@ const DEPENDENCIES = {
 
 describe(MeasurementFilesService, () => {
   let service: MeasurementFilesService;
-  let workspace: FakeWorkspace | undefined;
+  let workspace: string;
 
   /** What `packages/app` reads and writes, its configuration's outputs written as source. */
   async function list(
@@ -38,7 +37,6 @@ describe(MeasurementFilesService, () => {
     files: Record<string, string> = {},
     { imports = "", inputs = "[]" } = {},
   ): Promise<MeasurementFiles | undefined> {
-    workspace?.remove();
     workspace = createFakeWorkspace({
       ...files,
       "packages/app/codometer.config.mjs": `${imports}export default { format: "json", inputs: ${inputs}, outputs: ${outputs} };`,
@@ -46,7 +44,7 @@ describe(MeasurementFilesService, () => {
     const [written] = await service.list({
       projectConfigurationPath: "codometer.config.mjs",
       projectRoots: ["packages/app"],
-      workspaceRoot: workspace.root,
+      workspaceRoot: workspace,
     });
 
     return written;
@@ -61,8 +59,6 @@ describe(MeasurementFilesService, () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-    workspace?.remove();
-    workspace = undefined;
   });
 
   it("resolves with its dependencies", async () => {
@@ -107,7 +103,7 @@ describe(MeasurementFilesService, () => {
       service.list({
         projectConfigurationPath: "codometer.config.mjs",
         projectRoots: ["packages/app"],
-        workspaceRoot: workspace.root,
+        workspaceRoot: workspace,
       }),
     ).resolves.toStrictEqual([]);
   });
@@ -193,16 +189,15 @@ describe(MeasurementFilesService, () => {
   it("sees an edited configuration in the same process", async () => {
     const outputs = '[{ path: "before.json", type: "json" }]';
     await list(outputs);
-    const root = workspace?.root ?? "";
     await writeFile(
-      path.join(root, "packages/app/codometer.config.mjs"),
+      path.join(workspace, "packages/app/codometer.config.mjs"),
       `export default { format: "json", outputs: ${outputs.replace("before", "after")} };`,
     );
 
     const [written] = await service.list({
       projectConfigurationPath: "codometer.config.mjs",
       projectRoots: ["packages/app"],
-      workspaceRoot: root,
+      workspaceRoot: workspace,
     });
 
     expect(written?.json?.output?.path).toBe("packages/app/after.json");

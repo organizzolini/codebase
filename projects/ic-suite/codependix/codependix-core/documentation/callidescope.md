@@ -6,7 +6,7 @@ Call stacks traced through `projects/ic-suite/codependix/codependix-core`, deepe
 
 | Measure | Value |
 | --- | --- |
-| Callables | 433 |
+| Callables | 432 |
 | Files | 87 |
 | Calls traced | 541 |
 | Call stacks | 64 |
@@ -780,12 +780,12 @@ What this project is judged against, as declared in its own `callidescope.config
 **39. `ModuleGraphService.buildGraph`** — depth 4 · exported
 
 ```text
-🚀 ModuleGraphService.buildGraph(tree: NestjsExploredModule[], projectName: string): NestjsModuleGraph [projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:110]
+🚀 ModuleGraphService.buildGraph(tree: NestjsExploredModule[], projectName: string): NestjsModuleGraph [projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:108]
    ↳ Reduces an explored container to a Graph of its module imports.
-  └─> ModuleGraphService.collectEdgesAndNodes(…): { connectedModuleNames: Set<string>; edges: NestjsModuleGraphEdge[]; nodes: NestjsModuleGraphNode[]; } [projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:35]
+  └─> ModuleGraphService.collectEdgesAndNodes(…): { connectedModuleNames: Set<string>; edges: NestjsModuleGraphEdge[]; nodes: NestjsModuleGraphNode[]; } [projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:33]
      ↳ Walks the tree into the edges worth drawing and the nodes they touch.
-    └─> ModuleGraphService.addNode(name: string, declaringFile: string): void [projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:47]
-      └─> ModuleGraphService.some(…)(node: NestjsModuleGraphNode): boolean [projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:50]
+    └─> ModuleGraphService.addNode(name: string, declaringFile: string): void [projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:45]
+      └─> ModuleGraphService.some(…)(node: NestjsModuleGraphNode): boolean [projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:48]
 ```
 
 **40. `BoundaryCyclesService.findCycles`** — depth 4 · exported
@@ -945,9 +945,9 @@ What this project is judged against, as declared in its own `callidescope.config
 **55. `ModuleGraphService.findAmbientModules`** — depth 2 · exported
 
 ```text
-🚀 ModuleGraphService.findAmbientModules(tree: readonly NestjsExploredModule[]): Map<ModuleIdentity, string> [projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:147]
+🚀 ModuleGraphService.findAmbientModules(tree: readonly NestjsExploredModule[]): Map<ModuleIdentity, string> [projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:140]
    ↳ The modules all the others import, since a global module is registered into every module.
-  └─> ModuleGraphService.identifyImport(…): ModuleIdentity [projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:170]
+  └─> ModuleGraphService.identifyImport(…): ModuleIdentity [projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:163]
      ↳ What tells one of a module's imports from another of the same name.
 ```
 
@@ -1042,7 +1042,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | --- | --- | --- | --- |
 | `ComparisonService.listProjectFiles` | 8 | `ComparisonService.map(…)`, `ComparisonService.map(…)`, `ComparisonService.listEnds`, `ComparisonService.flatMap(…)`, `ComparisonService.flatMap(…)`, `ComparisonService.flatMap(…)`, `ComparisonService.map(…)`, `ComparisonService.filter(…)` | `projects/ic-suite/codependix/codependix-core/src/modules/run/modules/comparison/comparison.service.ts:133` |
 | `BranchComparisonService.compareReferences` | 8 | `refuseEmptySelection`, `SnapshotsService.open`, `SnapshotsService.prepare`, `ProjectMovesService.pairProjects`, `BranchComparisonService.measureSides`, `ComparisonService.compare`, `FileMovesService.list`, `SnapshotsService.remove` | `projects/ic-suite/codependix/codependix-core/src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts:178` |
-| `ModuleGraphService.buildGraph` | 7 | `ModuleGraphService.findAmbientModules`, `ModuleGraphService.collectEdgesAndNodes`, `ModuleGraphService.toSorted(…)`, `ModuleGraphService.sortNames`, `ModuleGraphService.map(…)`, `ModuleGraphService.toSorted(…)`, `ModuleGraphService.filter(…)` | `projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:110` |
+| `ModuleGraphService.buildGraph` | 7 | `ModuleGraphService.findAmbientModules`, `ModuleGraphService.collectEdgesAndNodes`, `ModuleGraphService.toSorted(…)`, `ModuleGraphService.sortNames`, `ModuleGraphService.map(…)`, `ModuleGraphService.toSorted(…)`, `ModuleGraphService.filter(…)` | `projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:108` |
 | `NestjsProjectService.bootProject` | 7 | `ModuleClassesService.loadRootModule`, `ModuleClassesService.listModuleClasses`, `NestjsProjectService.map(…)`, `createNestFactory`, `SyntheticRootModule.forModules`, `NestjsProjectService.exploreContainer`, `NestjsProjectService.map(…)` | `projects/ic-suite/codependix/codependix-core/src/modules/nestjs-project/nestjs-project.service.ts:60` |
 | `BoundaryCheckService.runNxLevel` | 7 | `BoundaryGraphService.buildNxGraph`, `MeasurementService.measureNxProjects`, `BoundaryCheckService.map(…)`, `BoundariesService.evaluate`, `BoundaryFailureService.collect`, `BoundaryCheckService.map(…)`, `BoundaryCheckService.map(…)` | `projects/ic-suite/codependix/codependix-core/src/modules/run/modules/boundaries/modules/boundary-check/boundary-check.service.ts:196` |
 | `ComparisonService.compareCycles` | 7 | `ComparisonService.map(…)`, `ComparisonService.map(…)`, `ComparisonService.listOverlaps`, `ComparisonService.filter(…)`, `ComparisonService.filter(…)`, `ComparisonService.map(…)`, `ComparisonService.filter(…)` | `projects/ic-suite/codependix/codependix-core/src/modules/run/modules/comparison/comparison.service.ts:42` |
@@ -1082,7 +1082,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SideGraphsService.readContext` | 4 | `SideGraphsService.readWorkspace`, `SideGraphsService.filter(…)`, `createBuiltGraphs`, `SideGraphsService.readConfiguration` | `projects/ic-suite/codependix/codependix-core/src/modules/run/modules/comparison/modules/side-measurement/modules/side-graphs/side-graphs.service.ts:193` |
 | `SideGraphsService.matchSelection` | 4 | `ConfigurationService.loadConfiguration`, `SideGraphsService.readWorkspace`, `SideGraphsService.map(…)`, `RunContextService.matchSelection` | `projects/ic-suite/codependix/codependix-core/src/modules/run/modules/comparison/modules/side-measurement/modules/side-graphs/side-graphs.service.ts:268` |
 | `SideMeasurementService.measure` | 4 | `SideMeasurementService.readRequest`, `SideGraphsService.measure`, `SideGraphsService.matchSelection`, `SideMeasurementService.describeFailure` | `projects/ic-suite/codependix/codependix-core/src/modules/run/modules/comparison/modules/side-measurement/side-measurement.service.ts:55` |
-| `ModuleGraphService.collectEdgesAndNodes` | 3 | `ModuleGraphService.addNode`, `ModuleGraphService.identifyImport`, `ModuleGraphService.find(…)` | `projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:35` |
+| `ModuleGraphService.collectEdgesAndNodes` | 3 | `ModuleGraphService.addNode`, `ModuleGraphService.identifyImport`, `ModuleGraphService.find(…)` | `projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:33` |
 | `NeighborhoodService.readProjects` | 3 | `NeighborhoodService.map(…)`, `NeighborhoodService.toSorted(…)`, `NeighborhoodService.map(…)` | `projects/ic-suite/codependix/codependix-core/src/modules/neighborhood/neighborhood.service.ts:140` |
 | `BoundarySelectorService.selectIds` | 3 | `BoundarySelectorService.map(…)`, `BoundarySelectorService.map(…)`, `BoundarySelectorService.filter(…)` | `projects/ic-suite/codependix/codependix-core/src/modules/run/modules/boundaries/modules/boundary-selector/boundary-selector.service.ts:72` |
 | `BoundariesService.map(…)` | 3 | `BoundariesService.buildMessage`, `describeCycle`, `BoundariesService.chargeProjects` | `projects/ic-suite/codependix/codependix-core/src/modules/run/modules/boundaries/boundaries.service.ts:165` |
@@ -1150,11 +1150,11 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SideGraphsService.map(…)` | 2 | `SideGraphsService.map(…)`, `SideGraphsService.filter(…)` | `projects/ic-suite/codependix/codependix-core/src/modules/run/modules/comparison/modules/side-measurement/modules/side-graphs/side-graphs.service.ts:130` |
 | `SideGraphsService.readOwnRootModules` | 2 | `ConfigurationService.loadConfiguration`, `describeError` | `projects/ic-suite/codependix/codependix-core/src/modules/run/modules/comparison/modules/side-measurement/modules/side-graphs/side-graphs.service.ts:217` |
 | `SideGraphsService.readWorkspace` | 2 | `RunContextService.readWorkspace`, `describeError` | `projects/ic-suite/codependix/codependix-core/src/modules/run/modules/comparison/modules/side-measurement/modules/side-graphs/side-graphs.service.ts:248` |
-| `ModuleGraphService.addNode` | 1 | `ModuleGraphService.some(…)` | `projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:47` |
-| `ModuleGraphService.sortNames` | 1 | `ModuleGraphService.toSorted(…)` | `projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:103` |
-| `ModuleGraphService.toSorted(…)` | 1 | `ModuleGraphService.compareNodes` | `projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:119` |
-| `ModuleGraphService.toSorted(…)` | 1 | `ModuleGraphService.compareEdges` | `projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:128` |
-| `ModuleGraphService.findAmbientModules` | 1 | `ModuleGraphService.identifyImport` | `projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:147` |
+| `ModuleGraphService.addNode` | 1 | `ModuleGraphService.some(…)` | `projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:45` |
+| `ModuleGraphService.sortNames` | 1 | `ModuleGraphService.toSorted(…)` | `projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:101` |
+| `ModuleGraphService.toSorted(…)` | 1 | `ModuleGraphService.compareNodes` | `projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:117` |
+| `ModuleGraphService.toSorted(…)` | 1 | `ModuleGraphService.compareEdges` | `projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:126` |
+| `ModuleGraphService.findAmbientModules` | 1 | `ModuleGraphService.identifyImport` | `projects/ic-suite/codependix/codependix-core/src/modules/module-graph/module-graph.service.ts:140` |
 | `NeighborhoodService.toSorted(…)` | 1 | `NeighborhoodService.compareEdges` | `projects/ic-suite/codependix/codependix-core/src/modules/neighborhood/neighborhood.service.ts:70` |
 | `NeighborhoodService.map(…)` | 1 | `NeighborhoodService.filter(…)` | `projects/ic-suite/codependix/codependix-core/src/modules/neighborhood/neighborhood.service.ts:146` |
 | `NeighborhoodService.sortNames` | 1 | `NeighborhoodService.toSorted(…)` | `projects/ic-suite/codependix/codependix-core/src/modules/neighborhood/neighborhood.service.ts:197` |

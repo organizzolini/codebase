@@ -1,7 +1,8 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { createCommandFactoryOptions } from "./persistence.constants";
+import { createCommandFactoryOptions } from "@codebase/observability";
+
 import { MainModule } from "./persistence.module";
 
 /**

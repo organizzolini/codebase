@@ -2,6 +2,7 @@ import { ConfigurationService } from "@callidescope/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { createExecutorContext } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { OptionsService } from "../options/options.service";
@@ -11,20 +12,6 @@ import { ScopeService } from "./scope.service";
 
 import type { ResolvedTraceScope } from "../plugin/plugin.types";
 import type { DeepMocked } from "@golevelup/ts-vitest";
-import type { ExecutorContext } from "@nx/devkit";
-
-/** An executor context for a run against one project, or against none. */
-function buildContext(projectName?: string): ExecutorContext {
-  return {
-    cwd: "/workspace",
-    isVerbose: false,
-    nxJsonConfiguration: {},
-    projectGraph: { dependencies: {}, nodes: {} },
-    projectsConfigurations: { projects: {}, version: 2 },
-    root: "/workspace",
-    ...(projectName === undefined ? {} : { projectName }),
-  };
-}
 
 /** A resolved scope with nothing refused. */
 const SCOPE: ResolvedTraceScope = {
@@ -71,7 +58,7 @@ describe(ScopeService, () => {
 
       await expect(
         service.resolveScope({
-          context: buildContext("alpha"),
+          context: createExecutorContext({ projectName: "alpha" }),
           label: "gate",
           options: {},
         }),
@@ -87,7 +74,7 @@ describe(ScopeService, () => {
       expect.hasAssertions();
 
       await service.resolveScope({
-        context: buildContext("alpha"),
+        context: createExecutorContext({ projectName: "alpha" }),
         label: "gate",
         options: { tags: ["type:package"], withDependencies: false },
       });
@@ -104,7 +91,7 @@ describe(ScopeService, () => {
 
       await expect(
         service.resolveScope({
-          context: buildContext(),
+          context: createExecutorContext(),
           label: "gate",
           options: {},
         }),
@@ -125,7 +112,7 @@ describe(ScopeService, () => {
 
         await expect(
           service.resolveScope({
-            context: buildContext("alpha"),
+            context: createExecutorContext({ projectName: "alpha" }),
             label: "gate",
             options: {},
           }),

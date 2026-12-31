@@ -14,44 +14,24 @@
   ],
   "targets": {
     "build": {
-      "description": "Build the application for production",
-      "executor": "nx:run-commands",
       "inputs": [
         "^production",
         "dependency-versions",
         "production",
-        { "env": "VITE_LEXICO_API_URL" }
-      ],
-      "options": {
-        "command": "vite build --config configuration/vite.config.mts",
-        "cwd": "{projectRoot}"
-      },
-      "outputs": ["{projectRoot}/dist"]
+        {
+          "env": "VITE_LEXICO_API_URL"
+        }
+      ]
     },
     "build-projects": {},
     "codegen": {
-      "description": "Generate typed GraphQL operations",
       "executor": "nx:run-commands",
       "inputs": [
-        "{projectRoot}/configuration/codegen.ts",
-        "{projectRoot}/src/graphql/operations/**/*.graphql",
+        "...",
         "{workspaceRoot}/projects/lexico/lexico-api/src/schema.gql"
-      ],
-      "options": {
-        "command": "pnpm run codegen",
-        "cwd": "{projectRoot}"
-      },
-      "outputs": ["{projectRoot}/src/graphql/generated/operations.ts"]
+      ]
     },
-    "codegen-watch": {
-      "continuous": true,
-      "description": "Regenerate GraphQL artifacts when schema or operations change",
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "pnpm run codegen:watch",
-        "cwd": "{projectRoot}"
-      }
-    },
+    "codegen-watch": {},
     "dependency-cruiser": {},
     "deprecate-code": {},
     "docker": {},
@@ -64,25 +44,10 @@
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},
-    "preview": {
-      "dependsOn": ["build"],
-      "description": "Serve the production build locally",
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "vite preview --config configuration/vite.config.mts",
-        "cwd": "{projectRoot}"
-      }
-    },
+    "preview": {},
     "spell-check": {},
     "start": {
-      "continuous": true,
-      "dependsOn": ["lexico-api:await-health", "lexico-api:start"],
-      "description": "Start the development server with hot reload",
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "vite dev --config configuration/vite.config.mts",
-        "cwd": "{projectRoot}"
-      }
+      "dependsOn": ["lexico-api:await-health", "lexico-api:start"]
     },
     "stop": {
       "options": {

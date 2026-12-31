@@ -516,6 +516,7 @@ describe(SkyfieldStrips, () => {
       publishSkyfieldCameraPose({
         altitudeDegrees: 20.3,
         longitudeDegrees: 10.45,
+        projection: "stereographic",
         zoom: 2,
       });
     });

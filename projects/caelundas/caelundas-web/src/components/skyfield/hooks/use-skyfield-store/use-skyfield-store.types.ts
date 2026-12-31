@@ -8,6 +8,7 @@ import type {
   SkyfieldCameraGesture,
   SkyfieldCameraPose,
   SkyfieldDetailsSnapshot,
+  SkyfieldDrawnPose,
   SkyfieldEquatorialPoint,
 } from "../use-skyfield/skyfield.types";
 
@@ -38,7 +39,7 @@ export interface UseSkyfieldStoreResult {
   /**
    * Where the camera last was.
    */
-  getSkyfieldCameraPose: () => SkyfieldCameraPose | undefined;
+  getSkyfieldCameraPose: () => SkyfieldDrawnPose | undefined;
   /**
    * The loaded bodies and constellations.
    */
@@ -73,7 +74,7 @@ export interface UseSkyfieldStoreResult {
   /**
    * Records where the camera is.
    */
-  publishSkyfieldCameraPose: (pose?: Readonly<SkyfieldCameraPose>) => void;
+  publishSkyfieldCameraPose: (pose?: Readonly<SkyfieldDrawnPose>) => void;
   /**
    * Stores fresh bodies and constellations.
    */

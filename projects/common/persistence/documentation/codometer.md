@@ -4,7 +4,7 @@
 
 ### Project
 
-![Lines of Code](https://img.shields.io/badge/Lines_of_Code-52531-22c55e?style=flat-square)
+![Lines of Code](https://img.shields.io/badge/Lines_of_Code-52681-22c55e?style=flat-square)
 ![Repository Size](https://img.shields.io/badge/Repository_Size-2.43_MB-6b7280?style=flat-square)
 ![Folders](https://img.shields.io/badge/Folders-124-4a4a4a?style=flat-square)
 ![Source Files](https://img.shields.io/badge/Source_Files-406-3178c6?style=flat-square)
@@ -15,8 +15,8 @@
 ![Interfaces](https://img.shields.io/badge/Interfaces-192-0ea5e9?style=flat-square)
 ![Generic Declarations](https://img.shields.io/badge/Generic_Declarations-27-0369a1?style=flat-square)
 ![Enums](https://img.shields.io/badge/Enums-0-f97316?style=flat-square)
-![Decorators](https://img.shields.io/badge/Decorators-547-db2777?style=flat-square)
-![Doc Comments](https://img.shields.io/badge/Doc_Comments-1724-6366f1?style=flat-square)
+![Decorators](https://img.shields.io/badge/Decorators-548-db2777?style=flat-square)
+![Doc Comments](https://img.shields.io/badge/Doc_Comments-1725-6366f1?style=flat-square)
 ![Static Methods](https://img.shields.io/badge/Static_Methods-2-166534?style=flat-square)
 
 ### JavaScript
@@ -25,15 +25,15 @@
 ![Test Files](https://img.shields.io/badge/Test_Files-132-10b981?style=flat-square)
 ![External Packages](https://img.shields.io/badge/External_Packages-28-8b5cf6?style=flat-square)
 ![Classes](https://img.shields.io/badge/Classes-263-7c3aed?style=flat-square)
-![Functions](https://img.shields.io/badge/Functions-2585-16a34a?style=flat-square)
-![Methods](https://img.shields.io/badge/Methods-965-15803d?style=flat-square)
-![Sync Functions](https://img.shields.io/badge/Sync_Functions-2311-4ade80?style=flat-square)
-![Async Functions](https://img.shields.io/badge/Async_Functions-1239-059669?style=flat-square)
-![Constants](https://img.shields.io/badge/Constants-3311-dc2626?style=flat-square)
+![Functions](https://img.shields.io/badge/Functions-2591-16a34a?style=flat-square)
+![Methods](https://img.shields.io/badge/Methods-969-15803d?style=flat-square)
+![Sync Functions](https://img.shields.io/badge/Sync_Functions-2315-4ade80?style=flat-square)
+![Async Functions](https://img.shields.io/badge/Async_Functions-1245-059669?style=flat-square)
+![Constants](https://img.shields.io/badge/Constants-3317-dc2626?style=flat-square)
 ![Imports](https://img.shields.io/badge/Imports-1983-0284c7?style=flat-square)
 ![Exported Symbols](https://img.shields.io/badge/Exported_Symbols-813-ea580c?style=flat-square)
-![Comments](https://img.shields.io/badge/Comments-2241-64748b?style=flat-square)
-![Comment Lines](https://img.shields.io/badge/Comment_Lines-2962-475569?style=flat-square)
+![Comments](https://img.shields.io/badge/Comments-2242-64748b?style=flat-square)
+![Comment Lines](https://img.shields.io/badge/Comment_Lines-2963-475569?style=flat-square)
 ![TODO Comments](https://img.shields.io/badge/TODO_Comments-8-ca8a04?style=flat-square)
 
 ### Python
@@ -69,7 +69,7 @@
 ### YAML
 
 ![YAML Files](https://img.shields.io/badge/YAML_Files-16-cb171e?style=flat-square)
-![YAML Lines](https://img.shields.io/badge/YAML_Lines-1040-e34c26?style=flat-square)
+![YAML Lines](https://img.shields.io/badge/YAML_Lines-1042-e34c26?style=flat-square)
 ![YAML Documents](https://img.shields.io/badge/YAML_Documents-17-f97316?style=flat-square)
 ![YAML Mappings](https://img.shields.io/badge/YAML_Mappings-390-7c3aed?style=flat-square)
 ![YAML Sequences](https://img.shields.io/badge/YAML_Sequences-88-8b5cf6?style=flat-square)
@@ -77,7 +77,7 @@
 ![YAML Scalars](https://img.shields.io/badge/YAML_Scalars-1254-16a34a?style=flat-square)
 ![YAML Anchors](https://img.shields.io/badge/YAML_Anchors-1-059669?style=flat-square)
 ![YAML Aliases](https://img.shields.io/badge/YAML_Aliases-1-10b981?style=flat-square)
-![YAML Comments](https://img.shields.io/badge/YAML_Comments-54-64748b?style=flat-square)
+![YAML Comments](https://img.shields.io/badge/YAML_Comments-56-64748b?style=flat-square)
 ![YAML Max Depth](https://img.shields.io/badge/YAML_Max_Depth-10-ea580c?style=flat-square)
 
 ### TOML
@@ -201,23 +201,23 @@
 ### Markdown
 
 ![Markdown Files](https://img.shields.io/badge/Markdown_Files-6-083fa1?style=flat-square)
-![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-5928-1f6feb?style=flat-square)
+![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-5890-1f6feb?style=flat-square)
 ![H1](https://img.shields.io/badge/H1-2-7c3aed?style=flat-square)
-![H2](https://img.shields.io/badge/H2-56-8b5cf6?style=flat-square)
-![H3](https://img.shields.io/badge/H3-74-a78bfa?style=flat-square)
+![H2](https://img.shields.io/badge/H2-58-8b5cf6?style=flat-square)
+![H3](https://img.shields.io/badge/H3-76-a78bfa?style=flat-square)
 ![H4](https://img.shields.io/badge/H4-3-c4b5fd?style=flat-square)
 ![H5](https://img.shields.io/badge/H5-0-ddd6fe?style=flat-square)
 ![H6](https://img.shields.io/badge/H6-0-ede9fe?style=flat-square)
-![Paragraphs](https://img.shields.io/badge/Paragraphs-535-64748b?style=flat-square)
-![Lists](https://img.shields.io/badge/Lists-62-16a34a?style=flat-square)
-![List Items](https://img.shields.io/badge/List_Items-282-22c55e?style=flat-square)
+![Paragraphs](https://img.shields.io/badge/Paragraphs-538-64748b?style=flat-square)
+![Lists](https://img.shields.io/badge/Lists-64-16a34a?style=flat-square)
+![List Items](https://img.shields.io/badge/List_Items-284-22c55e?style=flat-square)
 ![Task List Items](https://img.shields.io/badge/Task_List_Items-0-4ade80?style=flat-square)
 ![Tables](https://img.shields.io/badge/Tables-21-0284c7?style=flat-square)
-![Table Rows](https://img.shields.io/badge/Table_Rows-607-0ea5e9?style=flat-square)
-![Links](https://img.shields.io/badge/Links-120-059669?style=flat-square)
+![Table Rows](https://img.shields.io/badge/Table_Rows-608-0ea5e9?style=flat-square)
+![Links](https://img.shields.io/badge/Links-125-059669?style=flat-square)
 ![Images](https://img.shields.io/badge/Images-0-10b981?style=flat-square)
 ![Code Blocks](https://img.shields.io/badge/Code_Blocks-128-dc2626?style=flat-square)
-![Inline Code](https://img.shields.io/badge/Inline_Code-3566-ef4444?style=flat-square)
+![Inline Code](https://img.shields.io/badge/Inline_Code-3577-ef4444?style=flat-square)
 ![Block Quotes](https://img.shields.io/badge/Block_Quotes-0-ca8a04?style=flat-square)
 ![Thematic Breaks](https://img.shields.io/badge/Thematic_Breaks-0-a16207?style=flat-square)
 <!-- codometer:end -->

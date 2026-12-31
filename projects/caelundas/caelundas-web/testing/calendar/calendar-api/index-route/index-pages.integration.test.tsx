@@ -567,7 +567,7 @@ describe("index", () => {
       const signsLink = await screen.findByRole("link", { name: /^Signs/u });
       const href = signsLink.getAttribute("href") ?? "";
 
-      expect(href).toContain("sign-portion-whole");
+      expect(href).toContain("sign-portion-whole-sign");
       expect(href).toContain("event-type-sign");
 
       fireEvent.click(signsLink);
@@ -627,7 +627,7 @@ describe("index", () => {
 
     it("loads a link written with attribute keys against the mocked API serving keys", async () => {
       const filter = filteringParameter([
-        filterRule("simple-aspect", "IS", ["simple-aspect-conjunct"]),
+        filterRule("simple-aspect", "IS", ["simple-aspect-conjunction"]),
         dateRule("2026-03-01", "2026-03-30"),
       ]);
       const group = encodeURIComponent(JSON.stringify({ facets: ["body"] }));

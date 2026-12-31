@@ -1,3 +1,51 @@
+## 0.0.171 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** ♻️ declare the repeated build targets once ([#4519](https://github.com/organizzolini/codebase/pull/4519), [#4518](https://github.com/organizzolini/codebase/issues/4518))
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-interface to 0.0.166
+- Updated callidescope-output to 0.0.170
+- Updated callidescope-input to 0.0.170
+- Updated callidescope-core to 0.0.170
+
+## 0.0.170 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** ♻️ share the command lines' start-up options ([#4512](https://github.com/organizzolini/codebase/pull/4512), [#4511](https://github.com/organizzolini/codebase/issues/4511))
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-interface to 0.0.165
+- Updated callidescope-output to 0.0.169
+- Updated callidescope-input to 0.0.169
+- Updated callidescope-core to 0.0.169
+
+## 0.0.169 (2026-12-31)
+
+### 💅 Refactors
+
+- **callidescope:** ♻️ share repeated react, command and test code ([#4500](https://github.com/organizzolini/codebase/pull/4500), [#4499](https://github.com/organizzolini/codebase/issues/4499))
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-interface to 0.0.164
+- Updated callidescope-output to 0.0.168
+- Updated callidescope-input to 0.0.168
+- Updated callidescope-core to 0.0.168
+
+## 0.0.168 (2026-12-31)
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-interface to 0.0.163
+- Updated callidescope-output to 0.0.167
+- Updated callidescope-input to 0.0.167
+- Updated callidescope-core to 0.0.167
+
 ## 0.0.167 (2026-12-30)
 
 ### 🚀 Features

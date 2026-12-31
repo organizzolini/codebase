@@ -2,12 +2,10 @@ import { Injectable } from "@nestjs/common";
 
 import type {
   SynchronizationMode,
-  SynchronizationModeResolutionOptions,
-  SynchronizationModeResolutionResult,
+  SynchronizationRunOptions,
 } from "./synchronization.types";
-import type { LoggerService } from "@codebase/observability";
 
-/** Shared service for resolving and validating synchronization command modes. */
+/** Runs a synchronization command in the mode its first argument names. */
 @Injectable()
 export class SynchronizationService {
   // 🏗 Dependency Injection
@@ -18,62 +16,33 @@ export class SynchronizationService {
 
   // 🔑 Public Fields
 
-  /** Logs invalid mode details and exits with status code 1. */
-  private exitInvalidMode(options: {
-    invalidModeLabel: string;
-    loggerService: LoggerService;
-    modeValue: string;
-    usageMessage: string;
-  }): never {
-    const { invalidModeLabel, loggerService, modeValue, usageMessage } =
-      options;
+  // 🔏 Private Methods
 
-    loggerService.error(`🚦 Rejected an unusable mode`, undefined, {
-      mode: modeValue,
-      reason: invalidModeLabel,
-      usage: usageMessage,
-    });
-    process.exit(1);
-  }
-
-  /** Resolves mode value and indicates whether it is valid without side effects. */
-  private resolveModeValue(
-    options: SynchronizationModeResolutionOptions,
-  ): SynchronizationModeResolutionResult {
-    const { defaultMode = "check", passedParameters } = options;
-    const modeValue = passedParameters[0] ?? defaultMode;
-
-    if (this.isSynchronizationMode(modeValue)) {
-      return { modeValue, valid: true };
-    }
-
-    return { modeValue, valid: false };
-  }
-
-  /** Returns true when the provided value is a supported synchronization mode. */
-  isSynchronizationMode(modeValue: string): modeValue is SynchronizationMode {
+  /** Whether a value is a supported synchronization mode. */
+  private isSynchronizationMode(
+    modeValue: string,
+  ): modeValue is SynchronizationMode {
     return modeValue === "check" || modeValue === "write";
   }
 
-  /** Resolves synchronization mode or exits the process when the mode is invalid. */
-  resolveSynchronizationModeOrExit(
-    options: SynchronizationModeResolutionOptions,
-  ): SynchronizationMode {
-    const modeResolution = this.resolveModeValue(options);
+  // 🌎 Public Methods
 
-    if (modeResolution.valid) {
-      return modeResolution.modeValue;
+  /** Synchronizes in the mode passed, `check` by default, exiting 1 on drift or an unknown mode. */
+  async run(options: SynchronizationRunOptions): Promise<void> {
+    const { command, loggerService, passedParameters } = options;
+    const [mode = "check"] = passedParameters;
+    const target = `integration:${command.synchronizationLabel}`;
+
+    if (!this.isSynchronizationMode(mode)) {
+      loggerService.error("🚦 Rejected an unusable mode", undefined, {
+        mode,
+        usage: `nx run ${target} (or ${target}:write)`,
+      });
+      process.exit(1);
     }
 
-    return this.exitInvalidMode({
-      invalidModeLabel: options.invalidModeLabel,
-      loggerService: options.loggerService,
-      modeValue: modeResolution.modeValue,
-      usageMessage: options.usageMessage,
-    });
+    if (!(await command.synchronize(mode))) {
+      process.exit(1);
+    }
   }
-
-  // 🔏 Private Methods
-
-  // 🌎 Public Methods
 }

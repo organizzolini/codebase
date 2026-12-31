@@ -8,10 +8,10 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { buildGraphRunContext } from "../../../../../../../testing/graph-run-context";
 import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
 import { NeighborhoodService } from "../../../../../neighborhood/neighborhood.service";
 import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
-import { createBuiltGraphs } from "../../../measurement/measurement.constants";
 import { MeasurementService } from "../../../measurement/measurement.service";
 import { FileImportsWorkspaceGraphService } from "../../../measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
 import { NestjsModulesWorkspaceGraphService } from "../../../measurement/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
@@ -111,28 +111,17 @@ describe(BoundaryCheckService, () => {
       "nxProjects",
     ]),
   ): BoundaryCheckContext {
-    return {
-      buildProjects: PROJECTS,
-      builtGraphs: createBuiltGraphs(),
-      configuration: {
-        boundaries: buildBoundaries(boundaries),
-        description: "The graphs, by codependix.",
-        exclude: [],
-        include: ["**"],
-        nestjsRootModules: {},
-        nestjsSourceFolder: undefined,
-        projectConfigurationPath: "codependix.config.ts",
-        projectDetection: "contents",
-        projectGraph: undefined,
-        projectTsconfigPath: "configuration/tsconfig.json",
-        selection: { dependencies: true, projects: [], tags: [] },
-        workspace: {},
-      },
+    const { configuration, ...context } = buildGraphRunContext("/workspace", {
       enabledGraphTypes,
-      graph: { dependencies: {}, nodes: {} },
       projects: PROJECTS,
-      selectedProjects: PROJECTS,
-      workingDirectory: "/workspace",
+    });
+
+    return {
+      ...context,
+      configuration: {
+        ...configuration,
+        boundaries: buildBoundaries(boundaries),
+      },
     };
   }
 

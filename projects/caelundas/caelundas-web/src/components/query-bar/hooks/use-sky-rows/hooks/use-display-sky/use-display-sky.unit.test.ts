@@ -16,6 +16,8 @@ describe(useDisplaySky, () => {
       constellations: expect.any(Array),
       ecliptic: expect.any(Array),
       onPick: expect.any(Function),
+      picked: expect.any(Array),
+      projection: expect.any(Array),
       stars: expect.any(Array),
     });
   });

@@ -13,21 +13,7 @@
   ],
   "targets": {
     "build": {
-      "executor": "@nx/js:tsc",
-      "options": {
-        "assets": [
-          {
-            "glob": "README.md",
-            "input": "projects/common/interface",
-            "output": "."
-          }
-        ],
-        "generatePackageJson": false,
-        "main": "projects/common/interface/src/index.ts",
-        "outputPath": "projects/common/interface/dist",
-        "tsConfig": "projects/common/interface/configuration/tsconfig.build.json"
-      },
-      "outputs": ["{options.outputPath}"]
+      "executor": "@nx/js:tsc"
     },
     "build-projects": {},
     "dependency-cruiser": {},

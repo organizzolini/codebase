@@ -17,36 +17,11 @@
     "build": {
       "executor": "@nx/js:tsc",
       "options": {
-        "assets": [
-          {
-            "glob": "README.md",
-            "input": "projects/meanderaw/meanderaw-cli",
-            "output": "."
-          }
-        ],
-        "generatePackageJson": false,
-        "main": "projects/meanderaw/meanderaw-cli/src/meanderaw-cli.main.ts",
-        "outputPath": "projects/meanderaw/meanderaw-cli/dist",
-        "tsConfig": "projects/meanderaw/meanderaw-cli/configuration/tsconfig.build.json"
-      },
-      "outputs": ["{options.outputPath}"]
+        "main": "{projectRoot}/src/meanderaw-cli.main.ts"
+      }
     },
     "build-projects": {},
-    "bundle": {
-      "description": "Bundle the CLI and its workspace packages to dist/meanderaw-cli with a production-only node_modules, ready to run with node",
-      "executor": "nx:run-commands",
-      "inputs": [
-        "^production",
-        "{workspaceRoot}/configuration/typescript/rolldown.application.config.ts",
-        "dependency-versions",
-        "production"
-      ],
-      "options": {
-        "command": "rolldown --config configuration/rolldown.config.ts",
-        "cwd": "{projectRoot}"
-      },
-      "outputs": ["{workspaceRoot}/dist/meanderaw-cli"]
-    },
+    "bundle": {},
     "codometer-measure-build": {
       "dependsOn": ["...", "bundle"]
     },

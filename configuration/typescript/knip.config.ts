@@ -17,13 +17,11 @@ const config: KnipConfig = {
   ],
 
   // Blank constants/types/utilities files are conformance placeholders; keep them out of unused-file checks only.
-  // testing/mocks.ts files are conformance placeholders for project-level test utilities (used by future tests).
   ignoreFiles: [
     "**/src/**/*.constants.ts",
     "**/src/**/*.types.ts",
     "**/src/**/*.utilities.ts",
     "**/src/graphql/generated/**",
-    "**/testing/mocks.ts",
   ],
 
   // Binaries invoked via project.json targets or scripts, not imported in code
@@ -57,7 +55,7 @@ const config: KnipConfig = {
     "graphql-codegen-typescript-validation-schema",
     "@commitlint/config-conventional", // commitlint preset, referenced as string in extends array
     "@codebase/testing", // Imported by tests and testing/setup.ts, which knip leaves out of its scope
-    "@golevelup/ts-vitest", // Conformance-scaffolded test mock utility — imported in testing/mocks.ts which is in ignoreFiles
+    "@golevelup/ts-vitest", // Conformance-scaffolded test dependency — only the projects whose tests mock a dependency import it
     "@nestjs/testing", // Conformance-scaffolded test dependency — the testing package's module builder imports it for the tests, so no project file does
     "eslint", // Run as a binary by every project's `eslint` target, declared in nx.json
     "@nx/eslint", // Needed by the `@nx/react` generators nx.json configures with `linter: "eslint"`
@@ -207,9 +205,6 @@ const config: KnipConfig = {
         // Apollo 5's Express integration, which @nestjs/apollo resolves by
         // name at startup; without it GraphQLModule refuses to boot.
         "@as-integrations/express5",
-        // Named only by testing/mocks.ts, a conformance-scaffolded placeholder
-        // that knip ignores, so no import reaches it.
-        "typeorm",
       ],
       project: "src/**/*.ts",
     },

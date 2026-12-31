@@ -1,3 +1,21 @@
+## 0.0.47 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** ♻️ declare the repeated build targets once ([#4519](https://github.com/organizzolini/codebase/pull/4519), [#4518](https://github.com/organizzolini/codebase/issues/4518))
+
+## 0.0.46 (2026-12-31)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
+## 0.0.45 (2026-12-31)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
+## 0.0.44 (2026-12-31)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
 ## 0.0.43 (2026-12-30)
 
 ### 🔥 Performance

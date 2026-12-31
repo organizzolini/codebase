@@ -8,10 +8,10 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { buildGraphRunContext } from "../../../../../testing/graph-run-context";
 import { ModuleGraphService } from "../../../module-graph/module-graph.service";
 import { NeighborhoodService } from "../../../neighborhood/neighborhood.service";
 import { NestjsProjectService } from "../../../nestjs-project/nestjs-project.service";
-import { createBuiltGraphs } from "../measurement/measurement.constants";
 import { MeasurementService } from "../measurement/measurement.service";
 import { FileImportsWorkspaceGraphService } from "../measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
 import { NestjsModulesWorkspaceGraphService } from "../measurement/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
@@ -36,46 +36,13 @@ describe(PathQueryService, () => {
   function buildContext(
     overrides: Partial<GraphRunContext> = {},
   ): GraphRunContext {
-    return {
-      buildProjects: [
-        { absoluteRoot: "/root/package-a", name: "package-a", tags: [] },
-      ],
-      builtGraphs: createBuiltGraphs(),
-      configuration: {
-        boundaries: {
-          fileImports: { python: [], typescript: [] },
-          nestjsModules: [],
-          nxProjects: [],
-        },
-        description: "The graphs, by codependix.",
-        exclude: [],
-        include: ["**"],
-        nestjsRootModules: {},
-        nestjsSourceFolder: undefined,
-        projectConfigurationPath: "codependix.config.ts",
-        projectDetection: "contents",
-        projectGraph: undefined,
-        projectTsconfigPath: "configuration/tsconfig.json",
-        selection: { dependencies: true, projects: [], tags: [] },
-        workspace: {},
-      },
-      enabledGraphTypes: new Set([
-        "fileImports",
-        "nestjsModules",
-        "nxProjects",
-      ]),
-      graph: { dependencies: {}, nodes: {} },
+    return buildGraphRunContext("/root", {
       mode: "check",
-      projectConfigurations: new Map(),
       projects: [
         { absoluteRoot: "/root/package-a", name: "package-a", tags: [] },
       ],
-      selectedProjects: [
-        { absoluteRoot: "/root/package-a", name: "package-a", tags: [] },
-      ],
-      workingDirectory: "/root",
       ...overrides,
-    };
+    });
   }
 
   beforeAll(async () => {

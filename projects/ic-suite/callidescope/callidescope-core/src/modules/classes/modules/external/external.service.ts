@@ -17,8 +17,6 @@ export class ExternalService {
 
   // 🔐 Private Fields
 
-  private ownedFilePaths: ReadonlySet<string> = new Set();
-
   private readonly verdicts = new WeakMap<ts.SourceFile, boolean>();
 
   private workspaceRoot = "";
@@ -46,12 +44,8 @@ export class ExternalService {
 
   // 🌎 Public Methods
 
-  /** Points the predicate at one run's workspace and owned-file set. */
-  public configure(args: {
-    ownedFilePaths: ReadonlySet<string>;
-    workspaceRoot: string;
-  }): void {
-    this.ownedFilePaths = args.ownedFilePaths;
+  /** Points the predicate at one run's workspace. */
+  public configure(args: { workspaceRoot: string }): void {
     this.workspaceRoot = args.workspaceRoot;
   }
 
@@ -67,10 +61,5 @@ export class ExternalService {
     this.verdicts.set(sourceFile, verdict);
 
     return verdict;
-  }
-
-  /** True when a file is one this run walks declarations in. */
-  public isOwned(realPath: string): boolean {
-    return this.ownedFilePaths.has(realPath);
   }
 }

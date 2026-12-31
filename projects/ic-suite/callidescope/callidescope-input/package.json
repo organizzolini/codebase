@@ -26,7 +26,8 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./testing": "./testing/index.ts"
   },
   "files": [
     "dist",
@@ -69,5 +70,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.166"
+  "version": "0.0.170"
 }

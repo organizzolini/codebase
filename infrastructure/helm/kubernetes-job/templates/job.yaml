@@ -31,9 +31,15 @@ spec:
           args:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          {{- with .Values.env }}
+          {{- if or .Values.env .Values.settings }}
           env:
+            {{- with .Values.env }}
             {{- tpl (toYaml .) $ | nindent 12 }}
+            {{- end }}
+            {{- range $name, $value := .Values.settings }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
           {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
@@ -46,17 +52,6 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
-            {{- if .Values.envFile }}
-            - name: env-file
-              mountPath: {{ required "envFileMountPath is required with envFile" .Values.envFileMountPath }}
-              subPath: .env
-              readOnly: true
-            {{- end }}
       volumes:
         - name: tmp
           emptyDir: {}
-        {{- if .Values.envFile }}
-        - name: env-file
-          configMap:
-            name: {{ include "kubernetes-job.fullname" . }}-env
-        {{- end }}

@@ -1,7 +1,8 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { createCommandFactoryOptions } from "./caelundas-cli.constants";
+import { createCommandFactoryOptions } from "@codebase/observability";
+
 import { EphemerisDownloadCliModule } from "./ephemeris-download-cli.module";
 
 /** Bootstraps the ephemeris download application. */
