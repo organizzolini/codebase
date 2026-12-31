@@ -1,3 +1,10 @@
+## 0.0.30 (2026-12-31)
+
+### 🚀 Features
+
+- **lexico:** ✨ answer library queries through the shared builder ([#4456](https://github.com/organizzolini/codebase/pull/4456), [#4353](https://github.com/organizzolini/codebase/issues/4353))
+- **persistence,interface,presentation:** ✨ give groups properties of their own ([#4405](https://github.com/organizzolini/codebase/pull/4405), [#4339](https://github.com/organizzolini/codebase/issues/4339))
+
 ## 0.0.29 (2026-12-31)
 
 ### 🚀 Features

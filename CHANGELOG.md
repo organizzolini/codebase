@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.34.0](https://github.com/organizzolini/codebase/compare/v8.33.0...v8.34.0) (2026-12-31)
+
+### ✨ Features
+
+* **lexico,persistence:** ✨ copy the library's texts for analytical queries ([#4433](https://github.com/organizzolini/codebase/issues/4433)) ([93bc577](https://github.com/organizzolini/codebase/commit/93bc57753e60a192157d925d2c4e3261e8fd9274)), closes [#4350](https://github.com/organizzolini/codebase/issues/4350), references [#4406](https://github.com/organizzolini/codebase/issues/4406) [#4333](https://github.com/organizzolini/codebase/issues/4333)
+* **lexico:** ✨ answer library queries through the shared builder ([#4456](https://github.com/organizzolini/codebase/issues/4456)) ([59b7e38](https://github.com/organizzolini/codebase/commit/59b7e3806063849c5ba81fc7be36466218a9ed1f)), closes [#4353](https://github.com/organizzolini/codebase/issues/4353), references [#4433](https://github.com/organizzolini/codebase/issues/4433) [#4433](https://github.com/organizzolini/codebase/issues/4433) [#4333](https://github.com/organizzolini/codebase/issues/4333)
+* **persistence,interface,presentation:** ✨ give groups properties of their own ([#4405](https://github.com/organizzolini/codebase/issues/4405)) ([c3a13ac](https://github.com/organizzolini/codebase/commit/c3a13ac850e0ec41be407b9d8115af985f24c814)), closes [#4339](https://github.com/organizzolini/codebase/issues/4339), references [#4333](https://github.com/organizzolini/codebase/issues/4333)
+
+### ♻️ Code Refactoring
+
+* **lexico:** ♻️ check every lexico query in one place ([#4406](https://github.com/organizzolini/codebase/issues/4406)) ([ba5e812](https://github.com/organizzolini/codebase/commit/ba5e812474a3e010d621389310102a80d887fb89)), closes [#4347](https://github.com/organizzolini/codebase/issues/4347), references [#4405](https://github.com/organizzolini/codebase/issues/4405) [#4333](https://github.com/organizzolini/codebase/issues/4333)
+
 ## [8.33.0](https://github.com/organizzolini/codebase/compare/v8.32.1...v8.33.0) (2026-12-31)
 
 ### ✨ Features

@@ -1,3 +1,7 @@
+## 0.0.126 (2026-12-31)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
 ## 0.0.125 (2026-12-31)
 
 ### 🚀 Features

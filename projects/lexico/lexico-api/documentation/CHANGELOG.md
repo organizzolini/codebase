@@ -1,3 +1,18 @@
+## 0.0.30 (2026-12-31)
+
+### 🚀 Features
+
+- **lexico:** ✨ answer library queries through the shared builder ([#4456](https://github.com/organizzolini/codebase/pull/4456), [#4353](https://github.com/organizzolini/codebase/issues/4353))
+- **persistence,interface,presentation:** ✨ give groups properties of their own ([#4405](https://github.com/organizzolini/codebase/pull/4405), [#4339](https://github.com/organizzolini/codebase/issues/4339))
+
+### 💅 Refactors
+
+- **lexico:** ♻️ check every lexico query in one place ([#4406](https://github.com/organizzolini/codebase/pull/4406), [#4347](https://github.com/organizzolini/codebase/issues/4347))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.51
+
 ## 0.0.28 (2026-12-31)
 
 ### 🧱 Updated Dependencies

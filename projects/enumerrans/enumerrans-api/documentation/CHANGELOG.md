@@ -1,3 +1,13 @@
+## 0.0.50 (2026-12-31)
+
+### 🚀 Features
+
+- **persistence,interface,presentation:** ✨ give groups properties of their own ([#4405](https://github.com/organizzolini/codebase/pull/4405), [#4339](https://github.com/organizzolini/codebase/issues/4339))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.51
+
 ## 0.0.48 (2026-12-31)
 
 ### 🧱 Updated Dependencies

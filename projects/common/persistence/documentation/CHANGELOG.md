@@ -1,3 +1,10 @@
+## 0.0.51 (2026-12-31)
+
+### 🚀 Features
+
+- **lexico,persistence:** ✨ copy the library's texts for analytical queries ([#4433](https://github.com/organizzolini/codebase/pull/4433), [#4350](https://github.com/organizzolini/codebase/issues/4350))
+- **persistence,interface,presentation:** ✨ give groups properties of their own ([#4405](https://github.com/organizzolini/codebase/pull/4405), [#4339](https://github.com/organizzolini/codebase/issues/4339))
+
 ## 0.0.49 (2026-12-31)
 
 This was a version bump only for persistence to align it with other projects, there were no code changes.
