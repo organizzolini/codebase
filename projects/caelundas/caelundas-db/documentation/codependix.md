@@ -107,7 +107,6 @@ graph LR
   file_src_modules_database_modules_skyfield_skyfield_entities_ts["src/modules/database/modules/skyfield/skyfield.entities.ts"]
   file_src_modules_database_modules_skyfield_skyfield_entities_unit_test_ts["src/modules/database/modules/skyfield/skyfield.entities.unit.test.ts"]
   file_testing_attribute_repository_ts["testing/attribute-repository.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_undo_migrations_ts["testing/undo-migrations.ts"]
   file_src_modules_database_data_source_constants_ts --> file_src_modules_database_database_constants_ts
   file_src_modules_database_data_source_constants_ts --> file_src_modules_database_modules_calendar_events_calendar_events_entities_ts

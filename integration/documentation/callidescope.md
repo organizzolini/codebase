@@ -6,7 +6,7 @@ Call stacks traced through `integration`, deepest first. Each frame shows what i
 
 | Measure | Value |
 | --- | --- |
-| Callables | 516 |
+| Callables | 514 |
 | Files | 169 |
 | Calls traced | 541 |
 | Call stacks | 46 |
@@ -589,10 +589,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **42. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [integration/src/integration.main.ts:8]
+🚀 main(): Promise<void> [integration/src/integration.main.ts:9]
    ↳ Bootstraps the integration CLI application.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [integration/src/integration.constants.ts:25]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+  └─> createCommandFactoryOptions(options?: CommandLoggingOptions): CommandFactoryOptions [projects/common/observability/src/modules/logger/logger.utilities.ts:15]
+     ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
 **43. `DependencyCruiserService.buildCommand`** — depth 2 · orphan-root
@@ -855,7 +855,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `VerifyCodeqlService.pollUntilSettled` | 1 | `VerifyCodeqlService.pollOnce` | `integration/src/modules/verify-codeql/verify-codeql.service.ts:229` |
 | `VerifyCodeqlService.anonymous` | 1 | `VerifyCodeqlService.delay` | `integration/src/modules/verify-codeql/verify-codeql.service.ts:294` |
 | `VerifyCodeqlCommand.run` | 1 | `VerifyCodeqlService.verify` | `integration/src/modules/verify-codeql/verify-codeql.command.ts:39` |
-| `main` | 1 | `createCommandFactoryOptions` | `integration/src/integration.main.ts:8` |
+| `main` | 1 | `createCommandFactoryOptions` | `integration/src/integration.main.ts:9` |
 | `DependencyCruiserService.buildCommand` | 1 | `DependencyCruiserService.map(…)` | `integration/src/executors/dependency-cruiser/dependency-cruiser.service.ts:43` |
 | `KnipService.buildCommand` | 1 | `KnipService.flatMap(…)` | `integration/src/executors/knip/knip.service.ts:38` |
 | `MarkdownLintService.buildCommand` | 1 | `MarkdownLintService.map(…)` | `integration/src/executors/markdown-lint/markdown-lint.service.ts:31` |

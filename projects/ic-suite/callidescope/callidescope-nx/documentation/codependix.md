@@ -339,7 +339,6 @@ graph LR
   file_src_plugin_context_utilities_unit_test_ts["src/plugin-context.utilities.unit.test.ts"]
   file_testing_callidescope_nx_packed_test_ts["testing/callidescope-nx.packed.test.ts"]
   file_testing_index_unit_test_ts["testing/index.unit.test.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_src_callidescope_nx_module_ts --> file_src_modules_address_address_module_ts
   file_src_callidescope_nx_module_ts --> file_src_modules_compare_task_compare_task_module_ts
   file_src_callidescope_nx_module_ts --> file_src_modules_measure_task_measure_task_module_ts

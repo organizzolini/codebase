@@ -6,7 +6,7 @@ Call stacks traced through `projects/enumerrans/enumerrans-cli`, deepest first. 
 
 | Measure | Value |
 | --- | --- |
-| Callables | 70 |
+| Callables | 68 |
 | Files | 22 |
 | Calls traced | 87 |
 | Call stacks | 2 |
@@ -61,10 +61,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **2. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [projects/enumerrans/enumerrans-cli/src/enumerrans-cli.main.ts:8]
+🚀 main(): Promise<void> [projects/enumerrans/enumerrans-cli/src/enumerrans-cli.main.ts:9]
    ↳ Bootstraps the enumerrans command line through `nest-commander`, with pino logging.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/enumerrans/enumerrans-cli/src/enumerrans-cli.constants.ts:12]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+  └─> createCommandFactoryOptions(options?: CommandLoggingOptions): CommandFactoryOptions [projects/common/observability/src/modules/logger/logger.utilities.ts:15]
+     ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
 ### Breadth
@@ -109,7 +109,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `NumbersIngestService.flatMap(…)` | 1 | `NumbersIngestService.map(…)` | `projects/enumerrans/enumerrans-cli/src/modules/ingest/modules/numbers-ingest/numbers-ingest.service.ts:213` |
 | `NumbersIngestService.write` | 1 | `NumbersIngestService.chunkStatements` | `projects/enumerrans/enumerrans-cli/src/modules/ingest/modules/numbers-ingest/numbers-ingest.service.ts:253` |
 | `IngestCommand.run` | 1 | `IngestService.ingest` | `projects/enumerrans/enumerrans-cli/src/modules/ingest/ingest.command.ts:54` |
-| `main` | 1 | `createCommandFactoryOptions` | `projects/enumerrans/enumerrans-cli/src/enumerrans-cli.main.ts:8` |
+| `main` | 1 | `createCommandFactoryOptions` | `projects/enumerrans/enumerrans-cli/src/enumerrans-cli.main.ts:9` |
 
 </details>
 <!-- callidescope:end -->

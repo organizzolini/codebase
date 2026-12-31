@@ -89,7 +89,6 @@ graph LR
   file_src_modules_configuration_modules_run_plan_run_plan_service_unit_test_ts["src/modules/configuration/modules/run-plan/run-plan.service.unit.test.ts"]
   file_src_modules_configuration_modules_run_plan_run_plan_types_ts["src/modules/configuration/modules/run-plan/run-plan.types.ts"]
   file_testing_index_ts["testing/index.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_resolved_configuration_ts["testing/resolved-configuration.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_configuration_configuration_constants_ts --> file_src_modules_configuration_configuration_types_ts

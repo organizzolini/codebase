@@ -291,7 +291,6 @@ graph LR
   file_src_modules_validation_validation_service_unit_test_ts["src/modules/validation/validation.service.unit.test.ts"]
   file_src_modules_validation_validation_types_ts["src/modules/validation/validation.types.ts"]
   file_testing_documents_ts["testing/documents.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_generation_generation_module_ts --> file_src_modules_generation_generation_service_ts
   file_src_modules_generation_generation_module_ts --> file_src_modules_generation_modules_parent_parent_module_ts

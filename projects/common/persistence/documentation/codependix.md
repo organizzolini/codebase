@@ -532,7 +532,6 @@ graph LR
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_constants_ts["src/modules/typeorm-migration-sql/typeorm-migration-sql.constants.ts"]
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_module_ts["src/modules/typeorm-migration-sql/typeorm-migration-sql.module.ts"]
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_types_ts["src/modules/typeorm-migration-sql/typeorm-migration-sql.types.ts"]
-  file_src_persistence_constants_ts["src/persistence.constants.ts"]
   file_src_persistence_main_end_to_end_test_ts["src/persistence.main.end-to-end.test.ts"]
   file_src_persistence_main_ts["src/persistence.main.ts"]
   file_src_persistence_module_ts["src/persistence.module.ts"]
@@ -1618,7 +1617,6 @@ graph LR
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_command_unit_test_ts --> file_src_modules_typeorm_migration_sql_typeorm_migration_sql_command_ts
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_module_ts --> file_src_modules_typeorm_migration_sql_typeorm_migration_sql_extractor_service_ts
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_module_ts --> file_src_modules_typeorm_migration_sql_typeorm_migration_sql_command_ts
-  file_src_persistence_main_ts --> file_src_persistence_constants_ts
   file_src_persistence_main_ts --> file_src_persistence_module_ts
   file_src_persistence_module_ts --> file_src_modules_postgresql_erd_postgresql_erd_module_ts
   file_src_persistence_module_ts --> file_src_modules_postgresql_sync_modules_postgresql_seed_postgresql_seed_module_ts

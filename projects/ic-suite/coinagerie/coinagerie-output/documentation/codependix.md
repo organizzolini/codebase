@@ -95,7 +95,6 @@ graph LR
   file_src_modules_reconciliation_reconciliation_service_ts["src/modules/reconciliation/reconciliation.service.ts"]
   file_src_modules_reconciliation_reconciliation_service_unit_test_ts["src/modules/reconciliation/reconciliation.service.unit.test.ts"]
   file_src_modules_reconciliation_reconciliation_types_ts["src/modules/reconciliation/reconciliation.types.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_comparison_report_comparison_report_constants_ts --> file_src_modules_comparison_report_comparison_report_types_ts
   file_src_modules_comparison_report_comparison_report_constants_ts --> file_src_modules_comparison_report_modules_comparison_layout_comparison_layout_types_ts

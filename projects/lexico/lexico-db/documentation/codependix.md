@@ -108,7 +108,6 @@ graph LR
   file_src_modules_literature_literature_service_ts["src/modules/literature/literature.service.ts"]
   file_src_modules_literature_literature_service_unit_test_ts["src/modules/literature/literature.service.unit.test.ts"]
   file_testing_entity_definition_assertions_ts["testing/entity-definition-assertions.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_undo_migrations_ts["testing/undo-migrations.ts"]
   file_src_modules_database_data_source_constants_ts --> file_migrations_1791164926316_migration_ts
   file_src_modules_database_data_source_constants_ts --> file_migrations_1792000000000_migration_ts

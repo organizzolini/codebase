@@ -6,8 +6,8 @@ Call stacks traced through `projects/ic-suite/callidescope/callidescope-cli`, de
 
 | Measure | Value |
 | --- | --- |
-| Callables | 93 |
-| Files | 32 |
+| Callables | 91 |
+| Files | 31 |
 | Calls traced | 98 |
 | Call stacks | 51 |
 | Deepest stack | 15 |
@@ -711,10 +711,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **51. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.main.ts:14]
+🚀 main(): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.main.ts:15]
    ↳ Bootstraps the CLI. nest-commander's default handler leaves the exit code at zero, so errors are routed to…
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.constants.ts:10]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+  └─> createCommandFactoryOptions(options?: CommandLoggingOptions): CommandFactoryOptions [projects/common/observability/src/modules/logger/logger.utilities.ts:15]
+     ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
 </details>
@@ -790,7 +790,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MeasureCommand.parseMaximumDomBreadth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:361` |
 | `MeasureCommand.parseMaximumDomDepth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:370` |
 | `MeasureCommand.parseMermaid` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:379` |
-| `main` | 1 | `createCommandFactoryOptions` | `projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.main.ts:14` |
+| `main` | 1 | `createCommandFactoryOptions` | `projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.main.ts:15` |
 
 </details>
 <!-- callidescope:end -->

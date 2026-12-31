@@ -178,7 +178,6 @@ graph LR
   file_src_modules_vocabulary_vocabulary_service_unit_test_ts["src/modules/vocabulary/vocabulary.service.unit.test.ts"]
   file_src_side_ts["src/side.ts"]
   file_testing_compared_repository_ts["testing/compared-repository.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_languages_languages_module_ts --> file_src_modules_languages_languages_service_ts
   file_src_modules_languages_languages_module_ts --> file_src_modules_languages_modules_lexical_languages_lexical_languages_module_ts

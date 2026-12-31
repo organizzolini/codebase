@@ -5,7 +5,7 @@
 ### Project
 
 ![Lines of Code](https://img.shields.io/badge/Lines_of_Code-11907-22c55e?style=flat-square)
-![Repository Size](https://img.shields.io/badge/Repository_Size-498.23_kB-6b7280?style=flat-square)
+![Repository Size](https://img.shields.io/badge/Repository_Size-497.87_kB-6b7280?style=flat-square)
 ![Folders](https://img.shields.io/badge/Folders-29-4a4a4a?style=flat-square)
 ![Source Files](https://img.shields.io/badge/Source_Files-118-3178c6?style=flat-square)
 
@@ -54,17 +54,17 @@
 ### JSON
 
 ![JSON Files](https://img.shields.io/badge/JSON_Files-4-a16207?style=flat-square)
-![JSON Lines](https://img.shields.io/badge/JSON_Lines-144-ca8a04?style=flat-square)
-![JSON Objects](https://img.shields.io/badge/JSON_Objects-36-7c3aed?style=flat-square)
-![JSON Arrays](https://img.shields.io/badge/JSON_Arrays-10-8b5cf6?style=flat-square)
-![JSON Properties](https://img.shields.io/badge/JSON_Properties-88-0284c7?style=flat-square)
-![JSON Strings](https://img.shields.io/badge/JSON_Strings-73-16a34a?style=flat-square)
+![JSON Lines](https://img.shields.io/badge/JSON_Lines-134-ca8a04?style=flat-square)
+![JSON Objects](https://img.shields.io/badge/JSON_Objects-35-7c3aed?style=flat-square)
+![JSON Arrays](https://img.shields.io/badge/JSON_Arrays-8-8b5cf6?style=flat-square)
+![JSON Properties](https://img.shields.io/badge/JSON_Properties-81-0284c7?style=flat-square)
+![JSON Strings](https://img.shields.io/badge/JSON_Strings-66-16a34a?style=flat-square)
 ![JSON Numbers](https://img.shields.io/badge/JSON_Numbers-1-059669?style=flat-square)
-![JSON Booleans](https://img.shields.io/badge/JSON_Booleans-4-0ea5e9?style=flat-square)
+![JSON Booleans](https://img.shields.io/badge/JSON_Booleans-5-0ea5e9?style=flat-square)
 ![JSON Nulls](https://img.shields.io/badge/JSON_Nulls-0-64748b?style=flat-square)
-![JSON Items](https://img.shields.io/badge/JSON_Items-32-475569?style=flat-square)
-![JSON Nodes](https://img.shields.io/badge/JSON_Nodes-124-dc2626?style=flat-square)
-![JSON Max Depth](https://img.shields.io/badge/JSON_Max_Depth-7-ea580c?style=flat-square)
+![JSON Items](https://img.shields.io/badge/JSON_Items-30-475569?style=flat-square)
+![JSON Nodes](https://img.shields.io/badge/JSON_Nodes-115-dc2626?style=flat-square)
+![JSON Max Depth](https://img.shields.io/badge/JSON_Max_Depth-5-ea580c?style=flat-square)
 
 ### YAML
 

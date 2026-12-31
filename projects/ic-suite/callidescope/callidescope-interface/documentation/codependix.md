@@ -59,7 +59,6 @@ graph LR
   file_src_modules_callidescope_interface_callidescope_interface_types_ts["src/modules/callidescope-interface/callidescope-interface.types.ts"]
   file_testing_callables_ts["testing/callables.ts"]
   file_testing_index_ts["testing/index.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_react_result_ts["testing/react-result.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_callidescope_interface_callidescope_interface_module_ts --> file_src_modules_callidescope_interface_callidescope_interface_service_ts

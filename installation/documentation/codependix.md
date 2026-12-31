@@ -441,7 +441,6 @@ graph LR
   file_src_installation_main_end_to_end_test_ts --> file_src_installation_constants_ts
   file_src_installation_main_end_to_end_test_ts --> file_src_installation_module_ts
   file_src_installation_main_end_to_end_test_ts --> file_src_modules_setup_setup_command_ts
-  file_src_installation_main_ts --> file_src_installation_constants_ts
   file_src_installation_main_ts --> file_src_installation_module_ts
   file_src_installation_module_ts --> file_src_installation_constants_ts
   file_src_installation_module_ts --> file_src_modules_dependencies_dependencies_module_ts

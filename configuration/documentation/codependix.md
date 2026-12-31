@@ -188,11 +188,9 @@ graph LR
   file_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___configuration_coinagerie_config_ts["ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/configuration/coinagerie.config.ts"]
   file_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___configuration_eslint_config_ts["ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/configuration/eslint.config.ts"]
   file_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___configuration_vitest_config_ts["ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/configuration/vitest.config.ts"]
-  file_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___constants_ts["ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/src/{{nameKebabCase}}.constants.ts"]
   file_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___main_ts["ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/src/{{nameKebabCase}}.main.ts"]
   file_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___module_ts["ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/src/{{nameKebabCase}}.module.ts"]
   file_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___repl_ts["ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/src/{{nameKebabCase}}.repl.ts"]
-  file_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___testing_mocks_ts["ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/testing/mocks.ts"]
   file_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___configuration_callidescope_config_ts["ic-suite/conformetry-templates/nestjs-database-project/{{nameKebabCase}}/configuration/callidescope.config.ts"]
   file_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___configuration_codependix_config_ts["ic-suite/conformetry-templates/nestjs-database-project/{{nameKebabCase}}/configuration/codependix.config.ts"]
   file_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___configuration_codometer_config_ts["ic-suite/conformetry-templates/nestjs-database-project/{{nameKebabCase}}/configuration/codometer.config.ts"]
@@ -205,7 +203,6 @@ graph LR
   file_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___src_modules_database_database_constants_ts["ic-suite/conformetry-templates/nestjs-database-project/{{nameKebabCase}}/src/modules/database/database.constants.ts"]
   file_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___src_modules_database_database_module_ts["ic-suite/conformetry-templates/nestjs-database-project/{{nameKebabCase}}/src/modules/database/database.module.ts"]
   file_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___src_modules_database_database_service_ts["ic-suite/conformetry-templates/nestjs-database-project/{{nameKebabCase}}/src/modules/database/database.service.ts"]
-  file_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___testing_mocks_ts["ic-suite/conformetry-templates/nestjs-database-project/{{nameKebabCase}}/testing/mocks.ts"]
   file_ic_suite_conformetry_templates_nestjs_dataloader_module___nameKebabCase_____nameKebabCase___loader_ts["ic-suite/conformetry-templates/nestjs-dataloader-module/{{nameKebabCase}}/{{nameKebabCase}}.loader.ts"]
   file_ic_suite_conformetry_templates_nestjs_dataloader_module___nameKebabCase_____nameKebabCase___loader_unit_test_ts["ic-suite/conformetry-templates/nestjs-dataloader-module/{{nameKebabCase}}/{{nameKebabCase}}.loader.unit.test.ts"]
   file_ic_suite_conformetry_templates_nestjs_dataloader_module___nameKebabCase_____nameKebabCase___module_ts["ic-suite/conformetry-templates/nestjs-dataloader-module/{{nameKebabCase}}/{{nameKebabCase}}.module.ts"]
@@ -221,7 +218,6 @@ graph LR
   file_ic_suite_conformetry_templates_nestjs_graphql_application___nameKebabCase___src___nameKebabCase___end_to_end_test_ts["ic-suite/conformetry-templates/nestjs-graphql-application/{{nameKebabCase}}/src/{{nameKebabCase}}.end-to-end.test.ts"]
   file_ic_suite_conformetry_templates_nestjs_graphql_application___nameKebabCase___src___nameKebabCase___module_ts["ic-suite/conformetry-templates/nestjs-graphql-application/{{nameKebabCase}}/src/{{nameKebabCase}}.module.ts"]
   file_ic_suite_conformetry_templates_nestjs_graphql_application___nameKebabCase___src___nameKebabCase___ts["ic-suite/conformetry-templates/nestjs-graphql-application/{{nameKebabCase}}/src/{{nameKebabCase}}.ts"]
-  file_ic_suite_conformetry_templates_nestjs_graphql_application___nameKebabCase___testing_mocks_ts["ic-suite/conformetry-templates/nestjs-graphql-application/{{nameKebabCase}}/testing/mocks.ts"]
   file_ic_suite_conformetry_templates_nestjs_graphql_module___nameKebabCase_____nameKebabCase___entities_ts["ic-suite/conformetry-templates/nestjs-graphql-module/{{nameKebabCase}}/{{nameKebabCase}}.entities.ts"]
   file_ic_suite_conformetry_templates_nestjs_graphql_module___nameKebabCase_____nameKebabCase___factories_ts["ic-suite/conformetry-templates/nestjs-graphql-module/{{nameKebabCase}}/{{nameKebabCase}}.factories.ts"]
   file_ic_suite_conformetry_templates_nestjs_graphql_module___nameKebabCase_____nameKebabCase___module_ts["ic-suite/conformetry-templates/nestjs-graphql-module/{{nameKebabCase}}/{{nameKebabCase}}.module.ts"]
@@ -242,7 +238,6 @@ graph LR
   file_ic_suite_conformetry_templates_nestjs_service_project___nameKebabCase___configuration_vite_config_ts["ic-suite/conformetry-templates/nestjs-service-project/{{nameKebabCase}}/configuration/vite.config.ts"]
   file_ic_suite_conformetry_templates_nestjs_service_project___nameKebabCase___configuration_vitest_config_ts["ic-suite/conformetry-templates/nestjs-service-project/{{nameKebabCase}}/configuration/vitest.config.ts"]
   file_ic_suite_conformetry_templates_nestjs_service_project___nameKebabCase___src_index_ts["ic-suite/conformetry-templates/nestjs-service-project/{{nameKebabCase}}/src/index.ts"]
-  file_ic_suite_conformetry_templates_nestjs_service_project___nameKebabCase___testing_mocks_ts["ic-suite/conformetry-templates/nestjs-service-project/{{nameKebabCase}}/testing/mocks.ts"]
   file_ic_suite_conformetry_templates_react_component_file___nameKebabCase___tsx["ic-suite/conformetry-templates/react-component-file/{{nameKebabCase}}.tsx"]
   file_ic_suite_conformetry_templates_react_component_file___nameKebabCase___unit_test_tsx["ic-suite/conformetry-templates/react-component-file/{{nameKebabCase}}.unit.test.tsx"]
   file_ic_suite_conformetry_templates_react_component_folder___nameKebabCase_____nameKebabCase___tsx["ic-suite/conformetry-templates/react-component-folder/{{nameKebabCase}}/{{nameKebabCase}}.tsx"]
@@ -291,7 +286,6 @@ graph LR
   file_configuration_codependix_config_ts --> file_ic_suite_codependix_config_ts
   file_eslint_config_ts --> file_typescript_types_eslint_plugin_better_max_params_index_d_ts
   file_ic_suite_codometer_config_ts --> file_ic_suite_codometer_changes_config_ts
-  file_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___main_ts --> file_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___constants_ts
   file_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___configuration_callidescope_config_ts --> file_ic_suite_callidescope_config_ts
   file_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___configuration_codometer_config_ts --> file_ic_suite_codometer_config_ts
   file_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___configuration_eslint_config_ts --> file_eslint_config_ts

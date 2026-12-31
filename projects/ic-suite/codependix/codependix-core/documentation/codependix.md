@@ -349,7 +349,6 @@ graph LR
   file_testing_graph_run_context_ts["testing/graph-run-context.ts"]
   file_testing_measured_workspace_ts["testing/measured-workspace.ts"]
   file_testing_measurements_ts["testing/measurements.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_project_graph_ts["testing/project-graph.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_module_graph_module_graph_module_ts --> file_src_modules_module_graph_module_graph_service_ts

@@ -6,8 +6,8 @@ Call stacks traced through `projects/common/persistence`, deepest first. Each fr
 
 | Measure | Value |
 | --- | --- |
-| Callables | 1202 |
-| Files | 200 |
+| Callables | 1200 |
+| Files | 199 |
 | Calls traced | 1345 |
 | Call stacks | 87 |
 | Deepest stack | 12 |
@@ -1101,10 +1101,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **79. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [projects/common/persistence/src/persistence.main.ts:11]
+🚀 main(): Promise<void> [projects/common/persistence/src/persistence.main.ts:12]
    ↳ Bootstraps the database command line with logs routed through a pino `LoggerService`.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/common/persistence/src/persistence.constants.ts:10]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+  └─> createCommandFactoryOptions(options?: CommandLoggingOptions): CommandFactoryOptions [projects/common/observability/src/modules/logger/logger.utilities.ts:15]
+     ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
 **80. `anonymous`** — depth 2 · orphan-root
@@ -1666,7 +1666,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `TypeormMigrationSqlExtractorService.visit` | 1 | `TypeormMigrationSqlExtractorService.statementsFromClass` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:305` |
 | `TypeormMigrationSqlExtractorService.map(…)` | 1 | `TypeormMigrationSqlExtractorService.parsedProjectTarget` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts:473` |
 | `TypeormMigrationSqlCommand.synchronize` | 1 | `TypeormMigrationSqlExtractorService.synchronize` | `projects/common/persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql.command.ts:120` |
-| `main` | 1 | `createCommandFactoryOptions` | `projects/common/persistence/src/persistence.main.ts:11` |
+| `main` | 1 | `createCommandFactoryOptions` | `projects/common/persistence/src/persistence.main.ts:12` |
 
 </details>
 <!-- callidescope:end -->

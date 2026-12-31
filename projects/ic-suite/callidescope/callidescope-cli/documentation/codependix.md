@@ -242,7 +242,6 @@ graph LR
   file_configuration_vite_config_ts["configuration/vite.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_callidescope_cli_command_ts["src/callidescope-cli.command.ts"]
-  file_src_callidescope_cli_constants_ts["src/callidescope-cli.constants.ts"]
   file_src_callidescope_cli_main_end_to_end_test_ts["src/callidescope-cli.main.end-to-end.test.ts"]
   file_src_callidescope_cli_main_ts["src/callidescope-cli.main.ts"]
   file_src_callidescope_cli_module_ts["src/callidescope-cli.module.ts"]
@@ -280,7 +279,6 @@ graph LR
   file_testing_callidescope_cli_packed_test_ts["testing/callidescope-cli.packed.test.ts"]
   file_testing_callidescope_cli_repl_unit_test_ts["testing/callidescope-cli.repl.unit.test.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
-  file_src_callidescope_cli_main_ts --> file_src_callidescope_cli_constants_ts
   file_src_callidescope_cli_main_ts --> file_src_callidescope_cli_module_ts
   file_src_callidescope_cli_module_ts --> file_src_callidescope_cli_command_ts
   file_src_callidescope_cli_module_ts --> file_src_modules_breadth_breadth_module_ts

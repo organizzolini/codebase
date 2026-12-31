@@ -472,7 +472,6 @@ graph LR
   file_testing_database_sempientor_database_ts["testing/database/sempientor-database.ts"]
   file_testing_database_unhappy_lexicon_ts["testing/database/unhappy-lexicon.ts"]
   file_testing_line_files_ts["testing/line-files.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_ranked_candidates_ts["testing/ranked-candidates.ts"]
   file_testing_vectors_ts["testing/vectors.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts

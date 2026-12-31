@@ -382,7 +382,6 @@ graph LR
   file_testing_component_templates_ts["testing/component-templates.ts"]
   file_testing_discovered_callable_ts["testing/discovered-callable.ts"]
   file_testing_index_ts["testing/index.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_modules_ts["testing/modules.ts"]
   file_testing_programs_ts["testing/programs.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts

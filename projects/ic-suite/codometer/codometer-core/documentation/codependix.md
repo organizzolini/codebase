@@ -536,7 +536,6 @@ graph LR
   file_testing_branch_scenario_ts["testing/branch-scenario.ts"]
   file_testing_change_report_ts["testing/change-report.ts"]
   file_testing_fixture_tree_ts["testing/fixture-tree.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_source_files_ts["testing/source-files.ts"]
   file_testing_target_tree_ts["testing/target-tree.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts

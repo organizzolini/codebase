@@ -168,7 +168,6 @@ graph LR
   file_src_modules_typescript_typescript_service_ts["src/modules/typescript/typescript.service.ts"]
   file_src_modules_typescript_typescript_service_unit_test_ts["src/modules/typescript/typescript.service.unit.test.ts"]
   file_src_modules_typescript_typescript_types_ts["src/modules/typescript/typescript.types.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_programs_ts["testing/programs.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_configuration_configuration_module_ts --> file_src_modules_configuration_configuration_service_ts

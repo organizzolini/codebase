@@ -119,7 +119,6 @@ graph LR
   file_src_modules_sieves_sieves_types_ts["src/modules/sieves/sieves.types.ts"]
   file_testing_classify_fixtures_ts["testing/classify.fixtures.ts"]
   file_testing_empty_tags_ts["testing/empty-tags.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_index_unit_test_ts --> file_src_modules_sieves_sieves_service_ts
   file_src_modules_catalog_catalog_measures_constants_ts --> file_src_modules_catalog_catalog_types_ts

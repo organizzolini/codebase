@@ -185,7 +185,6 @@ graph LR
   file_src_modules_requests_requests_service_unit_test_ts["src/modules/requests/requests.service.unit.test.ts"]
   file_src_modules_requests_requests_types_ts["src/modules/requests/requests.types.ts"]
   file_testing_enumerrans_application_ts["testing/enumerrans-application.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_src_enumerrans_api_graphql_end_to_end_test_ts --> file_testing_enumerrans_application_ts
   file_src_enumerrans_api_end_to_end_test_ts --> file_src_enumerrans_api_constants_ts
   file_src_enumerrans_api_module_ts --> file_src_enumerrans_api_constants_ts

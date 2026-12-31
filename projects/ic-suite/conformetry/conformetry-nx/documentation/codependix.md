@@ -272,7 +272,6 @@ graph LR
   file_testing_conformetry_nx_packed_test_ts["testing/conformetry-nx.packed.test.ts"]
   file_testing_index_unit_test_ts["testing/index.unit.test.ts"]
   file_testing_manifest_unit_test_ts["testing/manifest.unit.test.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_plugin_context_utilities_unit_test_ts["testing/plugin-context.utilities.unit.test.ts"]
   file_src_conformetry_nx_main_ts --> file_src_plugin_context_utilities_ts
   file_src_conformetry_nx_module_ts --> file_src_modules_generator_generator_module_ts

@@ -6,8 +6,8 @@ Call stacks traced through `projects/common/interface`, deepest first. Each fram
 
 | Measure | Value |
 | --- | --- |
-| Callables | 210 |
-| Files | 43 |
+| Callables | 208 |
+| Files | 42 |
 | Calls traced | 104 |
 | Call stacks | 23 |
 | Deepest stack | 7 |
@@ -242,10 +242,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **21. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [projects/common/interface/src/interface.main.ts:11]
+🚀 main(): Promise<void> [projects/common/interface/src/interface.main.ts:12]
    ↳ Bootstraps the interface command line, which an API's `schema` target runs by path.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/common/interface/src/interface.constants.ts:10]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+  └─> createCommandFactoryOptions(options?: CommandLoggingOptions): CommandFactoryOptions [projects/common/observability/src/modules/logger/logger.utilities.ts:15]
+     ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
 **22. `bootstrapApi`** — depth 2 · exported
@@ -337,7 +337,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `GraphqlSchemaService.load` | 1 | `GraphqlSchemaService.isClass` | `projects/common/interface/src/modules/graphql-schema/graphql-schema.service.ts:168` |
 | `GraphqlSchemaService.print` | 1 | `GraphqlSchemaService.findResolvers` | `projects/common/interface/src/modules/graphql-schema/graphql-schema.service.ts:184` |
 | `GraphqlClientService.createCodegenConfig` | 1 | `createGraphqlCodegenConfig` | `projects/common/interface/src/modules/graphql-client/graphql-client.service.ts:27` |
-| `main` | 1 | `createCommandFactoryOptions` | `projects/common/interface/src/interface.main.ts:11` |
+| `main` | 1 | `createCommandFactoryOptions` | `projects/common/interface/src/interface.main.ts:12` |
 
 </details>
 <!-- callidescope:end -->

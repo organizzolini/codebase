@@ -309,7 +309,6 @@ graph LR
   file_src_modules_subject_subject_types_ts["src/modules/subject/subject.types.ts"]
   file_testing_affirmancy_database_fixture_ts["testing/affirmancy-database.fixture.ts"]
   file_testing_database_seeding_integration_test_ts["testing/database-seeding.integration.test.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_subject_seeding_ts["testing/subject-seeding.ts"]
   file_testing_subject_seeding_unit_test_ts["testing/subject-seeding.unit.test.ts"]
   file_testing_title_case_ts["testing/title-case.ts"]

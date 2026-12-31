@@ -75,7 +75,6 @@ graph LR
   file_src_modules_database_modules_meander_meander_entities_ts["src/modules/database/modules/meander/meander.entities.ts"]
   file_src_modules_database_modules_meander_meander_types_ts["src/modules/database/modules/meander/meander.types.ts"]
   file_testing_meanders_ts["testing/meanders.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_setup_ts["testing/setup.ts"]
   file_src_modules_database_data_source_constants_ts --> file_migrations_1795470728582_migration_ts
   file_src_modules_database_data_source_constants_ts --> file_migrations_1796600000000_migration_ts

@@ -81,7 +81,6 @@ graph LR
   file_src_modules_configuration_modules_input_modules_input_options_input_options_module_ts["src/modules/configuration/modules/input/modules/input-options/input-options.module.ts"]
   file_src_modules_configuration_modules_input_modules_input_options_input_options_service_ts["src/modules/configuration/modules/input/modules/input-options/input-options.service.ts"]
   file_src_modules_configuration_modules_input_modules_input_options_input_options_service_unit_test_ts["src/modules/configuration/modules/input/modules/input-options/input-options.service.unit.test.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_configuration_configuration_module_ts --> file_src_modules_configuration_configuration_service_ts
   file_src_modules_configuration_configuration_module_ts --> file_src_modules_configuration_modules_input_prompting_input_prompting_module_ts

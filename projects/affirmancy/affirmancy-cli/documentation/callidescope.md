@@ -6,7 +6,7 @@ Call stacks traced through `projects/affirmancy/affirmancy-cli`, deepest first. 
 
 | Measure | Value |
 | --- | --- |
-| Callables | 66 |
+| Callables | 64 |
 | Files | 30 |
 | Calls traced | 76 |
 | Call stacks | 8 |
@@ -162,10 +162,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **8. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [projects/affirmancy/affirmancy-cli/src/affirmancy-cli.main.ts:10]
+🚀 main(): Promise<void> [projects/affirmancy/affirmancy-cli/src/affirmancy-cli.main.ts:11]
    ↳ nest-commander's default handler exits 0 on a failed command, so this one logs the error and sets a non-zero exit code.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/affirmancy/affirmancy-cli/src/affirmancy-cli.constants.ts:11]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+  └─> createCommandFactoryOptions(options?: CommandLoggingOptions): CommandFactoryOptions [projects/common/observability/src/modules/logger/logger.utilities.ts:15]
+     ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
 </details>
@@ -212,7 +212,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `GenerateAffirmationsCommand.parseType` | 1 | `InputService.collectValues` | `projects/affirmancy/affirmancy-cli/src/modules/generate-affirmations/generate-affirmations.command.ts:173` |
 | `SeedCommand.run` | 1 | `SeedCommand.transaction(…)` | `projects/affirmancy/affirmancy-cli/src/modules/seed/seed.command.ts:59` |
 | `SeedCommand.transaction(…)` | 1 | `SeedCommand.countRows` | `projects/affirmancy/affirmancy-cli/src/modules/seed/seed.command.ts:60` |
-| `main` | 1 | `createCommandFactoryOptions` | `projects/affirmancy/affirmancy-cli/src/affirmancy-cli.main.ts:10` |
+| `main` | 1 | `createCommandFactoryOptions` | `projects/affirmancy/affirmancy-cli/src/affirmancy-cli.main.ts:11` |
 
 </details>
 <!-- callidescope:end -->

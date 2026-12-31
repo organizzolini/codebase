@@ -381,7 +381,6 @@ graph LR
   file_testing_meanders_ts["testing/meanders.ts"]
   file_src_meanderaw_cli_constants_ts --> file_src_modules_enumeration_enumeration_constants_ts
   file_src_meanderaw_cli_main_end_to_end_test_ts --> file_src_meanderaw_cli_constants_ts
-  file_src_meanderaw_cli_main_ts --> file_src_meanderaw_cli_constants_ts
   file_src_meanderaw_cli_main_ts --> file_src_meanderaw_cli_module_ts
   file_src_meanderaw_cli_module_ts --> file_src_meanderaw_cli_constants_ts
   file_src_meanderaw_cli_module_ts --> file_src_modules_draw_draw_module_ts

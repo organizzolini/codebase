@@ -460,7 +460,6 @@ graph LR
   file_src_executors_yaml_lint_yaml_lint_service_unit_test_ts --> file_src_executors_yaml_lint_yaml_lint_service_ts
   file_src_executors_yaml_lint_yaml_lint_service_unit_test_ts --> file_testing_mocks_ts
   file_src_integration_main_end_to_end_test_ts --> file_src_integration_constants_ts
-  file_src_integration_main_ts --> file_src_integration_constants_ts
   file_src_integration_main_ts --> file_src_integration_module_ts
   file_src_integration_module_ts --> file_src_integration_constants_ts
   file_src_integration_module_ts --> file_src_modules_cleanup_codebase_cleanup_codebase_module_ts
@@ -845,7 +844,6 @@ graph LR
   file_testing_comment_comparison_merge_integration_test_ts --> file_src_modules_comment_comparison_comment_comparison_constants_ts
   file_testing_comment_comparison_merge_integration_test_ts --> file_testing_mocks_ts
   file_testing_commit_hook_targets_integration_test_ts --> file_testing_mocks_ts
-  file_testing_integration_main_unit_test_ts --> file_src_modules_run_affected_run_affected_module_ts
   file_testing_lint_executors_unit_test_ts --> file_src_executors_dependency_cruiser_batch_executor_ts
   file_testing_lint_executors_unit_test_ts --> file_src_executors_dependency_cruiser_executor_ts
   file_testing_lint_executors_unit_test_ts --> file_src_executors_knip_batch_executor_ts

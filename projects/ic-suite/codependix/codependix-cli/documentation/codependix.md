@@ -212,7 +212,6 @@ graph LR
   file_configuration_vite_config_ts["configuration/vite.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_codependix_cli_command_ts["src/codependix-cli.command.ts"]
-  file_src_codependix_cli_constants_ts["src/codependix-cli.constants.ts"]
   file_src_codependix_cli_main_end_to_end_test_ts["src/codependix-cli.main.end-to-end.test.ts"]
   file_src_codependix_cli_main_ts["src/codependix-cli.main.ts"]
   file_src_codependix_cli_module_ts["src/codependix-cli.module.ts"]
@@ -235,9 +234,7 @@ graph LR
   file_testing_codependix_cli_main_unit_test_ts["testing/codependix-cli.main.unit.test.ts"]
   file_testing_codependix_cli_packed_test_ts["testing/codependix-cli.packed.test.ts"]
   file_testing_codependix_cli_repl_unit_test_ts["testing/codependix-cli.repl.unit.test.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_packed_workspace_ts["testing/packed-workspace.ts"]
-  file_src_codependix_cli_main_ts --> file_src_codependix_cli_constants_ts
   file_src_codependix_cli_main_ts --> file_src_codependix_cli_module_ts
   file_src_codependix_cli_module_ts --> file_src_codependix_cli_command_ts
   file_src_codependix_cli_module_ts --> file_src_modules_compare_compare_module_ts

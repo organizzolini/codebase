@@ -276,7 +276,6 @@ graph LR
   file_configuration_eslint_config_ts["configuration/eslint.config.ts"]
   file_configuration_vite_config_ts["configuration/vite.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
-  file_src_codometer_cli_constants_ts["src/codometer-cli.constants.ts"]
   file_src_codometer_cli_main_end_to_end_test_ts["src/codometer-cli.main.end-to-end.test.ts"]
   file_src_codometer_cli_main_ts["src/codometer-cli.main.ts"]
   file_src_codometer_cli_module_ts["src/codometer-cli.module.ts"]
@@ -300,10 +299,8 @@ graph LR
   file_testing_codometer_cli_packed_test_ts["testing/codometer-cli.packed.test.ts"]
   file_testing_codometer_cli_repl_unit_test_ts["testing/codometer-cli.repl.unit.test.ts"]
   file_testing_fixture_tree_ts["testing/fixture-tree.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_vite_library_config_integration_test_ts["testing/vite-library-config.integration.test.ts"]
   file_src_codometer_cli_main_end_to_end_test_ts --> file_testing_fixture_tree_ts
-  file_src_codometer_cli_main_ts --> file_src_codometer_cli_constants_ts
   file_src_codometer_cli_main_ts --> file_src_codometer_cli_module_ts
   file_src_codometer_cli_main_ts --> file_src_modules_measure_measure_utilities_ts
   file_src_codometer_cli_module_ts --> file_src_modules_compare_compare_module_ts

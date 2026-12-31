@@ -5887,7 +5887,6 @@ graph LR
   file_affirmancy_cli_src_modules_thread_thread_command_unit_test_ts["affirmancy-cli/src/modules/thread/thread.command.unit.test.ts"]
   file_affirmancy_cli_src_modules_thread_thread_constants_ts["affirmancy-cli/src/modules/thread/thread.constants.ts"]
   file_affirmancy_cli_src_modules_thread_thread_module_ts["affirmancy-cli/src/modules/thread/thread.module.ts"]
-  file_affirmancy_cli_testing_mocks_ts["affirmancy-cli/testing/mocks.ts"]
   file_affirmancy_cli_testing_run_command_ts["affirmancy-cli/testing/run-command.ts"]
   file_affirmancy_core_configuration_callidescope_config_ts["affirmancy-core/configuration/callidescope.config.ts"]
   file_affirmancy_core_configuration_codependix_config_ts["affirmancy-core/configuration/codependix.config.ts"]
@@ -5967,7 +5966,6 @@ graph LR
   file_affirmancy_core_src_modules_threads_threads_service_unit_test_ts["affirmancy-core/src/modules/threads/threads.service.unit.test.ts"]
   file_affirmancy_core_src_modules_threads_threads_types_ts["affirmancy-core/src/modules/threads/threads.types.ts"]
   file_affirmancy_core_testing_graph_state_ts["affirmancy-core/testing/graph-state.ts"]
-  file_affirmancy_core_testing_mocks_ts["affirmancy-core/testing/mocks.ts"]
   file_affirmancy_core_testing_prompt_fixtures_ts["affirmancy-core/testing/prompt.fixtures.ts"]
   file_affirmancy_core_testing_source_fixtures_ts["affirmancy-core/testing/source-fixtures.ts"]
   file_affirmancy_db_configuration_callidescope_config_ts["affirmancy-db/configuration/callidescope.config.ts"]
@@ -6186,7 +6184,6 @@ graph LR
   file_affirmancy_db_src_modules_subject_subject_types_ts["affirmancy-db/src/modules/subject/subject.types.ts"]
   file_affirmancy_db_testing_affirmancy_database_fixture_ts["affirmancy-db/testing/affirmancy-database.fixture.ts"]
   file_affirmancy_db_testing_database_seeding_integration_test_ts["affirmancy-db/testing/database-seeding.integration.test.ts"]
-  file_affirmancy_db_testing_mocks_ts["affirmancy-db/testing/mocks.ts"]
   file_affirmancy_db_testing_subject_seeding_ts["affirmancy-db/testing/subject-seeding.ts"]
   file_affirmancy_db_testing_subject_seeding_unit_test_ts["affirmancy-db/testing/subject-seeding.unit.test.ts"]
   file_affirmancy_db_testing_title_case_ts["affirmancy-db/testing/title-case.ts"]
@@ -6397,7 +6394,6 @@ graph LR
   file_caelundas_api_testing_events_application_ts["caelundas-api/testing/events-application.ts"]
   file_caelundas_api_testing_metrics_evaluate_expression_ts["caelundas-api/testing/metrics/evaluate-expression.ts"]
   file_caelundas_api_testing_metrics_metric_catalog_ts["caelundas-api/testing/metrics/metric-catalog.ts"]
-  file_caelundas_api_testing_mocks_ts["caelundas-api/testing/mocks.ts"]
   file_caelundas_api_testing_no_database_no_database_constants_ts["caelundas-api/testing/no-database/no-database.constants.ts"]
   file_caelundas_api_testing_no_database_no_database_module_ts["caelundas-api/testing/no-database/no-database.module.ts"]
   file_caelundas_api_testing_rolldown_application_bundle_integration_test_ts["caelundas-api/testing/rolldown-application-bundle.integration.test.ts"]
@@ -6738,7 +6734,6 @@ graph LR
   file_caelundas_cli_testing_aspects_stellium_reference_unit_test_ts["caelundas-cli/testing/aspects/stellium-reference.unit.test.ts"]
   file_caelundas_cli_testing_caelundas_cli_workflow_integration_test_ts["caelundas-cli/testing/caelundas-cli-workflow.integration.test.ts"]
   file_caelundas_cli_testing_caelundas_cli_main_unit_test_ts["caelundas-cli/testing/caelundas-cli.main.unit.test.ts"]
-  file_caelundas_cli_testing_mocks_ts["caelundas-cli/testing/mocks.ts"]
   file_caelundas_cli_testing_pipeline_moon_phases_reference_end_to_end_test_ts["caelundas-cli/testing/pipeline/moon-phases-reference.end-to-end.test.ts"]
   file_caelundas_cli_testing_pipeline_pipeline_reference_pipeline_reference_1_end_to_end_test_ts["caelundas-cli/testing/pipeline/pipeline-reference/pipeline-reference-1.end-to-end.test.ts"]
   file_caelundas_cli_testing_pipeline_pipeline_reference_pipeline_reference_2_end_to_end_test_ts["caelundas-cli/testing/pipeline/pipeline-reference/pipeline-reference-2.end-to-end.test.ts"]
@@ -6829,7 +6824,6 @@ graph LR
   file_caelundas_db_src_modules_database_modules_skyfield_skyfield_entities_ts["caelundas-db/src/modules/database/modules/skyfield/skyfield.entities.ts"]
   file_caelundas_db_src_modules_database_modules_skyfield_skyfield_entities_unit_test_ts["caelundas-db/src/modules/database/modules/skyfield/skyfield.entities.unit.test.ts"]
   file_caelundas_db_testing_attribute_repository_ts["caelundas-db/testing/attribute-repository.ts"]
-  file_caelundas_db_testing_mocks_ts["caelundas-db/testing/mocks.ts"]
   file_caelundas_db_testing_undo_migrations_ts["caelundas-db/testing/undo-migrations.ts"]
   file_caelundas_web_configuration_callidescope_config_ts["caelundas-web/configuration/callidescope.config.ts"]
   file_caelundas_web_configuration_codegen_ts["caelundas-web/configuration/codegen.ts"]
@@ -7888,6 +7882,9 @@ graph LR
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_hidden_rows_use_skyfield_hidden_rows_ts["caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-hidden-rows/use-skyfield-hidden-rows.ts"]
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_hidden_rows_use_skyfield_hidden_rows_types_ts["caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-hidden-rows/use-skyfield-hidden-rows.types.ts"]
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_hidden_rows_use_skyfield_hidden_rows_unit_test_ts["caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-hidden-rows/use-skyfield-hidden-rows.unit.test.ts"]
+  file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_hooks_use_stepper_strip_use_stepper_strip_ts["caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/hooks/use-stepper-strip/use-stepper-strip.ts"]
+  file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_hooks_use_stepper_strip_use_stepper_strip_types_ts["caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/hooks/use-stepper-strip/use-stepper-strip.types.ts"]
+  file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_hooks_use_stepper_strip_use_stepper_strip_unit_test_ts["caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/hooks/use-stepper-strip/use-stepper-strip.unit.test.ts"]
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_ts["caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts"]
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_types_ts["caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.types.ts"]
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_unit_test_ts["caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.unit.test.ts"]
@@ -7960,6 +7957,9 @@ graph LR
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_use_layout_parameters_ts["caelundas-web/src/components/query-bar/hooks/use-layout-parameters/use-layout-parameters.ts"]
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_use_layout_parameters_types_ts["caelundas-web/src/components/query-bar/hooks/use-layout-parameters/use-layout-parameters.types.ts"]
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_use_layout_parameters_unit_test_ts["caelundas-web/src/components/query-bar/hooks/use-layout-parameters/use-layout-parameters.unit.test.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_ts["caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-display-projection/use-display-projection.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_types_ts["caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-display-projection/use-display-projection.types.ts"]
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_unit_test_ts["caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-display-projection/use-display-projection.unit.test.ts"]
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_skyfield_controls_constants_ts["caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.constants.ts"]
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_skyfield_controls_types_ts["caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types.ts"]
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_use_skyfield_controls_ts["caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls.ts"]
@@ -8061,6 +8061,16 @@ graph LR
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_shapes_use_skyfield_shapes_ts["caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-shapes/use-skyfield-shapes.ts"]
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_shapes_use_skyfield_shapes_types_ts["caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-shapes/use-skyfield-shapes.types.ts"]
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_shapes_use_skyfield_shapes_unit_test_ts["caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-shapes/use-skyfield-shapes.unit.test.ts"]
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_ts["caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-flat-projection/use-flat-projection.ts"]
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_types_ts["caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-flat-projection/use-flat-projection.types.ts"]
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_unit_test_ts["caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-flat-projection/use-flat-projection.unit.test.ts"]
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_skyfield_backdrop_constants_ts["caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-backdrop/skyfield-backdrop.constants.ts"]
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_ts["caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-backdrop/use-skyfield-backdrop.ts"]
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_types_ts["caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-backdrop/use-skyfield-backdrop.types.ts"]
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_unit_test_ts["caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-backdrop/use-skyfield-backdrop.unit.test.ts"]
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_orientation_use_skyfield_orientation_ts["caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-orientation/use-skyfield-orientation.ts"]
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_orientation_use_skyfield_orientation_types_ts["caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-orientation/use-skyfield-orientation.types.ts"]
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_orientation_use_skyfield_orientation_unit_test_ts["caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-orientation/use-skyfield-orientation.unit.test.ts"]
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts["caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts"]
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_types_ts["caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.types.ts"]
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_unit_test_ts["caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.unit.test.ts"]
@@ -8085,6 +8095,9 @@ graph LR
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_ts["caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-camera-redraw/use-skyfield-camera-redraw.ts"]
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_types_ts["caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-camera-redraw/use-skyfield-camera-redraw.types.ts"]
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_unit_test_ts["caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-camera-redraw/use-skyfield-camera-redraw.unit.test.ts"]
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_ts["caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-incoming/use-skyfield-incoming.ts"]
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_types_ts["caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-incoming/use-skyfield-incoming.types.ts"]
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_unit_test_ts["caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-incoming/use-skyfield-incoming.unit.test.ts"]
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_ts["caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-easing/use-skyfield-easing.ts"]
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_types_ts["caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-easing/use-skyfield-easing.types.ts"]
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_unit_test_ts["caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-easing/use-skyfield-easing.unit.test.ts"]
@@ -8159,6 +8172,8 @@ graph LR
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_requests_use_skyfield_requests_ts["caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-requests/use-skyfield-requests.ts"]
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_requests_use_skyfield_requests_types_ts["caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-requests/use-skyfield-requests.types.ts"]
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_requests_use_skyfield_requests_unit_test_ts["caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-requests/use-skyfield-requests.unit.test.ts"]
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_names_constants_ts["caelundas-web/src/components/skyfield/hooks/use-skyfield/projection-names.constants.ts"]
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts["caelundas-web/src/components/skyfield/hooks/use-skyfield/projection-tables.constants.ts"]
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts["caelundas-web/src/components/skyfield/hooks/use-skyfield/skyfield.constants.ts"]
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts["caelundas-web/src/components/skyfield/hooks/use-skyfield/skyfield.types.ts"]
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_use_skyfield_ts["caelundas-web/src/components/skyfield/hooks/use-skyfield/use-skyfield.ts"]
@@ -8230,7 +8245,6 @@ graph LR
   file_callidescope_cli_configuration_vite_config_ts["callidescope-cli/configuration/vite.config.ts"]
   file_callidescope_cli_configuration_vitest_config_ts["callidescope-cli/configuration/vitest.config.ts"]
   file_callidescope_cli_src_callidescope_cli_command_ts["callidescope-cli/src/callidescope-cli.command.ts"]
-  file_callidescope_cli_src_callidescope_cli_constants_ts["callidescope-cli/src/callidescope-cli.constants.ts"]
   file_callidescope_cli_src_callidescope_cli_main_end_to_end_test_ts["callidescope-cli/src/callidescope-cli.main.end-to-end.test.ts"]
   file_callidescope_cli_src_callidescope_cli_main_ts["callidescope-cli/src/callidescope-cli.main.ts"]
   file_callidescope_cli_src_callidescope_cli_module_ts["callidescope-cli/src/callidescope-cli.module.ts"]
@@ -8450,7 +8464,6 @@ graph LR
   file_callidescope_core_testing_component_templates_ts["callidescope-core/testing/component-templates.ts"]
   file_callidescope_core_testing_discovered_callable_ts["callidescope-core/testing/discovered-callable.ts"]
   file_callidescope_core_testing_index_ts["callidescope-core/testing/index.ts"]
-  file_callidescope_core_testing_mocks_ts["callidescope-core/testing/mocks.ts"]
   file_callidescope_core_testing_modules_ts["callidescope-core/testing/modules.ts"]
   file_callidescope_core_testing_programs_ts["callidescope-core/testing/programs.ts"]
   file_callidescope_examples_callidescope_workspace_config_ts["callidescope-examples/callidescope.workspace.config.ts"]
@@ -8535,7 +8548,6 @@ graph LR
   file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_service_unit_test_ts["callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.unit.test.ts"]
   file_callidescope_input_src_modules_configuration_modules_run_plan_run_plan_types_ts["callidescope-input/src/modules/configuration/modules/run-plan/run-plan.types.ts"]
   file_callidescope_input_testing_index_ts["callidescope-input/testing/index.ts"]
-  file_callidescope_input_testing_mocks_ts["callidescope-input/testing/mocks.ts"]
   file_callidescope_input_testing_resolved_configuration_ts["callidescope-input/testing/resolved-configuration.ts"]
   file_callidescope_interface_configuration_callidescope_config_ts["callidescope-interface/configuration/callidescope.config.ts"]
   file_callidescope_interface_configuration_codependix_config_ts["callidescope-interface/configuration/codependix.config.ts"]
@@ -8553,7 +8565,6 @@ graph LR
   file_callidescope_interface_src_modules_callidescope_interface_callidescope_interface_types_ts["callidescope-interface/src/modules/callidescope-interface/callidescope-interface.types.ts"]
   file_callidescope_interface_testing_callables_ts["callidescope-interface/testing/callables.ts"]
   file_callidescope_interface_testing_index_ts["callidescope-interface/testing/index.ts"]
-  file_callidescope_interface_testing_mocks_ts["callidescope-interface/testing/mocks.ts"]
   file_callidescope_interface_testing_react_result_ts["callidescope-interface/testing/react-result.ts"]
   file_callidescope_nx_configuration_callidescope_config_ts["callidescope-nx/configuration/callidescope.config.ts"]
   file_callidescope_nx_configuration_codependix_config_ts["callidescope-nx/configuration/codependix.config.ts"]
@@ -8630,7 +8641,6 @@ graph LR
   file_callidescope_nx_src_plugin_context_utilities_unit_test_ts["callidescope-nx/src/plugin-context.utilities.unit.test.ts"]
   file_callidescope_nx_testing_callidescope_nx_packed_test_ts["callidescope-nx/testing/callidescope-nx.packed.test.ts"]
   file_callidescope_nx_testing_index_unit_test_ts["callidescope-nx/testing/index.unit.test.ts"]
-  file_callidescope_nx_testing_mocks_ts["callidescope-nx/testing/mocks.ts"]
   file_callidescope_output_configuration_callidescope_config_ts["callidescope-output/configuration/callidescope.config.ts"]
   file_callidescope_output_configuration_codependix_config_ts["callidescope-output/configuration/codependix.config.ts"]
   file_callidescope_output_configuration_codometer_config_ts["callidescope-output/configuration/codometer.config.ts"]
@@ -8708,7 +8718,6 @@ graph LR
   file_codependix_cli_configuration_vite_config_ts["codependix-cli/configuration/vite.config.ts"]
   file_codependix_cli_configuration_vitest_config_ts["codependix-cli/configuration/vitest.config.ts"]
   file_codependix_cli_src_codependix_cli_command_ts["codependix-cli/src/codependix-cli.command.ts"]
-  file_codependix_cli_src_codependix_cli_constants_ts["codependix-cli/src/codependix-cli.constants.ts"]
   file_codependix_cli_src_codependix_cli_main_end_to_end_test_ts["codependix-cli/src/codependix-cli.main.end-to-end.test.ts"]
   file_codependix_cli_src_codependix_cli_main_ts["codependix-cli/src/codependix-cli.main.ts"]
   file_codependix_cli_src_codependix_cli_module_ts["codependix-cli/src/codependix-cli.module.ts"]
@@ -8731,7 +8740,6 @@ graph LR
   file_codependix_cli_testing_codependix_cli_main_unit_test_ts["codependix-cli/testing/codependix-cli.main.unit.test.ts"]
   file_codependix_cli_testing_codependix_cli_packed_test_ts["codependix-cli/testing/codependix-cli.packed.test.ts"]
   file_codependix_cli_testing_codependix_cli_repl_unit_test_ts["codependix-cli/testing/codependix-cli.repl.unit.test.ts"]
-  file_codependix_cli_testing_mocks_ts["codependix-cli/testing/mocks.ts"]
   file_codependix_cli_testing_packed_workspace_ts["codependix-cli/testing/packed-workspace.ts"]
   file_codependix_core_configuration_callidescope_config_ts["codependix-core/configuration/callidescope.config.ts"]
   file_codependix_core_configuration_codependix_config_ts["codependix-core/configuration/codependix.config.ts"]
@@ -8851,7 +8859,6 @@ graph LR
   file_codependix_core_testing_graph_run_context_ts["codependix-core/testing/graph-run-context.ts"]
   file_codependix_core_testing_measured_workspace_ts["codependix-core/testing/measured-workspace.ts"]
   file_codependix_core_testing_measurements_ts["codependix-core/testing/measurements.ts"]
-  file_codependix_core_testing_mocks_ts["codependix-core/testing/mocks.ts"]
   file_codependix_core_testing_project_graph_ts["codependix-core/testing/project-graph.ts"]
   file_codependix_examples_configuration_callidescope_config_ts["codependix-examples/configuration/callidescope.config.ts"]
   file_codependix_examples_configuration_codependix_config_ts["codependix-examples/configuration/codependix.config.ts"]
@@ -8968,7 +8975,6 @@ graph LR
   file_codependix_input_src_modules_typescript_typescript_service_ts["codependix-input/src/modules/typescript/typescript.service.ts"]
   file_codependix_input_src_modules_typescript_typescript_service_unit_test_ts["codependix-input/src/modules/typescript/typescript.service.unit.test.ts"]
   file_codependix_input_src_modules_typescript_typescript_types_ts["codependix-input/src/modules/typescript/typescript.types.ts"]
-  file_codependix_input_testing_mocks_ts["codependix-input/testing/mocks.ts"]
   file_codependix_input_testing_programs_ts["codependix-input/testing/programs.ts"]
   file_codependix_interface_configuration_callidescope_config_ts["codependix-interface/configuration/callidescope.config.ts"]
   file_codependix_interface_configuration_codependix_config_ts["codependix-interface/configuration/codependix.config.ts"]
@@ -8987,7 +8993,6 @@ graph LR
   file_codependix_interface_src_modules_codependix_interface_codependix_interface_service_ts["codependix-interface/src/modules/codependix-interface/codependix-interface.service.ts"]
   file_codependix_interface_src_modules_codependix_interface_codependix_interface_service_unit_test_ts["codependix-interface/src/modules/codependix-interface/codependix-interface.service.unit.test.ts"]
   file_codependix_interface_src_modules_codependix_interface_codependix_interface_types_ts["codependix-interface/src/modules/codependix-interface/codependix-interface.types.ts"]
-  file_codependix_interface_testing_mocks_ts["codependix-interface/testing/mocks.ts"]
   file_codependix_nx_configuration_callidescope_config_ts["codependix-nx/configuration/callidescope.config.ts"]
   file_codependix_nx_configuration_codependix_config_ts["codependix-nx/configuration/codependix.config.ts"]
   file_codependix_nx_configuration_codometer_config_ts["codependix-nx/configuration/codometer.config.ts"]
@@ -9041,7 +9046,6 @@ graph LR
   file_codependix_nx_src_modules_plugin_plugin_service_unit_test_ts["codependix-nx/src/modules/plugin/plugin.service.unit.test.ts"]
   file_codependix_nx_src_modules_plugin_plugin_types_ts["codependix-nx/src/modules/plugin/plugin.types.ts"]
   file_codependix_nx_testing_codependix_nx_packed_test_ts["codependix-nx/testing/codependix-nx.packed.test.ts"]
-  file_codependix_nx_testing_mocks_ts["codependix-nx/testing/mocks.ts"]
   file_codependix_nx_testing_run_spies_ts["codependix-nx/testing/run-spies.ts"]
   file_codependix_output_configuration_callidescope_config_ts["codependix-output/configuration/callidescope.config.ts"]
   file_codependix_output_configuration_codependix_config_ts["codependix-output/configuration/codependix.config.ts"]
@@ -9097,7 +9101,6 @@ graph LR
   file_codependix_output_src_modules_reporting_reporting_service_ts["codependix-output/src/modules/reporting/reporting.service.ts"]
   file_codependix_output_src_modules_reporting_reporting_service_unit_test_ts["codependix-output/src/modules/reporting/reporting.service.unit.test.ts"]
   file_codependix_output_src_modules_reporting_reporting_types_ts["codependix-output/src/modules/reporting/reporting.types.ts"]
-  file_codependix_output_testing_mocks_ts["codependix-output/testing/mocks.ts"]
   file_codometer_agents_configuration_callidescope_config_ts["codometer-agents/configuration/callidescope.config.ts"]
   file_codometer_agents_configuration_codependix_config_ts["codometer-agents/configuration/codependix.config.ts"]
   file_codometer_agents_configuration_codometer_config_ts["codometer-agents/configuration/codometer.config.ts"]
@@ -9112,7 +9115,6 @@ graph LR
   file_codometer_cli_configuration_eslint_config_ts["codometer-cli/configuration/eslint.config.ts"]
   file_codometer_cli_configuration_vite_config_ts["codometer-cli/configuration/vite.config.ts"]
   file_codometer_cli_configuration_vitest_config_ts["codometer-cli/configuration/vitest.config.ts"]
-  file_codometer_cli_src_codometer_cli_constants_ts["codometer-cli/src/codometer-cli.constants.ts"]
   file_codometer_cli_src_codometer_cli_main_end_to_end_test_ts["codometer-cli/src/codometer-cli.main.end-to-end.test.ts"]
   file_codometer_cli_src_codometer_cli_main_ts["codometer-cli/src/codometer-cli.main.ts"]
   file_codometer_cli_src_codometer_cli_module_ts["codometer-cli/src/codometer-cli.module.ts"]
@@ -9136,7 +9138,6 @@ graph LR
   file_codometer_cli_testing_codometer_cli_packed_test_ts["codometer-cli/testing/codometer-cli.packed.test.ts"]
   file_codometer_cli_testing_codometer_cli_repl_unit_test_ts["codometer-cli/testing/codometer-cli.repl.unit.test.ts"]
   file_codometer_cli_testing_fixture_tree_ts["codometer-cli/testing/fixture-tree.ts"]
-  file_codometer_cli_testing_mocks_ts["codometer-cli/testing/mocks.ts"]
   file_codometer_cli_testing_vite_library_config_integration_test_ts["codometer-cli/testing/vite-library-config.integration.test.ts"]
   file_codometer_core_configuration_callidescope_config_ts["codometer-core/configuration/callidescope.config.ts"]
   file_codometer_core_configuration_codependix_config_ts["codometer-core/configuration/codependix.config.ts"]
@@ -9414,7 +9415,6 @@ graph LR
   file_codometer_core_testing_branch_scenario_ts["codometer-core/testing/branch-scenario.ts"]
   file_codometer_core_testing_change_report_ts["codometer-core/testing/change-report.ts"]
   file_codometer_core_testing_fixture_tree_ts["codometer-core/testing/fixture-tree.ts"]
-  file_codometer_core_testing_mocks_ts["codometer-core/testing/mocks.ts"]
   file_codometer_core_testing_source_files_ts["codometer-core/testing/source-files.ts"]
   file_codometer_core_testing_target_tree_ts["codometer-core/testing/target-tree.ts"]
   file_codometer_examples_configuration_callidescope_config_ts["codometer-examples/configuration/callidescope.config.ts"]
@@ -9493,7 +9493,6 @@ graph LR
   file_codometer_input_src_modules_configuration_modules_configuration_resolver_configuration_resolver_service_ts["codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts"]
   file_codometer_input_src_modules_configuration_modules_configuration_resolver_configuration_resolver_service_unit_test_ts["codometer-input/src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.unit.test.ts"]
   file_codometer_input_src_modules_configuration_modules_configuration_resolver_resolved_types_ts["codometer-input/src/modules/configuration/modules/configuration-resolver/resolved.types.ts"]
-  file_codometer_input_testing_mocks_ts["codometer-input/testing/mocks.ts"]
   file_codometer_interface_configuration_callidescope_config_ts["codometer-interface/configuration/callidescope.config.ts"]
   file_codometer_interface_configuration_codependix_config_ts["codometer-interface/configuration/codependix.config.ts"]
   file_codometer_interface_configuration_codometer_config_ts["codometer-interface/configuration/codometer.config.ts"]
@@ -9513,7 +9512,6 @@ graph LR
   file_codometer_interface_testing_code_statistics_code_statistics_utilities_ts["codometer-interface/testing/code-statistics/code-statistics.utilities.ts"]
   file_codometer_interface_testing_codometer_report_codometer_report_utilities_ts["codometer-interface/testing/codometer-report/codometer-report.utilities.ts"]
   file_codometer_interface_testing_index_ts["codometer-interface/testing/index.ts"]
-  file_codometer_interface_testing_mocks_ts["codometer-interface/testing/mocks.ts"]
   file_codometer_interface_testing_throw_unknown_throw_unknown_utilities_ts["codometer-interface/testing/throw-unknown/throw-unknown.utilities.ts"]
   file_codometer_nx_configuration_callidescope_config_ts["codometer-nx/configuration/callidescope.config.ts"]
   file_codometer_nx_configuration_codependix_config_ts["codometer-nx/configuration/codependix.config.ts"]
@@ -9581,7 +9579,7 @@ graph LR
   file_codometer_nx_testing_codometer_nx_layout_packed_test_ts["codometer-nx/testing/codometer-nx-layout.packed.test.ts"]
   file_codometer_nx_testing_codometer_nx_packed_test_ts["codometer-nx/testing/codometer-nx.packed.test.ts"]
   file_codometer_nx_testing_fake_workspace_ts["codometer-nx/testing/fake-workspace.ts"]
-  file_codometer_nx_testing_mocks_ts["codometer-nx/testing/mocks.ts"]
+  file_codometer_nx_testing_manifest_unit_test_ts["codometer-nx/testing/manifest.unit.test.ts"]
   file_codometer_nx_testing_run_spies_ts["codometer-nx/testing/run-spies.ts"]
   file_codometer_output_configuration_callidescope_config_ts["codometer-output/configuration/callidescope.config.ts"]
   file_codometer_output_configuration_codependix_config_ts["codometer-output/configuration/codependix.config.ts"]
@@ -9656,7 +9654,6 @@ graph LR
   file_codometer_output_src_modules_reports_reports_service_ts["codometer-output/src/modules/reports/reports.service.ts"]
   file_codometer_output_src_modules_reports_reports_service_unit_test_ts["codometer-output/src/modules/reports/reports.service.unit.test.ts"]
   file_codometer_output_testing_change_report_ts["codometer-output/testing/change-report.ts"]
-  file_codometer_output_testing_mocks_ts["codometer-output/testing/mocks.ts"]
   file_coinagerie_agents_configuration_callidescope_config_ts["coinagerie-agents/configuration/callidescope.config.ts"]
   file_coinagerie_agents_configuration_codependix_config_ts["coinagerie-agents/configuration/codependix.config.ts"]
   file_coinagerie_agents_configuration_codometer_config_ts["coinagerie-agents/configuration/codometer.config.ts"]
@@ -9673,7 +9670,6 @@ graph LR
   file_coinagerie_cli_configuration_vite_config_ts["coinagerie-cli/configuration/vite.config.ts"]
   file_coinagerie_cli_configuration_vitest_config_ts["coinagerie-cli/configuration/vitest.config.ts"]
   file_coinagerie_cli_src_coinagerie_cli_command_ts["coinagerie-cli/src/coinagerie-cli.command.ts"]
-  file_coinagerie_cli_src_coinagerie_cli_constants_ts["coinagerie-cli/src/coinagerie-cli.constants.ts"]
   file_coinagerie_cli_src_coinagerie_cli_main_end_to_end_test_ts["coinagerie-cli/src/coinagerie-cli.main.end-to-end.test.ts"]
   file_coinagerie_cli_src_coinagerie_cli_main_ts["coinagerie-cli/src/coinagerie-cli.main.ts"]
   file_coinagerie_cli_src_coinagerie_cli_module_ts["coinagerie-cli/src/coinagerie-cli.module.ts"]
@@ -9693,7 +9689,6 @@ graph LR
   file_coinagerie_cli_testing_coinagerie_cli_packed_test_ts["coinagerie-cli/testing/coinagerie-cli.packed.test.ts"]
   file_coinagerie_cli_testing_coinagerie_cli_repl_unit_test_ts["coinagerie-cli/testing/coinagerie-cli.repl.unit.test.ts"]
   file_coinagerie_cli_testing_examples_ts["coinagerie-cli/testing/examples.ts"]
-  file_coinagerie_cli_testing_mocks_ts["coinagerie-cli/testing/mocks.ts"]
   file_coinagerie_cli_testing_run_command_ts["coinagerie-cli/testing/run-command.ts"]
   file_coinagerie_core_configuration_callidescope_config_ts["coinagerie-core/configuration/callidescope.config.ts"]
   file_coinagerie_core_configuration_codependix_config_ts["coinagerie-core/configuration/codependix.config.ts"]
@@ -9773,7 +9768,6 @@ graph LR
   file_coinagerie_core_src_modules_vocabulary_vocabulary_service_unit_test_ts["coinagerie-core/src/modules/vocabulary/vocabulary.service.unit.test.ts"]
   file_coinagerie_core_src_side_ts["coinagerie-core/src/side.ts"]
   file_coinagerie_core_testing_compared_repository_ts["coinagerie-core/testing/compared-repository.ts"]
-  file_coinagerie_core_testing_mocks_ts["coinagerie-core/testing/mocks.ts"]
   file_coinagerie_examples_configuration_callidescope_config_ts["coinagerie-examples/configuration/callidescope.config.ts"]
   file_coinagerie_examples_configuration_codependix_config_ts["coinagerie-examples/configuration/codependix.config.ts"]
   file_coinagerie_examples_configuration_codometer_config_ts["coinagerie-examples/configuration/codometer.config.ts"]
@@ -9798,7 +9792,6 @@ graph LR
   file_coinagerie_input_src_modules_configuration_configuration_service_ts["coinagerie-input/src/modules/configuration/configuration.service.ts"]
   file_coinagerie_input_src_modules_configuration_configuration_service_unit_test_ts["coinagerie-input/src/modules/configuration/configuration.service.unit.test.ts"]
   file_coinagerie_input_src_modules_configuration_configuration_types_ts["coinagerie-input/src/modules/configuration/configuration.types.ts"]
-  file_coinagerie_input_testing_mocks_ts["coinagerie-input/testing/mocks.ts"]
   file_coinagerie_interface_configuration_callidescope_config_ts["coinagerie-interface/configuration/callidescope.config.ts"]
   file_coinagerie_interface_configuration_codependix_config_ts["coinagerie-interface/configuration/codependix.config.ts"]
   file_coinagerie_interface_configuration_codometer_config_ts["coinagerie-interface/configuration/codometer.config.ts"]
@@ -9813,7 +9806,6 @@ graph LR
   file_coinagerie_interface_src_modules_coinagerie_interface_coinagerie_interface_service_ts["coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.service.ts"]
   file_coinagerie_interface_src_modules_coinagerie_interface_coinagerie_interface_service_unit_test_ts["coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.service.unit.test.ts"]
   file_coinagerie_interface_src_modules_coinagerie_interface_coinagerie_interface_types_ts["coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.types.ts"]
-  file_coinagerie_interface_testing_mocks_ts["coinagerie-interface/testing/mocks.ts"]
   file_coinagerie_nx_configuration_callidescope_config_ts["coinagerie-nx/configuration/callidescope.config.ts"]
   file_coinagerie_nx_configuration_codependix_config_ts["coinagerie-nx/configuration/codependix.config.ts"]
   file_coinagerie_nx_configuration_codometer_config_ts["coinagerie-nx/configuration/codometer.config.ts"]
@@ -9859,7 +9851,7 @@ graph LR
   file_coinagerie_nx_src_modules_plugin_plugin_types_ts["coinagerie-nx/src/modules/plugin/plugin.types.ts"]
   file_coinagerie_nx_testing_coinagerie_nx_packed_test_ts["coinagerie-nx/testing/coinagerie-nx.packed.test.ts"]
   file_coinagerie_nx_testing_fake_workspace_ts["coinagerie-nx/testing/fake-workspace.ts"]
-  file_coinagerie_nx_testing_mocks_ts["coinagerie-nx/testing/mocks.ts"]
+  file_coinagerie_nx_testing_manifest_unit_test_ts["coinagerie-nx/testing/manifest.unit.test.ts"]
   file_coinagerie_nx_testing_run_spies_ts["coinagerie-nx/testing/run-spies.ts"]
   file_coinagerie_output_configuration_callidescope_config_ts["coinagerie-output/configuration/callidescope.config.ts"]
   file_coinagerie_output_configuration_codependix_config_ts["coinagerie-output/configuration/codependix.config.ts"]
@@ -9904,14 +9896,12 @@ graph LR
   file_coinagerie_output_src_modules_reconciliation_reconciliation_service_ts["coinagerie-output/src/modules/reconciliation/reconciliation.service.ts"]
   file_coinagerie_output_src_modules_reconciliation_reconciliation_service_unit_test_ts["coinagerie-output/src/modules/reconciliation/reconciliation.service.unit.test.ts"]
   file_coinagerie_output_src_modules_reconciliation_reconciliation_types_ts["coinagerie-output/src/modules/reconciliation/reconciliation.types.ts"]
-  file_coinagerie_output_testing_mocks_ts["coinagerie-output/testing/mocks.ts"]
   file_compliance_configuration_callidescope_config_ts["compliance/configuration/callidescope.config.ts"]
   file_compliance_configuration_codependix_config_ts["compliance/configuration/codependix.config.ts"]
   file_compliance_configuration_codometer_config_ts["compliance/configuration/codometer.config.ts"]
   file_compliance_configuration_coinagerie_config_ts["compliance/configuration/coinagerie.config.ts"]
   file_compliance_configuration_eslint_config_ts["compliance/configuration/eslint.config.ts"]
   file_compliance_configuration_vitest_config_ts["compliance/configuration/vitest.config.ts"]
-  file_compliance_src_compliance_constants_ts["compliance/src/compliance.constants.ts"]
   file_compliance_src_compliance_main_end_to_end_test_ts["compliance/src/compliance.main.end-to-end.test.ts"]
   file_compliance_src_compliance_main_ts["compliance/src/compliance.main.ts"]
   file_compliance_src_compliance_module_ts["compliance/src/compliance.module.ts"]
@@ -10053,7 +10043,6 @@ graph LR
   file_compliance_src_modules_pull_request_pull_request_constants_ts["compliance/src/modules/pull-request/pull-request.constants.ts"]
   file_compliance_src_modules_pull_request_pull_request_module_ts["compliance/src/modules/pull-request/pull-request.module.ts"]
   file_compliance_src_modules_pull_request_pull_request_types_ts["compliance/src/modules/pull-request/pull-request.types.ts"]
-  file_compliance_testing_mocks_ts["compliance/testing/mocks.ts"]
   file_configuration_configuration_callidescope_config_ts["configuration/configuration/callidescope.config.ts"]
   file_configuration_configuration_codependix_config_ts["configuration/configuration/codependix.config.ts"]
   file_configuration_configuration_coinagerie_config_ts["configuration/configuration/coinagerie.config.ts"]
@@ -10072,11 +10061,9 @@ graph LR
   file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___configuration_coinagerie_config_ts["configuration/ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/configuration/coinagerie.config.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___configuration_eslint_config_ts["configuration/ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/configuration/eslint.config.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___configuration_vitest_config_ts["configuration/ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/configuration/vitest.config.ts"]
-  file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___constants_ts["configuration/ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/src/{{nameKebabCase}}.constants.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___main_ts["configuration/ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/src/{{nameKebabCase}}.main.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___module_ts["configuration/ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/src/{{nameKebabCase}}.module.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___repl_ts["configuration/ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/src/{{nameKebabCase}}.repl.ts"]
-  file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___testing_mocks_ts["configuration/ic-suite/conformetry-templates/nestjs-command-project/{{nameKebabCase}}/testing/mocks.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___configuration_callidescope_config_ts["configuration/ic-suite/conformetry-templates/nestjs-database-project/{{nameKebabCase}}/configuration/callidescope.config.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___configuration_codependix_config_ts["configuration/ic-suite/conformetry-templates/nestjs-database-project/{{nameKebabCase}}/configuration/codependix.config.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___configuration_codometer_config_ts["configuration/ic-suite/conformetry-templates/nestjs-database-project/{{nameKebabCase}}/configuration/codometer.config.ts"]
@@ -10089,7 +10076,6 @@ graph LR
   file_configuration_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___src_modules_database_database_constants_ts["configuration/ic-suite/conformetry-templates/nestjs-database-project/{{nameKebabCase}}/src/modules/database/database.constants.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___src_modules_database_database_module_ts["configuration/ic-suite/conformetry-templates/nestjs-database-project/{{nameKebabCase}}/src/modules/database/database.module.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___src_modules_database_database_service_ts["configuration/ic-suite/conformetry-templates/nestjs-database-project/{{nameKebabCase}}/src/modules/database/database.service.ts"]
-  file_configuration_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___testing_mocks_ts["configuration/ic-suite/conformetry-templates/nestjs-database-project/{{nameKebabCase}}/testing/mocks.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_dataloader_module___nameKebabCase_____nameKebabCase___loader_ts["configuration/ic-suite/conformetry-templates/nestjs-dataloader-module/{{nameKebabCase}}/{{nameKebabCase}}.loader.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_dataloader_module___nameKebabCase_____nameKebabCase___loader_unit_test_ts["configuration/ic-suite/conformetry-templates/nestjs-dataloader-module/{{nameKebabCase}}/{{nameKebabCase}}.loader.unit.test.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_dataloader_module___nameKebabCase_____nameKebabCase___module_ts["configuration/ic-suite/conformetry-templates/nestjs-dataloader-module/{{nameKebabCase}}/{{nameKebabCase}}.module.ts"]
@@ -10105,7 +10091,6 @@ graph LR
   file_configuration_ic_suite_conformetry_templates_nestjs_graphql_application___nameKebabCase___src___nameKebabCase___end_to_end_test_ts["configuration/ic-suite/conformetry-templates/nestjs-graphql-application/{{nameKebabCase}}/src/{{nameKebabCase}}.end-to-end.test.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_graphql_application___nameKebabCase___src___nameKebabCase___module_ts["configuration/ic-suite/conformetry-templates/nestjs-graphql-application/{{nameKebabCase}}/src/{{nameKebabCase}}.module.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_graphql_application___nameKebabCase___src___nameKebabCase___ts["configuration/ic-suite/conformetry-templates/nestjs-graphql-application/{{nameKebabCase}}/src/{{nameKebabCase}}.ts"]
-  file_configuration_ic_suite_conformetry_templates_nestjs_graphql_application___nameKebabCase___testing_mocks_ts["configuration/ic-suite/conformetry-templates/nestjs-graphql-application/{{nameKebabCase}}/testing/mocks.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_graphql_module___nameKebabCase_____nameKebabCase___entities_ts["configuration/ic-suite/conformetry-templates/nestjs-graphql-module/{{nameKebabCase}}/{{nameKebabCase}}.entities.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_graphql_module___nameKebabCase_____nameKebabCase___factories_ts["configuration/ic-suite/conformetry-templates/nestjs-graphql-module/{{nameKebabCase}}/{{nameKebabCase}}.factories.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_graphql_module___nameKebabCase_____nameKebabCase___module_ts["configuration/ic-suite/conformetry-templates/nestjs-graphql-module/{{nameKebabCase}}/{{nameKebabCase}}.module.ts"]
@@ -10126,7 +10111,6 @@ graph LR
   file_configuration_ic_suite_conformetry_templates_nestjs_service_project___nameKebabCase___configuration_vite_config_ts["configuration/ic-suite/conformetry-templates/nestjs-service-project/{{nameKebabCase}}/configuration/vite.config.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_service_project___nameKebabCase___configuration_vitest_config_ts["configuration/ic-suite/conformetry-templates/nestjs-service-project/{{nameKebabCase}}/configuration/vitest.config.ts"]
   file_configuration_ic_suite_conformetry_templates_nestjs_service_project___nameKebabCase___src_index_ts["configuration/ic-suite/conformetry-templates/nestjs-service-project/{{nameKebabCase}}/src/index.ts"]
-  file_configuration_ic_suite_conformetry_templates_nestjs_service_project___nameKebabCase___testing_mocks_ts["configuration/ic-suite/conformetry-templates/nestjs-service-project/{{nameKebabCase}}/testing/mocks.ts"]
   file_configuration_ic_suite_conformetry_templates_react_component_file___nameKebabCase___tsx["configuration/ic-suite/conformetry-templates/react-component-file/{{nameKebabCase}}.tsx"]
   file_configuration_ic_suite_conformetry_templates_react_component_file___nameKebabCase___unit_test_tsx["configuration/ic-suite/conformetry-templates/react-component-file/{{nameKebabCase}}.unit.test.tsx"]
   file_configuration_ic_suite_conformetry_templates_react_component_folder___nameKebabCase_____nameKebabCase___tsx["configuration/ic-suite/conformetry-templates/react-component-folder/{{nameKebabCase}}/{{nameKebabCase}}.tsx"]
@@ -10211,7 +10195,6 @@ graph LR
   file_conformetry_cli_testing_conformetry_cli_main_unit_test_ts["conformetry-cli/testing/conformetry-cli.main.unit.test.ts"]
   file_conformetry_cli_testing_conformetry_cli_packed_test_ts["conformetry-cli/testing/conformetry-cli.packed.test.ts"]
   file_conformetry_cli_testing_conformetry_cli_repl_unit_test_ts["conformetry-cli/testing/conformetry-cli.repl.unit.test.ts"]
-  file_conformetry_cli_testing_mocks_ts["conformetry-cli/testing/mocks.ts"]
   file_conformetry_core_configuration_callidescope_config_ts["conformetry-core/configuration/callidescope.config.ts"]
   file_conformetry_core_configuration_codependix_config_ts["conformetry-core/configuration/codependix.config.ts"]
   file_conformetry_core_configuration_codometer_config_ts["conformetry-core/configuration/codometer.config.ts"]
@@ -10358,7 +10341,6 @@ graph LR
   file_conformetry_core_src_modules_validation_validation_service_unit_test_ts["conformetry-core/src/modules/validation/validation.service.unit.test.ts"]
   file_conformetry_core_src_modules_validation_validation_types_ts["conformetry-core/src/modules/validation/validation.types.ts"]
   file_conformetry_core_testing_documents_ts["conformetry-core/testing/documents.ts"]
-  file_conformetry_core_testing_mocks_ts["conformetry-core/testing/mocks.ts"]
   file_conformetry_examples_configuration_callidescope_config_ts["conformetry-examples/configuration/callidescope.config.ts"]
   file_conformetry_examples_configuration_codependix_config_ts["conformetry-examples/configuration/codependix.config.ts"]
   file_conformetry_examples_configuration_codometer_config_ts["conformetry-examples/configuration/codometer.config.ts"]
@@ -10408,7 +10390,6 @@ graph LR
   file_conformetry_input_src_modules_configuration_modules_input_modules_input_options_input_options_module_ts["conformetry-input/src/modules/configuration/modules/input/modules/input-options/input-options.module.ts"]
   file_conformetry_input_src_modules_configuration_modules_input_modules_input_options_input_options_service_ts["conformetry-input/src/modules/configuration/modules/input/modules/input-options/input-options.service.ts"]
   file_conformetry_input_src_modules_configuration_modules_input_modules_input_options_input_options_service_unit_test_ts["conformetry-input/src/modules/configuration/modules/input/modules/input-options/input-options.service.unit.test.ts"]
-  file_conformetry_input_testing_mocks_ts["conformetry-input/testing/mocks.ts"]
   file_conformetry_interface_configuration_callidescope_config_ts["conformetry-interface/configuration/callidescope.config.ts"]
   file_conformetry_interface_configuration_codependix_config_ts["conformetry-interface/configuration/codependix.config.ts"]
   file_conformetry_interface_configuration_codometer_config_ts["conformetry-interface/configuration/codometer.config.ts"]
@@ -10423,7 +10404,6 @@ graph LR
   file_conformetry_interface_src_modules_conformetry_interface_conformetry_interface_service_ts["conformetry-interface/src/modules/conformetry-interface/conformetry-interface.service.ts"]
   file_conformetry_interface_src_modules_conformetry_interface_conformetry_interface_service_unit_test_ts["conformetry-interface/src/modules/conformetry-interface/conformetry-interface.service.unit.test.ts"]
   file_conformetry_interface_src_modules_conformetry_interface_conformetry_interface_types_ts["conformetry-interface/src/modules/conformetry-interface/conformetry-interface.types.ts"]
-  file_conformetry_interface_testing_mocks_ts["conformetry-interface/testing/mocks.ts"]
   file_conformetry_nx_configuration_callidescope_config_ts["conformetry-nx/configuration/callidescope.config.ts"]
   file_conformetry_nx_configuration_codependix_config_ts["conformetry-nx/configuration/codependix.config.ts"]
   file_conformetry_nx_configuration_codometer_config_ts["conformetry-nx/configuration/codometer.config.ts"]
@@ -10497,7 +10477,6 @@ graph LR
   file_conformetry_nx_testing_conformetry_nx_packed_test_ts["conformetry-nx/testing/conformetry-nx.packed.test.ts"]
   file_conformetry_nx_testing_index_unit_test_ts["conformetry-nx/testing/index.unit.test.ts"]
   file_conformetry_nx_testing_manifest_unit_test_ts["conformetry-nx/testing/manifest.unit.test.ts"]
-  file_conformetry_nx_testing_mocks_ts["conformetry-nx/testing/mocks.ts"]
   file_conformetry_nx_testing_plugin_context_utilities_unit_test_ts["conformetry-nx/testing/plugin-context.utilities.unit.test.ts"]
   file_conformetry_output_configuration_callidescope_config_ts["conformetry-output/configuration/callidescope.config.ts"]
   file_conformetry_output_configuration_codependix_config_ts["conformetry-output/configuration/codependix.config.ts"]
@@ -10518,7 +10497,6 @@ graph LR
   file_conformetry_output_src_modules_reporting_reporting_service_ts["conformetry-output/src/modules/reporting/reporting.service.ts"]
   file_conformetry_output_src_modules_reporting_reporting_service_unit_test_ts["conformetry-output/src/modules/reporting/reporting.service.unit.test.ts"]
   file_conformetry_output_src_modules_reporting_reporting_types_ts["conformetry-output/src/modules/reporting/reporting.types.ts"]
-  file_conformetry_output_testing_mocks_ts["conformetry-output/testing/mocks.ts"]
   file_deployment_configuration_callidescope_config_ts["deployment/configuration/callidescope.config.ts"]
   file_deployment_configuration_codependix_config_ts["deployment/configuration/codependix.config.ts"]
   file_deployment_configuration_codometer_config_ts["deployment/configuration/codometer.config.ts"]
@@ -10698,7 +10676,6 @@ graph LR
   file_enumerrans_api_src_modules_requests_requests_service_unit_test_ts["enumerrans-api/src/modules/requests/requests.service.unit.test.ts"]
   file_enumerrans_api_src_modules_requests_requests_types_ts["enumerrans-api/src/modules/requests/requests.types.ts"]
   file_enumerrans_api_testing_enumerrans_application_ts["enumerrans-api/testing/enumerrans-application.ts"]
-  file_enumerrans_api_testing_mocks_ts["enumerrans-api/testing/mocks.ts"]
   file_enumerrans_cli_configuration_callidescope_config_ts["enumerrans-cli/configuration/callidescope.config.ts"]
   file_enumerrans_cli_configuration_codependix_config_ts["enumerrans-cli/configuration/codependix.config.ts"]
   file_enumerrans_cli_configuration_codometer_config_ts["enumerrans-cli/configuration/codometer.config.ts"]
@@ -10730,7 +10707,6 @@ graph LR
   file_enumerrans_cli_src_modules_ingest_modules_numbers_ingest_numbers_ingest_service_ts["enumerrans-cli/src/modules/ingest/modules/numbers-ingest/numbers-ingest.service.ts"]
   file_enumerrans_cli_src_modules_ingest_modules_numbers_ingest_numbers_ingest_service_unit_test_ts["enumerrans-cli/src/modules/ingest/modules/numbers-ingest/numbers-ingest.service.unit.test.ts"]
   file_enumerrans_cli_src_modules_ingest_modules_numbers_ingest_numbers_ingest_types_ts["enumerrans-cli/src/modules/ingest/modules/numbers-ingest/numbers-ingest.types.ts"]
-  file_enumerrans_cli_testing_mocks_ts["enumerrans-cli/testing/mocks.ts"]
   file_enumerrans_core_configuration_callidescope_config_ts["enumerrans-core/configuration/callidescope.config.ts"]
   file_enumerrans_core_configuration_codependix_config_ts["enumerrans-core/configuration/codependix.config.ts"]
   file_enumerrans_core_configuration_codometer_config_ts["enumerrans-core/configuration/codometer.config.ts"]
@@ -10797,7 +10773,6 @@ graph LR
   file_enumerrans_core_src_modules_sieves_sieves_types_ts["enumerrans-core/src/modules/sieves/sieves.types.ts"]
   file_enumerrans_core_testing_classify_fixtures_ts["enumerrans-core/testing/classify.fixtures.ts"]
   file_enumerrans_core_testing_empty_tags_ts["enumerrans-core/testing/empty-tags.ts"]
-  file_enumerrans_core_testing_mocks_ts["enumerrans-core/testing/mocks.ts"]
   file_enumerrans_db_configuration_callidescope_config_ts["enumerrans-db/configuration/callidescope.config.ts"]
   file_enumerrans_db_configuration_codependix_config_ts["enumerrans-db/configuration/codependix.config.ts"]
   file_enumerrans_db_configuration_codometer_config_ts["enumerrans-db/configuration/codometer.config.ts"]
@@ -10824,7 +10799,6 @@ graph LR
   file_enumerrans_db_src_modules_database_modules_numbers_numbers_entities_ts["enumerrans-db/src/modules/database/modules/numbers/numbers.entities.ts"]
   file_enumerrans_db_testing_analytical_ingest_constants_ts["enumerrans-db/testing/analytical-ingest.constants.ts"]
   file_enumerrans_db_testing_index_ts["enumerrans-db/testing/index.ts"]
-  file_enumerrans_db_testing_mocks_ts["enumerrans-db/testing/mocks.ts"]
   file_enumerrans_db_testing_schema_description_constants_ts["enumerrans-db/testing/schema-description.constants.ts"]
   file_enumerrans_db_testing_schema_description_utilities_ts["enumerrans-db/testing/schema-description.utilities.ts"]
   file_enumerrans_web_configuration_callidescope_config_ts["enumerrans-web/configuration/callidescope.config.ts"]
@@ -11404,7 +11378,6 @@ graph LR
   file_interface_configuration_vitest_config_ts["interface/configuration/vitest.config.ts"]
   file_interface_src_index_ts["interface/src/index.ts"]
   file_interface_src_index_unit_test_ts["interface/src/index.unit.test.ts"]
-  file_interface_src_interface_constants_ts["interface/src/interface.constants.ts"]
   file_interface_src_interface_main_end_to_end_test_ts["interface/src/interface.main.end-to-end.test.ts"]
   file_interface_src_interface_main_ts["interface/src/interface.main.ts"]
   file_interface_src_interface_module_ts["interface/src/interface.module.ts"]
@@ -11466,7 +11439,6 @@ graph LR
   file_interface_testing_index_ts["interface/testing/index.ts"]
   file_interface_testing_interface_main_unit_test_ts["interface/testing/interface.main.unit.test.ts"]
   file_interface_testing_interface_repl_unit_test_ts["interface/testing/interface.repl.unit.test.ts"]
-  file_interface_testing_mocks_ts["interface/testing/mocks.ts"]
   file_interface_testing_pagination_pagination_constants_ts["interface/testing/pagination/pagination.constants.ts"]
   file_interface_testing_pagination_pagination_types_ts["interface/testing/pagination/pagination.types.ts"]
   file_interface_testing_pagination_pagination_utilities_ts["interface/testing/pagination/pagination.utilities.ts"]
@@ -12041,7 +12013,6 @@ graph LR
   file_lexico_db_src_modules_literature_literature_service_ts["lexico-db/src/modules/literature/literature.service.ts"]
   file_lexico_db_src_modules_literature_literature_service_unit_test_ts["lexico-db/src/modules/literature/literature.service.unit.test.ts"]
   file_lexico_db_testing_entity_definition_assertions_ts["lexico-db/testing/entity-definition-assertions.ts"]
-  file_lexico_db_testing_mocks_ts["lexico-db/testing/mocks.ts"]
   file_lexico_db_testing_undo_migrations_ts["lexico-db/testing/undo-migrations.ts"]
   file_lexico_web_configuration_callidescope_config_ts["lexico-web/configuration/callidescope.config.ts"]
   file_lexico_web_configuration_codegen_ts["lexico-web/configuration/codegen.ts"]
@@ -12713,7 +12684,6 @@ graph LR
   file_meanderaw_db_src_modules_database_modules_meander_meander_entities_ts["meanderaw-db/src/modules/database/modules/meander/meander.entities.ts"]
   file_meanderaw_db_src_modules_database_modules_meander_meander_types_ts["meanderaw-db/src/modules/database/modules/meander/meander.types.ts"]
   file_meanderaw_db_testing_meanders_ts["meanderaw-db/testing/meanders.ts"]
-  file_meanderaw_db_testing_mocks_ts["meanderaw-db/testing/mocks.ts"]
   file_meanderaw_db_testing_setup_ts["meanderaw-db/testing/setup.ts"]
   file_meanderaw_web_configuration_callidescope_config_ts["meanderaw-web/configuration/callidescope.config.ts"]
   file_meanderaw_web_configuration_codegen_ts["meanderaw-web/configuration/codegen.ts"]
@@ -12790,8 +12760,9 @@ graph LR
   file_observability_src_modules_logger_logger_service_ts["observability/src/modules/logger/logger.service.ts"]
   file_observability_src_modules_logger_logger_service_unit_test_ts["observability/src/modules/logger/logger.service.unit.test.ts"]
   file_observability_src_modules_logger_logger_types_ts["observability/src/modules/logger/logger.types.ts"]
+  file_observability_src_modules_logger_logger_utilities_ts["observability/src/modules/logger/logger.utilities.ts"]
+  file_observability_src_modules_logger_logger_utilities_unit_test_ts["observability/src/modules/logger/logger.utilities.unit.test.ts"]
   file_observability_testing_index_ts["observability/testing/index.ts"]
-  file_observability_testing_mocks_ts["observability/testing/mocks.ts"]
   file_observability_testing_testing_module_testing_module_utilities_ts["observability/testing/testing-module/testing-module.utilities.ts"]
   file_observability_testing_testing_module_testing_module_utilities_unit_test_ts["observability/testing/testing-module/testing-module.utilities.unit.test.ts"]
   file_persistence_configuration_callidescope_config_ts["persistence/configuration/callidescope.config.ts"]
@@ -13090,7 +13061,6 @@ graph LR
   file_persistence_src_modules_typeorm_migration_sql_typeorm_migration_sql_constants_ts["persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql.constants.ts"]
   file_persistence_src_modules_typeorm_migration_sql_typeorm_migration_sql_module_ts["persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql.module.ts"]
   file_persistence_src_modules_typeorm_migration_sql_typeorm_migration_sql_types_ts["persistence/src/modules/typeorm-migration-sql/typeorm-migration-sql.types.ts"]
-  file_persistence_src_persistence_constants_ts["persistence/src/persistence.constants.ts"]
   file_persistence_src_persistence_main_end_to_end_test_ts["persistence/src/persistence.main.end-to-end.test.ts"]
   file_persistence_src_persistence_main_ts["persistence/src/persistence.main.ts"]
   file_persistence_src_persistence_module_ts["persistence/src/persistence.module.ts"]
@@ -14003,7 +13973,6 @@ graph LR
   file_sempientor_cli_src_sempientor_cli_main_ts["sempientor-cli/src/sempientor-cli.main.ts"]
   file_sempientor_cli_src_sempientor_cli_module_ts["sempientor-cli/src/sempientor-cli.module.ts"]
   file_sempientor_cli_src_sempientor_cli_repl_ts["sempientor-cli/src/sempientor-cli.repl.ts"]
-  file_sempientor_cli_testing_mocks_ts["sempientor-cli/testing/mocks.ts"]
   file_sempientor_cli_testing_run_command_ts["sempientor-cli/testing/run-command.ts"]
   file_sempientor_cli_testing_sempientor_cli_main_unit_test_ts["sempientor-cli/testing/sempientor-cli.main.unit.test.ts"]
   file_sempientor_cli_testing_sempientor_cli_repl_unit_test_ts["sempientor-cli/testing/sempientor-cli.repl.unit.test.ts"]
@@ -14289,7 +14258,6 @@ graph LR
   file_sempientor_core_testing_database_sempientor_database_ts["sempientor-core/testing/database/sempientor-database.ts"]
   file_sempientor_core_testing_database_unhappy_lexicon_ts["sempientor-core/testing/database/unhappy-lexicon.ts"]
   file_sempientor_core_testing_line_files_ts["sempientor-core/testing/line-files.ts"]
-  file_sempientor_core_testing_mocks_ts["sempientor-core/testing/mocks.ts"]
   file_sempientor_core_testing_ranked_candidates_ts["sempientor-core/testing/ranked-candidates.ts"]
   file_sempientor_core_testing_vectors_ts["sempientor-core/testing/vectors.ts"]
   file_sempientor_db_configuration_callidescope_config_ts["sempientor-db/configuration/callidescope.config.ts"]
@@ -14345,7 +14313,6 @@ graph LR
   file_sempientor_db_src_modules_database_modules_phonotactics_phonotactics_entities_ts["sempientor-db/src/modules/database/modules/phonotactics/phonotactics.entities.ts"]
   file_sempientor_db_src_modules_database_modules_surveys_surveys_entities_integration_test_ts["sempientor-db/src/modules/database/modules/surveys/surveys.entities.integration.test.ts"]
   file_sempientor_db_src_modules_database_modules_surveys_surveys_entities_ts["sempientor-db/src/modules/database/modules/surveys/surveys.entities.ts"]
-  file_sempientor_db_testing_mocks_ts["sempientor-db/testing/mocks.ts"]
   file_sempientor_db_testing_sempientor_database_fixture_ts["sempientor-db/testing/sempientor-database.fixture.ts"]
   file_testing_configuration_callidescope_config_ts["testing/configuration/callidescope.config.ts"]
   file_testing_configuration_codependix_config_ts["testing/configuration/codependix.config.ts"]
@@ -14408,6 +14375,8 @@ graph LR
   file_testing_src_modules_mocks_mocks_types_ts["testing/src/modules/mocks/mocks.types.ts"]
   file_testing_src_modules_mocks_mocks_utilities_ts["testing/src/modules/mocks/mocks.utilities.ts"]
   file_testing_src_modules_mocks_mocks_utilities_unit_test_ts["testing/src/modules/mocks/mocks.utilities.unit.test.ts"]
+  file_testing_src_modules_mocks_modules_nx_execution_nx_execution_utilities_ts["testing/src/modules/mocks/modules/nx-execution/nx-execution.utilities.ts"]
+  file_testing_src_modules_mocks_modules_nx_execution_nx_execution_utilities_unit_test_ts["testing/src/modules/mocks/modules/nx-execution/nx-execution.utilities.unit.test.ts"]
   file_testing_src_modules_temporary_directory_modules_file_tree_file_tree_types_ts["testing/src/modules/temporary-directory/modules/file-tree/file-tree.types.ts"]
   file_testing_src_modules_temporary_directory_modules_file_tree_file_tree_utilities_ts["testing/src/modules/temporary-directory/modules/file-tree/file-tree.utilities.ts"]
   file_testing_src_modules_temporary_directory_modules_file_tree_file_tree_utilities_unit_test_ts["testing/src/modules/temporary-directory/modules/file-tree/file-tree.utilities.unit.test.ts"]
@@ -14415,6 +14384,10 @@ graph LR
   file_testing_src_modules_temporary_directory_modules_file_tree_modules_application_bundle_application_bundle_types_ts["testing/src/modules/temporary-directory/modules/file-tree/modules/application-bundle/application-bundle.types.ts"]
   file_testing_src_modules_temporary_directory_modules_file_tree_modules_application_bundle_application_bundle_utilities_ts["testing/src/modules/temporary-directory/modules/file-tree/modules/application-bundle/application-bundle.utilities.ts"]
   file_testing_src_modules_temporary_directory_modules_file_tree_modules_application_bundle_application_bundle_utilities_unit_test_ts["testing/src/modules/temporary-directory/modules/file-tree/modules/application-bundle/application-bundle.utilities.unit.test.ts"]
+  file_testing_src_modules_temporary_directory_modules_file_tree_modules_plugin_manifest_plugin_manifest_constants_ts["testing/src/modules/temporary-directory/modules/file-tree/modules/plugin-manifest/plugin-manifest.constants.ts"]
+  file_testing_src_modules_temporary_directory_modules_file_tree_modules_plugin_manifest_plugin_manifest_types_ts["testing/src/modules/temporary-directory/modules/file-tree/modules/plugin-manifest/plugin-manifest.types.ts"]
+  file_testing_src_modules_temporary_directory_modules_file_tree_modules_plugin_manifest_plugin_manifest_utilities_ts["testing/src/modules/temporary-directory/modules/file-tree/modules/plugin-manifest/plugin-manifest.utilities.ts"]
+  file_testing_src_modules_temporary_directory_modules_file_tree_modules_plugin_manifest_plugin_manifest_utilities_unit_test_ts["testing/src/modules/temporary-directory/modules/file-tree/modules/plugin-manifest/plugin-manifest.utilities.unit.test.ts"]
   file_testing_src_modules_temporary_directory_modules_file_tree_modules_shipped_skills_shipped_skills_constants_ts["testing/src/modules/temporary-directory/modules/file-tree/modules/shipped-skills/shipped-skills.constants.ts"]
   file_testing_src_modules_temporary_directory_modules_file_tree_modules_shipped_skills_shipped_skills_types_ts["testing/src/modules/temporary-directory/modules/file-tree/modules/shipped-skills/shipped-skills.types.ts"]
   file_testing_src_modules_temporary_directory_modules_file_tree_modules_shipped_skills_shipped_skills_utilities_ts["testing/src/modules/temporary-directory/modules/file-tree/modules/shipped-skills/shipped-skills.utilities.ts"]
@@ -14424,6 +14397,9 @@ graph LR
   file_testing_src_modules_temporary_directory_temporary_directory_constants_ts["testing/src/modules/temporary-directory/temporary-directory.constants.ts"]
   file_testing_src_modules_temporary_directory_temporary_directory_utilities_ts["testing/src/modules/temporary-directory/temporary-directory.utilities.ts"]
   file_testing_src_modules_temporary_directory_temporary_directory_utilities_unit_test_ts["testing/src/modules/temporary-directory/temporary-directory.utilities.unit.test.ts"]
+  file_testing_src_modules_testing_module_modules_application_contexts_application_contexts_types_ts["testing/src/modules/testing-module/modules/application-contexts/application-contexts.types.ts"]
+  file_testing_src_modules_testing_module_modules_application_contexts_application_contexts_utilities_ts["testing/src/modules/testing-module/modules/application-contexts/application-contexts.utilities.ts"]
+  file_testing_src_modules_testing_module_modules_application_contexts_application_contexts_utilities_unit_test_ts["testing/src/modules/testing-module/modules/application-contexts/application-contexts.utilities.unit.test.ts"]
   file_testing_src_modules_testing_module_modules_command_main_command_main_constants_ts["testing/src/modules/testing-module/modules/command-main/command-main.constants.ts"]
   file_testing_src_modules_testing_module_modules_command_main_command_main_types_ts["testing/src/modules/testing-module/modules/command-main/command-main.types.ts"]
   file_testing_src_modules_testing_module_modules_command_main_command_main_utilities_ts["testing/src/modules/testing-module/modules/command-main/command-main.utilities.ts"]
@@ -14449,7 +14425,6 @@ graph LR
   file_testing_testing_setup_unit_test_ts["testing/testing/setup.unit.test.ts"]
   file_testing_testing_tarball_fixture_ts["testing/testing/tarball-fixture.ts"]
   file_affirmancy_cli_src_affirmancy_cli_main_end_to_end_test_ts --> file_affirmancy_cli_src_affirmancy_cli_constants_ts
-  file_affirmancy_cli_src_affirmancy_cli_main_ts --> file_affirmancy_cli_src_affirmancy_cli_constants_ts
   file_affirmancy_cli_src_affirmancy_cli_main_ts --> file_affirmancy_cli_src_affirmancy_cli_module_ts
   file_affirmancy_cli_src_affirmancy_cli_module_ts --> file_affirmancy_cli_src_affirmancy_cli_constants_ts
   file_affirmancy_cli_src_affirmancy_cli_module_ts --> file_affirmancy_cli_src_modules_generate_affirmations_generate_affirmations_module_ts
@@ -16189,14 +16164,12 @@ graph LR
   file_caelundas_cli_src_caelundas_cli_main_end_to_end_test_ts --> file_caelundas_cli_src_modules_progressive_utilities_progressive_utilities_service_ts
   file_caelundas_cli_src_caelundas_cli_main_end_to_end_test_ts --> file_caelundas_cli_testing_support_calendar_command_calendar_command_utilities_ts
   file_caelundas_cli_src_caelundas_cli_main_end_to_end_test_ts --> file_caelundas_cli_testing_support_database_ts
-  file_caelundas_cli_src_caelundas_cli_main_ts --> file_caelundas_cli_src_caelundas_cli_constants_ts
   file_caelundas_cli_src_caelundas_cli_main_ts --> file_caelundas_cli_src_caelundas_cli_module_ts
   file_caelundas_cli_src_caelundas_cli_module_ts --> file_caelundas_cli_src_caelundas_cli_constants_ts
   file_caelundas_cli_src_caelundas_cli_module_ts --> file_caelundas_cli_src_modules_calendar_events_modules_detect_events_detect_events_module_ts
   file_caelundas_cli_src_caelundas_cli_module_ts --> file_caelundas_cli_src_modules_calendar_events_modules_metric_expressions_metric_expressions_module_ts
   file_caelundas_cli_src_caelundas_cli_module_ts --> file_caelundas_cli_src_modules_skyfield_skyfield_module_ts
   file_caelundas_cli_src_caelundas_cli_repl_ts --> file_caelundas_cli_src_caelundas_cli_module_ts
-  file_caelundas_cli_src_ephemeris_download_cli_main_ts --> file_caelundas_cli_src_caelundas_cli_constants_ts
   file_caelundas_cli_src_ephemeris_download_cli_main_ts --> file_caelundas_cli_src_ephemeris_download_cli_module_ts
   file_caelundas_cli_src_ephemeris_download_cli_module_ts --> file_caelundas_cli_src_modules_ephemeris_download_ephemeris_download_module_ts
   file_caelundas_cli_src_modules_boundary_search_boundary_search_module_ts --> file_caelundas_cli_src_modules_boundary_search_boundary_search_service_ts
@@ -18699,6 +18672,7 @@ graph LR
   file_caelundas_web_src_components_layouts_skeleton_hooks_use_index_parts_hooks_use_layout_names_use_layout_names_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_constants_ts
   file_caelundas_web_src_components_layouts_skeleton_hooks_use_index_parts_hooks_use_layout_names_use_layout_names_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_types_ts
   file_caelundas_web_src_components_layouts_skeleton_hooks_use_index_parts_hooks_use_layout_names_use_layout_names_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_utilities_ts
+  file_caelundas_web_src_components_layouts_skeleton_hooks_use_index_parts_hooks_use_layout_names_use_layout_names_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_layouts_skeleton_hooks_use_index_parts_hooks_use_layout_names_use_layout_names_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_types_ts
   file_caelundas_web_src_components_layouts_skeleton_hooks_use_index_parts_hooks_use_layout_names_use_layout_names_unit_test_ts --> file_caelundas_web_src_components_layouts_skeleton_hooks_use_index_parts_hooks_use_layout_names_use_layout_names_ts
   file_caelundas_web_src_components_layouts_skeleton_hooks_use_index_parts_hooks_use_layout_names_use_layout_names_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_constants_ts
@@ -20873,11 +20847,13 @@ graph LR
   file_caelundas_web_src_components_query_bar_components_skyfield_panel_hooks_use_skyfield_dials_use_skyfield_dials_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_use_skyfield_explorer_types_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_panel_hooks_use_skyfield_dials_use_skyfield_dials_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_panel_hooks_use_skyfield_dials_use_skyfield_dials_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_ts
+  file_caelundas_web_src_components_query_bar_components_skyfield_panel_hooks_use_skyfield_dials_use_skyfield_dials_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_panel_hooks_use_skyfield_dials_use_skyfield_dials_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_panel_hooks_use_skyfield_dials_use_skyfield_dials_types_ts --> file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_use_skyfield_strips_types_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_panel_hooks_use_skyfield_dials_use_skyfield_dials_unit_test_ts --> file_caelundas_web_src_components_query_bar_components_skyfield_panel_hooks_use_skyfield_dials_use_skyfield_dials_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_panel_hooks_use_skyfield_dials_use_skyfield_dials_unit_test_ts --> file_caelundas_web_src_components_query_bar_components_skyfield_panel_hooks_use_skyfield_dials_use_skyfield_dials_types_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_panel_hooks_use_skyfield_dials_use_skyfield_dials_unit_test_ts --> file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_use_skyfield_strips_ts
+  file_caelundas_web_src_components_query_bar_components_skyfield_panel_hooks_use_skyfield_dials_use_skyfield_dials_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_panel_hooks_use_skyfield_dials_use_skyfield_dials_unit_test_ts --> file_caelundas_web_testing_render_with_search_tsx
   file_caelundas_web_src_components_query_bar_components_skyfield_panel_skyfield_panel_tsx --> file_caelundas_web_src_components_query_bar_components_skyfield_panel_components_skyfield_dial_skyfield_dial_tsx
   file_caelundas_web_src_components_query_bar_components_skyfield_panel_skyfield_panel_tsx --> file_caelundas_web_src_components_query_bar_components_skyfield_panel_components_skyfield_focus_button_skyfield_focus_button_tsx
@@ -20928,7 +20904,6 @@ graph LR
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_focus_use_skyfield_focus_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_hidden_rows_use_skyfield_hidden_rows_ts --> file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_focus_use_skyfield_focus_constants_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_hidden_rows_use_skyfield_hidden_rows_ts --> file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_hidden_rows_use_skyfield_hidden_rows_types_ts
-  file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_hidden_rows_use_skyfield_hidden_rows_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_hidden_rows_use_skyfield_hidden_rows_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_hidden_rows_use_skyfield_hidden_rows_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_skyfield_target_utilities_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_hidden_rows_use_skyfield_hidden_rows_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_types_ts
@@ -20942,14 +20917,21 @@ graph LR
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_hidden_rows_use_skyfield_hidden_rows_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_hidden_rows_use_skyfield_hidden_rows_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_hidden_rows_use_skyfield_hidden_rows_unit_test_ts --> file_caelundas_web_testing_browser_skyfield_scene_ts
+  file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_hooks_use_stepper_strip_use_stepper_strip_ts --> file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_hooks_use_stepper_strip_use_stepper_strip_types_ts
+  file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_hooks_use_stepper_strip_use_stepper_strip_unit_test_ts --> file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_hooks_use_stepper_strip_use_stepper_strip_ts
+  file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_hooks_use_stepper_strip_use_stepper_strip_unit_test_ts --> file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_hooks_use_stepper_strip_use_stepper_strip_types_ts
+  file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_ts --> file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_hooks_use_stepper_strip_use_stepper_strip_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_ts --> file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_types_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_ts --> file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_use_skyfield_strips_constants_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_skyfield_controls_constants_ts
+  file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_skyfield_controls_types_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_constants_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_playback_use_skyfield_playback_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_ts
+  file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
+  file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_types_ts --> file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_hooks_use_stepper_strip_use_stepper_strip_types_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_skyfield_controls_types_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_use_skyfield_controls_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_settings_use_skyfield_settings_ts
@@ -20959,6 +20941,7 @@ graph LR
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_unit_test_ts --> file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_playback_use_skyfield_playback_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
+  file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_use_skyfield_types_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_strip_sources_use_skyfield_strip_sources_ts --> file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_strip_sources_use_skyfield_strip_sources_types_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_strip_sources_use_skyfield_strip_sources_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_playback_use_skyfield_playback_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_strip_sources_use_skyfield_strip_sources_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_store_use_skyfield_store_ts
@@ -20972,6 +20955,7 @@ graph LR
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_viewed_settings_use_skyfield_viewed_settings_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_viewed_settings_use_skyfield_viewed_settings_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_store_use_skyfield_store_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_viewed_settings_use_skyfield_viewed_settings_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_store_use_skyfield_store_types_ts
+  file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_viewed_settings_use_skyfield_viewed_settings_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_viewed_settings_use_skyfield_viewed_settings_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_viewed_settings_use_skyfield_viewed_settings_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_viewed_settings_use_skyfield_viewed_settings_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_settings_use_skyfield_settings_ts
@@ -20988,7 +20972,7 @@ graph LR
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_use_skyfield_strips_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_use_skyfield_controls_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_use_skyfield_strips_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_settings_use_skyfield_settings_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_use_skyfield_strips_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_ts
-  file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_use_skyfield_strips_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
+  file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_use_skyfield_strips_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_use_skyfield_strips_types_ts --> file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_navigation_use_skyfield_navigation_types_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_use_skyfield_strips_types_ts --> file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_hooks_use_skyfield_viewed_settings_use_skyfield_viewed_settings_types_ts
   file_caelundas_web_src_components_query_bar_components_skyfield_strips_hooks_use_skyfield_strips_use_skyfield_strips_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
@@ -21013,6 +20997,7 @@ graph LR
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_calendar_attributes_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_builders_ts
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_calendar_layouts_constants_ts --> file_caelundas_web_src_components_calendar_page_components_index_calendar_components_attribute_lead_attribute_lead_tsx
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_calendar_layouts_constants_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_calendar_layouts_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_calendar_views_constants_ts --> file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_use_calendar_catalog_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_use_calendar_catalog_ts --> file_caelundas_web_src_components_calendar_frame_events_api_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_use_calendar_catalog_ts --> file_caelundas_web_src_components_calendar_page_components_index_calendar_components_attribute_icon_attribute_icon_tsx
@@ -21040,6 +21025,7 @@ graph LR
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_use_calendar_catalog_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_calendar_views_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_use_calendar_catalog_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_use_calendar_catalog_ts
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_use_calendar_catalog_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_use_calendar_catalog_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_use_calendar_catalog_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_use_calendar_catalog_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_builders_ts
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_use_calendar_catalog_unit_test_ts --> file_caelundas_web_testing_metrics_metric_catalog_tsx
   file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_use_calendar_catalog_unit_test_ts --> file_caelundas_web_testing_render_with_search_tsx
@@ -21193,6 +21179,7 @@ graph LR
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_calendar_search_schemas_ts --> file_caelundas_web_src_components_query_bar_query_string_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_calendar_search_schemas_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_parameters_use_skyfield_parameters_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_calendar_search_schemas_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_skyfield_target_utilities_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_calendar_search_schemas_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_names_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_calendar_search_schemas_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_calendar_search_schemas_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_calendar_query_hooks_use_calendar_catalog_calendar_views_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_calendar_search_schemas_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_calendar_search_schemas_ts
@@ -21237,6 +21224,7 @@ graph LR
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_use_layout_query_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_calendar_search_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_use_layout_query_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_use_layout_query_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_use_layout_parameters_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_use_layout_query_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_use_layout_query_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_use_layout_query_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_use_layout_query_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_use_layout_query_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_use_layout_query_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_types_ts
@@ -21260,7 +21248,10 @@ graph LR
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_use_layout_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_query_calendar_search_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_use_layout_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_use_layout_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_hooks_use_layout_use_layout_unit_test_ts --> file_caelundas_web_testing_event_filters_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_names_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_utilities_ts --> file_caelundas_web_src_components_layouts_skeleton_hooks_use_index_parts_hooks_use_wide_viewport_use_wide_viewport_utilities_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_utilities_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_utilities_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_types_ts
@@ -21275,6 +21266,17 @@ graph LR
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_use_layout_parameters_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_use_layout_parameters_types_ts --> file_caelundas_web_src_components_query_bar_query_string_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_use_layout_parameters_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_use_layout_parameters_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_settings_use_skyfield_settings_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_settings_use_skyfield_settings_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_unit_test_ts --> file_caelundas_web_testing_render_with_search_tsx
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_skyfield_controls_constants_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_skyfield_controls_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_skyfield_controls_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_skyfield_controls_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_parameters_use_skyfield_parameters_types_ts
@@ -21297,6 +21299,8 @@ graph LR
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_settings_use_skyfield_settings_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_use_skyfield_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_settings_use_skyfield_settings_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_settings_use_skyfield_settings_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_settings_use_skyfield_settings_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_parameters_use_skyfield_parameters_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_use_display_sky_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_display_projection_use_display_projection_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_use_display_sky_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_skyfield_controls_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_use_display_sky_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_skyfield_controls_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_use_display_sky_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_use_skyfield_controls_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_use_display_sky_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_settings_use_skyfield_settings_ts
@@ -21314,6 +21318,7 @@ graph LR
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_skyfield_geometry_utilities_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_skyfield_display_use_skyfield_display_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_use_display_sky_types_ts
@@ -21329,6 +21334,7 @@ graph LR
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_types_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_hooks_use_display_sky_hooks_use_skyfield_controls_skyfield_controls_types_ts
+  file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_constants_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_types_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_ts
   file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_sky_rows_use_sky_rows_types_ts
@@ -21430,12 +21436,20 @@ graph LR
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_gesture_preview_use_skyfield_gesture_preview_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_use_skyfield_explorer_types_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_gesture_preview_use_skyfield_gesture_preview_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_gesture_preview_use_skyfield_gesture_preview_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_store_use_skyfield_store_ts
+  file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_gesture_preview_use_skyfield_gesture_preview_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_gesture_preview_use_skyfield_gesture_preview_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
+  file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_gesture_preview_use_skyfield_gesture_preview_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_gesture_preview_use_skyfield_gesture_preview_types_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pending_write_use_skyfield_pending_write_types_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_gesture_preview_use_skyfield_gesture_preview_types_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_use_skyfield_explorer_types_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_gesture_preview_use_skyfield_gesture_preview_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_types_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_gesture_preview_use_skyfield_gesture_preview_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_store_use_skyfield_store_types_ts
+  file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_gesture_preview_use_skyfield_gesture_preview_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_gesture_preview_use_skyfield_gesture_preview_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_gesture_preview_use_skyfield_gesture_preview_ts
+  file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_gesture_preview_use_skyfield_gesture_preview_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_use_skyfield_explorer_constants_ts
+  file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_gesture_preview_use_skyfield_gesture_preview_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_use_skyfield_explorer_types_ts
+  file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_gesture_preview_use_skyfield_gesture_preview_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_store_use_skyfield_store_ts
+  file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_gesture_preview_use_skyfield_gesture_preview_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
+  file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_gesture_preview_use_skyfield_gesture_preview_unit_test_ts --> file_caelundas_web_testing_browser_skyfield_scene_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_hit_index_hooks_use_skyfield_hit_items_use_skyfield_hit_items_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_hit_index_hooks_use_skyfield_hit_items_use_skyfield_hit_items_types_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_hit_index_hooks_use_skyfield_hit_items_use_skyfield_hit_items_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_hit_index_use_skyfield_hit_index_types_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_hit_index_hooks_use_skyfield_hit_items_use_skyfield_hit_items_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_hover_use_skyfield_hover_constants_ts
@@ -21517,6 +21531,7 @@ graph LR
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pending_write_use_skyfield_pending_write_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_store_use_skyfield_store_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pending_write_use_skyfield_pending_write_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pending_write_use_skyfield_pending_write_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_types_ts
+  file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pending_write_use_skyfield_pending_write_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pending_write_use_skyfield_pending_write_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pending_write_use_skyfield_pending_write_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pending_write_use_skyfield_pending_write_types_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_use_skyfield_explorer_types_ts
@@ -21524,6 +21539,7 @@ graph LR
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pending_write_use_skyfield_pending_write_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pending_write_use_skyfield_pending_write_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pending_write_use_skyfield_pending_write_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_use_skyfield_explorer_types_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pending_write_use_skyfield_pending_write_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
+  file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pending_write_use_skyfield_pending_write_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pending_write_use_skyfield_pending_write_unit_test_ts --> file_caelundas_web_testing_render_with_search_tsx
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pinch_use_skyfield_pinch_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pinch_use_skyfield_pinch_types_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pinch_use_skyfield_pinch_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pinch_use_skyfield_pinch_ts
@@ -21554,6 +21570,7 @@ graph LR
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_surface_gestures_use_skyfield_surface_gestures_types_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pending_write_use_skyfield_pending_write_types_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_surface_gestures_use_skyfield_surface_gestures_types_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_use_skyfield_explorer_types_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_surface_gestures_use_skyfield_surface_gestures_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_ts
+  file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_surface_gestures_use_skyfield_surface_gestures_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_surface_gestures_use_skyfield_surface_gestures_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_hover_use_skyfield_hover_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_surface_gestures_use_skyfield_surface_gestures_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_pending_write_use_skyfield_pending_write_ts
   file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_surface_gestures_use_skyfield_surface_gestures_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_surface_gestures_use_skyfield_surface_gestures_ts
@@ -21705,18 +21722,63 @@ graph LR
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_shapes_use_skyfield_shapes_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_shapes_use_skyfield_shapes_types_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_shapes_use_skyfield_shapes_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_shapes_use_skyfield_shapes_unit_test_ts --> file_caelundas_web_testing_browser_skyfield_scene_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_skyfield_projection_constants_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_skyfield_canvas_constants_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_types_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_types_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_unit_test_ts --> file_caelundas_web_testing_browser_skyfield_scene_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_skyfield_backdrop_constants_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_skyfield_backdrop_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_skyfield_backdrop_constants_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_skyfield_projection_constants_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_skyfield_canvas_constants_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_types_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_orientation_use_skyfield_orientation_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_orientation_use_skyfield_orientation_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_orientation_use_skyfield_orientation_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_skyfield_projection_constants_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_orientation_use_skyfield_orientation_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_orientation_use_skyfield_orientation_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_skyfield_canvas_constants_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_orientation_use_skyfield_orientation_types_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_orientation_use_skyfield_orientation_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_orientation_use_skyfield_orientation_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_orientation_use_skyfield_orientation_unit_test_ts --> file_caelundas_web_testing_browser_skyfield_scene_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_flat_projection_use_flat_projection_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_backdrop_use_skyfield_backdrop_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_hooks_use_skyfield_orientation_use_skyfield_orientation_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_types_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_skyfield_projection_constants_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_skyfield_canvas_constants_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_types_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_skyfield_projection_constants_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_skyfield_projection_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_skyfield_projection_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
+  file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_skyfield_projection_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_skyfield_projection_constants_ts
   file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
@@ -21777,34 +21839,49 @@ graph LR
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_follow_use_skyfield_camera_follow_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_follow_use_skyfield_camera_follow_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_follow_use_skyfield_camera_follow_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_store_use_skyfield_store_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_follow_use_skyfield_camera_follow_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_follow_use_skyfield_camera_follow_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_follow_use_skyfield_camera_follow_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_follow_use_skyfield_camera_follow_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_motion_loop_use_skyfield_motion_loop_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_follow_use_skyfield_camera_follow_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_follow_use_skyfield_camera_follow_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_follow_use_skyfield_camera_follow_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_follow_use_skyfield_camera_follow_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_store_use_skyfield_store_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_follow_use_skyfield_camera_follow_unit_test_ts --> file_caelundas_web_testing_browser_skyfield_motion_ts
-  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_playback_use_skyfield_playback_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_types_ts
-  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_ts
-  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_motion_targets_use_skyfield_motion_targets_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_window_size_use_window_size_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_store_use_skyfield_store_ts
-  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_store_use_skyfield_store_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_skyfield_target_utilities_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_use_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_types_ts --> file_caelundas_web_src_components_calendar_page_components_index_calendar_components_event_glyphs_calendar_symbols_types_ts
-  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_types_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_playback_use_skyfield_playback_types_ts
-  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_motion_loop_use_skyfield_motion_loop_types_ts
-  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_motion_targets_use_skyfield_motion_targets_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_use_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_unit_test_ts --> file_caelundas_web_testing_browser_skyfield_motion_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_unit_test_ts --> file_caelundas_web_testing_browser_skyfield_scene_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_playback_use_skyfield_playback_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_motion_targets_use_skyfield_motion_targets_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_store_use_skyfield_store_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_use_skyfield_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_types_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_playback_use_skyfield_playback_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_types_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_motion_targets_use_skyfield_motion_targets_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_store_use_skyfield_store_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_use_skyfield_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_unit_test_ts --> file_caelundas_web_testing_browser_skyfield_motion_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_skyfield_canvas_constants_ts
@@ -21814,6 +21891,8 @@ graph LR
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_types_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_motion_loop_use_skyfield_motion_loop_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_easing_use_skyfield_easing_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_types_ts
@@ -21833,6 +21912,7 @@ graph LR
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_motion_loop_use_skyfield_motion_loop_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_store_use_skyfield_store_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_motion_loop_use_skyfield_motion_loop_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_motion_loop_use_skyfield_motion_loop_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_motion_loop_use_skyfield_motion_loop_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_motion_loop_use_skyfield_motion_loop_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_motion_loop_use_skyfield_motion_loop_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_motion_loop_use_skyfield_motion_loop_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_use_skyfield_types_ts
@@ -21880,6 +21960,7 @@ graph LR
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_ts --> file_caelundas_web_src_components_calendar_page_components_index_calendar_components_event_glyphs_calendar_symbols_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_follow_use_skyfield_camera_follow_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_camera_redraw_use_skyfield_camera_redraw_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_incoming_use_skyfield_incoming_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_hooks_use_skyfield_motion_loop_use_skyfield_motion_loop_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_hooks_use_skyfield_motion_use_skyfield_motion_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_constants_ts
@@ -21887,7 +21968,9 @@ graph LR
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_use_skyfield_overrides_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_types_ts --> file_caelundas_web_src_components_calendar_page_components_index_calendar_components_event_glyphs_calendar_symbols_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_types_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_shapes_use_skyfield_shapes_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_types_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
@@ -21911,6 +21994,7 @@ graph LR
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_opacity_use_skyfield_opacity_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_opacity_use_skyfield_opacity_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_parameters_use_skyfield_parameters_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_parameters_use_skyfield_parameters_types_ts
@@ -21919,15 +22003,18 @@ graph LR
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_skyfield_geometry_utilities_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_skyfield_geometry_utilities_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_use_skyfield_overrides_ts --> file_caelundas_web_src_components_skyfield_hooks_use_constellation_name_use_constellation_name_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_use_skyfield_overrides_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_use_skyfield_overrides_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_use_skyfield_overrides_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_names_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_use_skyfield_overrides_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_use_skyfield_overrides_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_use_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_use_skyfield_overrides_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_use_skyfield_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_use_skyfield_overrides_unit_test_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_use_skyfield_overrides_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_use_skyfield_overrides_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_use_skyfield_overrides_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_use_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_parameters_use_skyfield_parameters_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_parameters_use_skyfield_parameters_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_parameters_use_skyfield_parameters_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_parameters_use_skyfield_parameters_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_store_use_skyfield_store_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_parameters_use_skyfield_parameters_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_parameters_use_skyfield_parameters_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_parameters_use_skyfield_parameters_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_parameters_use_skyfield_parameters_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_parameters_use_skyfield_parameters_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_parameters_use_skyfield_parameters_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_store_use_skyfield_store_ts --> file_caelundas_web_src_components_calendar_frame_events_api_types_ts
@@ -21948,18 +22035,23 @@ graph LR
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_skyfield_geometry_utilities_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_types_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_hooks_use_skyfield_projection_use_skyfield_projection_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_skyfield_canvas_hooks_use_skyfield_view_use_skyfield_view_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_layout_skyfield_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_parameters_use_skyfield_parameters_types_ts
@@ -21967,9 +22059,12 @@ graph LR
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_skyfield_target_utilities_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_parameters_use_skyfield_parameters_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_skyfield_target_utilities_ts
@@ -21981,6 +22076,7 @@ graph LR
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_skyfield_geometry_utilities_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_parameters_use_skyfield_parameters_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_use_skyfield_target_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_store_use_skyfield_store_ts
@@ -22028,8 +22124,8 @@ graph LR
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_link_use_skyfield_link_ts --> file_caelundas_web_src_components_query_bar_hooks_use_layout_parameters_layout_names_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_link_use_skyfield_link_ts --> file_caelundas_web_src_components_skyfield_hooks_use_constellation_name_use_constellation_name_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_link_use_skyfield_link_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_use_skyfield_overrides_ts
-  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_link_use_skyfield_link_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_ts
-  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_link_use_skyfield_link_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_framing_use_skyfield_framing_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_link_use_skyfield_link_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_link_use_skyfield_link_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_hooks_use_skyfield_target_links_use_skyfield_target_links_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_link_use_skyfield_link_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_target_skyfield_target_utilities_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_link_use_skyfield_link_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_link_hooks_use_skyfield_period_use_skyfield_period_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_link_use_skyfield_link_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_link_hooks_use_skyfield_period_use_skyfield_period_types_ts
@@ -22110,9 +22206,12 @@ graph LR
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_requests_use_skyfield_requests_types_ts --> file_caelundas_web_src_graphql_generated_operations_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_requests_use_skyfield_requests_unit_test_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_playback_use_skyfield_playback_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_requests_use_skyfield_requests_unit_test_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_hooks_use_skyfield_requests_use_skyfield_requests_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_tables_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts --> file_caelundas_web_src_components_calendar_frame_events_api_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_camera_use_skyfield_camera_types_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_constants_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts
+  file_caelundas_web_src_components_skyfield_hooks_use_skyfield_skyfield_types_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_projection_names_constants_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_use_skyfield_ts --> file_caelundas_web_src_components_skyfield_components_layout_skyfield_hooks_use_skyfield_explorer_hooks_use_skyfield_playback_use_skyfield_playback_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_use_skyfield_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_ts
   file_caelundas_web_src_components_skyfield_hooks_use_skyfield_use_skyfield_ts --> file_caelundas_web_src_components_skyfield_hooks_use_skyfield_overrides_hooks_use_skyfield_geometry_use_skyfield_geometry_types_ts
@@ -22346,7 +22445,6 @@ graph LR
   file_caelundas_web_testing_render_with_search_tsx --> file_caelundas_web_testing_api_query_client_tsx
   file_caelundas_web_testing_render_with_search_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
   file_caelundas_web_testing_setup_ts --> file_caelundas_web_testing_browser_viewport_ts
-  file_callidescope_cli_src_callidescope_cli_main_ts --> file_callidescope_cli_src_callidescope_cli_constants_ts
   file_callidescope_cli_src_callidescope_cli_main_ts --> file_callidescope_cli_src_callidescope_cli_module_ts
   file_callidescope_cli_src_callidescope_cli_module_ts --> file_callidescope_cli_src_callidescope_cli_command_ts
   file_callidescope_cli_src_callidescope_cli_module_ts --> file_callidescope_cli_src_modules_breadth_breadth_module_ts
@@ -23389,7 +23487,6 @@ graph LR
   file_callidescope_output_testing_modules_ts --> file_callidescope_output_src_modules_output_markdown_output_markdown_module_ts
   file_callidescope_output_testing_modules_ts --> file_callidescope_output_src_modules_project_reports_project_reports_module_ts
   file_callidescope_output_testing_modules_ts --> file_callidescope_output_src_modules_report_report_module_ts
-  file_codependix_cli_src_codependix_cli_main_ts --> file_codependix_cli_src_codependix_cli_constants_ts
   file_codependix_cli_src_codependix_cli_main_ts --> file_codependix_cli_src_codependix_cli_module_ts
   file_codependix_cli_src_codependix_cli_module_ts --> file_codependix_cli_src_codependix_cli_command_ts
   file_codependix_cli_src_codependix_cli_module_ts --> file_codependix_cli_src_modules_compare_compare_module_ts
@@ -24208,7 +24305,6 @@ graph LR
   file_codependix_output_src_modules_reporting_reporting_service_unit_test_ts --> file_codependix_output_src_modules_boundary_report_boundary_report_types_ts
   file_codependix_output_src_modules_reporting_reporting_service_unit_test_ts --> file_codependix_output_src_modules_reporting_reporting_service_ts
   file_codometer_cli_src_codometer_cli_main_end_to_end_test_ts --> file_codometer_cli_testing_fixture_tree_ts
-  file_codometer_cli_src_codometer_cli_main_ts --> file_codometer_cli_src_codometer_cli_constants_ts
   file_codometer_cli_src_codometer_cli_main_ts --> file_codometer_cli_src_codometer_cli_module_ts
   file_codometer_cli_src_codometer_cli_main_ts --> file_codometer_cli_src_modules_measure_measure_utilities_ts
   file_codometer_cli_src_codometer_cli_module_ts --> file_codometer_cli_src_modules_compare_compare_module_ts
@@ -25268,7 +25364,6 @@ graph LR
   file_codometer_output_src_modules_reports_reports_service_unit_test_ts --> file_codometer_output_src_modules_reports_reports_service_ts
   file_coinagerie_cli_src_coinagerie_cli_main_end_to_end_test_ts --> file_coinagerie_cli_testing_examples_ts
   file_coinagerie_cli_src_coinagerie_cli_main_end_to_end_test_ts --> file_coinagerie_cli_testing_run_command_ts
-  file_coinagerie_cli_src_coinagerie_cli_main_ts --> file_coinagerie_cli_src_coinagerie_cli_constants_ts
   file_coinagerie_cli_src_coinagerie_cli_main_ts --> file_coinagerie_cli_src_coinagerie_cli_module_ts
   file_coinagerie_cli_src_coinagerie_cli_module_ts --> file_coinagerie_cli_src_coinagerie_cli_command_ts
   file_coinagerie_cli_src_coinagerie_cli_module_ts --> file_coinagerie_cli_src_modules_compare_compare_module_ts
@@ -25555,7 +25650,6 @@ graph LR
   file_coinagerie_output_src_modules_reconciliation_reconciliation_module_ts --> file_coinagerie_output_src_modules_reconciliation_reconciliation_service_ts
   file_coinagerie_output_src_modules_reconciliation_reconciliation_service_ts --> file_coinagerie_output_src_modules_reconciliation_reconciliation_types_ts
   file_coinagerie_output_src_modules_reconciliation_reconciliation_service_unit_test_ts --> file_coinagerie_output_src_modules_reconciliation_reconciliation_service_ts
-  file_compliance_src_compliance_main_ts --> file_compliance_src_compliance_constants_ts
   file_compliance_src_compliance_main_ts --> file_compliance_src_compliance_module_ts
   file_compliance_src_compliance_module_ts --> file_compliance_src_modules_audit_files_audit_files_module_ts
   file_compliance_src_compliance_module_ts --> file_compliance_src_modules_issue_issue_module_ts
@@ -25923,7 +26017,6 @@ graph LR
   file_configuration_configuration_codependix_config_ts --> file_configuration_ic_suite_codependix_config_ts
   file_configuration_eslint_config_ts --> file_configuration_typescript_types_eslint_plugin_better_max_params_index_d_ts
   file_configuration_ic_suite_codometer_config_ts --> file_configuration_ic_suite_codometer_changes_config_ts
-  file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___main_ts --> file_configuration_ic_suite_conformetry_templates_nestjs_command_project___nameKebabCase___src___nameKebabCase___constants_ts
   file_configuration_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___configuration_callidescope_config_ts --> file_configuration_ic_suite_callidescope_config_ts
   file_configuration_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___configuration_codometer_config_ts --> file_configuration_ic_suite_codometer_config_ts
   file_configuration_ic_suite_conformetry_templates_nestjs_database_project___nameKebabCase___configuration_eslint_config_ts --> file_configuration_eslint_config_ts
@@ -25954,7 +26047,6 @@ graph LR
   file_conformetry_cli_src_conformetry_cli_main_integration_test_ts --> file_conformetry_cli_src_modules_instances_instances_command_ts
   file_conformetry_cli_src_conformetry_cli_main_integration_test_ts --> file_conformetry_cli_src_modules_templates_templates_command_ts
   file_conformetry_cli_src_conformetry_cli_main_integration_test_ts --> file_conformetry_cli_src_modules_validate_validate_command_ts
-  file_conformetry_cli_src_conformetry_cli_main_ts --> file_conformetry_cli_src_conformetry_cli_constants_ts
   file_conformetry_cli_src_conformetry_cli_main_ts --> file_conformetry_cli_src_conformetry_cli_module_ts
   file_conformetry_cli_src_conformetry_cli_module_ts --> file_conformetry_cli_src_modules_generate_generate_module_ts
   file_conformetry_cli_src_conformetry_cli_module_ts --> file_conformetry_cli_src_modules_instances_instances_module_ts
@@ -26560,7 +26652,6 @@ graph LR
   file_conformetry_output_src_modules_reporting_reporting_service_ts --> file_conformetry_output_src_modules_reporting_reporting_types_ts
   file_conformetry_output_src_modules_reporting_reporting_service_unit_test_ts --> file_conformetry_output_src_modules_reporting_reporting_service_ts
   file_deployment_src_deployment_main_end_to_end_test_ts --> file_deployment_src_deployment_constants_ts
-  file_deployment_src_deployment_main_ts --> file_deployment_src_deployment_constants_ts
   file_deployment_src_deployment_main_ts --> file_deployment_src_deployment_module_ts
   file_deployment_src_deployment_module_ts --> file_deployment_src_deployment_constants_ts
   file_deployment_src_deployment_module_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_module_ts
@@ -26792,17 +26883,6 @@ graph LR
   file_deployment_src_modules_version_packages_version_packages_service_unit_test_ts --> file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_ts
   file_deployment_src_modules_version_packages_version_packages_service_unit_test_ts --> file_deployment_src_modules_version_packages_version_packages_service_ts
   file_deployment_src_modules_version_packages_version_packages_service_unit_test_ts --> file_deployment_testing_mocks_ts
-  file_deployment_testing_deployment_main_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_module_ts
-  file_deployment_testing_deployment_main_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_module_ts
-  file_deployment_testing_deployment_main_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_helm_lint_helm_lint_module_ts
-  file_deployment_testing_deployment_main_unit_test_ts --> file_deployment_src_modules_helm_releases_modules_helm_render_helm_render_module_ts
-  file_deployment_testing_deployment_main_unit_test_ts --> file_deployment_src_modules_land_commit_land_commit_module_ts
-  file_deployment_testing_deployment_main_unit_test_ts --> file_deployment_src_modules_push_images_push_images_module_ts
-  file_deployment_testing_deployment_main_unit_test_ts --> file_deployment_src_modules_release_group_modules_link_packages_link_packages_module_ts
-  file_deployment_testing_deployment_main_unit_test_ts --> file_deployment_src_modules_release_group_modules_publish_packages_publish_packages_module_ts
-  file_deployment_testing_deployment_main_unit_test_ts --> file_deployment_src_modules_tag_codebase_tag_codebase_module_ts
-  file_deployment_testing_deployment_main_unit_test_ts --> file_deployment_src_modules_tag_packages_tag_packages_module_ts
-  file_deployment_testing_deployment_main_unit_test_ts --> file_deployment_src_modules_version_packages_version_packages_module_ts
   file_enumerrans_api_src_enumerrans_api_graphql_end_to_end_test_ts --> file_enumerrans_api_testing_enumerrans_application_ts
   file_enumerrans_api_src_enumerrans_api_end_to_end_test_ts --> file_enumerrans_api_src_enumerrans_api_constants_ts
   file_enumerrans_api_src_enumerrans_api_module_ts --> file_enumerrans_api_src_enumerrans_api_constants_ts
@@ -26980,7 +27060,6 @@ graph LR
   file_enumerrans_api_testing_enumerrans_application_ts --> file_enumerrans_api_src_modules_number_number_module_ts
   file_enumerrans_api_testing_enumerrans_application_ts --> file_enumerrans_api_src_modules_numbers_numbers_module_ts
   file_enumerrans_cli_src_enumerrans_cli_main_end_to_end_test_ts --> file_enumerrans_cli_src_enumerrans_cli_constants_ts
-  file_enumerrans_cli_src_enumerrans_cli_main_ts --> file_enumerrans_cli_src_enumerrans_cli_constants_ts
   file_enumerrans_cli_src_enumerrans_cli_main_ts --> file_enumerrans_cli_src_enumerrans_cli_module_ts
   file_enumerrans_cli_src_enumerrans_cli_main_unit_test_ts --> file_enumerrans_cli_src_enumerrans_cli_module_ts
   file_enumerrans_cli_src_enumerrans_cli_main_unit_test_ts --> file_enumerrans_cli_src_modules_ingest_ingest_module_ts
@@ -27408,7 +27487,6 @@ graph LR
   file_installation_src_installation_main_end_to_end_test_ts --> file_installation_src_installation_constants_ts
   file_installation_src_installation_main_end_to_end_test_ts --> file_installation_src_installation_module_ts
   file_installation_src_installation_main_end_to_end_test_ts --> file_installation_src_modules_setup_setup_command_ts
-  file_installation_src_installation_main_ts --> file_installation_src_installation_constants_ts
   file_installation_src_installation_main_ts --> file_installation_src_installation_module_ts
   file_installation_src_installation_module_ts --> file_installation_src_installation_constants_ts
   file_installation_src_installation_module_ts --> file_installation_src_modules_dependencies_dependencies_module_ts
@@ -27931,7 +28009,6 @@ graph LR
   file_integration_src_executors_yaml_lint_yaml_lint_service_unit_test_ts --> file_integration_src_executors_yaml_lint_yaml_lint_service_ts
   file_integration_src_executors_yaml_lint_yaml_lint_service_unit_test_ts --> file_integration_testing_mocks_ts
   file_integration_src_integration_main_end_to_end_test_ts --> file_integration_src_integration_constants_ts
-  file_integration_src_integration_main_ts --> file_integration_src_integration_constants_ts
   file_integration_src_integration_main_ts --> file_integration_src_integration_module_ts
   file_integration_src_integration_module_ts --> file_integration_src_integration_constants_ts
   file_integration_src_integration_module_ts --> file_integration_src_modules_cleanup_codebase_cleanup_codebase_module_ts
@@ -28316,7 +28393,6 @@ graph LR
   file_integration_testing_comment_comparison_merge_integration_test_ts --> file_integration_src_modules_comment_comparison_comment_comparison_constants_ts
   file_integration_testing_comment_comparison_merge_integration_test_ts --> file_integration_testing_mocks_ts
   file_integration_testing_commit_hook_targets_integration_test_ts --> file_integration_testing_mocks_ts
-  file_integration_testing_integration_main_unit_test_ts --> file_integration_src_modules_run_affected_run_affected_module_ts
   file_integration_testing_lint_executors_unit_test_ts --> file_integration_src_executors_dependency_cruiser_batch_executor_ts
   file_integration_testing_lint_executors_unit_test_ts --> file_integration_src_executors_dependency_cruiser_executor_ts
   file_integration_testing_lint_executors_unit_test_ts --> file_integration_src_executors_knip_batch_executor_ts
@@ -28339,7 +28415,6 @@ graph LR
   file_interface_src_interface_main_end_to_end_test_ts --> file_interface_src_modules_graphql_client_graphql_client_service_ts
   file_interface_src_interface_main_end_to_end_test_ts --> file_interface_src_modules_graphql_schema_graphql_schema_service_ts
   file_interface_src_interface_main_end_to_end_test_ts --> file_interface_src_modules_graphql_server_graphql_server_service_ts
-  file_interface_src_interface_main_ts --> file_interface_src_interface_constants_ts
   file_interface_src_interface_main_ts --> file_interface_src_interface_module_ts
   file_interface_src_interface_module_ts --> file_interface_src_modules_graphql_client_graphql_client_module_ts
   file_interface_src_interface_module_ts --> file_interface_src_modules_graphql_schema_graphql_schema_module_ts
@@ -29357,7 +29432,6 @@ graph LR
   file_lexico_api_testing_mappers_ts --> file_lexico_api_testing_mocks_ts
   file_lexico_api_testing_word_lookups_ts --> file_lexico_api_testing_fixtures_forms_ts
   file_lexico_cli_src_lexico_cli_main_end_to_end_test_ts --> file_lexico_cli_src_lexico_cli_constants_ts
-  file_lexico_cli_src_lexico_cli_main_ts --> file_lexico_cli_src_lexico_cli_constants_ts
   file_lexico_cli_src_lexico_cli_main_ts --> file_lexico_cli_src_lexico_cli_module_ts
   file_lexico_cli_src_lexico_cli_module_ts --> file_lexico_cli_src_lexico_cli_constants_ts
   file_lexico_cli_src_lexico_cli_module_ts --> file_lexico_cli_src_modules_lexico_ingestion_lexico_ingestion_module_ts
@@ -30942,7 +31016,6 @@ graph LR
   file_meanderaw_api_testing_meanderaw_application_ts --> file_meanderaw_api_src_meanderaw_api_constants_ts
   file_meanderaw_cli_src_meanderaw_cli_constants_ts --> file_meanderaw_cli_src_modules_enumeration_enumeration_constants_ts
   file_meanderaw_cli_src_meanderaw_cli_main_end_to_end_test_ts --> file_meanderaw_cli_src_meanderaw_cli_constants_ts
-  file_meanderaw_cli_src_meanderaw_cli_main_ts --> file_meanderaw_cli_src_meanderaw_cli_constants_ts
   file_meanderaw_cli_src_meanderaw_cli_main_ts --> file_meanderaw_cli_src_meanderaw_cli_module_ts
   file_meanderaw_cli_src_meanderaw_cli_module_ts --> file_meanderaw_cli_src_meanderaw_cli_constants_ts
   file_meanderaw_cli_src_meanderaw_cli_module_ts --> file_meanderaw_cli_src_modules_draw_draw_module_ts
@@ -31618,6 +31691,10 @@ graph LR
   file_observability_src_modules_logger_logger_service_unit_test_ts --> file_observability_src_modules_logger_logger_constants_ts
   file_observability_src_modules_logger_logger_service_unit_test_ts --> file_observability_src_modules_logger_logger_service_ts
   file_observability_src_modules_logger_logger_types_ts --> file_observability_src_modules_logger_logger_constants_ts
+  file_observability_src_modules_logger_logger_utilities_ts --> file_observability_src_modules_logger_logger_service_ts
+  file_observability_src_modules_logger_logger_utilities_ts --> file_observability_src_modules_logger_logger_types_ts
+  file_observability_src_modules_logger_logger_utilities_unit_test_ts --> file_observability_src_modules_logger_logger_service_ts
+  file_observability_src_modules_logger_logger_utilities_unit_test_ts --> file_observability_src_modules_logger_logger_utilities_ts
   file_observability_testing_testing_module_testing_module_utilities_unit_test_ts --> file_observability_src_modules_logger_logger_service_ts
   file_observability_testing_testing_module_testing_module_utilities_unit_test_ts --> file_observability_testing_testing_module_testing_module_utilities_ts
   file_persistence_src_modules_graph_repository_graph_repository_entities_integration_test_ts --> file_persistence_src_modules_graph_repository_graph_repository_constants_ts
@@ -32596,7 +32673,6 @@ graph LR
   file_persistence_src_modules_typeorm_migration_sql_typeorm_migration_sql_command_unit_test_ts --> file_persistence_src_modules_typeorm_migration_sql_typeorm_migration_sql_command_ts
   file_persistence_src_modules_typeorm_migration_sql_typeorm_migration_sql_module_ts --> file_persistence_src_modules_typeorm_migration_sql_typeorm_migration_sql_extractor_service_ts
   file_persistence_src_modules_typeorm_migration_sql_typeorm_migration_sql_module_ts --> file_persistence_src_modules_typeorm_migration_sql_typeorm_migration_sql_command_ts
-  file_persistence_src_persistence_main_ts --> file_persistence_src_persistence_constants_ts
   file_persistence_src_persistence_main_ts --> file_persistence_src_persistence_module_ts
   file_persistence_src_persistence_module_ts --> file_persistence_src_modules_postgresql_erd_postgresql_erd_module_ts
   file_persistence_src_persistence_module_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_seed_postgresql_seed_module_ts
@@ -34849,7 +34925,6 @@ graph LR
   file_sempientor_cli_src_sempientor_cli_main_integration_test_ts --> file_sempientor_cli_src_modules_survey_survey_command_ts
   file_sempientor_cli_src_sempientor_cli_main_integration_test_ts --> file_sempientor_cli_src_modules_survey_survey_module_ts
   file_sempientor_cli_src_sempientor_cli_main_integration_test_ts --> file_sempientor_cli_src_sempientor_cli_constants_ts
-  file_sempientor_cli_src_sempientor_cli_main_ts --> file_sempientor_cli_src_sempientor_cli_constants_ts
   file_sempientor_cli_src_sempientor_cli_main_ts --> file_sempientor_cli_src_sempientor_cli_module_ts
   file_sempientor_cli_src_sempientor_cli_module_ts --> file_sempientor_cli_src_modules_backfill_pronunciations_backfill_pronunciations_module_ts
   file_sempientor_cli_src_sempientor_cli_module_ts --> file_sempientor_cli_src_modules_backfill_pronunciations_modules_learn_phonotactics_learn_phonotactics_module_ts
@@ -36018,6 +36093,7 @@ graph LR
   file_testing_src_modules_mocks_mocks_utilities_unit_test_ts --> file_testing_src_modules_mocks_mocks_types_ts
   file_testing_src_modules_mocks_mocks_utilities_unit_test_ts --> file_testing_src_modules_mocks_mocks_utilities_ts
   file_testing_src_modules_mocks_mocks_utilities_unit_test_ts --> file_testing_src_modules_temporary_directory_temporary_directory_utilities_ts
+  file_testing_src_modules_mocks_modules_nx_execution_nx_execution_utilities_unit_test_ts --> file_testing_src_modules_mocks_modules_nx_execution_nx_execution_utilities_ts
   file_testing_src_modules_temporary_directory_modules_file_tree_file_tree_utilities_ts --> file_testing_src_modules_temporary_directory_modules_file_tree_file_tree_types_ts
   file_testing_src_modules_temporary_directory_modules_file_tree_file_tree_utilities_ts --> file_testing_src_modules_temporary_directory_temporary_directory_utilities_ts
   file_testing_src_modules_temporary_directory_modules_file_tree_file_tree_utilities_unit_test_ts --> file_testing_src_modules_temporary_directory_modules_file_tree_file_tree_utilities_ts
@@ -36030,6 +36106,11 @@ graph LR
   file_testing_src_modules_temporary_directory_modules_file_tree_modules_application_bundle_application_bundle_utilities_unit_test_ts --> file_testing_src_modules_temporary_directory_modules_file_tree_modules_application_bundle_application_bundle_constants_ts
   file_testing_src_modules_temporary_directory_modules_file_tree_modules_application_bundle_application_bundle_utilities_unit_test_ts --> file_testing_src_modules_temporary_directory_modules_file_tree_modules_application_bundle_application_bundle_utilities_ts
   file_testing_src_modules_temporary_directory_modules_file_tree_modules_application_bundle_application_bundle_utilities_unit_test_ts --> file_testing_src_modules_temporary_directory_temporary_directory_utilities_ts
+  file_testing_src_modules_temporary_directory_modules_file_tree_modules_plugin_manifest_plugin_manifest_utilities_ts --> file_testing_src_modules_temporary_directory_modules_file_tree_modules_plugin_manifest_plugin_manifest_constants_ts
+  file_testing_src_modules_temporary_directory_modules_file_tree_modules_plugin_manifest_plugin_manifest_utilities_ts --> file_testing_src_modules_temporary_directory_modules_file_tree_modules_plugin_manifest_plugin_manifest_types_ts
+  file_testing_src_modules_temporary_directory_modules_file_tree_modules_plugin_manifest_plugin_manifest_utilities_unit_test_ts --> file_testing_src_modules_temporary_directory_modules_file_tree_file_tree_utilities_ts
+  file_testing_src_modules_temporary_directory_modules_file_tree_modules_plugin_manifest_plugin_manifest_utilities_unit_test_ts --> file_testing_src_modules_temporary_directory_modules_file_tree_modules_plugin_manifest_plugin_manifest_utilities_ts
+  file_testing_src_modules_temporary_directory_modules_file_tree_modules_plugin_manifest_plugin_manifest_utilities_unit_test_ts --> file_testing_src_modules_temporary_directory_temporary_directory_utilities_ts
   file_testing_src_modules_temporary_directory_modules_file_tree_modules_shipped_skills_shipped_skills_utilities_ts --> file_testing_src_modules_temporary_directory_modules_file_tree_modules_shipped_skills_shipped_skills_constants_ts
   file_testing_src_modules_temporary_directory_modules_file_tree_modules_shipped_skills_shipped_skills_utilities_ts --> file_testing_src_modules_temporary_directory_modules_file_tree_modules_shipped_skills_shipped_skills_types_ts
   file_testing_src_modules_temporary_directory_modules_file_tree_modules_shipped_skills_shipped_skills_utilities_unit_test_ts --> file_testing_src_modules_temporary_directory_modules_file_tree_file_tree_utilities_ts
@@ -36039,6 +36120,8 @@ graph LR
   file_testing_src_modules_temporary_directory_temporary_directory_utilities_ts --> file_testing_src_modules_temporary_directory_temporary_directory_constants_ts
   file_testing_src_modules_temporary_directory_temporary_directory_utilities_unit_test_ts --> file_testing_src_modules_temporary_directory_temporary_directory_constants_ts
   file_testing_src_modules_temporary_directory_temporary_directory_utilities_unit_test_ts --> file_testing_src_modules_temporary_directory_temporary_directory_utilities_ts
+  file_testing_src_modules_testing_module_modules_application_contexts_application_contexts_utilities_ts --> file_testing_src_modules_testing_module_modules_application_contexts_application_contexts_types_ts
+  file_testing_src_modules_testing_module_modules_application_contexts_application_contexts_utilities_unit_test_ts --> file_testing_src_modules_testing_module_modules_application_contexts_application_contexts_utilities_ts
   file_testing_src_modules_testing_module_modules_command_main_command_main_utilities_ts --> file_testing_src_modules_capture_capture_utilities_ts
   file_testing_src_modules_testing_module_modules_command_main_command_main_utilities_ts --> file_testing_src_modules_testing_module_modules_command_main_command_main_constants_ts
   file_testing_src_modules_testing_module_modules_command_main_command_main_utilities_ts --> file_testing_src_modules_testing_module_modules_command_main_command_main_types_ts

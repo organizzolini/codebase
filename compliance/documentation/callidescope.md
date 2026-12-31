@@ -6,8 +6,8 @@ Call stacks traced through `compliance`, deepest first. Each frame shows what it
 
 | Measure | Value |
 | --- | --- |
-| Callables | 405 |
-| Files | 112 |
+| Callables | 403 |
+| Files | 111 |
 | Calls traced | 499 |
 | Call stacks | 7 |
 | Deepest stack | 8 |
@@ -142,10 +142,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **7. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [compliance/src/compliance.main.ts:8]
+🚀 main(): Promise<void> [compliance/src/compliance.main.ts:9]
    ↳ Starts the compliance command-line interface.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [compliance/src/compliance.constants.ts:10]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+  └─> createCommandFactoryOptions(options?: CommandLoggingOptions): CommandFactoryOptions [projects/common/observability/src/modules/logger/logger.utilities.ts:15]
+     ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
 </details>
@@ -342,7 +342,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PullRequestStatusCommand.resolveSweep` | 1 | `PullRequestSweepService.listCandidates` | `compliance/src/modules/pull-request-status/pull-request-status.command.ts:119` |
 | `PullRequestTemplateCommand.handleCheckMode` | 1 | `PullRequestTemplateCommand.checkTargetSync` | `compliance/src/modules/pull-request-template/pull-request-template.command.ts:91` |
 | `PullRequestTemplateCommand.filter(…)` | 1 | `PullRequestTemplateCommand.checkTargetSync` | `compliance/src/modules/pull-request-template/pull-request-template.command.ts:119` |
-| `main` | 1 | `createCommandFactoryOptions` | `compliance/src/compliance.main.ts:8` |
+| `main` | 1 | `createCommandFactoryOptions` | `compliance/src/compliance.main.ts:9` |
 
 </details>
 <!-- callidescope:end -->

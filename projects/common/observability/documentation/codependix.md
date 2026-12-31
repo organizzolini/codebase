@@ -119,8 +119,9 @@ graph LR
   file_src_modules_logger_logger_service_ts["src/modules/logger/logger.service.ts"]
   file_src_modules_logger_logger_service_unit_test_ts["src/modules/logger/logger.service.unit.test.ts"]
   file_src_modules_logger_logger_types_ts["src/modules/logger/logger.types.ts"]
+  file_src_modules_logger_logger_utilities_ts["src/modules/logger/logger.utilities.ts"]
+  file_src_modules_logger_logger_utilities_unit_test_ts["src/modules/logger/logger.utilities.unit.test.ts"]
   file_testing_index_ts["testing/index.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_testing_module_testing_module_utilities_ts["testing/testing-module/testing-module.utilities.ts"]
   file_testing_testing_module_testing_module_utilities_unit_test_ts["testing/testing-module/testing-module.utilities.unit.test.ts"]
   file_src_lib_conventional_log_message_eslint_rule_ts --> file_src_modules_logger_logger_constants_ts
@@ -132,6 +133,10 @@ graph LR
   file_src_modules_logger_logger_service_unit_test_ts --> file_src_modules_logger_logger_constants_ts
   file_src_modules_logger_logger_service_unit_test_ts --> file_src_modules_logger_logger_service_ts
   file_src_modules_logger_logger_types_ts --> file_src_modules_logger_logger_constants_ts
+  file_src_modules_logger_logger_utilities_ts --> file_src_modules_logger_logger_service_ts
+  file_src_modules_logger_logger_utilities_ts --> file_src_modules_logger_logger_types_ts
+  file_src_modules_logger_logger_utilities_unit_test_ts --> file_src_modules_logger_logger_service_ts
+  file_src_modules_logger_logger_utilities_unit_test_ts --> file_src_modules_logger_logger_utilities_ts
   file_testing_testing_module_testing_module_utilities_unit_test_ts --> file_src_modules_logger_logger_service_ts
   file_testing_testing_module_testing_module_utilities_unit_test_ts --> file_testing_testing_module_testing_module_utilities_ts
 ```

@@ -6,8 +6,8 @@ Call stacks traced through `projects/ic-suite/codometer/codometer-cli`, deepest 
 
 | Measure | Value |
 | --- | --- |
-| Callables | 39 |
-| Files | 20 |
+| Callables | 37 |
+| Files | 19 |
 | Calls traced | 24 |
 | Call stacks | 12 |
 | Deepest stack | 15 |
@@ -223,7 +223,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **12. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [projects/ic-suite/codometer/codometer-cli/src/codometer-cli.main.ts:16]
+🚀 main(): Promise<void> [projects/ic-suite/codometer/codometer-cli/src/codometer-cli.main.ts:17]
    ↳ Bootstraps the CLI.
   └─> withDefaultCommand(argv: readonly string[]): string[] [projects/ic-suite/codometer/codometer-cli/src/modules/measure/measure.utilities.ts:7]
      ↳ Prefixes `measure` when no command is named, since Commander will not infer one. Bare help flags are left alone.
@@ -244,7 +244,7 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `main` | 2 | `withDefaultCommand`, `createCommandFactoryOptions` | `projects/ic-suite/codometer/codometer-cli/src/codometer-cli.main.ts:16` |
+| `main` | 2 | `withDefaultCommand`, `createCommandFactoryOptions` | `projects/ic-suite/codometer/codometer-cli/src/codometer-cli.main.ts:17` |
 | `CompareCommand.parseBaseline` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:54` |
 | `CompareCommand.parseBaselineUrl` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:63` |
 | `CompareCommand.parseDirectory` | 1 | `ConfigurationService.parseDirectoryOption` | `projects/ic-suite/codometer/codometer-cli/src/modules/compare/compare.command.ts:81` |

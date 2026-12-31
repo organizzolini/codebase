@@ -6,7 +6,7 @@ Call stacks traced through `projects/sempientor/sempientor-cli`, deepest first. 
 
 | Measure | Value |
 | --- | --- |
-| Callables | 135 |
+| Callables | 133 |
 | Files | 71 |
 | Calls traced | 70 |
 | Call stacks | 26 |
@@ -625,10 +625,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **26. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [projects/sempientor/sempientor-cli/src/sempientor-cli.main.ts:10]
+🚀 main(): Promise<void> [projects/sempientor/sempientor-cli/src/sempientor-cli.main.ts:9]
    ↳ Logs to standard error, so standard output holds only a command's result; a failed command sets a non-zero exit code.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/sempientor/sempientor-cli/src/sempientor-cli.constants.ts:14]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+  └─> createCommandFactoryOptions(options?: CommandLoggingOptions): CommandFactoryOptions [projects/common/observability/src/modules/logger/logger.utilities.ts:15]
+     ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
 </details>
@@ -680,7 +680,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SurveyCommand.map(…)` | 1 | `SurveyCommand.map(…)` | `projects/sempientor/sempientor-cli/src/modules/survey/survey.command.ts:101` |
 | `IngestCommand.run` | 1 | `IngestionService.ingestFile` | `projects/sempientor/sempientor-cli/src/modules/ingest/ingest.command.ts:51` |
 | `MorphemizeCommand.run` | 1 | `MorphemizeService.morphemizeFile` | `projects/sempientor/sempientor-cli/src/modules/morphemize/morphemize.command.ts:51` |
-| `main` | 1 | `createCommandFactoryOptions` | `projects/sempientor/sempientor-cli/src/sempientor-cli.main.ts:10` |
+| `main` | 1 | `createCommandFactoryOptions` | `projects/sempientor/sempientor-cli/src/sempientor-cli.main.ts:9` |
 
 </details>
 <!-- callidescope:end -->

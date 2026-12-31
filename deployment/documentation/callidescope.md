@@ -6,7 +6,7 @@ Call stacks traced through `deployment`, deepest first. Each frame shows what it
 
 | Measure | Value |
 | --- | --- |
-| Callables | 211 |
+| Callables | 209 |
 | Files | 84 |
 | Calls traced | 305 |
 | Call stacks | 14 |
@@ -230,10 +230,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **13. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [deployment/src/deployment.main.ts:8]
+🚀 main(): Promise<void> [deployment/src/deployment.main.ts:9]
    ↳ Bootstraps the deployment CLI application.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [deployment/src/deployment.constants.ts:12]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+  └─> createCommandFactoryOptions(options?: CommandLoggingOptions): CommandFactoryOptions [projects/common/observability/src/modules/logger/logger.utilities.ts:15]
+     ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
 **14. `transform(…)`** — depth 2 · orphan-root
@@ -356,7 +356,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `TagPackagesService.versionedFiles` | 1 | `TagPackagesService.flatMap(…)` | `deployment/src/modules/tag-packages/tag-packages.service.ts:255` |
 | `ImageBuildFilesService.writePatchBump` | 1 | `noVersionLineMessage` | `deployment/src/modules/version-packages/modules/image-build-files/image-build-files.service.ts:77` |
 | `VersionPackagesService.releaseWithoutConfiguration` | 1 | `ExecutionService.execute` | `deployment/src/modules/version-packages/version-packages.service.ts:75` |
-| `main` | 1 | `createCommandFactoryOptions` | `deployment/src/deployment.main.ts:8` |
+| `main` | 1 | `createCommandFactoryOptions` | `deployment/src/deployment.main.ts:9` |
 
 </details>
 <!-- callidescope:end -->

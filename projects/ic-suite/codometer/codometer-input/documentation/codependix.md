@@ -72,7 +72,6 @@ graph LR
   file_src_modules_configuration_modules_configuration_resolver_configuration_resolver_service_ts["src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.ts"]
   file_src_modules_configuration_modules_configuration_resolver_configuration_resolver_service_unit_test_ts["src/modules/configuration/modules/configuration-resolver/configuration-resolver.service.unit.test.ts"]
   file_src_modules_configuration_modules_configuration_resolver_resolved_types_ts["src/modules/configuration/modules/configuration-resolver/resolved.types.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_configuration_configuration_schema_constants_ts --> file_src_modules_configuration_changes_schema_constants_ts
   file_src_modules_configuration_configuration_schema_constants_ts --> file_src_modules_configuration_configuration_constants_ts

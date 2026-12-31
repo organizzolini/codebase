@@ -142,9 +142,7 @@ graph LR
   file_src_modules_ingest_modules_numbers_ingest_numbers_ingest_service_ts["src/modules/ingest/modules/numbers-ingest/numbers-ingest.service.ts"]
   file_src_modules_ingest_modules_numbers_ingest_numbers_ingest_service_unit_test_ts["src/modules/ingest/modules/numbers-ingest/numbers-ingest.service.unit.test.ts"]
   file_src_modules_ingest_modules_numbers_ingest_numbers_ingest_types_ts["src/modules/ingest/modules/numbers-ingest/numbers-ingest.types.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_src_enumerrans_cli_main_end_to_end_test_ts --> file_src_enumerrans_cli_constants_ts
-  file_src_enumerrans_cli_main_ts --> file_src_enumerrans_cli_constants_ts
   file_src_enumerrans_cli_main_ts --> file_src_enumerrans_cli_module_ts
   file_src_enumerrans_cli_main_unit_test_ts --> file_src_enumerrans_cli_module_ts
   file_src_enumerrans_cli_main_unit_test_ts --> file_src_modules_ingest_ingest_module_ts

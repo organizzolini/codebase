@@ -464,7 +464,6 @@ graph LR
   file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_wiktionary_ts["testing/wiktionary.ts"]
   file_src_lexico_cli_main_end_to_end_test_ts --> file_src_lexico_cli_constants_ts
-  file_src_lexico_cli_main_ts --> file_src_lexico_cli_constants_ts
   file_src_lexico_cli_main_ts --> file_src_lexico_cli_module_ts
   file_src_lexico_cli_module_ts --> file_src_lexico_cli_constants_ts
   file_src_lexico_cli_module_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_module_ts

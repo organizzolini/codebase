@@ -48,7 +48,6 @@ graph LR
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_index_unit_test_ts["src/index.unit.test.ts"]
-  file_src_interface_constants_ts["src/interface.constants.ts"]
   file_src_interface_main_end_to_end_test_ts["src/interface.main.end-to-end.test.ts"]
   file_src_interface_main_ts["src/interface.main.ts"]
   file_src_interface_module_ts["src/interface.module.ts"]
@@ -110,7 +109,6 @@ graph LR
   file_testing_index_ts["testing/index.ts"]
   file_testing_interface_main_unit_test_ts["testing/interface.main.unit.test.ts"]
   file_testing_interface_repl_unit_test_ts["testing/interface.repl.unit.test.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_pagination_pagination_constants_ts["testing/pagination/pagination.constants.ts"]
   file_testing_pagination_pagination_types_ts["testing/pagination/pagination.types.ts"]
   file_testing_pagination_pagination_utilities_ts["testing/pagination/pagination.utilities.ts"]
@@ -121,7 +119,6 @@ graph LR
   file_src_interface_main_end_to_end_test_ts --> file_src_modules_graphql_client_graphql_client_service_ts
   file_src_interface_main_end_to_end_test_ts --> file_src_modules_graphql_schema_graphql_schema_service_ts
   file_src_interface_main_end_to_end_test_ts --> file_src_modules_graphql_server_graphql_server_service_ts
-  file_src_interface_main_ts --> file_src_interface_constants_ts
   file_src_interface_main_ts --> file_src_interface_module_ts
   file_src_interface_module_ts --> file_src_modules_graphql_client_graphql_client_module_ts
   file_src_interface_module_ts --> file_src_modules_graphql_schema_graphql_schema_module_ts
