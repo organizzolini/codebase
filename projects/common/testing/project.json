@@ -11,21 +11,7 @@
   ],
   "targets": {
     "build": {
-      "executor": "@nx/js:tsc",
-      "options": {
-        "assets": [
-          {
-            "glob": "README.md",
-            "input": "projects/common/testing",
-            "output": "."
-          }
-        ],
-        "generatePackageJson": false,
-        "main": "projects/common/testing/src/index.ts",
-        "outputPath": "projects/common/testing/dist",
-        "tsConfig": "projects/common/testing/configuration/tsconfig.build.json"
-      },
-      "outputs": ["{options.outputPath}"]
+      "executor": "@nx/js:tsc"
     },
     "build-projects": {},
     "dependency-cruiser": {},
