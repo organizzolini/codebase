@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.35.0](https://github.com/organizzolini/codebase/compare/v8.34.0...v8.35.0) (2026-12-31)
+
+### ✨ Features
+
+* **lexico,presentation:** ✨ browse the library through the shared query bar ([#4458](https://github.com/organizzolini/codebase/issues/4458)) ([1437146](https://github.com/organizzolini/codebase/commit/1437146c1538e12c7a79cdb1370d2f18190163f9)), closes [#4358](https://github.com/organizzolini/codebase/issues/4358), references [#4460](https://github.com/organizzolini/codebase/issues/4460) [#4456](https://github.com/organizzolini/codebase/issues/4456) [#4358](https://github.com/organizzolini/codebase/issues/4358) [#4460](https://github.com/organizzolini/codebase/issues/4460) [#4456](https://github.com/organizzolini/codebase/issues/4456) [#4333](https://github.com/organizzolini/codebase/issues/4333)
+
 ## [8.34.0](https://github.com/organizzolini/codebase/compare/v8.33.0...v8.34.0) (2026-12-31)
 
 ### ✨ Features
