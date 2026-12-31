@@ -12,8 +12,12 @@ import { AnchorsService } from "../anchors/anchors.service";
 
 import { DeliveryService } from "./delivery.service";
 
-import type { DeliveryDestinations } from "./delivery.types";
+import type {
+  DeliverGraphOutputArguments,
+  DeliveryDestinations,
+} from "./delivery.types";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
+import type { ProjectRunResult } from "@codependix/interface";
 import type * as NodeFileSystem from "node:fs";
 
 // `node:fs` is a spying mock: each function runs for real unless a test stages a result.
@@ -25,9 +29,37 @@ vi.mock("node:fs", async (importOriginal) => {
   return mockFileSystem(await importOriginal<typeof NodeFileSystem>());
 });
 
+/** A destination that exports JSON only. */
+function toJson(exportPath: string): DeliveryDestinations {
+  return { json: { path: exportPath }, markdown: undefined, target: "json" };
+}
+
+/** A destination that exports markdown only, whole or into an anchor. */
+function toMarkdown(exportPath: string, anchor?: string): DeliveryDestinations {
+  return {
+    json: undefined,
+    markdown: { anchor, path: exportPath },
+    target: "markdown",
+  };
+}
+
 describe(DeliveryService, () => {
   let service: DeliveryService;
   let projectRoot: string;
+
+  /** Delivers the `logger` project's graph, with nothing to write unless the test says so. */
+  function deliver(
+    overrides: Partial<DeliverGraphOutputArguments> &
+      Pick<DeliverGraphOutputArguments, "mode" | "resolvedOutput">,
+  ): ProjectRunResult {
+    return service.deliverGraphOutput({
+      jsonContent: undefined,
+      markdownContent: undefined,
+      markdownSection: undefined,
+      project: { absoluteRoot: projectRoot, name: "logger" },
+      ...overrides,
+    });
+  }
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(DeliveryService, {
@@ -57,19 +89,10 @@ describe(DeliveryService, () => {
 
   describe("deliverGraphOutput", () => {
     it("writes a project's JSON export", async () => {
-      const resolvedOutput: DeliveryDestinations = {
-        json: { path: "logger.json" },
-        markdown: undefined,
-        target: "json",
-      };
-
-      const result = service.deliverGraphOutput({
+      const result = deliver({
         jsonContent: '{"name":"logger"}\n',
-        markdownContent: undefined,
-        markdownSection: undefined,
         mode: "write",
-        project: { absoluteRoot: projectRoot, name: "logger" },
-        resolvedOutput,
+        resolvedOutput: toJson("logger.json"),
       });
 
       expect(result).toStrictEqual({
@@ -84,19 +107,10 @@ describe(DeliveryService, () => {
     });
 
     it("reports a missing JSON export as stale in check mode", () => {
-      const resolvedOutput: DeliveryDestinations = {
-        json: { path: "logger.json" },
-        markdown: undefined,
-        target: "json",
-      };
-
-      const result = service.deliverGraphOutput({
+      const result = deliver({
         jsonContent: '{"name":"logger"}\n',
-        markdownContent: undefined,
-        markdownSection: undefined,
         mode: "check",
-        project: { absoluteRoot: projectRoot, name: "logger" },
-        resolvedOutput,
+        resolvedOutput: toJson("logger.json"),
       });
 
       expect(result).toStrictEqual({
@@ -110,19 +124,10 @@ describe(DeliveryService, () => {
     });
 
     it("writes a standalone markdown export", async () => {
-      const resolvedOutput: DeliveryDestinations = {
-        json: undefined,
-        markdown: { anchor: undefined, path: "docs/graph.md" },
-        target: "markdown",
-      };
-
-      service.deliverGraphOutput({
-        jsonContent: undefined,
+      deliver({
         markdownContent: "```mermaid\ngraph LR\n```",
-        markdownSection: undefined,
         mode: "write",
-        project: { absoluteRoot: projectRoot, name: "logger" },
-        resolvedOutput,
+        resolvedOutput: toMarkdown("docs/graph.md"),
       });
 
       await expect(
@@ -144,19 +149,10 @@ describe(DeliveryService, () => {
         "utf8",
       );
 
-      const resolvedOutput: DeliveryDestinations = {
-        json: undefined,
-        markdown: { anchor: "nx", path: "README.md" },
-        target: "markdown",
-      };
-
-      const result = service.deliverGraphOutput({
-        jsonContent: undefined,
+      const result = deliver({
         markdownContent: "```mermaid\ngraph LR\n```",
-        markdownSection: undefined,
         mode: "write",
-        project: { absoluteRoot: projectRoot, name: "logger" },
-        resolvedOutput,
+        resolvedOutput: toMarkdown("README.md", "nx"),
       });
 
       expect(result.isCurrent).toBe(true);
@@ -181,12 +177,9 @@ describe(DeliveryService, () => {
       );
       vi.mocked(fs.writeFileSync).mockClear();
 
-      service.deliverGraphOutput({
-        jsonContent: undefined,
+      deliver({
         markdownContent: "fresh",
-        markdownSection: undefined,
         mode: "write",
-        project: { absoluteRoot: projectRoot, name: "logger" },
         resolvedOutput: {
           json: undefined,
           markdown: { anchor: "nx", path: "README.md" },
@@ -215,19 +208,10 @@ describe(DeliveryService, () => {
         "utf8",
       );
 
-      const resolvedOutput: DeliveryDestinations = {
-        json: undefined,
-        markdown: { anchor: "nx", path: "README.md" },
-        target: "markdown",
-      };
-
-      const result = service.deliverGraphOutput({
-        jsonContent: undefined,
+      const result = deliver({
         markdownContent: "```mermaid\ngraph LR\n```",
-        markdownSection: undefined,
         mode: "check",
-        project: { absoluteRoot: projectRoot, name: "logger" },
-        resolvedOutput,
+        resolvedOutput: toMarkdown("README.md", "nx"),
       });
 
       expect(result).toStrictEqual({
@@ -252,19 +236,10 @@ describe(DeliveryService, () => {
 
       await writeFile(readmePath, fileContent, "utf8");
 
-      const resolvedOutput: DeliveryDestinations = {
-        json: undefined,
-        markdown: { anchor: "nx", path: "README.md" },
-        target: "markdown",
-      };
-
-      const result = service.deliverGraphOutput({
-        jsonContent: undefined,
+      const result = deliver({
         markdownContent: "```mermaid\ngraph LR\n```",
-        markdownSection: undefined,
         mode: "write",
-        project: { absoluteRoot: projectRoot, name: "logger" },
-        resolvedOutput,
+        resolvedOutput: toMarkdown("README.md", "nx"),
       });
 
       expect(result.isCurrent).toBe(true);
@@ -272,19 +247,9 @@ describe(DeliveryService, () => {
     });
 
     it("skips a markdown destination when no content was rendered for it", () => {
-      const resolvedOutput: DeliveryDestinations = {
-        json: undefined,
-        markdown: { anchor: undefined, path: "graph.md" },
-        target: "markdown",
-      };
-
-      const result = service.deliverGraphOutput({
-        jsonContent: undefined,
-        markdownContent: undefined,
-        markdownSection: undefined,
+      const result = deliver({
         mode: "write",
-        project: { absoluteRoot: projectRoot, name: "logger" },
-        resolvedOutput,
+        resolvedOutput: toMarkdown("graph.md"),
       });
 
       expect(result).toStrictEqual({
@@ -296,22 +261,14 @@ describe(DeliveryService, () => {
     });
 
     it("creates the file when an anchor destination names one that does not exist and a markdownSection was given", async () => {
-      const resolvedOutput: DeliveryDestinations = {
-        json: undefined,
-        markdown: { anchor: "nx", path: "codependix.md" },
-        target: "markdown",
-      };
-
-      service.deliverGraphOutput({
-        jsonContent: undefined,
+      deliver({
         markdownContent: "```mermaid\ngraph LR\n```",
         markdownSection: {
           introLine: "Dependency graphs exported by codependix.",
           subheading: "Nx Neighborhood",
         },
         mode: "write",
-        project: { absoluteRoot: projectRoot, name: "logger" },
-        resolvedOutput,
+        resolvedOutput: toMarkdown("codependix.md", "nx"),
       });
 
       const written = await readFile(
@@ -323,43 +280,26 @@ describe(DeliveryService, () => {
     });
 
     it("throws when an anchor destination names a file that does not exist", () => {
-      const resolvedOutput: DeliveryDestinations = {
-        json: undefined,
-        markdown: { anchor: "nx", path: "README.md" },
-        target: "markdown",
-      };
-
       expect(() =>
-        service.deliverGraphOutput({
-          jsonContent: undefined,
+        deliver({
           markdownContent: "```mermaid\ngraph LR\n```",
-          markdownSection: undefined,
           mode: "write",
-          project: { absoluteRoot: projectRoot, name: "logger" },
-          resolvedOutput,
+          resolvedOutput: toMarkdown("README.md", "nx"),
         }),
       ).toThrow(AnchorNotFoundError);
     });
 
     it("rethrows an open failure other than a missing file", () => {
       fs.mkdirSync(path.join(projectRoot, "codependix.md"));
-      const resolvedOutput: DeliveryDestinations = {
-        json: undefined,
-        markdown: { anchor: "nx", path: "codependix.md" },
-        target: "markdown",
-      };
-
       expect(() =>
-        service.deliverGraphOutput({
-          jsonContent: undefined,
+        deliver({
           markdownContent: "```mermaid\ngraph LR\n```",
           markdownSection: {
             introLine: "Dependency graphs exported by codependix.",
             subheading: "Nx Neighborhood",
           },
           mode: "write",
-          project: { absoluteRoot: projectRoot, name: "logger" },
-          resolvedOutput,
+          resolvedOutput: toMarkdown("codependix.md", "nx"),
         }),
       ).toThrow(expect.objectContaining({ code: "EISDIR" }));
     });
@@ -367,20 +307,11 @@ describe(DeliveryService, () => {
     it("throws when an anchor destination names a file with no such anchor and no markdownSection was given", async () => {
       await writeFile(path.join(projectRoot, "README.md"), "# empty", "utf8");
 
-      const resolvedOutput: DeliveryDestinations = {
-        json: undefined,
-        markdown: { anchor: "nx", path: "README.md" },
-        target: "markdown",
-      };
-
       expect(() =>
-        service.deliverGraphOutput({
-          jsonContent: undefined,
+        deliver({
           markdownContent: "```mermaid\ngraph LR\n```",
-          markdownSection: undefined,
           mode: "write",
-          project: { absoluteRoot: projectRoot, name: "logger" },
-          resolvedOutput,
+          resolvedOutput: toMarkdown("README.md", "nx"),
         }),
       ).toThrow(AnchorNotFoundError);
     });
@@ -394,22 +325,14 @@ describe(DeliveryService, () => {
         "utf8",
       );
 
-      const resolvedOutput: DeliveryDestinations = {
-        json: undefined,
-        markdown: { anchor: "codependix-nx-projects", path: "README.md" },
-        target: "markdown",
-      };
-
-      const result = service.deliverGraphOutput({
-        jsonContent: undefined,
+      const result = deliver({
         markdownContent: "```mermaid\ngraph LR\n```",
         markdownSection: {
           introLine: "Dependency graphs exported by codependix.",
           subheading: "Nx Neighborhood",
         },
         mode: "write",
-        project: { absoluteRoot: projectRoot, name: "logger" },
-        resolvedOutput,
+        resolvedOutput: toMarkdown("README.md", "codependix-nx-projects"),
       });
 
       expect(result.isCurrent).toBe(true);
@@ -444,22 +367,14 @@ describe(DeliveryService, () => {
         "utf8",
       );
 
-      const resolvedOutput: DeliveryDestinations = {
-        json: undefined,
-        markdown: { anchor: "codependix-file-imports", path: "README.md" },
-        target: "markdown",
-      };
-
-      service.deliverGraphOutput({
-        jsonContent: undefined,
+      deliver({
         markdownContent: "```mermaid\ngraph LR\n```",
         markdownSection: {
           introLine: "Dependency graphs exported by codependix.",
           subheading: "File Imports",
         },
         mode: "write",
-        project: { absoluteRoot: projectRoot, name: "logger" },
-        resolvedOutput,
+        resolvedOutput: toMarkdown("README.md", "codependix-file-imports"),
       });
 
       const written = await readFile(readmePath, "utf8");
@@ -472,22 +387,14 @@ describe(DeliveryService, () => {
     it("reports a missing anchor as stale in check mode instead of throwing", async () => {
       await writeFile(path.join(projectRoot, "README.md"), "# empty", "utf8");
 
-      const resolvedOutput: DeliveryDestinations = {
-        json: undefined,
-        markdown: { anchor: "codependix-nx-projects", path: "README.md" },
-        target: "markdown",
-      };
-
-      const result = service.deliverGraphOutput({
-        jsonContent: undefined,
+      const result = deliver({
         markdownContent: "```mermaid\ngraph LR\n```",
         markdownSection: {
           introLine: "Dependency graphs exported by codependix.",
           subheading: "Nx Neighborhood",
         },
         mode: "check",
-        project: { absoluteRoot: projectRoot, name: "logger" },
-        resolvedOutput,
+        resolvedOutput: toMarkdown("README.md", "codependix-nx-projects"),
       });
 
       expect(result).toStrictEqual({
@@ -514,12 +421,10 @@ describe(DeliveryService, () => {
         target: "both",
       };
 
-      service.deliverGraphOutput({
+      deliver({
         jsonContent: '{"name":"logger"}\n',
         markdownContent: "```mermaid\ngraph LR\n```",
-        markdownSection: undefined,
         mode: "write",
-        project: { absoluteRoot: projectRoot, name: "logger" },
         resolvedOutput,
       });
 
@@ -538,12 +443,8 @@ describe(DeliveryService, () => {
         target: "none",
       };
 
-      const result = service.deliverGraphOutput({
-        jsonContent: undefined,
-        markdownContent: undefined,
-        markdownSection: undefined,
+      const result = deliver({
         mode: "write",
-        project: { absoluteRoot: projectRoot, name: "logger" },
         resolvedOutput,
       });
 
@@ -556,19 +457,9 @@ describe(DeliveryService, () => {
     });
 
     it("skips a json destination when no content was rendered for it", () => {
-      const resolvedOutput: DeliveryDestinations = {
-        json: { path: "logger.json" },
-        markdown: undefined,
-        target: "json",
-      };
-
-      const result = service.deliverGraphOutput({
-        jsonContent: undefined,
-        markdownContent: undefined,
-        markdownSection: undefined,
+      const result = deliver({
         mode: "write",
-        project: { absoluteRoot: projectRoot, name: "logger" },
-        resolvedOutput,
+        resolvedOutput: toJson("logger.json"),
       });
 
       expect(result).toStrictEqual({
@@ -584,19 +475,10 @@ describe(DeliveryService, () => {
 
       await writeFile(jsonPath, '{\n  "name": "logger"\n}\n', "utf8");
 
-      const resolvedOutput: DeliveryDestinations = {
-        json: { path: "logger.json" },
-        markdown: undefined,
-        target: "json",
-      };
-
-      const result = service.deliverGraphOutput({
+      const result = deliver({
         jsonContent: '{"name":"logger"}',
-        markdownContent: undefined,
-        markdownSection: undefined,
         mode: "check",
-        project: { absoluteRoot: projectRoot, name: "logger" },
-        resolvedOutput,
+        resolvedOutput: toJson("logger.json"),
       });
 
       expect(result).toStrictEqual({
@@ -614,19 +496,10 @@ describe(DeliveryService, () => {
 
       await writeFile(mdPath, "```mermaid\n  graph   LR\n```\n", "utf8");
 
-      const resolvedOutput: DeliveryDestinations = {
-        json: undefined,
-        markdown: { anchor: undefined, path: "graph.md" },
-        target: "markdown",
-      };
-
-      const result = service.deliverGraphOutput({
-        jsonContent: undefined,
+      const result = deliver({
         markdownContent: "```mermaid\ngraph LR\n```",
-        markdownSection: undefined,
         mode: "check",
-        project: { absoluteRoot: projectRoot, name: "logger" },
-        resolvedOutput,
+        resolvedOutput: toMarkdown("graph.md"),
       });
 
       expect(result).toStrictEqual({
@@ -644,19 +517,10 @@ describe(DeliveryService, () => {
 
       await writeFile(jsonPath, "not-valid-json", "utf8");
 
-      const resolvedOutput: DeliveryDestinations = {
-        json: { path: "logger.json" },
-        markdown: undefined,
-        target: "json",
-      };
-
-      const result = service.deliverGraphOutput({
+      const result = deliver({
         jsonContent: '{"name":"logger"}',
-        markdownContent: undefined,
-        markdownSection: undefined,
         mode: "check",
-        project: { absoluteRoot: projectRoot, name: "logger" },
-        resolvedOutput,
+        resolvedOutput: toJson("logger.json"),
       });
 
       expect(result).toStrictEqual({
@@ -670,20 +534,14 @@ describe(DeliveryService, () => {
     });
 
     it("throws when checking an anchor in a file that does not exist", () => {
-      const resolvedOutput: DeliveryDestinations = {
-        json: undefined,
-        markdown: { anchor: "codependix-nx-projects", path: "non-existent.md" },
-        target: "markdown",
-      };
-
       expect(() =>
-        service.deliverGraphOutput({
-          jsonContent: undefined,
+        deliver({
           markdownContent: "```mermaid\ngraph LR\n```",
-          markdownSection: undefined,
           mode: "check",
-          project: { absoluteRoot: projectRoot, name: "logger" },
-          resolvedOutput,
+          resolvedOutput: toMarkdown(
+            "non-existent.md",
+            "codependix-nx-projects",
+          ),
         }),
       ).toThrow(AnchorNotFoundError);
     });
@@ -699,19 +557,10 @@ describe(DeliveryService, () => {
 
       await writeFile(readmePath, fileContent, "utf8");
 
-      const resolvedOutput: DeliveryDestinations = {
-        json: undefined,
-        markdown: { anchor: "nx", path: "README.md" },
-        target: "markdown",
-      };
-
-      const result = service.deliverGraphOutput({
-        jsonContent: undefined,
+      const result = deliver({
         markdownContent: "```mermaid\ngraph LR\n```",
-        markdownSection: undefined,
         mode: "check",
-        project: { absoluteRoot: projectRoot, name: "logger" },
-        resolvedOutput,
+        resolvedOutput: toMarkdown("README.md", "nx"),
       });
 
       expect(result).toStrictEqual({
