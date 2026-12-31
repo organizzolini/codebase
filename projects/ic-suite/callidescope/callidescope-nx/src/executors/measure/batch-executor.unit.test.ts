@@ -1,7 +1,11 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { captureOutput } from "@codebase/testing";
+import {
+  captureOutput,
+  createExecutorContext,
+  createTaskGraph,
+} from "@codebase/testing";
 
 import { MeasureTaskService } from "../../modules/measure-task/measure-task.service";
 import { OptionsService } from "../../modules/options/options.service";
@@ -19,7 +23,6 @@ import type { PluginService } from "../../modules/plugin/plugin.service";
 import type { ResolvedTraceScope } from "../../modules/plugin/plugin.types";
 import type { ConfigurationService } from "@callidescope/input";
 import type { CapturedOutput } from "@codebase/testing";
-import type { ExecutorContext, TaskGraph } from "@nx/devkit";
 
 /** The workspace configuration every run must name. */
 const CONFIGURATION_PATH = "configuration/callidescope.config.ts";
@@ -48,14 +51,7 @@ vi.mock("../../plugin-context.utilities", () => ({
 }));
 
 /** Batch context: no project, since a batch holds many. */
-const CONTEXT: ExecutorContext = {
-  cwd: "/workspace",
-  isVerbose: false,
-  nxJsonConfiguration: {},
-  projectGraph: { dependencies: {}, nodes: {} },
-  projectsConfigurations: { projects: {}, version: 2 },
-  root: "/workspace",
-};
+const CONTEXT = createExecutorContext();
 
 /** The options Nx resolves for each task: one shared configuration. */
 function buildOptions(
@@ -80,28 +76,6 @@ function buildScope(project: string): ResolvedTraceScope {
     selectedDirectories: [`packages/${project}`],
     unknownNames: [],
     unmatchedTags: [],
-  };
-}
-
-/** A task graph of one gate task for each named project. */
-function buildTaskGraph(projectNames: string[]): TaskGraph {
-  return {
-    continuousDependencies: {},
-    dependencies: {},
-    roots: [],
-    tasks: Object.fromEntries(
-      projectNames.map((project) => [
-        `${project}:callidescope-measure`,
-        {
-          cache: true,
-          id: `${project}:callidescope-measure`,
-          outputs: [],
-          overrides: {},
-          parallelism: true,
-          target: { project, target: "callidescope-measure" },
-        },
-      ]),
-    ),
   };
 }
 
@@ -133,7 +107,7 @@ describe(measureBatchExecutor, () => {
     expect.hasAssertions();
 
     const results = await measureBatchExecutor(
-      buildTaskGraph(["alpha", "beta"]),
+      createTaskGraph("callidescope-measure", ["alpha", "beta"]),
       buildOptions(["alpha", "beta"]),
       { configuration: CONFIGURATION_PATH },
       CONTEXT,
@@ -177,7 +151,7 @@ describe(measureBatchExecutor, () => {
 
     await expect(
       measureBatchExecutor(
-        buildTaskGraph(["alpha"]),
+        createTaskGraph("callidescope-measure", ["alpha"]),
         buildOptions(["alpha"]),
         { configuration: CONFIGURATION_PATH },
         CONTEXT,
@@ -202,7 +176,7 @@ describe(measureBatchExecutor, () => {
     });
 
     await measureBatchExecutor(
-      buildTaskGraph(["alpha", "beta"]),
+      createTaskGraph("callidescope-measure", ["alpha", "beta"]),
       buildOptions(["alpha", "beta"]),
       { configuration: CONFIGURATION_PATH },
       CONTEXT,
@@ -230,7 +204,7 @@ describe(measureBatchExecutor, () => {
     });
 
     const results = await measureBatchExecutor(
-      buildTaskGraph(["alpha"]),
+      createTaskGraph("callidescope-measure", ["alpha"]),
       buildOptions(["alpha"]),
       { configuration: CONFIGURATION_PATH },
       CONTEXT,
@@ -249,7 +223,7 @@ describe(measureBatchExecutor, () => {
     });
 
     await measureBatchExecutor(
-      buildTaskGraph(["alpha"]),
+      createTaskGraph("callidescope-measure", ["alpha"]),
       buildOptions(["alpha"]),
       { configuration: CONFIGURATION_PATH },
       CONTEXT,
@@ -270,7 +244,7 @@ describe(measureBatchExecutor, () => {
     );
 
     const results = await measureBatchExecutor(
-      buildTaskGraph(["alpha", "beta"]),
+      createTaskGraph("callidescope-measure", ["alpha", "beta"]),
       buildOptions(["alpha", "beta"]),
       { configuration: CONFIGURATION_PATH },
       CONTEXT,
@@ -295,7 +269,7 @@ describe(measureBatchExecutor, () => {
     );
 
     const results = await measureBatchExecutor(
-      buildTaskGraph(["alpha", "beta"]),
+      createTaskGraph("callidescope-measure", ["alpha", "beta"]),
       buildOptions(["alpha", "beta"]),
       { configuration: CONFIGURATION_PATH },
       CONTEXT,
@@ -317,7 +291,7 @@ describe(measureBatchExecutor, () => {
     };
 
     await measureBatchExecutor(
-      buildTaskGraph(["alpha", "beta"]),
+      createTaskGraph("callidescope-measure", ["alpha", "beta"]),
       options,
       { configuration: CONFIGURATION_PATH },
       CONTEXT,
@@ -335,7 +309,7 @@ describe(measureBatchExecutor, () => {
     });
 
     await measureBatchExecutor(
-      buildTaskGraph(["alpha"]),
+      createTaskGraph("callidescope-measure", ["alpha"]),
       buildOptions(["alpha"]),
       { configuration: CONFIGURATION_PATH },
       CONTEXT,
@@ -350,7 +324,7 @@ describe(measureBatchExecutor, () => {
     expect.hasAssertions();
 
     await measureBatchExecutor(
-      buildTaskGraph(["alpha"]),
+      createTaskGraph("callidescope-measure", ["alpha"]),
       {},
       { configuration: "overridden.config.ts" },
       CONTEXT,
@@ -367,7 +341,7 @@ describe(measureBatchExecutor, () => {
     pluginService.resolveTraceScope.mockRejectedValue("not an error object");
 
     const results = await measureBatchExecutor(
-      buildTaskGraph(["alpha"]),
+      createTaskGraph("callidescope-measure", ["alpha"]),
       buildOptions(["alpha"]),
       { configuration: CONFIGURATION_PATH },
       CONTEXT,
@@ -385,7 +359,7 @@ describe(measureBatchExecutor, () => {
       .mockRejectedValueOnce(new Error("disk full"));
 
     const results = await measureBatchExecutor(
-      buildTaskGraph(["alpha", "beta"]),
+      createTaskGraph("callidescope-measure", ["alpha", "beta"]),
       buildOptions(["alpha", "beta"], { write: true }),
       { configuration: CONFIGURATION_PATH },
       CONTEXT,
@@ -407,7 +381,7 @@ describe(measureBatchExecutor, () => {
 
   it("says an excluded project's check has nothing to read, without reading it", async () => {
     const results = await measureBatchExecutor(
-      buildTaskGraph(["configuration"]),
+      createTaskGraph("callidescope-measure", ["configuration"]),
       buildOptions(["configuration"], { covered: false }),
       { configuration: CONFIGURATION_PATH },
       CONTEXT,
