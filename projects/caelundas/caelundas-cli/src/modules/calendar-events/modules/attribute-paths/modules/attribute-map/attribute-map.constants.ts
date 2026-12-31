@@ -1,6 +1,6 @@
 import { eclipseTypeLabelByType } from "../../../../../perfective/modules/eclipses/eclipses.constants";
 
-import { eventType, named, none, renamed } from "./attribute-map.utilities";
+import { kind, named, none, renamed } from "./attribute-map.utilities";
 
 import type { AttributePath } from "../../../attributes/attributes.types";
 
@@ -34,7 +34,7 @@ export const SHARED_ATTRIBUTE_MAP: Readonly<
 /** Raw tags whose meaning depends on event kind, by the raw tag naming that kind; the maps built from bodies, aspects and the solar year are added by `AttributeMapService`. */
 export const CONTEXT_ATTRIBUTE_MAPS = {
   "Daily Lunar Cycle": {
-    ...eventType("Daily Lunar Cycle", "Terrestrial", EARTH_PATHS),
+    ...kind("Daily Lunar Cycle", "Terrestrial", EARTH_PATHS),
     ...named("Lunar Day", [
       "Lunar Nadir",
       "Lunar Zenith",
@@ -45,22 +45,22 @@ export const CONTEXT_ATTRIBUTE_MAPS = {
     ]),
   },
   "Daily Solar Cycle": {
-    ...eventType("Daily Solar Cycle", "Terrestrial", EARTH_PATHS),
+    ...kind("Daily Solar Cycle", "Terrestrial", EARTH_PATHS),
     ...named("Solar Day", ["Solar Nadir", "Solar Zenith", "Sunrise", "Sunset"]),
   },
   Direction: {
-    ...eventType("Direction", "Planetary"),
+    ...kind("Direction", "Planetary"),
     // The direction a station turns to; its Temporality tells it from the span.
     ...renamed("Direction", { Direct: "Prograde", Retrograde: "Retrograde" }),
   },
   Directs: {
     Directs: [
-      ["Event Type", "Planetary"],
+      ["Kind", "Planetary"],
       ["Direction", "Prograde"],
     ],
   },
   Eclipse: {
-    ...eventType("Eclipse", "Eclipse", EARTH_PATHS),
+    ...kind("Eclipse", "Eclipse", EARTH_PATHS),
     // `AttributePathsService` joins these with Solar or Lunar.
     ...none(ECLIPSE_TYPE_NAMES),
     ...named("Eclipse Stage", ["Beginning", "Ending", "Maximum"]),
@@ -69,21 +69,21 @@ export const CONTEXT_ATTRIBUTE_MAPS = {
       "Topocentric Visibility": "Topocentric",
     }),
   },
-  Ingress: eventType("Ingress", "Sign"),
+  Ingress: kind("Ingress", "Sign"),
   "Lunar Apsides": {
-    ...eventType("Lunar Apsides", "Lunar", EARTH_PATHS),
+    ...kind("Lunar Apsides", "Lunar", EARTH_PATHS),
     ...named("Lunar Apsides", ["Advancing", "Apogee", "Perigee", "Retreating"]),
   },
-  "Planetary Phase": eventType("Planetary Phase", "Planetary"),
+  "Planetary Phase": kind("Planetary Phase", "Planetary"),
   Retrogrades: {
     Retrogrades: [
-      ["Event Type", "Planetary"],
+      ["Kind", "Planetary"],
       ["Direction", "Retrograde"],
     ],
   },
   Twilight: {
     ...none(["Evening", "Morning"]),
-    ...eventType("Twilight", "Terrestrial", EARTH_PATHS),
+    ...kind("Twilight", "Terrestrial", EARTH_PATHS),
     ...named("Solar Day", ["Daylight", "Night"]),
     ...named("Twilight", [
       "Astronomical Dawn",

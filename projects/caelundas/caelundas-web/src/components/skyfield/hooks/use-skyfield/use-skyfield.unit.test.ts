@@ -281,7 +281,7 @@ describe(useSkyfield, () => {
     client.setQueryData([PAGE_KEY, "month"], "a page");
     router.search = {
       filtering: {
-        rules: [days, filterRule("event-type", "IS", ["event-type-aspect"])],
+        rules: [days, filterRule("kind", "IS", ["kind-aspect"])],
       },
     };
     router.previous = undefined;

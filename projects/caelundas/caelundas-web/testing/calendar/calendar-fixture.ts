@@ -51,25 +51,25 @@ const NEW_YORK = {
 
 export const FIXTURE_ATTRIBUTES: readonly FixtureAttribute[] = [
   {
-    id: "event-type",
-    name: "Event Type",
+    id: "kind",
+    name: "Kind",
     parentId: null,
     section: "Event",
   },
   {
-    id: "event-type-sign",
+    id: "kind-sign",
     name: "Sign",
-    parentId: "event-type",
+    parentId: "kind",
   },
   {
-    id: "event-type-aspect",
+    id: "kind-aspect",
     name: "Aspect",
-    parentId: "event-type",
+    parentId: "kind",
   },
   {
-    id: "event-type-planetary",
+    id: "kind-planetary",
     name: "Planetary",
-    parentId: "event-type",
+    parentId: "kind",
   },
   { id: "body", name: "Body", parentId: null, section: "Body" },
   { id: "body-sun", name: "Sun", parentId: "body", section: "Luminaries" },
@@ -132,7 +132,7 @@ export const FIXTURE_ATTRIBUTES: readonly FixtureAttribute[] = [
 export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
   {
     attributeIds: [
-      "event-type-planetary",
+      "kind-planetary",
       "direction-retrograde",
       "body-mercury",
       "body-type-planet",
@@ -146,7 +146,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
   },
   {
     attributeIds: [
-      "event-type-aspect",
+      "kind-aspect",
       "simple-aspect-conjunction",
       "body-mars",
       "body-venus",
@@ -163,7 +163,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
   },
   {
     attributeIds: [
-      "event-type-sign",
+      "kind-sign",
       "sign-portion-whole-sign",
       "body-sun",
       "body-type-luminary",
@@ -179,7 +179,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
   },
   {
     attributeIds: [
-      "event-type-sign",
+      "kind-sign",
       "sign-portion-whole-sign",
       "body-venus",
       "body-type-planet",
@@ -196,7 +196,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
   },
   {
     attributeIds: [
-      "event-type-aspect",
+      "kind-aspect",
       "simple-aspect-square",
       "body-mars",
       "body-saturn",
@@ -212,7 +212,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
   },
   {
     attributeIds: [
-      "event-type-sign",
+      "kind-sign",
       "sign-portion-whole-sign",
       "body-sun",
       "body-type-luminary",

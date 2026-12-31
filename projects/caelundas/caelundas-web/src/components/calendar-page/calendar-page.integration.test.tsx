@@ -70,7 +70,7 @@ describe("the calendar page while its first events load", () => {
     await expect(findStripText("View")).resolves.toBe("ViewSigns");
     await expect(findStripText("Group")).resolves.toContain("Sign");
     await expect(findStripText("Group")).resolves.toContain("Body");
-    await expect(findStripText("Filter")).resolves.toContain("Event type");
+    await expect(findStripText("Filter")).resolves.toContain("Kind");
     expect(screen.getByTestId("layout-loading")).toBeDefined();
   });
 

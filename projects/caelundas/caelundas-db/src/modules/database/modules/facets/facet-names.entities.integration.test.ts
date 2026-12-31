@@ -2,7 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
-import { undoMigrationsThrough } from "../../../../../testing/undo-migrations";
+import {
+  runMigrationsBefore,
+  undoMigrationsThrough,
+} from "../../../../../testing/undo-migrations";
 import {
   CAELUNDAS_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
@@ -18,6 +21,9 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 /** The migration under test. */
 const MIGRATION = "1799100000000";
+
+/** The migration after it, which stays pending. */
+const NEXT_MIGRATION = "1799200000000";
 
 /** Each attribute's key, name and slug before the migration, then after it. */
 const ATTRIBUTES = [
@@ -127,7 +133,7 @@ describe("the renamed attributes", () => {
   it("renames each attribute and keeps its events", async () => {
     expect.hasAssertions();
 
-    await database.dataSource.runMigrations();
+    await runMigrationsBefore(database, NEXT_MIGRATION);
 
     await expect(attributeLines()).resolves.toStrictEqual(
       ATTRIBUTES.map(([, after]) => after).toSorted(),

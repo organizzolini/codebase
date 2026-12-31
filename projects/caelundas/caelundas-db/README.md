@@ -30,8 +30,8 @@ rollout's first new pod migrates, so every migration must stay expand-only
 the exception: it replaces the tags and their links, so stop the CLI's runs of
 the previous release, which would write the old tags again. `1798700000000`
 renames the tag tables to attributes, `1798800000000` drops the old names and
-rewrites keys, `1798900000000` merges and renames attributes, and
-`1799100000000` renames seven more, so old pods
+rewrites keys, `1798900000000` merges and renames attributes,
+`1799100000000` renames seven more, and `1799200000000` renames `event-type` to `kind`, so old pods
 and the previous release's CLI do not work after them. And the earlier migrations were squashed into one with a new timestamp, so a local
 database that applied them holds their rows in `caelundas.migrations` and
 would try to create its tables again: reset it with
@@ -256,6 +256,8 @@ it takes part in: solar, terrestrial and eclipse events, and lunar apsides. It l
 such events need and lack. Its `down` removes those links and the Earth.
 `1799100000000` renames seven values in place so each reads without its attribute's name, such as `lunar-phase_full` to
 `lunar-phase_full-moon`, and spells CMB in capitals in the stored events too, so a later detection finds them again.
+`1799200000000` renames the Event Type attribute to Kind, its key `event-type` to `kind` and its values' `event-type_…` to `kind_…`,
+keeping every id and link.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts

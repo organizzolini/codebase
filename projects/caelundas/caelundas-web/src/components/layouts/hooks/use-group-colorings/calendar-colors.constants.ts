@@ -28,7 +28,7 @@ export const EVENT_COLOR_RULES: readonly EventColorRule[] = [
   {
     color: "#10b981",
     label: "Sign transits",
-    path: "event-type-sign",
+    path: "kind-sign",
   },
   { color: "#f97316", label: "Directions", path: "direction" },
   {
@@ -43,7 +43,7 @@ export const EVENT_COLOR_RULES: readonly EventColorRule[] = [
     label: "Planetary phases",
     path: "synodic-phase",
   },
-  { color: "#dc2626", label: "Eclipses", path: "event-type-eclipse" },
+  { color: "#dc2626", label: "Eclipses", path: "kind-eclipse" },
   {
     color: "#eab308",
     label: "Daily solar cycle",

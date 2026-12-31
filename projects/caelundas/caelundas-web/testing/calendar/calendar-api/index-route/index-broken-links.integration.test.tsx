@@ -59,7 +59,7 @@ describe("a link that cannot be read", () => {
 
   it("opens the table sorted by a hyphenated attribute", async () => {
     await renderCalendarRoute(
-      `/?layout=table&${monthParameter("2026-03-04")}&${sortingParameter([{ field: "event-type", order: "ASCENDING" }])}`,
+      `/?layout=table&${monthParameter("2026-03-04")}&${sortingParameter([{ field: "kind", order: "ASCENDING" }])}`,
     );
 
     await expect(

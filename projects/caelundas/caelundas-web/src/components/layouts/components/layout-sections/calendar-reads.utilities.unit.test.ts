@@ -103,13 +103,7 @@ describe("calendar reads", () => {
         grouping: { facets: ["sign"] },
         layout: "table",
         selecting: {
-          attributes: [
-            "name",
-            "sign",
-            "hidden_select",
-            "unknown",
-            "event-type",
-          ],
+          attributes: ["name", "sign", "hidden_select", "unknown", "kind"],
         },
         sorting: {
           facets: [
@@ -117,7 +111,7 @@ describe("calendar reads", () => {
             { field: "sign-portion-whole-sign", order: "ASCENDING" },
             { field: "unknown", order: "ASCENDING" },
             { field: "count", order: "DESCENDING" },
-            { field: "event-type", order: "ASCENDING" },
+            { field: "kind", order: "ASCENDING" },
           ],
         },
       };
@@ -165,7 +159,7 @@ describe("calendar reads", () => {
       });
       expect(queries.selected.sort).toStrictEqual(search.sorting?.facets);
       expect(queries.selected.select).toStrictEqual({
-        attributes: ["sign", "hidden_select", "unknown", "event-type"],
+        attributes: ["sign", "hidden_select", "unknown", "kind"],
         columns: ["name"],
       });
       expect(inputs.sort).toStrictEqual(search.sorting?.facets);

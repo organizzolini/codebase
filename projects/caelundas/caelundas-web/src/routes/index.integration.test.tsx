@@ -110,7 +110,7 @@ describe("index", () => {
 
     expect(
       within(event).getByText(
-        "Body / Mars; Body / Venus; Body Polarity / Benefic; Body Polarity / Malefic; Body Type / Planet; Event Type / Aspect; Simple Aspect / Conjunction. Instant",
+        "Body / Mars; Body / Venus; Body Polarity / Benefic; Body Polarity / Malefic; Body Type / Planet; Kind / Aspect; Simple Aspect / Conjunction. Instant",
       ),
     ).toBeDefined();
     expect(event.closest("li")?.textContent).toContain("10:20");
@@ -124,7 +124,7 @@ describe("index", () => {
     expect(span).toBeDefined();
     expect(
       within(span ?? document.body).getByText(
-        "Body / Mercury; Body Type / Planet; Direction / Retrograde; Event Type / Planetary. 22 days, 12 hours, 44 minutes",
+        "Body / Mercury; Body Type / Planet; Direction / Retrograde; Kind / Planetary. 22 days, 12 hours, 44 minutes",
       ),
     ).toBeDefined();
   });

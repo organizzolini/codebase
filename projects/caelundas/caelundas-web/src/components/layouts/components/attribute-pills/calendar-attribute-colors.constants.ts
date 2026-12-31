@@ -10,7 +10,7 @@ export const ATTRIBUTE_COLOR_PLACES: ReadonlyMap<string, number> = new Map([
   ["compound-aspect", 4],
   ["direction", 5],
   ["eclipse-type", 11],
-  ["event-type", 0],
+  ["kind", 0],
   ["lunar-day", 10],
   ["lunar-phase", 8],
   ["sign", 2],

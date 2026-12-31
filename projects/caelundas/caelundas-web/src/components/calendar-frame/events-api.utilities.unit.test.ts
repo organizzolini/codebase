@@ -202,10 +202,10 @@ describe("events api", () => {
         groupingSteps: [],
         isFilterable: true,
         isGroupingDefault: true,
-        name: "Event Type",
+        name: "Kind",
         note: "What it is.",
         section: "Event",
-        slug: "event-type",
+        slug: "kind",
       },
       {
         ...row,
@@ -232,36 +232,36 @@ describe("events api", () => {
       },
       {
         ...row,
-        ...under("event-type"),
+        ...under("kind"),
         count: 3,
         icon: "moon",
         name: "Retrograde",
-        slug: "event-type_retrograde",
+        slug: "kind_retrograde",
       },
     ];
 
     it("lists each attribute with its values, under its own names and counts", () => {
       expect.hasAssertions();
 
-      const [eventType] = toValuedAttributes(rows);
+      const [kind] = toValuedAttributes(rows);
 
-      expect(eventType).toStrictEqual({
+      expect(kind).toStrictEqual({
         icon: null,
-        id: "event-type",
+        id: "kind",
         isDefaultGroup: true,
         isDerived: false,
         isFilterable: true,
         isGroupable: true,
         isSelectable: true,
         isSortable: true,
-        name: "Event Type",
+        name: "Kind",
         note: "What it is.",
         section: "Event",
         values: [
           {
             count: 3,
             icon: "moon",
-            id: "event-type_retrograde",
+            id: "kind_retrograde",
             isDefaultGroup: false,
             isFilterable: false,
             isGroupable: true,
@@ -281,7 +281,7 @@ describe("events api", () => {
       const valuedAttributes = toValuedAttributes(rows);
 
       expect(valuedAttributes.map(({ id, name }) => [id, name])).toStrictEqual([
-        ["event-type", "Event Type"],
+        ["kind", "Kind"],
         ["decade", "Start / Decade"],
         ["year", "Start / Year"],
         ["day", "Start / Day"],

@@ -782,7 +782,7 @@ describe(
         const keys = new Set(stored.map(({ key }) => key));
 
         expect(keys).toContain("root_event");
-        expect(keys).toContain("event-type_eclipse");
+        expect(keys).toContain("kind_eclipse");
         expect(keys).toContain("sign-portion_whole-sign");
         expect(keys).not.toContain("event-subtype");
         expect(keys).toContain("compound-size_12-bodies");
@@ -804,7 +804,8 @@ describe(
         // It only writes the flat tags where old ones are stored, so store one and run it again.
         await database.dataSource.query(`delete from attributes`);
         await database.dataSource.query(`delete from calendar_events`);
-        // The names, the Earth, the merges, the levels, the rename, the body links, the section column, the event move.
+        // The kind, the names, the Earth, the merges, the levels, the rename, the body links, the section column, the event move.
+        await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();

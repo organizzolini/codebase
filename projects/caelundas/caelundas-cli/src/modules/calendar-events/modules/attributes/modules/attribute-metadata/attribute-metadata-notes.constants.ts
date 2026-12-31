@@ -9,8 +9,8 @@ import type {
 
 // 🔑 Public Constants
 
-/** The values of Event Type. */
-export const EVENT_TYPES = rows([
+/** The values of Kind. */
+export const KINDS = rows([
   ["Sign", "stars", "Transits of bodies through the signs."],
   ["Aspect", "triangle", "Simple aspects and compound aspect patterns."],
   ["Solar", "sun", "The Sun's year and the Earth's distance from the Sun."],

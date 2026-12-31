@@ -29,7 +29,7 @@ const OPTIONS = {
   timeZone: ZONE,
 };
 const ASPECT = "simple-aspect_square";
-const SIGN = "event-type_sign";
+const SIGN = "kind_sign";
 
 function at(
   id: string,

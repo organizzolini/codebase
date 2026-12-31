@@ -1,20 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { eventType, named, none, renamed } from "./attribute-map.utilities";
+import { kind, named, none, renamed } from "./attribute-map.utilities";
 
 describe("attribute map utilities", () => {
-  it("maps a raw tag to a type of event", () => {
-    expect(eventType("Ingress", "Sign")).toStrictEqual({
-      Ingress: [["Event Type", "Sign"]],
+  it("maps a raw tag to a kind of event", () => {
+    expect(kind("Ingress", "Sign")).toStrictEqual({
+      Ingress: [["Kind", "Sign"]],
     });
   });
 
-  it("adds what a type of event implies", () => {
-    expect(
-      eventType("Twilight", "Terrestrial", [["Body", "Earth"]]),
-    ).toStrictEqual({
+  it("adds what a kind of event implies", () => {
+    expect(kind("Twilight", "Terrestrial", [["Body", "Earth"]])).toStrictEqual({
       Twilight: [
-        ["Event Type", "Terrestrial"],
+        ["Kind", "Terrestrial"],
         ["Body", "Earth"],
       ],
     });
