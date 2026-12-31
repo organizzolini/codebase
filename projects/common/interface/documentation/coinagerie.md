@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **deletable**:
 - **filterable**: In `isFilterable` on `Attribute`, one a query's filter may name.

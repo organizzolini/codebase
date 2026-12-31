@@ -2,7 +2,9 @@
 
 A **generator** pairs a name with a **template** folder and the inputs needed to
 render it. The template folder is the whole definition; nothing registers its
-files. The configuration default-exports an array, one entry per generator.
+files. The configuration default-exports `{ generators: [...] }`, one entry per
+generator, and optionally `python: { command: "uv run python" }`, the command
+that checks Python files (`python3` by default).
 
 | Field          | Required | Meaning                                                      |
 | -------------- | -------- | ------------------------------------------------------------ |

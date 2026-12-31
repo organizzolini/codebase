@@ -1,11 +1,11 @@
 import { Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
 import { DiscoveryModule } from "@nestjs/core";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { environmentSchema } from "./codependix-cli.constants";
-import { MapModule } from "./modules/map/map.module";
+import { CodependixCliCommand } from "./codependix-cli.command";
+import { CompareModule } from "./modules/compare/compare.module";
+import { MeasureModule } from "./modules/measure/measure.module";
 import { PathModule } from "./modules/path/path.module";
 
 /**
@@ -13,16 +13,12 @@ import { PathModule } from "./modules/path/path.module";
  */
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      envFilePath: "configuration/.env",
-      isGlobal: true,
-      validate: (config: Record<string, unknown>) =>
-        environmentSchema.parse(config),
-    }),
     DiscoveryModule,
     LoggerModule,
-    MapModule,
+    CompareModule,
+    MeasureModule,
     PathModule,
   ],
+  providers: [CodependixCliCommand],
 })
 export class CodependixCliModule {}

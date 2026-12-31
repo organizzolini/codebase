@@ -1,6 +1,6 @@
-import { useSkyfieldOverrides } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides";
 import { useSkyfieldTargetLinks } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
 import { SKYFIELD_PROJECTION_FAMILIES } from "../../../../../../../skyfield/hooks/use-skyfield/projection-tables.constants";
+import { DEFAULT_OPTIONS } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import { SKYFIELD_PROJECTIONS } from "../../../../../use-layout-parameters/layout-names.constants";
 import { SKY_DESCRIPTIONS } from "../../../../use-sky-rows.constants";
 
@@ -19,10 +19,9 @@ export function useDisplayProjection(
   parameters: Readonly<UseDisplayProjectionParameters>,
 ): UseDisplayProjectionResult {
   const { change, settings } = parameters;
-  const { latitudeDegrees, pole, projection } = settings;
+  const { pole, projection } = settings;
 
   // 🪝 Hooks
-  const { seePole } = useSkyfieldOverrides();
   const { toProjectionSearch } = useSkyfieldTargetLinks();
 
   // 🏗 Setup
@@ -36,8 +35,10 @@ export function useDisplayProjection(
     }),
   );
 
+  const poles: QueryMenuNode[] = [];
+
   if (SKYFIELD_PROJECTION_FAMILIES[projection] === "polar") {
-    items.push({
+    poles.push({
       children: [
         {
           label: "North",
@@ -73,10 +74,10 @@ export function useDisplayProjection(
     if (leaf !== "pole:north" && leaf !== "pole:south") return false;
 
     const next = leaf === "pole:north" ? "north" : "south";
-    // The pole the latitude sees needs no key.
-    const seen = seePole(latitudeDegrees);
 
-    change({ "skyfield.pole": next === seen ? undefined : next });
+    change({
+      "skyfield.pole": next === DEFAULT_OPTIONS.pole ? undefined : next,
+    });
 
     return true;
   };
@@ -88,5 +89,6 @@ export function useDisplayProjection(
     items,
     onPick,
     picked: [`projection:${projection}`, `pole:${pole}`],
+    settings: poles,
   };
 }

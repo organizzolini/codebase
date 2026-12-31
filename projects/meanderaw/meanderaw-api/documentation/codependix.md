@@ -32,10 +32,11 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
+  AnalyticalAnswersModule
   AnalyticalIngestModule
+  ApiBootstrapModule
   AttributesModule
   CodeModule
-  CorsModule
   DatabaseModule
   DrawingModule
   GeometryModule
@@ -51,14 +52,19 @@ flowchart LR
   PostgresqlConnectionModule
   PostgresqlModule
   QueryLookupModule
+  QueryPathsModule
   QueryRootsModule
-  QuerySqlFilterModule
-  QuerySqlLevelModule
-  QuerySqlPageModule
+  QuerySqlFilteringModule
+  QuerySqlGroupingModule
+  QuerySqlPaginationModule
+  QuerySqlSelectingModule
+  QuerySqlSortingModule
   SvgModule
   SymmetryModule
   TileModule
   TypeOrmModule
+  AnalyticalAnswersModule --> AnalyticalIngestModule
+  AttributesModule --> AnalyticalAnswersModule
   AttributesModule --> AnalyticalIngestModule
   AttributesModule --> DatabaseModule
   CodeModule --> SymmetryModule
@@ -68,15 +74,15 @@ flowchart LR
   DrawingModule --> GeometryModule
   DrawingModule --> SvgModule
   GraphQLModule --> GraphQLSchemaBuilderModule
+  MeanderawApiModule --> ApiBootstrapModule
   MeanderawApiModule --> AttributesModule
-  MeanderawApiModule --> CorsModule
   MeanderawApiModule --> DatabaseModule
   MeanderawApiModule --> GraphQLModule
   MeanderawApiModule --> MeandersModule
   MeanderawApiModule --> MeandersQueryModule
   MeandersCheckModule --> QueryLookupModule
   MeandersHeadingsModule --> QueryLookupModule
-  MeandersMapModule --> QuerySqlFilterModule
+  MeandersMapModule --> QuerySqlFilteringModule
   MeandersModule --> CodeModule
   MeandersModule --> DrawingModule
   MeandersQueryModule --> AnalyticalIngestModule
@@ -86,15 +92,20 @@ flowchart LR
   MeandersQueryModule --> MeandersMapModule
   MeandersQueryModule --> MeandersModule
   MeandersQueryModule --> QueryLookupModule
-  MeandersQueryModule --> QuerySqlLevelModule
-  MeandersQueryModule --> QuerySqlPageModule
+  MeandersQueryModule --> QueryPathsModule
+  MeandersQueryModule --> QuerySqlGroupingModule
+  MeandersQueryModule --> QuerySqlPaginationModule
   PostgresqlModule --> PostgresqlConnectionModule
   PostgresqlModule --> TypeOrmModule
   QueryLookupModule --> AnalyticalIngestModule
   QueryLookupModule --> DatabaseModule
   QueryLookupModule --> QueryRootsModule
-  QuerySqlLevelModule --> QuerySqlFilterModule
-  QuerySqlPageModule --> QuerySqlFilterModule
+  QuerySqlGroupingModule --> QuerySqlFilteringModule
+  QuerySqlGroupingModule --> QuerySqlSelectingModule
+  QuerySqlPaginationModule --> QuerySqlFilteringModule
+  QuerySqlPaginationModule --> QuerySqlSelectingModule
+  QuerySqlPaginationModule --> QuerySqlSortingModule
+  QuerySqlSortingModule --> QuerySqlFilteringModule
   SymmetryModule --> TileModule
 ```
 

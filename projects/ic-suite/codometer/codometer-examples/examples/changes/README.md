@@ -45,8 +45,9 @@ glob, as in `.github/**/*.yml`.
 
 ## What the branch does
 
-Beside the corpus, `main` holds a skill, `sql/reporting.down.sql`, and a
-`typescript/project.json` with its own `codometer.config.ts`. The branch:
+Beside the corpus, `main` holds a `package.json` named `shop`, a skill,
+`sql/reporting.down.sql`, and a `typescript/project.json` with its own
+`codometer.config.ts`. The branch:
 
 - adds the skill `skills/returns` and the interface `Refund`;
 - adds a field to `CatalogItem`, and edits only `reporting.down.sql`;
@@ -58,10 +59,10 @@ Beside the corpus, `main` holds a skill, `sql/reporting.down.sql`, and a
 
 | Change     | Type           | What                   | Where        |
 | ---------- | -------------- | ---------------------- | ------------ |
-| 🟢 Created | 🧭 1 Skill     | `returns`              | `codebase`   |
+| 🟢 Created | 🧭 1 Skill     | `returns`              | `shop`       |
 | 🟢 Created | 🔷 1 Interface | `Refund`               | `typescript` |
 | 🟡 Updated | 🔷 1 Interface | `CatalogItem`          | `typescript` |
-| 🟡 Updated | 📊 1 Report    | `reporting.sql`        | `codebase`   |
+| 🟡 Updated | 📊 1 Report    | `reporting.sql`        | `shop`       |
 | 🔴 Deleted | 🧮 1 Utility   | `tax.utilities.ts`     | `typescript` |
 | 🔵 Moved   | 🧮 1 Utility   | `pricing.utilities.ts` | `typescript` |
 
@@ -85,11 +86,12 @@ Reading it:
   changes it lists.
 - **`handbook.md` and the deleted test** are on `ignore`, so they are nowhere.
   `countsIgnored` lets a skill count, though its `SKILL.md` is markdown.
-- **Where** names the project. A file in no project belongs to `codebase`.
+- **Where** names the project. A file in no project belongs to the root, which
+  takes its name from the `package.json` or `project.json` there, else from its
+  folder.
 
 A closed "All metrics" fold follows, for the `typescript` project and for
-`codebase`, which holds the files in no project. There are no
-bundle sizes, since nothing was built and no `--baseline` was given.
+`shop`, the root, which holds the files in no project. There are no bundle sizes, since nothing was built and no `--baseline` was given.
 
 ## Link each name
 
@@ -97,7 +99,7 @@ bundle sizes, since nothing was built and no `--baseline` was given.
 The `reporting.sql` row becomes this, linked to the file that changed:
 
 ```markdown
-| 🟡 Updated | 📊 1 Report | [`reporting.sql`](https://github.com/example/shop/pull/1/files#diff-8de7f85e2d78507600ddce432e3402aa854db4c8822d341f35cf6b13ecd0818a) | `codebase` |
+| 🟡 Updated | 📊 1 Report | [`reporting.sql`](https://github.com/example/shop/pull/1/files#diff-8de7f85e2d78507600ddce432e3402aa854db4c8822d341f35cf6b13ecd0818a) | `shop` |
 ```
 
 ## Next

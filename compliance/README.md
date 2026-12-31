@@ -47,19 +47,3 @@ pull requests from `organizzolini/codebase` that are not already in the
 organization's `codebase` project. It requires project write access and can be
 rerun safely. Workflow invocations provide event data and tokens through
 environment variables.
-
-## Start
-
-```bash
-nx run compliance:start
-```
-
-## Test
-
-```bash
-nx run compliance:vitest
-```
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-command-project](../../configuration/conformetry-templates/nestjs-command-project) conformetry template.

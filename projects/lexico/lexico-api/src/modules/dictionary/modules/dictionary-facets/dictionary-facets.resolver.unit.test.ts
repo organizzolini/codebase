@@ -36,4 +36,17 @@ describe(DictionaryFacetsResolver, () => {
     await expect(instance.dictionaryFacet(query)).resolves.toBe(page);
     expect(service.facet).toHaveBeenCalledWith(query);
   });
+
+  it("passes the paths beside the query", async () => {
+    const facetByPath = vi.fn<DictionaryFacetsService["facetByPath"]>();
+    const { instance } = await buildTestingModule(DictionaryFacetsResolver, {
+      providers: [
+        { provide: DictionaryFacetsService, useValue: { facetByPath } },
+      ],
+    });
+    const query = { pagination: { page: 1, size: 1 } };
+    await instance.dictionaryFacetByPath(query, [["gender/neuter"]]);
+
+    expect(facetByPath).toHaveBeenCalledWith(query, [["gender/neuter"]]);
+  });
 });

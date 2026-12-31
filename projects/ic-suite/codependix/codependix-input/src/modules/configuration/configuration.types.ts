@@ -8,6 +8,7 @@ import type {
   CodependixJsonOutput,
   CodependixNestjsRootModule,
   CodependixProjectConfiguration,
+  CodependixProjectDetection,
   CodependixWorkspaceConfiguration,
 } from "@codependix/interface";
 
@@ -17,6 +18,14 @@ export interface CodependixSelectionArguments {
   dependencies?: boolean | undefined;
   projects?: string | undefined;
   tags?: string | undefined;
+}
+
+/** A project, and the patterns that may exclude it. */
+export interface ExcludedProjectArguments extends Pick<
+  ProjectSelectionArguments,
+  "projectName" | "projectRoot"
+> {
+  configuration: Pick<ResolvedCodependixConfiguration, "exclude">;
 }
 
 /** Arguments accepted when loading a configuration file. */
@@ -55,12 +64,18 @@ export interface ProjectSelectionArguments {
 /** Configuration with defaults applied; per-project state lives elsewhere. */
 export interface ResolvedCodependixConfiguration {
   boundaries: ResolvedCodependixBoundariesConfiguration;
+  /** The line under the heading codependix adds to a Markdown file. */
+  description: string;
   exclude: string[];
   include: string[];
   /** The root module of each NestJS application, keyed by Nx project name. */
   nestjsRootModules: Record<string, CodependixNestjsRootModule>;
+  /** Folder of each project holding its NestJS modules, if named. */
+  nestjsSourceFolder: string | undefined;
   /** Where each project's own configuration file sits, relative to its root. */
   projectConfigurationPath: string;
+  /** Whether files make a project a NestJS or Python one, or tags alone. */
+  projectDetection: CodependixProjectDetection;
   /** A project graph to read instead of the working directory's, if named. */
   projectGraph: string | undefined;
   /** Where each project's TypeScript configuration sits, relative to its root. */
@@ -110,4 +125,11 @@ export interface ResolveForProjectArguments extends ProjectSelectionArguments {
    * none. Read as-is, never merged; no file means `target: "none"`.
    */
   projectConfiguration: CodependixProjectConfiguration | undefined;
+}
+
+/** One selection entry, under a configuration selecting it alone. */
+export interface SelectionProbe {
+  readonly configuration: ResolvedCodependixConfiguration;
+  readonly entry: string;
+  readonly kind: "projects" | "tags";
 }

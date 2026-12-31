@@ -7,14 +7,11 @@ import { useSkyfieldLink } from "./hooks/use-skyfield-link/use-skyfield-link";
 import { useSkyfieldQueue } from "./hooks/use-skyfield-queue/use-skyfield-queue";
 import { useSkyfieldRequestInput } from "./hooks/use-skyfield-request-input/use-skyfield-request-input";
 import { useSkyfieldRequests } from "./hooks/use-skyfield-requests/use-skyfield-requests";
-import { SKYFIELD_PROJECTION_FAMILIES } from "./projection-tables.constants";
+import { DEFAULT_OBSERVER } from "./skyfield.constants";
 
 import type { UseSkyfieldGeometryResult } from "../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry.types";
-import type { UseSkyfieldQueueResult } from "./hooks/use-skyfield-queue/use-skyfield-queue.types";
-import type { UseSkyfieldRequestInputResult } from "./hooks/use-skyfield-request-input/use-skyfield-request-input.types";
 import type {
   SkyfieldCommitted,
-  SkyfieldOptions,
   UseSkyfieldResult,
 } from "./use-skyfield.types";
 
@@ -26,54 +23,62 @@ import type {
 export function useSkyfield(): UseSkyfieldResult {
   // 🪝 Hooks
   const { options } = useSkyfieldLink();
-  const { computeSiderealDegrees } = useSkyfieldGeometry();
+  const { computeSiderealDegrees, computeSunAscensionDegrees } =
+    useSkyfieldGeometry();
   const {
     getEmptySkyfieldPlayback,
     getSkyfieldPlayback,
     subscribeSkyfieldPlayback,
   } = useSkyfieldPlayback();
-  const { carrySkyfield, keepSkyfield } = useSkyfieldQueue();
+  const { keepSkyfield } = useSkyfieldQueue();
   const playback = useSyncExternalStore(
     subscribeSkyfieldPlayback,
     getSkyfieldPlayback,
     getEmptySkyfieldPlayback,
   );
   const [lastSky, commitSky] = useReducer(keepSkyfield, null);
-  // Only a polar map has a pole to raise by the latitude.
-  const flat =
-    options.latitudeDegrees === 0 &&
-    SKYFIELD_PROJECTION_FAMILIES[options.projection] === "polar";
-  const hidden = !options.interactive && (options.off || flat);
+  const { interactive, off, skyDate } = options;
+  const hidden = !interactive && off;
   const { almanac, baseInput, resolveSkyfieldTimeMs } = useSkyfieldRequestInput(
-    { currentTimeMs: playback.currentTimeMs, hidden, options },
+    {
+      currentTimeMs: playback.currentTimeMs,
+      hasSky: lastSky !== null,
+      hidden,
+      options,
+    },
   );
 
   // 🏗 Setup
+  // Not from the options whole, so a new color or zoom keeps the sky as it is.
   const sky = useMemo(
     () =>
       hidden || lastSky === null
         ? undefined
-        : fitSkyfield(lastSky, options, {
-            carrySkyfield,
+        : fitSkyfield(lastSky, {
             computeSiderealDegrees,
-            playbackTimeMs: playback.currentTimeMs,
-            resolveSkyfieldTimeMs,
+            computeSunAscensionDegrees,
+            interactive,
+            timeMs: resolveSkyfieldTimeMs(
+              skyDate,
+              interactive ? playback.currentTimeMs : undefined,
+            ),
           }),
     [
-      carrySkyfield,
       computeSiderealDegrees,
+      computeSunAscensionDegrees,
       hidden,
+      interactive,
       lastSky,
-      options,
       playback.currentTimeMs,
       resolveSkyfieldTimeMs,
+      skyDate,
     ],
   );
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  // Kept as the Skyfield layout draws it, so leaving early turns it to now again.
+  // Kept as the Skyfield layout draws it, so its angle holds until its own sky arrives.
   useEffect(() => {
     if (sky?.interactive === true && sky !== lastSky) {
       commitSky(sky);
@@ -84,7 +89,7 @@ export function useSkyfield(): UseSkyfieldResult {
     almanac,
     baseInput,
     commitSky,
-    interactive: options.interactive,
+    interactive,
     playback,
   });
 
@@ -94,34 +99,41 @@ export function useSkyfield(): UseSkyfieldResult {
 
 // 🔏 Private Functions
 
-/** The last sky as the open layout draws it: its own as it is, the other's carried over at the angle of now. */
+/** The last sky at the open layout's angle, the backdrop's opening on the Sun or, without it, the first body. */
 function fitSkyfield(
   lastSky: SkyfieldCommitted,
-  options: Readonly<SkyfieldOptions>,
   {
-    carrySkyfield,
     computeSiderealDegrees,
-    playbackTimeMs,
-    resolveSkyfieldTimeMs,
+    computeSunAscensionDegrees,
+    interactive,
+    timeMs,
   }: Readonly<
-    Pick<UseSkyfieldGeometryResult, "computeSiderealDegrees"> &
-      Pick<UseSkyfieldQueueResult, "carrySkyfield"> &
-      Pick<UseSkyfieldRequestInputResult, "resolveSkyfieldTimeMs"> & {
-        playbackTimeMs: number;
-      }
+    Pick<
+      UseSkyfieldGeometryResult,
+      "computeSiderealDegrees" | "computeSunAscensionDegrees"
+    > & { interactive: boolean; timeMs: number }
   >,
 ): SkyfieldCommitted {
-  if (lastSky.interactive === options.interactive) {
+  if (interactive && lastSky.interactive) {
     return lastSky;
   }
 
-  const timeMs = resolveSkyfieldTimeMs(
-    options.skyDate,
-    options.interactive ? playbackTimeMs : undefined,
-  );
+  const { bodies, sky } = lastSky;
+  const isSunPlotted =
+    bodies.length === 0 || bodies.some(({ slug }) => slug === "sun");
+  const ascensionDegrees = isSunPlotted
+    ? computeSunAscensionDegrees(timeMs)
+    : Number(bodies[0]?.rightAscensionHours) * 15;
 
-  return carrySkyfield(
-    lastSky,
-    computeSiderealDegrees(timeMs, options.longitudeDegrees),
-  );
+  return {
+    bodies,
+    interactive,
+    sky: {
+      ...sky,
+      // The backdrop's middle is due south of its pole, half a turn from hour 0; the camera adds its longitude.
+      localSiderealDegrees: interactive
+        ? computeSiderealDegrees(timeMs, DEFAULT_OBSERVER.longitudeDegrees)
+        : ascensionDegrees - 180,
+    },
+  };
 }

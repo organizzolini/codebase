@@ -2,13 +2,15 @@
 
 [![npm](https://img.shields.io/npm/v/@conformetry/core?logo=npm&label=npm)](https://www.npmjs.com/package/@conformetry/core)
 
-All of [Conformetry](../conformetry-cli/README.md)'s analysis in one package:
+All of [Conformetry](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/conformetry/conformetry-cli/README.md)'s analysis in one package:
 it renders templates into files, compares every file type against its
 template, and orchestrates the validation run that ties the two together.
 
 ```bash
 npm install --save-dev @conformetry/core
 ```
+
+It brings its own TypeScript, so the one your workspace has does not matter.
 
 ## Modules
 
@@ -20,7 +22,8 @@ npm install --save-dev @conformetry/core
 | `validation/` | Matches instances to templates, checks declared files exist, routes each document to the validator that claims its extension, and deduplicates and scores the findings.                                                            |
 
 Python files are compared through the interpreter's own `ast` module, by the
-bridge in `src/python/`.
+bridge in `src/python/`. `python: { command, workingDirectory }` says how the
+interpreter is started: `python3` in the current directory when left out.
 
 ## Usage
 
@@ -49,16 +52,6 @@ The union of the three modules' public surface: the generation, languages, and
 validation modules and services, the runner, the scoring constants, and the
 types their signatures use.
 
-## Test
-
-```bash
-nx run conformetry-core:vitest
-```
-
 ## License
 
-MIT — see [LICENSE](../../../../LICENSE).
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-service-project](../../configuration/conformetry-templates/nestjs-service-project) conformetry template.
+MIT, see [LICENSE](https://github.com/Organizzolini/codebase/blob/main/LICENSE).

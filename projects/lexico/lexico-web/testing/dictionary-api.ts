@@ -19,14 +19,17 @@ import type {
   AttributesQuery,
   DictionaryFacetQueryVariables,
   DictionaryLemmasQuery,
-  DictionaryLemmasQueryVariables,
 } from "../src/graphql/generated/operations";
 
 /** A root, attribute or value as the API lists it. */
 type Attribute = AttributesQuery["attributes"]["attributes"][number];
 
 /** A lemma as a page lists it. */
-type Lemma = DictionaryLemmasQuery["dictionaryLemmas"]["lemmas"][number];
+type Lemma =
+  DictionaryLemmasQuery["dictionaryLemmasByPath"][number]["lemmas"][number];
+
+/** One path's read of a facet or of lemmas. */
+type PathRead = Omit<DictionaryFacetQueryVariables, "paths">;
 
 /** What an attribute may be picked for. */
 type Use = "filter" | "group" | "select" | "sort";
@@ -198,14 +201,14 @@ export const DICTIONARY_ATTRIBUTES: AttributesQuery["attributes"] = {
 export interface DictionaryApi {
   /** The attribute rows the API lists. */
   attributes: Attribute[];
-  facetRequests: DictionaryFacetQueryVariables[];
+  facetRequests: PathRead[];
   /** Answers every read with the error. */
   fail: (message: string, code: string) => void;
   /** The headings of each facet, by its attribute. */
   headings: Record<string, readonly string[]>;
   /** Holds the next read, of attributes or lemmas, until released. */
   hold: () => () => void;
-  lemmaRequests: DictionaryLemmasQueryVariables[];
+  lemmaRequests: PathRead[];
   /** What a page of lemmas holds. */
   lemmas: Lemma[];
   /** Answers the reads again. */
@@ -299,7 +302,8 @@ export function serveDictionaryApi(): DictionaryApi {
           });
     }),
     lexicoApi.query(DictionaryLemmasDocument, async ({ variables }) => {
-      api.lemmaRequests.push(variables);
+      const reads = toReads(variables);
+      api.lemmaRequests.push(...reads);
       const { lemmas } = api;
 
       await waitForRelease();
@@ -308,34 +312,37 @@ export function serveDictionaryApi(): DictionaryApi {
         ? toError()
         : HttpResponse.json({
             data: {
-              dictionaryLemmas: {
+              dictionaryLemmasByPath: reads.map(() => ({
                 lemmas,
                 pageInfo: { total: lemmas.length },
-              },
+              })),
             },
           });
     }),
     lexicoApi.query(DictionaryFacetDocument, ({ variables }) => {
-      api.facetRequests.push(variables);
-      const { grouping, path = [] } = variables.query;
-      // As the API, a root in Group is the attributes it groups by.
-      const facets = expandFacets(api.attributes, grouping?.facets ?? []);
-      const facet = facets[path?.length ?? 0] ?? "";
-      const headings = (api.headings[facet] ?? []).map((option) => ({
-        count: 1,
-        filter: `${facet}/${option}`,
-        metrics: [],
-        name: `${option.charAt(0).toUpperCase()}${option.slice(1)}`,
-      }));
+      const reads = toReads(variables);
+      api.facetRequests.push(...reads);
 
       return failure
         ? toError()
         : HttpResponse.json({
             data: {
-              dictionaryFacet: {
-                headings,
-                pageInfo: { total: headings.length },
-              },
+              dictionaryFacetByPath: reads.map(({ query }) => {
+                // As the API, a root in Group is the attributes it groups by.
+                const facets = expandFacets(
+                  api.attributes,
+                  query.grouping?.facets ?? [],
+                );
+                const facet = facets[query.path?.length ?? 0] ?? "";
+                const headings = (api.headings[facet] ?? []).map((option) => ({
+                  count: 1,
+                  filter: `${facet}/${option}`,
+                  metrics: [],
+                  name: `${option.charAt(0).toUpperCase()}${option.slice(1)}`,
+                }));
+
+                return { headings, pageInfo: { total: headings.length } };
+              }),
             },
           });
     }),
@@ -381,3 +388,10 @@ export const FUZZY_MATCH = {
   enclitic: null,
   source: SearchMatchSource.Fuzzy,
 };
+
+/** The read of each path, as the API splits them; the top's names no path. */
+function toReads({ paths, query }: DictionaryFacetQueryVariables): PathRead[] {
+  return [paths].flat().map((path) => ({
+    query: path.length === 0 ? query : { ...query, path: [path].flat() },
+  }));
+}

@@ -6,8 +6,10 @@ describe("coinagerie-output index", () => {
   it("exports the output modules and their services", () => {
     expect(Object.keys(output).toSorted()).toStrictEqual(
       [
-        "ComparisonModule",
-        "ComparisonService",
+        "ComparisonReportModule",
+        "ComparisonReportService",
+        "ReconciliationModule",
+        "ReconciliationService",
         "DeliveryModule",
         "DeliveryService",
         "JsonModule",

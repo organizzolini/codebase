@@ -11,6 +11,14 @@ import type {
 // 🏷️ Types
 
 /**
+ * What a backdrop is worked out from.
+ */
+export type BackdropSettings = Readonly<{
+  verticalFieldOfViewDegrees: number;
+}> &
+  SkyfieldMapSettings;
+
+/**
  * What cylindrical and ellipse maps each do their own way.
  */
 export type FlatMap = Pick<
@@ -48,15 +56,10 @@ export interface UseSkyfieldProjectionResult {
    */
   centerPlaneFrame: (plane: SkyfieldFrame, point: SkyPoint) => SkyfieldFrame;
   /**
-   * The backdrop's view.
+   * The backdrop's view, along the ecliptic.
    */
   computeBackdropView: (
-    settings: Readonly<{
-      bottomAltitudeDegrees: number;
-      latitudeDegrees: number;
-      verticalFieldOfViewDegrees: number;
-    }> &
-      SkyfieldMapSettings,
+    settings: BackdropSettings,
     viewport: Viewport,
   ) => SkyfieldFrame;
   /**

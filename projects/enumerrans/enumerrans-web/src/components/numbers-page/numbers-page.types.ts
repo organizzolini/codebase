@@ -20,7 +20,9 @@ export interface Columns {
 }
 
 /** One number as the API lists it. */
-export type NumberRow = NonNullable<NumbersQuery["numbers"]["numbers"]>[number];
+export type NumberRow = NonNullable<
+  NumbersQuery["numbersByPath"][number]["numbers"]
+>[number];
 
 /** The query bar's catalog, its views knowing their facets. */
 export interface NumbersCatalog extends QueryCatalog {

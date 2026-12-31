@@ -1,7 +1,10 @@
 // 🏷️ Types
 
-/** The loaded config: one entry per generator, as an array. */
-export type ConformetryConfiguration = ConformetryGeneratorDefinition[];
+/** The loaded config: the generators, and what applies to all of them. */
+export interface ConformetryConfiguration {
+  generators: ConformetryGeneratorDefinition[];
+  python?: ConformetryPythonOptions | undefined;
+}
 
 /** A conformance error from any validator, rendered by `ReportingService`. */
 export interface ConformetryDifference {
@@ -48,14 +51,15 @@ export type ConformetryDifferenceLanguage =
   | "text"
   | "typescript";
 
-/** Failing element kind: `"instance"` is unexplained output, `"placeholder"` is unrevealed. */
+/** What failed; `"placeholder"` is unrevealed, `"unchecked"` could not be compared. */
 export type ConformetryDifferenceType =
   | "code"
   | "comment"
   | "directory"
   | "file"
   | "instance"
-  | "placeholder";
+  | "placeholder"
+  | "unchecked";
 // 🏷️ Types
 
 /** One generator, with the template it renders and the instances it governs. */
@@ -114,6 +118,15 @@ export interface ConformetryInstanceGroup {
    * threshold. It lets one directory migrate at a lower bar.
    */
   threshold?: number | undefined;
+}
+
+/** How Python files are checked. */
+export interface ConformetryPythonOptions {
+  /**
+   * Shell command starting the interpreter, run in the working directory, such
+   * as `uv run python`. `python3` when left out.
+   */
+  command?: string | undefined;
 }
 
 /**

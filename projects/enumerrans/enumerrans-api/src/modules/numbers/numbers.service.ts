@@ -3,7 +3,7 @@ import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
 import { childrenOf, FIELDS, TAGS } from "@codebase/enumerrans-core";
-import { metricsSchema } from "@codebase/interface";
+import { metricsSchema, QueryPathsService } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
 import { AnalyticalIngestService } from "@codebase/persistence";
 
@@ -38,6 +38,7 @@ export class NumbersService {
     private readonly facetsService: FacetsService,
     private readonly numbersQueryService: NumbersQueryService,
     @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly queryPathsService: QueryPathsService,
     private readonly requestsService: RequestsService,
     private readonly analyticalIngestService: AnalyticalIngestService,
   ) {}
@@ -47,6 +48,37 @@ export class NumbersService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** A page of numbers for each path of a request. */
+  private async numberPagesOf(
+    { pagination, request }: QueryRequest,
+    fields?: readonly string[],
+    tags?: readonly string[],
+  ): Promise<GraphQLData<NumbersPageEntity>[]> {
+    const { parameters, sort, sql } =
+      await this.numbersQueryService.compileNumbers(request);
+    const rows = await this.analyticalIngestService.query<NumbersRow>(
+      this.dataSource,
+      { ...ANALYTICAL_QUERY_SETTINGS, sort, sql },
+      parameters,
+    );
+    // Once each: a number may be on several paths' pages.
+    const values = new Set(
+      rows.flatMap(({ id }) => (id === null ? [] : [Number(id)])),
+    );
+    const read = await this.rowsOf([...values], fields, tags);
+    const found = new Map(read.map((row) => [row.value, row]));
+    const { paths = [[]] } = request;
+
+    return this.queryPathsService.rowsOf(rows, paths.length).map((own) => ({
+      groups: null,
+      numbers: own.flatMap(({ id }) => found.get(Number(id)) ?? []),
+      pageInfo: {
+        ...pagination,
+        total: this.numbersQueryService.totalOf(own),
+      },
+    }));
+  }
 
   /** The values' selected tags; only an opened branch reads the tag tree. */
   private async tagRowsOf(
@@ -108,50 +140,33 @@ export class NumbersService {
   }
 
   /**
-   * Headings until the path is as deep as the grouping, then numbers.
+   * One statement's page for each of queries alike but for their paths: headings,
+   * then numbers.
    * @throws NOT_FOUND or BAD_USER_INPUT for a bad query.
    */
-  public async numbers(
-    input: GraphQLData<QueryInput>,
+  public async pages(
+    inputs: readonly GraphQLData<QueryInput>[],
     metricSlugs: readonly string[] = [],
-  ): Promise<GraphQLData<NumbersPageEntity>> {
+  ): Promise<GraphQLData<NumbersPageEntity>[]> {
     return this.requestsService.guarded(async () => {
       const metrics = metricsSchema.parse(metricSlugs);
-      const query = this.requestsService.toQueryRequest(input, metrics);
+      const query = this.requestsService.toQueryRequest(inputs, metrics);
       const { pagination, request, selecting } = query;
       // Checked at every facet, though only numbers are selected.
       const { fields, tags } = this.selectionOf(selecting);
-      const { facets = [], path = [] } = request;
+      const { facets = [], paths = [[]] } = request;
 
-      if (facets.length > path.length) {
-        const { groups, items } = await this.facetsService.page(query);
+      if (facets.length > this.queryPathsService.firstOf(paths).length) {
+        const pages = await this.facetsService.pages(query);
 
-        return {
+        return pages.map(({ groups, items }) => ({
           groups,
           numbers: null,
           pageInfo: { ...pagination, total: items },
-        };
+        }));
       }
 
-      const { parameters, sort, sql } =
-        await this.numbersQueryService.compileNumbers(request);
-      const rows = await this.analyticalIngestService.query<NumbersRow>(
-        this.dataSource,
-        { ...ANALYTICAL_QUERY_SETTINGS, sort, sql },
-        parameters,
-      );
-      const values = rows.flatMap(({ id }) =>
-        id === null ? [] : [Number(id)],
-      );
-
-      return {
-        groups: null,
-        numbers: await this.rowsOf(values, fields, tags),
-        pageInfo: {
-          ...pagination,
-          total: this.numbersQueryService.totalOf(rows),
-        },
-      };
+      return this.numberPagesOf(query, fields, tags);
     });
   }
 

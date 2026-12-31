@@ -137,15 +137,6 @@ describe(WorkspaceReportService, () => {
     ]);
   });
 
-  it("labels the workspace root rather than printing an empty name", () => {
-    const rendered = service.renderProjectIndex({
-      limits: buildProjectLimitsLookup(),
-      projects: [report({ deepest: 3, name: "" })],
-    });
-
-    expect(rendered).toContain("| `.` |");
-  });
-
   // 📊 The headroom scoreboard
 
   it("prints every bucket, including the ones nothing fell into", () => {

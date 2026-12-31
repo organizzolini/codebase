@@ -1,12 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { ModuleGraphModule } from "../../../module-graph/module-graph.module";
-import { NestjsProjectModule } from "../../../nestjs-project/nestjs-project.module";
-import { PythonModule } from "../../../python/python.module";
-import { TypescriptModule } from "../../../typescript/typescript.module";
-import { WorkspaceGraphModule } from "../../../workspace-graph/workspace-graph.module";
-import { FileImportsWorkspaceGraphModule } from "../file-imports-workspace-graph/file-imports-workspace-graph.module";
-import { NestjsModulesWorkspaceGraphModule } from "../nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.module";
+import { MeasurementModule } from "../measurement/measurement.module";
 
 import { PathQueryService } from "./path-query.service";
 
@@ -14,15 +8,7 @@ import { PathQueryService } from "./path-query.service";
 @Module({
   controllers: [],
   exports: [PathQueryService],
-  imports: [
-    FileImportsWorkspaceGraphModule,
-    ModuleGraphModule,
-    NestjsModulesWorkspaceGraphModule,
-    NestjsProjectModule,
-    PythonModule,
-    TypescriptModule,
-    WorkspaceGraphModule,
-  ],
+  imports: [MeasurementModule],
   providers: [PathQueryService],
 })
 export class PathQueryModule {}

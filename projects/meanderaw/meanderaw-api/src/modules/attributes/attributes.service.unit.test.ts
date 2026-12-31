@@ -1,40 +1,35 @@
 import { getDataSourceToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
-import { AnalyticalIngestService } from "@codebase/persistence";
+import {
+  AnalyticalAnswersService,
+  AnalyticalIngestService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "./attributes.service";
 
-/** The latest snapshot, which `AnalyticalIngestService.readSnapshot` reads. */
-const snapshot = vi.fn<() => Promise<[{ snapshot: string }]>>();
+/** The latest snapshot. */
+const readSnapshot = vi.fn<() => Promise<string>>();
 /** The analytical statement, by its SQL. */
 const statement = vi.fn<() => Promise<unknown[]> | unknown[]>();
 
-/** Builds the service over a session answering the statement. */
+/** Builds the service over an analytical ingest answering the statement. */
 const build = async (attributes: unknown[]): Promise<AttributesService> => {
-  snapshot.mockReset();
-  snapshot.mockResolvedValue([{ snapshot: "1" }]);
+  readSnapshot.mockReset().mockResolvedValue("1");
   statement.mockReset();
   statement.mockReturnValue(attributes);
-  const runner = {
-    commitTransaction: vi.fn<() => void>(),
-    query: (sql: string): unknown =>
-      sql.includes("from attributes as attribute") ? statement() : [],
-    release: vi.fn<() => void>(),
-    startTransaction: vi.fn<() => void>(),
-  };
   const { instance } = await buildTestingModule(AttributesService, {
     providers: [
+      { provide: getDataSourceToken(), useValue: {} },
       {
-        provide: getDataSourceToken(),
+        provide: AnalyticalIngestService,
         useValue: {
-          createQueryRunner: (): typeof runner => runner,
-          options: { schema: "meanderaw", type: "postgres" },
-          query: snapshot,
+          query: (): unknown => statement(),
+          readSnapshot,
         },
       },
-      AnalyticalIngestService,
+      AnalyticalAnswersService,
     ],
   });
 
@@ -88,6 +83,7 @@ describe(AttributesService, () => {
     const { instance } = await buildTestingModule(AttributesService, {
       providers: [
         { provide: getDataSourceToken(), useValue: {} },
+        AnalyticalAnswersService,
         AnalyticalIngestService,
       ],
     });
@@ -293,67 +289,12 @@ describe(AttributesService, () => {
     await expect(service.findAll()).resolves.toBe(first);
     expect(statement).toHaveBeenCalledTimes(1);
 
-    snapshot.mockResolvedValue([{ snapshot: "2" }]);
+    readSnapshot.mockResolvedValue("2");
     statement.mockReturnValue([{ ...ROW, count: "5" }]);
 
     await expect(service.findAll()).resolves.toMatchObject({
       attributes: [{ count: 5 }],
     });
-    expect(statement).toHaveBeenCalledTimes(2);
-  });
-
-  it("builds once for requests that arrive together", async () => {
-    expect.hasAssertions();
-
-    const service = await build([ROW]);
-    const [first, second] = await Promise.all([
-      service.findAll(),
-      service.findAll(),
-    ]);
-
-    expect(second).toBe(first);
-    expect(statement).toHaveBeenCalledTimes(1);
-  });
-
-  it("keeps no build that failed", async () => {
-    expect.hasAssertions();
-
-    const service = await build([ROW]);
-    statement.mockImplementationOnce(() => {
-      throw new Error("lost");
-    });
-
-    await expect(service.findAll()).rejects.toThrow("lost");
-    await expect(service.findAll()).resolves.toMatchObject({
-      attributes: [{ slug: "lone" }],
-    });
-  });
-
-  it("keeps the second build when the first one fails", async () => {
-    expect.hasAssertions();
-
-    const service = await build([ROW]);
-    let failFirst: (error: Error) => void = () => undefined;
-    statement.mockReturnValueOnce(
-      new Promise<unknown[]>((_resolve, reject) => {
-        failFirst = reject;
-      }),
-    );
-    const failing = service.findAll();
-    await vi.waitFor(() => {
-      expect(statement).toHaveBeenCalledTimes(1);
-    });
-
-    snapshot.mockResolvedValue([{ snapshot: "2" }]);
-    const building = service.findAll();
-    await vi.waitFor(() => {
-      expect(snapshot).toHaveBeenCalledTimes(2);
-    });
-    failFirst(new Error("lost"));
-
-    await expect(failing).rejects.toThrow("lost");
-    const second = await building;
-    await expect(service.findAll()).resolves.toBe(second);
     expect(statement).toHaveBeenCalledTimes(2);
   });
 });

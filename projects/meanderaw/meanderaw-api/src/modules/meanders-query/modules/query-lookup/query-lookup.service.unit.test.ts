@@ -10,6 +10,7 @@ import { ATTRIBUTE_KIND_SQL } from "../../../../meanderaw-api.constants";
 import { QueryLookupService } from "./query-lookup.service";
 
 import type { AttributeCatalog, NamedAttribute } from "./query-lookup.types";
+import type { AnalyticalStatement } from "@codebase/persistence";
 
 /** A lookup row: the required `rows` field. */
 const ROW = {
@@ -94,32 +95,27 @@ describe(QueryLookupService, () => {
   });
 
   it("reads the named attributes, once each, and every required one", async () => {
-    const query = vi.fn<(sql: string, parameters?: unknown[]) => object[]>(
-      (sql) =>
-        sql.includes("from attributes")
-          ? [
-              ROW,
-              VALUE_ROW,
-              { ...VALUE_ROW, id: "r5", slug: "rows-5", value: 5 },
-            ]
-          : [],
+    const query = vi.fn<
+      (sql: string, parameters: readonly unknown[]) => object[]
+    >((sql) =>
+      sql.includes("from attributes")
+        ? [ROW, VALUE_ROW, { ...VALUE_ROW, id: "r5", slug: "rows-5", value: 5 }]
+        : [],
     );
-    const runner = {
-      commitTransaction: vi.fn<() => void>(),
-      query,
-      release: vi.fn<() => void>(),
-      startTransaction: vi.fn<() => void>(),
-    };
     const { instance } = await buildTestingModule(QueryLookupService, {
       providers: [
+        { provide: getDataSourceToken(), useValue: {} },
         {
-          provide: getDataSourceToken(),
+          provide: AnalyticalIngestService,
           useValue: {
-            createQueryRunner: (): typeof runner => runner,
-            options: { schema: "meanderaw", type: "postgres" },
+            query: (
+              _dataSource: unknown,
+              { sort, sql }: AnalyticalStatement,
+              parameters: readonly unknown[],
+            ): object[] =>
+              query(`${sql}\norder by ${sort.join(", ")}`, parameters),
           },
         },
-        AnalyticalIngestService,
         QueryRootsService,
       ],
     });

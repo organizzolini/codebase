@@ -97,6 +97,8 @@ export const BODY_NOTES: Readonly<Record<string, string>> = {
   Astraea: "The asteroid of justice and innocence.",
   Ceres: "The asteroid of nurture and harvest.",
   Chiron: "The wounded healer, between Saturn and Uranus.",
+  Earth:
+    "The planet we stand on, whose turning and orbit make its days and years.",
   Eris: "The dwarf planet whose discovery prompted the definition of a planet.",
   Gonggong:
     "The dwarf planet of the outer solar system, named for a water god.",

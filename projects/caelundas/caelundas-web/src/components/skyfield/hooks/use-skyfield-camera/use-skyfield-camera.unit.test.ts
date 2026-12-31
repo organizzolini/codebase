@@ -224,6 +224,11 @@ function toScreen(point: readonly [number, number]): { x: number; y: number } {
   );
 }
 
+/** How far the drawn sky is turned. */
+function turn(): number {
+  return -(getSkyfieldDrawing()?.frame.rotationDegrees ?? Number.NaN);
+}
+
 describe(useSkyfieldCamera, () => {
   beforeEach(() => {
     // This file's own copy, as the reset above loads the modules again.
@@ -325,7 +330,7 @@ describe(useSkyfieldCamera, () => {
     },
   );
 
-  it("redraws an ellipse backdrop once for a new longitude or date, with no frame waiting", () => {
+  it("glides an ellipse backdrop to a new date, then rests with no frame waiting", () => {
     const run = controlFrames();
     const backdrop = (lst: number): SkyfieldCommitted => ({
       ...buildSky({}, { lst }),
@@ -341,18 +346,11 @@ describe(useSkyfieldCamera, () => {
     expect(run(0)).toBe(0);
     expect(getSkyfieldDrawing()?.frame.rotationDegrees).toBe(-120);
 
-    const redraw = vi.fn<() => void>();
-    const unsubscribe = subscribeSkyfieldDrawing(redraw);
-
-    // A longitude in the link comes with the sky it turns to.
-    router.search = { layout: "calendar-month", "skyfield.lon": -34 };
     draw(backdrop(160));
 
+    expect(run(1)).toBe(1);
     expect(run()).toBe(0);
-    expect(redraw).toHaveBeenCalledTimes(1);
     expect(getSkyfieldDrawing()?.frame.rotationDegrees).toBe(-160);
-
-    unsubscribe();
   });
 
   it("still eases the camera and the turn of an ellipse in the Skyfield layout", () => {
@@ -470,8 +468,8 @@ describe(useSkyfieldCamera, () => {
     run(45);
     const between = frame();
 
-    expect(between?.poleY).toBeGreaterThan(100);
-    expect(between?.poleY).toBeLessThan(300);
+    expect(between?.poleY).toBeGreaterThan(outside?.poleY ?? Number.NaN);
+    expect(between?.poleY).toBeLessThan(400);
     expect(run()).toBe(0);
     expect(cameraOf()?.poleY).toBeCloseTo(400, 1);
     expect(cameraOf()?.zoom).toBeCloseTo(0.4, 3);
@@ -484,7 +482,8 @@ describe(useSkyfieldCamera, () => {
     expect(frame()?.poleY).toBeCloseTo(400, 1);
     // It arrives, and drifts on.
     expect(run(120)).toBe(1);
-    expect(frame()).toStrictEqual(outside);
+    // The view follows the ecliptic as it drifts, by a little.
+    expect(frame()?.poleY).toBeCloseTo(outside?.poleY ?? Number.NaN, -1);
   });
 
   it("glides back from where it was when the layout is left on the way in", () => {
@@ -525,7 +524,7 @@ describe(useSkyfieldCamera, () => {
 
     run(75);
 
-    expect(poleY()).toBeCloseTo(outside, 6);
+    expect(poleY()).toBeCloseTo(outside, -1);
   });
 
   it("changes layouts at once under reduced motion", () => {
@@ -551,17 +550,18 @@ describe(useSkyfieldCamera, () => {
     });
   });
 
-  it("drifts the backdrop on, turned by as much as the sky's angle changes", () => {
+  it("drifts the backdrop on, held over a sky opening on the same point", () => {
     const run = controlFrames();
-    const turn = (): number =>
-      -(getSkyfieldDrawing()?.frame.rotationDegrees ?? Number.NaN);
-    const backdrop = { ...buildSky({}), interactive: false };
+    const backdrop = { ...buildSky({ mars: [300, 200] }), interactive: false };
 
     router.search = {};
 
     const { draw } = mountCamera(backdrop);
 
     expect(turn()).toBe(120);
+    expect(getSkyfieldDrawing()?.scene.bodies).toMatchObject([
+      { slug: "mars" },
+    ]);
     // It never settles.
     expect(run(40)).toBe(1);
 
@@ -572,10 +572,56 @@ describe(useSkyfieldCamera, () => {
     draw({ ...backdrop });
 
     expect(turn()).toBe(drifted);
+  });
+
+  it("glides the backdrop to a sky opening on another point", () => {
+    const run = controlFrames();
+
+    router.search = {};
+
+    const { draw } = mountCamera({ ...buildSky({}), interactive: false });
+
+    run(40);
+    const drifted = turn();
 
     draw({ ...buildSky({}, { lst: 200 }), interactive: false });
 
-    expect(turn()).toBeCloseTo(drifted + 80, 6);
+    expect(turn()).toBeCloseTo(drifted, 6);
+
+    run(45);
+
+    expect(turn()).toBeGreaterThan(drifted);
+    expect(turn()).toBeLessThan(200);
+
+    run(75);
+
+    expect(turn()).toBeCloseTo(200, 0);
+  });
+
+  it("turns the backdrop at once by as much as the link's longitude moves", () => {
+    controlFrames();
+    router.search = {};
+
+    const sky = { ...buildSky({}), interactive: false };
+    let options = createSkyfieldOptions();
+    const { rerender } = renderHook(() => useSkyfieldCamera({ options, sky }));
+
+    options = createSkyfieldOptions({ longitudeDegrees: -64 });
+    rerender();
+
+    expect(turn()).toBe(130);
+  });
+
+  it("opens the backdrop on the longitude the link names", () => {
+    controlFrames();
+    router.search = {};
+
+    const sky = { ...buildSky({}), interactive: false };
+    const options = createSkyfieldOptions({ longitudeDegrees: -64 });
+
+    renderHook(() => useSkyfieldCamera({ options, sky }));
+
+    expect(turn()).toBe(130);
   });
 
   it("stops the drift for reduced motion and takes it up again", () => {

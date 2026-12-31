@@ -12,7 +12,6 @@
     "@callidescope/interface": "workspace:*",
     "@callidescope/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
-    "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:ic-suite",
     "nest-commander": "catalog:",
     "pino": "catalog:",
@@ -23,6 +22,7 @@
   "description": "Command-line tool for tracing call stacks across TypeScript monorepos and gating call depth",
   "devDependencies": {
     "@codebase/observability": "workspace:*",
+    "@codebase/processes": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
@@ -54,6 +54,9 @@
   "license": "MIT",
   "main": "src/index.ts",
   "name": "@callidescope/cli",
+  "peerDependencies": {
+    "typescript": "catalog:ic-suite"
+  },
   "publishConfig": {
     "access": "public",
     "bin": {
@@ -81,5 +84,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.163"
+  "version": "0.0.167"
 }

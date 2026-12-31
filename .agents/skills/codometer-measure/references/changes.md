@@ -54,12 +54,12 @@ start with a dot, so name such a folder, as in `.github/**/*.yml`.
 
 ## The entry
 
-| Field                    | Meaning                                                                                                   |
-| ------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `ignore`                 | Optional. Files never counted or listed                                                                   |
-| `projects.marker`        | Required. A folder holding a matching file is a project, named after the folder                           |
-| `projects.configuration` | Required. File name of each project's configuration, which measures it. Without one, `--config` covers it |
-| `types`                  | Required. What to list, in report order                                                                   |
+| Field                    | Meaning                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `ignore`                 | Optional. Files never counted or listed                                                                       |
+| `projects.marker`        | Required. A folder holding a matching file is a project, named after the folder; the root, after its manifest |
+| `projects.configuration` | Required. File name of each project's configuration, which measures it. Without one, `--config` covers it     |
+| `types`                  | Required. What to list, in report order                                                                       |
 
 ## Writing a type
 

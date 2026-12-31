@@ -48,49 +48,44 @@ function stubHanging(): AbortSignal[] {
   return signals;
 }
 
-/** Stands in for the API, answering each operation of a request by its page. */
-function stubPages(): unknown[] {
-  const bodies: unknown[] = [];
+/** Stands in for the API, answering each path of a request by its text; returns the paths asked. */
+function stubPaths(): string[][][] {
+  const requests: string[][][] = [];
 
   vi.stubGlobal(
     "fetch",
     vi.fn<typeof fetch>(async (_, init) => {
       await Promise.resolve();
 
-      const body: unknown = JSON.parse(z.string().parse(init?.body));
-      const answers = z
-        .array(pageSchema)
-        .parse([body].flat())
-        .map(({ variables }) => variables.query.pagination.page)
-        .map((page) => ({
-          data: {
-            calendarEvents: {
-              eventPage: null,
-              groupPage: null,
-              timezone: `page ${String(page)}`,
-            },
-          },
-        }));
+      const { paths } = operationSchema.parse(
+        JSON.parse(z.string().parse(init?.body)),
+      ).variables;
 
-      bodies.push(body);
+      requests.push(paths);
 
-      return Response.json(Array.isArray(body) ? answers : answers[0]);
+      return Response.json({
+        data: {
+          calendarEventsByPath: paths.map((path) => ({
+            eventPage: null,
+            groupPage: null,
+            timezone: path.join("/"),
+          })),
+        },
+      });
     }),
   );
 
-  return bodies;
+  return requests;
 }
 
-/** One read of a page. */
-function toPage(page: number): CalendarEventsCall {
-  return { query: { pagination: { page, size: 10 } } };
+/** One read of an opened path. */
+function toCall(path: string): CalendarEventsCall {
+  return { query: { pagination: { page: 1, size: 10 }, path: [path] } };
 }
 
 /** The part of an operation the stub answers by. */
-const pageSchema = z.object({
-  variables: z.object({
-    query: z.object({ pagination: z.object({ page: z.number() }) }),
-  }),
+const operationSchema = z.object({
+  variables: z.object({ paths: z.array(z.array(z.string())) }),
 });
 
 const client = createTestQueryClient();
@@ -150,12 +145,14 @@ describe("events api", () => {
 
         answer({
           data: {
-            calendarEvents: {
-              eventPage: null,
-              groupPage: null,
-              timezone: "UTC",
-              values: [],
-            },
+            calendarEventsByPath: [
+              {
+                eventPage: null,
+                groupPage: null,
+                timezone: "UTC",
+                values: [],
+              },
+            ],
           },
         });
 
@@ -172,6 +169,7 @@ describe("events api", () => {
   describe(toValuedAttributes, () => {
     const row = {
       count: null,
+      defaultFilter: null,
       groupingSteps: [],
       icon: null,
       isDisabled: false,
@@ -407,37 +405,36 @@ describe("events api", () => {
       vi.unstubAllGlobals();
     });
 
-    it("go out as one request, whoever makes them, and each gets its own answer", async () => {
-      const bodies = stubPages();
+    it("go out as one operation, whoever makes them, and each gets its own path's answer", async () => {
+      const requests = stubPaths();
       const [[first, second], [third]] = await Promise.all([
-        readCalendarEvents(client, [toPage(1), toPage(2)]),
-        readCalendarEvents(client, [toPage(3)]),
+        readCalendarEvents(client, [toCall("sign/leo"), toCall("sign/virgo")]),
+        readCalendarEvents(client, [toCall("sign/libra")]),
       ]);
 
-      expect(bodies).toHaveLength(1);
-      expect(bodies[0]).toHaveLength(3);
+      expect(requests).toStrictEqual([
+        [["sign/leo"], ["sign/virgo"], ["sign/libra"]],
+      ]);
       expect(
         [first, second, third].map((read) => read?.timezone),
-      ).toStrictEqual(["page 1", "page 2", "page 3"]);
+      ).toStrictEqual(["sign/leo", "sign/virgo", "sign/libra"]);
     });
 
     it("leave out a read no longer wanted when the request goes", async () => {
-      const bodies = stubPages();
+      const requests = stubPaths();
       const controller = new AbortController();
       const dropped = readCalendarEvents(
         client,
-        [toPage(1)],
+        [toCall("sign/leo")],
         controller.signal,
       );
-      const kept = readCalendarEvents(client, [toPage(2)]);
+      const kept = readCalendarEvents(client, [toCall("sign/virgo")]);
 
       controller.abort(new Error("closed"));
 
       await expect(dropped).rejects.toThrow("closed");
       await expect(kept).resolves.toHaveLength(1);
-      expect(bodies).toStrictEqual([
-        expect.objectContaining({ variables: toPage(2) }),
-      ]);
+      expect(requests).toStrictEqual([[["sign/virgo"]]]);
     });
 
     it("keep their request until none of them is wanted", async () => {
@@ -445,7 +442,7 @@ describe("events api", () => {
       const controllers = [new AbortController(), new AbortController()];
       const reads = Promise.allSettled(
         controllers.map(async ({ signal }, at) =>
-          readCalendarEvents(client, [toPage(at + 1)], signal),
+          readCalendarEvents(client, [toCall(`sign/${String(at)}`)], signal),
         ),
       );
 

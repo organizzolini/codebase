@@ -24,4 +24,19 @@ describe(MeandersQueryResolver, () => {
 
     expect(meanders).toHaveBeenCalledWith(query);
   });
+  it("passes the query and its paths to the service", async () => {
+    const meandersByPath = vi.fn<MeandersQueryService["meandersByPath"]>();
+    const { instance } = await buildTestingModule(MeandersQueryResolver, {
+      providers: [
+        { provide: MeandersQueryService, useValue: { meandersByPath } },
+      ],
+    });
+    const query = { pagination: { page: 1, size: 1 } };
+    await instance.meandersByPath(query, [["rows/2"], ["rows/4"]]);
+
+    expect(meandersByPath).toHaveBeenCalledWith(query, [
+      ["rows/2"],
+      ["rows/4"],
+    ]);
+  });
 });

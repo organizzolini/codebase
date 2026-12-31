@@ -15,7 +15,7 @@ import type { PathCommandOptions } from "@codependix/interface";
 /**
  * CLI entry point for finding connecting paths in codependix dependency graphs.
  *
- * Sibling of `map`: answers a question across graph levels and writes nothing.
+ * Sibling of `measure`: answers a question across graph levels and writes nothing.
  */
 @Command({
   arguments: "<from> <to>",
@@ -151,10 +151,10 @@ export class PathCommand extends CommandRunner {
     return true;
   }
 
-  /** Parses the projects a query searches across beyond `include`. */
+  /** Parses the projects a query searches across. */
   @Option({
     description:
-      "Comma-separated project names or roots to search across, as globs, beyond those include already selects",
+      "Comma-separated project names or roots to search across, as globs (default: every project)",
     flags: "--projects [projects]",
   })
   public parseProjects(value: string | undefined): string | undefined {
@@ -164,7 +164,7 @@ export class PathCommand extends CommandRunner {
   /** Parses the Nx tags a query searches across, matched exactly against project tags. */
   @Option({
     description:
-      "Comma-separated Nx tags to search across, beyond what include already selects",
+      "Comma-separated Nx tags to search across (default: every project)",
     flags: "--tags [tags]",
   })
   public parseTags(value: string | undefined): string | undefined {

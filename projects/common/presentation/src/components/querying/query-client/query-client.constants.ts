@@ -20,14 +20,17 @@ export class ApiError extends Error {
   readonly status: number | undefined;
 }
 
-/** How long a batched read waits for others to share its request. */
+/** How long a read of one path waits for others alike. */
 export const BATCH_MILLISECONDS = 5;
 
 /** The most bytes of one batch: an API takes 100 KB. */
 export const MAXIMUM_BATCH_BYTES = 90_000;
 
-/** The most reads of one batch. */
-export const MAXIMUM_BATCH_READS = 10;
+/** The most paths of one batch, as an API takes. */
+export const MAXIMUM_BATCH_PATHS = 32;
+
+/** The most rows several paths' pages hold, as an API answers. */
+export const MAXIMUM_BATCH_ROWS = 25_000;
 
 /** The statuses a gateway answers while the API is down or restarting. */
 export const UNAVAILABLE_STATUSES: ReadonlySet<number> = new Set([
@@ -53,8 +56,18 @@ export const responseSchema = z.object({
   ),
 });
 
-/** Reads a batch's envelopes, one an operation. */
+/** Reads a root field's list, one answer a path. */
 export const answersSchema = z.array(z.unknown());
 
 /** Validates that an answer's data is there to read. */
 export const dataSchema = z.record(z.string(), z.unknown());
+
+/** Reads the page's size from a query's variables. */
+export const pageSizeSchema = z.object({
+  query: z.object({ pagination: z.object({ size: z.number() }) }),
+});
+
+/** Validates the variables of a read of one path. */
+export const pathVariablesSchema = z.object({
+  paths: z.tuple([z.array(z.string())]),
+});

@@ -60,20 +60,26 @@ export class GenerateCommand extends CommandRunner {
   /** Parses the output directory override. */
   @Option({
     description: "Directory to write generated files into",
-    flags: "--directory [path]",
+    flags: "--directory <path>",
   })
-  public parseDirectory(value: string | undefined): string | undefined {
-    return this.configurationService.parseOptionalOption(value);
+  public parseDirectory(value: string): string {
+    return this.configurationService.parseRequiredOption({
+      optionName: "--directory",
+      value,
+    });
   }
 
   /** Parses the unit a new one is nested under, found beneath `--directory`. */
   @Option({
     description:
       "Existing unit under --directory to nest the new one in, such as a component or hook",
-    flags: "--parent [name]",
+    flags: "--parent <name>",
   })
-  public parseParent(value: string | undefined): string | undefined {
-    return this.configurationService.parseOptionalOption(value);
+  public parseParent(value: string): string {
+    return this.configurationService.parseRequiredOption({
+      optionName: "--parent",
+      value,
+    });
   }
 
   /**
@@ -83,10 +89,13 @@ export class GenerateCommand extends CommandRunner {
    */
   @Option({
     description: "Name of the template to render",
-    flags: "--template [name]",
+    flags: "--template <name>",
   })
-  public parseTemplate(value: string | undefined): string | undefined {
-    return this.configurationService.parseOptionalOption(value);
+  public parseTemplate(value: string): string {
+    return this.configurationService.parseRequiredOption({
+      optionName: "--template",
+      value,
+    });
   }
 
   /** Resolves the template's inputs and writes its files, or reports why it was refused. */

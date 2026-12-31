@@ -43,7 +43,7 @@ codometer --config ../<name>/<file>.config.ts
 | Example | Answers |
 | ------- | ------- |
 | [statistics](examples/statistics/README.md) | How do I count a convention no analyzer knows about? |
-| [python](examples/python/README.md) | Why is every Python counter zero? |
+| [python](examples/python/README.md) | What if the Python interpreter is missing? |
 | [targets](examples/targets/README.md) | How do I measure files the current directory does not hold? |
 | [compression](examples/compression/README.md) | What does a `size` metric actually measure? |
 | [limits](examples/limits/README.md) | How high may a metric go, and why was my limit refused? |
@@ -136,7 +136,7 @@ still one Jupyter file and **not** also a JSON, Python, or markdown one — all
 three of those counts stay at 1, from the standalone samples.
 
 [python](examples/python/README.md) shows the same seam from the failure side:
-one missing interpreter takes a slice out of two groups at once.
+one missing interpreter fails the whole input, notebook and module alike.
 
 ## Gating a pull request on it
 
@@ -165,7 +165,7 @@ exactly what this repository's own `codometer-measure-build` Nx target runs per 
 
 The second is the report a reviewer reads: `codometer compare` lists what the
 branch created, updated, deleted and moved since it left `--base`, which is
-`main`, else `origin/main`, when left off. It requires `--config`, and that
+origin's default branch, else `main`, when left off. It requires `--config`, and that
 configuration must declare `changes`: see
 [changes](examples/changes/README.md). Add `--baseline <base-reports>` to compare
 each project's bundle sizes with a saved `codometer-report.json`. The join key
@@ -266,8 +266,8 @@ Statistics for the sample corpus and the guides beside it, measured by [codomete
 
 ### Project
 
-![Lines of Code](https://img.shields.io/badge/Lines_of_Code-3482-22c55e?style=flat-square)
-![Repository Size](https://img.shields.io/badge/Repository_Size-197.23_kB-6b7280?style=flat-square)
+![Lines of Code](https://img.shields.io/badge/Lines_of_Code-3479-22c55e?style=flat-square)
+![Repository Size](https://img.shields.io/badge/Repository_Size-198.16_kB-6b7280?style=flat-square)
 ![Folders](https://img.shields.io/badge/Folders-34-4a4a4a?style=flat-square)
 ![Source Files](https://img.shields.io/badge/Source_Files-69-3178c6?style=flat-square)
 
@@ -295,11 +295,11 @@ Statistics for the sample corpus and the guides beside it, measured by [codomete
 ![Methods](https://img.shields.io/badge/Methods-21-15803d?style=flat-square)
 ![Sync Functions](https://img.shields.io/badge/Sync_Functions-129-4ade80?style=flat-square)
 ![Async Functions](https://img.shields.io/badge/Async_Functions-75-059669?style=flat-square)
-![Constants](https://img.shields.io/badge/Constants-208-dc2626?style=flat-square)
+![Constants](https://img.shields.io/badge/Constants-210-dc2626?style=flat-square)
 ![Imports](https://img.shields.io/badge/Imports-102-0284c7?style=flat-square)
 ![Exported Symbols](https://img.shields.io/badge/Exported_Symbols-40-ea580c?style=flat-square)
 ![Comments](https://img.shields.io/badge/Comments-287-64748b?style=flat-square)
-![Comment Lines](https://img.shields.io/badge/Comment_Lines-565-475569?style=flat-square)
+![Comment Lines](https://img.shields.io/badge/Comment_Lines-566-475569?style=flat-square)
 ![TODO Comments](https://img.shields.io/badge/TODO_Comments-0-ca8a04?style=flat-square)
 
 ### Python
@@ -439,7 +439,7 @@ Statistics for the sample corpus and the guides beside it, measured by [codomete
 ### Markdown
 
 ![Markdown Files](https://img.shields.io/badge/Markdown_Files-15-083fa1?style=flat-square)
-![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-1263-1f6feb?style=flat-square)
+![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-1262-1f6feb?style=flat-square)
 ![H1](https://img.shields.io/badge/H1-13-7c3aed?style=flat-square)
 ![H2](https://img.shields.io/badge/H2-72-8b5cf6?style=flat-square)
 ![H3](https://img.shields.io/badge/H3-3-a78bfa?style=flat-square)
@@ -451,8 +451,8 @@ Statistics for the sample corpus and the guides beside it, measured by [codomete
 ![List Items](https://img.shields.io/badge/List_Items-45-22c55e?style=flat-square)
 ![Task List Items](https://img.shields.io/badge/Task_List_Items-2-4ade80?style=flat-square)
 ![Tables](https://img.shields.io/badge/Tables-11-0284c7?style=flat-square)
-![Table Rows](https://img.shields.io/badge/Table_Rows-96-0ea5e9?style=flat-square)
-![Links](https://img.shields.io/badge/Links-86-059669?style=flat-square)
+![Table Rows](https://img.shields.io/badge/Table_Rows-98-0ea5e9?style=flat-square)
+![Links](https://img.shields.io/badge/Links-87-059669?style=flat-square)
 ![Images](https://img.shields.io/badge/Images-0-10b981?style=flat-square)
 ![Code Blocks](https://img.shields.io/badge/Code_Blocks-42-dc2626?style=flat-square)
 ![Inline Code](https://img.shields.io/badge/Inline_Code-516-ef4444?style=flat-square)
@@ -462,7 +462,7 @@ Statistics for the sample corpus and the guides beside it, measured by [codomete
 
 ## 🕸️ Codependix
 
-Dependency graphs exported by [codependix](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-cli), regenerated by `nx run configuration:codependix:write`.
+Dependency graphs exported by [codependix](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-cli), regenerated by `nx run configuration:codependix-measure:write`.
 
 ### Nx Neighborhood
 

@@ -7,19 +7,10 @@ import { describe, expect, it } from "vitest";
 import { useTemporaryDirectory } from "@codebase/testing";
 import { runSourceCommand } from "@codebase/testing/end-to-end";
 
-import { environmentSchema } from "./conformetry-cli.constants";
-
 /** The workspace root, where the source entry and its swc tsconfig resolve. */
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../../../../..");
 
 describe("main end-to-end suite", () => {
-  describe("environment schema e2e", () => {
-    it("allows an empty schema by default", () => {
-      expect.hasAssertions();
-      expect(environmentSchema.parse({})).toStrictEqual({});
-    });
-  });
-
   describe("generate under a parent", () => {
     const readFixtureRoot = useTemporaryDirectory("conformetry-cli-parent");
 
@@ -47,15 +38,17 @@ describe("main end-to-end suite", () => {
       );
       await writeFile(
         configurationPath,
-        JSON.stringify([
-          {
-            description: "A hook folder",
-            inputs: { name: { description: "Name", type: "string" } },
-            instances: [{ patterns: ["src/components/**/hooks/use-*"] }],
-            name: "react-hook-folder",
-            templatePath,
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              description: "A hook folder",
+              inputs: { name: { description: "Name", type: "string" } },
+              instances: [{ patterns: ["src/components/**/hooks/use-*"] }],
+              name: "react-hook-folder",
+              templatePath,
+            },
+          ],
+        }),
         "utf8",
       );
 
@@ -193,19 +186,21 @@ describe("main end-to-end suite", () => {
       );
       await writeFile(
         configurationPath,
-        JSON.stringify([
-          {
-            description: "A unit folder, nested or not",
-            inputs: { name: { description: "Name", type: "string" } },
-            instances: [
-              {
-                patterns: [`${fixtureRoot}/src/components/**/components/*`],
-              },
-            ],
-            name: "unit",
-            templatePath,
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              description: "A unit folder, nested or not",
+              inputs: { name: { description: "Name", type: "string" } },
+              instances: [
+                {
+                  patterns: [`${fixtureRoot}/src/components/**/components/*`],
+                },
+              ],
+              name: "unit",
+              templatePath,
+            },
+          ],
+        }),
         "utf8",
       );
 
@@ -228,8 +223,9 @@ describe("main end-to-end suite", () => {
 
       expect(result.exitCode).toBe(0);
       expect(result.stdout).toContain("All checked files conform.");
+      expect(result.stdout).not.toContain('"level"');
       // One instance found: the nested one, and no unmatched path.
-      expect(result.stdout).toContain(
+      expect(result.stderr).toContain(
         '"count":1,"failedCount":0,"unmatchedCount":0',
       );
     }, 120_000);

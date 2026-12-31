@@ -18,19 +18,23 @@ touched, top to bottom, and decide whether they read.
    diff touched, and print it rather than writing it:
 
    ```bash
-   callidescope --config callidescope.config.ts --directories packages/foo,packages/bar --format markdown
+   npx @callidescope/cli measure --config callidescope.config.ts --directories packages/foo,packages/bar --format markdown
    ```
+
+   It exits non-zero on a breach, with the report printed all the same.
 
    The run also traces each project's dependency closure. Judge only the
    stacks whose root lives in a touched project, as the gate does.
 
-2. **Compare against the base.** Take the same stacks from the base git ref:
-   the committed report if the project publishes one (its `write.markdown`
-   destination, read with `git show <base>:<path>`), or a second run in a
-   worktree checked out at the base. Compare stacks and counts, not bytes: the
-   committed block has other tables around the stacks, and every frame's
-   `file:line` moves with any edit above it. Never regenerate a committed
-   report on the branch to compare; run to standard output.
+2. **Compare against the base.** `compare` prints what the branch created,
+   deleted, deepened, or widened, so read those stacks first:
+
+   ```bash
+   npx @callidescope/cli compare --config callidescope.config.ts --base origin/main --directories packages/foo,packages/bar
+   ```
+
+   It writes no report, so never regenerate a committed one to compare.
+   `callidescope-measure` says how to read what it prints.
 
 3. **Look at stacks the gate never printed.** Callidescope reports only stacks
    over a limit, so a short, badly named stack never appears in a green run.
@@ -38,16 +42,16 @@ touched, top to bottom, and decide whether they read.
    it anyway:
 
    ```bash
-   callidescope depth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar
+   npx @callidescope/cli depth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar
    ```
 
    `breadth` on the same address lists direct callers and callees, which is
-   what step 5 of the read-aloud test needs. See `callidescope-trace` for the
+   what step 5 of the read-aloud test needs. See `callidescope-measure` for the
    addresses, output, and flags.
 
 If a run is refused, read nothing of the project's own files, or traces nothing,
 it says nothing about the change. Say so in the report; see the failures
-reference in `callidescope-trace`.
+reference in `callidescope-measure`.
 
 ## 2. The read-aloud test
 
@@ -105,7 +109,7 @@ Prefer the smallest fix, in this order:
 Before moving anything, run `breadth` and `depth` on the callable to see every
 caller the change touches. A refactor moves the call graph and every `file:line`,
 so any committed report goes stale; re-run its write command once the change
-lands (see `callidescope-trace`), and format before regenerating.
+lands (see `callidescope-measure`), and format before regenerating.
 
 ## 5. What is not a finding
 

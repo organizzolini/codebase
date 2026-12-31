@@ -1,33 +1,37 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@coinagerie/input";
 import {
+  ConfigurationFileNotFoundError,
   ConfigurationPathRequiredError,
   InvalidConfigurationError,
   MalformedGlossaryError,
 } from "@coinagerie/interface";
 import {
-  ComparisonService,
   DeliveryService,
   JsonService,
   MarkdownService,
+  ReconciliationService,
 } from "@coinagerie/output";
 import { Injectable } from "@nestjs/common";
 
-import { VocabularyService } from "../vocabulary/vocabulary.service";
+import { MeasurementService } from "./modules/measurement/measurement.service";
+import {
+  findModeConflict,
+  MEASURE_FORMATS,
+  REPORT_MARK,
+} from "./run.constants";
 
-import { COLLECT_FORMATS, REPORT_MARK } from "./run.constants";
-
+import type { ReadProject } from "./modules/measurement/measurement.types";
 import type {
-  BatchArguments,
-  BatchVerdict,
   Change,
   CheckMode,
   CheckVerdict,
-  CollectEntry,
-  CollectMode,
-  CollectOptions,
-  CollectResult,
+  DirectoryVerdict,
+  MeasureDirectoriesArguments,
+  MeasureEntry,
+  MeasureMode,
+  MeasureOptions,
+  MeasureResult,
 } from "./run.types";
 import type { ResolvedCoinagerieConfiguration } from "@coinagerie/input";
 import type { ConfigurationOverrides } from "@coinagerie/interface";
@@ -44,12 +48,11 @@ export class RunService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly comparisonService: ComparisonService,
-    private readonly configurationService: ConfigurationService,
+    private readonly reconciliationService: ReconciliationService,
     private readonly deliveryService: DeliveryService,
     private readonly jsonService: JsonService,
     private readonly markdownService: MarkdownService,
-    private readonly vocabularyService: VocabularyService,
+    private readonly measurementService: MeasurementService,
   ) {}
 
   // 🔐 Private Fields
@@ -59,7 +62,7 @@ export class RunService {
   // 🔏 Private Methods
 
   /** Judges a check: every destination that disagrees with the code fails the run. */
-  private checkEntries(disagreeing: readonly Change[]): CollectResult {
+  private checkEntries(disagreeing: readonly Change[]): MeasureResult {
     if (disagreeing.length === 0) {
       return this.succeeded([
         {
@@ -84,54 +87,10 @@ export class RunService {
   }
 
   /**
-   * Collects the vocabulary. A fault in `exclude.words` or `fold`, which are configuration code, surfaces here, naming the file.
-   */
-  private async collectWords(
-    configuration: ResolvedCoinagerieConfiguration,
-  ): Promise<CollectResult | string[]> {
-    try {
-      return await this.vocabularyService.collect(configuration);
-    } catch (error: unknown) {
-      if (!(error instanceof InvalidConfigurationError)) {
-        throw error;
-      }
-
-      return this.failed("🪙 Rejected the configuration", {
-        reason: error.message,
-      });
-    }
-  }
-
-  /** A failed run that says why. */
-  private failed(
-    message: string,
-    context: Record<string, unknown>,
-  ): CollectResult {
-    return {
-      entries: [this.failure(message, context)],
-      failed: true,
-      printed: undefined,
-    };
-  }
-
-  /** One entry reporting why the run failed. */
-  private failure(
-    message: string,
-    context: Record<string, unknown>,
-  ): CollectEntry {
-    return { context, level: "error", message };
-  }
-
-  /** Whether the filesystem refused a destination, as a directory path does. */
-  private isFilesystemRefusal(error: unknown): boolean {
-    return error instanceof Error && "code" in error;
-  }
-
-  /**
    * Checks or writes the destinations, keeping what a check found out of
    * step or a write changed; none without a destination.
    */
-  private judge(args: {
+  private checkOrWrite(args: {
     configuration: ResolvedCoinagerieConfiguration;
     mode: CheckMode;
     words: string[];
@@ -154,32 +113,33 @@ export class RunService {
           .filter(({ written }) => written);
   }
 
-  /** Reads the configuration, or reports why it could not be read. */
-  private async loadConfiguration(
-    options: CollectOptions,
-    workingDirectory: string,
-  ): Promise<CollectResult | ResolvedCoinagerieConfiguration> {
-    if (options.config === undefined) {
-      return this.failed("🪙 Rejected the command line", {
-        reason: new ConfigurationPathRequiredError("--config").message,
-      });
-    }
+  /** A failed run that says why. */
+  private failed(
+    message: string,
+    context: Record<string, unknown>,
+  ): MeasureResult {
+    return {
+      entries: [this.failure(message, context)],
+      failed: true,
+      printed: undefined,
+    };
+  }
 
-    try {
-      return await this.configurationService.loadConfiguration({
-        configurationPath: options.config,
-        overrides: this.overridesFrom(options),
-        workingDirectory,
-      });
-    } catch (error: unknown) {
-      return this.failed("🪙 Rejected the configuration", {
-        reason: String(error),
-      });
-    }
+  /** One entry reporting why the run failed. */
+  private failure(
+    message: string,
+    context: Record<string, unknown>,
+  ): MeasureEntry {
+    return { context, level: "error", message };
+  }
+
+  /** Whether the filesystem refused a destination, as a directory path does. */
+  private isFilesystemRefusal(error: unknown): boolean {
+    return error instanceof Error && "code" in error;
   }
 
   /** The flags that override the configuration file, as the configuration reads them. */
-  private overridesFrom(options: CollectOptions): ConfigurationOverrides {
+  private overridesFrom(options: MeasureOptions): ConfigurationOverrides {
     return {
       description: options.description,
       excludePaths: options.excludePaths,
@@ -189,32 +149,44 @@ export class RunService {
     };
   }
 
-  /** Refuses the flags, reads the configuration, and collects the words, or reports why it cannot. */
+  /**
+   * Refuses the flags, then reads the project, or reports why it cannot. A fault
+   * in the configuration, which is code, names the file.
+   */
   private async prepare(
-    options: CollectOptions,
+    options: MeasureOptions,
     workingDirectory: string,
-  ): Promise<
-    | CollectResult
-    | { configuration: ResolvedCoinagerieConfiguration; words: string[] }
-  > {
+  ): Promise<MeasureResult | ReadProject> {
     const rejection = this.rejectionOf(options);
 
     if (rejection !== undefined) {
       return this.failed("🪙 Rejected the command line", { reason: rejection });
     }
 
-    const configuration = await this.loadConfiguration(
-      options,
-      workingDirectory,
-    );
-
-    if ("failed" in configuration) {
-      return configuration;
+    if (options.config === undefined) {
+      return this.failed("🪙 Rejected the command line", {
+        reason: new ConfigurationPathRequiredError("--config").message,
+      });
     }
 
-    const words = await this.collectWords(configuration);
+    try {
+      return await this.measurementService.readProject({
+        configurationPath: options.config,
+        overrides: this.overridesFrom(options),
+        workingDirectory,
+      });
+    } catch (error: unknown) {
+      if (
+        !(error instanceof InvalidConfigurationError) &&
+        !(error instanceof ConfigurationFileNotFoundError)
+      ) {
+        throw error;
+      }
 
-    return "failed" in words ? words : { configuration, words };
+      return this.failed("🪙 Rejected the configuration", {
+        reason: error.message,
+      });
+    }
   }
 
   /**
@@ -222,7 +194,7 @@ export class RunService {
    * block, or the flat JSON object when `--format json` asks.
    */
   private print(words: string[], format: string | undefined): string {
-    const glossary = this.comparisonService.reconcile(words, new Map());
+    const glossary = this.reconciliationService.reconcile(words, new Map());
 
     return format === "json"
       ? this.jsonService.render(glossary)
@@ -230,23 +202,32 @@ export class RunService {
   }
 
   /** Why the flags cannot be run, or `undefined` when they can. */
-  private rejectionOf(options: CollectOptions): string | undefined {
-    if (options.check === true && options.write === true) {
-      return "--check and --write cannot be combined";
+  private rejectionOf(options: MeasureOptions): string | undefined {
+    const conflict = findModeConflict(options);
+
+    if (conflict !== undefined) {
+      return conflict;
     }
 
     if (
       options.format !== undefined &&
-      !COLLECT_FORMATS.includes(options.format)
+      !MEASURE_FORMATS.includes(options.format)
     ) {
-      return `--format must be one of ${COLLECT_FORMATS.join(", ")}, not "${options.format}"`;
+      return `--format must be one of ${MEASURE_FORMATS.join(", ")}, not "${options.format}"`;
+    }
+
+    if (
+      options.format !== undefined &&
+      (options.check === true || options.write === true)
+    ) {
+      return "--format prints the words, so it cannot be combined with --check or --write";
     }
 
     return undefined;
   }
 
   /** A write, saying which files changed. */
-  private reportWritten(changes: readonly Change[]): CollectResult {
+  private reportWritten(changes: readonly Change[]): MeasureResult {
     return this.succeeded(
       changes.map(({ missing, path: file, stale }) => ({
         context: { added: missing, deleted: stale, path: file },
@@ -257,20 +238,20 @@ export class RunService {
   }
 
   /** The mode the flags ask for. */
-  private selectMode(options: CollectOptions): CollectMode {
-    if (options.check === true) {
-      return "check";
+  private selectMode(options: MeasureOptions): MeasureMode {
+    if (options.write === true) {
+      return "write";
     }
 
-    return options.write === true ? "write" : "print";
+    return options.format === undefined ? "check" : "print";
   }
 
   /** A run that did not fail, with what it has to say. */
-  private succeeded(entries: readonly CollectEntry[]): CollectResult {
+  private succeeded(entries: readonly MeasureEntry[]): MeasureResult {
     return { entries, failed: false, printed: undefined };
   }
 
-  /** The batch's verdict for one project's changes, as the report lines naming them. */
+  /** The verdict for one project's changes, as the report lines naming them. */
   private verdictOf(args: {
     changes: readonly Change[] | undefined;
     configurationPath: string;
@@ -306,24 +287,24 @@ export class RunService {
    * Judges or rewrites each named project in turn, one verdict apiece. A
    * project that cannot be run fails with its reason, never throwing.
    */
-  public async batch(args: BatchArguments): Promise<BatchVerdict[]> {
-    const verdicts: BatchVerdict[] = [];
+  public async measureDirectories(
+    args: MeasureDirectoriesArguments,
+  ): Promise<DirectoryVerdict[]> {
+    const verdicts: DirectoryVerdict[] = [];
     const { mode, workspaceRoot } = args;
 
     for (const directory of args.directories) {
       const root = path.resolve(workspaceRoot, directory);
 
       try {
-        const configuration = await this.configurationService.loadConfiguration(
-          {
+        const { configuration, words } =
+          await this.measurementService.readProject({
             configurationPath: args.projectConfigurationPath,
             overrides: {},
             rootDirectory: root,
             workingDirectory: root,
-          },
-        );
-        const words = await this.vocabularyService.collect(configuration);
-        const changes = this.judge({ configuration, mode, words });
+          });
+        const changes = this.checkOrWrite({ configuration, mode, words });
 
         verdicts.push({
           directory,
@@ -350,10 +331,10 @@ export class RunService {
    * Collects the vocabulary of the project at `workingDirectory` and prints,
    * checks, or writes it, as the options ask.
    */
-  public async collect(
-    options: CollectOptions,
+  public async measureDirectory(
+    options: MeasureOptions,
     workingDirectory: string,
-  ): Promise<CollectResult> {
+  ): Promise<MeasureResult> {
     const prepared = await this.prepare(options, workingDirectory);
 
     if ("failed" in prepared) {
@@ -372,7 +353,7 @@ export class RunService {
     }
 
     try {
-      const changes = this.judge({ configuration, mode, words });
+      const changes = this.checkOrWrite({ configuration, mode, words });
 
       if (changes === undefined) {
         return this.failed(`🪙 Found no glossary destination to ${mode}`, {

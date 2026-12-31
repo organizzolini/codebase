@@ -1,17 +1,18 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { GenerationService } from "@conformetry/core";
 import { createMock } from "@golevelup/ts-vitest";
 import { createTree } from "nx/src/generators/testing-utils/create-tree";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 import {
   createTemporaryDirectory,
   useTemporaryDirectory,
+  writeFileTree,
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -25,7 +26,8 @@ import { PluginModule } from "./plugin.module";
 import { PluginService } from "./plugin.service";
 
 import type { ProjectScope } from "../instances/instances.types";
-import type { Tree } from "@nx/devkit";
+import type { InferredTarget } from "./plugin.types";
+import type { TargetConfiguration, Tree } from "@nx/devkit";
 import type { MockInstance } from "vitest";
 
 const WIDGETS: ProjectScope = {
@@ -103,7 +105,7 @@ async function populateWorkspace(workspaceRoot: string): Promise<void> {
     "utf8",
   );
 
-  // The workspace-level project, which inference deliberately skips.
+  // The workspace-level project, holding no instance of its own.
   await writeFile(
     path.join(workspaceRoot, "project.json"),
     JSON.stringify({ name: "codebase", tags: [] }),
@@ -111,18 +113,20 @@ async function populateWorkspace(workspaceRoot: string): Promise<void> {
   );
   await writeFile(
     path.join(workspaceRoot, "conformetry.config.json"),
-    JSON.stringify([
-      {
-        instances: [
-          {
-            patterns: ["packages/*/src/modules/*"],
-            substitutions: { type: "packages" },
-          },
-        ],
-        name: "widget",
-        templatePath: "templates/widget",
-      },
-    ]),
+    JSON.stringify({
+      generators: [
+        {
+          instances: [
+            {
+              patterns: ["packages/*/src/modules/*"],
+              substitutions: { type: "packages" },
+            },
+          ],
+          name: "widget",
+          templatePath: "templates/widget",
+        },
+      ],
+    }),
     "utf8",
   );
 }
@@ -140,7 +144,7 @@ async function writeHooksConfiguration(workspaceRoot: string): Promise<string> {
     [
       'import path from "node:path";',
       "",
-      "export default [",
+      "export default { generators: [",
       "  {",
       "    hooks: {",
       "      postGenerate: async (context) => {",
@@ -168,7 +172,7 @@ async function writeHooksConfiguration(workspaceRoot: string): Promise<string> {
       '    name: "widget",',
       '    templatePath: "templates/widget",',
       "  },",
-      "];",
+      "] };",
       "",
     ].join("\n"),
     "utf8",
@@ -192,6 +196,8 @@ describe(PluginService, () => {
   let workspaceRoot: string;
 
   beforeAll(async () => {
+    // The daemon would answer for this repository.
+    vi.stubEnv("NX_DAEMON", "false");
     errorSpy = vi
       .spyOn(LoggerService.prototype, "error")
       .mockImplementation(() => {});
@@ -270,17 +276,55 @@ describe(PluginService, () => {
       expect(targets.size).toBe(0);
     });
 
-    it("skips the workspace-level project", async () => {
-      // Every candidate in the workspace sits inside the root project, so a
-      // target there would duplicate every other project's work.
+    it("leaves the root project out when other projects hold every instance", async () => {
+      // A target there would duplicate every other project's work.
       const targets = await service.inferTargets({
         options,
-        projectConfigurationFiles: ["project.json"],
+        projectConfigurationFiles: [
+          "packages/widgets/project.json",
+          "project.json",
+        ],
         workspaceRoot,
       });
 
-      expect(targets.size).toBe(0);
+      expect([...targets.keys()]).toStrictEqual(["packages/widgets"]);
     });
+
+    it.each([
+      [
+        "by its package.json alone",
+        "package.json",
+        '{"name":"single","nx":{}}',
+      ],
+      ["by a project.json with comments", "project.json", "{ /* single */ }"],
+    ])(
+      "infers a target onto a single project at the root, declared %s",
+      async (_case, manifest, content) => {
+        const singleRoot = createTemporaryDirectory("nx-single");
+
+        writeFileTree(singleRoot, {
+          "conformetry.config.json": JSON.stringify({
+            generators: [
+              {
+                instances: [{ patterns: ["src/modules/*"] }],
+                name: "widget",
+                templatePath: "templates/widget",
+              },
+            ],
+          }),
+          [manifest]: content,
+          "src/modules/gears/gears.config.json": "{}",
+        });
+
+        const targets = await service.inferTargets({
+          options: { configurationPath: "conformetry.config.json" },
+          projectConfigurationFiles: [manifest],
+          workspaceRoot: singleRoot,
+        });
+
+        expect([...targets.keys()]).toStrictEqual(["."]);
+      },
+    );
 
     it("infers a validation target onto a project holding instances", async () => {
       const targets = await service.inferTargets({
@@ -299,13 +343,15 @@ describe(PluginService, () => {
           // The template hash reads the disk, so it also sees template files
           // a workspace hides from Nx.
           inputs: [
-            "default",
-            `{workspaceRoot}/${options.configurationPath}`,
+            "{projectRoot}/**/*",
+            "{workspaceRoot}/conformetry.config.json",
             "{workspaceRoot}/.conformetry/nx-generators/**/*",
             "{workspaceRoot}/templates/widget/**/*",
-            { runtime: expect.stringContaining("node -e '") as string },
+            { runtime: expect.stringContaining('node -e "') as string },
+            // The instance's files, whatever Nx sees of them.
+            { runtime: expect.stringContaining('node -e "') as string },
           ],
-          options: {},
+          options,
         },
       });
     });
@@ -318,6 +364,146 @@ describe(PluginService, () => {
       });
 
       expect(targets.get("packages/widgets")).toBeDefined();
+    });
+
+    it("runs again when a file the configuration imports changes, or the emitted plugin", async () => {
+      const root = createTemporaryDirectory("nx-imports");
+
+      writeFileTree(root, {
+        ".conformetry/nx-generators/generators.json": "{}",
+        "conformetry.config.ts":
+          'import { generators } from "./gen/list";\nexport default { generators };',
+        "gen/list.ts": `export const generators = [
+  { instances: [{ patterns: ["instances/*"] }], name: "a", templatePath: "templates/a" },
+];`,
+        "instances/gears/gears.md": "",
+        "project.json": "{}",
+      });
+
+      const targets = await service.inferTargets({
+        options: { configurationPath: "conformetry.config.ts" },
+        projectConfigurationFiles: ["project.json"],
+        workspaceRoot: root,
+      });
+      const inputs = targets.get(".")?.["conformetry-validate"]?.inputs ?? [];
+      const command = inputs.find((input) => typeof input === "object");
+      const hash = (): string =>
+        execFileSync("sh", ["-c", command?.runtime ?? ""], {
+          cwd: root,
+          encoding: "utf8",
+        });
+      const digests = [hash()];
+
+      for (const file of [
+        "gen/list.ts",
+        ".conformetry/nx-generators/generators.json",
+      ]) {
+        writeFileTree(root, { [file]: "// Edited" });
+        digests.push(hash());
+      }
+
+      expect(inputs).toContain("{workspaceRoot}/gen/list.ts");
+      expect(new Set(digests).size).toBe(3);
+    });
+
+    it("runs again when a project joins those a generator offers", async () => {
+      const root = createTemporaryDirectory("nx-offers");
+      const read = async (...names: string[]): Promise<unknown> => {
+        const targets = await service.inferTargets({
+          options: { configurationPath: "conformetry.config.json" },
+          projectConfigurationFiles: names.map(
+            (name) => `packages/${name}/project.json`,
+          ),
+          workspaceRoot: root,
+        });
+
+        return targets.get("packages/a")?.["conformetry-validate"]?.inputs;
+      };
+
+      writeFileTree(root, {
+        "conformetry.config.json": JSON.stringify({
+          generators: [
+            {
+              inputs: { project: { type: "string" } },
+              instances: [{ patterns: ["instances/*"], tags: ["kind:docs"] }],
+              name: "a",
+              templatePath: "templates/a",
+            },
+          ],
+        }),
+        "packages/a/instances/gears/gears.md": "",
+        "packages/a/project.json": '{"name":"a","tags":["kind:docs"]}',
+      });
+
+      const before = await read("a");
+
+      writeFileTree(root, {
+        "packages/b/project.json": '{"name":"b","tags":["kind:docs"]}',
+      });
+
+      expect(before).toBeDefined();
+      await expect(read("a", "b")).resolves.not.toStrictEqual(before);
+    });
+
+    it("gives each registration's target its own configuration, and expects the first's plugin alone", async () => {
+      const root = createTemporaryDirectory("nx-registrations");
+      const infer = async (
+        configurationPath: string,
+        first: string,
+      ): Promise<InferredTarget | undefined> => {
+        writeFileTree(root, {
+          "nx.json": JSON.stringify({
+            plugins: [
+              {
+                options: { configurationPath: first },
+                plugin: "@conformetry/nx",
+              },
+            ],
+          }),
+        });
+        const targets = await service.inferTargets({
+          options: { configurationPath },
+          projectConfigurationFiles: ["project.json"],
+          workspaceRoot: root,
+        });
+
+        return targets.get(".")?.["conformetry-validate"];
+      };
+
+      writeFileTree(root, {
+        "a.json": JSON.stringify({
+          generators: [
+            {
+              instances: [{ patterns: ["instances/*"] }],
+              name: "a",
+              templatePath: "templates/a",
+            },
+          ],
+        }),
+        "instances/gears/gears.md": "",
+        "project.json": "{}",
+        "templates/a/{{nameKebabCase}}/{{nameKebabCase}}.md": "",
+      });
+
+      const second = await infer("a.json", "b.json");
+
+      expect(second?.options).toStrictEqual({ configurationPath: "a.json" });
+
+      // Nothing was emitted: only the first registration's run minds.
+      const run = {
+        options: { configurationPath: "a.json" },
+        projectRoot: ".",
+        workspaceRoot: root,
+      };
+
+      await expect(service.runValidation(run)).resolves.toMatchObject({
+        ok: true,
+      });
+
+      const first = await infer("a.json", "a.json");
+
+      expect(first?.inputs).not.toStrictEqual(second?.inputs);
+      await expect(service.runValidation(run)).rejects.toThrow("Run `nx sync`");
     });
 
     it("infers nothing onto a project with no instances", async () => {
@@ -347,7 +533,7 @@ describe(PluginService, () => {
     it("reports the difference between an instance and its template", async () => {
       const result = await service.runValidation({
         options,
-        project: WIDGETS,
+        projectRoot: WIDGETS.root,
         workspaceRoot,
       });
 
@@ -360,18 +546,81 @@ describe(PluginService, () => {
       );
     });
 
-    it("passes a project with nothing to validate", async () => {
+    it("says a project with no instance had nothing checked", async () => {
       const result = await service.runValidation({
         options,
-        project: EMPTY,
+        projectRoot: EMPTY.root,
         workspaceRoot,
       });
 
-      expect(result.ok).toBe(true);
-      expect(infoSpy).toHaveBeenCalledWith(
-        "👔 Validated conformetry instances",
-        undefined,
-        { ok: true },
+      expect(result).toStrictEqual({
+        ok: true,
+        report: `No instances belong to ${EMPTY.name}, so nothing was checked.`,
+      });
+      expect(infoSpy).toHaveBeenCalledWith("🫙 Validated nothing", undefined, {
+        project: EMPTY.name,
+      });
+    });
+  });
+
+  describe("runValidation of a project's instances", () => {
+    it("reads the project's tags as inference does, from its manifests", async () => {
+      const root = createTemporaryDirectory("nx-tags");
+
+      writeFileTree(root, {
+        "conformetry.config.json": JSON.stringify({
+          generators: [
+            {
+              instances: [{ patterns: ["instances/*"], tags: ["kind:docs"] }],
+              name: "a",
+              templatePath: "templates/a",
+            },
+          ],
+        }),
+        "nx.json": JSON.stringify({
+          plugins: [
+            {
+              options: { configurationPath: "other.json" },
+              plugin: "@conformetry/nx",
+            },
+          ],
+        }),
+        "packages/a/instances/gears/gears.md": "",
+        "packages/a/project.json": '{"name":"a","tags":["kind:docs"]}',
+        "templates/a/{{nameKebabCase}}/{{nameKebabCase}}.md": "# Gears\n",
+      });
+
+      await expect(
+        service.runValidation({
+          options: { configurationPath: "conformetry.config.json" },
+          projectRoot: "packages/a",
+          workspaceRoot: root,
+        }),
+      ).resolves.toMatchObject({ ok: false });
+    });
+  });
+
+  describe("runValidation for a target of Nx", () => {
+    it("runs the target it infers, and refuses one whose cached pass would outlive a change", async () => {
+      const targets = await service.inferTargets({
+        options,
+        projectConfigurationFiles: ["packages/widgets/project.json"],
+        workspaceRoot,
+      });
+      const target = targets.get("packages/widgets")?.["conformetry-validate"];
+      const run = async (
+        overrides: Partial<TargetConfiguration>,
+      ): Promise<unknown> =>
+        service.runValidation({
+          options,
+          projectRoot: WIDGETS.root,
+          target: { ...target, ...overrides },
+          workspaceRoot,
+        });
+
+      await expect(run({})).resolves.toHaveProperty("report");
+      await expect(run({ inputs: ["default"] })).rejects.toThrow(
+        "nothing was checked",
       );
     });
   });
@@ -381,7 +630,7 @@ describe(PluginService, () => {
       const { report } = await service.runValidation({
         languageNames: ["json"],
         options,
-        project: WIDGETS,
+        projectRoot: WIDGETS.root,
         workspaceRoot,
       });
 
@@ -390,10 +639,26 @@ describe(PluginService, () => {
   });
 
   describe("runValidation with a threshold", () => {
+    it.each([
+      ["", "--threshold must not be empty"],
+      [" ", "--threshold must not be empty"],
+      ["lots", "between 0 and 1"],
+      [1.5, "between 0 and 1"],
+    ])("refuses %j", async (threshold, refusal) => {
+      await expect(
+        service.runValidation({
+          options,
+          projectRoot: WIDGETS.root,
+          threshold,
+          workspaceRoot,
+        }),
+      ).rejects.toThrow(refusal);
+    });
+
     it("passes the caller's threshold through", async () => {
       const result = await service.runValidation({
         options,
-        project: WIDGETS,
+        projectRoot: WIDGETS.root,
         threshold: 0,
         workspaceRoot,
       });
@@ -413,21 +678,22 @@ describe(PluginService, () => {
 
       await writeFile(
         nxConfigurationPath,
-        JSON.stringify({
+        // Nx reads a registration holding comments, so this does too.
+        `// Plugins\n${JSON.stringify({
           plugins: [
             {
               options: { configurationPath: options.configurationPath },
               plugin: "@conformetry/nx",
             },
           ],
-        }),
+        })}`,
         "utf8",
       );
 
       await expect(
         service.runValidation({
           options: "not-an-object",
-          project: EMPTY,
+          projectRoot: EMPTY.root,
           workspaceRoot,
         }),
       ).resolves.toMatchObject({ ok: true });
@@ -599,7 +865,11 @@ describe(PluginService, () => {
       );
 
       await expect(
-        service.runValidation({ options, project: WIDGETS, workspaceRoot }),
+        service.runValidation({
+          options,
+          projectRoot: WIDGETS.root,
+          workspaceRoot,
+        }),
       ).rejects.toThrow("Run `nx sync`");
       expect(warnSpy).toHaveBeenCalledWith(
         "🚫 Rejected a stale conformetry generator plugin",
@@ -615,20 +885,22 @@ describe(PluginService, () => {
 
       await writeFile(
         configurationPath,
-        JSON.stringify([
-          {
-            instances: [{ patterns: ["packages/*/src/modules/*"] }],
-            name: "widget",
-            templatePath: "templates/not-there",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [{ patterns: ["packages/*/src/modules/*"] }],
+              name: "widget",
+              templatePath: "templates/not-there",
+            },
+          ],
+        }),
         "utf8",
       );
 
       await expect(
         service.runValidation({
           options: { configurationPath },
-          project: WIDGETS,
+          projectRoot: WIDGETS.root,
           workspaceRoot,
         }),
       ).rejects.toThrow("which does not exist");
@@ -654,7 +926,11 @@ describe(PluginService, () => {
       await rm(schemaPath);
 
       await expect(
-        service.runValidation({ options, project: WIDGETS, workspaceRoot }),
+        service.runValidation({
+          options,
+          projectRoot: WIDGETS.root,
+          workspaceRoot,
+        }),
       ).rejects.toThrow("Run `nx sync`");
 
       await writeFile(schemaPath, originalSchema, "utf8");
@@ -665,13 +941,15 @@ describe(PluginService, () => {
 
       await writeFile(
         registeredPath,
-        JSON.stringify([
-          {
-            instances: [{ patterns: ["packages/*/src/modules/*"] }],
-            name: "widget",
-            templatePath: "templates/also-not-there",
-          },
-        ]),
+        JSON.stringify({
+          generators: [
+            {
+              instances: [{ patterns: ["packages/*/src/modules/*"] }],
+              name: "widget",
+              templatePath: "templates/also-not-there",
+            },
+          ],
+        }),
         "utf8",
       );
       // Nx hands an inferred target's executor no plugin options, so without
@@ -692,111 +970,24 @@ describe(PluginService, () => {
       await expect(
         service.runValidation({
           options: {},
-          project: WIDGETS,
+          projectRoot: WIDGETS.root,
           workspaceRoot,
         }),
       ).rejects.toThrow("which does not exist");
     });
 
-    it("lets the executor's configuration option win over the registration", async () => {
-      const configurationPath = path.join(workspaceRoot, "missing.config.json");
-
-      await writeFile(
-        configurationPath,
-        JSON.stringify([
-          {
-            instances: [{ patterns: ["packages/*/src/modules/*"] }],
-            name: "widget",
-            templatePath: "templates/not-there",
-          },
-        ]),
-        "utf8",
-      );
-
-      await expect(
-        service.runValidation({
-          configuration: configurationPath,
-          options: {},
-          project: WIDGETS,
-          workspaceRoot,
-        }),
-      ).rejects.toThrow("which does not exist");
-    });
-
-    it("refuses to run when neither the options nor nx.json name a configuration path", async () => {
+    it("refuses to run when nx.json does not name a configuration path", async () => {
       const bareRoot = createTemporaryDirectory("bare");
 
       await expect(
         service.runValidation({
           options: {},
-          project: WIDGETS,
+          projectRoot: WIDGETS.root,
           workspaceRoot: bareRoot,
         }),
       ).rejects.toThrow(
-        'the "configuration" option, or the "configurationPath" option of the @conformetry/nx plugin in nx.json,',
+        'the "configurationPath" option of the @conformetry/nx plugin in nx.json',
       );
-    });
-  });
-
-  describe("buildTemplateHashCommand", () => {
-    let root: string;
-
-    beforeEach(() => {
-      root = createTemporaryDirectory("template-hash");
-      mkdirSync(path.join(root, "templates/widget/{{name}}"), {
-        recursive: true,
-      });
-      writeFileSync(path.join(root, "templates/widget/{{name}}/a.ts"), "a");
-      writeFileSync(path.join(root, "templates/widget/settings.json"), "{}");
-    });
-
-    function hash(templatePaths = ["templates/widget"]): string {
-      return execFileSync(
-        process.execPath,
-        ["-e", service.buildTemplateHashProgram(templatePaths)],
-        { cwd: root, encoding: "utf8" },
-      );
-    }
-
-    it("prints the same digest for the same contents", () => {
-      expect(hash()).toMatch(/^[A-Za-z0-9+/]{43}=$/);
-      expect(hash()).toBe(hash());
-    });
-
-    it("changes when a file is edited", () => {
-      const before = hash();
-
-      writeFileSync(
-        path.join(root, "templates/widget/settings.json"),
-        '{"a":1}',
-      );
-
-      expect(hash()).not.toBe(before);
-    });
-
-    it("changes when a file is added or removed", () => {
-      const before = hash();
-
-      writeFileSync(path.join(root, "templates/widget/b.ts"), "b");
-      const added = hash();
-      rmSync(path.join(root, "templates/widget/b.ts"));
-
-      expect(added).not.toBe(before);
-      expect(hash()).toBe(before);
-    });
-
-    it("skips a template folder that does not exist", () => {
-      expect(hash(["templates/widget", "templates/missing"])).toBe(hash());
-    });
-
-    it("survives a quote in a path", () => {
-      expect(() => hash(["it's"])).not.toThrow();
-    });
-
-    it("keeps a quote in a path out of the shell command", () => {
-      const command = service.buildTemplateHashCommand(["it's"]);
-
-      expect(command).toMatch(/^node -e '[^']+'$/);
     });
   });
 });

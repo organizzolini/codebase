@@ -1,27 +1,18 @@
-import {
-  closeSync,
-  constants,
-  cpSync,
-  existsSync,
-  fstatSync,
-  mkdirSync,
-  openSync,
-  readFileSync,
-  readlinkSync,
-  rmSync,
-} from "node:fs";
+import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
+import { GIT_LOCATION_VARIABLES } from "../execution/execution.constants";
 import { ExecutionService } from "../execution/execution.service";
 
+import { LinksService } from "./modules/links/links.service";
 import { ScratchService } from "./modules/scratch/scratch.service";
 import {
   CHECKOUT_ARGUMENTS,
   DIFF_ARGUMENTS,
-  GIT_LOCATION_VARIABLES,
   GIT_SETTINGS,
+  INDEX_COMMANDS,
   MAXIMUM_OUTPUT_BYTES,
   NoSharedCommitError,
   NotARepositoryError,
@@ -35,6 +26,8 @@ import type {
   ChangedFile,
   CompareArguments,
   GitArguments,
+  PrepareArguments,
+  Revisions,
   Snapshot,
 } from "./snapshots.types";
 
@@ -49,6 +42,7 @@ export class SnapshotsService {
 
   constructor(
     private readonly execution: ExecutionService,
+    private readonly linksService: LinksService,
     private readonly scratchService: ScratchService,
   ) {}
 
@@ -114,19 +108,12 @@ export class SnapshotsService {
     return [...files.values()];
   }
 
-  /** The commit both sides grew from. */
-  private findMergeBase(
-    root: string,
-    sides: { base: [string, string]; head: [string, string] },
-  ): string {
-    const [baseName, baseCommit] = sides.base;
-    const [headName, headCommit] = sides.head;
-    const args = ["merge-base", baseCommit, headCommit];
+  /** The commit git answers with, if any. */
+  private findCommit(root: string, args: string[]): string | undefined {
     const result = this.run({ args, directory: root });
 
-    if (result.status === 1 && result.failure === undefined) {
-      throw new NoSharedCommitError(baseName, headName);
-    }
+    // 1 is git saying there is none; a git that failed says nothing.
+    if (result.status === 1 && result.failure === undefined) return undefined;
 
     return this.execution.requireSuccess(result, `git ${args[0]}`).trim();
   }
@@ -151,81 +138,42 @@ export class SnapshotsService {
       .replace(/\n$/, "");
   }
 
-  /** Runs git and returns what it printed, throwing unless it exits 0. */
-  private git(args: GitArguments): string {
-    return this.execution.requireSuccess(
-      this.run(args),
-      `git ${args.args.join(" ")}`,
-    );
-  }
-
-  /** Whether the repository has a local branch of this name. */
-  private hasBranch(root: string, name: string): boolean {
-    const args = ["show-ref", "--verify", "--quiet", `refs/heads/${name}`];
-
-    const result = this.run({ args, directory: root });
-
-    // 1 is git saying there is none; a git that failed says nothing.
-    if (result.status === 1 && result.failure === undefined) {
-      return false;
-    }
-
-    this.execution.requireSuccess(result, "git show-ref");
-
-    return true;
-  }
-
-  /** Where a link points; `undefined` for anything else. */
-  private readTarget(location: string): string | undefined {
-    try {
-      return readlinkSync(location);
-    } catch {
-      // Whatever else it is, or is not, opening it will say.
-      return undefined;
-    }
-  }
-
-  /** The commit a ref names. A leading `-` would read as an option. */
-  private resolveCommit(root: string, reference: string): string {
-    if (reference.startsWith("-")) {
-      throw new UnknownRevisionError(reference);
-    }
-
-    const result = this.run({
-      args: ["rev-parse", "--verify", "--quiet", `${reference}^{commit}`],
-      directory: root,
-    });
-
-    if (result.status !== 0 && result.failure === undefined) {
-      throw new UnknownRevisionError(reference);
-    }
-
-    return this.execution.requireSuccess(result, "git rev-parse").trim();
-  }
-
-  /** The head commit, and where it left the base. */
-  private resolveSides(
+  /** The base's name and commit: the one named, or origin's of that name. */
+  private resolveBase(
     root: string,
-    { base, head = "HEAD" }: CompareArguments,
-  ): { headCommit: string; mergeBase: string } {
-    const baseName =
-      base ?? (this.hasBranch(root, "main") ? "main" : "origin/main");
-    const baseCommit = this.resolveCommit(root, baseName);
-    const headCommit = this.resolveCommit(root, head);
-    const mergeBase = this.findMergeBase(root, {
-      base: [baseName, baseCommit],
-      head: [head, headCommit],
-    });
+    base: string | undefined,
+  ): { baseCommit: string; baseName: string } {
+    const named = base ?? "main";
+    // What a CI checkout has of a branch is often origin's alone.
+    const names = [named, `origin/${named}`];
 
-    return { headCommit, mergeBase };
+    for (const baseName of base === undefined
+      ? ["origin/HEAD", ...names]
+      : names) {
+      const baseCommit = this.resolveCommit(root, baseName);
+
+      if (baseCommit !== undefined) return { baseCommit, baseName };
+    }
+
+    throw new UnknownRevisionError(named, "--base");
+  }
+
+  /** The commit a ref names, if any. A leading `-` would read as an option. */
+  private resolveCommit(root: string, reference: string): string | undefined {
+    return reference.startsWith("-")
+      ? undefined
+      : this.findCommit(root, [
+          "rev-parse",
+          "--verify",
+          "--quiet",
+          `${reference}^{commit}`,
+        ]);
   }
 
   /** Runs git with an argument list, never a shell. Never throws. */
   private run({ args, directory, index }: GitArguments): ExecutionResult {
-    const environment = Object.fromEntries(
-      Object.entries(process.env).filter(
-        ([name]) => !GIT_LOCATION_VARIABLES.has(name),
-      ),
+    const environment = this.execution.readEnvironmentWithout(
+      GIT_LOCATION_VARIABLES,
     );
 
     return this.execution.execute(
@@ -305,12 +253,19 @@ export class SnapshotsService {
 
   // 🌎 Public Methods
 
+  /** Runs git and returns what it printed, throwing unless it exits 0. */
+  git(args: GitArguments): string {
+    return this.execution.requireSuccess(
+      this.run(args),
+      `git ${args.args.join(" ")}`,
+    );
+  }
+
   /**
    * Writes out the branch and the point where it left `base` into temporary folders named from `prefix`, which the caller gives back to `remove`.
    */
   open(args: CompareArguments): Branch {
-    const root = this.findRoot(args.workingDirectory);
-    const { headCommit, mergeBase } = this.resolveSides(root, args);
+    const { headCommit, mergeBase, root } = this.resolve(args);
     // Resolved first, so no failure can leave a folder behind.
     const scratch = this.scratchService.create(args.prefix);
 
@@ -346,51 +301,48 @@ export class SnapshotsService {
   }
 
   /**
-   * What a side holds at a path: a file's bytes, or `link to` where a link points, never followed. Anything else is `undefined`.
+   * Makes both sides ready to run: each a repository of its own, so its tools ignore the checkout around it, then the installed links.
    */
-  readEntry(directory: string, filePath: string): Buffer | string | undefined {
-    const location = path.join(directory, filePath);
-    let descriptor: number;
+  prepare({ branch, workingDirectory }: PrepareArguments): void {
+    for (const { directory } of [branch.before, branch.after]) {
+      for (const args of INDEX_COMMANDS) this.git({ args, directory });
 
-    // Windows has no flag against following a link, so there ask for a target first.
-    const target =
-      "O_NOFOLLOW" in constants ? undefined : this.readTarget(location);
-
-    if (target !== undefined) {
-      return `link to ${target}`;
-    }
-
-    // Opened once, so what was asked about is what gets read.
-    try {
-      descriptor = openSync(
-        location,
-        constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
-      );
-    } catch (error: unknown) {
-      const code = error instanceof Error && "code" in error && error.code;
-
-      if (code === "ELOOP") {
-        return `link to ${readlinkSync(location)}`;
-      }
-
-      if (code === "ENOENT" || code === "ENOTDIR") {
-        return undefined;
-      }
-
-      throw error;
-    }
-
-    try {
-      return fstatSync(descriptor).isFile()
-        ? readFileSync(descriptor)
-        : undefined;
-    } finally {
-      closeSync(descriptor);
+      // Linked last, so no link is among the repository's files.
+      this.linksService.link({
+        directory,
+        root: branch.root,
+        workingDirectory,
+      });
     }
   }
 
   /** Deletes the folders `open` wrote both sides into. */
   remove({ after }: Branch): void {
     rmSync(path.dirname(after.directory), { force: true, recursive: true });
+  }
+
+  /** The commits to compare: the head's, and where it left the base. */
+  resolve({
+    base,
+    head = "HEAD",
+    workingDirectory,
+  }: Omit<CompareArguments, "prefix">): Revisions {
+    const root = this.findRoot(workingDirectory);
+    const { baseCommit, baseName } = this.resolveBase(root, base);
+    const headCommit = this.resolveCommit(root, head);
+
+    if (headCommit === undefined) {
+      throw new UnknownRevisionError(head, "--head");
+    }
+
+    const mergeBase = this.findCommit(root, [
+      "merge-base",
+      baseCommit,
+      headCommit,
+    ]);
+
+    if (mergeBase === undefined) throw new NoSharedCommitError(baseName, head);
+
+    return { baseName, headCommit, mergeBase, root };
   }
 }

@@ -8,13 +8,21 @@ import type {
   FileSystemAdapter,
 } from "@conformetry/interface";
 
-/** A narrowing that matched nothing, which must not read as a clean run. */
+/** What wording a run that found no instance reads. */
+export interface DescribeEmptySelectionArguments {
+  readonly configuration: ConformetryConfiguration;
+  readonly instanceGlobs: string[] | undefined;
+  readonly selectedTemplates: ConformetryConfiguration | undefined;
+}
+
+/** A run that found no instance, which is no clean one. */
 export interface EmptySelection {
   readonly kind: "empty";
   /** What to tell the reader, ready to print. */
   readonly message: string;
-  /** Selected templates that locate their instances by tag, which a host without tags cannot. */
+  /** Templates that locate their instances by tag, which a host without tags cannot. */
   readonly tagScopedNames: string[];
+  /** The templates the run was narrowed to, none when it was not. */
   readonly templateNames: string[];
 }
 

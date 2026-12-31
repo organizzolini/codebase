@@ -5,7 +5,9 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { ExecutionService, GIT_LOCATION_VARIABLES } from "@codebase/processes";
 
+import { DOT_STAND_IN, LEADING_DOT_PATTERN } from "./workspace.constants";
 import { WorkspaceService } from "./workspace.service";
 
 import type {
@@ -27,6 +29,7 @@ export class FileFilterService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly executionService: ExecutionService,
     private readonly workspaceService: WorkspaceService,
     private readonly logger: LoggerService,
   ) {
@@ -68,7 +71,7 @@ export class FileFilterService {
       args.workspaceRelativePath,
     );
 
-    return globs.some((glob) => path.matchesGlob(projectRelativePath, glob));
+    return globs.some((glob) => this.matchesGlob(projectRelativePath, glob));
   }
 
   /**
@@ -88,7 +91,14 @@ export class FileFilterService {
           "--ignored",
           `--exclude-from=${args.ignorePath}`,
         ],
-        { cwd: args.workspaceRoot, encoding: "utf8" },
+        {
+          cwd: args.workspaceRoot,
+          encoding: "utf8",
+          // A hook's `GIT_DIR` would list another tree than the one measured.
+          env: this.executionService.readEnvironmentWithout(
+            GIT_LOCATION_VARIABLES,
+          ),
+        },
       );
 
       return output.trim().split("\n").filter(Boolean);
@@ -99,6 +109,20 @@ export class FileFilterService {
 
       return [];
     }
+  }
+
+  /**
+   * Whether a glob matches a path, leading dots included. Node's matcher has no star match one, so
+   * it is also asked without them.
+   */
+  private matchesGlob(filePath: string, glob: string): boolean {
+    return (
+      path.matchesGlob(filePath, glob) ||
+      path.matchesGlob(
+        filePath.replaceAll(LEADING_DOT_PATTERN, DOT_STAND_IN),
+        glob.replaceAll(LEADING_DOT_PATTERN, DOT_STAND_IN),
+      )
+    );
   }
 
   // 🌎 Public Methods
@@ -133,7 +157,7 @@ export class FileFilterService {
     return {
       isExcluded: (workspaceRelativePath: string): boolean =>
         ignored.has(workspaceRelativePath) ||
-        globs.some((glob) => path.matchesGlob(workspaceRelativePath, glob)),
+        globs.some((glob) => this.matchesGlob(workspaceRelativePath, glob)),
     };
   }
 

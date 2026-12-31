@@ -3,8 +3,7 @@ import path from "node:path";
 import { ConfigurationService } from "@callidescope/input";
 import { Injectable } from "@nestjs/common";
 
-import { FileFilterService } from "../../../workspace/file-filter.service";
-import { WorkspaceService } from "../../../workspace/workspace.service";
+import { TracedProjectsService } from "../../../workspace/modules/traced-projects/traced-projects.service";
 import { readRejection } from "../../callidescope.constants";
 
 import { LIMIT_NAMES } from "./limits.constants";
@@ -15,10 +14,7 @@ import type {
   ListResult,
   ProjectLimitRow,
 } from "./limits.types";
-import type {
-  ProjectLimits,
-  ResolvedCallidescopeConfiguration,
-} from "@callidescope/input";
+import type { ProjectLimits } from "@callidescope/input";
 
 /**
  * Says what every project in a workspace is gated by, without tracing it.
@@ -32,8 +28,7 @@ export class LimitsService {
 
   constructor(
     private readonly configurationService: ConfigurationService,
-    private readonly fileFilterService: FileFilterService,
-    private readonly workspaceService: WorkspaceService,
+    private readonly tracedProjectsService: TracedProjectsService,
   ) {}
 
   // 🔐 Private Fields
@@ -41,35 +36,6 @@ export class LimitsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /**
-   * Finds the workspace's projects, using the run's filter rather than any project's.
-   * A fully excluded project still lists its limits.
-   */
-  private discoverProjects(args: {
-    configuration: ResolvedCallidescopeConfiguration;
-    configurationPath: string;
-    workspaceRoot: string;
-  }): string[] {
-    const fileFilter = this.fileFilterService.buildFileFilter({
-      exclude: args.configuration.exclude,
-      excludeFrom: args.configuration.excludeFrom,
-      workspaceRoot: args.workspaceRoot,
-    });
-
-    return this.workspaceService
-      .discoverProjects({
-        directories: args.configuration.directories,
-        fileFilter,
-        projectTsconfigPath:
-          this.configurationService.requireProjectTsconfigPath(
-            args.configuration.projectTsconfigPath,
-            `The projectTsconfigPath setting of ${args.configurationPath}`,
-          ),
-        workspaceRoot: args.workspaceRoot,
-      })
-      .map((project) => project.name);
-  }
 
   /** Builds the call-stack and React limit rows for one project. */
   private toProjectRows(args: {
@@ -142,11 +108,15 @@ export class LimitsService {
     }
 
     const { authored, configuration, path: configurationPath } = loaded;
-    const projects = this.discoverProjects({
-      configuration,
-      configurationPath,
-      workspaceRoot,
-    });
+    // The run's own exclusions alone: a project excluding all its files still has limits.
+    const projects = this.tracedProjectsService
+      .select({
+        configuration,
+        configurationPath,
+        directories: configuration.directories,
+        workspaceRoot,
+      })
+      .startingProjects.map((project) => project.name);
     const projectConfigurations =
       await this.configurationService.loadProjectConfigurations({
         projectConfigurationPath: configuration.projectConfigurationPath,

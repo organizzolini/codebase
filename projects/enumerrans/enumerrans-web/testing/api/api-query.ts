@@ -10,6 +10,7 @@ import { NumbersDocument } from "../../src/graphql/generated/operations";
 import { enumerransApi } from "./enumerrans-api";
 
 import type { UseNumbersReadsResult } from "../../src/components/numbers-page/hooks/use-numbers-reads/use-numbers-reads.types";
+import type { QueryInput } from "../../src/graphql/generated/operations";
 
 /** The hook\'s read of a page. */
 type ReadRows = UseNumbersReadsResult["readRows"];
@@ -20,8 +21,7 @@ const { readRows } = renderHook(() => useNumbersReads()).result.current;
 export async function readApiQuery(
   views: Parameters<ReadRows>[0],
   query: Parameters<ReadRows>[1]["query"],
-  path: string[],
-): Promise<Parameters<ReadRows>[1]["query"] & { path?: string[] }> {
+): Promise<QueryInput> {
   let sent: unknown;
   serveGraphqlApi(
     enumerransApi.query(NumbersDocument, ({ variables }) => {
@@ -29,14 +29,14 @@ export async function readApiQuery(
 
       return HttpResponse.json({
         data: {
-          numbers: { numbers: null, pageInfo: { page: 1, size: 50, total: 0 } },
+          numbersByPath: [
+            { numbers: null, pageInfo: { page: 1, size: 50, total: 0 } },
+          ],
         },
       });
     }),
   );
-  await readRows(views, { path, query });
+  await readRows(views, { path: [], query });
 
-  return z
-    .custom<Parameters<ReadRows>[1]["query"] & { path?: string[] }>()
-    .parse(sent);
+  return z.custom<QueryInput>().parse(sent);
 }

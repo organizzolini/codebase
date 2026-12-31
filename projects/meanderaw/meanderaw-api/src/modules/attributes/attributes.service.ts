@@ -10,7 +10,10 @@ import {
   SORTING_MAXIMUM_FACETS,
 } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
-import { AnalyticalIngestService } from "@codebase/persistence";
+import {
+  AnalyticalAnswersService,
+  AnalyticalIngestService,
+} from "@codebase/persistence";
 
 import {
   ANALYTICAL_QUERY_THREADS,
@@ -40,16 +43,19 @@ export class AttributesService {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly analyticalIngestService: AnalyticalIngestService,
-  ) {}
+    analyticalAnswersService: AnalyticalAnswersService,
+  ) {
+    this.findAll = analyticalAnswersService.keep(dataSource, async () =>
+      this.build(),
+    );
+  }
 
   // 🔐 Private Fields
 
-  /** The one answer kept, and the snapshot read before it. */
-  private latest:
-    | undefined
-    | { answer: Promise<GraphQLData<Attributes>>; snapshot: string };
-
   // 🔑 Public Fields
+
+  /** Every attribute and limit, rebuilt once the copies change. */
+  public readonly findAll: () => Promise<GraphQLData<Attributes>>;
 
   // 🔏 Private Methods
 
@@ -150,11 +156,6 @@ export class AttributesService {
     return { operator: ConditionOperator.IS, values: [picked] };
   }
 
-  /** Drops a failed build, unless a newer one has replaced it. */
-  private forget(answer: Promise<GraphQLData<Attributes>>): void {
-    if (this.latest?.answer === answer) this.latest = undefined;
-  }
-
   /** What a condition on it may compare with; only an attribute takes one. */
   private operators(row: AttributeRow): ConditionOperator[] {
     if (!row.is_filterable || row.kind !== "attribute") return [];
@@ -167,25 +168,4 @@ export class AttributesService {
   }
 
   // 🌎 Public Methods
-
-  /** Every attribute and limit, rebuilt once the copies change. */
-  public async findAll(): Promise<GraphQLData<Attributes>> {
-    // Read before the rows: a refresh in between only costs another build.
-    const snapshot = await this.analyticalIngestService.readSnapshot(
-      this.dataSource,
-    );
-
-    // Nothing awaits between these lines, so requests arriving together share a build.
-    if (this.latest?.snapshot !== snapshot) {
-      this.latest = { answer: this.build(), snapshot };
-    }
-    const { answer } = this.latest;
-
-    try {
-      return await answer;
-    } catch (error) {
-      this.forget(answer);
-      throw error;
-    }
-  }
 }

@@ -15,7 +15,7 @@ pnpm exec nx run conformetry-examples:language-validators
 All checked files conform.
 ```
 
-> **Needs `python3` on `PATH`.** The Python validator compares through Python's
+> **Needs `python3` on `PATH`,** or `python: { command }` in the configuration. The Python validator compares through Python's
 > own `ast` module rather than reimplementing a parser, and the Jupyter
 > validator delegates its code cells to it. Without an interpreter those two
 > files are the ones that break.
@@ -42,17 +42,17 @@ language-validators/
         └── {{nameKebabCase}}/                  …the same nine, with placeholders
 ```
 
-| File | Validator | What it compares |
-| ---- | --------- | ---------------- |
-| `polyglot.ts` | `typescript` | Syntax tree structure and required comments |
-| `Polyglot.tsx` | `typescript` | The same validator — `.tsx` is routed to it, JSX and all |
-| `polyglot.md` | `markdown` | mdast structure: headings, lists, tables — not prose |
-| `polyglot.py` | `python` | Structure via Python's own `ast` module |
-| `polyglot.json` | `json` | Key structure and values |
-| `polyglot.ipynb` | `jupyter` | The notebook envelope, delegating cells to `markdown` and `python` |
-| `polyglot.txt` | `text` | Duplicate-aware line conformance |
-| `fallback/.gitignore` | `text` | The same — it is the fallback, so no extension goes unchecked |
-| `fallback/settings.toml` | `text` | The same |
+| File                     | Validator    | What it compares                                                   |
+| ------------------------ | ------------ | ------------------------------------------------------------------ |
+| `polyglot.ts`            | `typescript` | Syntax tree structure and required comments                        |
+| `Polyglot.tsx`           | `typescript` | The same validator — `.tsx` is routed to it, JSX and all           |
+| `polyglot.md`            | `markdown`   | mdast structure: headings, lists, tables — not prose               |
+| `polyglot.py`            | `python`     | Structure via Python's own `ast` module                            |
+| `polyglot.json`          | `json`       | Key structure and values                                           |
+| `polyglot.ipynb`         | `jupyter`    | The notebook envelope, delegating cells to `markdown` and `python` |
+| `polyglot.txt`           | `text`       | Duplicate-aware line conformance                                   |
+| `fallback/.gitignore`    | `text`       | The same — it is the fallback, so no extension goes unchecked      |
+| `fallback/settings.toml` | `text`       | The same                                                           |
 
 ## Narrowing a run
 

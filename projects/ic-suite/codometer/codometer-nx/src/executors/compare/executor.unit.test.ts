@@ -24,7 +24,7 @@ import type { CapturedOutput } from "@codebase/testing";
 import type { CodometerChangeReport } from "@codometer/interface";
 
 const ROOT = "/workspace";
-const CONTEXT = { root: ROOT };
+const CONTEXT = { nxJsonConfiguration: {}, root: ROOT };
 const OPTIONS = { config: "tools/codometer.config.ts" };
 
 /** Whether Nx's combined options are the executor's, which names its configuration. */
@@ -69,6 +69,26 @@ describe(compareExecutor, () => {
       options,
       report,
       [],
+    );
+  });
+
+  it.each([
+    { expected: "develop", options: {}, title: "the workspace's own" },
+    {
+      expected: "release",
+      options: { base: "release" },
+      title: "the one named",
+    },
+  ])("compares with $title base", async ({ expected, options }) => {
+    expect.hasAssertions();
+
+    await compareExecutor(
+      { ...OPTIONS, ...options },
+      { ...CONTEXT, nxJsonConfiguration: { defaultBase: "develop" } },
+    );
+
+    expect(ChangesService.prototype.report).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ base: expected }) as object,
     );
   });
 

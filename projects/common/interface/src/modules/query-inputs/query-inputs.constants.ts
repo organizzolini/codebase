@@ -66,8 +66,14 @@ export const METRICS_MAXIMUM_LENGTH = 8;
 /** The most filter slugs an opened path holds. */
 export const PATH_MAXIMUM_LENGTH = 8;
 
+/** The most opened paths one query answers. */
+export const PATHS_MAXIMUM_LENGTH = 32;
+
 /** The most rows a page may hold. */
 export const PAGE_MAXIMUM_SIZE = 100;
+
+/** The most rows several paths answer, where an API sets no fewer. */
+export const PATHS_MAXIMUM_ROWS = 25_000;
 
 /** The operators comparing with one number. */
 const NUMBER_OPERATORS: ReadonlySet<string> = new Set([

@@ -1,6 +1,7 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
+import { QueryPathsService } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DictionaryTextService } from "../dictionary-filtering/modules/dictionary-text/dictionary-text.service";
@@ -35,6 +36,7 @@ describe(DictionaryLemmasService, () => {
           provide: SearchMatchingService,
           useValue: createMock<SearchMatchingService>(),
         },
+        QueryPathsService,
       ],
     });
 

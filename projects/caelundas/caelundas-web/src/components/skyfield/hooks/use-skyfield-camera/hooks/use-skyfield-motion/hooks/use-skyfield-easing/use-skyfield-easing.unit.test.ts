@@ -60,7 +60,6 @@ describe(useSkyfieldEasing, () => {
       "slides the center line of a %s map at the link's speed",
       (projection) => {
         const motion = createMotionState({
-          latitudeDegrees: 0,
           pixelsPerSecond: 3,
           projection,
           standardParallelDegrees: 60,
@@ -89,10 +88,7 @@ describe(useSkyfieldEasing, () => {
 
     it.each([
       ["without a sky", undefined],
-      [
-        "about a pole below the window's middle",
-        { bottomAltitudeDegrees: 45, latitudeDegrees: 40 },
-      ],
+      ["about a pole in the middle", { projection: "lambertEqualArea" }],
       ["on a Mollweide map", { projection: "mollweide" }],
       ["on a Hammer map", { projection: "hammer" }],
     ] as const)("stays still %s", (_case, options) => {

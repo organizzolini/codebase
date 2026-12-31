@@ -2,10 +2,10 @@ import { useMemo } from "react";
 
 import { SKYFIELD_PROJECTION_FAMILIES } from "../../../../../../hooks/use-skyfield/projection-tables.constants";
 import {
+  BACKDROP_FIELD_OF_VIEW_DEGREES,
   DEFAULT_OBSERVER,
-  MINIMUM_BOTTOM_ALTITUDE_DEGREES,
+  DEFAULT_OPTIONS,
   OBLIQUITY_DEGREES,
-  POLE_MARGIN_DEGREES,
 } from "../../../../../../hooks/use-skyfield/skyfield.constants";
 import { RADIANS_PER_DEGREE } from "../../../../skyfield-canvas.constants";
 import {
@@ -35,6 +35,7 @@ import type {
   Viewport,
 } from "../../use-skyfield-view.types";
 import type {
+  BackdropSettings,
   FlatMap,
   SkyfieldMapSettings,
   UseSkyfieldProjectionResult,
@@ -242,6 +243,45 @@ function computeCircleEdge(
   return { halfHeight: radius, halfWidth: radius, isRectangle: false };
 }
 
+/** Dome's backdrop: the window's height spans the field of view about the ecliptic, which it follows as the sky turns. */
+function computeDomeBackdrop(
+  settings: BackdropSettings,
+  viewport: Viewport,
+): SkyfieldFrame {
+  // No helpers below: the camera loop is at the call depth limit.
+  const fieldOfView =
+    (BACKDROP_FIELD_OF_VIEW_DEGREES * settings.verticalFieldOfViewDegrees) /
+    DEFAULT_OPTIONS.verticalFieldOfViewDegrees;
+  const reach = Math.min(90, Math.max(2, fieldOfView)) / 2;
+  // The ecliptic's declination at the window's middle, half a turn from hour 0.
+  const declination =
+    Math.atan(
+      -Math.tan(OBLIQUITY_DEGREES * RADIANS_PER_DEGREE) *
+        Math.sin(settings.siderealDegrees * RADIANS_PER_DEGREE),
+    ) / RADIANS_PER_DEGREE;
+  // Half-angle tangents, the stereographic radii of the two edges.
+  const half = RADIANS_PER_DEGREE / 2;
+  const topTangent = Math.tan((90 - declination - reach) * half);
+  const scale =
+    viewport.height /
+    (Math.tan((90 - declination + reach) * half) - topTangent);
+
+  return {
+    center: { x: viewport.width / 2, y: viewport.height / 2 },
+    centerDeclinationDegrees: 0,
+    origin: { x: viewport.width / 2, y: -scale * topTangent },
+    outerPolarDegrees: OUTER_DEGREES,
+    // The ecliptic is followed below the north pole, whichever the link names.
+    pole: "north",
+    projection: "stereographic",
+    rotationDegrees: -settings.siderealDegrees,
+    scale,
+    standardParallelDegrees: 0,
+    viewport,
+    zoom: 1,
+  };
+}
+
 /** The ecliptic longitude in degrees of a point of the sky. */
 function computeEclipticLongitude([hours, degrees]: SkyPoint): number {
   const ascension = hours * 15 * RADIANS_PER_DEGREE;
@@ -256,57 +296,21 @@ function computeEclipticLongitude([hours, degrees]: SkyPoint): number {
   );
 }
 
-/** The backdrop: the window's height spans the field of view, pole above. */
+/** A polar backdrop: Dome's along the ecliptic, any other's about its pole. */
 function computePolarBackdrop(
-  settings: Readonly<{
-    bottomAltitudeDegrees: number;
-    latitudeDegrees: number;
-    verticalFieldOfViewDegrees: number;
-  }> &
-    SkyfieldMapSettings,
+  settings: BackdropSettings,
   projection: SkyfieldPolarProjectionName,
   viewport: Viewport,
 ): SkyfieldFrame {
-  // No helpers below: the camera loop is at the call depth limit.
-  const bottomAltitude = Math.min(
-    89,
-    Math.max(MINIMUM_BOTTOM_ALTITUDE_DEGREES, settings.bottomAltitudeDegrees),
-  );
-  const { angleShare, maximumPolarDegrees, toRadius } =
-    POLAR_PROJECTIONS[projection];
-  // Both edges stay on the map, on either side of the pole.
-  const bottomPolar = Math.max(
-    2 - maximumPolarDegrees,
-    Math.min(
-      maximumPolarDegrees,
-      Math.abs(settings.latitudeDegrees) - bottomAltitude,
-    ),
-  );
-  // The pole stays above the top edge.
-  const fieldOfView = Math.min(
-    90,
-    Math.max(2, settings.verticalFieldOfViewDegrees),
-    Math.max(2, bottomPolar - POLE_MARGIN_DEGREES),
-  );
-  // The radii of the two edges, at a scale of 1.
-  const share = RADIANS_PER_DEGREE * angleShare;
-  const top = toRadius((bottomPolar - fieldOfView) * share) / (2 * angleShare);
-  const bottom = toRadius(bottomPolar * share) / (2 * angleShare);
-  const scale = viewport.height / (bottom - top);
-
-  return {
-    center: { x: viewport.width / 2, y: viewport.height / 2 },
-    centerDeclinationDegrees: 0,
-    origin: { x: viewport.width / 2, y: -scale * top },
-    outerPolarDegrees: maximumPolarDegrees,
-    pole: settings.pole,
-    projection,
-    rotationDegrees: -settings.siderealDegrees,
-    scale,
-    standardParallelDegrees: settings.standardParallelDegrees,
-    viewport,
+  const camera = {
+    altitudeDegrees: 90,
+    longitudeDegrees: DEFAULT_OBSERVER.longitudeDegrees,
     zoom: 1,
   };
+
+  return projection === "stereographic"
+    ? computeDomeBackdrop(settings, viewport)
+    : computePolarView(camera, viewport, { ...settings, projection });
 }
 
 /** The camera's view, zoomed about the screen centre's altitude, which stops at the map's edge. */
@@ -352,8 +356,8 @@ function computeTuningView(
   backdrop: SkyfieldFrame,
   background: string,
 ): { background: string; frame: SkyfieldFrame } {
-  // Only a map about a pole has a ring to tune.
-  if (!isPolar(backdrop.projection)) {
+  // Only Dome's close-up is cut from a ring; the others show most of the sky.
+  if (backdrop.projection !== "stereographic") {
     return { background, frame: backdrop };
   }
 

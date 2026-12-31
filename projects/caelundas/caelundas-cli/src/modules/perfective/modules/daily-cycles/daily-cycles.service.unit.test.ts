@@ -346,18 +346,18 @@ describe(DailyCyclesService, () => {
           builder.buildPointEvent(point, moment.utc({ hour: index * 6 })),
       );
 
-    it("puts the Sun, and only the Sun, on every instant of the solar day", () => {
+    it("puts the Sun and the Earth on every instant of the solar day", () => {
       const events = dayOf("sun");
 
       expect(events.map((event) => bodiesOf(event))).toStrictEqual([
-        ["Sun"],
-        ["Sun"],
-        ["Sun"],
-        ["Sun"],
+        ["Earth", "Sun"],
+        ["Earth", "Sun"],
+        ["Earth", "Sun"],
+        ["Earth", "Sun"],
       ]);
     });
 
-    it("puts the Moon, and only the Moon, on the lunar day's instants and the spans paired from them", () => {
+    it("puts the Moon and the Earth on the lunar day's instants and the spans paired from them", () => {
       const [rise, ...others] = dayOf("moon");
       const nextRise = { ...rise, start: moment.utc({ hour: 23 }) };
       const instants = [rise, ...others, nextRise].filter(
@@ -373,7 +373,7 @@ describe(DailyCyclesService, () => {
       const events = [...instants, ...spans];
 
       expect(events.map((event) => bodiesOf(event))).toStrictEqual(
-        events.map(() => ["Moon"]),
+        events.map(() => ["Earth", "Moon"]),
       );
     });
   });

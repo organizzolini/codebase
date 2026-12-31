@@ -14,12 +14,16 @@ graph LR
   coinagerie_nx["coinagerie-nx"]
   coinagerie_output["coinagerie-output"]
   configuration["configuration"]
+  observability["observability"]
+  processes["processes"]
   testing["testing"]
   coinagerie_cli --> coinagerie_core
   coinagerie_core --> coinagerie_input
   coinagerie_core --> coinagerie_interface
   coinagerie_core --> coinagerie_output
   coinagerie_core --> configuration
+  coinagerie_core --> observability
+  coinagerie_core --> processes
   coinagerie_core --> testing
   coinagerie_nx --> coinagerie_core
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
@@ -32,34 +36,58 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
+  BranchComparisonModule
   ComparisonModule
   ConfigurationModule
   DeliveryModule
   DiscoveryModule
+  ExecutionModule
   FoldingModule
   JsonModule
   LanguagesModule
   LexicalLanguagesModule
+  LinksModule
   MarkdownModule
+  MeasurementModule
+  ProjectMovesModule
+  ReconciliationModule
   RunModule
   ScannerModule
+  ScratchModule
+  SideMeasurementModule
+  SidesModule
+  SnapshotsModule
   TypescriptModule
   VocabularyModule
   WordsModule
   YamlModule
-  DeliveryModule --> ComparisonModule
+  BranchComparisonModule --> ComparisonModule
+  BranchComparisonModule --> ProjectMovesModule
+  BranchComparisonModule --> SidesModule
+  BranchComparisonModule --> SnapshotsModule
   DeliveryModule --> JsonModule
   DeliveryModule --> MarkdownModule
+  DeliveryModule --> ReconciliationModule
   LanguagesModule --> LexicalLanguagesModule
   LanguagesModule --> TypescriptModule
   LanguagesModule --> YamlModule
   LexicalLanguagesModule --> ScannerModule
-  RunModule --> ComparisonModule
-  RunModule --> ConfigurationModule
+  MeasurementModule --> ConfigurationModule
+  MeasurementModule --> DeliveryModule
+  MeasurementModule --> DiscoveryModule
+  MeasurementModule --> ProjectMovesModule
+  MeasurementModule --> VocabularyModule
   RunModule --> DeliveryModule
   RunModule --> JsonModule
   RunModule --> MarkdownModule
-  RunModule --> VocabularyModule
+  RunModule --> MeasurementModule
+  RunModule --> ReconciliationModule
+  SideMeasurementModule --> MeasurementModule
+  SidesModule --> ExecutionModule
+  SidesModule --> ScratchModule
+  SnapshotsModule --> ExecutionModule
+  SnapshotsModule --> LinksModule
+  SnapshotsModule --> ScratchModule
   VocabularyModule --> DiscoveryModule
   VocabularyModule --> FoldingModule
   VocabularyModule --> LanguagesModule
@@ -104,6 +132,28 @@ graph LR
   file_src_modules_languages_modules_yaml_yaml_service_ts["src/modules/languages/modules/yaml/yaml.service.ts"]
   file_src_modules_languages_modules_yaml_yaml_service_unit_test_ts["src/modules/languages/modules/yaml/yaml.service.unit.test.ts"]
   file_src_modules_languages_modules_yaml_yaml_types_ts["src/modules/languages/modules/yaml/yaml.types.ts"]
+  file_src_modules_run_modules_comparison_comparison_constants_ts["src/modules/run/modules/comparison/comparison.constants.ts"]
+  file_src_modules_run_modules_comparison_comparison_module_ts["src/modules/run/modules/comparison/comparison.module.ts"]
+  file_src_modules_run_modules_comparison_comparison_service_ts["src/modules/run/modules/comparison/comparison.service.ts"]
+  file_src_modules_run_modules_comparison_comparison_service_unit_test_ts["src/modules/run/modules/comparison/comparison.service.unit.test.ts"]
+  file_src_modules_run_modules_comparison_comparison_types_ts["src/modules/run/modules/comparison/comparison.types.ts"]
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_constants_ts["src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.constants.ts"]
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_module_ts["src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.module.ts"]
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts["src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.integration.test.ts"]
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts["src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts"]
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_unit_test_ts["src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.unit.test.ts"]
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_types_ts["src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.types.ts"]
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_constants_ts["src/modules/run/modules/comparison/modules/side-measurement/side-measurement.constants.ts"]
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_module_ts["src/modules/run/modules/comparison/modules/side-measurement/side-measurement.module.ts"]
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts["src/modules/run/modules/comparison/modules/side-measurement/side-measurement.service.ts"]
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts["src/modules/run/modules/comparison/modules/side-measurement/side-measurement.service.unit.test.ts"]
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_types_ts["src/modules/run/modules/comparison/modules/side-measurement/side-measurement.types.ts"]
+  file_src_modules_run_modules_measurement_measurement_constants_ts["src/modules/run/modules/measurement/measurement.constants.ts"]
+  file_src_modules_run_modules_measurement_measurement_constants_unit_test_ts["src/modules/run/modules/measurement/measurement.constants.unit.test.ts"]
+  file_src_modules_run_modules_measurement_measurement_module_ts["src/modules/run/modules/measurement/measurement.module.ts"]
+  file_src_modules_run_modules_measurement_measurement_service_ts["src/modules/run/modules/measurement/measurement.service.ts"]
+  file_src_modules_run_modules_measurement_measurement_service_unit_test_ts["src/modules/run/modules/measurement/measurement.service.unit.test.ts"]
+  file_src_modules_run_modules_measurement_measurement_types_ts["src/modules/run/modules/measurement/measurement.types.ts"]
   file_src_modules_run_run_constants_ts["src/modules/run/run.constants.ts"]
   file_src_modules_run_run_module_ts["src/modules/run/run.module.ts"]
   file_src_modules_run_run_service_ts["src/modules/run/run.service.ts"]
@@ -126,6 +176,8 @@ graph LR
   file_src_modules_vocabulary_vocabulary_module_ts["src/modules/vocabulary/vocabulary.module.ts"]
   file_src_modules_vocabulary_vocabulary_service_ts["src/modules/vocabulary/vocabulary.service.ts"]
   file_src_modules_vocabulary_vocabulary_service_unit_test_ts["src/modules/vocabulary/vocabulary.service.unit.test.ts"]
+  file_src_side_ts["src/side.ts"]
+  file_testing_compared_repository_ts["testing/compared-repository.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_languages_languages_module_ts --> file_src_modules_languages_languages_service_ts
@@ -167,14 +219,56 @@ graph LR
   file_src_modules_languages_modules_yaml_yaml_service_ts --> file_src_modules_languages_modules_yaml_yaml_constants_ts
   file_src_modules_languages_modules_yaml_yaml_service_ts --> file_src_modules_languages_modules_yaml_yaml_types_ts
   file_src_modules_languages_modules_yaml_yaml_service_unit_test_ts --> file_src_modules_languages_modules_yaml_yaml_service_ts
+  file_src_modules_run_modules_comparison_comparison_constants_ts --> file_src_modules_run_modules_comparison_comparison_types_ts
+  file_src_modules_run_modules_comparison_comparison_module_ts --> file_src_modules_run_modules_comparison_comparison_service_ts
+  file_src_modules_run_modules_comparison_comparison_service_ts --> file_src_modules_run_modules_comparison_comparison_constants_ts
+  file_src_modules_run_modules_comparison_comparison_service_ts --> file_src_modules_run_modules_comparison_comparison_types_ts
+  file_src_modules_run_modules_comparison_comparison_service_unit_test_ts --> file_src_modules_run_modules_comparison_comparison_service_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_module_ts --> file_src_modules_run_modules_comparison_comparison_module_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_module_ts --> file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts --> file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_constants_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_constants_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts --> file_testing_compared_repository_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts --> file_src_modules_run_modules_comparison_comparison_service_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts --> file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_constants_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts --> file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_types_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_constants_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts --> file_src_modules_run_modules_measurement_measurement_constants_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_unit_test_ts --> file_src_modules_run_modules_comparison_comparison_module_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_unit_test_ts --> file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_constants_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_unit_test_ts --> file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_unit_test_ts --> file_testing_compared_repository_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_constants_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_module_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_module_ts --> file_src_modules_run_modules_measurement_measurement_module_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_constants_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_constants_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
+  file_src_modules_run_modules_measurement_measurement_constants_unit_test_ts --> file_src_modules_run_modules_measurement_measurement_constants_ts
+  file_src_modules_run_modules_measurement_measurement_module_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
+  file_src_modules_run_modules_measurement_measurement_module_ts --> file_src_modules_vocabulary_modules_discovery_discovery_module_ts
+  file_src_modules_run_modules_measurement_measurement_module_ts --> file_src_modules_vocabulary_vocabulary_module_ts
+  file_src_modules_run_modules_measurement_measurement_service_ts --> file_src_modules_run_modules_measurement_measurement_constants_ts
+  file_src_modules_run_modules_measurement_measurement_service_ts --> file_src_modules_run_modules_measurement_measurement_types_ts
+  file_src_modules_run_modules_measurement_measurement_service_ts --> file_src_modules_vocabulary_modules_discovery_discovery_service_ts
+  file_src_modules_run_modules_measurement_measurement_service_ts --> file_src_modules_vocabulary_vocabulary_service_ts
+  file_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
+  file_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_src_modules_vocabulary_modules_discovery_discovery_module_ts
+  file_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_src_modules_vocabulary_vocabulary_module_ts
+  file_src_modules_run_run_module_ts --> file_src_modules_run_modules_measurement_measurement_module_ts
   file_src_modules_run_run_module_ts --> file_src_modules_run_run_service_ts
-  file_src_modules_run_run_module_ts --> file_src_modules_vocabulary_vocabulary_module_ts
+  file_src_modules_run_run_service_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
+  file_src_modules_run_run_service_ts --> file_src_modules_run_modules_measurement_measurement_types_ts
   file_src_modules_run_run_service_ts --> file_src_modules_run_run_constants_ts
   file_src_modules_run_run_service_ts --> file_src_modules_run_run_types_ts
-  file_src_modules_run_run_service_ts --> file_src_modules_vocabulary_vocabulary_service_ts
+  file_src_modules_run_run_service_unit_test_ts --> file_src_modules_run_modules_measurement_measurement_module_ts
   file_src_modules_run_run_service_unit_test_ts --> file_src_modules_run_run_service_ts
   file_src_modules_run_run_service_unit_test_ts --> file_src_modules_run_run_types_ts
-  file_src_modules_run_run_service_unit_test_ts --> file_src_modules_vocabulary_vocabulary_module_ts
   file_src_modules_run_run_service_unit_test_ts --> file_src_modules_vocabulary_vocabulary_service_ts
   file_src_modules_vocabulary_modules_discovery_discovery_module_ts --> file_src_modules_vocabulary_modules_discovery_discovery_service_ts
   file_src_modules_vocabulary_modules_discovery_discovery_module_ts --> file_src_modules_vocabulary_modules_discovery_ignore_rules_service_ts
@@ -206,5 +300,14 @@ graph LR
   file_src_modules_vocabulary_vocabulary_service_unit_test_ts --> file_src_modules_vocabulary_modules_folding_folding_module_ts
   file_src_modules_vocabulary_vocabulary_service_unit_test_ts --> file_src_modules_vocabulary_modules_words_words_module_ts
   file_src_modules_vocabulary_vocabulary_service_unit_test_ts --> file_src_modules_vocabulary_vocabulary_service_ts
+  file_src_side_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_constants_ts
+  file_src_side_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_module_ts
+  file_src_side_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts
+  file_testing_compared_repository_ts --> file_src_modules_run_modules_comparison_comparison_service_ts
+  file_testing_compared_repository_ts --> file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_module_ts
+  file_testing_compared_repository_ts --> file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts
+  file_testing_compared_repository_ts --> file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_types_ts
+  file_testing_compared_repository_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_module_ts
+  file_testing_compared_repository_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

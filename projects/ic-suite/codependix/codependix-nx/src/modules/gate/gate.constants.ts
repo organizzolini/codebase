@@ -2,20 +2,12 @@
 
 // 🔑 Public Constants
 
-/** `globalThis` key for what this process registered of the swc hooks. */
-export const TRANSPILER_GLOBAL_KEY = "__codependixTranspiler";
-
 /** The check a gate runs: broken boundary rules. */
 export const BOUNDARIES_CHECK = "boundaries";
 
-/** Registration file for `configurationPath`; plugin options reach only `createNodes`. */
-export const NX_CONFIGURATION_FILENAME = "nx.json";
-
-/**
- * What the configuration refusal names when the executor's `configuration`
- * option is blank.
- */
-export const EXECUTOR_OPTION_SURFACE = "`configuration` executor option";
+/** What a check says when no level it covers has a rule. */
+export const NO_RULE_JUDGED =
+  "Judged no codependix boundary: the configuration declares no rule.";
 
 /** Cached targets judge only themselves, or Nx replays stale passes. */
 export const UNCACHEABLE_SELECTION_MESSAGE =

@@ -172,6 +172,8 @@ export interface ProjectMetrics {
   after: CodometerReport | undefined;
   /** Undefined for a new project, or with nothing to compare with. */
   before: CodometerReport | undefined;
+  /** Whether a size missing from `before` may not be new. */
+  isBaselineUnknown?: boolean | undefined;
   project: string;
 }
 

@@ -1,6 +1,6 @@
 # @codometer/agents
 
-Agent skills for the [codometer](../codometer-cli) toolchain.
+Agent skills for the [codometer](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codometer/codometer-cli) toolchain.
 
 Codometer measures a directory and reports what it counted, gated by whatever
 limits a configuration declares. This package documents that for coding
@@ -50,18 +50,6 @@ same way it consumes any installed skill, through `skills-lock.json`, so a copy
 also appears under the repository's agent skills directory — edit the copy in
 this package, never that one.
 
-## Validating
-
-```bash
-pnpm exec nx run codometer-agents:lint-code --configuration=write
-pnpm exec nx run codometer-agents:lint-code --configuration=check
-pnpm exec nx run codometer-agents:test-code
-```
-
-Coverage is empty by nature here — there is no source to instrument — so the
-corpus test in `testing/skills.unit.test.ts` is what protects the shipped
-output.
-
 ## License
 
-MIT — see [LICENSE](../../../../LICENSE).
+MIT, see [LICENSE](https://github.com/Organizzolini/codebase/blob/main/LICENSE).

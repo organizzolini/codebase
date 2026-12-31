@@ -1,6 +1,7 @@
 import path from "node:path";
 
 import {
+  CODEPENDIX_GRAPH_TYPES,
   ConfigurationPathRequiredError,
   ProjectConfigurationPathRequiredError,
   ProjectTsconfigPathRequiredError,
@@ -13,6 +14,7 @@ import { OverrideResolutionService } from "../override-resolution/override-resol
 
 import {
   codependixProjectConfigurationSchema,
+  DEFAULT_DESCRIPTION,
   DEFAULT_EXPORT_TARGET,
   DEFAULT_INCLUDE_GLOBS,
   DEFAULT_MARKDOWN_PATH,
@@ -25,6 +27,7 @@ import { FlagResolutionService } from "./modules/flag-resolution/flag-resolution
 import type { ResolvedCodependixBoundariesConfiguration } from "./configuration-boundaries.types";
 import type {
   CodependixSelectionArguments,
+  ExcludedProjectArguments,
   LoadConfigurationArguments,
   LoadProjectConfigurationArguments,
   ProjectSelectionArguments,
@@ -32,6 +35,7 @@ import type {
   ResolvedCodependixGraphOutput,
   ResolvedCodependixSelection,
   ResolveForProjectArguments,
+  SelectionProbe,
 } from "./configuration.types";
 import type {
   CodependixBoundariesConfiguration,
@@ -39,7 +43,7 @@ import type {
   CodependixGraphOutput,
   CodependixGraphType,
   CodependixProjectConfiguration,
-  MapCommandOptions,
+  MeasureCommandOptions,
   RunMode,
   RunModeSelection,
 } from "@codependix/interface";
@@ -156,36 +160,90 @@ export class ConfigurationService {
       .filter((entry) => entry.length > 0);
   }
 
+  /** Whether `--projects` or `--tags` was given at all. */
+  public hasCommandLineSelection(
+    selection: ResolvedCodependixSelection,
+  ): boolean {
+    return selection.projects.length > 0 || selection.tags.length > 0;
+  }
+
+  /** Whether `exclude` names a project, which no level but `nxProjects` then reads. */
+  public isProjectExcluded({
+    configuration,
+    projectName,
+    projectRoot,
+  }: ExcludedProjectArguments): boolean {
+    return this.matchesAnyName(projectName, projectRoot, configuration.exclude);
+  }
+
   /**
-   * Whether a project takes part in graph export: matched by `include` or the command line, and not claimed by `exclude`.
-   * `exclude` wins over flags.
+   * Whether a project gets graphs: named by `--projects` or `--tags`, else matched by `include`.
+   * `exclude` wins over both.
    */
   public isProjectIncluded(args: ProjectSelectionArguments): boolean {
     const { configuration, projectName, projectRoot } = args;
-    const isIncluded =
-      this.matchesAnyName(projectName, projectRoot, configuration.include) ||
-      this.isProjectNamedOnCommandLine(args);
-    const isExcluded = this.matchesAnyName(
-      projectName,
-      projectRoot,
-      configuration.exclude,
-    );
+    const isIncluded = this.hasCommandLineSelection(configuration.selection)
+      ? this.isProjectNamedOnCommandLine(args)
+      : this.matchesAnyName(projectName, projectRoot, configuration.include);
 
-    return isIncluded && !isExcluded;
+    return isIncluded && !this.isProjectExcluded(args);
   }
 
   /**
    * Whether a project is in the command line's selection. Naming none selects every project.
-   * `include` never reaches the graph or gate, only selections do.
+   * `include` never reaches the Workspace Graph or the gate.
    */
   public isProjectSelected(args: ProjectSelectionArguments): boolean {
-    const { selection } = args.configuration;
+    return (
+      !this.hasCommandLineSelection(args.configuration.selection) ||
+      this.isProjectNamedOnCommandLine(args)
+    );
+  }
 
-    if (selection.projects.length === 0 && selection.tags.length === 0) {
-      return true;
-    }
+  /** The files a project's configuration has a `write` touch, project-relative. */
+  public listProjectOutputPaths(
+    projectConfiguration: CodependixProjectConfiguration,
+  ): string[] {
+    const paths = CODEPENDIX_GRAPH_TYPES.flatMap((graphType) => {
+      const { json, markdown, target } = this.resolveGraphOutput(
+        projectConfiguration[graphType],
+      );
 
-    return this.isProjectNamedOnCommandLine(args);
+      return [
+        ...(target === "json" || target === "both" ? [json?.path] : []),
+        ...(target === "markdown" || target === "both" ? [markdown?.path] : []),
+      ];
+    });
+
+    return [...new Set(paths.filter((file) => file !== undefined))].toSorted();
+  }
+
+  /** Each `--projects` and `--tags` entry to be matched alone, projects first. */
+  public listSelectionProbes(
+    configuration: ResolvedCodependixConfiguration,
+  ): SelectionProbe[] {
+    const probe = (
+      kind: "projects" | "tags",
+      entry: string,
+    ): SelectionProbe => ({
+      configuration: {
+        ...configuration,
+        selection: {
+          ...configuration.selection,
+          projects: kind === "projects" ? [entry] : [],
+          tags: kind === "tags" ? [entry] : [],
+        },
+      },
+      entry,
+      kind,
+    });
+
+    return [
+      ...configuration.selection.projects.map((entry) =>
+        probe("projects", entry),
+      ),
+      ...configuration.selection.tags.map((entry) => probe("tags", entry)),
+    ];
   }
 
   /**
@@ -315,10 +373,13 @@ export class ConfigurationService {
   ): ResolvedCodependixConfiguration {
     return {
       boundaries: this.resolveBoundaries(configuration.boundaries),
+      description: configuration.description ?? DEFAULT_DESCRIPTION,
       exclude: configuration.exclude ?? [],
       include: configuration.include ?? [...DEFAULT_INCLUDE_GLOBS],
       nestjsRootModules: configuration.nestjsModules?.rootModules ?? {},
+      nestjsSourceFolder: configuration.nestjsModules?.sourceFolder,
       projectConfigurationPath: configuration.projectConfigurationPath,
+      projectDetection: configuration.projectDetection ?? "contents",
       projectGraph: configuration.projectGraph,
       projectTsconfigPath: configuration.projectTsconfigPath,
       selection: this.resolveSelection(selection),
@@ -376,9 +437,7 @@ export class ConfigurationService {
    * See `FlagResolutionService.selectMode` for which combinations are
    * refused and why.
    */
-  public async selectMode(
-    options: MapCommandOptions,
-  ): Promise<RunModeSelection> {
+  public selectMode(options: MeasureCommandOptions): RunModeSelection {
     return this.flagResolutionService.selectMode(options);
   }
 

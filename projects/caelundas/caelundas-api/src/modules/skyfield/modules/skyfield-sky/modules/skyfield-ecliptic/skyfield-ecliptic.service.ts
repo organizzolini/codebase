@@ -13,11 +13,14 @@ import {
   DIVISION_HALF_LATITUDE_DEGREES,
   SIGN_GLYPH_BOUNDARY_OFFSET_DEGREES,
   SIGN_GLYPH_LATITUDE_DEGREES,
+  SIGN_PORTIONS,
   SUBDIVISION_HALF_LATITUDE_DEGREES,
+  SUBDIVISION_TICKS,
 } from "./skyfield-ecliptic.constants";
 
 import type { SkyPoint } from "../../../../skyfield.types";
 import type { SkyfieldSkyEntity } from "../../skyfield-sky.entities";
+import type { SignSelection } from "./skyfield-ecliptic.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -50,19 +53,25 @@ export class SkyfieldEclipticService {
     );
   }
 
-  /** The decan and half-sign ticks asked for. */
+  /** The decan and half-sign ticks asked for: in every sign for a kind, and in those selected for a portion of it. */
   private buildSubdivisions(
     signs: ReadonlySet<string>,
+    { portions, selected }: Readonly<SignSelection>,
   ): GraphQLData<SkyfieldSkyEntity>["signSubdivisions"] {
-    return Array.from({ length: 72 }, (_, index) => index * 5)
-      .filter(
-        (longitude) =>
-          (signs.has("decans") && longitude % 10 === 0 && longitude % 30 > 0) ||
-          (signs.has("halves") && longitude % 30 === 15),
-      )
-      .map((longitude) =>
-        this.buildTick(longitude, SUBDIVISION_HALF_LATITUDE_DEGREES),
-      );
+    const named = new Set<string>(portions.map(({ division }) => division));
+
+    return ZODIAC_SIGNS.flatMap((sign) =>
+      SUBDIVISION_TICKS.filter(
+        ({ division }) =>
+          signs.has(division) ||
+          (named.has(division) && selected.includes(sign)),
+      ).map(({ degrees }) =>
+        this.buildTick(
+          sign.startLongitude + degrees,
+          SUBDIVISION_HALF_LATITUDE_DEGREES,
+        ),
+      ),
+    );
   }
 
   // 🌎 Public Methods
@@ -75,11 +84,16 @@ export class SkyfieldEclipticService {
     pie: boolean,
   ): Pick<
     GraphQLData<SkyfieldSkyEntity>,
-    "ecliptic" | "signBoundaries" | "signLabels" | "signSubdivisions"
+    | "ecliptic"
+    | "signBoundaries"
+    | "signLabels"
+    | "signPortionLabels"
+    | "signSubdivisions"
   > {
     const selected = ZODIAC_SIGNS.filter(
       ({ slug }) => signs.has("all") || signs.has(slug),
     );
+    const portions = SIGN_PORTIONS.filter(({ slug }) => signs.has(slug));
     const boundaries = new Set(
       selected.flatMap(({ startLongitude }) => [
         startLongitude,
@@ -101,7 +115,17 @@ export class SkyfieldEclipticService {
           sign: slug,
         })),
       ),
-      signSubdivisions: this.buildSubdivisions(signs),
+      signPortionLabels: portions.flatMap(
+        ({ latitudeDegrees, middleDegrees, slug }) =>
+          selected.map(({ startLongitude }) => ({
+            point: this.toPoint(
+              startLongitude + middleDegrees,
+              latitudeDegrees,
+            ),
+            portion: slug,
+          })),
+      ),
+      signSubdivisions: this.buildSubdivisions(signs, { portions, selected }),
     };
   }
 

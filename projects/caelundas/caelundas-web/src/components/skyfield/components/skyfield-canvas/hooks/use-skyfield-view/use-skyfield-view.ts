@@ -261,6 +261,7 @@ function projectSkyfield(
     seasonLabels: projectMarks(plane, sky.seasonLabels, "point"),
     signBoundaries: projectCurves(plane, wrapCurves(sky.signBoundaries)),
     signLabels: projectMarks(plane, sky.signLabels, "point"),
+    signPortionLabels: projectMarks(plane, sky.signPortionLabels, "point"),
     spokes: projectCurves(plane, sky.wheelDivisions),
     stars: {
       points: projectStars(plane, sky.stars),

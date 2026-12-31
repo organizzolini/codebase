@@ -12,20 +12,9 @@ import type {
   CreateNodesResultArray,
 } from "@nx/devkit";
 
-export { MainModule } from "./codependix-nx.module";
-export { GateModule } from "./modules/gate/gate.module";
-export { GateService } from "./modules/gate/gate.service";
-export type { GateOptions, GateSelection } from "./modules/gate/gate.types";
-export { resolvePluginService } from "./modules/plugin/plugin-context.utilities";
-export {
-  CODEPENDIX_NX_PLUGIN_NAME,
-  DEFAULT_GATE_TARGET_NAME,
-} from "./modules/plugin/plugin.constants";
-export { PluginModule } from "./modules/plugin/plugin.module";
-export { PluginService } from "./modules/plugin/plugin.service";
 export type { CodependixPluginOptions } from "./modules/plugin/plugin.types";
 
-/** Infers the gate per non-root project, reading options once. */
+/** Infers the targets of each project, reading options once. */
 const createNodes: CreateNodes = [
   PROJECT_CONFIGURATION_GLOB,
   async (
@@ -34,28 +23,34 @@ const createNodes: CreateNodes = [
     context: CreateNodesContext,
   ): Promise<CreateNodesResultArray> => {
     const pluginService = await resolvePluginService();
-    const targetsByProjectRoot = pluginService.inferTargets({
+    const targetsByProjectRoot = await pluginService.inferTargets({
       logger,
       options,
       projectConfigurationFiles,
       workspaceRoot: context.workspaceRoot,
     });
 
-    // One pass that drops a file inference gave no targets, rather than a
-    // map then a filter, which would put this callback past its breadth.
+    const seenRoots = new Set<string>();
+
+    // One pass that drops a file inference gave no targets, and a project's
+    // second manifest, keeping this callback within its breadth.
     return projectConfigurationFiles.flatMap(
       (projectConfigurationFile): CreateNodesResultArray => {
         const projectRoot = path.dirname(projectConfigurationFile);
         const targets = targetsByProjectRoot.get(projectRoot);
 
-        return targets === undefined
-          ? []
-          : [
-              [
-                projectConfigurationFile,
-                { projects: { [projectRoot]: { targets } } },
-              ],
-            ];
+        if (targets === undefined || seenRoots.has(projectRoot)) {
+          return [];
+        }
+
+        seenRoots.add(projectRoot);
+
+        return [
+          [
+            projectConfigurationFile,
+            { projects: { [projectRoot]: { targets } } },
+          ],
+        ];
       },
     );
   },

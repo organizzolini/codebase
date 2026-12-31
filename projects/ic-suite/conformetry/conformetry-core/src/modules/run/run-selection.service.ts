@@ -10,6 +10,7 @@ import { rejectMissingTemplate, rejectUnknownTemplate } from "./run.constants";
 
 import type { Instance } from "../instance-discovery/instance-discovery.types";
 import type {
+  DescribeEmptySelectionArguments,
   EmptySelection,
   RejectedRun,
   SelectInstancesArguments,
@@ -39,6 +40,20 @@ export class RunSelectionService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Says what was looked for, by whichever filter found nothing. */
+  private describeSearch(args: {
+    instanceGlobs: string[] | undefined;
+    templateNames: string[];
+  }): string {
+    if (args.templateNames.length > 0) {
+      return `No instances belong to ${args.templateNames.join(", ")}`;
+    }
+
+    return args.instanceGlobs === undefined
+      ? "No instances were found"
+      : `No instances match ${args.instanceGlobs.join(", ")}`;
+  }
 
   /**
    * Expands each glob group into instances.
@@ -82,24 +97,22 @@ export class RunSelectionService {
       return undefined;
     }
 
-    return this.configurationService.promptForTemplates(configuration);
+    return this.configurationService.promptForTemplates(
+      configuration.generators,
+    );
   }
 
-  // 🌎 Public Methods
-
   /**
-   * Words a narrowing that matched nothing, rather than a clean run.
+   * The templates whose every group is tag-scoped, which this host never searched.
    *
-   * An empty report would look like a pass.
+   * None where globs replaced the groups of a whole run.
    */
-  public describeEmptySelection(
-    selectedTemplates: ConformetryConfiguration,
-  ): EmptySelection {
-    const templateNames = selectedTemplates.map((template) => template.name);
-    // A template whose every group is tag-scoped was never searched for at
-    // all, which is a different answer from having been searched for and not
-    // found — and the reader's next move is a different command, not an edit.
-    const tagScopedNames = selectedTemplates
+  private readTagScopedNames(args: DescribeEmptySelectionArguments): string[] {
+    const searched =
+      args.selectedTemplates ??
+      (args.instanceGlobs === undefined ? args.configuration : undefined);
+
+    return (searched?.generators ?? [])
       .filter((template) => {
         return (
           template.instances.length > 0 &&
@@ -108,11 +121,27 @@ export class RunSelectionService {
         );
       })
       .map((template) => template.name);
+  }
+
+  // 🌎 Public Methods
+
+  /**
+   * Words a run that found no instance, rather than a clean one.
+   *
+   * An empty report would look like a pass.
+   */
+  public describeEmptySelection(
+    args: DescribeEmptySelectionArguments,
+  ): EmptySelection {
+    const templateNames = (args.selectedTemplates?.generators ?? []).map(
+      (template) => template.name,
+    );
+    const tagScopedNames = this.readTagScopedNames(args);
 
     return {
       kind: "empty",
       message: [
-        `No instances belong to ${templateNames.join(", ")}, so nothing was checked.`,
+        `${this.describeSearch({ ...args, templateNames })}, so nothing was checked.`,
         ...(tagScopedNames.length === 0
           ? []
           : [
@@ -138,7 +167,7 @@ export class RunSelectionService {
       return args.templateName;
     }
 
-    const availableNames = args.configuration.map((generator) => {
+    const availableNames = args.configuration.generators.map((generator) => {
       return generator.name;
     });
 
@@ -146,11 +175,11 @@ export class RunSelectionService {
       return rejectMissingTemplate(availableNames);
     }
 
-    // The loaded configuration is handed over as-is: a definition already
+    // The loaded definitions are handed over as they are: one already
     // carries the name and description a choice needs, and mapping it here
     // would be a second source the picker could disagree with.
     const chosenName = await this.configurationService.promptForTemplate(
-      args.configuration,
+      args.configuration.generators,
     );
 
     if (chosenName === undefined) {
@@ -167,7 +196,7 @@ export class RunSelectionService {
    */
   public selectInstances(args: SelectInstancesArguments): Instance[] {
     const templateInstances = this.findInstances({
-      groups: (args.selectedTemplates ?? args.configuration).flatMap(
+      groups: (args.selectedTemplates ?? args.configuration).generators.flatMap(
         (generator) => generator.instances,
       ),
       workingDirectory: args.workingDirectory,
@@ -218,15 +247,17 @@ export class RunSelectionService {
     const selected: ConformetryGeneratorDefinition[] = [];
 
     for (const templateName of selectedNames) {
-      const definition = args.configuration.find((generator) => {
+      const definition = args.configuration.generators.find((generator) => {
         return generator.name === templateName;
       });
 
       if (definition === undefined) {
         return rejectUnknownTemplate({
-          availableTemplateNames: args.configuration.map((generator) => {
-            return generator.name;
-          }),
+          availableTemplateNames: args.configuration.generators.map(
+            (generator) => {
+              return generator.name;
+            },
+          ),
           templateName,
         });
       }
@@ -234,6 +265,6 @@ export class RunSelectionService {
       selected.push(definition);
     }
 
-    return selected;
+    return { ...args.configuration, generators: selected };
   }
 }

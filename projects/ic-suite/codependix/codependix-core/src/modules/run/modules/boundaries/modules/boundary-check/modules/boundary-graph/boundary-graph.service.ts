@@ -1,15 +1,12 @@
-import path from "node:path";
-
 import { Injectable } from "@nestjs/common";
 
+import { describeRoot } from "../../../../../run-context/run-context.constants";
+
 import type { NxProject } from "../../../../../../../neighborhood/neighborhood.types";
-import type { BoundaryGraph, BoundaryNode } from "../../../../boundaries.types";
-import type {
-  NestjsModuleGraph,
-  PythonImportGraph,
-  TypescriptImportGraph,
-  WorkspaceGraph,
-} from "@codependix/interface";
+import type { BoundaryGraph } from "../../../../boundaries.types";
+import type { FileImportsLevel } from "../../boundary-check.types";
+import type { FileImportGraph } from "@codependix/input";
+import type { NestjsModuleGraph, WorkspaceGraph } from "@codependix/interface";
 
 /**
  * Flattens each of codependix's four graphs into the one shape rules read. The adapters live
@@ -28,32 +25,24 @@ export class BoundaryGraphService {
 
   // 🔏 Private Methods
 
-  /** Builds one file-level graph's nodes, which both languages share. */
-  private buildFileNodes(args: {
-    fileNames: readonly string[];
-    projectName: string;
-  }): BoundaryNode[] {
-    return args.fileNames.map((fileName) => ({
-      id: fileName,
-      path: fileName,
-      project: args.projectName,
-    }));
-  }
-
-  /**
-   * A project's workspace-relative root, or nothing when the graph knows of a
-   * project the discovered list does not carry.
-   */
-  private resolveProjectRoot(
-    absoluteRoot: string | undefined,
-    workingDirectory: string,
-  ): string | undefined {
-    return absoluteRoot === undefined
-      ? undefined
-      : path.relative(workingDirectory, absoluteRoot);
-  }
-
   // 🌎 Public Methods
+
+  /** Adapts one project's file-level import graph, the same in both languages. */
+  public buildFileImportsGraph(
+    graph: FileImportGraph,
+    level: FileImportsLevel,
+  ): BoundaryGraph {
+    return {
+      edges: graph.edges,
+      level,
+      nodes: graph.fileNames.map((fileName) => ({
+        id: fileName,
+        path: fileName,
+        project: graph.projectName,
+      })),
+      scope: graph.projectName,
+    };
+  }
 
   /**
    * Adapts one project's NestJS module graph.
@@ -91,44 +80,17 @@ export class BoundaryGraphService {
     return {
       edges: args.workspaceGraph.edges,
       level: "nxProjects",
-      nodes: args.workspaceGraph.projectNames.map((name) => ({
-        id: name,
-        path: this.resolveProjectRoot(
-          projectsByName.get(name)?.absoluteRoot,
-          args.workingDirectory,
-        ),
-        project: name,
-        tags: projectsByName.get(name)?.tags,
-      })),
+      nodes: args.workspaceGraph.projectNames.map((name) => {
+        const project = projectsByName.get(name);
+
+        return {
+          id: name,
+          path: project && describeRoot(args.workingDirectory, project),
+          project: name,
+          tags: project?.tags,
+        };
+      }),
       scope: args.scope,
-    };
-  }
-
-  /** Adapts one project's Python file-level import graph. */
-  public buildPythonImportGraph(graph: PythonImportGraph): BoundaryGraph {
-    return {
-      edges: graph.edges,
-      level: "python",
-      nodes: this.buildFileNodes({
-        fileNames: graph.fileNames,
-        projectName: graph.projectName,
-      }),
-      scope: graph.projectName,
-    };
-  }
-
-  /** Adapts one project's TypeScript file-level import graph. */
-  public buildTypescriptImportGraph(
-    graph: TypescriptImportGraph,
-  ): BoundaryGraph {
-    return {
-      edges: graph.edges,
-      level: "typescript",
-      nodes: this.buildFileNodes({
-        fileNames: graph.fileNames,
-        projectName: graph.projectName,
-      }),
-      scope: graph.projectName,
     };
   }
 }

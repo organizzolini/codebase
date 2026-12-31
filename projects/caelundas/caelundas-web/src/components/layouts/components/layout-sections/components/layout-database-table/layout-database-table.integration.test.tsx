@@ -445,11 +445,14 @@ describe("table layout", () => {
           .getByRole("button", { name: /^2026$/u })
           .getAttribute("aria-expanded"),
       ).toBe("true");
+      // Two requests sent at once may arrive in either order.
       expect(
-        readServedApi().requests.calendarEvents.map((call) =>
-          readCalendarEventsOpenKeys(call.filtering),
-        ),
-      ).toStrictEqual([[], ["year-2026"]]);
+        readServedApi()
+          .requests.calendarEvents.map((call) =>
+            readCalendarEventsOpenKeys(call.filtering).join(","),
+          )
+          .toSorted(),
+      ).toStrictEqual(["", "year-2026"]);
     });
   });
 });

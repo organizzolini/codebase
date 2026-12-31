@@ -17,11 +17,11 @@ import type {
   SkyPoint,
   Viewport,
 } from "../../../../use-skyfield-view.types";
-import type { SkyfieldMapSettings } from "../../use-skyfield-projection.types";
 import type {
-  CylindricalBackdropSettings,
-  UseFlatProjectionResult,
-} from "./use-flat-projection.types";
+  BackdropSettings,
+  SkyfieldMapSettings,
+} from "../../use-skyfield-projection.types";
+import type { UseFlatProjectionResult } from "./use-flat-projection.types";
 
 // 🧩 Hook
 
@@ -55,52 +55,29 @@ export function useFlatProjection(): UseFlatProjectionResult {
 
 // 🔏 Private Functions
 
-/** A cylindrical backdrop: its band of declinations spans the window's height, or its whole width if that is wider. */
+/** A cylindrical backdrop: the equator across the middle, its field of view spanning the window's height, or its whole width if that is wider. */
 function computeCylindricalBackdrop(
-  settings: CylindricalBackdropSettings,
+  settings: BackdropSettings,
   viewport: Viewport,
 ): SkyfieldFrame {
-  const outer = readOuterDegrees(settings.projection);
-  const bottom = Math.max(
-    -outer,
-    Math.min(outer - 1, settings.bottomAltitudeDegrees),
-  );
-  const top = Math.min(
-    outer,
-    bottom + Math.min(90, Math.max(2, settings.verticalFieldOfViewDegrees)),
-  );
-  const frame = {
-    center: { x: viewport.width / 2, y: viewport.height / 2 },
-    centerDeclinationDegrees: 0,
-    origin: { x: viewport.width / 2, y: 0 },
-    outerPolarDegrees: 180,
-    pole: settings.pole,
-    projection: settings.projection,
-    rotationDegrees: -settings.siderealDegrees,
-    // One pixel a radian, to measure the map by.
-    scale: 2,
-    standardParallelDegrees: settings.standardParallelDegrees,
-    viewport,
+  const camera = {
+    altitudeDegrees: 0,
+    longitudeDegrees: DEFAULT_OBSERVER.longitudeDegrees,
     zoom: 1,
   };
-  const bottomHeight = toHeight(
-    settings.projection,
-    bottom * RADIANS_PER_DEGREE,
-  );
-  const topHeight = toHeight(settings.projection, top * RADIANS_PER_DEGREE);
+  // One pixel a radian, to measure the map by.
+  const frame = {
+    ...computeFlatView(camera, viewport, settings),
+    scale: 2,
+  };
+  const reach = Math.min(90, Math.max(2, settings.verticalFieldOfViewDegrees));
   const pixelsPerRadian = Math.max(
-    viewport.height / (topHeight - bottomHeight),
+    viewport.height /
+      (2 * toHeight(settings.projection, (reach / 2) * RADIANS_PER_DEGREE)),
     viewport.width / (2 * Math.PI * measureRadian(frame)),
   );
 
-  return {
-    ...frame,
-    origin: {
-      x: frame.origin.x,
-      y: viewport.height + pixelsPerRadian * bottomHeight,
-    },
-    scale: 2 * pixelsPerRadian,
-  };
+  return { ...frame, scale: 2 * pixelsPerRadian };
 }
 
 /** An ellipse backdrop: the whole map in the window, with a margin. */

@@ -1,5 +1,3 @@
-// 🛠️ Utilities
-
 import { resolvePluginService } from "../../plugin-context.utilities";
 
 import type { ValidateExecutorOptions } from "./executor.types";
@@ -31,9 +29,6 @@ export default async function validateExecutor(
 
   const pluginService = await resolvePluginService();
   const result = await pluginService.runValidation({
-    ...(options.configuration === undefined
-      ? {}
-      : { configuration: options.configuration }),
     ...(options.languages === undefined
       ? {}
       : { languageNames: options.languages }),
@@ -41,11 +36,8 @@ export default async function validateExecutor(
     ...(options.threshold === undefined
       ? {}
       : { threshold: options.threshold }),
-    project: {
-      name: projectName,
-      root: projectConfiguration.root,
-      tags: [...(projectConfiguration.tags ?? []), `name:${projectName}`],
-    },
+    projectRoot: projectConfiguration.root,
+    target: context.target,
     workspaceRoot: context.root,
   });
 

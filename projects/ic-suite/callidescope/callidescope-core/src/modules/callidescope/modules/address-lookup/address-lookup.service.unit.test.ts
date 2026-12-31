@@ -10,9 +10,9 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { CallableAddressService } from "../../../callables/modules/callable-address/callable-address.service";
-import { CallableBreadthService } from "../../../graph/modules/callable-breadth/callable-breadth.service";
-import { CallableDepthService } from "../../../graph/modules/callable-depth/callable-depth.service";
 import { CallidescopeService } from "../../callidescope.service";
+import { CallableBreadthService } from "../graph/modules/callable-breadth/callable-breadth.service";
+import { CallableDepthService } from "../graph/modules/callable-depth/callable-depth.service";
 
 import { AddressLookupService } from "./address-lookup.service";
 
@@ -24,11 +24,12 @@ import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 /** Builds a resolved configuration with the defaults this suite assumes. */
 function buildConfiguration(): ResolvedCallidescopeConfiguration {
   return {
+    defaultExclude: [],
     directories: [],
     entryPoints: {
       addresses: [],
       decorators: [],
-      includeExportedFunctions: true,
+      includeExports: true,
       includeOrphans: true,
       includeTests: false,
     },
@@ -43,6 +44,8 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
       maximumDomBreadth: undefined,
       maximumDomDepth: undefined,
     },
+    skipsHiddenFolders: true,
+    testFolders: ["testing"],
     write: {
       json: undefined,
       markdown: undefined,
@@ -159,7 +162,10 @@ describe(AddressLookupService, () => {
     });
     expect(
       service.resolve({ address: "a.ts#Foo.bar", workspace }),
-    ).toStrictEqual({ id: "a#0", kind: "resolved" });
+    ).toStrictEqual({
+      id: "a#0",
+      kind: "resolved",
+    });
     expect(callableAddressService.resolve).toHaveBeenCalledWith({
       address: "a.ts#Foo.bar",
       callablesById: located.callablesById,
@@ -344,7 +350,10 @@ describe(AddressLookupService, () => {
 
     expect(
       service.renderDepth({ addresses: ["a.ts#Foo.bar"], workspace }),
-    ).toStrictEqual({ failed: false, report: "depth report" });
+    ).toStrictEqual({
+      failed: false,
+      report: "depth report",
+    });
     expect(addressReportService.renderDepthReports).toHaveBeenCalledWith({
       format: "json",
       reports: [

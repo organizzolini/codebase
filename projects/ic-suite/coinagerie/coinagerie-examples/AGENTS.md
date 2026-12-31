@@ -16,10 +16,13 @@ One example on its own, which is what a guide's `## Run it` section names:
 
 ```bash
 cd projects/ic-suite/coinagerie/coinagerie-examples/examples/check-failures/project
-coinagerie --config missing.config.ts --check
+coinagerie measure --config missing.config.ts --check
 ```
 
 ## Coinagerie said X — open this example
+
+These are `measure` messages. No example covers `compare`; its failures name
+their reason.
 
 | It said                                                                | It means                                                                                                                                                                                                | Open                                                                                                                                                                                                         |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

@@ -42,20 +42,19 @@ describe(useDisplayProjection, () => {
       items: expect.any(Array) as unknown,
       onPick: expect.any(Function) as unknown,
       picked: ["projection:stereographic", "pole:north"],
+      settings: [expect.objectContaining({ value: "branch:pole" })],
     });
   });
 
   it.each([
-    ["orthographic", 10],
-    ["hammer", 9],
-  ])(
-    "adds the pole to the nine for a polar map alone: %s",
-    async (projection, count) => {
-      const { result } = await draw({ "skyfield.projection": projection });
+    ["orthographic", 1],
+    ["hammer", 0],
+  ])("gives the pole of a polar map alone: %s", async (projection, count) => {
+    const { result } = await draw({ "skyfield.projection": projection });
 
-      expect(result.current.items).toHaveLength(count);
-    },
-  );
+    expect(result.current.items).toHaveLength(9);
+    expect(result.current.settings).toHaveLength(count);
+  });
 
   it.each([
     ["projection:mercator", { "skyfield.projection": "mercator" }],
@@ -76,26 +75,17 @@ describe(useDisplayProjection, () => {
     expect(getSearch()).toStrictEqual(written);
   });
 
-  it.each([
-    ["pole:north", { "skyfield.lat": -40, "skyfield.pole": "north" }],
-    ["pole:south", { "skyfield.lat": -40 }],
-  ])(
-    "writes no key for the pole a southern latitude sees: %s",
-    async (leaf, written) => {
-      const { getSearch, result } = await draw({
-        "skyfield.lat": -40,
-        "skyfield.pole": leaf === "pole:north" ? undefined : "north",
-      });
+  it("writes no key for the north pole, the default", async () => {
+    const { getSearch, result } = await draw({ "skyfield.pole": "south" });
 
-      await act(async () => {
-        result.current.onPick(leaf);
+    await act(async () => {
+      result.current.onPick("pole:north");
 
-        await Promise.resolve();
-      });
+      await Promise.resolve();
+    });
 
-      expect(getSearch()).toStrictEqual(written);
-    },
-  );
+    expect(getSearch()).toStrictEqual({});
+  });
 
   it("leaves any other row alone", async () => {
     const { getSearch, result } = await draw({});

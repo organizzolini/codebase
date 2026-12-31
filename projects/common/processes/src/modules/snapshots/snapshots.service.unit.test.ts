@@ -6,6 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ExecutionService } from "../execution/execution.service";
 
+import { LinksService } from "./modules/links/links.service";
 import { ScratchService } from "./modules/scratch/scratch.service";
 import { UnknownRevisionError } from "./snapshots.constants";
 import { SnapshotsService } from "./snapshots.service";
@@ -16,29 +17,16 @@ import type { MockInstance } from "vitest";
 /** The names the temporary folder lists. */
 const listing = vi.hoisted(() => vi.fn<() => string[]>(() => []));
 
-/** What reading a link and opening a path give. */
-const links = vi.hoisted(() => ({
-  open: vi.fn<() => number>(() => 3),
-  read: vi.fn<() => string>(),
-}));
-
-// A system with no flag against following a link, as Windows is.
 vi.mock("node:fs", () => ({
-  closeSync: vi.fn<() => void>(),
-  constants: { O_NONBLOCK: 2048, O_RDONLY: 0 },
   cpSync: vi.fn<() => void>(),
   existsSync: vi.fn<() => boolean>(() => false),
-  fstatSync: vi.fn<() => object>(() => ({ isFile: () => true })),
   lstatSync: vi.fn<() => object>(() => ({
     isDirectory: () => true,
     mtimeMs: 0,
   })),
   mkdirSync: vi.fn<() => void>(),
   mkdtempSync: vi.fn<() => string>(),
-  openSync: links.open,
   readdirSync: listing,
-  readFileSync: vi.fn<() => string>(() => "bytes"),
-  readlinkSync: links.read,
   realpathSync: vi.fn<() => string>(),
   rmSync: vi.fn<() => void>(),
 }));
@@ -49,7 +37,7 @@ async function build(): Promise<{
   instance: SnapshotsService;
 }> {
   const { instance, module } = await buildTestingModule(SnapshotsService, {
-    providers: [ExecutionService, ScratchService],
+    providers: [ExecutionService, LinksService, ScratchService],
   });
   const execute = vi
     .spyOn(module.get(ExecutionService), "execute")
@@ -66,7 +54,7 @@ function exited(stdout: string, status = 0): ExecutionResult {
 describe(SnapshotsService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SnapshotsService, {
-      providers: [ExecutionService, ScratchService],
+      providers: [ExecutionService, LinksService, ScratchService],
     });
 
     expect(instance).toBeInstanceOf(SnapshotsService);
@@ -76,6 +64,11 @@ describe(SnapshotsService, () => {
     expect.hasAssertions();
 
     const { execute, instance } = await build();
+    execute.mockImplementation((command) =>
+      command.at(-1)?.startsWith("origin/") === true
+        ? exited("", 1)
+        : exited("/repository\n"),
+    );
 
     expect(() =>
       instance.open({
@@ -84,7 +77,11 @@ describe(SnapshotsService, () => {
         workingDirectory: "/r",
       }),
     ).toThrow(UnknownRevisionError);
-    expect(JSON.stringify(execute.mock.calls)).not.toContain("--upload-pack");
+    expect(
+      execute.mock.calls.filter(([command]) =>
+        command.some((argument) => argument.startsWith("--upload-pack")),
+      ),
+    ).toStrictEqual([]);
   });
 
   it("creates no folder when the temporary directory cannot be resolved", async () => {
@@ -152,21 +149,26 @@ describe(SnapshotsService, () => {
     ["git is killed", { failure: { message: "killed" }, status: 1 }],
     ["git refuses", { status: 128, stderr: "killed" }],
   ])(
-    "never turns to origin/main when %s asking for main",
+    "never turns to a remote's main when %s asking for main",
     async (_, answer) => {
       expect.hasAssertions();
 
       const { execute, instance } = await build();
       execute.mockImplementation((command) =>
-        command.includes("show-ref")
+        command.includes("--verify") && command.at(-1) === "main^{commit}"
           ? { ...exited(""), ...answer }
-          : exited("/repository\n"),
+          : exited(
+              "/repository\n",
+              Number(command.at(-1) === "origin/HEAD^{commit}"),
+            ),
       );
 
       expect(() =>
         instance.open({ prefix: "tool-", workingDirectory: "/r" }),
-      ).toThrow(/git show-ref exited \d+: killed/);
-      expect(JSON.stringify(execute.mock.calls)).not.toContain("origin/main");
+      ).toThrow(/git rev-parse exited \d+: killed/);
+      expect(
+        execute.mock.calls.map(([command]) => command.at(-1)),
+      ).not.toContain("origin/main^{commit}");
     },
   );
 
@@ -218,26 +220,5 @@ describe(SnapshotsService, () => {
         workingDirectory: "/r",
       }),
     ).not.toThrow();
-  });
-
-  it("gives a link's target unopened where no flag refuses one", async () => {
-    expect.hasAssertions();
-
-    const { instance } = await build();
-    links.read.mockReturnValueOnce("a.txt");
-
-    expect(instance.readEntry("/side", "link")).toBe("link to a.txt");
-    expect(links.open).not.toHaveBeenCalled();
-  });
-
-  it("opens what is no link where no flag refuses one", async () => {
-    expect.hasAssertions();
-
-    const { instance } = await build();
-    links.read.mockImplementationOnce(() => {
-      throw new Error("not a link");
-    });
-
-    expect(instance.readEntry("/side", "a.txt")).toBe("bytes");
   });
 });

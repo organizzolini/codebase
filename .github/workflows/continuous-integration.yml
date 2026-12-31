@@ -143,17 +143,21 @@ jobs:
             emoji: 🧶
           # Own leg so Static stays within its limit. Keep `targets` equal to
           # `guard-code`'s `dependsOn` in `nx.json`, minus the dedicated legs
-          # below. Also verifies CodeQL on pull requests, so 18m leaves room.
+          # below. `callidescope-measure` has a leg and is no dependency, since an
+          # aggregator forwards `write` to it. Also verifies CodeQL on pull
+          # requests, so 18m leaves room.
           - target: guard-code
-            targets: agent-instructions,catalog-manifests,coinagerie-check,graphql-schema,lockfile,project-ports,pull-request-template,readme-projects,skill-descriptions,typeorm-migration-sql,vscode-extensions
+            targets: agent-instructions,catalog-manifests,graphql-schema,lockfile,project-ports,pull-request-template,readme-projects,skill-descriptions,typeorm-migration-sql,vscode-extensions
             name: Guard
             emoji: 💂
             timeout-minutes: 18
-          - target: callidescope-restrict
-            name: Callidescope Restrict
+          - target: callidescope-measure
+            name: Callidescope Measure
             emoji: 🔬
-          - target: codependix-bound
-            name: Codependix Bound
+          # `codependix-measure` holds a publishing `write` too, so `guard-code`
+          # cannot name it: this leg is what gates the boundaries, with `check`.
+          - target: codependix-measure
+            name: Codependix Measure
             emoji: 🕸️
           - target: erd
             name: Diagram Entity Relationships
@@ -163,6 +167,10 @@ jobs:
           - target: codometer-measure
             name: Codometer Measure
             emoji: ⏲️
+          # Each glossary against the words its project uses.
+          - target: coinagerie-measure
+            name: Coinagerie Measure
+            emoji: 🪙
           # What a toolchain says the pull request changed, as one comment each. A
           # leg's target is an `integration` target; `comparison-build` names what it
           # builds first, if anything. Off a pull request the leg passes, running nothing.
@@ -171,6 +179,29 @@ jobs:
             emoji: ⏲️
             comparison: true
             comparison-build: codometer-measure-build
+          # Traces the base and the merge at once, from source, so nothing is built
+          # first. About 6 minutes and 11 GB for every project, so 18 leaves room.
+          - target: callidescope-comment
+            name: Callidescope Compare
+            emoji: 🔬
+            comparison: true
+            comparison-build: ""
+            timeout-minutes: 18
+          # Measures the base and the merge at once, from source. About 5 minutes
+          # and 6 GB for every project, so 18 leaves room.
+          - target: codependix-comment
+            name: Codependix Compare
+            emoji: 🕸️
+            comparison: true
+            comparison-build: ""
+            timeout-minutes: 18
+          # Reads the words of the base and the merge from source, in about a
+          # minute.
+          - target: coinagerie-comment
+            name: Coinagerie Compare
+            emoji: 🪙
+            comparison: true
+            comparison-build: ""
           # A changed conformetry template selects no instance project, because
           # `.nxignore` hides it, so this is the one leg that asks the affected
           # run to add them. See `INCLUDE_TEMPLATES` below.

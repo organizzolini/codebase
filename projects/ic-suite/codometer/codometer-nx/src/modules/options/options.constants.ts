@@ -11,6 +11,9 @@ export const DEFAULT_MEASURE_TARGET_NAME = "codometer-measure";
 /** Default build measure target name; prefixed so Nx lists group it. */
 export const DEFAULT_MEASURE_BUILD_TARGET_NAME = "codometer-measure-build";
 
+/** Default name of the target whose compiled output is weighed. */
+export const DEFAULT_BUILD_TARGET_NAME = "build";
+
 /** Default change report target name; prefixed so Nx lists group it. */
 export const DEFAULT_COMPARE_TARGET_NAME = "codometer-compare";
 
@@ -21,6 +24,16 @@ export const RENAMED_OPTIONS: readonly (readonly [string, string])[] = [
 ];
 
 // 🚨 Errors
+
+/** Raised when `buildTargetName` is true, which names no target. */
+export class BuildTargetNameError extends Error {
+  constructor() {
+    super(
+      'The "buildTargetName" option of @codometer/nx takes the name of a target, or false for none, not true.',
+    );
+    this.name = "BuildTargetNameError";
+  }
+}
 
 /**
  * Raised when a registration or a target still sets `command`, which ran the

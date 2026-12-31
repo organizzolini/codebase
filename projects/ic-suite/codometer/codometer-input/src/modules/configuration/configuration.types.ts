@@ -6,6 +6,8 @@ import type { FORMAT_NAMES } from "@codometer/interface";
 export interface LoadConfigurationArguments {
   /** The configuration file, absolute or relative to the working directory. */
   configurationPath: string;
+  /** Rereads the file and the TypeScript it imports, in a process outliving edits. */
+  isFresh?: boolean | undefined;
 }
 
 /** Measure options. Each `--output-*` flag writes only its own destination. */

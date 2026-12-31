@@ -11,8 +11,13 @@ import {
 } from "vitest";
 
 import { BucketsService } from "@codebase/enumerrans-core";
-import { GRAPHQL_SERVER_OPTIONS, QueryRootsService } from "@codebase/interface";
 import {
+  GRAPHQL_SERVER_OPTIONS,
+  QueryPathsService,
+  QueryRootsService,
+} from "@codebase/interface";
+import {
+  AnalyticalAnswersService,
   AnalyticalIngestService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
@@ -37,13 +42,11 @@ import type { ApolloDriverConfig } from "@nestjs/apollo";
 import type { INestApplication } from "@nestjs/common";
 import type { Server } from "node:http";
 
-/** Every call that reaches the database, the snapshot read among them. */
-const query = vi.fn<(sql: string) => Promise<unknown>>();
+/** Reads the snapshot the copies are at. */
+const readSnapshot = vi.fn<() => Promise<string>>();
 
-/** Opens the analytical session every statement over the copies needs. */
-const createQueryRunner = vi.fn<() => never>(() => {
-  throw new Error("no analytical engine");
-});
+/** Every statement over the copies. */
+const query = vi.fn<() => Promise<never>>();
 
 describe(AttributesResolver, () => {
   let application: INestApplication<Server>;
@@ -56,14 +59,7 @@ describe(AttributesResolver, () => {
       ],
       providers: [
         AttributesService,
-        {
-          provide: getDataSourceToken(),
-          useValue: {
-            createQueryRunner,
-            options: { schema: "enumerrans", type: "postgres" },
-            query,
-          },
-        },
+        { provide: getDataSourceToken(), useValue: {} },
         FacetsService,
         BucketsService,
         RequestsService,
@@ -72,12 +68,17 @@ describe(AttributesResolver, () => {
         NumbersQueryService,
         NumbersCheckService,
         NumbersPagingService,
-        AnalyticalIngestService,
+        {
+          provide: AnalyticalIngestService,
+          useValue: { query, readSnapshot },
+        },
+        AnalyticalAnswersService,
         QuerySqlFilteringService,
         QuerySqlGroupingService,
         QuerySqlPaginationService,
         QuerySqlSelectingService,
         QuerySqlSortingService,
+        QueryPathsService,
         QueryRootsService,
       ],
     });
@@ -87,8 +88,8 @@ describe(AttributesResolver, () => {
   });
 
   beforeEach(() => {
-    createQueryRunner.mockClear();
-    query.mockReset().mockResolvedValue([{ snapshot: "1" }]);
+    query.mockReset().mockRejectedValue(new Error("no analytical engine"));
+    readSnapshot.mockReset().mockResolvedValue("1");
   });
 
   afterAll(async () => {
@@ -126,7 +127,7 @@ describe(AttributesResolver, () => {
     expect(answer).toHaveProperty("data.attributes.limits");
     expect(answer).not.toHaveProperty("errors");
     expect(query).not.toHaveBeenCalled();
-    expect(createQueryRunner).not.toHaveBeenCalled();
+    expect(readSnapshot).not.toHaveBeenCalled();
   });
 
   it.each(["count", "isDisabled", "groupingSteps { buckets { slug } }"])(
@@ -137,7 +138,7 @@ describe(AttributesResolver, () => {
       );
 
       expect(query).toHaveBeenCalledTimes(1);
-      expect(createQueryRunner).toHaveBeenCalledTimes(1);
+      expect(readSnapshot).toHaveBeenCalledTimes(1);
     },
   );
 });

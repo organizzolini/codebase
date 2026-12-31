@@ -10,6 +10,10 @@ import {
   readBody,
   YEAR_ASPECTS,
 } from "../../../../../../../testing/calendar/calendar-api/calendar-group-tree";
+import {
+  COUNT_PAGE_SIZE,
+  OPENED_COUNT_PAGE_SIZE,
+} from "../../../../../calendar-frame/events-api.constants";
 
 import { readGroupBatch, toOpenGroupCall } from "./group-pages-api.utilities";
 
@@ -144,12 +148,12 @@ describe("group pages api", () => {
   });
 
   describe(readGroupBatch, () => {
-    it("sends at most ten reads a request, far below the API's body limit, with many groups open", async () => {
+    it("asks every group open together in few requests, far below the API's body limit, with many groups open", async () => {
       expect.hasAssertions();
 
-      // 39 groups and their counts: seven full requests, then the last eight reads.
+      // 39 groups and their counts, at 32 paths a request.
       const stub = stubFetch(
-        ...[10, 10, 10, 10, 10, 10, 10, 8].map((length) =>
+        ...[32, 32, 7, 7].map((length) =>
           toReadResponse(...Array.from({ length }, () => groups([]))),
         ),
       );
@@ -177,13 +181,50 @@ describe("group pages api", () => {
         },
       );
 
-      expect(stub).toHaveBeenCalledTimes(8);
+      expect(stub).toHaveBeenCalledTimes(4);
 
       for (const [at] of stub.mock.calls.entries()) {
         const body = readBody(stub, at);
 
         expect(new TextEncoder().encode(body).length).toBeLessThan(102_400);
       }
+    });
+
+    it.each([
+      ["an opened group's", "/0:body-mars", OPENED_COUNT_PAGE_SIZE],
+      ["the top facet's", "", COUNT_PAGE_SIZE],
+    ])("sums %s counts over every page", async (_name, parent, size) => {
+      expect.hasAssertions();
+
+      const day = "2026-03-01";
+      /** One row of the group, its events all on the one day. */
+      const row = (value: number, periods: string[]): object => ({
+        facets: ["sign-aries", ...periods].map((key) => ({ key, label: key })),
+        values: [{ field: "events", value }],
+      });
+      const periods = [`day-${day}`, `end-day-${day}`];
+      const stub = stubFetch(
+        toReadResponse(groups([row(2, periods)], 2)),
+        toReadResponse(groups([row(5, [])])),
+        toReadResponse(groups([row(3, periods)], 2)),
+      );
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      const { facets } = await readGroupBatch(
+        client,
+        {
+          days: [day, day],
+          extras: { periods: { by: "day", first: day, last: day } },
+          grouping: { facets: ["body", "sign"] },
+        },
+        { events: [], facets: [{ page: 1, parent }] },
+      );
+
+      expect(facets[0]?.nodes[0]?.periodCounts).toStrictEqual([
+        { count: 5, period: day },
+      ]);
+      expect(stub).toHaveBeenCalledTimes(3);
+      expect(readBody(stub, 2)).toContain(JSON.stringify({ page: 2, size }));
     });
   });
 

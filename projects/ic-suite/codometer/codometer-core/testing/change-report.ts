@@ -9,7 +9,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ChangesModule } from "../src/modules/changes/changes.module";
 import { ChangesService } from "../src/modules/changes/changes.service";
-import { ProjectsService } from "../src/modules/changes/modules/projects/projects.service";
+import { LinesService } from "../src/modules/changes/modules/classification/modules/lines/lines.service";
 import { SideMeasurementModule } from "../src/modules/changes/modules/side-measurement/side-measurement.module";
 import { SideMeasurementService } from "../src/modules/changes/modules/side-measurement/side-measurement.service";
 import { MeasureService } from "../src/modules/measure/measure.service";
@@ -24,6 +24,9 @@ import type {
   CodometerReport,
   ProjectMetrics,
 } from "@codometer/interface";
+
+/** For tests that run git, or start a process for each side, which loads its TypeScript from source. */
+export const PROCESSES = { timeout: 30_000 };
 
 /** A budget of three words, breached by every comment longer than that. */
 const budget = (language: string): object => ({
@@ -44,7 +47,7 @@ export const projectConfiguration = (
     outputs: [{ path: "codometer-report.json", type: "json" }],
     python: {
       // Each run says which folder it ran in, beside the projects.
-      command: `sh -c 'pwd >> ../python.log; exec python3 "$0"'`,
+      command: `sh -c 'pwd >> ../python.log; exec python3 "$0" "$@"'`,
     },
     ...extra,
   });
@@ -130,7 +133,7 @@ export async function reportedRepository(
   );
   const repository = createRepository(files);
   // The class under test needs a module to sit in; this one needs nothing.
-  const { module } = await buildTestingModule(ProjectsService, {
+  const { module } = await buildTestingModule(LinesService, {
     imports: [ChangesModule, SideMeasurementModule],
   });
   const changes = module.get(ChangesService, { strict: false });

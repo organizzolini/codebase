@@ -18,33 +18,21 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 
 const PROJECT: WorkspaceProject = {
   configurationPath: "/workspace/packages/example/tsconfig.json",
-  hasPackageManifest: true,
+  isExcluded: false,
   name: "example",
   root: "packages/example",
 };
 
-/**
- * Writes a workspace with a `tsconfig.json` per relative path, and a `package.json`
- * unless `rootsWithoutManifest` names the root, which no closure can reach.
- */
+/** Writes a workspace with a tsconfig per project root, and nothing else. */
 function buildWorkspace(
   projectRoots: readonly string[],
-  options: {
-    rootsWithoutManifest?: readonly string[];
-    tsconfigPath?: string;
-  } = {},
+  options: { tsconfigPath?: string } = {},
 ): string {
-  const rootsWithoutManifest = options.rootsWithoutManifest ?? [];
-
   const files: Record<string, string> = {};
 
   for (const projectRoot of projectRoots) {
     files[path.join(projectRoot, options.tsconfigPath ?? "tsconfig.json")] =
       "{}";
-
-    if (!rootsWithoutManifest.includes(projectRoot)) {
-      files[path.join(projectRoot, "package.json")] = "{}";
-    }
   }
 
   return createFileTree(files, { label: "callidescope-workspace" });
@@ -52,36 +40,36 @@ function buildWorkspace(
 
 const DEPENDENCY_PROJECT: WorkspaceProject = {
   configurationPath: "",
-  hasPackageManifest: true,
+  isExcluded: false,
   name: "packages/dependency",
   root: "packages/dependency",
 };
 
 const DEPENDENT_PROJECT: WorkspaceProject = {
   configurationPath: "",
-  hasPackageManifest: true,
+  isExcluded: false,
   name: "packages/dependent",
   root: "packages/dependent",
 };
 
 const STARTING_PROJECT: WorkspaceProject = {
   configurationPath: "",
-  hasPackageManifest: true,
+  isExcluded: false,
   name: "packages/starting",
   root: "packages/starting",
 };
 
-/** A directory of shared settings: a project root holding no manifest. */
-const SHARED_PROJECT: WorkspaceProject = {
+/** A folder of shared settings, left out by configuration. */
+const EXCLUDED_PROJECT: WorkspaceProject = {
   configurationPath: "",
-  hasPackageManifest: false,
+  isExcluded: true,
   name: "packages/shared",
   root: "packages/shared",
 };
 
 const TRANSITIVE_PROJECT: WorkspaceProject = {
   configurationPath: "",
-  hasPackageManifest: true,
+  isExcluded: false,
   name: "packages/transitive",
   root: "packages/transitive",
 };
@@ -89,7 +77,7 @@ const TRANSITIVE_PROJECT: WorkspaceProject = {
 /** The workspace root, as a project containing every other. */
 const WORKSPACE_ROOT_PROJECT: WorkspaceProject = {
   configurationPath: "",
-  hasPackageManifest: true,
+  isExcluded: false,
   name: "workspace-root",
   root: "",
 };
@@ -98,7 +86,7 @@ const WORKSPACE_ROOT_PROJECT: WorkspaceProject = {
 const CLOSURE_PROJECTS: readonly WorkspaceProject[] = [
   DEPENDENCY_PROJECT,
   DEPENDENT_PROJECT,
-  SHARED_PROJECT,
+  EXCLUDED_PROJECT,
   STARTING_PROJECT,
   TRANSITIVE_PROJECT,
   WORKSPACE_ROOT_PROJECT,
@@ -251,25 +239,14 @@ describe(WorkspaceService, () => {
     ).toThrow(/packages[\\/]library[\\/]configuration[\\/]tsconfig\.json/);
   });
 
-  it("records whether each discovered project root holds a package.json", () => {
-    // Read here, once per project, rather than once per file a program pulled
-    // in — and it is what `isClosureDestination` goes on to judge.
-    const root = buildWorkspace(["packages/library", "packages/shared"], {
-      rootsWithoutManifest: ["packages/shared"],
-    });
-
+  it("names the project at the workspace root by a dot", () => {
     expect(
-      subject
-        .discoverProjects({
-          directories: [],
-          projectTsconfigPath: "tsconfig.json",
-          workspaceRoot: root,
-        })
-        .map((project) => [project.name, project.hasPackageManifest]),
-    ).toStrictEqual([
-      ["packages/library", true],
-      ["packages/shared", false],
-    ]);
+      subject.discoverProjects({
+        directories: ["."],
+        projectTsconfigPath: "tsconfig.json",
+        workspaceRoot: buildWorkspace(["."]),
+      }),
+    ).toMatchObject([{ name: ".", root: "" }]);
   });
 
   it("finds every tsconfig.json in the workspace when none are named", () => {
@@ -323,43 +300,43 @@ describe(WorkspaceService, () => {
     ).toStrictEqual(["packages/library", "packages/library/testing"]);
   });
 
-  it("does not descend into node_modules, build output, or dotfiles", () => {
+  it("enters every folder but installed packages, git's own, and hidden ones", () => {
     const root = buildWorkspace([
-      "packages/library",
-      "node_modules/some-dependency",
-      "packages/library/dist",
       ".git/hooks",
-    ]);
-
-    expect(
-      subject
-        .discoverProjects({
-          directories: [],
-          projectTsconfigPath: "tsconfig.json",
-          workspaceRoot: root,
-        })
-        .map((project) => project.name),
-    ).toStrictEqual(["packages/library"]);
-  });
-
-  it("does not descend into a scaffolding template's placeholder directory", () => {
-    const root = buildWorkspace([
+      ".hidden/tool",
+      "build/tool",
+      "node_modules/some-dependency",
       "packages/library",
-      "templates/{{nameKebabCase}}",
+      "packages/library/node_modules/some-dependency",
+      "packages/output",
+      "templates/{{name}}",
     ]);
-
-    expect(
+    const discover = (skipsHiddenFolders: boolean): string[] =>
       subject
         .discoverProjects({
           directories: [],
           projectTsconfigPath: "tsconfig.json",
+          skipsHiddenFolders,
           workspaceRoot: root,
         })
-        .map((project) => project.name),
-    ).toStrictEqual(["packages/library"]);
+        .map((project) => project.name);
+
+    expect(discover(true)).toStrictEqual([
+      "build/tool",
+      "packages/library",
+      "packages/output",
+      "templates/{{name}}",
+    ]);
+    expect(discover(false)).toStrictEqual([
+      ".hidden/tool",
+      "build/tool",
+      "packages/library",
+      "packages/output",
+      "templates/{{name}}",
+    ]);
   });
 
-  it("drops a project an exclusion names, before reading its tsconfig", () => {
+  it("flags a project an exclusion names, before reading its tsconfig", () => {
     // The regression this exists for: excluding a project only from the file
     // list is too late, because reading its `tsconfig.json` is what fails.
     const root = buildWorkspace(["packages/library", "packages/broken"]);
@@ -375,12 +352,15 @@ describe(WorkspaceService, () => {
           projectTsconfigPath: "tsconfig.json",
           workspaceRoot: root,
         })
-        .map((project) => project.name),
-    ).toStrictEqual(["packages/library"]);
+        .map((project) => [project.name, project.isExcluded]),
+    ).toStrictEqual([
+      ["packages/broken", true],
+      ["packages/library", false],
+    ]);
   });
 
-  it("drops a named directory an exclusion also names", () => {
-    const root = buildWorkspace(["packages/broken"]);
+  it("flags a named directory an exclusion also names, tsconfig or none", () => {
+    const root = createTemporaryDirectory("callidescope-excluded");
 
     expect(
       subject.discoverProjects({
@@ -389,7 +369,7 @@ describe(WorkspaceService, () => {
         projectTsconfigPath: "tsconfig.json",
         workspaceRoot: root,
       }),
-    ).toStrictEqual([]);
+    ).toMatchObject([{ isExcluded: true, name: "packages/broken" }]);
   });
 
   it("finds nothing in an empty workspace", () => {
@@ -412,7 +392,7 @@ describe(WorkspaceService, () => {
         projects: [
           {
             configurationPath: "",
-            hasPackageManifest: true,
+            isExcluded: false,
             name: "other",
             root: "packages/other",
           },
@@ -426,7 +406,7 @@ describe(WorkspaceService, () => {
   it("gives a file to the nearest containing root, not any ancestor", () => {
     const nested: WorkspaceProject = {
       configurationPath: "",
-      hasPackageManifest: true,
+      isExcluded: false,
       name: "example/testing",
       root: "packages/example/testing",
     };
@@ -449,7 +429,7 @@ describe(WorkspaceService, () => {
   it("does not let a sibling with a shared string prefix claim a file", () => {
     const sibling: WorkspaceProject = {
       configurationPath: "",
-      hasPackageManifest: true,
+      isExcluded: false,
       name: "example",
       root: "packages/example",
     };
@@ -465,7 +445,7 @@ describe(WorkspaceService, () => {
   it("falls back to the workspace root project for an otherwise unowned file", () => {
     const root: WorkspaceProject = {
       configurationPath: "",
-      hasPackageManifest: true,
+      isExcluded: false,
       name: "",
       root: "",
     };
@@ -585,9 +565,7 @@ describe(WorkspaceService, () => {
     expect(reversed.reached.toSorted()).toStrictEqual(expected);
   });
 
-  it("does not reach a project root holding no package.json through a pulled-in file", () => {
-    // A directory of shared settings is read by everything and depended on by
-    // nothing — see `isClosureDestination` for what it would otherwise drag in.
+  it("does not reach an excluded project through a pulled-in file", () => {
     const { reached, resolveProjectFiles } = fakeProjectFiles({
       "packages/starting": [
         "packages/shared/eslint.config.ts",
@@ -607,27 +585,10 @@ describe(WorkspaceService, () => {
     ]);
   });
 
-  it("still reaches a starting project root holding no package.json", () => {
-    // Only a destination is refused. Naming a project — which is what an
-    // unscoped run does to every one of them — still traces it.
-    const { reached, resolveProjectFiles } = fakeProjectFiles({});
-
-    subject.walkImportedProjectClosure({
-      resolveProjectFiles,
-      startingProjects: [SHARED_PROJECT, STARTING_PROJECT],
-      workspaceProjects: CLOSURE_PROJECTS,
-    });
-
-    expect(reached.toSorted()).toStrictEqual([
-      "packages/shared",
-      "packages/starting",
-    ]);
-  });
-
   it("does not let a file the workspace root owns widen the closure", () => {
     // A repository's root holds files such as `codometer.config.ts` and `scripts/`. Its root
     // contains every project, so as a dependency it would pull the workspace into every
-    // closure; it has a `package.json`, so the manifest rule alone would not stop it.
+    // closure.
     const { reached, resolveProjectFiles } = fakeProjectFiles({
       "packages/starting": ["codometer.config.ts"],
     });
@@ -662,22 +623,33 @@ describe(WorkspaceService, () => {
     "example.test.ts",
     "example.spec.tsx",
   ])("recognizes %s as a test file", (fileName) => {
-    expect(subject.isTestFile(fileName)).toBe(true);
+    expect(subject.isTestFile(fileName, [])).toBe(true);
   });
 
   it.each([
     "packages/example/testing/mocks.ts",
     "packages/example/testing/setup.ts",
   ])("recognizes %s as test scaffolding", (filePath) => {
-    expect(subject.isTestFile(filePath)).toBe(true);
+    expect(subject.isTestFile(filePath, ["testing"])).toBe(true);
+  });
+
+  it("reads which folders hold tests from its caller", () => {
+    const file = "packages/example/testing/mocks.ts";
+
+    expect(subject.isTestFile(file, [])).toBe(false);
+    expect(subject.isTestFile(file, ["support", "example"])).toBe(true);
+    // A folder, so never the file's own name.
+    expect(subject.isTestFile("src/testing", ["testing"])).toBe(false);
   });
 
   it("does not mistake a directory merely containing the word", () => {
-    expect(subject.isTestFile("packages/testing-library/src/a.ts")).toBe(false);
+    expect(
+      subject.isTestFile("packages/testing-library/src/a.ts", ["testing"]),
+    ).toBe(false);
   });
 
   it("does not mistake a service for a test", () => {
-    expect(subject.isTestFile("example.service.ts")).toBe(false);
+    expect(subject.isTestFile("example.service.ts", ["testing"])).toBe(false);
   });
 
   // 🧭 Paths

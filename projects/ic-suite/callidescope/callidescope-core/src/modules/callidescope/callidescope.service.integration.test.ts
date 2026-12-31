@@ -16,7 +16,7 @@ import { ProgramConfigurationError } from "../program/program.constants";
 import { CallidescopeService } from "./callidescope.service";
 
 import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
-import type { CallGraphResult } from "@callidescope/interface";
+import type { CallGraphResult, ProjectReport } from "@callidescope/interface";
 
 /** A workspace file beside no traced project, so none is skipped. */
 const WORKSPACE_CONFIGURATION_PATH = "/workspace/callidescope.config.ts";
@@ -33,6 +33,150 @@ const LIBRARY_CONFIGURATION_PATH = path.join(
   "library",
   PROJECT_CONFIGURATION,
 );
+
+/** A manifest handing out a project's barrel. */
+const EXPORTING_MANIFEST = JSON.stringify({ exports: "./src/index.ts" });
+
+/** A library whose interface only its own classes need to implement. */
+const PORT_LIBRARY = {
+  "package.json": EXPORTING_MANIFEST,
+  "src/index.ts": `
+    export interface Port { send(): void; }
+    export class Console implements Port { public send(): void {} }
+    export function publish(port: Port): void { port.send(); }
+  `,
+};
+
+/** A project whose one file imports the port library. */
+const PORT_CONSUMER = {
+  "src/index.ts": `
+    import { publish, Console } from "../../library/src/index";
+
+    export function start(): void { publish(new Console()); }
+  `,
+};
+
+/** Workspaces in which a neighbor once changed what a project measured. */
+const BESIDE_SHAPES: [string, Record<string, Record<string, string>>][] = [
+  [
+    "a caller of its constructor",
+    {
+      application: {
+        "src/index.ts": `
+          import { Client } from "../../library/src/index";
+
+          export function start(): Client { return new Client(); }
+        `,
+      },
+      library: {
+        "package.json": EXPORTING_MANIFEST,
+        "src/index.ts": `
+          export class Client { constructor() { connect(); } }
+          function connect(): void { dial(); }
+          function dial(): void {}
+        `,
+      },
+    },
+  ],
+  [
+    "a caller of its exported instance",
+    {
+      application: {
+        "src/index.ts": `
+          import { cache } from "../../library/src/index";
+
+          export function start(): void { cache.read(); }
+        `,
+      },
+      library: {
+        "package.json": EXPORTING_MANIFEST,
+        "src/index.ts": `
+          class Cache {
+            public read(): void { this.load(); }
+            private load(): void {}
+          }
+          export const cache = new Cache();
+        `,
+      },
+    },
+  ],
+  [
+    "an implementer it never imports",
+    {
+      adapter: {
+        "src/index.ts": `
+          import type { Port } from "../../library/src/index";
+
+          export class Http implements Port {
+            public send(): void { this.open(); }
+            private open(): void {}
+          }
+        `,
+      },
+      library: PORT_LIBRARY,
+    },
+  ],
+  [
+    "a type sharing a name with its own",
+    {
+      library: PORT_LIBRARY,
+      other: {
+        "src/index.ts": `
+          export interface Port { send(): void; }
+          export class Socket implements Port { public send(): void {} }
+        `,
+      },
+    },
+  ],
+  [
+    "programs that include its files again",
+    {
+      application: PORT_CONSUMER,
+      consumer: PORT_CONSUMER,
+      library: PORT_LIBRARY,
+    },
+  ],
+  [
+    "a caller entering its cycle elsewhere",
+    {
+      application: {
+        "src/index.ts": `
+          import { pang } from "../../library/src/index";
+
+          export function start(): void { pang(); }
+        `,
+      },
+      library: {
+        "package.json": EXPORTING_MANIFEST,
+        "src/index.ts": `
+          export function begin(): void { ping(); }
+          function ping(): void { pong(); }
+          function pong(): void { pang(); }
+          export function pang(): void { ping(); }
+        `,
+      },
+    },
+  ],
+  [
+    "a project nested inside it",
+    {
+      library: {
+        "package.json": EXPORTING_MANIFEST,
+        "src/index.ts": `
+          import { helper } from "./nested/src/helper";
+
+          export function run(): void { helper(); }
+        `,
+      },
+      "library/src/nested": {
+        "src/helper.ts": `
+          export function helper(): void { deeper(); }
+          function deeper(): void {}
+        `,
+      },
+    },
+  ],
+];
 
 /**
  * Adds a project whose tsconfig names a target TypeScript rejects, mirroring the unreadable
@@ -54,11 +198,12 @@ function addUnreadableProject(workspaceRoot: string): void {
 /** Builds a resolved configuration for the fixture workspace. */
 function buildConfiguration(): ResolvedCallidescopeConfiguration {
   return {
+    defaultExclude: [],
     directories: [],
     entryPoints: {
       addresses: [],
       decorators: ["Command"],
-      includeExportedFunctions: true,
+      includeExports: true,
       includeOrphans: true,
       includeTests: false,
     },
@@ -75,6 +220,8 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
     },
     projectConfigurationPath: PROJECT_CONFIGURATION,
     projectTsconfigPath: "tsconfig.json",
+    skipsHiddenFolders: true,
+    testFolders: ["testing"],
     write: {
       json: undefined,
       markdown: undefined,
@@ -144,11 +291,8 @@ function buildLayeredWorkspace(workspaceRoot: string): string {
     },
     workspaceRoot,
   });
-  // No manifest: a directory of shared settings, which every project reaches
-  // into and none depends on.
   writeProject({
     name: "settings",
-    omitManifest: true,
     sources: {
       "src/index.ts": "export const SETTINGS = { label: 'fixture' };\n",
     },
@@ -200,7 +344,7 @@ function buildLayeredWorkspace(workspaceRoot: string): string {
  * through an injected service — the shape this tool exists to follow.
  */
 function buildWorkspace(
-  workspaceRoot = makeWorkspaceRoot("callidescope-trace"),
+  workspaceRoot = makeWorkspaceRoot("callidescope-measure"),
 ): string {
   const root = path.join(workspaceRoot, "packages", "example");
 
@@ -262,20 +406,15 @@ function readStackDepth(args: {
     )?.depth;
 }
 
-/**
- * Writes one project with the fixture compiler options. `omitManifest` skips its
- * `package.json`, marking shared settings nothing depends on.
- */
+/** Writes one project with the fixture compiler options, and no `package.json` of its own. */
 function writeProject(args: {
   name: string;
-  omitManifest?: boolean;
   sources: Record<string, string>;
   workspaceRoot: string;
 }): void {
   const root = path.join(args.workspaceRoot, "packages", args.name);
 
   writeFileTree(root, {
-    ...(args.omitManifest === true ? {} : { "package.json": "{}" }),
     "tsconfig.json": JSON.stringify({
       compilerOptions: {
         experimentalDecorators: true,
@@ -335,7 +474,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
   let service: CallidescopeService;
   let tracedWorkspaceRoot: string;
 
-  const getTracedRoot = useTemporaryDirectory("callidescope-traced");
+  const getTracedRoot = useTemporaryDirectory("callidescope-walked");
 
   beforeAll(async () => {
     const workspaceRoot = buildWorkspace(getTracedRoot());
@@ -348,7 +487,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
 
     service = built.instance;
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -401,7 +540,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
             "packages/render/src/index.tsx#plain",
           ],
           decorators: [],
-          includeExportedFunctions: false,
+          includeExports: false,
           includeOrphans: false,
           includeTests: false,
         },
@@ -427,7 +566,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       }),
     });
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -500,7 +639,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       projectRoot: path.join(workspaceRoot, "packages", "example"),
     });
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -523,7 +662,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       projectRoot: path.join(workspaceRoot, "packages", "example"),
     });
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -551,7 +690,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       projectRoot: path.join(workspaceRoot, "packages", "example"),
     });
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -572,7 +711,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
   it("names a project that publishes nothing rather than leaving it out", async () => {
     // A complete configuration always names both destinations, so publishing
     // nothing is `markdown: undefined` written in the file — not an absence.
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -598,7 +737,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       projectRoot: path.join(workspaceRoot, "packages", "example"),
     });
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -622,7 +761,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       projectRoot: path.join(workspaceRoot, "packages", "example"),
     });
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -649,7 +788,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       projectRoot: path.join(workspaceRoot, "packages", "example"),
     });
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -666,7 +805,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
 
     writeTestFile(workspaceRoot);
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -687,7 +826,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
     addUnreadableProject(workspaceRoot);
 
     await expect(
-      service.trace({
+      service.measure({
         configuration: buildConfiguration(),
         configurationPath: WORKSPACE_CONFIGURATION_PATH,
         directories: [],
@@ -710,7 +849,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
     });
     writeProjectConfiguration({ projectRoot: root });
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: {
         ...buildConfiguration(),
         projectTsconfigPath: "configuration/tsconfig.json",
@@ -727,7 +866,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
 
   it("refuses a configuration that names no project tsconfig path", async () => {
     await expect(
-      service.trace({
+      service.measure({
         configuration: {
           ...buildConfiguration(),
           projectTsconfigPath: undefined,
@@ -745,7 +884,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
     addUnreadableProject(workspaceRoot);
 
     await expect(
-      service.trace({
+      service.measure({
         configuration: buildConfiguration(),
         configurationPath: WORKSPACE_CONFIGURATION_PATH,
         directories: [],
@@ -762,7 +901,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
 
     addUnreadableProject(workspaceRoot);
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: {
         ...buildConfiguration(),
         exclude: ["packages/broken/**"],
@@ -791,7 +930,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
 
     addUnreadableProject(workspaceRoot);
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: {
         ...buildConfiguration(),
         exclude: ["packages/broken/**"],
@@ -810,20 +949,20 @@ describe(`${CallidescopeService.name} (integration)`, () => {
 
   describe("scoped to one project", () => {
     let layeredWorkspaceRoot: string;
-    let scoped: Awaited<ReturnType<CallidescopeService["trace"]>>;
-    let unscoped: Awaited<ReturnType<CallidescopeService["trace"]>>;
+    let scoped: Awaited<ReturnType<CallidescopeService["measure"]>>;
+    let unscoped: Awaited<ReturnType<CallidescopeService["measure"]>>;
 
     const getLayeredRoot = useTemporaryDirectory("callidescope-closure");
 
     beforeAll(async () => {
       layeredWorkspaceRoot = buildLayeredWorkspace(getLayeredRoot());
-      scoped = await service.trace({
+      scoped = await service.measure({
         configuration: buildConfiguration(),
         configurationPath: WORKSPACE_CONFIGURATION_PATH,
         directories: [path.join("packages", "application")],
         workspaceRoot: layeredWorkspaceRoot,
       });
-      unscoped = await service.trace({
+      unscoped = await service.measure({
         configuration: buildConfiguration(),
         configurationPath: WORKSPACE_CONFIGURATION_PATH,
         directories: [],
@@ -835,6 +974,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       expect(scoped.projectNames).toStrictEqual([
         path.join("packages", "application"),
         path.join("packages", "library"),
+        path.join("packages", "settings"),
       ]);
     });
 
@@ -884,23 +1024,6 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       ).not.toContain(path.join("packages", "unrelated"));
     });
 
-    it("leaves a project root holding no package.json out of the closure", () => {
-      // The scoped project really does import it and the compiler really does
-      // read it — but a directory of shared settings is not a dependency, and
-      // admitting one is how a scoped run ends up compiling the workspace.
-      expect(scoped.projectNames).not.toContain(
-        path.join("packages", "settings"),
-      );
-    });
-
-    it("still traces a project root holding no package.json when unscoped", () => {
-      // The asymmetry the rule turns on: refused as a destination, traced as
-      // a starting project, so a whole-workspace run still reports on it.
-      expect(unscoped.projectNames).toContain(
-        path.join("packages", "settings"),
-      );
-    });
-
     it("measures the same depth as the run that traced everything", () => {
       const arguments_ = {
         entryPointName: "ApplicationCommand.run",
@@ -935,7 +1058,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       // rather than warned past — a run that quietly traced one project fewer
       // than it was told to is a gate that passed for having looked at less.
       await expect(
-        service.trace({
+        service.measure({
           configuration: buildConfiguration(),
           configurationPath: WORKSPACE_CONFIGURATION_PATH,
           directories: [path.join("packages", "missing")],
@@ -950,7 +1073,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
   describe("a project with a configuration of its own", () => {
     /** Reads the kind every stack in one project was rooted under. */
     function readEntryPointKinds(args: {
-      outcome: Awaited<ReturnType<CallidescopeService["trace"]>>;
+      outcome: Awaited<ReturnType<CallidescopeService["measure"]>>;
       projectName: string;
     }): Record<string, string> {
       const report = args.outcome.result.projects.find(
@@ -976,7 +1099,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
         },
       });
 
-      const outcome = await service.trace({
+      const outcome = await service.measure({
         configuration: buildConfiguration(),
         configurationPath: WORKSPACE_CONFIGURATION_PATH,
         directories: [],
@@ -1001,7 +1124,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
         },
       });
 
-      const outcome = await service.trace({
+      const outcome = await service.measure({
         configuration: buildConfiguration(),
         configurationPath: WORKSPACE_CONFIGURATION_PATH,
         directories: [path.join("packages", "application")],
@@ -1022,7 +1145,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       });
 
       await expect(
-        service.trace({
+        service.measure({
           configuration: buildConfiguration(),
           configurationPath: WORKSPACE_CONFIGURATION_PATH,
           directories: [],
@@ -1040,7 +1163,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
         write: { json: { path: "report.json" } },
       });
 
-      const outcome = await service.trace({
+      const outcome = await service.measure({
         configuration: buildConfiguration(),
         configurationPath: LIBRARY_CONFIGURATION_PATH,
         directories: [],
@@ -1070,4 +1193,185 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       commandId !== undefined && located.graph.calleeIdsByCaller.get(commandId),
     ).toStrictEqual([serviceId]);
   });
+
+  // 📦 What is measured beside a project
+
+  /** Each project's report from a run measuring the named ones. */
+  async function readReports(
+    workspaceRoot: string,
+    names: readonly string[],
+    overrides: Partial<ResolvedCallidescopeConfiguration> = {},
+  ): Promise<Map<string, ProjectReport>> {
+    // A service of its own, as a run of its own would have.
+    const { instance } = await buildTestingModule(CallidescopeService, {
+      imports: [...RUN_MODULES],
+    });
+    const outcome = await instance.measure({
+      configuration: { ...buildConfiguration(), ...overrides },
+      configurationPath: WORKSPACE_CONFIGURATION_PATH,
+      directories: names.map((name) => path.join("packages", name)),
+      workspaceRoot,
+    });
+
+    return new Map(
+      outcome.result.projects.map((report) => [report.projectName, report]),
+    );
+  }
+
+  it.each(BESIDE_SHAPES)(
+    "measures a project the same beside %s",
+    async (_shape, projects) => {
+      const workspaceRoot = makeWorkspaceRoot("callidescope-beside");
+
+      for (const [name, sources] of Object.entries(projects)) {
+        writeProject({ name, sources, workspaceRoot });
+      }
+
+      const names = Object.keys(projects).filter((name) => !name.includes("/"));
+      const reports: Map<string, ProjectReport>[] = [];
+
+      // Alone first, so no earlier run can have answered for a later one.
+      for (const name of names) {
+        reports.push(await readReports(workspaceRoot, [name]));
+      }
+
+      const whole = await readReports(workspaceRoot, []);
+      const reversed = await readReports(workspaceRoot, names.toReversed());
+
+      for (const [index, name] of names.entries()) {
+        const projectName = path.join("packages", name);
+        const beside = names.filter((other) => other !== name).slice(0, 1);
+        const batch = await readReports(workspaceRoot, [name, ...beside]);
+        const expected = reports[index]?.get(projectName);
+
+        expect(expected).toBeDefined();
+        expect(batch.get(projectName)).toStrictEqual(expected);
+        expect(whole.get(projectName)).toStrictEqual(expected);
+        expect(reversed.get(projectName)).toStrictEqual(expected);
+      }
+    },
+  );
+
+  it("follows a call into a project with no package.json, and none into the root or an excluded one", async () => {
+    const workspaceRoot = makeWorkspaceRoot("callidescope-unfollowed");
+    writeFileTree(workspaceRoot, {
+      "tools/tool.ts": "export function tool(): void {}\n",
+      "tsconfig.json": JSON.stringify({
+        compilerOptions: { noLib: true, target: "es2022" },
+        include: ["tools/**/*.ts"],
+      }),
+    });
+    writeProjectConfiguration({ projectRoot: workspaceRoot });
+    writeProject({
+      name: "application",
+      sources: {
+        "src/index.ts": `
+          import { helper } from "../../library/src/helper";
+          import { shared } from "../../settings/src/shared";
+          import { tool } from "../../../tools/tool";
+
+          export function start(): void { helper(); shared(); tool(); }
+        `,
+      },
+      workspaceRoot,
+    });
+    writeProject({
+      name: "library",
+      sources: {
+        "src/helper.ts":
+          "export function helper(): void { deeper(); }\nfunction deeper(): void {}\n",
+      },
+      workspaceRoot,
+    });
+    writeProject({
+      name: "settings",
+      sources: { "src/shared.ts": "export function shared(): void {}\n" },
+      workspaceRoot,
+    });
+
+    for (const names of [["application"], []]) {
+      const reports = await readReports(workspaceRoot, names, {
+        exclude: ["packages/settings/**"],
+      });
+
+      expect(
+        reports.get(path.join("packages", "application"))?.summary,
+      ).toMatchObject({
+        edgeCount: 1,
+        maximumDepth: 3,
+      });
+    }
+  });
+
+  // 🌳 A project at the workspace root
+
+  /** Writes a root project whose tsconfig takes in every file below it. */
+  function writeRoot(): string {
+    const workspaceRoot = makeWorkspaceRoot("callidescope-root");
+    writeFileTree(workspaceRoot, {
+      "src/index.ts":
+        "export function start(): void { own(); }\nfunction own(): void {}\n",
+      "tsconfig.json": JSON.stringify({
+        compilerOptions: { noLib: true, target: "es2022" },
+        include: ["**/*.ts"],
+      }),
+    });
+
+    return workspaceRoot;
+  }
+
+  /** A project below the root, whose one callable is its own. */
+  const NESTED_PROJECT = {
+    name: "nested",
+    sources: { "src/index.ts": "export function nested(): void {}\n" },
+  };
+
+  it("traces the one project at the root, and names it by a dot", async () => {
+    const workspaceRoot = writeRoot();
+    writeProjectConfiguration({ projectRoot: workspaceRoot });
+
+    const reports = await readReports(workspaceRoot, []);
+
+    expect([...reports.keys()]).toStrictEqual(["."]);
+    expect(reports.get(".")?.summary).toMatchObject({
+      callableCount: 2,
+      maximumDepth: 2,
+    });
+  });
+
+  it("names a root without a configuration by a dot, in refusing it", async () => {
+    await expect(readReports(writeRoot(), [])).rejects.toThrow(
+      /^\. is traced but has no callidescope configuration/,
+    );
+  });
+
+  it("traces no root above other projects that has no configuration of its own", async () => {
+    const workspaceRoot = writeRoot();
+    writeProject({ ...NESTED_PROJECT, workspaceRoot });
+
+    const reports = await readReports(workspaceRoot, []);
+
+    expect([...reports.keys()]).toStrictEqual([
+      path.join("packages", "nested"),
+    ]);
+  });
+
+  it.each([
+    ["traced", []],
+    ["excluded by its tsconfig alone", ["packages/nested/tsconfig.json"]],
+  ])(
+    "traces a root with its own configuration for its own files alone, beside a project %s",
+    async (_case, exclude) => {
+      const workspaceRoot = writeRoot();
+      writeProjectConfiguration({ projectRoot: workspaceRoot });
+      writeProject({ ...NESTED_PROJECT, workspaceRoot });
+
+      const reports = await readReports(workspaceRoot, [], { exclude });
+
+      expect(reports.get(".")?.summary).toMatchObject({
+        callableCount: 2,
+        fileCount: 1,
+      });
+    },
+  );
 });

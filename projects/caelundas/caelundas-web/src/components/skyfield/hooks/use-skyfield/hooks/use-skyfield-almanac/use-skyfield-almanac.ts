@@ -162,7 +162,12 @@ function initializeScanState(
   const { excluded, included } = readFilterHints(filter, wide);
   const excludedBodySlugs = new Set<string>();
   const joinedIncluded = included.join(" ");
-  const isAlmanac = filter === undefined || included.length === 0;
+  const isAlmanac = included.length === 0;
+  // Every link filters by Body, so a rule on it says nothing of the signs or the wheel.
+  const { included: referenced } = readFilterHints(
+    filter?.filter(({ field }) => field !== "body"),
+    wide,
+  );
   const state: SkyfieldAlmanacScanState = {
     aspects: new Map(),
     bodyEvents: new Map(),
@@ -172,8 +177,13 @@ function initializeScanState(
     hasExplicitBodyFilter: /(?:^| )body-/u.test(joinedIncluded),
     hasExplicitSignFilter:
       /(?:^| )(?:sign-(?!portion)|element-|modality-)/u.test(joinedIncluded),
-    signSlugs: new Set(isAlmanac ? ZODIAC_SIGN_SLUGS : undefined),
-    wheelTokens: new Set(isAlmanac ? ["quarters", "eighths", "helios"] : []),
+    signSlugs: new Set([
+      ...(referenced.length === 0 ? ZODIAC_SIGN_SLUGS : []),
+      ...listPortionSlugs(included, excluded),
+    ]),
+    wheelTokens: new Set(
+      referenced.length === 0 ? ["quarters", "eighths", "helios"] : [],
+    ),
   };
 
   for (const hint of excluded) {
@@ -191,6 +201,20 @@ function initializeScanState(
   }
 
   return state;
+}
+
+/** The decans and halves a filter names and does not rule out, as the sky's `signs` spells them. */
+function listPortionSlugs(
+  included: readonly string[],
+  excluded: readonly string[],
+): string[] {
+  return included
+    .filter(
+      (key) =>
+        /^sign-portion-.+-(?:decan|half)$/u.test(key) &&
+        !excluded.includes(key),
+    )
+    .map((key) => key.slice("sign-portion-".length).replaceAll("-", "_"));
 }
 
 /** The "or" names narrowing nothing: two fields, or a rule naming nothing the events have. */

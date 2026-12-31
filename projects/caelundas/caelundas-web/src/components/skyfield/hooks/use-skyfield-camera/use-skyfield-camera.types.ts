@@ -71,7 +71,7 @@ export interface SkyfieldMotionState {
   targetBodies: Map<string, SkyPoint>;
   targetCamera: SkyfieldCameraState;
   targetSidereal: number | undefined;
-  /** Set while the view glides into or out of the Skyfield layout. */
+  /** Set while the view glides between layouts, or to a new backdrop. */
   transition: SkyfieldTransition | undefined;
   viewport: undefined | Viewport;
 }

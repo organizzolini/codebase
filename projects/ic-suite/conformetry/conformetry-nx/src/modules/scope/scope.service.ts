@@ -35,7 +35,7 @@ export class ScopeService {
   /**
    * Returns whether a group applies to a project.
    *
-   * An untagged group applies everywhere; each tag a group names must be on the project.
+   * It must carry every tag of the group; `name:<project>` is implied.
    */
   public matchesProject(args: {
     group: ConformetryInstanceGroup;
@@ -45,9 +45,12 @@ export class ScopeService {
       return true;
     }
 
-    return (args.group.tags ?? []).every((tag) => {
-      return args.project.tags.includes(tag);
-    });
+    const projectTags = new Set([
+      ...args.project.tags,
+      `name:${args.project.name}`,
+    ]);
+
+    return (args.group.tags ?? []).every((tag) => projectTags.has(tag));
   }
 
   /**
