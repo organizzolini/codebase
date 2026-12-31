@@ -1,3 +1,9 @@
+## 0.0.48 (2026-12-31)
+
+### 🩹 Fixes
+
+- **presentation,caelundas,lexico:** 🐛 draw the select strip in columns like the other strips ([#4497](https://github.com/organizzolini/codebase/pull/4497), [#4486](https://github.com/organizzolini/codebase/issues/4486))
+
 ## 0.0.47 (2026-12-31)
 
 ### 💅 Refactors

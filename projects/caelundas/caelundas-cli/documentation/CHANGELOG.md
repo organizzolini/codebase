@@ -1,3 +1,9 @@
+## 0.0.110 (2026-12-31)
+
+### 🚀 Features
+
+- **caelundas:** ✨ add selectable sky projections ([#4454](https://github.com/organizzolini/codebase/pull/4454), [#3399](https://github.com/organizzolini/codebase/issues/3399))
+
 ## 0.0.109 (2026-12-31)
 
 ### 💅 Refactors

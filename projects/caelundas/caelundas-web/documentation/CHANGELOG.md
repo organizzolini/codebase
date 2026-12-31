@@ -1,3 +1,13 @@
+## 0.0.122 (2026-12-31)
+
+### 🚀 Features
+
+- **caelundas:** ✨ add selectable sky projections ([#4454](https://github.com/organizzolini/codebase/pull/4454), [#3399](https://github.com/organizzolini/codebase/issues/3399))
+
+### 🩹 Fixes
+
+- **presentation,caelundas,lexico:** 🐛 draw the select strip in columns like the other strips ([#4497](https://github.com/organizzolini/codebase/pull/4497), [#4486](https://github.com/organizzolini/codebase/issues/4486))
+
 ## 0.0.121 (2026-12-31)
 
 ### 💅 Refactors
