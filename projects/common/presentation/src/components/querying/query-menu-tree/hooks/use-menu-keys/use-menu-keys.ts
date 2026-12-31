@@ -1,7 +1,12 @@
-import { INPUT_SELECTOR, LINK_SELECTOR } from "../../query-menu-tree.constants";
+import {
+  INPUT_SELECTOR,
+  LINK_SELECTOR,
+  QUERY_MENU_KEY_SEPARATOR,
+} from "../../query-menu-tree.constants";
 
 import type {
   Modifiers,
+  QueryMenuColumnAction,
   QueryMenuKeyAction,
   QueryMenuRow,
 } from "../../query-menu-tree.types";
@@ -23,7 +28,7 @@ export function useMenuKeys(): UseMenuKeysResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { isModified, pressInputOrLink, readKey };
+  return { isModified, pressInputOrLink, readColumnKey, readKey };
 }
 
 // 🔏 Private Functions
@@ -97,6 +102,33 @@ function pressInputOrLink(
   return true;
 }
 
+/** What a key does on a row of a column: Up and Down stay in it, Right and Left leave it. */
+function readColumnKey(
+  key: string,
+  rows: readonly QueryMenuRow[],
+  {
+    hasBox,
+    row,
+  }: Readonly<{ hasBox: UseMenuValuesResult["hasBox"]; row: QueryMenuRow }>,
+): QueryMenuColumnAction | undefined {
+  const target = toColumnStep(key, rows, row);
+
+  if (target !== undefined) return { key: target, kind: "move" };
+
+  if (key === "ArrowLeft") return { kind: "leave" };
+
+  // An open branch never closes, so Right goes into it as into a closed one.
+  if (row.isDisabled === true || !isPress(key, { ...row, isExpanded: false })) {
+    return undefined;
+  }
+
+  if (!row.isBranch) return { kind: "press" };
+
+  return key === " " && hasBox(row.node, true)
+    ? { kind: "check" }
+    : { key: toFirstChild(row), kind: "enter" };
+}
+
 /** What a key does on the row at an index, if anything: arrows move, Enter and Space press. */
 function readKey(
   key: string,
@@ -137,6 +169,34 @@ function toBranchMove(
   }
 
   return key === "ArrowLeft" && !row.isExpanded ? row.parent : undefined;
+}
+
+/** The row a key moves to in its column, or out to the branch it belongs to. */
+function toColumnStep(
+  key: string,
+  rows: readonly QueryMenuRow[],
+  row: QueryMenuRow,
+): string | undefined {
+  const column = rows.filter(({ parent }) => parent === row.parent);
+  const at = column.indexOf(row);
+  const steps: Readonly<Record<string, string | undefined>> = {
+    ArrowDown: (column[at + 1] ?? row).key,
+    ArrowLeft: row.parent,
+    ArrowUp: (column[at - 1] ?? row).key,
+    End: column.at(-1)?.key,
+    Home: column[0]?.key,
+  };
+
+  return steps[key];
+}
+
+/** The key of a branch's first row, or its own when it holds none. */
+function toFirstChild({ key, node }: QueryMenuRow): string {
+  const [first] = node.children ?? [];
+
+  return first === undefined
+    ? key
+    : `${key}${QUERY_MENU_KEY_SEPARATOR}${first.value}`;
 }
 
 /** The row Down or Up moves to. */

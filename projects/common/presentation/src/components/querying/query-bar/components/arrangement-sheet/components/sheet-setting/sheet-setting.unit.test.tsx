@@ -52,7 +52,33 @@ describe(SheetSetting, () => {
       />,
     );
 
-    expect(screen.getByRole("tree").className).toBe("p-1");
+    expect(screen.getByTestId("query-menu-list").className).toBe("p-1");
+  });
+
+  it("draws nested layouts as a tree, as a sheet has no room for columns", () => {
+    render(
+      <SheetSetting
+        catalog={{
+          ...CATALOG,
+          layouts: [
+            {
+              children: CATALOG.layouts,
+              defaultOpen: true,
+              folder: true,
+              name: "Database",
+              slug: "database",
+            },
+          ],
+        }}
+        onChange={vi.fn<() => void>()}
+        setting="layout"
+        value={QUERY}
+      />,
+    );
+
+    const branch = screen.getByRole("treeitem", { name: /^Database/ });
+
+    expect(branch.querySelectorAll('[role="treeitem"]')).toHaveLength(2);
   });
 
   it("draws the pager for the page, with its class name", () => {

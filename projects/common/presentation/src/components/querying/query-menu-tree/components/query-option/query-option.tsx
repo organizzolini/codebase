@@ -69,6 +69,7 @@ export function QueryOption(
       {...toAttributes(row, checked, {
         hasBox,
         multiple: tree.multiple,
+        ownsColumn: tree.columns === true && (node.children ?? []).length > 0,
         prefix: tree.idPrefix ?? labelId,
         toRowId,
       })}
@@ -122,11 +123,14 @@ function toAttributes(
   {
     hasBox,
     multiple,
+    ownsColumn,
     prefix,
     toRowId,
   }: Readonly<{
     hasBox: UseMenuValuesResult["hasBox"];
     multiple: boolean;
+    /** Whether the rows it opens are in the next column, not beneath it. */
+    ownsColumn: boolean;
     prefix: string;
     toRowId: UseMenuRowsResult["toRowId"];
   }>,
@@ -137,5 +141,10 @@ function toAttributes(
   const box = multiple && isCheckable ? { "aria-checked": checked } : {};
   const own = { id: toRowId(prefix, row.key), ...box };
 
-  return row.isBranch ? { "aria-expanded": row.isExpanded, ...own } : own;
+  if (!row.isBranch) return own;
+
+  const column =
+    ownsColumn && row.isExpanded ? { "aria-owns": `${own.id}-column` } : {};
+
+  return { "aria-expanded": row.isExpanded, ...column, ...own };
 }

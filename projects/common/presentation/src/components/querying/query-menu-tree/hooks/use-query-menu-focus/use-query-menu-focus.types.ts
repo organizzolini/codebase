@@ -9,6 +9,13 @@ export interface UseQueryMenuFocusResult {
    * The key of the row holding the tab stop.
    */
   activeKey: string | undefined;
+  /** Moves from the search box above columns into them. */
+  enterColumns: (
+    event: Pick<
+      KeyboardEvent<HTMLElement>,
+      "key" | "nativeEvent" | "preventDefault"
+    >,
+  ) => void;
   /** Moves to the row a key names, or presses the one it was typed on. */
   followKey: (
     event: Pick<KeyboardEvent<HTMLElement>, "key" | "preventDefault">,

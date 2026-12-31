@@ -155,6 +155,69 @@ function searching(
   };
 }
 
+/** Two branches, one of them nested, and a row beside them. */
+const DRILLED: readonly QueryMenuNode[] = [
+  {
+    children: [
+      { label: "Year", note: "A whole year at once", value: "year" },
+      { label: "Month", value: "month" },
+    ],
+    label: "Calendar",
+    value: "calendar",
+  },
+  {
+    children: [
+      { label: "Dome", value: "dome" },
+      {
+        children: [{ label: "Oval", value: "oval" }],
+        label: "Whole",
+        value: "whole",
+      },
+    ],
+    label: "Skyfield",
+    value: "skyfield",
+  },
+  { label: "Table", value: "table" },
+];
+
+/** Each column's row names, in order. */
+function columns(): string[][] {
+  return [
+    ...screen.getByRole("tree").querySelectorAll("[data-slot=menu-column]"),
+  ].map((column) =>
+    within(column as HTMLElement)
+      .getAllByRole("treeitem")
+      .map((item) => item.dataset["value"] ?? ""),
+  );
+}
+
+/** Types a key on the row with the focus, and names the row it moves to. */
+function focused(key: string): string | undefined {
+  fireEvent.keyDown(document.activeElement ?? document.body, { key });
+
+  return (document.activeElement as HTMLElement).dataset["value"];
+}
+
+/** Renders the drilled rows in columns, and returns what a pick calls. */
+function renderColumns(
+  value: readonly string[],
+  items = DRILLED,
+): (value: string[]) => void {
+  const onValueChange = vi.fn<(value: string[]) => void>();
+
+  render(
+    <QueryMenuTree
+      items={items}
+      multiple={false}
+      onValueChange={onValueChange}
+      value={value}
+      columns
+    />,
+  );
+
+  return onValueChange;
+}
+
 describe(QueryMenuTree, () => {
   it.each([true, false])(
     "puts focus in the search box when focusSearch is %s",
@@ -1001,5 +1064,167 @@ describe(QueryMenuTree, () => {
     expect(screen.getByRole("status")).toBe(region);
     expect(region.textContent).toBe("Full.");
     expect(screen.getByRole("tree").textContent).toBe("Prime");
+  });
+
+  describe("in columns", () => {
+    it("opens on the pick, beside the branch that holds it", () => {
+      renderColumns(["dome"]);
+
+      expect(columns()).toStrictEqual([
+        ["calendar", "skyfield", "table"],
+        ["dome", "whole"],
+      ]);
+      expect(row(/^Skyfield/).getAttribute("aria-expanded")).toBe("true");
+      expect(row(/^Dome/).getAttribute("aria-selected")).toBe("true");
+    });
+
+    it("opens every column down to a deep pick", () => {
+      renderColumns(["oval"]);
+
+      expect(columns().slice(1)).toStrictEqual([["dome", "whole"], ["oval"]]);
+    });
+
+    it("opens the first branch that can be when the pick is in none", () => {
+      const [first, ...others] = DRILLED;
+
+      renderColumns(
+        ["table"],
+        first === undefined ? [] : [{ ...first, disabled: true }, ...others],
+      );
+
+      expect(columns()[1]).toStrictEqual(["dome", "whole"]);
+    });
+
+    it("draws one column where nothing opens", () => {
+      renderColumns(["table"], [{ label: "Table", value: "table" }]);
+
+      expect(columns()).toStrictEqual([["table"]]);
+    });
+
+    it("shows a pressed branch in place of the one open, and never closes it", () => {
+      const onValueChange = renderColumns(["dome"]);
+
+      fireEvent.click(row(/^Calendar/));
+      fireEvent.click(row(/^Calendar/));
+
+      expect(columns()).toStrictEqual([
+        ["calendar", "skyfield", "table"],
+        ["year", "month"],
+      ]);
+      expect(row(/^Skyfield/).getAttribute("aria-expanded")).toBe("false");
+      expect(onValueChange).not.toHaveBeenCalled();
+
+      fireEvent.click(row(/^Month/));
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["month"]);
+    });
+
+    it("tells a screen reader which branch a column belongs to", () => {
+      renderColumns(["dome"]);
+
+      const group = screen.getByRole("group", { name: "Skyfield" });
+
+      expect(within(group).getAllByRole("treeitem")).toHaveLength(2);
+      expect(row(/^Skyfield/).getAttribute("aria-owns")).toBe(group.id);
+      expect(row(/^Calendar/).getAttribute("aria-owns")).toBeNull();
+      expect(row(/^Dome/).getAttribute("aria-level")).toBe("2");
+    });
+
+    it("moves within a column with Up, Down, Home and End", () => {
+      renderColumns(["dome"]);
+      row(/^Skyfield/).focus();
+
+      expect(focused("ArrowDown")).toBe("table");
+      expect(focused("ArrowDown")).toBe("table");
+      expect(focused("Home")).toBe("calendar");
+      expect(focused("ArrowUp")).toBe("calendar");
+      expect(focused("End")).toBe("table");
+    });
+
+    it.each(["ArrowRight", "Enter", " "])(
+      "goes into the column that %j opens, and Left comes back",
+      (key) => {
+        renderColumns(["dome"]);
+
+        row(/^Calendar/).focus();
+        fireEvent.keyDown(row(/^Calendar/), { key });
+
+        expect(document.activeElement).toBe(row(/^Year/));
+
+        fireEvent.keyDown(row(/^Year/), { key: "ArrowLeft" });
+
+        expect(document.activeElement).toBe(row(/^Calendar/));
+        expect(columns()[1]).toStrictEqual(["year", "month"]);
+
+        fireEvent.keyDown(row(/^Calendar/), { key: "ArrowLeft" });
+
+        expect(document.activeElement).toBe(screen.getByRole("combobox"));
+      },
+    );
+
+    it("picks a row with Enter, and ignores Right on it and other keys", () => {
+      const onValueChange = renderColumns(["dome"]);
+
+      fireEvent.keyDown(row(/^Dome/), { key: "a" });
+      fireEvent.keyDown(row(/^Dome/), { key: "ArrowRight" });
+
+      expect(onValueChange).not.toHaveBeenCalled();
+
+      fireEvent.keyDown(row(/^Dome/), { key: "Enter" });
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["dome"]);
+    });
+
+    it("stays on a branch that opens nothing", () => {
+      renderColumns([], ITEMS);
+
+      row(/^Later/).focus();
+      fireEvent.keyDown(row(/^Later/), { key: "Enter" });
+
+      expect(document.activeElement).toBe(row(/^Later/));
+    });
+
+    it("goes from the search box into the open row with Down", () => {
+      renderColumns(["dome"]);
+      const input = screen.getByRole("combobox");
+
+      input.focus();
+      fireEvent.keyDown(input, { key: "ArrowUp" });
+      fireEvent.keyDown(input, { isComposing: true, key: "ArrowDown" });
+
+      expect(document.activeElement).toBe(input);
+
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+
+      expect(document.activeElement).toBe(row(/^Skyfield/));
+    });
+
+    it("searches every branch in one list", () => {
+      const onValueChange = renderColumns(["dome"]);
+      const input = screen.getByRole("combobox");
+
+      fireEvent.change(input, { target: { value: "year" } });
+
+      expect(columns()).toStrictEqual([]);
+      expect(screen.getAllByRole("treeitem")).toHaveLength(1);
+
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      fireEvent.keyDown(input, { key: "Enter" });
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["year"]);
+    });
+
+    it("scrolls to the column just opened, not as the menu opens", () => {
+      renderColumns(["dome"]);
+      const scroller = screen.getByTestId("query-menu-columns");
+
+      Object.defineProperty(scroller, "scrollWidth", { value: 768 });
+
+      expect(scroller.scrollLeft).toBe(0);
+
+      fireEvent.click(row(/^Calendar/));
+
+      expect(scroller.scrollLeft).toBe(768);
+    });
   });
 });

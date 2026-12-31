@@ -28,6 +28,18 @@ export interface QueryMenuColorInput {
   value: string;
 }
 
+/** One column: its rows, and the branch holding them, if any. */
+export interface QueryMenuColumn {
+  branch: QueryMenuRow | undefined;
+  rows: QueryMenuRow[];
+}
+
+/** What a key does in a column: move, enter or leave. */
+export type QueryMenuColumnAction =
+  | QueryMenuKeyAction
+  | { key: string; kind: "enter" }
+  | { kind: "leave" };
+
 /** The rows drawn, and whether a search left matches out. */
 export interface QueryMenuDrawn {
   isCut: boolean;
@@ -142,6 +154,8 @@ export interface QueryOptionTree {
    * The key of the row holding the tree's one tab stop.
    */
   active: string | undefined;
+  /** Draws rows for columns: no indent, notes in full, a branch's caret last. */
+  columns?: boolean | undefined;
   /**
    * The key of the row the search box points to.
    */

@@ -4,6 +4,7 @@ import {
 } from "../../query-menu-tree.constants";
 
 import type {
+  QueryMenuColumn,
   QueryMenuDrawn,
   QueryMenuNestedRow,
   QueryMenuNode,
@@ -26,10 +27,33 @@ export function useMenuRows(): UseMenuRowsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { listDefaultOpen, listPickedBranches, listRows, nestRows, toRowId };
+  return {
+    listColumns,
+    listDefaultOpen,
+    listPickedBranches,
+    listRows,
+    nestRows,
+    toRowId,
+  };
 }
 
 // 🔏 Private Functions
+
+/** The rows a column for each depth, as one branch at most is open in each. */
+function listColumns(rows: readonly QueryMenuRow[]): QueryMenuColumn[] {
+  const columns: QueryMenuColumn[] = [];
+
+  for (const row of rows) {
+    const column = (columns[row.depth] ??= {
+      branch: rows.find(({ key }) => key === row.parent),
+      rows: [],
+    });
+
+    column.rows.push(row);
+  }
+
+  return columns;
+}
 
 /** Every branch open from the start, with the key of where it sits. */
 function listDefaultOpen(

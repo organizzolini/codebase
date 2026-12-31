@@ -1,5 +1,6 @@
 import type {
   Modifiers,
+  QueryMenuColumnAction,
   QueryMenuKeyAction,
   QueryMenuRow,
 } from "../../query-menu-tree.types";
@@ -15,6 +16,14 @@ export interface UseMenuKeysResult {
     row: QueryMenuRow,
     event: Readonly<Modifiers>,
   ) => boolean;
+  readColumnKey: (
+    key: string,
+    rows: readonly QueryMenuRow[],
+    row: Readonly<{
+      hasBox: UseMenuValuesResult["hasBox"];
+      row: QueryMenuRow;
+    }>,
+  ) => QueryMenuColumnAction | undefined;
   readKey: (
     key: string,
     rows: readonly QueryMenuRow[],

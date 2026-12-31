@@ -247,6 +247,12 @@ matches sharing a name) and `pickOnEnter`. A `QueryMenuTree` also takes
 `focusSearch` for its search box where nothing else focuses it, and `listClassName`
 for its rows, which scroll by themselves unless what holds them does, as the sheet.
 
+With `columns`, a `QueryMenuTree` draws an open branch's rows in a column beside it,
+as the attribute menu does. One branch is open in each column: the pick's at first,
+else the first with rows, whatever `defaultOpen` and `revealPicks` say. A search still
+lists its matches in one list. The Layout strip sets it when a layout has `children`,
+in its opener's menu and its facet's; the sheet, one column wide, never does.
+
 A menu's search box is a combobox: Up and Down highlight a row while typing goes
 on, skipping disabled rows. Enter picks a row that can be picked, a branch with
 a box included, and opens any other branch. Right opens with the caret at the

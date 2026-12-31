@@ -1,4 +1,5 @@
 import type {
+  QueryMenuColumn,
   QueryMenuDrawn,
   QueryMenuNestedRow,
   QueryMenuNode,
@@ -9,6 +10,7 @@ import type {
 
 /** A menu tree's rows. */
 export interface UseMenuRowsResult {
+  listColumns: (rows: readonly QueryMenuRow[]) => QueryMenuColumn[];
   listDefaultOpen: (
     items: readonly QueryMenuNode[],
   ) => { key: string; node: QueryMenuNode }[];

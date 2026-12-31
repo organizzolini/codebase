@@ -49,7 +49,9 @@ export function QueryOptionLine(
   const slot = useInputTabStop(tree.active === row.key);
 
   // 🏗 Setup
-  const indent = { paddingInlineStart: `${row.depth * 1.25 + 0.5}rem` };
+  const isColumn = tree.columns === true;
+  const depth = isColumn ? 0 : row.depth;
+  const indent = { paddingInlineStart: `${depth * 1.25 + 0.5}rem` };
   const content = (
     <>
       {toMark(row, checked, { hasBox, tree })}
@@ -70,7 +72,11 @@ export function QueryOptionLine(
         </span>
         {node.note === undefined ? null : (
           <span
-            className="text-muted-foreground truncate text-xs"
+            className={cn(
+              "text-muted-foreground text-xs",
+              // A column is too narrow for a note on one line.
+              isColumn ? "break-words" : "truncate",
+            )}
             data-testid="query-option-note"
           >
             {node.note}
@@ -104,6 +110,12 @@ export function QueryOptionLine(
         )}
       </span>
       {toTrailing(node.trailing, counts)}
+      {isColumn && row.isBranch ? (
+        <ChevronRight
+          aria-hidden="true"
+          className="text-muted-foreground size-4 shrink-0"
+        />
+      ) : null}
     </>
   );
 
@@ -120,6 +132,7 @@ export function QueryOptionLine(
         "hover:bg-accent flex min-h-11 cursor-default items-center gap-2 rounded-sm text-sm select-none",
         // A link takes the padding, so that all of it follows.
         render === undefined && "px-2 py-1",
+        isColumn && row.isExpanded && "bg-accent",
         isBlocked && "opacity-50 hover:bg-transparent",
         "data-highlighted:bg-accent data-highlighted:ring-ring data-highlighted:ring-2 data-highlighted:ring-inset",
         className,
@@ -172,7 +185,7 @@ function toLinks(
   );
 }
 
-/** A branch's caret, or a leaf's room for one, then any radio or box. */
+/** A branch's caret, or a leaf's room for one, then any radio or box. A column has neither. */
 function toMark(
   row: QueryMenuRow,
   checked: "mixed" | boolean,
@@ -181,7 +194,7 @@ function toMark(
     tree,
   }: Readonly<{ hasBox: UseMenuValuesResult["hasBox"]; tree: QueryOptionTree }>,
 ): ReactNode {
-  const { multiple } = tree;
+  const { columns = false, multiple } = tree;
   const isOff = tree.isCapped?.(row) === true;
   const box = (
     <QueryOptionBox
@@ -195,10 +208,12 @@ function toMark(
   if (!row.isBranch) {
     return (
       <>
-        <span
-          aria-hidden="true"
-          className="size-4 shrink-0"
-        />
+        {columns ? null : (
+          <span
+            aria-hidden="true"
+            className="size-4 shrink-0"
+          />
+        )}
         {row.node.input === undefined ? box : null}
       </>
     );
@@ -208,10 +223,12 @@ function toMark(
 
   return (
     <>
-      <Caret
-        aria-hidden="true"
-        className="text-muted-foreground size-4 shrink-0"
-      />
+      {columns ? null : (
+        <Caret
+          aria-hidden="true"
+          className="text-muted-foreground size-4 shrink-0"
+        />
+      )}
       {hasBox(row.node, multiple) ? (
         // The padding widens what a finger can hit.
         <span
