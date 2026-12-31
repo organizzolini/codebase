@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
-import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { writeSourceFiles } from "../../../../../testing/source-files";
 import { SourceFilesService } from "../../../discovery/modules/source-files/source-files.service";
 
 import { MarkdownService } from "./markdown.service";
@@ -23,15 +23,6 @@ describe(MarkdownService, () => {
     loggerService = await module.resolve(LoggerService);
   });
 
-  /** Writes the given documents into a throwaway directory. */
-  function writeDocuments(documents: Record<string, string>): string {
-    const temporaryDirectory = createTemporaryDirectory("markdown");
-
-    writeFileTree(temporaryDirectory, documents);
-
-    return temporaryDirectory;
-  }
-
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(MarkdownService, {
       providers: [SourceFilesService],
@@ -41,7 +32,7 @@ describe(MarkdownService, () => {
   });
 
   it("counts each heading against its own level", () => {
-    const workingDirectory = writeDocuments({
+    const { workingDirectory } = writeSourceFiles({
       "a.md":
         "# One\n\n## Two\n\n### Three\n\n#### Four\n\n##### Five\n\n###### Six\n\n## Two again\n",
     });
@@ -60,7 +51,7 @@ describe(MarkdownService, () => {
   });
 
   it("counts tables, lists, links, and images", () => {
-    const workingDirectory = writeDocuments({
+    const { workingDirectory } = writeSourceFiles({
       "a.md": [
         "| A | B |",
         "| - | - |",
@@ -105,7 +96,7 @@ describe(MarkdownService, () => {
   });
 
   it("counts GFM task list items as list items too", () => {
-    const workingDirectory = writeDocuments({
+    const { workingDirectory } = writeSourceFiles({
       "a.md": "- [x] done\n- [ ] todo\n- plain\n",
     });
 
@@ -119,7 +110,7 @@ describe(MarkdownService, () => {
   });
 
   it("treats frontmatter as frontmatter rather than a heading", () => {
-    const workingDirectory = writeDocuments({
+    const { workingDirectory } = writeSourceFiles({
       "a.md": "---\nname: example\n---\n\n# Title\n",
     });
 
@@ -135,7 +126,7 @@ describe(MarkdownService, () => {
   });
 
   it("aggregates files and lines across documents", () => {
-    const workingDirectory = writeDocuments({
+    const { workingDirectory } = writeSourceFiles({
       "a.md": "# A\n",
       "b.md": "# B\n\nparagraph\n",
     });
@@ -152,7 +143,7 @@ describe(MarkdownService, () => {
   });
 
   it("skips unreadable files without failing the run", () => {
-    const workingDirectory = writeDocuments({ "a.md": "# A\n" });
+    const { workingDirectory } = writeSourceFiles({ "a.md": "# A\n" });
 
     const result = service.analyze({
       markdownFiles: ["a.md", "missing.md"],
@@ -164,7 +155,7 @@ describe(MarkdownService, () => {
   });
 
   it("warns with the file path in the data rather than the message", () => {
-    const workingDirectory = writeDocuments({ "a.md": "# A\n" });
+    const { workingDirectory } = writeSourceFiles({ "a.md": "# A\n" });
 
     service.analyze({
       markdownFiles: ["missing.md"],

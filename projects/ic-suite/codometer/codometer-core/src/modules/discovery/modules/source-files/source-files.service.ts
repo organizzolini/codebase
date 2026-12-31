@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { Inject, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
@@ -14,7 +14,7 @@ import type { ReadEachArguments } from "./source-files.types";
 export class SourceFilesService {
   // 🏗 Dependency Injection
 
-  constructor(@Inject(LoggerService) private readonly logger: LoggerService) {
+  constructor(private readonly logger: LoggerService) {
     this.logger.setContext(SourceFilesService.name);
   }
 

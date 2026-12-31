@@ -14,7 +14,7 @@ import { JupyterService } from "./jupyter.service";
 @Module({
   controllers: [],
   exports: [JupyterService],
-  imports: [JsonModule, SourceFilesModule, MarkdownModule, PythonModule],
+  imports: [JsonModule, MarkdownModule, PythonModule, SourceFilesModule],
   providers: [JupyterService],
 })
 export class JupyterModule {}

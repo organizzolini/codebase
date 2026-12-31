@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -21,10 +21,6 @@ describe(ShellService, () => {
 
     service = instance;
     loggerService = await module.resolve(LoggerService);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   it("resolves with its dependencies", async () => {
