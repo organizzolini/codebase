@@ -6,6 +6,7 @@ import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./deployment.constants";
 import { CopyDataModule } from "./modules/helm-releases/modules/cluster-jobs/modules/copy-data/copy-data.module";
+import { GrowVolumeModule } from "./modules/helm-releases/modules/cluster-jobs/modules/grow-volume/grow-volume.module";
 import { IngestDataModule } from "./modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.module";
 import { HelmLintModule } from "./modules/helm-releases/modules/helm-lint/helm-lint.module";
 import { HelmRenderModule } from "./modules/helm-releases/modules/helm-render/helm-render.module";
@@ -30,6 +31,7 @@ import { VersionPackagesModule } from "./modules/version-packages/version-packag
     }),
     DiscoveryModule,
     LoggerModule,
+    GrowVolumeModule,
     HelmLintModule,
     HelmRenderModule,
     IngestDataModule,

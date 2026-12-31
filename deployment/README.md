@@ -1,6 +1,7 @@
 Commands that run in CI: the release steps `version-packages`, `tag-codebase`, `tag-packages`,
-`publish-packages`, and `link-packages`; and `ingest-data` and `copy-data`, which
-[ingest and copy data in the cluster](../infrastructure/README.md#ingest-and-copy-data-in-the-cluster). See
+`publish-packages`, and `link-packages`; `ingest-data` and `copy-data`, which
+[ingest and copy data in the cluster](../infrastructure/README.md#ingest-and-copy-data-in-the-cluster); and `grow-volume`,
+which [grows its Postgres volume](../infrastructure/AGENTS.md#postgres-runbooks). See
 [AGENTS.md](AGENTS.md) and the [release process](documentation/release-process.md).
 
 ## Start
