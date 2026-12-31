@@ -212,10 +212,10 @@ describe(ClusterJobsService, () => {
     expect.hasAssertions();
 
     const { calls, run } = await prepare(INGESTION, {
-      [CREATE]: { status: 1, stderr: "forbidden by policy" },
+      [CREATE]: { status: 1, stderr: "(Forbidden)" },
     });
 
-    expect(run).toThrow("forbidden by policy");
+    expect(run).toThrow("(Forbidden)");
     expect(calls.map(({ command }) => command.join(" "))).not.toContain(DELETE);
   });
 
