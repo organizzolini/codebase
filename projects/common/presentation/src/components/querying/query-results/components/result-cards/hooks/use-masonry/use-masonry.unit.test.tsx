@@ -16,7 +16,8 @@ import type { ReactNode } from "react";
 
 /** The cards the browser has yet to tell of. */
 const pending = new Set<Element>();
-let callback: ResizeObserverCallback = () => {};
+/** Tells the hook of the cards that changed. */
+let callback: (changes: ResizeObserverEntry[]) => void = () => {};
 /** What the browser would say of the grid, by test. */
 let style: CSSStyleDeclaration;
 let heights: Record<string, number>;
@@ -24,7 +25,9 @@ let heights: Record<string, number>;
 /** A browser's observer, which tells of a card once it is watched anew. */
 class SizeObserver {
   public constructor(packs: ResizeObserverCallback) {
-    callback = packs;
+    callback = (changes) => {
+      packs(changes, this);
+    };
   }
   private readonly watched = new Set<Element>();
 
@@ -76,7 +79,7 @@ async function paint(...grown: readonly string[]): Promise<void> {
       Object.assign(Object.create(null) as ResizeObserverEntry, { target }),
     );
     pending.clear();
-    callback(changes, {} as ResizeObserver);
+    callback(changes);
   });
 }
 
