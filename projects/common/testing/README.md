@@ -182,7 +182,7 @@ describeShippedSkills(path.resolve(import.meta.dirname, "../skills"));
 and `generators.json` must pass to load once installed: each module and schema
 they name is on disk, built, exported, and in the tarball.
 `describePluginRegistration` checks that a workspace's `nx.json` hashes the
-plugin's own sources, but not their tests, into every target it infers.
+given source file, but not its test, into every target the plugin infers.
 
 ```ts
 import path from "node:path";
@@ -277,7 +277,7 @@ which builds the class the same way and asserts its logger context, comes from
 | Command         | `buildTestingModule`, `answerPrompts`, `captureOutput`, `captureStandardOutput`, `captureExitCode`, `mockProcessExit`, `expectProcessExitOne`, `mockFileSystem` |
 | Command main    | `describeCommandMain`                                                                                                                                           |
 | Module          | `bootModule`                                                                                                                                                    |
-| Nx executor     | `createExecutorContext`, `createTaskGraph`, `describePluginManifest`, `countApplicationContexts` (from `/nestjs`)                                               |
+| Nx executor     | `createExecutorContext`, `createTaskGraph`, `describePluginManifest`, `describePluginRegistration`, `countApplicationContexts` (from `/nestjs`)                 |
 | Integration     | `createFileTree`, `createTemporaryDirectory`, `useWorkingDirectory`, `overrideEnvironment`, `loadTypescriptInChildren`, `mockDates`                             |
 | End-to-end CLI  | `runSourceCommand` over a `createFileTree({ ... }, { git: true })` root, or `createTarballSandboxRunner` for packed output                                      |
 | Utilities       | `mockPartially`, `stubFetch`, `loadFixture`, `mockDates`                                                                                                        |

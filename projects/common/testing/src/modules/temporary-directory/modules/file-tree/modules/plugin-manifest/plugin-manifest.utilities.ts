@@ -48,8 +48,8 @@ export function describePluginManifest(manifest: PluginManifest): void {
 }
 
 /**
- * Checks that a plugin's registration hashes its own sources, but not their
- * tests, into every target it infers.
+ * Checks that a plugin's registration hashes the given source file, but not
+ * its test, into every target it infers.
  */
 export function describePluginRegistration(
   registration: PluginRegistration,
@@ -130,12 +130,19 @@ export function findSchemaProblems(
   ];
 }
 
-/** Every module and schema a package's manifests name. */
+/** Every module and schema a package's manifests name, or must. */
 export function readReferences(packageDirectory: string): PluginReference[] {
-  return ["executors", "generators"].flatMap((collection) =>
+  return [
+    { collection: "executors", required: "implementation" },
+    { collection: "generators", required: "factory" },
+  ].flatMap(({ collection, required }) =>
     Object.entries(readCollection(packageDirectory, collection)).flatMap(
       ([entry, value]) => {
-        const fields = { schema: undefined, ...readRecord(value) };
+        const fields = {
+          [required]: undefined,
+          schema: undefined,
+          ...readRecord(value),
+        };
 
         return Object.entries(fields)
           .filter(([field]) => field === "schema" || MODULE_NAMES.has(field))

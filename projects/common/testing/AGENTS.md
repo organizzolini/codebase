@@ -57,7 +57,8 @@ testing/            # Shared fixtures and entry-level unit tests
 - **Command main**: `describeCommandMain`.
 - **Module**: `bootModule`.
 - **Nx executor**: `createExecutorContext`, `createTaskGraph`,
-  `describePluginManifest`, `countApplicationContexts`.
+  `describePluginManifest`, `describePluginRegistration`,
+  `countApplicationContexts`.
 - **Integration**: `createFileTree`, `createTemporaryDirectory`,
   `useWorkingDirectory`, `overrideEnvironment`, `loadTypescriptInChildren`,
   `mockDates`.

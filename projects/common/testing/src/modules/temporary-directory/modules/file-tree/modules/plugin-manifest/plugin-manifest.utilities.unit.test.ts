@@ -97,14 +97,14 @@ describe("plugin manifest utilities", () => {
         ),
       ).toStrictEqual([
         "check schema",
-        "check batchImplementation",
         "check implementation",
+        "check batchImplementation",
         "sync schema",
         "sync factory",
       ]);
     });
 
-    it("lists the schema of an entry that names none, so its check fails", () => {
+    it("lists the implementation and schema an entry leaves out, so their checks fail", () => {
       const root = createFileTree({
         "executors.json": '{"executors":{"check":{}}}',
       });
@@ -113,6 +113,12 @@ describe("plugin manifest utilities", () => {
         {
           entry: "check",
           field: "schema",
+          folder: "src/executors",
+          value: undefined,
+        },
+        {
+          entry: "check",
+          field: "implementation",
           folder: "src/executors",
           value: undefined,
         },
