@@ -21,11 +21,3 @@ env: []
 # The settings of one run, as environment variables by name. A release or a run merges its own over these. They show in
 # the Job, so never put a secret here; reference a Secret through env.
 settings: {}
-
-resources:
-  requests:
-    cpu: 100m
-    memory: 128Mi
-  # No CPU limit: a pod may use any CPU the node has idle, and requests share it out when busy
-  limits:
-    memory: 128Mi

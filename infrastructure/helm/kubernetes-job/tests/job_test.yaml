@@ -35,6 +35,12 @@ tests:
       - notExists:
           path: spec.template.spec.priorityClassName
 
+  - it: requests and limits no CPU or memory
+    template: templates/job.yaml
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].resources
+
   - it: fails to render while the image tag is empty
     set:
       image.tag: ""
@@ -104,7 +110,7 @@ tests:
             name: ENUMERRANS_POSTGRES_DATABASE
             value: enumerrans_production
 
-  - it: meanderaw-cli values draw 16 edges into staging on one core, with room to finish
+  - it: meanderaw-cli values draw 16 edges into staging, with time to finish
     values:
       - ../values/base.yaml
       - ../../../../projects/meanderaw/meanderaw-cli/infrastructure/helm-values.yaml
@@ -135,15 +141,6 @@ tests:
               value: "16"
             - name: DRAW_WORKERS
               value: "0"
-      - equal:
-          path: spec.template.spec.containers[0].resources
-          value:
-            requests:
-              cpu: 250m
-              memory: 384Mi
-            limits:
-              cpu: "1"
-              memory: 1536Mi
       - equal:
           path: spec.activeDeadlineSeconds
           value: 43200
@@ -209,7 +206,7 @@ tests:
                   name: lexico-postgres
                   key: password
 
-  - it: lexico-cli values never retry, yield to the sites and limit no CPU
+  - it: lexico-cli values never retry and yield to the sites
     values:
       - ../values/base.yaml
       - ../../../../projects/lexico/lexico-cli/infrastructure/helm-values.yaml
@@ -221,14 +218,6 @@ tests:
       - equal:
           path: spec.template.spec.priorityClassName
           value: batch-low
-      - equal:
-          path: spec.template.spec.containers[0].resources
-          value:
-            requests:
-              cpu: 250m
-              memory: 512Mi
-            limits:
-              memory: 3Gi
 
   - it: lexico-cli values fail to render until a release sets the tag
     set:
@@ -323,24 +312,6 @@ tests:
           value: [main.js, caelundas]
       - notExists:
           path: spec.template.spec.containers[0].command
-
-  - it: caelundas-cli requests 1Gi against a 1536Mi limit
-    template: templates/job.yaml
-    asserts:
-      - equal:
-          path: spec.template.spec.containers[0].resources.requests.memory
-          value: 1Gi
-      - equal:
-          path: spec.template.spec.containers[0].resources.limits.memory
-          value: 1536Mi
-
-  - it: requests cpu without limiting it
-    template: templates/job.yaml
-    asserts:
-      - exists:
-          path: spec.template.spec.containers[0].resources.requests.cpu
-      - notExists:
-          path: spec.template.spec.containers[0].resources.limits.cpu
 
   - it: adds the settings a run gives to the environment, as text
     set:

@@ -60,7 +60,7 @@ infrastructure/
 - `replicaCount` is 2, and the pods prefer different nodes, so one restarting leaves the other serving. The pool is capped at one node, so losing that node still takes them all down. Before raising it, check the pooler's 300 client connections. The analytical queries that share the 3Gi Postgres are limited across all replicas, by `MAX_CONCURRENT_ANALYTICAL_QUERIES` in persistence. Raise a memory request only while everything still fits on one node: a pod that does not fit stays Pending, which stalls its rollout.
 - A rollout starts one new pod and waits for its readiness before stopping an old one (`maxUnavailable: 0`), so a release that never becomes ready leaves the old pods serving. A stopping pod leaves the Service, then sleeps 65 seconds to finish its requests, past the 60-second limit on an analytical query. A PodDisruptionBudget makes a node drain evict one pod at a time.
 - Old and new pods serve side by side during a rollout, and the first new pod migrates the database. So a migration must keep the running release working: add in one release, and drop or rename only in a later one.
-- No container has a CPU limit, so each may use any CPU the node has idle. CPU requests share the node out when it is busy: Postgres requests a whole core, so it gets the most. Memory keeps its limits, since a node out of memory kills pods instead of slowing them.
+- No container here has a CPU limit, so each may use any CPU the node has idle. CPU requests share the node out when it is busy: Postgres requests a whole core, so it gets the most. Memory keeps its limits, since a node out of memory kills pods instead of slowing them.
 - An API's memory limit is 1Gi over a 192Mi request. Node sizes its heap from the limit (about 268 MiB at 384Mi, 536 MiB at 1Gi) and aborts at the heap's end, so a crash there shows as exit code 134, not `OOMKilled`.
 
 Each application owns its values: `projects/<domain>/<project>/infrastructure/helm-values.yaml` layers over this chart's `values/base.yaml`, next to the application's `docker-compose.yml`.
@@ -69,9 +69,11 @@ Each application owns its values: `projects/<domain>/<project>/infrastructure/he
 
 **Purpose**: Run one container image to completion as a Job, such as a CLI that fills its database, and leave nothing on disk. Use a Deployment for anything that serves requests continuously.
 
-The chart is the smallest correct Job: the image (`image.tag` is required, so an empty tag fails the render with `image.tag is required (no release of <repository> yet)` instead of pulling `repository:`), `args`, `env`, `resources`, `backoffLimit`, `ttlSecondsAfterFinished`, and an optional `priorityClassName`. The pod runs as uid 10001 under the `RuntimeDefault` seccomp profile with a read-only root filesystem, no privilege escalation and all capabilities dropped, with an `emptyDir` at `/tmp`. `env` is rendered as a template, so an entry can read a value a run sets, such as `database`. `settings` maps more variable names to plain values, never templates, so a run can add one without restating the list. Both are readable by anyone who can read the Job, so a password stays a Secret reference in `env`.
+The chart is the smallest correct Job: the image (`image.tag` is required, so an empty tag fails the render with `image.tag is required (no release of <repository> yet)` instead of pulling `repository:`), `args`, `env`, `backoffLimit`, `ttlSecondsAfterFinished`, and an optional `priorityClassName`. The pod runs as uid 10001 under the `RuntimeDefault` seccomp profile with a read-only root filesystem, no privilege escalation and all capabilities dropped, with an `emptyDir` at `/tmp`. `env` is rendered as a template, so an entry can read a value a run sets, such as `database`. `settings` maps more variable names to plain values, never templates, so a run can add one without restating the list. Both are readable by anyone who can read the Job, so a password stays a Secret reference in `env`.
 
 Nothing installs this chart as a release: `ingest-data` and `copy-data` (`deployment/src/modules/helm-releases/modules/cluster-jobs`) render it and create the Job with `kubectl`, since a Job has nothing to upgrade and its release record would outlive it. Every Job of a project renders to one name, `<project>-cli-kubernetes-job`, so the API server itself refuses a second while one runs. Keep that name fixed: the lock rests on it.
+
+**A Job requests and limits no CPU or memory**, so it always fits on the one node and uses whatever is free there. A pod asking for more than the node has unreserved stays Pending, and an unfinished Job blocks its project's next one and a resize of the Postgres volume. The price is that the Job comes last: it gets the CPU that pods with a request leave, and it is the first pod killed when memory runs short, before a site or Postgres. Keep a memory request on everything else on the node, since that is what puts the Job first. A killed pod starts over as often as `backoffLimit` allows. Without a limit, Node's heap stops at about 2 GiB unless the image sets `NODE_OPTIONS`.
 
 Each CLI owns its values the same way, in `projects/<domain>/<project>-cli/infrastructure/helm-values.yaml`. How to start, follow and size a project's Job is in that CLI's own `AGENTS.md`: only what every Job shares belongs here.
 
@@ -254,7 +256,7 @@ A failure prints the tool's own message with the file and line; the rendered fil
 
 ## Troubleshooting
 
-- **Job stuck in `Pending`** — inspect with `kubectl describe job <name>`, then the pod. Usual causes are an image pull failure against GHCR or insufficient cluster CPU/memory.
+- **Job stuck in `Pending`** — inspect with `kubectl describe job <name>`, then the pod. The usual cause is an image pull failure against GHCR. A Job requests no CPU or memory, so a full node never holds it back, but a node already short of memory takes no such pod until it recovers.
 - **`exec format error`** — the image was built for arm64. Rebuild with `--platform linux/amd64`.
 
 ## Key Files
