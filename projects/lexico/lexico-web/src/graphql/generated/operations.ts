@@ -841,19 +841,23 @@ export type Query = {
   lexeme?: Maybe<Lexeme>;
   /** Retrieves multiple dictionary lexemes by ID. */
   lexemes: Array<Lexeme>;
+  /** @deprecated Read libraryFacet. */
   library: LibraryPage;
   /** Every root, attribute and value a library query can name, its limits, and the metrics of a heading. */
   libraryAttributes: Attributes;
+  /** @deprecated Read libraryTexts. */
   libraryChildren: LibraryTextsPage;
   /** One page of headings: the values of the facet the path opens, with how many texts each holds, the metrics asked for, and the properties selected of what it stands for. */
   libraryFacet: FacetPage;
   /** What `libraryFacet` answers for each opened path, in the paths' order: 1 to 32 different ones, all equally deep, with no `path` in the query. Several take at most 25,000 rows in all, their number times the page's size. */
   libraryFacetByPath: Array<FacetPage>;
+  /** @deprecated Read libraryAttributes. */
   libraryFacets: LibraryFacets;
   /** One page of the readable texts at the query's path, in the order of its sorts and then by title, with the attributes selected. */
   libraryTexts: LibraryTextPage;
   /** What `libraryTexts` answers for each opened path, in the paths' order: 1 to 32 different ones, all equally deep, with no `path` in the query. Several take at most 25,000 rows in all, their number times the page's size. */
   libraryTextsByPath: Array<LibraryTextPage>;
+  /** @deprecated Read libraryFacet. */
   libraryWorks: LibraryTextsPage;
   lines: LineConnection;
   searchAuthors: AuthorConnection;

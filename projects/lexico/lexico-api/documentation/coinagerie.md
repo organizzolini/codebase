@@ -19,6 +19,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **db**: Suffix of the POSTGRES_DB environment variable, naming the Postgres database the API connects to and tests stub.
 - **degree**: Comparison level of adjectives and adverbs, such as comparative or superlative, modeled on the adverb form entities.
 - **deletable**: Shared base type for soft-deletable rows, exposing id and audit columns through GraphQL types across modules.
+- **deprecation**: What a replaced query says in the schema: which query to read instead, until a later release drops it.
 - **dictionary**: The reference of Latin lemmas: the module holding its search and the catalog of attributes a query names.
 - **dimension**: One of the numbers of a meaning vector, which holds `EMBEDDING_DIMENSIONS` of them.
 - **disambiguator**: Numeric lexeme field separating homographs that share a lemma, such as two entries spelled the same way.

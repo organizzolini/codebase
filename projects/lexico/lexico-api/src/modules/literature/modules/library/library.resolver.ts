@@ -32,7 +32,10 @@ export class LibraryResolver {
   // 🔎 Queries
 
   /** Pages the library's author cards, filtered, sorted, and searched. */
-  @Query(() => LibraryPageType, { name: "library" })
+  @Query(() => LibraryPageType, {
+    deprecationReason: "Read libraryFacet.",
+    name: "library",
+  })
   public async library(
     @Arguments() arguments_: LibraryArguments,
   ): Promise<LibraryPageType> {
@@ -44,7 +47,10 @@ export class LibraryResolver {
   }
 
   /** Pages the Texts under a Text, numbered titles in numeric order. */
-  @Query(() => LibraryTextsPageType, { name: "libraryChildren" })
+  @Query(() => LibraryTextsPageType, {
+    deprecationReason: "Read libraryTexts.",
+    name: "libraryChildren",
+  })
   public async libraryChildren(
     @Arguments() arguments_: LibraryChildrenArguments,
   ): Promise<LibraryTextsPageType> {
@@ -56,7 +62,10 @@ export class LibraryResolver {
   }
 
   /** The distinct provinces, inscription types, and materials in the data. */
-  @Query(() => LibraryFacetsType, { name: "libraryFacets" })
+  @Query(() => LibraryFacetsType, {
+    deprecationReason: "Read libraryAttributes.",
+    name: "libraryFacets",
+  })
   public async libraryFacets(): Promise<LibraryFacetsType> {
     return Object.assign(
       new LibraryFacetsType(),
@@ -65,7 +74,10 @@ export class LibraryResolver {
   }
 
   /** Pages one author's top-level works in scope, as its card lists them. */
-  @Query(() => LibraryTextsPageType, { name: "libraryWorks" })
+  @Query(() => LibraryTextsPageType, {
+    deprecationReason: "Read libraryFacet.",
+    name: "libraryWorks",
+  })
   public async libraryWorks(
     @Arguments() arguments_: LibraryWorksArguments,
   ): Promise<LibraryTextsPageType> {
