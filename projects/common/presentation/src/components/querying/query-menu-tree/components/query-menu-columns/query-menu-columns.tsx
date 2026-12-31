@@ -7,7 +7,7 @@ import type {
   QueryMenuRow,
   QueryOptionTree,
 } from "../../query-menu-tree.types";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject as ReferenceObject } from "react";
 
 // 🔖 Type
 
@@ -16,6 +16,7 @@ export interface QueryMenuColumnsProperties {
   className?: string | undefined;
   rows: readonly QueryMenuRow[];
   tree: QueryOptionTree & { idPrefix: string };
+  treeReference: ReferenceObject<HTMLDivElement | null>;
 }
 
 // 🧩 Component
@@ -26,11 +27,15 @@ export interface QueryMenuColumnsProperties {
 export function QueryMenuColumns(
   properties: Readonly<QueryMenuColumnsProperties>,
 ): ReactNode {
-  const { className = "flex overflow-x-auto", rows, tree } = properties;
+  const {
+    className = "flex overflow-x-auto",
+    rows,
+    tree,
+    treeReference,
+  } = properties;
 
   // 🪝 Hooks
   const { listColumns, toRowId } = useMenuRows();
-  const scroller = useReference<HTMLDivElement>(null);
 
   // 🏗 Setup
   const columns = listColumns(rows);
@@ -44,22 +49,26 @@ export function QueryMenuColumns(
   // The column just opened is the last, which a narrow menu has to reach; a
   // menu starts from its first.
   useEffect(() => {
-    const element = scroller.current;
+    const element = treeReference.current;
     const isOpened = shown.current !== last;
 
     shown.current = last;
 
     if (isOpened && element !== null) element.scrollLeft = element.scrollWidth;
-  }, [last, scroller, shown]);
+  }, [last, shown, treeReference]);
 
   // 🏁 Early Returns
 
   // 🎨 Markup
   return (
     <div
-      ref={scroller}
+      ref={treeReference}
+      aria-multiselectable={tree.multiple || undefined}
       className={className}
       data-testid="query-menu-columns"
+      id={tree.idPrefix}
+      role="tree"
+      tabIndex={-1}
     >
       {columns.map(({ branch, rows: column }) => (
         <div

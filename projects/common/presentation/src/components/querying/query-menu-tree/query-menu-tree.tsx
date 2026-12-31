@@ -168,26 +168,20 @@ export function QueryMenuTree(
           .filter(Boolean)
           .join(" ")}
       />
-      <div
-        ref={treeReference}
-        aria-multiselectable={multiple || undefined}
-        id={tree.idPrefix}
-        role="tree"
-        tabIndex={-1}
-      >
-        {isColumns ? (
-          <QueryMenuColumns
-            rows={rows}
-            tree={tree}
-          />
-        ) : (
-          <QueryMenuList
-            className={properties.listClassName}
-            rows={rows}
-            tree={tree}
-          />
-        )}
-      </div>
+      {isColumns ? (
+        <QueryMenuColumns
+          rows={rows}
+          tree={tree}
+          treeReference={treeReference}
+        />
+      ) : (
+        <QueryMenuList
+          className={properties.listClassName}
+          rows={rows}
+          tree={tree}
+          treeReference={treeReference}
+        />
+      )}
     </div>
   );
 }

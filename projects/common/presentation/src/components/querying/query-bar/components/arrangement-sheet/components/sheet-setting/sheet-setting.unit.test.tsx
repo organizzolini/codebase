@@ -52,7 +52,7 @@ describe(SheetSetting, () => {
       />,
     );
 
-    expect(screen.getByTestId("query-menu-list").className).toBe("p-1");
+    expect(screen.getByRole("tree").className).toBe("p-1");
   });
 
   it("draws nested layouts as a tree, as a sheet has no room for columns", () => {

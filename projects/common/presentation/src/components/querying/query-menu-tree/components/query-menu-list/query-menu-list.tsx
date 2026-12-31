@@ -5,7 +5,7 @@ import type {
   QueryMenuRow,
   QueryOptionTree,
 } from "../../query-menu-tree.types";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref as Reference } from "react";
 
 // 🔖 Type
 
@@ -14,6 +14,7 @@ export interface QueryMenuListProperties {
   className?: string | undefined;
   rows: readonly QueryMenuRow[];
   tree: QueryOptionTree;
+  treeReference: Reference<HTMLDivElement>;
 }
 
 // 🧩 Component
@@ -28,6 +29,7 @@ export function QueryMenuList(
     className = "max-h-[min(40rem,75vh)] overflow-y-auto p-1",
     rows,
     tree,
+    treeReference,
   } = properties;
 
   // 🪝 Hooks
@@ -44,8 +46,13 @@ export function QueryMenuList(
   // 🎨 Markup
   return (
     <div
+      ref={treeReference}
+      aria-multiselectable={tree.multiple || undefined}
       className={className}
       data-testid="query-menu-list"
+      id={tree.idPrefix}
+      role="tree"
+      tabIndex={-1}
     >
       {rows.length === 0 ? (
         <p className="text-muted-foreground px-2 py-1.5 text-sm">No results</p>
