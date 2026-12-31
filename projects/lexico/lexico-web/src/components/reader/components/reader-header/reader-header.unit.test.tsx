@@ -21,13 +21,13 @@ vi.mock("@tanstack/react-router", () => ({
     properties: Readonly<{
       children: ReactNode;
       className?: string;
-      search?: { search: string };
+      search?: { filtering?: unknown };
       to: string;
     }>,
   ) => (
     <a
       className={properties.className}
-      href={`${properties.to}?search=${encodeURIComponent(properties.search?.search ?? "")}`}
+      href={`${properties.to}?filtering=${encodeURIComponent(JSON.stringify(properties.search?.filtering ?? null))}`}
     >
       {properties.children}
     </a>
@@ -93,9 +93,21 @@ describe(ReaderHeader, () => {
   it("links the author to the library search for that author", () => {
     render(<ReaderHeader text={textWith()} />);
 
-    expect(
-      screen.getByRole("link", { name: "Vergil" }).getAttribute("href"),
-    ).toBe("/library?search=Vergil");
+    const { searchParams: searchParameters } = new URL(
+      screen.getByRole("link", { name: "Vergil" }).getAttribute("href") ?? "",
+      "http://localhost",
+    );
+
+    expect(JSON.parse(searchParameters.get("filtering") ?? "")).toStrictEqual({
+      rules: [
+        {
+          either: "search",
+          field: "about-any-field",
+          operator: "CONTAINS",
+          values: ["Vergil"],
+        },
+      ],
+    });
   });
 
   it("links the parent only when there is one", () => {

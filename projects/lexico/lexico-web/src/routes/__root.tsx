@@ -126,7 +126,8 @@ function RootComponent(): ReactNode {
     >
       <SidebarProvider>
         <ApplicationSidebar />
-        <SidebarInset>
+        {/* No least width, so a wide table scrolls in its frame, not the page */}
+        <SidebarInset className="min-w-0">
           {/* On a phone the sidebar is a sheet with no rail, so this is the only control that opens it */}
           <SidebarTrigger className="fixed top-3 left-3 z-20 md:hidden" />
           {/* 16px matches the gap between result cards; the floating sidebar already leaves 8px on its side */}

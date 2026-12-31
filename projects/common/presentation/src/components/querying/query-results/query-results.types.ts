@@ -136,8 +136,15 @@ export interface QueryResultsShared<TRow> {
     columns: readonly QueryCatalogOption[],
   ) => ReactNode;
   /**
-   * Draws a heading's properties in place of the default, only as text within
-   * its button; `level` 0 is the outermost.
+   * Draws a heading's name in place of the default, which null keeps, only as
+   * text within its button; `level` 0 is the outermost.
+   */
+  renderName?:
+    | ((heading: QueryHeading, level: number) => ReactNode)
+    | undefined;
+  /**
+   * Draws a heading's properties in place of the default, null drawing none,
+   * only as text within its button; `level` 0 is the outermost.
    */
   renderProperties?:
     | ((heading: QueryHeading, level: number) => ReactNode)

@@ -1,3 +1,9 @@
+## 0.0.31 (2026-12-31)
+
+### 🚀 Features
+
+- **lexico,presentation:** ✨ browse the library through the shared query bar ([#4458](https://github.com/organizzolini/codebase/pull/4458), [#4358](https://github.com/organizzolini/codebase/issues/4358))
+
 ## 0.0.30 (2026-12-31)
 
 ### 🚀 Features

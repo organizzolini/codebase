@@ -142,8 +142,10 @@ turn, and a heading's pager keeps its place by holding the height of the page
 left, with scroll anchoring off while a read is pending.
 
 A heading draws the `properties` the API answers with, named and worded by the
-catalog's `attributes`; one with no value is left out, and `renderProperties`
-replaces the drawing, inside the heading's button. `useShownColumns` takes away
+catalog's `attributes`; one with no value is left out. `renderName` and
+`renderProperties` replace the drawing of either, as text inside the heading's
+button. A metric's digits are grouped (`formatMeasure`), as the count's are; an
+attribute's value, such as a year, is not (`formatValue`). `useShownColumns` takes away
 the column of a property that a grouping facet fixes, as
 `QueryPropertiesService.facetOf` finds it, so draw `renderCells` and `renderCard`
 from the columns they are given. Only attributes that list properties, or are

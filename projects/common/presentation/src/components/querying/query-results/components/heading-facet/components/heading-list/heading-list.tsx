@@ -74,6 +74,7 @@ export function HeadingList<TRow>(
         metrics={metrics}
         onOpenChange={entry.onOpenChange}
         pathKey={toPathKey(entry.path)}
+        renderName={settings.renderName}
         renderOpen={() =>
           renderOpen({ path: entry.path, title: entry.heading.name })
         }

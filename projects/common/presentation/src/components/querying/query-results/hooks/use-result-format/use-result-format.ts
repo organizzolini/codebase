@@ -1,3 +1,5 @@
+import { MEASURE_FORMAT } from "./use-result-format.constants";
+
 import type { UseResultFormatResult } from "./use-result-format.types";
 import type { CSSProperties } from "react";
 
@@ -16,10 +18,20 @@ export function useResultFormat(): UseResultFormatResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { formatValue, toCardGrid, toIndent };
+  return { formatMeasure, formatValue, toCardGrid, toIndent };
 }
 
 // 🔏 Private Functions
+
+/** A measure as text, its digits grouped, or a dash when unknown. */
+function formatMeasure(value: null | number | undefined): string {
+  const text = formatValue(value);
+
+  // Formatted from that text, which has no sign on a zero.
+  return value === null || value === undefined
+    ? text
+    : MEASURE_FORMAT.format(Number(text));
+}
 
 /** A value as text, rounded to four decimals, or a dash when unknown. */
 function formatValue(value: null | number | undefined): string {
