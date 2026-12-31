@@ -7,6 +7,8 @@ export interface NxProject {
   /** Absolute path of the project directory. */
   readonly absoluteRoot: string;
   readonly name: string;
+  /** For the workspace root's project, the absolute paths of all others. */
+  readonly nestedRoots?: readonly string[] | undefined;
   /**
    * The project's own Nx tags, empty when it declares none. Carried here so
    * tag gates read the project, not the Nx graph.

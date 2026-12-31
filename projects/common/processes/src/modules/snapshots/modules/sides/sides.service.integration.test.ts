@@ -6,7 +6,7 @@ import {
   utimesSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import os, { tmpdir } from "node:os";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 
@@ -58,11 +58,13 @@ if (request.marker) process.stderr.write(request.marker);
 if (request.signal) process.kill(process.pid, request.signal);
 else if (request.status) process.exit(request.status);
 else if (request.written !== null)
-  fs.writeFileSync(outputPath, request.written ?? JSON.stringify({ name: request.name, cwd: process.cwd(), requestPath, inherited: process.env.SIDES_INHERITED }));
+  fs.writeFileSync(outputPath, request.written ?? JSON.stringify({ name: request.name, cwd: process.cwd(), requestPath, inherited: process.env.SIDES_INHERITED, given: process.env.SIDES_GIVEN, gitDirectory: process.env.GIT_DIR }));
 `;
 
 const output = z.object({
   cwd: z.string(),
+  gitDirectory: z.string().optional(),
+  given: z.string().optional(),
   inherited: z.string().optional(),
   name: z.string(),
   requestPath: z.string(),
@@ -182,6 +184,51 @@ describe(SidesService, () => {
       "inherited",
       "inherited",
     ]);
+  });
+
+  it("starts each side clear of a git hook's variables", async () => {
+    expect.hasAssertions();
+
+    const { service } = await build();
+    vi.stubEnv("GIT_DIR", path.join(tmpdir(), "elsewhere.git"));
+
+    const { after, before } = await service.exchange(exchange());
+
+    expect([before?.gitDirectory, after?.gitDirectory]).toStrictEqual([
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it("starts each side with what the caller makes of its environment", async () => {
+    expect.hasAssertions();
+
+    const { service } = await build();
+    vi.stubEnv("GIT_DIR", path.join(tmpdir(), "elsewhere.git"));
+    vi.stubEnv("SIDES_INHERITED", "inherited");
+    const options = exchange();
+    const offered: (string | undefined)[] = [];
+
+    const { after, before } = await service.exchange({
+      ...options,
+      environmentFor: ({ directory }, environment) => {
+        offered.push(environment["GIT_DIR"]);
+        const { SIDES_INHERITED: _removed, ...kept } = environment;
+
+        return { ...kept, SIDES_GIVEN: directory };
+      },
+    });
+
+    expect([before?.given, after?.given]).toStrictEqual([
+      options.branch.before.directory,
+      options.branch.after.directory,
+    ]);
+    expect([before?.inherited, after?.inherited]).toStrictEqual([
+      undefined,
+      undefined,
+    ]);
+    expect(offered).toStrictEqual([undefined, undefined]);
+    expect(process.env["SIDES_INHERITED"]).toBe("inherited");
   });
 
   it("returns each side's output, from this process's folder, and removes its files", async () => {
@@ -395,7 +442,7 @@ describe(SidesService, () => {
 
     const written = vi.mocked(process.stderr.write);
     const { service } = await build();
-    const marker = `${"x".repeat(5000)}\nFATAL ERROR: heap\n----- Native stack trace -----\n 1: 0xdead\n`;
+    const marker = `${"~".repeat(5000)}\nFATAL ERROR: heap\n----- Native stack trace -----\n 1: 0xdead\n`;
     const error = await failureOf(
       service.exchange({
         ...exchange((side) =>
@@ -408,7 +455,7 @@ describe(SidesService, () => {
     expect(relayed).toContain("before printed\nbefore warned");
     expect(relayed).not.toContain("FATAL ERROR");
     expect(relayed).not.toContain("0xdead");
-    expect(relayed.split("x").length + error.message.split("x").length).toBe(
+    expect(relayed.split("~").length + error.message.split("~").length).toBe(
       5002,
     );
   });
@@ -430,9 +477,12 @@ describe(SidesService, () => {
     expect(leftovers()).toStrictEqual([]);
   });
 
+  const OUT_OF_MEMORY =
+    ": it probably ran out of memory; NODE_OPTIONS=--max-old-space-size=<megabytes> sets its heap";
+
   it.each([
-    { memory: ": it probably ran out of memory", signal: "SIGKILL" },
-    { memory: ": it probably ran out of memory", signal: "SIGABRT" },
+    { memory: OUT_OF_MEMORY, signal: "SIGKILL" },
+    { memory: OUT_OF_MEMORY, signal: "SIGABRT" },
     { memory: "", signal: "SIGTERM" },
   ])(
     "says a side was killed by $signal, without the native stack",
@@ -615,6 +665,7 @@ describe(SidesService, () => {
       stdout: "",
       timedOut: false,
     });
+    overrideEnvironment({ NODE_OPTIONS: "--max-old-space-size=64" });
     process.execArgv = ["--import", "tsx", ...flags, "--no-warnings"];
 
     await failureOf(service.exchange(exchange()));
@@ -690,6 +741,75 @@ describe(SidesService, () => {
 
     await failureOf(service.exchange({ ...exchange(), script }));
 
-    expect(started.mock.calls[0]?.[0].slice(1, -3)).toStrictEqual(expected);
+    expect(
+      started.mock.calls[0]?.[0]
+        .slice(1, -3)
+        .filter((flag) => !flag.startsWith("--max-old-space-size")),
+    ).toStrictEqual(expected);
+  });
+
+  describe("the heap of each side", () => {
+    /** The flags each side is started with, on a machine of so much memory. */
+    async function flagsOf(
+      machine: { constrained: number; total: number },
+      { flags = [], options = "" }: { flags?: string[]; options?: string } = {},
+    ): Promise<string[] | undefined> {
+      const { execution, service } = await build();
+      const started = vi.spyOn(execution, "executeAsync").mockResolvedValue({
+        status: 1,
+        stderr: "",
+        stdout: "",
+        timedOut: false,
+      });
+      vi.spyOn(os, "totalmem").mockReturnValue(machine.total);
+      vi.spyOn(process, "constrainedMemory").mockReturnValue(
+        machine.constrained,
+      );
+      overrideEnvironment({ NODE_OPTIONS: options });
+      process.execArgv = flags;
+
+      await failureOf(service.exchange(exchange()));
+
+      return started.mock.calls[0]?.[0].slice(1, -3);
+    }
+
+    it.each([
+      {
+        expected: "--max-old-space-size=4915",
+        machine: { constrained: 0, total: 16 * 1024 ** 3 },
+        title: "the machine's memory, with no limit on the process",
+      },
+      {
+        expected: "--max-old-space-size=1228",
+        machine: { constrained: 4 * 1024 ** 3, total: 64 * 1024 ** 3 },
+        title: "a container's limit",
+      },
+      {
+        expected: "--max-old-space-size=2457",
+        machine: { constrained: 2 ** 63, total: 8 * 1024 ** 3 },
+        title: "the machine's memory, under a limit above it",
+      },
+    ])("comes from $title", async ({ expected, machine }) => {
+      await expect(flagsOf(machine)).resolves.toStrictEqual([expected]);
+    });
+
+    it.each([
+      { options: "--max-old-space-size=9000" },
+      { options: "--no-warnings --max_old_space_size 9000" },
+      { options: "--max-old-space-size-percentage=50" },
+      { options: "--max-heap-size=9000" },
+    ])("is left to NODE_OPTIONS setting $options", async ({ options }) => {
+      await expect(
+        flagsOf({ constrained: 0, total: 1024 ** 3 }, { options }),
+      ).resolves.toStrictEqual([]);
+    });
+
+    it("is left to a flag of this process", async () => {
+      const flags = ["--max-old-space-size=9000"];
+
+      await expect(
+        flagsOf({ constrained: 0, total: 1024 ** 3 }, { flags }),
+      ).resolves.toStrictEqual(flags);
+    });
   });
 });

@@ -10,6 +10,7 @@ import { PythonModule } from "../python/python.module";
 import { JupyterService } from "./jupyter.service";
 import { JupyterNotebookModule } from "./modules/jupyter-notebook/jupyter-notebook.module";
 
+import type { PythonInterpreter } from "../../languages.types";
 import type { ConformetryDifference } from "@conformetry/interface";
 
 interface CellSpec {
@@ -35,6 +36,11 @@ const TEMPLATE_CELLS: CellSpec[] = [
   { kind: "code", source: "import os\n\n\ndef run():\n    pass\n" },
 ];
 
+const PYTHON: PythonInterpreter = {
+  command: "python3",
+  workingDirectory: process.cwd(),
+};
+
 describe(JupyterService, () => {
   let service: JupyterService;
 
@@ -44,6 +50,7 @@ describe(JupyterService, () => {
         instance: buildNotebook(instanceCells),
         renderedTemplate: buildNotebook(TEMPLATE_CELLS),
       }),
+      PYTHON,
     ).differences;
   }
 
@@ -106,6 +113,26 @@ describe(JupyterService, () => {
     expect(differences[0]?.message).toBe("Missing code cell 2");
   });
 
+  it("says its code went unchecked when Python cannot run, a missing cell's included", () => {
+    const python = { ...PYTHON, command: "no-such-python" };
+    const [present, missing] = [TEMPLATE_CELLS, []].map((cells) =>
+      service.validateDocument(
+        preparedDocument("analysis.ipynb", {
+          instance: buildNotebook(cells),
+          renderedTemplate: buildNotebook(TEMPLATE_CELLS),
+        }),
+        python,
+      ),
+    );
+
+    expect(present?.differences).toStrictEqual([
+      expect.objectContaining({ differenceType: "unchecked" }),
+    ]);
+    expect(
+      missing?.differences.map(({ differenceType }) => differenceType),
+    ).toStrictEqual(["code", "code", "unchecked"]);
+  });
+
   it("reports a missing heading in a markdown cell", () => {
     const differences = validate([
       { kind: "markdown", source: "# Something else\n" },
@@ -134,6 +161,7 @@ describe(JupyterService, () => {
         instance: JSON.stringify({ cells: [], nbformat: 3 }),
         renderedTemplate: JSON.stringify({ cells: [], nbformat: 4 }),
       }),
+      PYTHON,
     ).differences;
 
     expect(differences.some((error) => error.instancePath === "nbformat")).toBe(
@@ -148,6 +176,7 @@ describe(JupyterService, () => {
           instance: JSON.stringify([]),
           renderedTemplate: JSON.stringify([]),
         }),
+        PYTHON,
       );
 
       expect(differences).toStrictEqual([]);
@@ -162,6 +191,7 @@ describe(JupyterService, () => {
           instance: raw,
           renderedTemplate: raw,
         }),
+        PYTHON,
       );
 
       expect(differences).toStrictEqual([]);

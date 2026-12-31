@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **accidental**: A sharp or flat sign, which `hasAccidental` in `music.utilities.ts` tests for: a black-key pitch has one and a natural has none, so only the black keys carry a `symbol`.
 - **ace**: The first rank of a suit, held in `CardRank` in `card-rank.entities.ts` (Latin Solus, numeral I, Kether); an ace carries its own sign and planet on a tarot card.

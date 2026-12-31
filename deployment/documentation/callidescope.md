@@ -72,7 +72,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ How the tip's release stands. One not listed yet is running, unless the tip's message skipped it.
         └─> LandCommitService.skipsWorkflows(commit: string): boolean [deployment/src/modules/land-commit/land-commit.service.ts:164]
            ↳ Whether the commit's message keeps GitHub from starting any workflow.
-          └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+          └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
              ↳ Runs a command to completion, returning its output and exit code.
 ```
 
@@ -92,7 +92,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Whether no input changed from `revision` to `HEAD`. A revision this repository lacks counts as a change.
         └─> ImageInputsService.listedBy(args: readonly string[]): string[] | undefined [deployment/src/modules/push-images/modules/image-inputs/image-inputs.service.ts:26]
            ↳ The files a git command lists, or `undefined` when it fails.
-          └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+          └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
              ↳ Runs a command to completion, returning its output and exit code.
 ```
 
@@ -107,9 +107,9 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Lists the group's members that are not `private`: the ones published to a registry.
       └─> ReleaseGroupService.readGroup(): ReleaseGroupMember[] [deployment/src/modules/release-group/release-group.service.ts:134]
          ↳ Lists each project in the Nx release group.
-        └─> NxService.graph(file: string): void [projects/common/processes/src/modules/nx/nx.service.ts:33]
+        └─> NxService.graph(file: string): void [projects/common/processes/src/modules/nx/nx.service.ts:57]
            ↳ Writes the project graph to `file`.
-          └─> ExecutionService.requireSuccess(result: ExecutionResult, line: string): string [projects/common/processes/src/modules/execution/execution.service.ts:375]
+          └─> ExecutionService.requireSuccess(result: ExecutionResult, line: string): string [projects/common/processes/src/modules/execution/execution.service.ts:393]
              ↳ Returns a finished process's stdout, or throws naming the failed command, as `set -e` did in the shell scripts these…
 ```
 
@@ -124,9 +124,9 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Lists the group's members that are not `private`: the ones published to a registry.
       └─> ReleaseGroupService.readGroup(): ReleaseGroupMember[] [deployment/src/modules/release-group/release-group.service.ts:134]
          ↳ Lists each project in the Nx release group.
-        └─> NxService.graph(file: string): void [projects/common/processes/src/modules/nx/nx.service.ts:33]
+        └─> NxService.graph(file: string): void [projects/common/processes/src/modules/nx/nx.service.ts:57]
            ↳ Writes the project graph to `file`.
-          └─> ExecutionService.requireSuccess(result: ExecutionResult, line: string): string [projects/common/processes/src/modules/execution/execution.service.ts:375]
+          └─> ExecutionService.requireSuccess(result: ExecutionResult, line: string): string [projects/common/processes/src/modules/execution/execution.service.ts:393]
              ↳ Returns a finished process's stdout, or throws naming the failed command, as `set -e` did in the shell scripts these…
 ```
 
@@ -142,7 +142,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> SemanticReleaseService.describeFailure(error: unknown): string (cycle) [deployment/src/modules/tag-codebase/modules/semantic-release/semantic-release.service.ts:42]
          ↳ Says what failed, listing each failure an aggregate gathers.
         └─> SemanticReleaseService.map(…)(failure: unknown): string (cycle) [deployment/src/modules/tag-codebase/modules/semantic-release/semantic-release.service.ts:47]
-          └─> ExecutionService.describeError(error: unknown): string [projects/common/processes/src/modules/execution/execution.service.ts:189]
+          └─> ExecutionService.describeError(error: unknown): string [projects/common/processes/src/modules/execution/execution.service.ts:193]
              ↳ Says what went wrong, from anything a failed step threw.
 ```
 
@@ -159,7 +159,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Commits and pushes any versions semantic-release left uncommitted.
         └─> TagPackagesService.mustStream(executable: string, args: readonly string[]): void [deployment/src/modules/tag-packages/tag-packages.service.ts:114]
            ↳ Streams a command, failing the step when it fails.
-          └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+          └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
              ↳ Runs a command to completion, returning its output and exit code.
 ```
 
@@ -174,7 +174,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Commits and pushes any versions semantic-release left uncommitted.
       └─> TagPackagesService.mustStream(executable: string, args: readonly string[]): void [deployment/src/modules/tag-packages/tag-packages.service.ts:114]
          ↳ Streams a command, failing the step when it fails.
-        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
            ↳ Runs a command to completion, returning its output and exit code.
 ```
 
@@ -189,7 +189,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether to push an image: not once released and in the registry, nor on a dry run. Says why not.
       └─> PushImagesService.isReleased(reference: string): boolean [deployment/src/modules/push-images/push-images.service.ts:108]
          ↳ Whether an image's version has its release tag. One without it may hold older code, from a run that stepped aside.
-        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:197]
+        └─> ExecutionService.execute(command: Command, options?: ExecutionOptions): ExecutionResult [projects/common/processes/src/modules/execution/execution.service.ts:201]
            ↳ Runs a command to completion, returning its output and exit code.
 ```
 

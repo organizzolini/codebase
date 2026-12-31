@@ -2,8 +2,25 @@
 
 import type { DeliveryService } from "@coinagerie/output";
 
+/** One destination a check found out of step, or a write changed. */
+export type Change = ReturnType<DeliveryService["check"]>[number];
+
+/** Whether a run judges the glossaries against the code or rewrites them. */
+export type CheckMode = Exclude<MeasureMode, "print">;
+
+/** One project's verdict: whether it passed, and what to report. */
+export interface CheckVerdict {
+  readonly ok: boolean;
+  readonly report: string;
+}
+
+/** One project's verdict, named by the directory it was asked for. */
+export interface DirectoryVerdict extends CheckVerdict {
+  readonly directory: string;
+}
+
 /** Arguments for running many projects' checks or writes. */
-export interface BatchArguments {
+export interface MeasureDirectoriesArguments {
   /** The projects' folders, absolute or relative to `workspaceRoot`. */
   readonly directories: readonly string[];
   readonly mode: CheckMode;
@@ -13,35 +30,18 @@ export interface BatchArguments {
   readonly workspaceRoot: string;
 }
 
-/** One project's verdict, named by the directory it was asked for. */
-export interface BatchVerdict extends CheckVerdict {
-  readonly directory: string;
-}
-
-/** One destination a check found out of step, or a write changed. */
-export type Change = ReturnType<DeliveryService["check"]>[number];
-
-/** Whether a run judges the glossaries against the code or rewrites them. */
-export type CheckMode = Exclude<CollectMode, "print">;
-
-/** One project's verdict: whether it passed, and what to report. */
-export interface CheckVerdict {
-  readonly ok: boolean;
-  readonly report: string;
-}
-
-/** One notice a collect run raises, for its caller to log. */
-export interface CollectEntry {
+/** One notice measuring a directory raises, for its caller to log. */
+export interface MeasureEntry {
   readonly context: Record<string, unknown> | undefined;
   readonly level: "error" | "info";
   readonly message: string;
 }
 
 /** Mode for the vocabulary: print, check, or write it. */
-export type CollectMode = "check" | "print" | "write";
+export type MeasureMode = "check" | "print" | "write";
 
-/** The flags a collect run reads, as the command line gives them. */
-export interface CollectOptions {
+/** The flags measuring a directory reads, as the command line gives them. */
+export interface MeasureOptions {
   /** Fail when any destination's words disagree with the code's. */
   check?: boolean | undefined;
   /** Required: the configuration file, relative to the working directory. */
@@ -50,7 +50,7 @@ export interface CollectOptions {
   description?: string | undefined;
   /** Replaces the configuration's `exclude.paths`. */
   excludePaths?: string[] | undefined;
-  /** The format printed to standard output when no destination is checked or written. */
+  /** Prints the words in this format instead of checking them. */
   format?: string | undefined;
   /** Replaces the configuration's `include`. */
   include?: string[] | undefined;
@@ -62,10 +62,10 @@ export interface CollectOptions {
   write?: boolean | undefined;
 }
 
-/** What a collect run leaves for its caller. */
-export interface CollectResult {
+/** What measuring a directory leaves for its caller. */
+export interface MeasureResult {
   /** Failures and notices, in the order the run raised them. */
-  readonly entries: readonly CollectEntry[];
+  readonly entries: readonly MeasureEntry[];
   /** True when an entry is a failure. */
   readonly failed: boolean;
   /** The glossary to print to standard output, when the run printed one. */

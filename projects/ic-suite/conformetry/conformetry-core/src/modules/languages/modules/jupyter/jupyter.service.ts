@@ -16,6 +16,7 @@ import type {
   ConformetryLanguageValidator,
   DocumentValidationResult,
   JsonValue,
+  PythonInterpreter,
 } from "../../languages.types";
 import type { PairedCells } from "./jupyter.types";
 import type { ConformetryDifference } from "@conformetry/interface";
@@ -62,7 +63,7 @@ export class JupyterService implements ConformetryLanguageValidator {
   /** Merges the envelope, missing-cell and paired-cell findings, summing their weights. */
   private combineFindings(args: {
     envelope: DocumentValidationResult;
-    missing: { error: ConformetryDifference; weight: number }[];
+    missing: DocumentValidationResult[];
     paired: DocumentValidationResult[];
   }): DocumentValidationResult {
     const { envelope, missing, paired } = args;
@@ -70,12 +71,12 @@ export class JupyterService implements ConformetryLanguageValidator {
     return {
       differences: [
         ...envelope.differences,
-        ...missing.map((entry) => entry.error),
+        ...missing.flatMap((result) => result.differences),
         ...paired.flatMap((result) => result.differences),
       ],
       totalWeight: [
         envelope.totalWeight,
-        ...missing.map((entry) => entry.weight),
+        ...missing.map((result) => result.totalWeight),
         ...paired.map((result) => result.totalWeight),
       ].reduce((total, weight) => total + weight, 0),
     };
@@ -106,10 +107,46 @@ export class JupyterService implements ConformetryLanguageValidator {
     return envelope;
   }
 
+  /**
+   * Reports a cell the notebook lacks, weighed against an empty instance.
+   *
+   * A flat weight would price a large cell like an empty one.
+   */
+  private reportMissingCell(args: {
+    cell: PairedCells;
+    document: PreparedValidationDocument;
+    python: PythonInterpreter;
+  }): DocumentValidationResult {
+    const { cell } = args;
+    const { differences, totalWeight } = this.validateCell({
+      ...args,
+      cell: { ...cell, instanceSource: "" },
+    });
+
+    return {
+      differences: [
+        {
+          differenceType: "code",
+          expected: cell.templateSource,
+          fix: `Add a ${cell.kind} cell matching the template's cell ${String(cell.index + 1)}.`,
+          language: "python",
+          message: `Missing ${cell.kind} cell ${String(cell.index + 1)}`,
+          weight: totalWeight,
+        },
+        // The one finding stands for the rest, but not for a cell nobody weighed.
+        ...differences.filter(
+          ({ differenceType }) => differenceType === "unchecked",
+        ),
+      ],
+      totalWeight,
+    };
+  }
+
   /** Validates one paired cell with the validator matching its kind. */
   private validateCell(args: {
     cell: PairedCells;
     document: PreparedValidationDocument;
+    python: PythonInterpreter;
   }): DocumentValidationResult {
     const { cell } = args;
 
@@ -133,6 +170,7 @@ export class JupyterService implements ConformetryLanguageValidator {
       const result = this.pythonBridgeService.validatePythonSource({
         filename: `${args.document.filename}#cell-${String(cell.index + 1)}.py`,
         instance: cell.instanceSource,
+        python: args.python,
         template: cell.templateSource,
       });
 
@@ -148,26 +186,12 @@ export class JupyterService implements ConformetryLanguageValidator {
     return { differences: [], totalWeight: 0 };
   }
 
-  /**
-   * Weighs a cell the notebook lacks, against an empty instance.
-   *
-   * A flat weight would price a large cell like an empty one.
-   */
-  private weighMissingCell(args: {
-    cell: PairedCells;
-    document: PreparedValidationDocument;
-  }): number {
-    return this.validateCell({
-      cell: { ...args.cell, instanceSource: "" },
-      document: args.document,
-    }).totalWeight;
-  }
-
   // 🌎 Public Methods
 
   /** Reports every notebook difference: envelope, missing cells, cell contents. */
   public validateDocument(
     document: PreparedValidationDocument,
+    python: PythonInterpreter,
   ): DocumentValidationResult {
     const templateNotebook = this.jupyterNotebookService.parseNotebook(
       document.renderedTemplate,
@@ -187,22 +211,10 @@ export class JupyterService implements ConformetryLanguageValidator {
       templateValue: this.readEnvelope(document.renderedTemplate),
     });
     const missing = missingCells.map((cell) => {
-      const weight = this.weighMissingCell({ cell, document });
-
-      return {
-        error: {
-          differenceType: "code" as const,
-          expected: cell.templateSource,
-          fix: `Add a ${cell.kind} cell matching the template's cell ${String(cell.index + 1)}.`,
-          language: "python" as const,
-          message: `Missing ${cell.kind} cell ${String(cell.index + 1)}`,
-          weight,
-        },
-        weight,
-      };
+      return this.reportMissingCell({ cell, document, python });
     });
     const paired = pairedCells.map((cell) => {
-      return this.validateCell({ cell, document });
+      return this.validateCell({ cell, document, python });
     });
 
     return this.combineFindings({ envelope, missing, paired });

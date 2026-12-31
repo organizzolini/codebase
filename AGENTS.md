@@ -141,9 +141,7 @@ When you could not run the app, say so in the closing message.
 
 Ship only when the user asks to merge or land it, with
 [ship-changes](.agents/skills/ship-changes/SKILL.md). Once the work has shipped,
-run [learn-lessons](.agents/skills/learn-lessons/SKILL.md), opened as its own
-`docs` pull request. It closes the spec issue when nothing else remains under
-it, and otherwise its own `docs` issue.
+close the spec issue when nothing else remains under it.
 
 ### Pull Request Size
 
@@ -208,12 +206,17 @@ invented scope fails validation.
 
 Five toolchains measure this workspace and gate what they measure:
 
-- **callidescope**: Call-stack depth, breadth (`callidescope-trace`)
-- **codependix**: Dependency-graph boundary rules (`codependix-map`)
+- **callidescope**: Call-stack depth, breadth (`callidescope-measure`)
+- **codependix**: Dependency-graph boundary rules (`codependix-measure`)
 - **codometer**: Sizes, counts, comment-block length (`codometer-measure`)
 - **coinagerie**: Vocabulary, kept in step with glossaries (`coinagerie-define`)
 - **conformetry**: Generated code against its template (`conformetry-generate`,
   `conformetry-validate`)
+
+The first four share two commands: `<tool>-measure` checks (its `write`
+configuration updates the reports or glossaries; codometer's is on
+`codometer-measure-build` alone), and `<tool>-compare` reports what a branch
+changed, which CI posts as one pull request comment per tool.
 
 Use the skill named for each toolchain to run it, read its output, and fix its failures. Before every pull request, [review-changes](.agents/skills/review-changes/SKILL.md) runs every toolchain's `*-review` skill on every change. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass. An orchestrating session cannot rule an exception either: raise a limit that cannot be met to the user.
 
@@ -229,7 +232,7 @@ requires.
 ### Project Structure & Boundaries
 
 - **Strict folder structure** is enforced by ESLint. Always use `conformetry-generate` (e.g., `nx g conformetry:<generator>`) to scaffold new files and modules to ensure correct placement. See `configuration/lint/codebase-structure.json` for the raw rules.
-- **Respect Nx module boundaries** defined in `eslint.config.ts`. Applications cannot import applications, and packages cannot import applications. Use the `codependix-map` skill to check dependency rules.
+- **Respect Nx module boundaries** defined in `eslint.config.ts`. Applications cannot import applications, and packages cannot import applications. Use the `codependix-measure` skill to check dependency rules.
 
 ### Testing & Coverage
 

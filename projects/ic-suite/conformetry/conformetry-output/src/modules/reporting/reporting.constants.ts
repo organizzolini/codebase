@@ -14,6 +14,10 @@ export const REPORT_FILE_INDENT = "  ";
 /** Heading above the per-instance score lines. */
 export const REPORT_SCORES_HEADING = "Conformance scores:";
 
+/** Rendered when a run scored no instance, so nothing passed. */
+export const REPORT_EMPTY_MESSAGE =
+  "No instances were found, so nothing was checked.";
+
 /** Rendered when a validation run finds nothing to report. */
 export const REPORT_SUCCESS_MESSAGE = "All checked files conform.";
 

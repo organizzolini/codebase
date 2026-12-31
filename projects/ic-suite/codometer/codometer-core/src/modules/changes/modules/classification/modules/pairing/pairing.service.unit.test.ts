@@ -3,11 +3,7 @@ import path from "node:path";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import {
-  ExecutionService,
-  ScratchService,
-  SnapshotsService,
-} from "@codebase/processes";
+import { EntriesService, ProjectMovesService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { HclSyntaxService } from "../../../../../syntax/modules/hcl-syntax/hcl-syntax.service";
@@ -34,9 +30,8 @@ const PROVIDERS = [
   OwnershipService,
   ProjectsService,
   ScriptSyntaxService,
-  ExecutionService,
-  ScratchService,
-  SnapshotsService,
+  EntriesService,
+  ProjectMovesService,
   SyntaxService,
 ];
 

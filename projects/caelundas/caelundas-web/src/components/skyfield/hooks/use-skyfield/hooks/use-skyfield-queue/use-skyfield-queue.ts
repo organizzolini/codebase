@@ -63,7 +63,6 @@ export function useSkyfieldQueue(): UseSkyfieldQueueResult {
 
   // 🎁 Result
   return {
-    carrySkyfield,
     ...queue,
     keepSkyfield,
   };
@@ -77,7 +76,7 @@ function bufferPlaybackFrame(
   request: Readonly<SkyfieldQueueItem>,
   skyfield: SkyfieldQuery["skyfield"],
 ): void {
-  if (request.timeMs !== undefined && skyfield.bodies !== undefined) {
+  if (request.timeMs !== undefined) {
     storeSkyfieldPlaybackKeyframe({
       bodies: skyfield.bodies,
       timeMs: request.timeMs,
@@ -85,38 +84,10 @@ function bufferPlaybackFrame(
   }
 }
 
-/** A layout's sky as the other draws it until its own arrives: what both share, at the other's angle. */
-function carrySkyfield(
-  { interactive, sky }: SkyfieldCommitted,
-  localSiderealDegrees: number,
-): SkyfieldCommitted {
-  return {
-    bodies: [],
-    interactive: !interactive,
-    sky: {
-      ...sky,
-      activeSeasonArc: null,
-      hexadecans: [],
-      localSiderealDegrees,
-      seasonLabels: [],
-      signBoundaries: [],
-      signLabels: [],
-      signSubdivisions: [],
-      solarApsides: [],
-      wheelDivisions: [],
-    },
-  };
-}
-
 /** Commits a primary skyfield frame's sky and publishes its body and constellation details. */
 function commitSkyfieldFrame(
   request: Readonly<SkyfieldQueueItem>,
-  {
-    bodies = [],
-    constellations,
-    namedStars = [],
-    sky,
-  }: SkyfieldQuery["skyfield"],
+  { bodies, constellations, namedStars = [], sky }: SkyfieldQuery["skyfield"],
   context: Readonly<{
     commitSky: (sky: SkyfieldCommitted) => void;
     state: SkyfieldRequestState;
@@ -272,7 +243,8 @@ function enqueuePrimary(
   context: Readonly<PrimaryRequest>,
 ): void {
   const { baseInput, includeDetails, playback } = context;
-  const baseKey = JSON.stringify(baseInput);
+  // One layout's sky can be the other's but for its details.
+  const baseKey = JSON.stringify([includeDetails, baseInput]);
   const { activeTime, timeMs } = resolveActiveRequestTime(
     baseInput,
     includeDetails,

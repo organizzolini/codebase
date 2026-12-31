@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { QueryPathsModule } from "@codebase/interface";
+
 import { DictionaryTextModule } from "../dictionary-filtering/modules/dictionary-text/dictionary-text.module";
 import { DictionaryRequestsModule } from "../dictionary-requests/dictionary-requests.module";
 import { SearchMatchingModule } from "../search-matching/search-matching.module";
@@ -20,6 +22,7 @@ import { DictionarySelectionModule } from "./modules/dictionary-selection/dictio
     DictionaryRequestsModule,
     DictionarySelectionModule,
     DictionaryTextModule,
+    QueryPathsModule,
     SearchMatchingModule,
   ],
   providers: [DictionaryLemmasResolver, DictionaryLemmasService],

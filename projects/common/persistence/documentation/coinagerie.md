@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **acyclic**: The mark of a directed acyclic graph, an edge entity marked `@DirectedAcyclicGraph()`, whose edges run from source to target and form no cycle.
 - **admin**: The Testcontainers login on the `postgres` database, given as `admin` by `startPostgresContainer`, the only role that may schedule a pg_cron job for another role.
@@ -46,6 +46,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **lake**: The DuckLake fixture table in the test schema, as in `lake_a`, which copies from the plain Postgres table of the same letter.
 - **launcher**: pg_cron's background process that starts, watches and cancels job runs; `pauseCronJob` allows for its lag.
 - **letter**:
+- **maintenance**: DuckLake's background upkeep, which flushes, compacts and expires a table's files; off in test containers.
 - **mem**: A stray fragment for memory; the one place it appears is the Compose service's `mem_limit` key, and the docs use the full word, so the headword carries no local role.
 - **migrator**:
 - **mislabelled**:

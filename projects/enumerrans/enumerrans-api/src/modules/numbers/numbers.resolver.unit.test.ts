@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { QueryPathsService } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { NumbersResolver } from "./numbers.resolver";
@@ -11,7 +12,7 @@ import type { GraphQLData } from "@codebase/interface";
 describe(NumbersResolver, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(NumbersResolver, {
-      providers: [{ provide: NumbersService, useValue: {} }],
+      providers: [QueryPathsService, { provide: NumbersService, useValue: {} }],
     });
 
     expect(instance).toBeInstanceOf(NumbersResolver);
@@ -22,9 +23,12 @@ describe(NumbersResolver, () => {
       numbers: [],
       pageInfo: { page: 1, size: 5, total: 0 },
     };
-    const numbers = vi.fn<NumbersService["numbers"]>().mockResolvedValue(page);
+    const pages = vi.fn<NumbersService["pages"]>().mockResolvedValue([page]);
     const { instance } = await buildTestingModule(NumbersResolver, {
-      providers: [{ provide: NumbersService, useValue: { numbers } }],
+      providers: [
+        QueryPathsService,
+        { provide: NumbersService, useValue: { pages } },
+      ],
     });
     const query = { pagination: { page: 1, size: 5 } };
 
@@ -34,7 +38,25 @@ describe(NumbersResolver, () => {
 
     await instance.numbers(query);
 
-    expect(numbers).toHaveBeenNthCalledWith(1, query, ["mean-divisor-sum"]);
-    expect(numbers).toHaveBeenNthCalledWith(2, query, []);
+    expect(pages).toHaveBeenNthCalledWith(1, [query], ["mean-divisor-sum"]);
+    expect(pages).toHaveBeenNthCalledWith(2, [query], []);
+  });
+  it("asks the query once for each path", async () => {
+    const pages = vi.fn<NumbersService["pages"]>();
+    const { instance } = await buildTestingModule(NumbersResolver, {
+      providers: [
+        QueryPathsService,
+        { provide: NumbersService, useValue: { pages } },
+      ],
+    });
+    const query = { pagination: { page: 1, size: 5 } };
+    const paths = [["primality/prime"], ["primality/composite"]];
+    const queries = paths.map((path) => ({ ...query, path }));
+
+    await instance.numbersByPath(query, paths, ["mean-divisor-sum"]);
+    await instance.numbersByPath(query, paths);
+
+    expect(pages).toHaveBeenNthCalledWith(1, queries, ["mean-divisor-sum"]);
+    expect(pages).toHaveBeenNthCalledWith(2, queries, []);
   });
 });

@@ -111,15 +111,15 @@ describe(QuerySqlPaginationService, () => {
         ],
         limit: 2,
         offset: 4,
-        source: `"sorting"`,
+        source: `"kept"`,
       });
       // A second copy of the id would cost a second scan of its column.
       expect(sql).not.toContain(`n."id" as "key_`);
-      expect(sort).toStrictEqual([`p."position"`, `p."id"`]);
+      expect(sort).toStrictEqual([`p."path"`, `p."position"`, `p."id"`]);
     });
 
     it.each([undefined, {}])(
-      "selects only the total and id for columns %j",
+      "selects only the path, total and id for columns %j",
       async (columns) => {
         expect.hasAssertions();
 
@@ -130,11 +130,9 @@ describe(QuerySqlPaginationService, () => {
         );
 
         expect(sql)
-          .toBe(`with "sorting" as (select n."id" as "id" from "item_source" as n where true),
-"pagination" as (select "id", row_number() over (order by "id" asc nulls last) as "position" from (select * from "sorting" order by "id" asc nulls last limit $1::text::bigint offset $2::text::bigint) as s)
-select t."total", p."id"
-from (select (select count(*) from "sorting")::integer as "total") as t
-left join "pagination" as p on true`);
+          .toBe(`with "sorting" as (select 0 as "path", n."id" as "id" from "item_source" as n where true and true)
+select p."path", p."total", p."id"
+from ((with "kept" as (select * from "sorting" where "path" = 0), "pagination" as (select "id", row_number() over (order by "id" asc nulls last) as "position" from (select * from "kept" order by "id" asc nulls last limit $1::text::bigint offset $2::text::bigint) as s) select 0 as "path", t."total", n."id", n."position" from (select (select count(*) from "kept")::integer as "total") as t left join "pagination" as n on true)) as p`);
       },
     );
 
@@ -153,9 +151,11 @@ left join "pagination" as p on true`);
 
       expect(sql.split(`n."rank"`)).toHaveLength(2);
       expect(sql).toContain(
-        `select t."total", p."id", s."key_1" as "place", s."id" as "record"\n`,
+        `select p."path", p."total", p."id", s."key_1" as "place", s."id" as "record"\n`,
       );
-      expect(sql).toContain(`left join "sorting" as s on s."id" = p."id"`);
+      expect(sql).toContain(
+        `left join "sorting" as s on s."id" = p."id" and s."path" = p."path"`,
+      );
     });
 
     it("builds columns after the filter, ahead of their expressions", async () => {

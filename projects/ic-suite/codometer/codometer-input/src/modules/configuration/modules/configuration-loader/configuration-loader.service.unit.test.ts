@@ -168,4 +168,38 @@ describe(ConfigurationLoaderService, () => {
       }),
     ).rejects.toBeInstanceOf(ConfigurationFileNotFoundError);
   });
+
+  it.each([
+    ["a TypeScript configuration", "codometer.config.ts", "itself"],
+    ["a JavaScript configuration", "codometer.config.mjs", "itself"],
+    ["what a configuration imports", "codometer.config.ts", "shared.ts"],
+  ])("sees an edit to %s, asked to read anew", async (_name, file, edited) => {
+    const configurationPath = await writeConfigurationFile(
+      file,
+      'import { defaultInput } from "./shared.ts";\nexport default { defaultInput };\n',
+    );
+    const write = async (name: string, contents: string): Promise<void> =>
+      writeFile(
+        path.join(path.dirname(configurationPath), name),
+        contents,
+        "utf8",
+      );
+    const load = async (): Promise<unknown> => {
+      const loaded = await service.load({ configurationPath, isFresh: true });
+
+      return loaded.configuration;
+    };
+    await write("shared.ts", 'export const defaultInput = "before";\n');
+
+    await expect(load()).resolves.toStrictEqual({ defaultInput: "before" });
+
+    await write(
+      edited === "itself" ? file : edited,
+      edited === "shared.ts"
+        ? 'export const defaultInput = "after";\n'
+        : 'export default { defaultInput: "after" };\n',
+    );
+
+    await expect(load()).resolves.toStrictEqual({ defaultInput: "after" });
+  });
 });

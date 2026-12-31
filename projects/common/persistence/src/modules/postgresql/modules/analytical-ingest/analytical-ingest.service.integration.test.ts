@@ -8,7 +8,10 @@ import {
 } from "../../../../../testing/postgres-container/postgres-container.utilities";
 import { postgresDataSourceOptions } from "../postgresql-connection/postgresql-connection.utilities";
 
-import { SET_DUCKLAKE_MEMORY_LIMIT_SQL } from "./analytical-ingest.constants";
+import {
+  MAX_CONCURRENT_ANALYTICAL_QUERIES,
+  SET_DUCKLAKE_MEMORY_LIMIT_SQL,
+} from "./analytical-ingest.constants";
 import { AnalyticalIngestService } from "./analytical-ingest.service";
 
 import type { StartedPostgresContainer } from "../../../../../testing/postgres-container/postgres-container.types";
@@ -293,8 +296,8 @@ describe("analytical ingest", () => {
     const afterIngest = await session.query<unknown[]>(limit);
     await session.query(SET_DUCKLAKE_MEMORY_LIMIT_SQL);
 
-    // duckdb.max_memory = 384MB, which DuckDB reports in binary units.
-    expect(afterIngest).toStrictEqual([{ memory: "366.2 MiB" }]);
+    // duckdb.max_memory = 256MB, which DuckDB reports in binary units.
+    expect(afterIngest).toStrictEqual([{ memory: "244.1 MiB" }]);
     await expect(session.query<unknown[]>(limit)).resolves.toStrictEqual(
       afterIngest,
     );
@@ -505,6 +508,7 @@ describe("analytical ingest", () => {
     });
 
     afterAll(async () => {
+      await ANALYTICAL_INGEST.onApplicationShutdown();
       await lake.destroy();
       await lakeContainer.stop();
     });
@@ -536,6 +540,43 @@ describe("analytical ingest", () => {
         { n: 100, region: "south", total: 14950 },
         { n: 100, region: "west", total: 15050 },
       ]);
+    });
+
+    it("runs while another process leaves a place, and waits while none is left", async () => {
+      const cron = await open({
+        ...lakeContainer.connection,
+        database: "cron",
+      });
+      const other = cron.createQueryRunner();
+      const take = "SELECT pg_advisory_xact_lock(1, place) FROM";
+      const read = async (): Promise<object[]> =>
+        ANALYTICAL_INGEST.query(
+          lake,
+          sorted("SELECT count(*)::int AS n FROM event"),
+        );
+      await other.startTransaction();
+      await other.query(
+        `${take} generate_series(2, ${MAX_CONCURRENT_ANALYTICAL_QUERIES}) AS place`,
+      );
+
+      await expect(read()).resolves.toStrictEqual([{ n: 300 }]);
+
+      await other.query(`${take} generate_series(1, 1) AS place`);
+      const waiting = read();
+
+      await vi.waitFor(async () => {
+        await expect(
+          cron.query<object[]>(
+            "SELECT count(*)::int AS n FROM pg_locks WHERE locktype = 'advisory' AND NOT granted",
+          ),
+        ).resolves.toStrictEqual([{ n: 1 }]);
+      });
+      await other.commitTransaction();
+
+      await expect(waiting).resolves.toStrictEqual([{ n: 300 }]);
+
+      await other.release();
+      await cron.destroy();
     });
 
     it("answers on a connection whose first query failed inside DuckDB", async () => {
@@ -650,8 +691,8 @@ describe("analytical ingest", () => {
           ),
         ),
       ).resolves.toStrictEqual([
-        // duckdb.max_memory = 384MB, which DuckDB reports in binary units.
-        { memory: "366.2 MiB" },
+        // duckdb.max_memory = 256MB, which DuckDB reports in binary units.
+        { memory: "244.1 MiB" },
       ]);
     });
   });

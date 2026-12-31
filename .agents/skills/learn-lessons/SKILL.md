@@ -1,6 +1,6 @@
 ---
 name: learn-lessons
-description: "Turn a session or branch into lasting rules, written into the skill or AGENTS.md that owns each one after checking for duplicates. Use at the end of non-trivial work, or when asked to learn from a session or make future agents do something this way."
+description: "Turn a session or branch into lasting rules, written into the skill or AGENTS.md that owns each one after checking for duplicates. Use only when the user asks to learn from a session or make future agents do something this way."
 argument-hint: "Provide the branch name, PR number, or describe the coding patterns to capture."
 license: MIT
 ---
@@ -15,20 +15,15 @@ Your output is not a report. It is **concrete updates to skills and AGENTS.md** 
 
 ## When to Use This Skill
 
-### Primary use cases — coding patterns
+Only when the user asks, as in "remember how we did this", "document this pattern", "make sure future agents do it this way", "retrospect", or "capture lessons". Finishing or shipping work is not a request.
 
-- After implementing a new module, feature, or architectural pattern worth repeating
-- When the code introduces a naming convention, file structure, or TypeScript idiom not yet in any skill
-- After solving a non-obvious technical problem (error handling, async pattern, type narrowing) the right way
-- When a PR review revealed a gap between what was written and the project's preferred style
-- When asked to "remember how we did this", "document this pattern", or "make sure future agents do it this way"
+## What Earns a Rule
 
-### Secondary use cases — agent workflow
+Record a lesson only when all three hold. Recording nothing is a normal result: say so and open no pull request.
 
-- After a session with significant back-and-forth or corrections
-- After merging or closing a PR, to capture workflow lessons
-- When asked to "retrospect", "capture lessons", or "improve agent skills from this work"
-- Proactively at the end of a large implementation task before submitting changes
+1. **It is not covered already.** Search the skills, every `AGENTS.md`, and the open pull requests. When a rule exists and was missed, make that rule easier to find instead of writing another.
+2. **It cannot be fixed in code or a check.** A bug, a wrong cache input, or a mistake that a lint rule, type, or test would catch gets that fix, not a paragraph describing it.
+3. **It would cost another session real time.** Leave out one-off mistakes, flakes that a re-run clears, and anything the code or the error message already says.
 
 ## Scope of Analysis
 
@@ -165,7 +160,7 @@ Analyze the evidence for patterns that were missing, applied incorrectly, or cor
 
 ### Phase 4 — Classify Each Finding
 
-For each failure pattern **and** positive pattern found, classify the **correct fix location**.
+Drop every finding that fails [What Earns a Rule](#what-earns-a-rule). For each failure pattern **and** positive pattern left, classify the **correct fix location**.
 
 Priority order: prefer skills and AGENTS.md. Only fall back to memory for facts that have no better home.
 
@@ -264,18 +259,6 @@ Output a concise retrospective report:
 
 - <actionable suggestion for the next agent>
 ```
-
----
-
-## Decision Guide: When NOT to Update
-
-Not every mistake warrants a permanent change. Skip updating when:
-
-- The mistake was a one-off caused by ambiguous user input (not a systematic gap)
-- The correct behavior is already documented somewhere the agent should have read
-- The fix would be so specific it helps only this exact scenario (no generalization value)
-
-When in doubt, prefer a **memory note** over a skill update — it is lower overhead and easier to remove.
 
 ---
 

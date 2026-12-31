@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **15m**:
 - **1h**:
@@ -17,6 +17,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **angle**: Degree rotation the night sky star group is drawn at, derived from sidereal time as the sky turns.
 - **annual**: Tied to the Sun's year, as in the color rule for the Solar fields in `EVENT_COLOR_RULES`.
 - **annular**: A solar eclipse whose Moon leaves a ring of Sun showing, drawn with its own SVG icon.
+- **anomaly**: How far the Sun has gone around its yearly orbit since it was closest to
+  Earth, as an angle. Everyday "anomaly" suggests something wrong; here it is
+  the astronomer's term. In `computeSunAscensionDegrees` in
+  `use-skyfield-geometry.ts`.
 - **apart**: How far bodies sit from each other on the sky, as in two bodies 180 degrees apart in framing tests.
 - **apex**: The point on the sky a motion heads toward, as in Solar Apex, where the Sun travels among nearby stars.
 - **aphelion**: Earth's farthest point from the Sun, a skyfield focus target at ecliptic longitude 283 degrees.
@@ -99,8 +103,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dipole**: A pattern with two opposite ends, as in Cmb Dipole Apex, the way we move against that glow, and Dipole Repeller.
 - **disc**:
 - **discrete**: Picked from a set of separate values, as opposed to compared or matched as text. `DISCRETE_OPERATORS` in `event-filters.constants.ts` holds `is_any_of` and `is_none_of`.
+- **dividend**: The number a slider's value divides to give the link's, for a control that
+  reads the other way round: Zoom doubles as the degrees of sky halve. A field of
+  `SkySliderControl` in `skyfield-controls.types.ts`.
 - **division**: One of the eight Wheel of the Year points on the ecliptic (solstices, equinoxes and cross-quarter days) listed in `SKYFIELD_DIVISIONS`.
-- **dome**: The whole sky as the Skyfield layout shows it, about the pole, rather than the backdrop's band above the horizon; also the Layout menu's name for the stereographic projection.
+- **dome**: The whole sky as the Skyfield layout shows it, about the pole, rather than the backdrop's band along the ecliptic; also the Layout menu's name for the stereographic projection.
 - **domicile**: Strongest dignity, a planet in its home sign, drawn as a blue skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **dormant**: A group the link names that the current layout does not offer. It stays in the link, so it returns with a layout that offers it, but it changes nothing in this one. Ordinary use is asleep; here it is kept, not lost. See `mergeDormantGroups`.
 - **drain**:
@@ -108,7 +115,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dubhe**: The bright star of Ursa Major that hover tests point at.
 - **duodecuple**: Stellium label for a cluster of twelve bodies, as the CLI's symbol map names it.
 - **dusk**: Evening twilight stage, labeled Astronomical Dusk, Astronomical Twilight Evening or Civil Dusk, each with its own icon.
-- **earth**: Earth-centered reference in the Eclipse Viewpoint filter, and the element name of earth signs in the Element filter.
+- **earth**: The body of the Body filter, drawn as a globe; also the center that the Eclipse Viewpoint filter looks from, and the element of the earth signs.
 - **ease**: To move the camera, the turn and the bodies one damped step toward where they are heading.
 - **eclipse**: Event type for solar or lunar eclipses, colored red in the Type color scheme and offered, by type, in the Eclipse Type filter.
 - **ecliptic**: Yearly path the Sun appears to follow across the sky, drawn as a line with style keys for color and width.
@@ -143,7 +150,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gemini**: The zodiac sign of the twins, mapped from ♊ to its icon and drawn as a night-sky constellation figure.
 - **geocentric**: An Earth-centered eclipse marker, drawn as a globe emoji with its own SVG icon in the event glyph table.
 - **gibbous**: The Moon's phase between quarter and full, as the phase filter and its waxing and waning icons name it.
-- **glide**: Eased move of the sky view between the calendar backdrop and the Skyfield layout when the layout changes.
+- **glide**: Eased move of the sky view between the backdrop and the Skyfield layout, and of the backdrop to where a new date or first body opens it.
 - **gnomonic**: The sky map seen from the middle of the sphere, which stretches fast away from the pole and stops at `GNOMONIC_OUTER_DEGREES`, short of the equator.
 - **gonggong**: The event glyph for the trans-Neptunian dwarf planet Gonggong, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **grand**: Part of a three-or-more-body aspect pattern name, like grand trine or grand cross, in the collections and icon table.
@@ -161,6 +168,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hexagram**: The dotted six-pointed star emoji, mapped to its SVG icon in the calendar icon table.
 - **hipparco**: Stem of Hipparcos star catalog number (`hipparcosNumber`) displayed on star and constellation hover cards in `SkyfieldHoverCard`.
 - **hollow**: A group in a test whose subgroups are not read yet, so it has a row beneath it to open into and no rows of its own.
+- **horizon**: The line bodies rise and set across. `HORIZON_FIELDS` in
+  `use-skyfield-overlays.constants.ts` names the attributes of its events, the
+  rises, sets and twilights, which the backdrop leaves out.
 - **horizontal**:
 - **hourglass**: The ⏳ emoji event glyph, mapped to its SVG icon in the calendar icon table.
 - **hydra**: The long southern constellation the skyfield framing tests fit as their widest figure.
@@ -179,7 +189,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **lack**:
 - **lambert**: Part of Lambert equal-area, the sky map drawn about a pole on which equal patches of sky cover equal areas of screen.
 - **lammas**: The cross-quarter festival of early August, mapped to its SVG icon in the event glyph table.
-- **latitude**: The observer's north-south angle, read from skyfield.lat to place the night sky, and a column of each calendar event.
+- **latitude**: The north-south angle a calendar event was calculated for, a column of each event. The sky is seen from the pole, so it takes none.
 - **lay**:
 - **ldml**:
 - **leo**: The zodiac sign of the lion, whose ♌ glyph maps to leo-icon.svg and marks events as `sign_zodiac_leo`.
@@ -188,7 +198,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **lightweight**:
 - **lilith**: The Black Moon point, the lunar apogee body whose ⚸ glyph maps to its SVG icon in the glyph table.
 - **litha**: The summer solstice festival whose 🌞 emoji maps to litha-icon.svg in the event glyph table.
-- **longitude**: The observer's east-west angle, read from skyfield.lon to place the night sky, and the zodiacal longitude of an event.
+- **longitude**: How far the drawn sky is turned about its pole, read from skyfield.lon, where -74 leaves the backdrop on its opening point, and the zodiacal longitude of an event.
 - **lookahead**:
 - **lst**:
 - **luminary**:
@@ -265,6 +275,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **polarity**:
 - **pole**: The celestial pole, north or south, that a sky map is drawn about (`SkyfieldPole`); the north one by default, where altitude equals declination.
 - **polygon**: Closed straight-sided shape in the skyfield: a synodic stage's outline (`SKYFIELD_SYNODIC_STYLES`), a motion arrowhead, or a compound aspect's chords.
+- **portion**: One decan or half of a zodiac sign, as in the Sign Portion field, whose glyph `SKYFIELD_PORTION_SYMBOLS` draws on the sky.
 - **pose**: Where the camera stands, as altitude, longitude and zoom, published by `useSkyfieldCamera` for the controls.
 - **predicate**:
 - **prime**: To start a link's page load before the page asks for it, so the router can await it (`primeCalendarPage`).

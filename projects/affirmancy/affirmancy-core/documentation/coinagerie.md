@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **affirmation**: A generated sentence the prompts ask for and `generatedAffirmationsSchema` and `affirmationSchema` check, with its trailing periods stripped; stored later as an `Affirmation` in `@codebase/affirmancy-db`. `PromptService.affirmationsGenerateAffirmations` in `prompt.service.ts` asks for three per grammar.
 - **against**: Part of `raceAgainstSignal` in `source-download.utilities.ts`, which settles a pending step against an abort signal; it names the signal the step is raced against.

@@ -47,39 +47,31 @@ export class NeighborhoodService {
 
   // 🌎 Public Methods
 
-  /**
-   * Builds every project's neighborhood from one read of the graph. The workspace root is
-   * left out, as it contains every project.
-   */
-  buildNeighborhoods(
+  /** One project's neighborhood among the projects given. */
+  buildNeighborhood(
     graph: NxProjectGraph,
     projects: NxProject[],
-  ): Map<string, Neighborhood> {
-    const neighborhoods = new Map<string, Neighborhood>();
+    projectName: string,
+  ): Neighborhood {
     const knownNames = new Set(projects.map((project) => project.name));
+    const edges = this.collectEdges(graph, knownNames, projectName);
 
-    for (const project of projects) {
-      const edges = this.collectEdges(graph, knownNames, project.name);
-
-      neighborhoods.set(project.name, {
-        dependencies: this.sortNames(
-          edges
-            .filter((edge) => edge.source === project.name)
-            .map((edge) => edge.target),
-        ),
-        dependents: this.sortNames(
-          edges
-            .filter((edge) => edge.target === project.name)
-            .map((edge) => edge.source),
-        ),
-        edges: edges.toSorted((first, second) =>
-          this.compareEdges(first, second),
-        ),
-        projectName: project.name,
-      });
-    }
-
-    return neighborhoods;
+    return {
+      dependencies: this.sortNames(
+        edges
+          .filter((edge) => edge.source === projectName)
+          .map((edge) => edge.target),
+      ),
+      dependents: this.sortNames(
+        edges
+          .filter((edge) => edge.target === projectName)
+          .map((edge) => edge.source),
+      ),
+      edges: edges.toSorted((first, second) =>
+        this.compareEdges(first, second),
+      ),
+      projectName,
+    };
   }
 
   /**
@@ -144,15 +136,26 @@ export class NeighborhoodService {
     return parsed;
   }
 
-  /** Lists every project the graph knows, apart from the workspace root. */
+  /** Lists every project the graph knows. Only the workspace root's leaves out the files of those beneath it. */
   readProjects(graph: NxProjectGraph, workspaceRoot: string): NxProject[] {
+    const roots = Object.values(graph.nodes).map((node) =>
+      path.join(workspaceRoot, node.data.root),
+    );
+
     return Object.entries(graph.nodes)
-      .filter(([, node]) => node.data.root !== ".")
-      .map(([name, node]) => ({
-        absoluteRoot: path.join(workspaceRoot, node.data.root),
-        name,
-        tags: node.data.tags ?? [],
-      }))
+      .map(([name, node]) => {
+        const absoluteRoot = path.join(workspaceRoot, node.data.root);
+
+        return {
+          absoluteRoot,
+          name,
+          nestedRoots:
+            node.data.root === "."
+              ? roots.filter((root) => root !== absoluteRoot)
+              : undefined,
+          tags: node.data.tags ?? [],
+        };
+      })
       .toSorted((first, second) => first.name.localeCompare(second.name));
   }
 

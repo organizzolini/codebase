@@ -16,7 +16,7 @@ export class CompilerHostService {
 
   // 🔐 Private Fields
 
-  /** Module-resolution file answers, shared by a run until `clear`. */
+  /** Module-resolution file answers, shared for this service's life. */
   private readonly directoryExistsCache = new Map<
     string,
     { answer: boolean }
@@ -81,16 +81,6 @@ export class CompilerHostService {
   }
 
   // 🌎 Public Methods
-
-  /** Drops every cached source file, for a host that outlives one run. */
-  public clear(): void {
-    this.sourceFileCache.clear();
-    this.directoryExistsCache.clear();
-    this.fileExistsCache.clear();
-    this.fileTextCache.clear();
-    this.realPathCache.clear();
-    this.moduleResolutionCaches.clear();
-  }
 
   /**
    * Creates a compiler host that reuses parsed source files. `setParentNodes` is on

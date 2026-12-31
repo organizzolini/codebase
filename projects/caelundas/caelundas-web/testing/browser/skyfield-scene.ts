@@ -134,6 +134,7 @@ export function createSkyfieldScene(
       selectedConstellations: [],
       signBoundaries: [],
       signLabels: [],
+      signPortionLabels: [],
       signSubdivisions: [],
       solarApsides: [],
       stars: [],

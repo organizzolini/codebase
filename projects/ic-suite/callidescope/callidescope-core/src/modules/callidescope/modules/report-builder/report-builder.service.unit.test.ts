@@ -51,7 +51,7 @@ function buildArguments(depth: number): BuildProjectReportsArguments {
       addressCallableIds: [],
       entryPoints: [
         { callableId: chainIds[0] ?? "", kind: "decorated-method" },
-        { callableId: betaId, kind: "exported-function" },
+        { callableId: betaId, kind: "exported" },
       ],
       unresolvedAddresses: [],
     },

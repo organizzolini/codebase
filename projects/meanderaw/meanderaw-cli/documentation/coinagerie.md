@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **analytical**: Of the DuckLake copies of the meanders, which the site reads and one scheduled job refreshes.
 - **antler**: A pattern attribute for a separate branching piece with two forks and no loop, defined by an expression tree.

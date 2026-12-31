@@ -36,44 +36,8 @@ describe(useSkyfieldLink, () => {
     },
   );
 
-  it("keeps the south pole of a southern latitude, which the Skyfield layout resets", async () => {
-    const { wrapper } = await createSearchWrapper({
-      layout: "skyfield",
-      "skyfield.lat": -40,
-    });
-    const { result } = renderHook(() => useSkyfieldLink(), { wrapper });
-
-    expect(result.current.options).toMatchObject({
-      latitudeDegrees: 90,
-      pole: "south",
-    });
-  });
-
-  it.each([
-    ["gnomonic", 90, "84.0"],
-    ["gnomonic", 40, "39.0"],
-    ["stereographic", 40, "39.0"],
-  ] as const)(
-    "names the field of view the %s map really has from latitude %d",
-    async (projection, latitudeDegrees, limit) => {
-      const warn = vi.spyOn(console, "warn").mockReturnValue();
-
-      const { wrapper } = await createSearchWrapper({
-        "skyfield.lat": latitudeDegrees,
-        "skyfield.projection": projection,
-        "skyfield.vFov": 90,
-      });
-
-      renderHook(() => useSkyfieldLink(), { wrapper });
-
-      expect(warn).toHaveBeenCalledExactlyOnceWith(
-        `The skyfield's field of view was reduced to ${limit} degrees, the most this map can show with the pole off screen`,
-      );
-    },
-  );
-
-  it.each(["equirectangular", "mercator"])(
-    "warns of no pole on a %s map",
+  it.each(["stereographic", "gnomonic", "mercator"])(
+    "warns of nothing on a wide %s map from an old link's latitude",
     async (projection) => {
       const warn = vi.spyOn(console, "warn").mockReturnValue();
 

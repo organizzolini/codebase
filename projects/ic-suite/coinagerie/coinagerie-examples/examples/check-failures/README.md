@@ -7,7 +7,7 @@ finish a check with.
 
 ```bash
 cd examples/check-failures/project
-coinagerie --config missing.config.ts --check
+coinagerie measure --config missing.config.ts --check
 ```
 
 That exits 1. Swap `missing` for another configuration name to reproduce the

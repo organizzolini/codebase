@@ -1,51 +1,42 @@
-import { existsSync } from "node:fs";
 import path from "node:path";
 
-import {
-  CallidescopeService,
-  FileFilterService,
-  RunService,
-} from "@callidescope/core";
+import { CallidescopeService, RunService } from "@callidescope/core";
 import {
   ConfigurationService,
-  DEFAULT_OUTPUT_FORMAT,
   DEFAULT_PREVIEW_COUNT,
 } from "@callidescope/input";
 import { MarkdownReportService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { ConfigurationInputsService } from "@codebase/processes";
 
-import {
-  CALLIDESCOPE_NX_PLUGIN_NAME,
-  WORKSPACE_PROJECT_ROOT,
-} from "../options/options.constants";
+import { WORKSPACE_PROJECT_ROOT } from "../options/options.constants";
 import { OptionsService } from "../options/options.service";
 import { ProjectsService } from "../projects/projects.service";
 
+import { InferredProjectsService } from "./modules/inferred-projects/inferred-projects.service";
+import { ReportOutputsService } from "./modules/report-outputs/report-outputs.service";
+import { TargetsService } from "./modules/targets/targets.service";
 import { VerdictService } from "./modules/verdict/verdict.service";
-import {
-  ProjectConfigurationPathMismatchError,
-  ProjectTsconfigPathMismatchError,
-} from "./plugin.constants";
 
 import type { CallidescopePluginOptions } from "../options/options.types";
 import type {
+  InferredProject,
   InferredTargets,
   InferTargetsArguments,
   ResolvedTraceScope,
   ResolveTraceScopeArguments,
-  RunGateArguments,
-  RunGateBatchArguments,
-  RunTraceArguments,
+  RunCheckArguments,
+  RunCheckBatchArguments,
   RunTraceResult,
 } from "./plugin.types";
 import type {
-  FileFilter,
-  TraceArguments,
-  TraceOutcome,
+  CallidescopeMeasurement,
+  MeasureArguments,
 } from "@callidescope/core";
 import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
+import type { ConfigurationInputs } from "@codebase/processes";
 
 /**
  * Everything this plugin does, behind one injectable.
@@ -60,12 +51,15 @@ export class PluginService {
 
   constructor(
     private readonly callidescopeService: CallidescopeService,
+    private readonly configurationInputsService: ConfigurationInputsService,
     private readonly configurationService: ConfigurationService,
-    private readonly fileFilterService: FileFilterService,
+    private readonly inferredProjectsService: InferredProjectsService,
     private readonly markdownReportService: MarkdownReportService,
     private readonly optionsService: OptionsService,
     private readonly projectsService: ProjectsService,
+    private readonly reportOutputsService: ReportOutputsService,
     private readonly runService: RunService,
+    private readonly targetsService: TargetsService,
     private readonly verdictService: VerdictService,
     private readonly logger: LoggerService,
   ) {
@@ -78,139 +72,37 @@ export class PluginService {
 
   // 🔏 Private Methods
 
-  /**
-   * Builds the predicate for projects the workspace configuration excludes from every trace.
-   * A configuration that cannot load excludes nothing.
-   */
-  private async buildExclusionFilter(args: {
-    configurationPath: string;
-    projectConfigurationPath: string;
-    projectTsconfigPath: string;
-    workspaceRoot: string;
-  }): Promise<FileFilter> {
-    const configuration = await this.loadWorkspaceConfiguration(
-      path.resolve(args.workspaceRoot, args.configurationPath),
-    );
-
-    if (configuration === undefined) {
-      return { isExcluded: (): boolean => false };
-    }
-
-    // The registration's path keys the cache and the configuration's path
-    // drives the trace, so two values for one fact would judge a project by
-    // one file and cache it by another.
-    if (
-      configuration.projectConfigurationPath !== args.projectConfigurationPath
-    ) {
-      throw new ProjectConfigurationPathMismatchError({
-        configurationPath: args.configurationPath,
-        declared: configuration.projectConfigurationPath,
-        registered: args.projectConfigurationPath,
-      });
-    }
-
-    // The same fact in two places, for the same reason: this registration
-    // decides which projects hold a program, the configuration decides which
-    // are traced.
-    if (configuration.projectTsconfigPath !== args.projectTsconfigPath) {
-      throw new ProjectTsconfigPathMismatchError({
-        configurationPath: args.configurationPath,
-        declared: configuration.projectTsconfigPath,
-        registered: args.projectTsconfigPath,
-      });
-    }
-
-    return this.fileFilterService.buildFileFilter({
-      exclude: configuration.exclude,
-      excludeFrom: configuration.excludeFrom,
-      workspaceRoot: args.workspaceRoot,
-    });
-  }
-
-  /**
-   * Builds one project's targets, with the gate only when the project is not excluded. An
-   * excluded gate would pass without reading anything.
-   */
-  private buildInferredTargets(args: {
-    isExcluded: boolean;
+  /** What each project's targets read their limits from, warning when git cannot say what it ignores. */
+  private listConfigurationInputs(args: {
+    excludeFrom: readonly string[];
     pluginOptions: CallidescopePluginOptions;
-  }): InferredTargets {
-    const { pluginOptions } = args;
-    // The configured limits decide whether a run passes, so a cache hit taken
-    // across an edit to them would report the old verdict. A dependency's
-    // sources join them through `^${sourceInput}`, because the trace follows the Nx
-    // graph into them even though the verdict does not.
-    const inputs = [
-      pluginOptions.sourceInput,
-      `^${pluginOptions.sourceInput}`,
-      `{workspaceRoot}/${pluginOptions.configurationPath}`,
-    ];
-    // Per project rather than workspace-wide, so one project's edit to its
-    // limits never invalidates another's gate.
-    const projectConfigurationInput = `{projectRoot}/${pluginOptions.projectConfigurationPath}`;
-    // Every executor requires the path, so it is written onto each target
-    // rather than left for a run to look up: there is nowhere else it could
-    // come from, since nothing searches for it.
-    const options = { configuration: pluginOptions.configurationPath };
-    const targets: InferredTargets = {
-      [pluginOptions.breadthTargetName]: {
-        cache: true,
-        executor: `${CALLIDESCOPE_NX_PLUGIN_NAME}:breadth`,
-        inputs,
-        options,
-      },
-      [pluginOptions.depthTargetName]: {
-        cache: true,
-        executor: `${CALLIDESCOPE_NX_PLUGIN_NAME}:depth`,
-        inputs,
-        options,
-      },
-      [pluginOptions.traceTargetName]: {
-        cache: true,
-        executor: `${CALLIDESCOPE_NX_PLUGIN_NAME}:trace`,
-        inputs,
-        options,
-      },
-    };
+    projects: readonly InferredProject[];
+    workspaceRoot: string;
+  }): ReadonlyMap<InferredProject, ConfigurationInputs> {
+    const { pluginOptions, workspaceRoot } = args;
+    const shared = [pluginOptions.configurationPath, ...args.excludeFrom];
+    const { problem, projects } = this.configurationInputsService.list({
+      configurations: new Map(
+        args.projects.map((project) => [
+          project,
+          [
+            ...shared,
+            path.join(project.root, pluginOptions.projectConfigurationPath),
+          ].map((file) => path.resolve(workspaceRoot, file)),
+        ]),
+      ),
+      workspaceRoot,
+    });
 
-    if (args.isExcluded) {
-      return targets;
+    if (problem !== undefined) {
+      this.logger.warn(
+        "🔬 Cached no callidescope target, as git could not say which configurations it ignores",
+        undefined,
+        { problem },
+      );
     }
 
-    return {
-      ...targets,
-      [pluginOptions.gateTargetName]: {
-        cache: true,
-        executor: `${CALLIDESCOPE_NX_PLUGIN_NAME}:gate`,
-        inputs: [...inputs, projectConfigurationInput],
-        options,
-      },
-    };
-  }
-
-  /** Whether a project's directory holds a TypeScript program to trace. */
-  private holdsProgram(args: {
-    projectRoot: string;
-    projectTsconfigPath: string;
-    workspaceRoot: string;
-  }): boolean {
-    return existsSync(
-      path.join(args.workspaceRoot, args.projectRoot, args.projectTsconfigPath),
-    );
-  }
-
-  /**
-   * Whether the workspace configuration excludes this project, judged by its tsconfig
-   * path in POSIX form.
-   */
-  private isExcludedProject(args: {
-    fileFilter: FileFilter;
-    projectRoot: string;
-    projectTsconfigPath: string;
-  }): boolean {
-    return args.fileFilter.isExcluded(
-      path.posix.join(args.projectRoot, args.projectTsconfigPath),
-    );
+    return projects;
   }
 
   /** Loads the workspace configuration, or `undefined` when it cannot be read. */
@@ -230,15 +122,17 @@ export class PluginService {
   }
 
   /**
-   * Turns one traced outcome into the gate's result, printing the verdict's findings or its
-   * reason. A gate alone fails unread projects.
+   * Turns one traced outcome into a check's result, printing the verdict's findings or its
+   * reason. A check fails unread projects.
    */
-  private renderGateVerdict(args: {
-    judgedProjectNames: readonly string[];
-    outcome: TraceOutcome;
+  private renderVerdict(args: {
+    judgedProjectNames: readonly string[] | undefined;
+    outcome: CallidescopeMeasurement;
   }): RunTraceResult {
     const verdict = this.verdictService.judge({
-      judgedProjectNames: args.judgedProjectNames,
+      judgedProjectNames: args.judgedProjectNames ?? [
+        ...args.outcome.startingProjectRoots.keys(),
+      ],
       projectLimits: args.outcome.projectLimits,
       result: args.outcome.result,
     });
@@ -262,15 +156,17 @@ export class PluginService {
   }
 
   /**
-   * Traces a workspace, writing the same two log lines `callidescope` does, so a gate and a
+   * Traces a workspace, writing the same two log lines `callidescope` does, so a check and a
    * command line read alike.
    */
-  private async traceWorkspace(args: TraceArguments): Promise<TraceOutcome> {
+  private async traceWorkspace(
+    args: MeasureArguments,
+  ): Promise<CallidescopeMeasurement> {
     this.logger.info("🔬 Tracing a workspace", undefined, {
       workspaceRoot: args.workspaceRoot,
     });
 
-    const outcome = await this.callidescopeService.trace(args);
+    const outcome = await this.callidescopeService.measure(args);
     const { summary } = outcome.result;
 
     // `maximumDepthTraced`, never `maximumDepth`: a scoped run traces its dependency
@@ -304,8 +200,8 @@ export class PluginService {
   }
 
   /**
-   * Infers this plugin's targets onto every project holding a tsconfig at `projectTsconfigPath`, skipping the
-   * workspace root and projects without a program.
+   * Infers targets onto every Nx project holding a `projectTsconfigPath`, and onto the
+   * workspace configuration's project.
    */
   public async inferTargets(
     args: InferTargetsArguments,
@@ -313,42 +209,51 @@ export class PluginService {
     const pluginOptions = this.optionsService.resolvePluginOptions(
       args.options,
     );
-    const fileFilter = await this.buildExclusionFilter({
-      configurationPath: pluginOptions.configurationPath,
-      projectConfigurationPath: pluginOptions.projectConfigurationPath,
-      projectTsconfigPath: pluginOptions.projectTsconfigPath,
-      workspaceRoot: args.workspaceRoot,
+    const { configurationPath } = pluginOptions;
+    const { workspaceRoot } = args;
+    const configuration = await this.loadWorkspaceConfiguration(
+      path.resolve(workspaceRoot, configurationPath),
+    );
+    const projects = this.inferredProjectsService.read({
+      configuration,
+      pluginOptions,
+      projectConfigurationFiles: args.projectConfigurationFiles,
+      workspaceRoot,
     });
-    const targetsByProjectRoot = new Map<string, InferredTargets>();
+    const reports = await this.reportOutputsService.collectReports({
+      projectConfigurationPath: pluginOptions.projectConfigurationPath,
+      projects,
+      workspaceRoot,
+    });
 
-    for (const projectConfigurationFile of args.projectConfigurationFiles) {
-      const projectRoot = path.dirname(projectConfigurationFile);
+    const configurationInputs = this.listConfigurationInputs({
+      excludeFrom: configuration?.excludeFrom ?? [],
+      pluginOptions,
+      projects,
+      workspaceRoot,
+    });
 
-      if (
-        projectRoot === WORKSPACE_PROJECT_ROOT ||
-        !this.holdsProgram({
-          projectRoot,
-          projectTsconfigPath: pluginOptions.projectTsconfigPath,
-          workspaceRoot: args.workspaceRoot,
-        })
-      ) {
-        continue;
-      }
-
-      targetsByProjectRoot.set(
-        projectRoot,
-        this.buildInferredTargets({
-          isExcluded: this.isExcludedProject({
-            fileFilter,
-            projectRoot,
-            projectTsconfigPath: pluginOptions.projectTsconfigPath,
-          }),
-          pluginOptions,
-        }),
-      );
-    }
-
-    return targetsByProjectRoot;
+    return new Map(
+      [...configurationInputs].map(([project, configurations]) => [
+        project.root,
+        {
+          ...(project.holdsProgram
+            ? this.targetsService.buildLookupTargets(
+                pluginOptions,
+                configurations,
+              )
+            : {}),
+          ...(project.isCovered || project.isWorkspace
+            ? this.targetsService.buildCallStackTargets({
+                configurations,
+                pluginOptions,
+                project,
+                reports: reports.get(project.root) ?? {},
+              })
+            : {}),
+        },
+      ]),
+    );
   }
 
   /**
@@ -371,18 +276,24 @@ export class PluginService {
         })
       : selected.projectNames;
 
+    const selectedDirectories = this.projectsService.toDirectories({
+      graph,
+      projectNames: selected.projectNames,
+    });
+
     return {
-      directories: this.projectsService.resolveDirectories({
-        graph,
-        projectNames,
-      }).directories,
+      // No call is followed into the root, so depending on it adds nothing.
+      directories: this.projectsService
+        .toDirectories({ graph, projectNames })
+        .filter(
+          (directory) =>
+            directory !== WORKSPACE_PROJECT_ROOT ||
+            selectedDirectories.includes(directory),
+        ),
       knownNames: selected.knownNames,
       knownTags: selected.knownTags,
       projectNames,
-      selectedDirectories: this.projectsService.resolveDirectories({
-        graph,
-        projectNames: selected.projectNames,
-      }).directories,
+      selectedDirectories,
       unknownNames: selected.unknownNames,
       unmatchedTags: selected.unmatchedTags,
     };
@@ -392,7 +303,7 @@ export class PluginService {
    * Traces the resolved directories and judges the findings against each in-scope project's
    * declared limits.
    */
-  public async runGate(args: RunGateArguments): Promise<RunTraceResult> {
+  public async runCheck(args: RunCheckArguments): Promise<RunTraceResult> {
     const planned = await this.runService.plan({
       configurationPath: args.configurationPath,
       directories: args.directories,
@@ -405,18 +316,18 @@ export class PluginService {
 
     const outcome = await this.traceWorkspace(planned.trace);
 
-    return this.renderGateVerdict({
+    return this.renderVerdict({
       judgedProjectNames: args.judgedProjectNames,
       outcome,
     });
   }
 
   /**
-   * Gates every task of a batch from one trace of their combined scope, judging each task by
+   * Checks every task of a batch from one trace of their combined scope, judging each task by
    * the projects it owns.
    */
-  public async runGateBatch(
-    args: RunGateBatchArguments,
+  public async runCheckBatch(
+    args: RunCheckBatchArguments,
   ): Promise<Record<string, RunTraceResult>> {
     if (args.tasks.length === 0) {
       return {};
@@ -424,7 +335,10 @@ export class PluginService {
 
     const planned = await this.runService.plan({
       configurationPath: args.configurationPath,
-      directories: [...new Set(args.tasks.flatMap((task) => task.directories))],
+      // A task naming none reads every project, those of the others included.
+      directories: args.tasks.some((task) => task.directories.length === 0)
+        ? []
+        : [...new Set(args.tasks.flatMap((task) => task.directories))],
       workspaceRoot: args.workspaceRoot,
     });
 
@@ -442,50 +356,11 @@ export class PluginService {
     return Object.fromEntries(
       args.tasks.map((task) => [
         task.id,
-        this.renderGateVerdict({
+        this.renderVerdict({
           judgedProjectNames: task.judgedProjectNames,
           outcome,
         }),
       ]),
     );
-  }
-
-  /**
-   * Traces the resolved directories and renders the report, judged by the gate's predicate.
-   * Unread projects print but do not fail.
-   */
-  public async runTrace(args: RunTraceArguments): Promise<RunTraceResult> {
-    // Presentation rather than declared: the console format is a
-    // per-invocation choice this executor's own flag makes, never something
-    // a configuration file writes down.
-    const format = args.format ?? DEFAULT_OUTPUT_FORMAT;
-
-    const planned = await this.runService.plan({
-      configurationPath: args.configurationPath,
-      directories: args.directories,
-      workspaceRoot: args.workspaceRoot,
-    });
-
-    if (planned.failed) {
-      return { ok: false, report: planned.rejection.reasons.join(" ") };
-    }
-
-    const outcome = await this.traceWorkspace(planned.trace);
-    const verdict = this.verdictService.judge({
-      judgedProjectNames: args.judgedProjectNames,
-      projectLimits: outcome.projectLimits,
-      result: outcome.result,
-    });
-    const report = this.runService.renderMarkdown({
-      format,
-      projectLimits: outcome.projectLimits,
-      result: outcome.result,
-    });
-    const explanation = this.verdictService.explain(verdict);
-
-    return {
-      ok: verdict.ok,
-      report: explanation === undefined ? report : `${report}\n${explanation}`,
-    };
   }
 }

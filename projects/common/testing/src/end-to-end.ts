@@ -2,6 +2,7 @@
 export type { Command, CommandResult } from "./modules/command/command.types";
 export {
   createCommand,
+  readTaskOutput,
   sanitizeEnvironment,
   withoutNodeWarnings,
 } from "./modules/command/command.utilities";
@@ -22,6 +23,7 @@ export type {
   PackedSandboxOptions,
 } from "./modules/command/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.types";
 export {
+  findUndeclaredImports,
   installedVersion,
   usePackedRegistry,
   usePackedSandbox,

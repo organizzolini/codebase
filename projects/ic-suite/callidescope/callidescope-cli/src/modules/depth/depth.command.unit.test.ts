@@ -37,11 +37,12 @@ const CONFIGURATION_PATH = "callidescope.config.ts";
 /** A resolved configuration with the defaults these tests assume. */
 function buildConfiguration(): ResolvedCallidescopeConfiguration {
   return {
+    defaultExclude: [],
     directories: [],
     entryPoints: {
       addresses: [],
       decorators: [],
-      includeExportedFunctions: true,
+      includeExports: true,
       includeOrphans: true,
       includeTests: false,
     },
@@ -56,6 +57,8 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
       maximumDomBreadth: undefined,
       maximumDomDepth: undefined,
     },
+    skipsHiddenFolders: true,
+    testFolders: ["testing"],
     write: {
       json: undefined,
       markdown: undefined,
@@ -159,7 +162,7 @@ describe(DepthCommand, () => {
   });
 
   it.each([
-    ["parseIncludeExportedFunctions", "false"],
+    ["parseIncludeExports", "false"],
     ["parseIncludeOrphans", "false"],
     ["parseIncludeTests", "true"],
   ] as const)("passes %s through unchanged", (method, value) => {

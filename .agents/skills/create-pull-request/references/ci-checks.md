@@ -12,7 +12,9 @@ All PRs must pass these checks before merging:
 | Release Significance | `compliance pull-request`                                              | Title's type is at least as significant as the most significant commit, and the title names at least one scope its commits use    |
 | Static               | `run-affected` with `TARGET=typecheck-code,format-code,deprecate-code` | Typecheck and type coverage; formatting and spelling; knip and fallow                                                             |
 | Lint                 | `run-affected` with `TARGET=lint-code`                                 | ESLint and oxlint, plus the shell, SQL, Python, Docker, Helm, Kubernetes, Terraform, and workflow linters                         |
-| Guard                | `run-affected` with `TARGET=guard-code`                                | Depth, boundaries, glossaries, conformance, and the repository's own sync checks                                                  |
+| Guard                | `run-affected` with `TARGET=guard-code`                                | The repository's own sync checks, and CodeQL on pull requests                                                                     |
+| Measure              | `run-affected` with `TARGET=<tool>-measure`                            | One check for each tool: callidescope depth and breadth, codependix boundaries, codometer limits, coinagerie glossaries           |
+| Conformetry Validate | `run-affected` with `TARGET=conformetry-validate`                      | Generated code against the templates it came from                                                                                 |
 | Test                 | `nx affected --target=vitest --configuration=coverage`                 | Unit and integration tests against the coverage gates                                                                             |
 
 There is no `lint`, `format`, or `clean` target in this workspace. `nx affected

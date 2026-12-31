@@ -11,6 +11,7 @@ describe(useSkyfieldGeometry, () => {
       clampCardPosition: expect.any(Function),
       clampNumber: expect.any(Function),
       computeSiderealDegrees: expect.any(Function),
+      computeSunAscensionDegrees: expect.any(Function),
       eclipticToEquatorial: expect.any(Function),
       roundAngle: expect.any(Function),
       toPoseSearch: expect.any(Function),
@@ -22,6 +23,7 @@ describe(useSkyfieldGeometry, () => {
     clampCardPosition,
     clampNumber,
     computeSiderealDegrees,
+    computeSunAscensionDegrees,
     eclipticToEquatorial,
     roundAngle,
     toPoseSearch,
@@ -40,6 +42,16 @@ describe(useSkyfieldGeometry, () => {
     expect(
       computeSiderealDegrees(Date.parse("1990-01-01T00:00:00.000Z"), -360),
     ).toBeGreaterThanOrEqual(0);
+  });
+
+  it.each([
+    ["2026-12-01T00:00:00.000Z", 247.07],
+    ["2026-03-20T14:46:00.000Z", 360],
+    ["2026-06-21T08:24:00.000Z", 90],
+  ])("places the Sun at %s", (time, degrees) => {
+    const ascension = computeSunAscensionDegrees(Date.parse(time));
+
+    expect(Math.cos(((ascension - degrees) * Math.PI) / 180)).toBeCloseTo(1, 5);
   });
 
   it("converts ecliptic longitudes to equatorial coordinates", () => {

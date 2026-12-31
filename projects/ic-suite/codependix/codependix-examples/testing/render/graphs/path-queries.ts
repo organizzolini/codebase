@@ -115,16 +115,26 @@ function buildNxContext(): GraphRunContext {
 
   return {
     buildProjects: projects,
+    builtGraphs: {
+      neighborhoods: new Map(),
+      nestjs: new Map(),
+      nx: new Map(),
+      python: new Map(),
+      typescript: new Map(),
+    },
     configuration: {
       boundaries: {
         fileImports: { python: [], typescript: [] },
         nestjsModules: [],
         nxProjects: [],
       },
+      description: "The graphs, by codependix.",
       exclude: [],
       include: ["**"],
       nestjsRootModules: {},
+      nestjsSourceFolder: undefined,
       projectConfigurationPath: "codependix.config.ts",
+      projectDetection: "contents",
       projectGraph: undefined,
       projectTsconfigPath: "tsconfig.json",
       selection: { dependencies: true, projects: [], tags: [] },

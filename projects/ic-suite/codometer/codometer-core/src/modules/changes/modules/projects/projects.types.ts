@@ -8,7 +8,7 @@ export interface FilePaths {
   before?: string | undefined;
 }
 
-/** What `buildHoldsFile` reads. */
+/** What `buildHoldsFile` and `findFolderNow` read. */
 export interface HoldsFileArguments {
   branch: Branch;
   marker: string;
@@ -16,9 +16,24 @@ export interface HoldsFileArguments {
   root: string;
 }
 
+/** What `list` reads beside the tree. */
+export interface ListProjectsArguments {
+  marker: string;
+  /** What `nameRoot` says, since a snapshot's folder names nothing. */
+  rootName: string;
+}
+
+/** What `pairAll` and `findTouched` read. */
+export interface PairAllArguments {
+  branch: Branch;
+  marker: string;
+  /** What `nameRoot` says. */
+  rootName: string;
+}
+
 /** What `pair` reads. */
 export interface PairArguments {
-  files: Branch["files"];
+  branch: Branch;
   marker: string;
   sides: { after: Project[]; before: Project[] };
 }

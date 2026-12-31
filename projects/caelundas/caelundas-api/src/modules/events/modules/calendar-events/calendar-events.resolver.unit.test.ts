@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { QueryPathsService } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { CalendarEventsResolver } from "./calendar-events.resolver";
@@ -12,7 +13,10 @@ describe(CalendarEventsResolver, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(CalendarEventsResolver, {
-      providers: [{ provide: CalendarEventsReadService, useValue: {} }],
+      providers: [
+        QueryPathsService,
+        { provide: CalendarEventsReadService, useValue: {} },
+      ],
     });
 
     expect(instance).toBeInstanceOf(CalendarEventsResolver);
@@ -31,16 +35,52 @@ describe(CalendarEventsResolver, () => {
       timezone: "UTC",
     };
     const read = vi
-      .fn<(input: unknown) => Promise<CalendarEventsAnswer>>()
-      .mockResolvedValue(answer);
+      .fn<(input: unknown) => Promise<CalendarEventsAnswer[]>>()
+      .mockResolvedValue([answer]);
     const { instance } = await buildTestingModule(CalendarEventsResolver, {
-      providers: [{ provide: CalendarEventsReadService, useValue: { read } }],
+      providers: [
+        QueryPathsService,
+        { provide: CalendarEventsReadService, useValue: { read } },
+      ],
     });
     const query = { pagination: { page: 1, size: 10 } };
 
     await expect(instance.calendarEvents(query)).resolves.toBe(answer);
-    expect(read).toHaveBeenLastCalledWith({ query });
+    expect(read).toHaveBeenLastCalledWith({ queries: [query] });
     await instance.calendarEvents(query, ["events"]);
-    expect(read).toHaveBeenLastCalledWith({ metrics: ["events"], query });
+    expect(read).toHaveBeenLastCalledWith({
+      metrics: ["events"],
+      queries: [query],
+    });
+  });
+
+  it("answers calendarEventsByPath with what the service reads of the paths", async () => {
+    expect.hasAssertions();
+
+    const answers: CalendarEventsAnswer[] = [];
+    const read = vi
+      .fn<(input: unknown) => Promise<CalendarEventsAnswer[]>>()
+      .mockResolvedValue(answers);
+    const { instance } = await buildTestingModule(CalendarEventsResolver, {
+      providers: [
+        QueryPathsService,
+        { provide: CalendarEventsReadService, useValue: { read } },
+      ],
+    });
+    const query = { pagination: { page: 1, size: 10 } };
+
+    await expect(
+      instance.calendarEventsByPath(query, [["a/b"], ["a/c"]], ["events"]),
+    ).resolves.toBe(answers);
+    expect(read).toHaveBeenLastCalledWith({
+      metrics: ["events"],
+      queries: [
+        { ...query, path: ["a/b"] },
+        { ...query, path: ["a/c"] },
+      ],
+    });
+    await expect(instance.calendarEventsByPath(query, [])).rejects.toThrow(
+      /1 to 32 paths/u,
+    );
   });
 });

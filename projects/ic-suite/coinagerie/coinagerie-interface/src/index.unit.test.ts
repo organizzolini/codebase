@@ -35,7 +35,6 @@ describe("coinagerie-interface index", () => {
         "COINAGERIE_HEADING",
         "COINAGERIE_START_ANCHOR",
         "CoinagerieInterfaceModule",
-        "CoinagerieInterfaceService",
         "ConfigurationFileNotFoundError",
         "ConfigurationPathRequiredError",
         "InvalidConfigurationError",

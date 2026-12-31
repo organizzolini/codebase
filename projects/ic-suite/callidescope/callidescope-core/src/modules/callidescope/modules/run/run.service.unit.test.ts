@@ -21,7 +21,7 @@ import { ADDRESS_NOT_FOUND_ADVICE } from "../address-lookup/address-lookup.const
 
 import { RunService } from "./run.service";
 
-import type { TraceOutcome } from "../../callidescope.types";
+import type { CallidescopeMeasurement } from "../../callidescope.types";
 import type { PreparedRun } from "./run.types";
 import type {
   ProjectLimitsLookup,
@@ -34,11 +34,12 @@ function buildConfiguration(
   overrides: Partial<ResolvedCallidescopeConfiguration> = {},
 ): ResolvedCallidescopeConfiguration {
   return {
+    defaultExclude: [],
     directories: ["packages/one"],
     entryPoints: {
       addresses: [],
       decorators: [],
-      includeExportedFunctions: true,
+      includeExports: true,
       includeOrphans: true,
       includeTests: false,
     },
@@ -53,6 +54,8 @@ function buildConfiguration(
       maximumDomBreadth: undefined,
       maximumDomDepth: undefined,
     },
+    skipsHiddenFolders: true,
+    testFolders: ["testing"],
     write: { json: undefined, markdown: undefined, mermaid: undefined },
     ...overrides,
   };
@@ -74,8 +77,15 @@ function buildMode(overrides: Partial<RunMode> = {}): RunMode {
 }
 
 /** A traced outcome that found nothing and left no address unresolved. */
-function buildOutcome(overrides: Partial<TraceOutcome> = {}): TraceOutcome {
+function buildOutcome(
+  overrides: Partial<CallidescopeMeasurement> = {},
+): CallidescopeMeasurement {
   return {
+    callStacks: {
+      callables: [],
+      entryPoints: [],
+      projectNames: [],
+    },
     projectLimits: createMock<ProjectLimitsLookup>(),
     projectNames: [],
     result: {
@@ -294,6 +304,9 @@ describe(RunService, () => {
   it("resolves a relative configuration path against the workspace root", async () => {
     const configuration = buildConfiguration();
 
+    configurationService.resolveDirectories.mockImplementation(
+      ({ configured, named }) => [...(named ?? configured)],
+    );
     configurationService.loadConfigurationFile.mockResolvedValue({
       authored: {},
       configuration,
@@ -321,6 +334,25 @@ describe(RunService, () => {
         "configuration/callidescope.config.ts",
       ),
     });
+  });
+
+  it("plans the configured directories when none is named", async () => {
+    configurationService.loadConfigurationFile.mockResolvedValue({
+      authored: {},
+      configuration: buildConfiguration({ directories: ["packages/two"] }),
+      path: "/workspace/a.ts",
+    });
+    configurationService.resolveDirectories.mockImplementation(
+      ({ configured, named }) => [...(named ?? configured)],
+    );
+
+    await expect(
+      service.plan({
+        configurationPath: "a.ts",
+        directories: [],
+        workspaceRoot: "/workspace",
+      }),
+    ).resolves.toMatchObject({ trace: { directories: ["packages/two"] } });
   });
 
   it("returns a configuration rejection for a missing configuration file", async () => {

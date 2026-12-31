@@ -33,7 +33,6 @@ describe(ExternalService, () => {
     const subject = new ExternalService();
 
     subject.configure({
-      ownedFilePaths: new Set(["/workspace/packages/example/src/owned.ts"]),
       workspaceRoot: "/workspace",
     });
 
@@ -89,16 +88,5 @@ describe(ExternalService, () => {
     const file = sourceFile({ fileName: "/workspace/packages/example/a.ts" });
 
     expect(subject.isExternal(file)).toBe(subject.isExternal(file));
-  });
-
-  it("reports whether a path is one this run walks", () => {
-    const subject = buildSubject();
-
-    expect(subject.isOwned("/workspace/packages/example/src/owned.ts")).toBe(
-      true,
-    );
-    expect(subject.isOwned("/workspace/packages/example/src/other.ts")).toBe(
-      false,
-    );
   });
 });

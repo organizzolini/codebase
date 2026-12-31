@@ -1,9 +1,11 @@
+import { execFileSync } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import { ExecutionModule, ExecutionService } from "@codebase/processes";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -19,7 +21,7 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 /** A project whose own configuration file excludes some of its files. */
 const DECLARING_PROJECT: WorkspaceProject = {
   configurationPath: "",
-  hasPackageManifest: true,
+  isExcluded: false,
   name: "packages/declaring",
   root: "packages/declaring",
 };
@@ -27,7 +29,7 @@ const DECLARING_PROJECT: WorkspaceProject = {
 /** Its sibling, which declares nothing and must be left alone. */
 const SIBLING_PROJECT: WorkspaceProject = {
   configurationPath: "",
-  hasPackageManifest: true,
+  isExcluded: false,
   name: "packages/sibling",
   root: "packages/sibling",
 };
@@ -35,7 +37,7 @@ const SIBLING_PROJECT: WorkspaceProject = {
 /** A project nested inside the declaring one, which owns its own files. */
 const NESTED_PROJECT: WorkspaceProject = {
   configurationPath: "",
-  hasPackageManifest: true,
+  isExcluded: false,
   name: "packages/declaring/nested",
   root: "packages/declaring/nested",
 };
@@ -52,7 +54,7 @@ const PERMISSIVE_FILTER: FileFilter = { isExcluded: (): boolean => false };
 describe(FileFilterService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(FileFilterService, {
-      imports: [...ANALYSIS_MODULES],
+      imports: [...ANALYSIS_MODULES, ExecutionModule],
     });
 
     expect(instance).toBeInstanceOf(FileFilterService);
@@ -60,6 +62,7 @@ describe(FileFilterService, () => {
 
   const subjectLogger: DeepMocked<LoggerService> = createMock<LoggerService>();
   const subject = new FileFilterService(
+    new ExecutionService(),
     new WorkspaceService(createMock<LoggerService>()),
     subjectLogger,
   );
@@ -79,6 +82,24 @@ describe(FileFilterService, () => {
     expect(filter.isExcluded("packages/example/src/api.ts")).toBe(false);
   });
 
+  it.each([
+    ["**/dist/**", ".tools/dist/index.ts", true],
+    ["**/dist/**", "a/.storybook/dist/index.ts", true],
+    ["**/.*/**", ".a/.b/index.ts", true],
+    ["**/{.a,b}/**", ".c/.a/index.ts", true],
+    ["src/[.]a/*", "src/.a/index.ts", true],
+    ["**/dist/**", ".tools/distant/index.ts", false],
+    ["**/.*/**", "src/a.b/index.ts", false],
+  ])("matches %s against %s: %s", (glob, file, expected) => {
+    const filter = subject.buildFileFilter({
+      exclude: [glob],
+      excludeFrom: [],
+      workspaceRoot: "/workspace",
+    });
+
+    expect(filter.isExcluded(file)).toBe(expected);
+  });
+
   it("warns and continues when an ignore file is missing", () => {
     const root = createTemporaryDirectory("callidescope-ignore");
     const filter = subject.buildFileFilter({
@@ -91,7 +112,9 @@ describe(FileFilterService, () => {
     expect(subjectLogger.warn).toHaveBeenCalledWith(
       "🔬 Skipped a missing ignore file",
       undefined,
-      { ignoreFile: "configuration/ic-suite/.callidescopeignore" },
+      {
+        ignoreFile: "configuration/ic-suite/.callidescopeignore",
+      },
     );
   });
 
@@ -153,6 +176,24 @@ describe(FileFilterService, () => {
         "projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.main.ts",
       ),
     ).toBe(false);
+  });
+
+  it("asks git about the tree measured, whatever a hook pointed git at", async () => {
+    const root = createTemporaryDirectory("callidescope-hooked");
+    execFileSync("git", ["init", "--quiet"], { cwd: root });
+    await writeFile(path.join(root, "ignored.ts"), "", "utf8");
+    await writeFile(path.join(root, ".ignore"), "ignored.ts\n", "utf8");
+    execFileSync("git", ["add", "--all"], { cwd: root });
+    vi.stubEnv("GIT_DIR", path.join(root, "nowhere"));
+
+    const filter = subject.buildFileFilter({
+      exclude: [],
+      excludeFrom: [".ignore"],
+      workspaceRoot: root,
+    });
+    vi.unstubAllEnvs();
+
+    expect(filter.isExcluded("ignored.ts")).toBe(true);
   });
 
   // 🏠 Per-project exclusions

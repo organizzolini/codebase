@@ -392,14 +392,14 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 inScript(…): readonly (LetterFacts & { readonly key: (name: LetterOrientationName) => `${Letter["prefix"]}${LetterOrientationName}${Script}Count`; readonly script: Script; })[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/modules/letter-attributes/letter-attributes.constants.ts:21]
    ↳ Adds each letter's script, and the key of each orientation.
-  └─> map(…)(…): Letter & { key: (name: LetterOrientationName) => `${string}Northeast${Script}Count` | `${string}Northwest${Script}Count` | `${string}Southeast${Script}Count` | `${string}Southwest${Script}Count` | `${string}NortheastHalf${Script}Count` | ... 10 more ... | `${string}SouthwestThreeQuarter${Script}Count`; script: Scrip... [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/modules/letter-attributes/letter-attributes.constants.ts:33]
+  └─> map(…)(…): Letter & { key: (name: LetterOrientationName) => `${string}Northeast${Script}Count` | `${string}NortheastHalf${Script}Count` | `${string}NortheastQuarter${Script}Count` | `${string}NortheastThreeQuarter${Script}Count` | `${string}Northwest${Script}Count` | ... 10 more ... | `${string}SouthwestThreeQuarter${Script}Co... [projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/modules/letter-attributes/letter-attributes.constants.ts:33]
 ```
 
 **26. `flatMap(…)`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 flatMap(…)(…): ("ainFinalNortheastArabicCount" | "ainInitialNortheastArabicCount" | "ainIsolatedNortheastArabicCount" | "ainMedialNortheastArabicCount" | "alefFinalNortheastArabicCount" | ... 1642 more ... | "zSouthwestThreeQuarterLatinCount")[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.constants.ts:9]
-  └─> map(…)(…): "ainFinalNortheastArabicCount" | "ainInitialNortheastArabicCount" | "ainIsolatedNortheastArabicCount" | "ainMedialNortheastArabicCount" | "alefFinalNortheastArabicCount" | ... 1642 more ... | "zSouthwestThreeQuarterLatinCount" [projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.constants.ts:10]
+🚀 flatMap(…)(…): ("aNortheastHalfLatinCount" | "aNortheastLatinCount" | "aNortheastQuarterLatinCount" | "aNortheastThreeQuarterLatinCount" | "aNorthwestHalfLatinCount" | "aNorthwestLatinCount" | ... 1641 more ... | "zSouthwestThreeQuarterLatinCount")[] [projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.constants.ts:9]
+  └─> map(…)(…): "aNortheastHalfLatinCount" | "aNortheastLatinCount" | "aNortheastQuarterLatinCount" | "aNortheastThreeQuarterLatinCount" | "aNorthwestHalfLatinCount" | "aNorthwestLatinCount" | ... 1641 more ... | "zSouthwestThreeQuarterLatinCount" [projects/meanderaw/meanderaw-cli/src/modules/attributes/attributes.constants.ts:10]
 ```
 
 **27. `add`** — depth 2 · orphan-root

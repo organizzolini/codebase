@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { Injectable } from "@nestjs/common";
 
@@ -9,8 +9,12 @@ import { ScoringService } from "../../../scoring/scoring.service";
 
 import {
   DEFAULT_BRIDGE_WEIGHT,
-  PYTHON_BRIDGE_MODULE,
-  PYTHON_EXECUTABLE,
+  MAXIMUM_REASON_LENGTH,
+  MAXIMUM_RESULT_BYTES,
+  NOT_STARTED_STATUSES,
+  PYTHON_BRIDGE_PROGRAM,
+  PYTHON_FAILED_FIX,
+  PYTHON_ROOT_VARIABLE,
   PYTHON_UNAVAILABLE_FIX,
 } from "./python-bridge.constants";
 
@@ -21,6 +25,7 @@ import type {
   RunPythonBridgeArguments,
 } from "./python-bridge.types";
 import type { ConformetryDifference } from "@conformetry/interface";
+import type { SpawnSyncReturns } from "node:child_process";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
@@ -42,15 +47,12 @@ export class PythonBridgeService {
 
   // 🔐 Private Fields
 
-  /** Directory of the `python` package, found from this module. */
-  private readonly pythonRootPath = path.resolve(
-    path.dirname(fileURLToPath(import.meta.url)),
-    "..",
-    "..",
-    "..",
-    "..",
-    "..",
-    "..",
+  /** Directory of the `python` package, which ships beside the built code. */
+  private readonly pythonRootPath = path.join(
+    path.dirname(
+      createRequire(import.meta.url).resolve("@conformetry/core/package.json"),
+    ),
+    "src",
   );
 
   // 🔑 Public Fields
@@ -60,20 +62,60 @@ export class PythonBridgeService {
   /**
    * Wraps a bridge failure as a reportable error rather than throwing.
    *
-   * Weighed as one failed requirement, as the file went unchecked.
+   * The instance fails whatever its score, as the file went unchecked.
    */
-  private buildBridgeError(message: string): DocumentValidationResult {
+  private buildBridgeError(
+    message: string,
+    isStarted: boolean,
+  ): DocumentValidationResult {
     return {
       differences: [
         {
-          differenceType: "code",
-          fix: PYTHON_UNAVAILABLE_FIX,
+          differenceType: "unchecked",
+          fix: isStarted ? PYTHON_FAILED_FIX : PYTHON_UNAVAILABLE_FIX,
           language: "python",
           message,
         },
       ],
       totalWeight: 1,
     };
+  }
+
+  /**
+   * Says how a run ended without a result.
+   *
+   * Unread input gives an EPIPE error, so only status and signal tell whether it started.
+   */
+  private buildRunError(
+    command: string,
+    { error, signal, status, stderr, stdout }: SpawnSyncReturns<string>,
+  ): DocumentValidationResult {
+    // With no process there is no output to read either, whatever the type says.
+    if (status === null && signal === null) {
+      return this.buildBridgeError(
+        `Could not run ${command}: ${String(error?.message)}`,
+        false,
+      );
+    }
+
+    const cause =
+      error && "code" in error && error.code === "EPIPE"
+        ? undefined
+        : error?.message;
+    const ending =
+      status === null
+        ? `was stopped by ${signal}`
+        : `exited with status ${status}`;
+    // Its end alone, as the output may be as long as a result.
+    const written = (stderr.trim() || stdout.trim())
+      .split("\n")
+      .at(-1)
+      ?.slice(-MAXIMUM_REASON_LENGTH);
+
+    return this.buildBridgeError(
+      `Could not check Python with ${command}, which ${[ending, cause, written].filter(Boolean).join(": ")}`,
+      status === null || !NOT_STARTED_STATUSES.has(status),
+    );
   }
 
   /** Reads the optional location fields, omitting any the bridge left out. */
@@ -153,24 +195,22 @@ export class PythonBridgeService {
   public validatePythonSource(
     args: RunPythonBridgeArguments,
   ): DocumentValidationResult {
-    const result = spawnSync(PYTHON_EXECUTABLE, ["-m", PYTHON_BRIDGE_MODULE], {
-      cwd: this.pythonRootPath,
-      encoding: "utf8",
-      // eslint-disable-next-line unicorn/prevent-abbreviations
-      env: { ...process.env, PYTHONPATH: this.pythonRootPath },
-      input: JSON.stringify(args),
-    });
-
-    if (result.error !== undefined) {
-      return this.buildBridgeError(
-        `Could not run ${PYTHON_EXECUTABLE}: ${result.error.message}`,
-      );
-    }
+    const { python, ...document } = args;
+    // Through a shell, since the command may hold arguments of its own.
+    const result = spawnSync(
+      `${python.command} -c "${PYTHON_BRIDGE_PROGRAM}"`,
+      {
+        cwd: python.workingDirectory,
+        encoding: "utf8",
+        env: { ...process.env, [PYTHON_ROOT_VARIABLE]: this.pythonRootPath },
+        input: JSON.stringify(document),
+        maxBuffer: MAXIMUM_RESULT_BYTES,
+        shell: true,
+      },
+    );
 
     if (result.status !== 0) {
-      return this.buildBridgeError(
-        `Python validator exited with status ${String(result.status)}: ${result.stderr || result.stdout}`,
-      );
+      return this.buildRunError(python.command, result);
     }
 
     try {
@@ -192,6 +232,7 @@ export class PythonBridgeService {
     } catch {
       return this.buildBridgeError(
         "Python validator returned output that could not be parsed.",
+        true,
       );
     }
   }

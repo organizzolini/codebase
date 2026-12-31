@@ -1,18 +1,16 @@
-import { ConfigurationModule } from "@coinagerie/input";
 import {
-  ComparisonModule,
   DeliveryModule,
   JsonModule,
   MarkdownModule,
+  ReconciliationModule,
 } from "@coinagerie/output";
 import { Module } from "@nestjs/common";
 
-import { VocabularyModule } from "../vocabulary/vocabulary.module";
-
+import { MeasurementModule } from "./modules/measurement/measurement.module";
 import { RunService } from "./run.service";
 
 /**
- * Provides the whole run behind the `coinagerie` command and the `check`
+ * Provides the whole run behind the `coinagerie` command and the `measure`
  * executor: resolve the configuration, collect the words, then print, check,
  * or write the glossaries through the output layer.
  */
@@ -20,12 +18,11 @@ import { RunService } from "./run.service";
   controllers: [],
   exports: [RunService],
   imports: [
-    ComparisonModule,
-    ConfigurationModule,
+    ReconciliationModule,
     DeliveryModule,
     JsonModule,
     MarkdownModule,
-    VocabularyModule,
+    MeasurementModule,
   ],
   providers: [RunService],
 })

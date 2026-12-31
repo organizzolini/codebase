@@ -20,7 +20,7 @@ import { RunContextService } from "./modules/run-context/run-context.service";
 import { PATH_MISSING_ARGUMENTS_ERROR } from "./run.constants";
 import { RunService } from "./run.service";
 
-import type { MapRunResult } from "./modules/graph-run/graph-run.types";
+import type { MeasureRunResult } from "./modules/graph-run/graph-run.types";
 import type { GraphRunContext } from "./modules/run-context/run-context.types";
 import type { RunMode } from "@codependix/interface";
 import type {
@@ -43,12 +43,16 @@ const VIOLATION: JudgedBoundaryFinding<BoundaryViolation> = {
 
 const FAILING_OUTCOME: BoundaryCheckOutcome = {
   failures: [],
+  judgedLevels: ["nxProjects"],
+  judgedProjects: [],
+  unjudgedLevels: [],
   violations: [VIOLATION],
 };
 
 /** Builds the context `RunContextService.build` resolves, judging the named projects. */
 function buildContext(judged: string[] = []): GraphRunContext {
   return createMock<GraphRunContext>({
+    configuration: { description: "The graphs, by codependix." },
     selectedProjects: judged.map((name) => ({
       absoluteRoot: `/workspace/${name}`,
       name,
@@ -59,9 +63,9 @@ function buildContext(judged: string[] = []): GraphRunContext {
 }
 
 /** Builds what `GraphRunService.exportGraphs` resolves, with no combined data unless named. */
-function buildMapRun(
-  combinedGraphs: MapRunResult["combinedGraphs"] = {},
-): MapRunResult {
+function buildMeasureRun(
+  combinedGraphs: MeasureRunResult["combinedGraphs"] = {},
+): MeasureRunResult {
   return { combinedGraphs, outcome: { failures: [], results: [] } };
 }
 
@@ -123,7 +127,7 @@ describe(RunService, () => {
   function selectMode(overrides: Partial<RunMode> = {}): void {
     const mode = buildMode(overrides);
 
-    vi.mocked(configurationService.selectMode).mockResolvedValue({
+    vi.mocked(configurationService.selectMode).mockReturnValue({
       errors: [],
       mode,
     });
@@ -155,13 +159,18 @@ describe(RunService, () => {
       projects: [],
       tags: [],
     });
-    vi.mocked(graphRunService.exportGraphs).mockResolvedValue(buildMapRun());
+    vi.mocked(graphRunService.exportGraphs).mockResolvedValue(
+      buildMeasureRun(),
+    );
     vi.mocked(combinedOutputService.resolveFormat).mockReturnValue({
       errors: [],
       format: "markdown",
     });
     vi.mocked(boundaryCheckService.judgeBoundaries).mockResolvedValue({
       failures: [],
+      judgedLevels: ["nxProjects"],
+      judgedProjects: [],
+      unjudgedLevels: [],
       violations: [],
     });
     vi.mocked(configurationService.requireConfigurationPath).mockReturnValue(
@@ -186,14 +195,14 @@ describe(RunService, () => {
     expect(instance).toBeInstanceOf(RunService);
   });
 
-  describe("mapWorkspace", () => {
+  describe("measureWorkspace", () => {
     it("rejects the command line without attempting anything", async () => {
-      vi.mocked(configurationService.selectMode).mockResolvedValue({
+      vi.mocked(configurationService.selectMode).mockReturnValue({
         errors: ["--check needs a value."],
         mode: buildMode({ writes: false }),
       });
 
-      const run = await service.mapWorkspace({ check: true }, "/workspace");
+      const run = await service.measureWorkspace({ check: true }, "/workspace");
 
       expect(run.rejection).toStrictEqual({
         kind: "command-line",
@@ -205,7 +214,7 @@ describe(RunService, () => {
     });
 
     it("combines a --format rejection with a --check rejection", async () => {
-      vi.mocked(configurationService.selectMode).mockResolvedValue({
+      vi.mocked(configurationService.selectMode).mockReturnValue({
         errors: ["--check needs a value."],
         mode: buildMode({ writes: false }),
       });
@@ -214,7 +223,7 @@ describe(RunService, () => {
         format: "markdown",
       });
 
-      const run = await service.mapWorkspace(
+      const run = await service.measureWorkspace(
         { check: true, format: "yaml" },
         "/workspace",
       );
@@ -226,7 +235,7 @@ describe(RunService, () => {
     });
 
     it("hands the options to the configuration service for the mode", async () => {
-      await service.mapWorkspace(
+      await service.measureWorkspace(
         { directory: "packages/logging" },
         "/workspace",
       );
@@ -239,9 +248,11 @@ describe(RunService, () => {
     it("rejects the command line when mode resolution is refused", async () => {
       const error = new InputError("a run mode is required");
 
-      vi.mocked(configurationService.selectMode).mockRejectedValue(error);
+      vi.mocked(configurationService.selectMode).mockImplementation(() => {
+        throw error;
+      });
 
-      const run = await service.mapWorkspace({}, "/workspace");
+      const run = await service.measureWorkspace({}, "/workspace");
 
       expect(run.rejection).toStrictEqual({
         kind: "command-line",
@@ -254,16 +265,21 @@ describe(RunService, () => {
     it("still carries a tool fault from mode resolution as the failure", async () => {
       const error = new TypeError("boom");
 
-      vi.mocked(configurationService.selectMode).mockRejectedValue(error);
+      vi.mocked(configurationService.selectMode).mockImplementation(() => {
+        throw error;
+      });
 
-      const run = await service.mapWorkspace({}, "/workspace");
+      const run = await service.measureWorkspace({}, "/workspace");
 
       expect(run.failure).toStrictEqual({ error });
       expect(run.rejection).toBeUndefined();
     });
 
     it("asks the configuration package to require the --config flag", async () => {
-      await service.mapWorkspace({ config: "named.config.ts" }, "/workspace");
+      await service.measureWorkspace(
+        { config: "named.config.ts" },
+        "/workspace",
+      );
 
       expect(
         configurationService.requireConfigurationPath,
@@ -281,7 +297,7 @@ describe(RunService, () => {
           throw error;
         });
 
-        const run = await service.mapWorkspace({}, "/workspace");
+        const run = await service.measureWorkspace({}, "/workspace");
 
         expect(run.rejection).toStrictEqual({
           kind,
@@ -299,7 +315,7 @@ describe(RunService, () => {
 
         vi.mocked(runContextService.build).mockRejectedValue(error);
 
-        const run = await service.mapWorkspace({}, "/workspace");
+        const run = await service.measureWorkspace({}, "/workspace");
 
         expect(run.rejection).toStrictEqual({
           kind,
@@ -315,7 +331,7 @@ describe(RunService, () => {
 
       vi.mocked(runContextService.build).mockRejectedValue(error);
 
-      const run = await service.mapWorkspace({}, "/workspace");
+      const run = await service.measureWorkspace({}, "/workspace");
 
       expect(run.failure).toStrictEqual({ error });
       expect(run.rejection).toBeUndefined();
@@ -324,7 +340,7 @@ describe(RunService, () => {
     it("builds a write context once and hands it to both passes", async () => {
       selectMode({ checksBoundaries: true, writes: true });
 
-      await service.mapWorkspace({ directory: "/elsewhere" }, "/workspace");
+      await service.measureWorkspace({ directory: "/elsewhere" }, "/workspace");
 
       expect(runContextService.build).toHaveBeenCalledExactlyOnceWith({
         configuration: "codependix.config.ts",
@@ -337,7 +353,7 @@ describe(RunService, () => {
     });
 
     it("resolves the directory against the working directory", async () => {
-      await service.mapWorkspace({ directory: "packages" }, "/workspace");
+      await service.measureWorkspace({ directory: "packages" }, "/workspace");
 
       expect(runContextService.build).toHaveBeenCalledWith(
         expect.objectContaining({ workingDirectory: "/workspace/packages" }),
@@ -347,7 +363,7 @@ describe(RunService, () => {
     it("builds a check-mode context when the run writes nothing", async () => {
       selectMode({ checksReports: true, writes: false });
 
-      await service.mapWorkspace({}, "/workspace");
+      await service.measureWorkspace({}, "/workspace");
 
       expect(runContextService.build).toHaveBeenCalledWith({
         configuration: "codependix.config.ts",
@@ -358,7 +374,7 @@ describe(RunService, () => {
     });
 
     it("hands the graph-type toggles and dependency closure to the context", async () => {
-      await service.mapWorkspace(
+      await service.measureWorkspace(
         { dependencies: false, fileImports: false },
         "/workspace",
       );
@@ -373,7 +389,7 @@ describe(RunService, () => {
     it("runs no export when only boundaries are checked", async () => {
       selectMode({ checksBoundaries: true, writes: false });
 
-      const run = await service.mapWorkspace(
+      const run = await service.measureWorkspace(
         { check: "boundaries" },
         "/workspace",
       );
@@ -382,6 +398,9 @@ describe(RunService, () => {
       expect(run.exportRun).toBeUndefined();
       expect(run.boundaryOutcome).toStrictEqual({
         failures: [],
+        judgedLevels: ["nxProjects"],
+        judgedProjects: [],
+        unjudgedLevels: [],
         violations: [],
       });
     });
@@ -389,14 +408,14 @@ describe(RunService, () => {
     it("judges no boundary when only exports are checked", async () => {
       selectMode({ checksReports: true, writes: false });
 
-      const run = await service.mapWorkspace(
+      const run = await service.measureWorkspace(
         { check: "reports" },
         "/workspace",
       );
 
       expect(boundaryCheckService.judgeBoundaries).not.toHaveBeenCalled();
       expect(run.boundaryOutcome).toBeUndefined();
-      expect(run.exportRun).toStrictEqual(buildMapRun());
+      expect(run.exportRun).toStrictEqual(buildMeasureRun());
     });
 
     it("carries the unmatched selection and the judged projects", async () => {
@@ -408,7 +427,7 @@ describe(RunService, () => {
         tags: [],
       });
 
-      const run = await service.mapWorkspace({}, "/workspace");
+      const run = await service.measureWorkspace({}, "/workspace");
 
       expect(run.unmatched).toStrictEqual({ projects: ["typo"], tags: [] });
       expect(run.selectedProjects.map((project) => project.name)).toStrictEqual(
@@ -421,7 +440,7 @@ describe(RunService, () => {
 
       vi.mocked(runContextService.build).mockRejectedValue(error);
 
-      const run = await service.mapWorkspace(
+      const run = await service.measureWorkspace(
         { include: ["a/**"] },
         "/workspace",
       );
@@ -439,10 +458,10 @@ describe(RunService, () => {
       selectMode({ checksBoundaries: true, writes: true });
       vi.mocked(boundaryCheckService.judgeBoundaries).mockRejectedValue("boom");
 
-      const run = await service.mapWorkspace({}, "/workspace");
+      const run = await service.measureWorkspace({}, "/workspace");
 
       expect(run.failure).toStrictEqual({ error: "boom" });
-      expect(run.exportRun).toStrictEqual(buildMapRun());
+      expect(run.exportRun).toStrictEqual(buildMeasureRun());
       expect(run.unmatched).toStrictEqual({ projects: [], tags: [] });
     });
 
@@ -452,10 +471,10 @@ describe(RunService, () => {
       };
 
       vi.mocked(graphRunService.exportGraphs).mockResolvedValue(
-        buildMapRun(graphs),
+        buildMeasureRun(graphs),
       );
 
-      await service.mapWorkspace(
+      await service.measureWorkspace(
         { jsonOutput: "combined.json", markdownOutput: "combined.md" },
         "/workspace",
       );
@@ -464,6 +483,7 @@ describe(RunService, () => {
         combinedOutputService.writeCombined,
       ).toHaveBeenCalledExactlyOnceWith({
         boundaries: undefined,
+        description: "The graphs, by codependix.",
         format: "markdown",
         graphs,
         jsonOutputPath: "combined.json",
@@ -478,7 +498,7 @@ describe(RunService, () => {
         FAILING_OUTCOME,
       );
 
-      await service.mapWorkspace({ check: "boundaries" }, "/workspace");
+      await service.measureWorkspace({ check: "boundaries" }, "/workspace");
 
       expect(combinedOutputService.writeCombined).not.toHaveBeenCalled();
     });
@@ -496,7 +516,7 @@ describe(RunService, () => {
         FAILING_OUTCOME,
       );
 
-      await service.mapWorkspace(
+      await service.measureWorkspace(
         { check: "boundaries", format: "json" },
         "/workspace",
       );
@@ -505,6 +525,7 @@ describe(RunService, () => {
         combinedOutputService.writeCombined,
       ).toHaveBeenCalledExactlyOnceWith({
         boundaries: { judgedProjects: ["b", "a"], outcome: FAILING_OUTCOME },
+        description: "The graphs, by codependix.",
         format: "json",
         graphs: {},
         jsonOutputPath: undefined,
@@ -524,7 +545,7 @@ describe(RunService, () => {
           FAILING_OUTCOME,
         );
 
-        await service.mapWorkspace(
+        await service.measureWorkspace(
           { check: "boundaries", ...flag },
           "/workspace",
         );
@@ -542,10 +563,10 @@ describe(RunService, () => {
         FAILING_OUTCOME,
       );
       vi.mocked(graphRunService.exportGraphs).mockResolvedValue(
-        buildMapRun({ nxProjects: { json: {}, markdown: "diagram" } }),
+        buildMeasureRun({ nxProjects: { json: {}, markdown: "diagram" } }),
       );
 
-      await service.mapWorkspace({ format: "json" }, "/workspace");
+      await service.measureWorkspace({ format: "json" }, "/workspace");
 
       expect(
         combinedOutputService.writeCombined,
@@ -563,10 +584,10 @@ describe(RunService, () => {
         FAILING_OUTCOME,
       );
       vi.mocked(graphRunService.exportGraphs).mockResolvedValue(
-        buildMapRun({ nxProjects: { json: {}, markdown: "diagram" } }),
+        buildMeasureRun({ nxProjects: { json: {}, markdown: "diagram" } }),
       );
 
-      await service.mapWorkspace({}, "/workspace");
+      await service.measureWorkspace({}, "/workspace");
 
       expect(
         combinedOutputService.writeCombined,

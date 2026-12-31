@@ -1,7 +1,16 @@
 import { readFile } from "node:fs/promises";
 
 import { createMock } from "@golevelup/ts-vitest";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { DataSource } from "typeorm";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -13,12 +22,14 @@ import {
   CRON_DATABASE,
   RECYCLE_TIMEOUT_MILLISECONDS,
   RESET_DUCKLAKE_THREADS_SQL,
+  TAKE_ANALYTICAL_QUERY_PLACE_SQL,
 } from "./analytical-ingest.constants";
 import { AnalyticalIngestService } from "./analytical-ingest.service";
 
 import type { AnalyticalStatement } from "../../postgresql.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
-import type { DataSource, QueryRunner } from "typeorm";
+import type { EntityManager, QueryRunner } from "typeorm";
+import type { MockInstance } from "vitest";
 
 // 🧩 Helpers
 
@@ -38,6 +49,36 @@ function fakeDataSource(answer: (sql: string) => unknown): DataSource {
   });
 }
 
+/** Answers for the cron database, noting in `steps` what it is asked. */
+function fakePlaces(steps: string[] = []): {
+  destroy: ReturnType<typeof vi.fn>;
+  initialize: MockInstance<DataSource["initialize"]>;
+} {
+  const destroy = vi.fn<() => Promise<void>>();
+  const manager = createMock<EntityManager>();
+  manager.query.mockImplementation(async (sql: string) => {
+    await Promise.resolve();
+    steps.push(sql);
+  });
+  const places = createMock<DataSource>({ destroy });
+  places.transaction.mockImplementation(
+    async (run: ((place: EntityManager) => Promise<unknown>) | string) => {
+      try {
+        return typeof run === "string" ? undefined : await run(manager);
+      } finally {
+        steps.push("place freed");
+      }
+    },
+  );
+
+  return {
+    destroy,
+    initialize: vi
+      .spyOn(DataSource.prototype, "initialize")
+      .mockResolvedValue(places),
+  };
+}
+
 /** `sql`, sorted by its first column. */
 function sorted(sql: string): AnalyticalStatement {
   return { sort: ["1"], sql };
@@ -51,6 +92,14 @@ describe(AnalyticalIngestService, () => {
     ({ instance: service, logger } = await buildTestingModule(
       AnalyticalIngestService,
     ));
+  });
+
+  beforeEach(() => {
+    fakePlaces();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("resolves with its dependencies", async () => {
@@ -104,7 +153,7 @@ describe(AnalyticalIngestService, () => {
     );
   });
 
-  it("reads the latest snapshot id with one query, taking no query place", async () => {
+  it("reads the latest snapshot id with one query", async () => {
     const query = vi.fn<() => Promise<unknown>>();
     query.mockResolvedValue([{ snapshot: "42" }]);
     const dataSource = createMock<DataSource>({ query });
@@ -113,63 +162,43 @@ describe(AnalyticalIngestService, () => {
     expect(query).toHaveBeenCalledExactlyOnceWith(ANALYTICAL_SNAPSHOT_SQL);
   });
 
-  it("runs one analytical query at a time, in arrival order", async () => {
-    const started: string[] = [];
-    const finish: (() => void)[] = [];
-    const dataSource = fakeDataSource(async (sql) => {
-      started.push(sql);
-      await new Promise<void>((resolve) => {
-        finish.push(resolve);
-      });
+  it("runs a query while holding one of the shared places, opened once", async () => {
+    const steps: string[] = [];
+    const places = fakePlaces(steps);
+    const dataSource = fakeDataSource((sql) => {
+      steps.push(sql);
       return [];
     });
+    const { instance } = await buildTestingModule(AnalyticalIngestService);
 
-    const queries = ["query 1", "query 2", "query 3", "query 4", "query 5"].map(
-      async (sql) => service.query(dataSource, sorted(sql)),
-    );
+    await instance.query(dataSource, sorted("query 1"));
+    await instance.query(dataSource, sorted("query 2"));
+    await instance.onApplicationShutdown();
+    await instance.onApplicationShutdown();
 
-    for (const count of [1, 2, 3, 4, 5]) {
-      await vi.waitFor(() => {
-        expect(started).toHaveLength(count);
-      });
-      // Time for any query past the limit to start.
-      await new Promise((resolve) => {
-        setImmediate(resolve);
-      });
+    const query = (sql: string): string[] => [
+      TAKE_ANALYTICAL_QUERY_PLACE_SQL,
+      sql,
+      "place freed",
+    ];
 
-      expect(started).toHaveLength(count);
-
-      finish[count - 1]?.();
-    }
-
-    await Promise.all(queries);
-
-    expect(started).toStrictEqual([
-      "query 1",
-      "query 2",
-      "query 3",
-      "query 4",
-      "query 5",
-    ]);
+    expect(steps).toStrictEqual([...query("query 1"), ...query("query 2")]);
+    expect(places.initialize).toHaveBeenCalledTimes(1);
+    expect(places.destroy).toHaveBeenCalledTimes(1);
   });
 
-  it("frees the place of a query that fails", async () => {
-    const dataSource = fakeDataSource((sql) => {
-      if (sql.startsWith("query bad")) throw new Error("bad cast");
-      return [];
-    });
+  it("connects again after the places could not be reached", async () => {
+    const { initialize } = fakePlaces();
+    initialize.mockRejectedValueOnce(new Error("no connection"));
+    const { instance } = await buildTestingModule(AnalyticalIngestService);
+    const dataSource = fakeDataSource(() => []);
 
-    const results = await Promise.allSettled(
-      ["query bad", "query bad", "query good"].map(async (sql) =>
-        service.query(dataSource, sorted(sql)),
-      ),
+    await expect(instance.query(dataSource, sorted("query 1"))).rejects.toThrow(
+      "no connection",
     );
-
-    expect(results.map(({ status }) => status)).toStrictEqual([
-      "rejected",
-      "rejected",
-      "fulfilled",
-    ]);
+    await expect(
+      instance.query(dataSource, sorted("query 1")),
+    ).resolves.toStrictEqual([]);
   });
 
   it("throws the query's error when the session cannot be repaired", async () => {
@@ -241,7 +270,7 @@ describe(AnalyticalIngestService, () => {
     await service.query(dataSource, sorted("query"));
 
     expect(runner.query).toHaveBeenCalledWith(
-      "SET LOCAL statement_timeout = '30s'",
+      "SET LOCAL statement_timeout = '60s'",
     );
   });
 

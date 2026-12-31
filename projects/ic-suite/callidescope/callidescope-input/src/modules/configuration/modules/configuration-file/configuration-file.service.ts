@@ -21,6 +21,9 @@ import {
   DEFAULT_MAXIMUM_DEPTH,
   DEFAULT_PREVIEW_COUNT,
   DEFAULT_RUN_HEADING,
+  DEFAULT_TEST_FOLDERS,
+  DEPENDENCY_EXCLUDE_GLOBS,
+  HIDDEN_FOLDERS_GLOB,
   SUPPORTED_CONFIGURATION_EXTENSIONS,
 } from "../../configuration.constants";
 
@@ -67,7 +70,10 @@ export class ConfigurationFileService {
       return this.loadJsonConfiguration(args);
     }
 
-    const jiti = createJiti(fileURLToPath(import.meta.url));
+    // The Nx daemon outlives an edit. This rereads TypeScript; native `.js` and imported JSON stay cached.
+    const jiti = createJiti(fileURLToPath(import.meta.url), {
+      moduleCache: false,
+    });
     const importedModule: unknown = await jiti.import(args.configurationPath, {
       default: true,
     });
@@ -107,6 +113,22 @@ export class ConfigurationFileService {
   }
 
   /**
+   * The globs every exclusion starts from: dependencies, and the defaults unless replaced. The
+   * hidden-folder one bars no file, so it is told apart.
+   */
+  private resolveDefaultExclude(
+    defaultExclude: readonly string[] = DEFAULT_EXCLUDE_GLOBS,
+  ): Pick<
+    ResolvedCallidescopeConfiguration,
+    "defaultExclude" | "skipsHiddenFolders"
+  > {
+    const globs = new Set([...DEPENDENCY_EXCLUDE_GLOBS, ...defaultExclude]);
+    const skipsHiddenFolders = globs.delete(HIDDEN_FOLDERS_GLOB);
+
+    return { defaultExclude: [...globs], skipsHiddenFolders };
+  }
+
+  /**
    * Applies defaults to the entry-point rules. Defaulting the authored object once keeps one branch per option.
    */
   private resolveEntryPoints(
@@ -117,17 +139,10 @@ export class ConfigurationFileService {
     return {
       addresses: authored.addresses ?? [],
       decorators: authored.decorators ?? [...DEFAULT_ENTRY_POINT_DECORATORS],
-      includeExportedFunctions: authored.includeExportedFunctions ?? true,
+      includeExports: authored.includeExports ?? true,
       includeOrphans: authored.includeOrphans ?? true,
       includeTests: authored.includeTests ?? false,
     };
-  }
-
-  /**
-   * Adds the default noise directories to a configuration's own excludes, so it need not restate them.
-   */
-  private resolveExclude(exclude: string[] | undefined): string[] {
-    return [...new Set([...DEFAULT_EXCLUDE_GLOBS, ...(exclude ?? [])])];
   }
 
   /** Applies defaults to the JSON output destination, if one was named. */
@@ -193,19 +208,8 @@ export class ConfigurationFileService {
   }
 
   /**
-   * Loads and validates a configuration file. The path is required and must exist, so a typo fails rather than tracing with defaults.
-   */
-  public async loadConfiguration(
-    args: LoadConfigurationArguments,
-  ): Promise<ResolvedCallidescopeConfiguration> {
-    const { configuration } = await this.loadConfigurationFile(args);
-
-    return configuration;
-  }
-
-  /**
-   * Loads a configuration, returning the authored object and the file it came from.
-   * Its path lets a caller skip the run's own file.
+   * Loads and validates a configuration, returning the authored object and the file it came from.
+   * A missing path fails rather than tracing with defaults.
    */
   public async loadConfigurationFile(
     args: LoadConfigurationArguments,
@@ -238,15 +242,25 @@ export class ConfigurationFileService {
   public resolveConfiguration(
     configuration: CallidescopeConfiguration,
   ): ResolvedCallidescopeConfiguration {
+    const { defaultExclude, skipsHiddenFolders } = this.resolveDefaultExclude(
+      configuration.defaultExclude,
+    );
+
     return {
+      defaultExclude,
       directories: configuration.directories ?? [],
       entryPoints: this.resolveEntryPoints(configuration.entryPoints),
-      exclude: this.resolveExclude(configuration.exclude),
+      // Added to the defaults, so a configuration need not restate them.
+      exclude: [
+        ...new Set([...defaultExclude, ...(configuration.exclude ?? [])]),
+      ],
       excludeCallees: configuration.excludeCallees ?? [],
       excludeFrom: configuration.excludeFrom ?? [],
       limits: this.resolveLimits(configuration.limits),
       projectConfigurationPath: configuration.projectConfigurationPath,
       projectTsconfigPath: configuration.projectTsconfigPath,
+      skipsHiddenFolders,
+      testFolders: configuration.testFolders ?? [...DEFAULT_TEST_FOLDERS],
       write: {
         json: this.resolveJsonOutput(configuration.write),
         markdown: this.resolveMarkdownDestination(

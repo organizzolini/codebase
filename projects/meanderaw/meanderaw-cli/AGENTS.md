@@ -159,7 +159,7 @@ project's Nx neighborhood and its file-level import graph. Regenerate all three
 with:
 
 ```bash
-nx run configuration:codependix:write
+nx run configuration:codependix-measure:write
 ```
 
 ```bash
@@ -221,4 +221,4 @@ on the shared node, where its `batch-low` pod can be evicted partway. Use the Jo
 
 **Duration**: measured beside a 2-CPU, 3 GB Postgres on a fast core, 16 edges draws in about 80 seconds, and 20 edges (147,060 meanders, 5.3 million links) in under 7 minutes, the same over a full database. 24 edges is extrapolated, not measured, from 20: 10.1 times the meanders (1,484,759) is about 65 minutes there, and longer on the shared node.
 
-**Disk**: at 20 edges the database is 0.7 GB. A redraw empties the tables first, so it needs no second copy. Each link takes about 136 bytes of it. 24 edges is extrapolated to 62 million links (30.6 a meander at 16 edges, 36.2 at 20, so 1.4 more an edge): 8.5 GB, and about 12 GB with 1 GB of WAL (`max_wal_size`) and two DuckLake copies of about 1.1 GB each (97 MB at 20 edges, the old one still there beside the new). Every database in the cluster shares one 40 GiB volume.
+**Disk**: at 20 edges the database is 0.7 GB. A redraw empties the tables first, so it needs no second copy. Each link takes about 136 bytes of it. 24 edges is extrapolated to 62 million links (30.6 a meander at 16 edges, 36.2 at 20, so 1.4 more an edge): 8.5 GB, and about 12 GB with 1 GB of WAL (`max_wal_size`) and two DuckLake copies of about 1.1 GB each (97 MB at 20 edges, the old one still there beside the new). A `--mode replace` sync does need the second copy: it keeps the old tables until it commits. Restoring 6 million links peaked 0.9 GB above a 0.8 GB database and wrote 0.6 GB of WAL, so a full draw needs about 9 GB free, and up to 15 GB while WAL waits to be archived. Every database in the cluster shares one 96 GiB volume: [check its free space, and clear staging](../../../infrastructure/AGENTS.md#postgres-runbooks) before a full sync.

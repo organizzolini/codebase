@@ -441,7 +441,7 @@ tests:
     asserts:
       - equal:
           path: spec.postgresql.parameters["duckdb.max_memory"]
-          value: "384"
+          value: "256"
       - equal:
           path: spec.postgresql.parameters["duckdb.threads"]
           value: "2"
@@ -558,9 +558,9 @@ tests:
             - pg_ducklake
             - pg_cron
 
-  - it: grows storage to 40Gi
+  - it: grows storage to 96Gi
     template: templates/cluster.yaml
     asserts:
       - equal:
           path: spec.storage.size
-          value: 40Gi
+          value: 96Gi

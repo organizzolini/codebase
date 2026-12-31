@@ -38,6 +38,7 @@ const {
 describe(useSkyfieldStore, () => {
   afterEach(() => {
     publishSkyfieldAlmanac(EMPTY_SKYFIELD_ALMANAC);
+    publishSkyfieldCameraPose();
     publishSkyfieldEvents([]);
   });
 

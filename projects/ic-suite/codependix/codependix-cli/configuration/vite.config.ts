@@ -8,6 +8,7 @@ const packageDirectory = path.dirname(
 );
 
 export default createViteLibraryConfig({
+  bundledPackages: ["@codebase/processes"],
   entry: {
     "src/codependix-cli.main": path.resolve(
       packageDirectory,

@@ -1,7 +1,5 @@
 import { Module } from "@nestjs/common";
 
-import { InputModule } from "../../../input/input.module";
-
 import { FlagResolutionService } from "./flag-resolution.service";
 
 /**
@@ -10,7 +8,7 @@ import { FlagResolutionService } from "./flag-resolution.service";
 @Module({
   controllers: [],
   exports: [FlagResolutionService],
-  imports: [InputModule],
+  imports: [],
   providers: [FlagResolutionService],
 })
 export class FlagResolutionModule {}

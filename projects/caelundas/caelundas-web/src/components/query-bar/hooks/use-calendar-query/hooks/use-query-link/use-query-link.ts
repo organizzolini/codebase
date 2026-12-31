@@ -2,6 +2,7 @@ import { useCallback } from "react";
 
 import {
   expandGrouping,
+  listMissingRules,
   readDates,
   readRules,
   toStatedRules,
@@ -117,7 +118,10 @@ export function useQueryLink(): UseQueryLinkResult {
   const toQueryString = useCallback<UseQueryLinkResult["toQueryString"]>(
     (state, { attributes, dates, fields, layout, metricCatalog, previous }) => {
       const link = previous.filtering?.rules;
-      const filtering = toStripFilter(previous, state.filtering?.rules, {
+      const rules = state.filtering?.rules ?? [];
+      // However the rules were changed, a required filter stays.
+      const kept = [...listMissingRules(rules, attributes), ...rules];
+      const filtering = toStripFilter(previous, kept, {
         before: readDates(link),
         dates,
         held: readLinkDays(link),

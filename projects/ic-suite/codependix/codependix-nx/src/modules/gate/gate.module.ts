@@ -1,4 +1,3 @@
-import { ConfigurationModule } from "@codependix/input";
 import { BoundaryReportModule } from "@codependix/output";
 import { Module } from "@nestjs/common";
 
@@ -10,7 +9,7 @@ import { GateService } from "./gate.service";
 @Module({
   controllers: [],
   exports: [GateService],
-  imports: [BoundaryReportModule, ConfigurationModule, PluginModule],
+  imports: [BoundaryReportModule, PluginModule],
   providers: [GateService],
 })
 export class GateModule {}

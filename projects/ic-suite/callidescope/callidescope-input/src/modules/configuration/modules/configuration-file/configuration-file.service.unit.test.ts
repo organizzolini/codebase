@@ -68,7 +68,14 @@ describe(ConfigurationFileService, () => {
   it("applies every default to an empty configuration", () => {
     const configuration = service.resolveConfiguration({});
 
-    expect(configuration.exclude).toStrictEqual([...DEFAULT_EXCLUDE_GLOBS]);
+    expect(configuration.exclude).toStrictEqual([
+      "**/node_modules/**",
+      "**/.nx/**",
+      "**/coverage/**",
+      "**/dist/**",
+    ]);
+    expect(configuration.skipsHiddenFolders).toBe(true);
+    expect(configuration.testFolders).toStrictEqual(["testing"]);
     expect(configuration.excludeFrom).toStrictEqual([]);
     expect(configuration.excludeCallees).toStrictEqual([]);
     expect(configuration.directories).toStrictEqual([]);
@@ -86,7 +93,7 @@ describe(ConfigurationFileService, () => {
       },
     });
 
-    const configuration = await service.loadConfiguration({
+    const { configuration } = await service.loadConfigurationFile({
       configurationPath,
     });
 
@@ -107,7 +114,7 @@ describe(ConfigurationFileService, () => {
     const configurationPath = await writeConfiguration({ limits });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -177,7 +184,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -187,7 +194,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -197,7 +204,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -207,7 +214,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -217,7 +224,7 @@ describe(ConfigurationFileService, () => {
     expect(configuration.entryPoints).toStrictEqual({
       addresses: [],
       decorators: [...DEFAULT_ENTRY_POINT_DECORATORS],
-      includeExportedFunctions: true,
+      includeExports: true,
       includeOrphans: true,
       includeTests: false,
     });
@@ -247,7 +254,7 @@ describe(ConfigurationFileService, () => {
       entryPoints: {
         addresses: ["packages/example/src/index.ts#publicApi"],
         decorators: ["Get"],
-        includeExportedFunctions: false,
+        includeExports: false,
         includeOrphans: false,
         includeTests: true,
       },
@@ -256,7 +263,7 @@ describe(ConfigurationFileService, () => {
     expect(configuration.entryPoints).toStrictEqual({
       addresses: ["packages/example/src/index.ts#publicApi"],
       decorators: ["Get"],
-      includeExportedFunctions: false,
+      includeExports: false,
       includeOrphans: false,
       includeTests: true,
     });
@@ -269,6 +276,54 @@ describe(ConfigurationFileService, () => {
 
     expect(configuration.exclude).toContain("**/fixtures/**");
     expect(configuration.exclude).toContain("**/node_modules/**");
+  });
+
+  it("excludes no folder by default but caches and generated output", () => {
+    // `output` and the like name source folders in other repositories.
+    expect(service.resolveConfiguration({}).exclude).toStrictEqual([
+      "**/node_modules/**",
+      "**/.nx/**",
+      "**/coverage/**",
+      "**/dist/**",
+    ]);
+  });
+
+  it("turns off every default exclusion but installed packages", () => {
+    const configuration = service.resolveConfiguration({
+      defaultExclude: [],
+      exclude: ["**/fixtures/**"],
+      testFolders: [],
+    });
+
+    expect(configuration.exclude).toStrictEqual([
+      "**/node_modules/**",
+      "**/fixtures/**",
+    ]);
+    expect(configuration.skipsHiddenFolders).toBe(false);
+    expect(configuration.testFolders).toStrictEqual([]);
+  });
+
+  it("keeps the search for projects out of hidden folders by a default exclusion alone", () => {
+    expect(DEFAULT_EXCLUDE_GLOBS).toContain("**/.*/**");
+
+    const kept = service.resolveConfiguration({
+      defaultExclude: ["**/.*/**", "**/generated/**"],
+    });
+
+    // A project's own tsconfig may still name files in such a folder.
+    expect(kept.exclude).toStrictEqual([
+      "**/node_modules/**",
+      "**/generated/**",
+    ]);
+    expect(kept.skipsHiddenFolders).toBe(true);
+
+    const authored = service.resolveConfiguration({
+      defaultExclude: [],
+      exclude: ["**/.*/**"],
+    });
+
+    expect(authored.exclude).toContain("**/.*/**");
+    expect(authored.skipsHiddenFolders).toBe(false);
   });
 
   it("does not duplicate an exclusion the defaults already hold", () => {
@@ -357,13 +412,13 @@ describe(ConfigurationFileService, () => {
 
   it("carries an authored heading through the file schema, not only the resolver", async () => {
     // Resolution is not the whole path: the loaded file is parsed by the schema first, which
-    // strips unknown fields silently. This asserts the schema through `loadConfiguration`,
+    // strips unknown fields silently. This asserts the schema through `loadConfigurationFile`,
     // not only `resolveConfiguration`.
     const configurationPath = await writeConfiguration({
       write: { markdown: { heading: "### Deep", path: "README.md" } },
     });
 
-    const configuration = await service.loadConfiguration({
+    const { configuration } = await service.loadConfigurationFile({
       configurationPath,
     });
 
@@ -467,7 +522,7 @@ describe(ConfigurationFileService, () => {
       directories: ["packages/caelundas"],
     });
 
-    const configuration = await service.loadConfiguration({
+    const { configuration } = await service.loadConfigurationFile({
       configurationPath,
     });
 
@@ -480,7 +535,7 @@ describe(ConfigurationFileService, () => {
       '{\n  // the limit\n  "limits": { "maximumCallableDepth": 4 }\n}',
     );
 
-    const configuration = await service.loadConfiguration({
+    const { configuration } = await service.loadConfigurationFile({
       configurationPath,
     });
 
@@ -493,7 +548,7 @@ describe(ConfigurationFileService, () => {
       "export default { limits: { maximumCallableDepth: 3 } };\n",
     );
 
-    const configuration = await service.loadConfiguration({
+    const { configuration } = await service.loadConfigurationFile({
       configurationPath,
     });
 
@@ -506,7 +561,7 @@ describe(ConfigurationFileService, () => {
       "export default 42;\n",
     );
 
-    const configuration = await service.loadConfiguration({
+    const { configuration } = await service.loadConfigurationFile({
       configurationPath,
     });
 
@@ -521,7 +576,7 @@ describe(ConfigurationFileService, () => {
     const directory = createTemporaryDirectory("callidescope-gone");
 
     await expect(
-      service.loadConfiguration({
+      service.loadConfigurationFile({
         configurationPath: path.join(directory, "callidescope.config.ts"),
       }),
     ).rejects.toThrow(ConfigurationFileNotFoundError);
@@ -542,7 +597,7 @@ describe(ConfigurationFileService, () => {
 
     useWorkingDirectory(directory);
 
-    const configuration = await service.loadConfiguration({
+    const { configuration } = await service.loadConfigurationFile({
       configurationPath: "callidescope.config.json",
     });
 
@@ -567,7 +622,7 @@ describe(ConfigurationFileService, () => {
     useWorkingDirectory(nestedDirectory);
 
     await expect(
-      service.loadConfiguration({
+      service.loadConfigurationFile({
         configurationPath: "callidescope.config.json",
       }),
     ).rejects.toThrow(ConfigurationFileNotFoundError);
@@ -580,7 +635,7 @@ describe(ConfigurationFileService, () => {
     );
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(UnknownConfigurationFileTypeError);
   });
 
@@ -590,7 +645,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -606,7 +661,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -616,7 +671,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -626,7 +681,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -636,7 +691,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -646,7 +701,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -654,7 +709,7 @@ describe(ConfigurationFileService, () => {
     const configurationPath = await writeConfiguration({ exclude: [7] });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -664,7 +719,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -674,7 +729,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -689,7 +744,7 @@ describe(ConfigurationFileService, () => {
     });
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -702,7 +757,7 @@ describe(ConfigurationFileService, () => {
     const configurationPath = await writeConfiguration(configuration);
 
     await expect(
-      service.loadConfiguration({ configurationPath }),
+      service.loadConfigurationFile({ configurationPath }),
     ).rejects.toThrow(ZodError);
   });
 
@@ -750,5 +805,51 @@ describe(ConfigurationFileService, () => {
         path.join(path.dirname(configurationPath), "absent.config.ts"),
       ),
     ).toBe(false);
+  });
+
+  // 🔁 Rereading, as the long-lived Nx daemon does
+
+  it("reads an edited configuration again", async () => {
+    const configurationPath = await writeConfigurationFile(
+      "callidescope.config.ts",
+      'export default { directories: ["before"] };',
+    );
+    await service.loadConfigurationFile({ configurationPath });
+    await writeFile(
+      configurationPath,
+      'export default { directories: ["after"] };',
+      "utf8",
+    );
+
+    const { configuration } = await service.loadConfigurationFile({
+      configurationPath,
+    });
+
+    expect(configuration.directories).toStrictEqual(["after"]);
+  });
+
+  it("reads an edited file a configuration imports again", async () => {
+    const configurationPath = await writeConfigurationFile(
+      "callidescope.config.ts",
+      'import { directories } from "./shared";\nexport default { directories };',
+    );
+    const sharedPath = path.join(path.dirname(configurationPath), "shared.ts");
+    await writeFile(
+      sharedPath,
+      'export const directories = ["before"];',
+      "utf8",
+    );
+    await service.loadConfigurationFile({ configurationPath });
+    await writeFile(
+      sharedPath,
+      'export const directories = ["after"];',
+      "utf8",
+    );
+
+    const { configuration } = await service.loadConfigurationFile({
+      configurationPath,
+    });
+
+    expect(configuration.directories).toStrictEqual(["after"]);
   });
 });

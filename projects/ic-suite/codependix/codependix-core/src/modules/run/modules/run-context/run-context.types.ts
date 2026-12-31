@@ -4,6 +4,7 @@ import type {
   NxProject,
   NxProjectGraph,
 } from "../../../neighborhood/neighborhood.types";
+import type { BuiltGraphs } from "../measurement/measurement.types";
 import type { ResolvedCodependixConfiguration } from "@codependix/input";
 import type {
   CodependixGraphType,
@@ -18,6 +19,8 @@ export interface GraphRunContext {
    * dependencies. Wider than what is judged, so inherited findings become notes.
    */
   buildProjects: NxProject[];
+  /** The project graphs this run has built so far, shared by every pass. */
+  builtGraphs: BuiltGraphs;
   configuration: ResolvedCodependixConfiguration;
   /**
    * The graph types this run builds, checks, and writes, as narrowed by the
@@ -34,7 +37,7 @@ export interface GraphRunContext {
     string,
     CodependixProjectConfiguration | undefined
   >;
-  /** Every project the graph knows, apart from the workspace root. */
+  /** Every project the graph knows, the workspace root's included. */
   projects: NxProject[];
   /**
    * Narrowed projects: judged by the boundary gate and drawn in the Workspace
@@ -42,4 +45,17 @@ export interface GraphRunContext {
    */
   selectedProjects: NxProject[];
   workingDirectory: string;
+}
+
+/** What matching a selection reads. */
+export type SelectionContext = Pick<
+  GraphRunContext,
+  "configuration" | "projects" | "workingDirectory"
+>;
+
+/** The projects one selection entry names. */
+export interface SelectionProbeMatch {
+  readonly entry: string;
+  readonly kind: "projects" | "tags";
+  readonly projects: readonly NxProject[];
 }

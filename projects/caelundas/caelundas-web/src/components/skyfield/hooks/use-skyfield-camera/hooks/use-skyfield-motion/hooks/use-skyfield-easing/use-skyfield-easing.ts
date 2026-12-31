@@ -160,20 +160,21 @@ function driftBackdrop(
     return true;
   }
 
-  // The speed is at the window's middle, which a pole below it has no turn for.
+  const siderealDegrees =
+    motion.currentSidereal ?? sky.sky.localSiderealDegrees;
+  // The speed is at the window's middle; an ellipse stands still.
   const distance = measurePixelsPerRadian(
-    computeBackdropView({ ...options, siderealDegrees: 0 }, viewport),
+    computeBackdropView({ ...options, siderealDegrees }, viewport),
   );
 
-  if (distance <= 0) {
+  if (distance === 0) {
     return true;
   }
 
   const degrees =
     ((options.pixelsPerSecond / distance) * seconds) / RADIANS_PER_DEGREE;
 
-  motion.currentSidereal =
-    ((motion.currentSidereal ?? sky.sky.localSiderealDegrees) + degrees) % 360;
+  motion.currentSidereal = (siderealDegrees + degrees) % 360;
 
   return false;
 }

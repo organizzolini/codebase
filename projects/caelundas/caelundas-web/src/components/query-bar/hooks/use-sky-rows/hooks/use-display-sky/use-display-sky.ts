@@ -1,19 +1,16 @@
-import { Galaxy } from "lucide-react";
-import { createElement } from "react";
-
 import { SKYFIELD_PROJECTION_FAMILIES } from "../../../../../skyfield/hooks/use-skyfield/projection-tables.constants";
 import {
-  CONSTELLATION_CHOICES,
+  BACKDROP_OPTIONS,
+  BACKGROUND_OPTIONS,
   CONSTELLATION_OPTIONS,
-  SKY_BRANCHES,
+  ECLIPTIC_OPTIONS,
   SKY_DESCRIPTIONS,
+  STAR_OPTIONS,
 } from "../../use-sky-rows.constants";
 
 import { useDisplayProjection } from "./hooks/use-display-projection/use-display-projection";
 import {
-  FAMILY_SLIDER_RANGES,
-  FAMILY_UNUSED_KEYS,
-  OPACITY_SLIDER,
+  ELLIPSE_UNUSED_KEYS,
   STANDARD_PARALLEL_SLIDER,
 } from "./hooks/use-skyfield-controls/skyfield-controls.constants";
 import { useSkyfieldControls } from "./hooks/use-skyfield-controls/use-skyfield-controls";
@@ -27,7 +24,7 @@ import type { QueryMenuNode } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Gives the Skyfield's branch of the Display menu: its switches, figures and each setting as a slider or color picker, written to the link.
+ * Gives the Display menu's rows for the sky's settings, each a switch, slider or color picker written to the link.
  */
 export function useDisplaySky(): UseDisplaySkyResult {
   // 🪝 Hooks
@@ -36,14 +33,7 @@ export function useDisplaySky(): UseDisplaySkyResult {
   const projection = useDisplayProjection(sky);
 
   // 🏗 Setup
-  const tools: SkyTools = {
-    controls,
-    family: SKYFIELD_PROJECTION_FAMILIES[sky.settings.projection],
-    sky,
-  };
-  const branches: QueryMenuNode[] = [];
-  const options = toOptions(CONSTELLATION_OPTIONS, tools);
-
+  const tools: SkyTools = { controls, sky };
   // Only an even grid has a parallel to choose.
   const parallel = toOptions(
     sky.settings.projection === "equirectangular"
@@ -52,97 +42,38 @@ export function useDisplaySky(): UseDisplaySkyResult {
     tools,
   );
 
-  for (const { label, options: settings, value } of SKY_BRANCHES) {
-    branches.push(
-      toNode(label, value, { children: toOptions(settings, tools) }),
-    );
-  }
-
   // 💪 Handlers
-  const onPick = (leaf: string): boolean =>
-    projection.onPick(leaf) || pickLeaf(leaf, tools);
+  const onPick = (leaf: string): void => {
+    if (!projection.onPick(leaf)) pickLeaf(leaf, tools);
+  };
 
   // ♻️ Lifecycle
 
   // 🎁 Result
   return {
-    item: {
-      ...toNode("Skyfield", "branch:sky"),
-      children: [
-        toNode("Show the skyfield", "sky:visible"),
-        toNode("Default skyfield", "sky:reset"),
-        toNode(OPACITY_SLIDER.label, OPACITY_SLIDER.key, {
-          input: toSliderInput(OPACITY_SLIDER, tools),
-        }),
-        toNode("Projection", "branch:projection", {
-          children: [...projection.items, ...parallel],
-        }),
-        toFigures(sky.constellations, options),
-        ...branches,
-      ],
-      icon: createElement(Galaxy, { "aria-hidden": "true" }),
-    },
+    backdrop: toOptions(BACKDROP_OPTIONS, tools),
+    background: toOptions(BACKGROUND_OPTIONS, tools),
+    constellations: toOptions(CONSTELLATION_OPTIONS, tools),
+    ecliptic: toOptions(ECLIPTIC_OPTIONS, tools),
     onPick,
-    value: [...listTicked(tools), ...projection.picked],
+    picked: projection.picked,
+    projection: [...projection.items, ...parallel],
+    stars: toOptions(STAR_OPTIONS, tools),
   };
 }
 
 // 🔏 Private Functions
 
 /**
- * What the figures drawn are named as: a choice the menu offers, or custom.
+ * Writes a pick of a switch to the link.
  */
-function describeFigures(words: readonly string[]): string {
-  return (
-    CONSTELLATION_CHOICES.find(
-      (choice) => choice.words.join(",") === words.join(","),
-    )?.value ?? "custom"
-  );
-}
-
-/**
- * The rows ticked: the switches, the figures chosen and each figure drawn.
- */
-function listTicked(tools: SkyTools): string[] {
+function pickLeaf(leaf: string, tools: SkyTools): void {
   const { controls, sky } = tools;
-  const { constellations, settings } = sky;
-  const ticked = [`constellations:${describeFigures(settings.constellations)}`];
-
-  if (!settings.off) {
-    ticked.push("sky:visible");
-  }
-
-  if (settings.ecliptic) {
-    ticked.push("sky:ecliptic");
-  }
-
-  if (settings.lines) {
-    ticked.push("sky:lines");
-  }
-
-  if (settings.boundaries) {
-    ticked.push("sky:boundaries");
-  }
-
-  for (const name of controls.listShownFigures(
-    settings.constellations,
-    constellations,
-  )) {
-    ticked.push(`constellation:${name}`);
-  }
-
-  return ticked;
-}
-
-/**
- * Writes a pick of a Skyfield row to the link.
- */
-function pickLeaf(leaf: string, tools: SkyTools): boolean {
-  const { controls, sky } = tools;
-  const { change, constellations, settings } = sky;
-  const name = leaf.slice(leaf.indexOf(":") + 1);
-  const choice = CONSTELLATION_CHOICES.find((entry) => entry.value === name);
-  const actions: Readonly<Record<string, (() => void) | undefined>> = {
+  const { change, settings } = sky;
+  const actions: Readonly<Record<string, () => void>> = {
+    "signs:pie": () => {
+      change({ "skyfield.signPie": settings.signPie ? undefined : true });
+    },
     "sky:boundaries": () => {
       change(controls.toBoundariesChange(!settings.boundaries));
     },
@@ -163,68 +94,17 @@ function pickLeaf(leaf: string, tools: SkyTools): boolean {
       change(controls.toResetChange());
     },
     "sky:starCards": () => {
-      change({ "skyfield.starCards": settings.starCards ? undefined : true });
+      change({ "skyfield.starCards": settings.starCards ? false : undefined });
+    },
+    "sky:stars": () => {
+      change({ "skyfield.stars": settings.stars ? false : undefined });
     },
     "sky:visible": () => {
       change(controls.toVisibilityChange(settings.off));
     },
   };
-  const action = leaf.startsWith("constellation:")
-    ? () => {
-        change(
-          controls.toConstellationsChange(
-            controls.toggleFigure(
-              settings.constellations,
-              constellations,
-              name,
-            ),
-          ),
-        );
-      }
-    : leaf.startsWith("constellations:") && choice !== undefined
-      ? () => {
-          change(controls.toConstellationsChange(choice.words));
-        }
-      : actions[leaf];
 
-  action?.();
-
-  return action !== undefined;
-}
-
-/**
- * The figures drawn: radios, the zodiac's and the others' as boxes, then the lines and boundaries options.
- */
-function toFigures(
-  listing: SkyTools["sky"]["constellations"],
-  options: readonly QueryMenuNode[],
-): QueryMenuNode {
-  const choices: QueryMenuNode[] = [];
-  const zodiac: QueryMenuNode[] = [];
-  const others: QueryMenuNode[] = [];
-
-  for (const choice of CONSTELLATION_CHOICES) {
-    choices.push(
-      toNode(choice.label, `constellations:${choice.value}`, { radio: true }),
-    );
-  }
-
-  // Loops rather than mapping callbacks keep the call stacks shallow.
-  for (const constellation of listing) {
-    (constellation.zodiac ? zodiac : others).push({
-      label: constellation.name,
-      value: `constellation:${constellation.name}`,
-    });
-  }
-
-  return toNode("Constellations", "branch:constellations", {
-    children: [
-      ...choices,
-      toNode("Zodiac figures", "branch:zodiac", { children: zodiac }),
-      toNode("Other figures", "branch:others", { children: others }),
-      ...options,
-    ],
-  });
+  actions[leaf]?.();
 }
 
 /**
@@ -284,10 +164,14 @@ function toOptions(
 ): QueryMenuNode[] {
   const nodes: QueryMenuNode[] = [];
 
+  const isEllipse =
+    SKYFIELD_PROJECTION_FAMILIES[tools.sky.settings.projection] === "ellipse";
+
   for (const option of options) {
     if (
+      !isEllipse ||
       option.kind !== "slider" ||
-      !FAMILY_UNUSED_KEYS[tools.family].includes(option.control.key)
+      !ELLIPSE_UNUSED_KEYS.includes(option.control.key)
     ) {
       nodes.push(toOptionNode(option, tools));
     }
@@ -303,16 +187,29 @@ function toSliderInput(
   control: Readonly<SkySliderControl>,
   tools: SkyTools,
 ): QueryMenuNode["input"] {
+  const { dividend, field, key, step } = control;
+  const { controls, sky } = tools;
+  const setting = sky.settings[field];
+
   return {
     kind: "slider",
     maximum: control.maximum,
     minimum: control.minimum,
-    ...FAMILY_SLIDER_RANGES[tools.family][control.key],
     onValueChange: (next) => {
-      tools.sky.change(tools.controls.toSkyParameterChange(control.key, next));
+      sky.change(
+        controls.toSkyParameterChange(
+          key,
+          dividend === undefined
+            ? next
+            : controls.roundToStep(dividend / next, 0.01),
+        ),
+      );
     },
-    step: control.step,
+    step,
     unit: control.unit,
-    value: tools.sky.settings[control.field],
+    value:
+      dividend === undefined
+        ? setting
+        : controls.roundToStep(dividend / setting, step),
   };
 }

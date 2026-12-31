@@ -32,6 +32,7 @@ export function useSkyfieldGeometry(): UseSkyfieldGeometryResult {
     clampCardPosition,
     clampNumber,
     computeSiderealDegrees,
+    computeSunAscensionDegrees,
     eclipticToEquatorial,
     roundAngle,
     toPoseSearch,
@@ -71,6 +72,19 @@ function computeSiderealDegrees(
     longitudeDegrees;
 
   return ((degrees % 360) + 360) % 360;
+}
+
+/** The Sun's right ascension in degrees, to about a hundredth of one. */
+function computeSunAscensionDegrees(timeMs: number): number {
+  const days = (timeMs - EPOCH_MILLISECONDS) / (1440 * MILLISECONDS_PER_MINUTE);
+  const anomaly = ((357.528 + 0.985_600_3 * days) * Math.PI) / 180;
+  const longitude =
+    280.46 +
+    0.985_647_4 * days +
+    1.915 * Math.sin(anomaly) +
+    0.02 * Math.sin(2 * anomaly);
+
+  return eclipticToEquatorial(longitude).rightAscensionHours * 15;
 }
 
 /**

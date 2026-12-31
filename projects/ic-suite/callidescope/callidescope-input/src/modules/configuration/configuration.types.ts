@@ -14,6 +14,11 @@ export interface CallidescopeLimitOverrides extends CallidescopeReactLimits {
   maximumCallableDepth?: number | undefined;
 }
 
+/** Arguments for asking whether one project has a configuration of its own. */
+export interface HasProjectConfigurationArguments extends ProjectConfigurationLocation {
+  readonly project: string;
+}
+
 /** Arguments accepted by the configuration loader. */
 export interface LoadConfigurationArguments {
   /** The workspace configuration file, relative to the cwd. */
@@ -40,11 +45,17 @@ export interface LoadedProjectConfiguration {
 }
 
 /** Arguments accepted by the project configuration loader. */
-export interface LoadProjectConfigurationsArguments {
-  /** Where each project keeps its file, relative to its root, as the workspace configuration wrote it. Refused when `undefined`. */
-  projectConfigurationPath: string | undefined;
+export interface LoadProjectConfigurationsArguments extends ProjectConfigurationLocation {
   /** Workspace-relative project roots to look beside. */
   projects: readonly string[];
+}
+
+/** Where a run's projects keep their own configuration files. */
+export interface ProjectConfigurationLocation {
+  /** Where each project keeps its file, relative to its root, as the workspace configuration wrote it. Refused when `undefined`. */
+  projectConfigurationPath: string | undefined;
+  /** A root read first: a project's file there stands for its own, where it has one. */
+  projectConfigurationRoot?: string | undefined;
   /** The run's own configuration file, resolved against `workspaceRoot`. A file read as the run's own is never also read as a project's. */
   workspaceConfigurationPath: string;
   workspaceRoot: string;
@@ -71,6 +82,8 @@ export interface ProjectLimitsLookup {
 
 /** Configuration with every default applied; analyzers need no defaults. */
 export interface ResolvedCallidescopeConfiguration {
+  /** What `exclude` holds before the configuration's or a flag's own globs. */
+  defaultExclude: string[];
   directories: string[];
   entryPoints: ResolvedCallidescopeEntryPoints;
   exclude: string[];
@@ -81,6 +94,9 @@ export interface ResolvedCallidescopeConfiguration {
   projectConfigurationPath?: string | undefined;
   /** Where each traced project keeps its TypeScript configuration, as authored. No default, so `undefined` is refused when projects are discovered. */
   projectTsconfigPath?: string | undefined;
+  /** Whether the search for projects stays out of folders whose name starts with a dot. */
+  skipsHiddenFolders: boolean;
+  testFolders: string[];
   write: ResolvedCallidescopeWriteConfiguration;
 }
 
@@ -88,7 +104,7 @@ export interface ResolvedCallidescopeConfiguration {
 export interface ResolvedCallidescopeEntryPoints {
   addresses: string[];
   decorators: string[];
-  includeExportedFunctions: boolean;
+  includeExports: boolean;
   includeOrphans: boolean;
   includeTests: boolean;
 }

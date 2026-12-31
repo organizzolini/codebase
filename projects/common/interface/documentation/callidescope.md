@@ -6,12 +6,12 @@ Call stacks traced through `projects/common/interface`, deepest first. Each fram
 
 | Measure | Value |
 | --- | --- |
-| Callables | 196 |
-| Files | 38 |
-| Calls traced | 94 |
-| Call stacks | 10 |
+| Callables | 210 |
+| Files | 43 |
+| Calls traced | 104 |
+| Call stacks | 23 |
 | Deepest stack | 7 |
-| Stacks through recursion | 1 |
+| Stacks through recursion | 2 |
 | Unfollowable calls | 13 |
 
 ### Limits
@@ -25,7 +25,21 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ### Call stacks (depth)
 
-**1. `GraphqlSchemaCommand.run`** — depth ≥ 7 · decorated-method
+**1. `QueryRootsService.expandRootFilters`** — depth 7 · exported
+
+```text
+🚀 QueryRootsService.expandRootFilters(node: FilterNodeValue, attributes: readonly FilterRow[]): FilterNodeValue (cycle) [projects/common/interface/src/modules/query-roots/query-roots.service.ts:92]
+   ↳ Rewrites each `ANY` on a root in a filter tree as its attributes.
+  └─> QueryRootsService.map(…)(child: FilterNodeValue): FilterNodeValue (cycle) [projects/common/interface/src/modules/query-roots/query-roots.service.ts:98]
+    └─> QueryRootsService.map(…)(child: FilterNodeValue): FilterNodeValue (cycle) [projects/common/interface/src/modules/query-roots/query-roots.service.ts:103]
+      └─> QueryRootsService.anyOfRoot(…): FilterNodeValue | undefined [projects/common/interface/src/modules/query-roots/query-roots.service.ts:26]
+         ↳ `ANY` on a root; an exception none lists stays on the first, to be refused.
+        └─> QueryRootsService.flatMap(…)(this: undefined, slug: string): { listed: Set<string>; slug: string; }[] [projects/common/interface/src/modules/query-roots/query-roots.service.ts:30]
+          └─> QueryRootsService.filter(…)({ parents }: FilterRow): boolean [projects/common/interface/src/modules/query-roots/query-roots.service.ts:36]
+            └─> QueryRootsService.some(…)(parent: { order: number; slug: string; }): boolean [projects/common/interface/src/modules/query-roots/query-roots.service.ts:37]
+```
+
+**2. `GraphqlSchemaCommand.run`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 GraphqlSchemaCommand.run(_passedParameters: string[], options?: GraphqlSchemaOptions): Promise<void> [projects/common/interface/src/modules/graphql-schema/graphql-schema.command.ts:77]
@@ -42,11 +56,40 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Whether an import names a module: a class or a dynamic module.
 ```
 
-**2. `lazy(…)`** — depth 5 · orphan-root
+**3. `GraphqlServerService.mapNullableRelationConnection`** — depth ≥ 5 · exported
 
 ```text
-🚀 lazy(…)(…): z.ZodObject<{ and: z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodType<FilterNodeValue, unknown, z.core.$ZodTypeInternals<FilterNodeValue, unknown>>>>>; condition: z.ZodOptional<...>; not: z.ZodOptional<...>; or: z.ZodOptional<...>; }, z.core.$strip> [projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:108]
-  └─> refine(…)(…): boolean [projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:116]
+🚀 GraphqlServerService.mapNullableRelationConnection(…): Connection<Mapped> | null | undefined [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:115]
+   ↳ Maps a nullable to-many relation to a Relay connection, keeping `null`.
+  └─> GraphqlServerService.mapRelationConnection(…): Connection<Mapped> | undefined [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:133]
+     ↳ Maps a to-many relation to a Relay connection with offset cursors.
+    └─> GraphqlServerService.map(…)(relation: Entity, index: number): Edge<Mapped> [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:142]
+      └─> GraphqlServerService.encodeOffsetCursor(offset: number): string [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:58]
+         ↳ Encodes an offset as an opaque cursor, clamping it at zero.
+        └─> GraphqlServerService.toCursor(data: unknown): string [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:152]
+           ↳ Encodes structured data into an opaque Base64 cursor string.
+```
+
+<details>
+<summary>20 more call stacks</summary>
+
+**4. `QueryRootsService.expandRoots`** — depth 5 · exported
+
+```text
+🚀 QueryRootsService.expandRoots(…): string[] [projects/common/interface/src/modules/query-roots/query-roots.service.ts:116]
+   ↳ Replaces each root in the facets with its attributes, once each. A root has no parents and is named in others'.
+  └─> QueryRootsService.flatMap(…)(this: undefined, facet: string): string[] [projects/common/interface/src/modules/query-roots/query-roots.service.ts:120]
+    └─> QueryRootsService.childrenOfRoot(…): string[] [projects/common/interface/src/modules/query-roots/query-roots.service.ts:70]
+       ↳ The attributes of a root, in its order; none for anything else.
+      └─> QueryRootsService.flatMap(…)(…): { order: number; slug: string; }[] [projects/common/interface/src/modules/query-roots/query-roots.service.ts:80]
+        └─> QueryRootsService.map(…)({ order }: { order: number; slug: string; }): { order: number; slug: string; } [projects/common/interface/src/modules/query-roots/query-roots.service.ts:83]
+```
+
+**5. `lazy(…)`** — depth 5 · orphan-root
+
+```text
+🚀 lazy(…)(…): z.ZodObject<{ and: z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodType<FilterNodeValue, unknown, z.core.$ZodTypeInternals<FilterNodeValue, unknown>>>>>; condition: z.ZodOptional<...>; not: z.ZodOptional<...>; or: z.ZodOptional<...>; }, z.core.$strip> [projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:114]
+  └─> refine(…)(…): boolean [projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:122]
     └─> countSetKeys(node: FilterNodeValue): number [projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:12]
        ↳ How many of a filter node's keys it sets.
       └─> filter(…)(…): boolean [projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:13]
@@ -54,10 +97,22 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Whether a value is present, neither null nor undefined.
 ```
 
-**3. `superRefine(…)`** — depth 4 · orphan-root
+**6. `GraphqlServerService.mapRelationConnection`** — depth ≥ 4 · exported
 
 ```text
-🚀 superRefine(…)(…): void [projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:90]
+🚀 GraphqlServerService.mapRelationConnection(…): Connection<Mapped> | undefined [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:133]
+   ↳ Maps a to-many relation to a Relay connection with offset cursors.
+  └─> GraphqlServerService.map(…)(relation: Entity, index: number): Edge<Mapped> [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:142]
+    └─> GraphqlServerService.encodeOffsetCursor(offset: number): string [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:58]
+       ↳ Encodes an offset as an opaque cursor, clamping it at zero.
+      └─> GraphqlServerService.toCursor(data: unknown): string [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:152]
+         ↳ Encodes structured data into an opaque Base64 cursor string.
+```
+
+**7. `superRefine(…)`** — depth 4 · orphan-root
+
+```text
+🚀 superRefine(…)(…): void [projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:96]
   └─> findBetweenProblem(values: readonly string[]): string | undefined [projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:19]
      ↳ Why a BETWEEN's start and end are refused; an empty side is open.
     └─> map(…)(side: string): number [projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:29]
@@ -65,13 +120,10 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ A plain decimal, or the exponent form `String(number)` writes, else NaN.
 ```
 
-<details>
-<summary>7 more call stacks</summary>
-
-**4. `superRefine(…)`** — depth 4 · orphan-root
+**8. `superRefine(…)`** — depth 4 · orphan-root
 
 ```text
-🚀 superRefine(…)(filtering: unknown, context: z.core.$RefinementCtx<unknown>): void [projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:126]
+🚀 superRefine(…)(filtering: unknown, context: z.core.$RefinementCtx<unknown>): void [projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:132]
   └─> isWithinFilterTreeLimits(root: unknown, limits: FilterTreeLimits): boolean [projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:73]
      ↳ Whether a raw filter tree stays within both limits, walked without recursion.
     └─> countValues(node: unknown, rangeOperator: string): number [projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:114]
@@ -80,7 +132,16 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Whether a value is a non-null object, read as a raw filter node.
 ```
 
-**5. `Paginated`** — depth ≥ 3 · orphan-root
+**9. `corsOriginsSchema`** — depth 3 · exported
+
+```text
+🚀 corsOriginsSchema(defaultOrigins?: string): z.ZodType<string[], string | undefined> [projects/common/interface/src/modules/api-bootstrap/api-bootstrap.constants.ts:8]
+   ↳ Reads comma-separated origins from the environment, which may omit them.
+  └─> transform(…)(origins: string): string[] [projects/common/interface/src/modules/api-bootstrap/api-bootstrap.constants.ts:14]
+    └─> filter(…)(origin: string): boolean [projects/common/interface/src/modules/api-bootstrap/api-bootstrap.constants.ts:18]
+```
+
+**10. `Paginated`** — depth ≥ 3 · exported
 
 ```text
 🚀 Paginated(…): ClassConstructor<Connection<T>> [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:98]
@@ -90,16 +151,36 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> Field(…)(): StringConstructor [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:51]
 ```
 
-**6. `main`** — depth 2 · module-bootstrap
+**11. `GraphqlServerService.mapConnection`** — depth ≥ 3 · exported
 
 ```text
-🚀 main(): Promise<void> [projects/common/interface/src/interface.main.ts:11]
-   ↳ Bootstraps the interface command line, which an API's `schema` target runs by path.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/common/interface/src/interface.constants.ts:12]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+🚀 GraphqlServerService.mapConnection(…): Connection<Mapped> [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:90]
+   ↳ Maps each node of a connection, keeping its cursors and page info.
+  └─> GraphqlServerService.map(…)(edge: Edge<Node>): Edge<Mapped> [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:95]
+    └─> GraphqlServerService.createEdge<T>(node: T, cursor: string): Edge<T> [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:53]
+       ↳ Creates a Relay edge from a node and an encoded cursor string.
 ```
 
-**7. `createContext`** — depth 2 · orphan-root
+**12. `QueryPathsService.queriesOf`** — depth 3 · exported
+
+```text
+🚀 QueryPathsService.queriesOf(…): { filtering?: { root: { and?: ...[] | null; condition?: { field: string; operator: ConditionOperator; values: string[]; } | null; not?: ... | null; or?: ...[] | null; }; } | null; ... 5 more ...; viewing?: { ...; } | null; }[] [projects/common/interface/src/modules/query-roots/modules/query-paths/query-paths.service.ts:68]
+   ↳ The query once for each path, alike in all else.
+  └─> QueryPathsService.findProblem(…): string | undefined [projects/common/interface/src/modules/query-roots/modules/query-paths/query-paths.service.ts:29]
+     ↳ Why the paths are refused, or undefined.
+    └─> QueryPathsService.map(…)({ length }: readonly string[]): number [projects/common/interface/src/modules/query-roots/modules/query-paths/query-paths.service.ts:38]
+```
+
+**13. `QueryPathsService.rowsOf`** — depth 3 · exported
+
+```text
+🚀 QueryPathsService.rowsOf(…): Row[][] [projects/common/interface/src/modules/query-roots/modules/query-paths/query-paths.service.ts:84]
+   ↳ Each path's rows, in order, by the place every row says.
+  └─> QueryPathsService.from(…)(_: unknown, at: number): Row[] [projects/common/interface/src/modules/query-roots/modules/query-paths/query-paths.service.ts:88]
+    └─> QueryPathsService.filter(…)({ path }: Row): boolean [projects/common/interface/src/modules/query-roots/modules/query-paths/query-paths.service.ts:89]
+```
+
+**14. `createContext`** — depth 2 · exported
 
 ```text
 🚀 createContext(exchange: Readonly<Record<string, { body?: object | unknown[]; }>>): object [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:16]
@@ -107,7 +188,15 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> some(…)({ body }: { body?: object | unknown[]; }): boolean [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:23]
 ```
 
-**8. `Numbered`** — depth ≥ 2 · orphan-root
+**15. `createEdgeType`** — depth ≥ 2 · exported
+
+```text
+🚀 createEdgeType(…): ClassConstructor<Edge<T>> [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:40]
+   ↳ Mixin type factory producing a Relay Edge ObjectType for GraphQL schema generation, named after the node's GraphQL type…
+  └─> Field(…)(): StringConstructor [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:51]
+```
+
+**16. `Numbered`** — depth ≥ 2 · exported
 
 ```text
 🚀 Numbered(…): ClassConstructor<NumberedPage<T>> [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:67]
@@ -115,15 +204,60 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> Field(…)(): [ClassConstructor<T>] [projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:79]
 ```
 
-**9. `queryInputSchema`** — depth 2 · orphan-root
+**17. `GraphqlServerService.encodeOffsetCursor`** — depth 2 · exported
 
 ```text
-🚀 queryInputSchema(…): z.ZodType<QueryInputValue, unknown, z.core.$ZodTypeInternals<QueryInputValue, unknown>> [projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:150]
-   ↳ The standard query an API answers, within its limits; build it once.
-  └─> superRefine(…)(…): void [projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:188]
+🚀 GraphqlServerService.encodeOffsetCursor(offset: number): string [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:58]
+   ↳ Encodes an offset as an opaque cursor, clamping it at zero.
+  └─> GraphqlServerService.toCursor(data: unknown): string [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:152]
+     ↳ Encodes structured data into an opaque Base64 cursor string.
 ```
 
-**10. `GraphqlClientService.createCodegenConfig`** — depth 2 · orphan-root
+**18. `GraphqlServerService.fromCursorSafe`** — depth ≥ 2 · exported
+
+```text
+🚀 GraphqlServerService.fromCursorSafe<T = unknown>(cursor?: null | string, parse?: (value: unknown) => T): null | T [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:75]
+   ↳ Decodes a cursor, returning null if it is invalid, null, or undefined.
+  └─> GraphqlServerService.fromCursor<T = unknown>(cursor: string, parse?: (value: unknown) => T): T [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:63]
+     ↳ Decodes an opaque Base64 cursor string into structured data.
+```
+
+**19. `GraphqlServerService.mapNullableRelation`** — depth ≥ 2 · exported
+
+```text
+🚀 GraphqlServerService.mapNullableRelation(…): Mapped | null | undefined [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:107]
+   ↳ Maps a nullable to-one relation, keeping `null` and leaving one its query did not join unset.
+  └─> GraphqlServerService.mapRelation(…): Mapped | undefined [projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:125]
+     ↳ Maps a to-one relation, leaving one its query did not join `undefined`.
+```
+
+**20. `queryInputSchema`** — depth 2 · exported
+
+```text
+🚀 queryInputSchema(…): z.ZodType<QueryInputValue, unknown, z.core.$ZodTypeInternals<QueryInputValue, unknown>> [projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:156]
+   ↳ The standard query an API answers, within its limits; build it once.
+  └─> superRefine(…)(…): void [projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:194]
+```
+
+**21. `main`** — depth 2 · module-bootstrap
+
+```text
+🚀 main(): Promise<void> [projects/common/interface/src/interface.main.ts:11]
+   ↳ Bootstraps the interface command line, which an API's `schema` target runs by path.
+  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/common/interface/src/interface.constants.ts:10]
+     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+```
+
+**22. `bootstrapApi`** — depth 2 · exported
+
+```text
+🚀 bootstrapApi(options: ApiBootstrapOptions): Promise<void> [projects/common/interface/src/modules/api-bootstrap/api-bootstrap.utilities.ts:18]
+   ↳ Serves a GraphQL API with its CORS options and health probes, which report ready once it listens and close it on…
+  └─> ApiBootstrapService.getCorsOptions(origins: string[], options?: Pick<CorsOptions, "maxAge">): CorsOptions [projects/common/interface/src/modules/api-bootstrap/api-bootstrap.service.ts:26]
+     ↳ CORS options for the allowed origins: `*` allows all, an empty list none. `maxAge` is a preflight's lifetime in seconds.
+```
+
+**23. `GraphqlClientService.createCodegenConfig`** — depth 2 · orphan-root
 
 ```text
 🚀 GraphqlClientService.createCodegenConfig(options: Readonly<GraphqlCodegenOptions>): CodegenConfig [projects/common/interface/src/modules/graphql-client/graphql-client.service.ts:27]
@@ -143,26 +277,31 @@ What this project is judged against, as declared in its own `callidescope.config
 | `findBetweenProblem` | 4 | `filter(…)`, `every(…)`, `map(…)`, `every(…)` | `projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:19` |
 
 <details>
-<summary>51 more callables</summary>
+<summary>57 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `QueryRootsService.childrenOfRoot` | 4 | `QueryRootsService.some(…)`, `QueryRootsService.map(…)`, `QueryRootsService.toSorted(…)`, `QueryRootsService.flatMap(…)` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:70` |
-| `QueryRootsService.expandRootFilters` | 4 | `QueryRootsService.map(…)`, `QueryRootsService.map(…)`, `QueryRootsService.expand`, `QueryRootsService.anyOfRoot` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:92` |
 | `Numbered` | 3 | `Field(…)`, `Field(…)`, `Field(…)` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:67` |
-| `superRefine(…)` | 3 | `findBetweenProblem`, `findNumberProblem`, `findTextProblem` | `projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:90` |
+| `superRefine(…)` | 3 | `findBetweenProblem`, `findNumberProblem`, `findTextProblem` | `projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:96` |
 | `QueryRootsService.flatMap(…)` | 3 | `QueryRootsService.some(…)`, `QueryRootsService.map(…)`, `QueryRootsService.filter(…)` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:30` |
+| `QueryRootsService.expandRootFilters` | 3 | `QueryRootsService.map(…)`, `QueryRootsService.map(…)`, `QueryRootsService.anyOfRoot` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:92` |
 | `GraphqlSchemaService.collectProviders` | 3 | `GraphqlSchemaService.filter(…)`, `GraphqlSchemaService.readMetadata`, `GraphqlSchemaService.flatMap(…)` | `projects/common/interface/src/modules/graphql-schema/graphql-schema.service.ts:50` |
 | `GraphqlSchemaService.findSettings` | 3 | `GraphqlSchemaService.find(…)`, `GraphqlSchemaService.collectProviders`, `GraphqlSchemaService.isOptionsProvider` | `projects/common/interface/src/modules/graphql-schema/graphql-schema.service.ts:147` |
+| `transform(…)` | 2 | `filter(…)`, `map(…)` | `projects/common/interface/src/modules/api-bootstrap/api-bootstrap.constants.ts:14` |
 | `createEdgeType` | 2 | `Field(…)`, `Field(…)` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:40` |
 | `GraphqlServerService.mapRelationConnection` | 2 | `GraphqlServerService.createConnection`, `GraphqlServerService.map(…)` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:133` |
 | `GraphqlServerService.map(…)` | 2 | `GraphqlServerService.createEdge`, `GraphqlServerService.encodeOffsetCursor` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:142` |
 | `isWithinFilterTreeLimits` | 2 | `countValues`, `childrenOf` | `projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:73` |
 | `childrenOf` | 2 | `isRecord`, `isList` | `projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:104` |
 | `countValues` | 2 | `isRecord`, `isList` | `projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:114` |
-| `superRefine(…)` | 2 | `isWithinFilterTreeLimits`, `readRoot` | `projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:126` |
+| `superRefine(…)` | 2 | `isWithinFilterTreeLimits`, `readRoot` | `projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:132` |
+| `QueryPathsService.findProblem` | 2 | `QueryPathsService.map(…)`, `QueryPathsService.map(…)` | `projects/common/interface/src/modules/query-roots/modules/query-paths/query-paths.service.ts:29` |
+| `QueryPathsService.queriesOf` | 2 | `QueryPathsService.findProblem`, `QueryPathsService.map(…)` | `projects/common/interface/src/modules/query-roots/modules/query-paths/query-paths.service.ts:68` |
 | `QueryRootsService.flatMap(…)` | 2 | `QueryRootsService.map(…)`, `QueryRootsService.filter(…)` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:80` |
 | `GraphqlSchemaService.findResolvers` | 2 | `GraphqlSchemaService.filter(…)`, `GraphqlSchemaService.collectProviders` | `projects/common/interface/src/modules/graphql-schema/graphql-schema.service.ts:137` |
+| `bootstrapApi` | 2 | `ApiBootstrapService.getCorsOptions`, `registerShutdownHandler(…)` | `projects/common/interface/src/modules/api-bootstrap/api-bootstrap.utilities.ts:18` |
+| `corsOriginsSchema` | 1 | `transform(…)` | `projects/common/interface/src/modules/api-bootstrap/api-bootstrap.constants.ts:8` |
 | `createContext` | 1 | `some(…)` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:16` |
 | `Paginated` | 1 | `createEdgeType` | `projects/common/interface/src/modules/graphql-server/graphql-server.utilities.ts:98` |
 | `GraphqlServerService.encodeOffsetCursor` | 1 | `GraphqlServerService.toCursor` | `projects/common/interface/src/modules/graphql-server/graphql-server.service.ts:58` |
@@ -177,17 +316,18 @@ What this project is judged against, as declared in its own `callidescope.config
 | `findNumberProblem` | 1 | `readNumber` | `projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:43` |
 | `findTextProblem` | 1 | `some(…)` | `projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:54` |
 | `readRoot` | 1 | `isRecord` | `projects/common/interface/src/modules/query-inputs/query-inputs.utilities.ts:97` |
-| `lazy(…)` | 1 | `refine(…)` | `projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:108` |
-| `refine(…)` | 1 | `countSetKeys` | `projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:116` |
-| `queryInputSchema` | 1 | `superRefine(…)` | `projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:150` |
+| `lazy(…)` | 1 | `refine(…)` | `projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:114` |
+| `refine(…)` | 1 | `countSetKeys` | `projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:122` |
+| `queryInputSchema` | 1 | `superRefine(…)` | `projects/common/interface/src/modules/query-inputs/query-inputs.constants.ts:156` |
+| `QueryPathsService.rowsOf` | 1 | `QueryPathsService.from(…)` | `projects/common/interface/src/modules/query-roots/modules/query-paths/query-paths.service.ts:84` |
+| `QueryPathsService.from(…)` | 1 | `QueryPathsService.filter(…)` | `projects/common/interface/src/modules/query-roots/modules/query-paths/query-paths.service.ts:88` |
 | `QueryRootsService.filter(…)` | 1 | `QueryRootsService.some(…)` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:36` |
 | `QueryRootsService.filter(…)` | 1 | `QueryRootsService.some(…)` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:48` |
 | `QueryRootsService.flatMap(…)` | 1 | `QueryRootsService.filter(…)` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:59` |
-| `QueryRootsService.expand` | 1 | `QueryRootsService.expandRootFilters` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:96` |
-| `QueryRootsService.map(…)` | 1 | `QueryRootsService.expand` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:99` |
-| `QueryRootsService.map(…)` | 1 | `QueryRootsService.expand` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:100` |
-| `QueryRootsService.expandRoots` | 1 | `QueryRootsService.flatMap(…)` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:111` |
-| `QueryRootsService.flatMap(…)` | 1 | `QueryRootsService.childrenOfRoot` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:115` |
+| `QueryRootsService.map(…)` | 1 | `QueryRootsService.expandRootFilters` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:98` |
+| `QueryRootsService.map(…)` | 1 | `QueryRootsService.expandRootFilters` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:103` |
+| `QueryRootsService.expandRoots` | 1 | `QueryRootsService.flatMap(…)` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:116` |
+| `QueryRootsService.flatMap(…)` | 1 | `QueryRootsService.childrenOfRoot` | `projects/common/interface/src/modules/query-roots/query-roots.service.ts:120` |
 | `GraphqlSchemaService.filter(…)` | 1 | `GraphqlSchemaService.isModuleReference` | `projects/common/interface/src/modules/graphql-schema/graphql-schema.service.ts:62` |
 | `GraphqlSchemaService.flatMap(…)` | 1 | `GraphqlSchemaService.collectProviders` | `projects/common/interface/src/modules/graphql-schema/graphql-schema.service.ts:67` |
 | `GraphqlSchemaService.isResolver` | 1 | `GraphqlSchemaService.isClass` | `projects/common/interface/src/modules/graphql-schema/graphql-schema.service.ts:114` |

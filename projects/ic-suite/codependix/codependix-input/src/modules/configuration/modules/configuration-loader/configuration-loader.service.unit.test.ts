@@ -140,4 +140,40 @@ describe(ConfigurationLoaderService, () => {
       ).toThrow(ConfigurationFileNotFoundError);
     });
   });
+
+  // The long-lived Nx daemon reads a configuration over and over.
+  describe("loadConfigurationModule", () => {
+    it("reads an edited configuration again", async () => {
+      const directory = createTemporaryDirectory("codependix-loader");
+      const configurationPath = path.join(directory, "codependix.config.ts");
+      const args = { configurationPath, extension: ".ts" };
+
+      await writeFile(configurationPath, 'export default { at: "before" };');
+      await service.loadConfigurationModule(args);
+      await writeFile(configurationPath, 'export default { at: "after" };');
+
+      await expect(
+        service.loadConfigurationModule(args),
+      ).resolves.toStrictEqual({ at: "after" });
+    });
+
+    it("reads an edited file a configuration imports again", async () => {
+      const directory = createTemporaryDirectory("codependix-loader");
+      const configurationPath = path.join(directory, "codependix.config.ts");
+      const sharedPath = path.join(directory, "shared.ts");
+      const args = { configurationPath, extension: ".ts" };
+
+      await writeFile(sharedPath, 'export const at = "before";');
+      await writeFile(
+        configurationPath,
+        'import { at } from "./shared";\nexport default { at };',
+      );
+      await service.loadConfigurationModule(args);
+      await writeFile(sharedPath, 'export const at = "after";');
+
+      await expect(
+        service.loadConfigurationModule(args),
+      ).resolves.toStrictEqual({ at: "after" });
+    });
+  });
 });

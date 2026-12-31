@@ -58,7 +58,7 @@ export function useCalendarQuery(
       fields,
       layout,
       metricCatalog,
-      views: isUnread ? VIEWS : listKnownViews(fields),
+      views: isUnread ? VIEWS : listKnownViews(fields, attributes),
     };
   }, [attributes, isUnread, layout, metricCatalog, valuedAttributes]);
   const { toCalendarQuery, toColumnsSearch, toQueryString } = useQueryLink();

@@ -3,20 +3,31 @@ import { describe, expect, it } from "vitest";
 import * as input from "./index.js";
 
 describe("codependix-input index", () => {
-  it("exports only input handling", () => {
+  it("exports only what reads a workspace", () => {
     expect(Object.keys(input).toSorted()).toStrictEqual([
-      "CHECK_SEPARATOR",
       "ConfigurationModule",
       "ConfigurationService",
-      "DEFAULT_EXPORT_TARGET",
-      "DEFAULT_INCLUDE_GLOBS",
-      "DEFAULT_MARKDOWN_PATH",
-      "RUN_MODE_CHOICES",
-      "RUN_MODE_SUBJECT",
+      "DEFAULT_DESCRIPTION",
+      "InertFactoriesService",
+      "ModuleClassesModule",
+      "ModuleClassesService",
+      "ModuleDeclarationsService",
+      "NestjsSourceModule",
+      "NestjsSourceService",
+      "ProjectFilesModule",
+      "ProjectFilesService",
+      "PythonImportGraphService",
+      "PythonImportParserService",
+      "PythonModule",
+      "PythonProjectService",
+      "PythonService",
+      "TypescriptCompilerService",
+      "TypescriptImportGraphService",
+      "TypescriptLoaderService",
+      "TypescriptModule",
+      "TypescriptProjectService",
+      "TypescriptService",
       "codependixConfigurationSchema",
-      "codependixProjectConfigurationSchema",
-      "missingInputError",
-      "promptCancelledError",
     ]);
   });
 });

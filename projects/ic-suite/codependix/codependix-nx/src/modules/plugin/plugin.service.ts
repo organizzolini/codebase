@@ -4,13 +4,20 @@ import { ConfigurationService } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 import { logger } from "@nx/devkit";
 
+import {
+  ConfigurationInputsService,
+  WorkspaceProjectService,
+} from "@codebase/processes";
+
+import { TargetsService } from "./modules/targets/targets.service";
 import { ToolInputsService } from "./modules/tool-inputs/tool-inputs.service";
 import { TsconfigInputsService } from "./modules/tsconfig-inputs/tsconfig-inputs.service";
 import {
-  CODEPENDIX_NX_PLUGIN_NAME,
-  DEFAULT_GATE_TARGET_NAME,
+  DEFAULT_COMPARE_TARGET_NAME,
+  DEFAULT_MEASURE_TARGET_NAME,
+  EXECUTOR_OPTION_SURFACE,
+  OptionRenamedError,
   PLUGIN_OPTION_SURFACE,
-  PROJECT_CONFIGURATION_FILENAME,
   PROJECT_PATH_OPTION_SURFACE,
   PROJECT_TSCONFIG_OPTION_SURFACE,
   WORKSPACE_PROJECT_ROOT,
@@ -18,25 +25,29 @@ import {
 
 import type {
   CodependixPluginOptions,
+  InferenceLogger,
   InferredInput,
   InferredTargets,
   InferTargetsArguments,
   ResolvePluginOptionsArguments,
-  ToolInputsLogger,
 } from "./plugin.types";
+import type { ConfigurationInputs } from "@codebase/processes";
 
 /**
- * Reads this plugin's registration and infers the gate from it. Every option is checked
- * before use, and an unusable gate target name falls back to its default.
+ * Reads this plugin's registration and infers its targets from it. Every option is checked
+ * before use, and an unusable target name falls back to its default.
  */
 @Injectable()
 export class PluginService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly configurationInputsService: ConfigurationInputsService,
     private readonly configurationService: ConfigurationService,
+    private readonly targetsService: TargetsService,
     private readonly toolInputsService: ToolInputsService,
     private readonly tsconfigInputsService: TsconfigInputsService,
+    private readonly workspaceProjectService: WorkspaceProjectService,
   ) {}
 
   // 🔐 Private Fields
@@ -45,9 +56,38 @@ export class PluginService {
 
   // 🔏 Private Methods
 
-  /** Narrows an untrusted value to an array without widening it to `any`. */
-  private isUnknownArray(value: unknown): value is unknown[] {
-    return Array.isArray(value);
+  /** What each project's targets read their rules from, warning when git cannot say what it ignores. */
+  private listConfigurationInputs(args: {
+    logger: InferenceLogger;
+    pluginOptions: CodependixPluginOptions;
+    projectRoots: readonly string[];
+    workspaceRoot: string;
+  }): ReadonlyMap<string, ConfigurationInputs> {
+    const { pluginOptions, projectRoots, workspaceRoot } = args;
+    const { problem, projects } = this.configurationInputsService.list({
+      configurations: new Map(
+        projectRoots.map((projectRoot) => [
+          projectRoot,
+          [
+            path.join(workspaceRoot, pluginOptions.configurationPath),
+            path.join(
+              workspaceRoot,
+              projectRoot,
+              pluginOptions.projectConfigurationPath,
+            ),
+          ],
+        ]),
+      ),
+      workspaceRoot,
+    });
+
+    if (problem !== undefined) {
+      args.logger.warn(
+        `🕸️ Cached no codependix measure, as git could not say which configurations it ignores: ${problem}`,
+      );
+    }
+
+    return projects;
   }
 
   /** Reads a non-empty string field from an untrusted record. */
@@ -62,7 +102,7 @@ export class PluginService {
 
   /** Uses caller-supplied cache inputs, or resolves them from the workspace. */
   private resolveCacheInputs(args: {
-    logger?: ToolInputsLogger | undefined;
+    logger: InferenceLogger;
     toolInputs?: readonly InferredInput[] | undefined;
     workspaceRoot: string;
   }): InferredInput[] {
@@ -71,7 +111,7 @@ export class PluginService {
     }
 
     const resolutionArguments = {
-      logger: args.logger ?? logger,
+      logger: args.logger,
       workspaceRoot: args.workspaceRoot,
     };
 
@@ -81,21 +121,38 @@ export class PluginService {
     ];
   }
 
-  /**
-   * The project roots among the files Nx matched: each `project.json`'s
-   * directory, the workspace root excepted.
-   */
-  private selectProjectRoots(
-    projectConfigurationFiles: readonly string[],
-  ): string[] {
-    return projectConfigurationFiles
-      .filter(
-        (projectConfigurationFile) =>
-          path.basename(projectConfigurationFile) ===
-          PROJECT_CONFIGURATION_FILENAME,
-      )
-      .map((projectConfigurationFile) => path.dirname(projectConfigurationFile))
-      .filter((projectRoot) => projectRoot !== WORKSPACE_PROJECT_ROOT);
+  /** The projects given targets, and the one of them standing for the workspace. */
+  private selectProjects(
+    args: InferTargetsArguments,
+    configurationPath: string,
+  ): { projectRoots: string[]; workspaceProject: string | undefined } {
+    const { projectConfigurationFiles: files, workspaceRoot } = args;
+    const workspaceProject = this.workspaceProjectService.find({
+      configurationPath,
+      workspaceRoot,
+    });
+
+    return {
+      projectRoots: this.workspaceProjectService
+        .findProjects({ files, workspaceRoot })
+        // The root's project is left out, unless it stands for the workspace.
+        .filter(
+          (root) =>
+            root === workspaceProject || root !== WORKSPACE_PROJECT_ROOT,
+        ),
+      workspaceProject,
+    };
+  }
+
+  /** The registration's options, refusing the renamed one. */
+  private toCurrentRecord(options: unknown): Record<string, unknown> {
+    const record = this.toRecord(options);
+
+    if (record["gateTargetName"] !== undefined) {
+      throw new OptionRenamedError();
+    }
+
+    return record;
   }
 
   /** Copies an untrusted value into a record, or an empty one. */
@@ -105,55 +162,56 @@ export class PluginService {
 
   // 🌎 Public Methods
 
-  /**
-   * Builds the gate for every project Nx matched, keyed by project root. No `configurations` are
-   * declared, so aggregator runs fall through.
-   */
-  public inferTargets(
+  /** Builds the targets of every project but the root's, and of the workspace's, keyed by root. */
+  public async inferTargets(
     args: InferTargetsArguments,
-  ): Map<string, InferredTargets> {
+  ): Promise<Map<string, InferredTargets>> {
     const pluginOptions = this.resolvePluginOptions({
       options: args.options,
     });
-    const cacheInputs = this.resolveCacheInputs(args);
-    const targets: InferredTargets = {
-      [pluginOptions.gateTargetName]: {
-        cache: true,
-        executor: `${CODEPENDIX_NX_PLUGIN_NAME}:gate`,
-        inputs: [
-          "default",
-          "^default",
-          `{workspaceRoot}/${pluginOptions.configurationPath}`,
-          `{projectRoot}/${pluginOptions.projectConfigurationPath}`,
-          `{projectRoot}/${pluginOptions.projectTsconfigPath}`,
-          ...cacheInputs,
-        ],
-        options: {},
-      },
-    };
+    const inferenceLogger = args.logger ?? logger;
+    const cacheInputs = this.resolveCacheInputs({
+      ...args,
+      logger: inferenceLogger,
+    });
+    const { projectRoots, workspaceProject } = this.selectProjects(
+      args,
+      pluginOptions.configurationPath,
+    );
+    const configurationInputs = this.listConfigurationInputs({
+      logger: inferenceLogger,
+      pluginOptions,
+      projectRoots,
+      workspaceRoot: args.workspaceRoot,
+    });
+
     return new Map(
-      this.selectProjectRoots(args.projectConfigurationFiles).map(
-        (projectRoot) => [projectRoot, targets],
+      await Promise.all(
+        [...configurationInputs].map(
+          async ([projectRoot, configurations]) =>
+            [
+              projectRoot,
+              await this.targetsService.buildTargets({
+                cacheInputs,
+                configurations,
+                isWorkspace: projectRoot === workspaceProject,
+                logger: inferenceLogger,
+                pluginOptions,
+                projectRoot,
+                workspaceRoot: args.workspaceRoot,
+              }),
+            ] as const,
+        ),
       ),
     );
   }
 
-  /**
-   * Returns this plugin's options from its `nx.json` entry. Nx passes them only to `createNodes`.
-   */
-  public readRegisteredOptions(nxConfiguration: unknown): unknown {
-    const { plugins } = this.toRecord(nxConfiguration);
-
-    if (!this.isUnknownArray(plugins)) {
-      return undefined;
-    }
-
-    const registration = plugins
-      .map((entry) => this.toRecord(entry))
-      .find(({ plugin }) => plugin === CODEPENDIX_NX_PLUGIN_NAME);
-    const { options } = registration ?? {};
-
-    return options;
+  /** The `configuration` option one run was given, refusing a run without it. */
+  public resolveConfigurationPath(configuration: string | undefined): string {
+    return this.configurationService.requireConfigurationPath(
+      configuration,
+      EXECUTOR_OPTION_SURFACE,
+    );
   }
 
   /**
@@ -163,7 +221,8 @@ export class PluginService {
   public resolvePluginOptions(
     args: ResolvePluginOptionsArguments,
   ): CodependixPluginOptions {
-    const record = this.toRecord(args.options);
+    const record = this.toCurrentRecord(args.options);
+
     const configurationPath =
       this.configurationService.requireConfigurationPath(
         this.readString({ key: "configurationPath", record }),
@@ -171,10 +230,13 @@ export class PluginService {
       );
 
     return {
-      configurationPath,
-      gateTargetName:
-        this.readString({ key: "gateTargetName", record }) ??
-        DEFAULT_GATE_TARGET_NAME,
+      compareTargetName:
+        this.readString({ key: "compareTargetName", record }) ??
+        DEFAULT_COMPARE_TARGET_NAME,
+      configurationPath: path.posix.normalize(configurationPath),
+      measureTargetName:
+        this.readString({ key: "measureTargetName", record }) ??
+        DEFAULT_MEASURE_TARGET_NAME,
       projectConfigurationPath:
         this.configurationService.requireProjectConfigurationPath(
           this.readString({ key: "projectConfigurationPath", record }),

@@ -14,7 +14,7 @@ cat last-lint-staged-output.log
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `{**/package.json,pnpm-workspace.yaml}` | The `integration lockfile` check, run as the CLI directly rather than through its Nx target                                 |
 | `**/package.json`                       | `nx run-many --projects=integration --targets=catalog-manifests`, then `--projects=configuration --targets=sherif,syncpack` |
-| `*` (every staged path)                 | `nx affected --target=typecheck,oxlint,oxfmt,coinagerie-check --configuration=check --base=HEAD --head=<staged-commit>`     |
+| `*` (every staged path)                 | `nx affected --target=typecheck,oxlint,oxfmt,coinagerie-measure --configuration=check --base=HEAD --head=<staged-commit>`   |
 
 The commit gate is deliberately light: **ESLint, spelling, markdownlint, dead-code checks, and `guard-code` run only in CI.** A clean commit therefore proves little: CI is the verdict.
 

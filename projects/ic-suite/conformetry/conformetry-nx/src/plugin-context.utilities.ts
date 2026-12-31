@@ -1,6 +1,8 @@
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 
+import { LoggerService } from "@codebase/observability";
+
 import { MainModule } from "./conformetry-nx.module";
 import { DEFAULT_OUTPUT_PATH } from "./modules/generator/generator.constants";
 import { GeneratorService } from "./modules/generator/generator.service";
@@ -87,6 +89,9 @@ export async function runBootstrapCli(workspaceRoot: string): Promise<void> {
  */
 async function resolvePluginContext(): Promise<INestApplicationContext> {
   const globalScope: PluginContextGlobal = globalThis;
+
+  // An executor prints its report to standard output, so log lines go elsewhere.
+  LoggerService.logToStandardError();
 
   globalScope[PLUGIN_CONTEXT_GLOBAL_KEY] ??=
     NestFactory.createApplicationContext(MainModule, PLUGIN_CONTEXT_OPTIONS);

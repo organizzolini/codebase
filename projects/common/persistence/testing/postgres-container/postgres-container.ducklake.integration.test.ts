@@ -150,6 +150,12 @@ describe("duckLake transactions and pg_cron", () => {
     await container.stop();
   });
 
+  it("starts without DuckLake's own upkeep, which conflicts with a test's writes", async () => {
+    await expect(
+      owner.query<unknown[]>("SHOW ducklake.maintenance_enabled"),
+    ).resolves.toStrictEqual([{ "ducklake.maintenance_enabled": "off" }]);
+  });
+
   it("shows two DuckLake tables written in one transaction to a reader only at commit", async () => {
     const writer = await openSession();
     const reader = await openSession();

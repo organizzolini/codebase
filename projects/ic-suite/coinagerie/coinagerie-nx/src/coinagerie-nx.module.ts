@@ -1,7 +1,8 @@
 import { RunModule } from "@coinagerie/core";
 import { Module } from "@nestjs/common";
 
-import { CheckModule } from "./modules/check/check.module";
+import { CompareTaskModule } from "./modules/compare-task/compare-task.module";
+import { MeasureTaskModule } from "./modules/measure-task/measure-task.module";
 import { PluginModule } from "./modules/plugin/plugin.module";
 
 /**
@@ -13,8 +14,8 @@ import { PluginModule } from "./modules/plugin/plugin.module";
  */
 @Module({
   controllers: [],
-  exports: [CheckModule, PluginModule, RunModule],
-  imports: [CheckModule, PluginModule, RunModule],
+  exports: [CompareTaskModule, MeasureTaskModule, PluginModule, RunModule],
+  imports: [CompareTaskModule, MeasureTaskModule, PluginModule, RunModule],
   providers: [],
 })
 export class MainModule {}

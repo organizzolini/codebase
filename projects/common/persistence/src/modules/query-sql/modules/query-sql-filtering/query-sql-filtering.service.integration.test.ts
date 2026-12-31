@@ -305,7 +305,7 @@ describe(QuerySqlFilteringService, () => {
       });
 
       it.each([
-        ["no filter or path", undefined, undefined, QUERY_SQL_IDS],
+        ["no filter or path", undefined, [], QUERY_SQL_IDS],
         ["a filter alone", where("rank", "is", "2"), [], [2, 8]],
         [
           "a path alone",
@@ -330,7 +330,9 @@ describe(QuerySqlFilteringService, () => {
         await expect(
           kept(
             map,
-            service.compileKeptCondition({ filter, path }, map, binder),
+            service
+              .compileKept({ filter, paths: [path] }, map, binder)
+              .then(({ condition }) => condition),
             binder,
           ),
         ).resolves.toStrictEqual(ids);

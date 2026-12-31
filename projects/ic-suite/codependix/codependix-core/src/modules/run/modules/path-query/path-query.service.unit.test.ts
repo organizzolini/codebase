@@ -1,23 +1,30 @@
+import {
+  ConfigurationService,
+  PythonService,
+  TypescriptService,
+} from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ModuleGraphService } from "../../../module-graph/module-graph.service";
+import { NeighborhoodService } from "../../../neighborhood/neighborhood.service";
 import { NestjsProjectService } from "../../../nestjs-project/nestjs-project.service";
-import { PythonService } from "../../../python/python.service";
-import { TypescriptService } from "../../../typescript/typescript.service";
-import { WorkspaceGraphService } from "../../../workspace-graph/workspace-graph.service";
-import { FileImportsWorkspaceGraphService } from "../file-imports-workspace-graph/file-imports-workspace-graph.service";
-import { NestjsModulesWorkspaceGraphService } from "../nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
+import { createBuiltGraphs } from "../measurement/measurement.constants";
+import { MeasurementService } from "../measurement/measurement.service";
+import { FileImportsWorkspaceGraphService } from "../measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
+import { NestjsModulesWorkspaceGraphService } from "../measurement/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
+import { WorkspaceGraphService } from "../measurement/modules/workspace-graph/workspace-graph.service";
 
 import { PathQueryService } from "./path-query.service";
 
-import type { TypescriptProjectProgram } from "../../../typescript/typescript.types";
 import type { GraphRunContext } from "../run-context/run-context.types";
+import type { TypescriptProjectProgram } from "@codependix/input";
 
 describe(PathQueryService, () => {
   let service: PathQueryService;
+  let configurationService: ConfigurationService;
   let workspaceGraphService: WorkspaceGraphService;
   let typescriptService: TypescriptService;
   let pythonService: PythonService;
@@ -33,16 +40,20 @@ describe(PathQueryService, () => {
       buildProjects: [
         { absoluteRoot: "/root/package-a", name: "package-a", tags: [] },
       ],
+      builtGraphs: createBuiltGraphs(),
       configuration: {
         boundaries: {
           fileImports: { python: [], typescript: [] },
           nestjsModules: [],
           nxProjects: [],
         },
+        description: "The graphs, by codependix.",
         exclude: [],
         include: ["**"],
         nestjsRootModules: {},
+        nestjsSourceFolder: undefined,
         projectConfigurationPath: "codependix.config.ts",
+        projectDetection: "contents",
         projectGraph: undefined,
         projectTsconfigPath: "configuration/tsconfig.json",
         selection: { dependencies: true, projects: [], tags: [] },
@@ -68,6 +79,7 @@ describe(PathQueryService, () => {
   }
 
   beforeAll(async () => {
+    configurationService = createMock<ConfigurationService>();
     workspaceGraphService = createMock<WorkspaceGraphService>();
     typescriptService = createMock<TypescriptService>();
     pythonService = createMock<PythonService>();
@@ -79,6 +91,9 @@ describe(PathQueryService, () => {
 
     ({ instance: service } = await buildTestingModule(PathQueryService, {
       providers: [
+        MeasurementService,
+        NeighborhoodService,
+        { provide: ConfigurationService, useValue: configurationService },
         { provide: WorkspaceGraphService, useValue: workspaceGraphService },
         { provide: TypescriptService, useValue: typescriptService },
         { provide: PythonService, useValue: pythonService },
@@ -97,6 +112,7 @@ describe(PathQueryService, () => {
   });
 
   beforeEach(() => {
+    configurationService.isProjectExcluded = () => false;
     typescriptService.discoverProjects = () => [
       {
         absoluteRoot: "/root/package-a",
@@ -135,6 +151,8 @@ describe(PathQueryService, () => {
         name: "package-a",
         rootModuleExport: undefined,
         rootModuleFile: undefined,
+        sourceFolder: undefined,
+        tsconfigPath: "/workspace/tsconfig.json",
       },
     ];
     nestjsProjectService.exploreProject = vi
@@ -155,6 +173,9 @@ describe(PathQueryService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(PathQueryService, {
       providers: [
+        MeasurementService,
+        NeighborhoodService,
+        { provide: ConfigurationService, useValue: configurationService },
         { provide: WorkspaceGraphService, useValue: workspaceGraphService },
         { provide: TypescriptService, useValue: typescriptService },
         { provide: PythonService, useValue: pythonService },

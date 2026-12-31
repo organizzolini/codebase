@@ -1,5 +1,7 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
+import { QueryPathsService } from "@codebase/interface";
+
 import { AttributesService } from "../../../../../attributes/attributes.service";
 import { FilteringService } from "../../../../../filtering/filtering.service";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
@@ -12,6 +14,7 @@ import { GroupingService } from "../../../grouping/grouping.service";
 import {
   MAXIMUM_GROUP_PAGE_SIZE,
   MAXIMUM_PAGE_SIZE,
+  MAXIMUM_PATHS_EVENTS,
 } from "../../../pagination/pagination.constants";
 import { PaginationService } from "../../../pagination/pagination.service";
 import { EVENT_COLUMNS } from "../../../selection/selection.constants";
@@ -22,7 +25,6 @@ import {
   CALENDAR_QUERY_SCHEMA,
 } from "../../calendar-events.constants";
 
-import { OTHER_PATH_KEY } from "./calendar-events-input.constants";
 import { CalendarEventsRootsService } from "./modules/calendar-events-roots/calendar-events-roots.service";
 
 import type { AttributeIndex } from "../../../../../attributes/attributes.types";
@@ -32,7 +34,7 @@ import type {
   EventGroupFacetInput,
 } from "../../../grouping/grouping.types";
 import type {
-  CalendarEventsInput,
+  CalendarEventsInputs,
   ParsedCalendarEventsInput,
   ParsedSelection,
 } from "../../calendar-events.types";
@@ -41,7 +43,7 @@ import type {
   GraphQLData,
   QueryInputValue,
 } from "@codebase/interface";
-import type { QuerySqlNode } from "@codebase/persistence";
+import type { QuerySqlHeading } from "@codebase/persistence";
 
 /**
  * Validates the shared query and translates it into the filter tree,
@@ -58,6 +60,7 @@ export class CalendarEventsInputService {
     private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
     private readonly paginationService: PaginationService,
+    private readonly queryPathsService: QueryPathsService,
     private readonly selectionService: SelectionService,
     private readonly sortingService: SortingService,
   ) {}
@@ -69,6 +72,19 @@ export class CalendarEventsInputService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The first path's query, for what all share, and every path's headings. */
+  private readPaths(
+    queries: CalendarEventsInputs["queries"],
+    index: AttributeIndex,
+  ): { paths: QuerySqlHeading[][]; query: QueryInputValue } {
+    const read = queries.map((query) => this.readQuery(query, index));
+
+    return {
+      paths: read.map((query) => this.toPath(query)),
+      query: this.queryPathsService.firstOf(read),
+    };
+  }
 
   /** The query within its limits, its roots then written out. */
   private readQuery(query: unknown, index: AttributeIndex): QueryInputValue {
@@ -136,19 +152,6 @@ export class CalendarEventsInputService {
     };
   }
 
-  /**
-   * The filter tree and the opened path as one tree, the path's conditions at
-   * its top, where dates and time keys bound a read.
-   */
-  private toFilter(query: QueryInputValue): null | QuerySqlNode {
-    const root = query.filtering?.root ?? null;
-    const opened = this.toPathConditions(query);
-
-    if (opened.length === 0) return root;
-
-    return { and: [...(root?.and ?? (root ? [root] : [])), ...opened] };
-  }
-
   /** One facet: a time step or an attribute. */
   private toGroupFacet(
     slug: string,
@@ -167,7 +170,7 @@ export class CalendarEventsInputService {
       : this.toFieldFacet(slug, index);
   }
 
-  /** The facets left to group: the path's are answered by the filter. */
+  /** The facets left to group: the path's are opened. */
   private toOpenGrouping(
     { grouping, path }: QueryInputValue,
     index: AttributeIndex,
@@ -177,11 +180,8 @@ export class CalendarEventsInputService {
     );
   }
 
-  /** The condition of each opened heading: its key, or no value at its facet. */
-  private toPathConditions({
-    grouping,
-    path,
-  }: QueryInputValue): QuerySqlNode[] {
+  /** Each opened heading: its facet, and its key. */
+  private toPath({ grouping, path }: QueryInputValue): QuerySqlHeading[] {
     return (path ?? []).map((step, at) => {
       const [facet = "", key = ""] = step.split("/");
 
@@ -191,16 +191,7 @@ export class CalendarEventsInputService {
         );
       }
 
-      const isOther = key === OTHER_PATH_KEY;
-      const condition: QuerySqlNode = {
-        condition: {
-          field: facet,
-          operator: "is",
-          values: [isOther ? facet : key],
-        },
-      };
-
-      return isOther ? { not: condition } : condition;
+      return { field: facet, value: key };
     });
   }
 
@@ -219,15 +210,15 @@ export class CalendarEventsInputService {
 
   // 🌎 Public Methods
 
-  /** Validates and parses a calendarEvents query and its metrics. */
+  /** Validates and parses calendarEvents queries, one a path, and their metrics. */
   public parse(
-    input: CalendarEventsInput,
+    input: CalendarEventsInputs,
     index: AttributeIndex,
     catalog: MetricCatalog,
   ): ParsedCalendarEventsInput {
-    const query = this.readQuery(input.query, index);
-    const filter = this.toFilter(query);
-    const { dates, spanDates } = this.filteringService.readDates(filter);
+    const { paths, query } = this.readPaths(input.queries, index);
+    const filter = query.filtering?.root ?? null;
+    const { dates, spanDates } = this.filteringService.readDates(filter, paths);
     const grouping = this.toOpenGrouping(query, index);
     const selection = this.toSelection(
       { metrics: input.metrics, selecting: query.selecting?.attributes },
@@ -243,9 +234,13 @@ export class CalendarEventsInputService {
       grouped: grouped || selection.metrics.length > 0,
       index,
     });
+    const mostEvents = Math.min(
+      MAXIMUM_PAGE_SIZE,
+      Math.floor(MAXIMUM_PATHS_EVENTS / paths.length),
+    );
     const page = this.paginationService.sanitize(
       query.pagination,
-      grouped ? MAXIMUM_GROUP_PAGE_SIZE : MAXIMUM_PAGE_SIZE,
+      grouped ? MAXIMUM_GROUP_PAGE_SIZE : mostEvents,
     );
 
     return {
@@ -253,6 +248,7 @@ export class CalendarEventsInputService {
       filter,
       grouping,
       page,
+      paths,
       selection,
       sort,
       spanDates,
@@ -268,7 +264,7 @@ export class CalendarEventsInputService {
       { filtering, pagination: { page: 1, size: 1 } },
       index,
     );
-    const filter = this.toFilter(query);
+    const filter = query.filtering?.root ?? null;
 
     return { dates: this.filteringService.readDates(filter).dates, filter };
   }
