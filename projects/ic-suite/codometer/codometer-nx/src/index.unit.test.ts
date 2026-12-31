@@ -1,14 +1,13 @@
-import path from "node:path";
-
 import { createMock } from "@golevelup/ts-vitest";
-import { readJsonFile, workspaceRoot } from "@nx/devkit";
-import { afterEach, describe, expect, it } from "vitest";
+import { workspaceRoot } from "@nx/devkit";
+import { describe, expect, it } from "vitest";
+
+import { describePluginRegistration } from "@codebase/testing";
 
 import { createFakeWorkspace } from "../testing/fake-workspace";
 
 import codometerPlugin, * as pluginExports from "./index";
 
-import type { FakeWorkspace } from "../testing/fake-workspace";
 import type { CreateNodesContext } from "@nx/devkit";
 
 /** The registration every case runs with, unless it brings its own. */
@@ -19,15 +18,13 @@ const CONFIGURATION =
   'export default { format: "json", outputs: [{ path: "codometer-report.json", type: "json" }, { path: "documentation/codometer.md", type: "markdown" }] };';
 
 describe("codometer plugin", () => {
-  let workspace: FakeWorkspace | undefined;
-
   /** Runs node creation over a fake workspace, as Nx would for a match. */
   async function createNodes(args: {
     files: Record<string, string>;
     matched: string[];
     options?: unknown;
   }): Promise<unknown> {
-    workspace = createFakeWorkspace(args.files);
+    const workspace = createFakeWorkspace(args.files);
 
     const [, callback] = codometerPlugin.createNodes;
 
@@ -36,15 +33,10 @@ describe("codometer plugin", () => {
       args.options ?? OPTIONS,
       createMock<CreateNodesContext>({
         nxJsonConfiguration: { namedInputs: { production: ["default"] } },
-        workspaceRoot: workspace.root,
+        workspaceRoot: workspace,
       }),
     );
   }
-
-  afterEach(() => {
-    workspace?.remove();
-    workspace = undefined;
-  });
 
   it("declares the name Nx registers it under", () => {
     expect.hasAssertions();
@@ -200,47 +192,10 @@ describe("codometer plugin", () => {
     ).rejects.toThrow("projectConfigurationPath is required");
   });
 
-  describe("registration in this workspace", () => {
-    /** The inputs `nx.json` adds to every inferred target, with the workspace root stripped. */
-    function registeredInputs(): string[] {
-      const nxJson = readJsonFile<{
-        plugins: (
-          | string
-          | { options?: { inputs?: string[] }; plugin: string }
-        )[];
-      }>(path.join(workspaceRoot, "nx.json"));
-      const registration = nxJson.plugins.find(
-        (entry) =>
-          typeof entry !== "string" && entry.plugin === "@codometer/nx",
-      );
-      const inputs =
-        typeof registration === "object"
-          ? (registration.options?.inputs ?? [])
-          : [];
-
-      return inputs.map((input) => input.replace("{workspaceRoot}/", ""));
-    }
-
-    it("makes a change to codometer-core's source invalidate every cached target", () => {
-      expect.hasAssertions();
-
-      const source =
-        "projects/ic-suite/codometer/codometer-core/src/modules/run/run.service.ts";
-
-      expect(
-        registeredInputs().some((input) => path.matchesGlob(source, input)),
-      ).toBe(true);
-    });
-
-    it("leaves a test of codometer-core out of the inputs", () => {
-      expect.hasAssertions();
-
-      const test =
-        "projects/ic-suite/codometer/codometer-core/src/modules/run/run.service.unit.test.ts";
-
-      expect(
-        registeredInputs().some((input) => path.matchesGlob(test, input)),
-      ).toBe(false);
-    });
+  describePluginRegistration({
+    plugin: "@codometer/nx",
+    source:
+      "projects/ic-suite/codometer/codometer-core/src/modules/run/run.service",
+    workspaceRoot,
   });
 });
