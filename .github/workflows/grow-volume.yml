@@ -38,20 +38,24 @@ jobs:
         with:
           kubeconfig: ${{ secrets.KUBECONFIG }}
 
-      - name: 📈 Grow Volume
+      # Its own step, so a refusal ends the run before the last step could start a Postgres this run did not stop.
+      - name: 🔎 Check Volume
         shell: bash
-        env:
-          DRY_RUN: ${{ inputs.dry-run }}
         run: |
-          options=()
-          if [ "$DRY_RUN" = "true" ]; then options+=("--dry-run"); fi
           NODE_OPTIONS='' node --import @swc-node/register/esm-register \
-            deployment/src/deployment.main.ts grow-volume "${options[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+            deployment/src/deployment.main.ts grow-volume --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
 
-      # The command starts Postgres again itself. This covers a run that is cancelled or killed before it can, and
-      # changes nothing when Postgres is running.
+      - name: 📈 Grow Volume
+        id: grow
+        if: ${{ !inputs.dry-run }}
+        shell: bash
+        run: |
+          NODE_OPTIONS='' node --import @swc-node/register/esm-register \
+            deployment/src/deployment.main.ts grow-volume | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # The command starts Postgres again itself. This covers a run that is cancelled or killed before it can.
       - name: 🚀 Start Postgres
-        if: always() && !inputs.dry-run
+        if: always() && (steps.grow.outcome == 'failure' || steps.grow.outcome == 'cancelled')
         shell: bash
         run: |
           kubectl annotate clusters.postgresql.cnpg.io/postgres --namespace organizzolini --overwrite \
