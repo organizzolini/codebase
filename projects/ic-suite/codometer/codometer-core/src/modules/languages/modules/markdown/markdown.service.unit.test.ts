@@ -1,45 +1,23 @@
-import { writeFileSync } from "node:fs";
-import path from "node:path";
-
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
-import { createTemporaryDirectory } from "@codebase/testing";
+import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { SourceFilesService } from "../../../discovery/modules/source-files/source-files.service";
 
 import { MarkdownService } from "./markdown.service";
 
-import type * as TestingPackage from "@codebase/testing";
 import type { DeepMocked } from "@golevelup/ts-vitest";
-import type * as NodeFileSystem from "node:fs";
-
-// Reads stay real except for one sentinel path, which throws a bare string:
-// a rejected promise or a thrown literal is not an Error, and the analyzer
-// still has to report which file it gave up on.
-vi.mock("node:fs", async (importOriginal) => {
-  const { mockFileSystem } =
-    await vi.importActual<typeof TestingPackage>("@codebase/testing");
-  const notAnError: unknown = "not an Error";
-  const actual = await importOriginal<typeof NodeFileSystem>();
-
-  return mockFileSystem({
-    ...actual,
-    readFileSync: (filePath: string, encoding: "utf8") => {
-      if (filePath.endsWith("throws-a-string.md")) {
-        throw notAnError;
-      }
-
-      return actual.readFileSync(filePath, encoding);
-    },
-  });
-});
 
 describe(MarkdownService, () => {
   let service: MarkdownService;
   let loggerService: DeepMocked<LoggerService>;
 
   beforeAll(async () => {
-    const { instance, module } = await buildTestingModule(MarkdownService);
+    const { instance, module } = await buildTestingModule(MarkdownService, {
+      providers: [SourceFilesService],
+    });
 
     service = instance;
     loggerService = await module.resolve(LoggerService);
@@ -49,15 +27,15 @@ describe(MarkdownService, () => {
   function writeDocuments(documents: Record<string, string>): string {
     const temporaryDirectory = createTemporaryDirectory("markdown");
 
-    for (const [name, content] of Object.entries(documents)) {
-      writeFileSync(path.join(temporaryDirectory, name), content, "utf8");
-    }
+    writeFileTree(temporaryDirectory, documents);
 
     return temporaryDirectory;
   }
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(MarkdownService);
+    const { instance } = await buildTestingModule(MarkdownService, {
+      providers: [SourceFilesService],
+    });
 
     expect(instance).toBeInstanceOf(MarkdownService);
   });
@@ -185,22 +163,6 @@ describe(MarkdownService, () => {
     expect(result.headingLevel1).toBe(1);
   });
 
-  it("reports a thrown value that is not an Error", () => {
-    const workingDirectory = writeDocuments({ "throws-a-string.md": "" });
-
-    const result = service.analyze({
-      markdownFiles: ["throws-a-string.md"],
-      workingDirectory,
-    });
-
-    expect(result.files).toBe(0);
-    expect(loggerService.warn).toHaveBeenCalledWith(
-      "📝 Skipped markdown analysis",
-      undefined,
-      { filePath: "throws-a-string.md", reason: "not an Error" },
-    );
-  });
-
   it("warns with the file path in the data rather than the message", () => {
     const workingDirectory = writeDocuments({ "a.md": "# A\n" });
 
@@ -213,25 +175,6 @@ describe(MarkdownService, () => {
       "📝 Skipped markdown analysis",
       undefined,
       expect.objectContaining({ filePath: "missing.md" }),
-    );
-  });
-
-  it("reports a non-Error thrown value as a plain string", () => {
-    const workingDirectory = writeDocuments({ "a.md": "# A\n" });
-
-    const result = service.analyze({
-      markdownFiles: ["a.md", "throws-a-string.md"],
-      workingDirectory,
-    });
-
-    expect(result.files).toBe(1);
-    expect(loggerService.warn).toHaveBeenCalledWith(
-      "📝 Skipped markdown analysis",
-      undefined,
-      expect.objectContaining({
-        filePath: "throws-a-string.md",
-        reason: "not an Error",
-      }),
     );
   });
 

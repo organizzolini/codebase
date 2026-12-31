@@ -1,59 +1,23 @@
-import { writeFileSync } from "node:fs";
-import path from "node:path";
-
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
-import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { writeSourceFiles } from "../../../../../testing/source-files";
+import { SourceFilesService } from "../../../discovery/modules/source-files/source-files.service";
 
 import { YamlService } from "./yaml.service";
 
-import type * as TestingPackage from "@codebase/testing";
 import type { DeepMocked } from "@golevelup/ts-vitest";
-import type * as NodeFileSystem from "node:fs";
-
-// Reads stay real except for one sentinel path, which throws a bare string:
-// a rejected promise or a thrown literal is not an Error, and the analyzer
-// still has to report which file it gave up on.
-vi.mock("node:fs", async (importOriginal) => {
-  const { mockFileSystem } =
-    await vi.importActual<typeof TestingPackage>("@codebase/testing");
-  const notAnError: unknown = "not an Error";
-  const actual = await importOriginal<typeof NodeFileSystem>();
-
-  return mockFileSystem({
-    ...actual,
-    readFileSync: (filePath: string, encoding: "utf8") => {
-      if (filePath.endsWith("throws-a-string.yaml")) {
-        throw notAnError;
-      }
-
-      return actual.readFileSync(filePath, encoding);
-    },
-  });
-});
 
 describe(YamlService, () => {
   let service: YamlService;
   let loggerService: DeepMocked<LoggerService>;
 
-  /** Writes YAML files into a fresh directory and returns it with their names. */
-  function writeYamlFiles(files: Record<string, string>): {
-    workingDirectory: string;
-    yamlFiles: string[];
-  } {
-    const workingDirectory = createTemporaryDirectory("yml");
-
-    for (const [fileName, content] of Object.entries(files)) {
-      writeFileSync(path.join(workingDirectory, fileName), content, "utf8");
-    }
-
-    return { workingDirectory, yamlFiles: Object.keys(files) };
-  }
-
   beforeAll(async () => {
-    const { instance, module } = await buildTestingModule(YamlService);
+    const { instance, module } = await buildTestingModule(YamlService, {
+      providers: [SourceFilesService],
+    });
 
     service = instance;
     loggerService = await module.resolve(LoggerService);
@@ -64,13 +28,15 @@ describe(YamlService, () => {
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(YamlService);
+    const { instance } = await buildTestingModule(YamlService, {
+      providers: [SourceFilesService],
+    });
 
     expect(instance).toBeInstanceOf(YamlService);
   });
 
   it("counts mappings, sequences, keys, and scalars", () => {
-    const { workingDirectory, yamlFiles } = writeYamlFiles({
+    const { files: yamlFiles, workingDirectory } = writeSourceFiles({
       "workflow.yml": [
         "name: build",
         "on:",
@@ -95,7 +61,7 @@ describe(YamlService, () => {
   });
 
   it("counts every document in a multi-document stream", () => {
-    const { workingDirectory, yamlFiles } = writeYamlFiles({
+    const { files: yamlFiles, workingDirectory } = writeSourceFiles({
       "manifests.yaml": ["kind: Service", "---", "kind: Deployment"].join("\n"),
     });
 
@@ -106,7 +72,7 @@ describe(YamlService, () => {
   });
 
   it("counts anchors and the aliases that reference them", () => {
-    const { workingDirectory, yamlFiles } = writeYamlFiles({
+    const { files: yamlFiles, workingDirectory } = writeSourceFiles({
       "anchors.yaml": [
         "defaults: &defaults",
         "  retries: 2",
@@ -122,7 +88,7 @@ describe(YamlService, () => {
   });
 
   it("counts comments without reading a hash inside a string", () => {
-    const { workingDirectory, yamlFiles } = writeYamlFiles({
+    const { files: yamlFiles, workingDirectory } = writeSourceFiles({
       "comments.yaml": [
         "# Leading comment",
         "# Second line of it",
@@ -138,7 +104,7 @@ describe(YamlService, () => {
   });
 
   it("reports lines across every analyzed file", () => {
-    const { workingDirectory, yamlFiles } = writeYamlFiles({
+    const { files: yamlFiles, workingDirectory } = writeSourceFiles({
       "one.yaml": "a: 1\nb: 2\n",
       "two.yml": "c: 3\n",
     });
@@ -150,7 +116,7 @@ describe(YamlService, () => {
   });
 
   it("counts an empty document without walking into nothing", () => {
-    const { workingDirectory, yamlFiles } = writeYamlFiles({
+    const { files: yamlFiles, workingDirectory } = writeSourceFiles({
       // A stream of two `---` markers: two documents, each an empty scalar.
       "empty.yaml": "---\n---\n",
     });
@@ -163,7 +129,7 @@ describe(YamlService, () => {
   });
 
   it("counts an explicit key that has no value", () => {
-    const { workingDirectory, yamlFiles } = writeYamlFiles({
+    const { files: yamlFiles, workingDirectory } = writeSourceFiles({
       // `? key` with nothing under it: the pair's value is absent entirely
       // rather than an empty scalar, so there is no node to walk into.
       "explicit.yaml": "? standalone\n",
@@ -177,7 +143,7 @@ describe(YamlService, () => {
   });
 
   it("walks mappings nested inside a sequence", () => {
-    const { workingDirectory, yamlFiles } = writeYamlFiles({
+    const { files: yamlFiles, workingDirectory } = writeSourceFiles({
       "steps.yaml": [
         "steps:",
         "  - name: checkout",
@@ -227,24 +193,6 @@ describe(YamlService, () => {
       "🧾 Skipped YAML analysis",
       undefined,
       expect.objectContaining({ filePath: "missing.yaml" }),
-    );
-  });
-
-  it("reports a thrown value that is not an Error", () => {
-    const { workingDirectory } = writeYamlFiles({
-      "throws-a-string.yaml": "",
-    });
-
-    const result = service.analyze({
-      workingDirectory,
-      yamlFiles: ["throws-a-string.yaml"],
-    });
-
-    expect(result.files).toBe(0);
-    expect(loggerService.warn).toHaveBeenCalledWith(
-      "🧾 Skipped YAML analysis",
-      undefined,
-      { filePath: "throws-a-string.yaml", reason: "not an Error" },
     );
   });
 });

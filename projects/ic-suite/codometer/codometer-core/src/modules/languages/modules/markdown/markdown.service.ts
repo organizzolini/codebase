@@ -1,12 +1,9 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-
 import { Injectable } from "@nestjs/common";
 import { remark } from "remark";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
 
-import { LoggerService } from "@codebase/observability";
+import { SourceFilesService } from "../../../discovery/modules/source-files/source-files.service";
 
 import { EMPTY_MARKDOWN_RESULT, NODE_COUNTER_KEYS } from "./markdown.constants";
 
@@ -22,9 +19,7 @@ import type { Heading, ListItem, Nodes } from "mdast";
 export class MarkdownService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
-    this.logger.setContext(MarkdownService.name);
-  }
+  constructor(private readonly sourceFilesService: SourceFilesService) {}
 
   // 🔐 Private Fields
 
@@ -92,20 +87,14 @@ export class MarkdownService {
   analyze({ markdownFiles, workingDirectory }: MarkdownInput): MarkdownResult {
     const contents: string[] = [];
 
-    for (const filePath of markdownFiles) {
-      try {
-        contents.push(
-          readFileSync(path.resolve(workingDirectory, filePath), "utf8"),
-        );
-      } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : String(error);
-        this.logger.warn("📝 Skipped markdown analysis", undefined, {
-          filePath,
-          reason: message,
-        });
-        continue;
-      }
-    }
+    this.sourceFilesService.readEach({
+      files: markdownFiles,
+      read: (content) => {
+        contents.push(content);
+      },
+      skippedMessage: "📝 Skipped markdown analysis",
+      workingDirectory,
+    });
 
     return this.analyzeContents(contents);
   }

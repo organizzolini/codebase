@@ -1,59 +1,23 @@
-import { writeFileSync } from "node:fs";
-import path from "node:path";
-
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
-import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { writeSourceFiles } from "../../../../../testing/source-files";
+import { SourceFilesService } from "../../../discovery/modules/source-files/source-files.service";
 
 import { CssService } from "./css.service";
 
-import type * as TestingPackage from "@codebase/testing";
 import type { DeepMocked } from "@golevelup/ts-vitest";
-import type * as NodeFileSystem from "node:fs";
-
-// Reads stay real except for one sentinel path, which throws a bare string:
-// a rejected promise or a thrown literal is not an Error, and the analyzer
-// still has to report which file it gave up on.
-vi.mock("node:fs", async (importOriginal) => {
-  const { mockFileSystem } =
-    await vi.importActual<typeof TestingPackage>("@codebase/testing");
-  const notAnError: unknown = "not an Error";
-  const actual = await importOriginal<typeof NodeFileSystem>();
-
-  return mockFileSystem({
-    ...actual,
-    readFileSync: (filePath: string, encoding: "utf8") => {
-      if (filePath.endsWith("throws-a-string.css")) {
-        throw notAnError;
-      }
-
-      return actual.readFileSync(filePath, encoding);
-    },
-  });
-});
 
 describe(CssService, () => {
   let service: CssService;
   let loggerService: DeepMocked<LoggerService>;
 
-  /** Writes sources into a fresh directory and returns it with their names. */
-  function writeSources(files: Record<string, string>): {
-    cssFiles: string[];
-    workingDirectory: string;
-  } {
-    const workingDirectory = createTemporaryDirectory("css");
-
-    for (const [fileName, content] of Object.entries(files)) {
-      writeFileSync(path.join(workingDirectory, fileName), content, "utf8");
-    }
-
-    return { cssFiles: Object.keys(files), workingDirectory };
-  }
-
   beforeAll(async () => {
-    const { instance, module } = await buildTestingModule(CssService);
+    const { instance, module } = await buildTestingModule(CssService, {
+      providers: [SourceFilesService],
+    });
 
     service = instance;
     loggerService = await module.resolve(LoggerService);
@@ -64,13 +28,15 @@ describe(CssService, () => {
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(CssService);
+    const { instance } = await buildTestingModule(CssService, {
+      providers: [SourceFilesService],
+    });
 
     expect(instance).toBeInstanceOf(CssService);
   });
 
   it("counts rules, selectors, declarations, and at-rules", () => {
-    const { cssFiles, workingDirectory } = writeSources({
+    const { files: cssFiles, workingDirectory } = writeSourceFiles({
       "styles.css": [
         "/* Theme tokens */",
         ":root {",
@@ -102,7 +68,7 @@ describe(CssService, () => {
   });
 
   it("counts an at-rule that is not a media query", () => {
-    const { cssFiles, workingDirectory } = writeSources({
+    const { files: cssFiles, workingDirectory } = writeSourceFiles({
       "imports.css":
         '@import url("reset.css");\n@supports (display: grid) {\n  a { color: red; }\n}\n',
     });
@@ -111,21 +77,6 @@ describe(CssService, () => {
 
     expect(result.atRules).toBe(2);
     expect(result.mediaQueries).toBe(0);
-  });
-
-  it("reports a thrown value that is not an Error", () => {
-    const { cssFiles, workingDirectory } = writeSources({
-      "throws-a-string.css": "",
-    });
-
-    const result = service.analyze({ cssFiles, workingDirectory });
-
-    expect(result.files).toBe(0);
-    expect(loggerService.warn).toHaveBeenCalledWith(
-      "🎨 Skipped CSS analysis",
-      undefined,
-      { filePath: "throws-a-string.css", reason: "not an Error" },
-    );
   });
 
   it("skips an unreadable file and warns", () => {

@@ -1,9 +1,8 @@
-import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { LoggerService } from "@codebase/observability";
+import { SourceFilesService } from "../../../discovery/modules/source-files/source-files.service";
 
 import { EMPTY_JSON_RESULT } from "./json.constants";
 
@@ -16,9 +15,7 @@ import type { JsoncState, JsonInput, JsonResult } from "./json.types";
 export class JsonService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
-    this.logger.setContext(JsonService.name);
-  }
+  constructor(private readonly sourceFilesService: SourceFilesService) {}
 
   // 🔐 Private Fields
 
@@ -312,28 +309,24 @@ export class JsonService {
       files: jsonFiles.length,
     };
 
-    for (const filePath of jsonFiles) {
-      const absolutePath = path.resolve(workingDirectory, filePath);
-      const extension = path.extname(filePath).toLowerCase();
-
-      try {
-        const content = readFileSync(absolutePath, "utf8");
+    this.sourceFilesService.readEach({
+      files: jsonFiles,
+      read: (content, filePath) => {
         stats.lines += content
           .split(/\r?\n/)
           .filter((line) => line.trim() !== "").length;
-        const parsedDocuments = this.parseDocuments(content, extension);
+        const parsedDocuments = this.parseDocuments(
+          content,
+          path.extname(filePath).toLowerCase(),
+        );
 
         for (const parsedDocument of parsedDocuments) {
           this.countNode(parsedDocument, stats, 1);
         }
-      } catch (error: unknown) {
-        this.logger.warn("🧮 Skipped JSON analysis", undefined, {
-          path: absolutePath,
-          reason: error instanceof Error ? error.message : String(error),
-        });
-        continue;
-      }
-    }
+      },
+      skippedMessage: "🧮 Skipped JSON analysis",
+      workingDirectory,
+    });
 
     return stats;
   }

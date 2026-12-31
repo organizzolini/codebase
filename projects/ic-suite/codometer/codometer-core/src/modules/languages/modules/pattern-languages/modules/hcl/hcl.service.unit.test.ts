@@ -1,64 +1,30 @@
-import { writeFileSync } from "node:fs";
-import path from "node:path";
-
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
-import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { writeSourceFiles } from "../../../../../../../testing/source-files";
+import { SourceFilesService } from "../../../../../discovery/modules/source-files/source-files.service";
 import { HclSyntaxService } from "../../../../../syntax/modules/hcl-syntax/hcl-syntax.service";
 import { ScriptSyntaxService } from "../../../../../syntax/modules/script-syntax/script-syntax.service";
 import { SyntaxService } from "../../../../../syntax/syntax.service";
 
 import { HclService } from "./hcl.service";
 
-import type * as TestingPackage from "@codebase/testing";
 import type { DeepMocked } from "@golevelup/ts-vitest";
-import type * as NodeFileSystem from "node:fs";
-
-// Reads stay real except for one sentinel path, which throws a bare string:
-// a rejected promise or a thrown literal is not an Error, and the analyzer
-// still has to report which file it gave up on.
-vi.mock("node:fs", async (importOriginal) => {
-  const { mockFileSystem } =
-    await vi.importActual<typeof TestingPackage>("@codebase/testing");
-  const notAnError: unknown = "not an Error";
-  const actual = await importOriginal<typeof NodeFileSystem>();
-
-  return mockFileSystem({
-    ...actual,
-    readFileSync: (filePath: string, encoding: "utf8") => {
-      if (filePath.endsWith("throws-a-string.tf")) {
-        throw notAnError;
-      }
-
-      return actual.readFileSync(filePath, encoding);
-    },
-  });
-});
 
 describe(HclService, () => {
   let service: HclService;
   let loggerService: DeepMocked<LoggerService>;
 
-  /** Writes sources into a fresh directory and returns it with their names. */
-  function writeSources(files: Record<string, string>): {
-    hclFiles: string[];
-    workingDirectory: string;
-  } {
-    const workingDirectory = createTemporaryDirectory("hcl");
-
-    for (const [fileName, content] of Object.entries(files)) {
-      writeFileSync(path.join(workingDirectory, fileName), content, "utf8");
-    }
-
-    return { hclFiles: Object.keys(files), workingDirectory };
-  }
-
   beforeAll(async () => {
     const { instance, module } = await buildTestingModule(HclService, {
-      providers: [HclSyntaxService, ScriptSyntaxService, SyntaxService],
+      providers: [
+        SourceFilesService,
+        HclSyntaxService,
+        ScriptSyntaxService,
+        SyntaxService,
+      ],
     });
 
     service = instance;
@@ -71,14 +37,19 @@ describe(HclService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(HclService, {
-      providers: [HclSyntaxService, ScriptSyntaxService, SyntaxService],
+      providers: [
+        SourceFilesService,
+        HclSyntaxService,
+        ScriptSyntaxService,
+        SyntaxService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(HclService);
   });
 
   it("counts blocks by the kind each one opens", () => {
-    const { hclFiles, workingDirectory } = writeSources({
+    const { files: hclFiles, workingDirectory } = writeSourceFiles({
       "main.tf": [
         "# Cluster definition",
         'resource "kubernetes_namespace" "app" {',
@@ -107,7 +78,7 @@ describe(HclService, () => {
   });
 
   it("counts data blocks as resources and leaves other kinds unlabelled", () => {
-    const { hclFiles, workingDirectory } = writeSources({
+    const { files: hclFiles, workingDirectory } = writeSourceFiles({
       "data.tf": [
         "terraform {",
         '  required_version = ">= 1.0"',
@@ -129,7 +100,7 @@ describe(HclService, () => {
   });
 
   it("counts a double slash comment as a comment", () => {
-    const { hclFiles, workingDirectory } = writeSources({
+    const { files: hclFiles, workingDirectory } = writeSourceFiles({
       "vars.tf": "// alternative comment syntax\n",
     });
 
@@ -139,7 +110,7 @@ describe(HclService, () => {
   });
 
   it("skips a file it cannot parse and counts the rest", () => {
-    const { hclFiles, workingDirectory } = writeSources({
+    const { files: hclFiles, workingDirectory } = writeSourceFiles({
       "broken.tf": 'resource "a" "b" {\n',
       "main.tf": "locals { a = 1 }",
     });
@@ -153,24 +124,6 @@ describe(HclService, () => {
       {
         filePath: "broken.tf",
         reason: "Unclosed block on line 1",
-      },
-    );
-  });
-
-  it("reports a thrown value that is not an Error", () => {
-    const { hclFiles, workingDirectory } = writeSources({
-      "throws-a-string.tf": "",
-    });
-
-    const result = service.analyze({ hclFiles, workingDirectory });
-
-    expect(result.files).toBe(0);
-    expect(loggerService.warn).toHaveBeenCalledWith(
-      "🏗️ Skipped HCL analysis",
-      undefined,
-      {
-        filePath: "throws-a-string.tf",
-        reason: "not an Error",
       },
     );
   });

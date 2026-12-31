@@ -1,38 +1,17 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { SourceFilesService } from "../../../discovery/modules/source-files/source-files.service";
+
 import { JsonService } from "./json.service";
 
-import type * as TestingPackage from "@codebase/testing";
 import type { DeepMocked } from "@golevelup/ts-vitest";
-import type * as NodeFileSystem from "node:fs";
-
-// Reads stay real except for one sentinel path, which throws a bare string:
-// a rejected promise or a thrown literal is not an Error, and the analyzer
-// still has to report which file it gave up on.
-vi.mock("node:fs", async (importOriginal) => {
-  const { mockFileSystem } =
-    await vi.importActual<typeof TestingPackage>("@codebase/testing");
-  const notAnError: unknown = "not an Error";
-  const actual = await importOriginal<typeof NodeFileSystem>();
-
-  return mockFileSystem({
-    ...actual,
-    readFileSync: (filePath: string, encoding: "utf8") => {
-      if (filePath.endsWith("throws-a-string.json")) {
-        throw notAnError;
-      }
-
-      return actual.readFileSync(filePath, encoding);
-    },
-  });
-});
 
 describe(JsonService, () => {
   let service: JsonService;
@@ -40,7 +19,9 @@ describe(JsonService, () => {
   let tempDirectory: string;
 
   beforeAll(async () => {
-    const { instance, module } = await buildTestingModule(JsonService);
+    const { instance, module } = await buildTestingModule(JsonService, {
+      providers: [SourceFilesService],
+    });
 
     service = instance;
     loggerService = await module.resolve(LoggerService);
@@ -51,7 +32,9 @@ describe(JsonService, () => {
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(JsonService);
+    const { instance } = await buildTestingModule(JsonService, {
+      providers: [SourceFilesService],
+    });
 
     expect(instance).toBeInstanceOf(JsonService);
   });
@@ -234,7 +217,7 @@ describe(JsonService, () => {
     expect(loggerService.warn).toHaveBeenCalledWith(
       "🧮 Skipped JSON analysis",
       undefined,
-      expect.objectContaining({ path: filePath }),
+      expect.objectContaining({ filePath: path.basename(filePath) }),
     );
   });
 
@@ -250,22 +233,7 @@ describe(JsonService, () => {
     expect(loggerService.warn).toHaveBeenCalledWith(
       "🧮 Skipped JSON analysis",
       undefined,
-      expect.objectContaining({ path: filePath }),
-    );
-  });
-
-  it("reports a non-Error thrown value as a plain string", () => {
-    const filePath = path.join(tempDirectory, "throws-a-string.json");
-
-    service.analyze({
-      jsonFiles: [path.relative(tempDirectory, filePath)],
-      workingDirectory: tempDirectory,
-    });
-
-    expect(loggerService.warn).toHaveBeenCalledWith(
-      "🧮 Skipped JSON analysis",
-      undefined,
-      expect.objectContaining({ path: filePath, reason: "not an Error" }),
+      expect.objectContaining({ filePath: path.basename(filePath) }),
     );
   });
 });
