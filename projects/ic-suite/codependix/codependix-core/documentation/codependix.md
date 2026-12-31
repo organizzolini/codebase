@@ -16,6 +16,7 @@ graph LR
   codependix_output["codependix-output"]
   configuration["configuration"]
   observability["observability"]
+  processes["processes"]
   testing["testing"]
   codependix_cli --> codependix_core
   codependix_core --> codependix_input
@@ -23,6 +24,7 @@ graph LR
   codependix_core --> codependix_output
   codependix_core --> configuration
   codependix_core --> observability
+  codependix_core --> processes
   codependix_core --> testing
   codependix_examples --> codependix_core
   codependix_nx --> codependix_core
@@ -44,32 +46,51 @@ flowchart LR
   BoundaryGraphModule
   BoundaryReportModule
   BoundarySelectorModule
+  BranchComparisonModule
   CombinedOutputModule
+  ComparisonModule
   ConfigurationLoaderModule
   ConfigurationModule
   DeliveryModule
+  ExecutionModule
   FileImportsWorkspaceGraphModule
+  FileMovesModule
   FlagResolutionModule
   GraphRunModule
+  InertFactoriesModule
   InputModule
+  LinksModule
   LoggerModule([LoggerModule])
+  MeasurementModule
   MermaidModule
+  ModuleClassesModule
+  ModuleDeclarationsModule
   ModuleGraphModule
+  ModuleImportsModule
   NeighborhoodModule
   NestjsModulesWorkspaceGraphModule
   NestjsProjectModule
+  NestjsSourceModule
   OverrideResolutionModule
   PathQueryModule
   PathReportModule
+  ProjectFilesModule
   ProjectGraphsModule
+  ProjectMovesModule
   PythonImportGraphModule
   PythonImportParserModule
-  PythonImportsModule
   PythonModule
   PythonProjectModule
   RunContextModule
   RunModule
+  ScratchModule
+  SideGraphsModule
+  SideMeasurementModule
+  SidesModule
+  SnapshotsModule
+  TypescriptCompilerModule
   TypescriptImportGraphModule
+  TypescriptLoaderModule
   TypescriptModule
   TypescriptProjectModule
   WorkspaceGraphModule
@@ -79,46 +100,85 @@ flowchart LR
   BoundaryCheckModule --> BoundariesModule
   BoundaryCheckModule --> BoundaryFailureModule
   BoundaryCheckModule --> BoundaryGraphModule
-  BoundaryCheckModule --> ModuleGraphModule
-  BoundaryCheckModule --> NestjsProjectModule
-  BoundaryCheckModule --> PythonModule
-  BoundaryCheckModule --> TypescriptModule
-  BoundaryCheckModule --> WorkspaceGraphModule
+  BoundaryCheckModule --> MeasurementModule
   BoundaryFailureModule --> NeighborhoodModule
+  BranchComparisonModule --> ComparisonModule
+  BranchComparisonModule --> FileMovesModule
+  BranchComparisonModule --> ProjectMovesModule
+  BranchComparisonModule --> SidesModule
+  BranchComparisonModule --> SnapshotsModule
   CombinedOutputModule --> AnchorsModule
   CombinedOutputModule --> BoundaryReportModule
   ConfigurationModule --> ConfigurationLoaderModule
+  ConfigurationModule --> ConfigurationLoaderModule
+  ConfigurationModule --> FlagResolutionModule
   ConfigurationModule --> FlagResolutionModule
   ConfigurationModule --> InputModule
+  ConfigurationModule --> InputModule
+  ConfigurationModule --> OverrideResolutionModule
   ConfigurationModule --> OverrideResolutionModule
   DeliveryModule --> AnchorsModule
-  FlagResolutionModule --> InputModule
-  GraphRunModule --> NeighborhoodModule
+  FileMovesModule --> ProjectMovesModule
   GraphRunModule --> ProjectGraphsModule
-  GraphRunModule --> PythonImportsModule
   GraphRunModule --> WorkspaceGraphsModule
-  PathQueryModule --> FileImportsWorkspaceGraphModule
-  PathQueryModule --> ModuleGraphModule
-  PathQueryModule --> NestjsModulesWorkspaceGraphModule
-  PathQueryModule --> NestjsProjectModule
-  PathQueryModule --> PythonModule
-  PathQueryModule --> TypescriptModule
-  PathQueryModule --> WorkspaceGraphModule
+  MeasurementModule --> ConfigurationModule
+  MeasurementModule --> ConfigurationModule
+  MeasurementModule --> FileImportsWorkspaceGraphModule
+  MeasurementModule --> FileImportsWorkspaceGraphModule
+  MeasurementModule --> ModuleGraphModule
+  MeasurementModule --> ModuleGraphModule
+  MeasurementModule --> NeighborhoodModule
+  MeasurementModule --> NeighborhoodModule
+  MeasurementModule --> NestjsModulesWorkspaceGraphModule
+  MeasurementModule --> NestjsModulesWorkspaceGraphModule
+  MeasurementModule --> NestjsProjectModule
+  MeasurementModule --> NestjsProjectModule
+  MeasurementModule --> PythonModule
+  MeasurementModule --> PythonModule
+  MeasurementModule --> TypescriptModule
+  MeasurementModule --> TypescriptModule
+  MeasurementModule --> WorkspaceGraphModule
+  MeasurementModule --> WorkspaceGraphModule
+  ModuleClassesModule --> NestjsSourceModule
+  ModuleClassesModule --> NestjsSourceModule
+  ModuleDeclarationsModule --> TypescriptModule
+  ModuleDeclarationsModule --> TypescriptModule
+  ModuleImportsModule --> MeasurementModule
+  ModuleImportsModule --> ModuleGraphModule
+  ModuleImportsModule --> NeighborhoodModule
+  ModuleImportsModule --> NestjsProjectModule
+  NestjsProjectModule --> ModuleClassesModule
+  NestjsProjectModule --> ModuleClassesModule
+  NestjsProjectModule --> NestjsSourceModule
+  NestjsProjectModule --> NestjsSourceModule
+  NestjsProjectModule --> TypescriptModule
+  NestjsProjectModule --> TypescriptModule
+  NestjsSourceModule --> ModuleDeclarationsModule
+  NestjsSourceModule --> ModuleDeclarationsModule
+  NestjsSourceModule --> ProjectFilesModule
+  NestjsSourceModule --> ProjectFilesModule
+  NestjsSourceModule --> TypescriptModule
+  NestjsSourceModule --> TypescriptModule
+  PathQueryModule --> MeasurementModule
   ProjectGraphsModule --> ConfigurationModule
   ProjectGraphsModule --> DeliveryModule
+  ProjectGraphsModule --> MeasurementModule
   ProjectGraphsModule --> MermaidModule
-  ProjectGraphsModule --> ModuleGraphModule
-  ProjectGraphsModule --> NestjsProjectModule
-  ProjectGraphsModule --> TypescriptModule
+  PythonImportGraphModule --> ProjectFilesModule
+  PythonImportGraphModule --> ProjectFilesModule
+  PythonImportGraphModule --> PythonImportParserModule
   PythonImportGraphModule --> PythonImportParserModule
   PythonImportGraphModule --> PythonProjectModule
-  PythonImportsModule --> ConfigurationModule
-  PythonImportsModule --> DeliveryModule
-  PythonImportsModule --> MermaidModule
-  PythonImportsModule --> PythonModule
+  PythonImportGraphModule --> PythonProjectModule
+  PythonModule --> PythonImportGraphModule
   PythonModule --> PythonImportGraphModule
   PythonModule --> PythonProjectModule
+  PythonModule --> PythonProjectModule
+  PythonProjectModule --> ProjectFilesModule
+  PythonProjectModule --> ProjectFilesModule
   RunContextModule --> ConfigurationModule
+  RunContextModule --> ConfigurationModule
+  RunContextModule --> NeighborhoodModule
   RunContextModule --> NeighborhoodModule
   RunModule --> BoundaryCheckModule
   RunModule --> CombinedOutputModule
@@ -127,20 +187,40 @@ flowchart LR
   RunModule --> PathQueryModule
   RunModule --> PathReportModule
   RunModule --> RunContextModule
+  SideGraphsModule --> BoundaryCyclesModule
+  SideGraphsModule --> ConfigurationModule
+  SideGraphsModule --> MeasurementModule
+  SideGraphsModule --> ModuleImportsModule
+  SideGraphsModule --> NestjsSourceModule
+  SideGraphsModule --> RunContextModule
+  SideMeasurementModule --> SideGraphsModule
+  SidesModule --> ExecutionModule
+  SidesModule --> ScratchModule
+  SnapshotsModule --> ExecutionModule
+  SnapshotsModule --> LinksModule
+  SnapshotsModule --> ScratchModule
+  TypescriptCompilerModule --> TypescriptProjectModule
+  TypescriptCompilerModule --> TypescriptProjectModule
+  TypescriptImportGraphModule --> ProjectFilesModule
+  TypescriptImportGraphModule --> ProjectFilesModule
   TypescriptImportGraphModule --> TypescriptProjectModule
+  TypescriptImportGraphModule --> TypescriptProjectModule
+  TypescriptLoaderModule --> InertFactoriesModule
+  TypescriptLoaderModule --> InertFactoriesModule
+  TypescriptLoaderModule --> TypescriptCompilerModule
+  TypescriptLoaderModule --> TypescriptCompilerModule
   TypescriptModule --> TypescriptImportGraphModule
+  TypescriptModule --> TypescriptImportGraphModule
+  TypescriptModule --> TypescriptLoaderModule
+  TypescriptModule --> TypescriptLoaderModule
   TypescriptModule --> TypescriptProjectModule
+  TypescriptModule --> TypescriptProjectModule
+  WorkspaceGraphModule --> NeighborhoodModule
   WorkspaceGraphModule --> NeighborhoodModule
   WorkspaceGraphsModule --> ConfigurationModule
   WorkspaceGraphsModule --> DeliveryModule
-  WorkspaceGraphsModule --> FileImportsWorkspaceGraphModule
+  WorkspaceGraphsModule --> MeasurementModule
   WorkspaceGraphsModule --> MermaidModule
-  WorkspaceGraphsModule --> ModuleGraphModule
-  WorkspaceGraphsModule --> NestjsModulesWorkspaceGraphModule
-  WorkspaceGraphsModule --> NestjsProjectModule
-  WorkspaceGraphsModule --> PythonModule
-  WorkspaceGraphsModule --> TypescriptModule
-  WorkspaceGraphsModule --> WorkspaceGraphModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._
@@ -164,6 +244,7 @@ graph LR
   file_src_modules_module_graph_module_graph_module_ts["src/modules/module-graph/module-graph.module.ts"]
   file_src_modules_module_graph_module_graph_service_ts["src/modules/module-graph/module-graph.service.ts"]
   file_src_modules_module_graph_module_graph_service_unit_test_ts["src/modules/module-graph/module-graph.service.unit.test.ts"]
+  file_src_modules_module_graph_module_graph_types_ts["src/modules/module-graph/module-graph.types.ts"]
   file_src_modules_neighborhood_neighborhood_constants_ts["src/modules/neighborhood/neighborhood.constants.ts"]
   file_src_modules_neighborhood_neighborhood_module_ts["src/modules/neighborhood/neighborhood.module.ts"]
   file_src_modules_neighborhood_neighborhood_service_ts["src/modules/neighborhood/neighborhood.service.ts"]
@@ -175,22 +256,6 @@ graph LR
   file_src_modules_nestjs_project_nestjs_project_service_ts["src/modules/nestjs-project/nestjs-project.service.ts"]
   file_src_modules_nestjs_project_nestjs_project_service_unit_test_ts["src/modules/nestjs-project/nestjs-project.service.unit.test.ts"]
   file_src_modules_nestjs_project_nestjs_project_types_ts["src/modules/nestjs-project/nestjs-project.types.ts"]
-  file_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_constants_ts["src/modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.constants.ts"]
-  file_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_module_ts["src/modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.module.ts"]
-  file_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts["src/modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.service.ts"]
-  file_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_unit_test_ts["src/modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.service.unit.test.ts"]
-  file_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_types_ts["src/modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.types.ts"]
-  file_src_modules_python_modules_python_import_graph_python_import_graph_module_ts["src/modules/python/modules/python-import-graph/python-import-graph.module.ts"]
-  file_src_modules_python_modules_python_import_graph_python_import_graph_service_ts["src/modules/python/modules/python-import-graph/python-import-graph.service.ts"]
-  file_src_modules_python_modules_python_import_graph_python_import_graph_service_unit_test_ts["src/modules/python/modules/python-import-graph/python-import-graph.service.unit.test.ts"]
-  file_src_modules_python_modules_python_project_python_project_module_ts["src/modules/python/modules/python-project/python-project.module.ts"]
-  file_src_modules_python_modules_python_project_python_project_service_ts["src/modules/python/modules/python-project/python-project.service.ts"]
-  file_src_modules_python_modules_python_project_python_project_service_unit_test_ts["src/modules/python/modules/python-project/python-project.service.unit.test.ts"]
-  file_src_modules_python_python_constants_ts["src/modules/python/python.constants.ts"]
-  file_src_modules_python_python_module_ts["src/modules/python/python.module.ts"]
-  file_src_modules_python_python_service_ts["src/modules/python/python.service.ts"]
-  file_src_modules_python_python_service_unit_test_ts["src/modules/python/python.service.unit.test.ts"]
-  file_src_modules_python_python_types_ts["src/modules/python/python.types.ts"]
   file_src_modules_run_modules_boundaries_boundaries_constants_ts["src/modules/run/modules/boundaries/boundaries.constants.ts"]
   file_src_modules_run_modules_boundaries_boundaries_module_ts["src/modules/run/modules/boundaries/boundaries.module.ts"]
   file_src_modules_run_modules_boundaries_boundaries_service_ts["src/modules/run/modules/boundaries/boundaries.service.ts"]
@@ -213,10 +278,30 @@ graph LR
   file_src_modules_run_modules_boundaries_modules_boundary_selector_boundary_selector_module_ts["src/modules/run/modules/boundaries/modules/boundary-selector/boundary-selector.module.ts"]
   file_src_modules_run_modules_boundaries_modules_boundary_selector_boundary_selector_service_ts["src/modules/run/modules/boundaries/modules/boundary-selector/boundary-selector.service.ts"]
   file_src_modules_run_modules_boundaries_modules_boundary_selector_boundary_selector_service_unit_test_ts["src/modules/run/modules/boundaries/modules/boundary-selector/boundary-selector.service.unit.test.ts"]
-  file_src_modules_run_modules_file_imports_workspace_graph_file_imports_workspace_graph_constants_ts["src/modules/run/modules/file-imports-workspace-graph/file-imports-workspace-graph.constants.ts"]
-  file_src_modules_run_modules_file_imports_workspace_graph_file_imports_workspace_graph_module_ts["src/modules/run/modules/file-imports-workspace-graph/file-imports-workspace-graph.module.ts"]
-  file_src_modules_run_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts["src/modules/run/modules/file-imports-workspace-graph/file-imports-workspace-graph.service.ts"]
-  file_src_modules_run_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_unit_test_ts["src/modules/run/modules/file-imports-workspace-graph/file-imports-workspace-graph.service.unit.test.ts"]
+  file_src_modules_run_modules_comparison_comparison_constants_ts["src/modules/run/modules/comparison/comparison.constants.ts"]
+  file_src_modules_run_modules_comparison_comparison_module_ts["src/modules/run/modules/comparison/comparison.module.ts"]
+  file_src_modules_run_modules_comparison_comparison_service_ts["src/modules/run/modules/comparison/comparison.service.ts"]
+  file_src_modules_run_modules_comparison_comparison_service_unit_test_ts["src/modules/run/modules/comparison/comparison.service.unit.test.ts"]
+  file_src_modules_run_modules_comparison_comparison_types_ts["src/modules/run/modules/comparison/comparison.types.ts"]
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_constants_ts["src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.constants.ts"]
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_module_ts["src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.module.ts"]
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts["src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.integration.test.ts"]
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts["src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.ts"]
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_unit_test_ts["src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service.unit.test.ts"]
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_types_ts["src/modules/run/modules/comparison/modules/branch-comparison/branch-comparison.types.ts"]
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_module_ts["src/modules/run/modules/comparison/modules/side-measurement/modules/side-graphs/modules/module-imports/module-imports.module.ts"]
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_ts["src/modules/run/modules/comparison/modules/side-measurement/modules/side-graphs/modules/module-imports/module-imports.service.ts"]
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_unit_test_ts["src/modules/run/modules/comparison/modules/side-measurement/modules/side-graphs/modules/module-imports/module-imports.service.unit.test.ts"]
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_constants_ts["src/modules/run/modules/comparison/modules/side-measurement/modules/side-graphs/side-graphs.constants.ts"]
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_module_ts["src/modules/run/modules/comparison/modules/side-measurement/modules/side-graphs/side-graphs.module.ts"]
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts["src/modules/run/modules/comparison/modules/side-measurement/modules/side-graphs/side-graphs.service.ts"]
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts["src/modules/run/modules/comparison/modules/side-measurement/modules/side-graphs/side-graphs.service.unit.test.ts"]
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_types_ts["src/modules/run/modules/comparison/modules/side-measurement/modules/side-graphs/side-graphs.types.ts"]
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_constants_ts["src/modules/run/modules/comparison/modules/side-measurement/side-measurement.constants.ts"]
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_module_ts["src/modules/run/modules/comparison/modules/side-measurement/side-measurement.module.ts"]
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts["src/modules/run/modules/comparison/modules/side-measurement/side-measurement.service.ts"]
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts["src/modules/run/modules/comparison/modules/side-measurement/side-measurement.service.unit.test.ts"]
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_types_ts["src/modules/run/modules/comparison/modules/side-measurement/side-measurement.types.ts"]
   file_src_modules_run_modules_graph_run_graph_run_constants_ts["src/modules/run/modules/graph-run/graph-run.constants.ts"]
   file_src_modules_run_modules_graph_run_graph_run_module_ts["src/modules/run/modules/graph-run/graph-run.module.ts"]
   file_src_modules_run_modules_graph_run_graph_run_service_ts["src/modules/run/modules/graph-run/graph-run.service.ts"]
@@ -225,16 +310,25 @@ graph LR
   file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_module_ts["src/modules/run/modules/graph-run/modules/project-graphs/project-graphs.module.ts"]
   file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts["src/modules/run/modules/graph-run/modules/project-graphs/project-graphs.service.ts"]
   file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts["src/modules/run/modules/graph-run/modules/project-graphs/project-graphs.service.unit.test.ts"]
-  file_src_modules_run_modules_graph_run_modules_python_imports_python_imports_module_ts["src/modules/run/modules/graph-run/modules/python-imports/python-imports.module.ts"]
-  file_src_modules_run_modules_graph_run_modules_python_imports_python_imports_service_ts["src/modules/run/modules/graph-run/modules/python-imports/python-imports.service.ts"]
-  file_src_modules_run_modules_graph_run_modules_python_imports_python_imports_service_unit_test_ts["src/modules/run/modules/graph-run/modules/python-imports/python-imports.service.unit.test.ts"]
   file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_module_ts["src/modules/run/modules/graph-run/modules/workspace-graphs/workspace-graphs.module.ts"]
   file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts["src/modules/run/modules/graph-run/modules/workspace-graphs/workspace-graphs.service.ts"]
   file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts["src/modules/run/modules/graph-run/modules/workspace-graphs/workspace-graphs.service.unit.test.ts"]
-  file_src_modules_run_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_constants_ts["src/modules/run/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.constants.ts"]
-  file_src_modules_run_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_module_ts["src/modules/run/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.module.ts"]
-  file_src_modules_run_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts["src/modules/run/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service.ts"]
-  file_src_modules_run_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_unit_test_ts["src/modules/run/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service.unit.test.ts"]
+  file_src_modules_run_modules_measurement_measurement_constants_ts["src/modules/run/modules/measurement/measurement.constants.ts"]
+  file_src_modules_run_modules_measurement_measurement_module_ts["src/modules/run/modules/measurement/measurement.module.ts"]
+  file_src_modules_run_modules_measurement_measurement_service_ts["src/modules/run/modules/measurement/measurement.service.ts"]
+  file_src_modules_run_modules_measurement_measurement_service_unit_test_ts["src/modules/run/modules/measurement/measurement.service.unit.test.ts"]
+  file_src_modules_run_modules_measurement_measurement_types_ts["src/modules/run/modules/measurement/measurement.types.ts"]
+  file_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_constants_ts["src/modules/run/modules/measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.constants.ts"]
+  file_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_module_ts["src/modules/run/modules/measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.module.ts"]
+  file_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts["src/modules/run/modules/measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service.ts"]
+  file_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_unit_test_ts["src/modules/run/modules/measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service.unit.test.ts"]
+  file_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_constants_ts["src/modules/run/modules/measurement/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.constants.ts"]
+  file_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_module_ts["src/modules/run/modules/measurement/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.module.ts"]
+  file_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts["src/modules/run/modules/measurement/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service.ts"]
+  file_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_unit_test_ts["src/modules/run/modules/measurement/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service.unit.test.ts"]
+  file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_module_ts["src/modules/run/modules/measurement/modules/workspace-graph/workspace-graph.module.ts"]
+  file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts["src/modules/run/modules/measurement/modules/workspace-graph/workspace-graph.service.ts"]
+  file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_unit_test_ts["src/modules/run/modules/measurement/modules/workspace-graph/workspace-graph.service.unit.test.ts"]
   file_src_modules_run_modules_path_query_path_query_module_ts["src/modules/run/modules/path-query/path-query.module.ts"]
   file_src_modules_run_modules_path_query_path_query_service_ts["src/modules/run/modules/path-query/path-query.service.ts"]
   file_src_modules_run_modules_path_query_path_query_service_unit_test_ts["src/modules/run/modules/path-query/path-query.service.unit.test.ts"]
@@ -249,26 +343,17 @@ graph LR
   file_src_modules_run_run_service_ts["src/modules/run/run.service.ts"]
   file_src_modules_run_run_service_unit_test_ts["src/modules/run/run.service.unit.test.ts"]
   file_src_modules_run_run_types_ts["src/modules/run/run.types.ts"]
-  file_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_module_ts["src/modules/typescript/modules/typescript-import-graph/typescript-import-graph.module.ts"]
-  file_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts["src/modules/typescript/modules/typescript-import-graph/typescript-import-graph.service.ts"]
-  file_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_unit_test_ts["src/modules/typescript/modules/typescript-import-graph/typescript-import-graph.service.unit.test.ts"]
-  file_src_modules_typescript_modules_typescript_project_typescript_project_module_ts["src/modules/typescript/modules/typescript-project/typescript-project.module.ts"]
-  file_src_modules_typescript_modules_typescript_project_typescript_project_service_ts["src/modules/typescript/modules/typescript-project/typescript-project.service.ts"]
-  file_src_modules_typescript_modules_typescript_project_typescript_project_service_unit_test_ts["src/modules/typescript/modules/typescript-project/typescript-project.service.unit.test.ts"]
-  file_src_modules_typescript_typescript_constants_ts["src/modules/typescript/typescript.constants.ts"]
-  file_src_modules_typescript_typescript_module_ts["src/modules/typescript/typescript.module.ts"]
-  file_src_modules_typescript_typescript_service_ts["src/modules/typescript/typescript.service.ts"]
-  file_src_modules_typescript_typescript_service_unit_test_ts["src/modules/typescript/typescript.service.unit.test.ts"]
-  file_src_modules_typescript_typescript_types_ts["src/modules/typescript/typescript.types.ts"]
-  file_src_modules_workspace_graph_workspace_graph_module_ts["src/modules/workspace-graph/workspace-graph.module.ts"]
-  file_src_modules_workspace_graph_workspace_graph_service_ts["src/modules/workspace-graph/workspace-graph.service.ts"]
-  file_src_modules_workspace_graph_workspace_graph_service_unit_test_ts["src/modules/workspace-graph/workspace-graph.service.unit.test.ts"]
+  file_src_side_ts["src/side.ts"]
+  file_testing_branch_repository_ts["testing/branch-repository.ts"]
   file_testing_codependix_nestjs_modules_module_ts["testing/codependix-nestjs-modules.module.ts"]
+  file_testing_measured_workspace_ts["testing/measured-workspace.ts"]
+  file_testing_measurements_ts["testing/measurements.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
-  file_testing_programs_ts["testing/programs.ts"]
+  file_testing_project_graph_ts["testing/project-graph.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_module_graph_module_graph_module_ts --> file_src_modules_module_graph_module_graph_service_ts
   file_src_modules_module_graph_module_graph_service_ts --> file_src_modules_module_graph_module_graph_constants_ts
+  file_src_modules_module_graph_module_graph_service_ts --> file_src_modules_module_graph_module_graph_types_ts
   file_src_modules_module_graph_module_graph_service_ts --> file_src_modules_nestjs_project_nestjs_project_types_ts
   file_src_modules_module_graph_module_graph_service_unit_test_ts --> file_src_modules_module_graph_module_graph_service_ts
   file_src_modules_module_graph_module_graph_service_unit_test_ts --> file_src_modules_nestjs_project_nestjs_project_types_ts
@@ -285,36 +370,6 @@ graph LR
   file_src_modules_nestjs_project_nestjs_project_service_unit_test_ts --> file_src_modules_nestjs_project_nestjs_project_service_ts
   file_src_modules_nestjs_project_nestjs_project_service_unit_test_ts --> file_src_modules_nestjs_project_nestjs_project_types_ts
   file_src_modules_nestjs_project_nestjs_project_service_unit_test_ts --> file_testing_codependix_nestjs_modules_module_ts
-  file_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_module_ts --> file_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts
-  file_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts --> file_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_constants_ts
-  file_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts --> file_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_types_ts
-  file_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_unit_test_ts --> file_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts
-  file_src_modules_python_modules_python_import_graph_python_import_graph_module_ts --> file_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_module_ts
-  file_src_modules_python_modules_python_import_graph_python_import_graph_module_ts --> file_src_modules_python_modules_python_import_graph_python_import_graph_service_ts
-  file_src_modules_python_modules_python_import_graph_python_import_graph_module_ts --> file_src_modules_python_modules_python_project_python_project_module_ts
-  file_src_modules_python_modules_python_import_graph_python_import_graph_service_ts --> file_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts
-  file_src_modules_python_modules_python_import_graph_python_import_graph_service_ts --> file_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_types_ts
-  file_src_modules_python_modules_python_import_graph_python_import_graph_service_ts --> file_src_modules_python_modules_python_project_python_project_service_ts
-  file_src_modules_python_modules_python_import_graph_python_import_graph_service_ts --> file_src_modules_python_python_constants_ts
-  file_src_modules_python_modules_python_import_graph_python_import_graph_service_ts --> file_src_modules_python_python_types_ts
-  file_src_modules_python_modules_python_import_graph_python_import_graph_service_unit_test_ts --> file_src_modules_python_modules_python_import_graph_modules_python_import_parser_python_import_parser_service_ts
-  file_src_modules_python_modules_python_import_graph_python_import_graph_service_unit_test_ts --> file_src_modules_python_modules_python_import_graph_python_import_graph_service_ts
-  file_src_modules_python_modules_python_import_graph_python_import_graph_service_unit_test_ts --> file_src_modules_python_modules_python_project_python_project_service_ts
-  file_src_modules_python_modules_python_import_graph_python_import_graph_service_unit_test_ts --> file_src_modules_python_python_types_ts
-  file_src_modules_python_modules_python_project_python_project_module_ts --> file_src_modules_python_modules_python_project_python_project_service_ts
-  file_src_modules_python_modules_python_project_python_project_service_ts --> file_src_modules_python_python_constants_ts
-  file_src_modules_python_modules_python_project_python_project_service_ts --> file_src_modules_python_python_types_ts
-  file_src_modules_python_modules_python_project_python_project_service_unit_test_ts --> file_src_modules_python_modules_python_project_python_project_service_ts
-  file_src_modules_python_python_module_ts --> file_src_modules_python_modules_python_import_graph_python_import_graph_module_ts
-  file_src_modules_python_python_module_ts --> file_src_modules_python_modules_python_project_python_project_module_ts
-  file_src_modules_python_python_module_ts --> file_src_modules_python_python_service_ts
-  file_src_modules_python_python_service_ts --> file_src_modules_python_modules_python_import_graph_python_import_graph_service_ts
-  file_src_modules_python_python_service_ts --> file_src_modules_python_modules_python_project_python_project_service_ts
-  file_src_modules_python_python_service_ts --> file_src_modules_python_python_types_ts
-  file_src_modules_python_python_service_unit_test_ts --> file_src_modules_python_modules_python_import_graph_python_import_graph_service_ts
-  file_src_modules_python_python_service_unit_test_ts --> file_src_modules_python_modules_python_project_python_project_service_ts
-  file_src_modules_python_python_service_unit_test_ts --> file_src_modules_python_python_service_ts
-  file_src_modules_python_python_service_unit_test_ts --> file_src_modules_python_python_types_ts
   file_src_modules_run_modules_boundaries_boundaries_module_ts --> file_src_modules_run_modules_boundaries_boundaries_service_ts
   file_src_modules_run_modules_boundaries_boundaries_module_ts --> file_src_modules_run_modules_boundaries_modules_boundary_cycles_boundary_cycles_module_ts
   file_src_modules_run_modules_boundaries_boundaries_module_ts --> file_src_modules_run_modules_boundaries_modules_boundary_selector_boundary_selector_module_ts
@@ -326,39 +381,37 @@ graph LR
   file_src_modules_run_modules_boundaries_boundaries_service_unit_test_ts --> file_src_modules_run_modules_boundaries_boundaries_types_ts
   file_src_modules_run_modules_boundaries_boundaries_service_unit_test_ts --> file_src_modules_run_modules_boundaries_modules_boundary_cycles_boundary_cycles_service_ts
   file_src_modules_run_modules_boundaries_boundaries_service_unit_test_ts --> file_src_modules_run_modules_boundaries_modules_boundary_selector_boundary_selector_service_ts
-  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_module_ts --> file_src_modules_module_graph_module_graph_module_ts
-  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_module_ts --> file_src_modules_nestjs_project_nestjs_project_module_ts
-  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_module_ts --> file_src_modules_python_python_module_ts
+  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_constants_ts --> file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_types_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_module_ts --> file_src_modules_run_modules_boundaries_boundaries_module_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_module_ts --> file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_module_ts --> file_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_failure_boundary_failure_module_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_module_ts --> file_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_module_ts
-  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_module_ts --> file_src_modules_typescript_typescript_module_ts
-  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_module_ts --> file_src_modules_workspace_graph_workspace_graph_module_ts
-  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_src_modules_module_graph_module_graph_service_ts
-  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_src_modules_nestjs_project_nestjs_project_service_ts
-  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_src_modules_python_python_service_ts
+  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_module_ts --> file_src_modules_run_modules_measurement_measurement_module_ts
+  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_src_modules_neighborhood_neighborhood_types_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_src_modules_run_modules_boundaries_boundaries_service_ts
-  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_src_modules_run_modules_boundaries_boundaries_types_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_constants_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_types_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_failure_boundary_failure_service_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_service_ts
-  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_src_modules_typescript_typescript_service_ts
-  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_src_modules_workspace_graph_workspace_graph_service_ts
+  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
+  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts --> file_src_modules_run_modules_measurement_measurement_types_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_src_modules_module_graph_module_graph_service_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_src_modules_neighborhood_neighborhood_service_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_src_modules_nestjs_project_nestjs_project_service_ts
-  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_src_modules_python_python_service_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_src_modules_run_modules_boundaries_boundaries_service_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_src_modules_run_modules_boundaries_boundaries_types_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_types_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_failure_boundary_failure_service_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_service_ts
-  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_src_modules_typescript_typescript_service_ts
-  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_src_modules_workspace_graph_workspace_graph_service_ts
+  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_src_modules_run_modules_measurement_measurement_constants_ts
+  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
+  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
+  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
+  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_service_unit_test_ts --> file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_types_ts --> file_src_modules_neighborhood_neighborhood_types_ts
+  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_types_ts --> file_src_modules_run_modules_boundaries_boundaries_types_ts
+  file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_types_ts --> file_src_modules_run_modules_measurement_measurement_types_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_failure_boundary_failure_module_ts --> file_src_modules_neighborhood_neighborhood_module_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_failure_boundary_failure_module_ts --> file_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_failure_boundary_failure_service_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_failure_boundary_failure_service_ts --> file_src_modules_neighborhood_neighborhood_service_ts
@@ -371,6 +424,8 @@ graph LR
   file_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_module_ts --> file_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_service_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_service_ts --> file_src_modules_neighborhood_neighborhood_types_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_service_ts --> file_src_modules_run_modules_boundaries_boundaries_types_ts
+  file_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_service_ts --> file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_types_ts
+  file_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_service_ts --> file_src_modules_run_modules_run_context_run_context_constants_ts
   file_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_service_unit_test_ts --> file_src_modules_run_modules_boundaries_modules_boundary_check_modules_boundary_graph_boundary_graph_service_ts
   file_src_modules_run_modules_boundaries_modules_boundary_cycles_boundary_cycles_module_ts --> file_src_modules_run_modules_boundaries_modules_boundary_cycles_boundary_cycles_service_ts
   file_src_modules_run_modules_boundaries_modules_boundary_cycles_boundary_cycles_service_ts --> file_src_modules_run_modules_boundaries_boundaries_types_ts
@@ -380,127 +435,208 @@ graph LR
   file_src_modules_run_modules_boundaries_modules_boundary_selector_boundary_selector_service_ts --> file_src_modules_run_modules_boundaries_boundaries_types_ts
   file_src_modules_run_modules_boundaries_modules_boundary_selector_boundary_selector_service_unit_test_ts --> file_src_modules_run_modules_boundaries_boundaries_types_ts
   file_src_modules_run_modules_boundaries_modules_boundary_selector_boundary_selector_service_unit_test_ts --> file_src_modules_run_modules_boundaries_modules_boundary_selector_boundary_selector_service_ts
-  file_src_modules_run_modules_file_imports_workspace_graph_file_imports_workspace_graph_module_ts --> file_src_modules_run_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
-  file_src_modules_run_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts --> file_src_modules_run_modules_file_imports_workspace_graph_file_imports_workspace_graph_constants_ts
-  file_src_modules_run_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_unit_test_ts --> file_src_modules_run_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
+  file_src_modules_run_modules_comparison_comparison_module_ts --> file_src_modules_run_modules_comparison_comparison_service_ts
+  file_src_modules_run_modules_comparison_comparison_service_ts --> file_src_modules_run_modules_comparison_comparison_constants_ts
+  file_src_modules_run_modules_comparison_comparison_service_ts --> file_src_modules_run_modules_comparison_comparison_types_ts
+  file_src_modules_run_modules_comparison_comparison_service_unit_test_ts --> file_src_modules_run_modules_comparison_comparison_service_ts
+  file_src_modules_run_modules_comparison_comparison_service_unit_test_ts --> file_testing_measurements_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_constants_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_module_ts --> file_src_modules_run_modules_comparison_comparison_module_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_module_ts --> file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts --> file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_constants_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_constants_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts --> file_testing_branch_repository_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_integration_test_ts --> file_testing_measured_workspace_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts --> file_src_modules_run_modules_comparison_comparison_service_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts --> file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_constants_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts --> file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_types_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_constants_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_unit_test_ts --> file_src_modules_run_modules_comparison_comparison_service_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_unit_test_ts --> file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_constants_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_unit_test_ts --> file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_unit_test_ts --> file_testing_branch_repository_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_unit_test_ts --> file_testing_measured_workspace_ts
+  file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_types_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_module_ts --> file_src_modules_module_graph_module_graph_module_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_module_ts --> file_src_modules_neighborhood_neighborhood_module_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_module_ts --> file_src_modules_nestjs_project_nestjs_project_module_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_module_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_module_ts --> file_src_modules_run_modules_measurement_measurement_module_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_ts --> file_src_modules_module_graph_module_graph_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_ts --> file_src_modules_neighborhood_neighborhood_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_ts --> file_src_modules_nestjs_project_nestjs_project_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_ts --> file_src_modules_nestjs_project_nestjs_project_types_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_constants_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_types_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_ts --> file_src_modules_run_modules_measurement_measurement_types_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_unit_test_ts --> file_src_modules_module_graph_module_graph_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_unit_test_ts --> file_src_modules_neighborhood_neighborhood_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_unit_test_ts --> file_src_modules_nestjs_project_nestjs_project_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_unit_test_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_unit_test_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_module_ts --> file_src_modules_run_modules_boundaries_modules_boundary_cycles_boundary_cycles_module_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_module_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_module_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_module_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_module_ts --> file_src_modules_run_modules_measurement_measurement_module_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_module_ts --> file_src_modules_run_modules_run_context_run_context_module_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts --> file_src_modules_neighborhood_neighborhood_types_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts --> file_src_modules_run_modules_boundaries_modules_boundary_cycles_boundary_cycles_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts --> file_src_modules_run_modules_comparison_comparison_constants_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_constants_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_types_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts --> file_src_modules_run_modules_measurement_measurement_constants_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts --> file_src_modules_run_modules_run_context_run_context_constants_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts --> file_src_modules_run_modules_run_context_run_context_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_src_modules_neighborhood_neighborhood_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_src_modules_run_modules_boundaries_modules_boundary_cycles_boundary_cycles_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_src_modules_run_modules_comparison_comparison_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_modules_module_imports_module_imports_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_constants_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_module_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_types_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_src_modules_run_modules_run_context_run_context_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_testing_measured_workspace_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_unit_test_ts --> file_testing_project_graph_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_types_ts --> file_src_modules_neighborhood_neighborhood_types_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_types_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_types_ts --> file_src_modules_run_modules_measurement_measurement_types_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_constants_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_module_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_module_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_module_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_constants_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_types_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_modules_side_graphs_side_graphs_service_ts
+  file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_unit_test_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts
   file_src_modules_run_modules_graph_run_graph_run_constants_ts --> file_src_modules_run_modules_graph_run_graph_run_types_ts
-  file_src_modules_run_modules_graph_run_graph_run_module_ts --> file_src_modules_neighborhood_neighborhood_module_ts
   file_src_modules_run_modules_graph_run_graph_run_module_ts --> file_src_modules_run_modules_graph_run_graph_run_service_ts
   file_src_modules_run_modules_graph_run_graph_run_module_ts --> file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_module_ts
-  file_src_modules_run_modules_graph_run_graph_run_module_ts --> file_src_modules_run_modules_graph_run_modules_python_imports_python_imports_module_ts
   file_src_modules_run_modules_graph_run_graph_run_module_ts --> file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_module_ts
-  file_src_modules_run_modules_graph_run_graph_run_service_ts --> file_src_modules_neighborhood_neighborhood_service_ts
   file_src_modules_run_modules_graph_run_graph_run_service_ts --> file_src_modules_run_modules_graph_run_graph_run_constants_ts
   file_src_modules_run_modules_graph_run_graph_run_service_ts --> file_src_modules_run_modules_graph_run_graph_run_types_ts
   file_src_modules_run_modules_graph_run_graph_run_service_ts --> file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts
-  file_src_modules_run_modules_graph_run_graph_run_service_ts --> file_src_modules_run_modules_graph_run_modules_python_imports_python_imports_service_ts
   file_src_modules_run_modules_graph_run_graph_run_service_ts --> file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts
   file_src_modules_run_modules_graph_run_graph_run_service_ts --> file_src_modules_run_modules_run_context_run_context_types_ts
-  file_src_modules_run_modules_graph_run_graph_run_service_unit_test_ts --> file_src_modules_neighborhood_neighborhood_service_ts
   file_src_modules_run_modules_graph_run_graph_run_service_unit_test_ts --> file_src_modules_run_modules_graph_run_graph_run_service_ts
   file_src_modules_run_modules_graph_run_graph_run_service_unit_test_ts --> file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts
-  file_src_modules_run_modules_graph_run_graph_run_service_unit_test_ts --> file_src_modules_run_modules_graph_run_modules_python_imports_python_imports_service_ts
   file_src_modules_run_modules_graph_run_graph_run_service_unit_test_ts --> file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts
+  file_src_modules_run_modules_graph_run_graph_run_service_unit_test_ts --> file_src_modules_run_modules_measurement_measurement_constants_ts
   file_src_modules_run_modules_graph_run_graph_run_service_unit_test_ts --> file_src_modules_run_modules_run_context_run_context_types_ts
-  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_module_ts --> file_src_modules_module_graph_module_graph_module_ts
-  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_module_ts --> file_src_modules_nestjs_project_nestjs_project_module_ts
+  file_src_modules_run_modules_graph_run_graph_run_types_ts --> file_src_modules_run_modules_measurement_measurement_types_ts
+  file_src_modules_run_modules_graph_run_graph_run_types_ts --> file_src_modules_run_modules_run_context_run_context_types_ts
   file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_module_ts --> file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts
-  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_module_ts --> file_src_modules_typescript_typescript_module_ts
-  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts --> file_src_modules_module_graph_module_graph_service_ts
-  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts --> file_src_modules_neighborhood_neighborhood_types_ts
-  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts --> file_src_modules_nestjs_project_nestjs_project_service_ts
-  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts --> file_src_modules_nestjs_project_nestjs_project_types_ts
+  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_module_ts --> file_src_modules_run_modules_measurement_measurement_module_ts
   file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts --> file_src_modules_run_modules_graph_run_graph_run_constants_ts
   file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts --> file_src_modules_run_modules_graph_run_graph_run_types_ts
+  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
+  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts --> file_src_modules_run_modules_run_context_run_context_constants_ts
   file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts --> file_src_modules_run_modules_run_context_run_context_types_ts
-  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts --> file_src_modules_typescript_typescript_service_ts
-  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts --> file_src_modules_typescript_typescript_types_ts
   file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_src_modules_module_graph_module_graph_service_ts
+  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_src_modules_neighborhood_neighborhood_service_ts
   file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_src_modules_nestjs_project_nestjs_project_service_ts
   file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_ts
+  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_src_modules_run_modules_measurement_measurement_constants_ts
+  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
+  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
+  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
+  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts
   file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_src_modules_run_modules_run_context_run_context_types_ts
-  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_src_modules_typescript_typescript_service_ts
-  file_src_modules_run_modules_graph_run_modules_project_graphs_project_graphs_service_unit_test_ts --> file_src_modules_typescript_typescript_types_ts
-  file_src_modules_run_modules_graph_run_modules_python_imports_python_imports_module_ts --> file_src_modules_python_python_module_ts
-  file_src_modules_run_modules_graph_run_modules_python_imports_python_imports_module_ts --> file_src_modules_run_modules_graph_run_modules_python_imports_python_imports_service_ts
-  file_src_modules_run_modules_graph_run_modules_python_imports_python_imports_service_ts --> file_src_modules_python_python_service_ts
-  file_src_modules_run_modules_graph_run_modules_python_imports_python_imports_service_ts --> file_src_modules_python_python_types_ts
-  file_src_modules_run_modules_graph_run_modules_python_imports_python_imports_service_ts --> file_src_modules_run_modules_graph_run_graph_run_constants_ts
-  file_src_modules_run_modules_graph_run_modules_python_imports_python_imports_service_ts --> file_src_modules_run_modules_graph_run_graph_run_types_ts
-  file_src_modules_run_modules_graph_run_modules_python_imports_python_imports_service_ts --> file_src_modules_run_modules_run_context_run_context_types_ts
-  file_src_modules_run_modules_graph_run_modules_python_imports_python_imports_service_unit_test_ts --> file_src_modules_python_python_service_ts
-  file_src_modules_run_modules_graph_run_modules_python_imports_python_imports_service_unit_test_ts --> file_src_modules_run_modules_graph_run_modules_python_imports_python_imports_service_ts
-  file_src_modules_run_modules_graph_run_modules_python_imports_python_imports_service_unit_test_ts --> file_src_modules_run_modules_run_context_run_context_types_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_module_ts --> file_src_modules_module_graph_module_graph_module_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_module_ts --> file_src_modules_nestjs_project_nestjs_project_module_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_module_ts --> file_src_modules_python_python_module_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_module_ts --> file_src_modules_run_modules_file_imports_workspace_graph_file_imports_workspace_graph_module_ts
   file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_module_ts --> file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_module_ts --> file_src_modules_run_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_module_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_module_ts --> file_src_modules_typescript_typescript_module_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_module_ts --> file_src_modules_workspace_graph_workspace_graph_module_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts --> file_src_modules_module_graph_module_graph_service_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts --> file_src_modules_nestjs_project_nestjs_project_service_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts --> file_src_modules_python_python_service_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts --> file_src_modules_run_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
+  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_module_ts --> file_src_modules_run_modules_measurement_measurement_module_ts
   file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts --> file_src_modules_run_modules_graph_run_graph_run_constants_ts
   file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts --> file_src_modules_run_modules_graph_run_graph_run_types_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts --> file_src_modules_run_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
+  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
   file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts --> file_src_modules_run_modules_run_context_run_context_types_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts --> file_src_modules_typescript_typescript_service_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts --> file_src_modules_workspace_graph_workspace_graph_service_ts
   file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_module_graph_module_graph_service_ts
+  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_neighborhood_neighborhood_service_ts
   file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_nestjs_project_nestjs_project_service_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_python_python_service_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_run_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
   file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_run_modules_graph_run_graph_run_constants_ts
   file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_run_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
+  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_run_modules_measurement_measurement_constants_ts
+  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
+  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
+  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
+  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts
   file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_run_modules_run_context_run_context_types_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_typescript_typescript_service_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_typescript_typescript_types_ts
-  file_src_modules_run_modules_graph_run_modules_workspace_graphs_workspace_graphs_service_unit_test_ts --> file_src_modules_workspace_graph_workspace_graph_service_ts
-  file_src_modules_run_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_module_ts --> file_src_modules_run_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
-  file_src_modules_run_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts --> file_src_modules_run_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_constants_ts
-  file_src_modules_run_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_unit_test_ts --> file_src_modules_run_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
-  file_src_modules_run_modules_path_query_path_query_module_ts --> file_src_modules_module_graph_module_graph_module_ts
-  file_src_modules_run_modules_path_query_path_query_module_ts --> file_src_modules_nestjs_project_nestjs_project_module_ts
-  file_src_modules_run_modules_path_query_path_query_module_ts --> file_src_modules_python_python_module_ts
-  file_src_modules_run_modules_path_query_path_query_module_ts --> file_src_modules_run_modules_file_imports_workspace_graph_file_imports_workspace_graph_module_ts
-  file_src_modules_run_modules_path_query_path_query_module_ts --> file_src_modules_run_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_module_ts
+  file_src_modules_run_modules_measurement_measurement_constants_ts --> file_src_modules_run_modules_measurement_measurement_types_ts
+  file_src_modules_run_modules_measurement_measurement_module_ts --> file_src_modules_module_graph_module_graph_module_ts
+  file_src_modules_run_modules_measurement_measurement_module_ts --> file_src_modules_neighborhood_neighborhood_module_ts
+  file_src_modules_run_modules_measurement_measurement_module_ts --> file_src_modules_nestjs_project_nestjs_project_module_ts
+  file_src_modules_run_modules_measurement_measurement_module_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
+  file_src_modules_run_modules_measurement_measurement_module_ts --> file_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_module_ts
+  file_src_modules_run_modules_measurement_measurement_module_ts --> file_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_module_ts
+  file_src_modules_run_modules_measurement_measurement_module_ts --> file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_module_ts
+  file_src_modules_run_modules_measurement_measurement_service_ts --> file_src_modules_module_graph_module_graph_service_ts
+  file_src_modules_run_modules_measurement_measurement_service_ts --> file_src_modules_neighborhood_neighborhood_service_ts
+  file_src_modules_run_modules_measurement_measurement_service_ts --> file_src_modules_neighborhood_neighborhood_types_ts
+  file_src_modules_run_modules_measurement_measurement_service_ts --> file_src_modules_nestjs_project_nestjs_project_service_ts
+  file_src_modules_run_modules_measurement_measurement_service_ts --> file_src_modules_nestjs_project_nestjs_project_types_ts
+  file_src_modules_run_modules_measurement_measurement_service_ts --> file_src_modules_run_modules_measurement_measurement_constants_ts
+  file_src_modules_run_modules_measurement_measurement_service_ts --> file_src_modules_run_modules_measurement_measurement_types_ts
+  file_src_modules_run_modules_measurement_measurement_service_ts --> file_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
+  file_src_modules_run_modules_measurement_measurement_service_ts --> file_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
+  file_src_modules_run_modules_measurement_measurement_service_ts --> file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts
+  file_src_modules_run_modules_measurement_measurement_service_ts --> file_src_modules_run_modules_run_context_run_context_constants_ts
+  file_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_src_modules_module_graph_module_graph_service_ts
+  file_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_src_modules_neighborhood_neighborhood_service_ts
+  file_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_src_modules_neighborhood_neighborhood_types_ts
+  file_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_src_modules_nestjs_project_nestjs_project_service_ts
+  file_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_src_modules_run_modules_measurement_measurement_constants_ts
+  file_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
+  file_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_src_modules_run_modules_measurement_measurement_types_ts
+  file_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
+  file_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
+  file_src_modules_run_modules_measurement_measurement_service_unit_test_ts --> file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts
+  file_src_modules_run_modules_measurement_measurement_types_ts --> file_src_modules_neighborhood_neighborhood_types_ts
+  file_src_modules_run_modules_measurement_measurement_types_ts --> file_src_modules_nestjs_project_nestjs_project_types_ts
+  file_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_module_ts --> file_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
+  file_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts --> file_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_constants_ts
+  file_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_unit_test_ts --> file_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
+  file_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_module_ts --> file_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
+  file_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts --> file_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_constants_ts
+  file_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_unit_test_ts --> file_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
+  file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_module_ts --> file_src_modules_neighborhood_neighborhood_module_ts
+  file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_module_ts --> file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts
+  file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts --> file_src_modules_neighborhood_neighborhood_service_ts
+  file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts --> file_src_modules_neighborhood_neighborhood_types_ts
+  file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_unit_test_ts --> file_src_modules_neighborhood_neighborhood_service_ts
+  file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_unit_test_ts --> file_src_modules_neighborhood_neighborhood_types_ts
+  file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_unit_test_ts --> file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts
+  file_src_modules_run_modules_path_query_path_query_module_ts --> file_src_modules_run_modules_measurement_measurement_module_ts
   file_src_modules_run_modules_path_query_path_query_module_ts --> file_src_modules_run_modules_path_query_path_query_service_ts
-  file_src_modules_run_modules_path_query_path_query_module_ts --> file_src_modules_typescript_typescript_module_ts
-  file_src_modules_run_modules_path_query_path_query_module_ts --> file_src_modules_workspace_graph_workspace_graph_module_ts
-  file_src_modules_run_modules_path_query_path_query_service_ts --> file_src_modules_module_graph_module_graph_service_ts
-  file_src_modules_run_modules_path_query_path_query_service_ts --> file_src_modules_nestjs_project_nestjs_project_service_ts
-  file_src_modules_run_modules_path_query_path_query_service_ts --> file_src_modules_python_python_service_ts
-  file_src_modules_run_modules_path_query_path_query_service_ts --> file_src_modules_run_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
-  file_src_modules_run_modules_path_query_path_query_service_ts --> file_src_modules_run_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
+  file_src_modules_run_modules_path_query_path_query_service_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
   file_src_modules_run_modules_path_query_path_query_service_ts --> file_src_modules_run_modules_path_query_path_query_types_ts
-  file_src_modules_run_modules_path_query_path_query_service_ts --> file_src_modules_run_modules_run_context_run_context_types_ts
-  file_src_modules_run_modules_path_query_path_query_service_ts --> file_src_modules_typescript_typescript_service_ts
-  file_src_modules_run_modules_path_query_path_query_service_ts --> file_src_modules_workspace_graph_workspace_graph_service_ts
   file_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_src_modules_module_graph_module_graph_service_ts
+  file_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_src_modules_neighborhood_neighborhood_service_ts
   file_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_src_modules_nestjs_project_nestjs_project_service_ts
-  file_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_src_modules_python_python_service_ts
-  file_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_src_modules_run_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
-  file_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_src_modules_run_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
+  file_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_src_modules_run_modules_measurement_measurement_constants_ts
+  file_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_src_modules_run_modules_measurement_measurement_service_ts
+  file_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_src_modules_run_modules_measurement_modules_file_imports_workspace_graph_file_imports_workspace_graph_service_ts
+  file_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_src_modules_run_modules_measurement_modules_nestjs_modules_workspace_graph_nestjs_modules_workspace_graph_service_ts
+  file_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_src_modules_run_modules_measurement_modules_workspace_graph_workspace_graph_service_ts
   file_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_src_modules_run_modules_path_query_path_query_service_ts
   file_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_src_modules_run_modules_run_context_run_context_types_ts
-  file_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_src_modules_typescript_typescript_service_ts
-  file_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_src_modules_typescript_typescript_types_ts
-  file_src_modules_run_modules_path_query_path_query_service_unit_test_ts --> file_src_modules_workspace_graph_workspace_graph_service_ts
   file_src_modules_run_modules_path_query_path_query_types_ts --> file_src_modules_run_modules_run_context_run_context_types_ts
   file_src_modules_run_modules_run_context_run_context_module_ts --> file_src_modules_neighborhood_neighborhood_module_ts
   file_src_modules_run_modules_run_context_run_context_module_ts --> file_src_modules_run_modules_run_context_run_context_service_ts
   file_src_modules_run_modules_run_context_run_context_service_ts --> file_src_modules_neighborhood_neighborhood_service_ts
   file_src_modules_run_modules_run_context_run_context_service_ts --> file_src_modules_neighborhood_neighborhood_types_ts
+  file_src_modules_run_modules_run_context_run_context_service_ts --> file_src_modules_run_modules_measurement_measurement_constants_ts
   file_src_modules_run_modules_run_context_run_context_service_ts --> file_src_modules_run_modules_run_context_run_context_constants_ts
   file_src_modules_run_modules_run_context_run_context_service_ts --> file_src_modules_run_modules_run_context_run_context_types_ts
   file_src_modules_run_modules_run_context_run_context_service_unit_test_ts --> file_src_modules_neighborhood_neighborhood_service_ts
   file_src_modules_run_modules_run_context_run_context_service_unit_test_ts --> file_src_modules_neighborhood_neighborhood_types_ts
   file_src_modules_run_modules_run_context_run_context_service_unit_test_ts --> file_src_modules_run_modules_run_context_run_context_service_ts
   file_src_modules_run_modules_run_context_run_context_types_ts --> file_src_modules_neighborhood_neighborhood_types_ts
+  file_src_modules_run_modules_run_context_run_context_types_ts --> file_src_modules_run_modules_measurement_measurement_types_ts
   file_src_modules_run_run_module_ts --> file_src_modules_run_modules_boundaries_modules_boundary_check_boundary_check_module_ts
   file_src_modules_run_run_module_ts --> file_src_modules_run_modules_graph_run_graph_run_module_ts
   file_src_modules_run_run_module_ts --> file_src_modules_run_modules_path_query_path_query_module_ts
@@ -522,37 +658,19 @@ graph LR
   file_src_modules_run_run_service_unit_test_ts --> file_src_modules_run_run_constants_ts
   file_src_modules_run_run_service_unit_test_ts --> file_src_modules_run_run_service_ts
   file_src_modules_run_run_types_ts --> file_src_modules_run_modules_graph_run_graph_run_types_ts
-  file_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_module_ts --> file_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts
-  file_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_module_ts --> file_src_modules_typescript_modules_typescript_project_typescript_project_module_ts
-  file_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts --> file_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
-  file_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts --> file_src_modules_typescript_typescript_constants_ts
-  file_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts --> file_src_modules_typescript_typescript_types_ts
-  file_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_unit_test_ts --> file_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts
-  file_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_unit_test_ts --> file_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
-  file_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_unit_test_ts --> file_testing_programs_ts
-  file_src_modules_typescript_modules_typescript_project_typescript_project_module_ts --> file_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
-  file_src_modules_typescript_modules_typescript_project_typescript_project_service_ts --> file_src_modules_typescript_typescript_constants_ts
-  file_src_modules_typescript_modules_typescript_project_typescript_project_service_ts --> file_src_modules_typescript_typescript_types_ts
-  file_src_modules_typescript_modules_typescript_project_typescript_project_service_unit_test_ts --> file_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
-  file_src_modules_typescript_modules_typescript_project_typescript_project_service_unit_test_ts --> file_src_modules_typescript_typescript_constants_ts
-  file_src_modules_typescript_modules_typescript_project_typescript_project_service_unit_test_ts --> file_src_modules_typescript_typescript_types_ts
-  file_src_modules_typescript_typescript_module_ts --> file_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_module_ts
-  file_src_modules_typescript_typescript_module_ts --> file_src_modules_typescript_modules_typescript_project_typescript_project_module_ts
-  file_src_modules_typescript_typescript_module_ts --> file_src_modules_typescript_typescript_service_ts
-  file_src_modules_typescript_typescript_service_ts --> file_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts
-  file_src_modules_typescript_typescript_service_ts --> file_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
-  file_src_modules_typescript_typescript_service_ts --> file_src_modules_typescript_typescript_types_ts
-  file_src_modules_typescript_typescript_service_unit_test_ts --> file_src_modules_typescript_modules_typescript_import_graph_typescript_import_graph_service_ts
-  file_src_modules_typescript_typescript_service_unit_test_ts --> file_src_modules_typescript_modules_typescript_project_typescript_project_service_ts
-  file_src_modules_typescript_typescript_service_unit_test_ts --> file_src_modules_typescript_typescript_service_ts
-  file_src_modules_typescript_typescript_service_unit_test_ts --> file_src_modules_typescript_typescript_types_ts
-  file_src_modules_workspace_graph_workspace_graph_module_ts --> file_src_modules_neighborhood_neighborhood_module_ts
-  file_src_modules_workspace_graph_workspace_graph_module_ts --> file_src_modules_workspace_graph_workspace_graph_service_ts
-  file_src_modules_workspace_graph_workspace_graph_service_ts --> file_src_modules_neighborhood_neighborhood_service_ts
-  file_src_modules_workspace_graph_workspace_graph_service_ts --> file_src_modules_neighborhood_neighborhood_types_ts
-  file_src_modules_workspace_graph_workspace_graph_service_unit_test_ts --> file_src_modules_neighborhood_neighborhood_service_ts
-  file_src_modules_workspace_graph_workspace_graph_service_unit_test_ts --> file_src_modules_neighborhood_neighborhood_types_ts
-  file_src_modules_workspace_graph_workspace_graph_service_unit_test_ts --> file_src_modules_workspace_graph_workspace_graph_service_ts
-  file_testing_programs_ts --> file_src_modules_typescript_typescript_types_ts
+  file_src_side_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_constants_ts
+  file_src_side_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_module_ts
+  file_src_side_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts
+  file_testing_branch_repository_ts --> file_src_modules_neighborhood_neighborhood_service_ts
+  file_testing_branch_repository_ts --> file_src_modules_run_modules_comparison_comparison_service_ts
+  file_testing_branch_repository_ts --> file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_module_ts
+  file_testing_branch_repository_ts --> file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_service_ts
+  file_testing_branch_repository_ts --> file_src_modules_run_modules_comparison_modules_branch_comparison_branch_comparison_types_ts
+  file_testing_branch_repository_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_module_ts
+  file_testing_branch_repository_ts --> file_src_modules_run_modules_comparison_modules_side_measurement_side_measurement_service_ts
+  file_testing_branch_repository_ts --> file_testing_measured_workspace_ts
+  file_testing_branch_repository_ts --> file_testing_project_graph_ts
+  file_testing_project_graph_ts --> file_src_modules_neighborhood_neighborhood_types_ts
+  file_testing_project_graph_ts --> file_testing_measured_workspace_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

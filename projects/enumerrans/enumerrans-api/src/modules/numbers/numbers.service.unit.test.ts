@@ -2,7 +2,7 @@ import { getDataSourceToken } from "@nestjs/typeorm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FIELDS } from "@codebase/enumerrans-core";
-import { QueryRootsService } from "@codebase/interface";
+import { QueryPathsService, QueryRootsService } from "@codebase/interface";
 import { AnalyticalIngestService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -13,21 +13,24 @@ import { RequestsService } from "../requests/requests.service";
 
 import { NumbersService } from "./numbers.service";
 
-const statement = vi.fn<(sql: string, parameters?: unknown[]) => unknown>();
-/** Every other statement the session runs. */
-const setting = vi.fn<(sql: string) => void>();
+import type { AnalyticalStatement } from "@codebase/persistence";
 
-/** The analytical session `AnalyticalIngestService.query` opens, its statement answered. */
-const runner = {
-  commitTransaction: vi.fn<() => void>(),
-  query: (sql: string, parameters?: unknown[]): unknown => {
-    if (sql === "statement\norder by position")
-      return statement(sql, parameters);
-    setting(sql);
-    return [];
+const statement =
+  vi.fn<(sql: string, parameters: readonly unknown[]) => unknown>();
+/** The threads a statement asks for. */
+const setting = vi.fn<(threads: number | undefined) => void>();
+
+/** Answers each statement as `AnalyticalIngestService.query` sends it, sorted. */
+const analyticalIngestService = {
+  query: (
+    _dataSource: unknown,
+    { sort, sql, threads }: AnalyticalStatement,
+    parameters: readonly unknown[],
+  ): unknown => {
+    setting(threads);
+
+    return statement(`${sql}\norder by ${sort.join(", ")}`, parameters);
   },
-  release: vi.fn<() => void>(),
-  startTransaction: vi.fn<() => void>(),
 };
 
 const compileNumbers = vi.fn<NumbersQueryService["compileNumbers"]>();
@@ -35,25 +38,25 @@ const compileNumbers = vi.fn<NumbersQueryService["compileNumbers"]>();
 const totalOf = vi.fn<NumbersQueryService["totalOf"]>(
   (rows) => rows[0]?.total ?? 0,
 );
-const facetPage = vi.fn<FacetsService["page"]>();
+const facetPages = vi.fn<FacetsService["pages"]>();
 const query =
   vi.fn<(text: string, parameters: unknown[]) => Promise<unknown>>();
 
 const build = async (): Promise<NumbersService> => {
   const { instance } = await buildTestingModule(NumbersService, {
     providers: [
-      { provide: FacetsService, useValue: { page: facetPage } },
+      { provide: FacetsService, useValue: { pages: facetPages } },
       { provide: NumbersQueryService, useValue: { compileNumbers, totalOf } },
       {
         provide: getDataSourceToken(),
-        useValue: {
-          createQueryRunner: (): typeof runner => runner,
-          options: { schema: "enumerrans", type: "postgres" },
-          query,
-        },
+        useValue: { query },
       },
       RequestsService,
-      AnalyticalIngestService,
+      {
+        provide: AnalyticalIngestService,
+        useValue: analyticalIngestService,
+      },
+      QueryPathsService,
       QueryRootsService,
     ],
   });
@@ -78,7 +81,7 @@ describe(NumbersService, () => {
     statement.mockReset();
     setting.mockReset();
     compileNumbers.mockReset();
-    facetPage.mockReset();
+    facetPages.mockReset();
     compileNumbers.mockResolvedValue({
       parameters: [],
       sort: ["position"],
@@ -94,6 +97,7 @@ describe(NumbersService, () => {
         { provide: getDataSourceToken(), useValue: {} },
         RequestsService,
         AnalyticalIngestService,
+        QueryPathsService,
         QueryRootsService,
       ],
     });
@@ -161,47 +165,86 @@ describe(NumbersService, () => {
     });
   });
 
-  describe("numbers", () => {
+  describe("pages", () => {
     it("pages the numbers of its one analytical statement", async () => {
       statement.mockReturnValue([
-        { id: "3", total: 25 },
-        { id: "5", total: 25 },
+        { id: "3", path: 0, total: 25 },
+        { id: "5", path: 0, total: 25 },
       ]);
       answer([{ value: "3" }, { value: "5" }], []);
 
       await expect(
-        service.numbers({
-          pagination: { page: 2, size: 2 },
-          selecting: { attributes: [] },
-        }),
-      ).resolves.toStrictEqual({
-        groups: null,
-        numbers: [
-          { fields: [], tags: [], value: 3 },
-          { fields: [], tags: [], value: 5 },
-        ],
-        pageInfo: { page: 2, size: 2, total: 25 },
-      });
+        service.pages([
+          {
+            pagination: { page: 2, size: 2 },
+            selecting: { attributes: [] },
+          },
+        ]),
+      ).resolves.toStrictEqual([
+        {
+          groups: null,
+          numbers: [
+            { fields: [], tags: [], value: 3 },
+            { fields: [], tags: [], value: 5 },
+          ],
+          pageInfo: { page: 2, size: 2, total: 25 },
+        },
+      ]);
       expect(statement).toHaveBeenCalledTimes(1);
       expect(compileNumbers).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ page: { limit: 2, offset: 2 } }),
       );
-      expect(setting).toHaveBeenCalledWith(
-        "SELECT ducklake.raw_query('SET threads = 2')",
+      expect(setting).toHaveBeenCalledWith(2);
+    });
+
+    it("reads the numbers of every path once, a number on two among them", async () => {
+      statement.mockReturnValue([
+        { id: "3", path: 0, total: 2 },
+        { id: "5", path: 0, total: 2 },
+        { id: null, path: 1, total: 0 },
+        { id: "5", path: 2, total: 1 },
+      ]);
+      answer([{ value: "3" }, { value: "5" }], []);
+
+      const pages = await service.pages(
+        [["primality/prime"], ["primality/unit"], ["primality/prime"]].map(
+          (path) => ({
+            grouping: { facets: ["primality"] },
+            pagination: { page: 1, size: 2 },
+            path,
+            selecting: { attributes: [] },
+          }),
+        ),
       );
+
+      expect(
+        pages.map(({ numbers, pageInfo }) => [
+          pageInfo.total,
+          numbers?.map(({ value }) => value),
+        ]),
+      ).toStrictEqual([
+        [2, [3, 5]],
+        [0, []],
+        [1, [5]],
+      ]);
+      expect(statement).toHaveBeenCalledTimes(1);
+      expect(query).toHaveBeenCalledTimes(2);
+      expect(query).toHaveBeenCalledWith(expect.any(String), [[3, 5]]);
     });
 
     it("holds no number for the one row of an empty page", async () => {
-      statement.mockReturnValue([{ id: null, total: 25 }]);
+      statement.mockReturnValue([{ id: null, path: 0, total: 25 }]);
       answer([], []);
 
       await expect(
-        service.numbers({ pagination: { page: 9, size: 5 } }),
-      ).resolves.toStrictEqual({
-        groups: null,
-        numbers: [],
-        pageInfo: { page: 9, size: 5, total: 25 },
-      });
+        service.pages([{ pagination: { page: 9, size: 5 } }]),
+      ).resolves.toStrictEqual([
+        {
+          groups: null,
+          numbers: [],
+          pageInfo: { page: 9, size: 5, total: 25 },
+        },
+      ]);
     });
 
     it.each([
@@ -212,23 +255,27 @@ describe(NumbersService, () => {
         headings: [],
         pageInfo: { page: 1, size: 5, total: 3 },
       };
-      facetPage.mockResolvedValue({ groups, items: 40 });
+      facetPages.mockResolvedValue([{ groups, items: 40 }]);
 
       await expect(
-        service.numbers(
-          {
-            grouping: { facets: ["primality", "abundance"] },
-            pagination: { page: 1, size: 5 },
-            ...(path === undefined ? {} : { path }),
-          },
+        service.pages(
+          [
+            {
+              grouping: { facets: ["primality", "abundance"] },
+              pagination: { page: 1, size: 5 },
+              ...(path === undefined ? {} : { path }),
+            },
+          ],
           ["mean-divisor-sum"],
         ),
-      ).resolves.toStrictEqual({
-        groups,
-        numbers: null,
-        pageInfo: { page: 1, size: 5, total: 40 },
-      });
-      expect(facetPage).toHaveBeenCalledExactlyOnceWith(
+      ).resolves.toStrictEqual([
+        {
+          groups,
+          numbers: null,
+          pageInfo: { page: 1, size: 5, total: 40 },
+        },
+      ]);
+      expect(facetPages).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
           request: expect.objectContaining({
             metrics: ["mean-divisor-sum"],
@@ -240,13 +287,15 @@ describe(NumbersService, () => {
 
     it("refuses an unknown selected attribute at a facet of headings", async () => {
       await expect(
-        service.numbers({
-          grouping: { facets: ["primality"] },
-          pagination: { page: 1, size: 5 },
-          selecting: { attributes: ["no-such"] },
-        }),
+        service.pages([
+          {
+            grouping: { facets: ["primality"] },
+            pagination: { page: 1, size: 5 },
+            selecting: { attributes: ["no-such"] },
+          },
+        ]),
       ).rejects.toMatchObject({ extensions: { code: "NOT_FOUND" } });
-      expect(facetPage).not.toHaveBeenCalled();
+      expect(facetPages).not.toHaveBeenCalled();
     });
 
     it("turns a refused statement into BAD_USER_INPUT", async () => {
@@ -255,7 +304,7 @@ describe(NumbersService, () => {
       });
 
       await expect(
-        service.numbers({ pagination: { page: 1, size: 2 } }),
+        service.pages([{ pagination: { page: 1, size: 2 } }]),
       ).rejects.toMatchObject({
         extensions: { code: "BAD_USER_INPUT" },
       });

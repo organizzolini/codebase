@@ -39,21 +39,26 @@ export function useNumbersReads(): UseNumbersReadsResult {
 async function readFacet(
   views: readonly NumbersCatalogView[],
   { path, query }: Readonly<{ path: readonly string[]; query: QueryState }>,
-  read: Readonly<{ signal?: AbortSignal }> = {},
+  read?: Readonly<{ signal?: AbortSignal }>,
 ): Promise<QueryFacetAnswer> {
-  const { numbers } = await queryApi(
+  const {
+    numbersByPath: [page],
+  } = await queryApi(
     FacetDocument,
     {
       metrics: [...(query.selecting?.metrics ?? [])],
-      query: toApiQuery(views, query, path),
+      paths: [[...path]],
+      query: toApiQuery(views, query),
     },
     read,
   );
 
+  const groups = page?.groups;
+
   // Null only at the last facet of a grouping, where no headings are read.
   return {
-    headings: numbers.groups?.headings ?? [],
-    total: numbers.groups?.pageInfo.total ?? 0,
+    headings: groups?.headings ?? [],
+    total: groups?.pageInfo.total ?? 0,
   };
 }
 
@@ -61,16 +66,18 @@ async function readFacet(
 async function readRows(
   views: readonly NumbersCatalogView[],
   { path, query }: Readonly<{ path: readonly string[]; query: QueryState }>,
-  read: Readonly<{ signal?: AbortSignal }> = {},
+  read?: Readonly<{ signal?: AbortSignal }>,
 ): Promise<QueryRowsAnswer<NumberRow>> {
-  const { numbers } = await queryApi(
+  const {
+    numbersByPath: [page],
+  } = await queryApi(
     NumbersDocument,
-    { query: toApiQuery(views, query, path) },
+    { paths: [[...path]], query: toApiQuery(views, query) },
     read,
   );
 
   // Null only above the last facet of a grouping, where no rows are read.
-  return { rows: numbers.numbers ?? [], total: numbers.pageInfo.total };
+  return { rows: page?.numbers ?? [], total: page?.pageInfo.total ?? 0 };
 }
 
 /** The link's query with what its view sets where it names nothing, and no view. */
@@ -91,15 +98,12 @@ function resolveView(
 }
 
 /**
- * The API's query for one heading's page: the state without layout or display,
- * what its view sets resolved, and the path.
+ * The API's query for a page: the state without layout or display, and what its
+ * view sets resolved.
  */
 function toApiQuery(
   views: readonly NumbersCatalogView[],
   state: QueryState,
-  path: readonly string[],
 ): QueryInput {
-  const input = toQueryInput(resolveView(views, state));
-
-  return { ...input, ...(path.length === 0 ? {} : { path: [...path] }) };
+  return toQueryInput(resolveView(views, state));
 }

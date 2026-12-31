@@ -414,6 +414,9 @@ catalogs:
     '@types/react-dom':
       specifier: ^19.3.0
       version: 19.3.0
+    '@types/semver':
+      specifier: ^7.8.0
+      version: 7.8.0
     '@vitejs/plugin-react':
       specifier: ^6.3.0
       version: 6.3.1
@@ -669,6 +672,9 @@ catalogs:
     semantic-release:
       specifier: ^26.0.1
       version: 26.0.3
+    semver:
+      specifier: ^7.8.6
+      version: 7.8.6
     shiki:
       specifier: ^4.6.0
       version: 4.6.1
@@ -1024,9 +1030,6 @@ importers:
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
-      '@nestjs/config':
-        specifier: 'catalog:'
-        version: 12.1.1(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(rxjs@7.8.2)
       '@nestjs/core':
         specifier: catalog:ic-suite
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -1947,9 +1950,6 @@ importers:
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
-      '@nestjs/config':
-        specifier: 'catalog:'
-        version: 12.1.1(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(rxjs@7.8.2)
       '@nestjs/core':
         specifier: catalog:ic-suite
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -2278,6 +2278,15 @@ importers:
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
+      ignore:
+        specifier: 'catalog:'
+        version: 7.0.18
+      jiti:
+        specifier: 'catalog:'
+        version: 2.7.0
+      semver:
+        specifier: 'catalog:'
+        version: 7.8.6
       tslib:
         specifier: 'catalog:'
         version: 2.9.1
@@ -2297,6 +2306,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
+      '@types/semver':
+        specifier: 'catalog:'
+        version: 7.8.0
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
@@ -2735,9 +2747,6 @@ importers:
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
-      '@nestjs/config':
-        specifier: 'catalog:'
-        version: 12.1.1(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(rxjs@7.8.2)
       '@nestjs/core':
         specifier: catalog:ic-suite
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -2760,6 +2769,9 @@ importers:
       '@codebase/observability':
         specifier: workspace:*
         version: link:../../../common/observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
@@ -2799,6 +2811,9 @@ importers:
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
+      '@nestjs/core':
+        specifier: catalog:ic-suite
+        version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       pino:
         specifier: 'catalog:'
         version: 10.4.0
@@ -2808,10 +2823,19 @@ importers:
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
+      semver:
+        specifier: 'catalog:'
+        version: 7.8.6
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@codebase/observability':
         specifier: workspace:*
         version: link:../../../common/observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
@@ -2977,9 +3001,12 @@ importers:
       '@nestjs/core':
         specifier: catalog:ic-suite
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nx/devkit':
+      ignore:
         specifier: 'catalog:'
-        version: 24.1.1(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(typescript@6.0.3))
+        version: 7.0.18
+      jiti:
+        specifier: 'catalog:'
+        version: 2.7.0
       pino:
         specifier: 'catalog:'
         version: 10.4.0
@@ -2989,10 +3016,19 @@ importers:
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
+      semver:
+        specifier: 'catalog:'
+        version: 7.8.6
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@codebase/observability':
         specifier: workspace:*
         version: link:../../../common/observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
@@ -3002,6 +3038,9 @@ importers:
       '@nestjs/testing':
         specifier: 'catalog:'
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.3)(@nestjs/platform-express@12.7.3)
+      '@nx/devkit':
+        specifier: 'catalog:'
+        version: 24.1.1(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(typescript@6.0.3))
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
@@ -3096,9 +3135,6 @@ importers:
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
-      '@nestjs/config':
-        specifier: 'catalog:'
-        version: 12.1.1(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(rxjs@7.8.2)
       '@nestjs/core':
         specifier: catalog:ic-suite
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -3121,6 +3157,9 @@ importers:
       '@codebase/observability':
         specifier: workspace:*
         version: link:../../../common/observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
@@ -3130,6 +3169,9 @@ importers:
       '@nestjs/testing':
         specifier: 'catalog:'
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.3)(@nestjs/platform-express@12.7.3)
+      '@nx/devkit':
+        specifier: 'catalog:'
+        version: 24.1.1(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(typescript@6.0.3))
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
@@ -3166,9 +3208,6 @@ importers:
       '@nestjs/core':
         specifier: catalog:ic-suite
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nx/devkit':
-        specifier: 'catalog:'
-        version: 24.1.1(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(typescript@6.0.3))
       pino:
         specifier: 'catalog:'
         version: 10.4.0
@@ -3178,10 +3217,19 @@ importers:
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
+      semver:
+        specifier: 'catalog:'
+        version: 7.8.6
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@codebase/observability':
         specifier: workspace:*
         version: link:../../../common/observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
@@ -3191,6 +3239,9 @@ importers:
       '@nestjs/testing':
         specifier: 'catalog:'
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.3)(@nestjs/platform-express@12.7.3)
+      '@nx/devkit':
+        specifier: 'catalog:'
+        version: 24.1.1(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(typescript@6.0.3))
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
@@ -3264,9 +3315,6 @@ importers:
       jiti:
         specifier: 'catalog:'
         version: 2.7.0
-      prompts:
-        specifier: 'catalog:'
-        version: 2.4.2
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
@@ -3289,9 +3337,6 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
-      '@types/prompts':
-        specifier: 'catalog:'
-        version: 2.4.9
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
@@ -3353,19 +3398,34 @@ importers:
       '@nestjs/core':
         specifier: catalog:ic-suite
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nx/devkit':
+      ignore:
         specifier: 'catalog:'
-        version: 24.1.1(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(typescript@6.0.3))
-      '@swc-node/register':
+        version: 7.0.18
+      jiti:
         specifier: 'catalog:'
-        version: 1.12.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3)
-      '@swc/core':
+        version: 2.7.0
+      pino:
         specifier: 'catalog:'
-        version: 1.16.31(@swc/helpers@0.5.24)
+        version: 10.4.0
+      pino-pretty:
+        specifier: 'catalog:'
+        version: 13.2.0
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
+      semver:
+        specifier: 'catalog:'
+        version: 7.8.6
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
+      '@codebase/observability':
+        specifier: workspace:*
+        version: link:../../../common/observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
@@ -3375,6 +3435,9 @@ importers:
       '@nestjs/testing':
         specifier: 'catalog:'
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.3)(@nestjs/platform-express@12.7.3)
+      '@nx/devkit':
+        specifier: 'catalog:'
+        version: 24.1.1(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(typescript@6.0.3))
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
@@ -3472,9 +3535,6 @@ importers:
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
-      '@nestjs/config':
-        specifier: 'catalog:'
-        version: 12.1.1(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(rxjs@7.8.2)
       '@nestjs/core':
         specifier: catalog:ic-suite
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -3490,9 +3550,6 @@ importers:
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
     devDependencies:
       '@codebase/observability':
         specifier: workspace:*
@@ -3548,6 +3605,9 @@ importers:
       ignore:
         specifier: 'catalog:'
         version: 7.0.18
+      jiti:
+        specifier: 'catalog:'
+        version: 2.7.0
       mdast:
         specifier: 'catalog:'
         version: 3.0.0
@@ -3575,6 +3635,9 @@ importers:
       remark-gfm:
         specifier: 'catalog:'
         version: 4.0.1(supports-color@8.1.1)
+      semver:
+        specifier: 'catalog:'
+        version: 7.8.6
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -3732,6 +3795,9 @@ importers:
       '@codometer/core':
         specifier: workspace:*
         version: link:../codometer-core
+      '@codometer/input':
+        specifier: workspace:*
+        version: link:../codometer-input
       '@codometer/interface':
         specifier: workspace:*
         version: link:../codometer-interface
@@ -3741,13 +3807,28 @@ importers:
       '@nestjs/core':
         specifier: catalog:ic-suite
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nx/devkit':
+      ignore:
         specifier: 'catalog:'
-        version: 24.1.1(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(typescript@6.0.3))
+        version: 7.0.18
+      jiti:
+        specifier: 'catalog:'
+        version: 2.7.0
+      pino:
+        specifier: 'catalog:'
+        version: 10.4.0
+      pino-pretty:
+        specifier: 'catalog:'
+        version: 13.2.0
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
     devDependencies:
+      '@codebase/observability':
+        specifier: workspace:*
+        version: link:../../../common/observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
@@ -3757,6 +3838,9 @@ importers:
       '@nestjs/testing':
         specifier: 'catalog:'
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.3)(@nestjs/platform-express@12.7.3)
+      '@nx/devkit':
+        specifier: 'catalog:'
+        version: 24.1.1(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(typescript@6.0.3))
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
@@ -3848,12 +3932,12 @@ importers:
       '@coinagerie/interface':
         specifier: workspace:*
         version: link:../coinagerie-interface
+      '@coinagerie/output':
+        specifier: workspace:*
+        version: link:../coinagerie-output
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
-      '@nestjs/config':
-        specifier: 'catalog:'
-        version: 12.1.1(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(rxjs@7.8.2)
       '@nestjs/core':
         specifier: catalog:ic-suite
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -3876,6 +3960,9 @@ importers:
       '@codebase/observability':
         specifier: workspace:*
         version: link:../../../common/observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
@@ -3915,22 +4002,43 @@ importers:
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
+      '@nestjs/core':
+        specifier: catalog:ic-suite
+        version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       ignore:
         specifier: 'catalog:'
         version: 7.0.18
+      pino:
+        specifier: 'catalog:'
+        version: 10.4.0
+      pino-pretty:
+        specifier: 'catalog:'
+        version: 13.2.0
       pluralize:
         specifier: 'catalog:'
         version: 8.0.0
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
+      semver:
+        specifier: 'catalog:'
+        version: 7.8.6
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
       wink-lemmatizer:
         specifier: 'catalog:'
         version: 3.0.4
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
+      '@codebase/observability':
+        specifier: workspace:*
+        version: link:../../../common/observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
@@ -4059,22 +4167,49 @@ importers:
       '@coinagerie/core':
         specifier: workspace:*
         version: link:../coinagerie-core
+      '@coinagerie/input':
+        specifier: workspace:*
+        version: link:../coinagerie-input
       '@coinagerie/interface':
         specifier: workspace:*
         version: link:../coinagerie-interface
+      '@coinagerie/output':
+        specifier: workspace:*
+        version: link:../coinagerie-output
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
       '@nestjs/core':
         specifier: catalog:ic-suite
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nx/devkit':
+      ignore:
         specifier: 'catalog:'
-        version: 24.1.1(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(typescript@6.0.3))
+        version: 7.0.18
+      jiti:
+        specifier: 'catalog:'
+        version: 2.7.0
+      pino:
+        specifier: 'catalog:'
+        version: 10.4.0
+      pino-pretty:
+        specifier: 'catalog:'
+        version: 13.2.0
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
+      semver:
+        specifier: 'catalog:'
+        version: 7.8.6
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
+      '@codebase/observability':
+        specifier: workspace:*
+        version: link:../../../common/observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
@@ -4084,6 +4219,9 @@ importers:
       '@nestjs/testing':
         specifier: 'catalog:'
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.3)(@nestjs/platform-express@12.7.3)
+      '@nx/devkit':
+        specifier: 'catalog:'
+        version: 24.1.1(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(typescript@6.0.3))
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
@@ -4160,9 +4298,6 @@ importers:
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
-      '@nestjs/config':
-        specifier: 'catalog:'
-        version: 12.1.1(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(rxjs@7.8.2)
       '@nestjs/core':
         specifier: catalog:ic-suite
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -4178,9 +4313,6 @@ importers:
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
     devDependencies:
       '@codebase/observability':
         specifier: workspace:*
@@ -4420,9 +4552,9 @@ importers:
       '@nestjs/core':
         specifier: catalog:ic-suite
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nx/devkit':
+      jiti:
         specifier: 'catalog:'
-        version: 24.1.1(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(typescript@6.0.3))
+        version: 2.7.0
       pino:
         specifier: 'catalog:'
         version: 10.4.0
@@ -4432,10 +4564,16 @@ importers:
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@codebase/observability':
         specifier: workspace:*
         version: link:../../../common/observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
@@ -4445,6 +4583,9 @@ importers:
       '@nestjs/testing':
         specifier: 'catalog:'
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.3)(@nestjs/platform-express@12.7.3)
+      '@nx/devkit':
+        specifier: 'catalog:'
+        version: 24.1.1(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.31(@swc/helpers@0.5.24))(typescript@6.0.3))
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
@@ -10056,6 +10197,9 @@ packages:
 
   '@types/react@19.3.4':
     resolution: {integrity: sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA==}
+
+  '@types/semver@7.8.0':
+    resolution: {integrity: sha512-1mAINjtQCXXeLkJ9ehXkwOcBpqtLxiVtKhpUf83DdRNdQKV0iXZpaHYqRr7nj+wvxuJzoAmAwXI+sCNMv1CzLQ==}
 
   '@types/send@1.2.1':
     resolution: {integrity: sha512-arsCikDvlU99zl1g69TcAB3mzZPpxgw0UQnaHeC1Nwb015xp8bknZv5rIfri9xTOcMuaVgvabfIRA7PSZVuZIQ==}
@@ -22126,6 +22270,8 @@ snapshots:
   '@types/react@19.3.4':
     dependencies:
       csstype: 3.2.4
+
+  '@types/semver@7.8.0': {}
 
   '@types/send@1.2.1':
     dependencies:

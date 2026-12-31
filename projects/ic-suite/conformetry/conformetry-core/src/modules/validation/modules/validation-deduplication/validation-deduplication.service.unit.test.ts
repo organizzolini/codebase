@@ -16,6 +16,7 @@ function buildGroup(args: {
   templateFilePath: string;
 }): InstanceFileResults {
   return {
+    comparedCount: 1,
     fileResults: [
       {
         differences: [
@@ -154,6 +155,7 @@ describe(ValidationDeduplicationService, () => {
         service.deduplicate([
           group,
           {
+            comparedCount: 1,
             fileResults: group.fileResults.map((fileResult) => {
               return { ...fileResult, instanceFilePath: "/w/other.ts" };
             }),

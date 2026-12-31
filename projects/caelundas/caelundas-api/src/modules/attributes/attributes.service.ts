@@ -2,9 +2,10 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 
 import { Attribute } from "@codebase/caelundas-db";
-import { AnalyticalIngestService } from "@codebase/persistence";
+import { AnalyticalAnswersService } from "@codebase/persistence";
 
 import {
+  BODY_KEY,
   FACET_FLAGS,
   PATH_SEPARATOR,
   RANK_WIDTH,
@@ -35,19 +36,22 @@ export class AttributesService {
   constructor(
     @InjectRepository(Attribute)
     private readonly attributeRepository: GraphRepository<Attribute>,
-    private readonly analyticalIngestService: AnalyticalIngestService,
     private readonly attributeRowsService: AttributeRowsService,
     private readonly naturalOrderService: NaturalOrderService,
-  ) {}
+    analyticalAnswersService: AnalyticalAnswersService,
+  ) {
+    this.index = analyticalAnswersService.keep(
+      attributeRepository.manager.dataSource,
+      async () => this.build(),
+    );
+  }
 
   // 🔐 Private Fields
 
-  /** The one index kept, and the snapshot read before it. */
-  private latest:
-    | undefined
-    | { index: Promise<AttributeIndex>; snapshot: string };
-
   // 🔑 Public Fields
+
+  /** Every field and value, indexed; rebuilt once the copies change. */
+  public readonly index: () => Promise<AttributeIndex>;
 
   // 🔏 Private Methods
 
@@ -88,11 +92,6 @@ export class AttributesService {
     };
   }
 
-  /** Drops a failed build, unless a newer one has replaced it. */
-  private forget(index: Promise<AttributeIndex>): void {
-    if (this.latest?.index === index) this.latest = undefined;
-  }
-
   /**
    * The fields, the children of roots, each takes its root's name as its section.
    */
@@ -130,23 +129,28 @@ export class AttributesService {
   }
 
   /**
-   * Prefixes a value name that another value shares with its field's name.
+   * Prefixes a value name that another value shares with its field's name, but a body's never.
    */
   private labelRepeats({
     nodes,
     paths,
   }: Pick<AttributeIndex, "nodes" | "paths">): void {
-    const values = [...paths].filter(([, path]) => path.parentId !== null);
-    const uses = new Map<string, number>();
+    const values = [...paths].flatMap(([id, { name, names, parentId }]) =>
+      parentId === null ? [] : [{ id, name, names, parentId }],
+    );
+    const seen = new Set<string>();
+    const repeated = new Set<string>();
 
-    for (const [, { name }] of values) {
-      uses.set(name, (uses.get(name) ?? 0) + 1);
+    for (const { name } of values) {
+      if (seen.has(name)) repeated.add(name);
+      seen.add(name);
     }
 
-    for (const [id, { name, names }] of values) {
+    for (const { id, name, names, parentId } of values) {
       const node = nodes.get(id);
+      const isBody = nodes.get(parentId)?.key === BODY_KEY;
 
-      if (node !== undefined && (uses.get(name) ?? 0) > 1) {
+      if (node !== undefined && !isBody && repeated.has(name)) {
         node.label = `${String(names[0])} ${name}`;
       }
     }
@@ -237,26 +241,6 @@ export class AttributesService {
     }
 
     return blocked;
-  }
-
-  /** The index, built again only once an ingest has changed the copies. */
-  public async index(): Promise<AttributeIndex> {
-    const snapshot = await this.analyticalIngestService.readSnapshot(
-      this.attributeRepository.manager.dataSource,
-    );
-
-    // Nothing awaits between these lines, so requests arriving together share a build.
-    if (this.latest?.snapshot !== snapshot) {
-      this.latest = { index: this.build(), snapshot };
-    }
-    const { index } = this.latest;
-
-    try {
-      return await index;
-    } catch (error) {
-      this.forget(index);
-      throw error;
-    }
   }
 
   /** The rows of the attributes query, one for each thing it can name. */

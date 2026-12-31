@@ -18,6 +18,7 @@ import {
 
 import type {
   CallidescopeLimitOverrides,
+  HasProjectConfigurationArguments,
   LoadedProjectConfiguration,
   LoadProjectConfigurationsArguments,
   ProjectLimits,
@@ -307,6 +308,23 @@ export class ProjectConfigurationService {
     }
   }
 
+  /** The file a project's configuration is read from, whether or not it exists. */
+  private locateProjectConfiguration(
+    args: HasProjectConfigurationArguments & {
+      projectConfigurationPath: string;
+    },
+    reader: ConfigurationFileReader,
+  ): string {
+    const { projectConfigurationRoot: replacement } = args;
+    const locate = (root: string): string =>
+      path.resolve(root, args.project, args.projectConfigurationPath);
+
+    return replacement !== undefined &&
+      reader.configurationFileExists(locate(replacement))
+      ? locate(replacement)
+      : locate(args.workspaceRoot);
+  }
+
   /**
    * Applies one command-line limit override to one project's declared limit. A flag overrides a declared limit but never supplies one.
    */
@@ -330,6 +348,31 @@ export class ProjectConfigurationService {
   // 🌎 Public Methods
 
   /**
+   * Whether a project has a configuration file of its own, which the file a run was pointed at is not.
+   */
+  public hasProjectConfiguration(
+    args: HasProjectConfigurationArguments,
+    reader: ConfigurationFileReader,
+  ): boolean {
+    const { projectConfigurationPath } = args;
+
+    if (projectConfigurationPath === undefined) {
+      return false;
+    }
+
+    const configurationPath = this.locateProjectConfiguration(
+      { ...args, projectConfigurationPath },
+      reader,
+    );
+
+    return (
+      configurationPath !==
+        path.resolve(args.workspaceRoot, args.workspaceConfigurationPath) &&
+      reader.configurationFileExists(configurationPath)
+    );
+  }
+
+  /**
    * Loads each traced project's own file, which must exist and be complete. The run's own file is skipped.
    */
   public async loadProjectConfigurations(
@@ -340,8 +383,9 @@ export class ProjectConfigurationService {
       args.workspaceRoot,
       args.workspaceConfigurationPath,
     );
+    const { projectConfigurationPath } = args;
 
-    if (args.projectConfigurationPath === undefined) {
+    if (projectConfigurationPath === undefined) {
       throw new ProjectConfigurationPathMissingError(
         workspaceConfigurationPath,
       );
@@ -350,10 +394,9 @@ export class ProjectConfigurationService {
     const loaded: LoadedProjectConfiguration[] = [];
 
     for (const project of args.projects) {
-      const configurationPath = path.resolve(
-        args.workspaceRoot,
-        project,
-        args.projectConfigurationPath,
+      const configurationPath = this.locateProjectConfiguration(
+        { ...args, project, projectConfigurationPath },
+        reader,
       );
 
       if (configurationPath === workspaceConfigurationPath) {

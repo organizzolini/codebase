@@ -12,8 +12,11 @@ import type {
   RunGateBatchTask,
   SettleRunArguments,
 } from "./batch.types";
-import type { MapRun } from "@codependix/core";
-import type { BoundaryCheckOutcome } from "@codependix/output";
+import type { MeasureRun } from "@codependix/core";
+import type {
+  BoundaryCheckOutcome,
+  BoundaryFindings,
+} from "@codependix/output";
 
 /**
  * Judges many gate tasks from as few runs as possible.
@@ -35,9 +38,9 @@ export class BatchService {
 
   /** What a boundary pass found that is charged to one project. */
   private chargedTo(
-    outcome: BoundaryCheckOutcome,
+    outcome: BoundaryFindings,
     project: string,
-  ): BoundaryCheckOutcome {
+  ): BoundaryFindings {
     return {
       failures: outcome.failures.filter((failure) =>
         failure.projects.includes(project),
@@ -59,21 +62,26 @@ export class BatchService {
   }
 
   /** One task's verdict from the findings charged to its own project. */
-  private judgeOwn(args: {
+  private judgeOwn({
+    outcome,
+    project,
+  }: {
     outcome: BoundaryCheckOutcome;
     project: string;
   }): GateVerdict {
-    const own = this.chargedTo(args.outcome, args.project);
+    const own = this.chargedTo(outcome, project);
 
-    return own.failures.length + own.violations.length === 0
-      ? { success: true, terminalOutput: "" }
-      : {
-          success: false,
-          terminalOutput: this.gateService.describeFindings({
-            judgedProjects: [args.project],
-            outcome: own,
-          }).terminalOutput,
-        };
+    return this.gateService.noteUnjudged({
+      outcome,
+      projects: [project],
+      verdict: {
+        success: own.failures.length + own.violations.length === 0,
+        terminalOutput: this.gateService.describeFindings({
+          judgedProjects: [project],
+          outcome: own,
+        }).terminalOutput,
+      },
+    });
   }
 
   /**
@@ -93,14 +101,15 @@ export class BatchService {
         projectName: task.project,
       });
       const dependencies = task.options.dependencies !== false;
+      const write = task.options.write === true;
+      const isOwn = this.gateService.judgesOwnProject({
+        projectName: task.project,
+        selection,
+      });
 
-      if (
-        !this.gateService.judgesOwnProject({
-          projectName: task.project,
-          selection,
-        })
-      ) {
-        if (task.cached) {
+      // A `write` is judged by what it wrote, so it shares no run.
+      if (!isOwn || write) {
+        if (!isOwn && task.cached) {
           plan.settled[task.id] = {
             success: false,
             terminalOutput: UNCACHEABLE_SELECTION_MESSAGE,
@@ -112,6 +121,7 @@ export class BatchService {
               configurationPath: task.configurationPath,
               dependencies,
               workspaceRoot: args.workspaceRoot,
+              write,
             }),
             shared: false,
             tasks: [task],
@@ -144,7 +154,7 @@ export class BatchService {
    */
   private settleShared(args: {
     outcome: BoundaryCheckOutcome;
-    run: MapRun;
+    run: MeasureRun;
     tasks: readonly RunGateBatchTask[];
   }): Record<string, GateVerdict> {
     const results = Object.fromEntries(
@@ -202,6 +212,7 @@ export class BatchService {
             projects: group.tasks.map(({ project }) => project),
             tags: [],
             workspaceRoot: args.workspaceRoot,
+            write: false,
           }),
           shared: true,
           tasks: group.tasks,
@@ -219,7 +230,7 @@ export class BatchService {
     const { planned, run } = args;
 
     if (!planned.shared) {
-      const verdict = this.gateService.judgeRun(run);
+      const verdict = this.gateService.judgeRun(run, planned.options);
 
       return Object.fromEntries(planned.tasks.map(({ id }) => [id, verdict]));
     }

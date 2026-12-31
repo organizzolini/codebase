@@ -1,26 +1,26 @@
 # 🪙 Minimal Configuration
 
-Run `coinagerie` with a configuration that sets nothing and it prints every
-word the code uses, writes nothing, and reads nine languages at once. The
-configuration path is always given with `--config`; coinagerie never looks for
-one.
+Run `coinagerie measure --format markdown` with a configuration that sets
+nothing and it prints every word the code uses, writes nothing, and reads nine
+languages at once. The configuration path is always given with `--config`;
+coinagerie never looks for one.
 
 ## Run it
 
 ```bash
 cd examples/minimal-config/project
-coinagerie --config coinagerie.config.ts
+coinagerie measure --config coinagerie.config.ts --format markdown
 ```
 
 It exits 0 and prints a sorted glossary block of fifty headwords, each with an
-empty definition (`- **dome**:`). No file is created or changed — printing is
-the default, so trying the tool never edits yours.
+empty definition (`- **dome**:`). No file is created or changed — `--format`
+only prints, so trying the tool never edits yours.
 
 Leave `--config` out and it refuses, though `coinagerie.config.ts` sits right
 there:
 
 ```bash
-coinagerie
+coinagerie measure
 ```
 
 It exits 1 and prints `--config is required: coinagerie never searches for or

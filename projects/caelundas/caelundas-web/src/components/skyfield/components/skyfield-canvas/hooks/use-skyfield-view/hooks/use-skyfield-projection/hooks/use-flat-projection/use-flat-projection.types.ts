@@ -6,18 +6,12 @@ import type {
   SkyPoint,
   Viewport,
 } from "../../../../use-skyfield-view.types";
-import type { SkyfieldMapSettings } from "../../use-skyfield-projection.types";
+import type {
+  BackdropSettings,
+  SkyfieldMapSettings,
+} from "../../use-skyfield-projection.types";
 
 // 🏷️ Types
-
-/**
- * What a cylindrical backdrop is worked out from.
- */
-export type CylindricalBackdropSettings = Readonly<{
-  bottomAltitudeDegrees: number;
-  verticalFieldOfViewDegrees: number;
-}> &
-  SkyfieldMapSettings;
 
 /**
  * What useFlatProjection returns.
@@ -27,7 +21,7 @@ export interface UseFlatProjectionResult {
    * A cylindrical backdrop's view, which fills the window.
    */
   computeCylindricalBackdrop: (
-    settings: CylindricalBackdropSettings,
+    settings: BackdropSettings,
     viewport: Viewport,
   ) => SkyfieldFrame;
   /**

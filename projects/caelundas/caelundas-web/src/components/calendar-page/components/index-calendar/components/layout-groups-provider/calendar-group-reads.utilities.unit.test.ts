@@ -115,15 +115,17 @@ describe(readGroupTree, () => {
         pagesAsked.push(variables.query.pagination.page);
         return HttpResponse.json({
           data: {
-            calendarEvents: {
-              eventPage: null,
-              groupPage: {
-                nodes: [],
-                pageInfo: { count: 3, page: 1, size: 100 },
-                totalCount: 0,
+            calendarEventsByPath: [
+              {
+                eventPage: null,
+                groupPage: {
+                  nodes: [],
+                  pageInfo: { count: 3, page: 1, size: 100 },
+                  totalCount: 0,
+                },
+                timezone: "UTC",
               },
-              timezone: "UTC",
-            },
+            ],
           },
         });
       }),
@@ -133,7 +135,10 @@ describe(readGroupTree, () => {
       isEveryPage: true,
     });
 
-    expect(pagesAsked).toStrictEqual([1, 2, 3]);
+    // Two pages asked at once may arrive in either order.
+    expect(
+      pagesAsked.toSorted((first, second) => first - second),
+    ).toStrictEqual([1, 2, 3]);
   });
 
   it("fails when a read fails", async () => {

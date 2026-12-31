@@ -26,13 +26,6 @@ export function useSkyfieldControls(): UseSkyfieldControlsResult {
     listing: readonly ConstellationListing[],
   ): Set<string> =>
     listShownFigures(words, listing, normalizeConstellationName);
-  const toggle = (
-    words: readonly string[],
-    listing: readonly ConstellationListing[],
-    name: string,
-  ): string[] =>
-    toggleFigure({ listing, name, words }, normalizeConstellationName);
-
   // ♻️ Lifecycle
 
   // 🎁 Result
@@ -42,7 +35,6 @@ export function useSkyfieldControls(): UseSkyfieldControlsResult {
     toBoundariesChange,
     toConstellationsChange,
     toEclipticChange,
-    toggleFigure: toggle,
     toLinesChange,
     toResetChange,
     toSkyParameterChange,
@@ -61,21 +53,6 @@ function isDefault(key: SkyParameterKey, value: number | string): boolean {
   return typeof value === "string" && typeof fallback === "string"
     ? value.toLowerCase() === fallback.toLowerCase()
     : value === fallback;
-}
-
-/**
- * Whether every figure of the zodiac is among those shown.
- */
-function isZodiacWhole(
-  shown: ReadonlySet<string>,
-  listing: readonly ConstellationListing[],
-): boolean {
-  const zodiac = listing.filter((constellation) => constellation.zodiac);
-
-  return (
-    zodiac.length > 0 &&
-    zodiac.every((constellation) => shown.has(constellation.name))
-  );
 }
 
 /**
@@ -103,32 +80,6 @@ function listShownFigures(
 }
 
 /**
- * Each shown figure's name, leaving out the zodiac's when they are named as a whole.
- */
-function nameEach(
-  figures: Readonly<{
-    listing: readonly ConstellationListing[];
-    shown: ReadonlySet<string>;
-  }>,
-  skipZodiac: boolean,
-  normalizeConstellationName: (name: string) => string,
-): string[] {
-  const { listing, shown } = figures;
-  const named: string[] = [];
-
-  for (const constellation of listing) {
-    if (
-      shown.has(constellation.name) &&
-      !(skipZodiac && constellation.zodiac)
-    ) {
-      named.push(normalizeConstellationName(constellation.name));
-    }
-  }
-
-  return named;
-}
-
-/**
  * Rounds a slider's value to the decimals of its step, so `0.1 * 3` writes
  * `0.3` to the link.
  */
@@ -139,10 +90,10 @@ function roundToStep(value: number, step: number): number {
 }
 
 /**
- * The change that draws the constellation boundaries, with `skyfield.boundaries=true`, or removes the key to hide them, its default.
+ * The change that hides the constellation boundaries, with `skyfield.boundaries=false`, or removes the key to draw them, its default.
  */
 function toBoundariesChange(visible: boolean): SkySearchChange {
-  return { "skyfield.boundaries": visible ? true : undefined };
+  return { "skyfield.boundaries": visible ? undefined : false };
 }
 
 /**
@@ -165,38 +116,6 @@ function toConstellationsChange(words: readonly string[]): SkySearchChange {
  */
 function toEclipticChange(visible: boolean): SkySearchChange {
   return { "skyfield.ecliptic": visible ? undefined : false };
-}
-
-/** Shows or hides one constellation's figure among those chosen, renaming the choice tersely: `all`, the zodiac plus others, or each name. */
-function toggleFigure(
-  choice: Readonly<{
-    listing: readonly ConstellationListing[];
-    name: string;
-    words: readonly string[];
-  }>,
-  normalizeConstellationName: (name: string) => string,
-): string[] {
-  const { listing, name, words } = choice;
-  const shown = listShownFigures(words, listing, normalizeConstellationName);
-
-  if (shown.has(name)) {
-    shown.delete(name);
-  } else {
-    shown.add(name);
-  }
-
-  if (listing.length > 0 && shown.size === listing.length) {
-    return ["all"];
-  }
-
-  const zodiacWhole = isZodiacWhole(shown, listing);
-  const named = nameEach(
-    { listing, shown },
-    zodiacWhole,
-    normalizeConstellationName,
-  );
-
-  return zodiacWhole ? ["zodiac", ...named] : named;
 }
 
 /**

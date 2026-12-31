@@ -1,9 +1,7 @@
-import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { ConfigurationModule } from "@codependix/input";
 import { BoundaryReportModule } from "@codependix/output";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -12,15 +10,14 @@ import { PluginModule } from "../plugin/plugin.module";
 
 import { GateService } from "./gate.service";
 
-import type { MapRun } from "@codependix/core";
+import type { MeasureRun } from "@codependix/core";
 
-vi.mock("node:fs", () => ({
-  readFileSync: vi.fn<() => string>(() => "{}"),
-}));
+/** The configuration every run is given. */
+const CONFIGURATION = "codependix.config.ts";
 
 /** The testing module a gate service is built in. */
 const MODULE = {
-  imports: [BoundaryReportModule, ConfigurationModule, PluginModule],
+  imports: [BoundaryReportModule, PluginModule],
 };
 
 describe(GateService, () => {
@@ -28,23 +25,6 @@ describe(GateService, () => {
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(GateService, MODULE));
-  });
-
-  beforeEach(() => {
-    vi.mocked(readFileSync).mockReturnValue(
-      JSON.stringify({
-        plugins: [
-          {
-            options: {
-              configurationPath: "codependix.config.ts",
-              projectConfigurationPath: "codependix.config.ts",
-              projectTsconfigPath: "tsconfig.json",
-            },
-            plugin: "@codependix/nx",
-          },
-        ],
-      }),
-    );
   });
 
   it("resolves with its dependencies", async () => {
@@ -60,7 +40,17 @@ describe(GateService, () => {
       projects: ["alpha"],
       tags: [],
       workspaceRoot: "/workspace",
+      write: false,
     };
+
+    it("writes in place of checking the boundaries for a `write`", () => {
+      expect.hasAssertions();
+
+      const options = service.buildRunOptions({ ...base, write: true });
+
+      expect(options.write).toBe(true);
+      expect(options.check).toBeUndefined();
+    });
 
     it("checks the boundaries of the named projects, with the configuration resolved from the workspace root", () => {
       expect.hasAssertions();
@@ -98,7 +88,10 @@ describe(GateService, () => {
 
       expect(
         service.buildRunOptions({ ...base, projects: [], tags: ["a"] }),
-      ).toMatchObject({ projects: undefined, tags: "a" });
+      ).toMatchObject({
+        projects: undefined,
+        tags: "a",
+      });
     });
 
     it("narrows the build to the named set under dependencies false", () => {
@@ -106,7 +99,9 @@ describe(GateService, () => {
 
       expect(
         service.buildRunOptions({ ...base, dependencies: false }),
-      ).toMatchObject({ dependencies: false });
+      ).toMatchObject({
+        dependencies: false,
+      });
     });
   });
 
@@ -194,6 +189,54 @@ describe(GateService, () => {
     });
   });
 
+  describe("judgeRun of a write", () => {
+    /** A run that wrote its exports, failing for `failures`. */
+    const written = (
+      failures: { error: string; projectName: string }[],
+    ): MeasureRun => ({
+      ...cleanRun(["alpha"]),
+      boundaryOutcome: undefined,
+      exportRun: { combinedGraphs: {}, outcome: { failures, results: [] } },
+    });
+
+    it("passes when every export was written", () => {
+      expect.hasAssertions();
+      expect(service.judgeRun(written([]), { write: true })).toStrictEqual({
+        success: true,
+        terminalOutput: "",
+      });
+    });
+
+    it("fails, naming the project, when an export could not be written", () => {
+      expect.hasAssertions();
+      expect(
+        service.judgeRun(
+          written([{ error: "no anchor", projectName: "alpha" }]),
+          { write: true },
+        ),
+      ).toStrictEqual({ success: false, terminalOutput: "alpha: no anchor" });
+    });
+
+    it.each([
+      [
+        "stopped",
+        { ...cleanRun([]), failure: { error: new Error("broke") } },
+        "Failed running codependix: broke",
+      ],
+      [
+        "made no export pass",
+        cleanRun([]),
+        "The codependix run made no export pass.",
+      ],
+    ])("fails a write that %s", (_description, run, terminalOutput) => {
+      expect.hasAssertions();
+      expect(service.judgeRun(run, { write: true })).toStrictEqual({
+        success: false,
+        terminalOutput,
+      });
+    });
+  });
+
   describe("judgeRun", () => {
     it("fails a run the command line was refused, saying why", () => {
       expect.hasAssertions();
@@ -258,7 +301,7 @@ describe(GateService, () => {
     it("fails a run that made no boundary pass", () => {
       expect.hasAssertions();
 
-      const run: MapRun = {
+      const run: MeasureRun = {
         ...cleanRun(["alpha"]),
         boundaryOutcome: undefined,
       };
@@ -272,13 +315,62 @@ describe(GateService, () => {
     it("judges the findings against the projects the run selected", () => {
       expect.hasAssertions();
 
-      const run: MapRun = {
+      const run: MeasureRun = {
         ...cleanRun(["alpha"]),
-        boundaryOutcome: { failures: [], violations: [violation(["alpha"])] },
+        boundaryOutcome: {
+          failures: [],
+          judgedLevels: ["nxProjects"],
+          judgedProjects: [{ level: "nxProjects", projects: ["alpha"] }],
+          unjudgedLevels: [],
+          violations: [violation(["alpha"])],
+        },
       };
 
       expect(service.judgeRun(run).success).toBe(false);
       expect(service.judgeRun(cleanRun(["alpha"])).success).toBe(true);
+    });
+
+    it("passes a run that judged nothing at some level, naming it", () => {
+      expect.hasAssertions();
+
+      const run = cleanRun(["alpha", "beta"]);
+      const { boundaryOutcome } = run;
+
+      expect(
+        service.judgeRun({
+          ...run,
+          boundaryOutcome: boundaryOutcome && {
+            ...boundaryOutcome,
+            judgedProjects: [{ level: "python", projects: [] }],
+          },
+        }),
+      ).toStrictEqual({
+        success: true,
+        terminalOutput:
+          "Judged nothing at python, where there is no graph for alpha, beta.",
+      });
+    });
+
+    it("says so when no rule was judged", () => {
+      expect.hasAssertions();
+
+      const run = cleanRun(["alpha"]);
+      const { boundaryOutcome } = run;
+
+      expect(
+        service.judgeRun({
+          ...run,
+          boundaryOutcome: boundaryOutcome && {
+            ...boundaryOutcome,
+            judgedLevels: [],
+            judgedProjects: [],
+          },
+        }),
+      ).toStrictEqual({
+        success: true,
+        terminalOutput:
+          "Judged no codependix boundary: the configuration declares no rule.",
+      });
     });
 
     it("says which selection entries matched no project", () => {
@@ -312,90 +404,16 @@ describe(GateService, () => {
     });
   });
 
-  describe("resolveConfigurationPath", () => {
-    it("uses a path the target was given without reading nx.json", () => {
-      expect.hasAssertions();
-
-      expect(
-        service.resolveConfigurationPath({
-          configuration: "elsewhere.ts",
-          workspaceRoot: "/workspace",
-        }),
-      ).toBe("elsewhere.ts");
-      expect(readFileSync).not.toHaveBeenCalled();
-    });
-
-    it.each(["", "   "])(
-      "refuses a blank configuration option %j, naming the executor option",
-      (configuration) => {
-        expect.hasAssertions();
-
-        expect(() =>
-          service.resolveConfigurationPath({
-            configuration,
-            workspaceRoot: "/workspace",
-          }),
-        ).toThrow("`configuration` executor option");
-        expect(readFileSync).not.toHaveBeenCalled();
-      },
-    );
-
-    it("re-reads the path this plugin was registered with from nx.json", () => {
-      expect.hasAssertions();
-
-      vi.mocked(readFileSync).mockReturnValue(
-        JSON.stringify({
-          plugins: [
-            {
-              options: {
-                configurationPath: "registered.config.ts",
-                projectConfigurationPath: "codependix.config.ts",
-                projectTsconfigPath: "tsconfig.json",
-              },
-              plugin: "@codependix/nx",
-            },
-          ],
-        }),
-      );
-
-      expect(
-        service.resolveConfigurationPath({ workspaceRoot: "/workspace" }),
-      ).toBe("registered.config.ts");
-      expect(readFileSync).toHaveBeenCalledWith("/workspace/nx.json", "utf8");
-    });
-
-    it("refuses a gate given no path when nx.json cannot be read", () => {
-      expect.hasAssertions();
-
-      vi.mocked(readFileSync).mockImplementation(() => {
-        throw new Error("ENOENT");
-      });
-
-      expect(() =>
-        service.resolveConfigurationPath({ workspaceRoot: "/workspace" }),
-      ).toThrow("`configurationPath` option on the @codependix/nx plugin");
-    });
-
-    it("refuses a gate given no path when the registration names none", () => {
-      expect.hasAssertions();
-
-      vi.mocked(readFileSync).mockReturnValue(
-        JSON.stringify({ plugins: [{ plugin: "@codependix/nx" }] }),
-      );
-
-      expect(() =>
-        service.resolveConfigurationPath({ workspaceRoot: "/workspace" }),
-      ).toThrow("`configurationPath` option on the @codependix/nx plugin");
-    });
-  });
-
   describe("resolveSelection", () => {
     it("selects the project the target belongs to when nothing is named", () => {
       expect.hasAssertions();
 
       expect(
         service.resolveSelection({ options: {}, projectName: "alpha" }),
-      ).toStrictEqual({ projects: ["alpha"], tags: [] });
+      ).toStrictEqual({
+        projects: ["alpha"],
+        tags: [],
+      });
     });
 
     it("prefers a named selection over the target's own project", () => {
@@ -441,13 +459,13 @@ describe(GateService, () => {
   });
 
   describe("prepareRun", () => {
-    it("prepares the run of the target's own project, over the registered configuration", () => {
+    it("prepares the run of the target's own project, over the configuration it was given", () => {
       expect.hasAssertions();
 
       expect(
         service.prepareRun({
           cached: false,
-          options: {},
+          options: { configuration: CONFIGURATION },
           projectName: "alpha",
           workspaceRoot: "/workspace",
         }),
@@ -483,7 +501,7 @@ describe(GateService, () => {
       expect(() =>
         service.prepareRun({
           cached: true,
-          options: { projects: ["beta"] },
+          options: { configuration: CONFIGURATION, projects: ["beta"] },
           projectName: "alpha",
           workspaceRoot: "/workspace",
         }),
@@ -509,7 +527,7 @@ describe(GateService, () => {
       expect(
         service.prepareRun({
           cached: true,
-          options: { projects: ["alpha"] },
+          options: { configuration: CONFIGURATION, projects: ["alpha"] },
           projectName: "alpha",
           workspaceRoot: "/workspace",
         }),
@@ -522,11 +540,59 @@ describe(GateService, () => {
       expect(
         service.prepareRun({
           cached: false,
-          options: { projects: ["beta"] },
+          options: { configuration: CONFIGURATION, projects: ["beta"] },
           projectName: "alpha",
           workspaceRoot: "/workspace",
         }),
       ).toMatchObject({ projects: "beta" });
+    });
+  });
+
+  describe("a workspace write", () => {
+    it("covers every project, naming none", () => {
+      expect.hasAssertions();
+
+      const options = service.prepareRun({
+        cached: false,
+        options: { configuration: CONFIGURATION, workspace: true, write: true },
+        projectName: "configuration",
+        workspaceRoot: "/workspace",
+      });
+
+      expect(options).toMatchObject({
+        projects: undefined,
+        tags: undefined,
+        write: true,
+      });
+    });
+
+    it("leaves the workspace project's own check to that project", () => {
+      expect.hasAssertions();
+      expect(
+        service.prepareRun({
+          cached: false,
+          options: { configuration: CONFIGURATION, workspace: true },
+          projectName: "configuration",
+          workspaceRoot: "/workspace",
+        }),
+      ).toMatchObject({ check: "boundaries", projects: "configuration" });
+    });
+
+    it("narrows to the projects the run names", () => {
+      expect.hasAssertions();
+      expect(
+        service.prepareRun({
+          cached: false,
+          options: {
+            configuration: CONFIGURATION,
+            projects: ["beta"],
+            workspace: true,
+            write: true,
+          },
+          projectName: "configuration",
+          workspaceRoot: "/workspace",
+        }),
+      ).toMatchObject({ projects: "beta", write: true });
     });
   });
 });

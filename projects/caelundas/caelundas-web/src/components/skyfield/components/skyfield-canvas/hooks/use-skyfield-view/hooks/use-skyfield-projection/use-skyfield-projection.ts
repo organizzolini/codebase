@@ -2,10 +2,10 @@ import { useMemo } from "react";
 
 import { SKYFIELD_PROJECTION_FAMILIES } from "../../../../../../hooks/use-skyfield/projection-tables.constants";
 import {
+  BACKDROP_FIELD_OF_VIEW_DEGREES,
   DEFAULT_OBSERVER,
-  MINIMUM_BOTTOM_ALTITUDE_DEGREES,
+  DEFAULT_OPTIONS,
   OBLIQUITY_DEGREES,
-  POLE_MARGIN_DEGREES,
 } from "../../../../../../hooks/use-skyfield/skyfield.constants";
 import { RADIANS_PER_DEGREE } from "../../../../skyfield-canvas.constants";
 import {
@@ -35,6 +35,7 @@ import type {
   Viewport,
 } from "../../use-skyfield-view.types";
 import type {
+  BackdropSettings,
   FlatMap,
   SkyfieldMapSettings,
   UseSkyfieldProjectionResult,
@@ -92,10 +93,13 @@ export function useSkyfieldProjection(): UseSkyfieldProjectionResult {
           : mapOf(frame.projection).projectCoordinates(frame, coordinates);
 
     return {
-      computeBackdropView: (settings, viewport) =>
-        isPolar(settings.projection)
+      computeBackdropView: (link, viewport) => {
+        const settings = { ...link, ...measureEclipticBand(link) };
+
+        return isPolar(settings.projection)
           ? computePolarBackdrop(settings, settings.projection, viewport)
-          : mapOf(settings.projection).computeBackdropView(settings, viewport),
+          : mapOf(settings.projection).computeBackdropView(settings, viewport);
+      },
       computeCameraView: (camera, viewport, settings) =>
         isPolar(settings.projection)
           ? computePolarView(camera, viewport, {
@@ -256,41 +260,26 @@ function computeEclipticLongitude([hours, degrees]: SkyPoint): number {
   );
 }
 
-/** The backdrop: the window's height spans the field of view, pole above. */
+/** The backdrop about a pole: its band of the ecliptic spans the window's height, stopping at the map's edge. */
 function computePolarBackdrop(
-  settings: Readonly<{
-    bottomAltitudeDegrees: number;
-    latitudeDegrees: number;
-    verticalFieldOfViewDegrees: number;
-  }> &
-    SkyfieldMapSettings,
+  settings: BackdropSettings,
   projection: SkyfieldPolarProjectionName,
   viewport: Viewport,
 ): SkyfieldFrame {
   // No helpers below: the camera loop is at the call depth limit.
-  const bottomAltitude = Math.min(
-    89,
-    Math.max(MINIMUM_BOTTOM_ALTITUDE_DEGREES, settings.bottomAltitudeDegrees),
-  );
+  const { declinationDegrees, pole, reachDegrees } = settings;
   const { angleShare, maximumPolarDegrees, toRadius } =
     POLAR_PROJECTIONS[projection];
-  // Both edges stay on the map, on either side of the pole.
-  const bottomPolar = Math.max(
-    2 - maximumPolarDegrees,
-    Math.min(
-      maximumPolarDegrees,
-      Math.abs(settings.latitudeDegrees) - bottomAltitude,
-    ),
-  );
-  // The pole stays above the top edge.
-  const fieldOfView = Math.min(
-    90,
-    Math.max(2, settings.verticalFieldOfViewDegrees),
-    Math.max(2, bottomPolar - POLE_MARGIN_DEGREES),
+  const bottomPolar = Math.min(
+    maximumPolarDegrees,
+    90 -
+      (pole === "north" ? declinationDegrees : -declinationDegrees) +
+      reachDegrees,
   );
   // The radii of the two edges, at a scale of 1.
   const share = RADIANS_PER_DEGREE * angleShare;
-  const top = toRadius((bottomPolar - fieldOfView) * share) / (2 * angleShare);
+  const top =
+    toRadius((bottomPolar - 2 * reachDegrees) * share) / (2 * angleShare);
   const bottom = toRadius(bottomPolar * share) / (2 * angleShare);
   const scale = viewport.height / (bottom - top);
 
@@ -299,7 +288,7 @@ function computePolarBackdrop(
     centerDeclinationDegrees: 0,
     origin: { x: viewport.width / 2, y: -scale * top },
     outerPolarDegrees: maximumPolarDegrees,
-    pole: settings.pole,
+    pole,
     projection,
     rotationDegrees: -settings.siderealDegrees,
     scale,
@@ -423,6 +412,29 @@ function isPolar(
   projection: SkyfieldProjectionName,
 ): projection is SkyfieldPolarProjectionName {
   return SKYFIELD_PROJECTION_FAMILIES[projection] === "polar";
+}
+
+/** The band of sky a backdrop spans: the ecliptic's declination in the window's middle, and how far either way. */
+function measureEclipticBand({
+  siderealDegrees,
+  verticalFieldOfViewDegrees,
+}: Parameters<UseSkyfieldProjectionResult["computeBackdropView"]>[0]): Pick<
+  BackdropSettings,
+  "declinationDegrees" | "reachDegrees"
+> {
+  const fieldOfView =
+    (BACKDROP_FIELD_OF_VIEW_DEGREES * verticalFieldOfViewDegrees) /
+    DEFAULT_OPTIONS.verticalFieldOfViewDegrees;
+
+  return {
+    // The window's middle is half a turn from hour 0.
+    declinationDegrees:
+      Math.atan(
+        -Math.tan(OBLIQUITY_DEGREES * RADIANS_PER_DEGREE) *
+          Math.sin(siderealDegrees * RADIANS_PER_DEGREE),
+      ) / RADIANS_PER_DEGREE,
+    reachDegrees: Math.min(90, Math.max(2, fieldOfView)) / 2,
+  };
 }
 
 /** Each hour and degree pair's x and y; NaN where not drawn. Hours run clockwise about the north pole, reversed about the south. */

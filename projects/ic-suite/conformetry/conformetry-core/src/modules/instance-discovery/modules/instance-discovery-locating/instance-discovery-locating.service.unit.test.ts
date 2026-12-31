@@ -75,6 +75,21 @@ describe(InstanceDiscoveryLocatingService, () => {
       ]);
     });
 
+    it.each([".", "./", ""])(
+      "takes %j as the working directory itself, which a glob never finds",
+      (pattern) => {
+        expect(
+          service.findInstances({ patterns: [pattern], workingDirectory }),
+        ).toStrictEqual([
+          {
+            name: path.basename(workingDirectory),
+            path: path.dirname(workingDirectory),
+            substitutions: {},
+          },
+        ]);
+      },
+    );
+
     it("names a directory instance by its basename and leaves the scope open", () => {
       const instances = service.findInstances({
         patterns: ["packages/*/src/modules/*"],
@@ -226,6 +241,24 @@ describe(InstanceDiscoveryLocatingService, () => {
       expect(instances.map((instance) => instance.name)).toStrictEqual([
         "orders",
       ]);
+    });
+
+    it("keeps a file out of the folder that shares its name", () => {
+      writeFileTree(workingDirectory, {
+        "notes/gears.md": "",
+        "notes/gears/other.txt": "",
+      });
+
+      const [inFolder, inParent] = ["notes/gears", "notes"].map((root) =>
+        service.findGroupInstances({
+          groups: [{ patterns: ["notes/*.md"] }],
+          rootPath: path.join(workingDirectory, root),
+          workingDirectory,
+        }),
+      );
+
+      expect(inFolder).toStrictEqual([]);
+      expect(inParent).toHaveLength(1);
     });
 
     it("drops what a group's workspace-relative exclude matches", () => {

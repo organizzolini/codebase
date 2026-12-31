@@ -45,6 +45,7 @@ import {
 
 import {
   CONTEXT_ATTRIBUTE_MAPS,
+  EARTH_PATHS,
   SHARED_ATTRIBUTE_MAP,
 } from "./attribute-map.constants";
 
@@ -294,7 +295,7 @@ export class AttributeMapService {
    */
   private buildSolarYearAttributeMap(): AttributeMap {
     return {
-      "Annual Solar Cycle": [["Event Type", "Solar"]],
+      "Annual Solar Cycle": [["Event Type", "Solar"], ...EARTH_PATHS],
       ...Object.fromEntries(
         ["Advancing", "Aphelion", "Perihelion", "Retreating"].map(
           (name): [string, AttributePath[]] => [

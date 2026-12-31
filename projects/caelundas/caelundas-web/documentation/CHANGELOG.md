@@ -1,3 +1,40 @@
+## 0.0.117 (2026-12-30)
+
+### 🔥 Performance
+
+- **presentation:** ⚡️ send the groups opened together as one query ([#4452](https://github.com/organizzolini/codebase/pull/4452), [#4423](https://github.com/organizzolini/codebase/issues/4423))
+
+## 0.0.116 (2026-12-30)
+
+### 🚀 Features
+
+- **caelundas:** ✨ draw the glyphs of the decans and halves filtered for ([#4439](https://github.com/organizzolini/codebase/pull/4439), [#4427](https://github.com/organizzolini/codebase/issues/4427))
+
+## 0.0.115 (2026-12-30)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ require the bodies filter like the date range ([#4443](https://github.com/organizzolini/codebase/pull/4443), [#4431](https://github.com/organizzolini/codebase/issues/4431))
+- **caelundas:** ✨ name the earth among the bodies of its events ([#4441](https://github.com/organizzolini/codebase/pull/4441), [#4430](https://github.com/organizzolini/codebase/issues/4430))
+- **caelundas:** ✨ draw the filtered skyfield behind every layout ([#4442](https://github.com/organizzolini/codebase/pull/4442), [#4428](https://github.com/organizzolini/codebase/issues/4428))
+- **coinagerie,integration:** ✨ measure and compare vocabulary ([#4242](https://github.com/organizzolini/codebase/pull/4242), [#4052](https://github.com/organizzolini/codebase/issues/4052))
+- **caelundas:** ✨ place the glyphs of the decans and halves asked for ([#4462](https://github.com/organizzolini/codebase/pull/4462), [#4461](https://github.com/organizzolini/codebase/issues/4461))
+- **caelundas:** ✨ show constellation boundaries and star cards by default ([#4429](https://github.com/organizzolini/codebase/pull/4429), [#4426](https://github.com/organizzolini/codebase/issues/4426))
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 draw the skyfield layout at full opacity on load ([#4425](https://github.com/organizzolini/codebase/pull/4425), [#4424](https://github.com/organizzolini/codebase/issues/4424))
+
+## 0.0.114 (2026-12-30)
+
+### 🚀 Features
+
+- **codependix,integration:** ✨ measure and compare dependencies ([#4189](https://github.com/organizzolini/codebase/pull/4189), [#4051](https://github.com/organizzolini/codebase/issues/4051))
+
+## 0.0.113 (2026-12-30)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
 ## 0.0.112 (2026-12-30)
 
 ### 🚀 Features

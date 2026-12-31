@@ -1,8 +1,9 @@
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 
+import { LoggerService } from "@codebase/observability";
+
 import { MainModule } from "../../codependix-nx.module";
-import { registerTranspiler } from "../gate/gate-transpiler.utilities";
 
 import {
   PLUGIN_CONTEXT_GLOBAL_KEY,
@@ -15,33 +16,15 @@ import type { INestApplicationContext } from "@nestjs/common";
 
 // 🌎 Public Functions
 
-/**
- * Boots a run's context, apart from the cached one, under the transpiler hooks. Closing it
- * unregisters them.
- */
+/** Boots a run's context, apart from the cached one. */
 export async function openRunContext(): Promise<INestApplicationContext> {
-  const unregister = registerTranspiler();
+  // An executor prints its report to standard output, so log lines go elsewhere.
+  LoggerService.logToStandardError();
 
-  try {
-    const context = await NestFactory.createApplicationContext(
-      MainModule,
-      PLUGIN_CONTEXT_OPTIONS,
-    );
-    const close = context.close.bind(context);
-
-    return Object.assign(context, {
-      close: async (): Promise<void> => {
-        try {
-          await close();
-        } finally {
-          unregister();
-        }
-      },
-    });
-  } catch (error) {
-    unregister();
-    throw error;
-  }
+  return NestFactory.createApplicationContext(
+    MainModule,
+    PLUGIN_CONTEXT_OPTIONS,
+  );
 }
 
 /** Resolves the service behind target inference. */
@@ -60,8 +43,7 @@ export async function resolvePluginService(): Promise<PluginService> {
 async function resolvePluginContext(): Promise<INestApplicationContext> {
   const globalScope: PluginContextGlobal = globalThis;
 
-  globalScope[PLUGIN_CONTEXT_GLOBAL_KEY] ??=
-    NestFactory.createApplicationContext(MainModule, PLUGIN_CONTEXT_OPTIONS);
+  globalScope[PLUGIN_CONTEXT_GLOBAL_KEY] ??= openRunContext();
 
   return await globalScope[PLUGIN_CONTEXT_GLOBAL_KEY];
 }

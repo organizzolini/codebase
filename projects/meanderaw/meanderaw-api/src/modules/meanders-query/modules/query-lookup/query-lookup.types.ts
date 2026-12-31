@@ -63,6 +63,14 @@ export interface NamedAttributeRow {
   readonly value_type: AttributeValueType | null;
 }
 
+/** A row of a page, its `id` null when it holds nothing. */
+export interface PageRow {
+  readonly id: null | string;
+  /** The place of the path answered. */
+  readonly path: number;
+  readonly total: number;
+}
+
 /** A value of a selected attribute that a meander holds. */
 export interface SelectionRow {
   readonly id: string;

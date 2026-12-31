@@ -1,13 +1,19 @@
 import { ConfigurationService } from "@codometer/input";
 import { describe, expect, it, vi } from "vitest";
 
-import { ScratchService, SnapshotsService } from "@codebase/processes";
+import {
+  EntriesService,
+  ProjectMovesService,
+  ScratchService,
+  SnapshotsService,
+} from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MissingChangesError } from "./changes.constants";
 import { ChangesService } from "./changes.service";
 import { BranchMeasurementService } from "./modules/branch-measurement/branch-measurement.service";
 import { BundleSizesService } from "./modules/bundle-sizes/bundle-sizes.service";
+import { ProjectReportsService } from "./modules/bundle-sizes/modules/project-reports/project-reports.service";
 import { ClassificationService } from "./modules/classification/classification.service";
 import { ItemsService } from "./modules/items/items.service";
 import { ProjectMetricsService } from "./modules/project-metrics/project-metrics.service";
@@ -34,7 +40,10 @@ const MOCKS = [
   ConfigurationService,
   ItemsService,
   ProjectMetricsService,
+  EntriesService,
+  ProjectMovesService,
   ProjectsService,
+  ProjectReportsService,
   ScratchService,
   SnapshotsService,
 ];

@@ -5,7 +5,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { Attribute, CalendarEvent } from "@codebase/caelundas-db";
-import { allowAnalyticalQueries } from "@codebase/persistence/testing";
 
 import {
   seedComparison,
@@ -38,9 +37,6 @@ import type {
 } from "../../../../../../../testing/events-application";
 import type { EventsStatement } from "../../../events-query/events-query.types";
 
-/** Queries the recorded requests run at once, where the API runs one. */
-const QUERIES_AT_ONCE = 4;
-
 /**
  * A digest of every answer, recorded from the in-memory implementation at
  * `a6a7c71ecf`, with its covered-duration fix for nested events, and every read
@@ -68,6 +64,14 @@ const CALENDAR_EVENTS = `
     }
   }
 `;
+
+const CALENDAR_EVENTS_BY_PATH = CALENDAR_EVENTS.replace(
+  "($query: QueryInput!,",
+  "($query: QueryInput!, $paths: [[String!]!]!,",
+).replace(
+  "calendarEvents(query: $query,",
+  "calendarEventsByPath(query: $query, paths: $paths,",
+);
 
 const ATTRIBUTES = `
   query ($filtering: FilteringInput) {
@@ -198,6 +202,135 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     });
   });
 
+  // Mars and Moon share events, and no body holds any in 1700.
+  it.each<[string, Record<string, unknown>, string[][], string[]?]>([
+    [
+      "groups, each metric of theirs over its own days",
+      { grouping: { facets: ["body", "month"] } },
+      [["body/body-mars"], ["body/body-moon"], ["body/other"]],
+      ["events", "covered-percent", "covered-duration", "average-duration"],
+    ],
+    [
+      "groups of time keys, one with nothing",
+      {
+        grouping: { facets: ["month", "body", "sign"] },
+        selecting: { attributes: ["start", "harmonic"] },
+        sorting: { facets: [{ field: "harmonic", order: "DESCENDING" }] },
+      },
+      [["month/month-2026-03"], ["month/month-1700-01"], ["month/other"]],
+      ["events", "covered-percent", "unique-attributes"],
+    ],
+    [
+      "a second page, past the last of some",
+      {
+        grouping: { facets: ["body", "month"] },
+        pagination: { page: 3, size: 5 },
+        sorting: { facets: [{ field: "events", order: "DESCENDING" }] },
+      },
+      [["body/body-moon"], ["body/other"], ["body/body-mars"]],
+    ],
+    [
+      "events two levels deep",
+      {
+        grouping: { facets: ["body", "year"] },
+        pagination: { page: 1, size: 800 },
+      },
+      [
+        ["body/body-mars", "year/year-2026"],
+        ["body/body-moon", "year/year-2026"],
+        ["body/body-moon", "year/year-1700"],
+        ["body/other", "year/year-1999"],
+      ],
+    ],
+    [
+      "a second page of events, sorted",
+      {
+        filtering: { root: on("hour", "BETWEEN", "0", "20") },
+        grouping: { facets: ["body"] },
+        pagination: { page: 2, size: 7 },
+        selecting: { attributes: ["name", "body"] },
+        sorting: { facets: [{ field: "body", order: "DESCENDING" }] },
+      },
+      [["body/body-mars"], ["body/body-moon"], ["body/other"]],
+    ],
+    [
+      "whole sets, one of no event",
+      {
+        filtering: { root: on("date", "BETWEEN", "2026-01-01", "2026-06-30") },
+        grouping: { facets: ["month"] },
+      },
+      [["month/month-2026-03"], ["month/month-1700-01"]],
+      ["events", "covered-percent", "average-duration", "unique-attributes"],
+    ],
+    [
+      "whole sets over their own days",
+      { grouping: { facets: ["end-month"] } },
+      [["end-month/end-month-2026-03"], ["end-month/end-month-1700-01"]],
+      ["events", "covered-percent", "first-start"],
+    ],
+  ])(
+    "answers the paths of %s as each alone, in one statement",
+    async (_name, parts, paths, metrics) => {
+      expect.hasAssertions();
+
+      const alone = await Promise.all(
+        paths.map(async (path) =>
+          application.query(CALENDAR_EVENTS, {
+            metrics,
+            query: query({ ...parts, path }),
+          }),
+        ),
+      );
+      const statements = vi.spyOn(
+        application.database.module.get(EventsService, { strict: false }),
+        "query",
+      );
+      const together = await application.query(CALENDAR_EVENTS_BY_PATH, {
+        metrics,
+        paths,
+        query: query(parts),
+      });
+
+      expect(statements).toHaveBeenCalledTimes(1);
+
+      statements.mockRestore();
+
+      expect(alone[0]?.errors).toBeUndefined();
+      expect(together.errors).toBeUndefined();
+      expect(together.data?.["calendarEventsByPath"]).toStrictEqual(
+        alone.map(({ data }) => data?.["calendarEvents"]),
+      );
+    },
+  );
+
+  it("refuses paths no one statement answers", async () => {
+    expect.hasAssertions();
+
+    const refuse = async (
+      paths: string[][],
+      parts: Record<string, unknown> = {},
+    ): Promise<unknown> => {
+      const body = await application.query(CALENDAR_EVENTS_BY_PATH, {
+        paths,
+        query: query({ grouping: { facets: ["body", "month"] }, ...parts }),
+      });
+
+      return body.errors?.[0]?.message;
+    };
+
+    await expect(refuse([])).resolves.toMatch(/1 to 32 paths/u);
+    await expect(refuse([["body/other"], []])).resolves.toMatch(
+      /equally deep/u,
+    );
+    await expect(refuse([["body/other"], ["body/other"]])).resolves.toMatch(
+      /must differ/u,
+    );
+    await expect(refuse([[]], { path: [] })).resolves.toMatch(/not both/u);
+    await expect(refuse([["month/other"]])).resolves.toMatch(
+      /not a heading of facet 1/u,
+    );
+  });
+
   it("refuses a day the calendar has none of", async () => {
     expect.hasAssertions();
 
@@ -258,7 +391,6 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
 
       return sent;
     };
-    const restoreQueries = allowAnalyticalQueries(QUERIES_AT_ONCE);
     let answered: [name: string, answer: string][];
 
     try {
@@ -270,7 +402,6 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
         }),
       );
     } finally {
-      restoreQueries();
       spy.mockRestore();
     }
 

@@ -33,7 +33,7 @@ call resolves into real code instead of stopping at the package boundary:
   └─> DependencyClosureService.readDepthLimit(…): number [.../dependency-closure/dependency-closure.ts]
     └─> ConfigurationService.resolveConfiguration(…) [projects/ic-suite/callidescope/callidescope-input/.../configuration.service.ts]
       └─> ConfigurationFileService.resolveConfiguration(…) [projects/ic-suite/callidescope/callidescope-input/.../configuration-file.service.ts]
-        └─> ConfigurationFileService.resolveEntryPoints(…) [projects/ic-suite/callidescope/callidescope-input/.../configuration-file.service.ts]
+        └─> ConfigurationFileService.resolveDefaultExclude(…) [projects/ic-suite/callidescope/callidescope-input/.../configuration-file.service.ts]
 ```
 
 The last three paths are the whole point: they are in a package this run was
@@ -50,24 +50,23 @@ scoped in a way nothing in the report said out loud.
 Two projects are named as starting roots when this run starts here, and seven
 arrive through the closure:
 
-| Project | Reached because |
-| ------- | --------------- |
-| `projects/ic-suite/callidescope/callidescope-examples` | Named — the directory the run was pointed at |
-| `.../examples/limits/gated-leaf` | Named — a nested project [`gated-leaf`](../../limits/gated-leaf/README.md) explains, and says why it is named rather than reached |
-| `projects/ic-suite/callidescope/callidescope-input` | The fixture above imports it |
-| `projects/ic-suite/callidescope/callidescope-interface` | The fixture above and [`callidescope.workspace.config.ts`](../../../callidescope.workspace.config.ts) import types from it |
-| `projects/ic-suite/codependix/codependix-interface` | The shared `configuration/ic-suite/codependix.config.ts` imports types from it, and this package's own `codependix.config.ts` spreads that file |
-| `projects/ic-suite/coinagerie/coinagerie-interface` | The shared `configuration/ic-suite/coinagerie.config.ts` imports it, and this package's own `coinagerie.config.ts` re-exports that file |
-| `projects/ic-suite/codometer/codometer-interface` | The shared `configuration/ic-suite/codometer.config.ts` imports it, and this package's own `codometer.config.ts` spreads that file |
-| `projects/common/observability` | The shared `configuration/eslint.config.ts` imports `@codebase/observability/eslint`, and this package's own `eslint.config.ts` spreads that file |
-| `projects/common/processes` | `@codebase/testing` imports it, and this package's test suite imports `@codebase/testing` |
+| Project                                                 | Reached because                                                                                                                                   |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projects/ic-suite/callidescope/callidescope-examples`  | Named — the directory the run was pointed at                                                                                                      |
+| `.../examples/limits/gated-leaf`                        | Named — a nested project [`gated-leaf`](../../limits/gated-leaf/README.md) explains, and says why it is named rather than reached                 |
+| `projects/ic-suite/callidescope/callidescope-input`     | The fixture above imports it                                                                                                                      |
+| `projects/ic-suite/callidescope/callidescope-interface` | The fixture above and [`callidescope.workspace.config.ts`](../../../callidescope.workspace.config.ts) import types from it                        |
+| `projects/ic-suite/codependix/codependix-interface`     | The shared `configuration/ic-suite/codependix.config.ts` imports types from it, and this package's own `codependix.config.ts` spreads that file   |
+| `projects/ic-suite/coinagerie/coinagerie-interface`     | The shared `configuration/ic-suite/coinagerie.config.ts` imports it, and this package's own `coinagerie.config.ts` re-exports that file           |
+| `projects/ic-suite/codometer/codometer-interface`       | The shared `configuration/ic-suite/codometer.config.ts` imports it, and this package's own `codometer.config.ts` spreads that file                |
+| `projects/common/observability`                         | The shared `configuration/eslint.config.ts` imports `@codebase/observability/eslint`, and this package's own `eslint.config.ts` spreads that file |
+| `projects/common/processes`                             | `@codebase/testing` imports it, and this package's test suite imports `@codebase/testing`                                                         |
 
 The last five arrive through a directory that is not itself traced, which is not
-the contradiction it looks like. The closure refuses `configuration/` as a
-_destination_, and this run's own `exclude` leaves out
-`projects/common/testing`. Neither does anything to the files those directories
-import, which the compiler still reads, and which join the closure through their
-own packages like anything else.
+the contradiction it looks like. This run's own `exclude` leaves out both
+`configuration/` and `projects/common/testing`. That does nothing to the files
+those directories import, which the compiler still reads, and which join the
+closure through their own packages like anything else.
 
 ## What widens a closure, and what does not
 
@@ -88,10 +87,10 @@ above.
 Two kinds of destination are refused, because without them a single leaf package
 drags the whole workspace in:
 
-- **A project root holding no `package.json`.** A directory holding only a
-  `tsconfig.json` is where a repository keeps shared settings, and shared
-  settings are read by every project rather than depended on by any. This run
-  exercises that rule: this package's program really reads files under
+- **An excluded project.** A repository's shared settings are read by every
+  project rather than depended on by any, and only its configuration can say
+  which folder that is. This run exercises the rule: this package's program
+  really reads files under
   [`configuration/`](../../../../../../../configuration) — the shared
   configuration files that this package's own ones build on, plus a type
   declaration one of its `paths` entries names. Admit that
@@ -99,11 +98,6 @@ drags the whole workspace in:
   every toolchain the repository configures.
 - **The workspace root.** A project whose root contains every other project
   cannot be a meaningful dependency of any of them.
-
-Neither rule touches a **starting** project. Naming a directory is the caller
-saying it should be traced, and a run naming no directory at all names every
-project — so both are traced in full when asked for directly, and a
-whole-workspace run's findings are exactly what they were.
 
 What the rules cost is that a call into a refused directory resolves to no
 frame, the way every call out of a package did before closures existed.
@@ -115,7 +109,7 @@ Publishing. A run writes a `## 🔬 Callidescope` section for the projects it wa
 two starting projects and leaves every reached package alone — measurement
 reaches into a dependency, publishing does not. A closure that widened both
 would have this target rewriting an anchor block in packages that never asked
-for it, and `nx run configuration:callidescope:write` — which reads different
+for it, and `nx run configuration:callidescope-measure:write` — which reads different
 limits — writing the opposite content back into the same blocks on its next run.
 
 The whole-workspace run is unaffected, for the same reason the two rules above

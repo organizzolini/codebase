@@ -6,6 +6,18 @@ export type {
   CodependixBoundaryLevel,
 } from "./modules/codependix-interface/codependix-boundary-report.types";
 export type {
+  ChangedCycle,
+  CodependixComparison,
+  CodependixMeasurement,
+  ComparedGraph,
+  MeasuredEdge,
+  MeasuredGraph,
+  MeasuredNode,
+  MeasuredProject,
+  ProjectFiles,
+} from "./modules/codependix-interface/codependix-comparison.types";
+
+export type {
   CombinedPathResults,
   FileImportsWorkspaceGraph,
   FileImportsWorkspaceGraphEdge,
@@ -24,7 +36,6 @@ export type {
   TypescriptImportGraphEdge,
   WorkspaceGraph,
 } from "./modules/codependix-interface/codependix-graphs.types";
-
 export {
   CHECK_BOUNDARIES,
   CHECK_NAMES,
@@ -39,7 +50,6 @@ export {
   UnknownConfigurationFileTypeError,
 } from "./modules/codependix-interface/codependix-interface.constants";
 export { CodependixInterfaceModule } from "./modules/codependix-interface/codependix-interface.module";
-export { CodependixInterfaceService } from "./modules/codependix-interface/codependix-interface.service";
 // 📤 Exports
 export type {
   AnchorCheckResult,
@@ -59,11 +69,12 @@ export type {
   CodependixNestjsModulesConfiguration,
   CodependixNestjsRootModule,
   CodependixProjectConfiguration,
+  CodependixProjectDetection,
   CodependixRunMode,
   CodependixWorkspaceConfiguration,
   GraphRunOutcome,
-  MapCommandOptions,
   MarkdownSectionArguments,
+  MeasureCommandOptions,
   PathCommandOptions,
   ProjectRunFailure,
   ProjectRunResult,

@@ -21,7 +21,7 @@ export type IncomingReads = Omit<
   UseSkyfieldMotionTargetsResult,
   "sampleAndApplyPlaybackFrame"
 > &
-  Pick<UseSkyfieldEasingResult, "prefersReducedMotion" | "shortestAngleDelta"> &
+  Pick<UseSkyfieldEasingResult, "prefersReducedMotion"> &
   Pick<UseSkyfieldPlaybackResult, "getSkyfieldPlayback">;
 
 /**

@@ -56,8 +56,8 @@ infrastructure/
 - `image.tag: ""` (default) renders nothing, so Argo CD reports the app Synced/Healthy before the first release. The release commit sets the tag to the project's own version, from its `package.json`.
 - The Deployment exposes `containerPort` (8080 for every application) as `http`, and a `probes` port when liveness probes use another port (Lightship uses 9000).
 - The Deployment pods and the Service selector both carry `app.kubernetes.io/component: server`.
-- `replicaCount` is 2, and the pods prefer different nodes, so one restarting leaves the other serving. The pool is capped at one node, so losing that node still takes them all down. Limits kept in a process multiply by the count: before raising it, check `MAX_CONCURRENT_ANALYTICAL_QUERIES` in persistence, which protects the 3Gi Postgres, and the pooler's 300 client connections. Raise a memory request only while everything still fits on one node: a pod that does not fit stays Pending, which stalls its rollout.
-- A rollout starts one new pod and waits for its readiness before stopping an old one (`maxUnavailable: 0`), so a release that never becomes ready leaves the old pods serving. A stopping pod leaves the Service, then sleeps 35 seconds to finish its requests, past the 30-second limit on an analytical query. A PodDisruptionBudget makes a node drain evict one pod at a time.
+- `replicaCount` is 2, and the pods prefer different nodes, so one restarting leaves the other serving. The pool is capped at one node, so losing that node still takes them all down. Before raising it, check the pooler's 300 client connections. The analytical queries that share the 3Gi Postgres are limited across all replicas, by `MAX_CONCURRENT_ANALYTICAL_QUERIES` in persistence. Raise a memory request only while everything still fits on one node: a pod that does not fit stays Pending, which stalls its rollout.
+- A rollout starts one new pod and waits for its readiness before stopping an old one (`maxUnavailable: 0`), so a release that never becomes ready leaves the old pods serving. A stopping pod leaves the Service, then sleeps 65 seconds to finish its requests, past the 60-second limit on an analytical query. A PodDisruptionBudget makes a node drain evict one pod at a time.
 - Old and new pods serve side by side during a rollout, and the first new pod migrates the database. So a migration must keep the running release working: add in one release, and drop or rename only in a later one.
 - No container has a CPU limit, so each may use any CPU the node has idle. CPU requests share the node out when it is busy: Postgres requests a whole core, so it gets the most. Memory keeps its limits, since a node out of memory kills pods instead of slowing them.
 - An API's memory limit is 1Gi over a 192Mi request. Node sizes its heap from the limit (about 268 MiB at 384Mi, 536 MiB at 1Gi) and aborts at the heap's end, so a crash there shows as exit code 134, not `OOMKilled`.
@@ -137,6 +137,37 @@ nx run <project>-db:sync -- --source production --target local
 ```
 
 The default `--mode merge` inserts the rows the target lacks and updates the ones that differ, deleting nothing, and the source always wins; `--mode replace` drops the tables and creates them again from the source. Use `--table` to move only some tables. Through the forward a merge moves about 6,000 rows a second, against 60,000 on one machine. Never start one, dry or real, while a release is deploying: a migration in the starting API waits for the merge's locks and blocks readers behind it, and a Postgres restart rolls the merge back. For millions of rows, rehearse against a restored copy of the target instead of a dry run. The target needs `kubectl` pointed at the cluster; the [persistence README](../projects/common/persistence/README.md#syncing-with-the-cluster) lists every option.
+
+**Leave room for a replace**: `--mode replace` keeps the old tables until it commits, so the volume holds both copies, the index builds' temporary files, and the WAL not yet archived. Expect to need about twice the size of the project's database free. Check the free space, what holds the rest, and that WAL is archived:
+
+```bash
+kubectl exec -n organizzolini postgres-1 -c postgres -- df -h /var/lib/postgresql/data
+kubectl exec -n organizzolini postgres-1 -c postgres -- du -sh /var/lib/postgresql/data/pgdata/pg_wal
+kubectl exec -n organizzolini postgres-1 -c postgres -- psql -c "select datname, pg_size_pretty(pg_database_size(datname)) from pg_database order by pg_database_size(datname) desc" -c "select last_archived_time, last_failed_time, failed_count from pg_stat_archiver"
+```
+
+When archiving fails, Postgres keeps every WAL file, so fix the backups before growing the volume or syncing.
+
+**Clear staging before a sync**: staging shares production's volume, and its rows can be drawn or synced again. Truncate the project's large tables there, naming together those that reference each other, which frees their space at once. For meanderaw:
+
+```bash
+kubectl exec -n organizzolini postgres-1 -c postgres -- psql -d meanderaw_staging -c "TRUNCATE TABLE meanderaw.meander_attributes, meanderaw.meanders"
+```
+
+Read the `-d` twice: nothing asks for confirmation, and `meanderaw_production` differs by one word.
+
+**Grow the volume**: raise `cluster.storage.size` in the chart's values and its test. A volume never shrinks, and Linode expands only a detached one, so once Argo CD has applied the new size, hibernate the cluster, which stops Postgres for every project and keeps the volume. Pick a quiet time, away from the daily backup and with no sync or Job running:
+
+```bash
+kubectl get pvc postgres-1 -n organizzolini -o jsonpath='{.spec.resources.requests.storage}{"\n"}' # the new size
+kubectl annotate cluster postgres -n organizzolini --overwrite cnpg.io/hibernation=on
+kubectl wait --for=delete pod/postgres-1 -n organizzolini --timeout=10m
+kubectl get pv "$(kubectl get pvc postgres-1 -n organizzolini -o jsonpath='{.spec.volumeName}')" --watch # until CAPACITY is the new size
+kubectl annotate cluster postgres -n organizzolini --overwrite cnpg.io/hibernation=off
+kubectl exec -n organizzolini postgres-1 -c postgres -- df -h /var/lib/postgresql/data # once the pod is ready
+```
+
+If the capacity does not change, `kubectl describe pvc postgres-1 -n organizzolini` says why. Turning hibernation off starts Postgres at the old size, with its data intact.
 
 **Copy staging to production**: `nx run <project>-db:sync -- --source staging --target production`, with `--dry-run` first. Both databases are reached over the one forward.
 

@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "description": "Judge a project's glossaries against the words its code uses, or rewrite them.",
+  "properties": {
+    "projectConfigurationPath": {
+      "description": "Required. Where each project keeps its coinagerie configuration, relative to the project's root, such as coinagerie.config.ts. It is never searched for.",
+      "type": "string"
+    },
+    "write": {
+      "default": false,
+      "description": "Rewrite each glossary to hold exactly the code's words, keeping definitions, instead of failing when one disagrees.",
+      "type": "boolean"
+    }
+  },
+  "required": ["projectConfigurationPath"],
+  "title": "Coinagerie measure",
+  "type": "object"
+}

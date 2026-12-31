@@ -1,6 +1,10 @@
 // 📤 Exports
 
-export { MissingChangesError } from "./modules/changes/changes.constants";
+export {
+  MissingChangesError,
+  MissingComparedProjectError,
+  NothingComparedError,
+} from "./modules/changes/changes.constants";
 export { ChangesModule } from "./modules/changes/changes.module";
 export { ChangesService } from "./modules/changes/changes.service";
 export type {

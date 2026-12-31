@@ -9,3 +9,13 @@ Configuration loader, entry point resolution, and depth limit definitions for Ca
   - `input/` — Parses CLI option values and asks for the ones a command still needs (`InputService`).
   - `project-configuration/` — Loads every traced project's own configuration file (`ProjectConfigurationService`).
   - `run-plan/` — Reads a command line and its configuration into what the run will do (`RunPlanService`). Its child `run-plan/modules/flag-resolution/` combines a command line with the configuration it was resolved against (`FlagResolutionService`).
+
+## Test
+
+```bash
+nx run callidescope-input:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-service-project` template in `configuration/ic-suite/conformetry-templates/`.

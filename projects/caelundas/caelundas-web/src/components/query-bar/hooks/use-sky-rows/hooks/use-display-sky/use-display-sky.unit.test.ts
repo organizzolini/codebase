@@ -1,4 +1,4 @@
-import { renderHook } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
@@ -11,33 +11,32 @@ describe(useDisplaySky, () => {
     const { result } = renderHook(() => useDisplaySky(), { wrapper });
 
     expect(result.current).toStrictEqual({
-      item: expect.objectContaining({
-        label: "Skyfield",
-        value: "branch:sky",
-      }),
+      backdrop: expect.any(Array),
+      background: expect.any(Array),
+      constellations: expect.any(Array),
+      ecliptic: expect.any(Array),
       onPick: expect.any(Function),
-      value: expect.arrayContaining(["sky:visible"]),
+      picked: expect.any(Array),
+      projection: expect.any(Array),
+      stars: expect.any(Array),
     });
   });
 
-  it("ticks the switches the link leaves on", async () => {
-    const { wrapper } = await createSearchWrapper({ layout: "table" });
-    const { result } = renderHook(() => useDisplaySky(), { wrapper });
-
-    expect(result.current.value).toContain("sky:ecliptic");
-    expect(result.current.value).toContain("sky:lines");
-    expect(result.current.value).not.toContain("sky:boundaries");
-  });
-
-  it("ticks the boundaries the link turns on and the lines it turns off", async () => {
-    const { wrapper } = await createSearchWrapper({
+  it.each([
+    ["signs:pie", "skyfield.signPie", true],
+    ["sky:stars", "skyfield.stars", false],
+    ["sky:visible", "skyfield", "off"],
+  ])("writes a pick of %s to the link", async (leaf, key, written) => {
+    const { getSearch, wrapper } = await createSearchWrapper({
       layout: "table",
-      "skyfield.boundaries": true,
-      "skyfield.lines": false,
     });
     const { result } = renderHook(() => useDisplaySky(), { wrapper });
 
-    expect(result.current.value).toContain("sky:boundaries");
-    expect(result.current.value).not.toContain("sky:lines");
+    await act(async () => {
+      result.current.onPick(leaf);
+      await Promise.resolve();
+    });
+
+    expect(getSearch()).toMatchObject({ [key]: written });
   });
 });

@@ -6,7 +6,6 @@ import { LoggerService } from "@codebase/observability";
 import { postgresSetLocalSearchPath } from "../postgresql-connection/postgresql-connection.utilities";
 
 import {
-  ANALYTICAL_QUERY_QUEUE,
   ANALYTICAL_SNAPSHOT_SQL,
   CRON_DATABASE,
   FREE_DUCKLAKE_MEMORY_SQL,
@@ -20,9 +19,11 @@ import {
   SET_DUCKLAKE_MEMORY_LIMIT_SQL,
   SET_DUCKLAKE_SPILL_DIRECTORY_SQL,
   setDuckLakeThreadsSql,
+  TAKE_ANALYTICAL_QUERY_PLACE_SQL,
 } from "./analytical-ingest.constants";
 
 import type { AnalyticalStatement } from "../../postgresql.types";
+import type { OnApplicationShutdown } from "@nestjs/common";
 import type { QueryRunner } from "typeorm";
 
 /**
@@ -30,7 +31,7 @@ import type { QueryRunner } from "typeorm";
  * A migration freezes its own SQL.
  */
 @Injectable()
-export class AnalyticalIngestService {
+export class AnalyticalIngestService implements OnApplicationShutdown {
   // 🏗 Dependency Injection
 
   constructor(private readonly logger: LoggerService) {
@@ -39,15 +40,37 @@ export class AnalyticalIngestService {
 
   // 🔐 Private Fields
 
+  private places: Promise<DataSource> | undefined;
+
   // 🔑 Public Fields
 
   // 🔏 Private Methods
 
-  /** Hands the place straight to the next query waiting, so none jumps ahead. */
-  private giveBackQueryPlace(): void {
-    const next = ANALYTICAL_QUERY_QUEUE.waiting.shift();
-    if (next) next();
-    else ANALYTICAL_QUERY_QUEUE.running -= 1;
+  /** The process's connections to the cron database, opened once. */
+  private async connectPlaces(dataSource: DataSource): Promise<DataSource> {
+    this.places ??= this.openCronDatabase(dataSource).catch(
+      (error: unknown) => {
+        this.places = undefined;
+        throw error;
+      },
+    );
+    return this.places;
+  }
+
+  /** Connects to the cron database as the data source's own role. */
+  private async openCronDatabase({ options }: DataSource): Promise<DataSource> {
+    if (options.type !== "postgres") {
+      throw new Error("The analytical ingest needs a Postgres data source");
+    }
+    return new DataSource({
+      ...options,
+      database: CRON_DATABASE,
+      entities: [],
+      migrations: [],
+      poolSize: MAX_CONCURRENT_ANALYTICAL_QUERIES,
+      schema: "public",
+      subscribers: [],
+    }).initialize();
   }
 
   /** Caps and spills the session, runs the query on it, then frees its memory. */
@@ -76,23 +99,11 @@ export class AnalyticalIngestService {
     sql: string,
     parameters: (database: string) => string[],
   ): Promise<void> {
-    const { options } = queryRunner.dataSource;
-    if (options.type !== "postgres") {
-      throw new Error("The analytical ingest needs a Postgres data source");
-    }
-    const [{ database }] = (await queryRunner.query(
-      "SELECT current_database() AS database",
-    )) as [{ database: string }];
-    const cron = new DataSource({
-      ...options,
-      database: CRON_DATABASE,
-      entities: [],
-      migrations: [],
-      schema: "public",
-      subscribers: [],
-    });
-    await cron.initialize();
+    const cron = await this.openCronDatabase(queryRunner.dataSource);
     try {
+      const [{ database }] = (await queryRunner.query(
+        "SELECT current_database() AS database",
+      )) as [{ database: string }];
       await cron.query(sql, parameters(database));
     } finally {
       await cron.destroy();
@@ -136,15 +147,12 @@ export class AnalyticalIngestService {
    * is then what frees the query's place.
    */
   private async recycleWithinDeadline(runner: QueryRunner): Promise<void> {
+    const late = new Error(
+      `The recycle did not finish in ${String(RECYCLE_TIMEOUT_MILLISECONDS)} ms`,
+    );
     let timer: NodeJS.Timeout | undefined;
     const deadline = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => {
-        reject(
-          new Error(
-            `The recycle did not finish in ${String(RECYCLE_TIMEOUT_MILLISECONDS)} ms`,
-          ),
-        );
-      }, RECYCLE_TIMEOUT_MILLISECONDS);
+      timer = setTimeout(reject, RECYCLE_TIMEOUT_MILLISECONDS, late);
     });
     try {
       await Promise.race([runner.query(RECYCLE_DUCKLAKE_SQL), deadline]);
@@ -243,17 +251,6 @@ export class AnalyticalIngestService {
     };
   }
 
-  /** Waits until fewer than the limit are running. */
-  private async takeQueryPlace(): Promise<void> {
-    if (ANALYTICAL_QUERY_QUEUE.running < MAX_CONCURRENT_ANALYTICAL_QUERIES) {
-      ANALYTICAL_QUERY_QUEUE.running += 1;
-      return;
-    }
-    await new Promise<void>((resolve) => {
-      ANALYTICAL_QUERY_QUEUE.waiting.push(resolve);
-    });
-  }
-
   // 🌎 Public Methods
 
   /**
@@ -315,9 +312,16 @@ export class AnalyticalIngestService {
     );
   }
 
+  /** Closes the connections that hold this process's places. */
+  public async onApplicationShutdown(): Promise<void> {
+    const places = await this.places;
+    this.places = undefined;
+    await places?.destroy();
+  }
+
   /**
-   * Runs one statement on `<schema>_analytical`, capped, spilled and sorted, in one
-   * transaction, singly per process. The schema comes from configuration, never a parameter.
+   * Runs one statement on `<schema>_analytical`, capped and sorted, once a place all
+   * APIs share is free. The schema is never a parameter.
    */
   public async query<Row extends object = Record<string, unknown>>(
     dataSource: DataSource,
@@ -325,12 +329,11 @@ export class AnalyticalIngestService {
     parameters: readonly unknown[] = [],
   ): Promise<Row[]> {
     const sorted = this.sortedStatement(statement);
-    await this.takeQueryPlace();
-    try {
-      return await this.queryInTransaction<Row>(dataSource, sorted, parameters);
-    } finally {
-      this.giveBackQueryPlace();
-    }
+    const places = await this.connectPlaces(dataSource);
+    return places.transaction(async (place) => {
+      await place.query(TAKE_ANALYTICAL_QUERY_PLACE_SQL);
+      return this.queryInTransaction<Row>(dataSource, sorted, parameters);
+    });
   }
 
   /**

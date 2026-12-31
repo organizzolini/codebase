@@ -109,4 +109,21 @@ describe(BoundaryCyclesService, () => {
       }),
     ).toStrictEqual([]);
   });
+
+  it("groups every node that reaches another and back, sorted", () => {
+    expect(
+      service.findComponents(buildEdges(["b>c", "c>a", "a>b", "c>b", "c>d"])),
+    ).toStrictEqual([["a", "b", "c"]]);
+  });
+
+  it("keeps separate cycles apart, and names no node outside one", () => {
+    expect(
+      service.findComponents(
+        buildEdges(["z>y", "y>z", "a>b", "b>a", "b>y", "y>q"]),
+      ),
+    ).toStrictEqual([
+      ["a", "b"],
+      ["y", "z"],
+    ]);
+  });
 });

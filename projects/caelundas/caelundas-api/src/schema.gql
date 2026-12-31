@@ -488,6 +488,22 @@ type Query {
     query: QueryInput!
   ): CalendarEventsResult!
 
+  """
+  What `calendarEvents` answers for each opened path, in the paths' order: 1 to 32 different ones, all equally deep, with no `path` in the query. Several take at most 25,000 groups in all, or 3,200 events, their number times the page's size.
+  """
+  calendarEventsByPath(
+    """
+    Metric slugs to measure: each group's, or the whole set's when ungrouped.
+    """
+    metrics: [String!]
+    paths: [[String!]!]!
+
+    """
+    Filtering, grouping, the opened path, columns and attributes, sorting and the page, as the shared query input.
+    """
+    query: QueryInput!
+  ): [CalendarEventsResult!]!
+
   """Returns true if the GraphQL API service is running and healthy."""
   health: Boolean!
 
@@ -638,7 +654,7 @@ input SkyfieldInput {
   signPie: Boolean
 
   """
-  Zodiac signs to place along the ecliptic: sign names, all, decans, halves, or none. Defaults to none.
+  Zodiac signs to place along the ecliptic: sign names, all, decans, halves, a portion such as first_decan, or none. Defaults to none.
   """
   signs: [String!]
 
@@ -686,6 +702,14 @@ type SkyfieldSignLabel {
   sign: String!
 }
 
+type SkyfieldSignPortionLabel {
+  """Where the glyph sits, as [hours, degrees]."""
+  point: [Float!]!
+
+  """Slug of the portion, such as first_decan."""
+  portion: String!
+}
+
 type SkyfieldSky {
   """The active season's arc; null when no season is active."""
   activeSeasonArc: SkyfieldSeasonArc
@@ -718,6 +742,9 @@ type SkyfieldSky {
 
   """Glyph places of the requested signs."""
   signLabels: [SkyfieldSignLabel!]!
+
+  """Glyph places of the requested portions, in each sign drawn."""
+  signPortionLabels: [SkyfieldSignPortionLabel!]!
 
   """Decan and half-sign ticks, each as [hours, degrees] pairs."""
   signSubdivisions: [[[Float!]!]!]!

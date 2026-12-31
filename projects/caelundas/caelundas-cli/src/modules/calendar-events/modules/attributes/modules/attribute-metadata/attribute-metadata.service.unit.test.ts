@@ -133,6 +133,20 @@ describe(AttributeMetadataService, () => {
     expect(shared).toStrictEqual([]);
   });
 
+  it("ranks the Earth between Venus and Mars, a planet of its own icon", () => {
+    const { rank: venus } = subject.attributeFields(["Body", "Venus"]);
+    const { rank: mars } = subject.attributeFields(["Body", "Mars"]);
+
+    expect(subject.attributeFields(["Body", "Earth"])).toMatchObject({
+      icon: "earth",
+      isFilterable: true,
+      note: "The planet we stand on, whose turning and orbit make its days and years.",
+      rank: venus + 1,
+      section: "Planets",
+    });
+    expect(mars).toBe(venus + 2);
+  });
+
   it("offers a field in every menu, and only Event Type and Body by default, but Duration as no column", () => {
     for (const { name } of subject.taxonomy) {
       expect(subject.attributeFields([name])).toMatchObject({
@@ -152,7 +166,7 @@ describe(AttributeMetadataService, () => {
       isGroupable: true,
       isSelectable: false,
       isSortable: false,
-      rank: 5,
+      rank: 6,
       section: "Planets",
     });
   });

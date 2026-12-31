@@ -4,6 +4,7 @@ import { DEFAULT_ERROR_WEIGHT, PERFECT_SCORE } from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
 
 import {
+  REPORT_EMPTY_MESSAGE,
   REPORT_ERROR_DETAIL_INDENT,
   REPORT_FILE_DETAIL_INDENT,
   REPORT_FILE_INDENT,
@@ -163,9 +164,7 @@ export class ReportingService {
     workingDirectory: string;
   }): string {
     const { score } = args;
-    const verdict = score.ok
-      ? `meets threshold ${this.formatPercentage(score.threshold)}`
-      : `below threshold ${this.formatPercentage(score.threshold)}`;
+    const verdict = this.formatVerdict(score);
     // Relative, like every other path the report prints. An absolute path here
     // and a relative one three lines below describe the same tree twice.
     const instancePath = path.relative(
@@ -218,6 +217,17 @@ export class ReportingService {
     return `${REPORT_FILE_INDENT}Total${this.formatFraction(total)} across ${String(scores.length)} instance(s), ${String(belowCount)} below threshold`;
   }
 
+  /** Says whether a score passed, or that part of the instance could not be checked. */
+  private formatVerdict(score: InstanceScore): string {
+    const threshold = `threshold ${this.formatPercentage(score.threshold)}`;
+
+    if (score.ok) return `meets ${threshold}`;
+
+    return score.score < score.threshold
+      ? `below ${threshold}`
+      : "not wholly checked";
+  }
+
   // 🌎 Public Methods
 
   /** Renders a 0-to-1 score as a percentage. */
@@ -238,7 +248,9 @@ export class ReportingService {
     });
 
     if (args.fileResults.length === 0) {
-      return [...scoreLines, REPORT_SUCCESS_MESSAGE].join("\n");
+      return args.scores?.length === 0
+        ? REPORT_EMPTY_MESSAGE
+        : [...scoreLines, REPORT_SUCCESS_MESSAGE].join("\n");
     }
 
     return [

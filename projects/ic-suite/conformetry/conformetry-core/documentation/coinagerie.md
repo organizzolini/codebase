@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **gamma**: Third placeholder input in the generation unit test, kept in the hook input while beta is dropped.
 - **larger**: Describing the template that covers more of the instance files, which matching prefers over a smaller partial match.

@@ -7,10 +7,12 @@
 One package holds all of codependix's analysis, in four parts that were once packages of their own, each a few modules under `src/modules/`, and the run that drives them:
 
 - Boundaries: `boundaries/`, with `boundaries/modules/boundary-check/`, evaluate rules against a graph and check every level of a workspace.
-- File imports: `run/modules/file-imports-workspace-graph/`, `python/`, and `typescript/` build file-level import graphs.
-- NestJS modules: `module-graph/`, `run/modules/nestjs-modules-workspace-graph/`, and `nestjs-project/` explore containers and build module graphs.
-- Nx projects: `neighborhood/` and `workspace-graph/` read the Nx project graph.
+- File imports: `@codependix/input` builds the file-level import graphs this package judges.
+- NestJS modules: `module-graph/` and `nestjs-project/` explore containers and build module graphs.
+- Nx projects: `neighborhood/` reads the Nx project graph, and `run/modules/measurement/modules/workspace-graph/` draws it whole.
 - The run: `run/` resolves the configuration, drives every graph export and the boundary check through the output package, and answers path queries. It takes the working directory as an argument and returns what its host should log rather than logging it; `@codependix/cli` logs that and sets the exit code. A refusal raised while resolving the mode or format or building the context is returned as a `rejection`, never thrown; `failure` is only a fault in the tool. A refusal raised before any run starts, such as the commander `--config` parser's, stays the host's. The analysis services beneath it still log the inputs they skip through `LoggerService`.
+
+It needs Nx 23 (23.2.0 or later) or 24, with `@nx/devkit` at the version of your `nx`, and TypeScript 5 (5.0.2 or later) or 6 (6.0.2 or later). Nx 24 itself needs TypeScript 5.9 or later in its newest releases. TypeScript 7 does not work: its package has no JavaScript compiler API.
 
 Codependix draws graphs at three levels and says nothing about whether their
 shape is allowed. This turns it from a documentation tool into a gate, at all
@@ -19,7 +21,7 @@ edges, judged separately per language even though TypeScript and Python are
 exported together as one `fileImports` graph type.
 
 ```bash
-codependix map --check boundaries --config configuration/ic-suite/codependix.config.ts
+codependix measure --check boundaries --config codependix.config.ts
 ```
 
 ## Why not an ESLint rule
@@ -39,23 +41,17 @@ Three facts it structurally cannot see:
    project's dependents, is a statement about a shape, and a rule that sees
    one file at a time cannot make one.
 
-What this deliberately does **not** replace: the layered `depConstraints`
-graph in
-[`configuration/eslint.config.ts`](../../../configuration/eslint.config.ts), which
-reports at the import site with a line number, and `dependency-cruiser`'s
-`no-circular`, which is already this repository's file-cycle gate.
+What this deliberately does **not** replace: the layered `depConstraints` of an
+ESLint configuration, which reports at the import site with a line number, and
+`dependency-cruiser`'s `no-circular`, a file-cycle gate.
 
-The two were checked against each other rather than assumed equivalent. All 32
-of this repository's `depConstraints` translate mechanically —
-`onlyDependOnLibsWithTags` is an `allow` rule, `notDependOnLibsWithTags` is a
-`forbid` rule, and an empty `onlyDependOnLibsWithTags` is a `forbid` reaching
-everything — and with `edges: { implicit: false }` all 32 pass, exactly as
-ESLint reports them. Without that narrowing one more edge is reported:
-`conformetry-examples → conformetry-cli`, declared by an `implicitDependencies`
-entry with no import statement behind it. Its own `depConstraint` comment says
-that dependency should not exist, and ESLint has nothing to flag. Whether that
-is a finding or a false positive is the question `edges` exists to let a rule
-answer.
+`depConstraints` translate mechanically: `onlyDependOnLibsWithTags` is an `allow`
+rule, `notDependOnLibsWithTags` is a `forbid` rule, and an empty
+`onlyDependOnLibsWithTags` is a `forbid` reaching everything. With
+`edges: { implicit: false }` they judge the edges ESLint does. Without that
+narrowing an edge declared by an `implicitDependencies` entry, with no import
+statement behind it, is reported too. Whether that is a finding or a false
+positive is the question `edges` exists to let a rule answer.
 
 ## The rule model
 
@@ -112,6 +108,11 @@ no module instead of silently selecting all of them. A selector stating no
 field at all is refused by the configuration schema, since it reads exactly
 like a typo.
 
+A project at the workspace root has the path `.`: `**` and `.` match it, while
+`*`, `**/*`, and `packages/**` do not. As globs normally work, `*` and `**` skip
+every name that starts with a dot, so a rule for files in `.github/` names that
+folder.
+
 ## The two halves, and the one seam between them
 
 `src/modules/run/modules/boundaries/` evaluates rules and knows nothing about workspaces: a
@@ -134,16 +135,53 @@ pays for neither. Each level also isolates one project's failure to that
 project, so a container that will not boot is collected as a
 `BoundaryCheckFailure` while every other project is still judged.
 
-Nothing here depends on `@codependix/cli` — the host calls in, never the
-reverse — and a rule in `configuration/ic-suite/codependix.config.ts` says so, so the
-two cannot close a cycle.
+A project at the workspace root leaves out the files of every project beneath
+it, whatever its tsconfig includes. A project beneath it with no tsconfig at
+`projectTsconfigPath` is then not judged at the TypeScript level at all. Any
+other project keeps every file its own tsconfig includes, those of a project
+nested in it too.
 
-## Test
+The root is one more project in the Nx graph. When it depends on another
+project, that one's Neighborhood lists it as a dependent.
 
-```bash
-nx run codependix-core:vitest
-```
+Nothing here depends on `@codependix/cli`: the host calls in, never the
+reverse.
 
-## 👔 Conformetry
+## One measurement
 
-This project was generated from the [nestjs-service-project](../../../configuration/conformetry-templates/nestjs-service-project) conformetry template.
+`MeasurementService`, in `src/modules/run/modules/measurement/`, is the only caller of the graph builders.
+Graph files, boundary checks, path queries and each side of a comparison ask it for
+the graphs of the projects they selected. It builds a graph when one is first read,
+and keeps it for the rest of the run, so nothing is built that no reader asked for.
+
+## Comparing two refs
+
+`BranchComparisonService.compareReferences` writes out the merge base and the
+head (the working tree by default), measures each in its own process (`./side`),
+and compares the two: the Nx, NestJS module and file import edges each gained and
+lost, and the cycles of each graph. `SideGraphsService.measure` tells one
+side's graphs in names both share, and `ComparisonService.compare` is the pure part. `codependix-output` renders the
+result as markdown.
+
+- A cycle is a set of nodes that all reach one another. Sets sharing two or more
+  members count as one cycle that changed.
+- Files are followed through git's renames, so a moved file or project folder
+  shows none of its imports.
+- A project is followed to another folder when its name stayed, or when over half
+  of its files moved there. Any other is one project deleted and one created,
+  though git may see its manifest as renamed.
+- Both sides are measured under the after side's configuration, and each builds
+  its own Nx project graph. A configured `projectGraph` file is not read.
+- `projects` and `tags` select as `measure`'s do, on each side, and a project
+  either side selects is compared on both. They limit what is compared to the Nx
+  edges touching those projects, their own containers' module edges, and their
+  own file imports. An entry neither side matches is refused, and so is a
+  comparison in which neither side holds a project.
+- A NestJS or file import from a project that was not selected into one that was is
+  not listed, since only a changed source file changes an import.
+- A project without the after side's `projectTsconfigPath` file shows no file
+  imports on that side.
+- Each snapshot is made a git repository before it is linked, so tools that ask
+  git find one.
+- **Both sides use the packages installed now**: a dependency the branch upgraded
+  is read at its new version on both sides.

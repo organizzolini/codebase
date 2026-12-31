@@ -6,6 +6,7 @@ import { ScoringService } from "../../../languages/modules/scoring/scoring.servi
 
 import {
   DEFAULT_THRESHOLD,
+  FAILING_DIFFERENCE_TYPES,
   SCORE_KEY_SEPARATOR,
 } from "./validation-scoring.constants";
 
@@ -123,13 +124,12 @@ export class ValidationScoringService {
     return {
       failedWeight,
       instancePath: this.resolveInstancePath(args.instance),
-      // A placeholder nothing revealed leaves the template unrendered, so no
-      // score can vouch for the instance.
+      // No score can vouch for an instance that was not wholly compared.
       ok:
         score >= threshold &&
         !args.fileResults.some((fileResult) => {
           return fileResult.differences.some((difference) => {
-            return difference.differenceType === "placeholder";
+            return FAILING_DIFFERENCE_TYPES.has(difference.differenceType);
           });
         }),
       score,

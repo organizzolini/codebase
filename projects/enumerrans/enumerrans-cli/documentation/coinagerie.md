@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **abundancy**: The ratio sigma(n) / n, how abundant a number is, stored as a double for sorting and as a reduced fraction.
 - **admin**: The superuser login of the test container, on the cron database, which can switch the ingest job off.

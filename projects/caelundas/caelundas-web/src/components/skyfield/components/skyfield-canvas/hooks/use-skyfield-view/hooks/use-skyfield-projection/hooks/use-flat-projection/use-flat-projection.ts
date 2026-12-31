@@ -17,11 +17,11 @@ import type {
   SkyPoint,
   Viewport,
 } from "../../../../use-skyfield-view.types";
-import type { SkyfieldMapSettings } from "../../use-skyfield-projection.types";
 import type {
-  CylindricalBackdropSettings,
-  UseFlatProjectionResult,
-} from "./use-flat-projection.types";
+  BackdropSettings,
+  SkyfieldMapSettings,
+} from "../../use-skyfield-projection.types";
+import type { UseFlatProjectionResult } from "./use-flat-projection.types";
 
 // 🧩 Hook
 
@@ -55,24 +55,16 @@ export function useFlatProjection(): UseFlatProjectionResult {
 
 // 🔏 Private Functions
 
-/** A cylindrical backdrop: its band of declinations spans the window's height, or its whole width if that is wider. */
+/** A cylindrical backdrop: its band of the ecliptic spans the window's height, or its whole width if that is wider. */
 function computeCylindricalBackdrop(
-  settings: CylindricalBackdropSettings,
+  settings: BackdropSettings,
   viewport: Viewport,
 ): SkyfieldFrame {
-  const outer = readOuterDegrees(settings.projection);
-  const bottom = Math.max(
-    -outer,
-    Math.min(outer - 1, settings.bottomAltitudeDegrees),
-  );
-  const top = Math.min(
-    outer,
-    bottom + Math.min(90, Math.max(2, settings.verticalFieldOfViewDegrees)),
-  );
+  const { declinationDegrees, reachDegrees } = settings;
   const frame = {
     center: { x: viewport.width / 2, y: viewport.height / 2 },
     centerDeclinationDegrees: 0,
-    origin: { x: viewport.width / 2, y: 0 },
+    origin: { x: viewport.width / 2, y: viewport.height / 2 },
     outerPolarDegrees: 180,
     pole: settings.pole,
     projection: settings.projection,
@@ -85,9 +77,12 @@ function computeCylindricalBackdrop(
   };
   const bottomHeight = toHeight(
     settings.projection,
-    bottom * RADIANS_PER_DEGREE,
+    (declinationDegrees - reachDegrees) * RADIANS_PER_DEGREE,
   );
-  const topHeight = toHeight(settings.projection, top * RADIANS_PER_DEGREE);
+  const topHeight = toHeight(
+    settings.projection,
+    (declinationDegrees + reachDegrees) * RADIANS_PER_DEGREE,
+  );
   const pixelsPerRadian = Math.max(
     viewport.height / (topHeight - bottomHeight),
     viewport.width / (2 * Math.PI * measureRadian(frame)),
@@ -97,7 +92,7 @@ function computeCylindricalBackdrop(
     ...frame,
     origin: {
       x: frame.origin.x,
-      y: viewport.height + pixelsPerRadian * bottomHeight,
+      y: frame.origin.y + (pixelsPerRadian * (topHeight + bottomHeight)) / 2,
     },
     scale: 2 * pixelsPerRadian,
   };

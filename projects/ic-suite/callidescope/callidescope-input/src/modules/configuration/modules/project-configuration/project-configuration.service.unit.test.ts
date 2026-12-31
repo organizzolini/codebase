@@ -13,10 +13,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { createFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import {
-  DEFAULT_EXCLUDE_GLOBS,
-  DEFAULT_MAXIMUM_DEPTH,
-} from "../../configuration.constants";
+import { DEFAULT_MAXIMUM_DEPTH } from "../../configuration.constants";
 import { ConfigurationFileService } from "../configuration-file/configuration-file.service";
 
 import { ProjectConfigurationService } from "./project-configuration.service";
@@ -43,7 +40,7 @@ function completeConfiguration(
     entryPoints: {
       addresses: [],
       decorators: [],
-      includeExportedFunctions: true,
+      includeExports: true,
       includeOrphans: true,
       includeTests: false,
     },
@@ -150,7 +147,9 @@ describe(ProjectConfigurationService, () => {
   beforeAll(async () => {
     const { instance, module } = await buildTestingModule(
       ProjectConfigurationService,
-      { providers: [ConfigurationFileService] },
+      {
+        providers: [ConfigurationFileService],
+      },
     );
 
     configurationService = await module.resolve(ConfigurationFileService);
@@ -243,6 +242,36 @@ describe(ProjectConfigurationService, () => {
     ).rejects.toThrow(ProjectConfigurationMissingError);
   });
 
+  it("reads a project's file from the root named first, where it has one", async () => {
+    const workspaceRoot = writeWorkspace({
+      "packages/a": { old: "format" },
+      "packages/b": completeConfiguration(),
+    });
+    const projectConfigurationRoot = writeWorkspace({
+      "packages/a": completeConfiguration(),
+    });
+
+    const loaded = await service.loadProjectConfigurations(
+      {
+        projectConfigurationPath: CONFIGURATION_FILE_NAME,
+        projectConfigurationRoot,
+        projects: ["packages/a", "packages/b"],
+        workspaceConfigurationPath: WORKSPACE_CONFIGURATION_PATH,
+        workspaceRoot,
+      },
+      configurationService,
+    );
+
+    expect(loaded.map(({ path: found }) => found)).toStrictEqual([
+      path.join(
+        projectConfigurationRoot,
+        "packages/a",
+        CONFIGURATION_FILE_NAME,
+      ),
+      path.join(workspaceRoot, "packages/b", CONFIGURATION_FILE_NAME),
+    ]);
+  });
+
   it("names the file it looked for when a project has none", async () => {
     const workspaceRoot = writeWorkspace({});
 
@@ -306,7 +335,10 @@ describe(ProjectConfigurationService, () => {
     expect(loaded?.authored.limits?.maximumCallableDepth).toBe(3);
     expect(loaded?.authored.excludeFrom).toBeUndefined();
     expect(loaded?.configuration.exclude).toStrictEqual([
-      ...DEFAULT_EXCLUDE_GLOBS,
+      "**/node_modules/**",
+      "**/.nx/**",
+      "**/coverage/**",
+      "**/dist/**",
     ]);
   });
 
@@ -579,7 +611,7 @@ describe(ProjectConfigurationService, () => {
         entryPoints: {
           addresses: [],
           decorators: [],
-          includeExportedFunctions: true,
+          includeExports: true,
           includeOrphans: true,
           includeTests: false,
         },
@@ -613,7 +645,7 @@ describe(ProjectConfigurationService, () => {
         entryPoints: {
           addresses: [],
           decorators: [],
-          includeExportedFunctions: true,
+          includeExports: true,
           includeOrphans: true,
           includeTests: false,
         },
@@ -641,10 +673,70 @@ describe(ProjectConfigurationService, () => {
     ).toBeUndefined();
   });
 
+  // 🗂️ Own Configuration
+
+  it.each([
+    ["a file of its own", "", "workspace.config.js", true],
+    [
+      "only the file the run was pointed at",
+      "",
+      CONFIGURATION_FILE_NAME,
+      false,
+    ],
+    ["no file", "packages/plain", "workspace.config.js", false],
+  ])("tells a project with %s", (_case, project, workspaceFile, expected) => {
+    const workspaceRoot = writeWorkspace({ "": completeConfiguration() });
+
+    expect(
+      service.hasProjectConfiguration(
+        {
+          project,
+          projectConfigurationPath: CONFIGURATION_FILE_NAME,
+          workspaceConfigurationPath: workspaceFile,
+          workspaceRoot,
+        },
+        configurationService,
+      ),
+    ).toBe(expected);
+  });
+
+  it("reads a project's file from the root that stands for its own", () => {
+    expect(
+      service.hasProjectConfiguration(
+        {
+          project: "packages/moved",
+          projectConfigurationPath: CONFIGURATION_FILE_NAME,
+          projectConfigurationRoot: writeWorkspace({
+            "packages/moved": completeConfiguration(),
+          }),
+          workspaceConfigurationPath: WORKSPACE_CONFIGURATION_PATH,
+          workspaceRoot: "/workspace",
+        },
+        configurationService,
+      ),
+    ).toBe(true);
+  });
+
+  it("finds no project configuration without a path to look at", () => {
+    expect(
+      service.hasProjectConfiguration(
+        {
+          project: "",
+          projectConfigurationPath: undefined,
+          workspaceConfigurationPath: WORKSPACE_CONFIGURATION_PATH,
+          workspaceRoot: "/workspace",
+        },
+        configurationService,
+      ),
+    ).toBe(false);
+  });
+
   // 🔒 Permitted Fields
 
   it.each([
+    ["defaultExclude", { defaultExclude: [] }],
     ["directories", { directories: ["packages/other"] }],
+    ["testFolders", { testFolders: ["support"] }],
     ["write.json", { write: { json: { path: "report.json" } } }],
     ["excludeFrom", { excludeFrom: [".callidescopeignore"] }],
     ["excludeCallees", { excludeCallees: ["Logger.log"] }],
@@ -733,7 +825,7 @@ describe(ProjectConfigurationService, () => {
         entryPoints: {
           addresses: ["packages/allowed/src/index.ts#publicApi"],
           decorators: [],
-          includeExportedFunctions: true,
+          includeExports: true,
           includeOrphans: true,
           includeTests: false,
         },

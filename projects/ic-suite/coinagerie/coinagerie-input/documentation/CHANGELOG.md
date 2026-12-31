@@ -1,3 +1,39 @@
+## 0.0.104 (2026-12-30)
+
+### 🚀 Features
+
+- **ic-suite:** ✨ measure any workspace, not only this one ([#4312](https://github.com/organizzolini/codebase/pull/4312), [#4233](https://github.com/organizzolini/codebase/issues/4233))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.101
+
+## 0.0.103 (2026-12-30)
+
+### 🚀 Features
+
+- **coinagerie,integration:** ✨ measure and compare vocabulary ([#4242](https://github.com/organizzolini/codebase/pull/4242), [#4052](https://github.com/organizzolini/codebase/issues/4052))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.100
+
+## 0.0.102 (2026-12-30)
+
+### 🚀 Features
+
+- **codependix,integration:** ✨ measure and compare dependencies ([#4189](https://github.com/organizzolini/codebase/pull/4189), [#4051](https://github.com/organizzolini/codebase/issues/4051))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.99
+
+## 0.0.101 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.98
+
 ## 0.0.100 (2026-12-30)
 
 ### 🧱 Updated Dependencies

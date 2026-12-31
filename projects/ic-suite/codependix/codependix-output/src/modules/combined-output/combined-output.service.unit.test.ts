@@ -44,6 +44,9 @@ describe(CombinedOutputService, () => {
           verdict: "fail",
         },
       ],
+      judgedLevels: ["nxProjects"],
+      judgedProjects: [],
+      unjudgedLevels: [],
       violations: [
         {
           cycle: ["x", "y", "x"],
@@ -122,6 +125,7 @@ describe(CombinedOutputService, () => {
   describe("writeCombined", () => {
     it("prints the combined graphs as JSON to standard output when --format json", () => {
       service.writeCombined({
+        description: "The graphs, by codependix.",
         format: "json",
         graphs: GRAPHS,
         jsonOutputPath: undefined,
@@ -135,6 +139,7 @@ describe(CombinedOutputService, () => {
 
     it("prints the combined graphs as an anchor-spliced Markdown document when --format markdown", () => {
       service.writeCombined({
+        description: "The graphs, by codependix.",
         format: "markdown",
         graphs: GRAPHS,
         jsonOutputPath: undefined,
@@ -142,13 +147,16 @@ describe(CombinedOutputService, () => {
         workingDirectory,
       });
 
-      expect(output.stdout()).toContain("## 🕸️ Codependix");
+      expect(output.stdout()).toContain(
+        "## 🕸️ Codependix\n\nThe graphs, by codependix.\n",
+      );
       expect(output.stdout()).toContain("file-imports");
       expect(output.stdout()).toContain("nx-projects");
     });
 
     it("writes every active graph type's data to --json-output, keyed by graph type", async () => {
       service.writeCombined({
+        description: "The graphs, by codependix.",
         format: "markdown",
         graphs: GRAPHS,
         jsonOutputPath: "combined.json",
@@ -168,6 +176,7 @@ describe(CombinedOutputService, () => {
 
     it("writes every active graph type's own anchor-spliced section to --markdown-output", async () => {
       service.writeCombined({
+        description: "The graphs, by codependix.",
         format: "markdown",
         graphs: GRAPHS,
         jsonOutputPath: undefined,
@@ -189,6 +198,7 @@ describe(CombinedOutputService, () => {
 
     it("writes nothing to a combined destination whose flag was not given", async () => {
       service.writeCombined({
+        description: "The graphs, by codependix.",
         format: "markdown",
         graphs: GRAPHS,
         jsonOutputPath: undefined,
@@ -206,6 +216,7 @@ describe(CombinedOutputService, () => {
 
     it("still prints and writes an empty object or document when no graph type is active", async () => {
       service.writeCombined({
+        description: "The graphs, by codependix.",
         format: "json",
         graphs: {},
         jsonOutputPath: "combined.json",
@@ -232,6 +243,7 @@ describe(CombinedOutputService, () => {
       it("prints the findings under a boundaries key beside the graph types", () => {
         service.writeCombined({
           boundaries: BOUNDARIES,
+          description: "The graphs, by codependix.",
           format: "json",
           graphs: GRAPHS,
           jsonOutputPath: undefined,
@@ -275,6 +287,7 @@ describe(CombinedOutputService, () => {
       it("prints only the boundaries key for a run that exported nothing", () => {
         service.writeCombined({
           boundaries: BOUNDARIES,
+          description: "The graphs, by codependix.",
           format: "json",
           graphs: {},
           jsonOutputPath: undefined,
@@ -290,6 +303,7 @@ describe(CombinedOutputService, () => {
       it("prints a Boundaries section after the graph types' sections", () => {
         service.writeCombined({
           boundaries: BOUNDARIES,
+          description: "The graphs, by codependix.",
           format: "markdown",
           graphs: GRAPHS,
           jsonOutputPath: undefined,
@@ -318,6 +332,7 @@ describe(CombinedOutputService, () => {
       it("writes the boundaries to --json-output and --markdown-output", async () => {
         service.writeCombined({
           boundaries: BOUNDARIES,
+          description: "The graphs, by codependix.",
           format: "json",
           graphs: {},
           jsonOutputPath: "combined.json",

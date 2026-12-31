@@ -2,12 +2,13 @@ import type { AttributePath } from "../../../attributes/attributes.types";
 
 // 🌎 Public Functions
 
-/** The Event Type of the events a raw tag marks. */
+/** The Event Type of the events a raw tag marks, and what else it implies. */
 export function eventType(
   rawTag: string,
   type: string,
+  implied: readonly AttributePath[] = [],
 ): Record<string, readonly AttributePath[]> {
-  return { [rawTag]: [["Event Type", type]] };
+  return { [rawTag]: [["Event Type", type], ...implied] };
 }
 
 /** Each value of a field under the raw tag of the same name. */

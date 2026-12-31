@@ -1,12 +1,17 @@
 {
   "$schema": "../../../../node_modules/nx/schemas/executors.json",
   "executors": {
-    "check": {
-      "batchImplementation": "@coinagerie/nx/src/executors/check/batch-executor",
+    "compare": {
+      "description": "Report how the vocabulary changed since a base ref.",
+      "implementation": "@coinagerie/nx/src/executors/compare/executor",
+      "schema": "./src/executors/compare/schema.json"
+    },
+    "measure": {
+      "batchImplementation": "@coinagerie/nx/src/executors/measure/batch-executor",
       "description": "Judge a project's glossaries against the words its code uses, or rewrite them.",
-      "implementation": "@coinagerie/nx/src/executors/check/executor",
+      "implementation": "@coinagerie/nx/src/executors/measure/executor",
       "preferBatch": true,
-      "schema": "./src/executors/check/schema.json"
+      "schema": "./src/executors/measure/schema.json"
     }
   }
 }

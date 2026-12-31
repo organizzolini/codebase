@@ -16,7 +16,13 @@ import {
   findToolbar,
   queryMonthEvent,
 } from "../../testing/calendar/calendar-page";
-import { dateParameter, selectingParameter } from "../../testing/event-filters";
+import {
+  dateParameter,
+  dateRule,
+  filteringParameter,
+  filterRule,
+  selectingParameter,
+} from "../../testing/event-filters";
 import {
   readLinkSearch,
   renderCalendarRoute,
@@ -256,6 +262,52 @@ describe("index", () => {
         (Array.isArray(filtering) ? filtering : []).map(({ field }) => field),
       ),
     ).not.toContain("sign");
+  });
+
+  describe("the required bodies", () => {
+    const attributes = FIXTURE_ATTRIBUTES.map((attribute) =>
+      attribute.id === "body"
+        ? { ...attribute, defaultValues: ["body-sun", "body-mercury"] }
+        : attribute,
+    );
+    const day = dateRule("2026-03-01");
+
+    it("start a link naming none on the default, in the link and in every read", async () => {
+      await renderCalendarRoute(`/?${filteringParameter([day])}`, {
+        api: { attributes },
+      });
+
+      await expect(
+        findMonthEvents(/^Mercury Retrograde/u),
+      ).resolves.not.toHaveLength(0);
+
+      expect(queryMonthEvent(/^Mars Conjunct Venus/u)).toBeNull();
+      expect(readLinkSearch()["filtering"]).toMatchObject({
+        rules: [day, filterRule("body", "IS", ["body-sun", "body-mercury"])],
+      });
+
+      const isFiltered = readServedApi().requests.calendarEvents.map((call) =>
+        JSON.stringify(call).includes('"body-mercury"'),
+      );
+
+      expect(isFiltered.length).toBeGreaterThan(0);
+      expect(isFiltered).not.toContain(false);
+    });
+
+    it("leave a link naming its own as it is", async () => {
+      const mars = filterRule("body", "IS", ["body-mars"]);
+
+      await renderCalendarRoute(`/?${filteringParameter([day, mars])}`, {
+        api: { attributes },
+      });
+
+      await expect(
+        findMonthEvent(/^Mars Conjunct Venus/u),
+      ).resolves.toBeDefined();
+      expect(readLinkSearch()["filtering"]).toStrictEqual({
+        rules: [day, mars],
+      });
+    });
   });
 
   it("opens a partly filled database on the Signs view of its own attributes", async () => {

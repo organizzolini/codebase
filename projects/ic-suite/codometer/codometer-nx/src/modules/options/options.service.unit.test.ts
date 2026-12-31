@@ -27,20 +27,24 @@ describe(OptionsService, () => {
 
       expect(
         service.resolvePluginOptions({
+          buildTargetName: "compile",
           compareTargetName: "diff",
           configurationPath: "codometer.workspace.ts",
           inputs: ["{workspaceRoot}/a.json"],
           measureBuildTargetName: "heavy",
           measureTargetName: "fast",
           projectConfigurationPath: "configuration/codometer.config.ts",
+          sourceInput: "source",
         }),
       ).toStrictEqual({
+        buildTargetName: "compile",
         compareTargetName: "diff",
         configurationPath: "codometer.workspace.ts",
         inputs: ["{workspaceRoot}/a.json"],
         measureBuildTargetName: "heavy",
         measureTargetName: "fast",
         projectConfigurationPath: "configuration/codometer.config.ts",
+        sourceInput: "source",
       });
     });
 
@@ -92,13 +96,39 @@ describe(OptionsService, () => {
           projectConfigurationPath: PATH,
         }),
       ).toStrictEqual({
+        buildTargetName: "build",
         compareTargetName: "codometer-compare",
         configurationPath: undefined,
         inputs: [],
         measureBuildTargetName: "codometer-measure-build",
         measureTargetName: "codometer-measure",
         projectConfigurationPath: PATH,
+        sourceInput: undefined,
       });
+    });
+
+    it("takes false for no build target at all", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.resolvePluginOptions({
+          buildTargetName: false,
+          projectConfigurationPath: PATH,
+        }).buildTargetName,
+      ).toBe(false);
+    });
+
+    it("refuses true, which names no build target", () => {
+      expect.hasAssertions();
+
+      expect(() =>
+        service.resolvePluginOptions({
+          buildTargetName: true,
+          projectConfigurationPath: PATH,
+        }),
+      ).toThrow(
+        'The "buildTargetName" option of @codometer/nx takes the name of a target, or false for none, not true.',
+      );
     });
 
     it("overrides one option without disturbing the others", () => {
@@ -110,12 +140,14 @@ describe(OptionsService, () => {
           projectConfigurationPath: PATH,
         }),
       ).toStrictEqual({
+        buildTargetName: "build",
         compareTargetName: "codometer-compare",
         configurationPath: undefined,
         inputs: [],
         measureBuildTargetName: "codometer-measure-build",
         measureTargetName: "fast",
         projectConfigurationPath: PATH,
+        sourceInput: undefined,
       });
     });
 

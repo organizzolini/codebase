@@ -47,7 +47,8 @@ none turns another on.
 - `codometer configuration --limits --config <path>` lists declared limits.
 - `codometer compare --base <ref> --config <path>` lists what a branch created,
   updated, deleted and moved. `--config` is required, and `--base` defaults to
-  `main`, else `origin/main`. It reads git, needs no build, and never gates.
+  origin's default branch, else `main`. It reads git, needs no build, and never
+  gates.
 
 ## Guardrails
 

@@ -155,6 +155,18 @@ The catalog behind the query above holds, among others:
 }
 ```
 
+## query-paths
+
+`QueryPathsService`, from `QueryPathsModule`, reads the paths a reader opened together
+as one query. `queriesOf(query, paths)` gives the query once for each path, for the API to
+check as it does any other: 1 to 32 paths (`PATHS_MAXIMUM_LENGTH`), all different and equally deep, and
+no `path` in the query beside them. Several paths times the page's size come to at most
+25,000 rows (`PATHS_MAXIMUM_ROWS`); one path keeps the API's own page limit, and an API
+whose rows are heavy sets a lower limit itself. The statements of `@codebase/persistence` read every
+path at once and say each row's place by `path`; `rowsOf(rows, count)` gives each path its
+rows. `firstOf(parts)` is the first path's part, all there is for a query of one path, so an API's field that takes
+one path and its `ByPath` sibling run the same code.
+
 ## query-roots
 
 `QueryRootsService.expandRoots`, from `QueryRootsModule`, replaces a root (no
@@ -166,12 +178,6 @@ attribute listing it (one none lists stays on the first `ANY`, for the API to
 refuse). Call it on the tree the input's schema has parsed, so the expanded one
 is not refused for its size, and before the API checks its conditions; any other
 operator on a root is left to be refused.
-
-## Start
-
-```bash
-nx run interface:start
-```
 
 ## Testing
 
@@ -189,13 +195,3 @@ From `@codebase/interface/testing`:
   see [Shared Module Registry](../testing/AGENTS.md#shared-module-registry).
 - For a server: `paginateArray`, `paginationMatrix`, `expectedPage`, and
   `summarize`, the oracle a SQL-backed page is checked against.
-
-## Test
-
-```bash
-nx run interface:vitest
-```
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-command-project](../../../configuration/ic-suite/conformetry-templates/nestjs-command-project) conformetry template.

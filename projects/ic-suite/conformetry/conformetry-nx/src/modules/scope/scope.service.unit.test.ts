@@ -63,6 +63,13 @@ describe(ScopeService, () => {
       ).toBe(true);
     });
 
+    it("matches a project by its name, which no manifest repeats as a tag", () => {
+      const group = { patterns: ["src/modules/*"], tags: ["name:widgets"] };
+
+      expect(service.matchesProject({ group, project: NESTJS })).toBe(true);
+      expect(service.matchesProject({ group, project: REACT })).toBe(false);
+    });
+
     it("does not match a project carrying none of them", () => {
       expect(
         service.matchesProject({

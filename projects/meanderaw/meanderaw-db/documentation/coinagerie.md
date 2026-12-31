@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **admin**: The superuser login of the test container, on the cron database, which can switch the ingest job off.
 - **analytical**: Of the `meanderaw_analytical` DuckLake copy the ingest keeps for DuckDB; as a test database option, adds what making it needs.

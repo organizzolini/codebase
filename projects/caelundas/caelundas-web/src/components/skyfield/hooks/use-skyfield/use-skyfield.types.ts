@@ -24,13 +24,15 @@ export type SkyfieldOptions = Omit<
   SkyfieldOverrides,
   "constellationCards" | "skyOpacity" | "starCards"
 > & {
+  /** The first and last day of the events behind a layout. */
+  days?: readonly [string, string] | undefined;
   /** Calendar filter used client-side to scan loaded `calendarEvents`. */
   filter?: readonly QueryFilterRule[] | undefined;
   /** Bodies the focus keeps plotted after their events end. */
   focusBodySlugs?: readonly string[] | undefined;
   /** The Skyfield layout, rather than the backdrop behind another. */
   interactive: boolean;
-  /** Optional `YYYY-MM-DD` start date from the Filter date range. */
+  /** The `YYYY-MM-DD` day drawn: the filter's first, or the first a layout shows. */
   skyDate?: string | undefined;
 };
 
@@ -41,7 +43,7 @@ export interface SkyfieldOverrides {
   backgroundBottomColor: string;
   backgroundTopColor: string;
   bottomAltitudeDegrees: number;
-  /** `skyfield.boundaries=true` draws the constellation boundaries. */
+  /** `skyfield.boundaries=false` hides the constellation boundaries. */
   boundaries: boolean;
   boundaryColor: string;
   boundaryOpacity: number;
@@ -60,7 +62,6 @@ export interface SkyfieldOverrides {
   eclipticOpacity: number;
   eclipticWidth: number;
   faintestMagnitude: number;
-  latitudeDegrees: number;
   lineColor: string;
   lineOpacity: number;
   /** `skyfield.lines=false` hides the constellation lines. */

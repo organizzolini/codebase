@@ -5,3 +5,13 @@ The contracts leaf of the callidescope package graph: the types every other pack
 ## Modules
 
 - `callidescope-interface/` — `callidescope-interface.types.ts` declares the call-graph, stack, finding, configuration, and hook contracts, `callidescope-interface.constants.ts` holds `CHECK_NAMES`, `CALLIDESCOPE_OUTPUT_FORMATS`, `DEFAULT_JSON_INDENTATION`, and the configuration error classes, and `src/index.ts` re-exports them.
+
+## Test
+
+```bash
+nx run callidescope-interface:vitest
+```
+
+## 👔 Conformetry
+
+Generated from the `nestjs-service-project` template in `configuration/ic-suite/conformetry-templates/`.

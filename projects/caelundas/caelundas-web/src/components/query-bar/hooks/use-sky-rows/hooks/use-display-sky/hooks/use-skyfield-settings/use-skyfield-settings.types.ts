@@ -1,5 +1,4 @@
 import type { SkyfieldParameters } from "../../../../../../../skyfield/hooks/use-skyfield-parameters/use-skyfield-parameters.types";
-import type { ConstellationListing } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type { SkyfieldOverrides } from "../../../../../../../skyfield/hooks/use-skyfield/use-skyfield.types";
 
 // 🏷️ Types
@@ -13,11 +12,6 @@ export interface UseSkyfieldSettingsResult {
    * key set to undefined is removed.
    */
   change: (next: Partial<SkyfieldParameters>) => void;
-  /**
-   * Every constellation the database holds, by name, for the figure picker;
-   * empty until they load.
-   */
-  constellations: readonly ConstellationListing[];
   /**
    * The sky's settings as the link sets them, each defaulted where absent.
    */

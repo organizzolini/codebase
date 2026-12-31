@@ -6,7 +6,6 @@ import { Injectable } from "@nestjs/common";
 
 import { SourceScopeService } from "../../../measure/modules/source-scope/source-scope.service";
 import { BEFORE_BRANCH_PREFIX } from "../../changes.constants";
-import { ROOT_PROJECT_NAME } from "../projects/projects.constants";
 import { ProjectsService } from "../projects/projects.service";
 
 import type { ProjectPair } from "../projects/projects.types";
@@ -180,14 +179,14 @@ export class ProjectMetricsService {
 
   /** The projects holding a changed file on either side. A file in no configured project counts for the root. */
   private selectTargets(args: MeasureProjectsArguments): ProjectTarget[] {
-    const { branch, configurationPath, project, settings } = args;
+    const { branch, configurationPath, project, rootName, settings } = args;
     const { configuration, marker } = settings.projects;
     const sides = {
-      after: this.projects.list(branch.after, marker),
-      before: this.projects.list(branch.before, marker),
+      after: this.projects.list(branch.after, { marker, rootName }),
+      before: this.projects.list(branch.before, { marker, rootName }),
     };
     const pairs = this.projects.pair({
-      files: branch.files,
+      branch,
       marker,
       sides,
     });
@@ -211,7 +210,7 @@ export class ProjectMetricsService {
           : {
               before: ".",
               configurationPath,
-              name: ROOT_PROJECT_NAME,
+              name: rootName,
               root: ".",
             };
 

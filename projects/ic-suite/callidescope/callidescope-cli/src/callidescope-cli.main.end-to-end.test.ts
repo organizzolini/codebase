@@ -5,8 +5,6 @@ import { describe, expect, it } from "vitest";
 import { createFileTree } from "@codebase/testing";
 import { runSourceCommand } from "@codebase/testing/end-to-end";
 
-import { environmentSchema } from "./callidescope-cli.constants";
-
 /** This package's own `callidescope-cli.main.ts`, spawned the way the `start` target does. */
 const ENTRY_POINT = path.resolve(
   import.meta.dirname,
@@ -40,7 +38,7 @@ function projectConfigurationFile(
       entryPoints: {
         addresses: [],
         decorators: [],
-        includeExportedFunctions: true,
+        includeExports: true,
         includeOrphans: true,
         includeTests: false,
       },
@@ -66,7 +64,7 @@ function reactProjectFiles(
       entryPoints: {
         addresses: ["packages/${name}/src/index.tsx#Root"],
         decorators: [],
-        includeExportedFunctions: false,
+        includeExports: false,
         includeOrphans: false,
         includeTests: false,
       },
@@ -115,7 +113,7 @@ function readableProjectFiles(
 async function runCallidescope(
   workspaceRoot: string,
   commandArguments: readonly string[] = [
-    "callidescope",
+    "measure",
     "--config",
     path.join(workspaceRoot, "callidescope.config.json"),
     "--check",
@@ -183,13 +181,6 @@ function writeWorkspace(
 }
 
 describe("main end-to-end suite", () => {
-  describe("environment schema e2e", () => {
-    it("allows an empty schema by default", () => {
-      expect.hasAssertions();
-      expect(environmentSchema.parse({})).toStrictEqual({});
-    });
-  });
-
   describe(
     "the exit code of a run that could not trace",
     () => {
@@ -212,7 +203,7 @@ describe("main end-to-end suite", () => {
           readableProjectFiles("readable"),
         ]);
         const { output, status } = await runCallidescope(workspaceRoot, [
-          "callidescope",
+          "measure",
           "--config",
           path.join(workspaceRoot, "callidescope.config.json"),
           "--check",
@@ -233,7 +224,7 @@ describe("main end-to-end suite", () => {
           6,
         );
         const { output, status } = await runCallidescope(workspaceRoot, [
-          "callidescope",
+          "measure",
           "--config",
           path.join(workspaceRoot, "callidescope.config.json"),
           "--check",
@@ -246,10 +237,32 @@ describe("main end-to-end suite", () => {
         expect(output).toContain("Found callables calling too much directly");
       });
 
+      it.each([
+        ["no command", [], "Usage: callidescope"],
+        ["an unknown command", ["trace"], "unknown command 'trace'"],
+        ["the old command name", ["callidescope"], "unknown command"],
+        ["the old flags", ["--check", "depth"], "unknown option '--check'"],
+      ])(
+        "prints the help and fails on %s",
+        async (_name, commandArguments, reason) => {
+          expect.hasAssertions();
+
+          const { output, status } = await runCallidescope(
+            writeWorkspace(),
+            commandArguments,
+          );
+
+          expect(status).toBe(1);
+          expect(output).toContain(reason);
+          expect(output).toContain("measure [options]");
+          expect(output).toContain("compare [options]");
+        },
+      );
+
       // The configuration is never searched for: a workspace holding a
       // perfectly good `callidescope.config.json` beside the cwd is still
       // refused when the command line does not name it.
-      it.each([["callidescope"], ["depth"], ["breadth"], ["limits"]])(
+      it.each([["measure"], ["compare"], ["depth"], ["breadth"], ["limits"]])(
         "refuses `%s` with no --config, even beside a configuration file",
         async (command) => {
           expect.hasAssertions();
@@ -302,7 +315,7 @@ describe("main end-to-end suite", () => {
 
         const workspaceRoot = writeWorkspace([reactProjectFiles("react", 1)]);
         const { output, status } = await runCallidescope(workspaceRoot, [
-          "callidescope",
+          "measure",
           "--config",
           path.join(workspaceRoot, "callidescope.config.json"),
           "--check",
@@ -314,12 +327,41 @@ describe("main end-to-end suite", () => {
         expect(output).toContain("4 > 1");
       });
 
+      it.each([
+        ["compare", "-d"],
+        ["measure", "-d"],
+        ["measure", "--entry-point-addresses"],
+        ["measure", "--entry-point-decorators"],
+        ["measure", "--exclude"],
+        ["measure", "--exclude-callees"],
+        ["measure", "--format"],
+        ["measure", "--json"],
+        ["measure", "--markdown"],
+        ["measure", "--mermaid"],
+      ])("refuses %s %s with no value, with a reason", async (name, flag) => {
+        expect.hasAssertions();
+
+        const workspaceRoot = writeWorkspace([
+          readableProjectFiles("readable"),
+        ]);
+        const { output, status } = await runCallidescope(workspaceRoot, [
+          name,
+          "--config",
+          path.join(workspaceRoot, "callidescope.config.json"),
+          flag,
+        ]);
+
+        expect(status).toBe(1);
+        expect(output).toContain("argument missing");
+        expect(output).not.toContain("    at ");
+      });
+
       it("passes an explicitly addressed component tree at its render-depth limit", async () => {
         expect.hasAssertions();
 
         const workspaceRoot = writeWorkspace([reactProjectFiles("react", 5)]);
         const { status } = await runCallidescope(workspaceRoot, [
-          "callidescope",
+          "measure",
           "--config",
           path.join(workspaceRoot, "callidescope.config.json"),
           "--check",

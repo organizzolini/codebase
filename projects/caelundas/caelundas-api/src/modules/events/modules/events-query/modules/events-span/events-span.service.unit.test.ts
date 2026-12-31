@@ -28,13 +28,22 @@ describe(EventsSpanService, () => {
 
     const service = await create();
     const binder = new EventsBinder(null);
-    const bounded = service.compileDays(["2026-03-01", "2026-03-02"], binder);
-    const inferred = service.compileDays(null, binder);
+    const bounded = service.compileDays(
+      ["2026-03-01", "2026-03-02"],
+      1,
+      binder,
+    );
+    const inferred = service.compileDays(null, 1, binder);
 
     expect(bounded).toContain("$1::text::date as first_day");
     expect(bounded).not.toContain("filtering");
     expect(binder.parameters).toStrictEqual(["2026-03-01", "2026-03-02"]);
     expect(inferred).toContain(`${FIRST_DAY_SQL} as first_day`);
-    expect(inferred).toContain(`${LAST_DAY_SQL} as last_day from filtering m`);
+    expect(inferred).toContain(
+      `${LAST_DAY_SQL} as last_day from filtering m where m.path = 1`,
+    );
+    expect(service.compileDays(null, null, binder)).toMatch(
+      /^\(select m\.path, .* group by m\.path\)$/u,
+    );
   });
 });

@@ -12,15 +12,20 @@ export default [
         "error",
         {
           // @codebase/observability is bundled, and pino and pino-pretty back it at runtime;
-          // pino-pretty is loaded by string. vitest is a devDependency named in tsconfig "types",
-          // which the rule misreads as a production dependency.
+          // pino-pretty is loaded by string. zod comes with the bundled processes. @nx/devkit and
+          // typescript are core's peers. vitest is a devDependency named in tsconfig "types", which
+          // the rule misreads as a production dependency.
           ignoredDependencies: [
             "@codebase/observability",
+            "@codebase/processes",
             "@codebase/testing",
+            "@nx/devkit",
             "pino",
             "pino-pretty",
             "reflect-metadata",
+            "typescript",
             "vitest",
+            "zod",
           ],
           ignoredFiles: ["{projectRoot}/configuration/**"],
         },

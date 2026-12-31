@@ -49,7 +49,7 @@ export class SkyfieldInput {
 
   @Field(() => [String], {
     description:
-      "Zodiac signs to place along the ecliptic: sign names, all, decans, halves, or none. Defaults to none.",
+      "Zodiac signs to place along the ecliptic: sign names, all, decans, halves, a portion such as first_decan, or none. Defaults to none.",
     nullable: true,
   })
   signs?: string[];

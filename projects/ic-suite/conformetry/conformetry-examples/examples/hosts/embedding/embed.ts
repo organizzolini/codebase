@@ -64,7 +64,7 @@ async function main(): Promise<void> {
   );
   const configuration =
     await configurationService.loadConformetryConfiguration(configurationPath);
-  const [definition] = configuration;
+  const [definition] = configuration.generators;
 
   if (definition === undefined) {
     throw new Error(

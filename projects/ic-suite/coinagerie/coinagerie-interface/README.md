@@ -9,13 +9,3 @@ The contracts leaf of the coinagerie toolchain: the glossary shape and the const
 ```bash
 npm install @coinagerie/interface
 ```
-
-## Test
-
-```bash
-nx run coinagerie-interface:vitest
-```
-
-## 👔 Conformetry
-
-This project was generated from the [nestjs-service-project](../../configuration/conformetry-templates/nestjs-service-project) conformetry template.

@@ -77,19 +77,22 @@ export function attributesOptions(
   };
 }
 
-/** One `calendarEvents` call, keyed by what it sends, in one request with those made beside it. */
+/** One `calendarEvents` call, keyed by what it asks, and sent in one operation with those alike but for their path. */
 export function calendarEventsOptions(
   call: CalendarEventsCall,
 ): ReadOptions<CalendarEventsRead> {
   return {
     queryFn: async ({ signal }): Promise<CalendarEventsRead> => {
-      const { calendarEvents } = await queryApi(CalendarEventsDocument, call, {
-        isBatched: true,
-        schema: calendarEventsSchema,
-        signal,
-      });
+      const { path, ...query } = call.query;
+      const {
+        calendarEventsByPath: [answer],
+      } = await queryApi(
+        CalendarEventsDocument,
+        { ...call, paths: [path ?? []], query },
+        { schema: calendarEventsSchema, signal },
+      );
 
-      return mapCalendarEventsResult(calendarEvents);
+      return mapCalendarEventsResult(answer);
     },
     queryKey: ["calendarEvents", call],
   };

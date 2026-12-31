@@ -132,7 +132,7 @@ describe("the recorded Aspects month view", () => {
       // The shipped cap on each query's memory.
       await expect(
         probe.query("show duckdb.max_memory"),
-      ).resolves.toStrictEqual([{ "duckdb.max_memory": "384MB" }]);
+      ).resolves.toStrictEqual([{ "duckdb.max_memory": "256MB" }]);
 
       const before = await readHealth();
       const failures: unknown[] = [];

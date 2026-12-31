@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { measureDirectoryFor } from "../../../testing/run-spies";
+import { WeighedFilesService } from "../weighed-files/weighed-files.service";
 
 import { MeasureTaskService } from "./measure-task.service";
 
@@ -16,17 +17,22 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 describe(MeasureTaskService, () => {
   let runService: DeepMocked<RunService>;
   let service: MeasureTaskService;
+  let weighedFilesService: DeepMocked<WeighedFilesService>;
 
   beforeEach(async () => {
     runService = createMock<RunService>();
+    weighedFilesService = createMock<WeighedFilesService>();
     ({ instance: service } = await buildTestingModule(MeasureTaskService, {
-      providers: [{ provide: RunService, useValue: runService }],
+      providers: [
+        { provide: RunService, useValue: runService },
+        { provide: WeighedFilesService, useValue: weighedFilesService },
+      ],
     }));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(MeasureTaskService, {
-      mocks: [RunService],
+      mocks: [RunService, WeighedFilesService],
     });
 
     expect(instance).toBeInstanceOf(MeasureTaskService);
@@ -70,8 +76,8 @@ describe(MeasureTaskService, () => {
           {
             options,
             tasks: [
-              { id: "a", root: "packages/a" },
-              { id: "b", root: "packages/b" },
+              { id: "a", outputs: [], root: "packages/a" },
+              { id: "b", outputs: [], root: "packages/b" },
             ],
           },
         ],
@@ -83,6 +89,7 @@ describe(MeasureTaskService, () => {
       { outputJson: true },
       { outputMarkdown: true },
       { config: "d.ts" },
+      { skipBuildCheck: true },
     ])("tells apart measurements that differ by %o", (changed) => {
       expect.hasAssertions();
 
@@ -102,7 +109,7 @@ describe(MeasureTaskService, () => {
 
       await service.measureTask({
         options: { config: "c.ts", outputJson: true, outputMarkdown: true },
-        task: { id: "a", root: "packages/a" },
+        task: { id: "a", outputs: [], root: "packages/a" },
         workspaceRoot: "/w",
       });
 
@@ -141,7 +148,7 @@ describe(MeasureTaskService, () => {
       await expect(
         service.measureTask({
           options: { config: "c.ts" },
-          task: { id: "a", root: "packages/a" },
+          task: { id: "a", outputs: [], root: "packages/a" },
           workspaceRoot: "/w",
         }),
       ).resolves.toStrictEqual({
@@ -167,7 +174,7 @@ describe(MeasureTaskService, () => {
       await expect(
         service.measureTask({
           options: { config: "c.ts" },
-          task: { id: "a", root: "packages/a" },
+          task: { id: "a", outputs: [], root: "packages/a" },
           workspaceRoot: "/w",
         }),
       ).resolves.toStrictEqual({
@@ -186,7 +193,7 @@ describe(MeasureTaskService, () => {
       await expect(
         service.measureTask({
           options: { config: "c.ts" },
-          task: { id: "a", root: "packages/a" },
+          task: { id: "a", outputs: [], root: "packages/a" },
           workspaceRoot: "/w",
         }),
       ).resolves.toStrictEqual({
@@ -196,7 +203,96 @@ describe(MeasureTaskService, () => {
     });
   });
 
+  describe("what a task weighs", () => {
+    /** Measures `a` after two tasks, under these options. */
+    async function measure(
+      options: Partial<MeasureExecutorOptions>,
+    ): ReturnType<MeasureTaskService["measureTask"]> {
+      runService.measureDirectory.mockResolvedValue(measureDirectoryFor("a"));
+
+      return service.measureTask({
+        options: { config: "c.ts", ...options },
+        task: { id: "a", outputs: ["dist/a"], root: "packages/a" },
+        workspaceRoot: "/w",
+      });
+    }
+
+    it.each([{ check: "weigh" }, { outputJson: true }])(
+      "must have been built, given %o",
+      async (options) => {
+        expect.hasAssertions();
+
+        weighedFilesService.checkBuilt.mockRejectedValue(
+          new Error("not built"),
+        );
+
+        await expect(measure(options)).resolves.toStrictEqual({
+          success: false,
+          terminalOutput: "not built",
+        });
+        expect(weighedFilesService.checkBuilt).toHaveBeenCalledExactlyOnceWith({
+          configurationPath: path.join("/w", "packages/a", "c.ts"),
+          outputs: ["dist/a"],
+          projectRoot: "packages/a",
+          workspaceRoot: "/w",
+        });
+        expect(runService.measureDirectory).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each([{ check: "limits" }, { check: "weigh", skipBuildCheck: true }])(
+      "is not asked of %o",
+      async (options) => {
+        expect.hasAssertions();
+
+        await expect(measure(options)).resolves.toMatchObject({
+          success: true,
+        });
+        expect(weighedFilesService.checkBuilt).not.toHaveBeenCalled();
+      },
+    );
+  });
+
   describe("resolveTask", () => {
+    it("lists what every task before it writes, however far, in either form of Nx's graph", () => {
+      expect.hasAssertions();
+
+      const task = (
+        target: string,
+        ...outputs: string[]
+      ): {
+        outputs: string[];
+        target: { project: string; target: string };
+      } => ({
+        outputs,
+        target: { project: "a", target },
+      });
+
+      expect(
+        service.resolveTask({
+          context: {
+            projectName: "a",
+            projectsConfigurations: { projects: { a: { root: "packages/a" } } },
+            root: "/w",
+            targetName: "measure",
+            taskGraph: {
+              dependencies: {
+                "a:build": ["a:generate"],
+                "a:measure:check": [{ id: "a:build" }],
+              },
+              tasks: {
+                "a:build": task("build", "dist/a", "!dist/a/cache"),
+                "a:generate": task("generate", "generated"),
+                "a:measure:check": task("measure", "report.json"),
+                "a:unrelated": task("unrelated", "elsewhere"),
+              },
+            },
+          },
+          options: { config: "c.ts" },
+        }).outputs,
+      ).toStrictEqual(["dist/a", "generated"]);
+    });
+
     it("names the project and its root", () => {
       expect.hasAssertions();
 
@@ -209,7 +305,7 @@ describe(MeasureTaskService, () => {
           },
           options: { config: "c.ts" },
         }),
-      ).toStrictEqual({ id: "a", root: "packages/a" });
+      ).toStrictEqual({ id: "a", outputs: [], root: "packages/a" });
     });
   });
 });

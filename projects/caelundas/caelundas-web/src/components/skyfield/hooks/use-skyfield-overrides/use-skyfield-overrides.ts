@@ -17,7 +17,6 @@ import {
   WHOLE_MAP_FIELD_OF_VIEW_DEGREES,
 } from "../use-skyfield/skyfield.constants";
 
-import type { SkyfieldPole } from "../use-skyfield/skyfield.types";
 import type { SkyfieldOverrides } from "../use-skyfield/use-skyfield.types";
 import type { UseSkyfieldOverridesResult } from "./use-skyfield-overrides.types";
 
@@ -75,7 +74,6 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
       DEFAULT_OPTIONS.faintestMagnitude,
     ),
     ...readStrokes(search),
-    latitudeDegrees: readLatitude(search),
     lines: z
       .boolean()
       .catch(DEFAULT_OPTIONS.lines)
@@ -91,7 +89,10 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
       z.number().positive().max(1000),
       DEFAULT_OPTIONS.pixelsPerSecond,
     ),
-    pole: readPole(search),
+    pole: z
+      .enum(SKYFIELD_POLES)
+      .catch(DEFAULT_OPTIONS.pole)
+      .parse(search["skyfield.pole"]),
     projection: skyfieldProjectionSchema
       .catch(DEFAULT_OPTIONS.projection)
       .parse(search["skyfield.projection"]),
@@ -106,7 +107,7 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
       z.number().min(0).max(MAXIMUM_STANDARD_PARALLEL_DEGREES),
       DEFAULT_OPTIONS.standardParallelDegrees,
     ),
-    starCards: z.boolean().catch(false).parse(search["skyfield.starCards"]),
+    starCards: z.boolean().catch(true).parse(search["skyfield.starCards"]),
     stars: z.boolean().catch(true).parse(search["skyfield.stars"]),
     starScale: readNumber(
       search["skyfield.starScale"],
@@ -123,7 +124,7 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { readSkyfieldOverrides, seePole };
+  return { readSkyfieldOverrides };
 }
 
 // 🔏 Private Functions
@@ -193,17 +194,6 @@ function readConstellationNames(
 }
 
 /**
- * Reads the latitude the sky is seen from, south below zero.
- */
-function readLatitude(search: Readonly<Record<string, unknown>>): number {
-  return readNumber(
-    search["skyfield.lat"],
-    z.number().min(-90).max(90),
-    DEFAULT_OBSERVER.latitudeDegrees,
-  );
-}
-
-/**
  * Reads a number the schema accepts, or the fallback.
  */
 function readNumber(
@@ -212,16 +202,6 @@ function readNumber(
   fallback: number,
 ): number {
   return schema.catch(fallback).parse(value);
-}
-
-/**
- * Reads the pole the sky is drawn about, else the one a latitude sees.
- */
-function readPole(search: Readonly<Record<string, unknown>>): SkyfieldPole {
-  return z
-    .enum(SKYFIELD_POLES)
-    .catch(seePole(readLatitude(search)))
-    .parse(search["skyfield.pole"]);
 }
 
 /**
@@ -308,11 +288,4 @@ function readStrokes(
       ...boundary.rejected,
     ],
   };
-}
-
-/**
- * The pole a latitude sees, north from the equator.
- */
-function seePole(latitudeDegrees: number): SkyfieldPole {
-  return latitudeDegrees < 0 ? "south" : DEFAULT_OPTIONS.pole;
 }
