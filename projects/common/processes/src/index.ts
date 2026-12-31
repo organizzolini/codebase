@@ -39,6 +39,10 @@ export type {
   NxExecutorRun,
   NxTool,
 } from "./modules/nx/modules/nx-executor/nx-executor.types";
+export {
+  createBatchExecutor,
+  createProjectExecutor,
+} from "./modules/nx/modules/nx-executor/nx-executor.utilities";
 export { TaskOutputsModule } from "./modules/nx/modules/task-outputs/task-outputs.module";
 export { TaskOutputsService } from "./modules/nx/modules/task-outputs/task-outputs.service";
 export type {
