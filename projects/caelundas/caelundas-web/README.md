@@ -119,7 +119,7 @@ which cannot be told from the color it was meant to be, so a number is refused.
 
 - `skyfield=off` removes the backdrop.
 - `skyfield.projection` names the map the sky is drawn as, `stereographic` by
-  default and for a name it does not know. The Layout menu lists all nine beside
+  default. The Layout menu lists all nine beside
   Skyfield, and the Display menu beneath the backdrop's Projection:
 
   | Header    | Menu                        | Link                   | Also known as                | Family      | Shows                                |
@@ -163,8 +163,7 @@ which cannot be told from the color it was meant to be, so a number is refused.
   | Both ellipses (Oval)                | the whole sky, its stars streaming from one edge to the other |
 
 - `skyfield.lon` turns the sky about its pole, or along the ecliptic behind a layout, -74
-  (New York's longitude) by default, which leaves the backdrop on its opening point. `skyfield.lat` is accepted and does
-  nothing.
+  (New York's longitude) by default, which leaves the backdrop on its opening point.
 - `skyfield.vFov` sets how much sky is shown, 90 by default, which draws each backdrop at
   the size above; half of it draws the sky twice as close.
   `skyfield.altBottom`, from -90 to 90 and 0 by default, sets the lowest altitude of the

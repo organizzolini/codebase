@@ -188,7 +188,6 @@ describe(useSkyRows, () => {
     it("puts every skyfield setting back on Default skyfield", async () => {
       const { getSearch, result } = await render("table", {
         "skyfield.boundaries": false,
-        "skyfield.lat": 40,
         "skyfield.lines": false,
         "skyfield.opacity": 0.4,
         "skyfield.signPie": true,
@@ -200,7 +199,6 @@ describe(useSkyRows, () => {
 
       expect(getSearch()).not.toHaveProperty("skyfield.boundaries");
       expect(getSearch()).not.toHaveProperty("skyfield.lines");
-      expect(getSearch()).not.toHaveProperty("skyfield.lat");
       expect(getSearch()).not.toHaveProperty("skyfield.opacity");
       expect(getSearch()).not.toHaveProperty("skyfield.signPie");
       expect(getSearch()).not.toHaveProperty("skyfield.stars");

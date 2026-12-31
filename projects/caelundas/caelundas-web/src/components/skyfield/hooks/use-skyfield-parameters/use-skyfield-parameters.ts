@@ -13,7 +13,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Writes the skyfield's link changes, replacing the history entry and leaving only the new key spelling.
+ * Writes the skyfield's link changes, replacing the history entry.
  */
 export function useSkyfieldParameters(): UseSkyfieldParametersResult {
   // 🪝 Hooks
@@ -35,7 +35,7 @@ export function useSkyfieldParameters(): UseSkyfieldParametersResult {
 
           return mergeSkyfieldChange({
             next,
-            previous: omitOldSkyKeys(previous),
+            previous,
             released: pose && toPoseSearch(pose),
           });
         },
@@ -48,19 +48,4 @@ export function useSkyfieldParameters(): UseSkyfieldParametersResult {
 
   // 🎁 Result
   return { change };
-}
-
-// 🔏 Private Functions
-
-/**
- * A link without the old `sky` spelling of the skyfield keys, so a write leaves only the new.
- */
-function omitOldSkyKeys(
-  search: Partial<SkyfieldParameters>,
-): Partial<SkyfieldParameters> {
-  return Object.fromEntries(
-    Object.entries(search).filter(
-      ([key]) => key !== "sky" && !key.startsWith("sky."),
-    ),
-  );
 }

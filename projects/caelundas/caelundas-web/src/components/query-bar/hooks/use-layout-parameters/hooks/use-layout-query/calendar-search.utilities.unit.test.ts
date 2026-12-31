@@ -71,7 +71,7 @@ describe("calendar search", () => {
         filtering: { rules: [dateRule("2026-03-01")] },
         layout: "table",
         selecting: { attributes: ["name"] },
-        "skyfield.lat": 10,
+        "skyfield.lon": 10,
         sorting: { facets: [{ field: "name", order: "ASCENDING" }] },
       });
 
@@ -79,7 +79,7 @@ describe("calendar search", () => {
         filtering: { rules: [dateRule("2026-03-01")] },
         layout: "table",
         selecting: { attributes: ["name"] },
-        "skyfield.lat": 10,
+        "skyfield.lon": 10,
         sorting: { facets: [{ field: "name", order: "ASCENDING" }] },
       });
     });
@@ -94,8 +94,8 @@ describe("calendar search", () => {
 
   describe(readCalendarSearch, () => {
     it("leaves the backdrop's keys out, so a sky change does not re-render the page", () => {
-      expect(readCalendarSearch({ "skyfield.lat": 10 })).not.toHaveProperty(
-        "skyfield.lat",
+      expect(readCalendarSearch({ "skyfield.lon": 10 })).not.toHaveProperty(
+        "skyfield.lon",
       );
     });
   });
@@ -105,12 +105,12 @@ describe("calendar search", () => {
       expect(
         getCalendarReloadKey({
           filtering: { rules: [dateRule("2026-03-01")] },
-          "skyfield.lat": 10,
+          "skyfield.lon": 10,
         }),
       ).toBe(
         getCalendarReloadKey({
           filtering: { rules: [dateRule("2026-03-01")] },
-          "skyfield.lat": 20,
+          "skyfield.lon": 20,
         }),
       );
       expect(

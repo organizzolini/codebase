@@ -244,7 +244,7 @@ describe("skyfield", () => {
 
     await expect(
       findOptions(
-        `/?${dateParameter("2026-03-01")}&skyfield.maxMag=banana&skyfield.lat=999&skyfield.debug=yes&skyfield.vFov=-4&skyfield.lon=east&skyfield.starScale=0&skyfield.altBottom=up&skyfield.pixelsPerSecond=fast`,
+        `/?${dateParameter("2026-03-01")}&skyfield.maxMag=banana&skyfield.debug=yes&skyfield.vFov=-4&skyfield.lon=east&skyfield.starScale=0&skyfield.altBottom=up&skyfield.pixelsPerSecond=fast`,
       ),
     ).resolves.toStrictEqual({
       ...normal,

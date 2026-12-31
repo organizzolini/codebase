@@ -49,7 +49,7 @@ describe(useSkyfieldSettings, () => {
     const { result } = renderHook(() => useSkyfieldSettings());
 
     act(() => {
-      result.current.change({ "skyfield.lat": 60, "skyfield.top": undefined });
+      result.current.change({ "skyfield.top": undefined, "skyfield.vFov": 60 });
     });
 
     const [options] = router.navigate.mock.lastCall ?? [];
@@ -58,9 +58,9 @@ describe(useSkyfieldSettings, () => {
     expect(
       options?.search({ "skyfield.lon": 5, "skyfield.top": "#102040" }),
     ).toStrictEqual({
-      "skyfield.lat": 60,
       "skyfield.lon": 5,
       "skyfield.top": undefined,
+      "skyfield.vFov": 60,
     });
   });
 });

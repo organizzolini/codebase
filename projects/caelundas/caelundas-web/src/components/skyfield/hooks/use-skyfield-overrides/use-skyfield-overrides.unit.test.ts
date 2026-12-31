@@ -139,7 +139,6 @@ describe(useSkyfieldOverrides, () => {
 
     it.each([
       [{}, "north"],
-      [{ "skyfield.lat": -40 }, "north"],
       [{ "skyfield.pole": "south" }, "south"],
       [{ "skyfield.pole": "east" }, "north"],
     ])("reads the pole of %o as %s", (search, pole) => {
@@ -239,12 +238,6 @@ describe(useSkyfieldOverrides, () => {
       ).toMatchObject({
         skyOpacity: 0.25,
       });
-    });
-
-    it("ignores the calendar opacity an old link carries", () => {
-      expect(
-        readSkyfieldOverrides({ "skyfield.surfaceOpacity": 0.2 }),
-      ).not.toHaveProperty("surfaceOpacity");
     });
   });
 

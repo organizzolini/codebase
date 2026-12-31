@@ -326,8 +326,8 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **sirius**: The brightest star in the night sky, `star:32349`, the example of a named star in skyfield tests.
 - **sixteenth**: A cut of the Sun's year between a named point and the hexadecan beside it, the finest Year Division.
 - **sizer**:
-- **sky**: The night-sky backdrop behind the calendar, also the old spelling of the skyfield link keys, which links still read.
-- **skyfield**: The prefix of every link key that sets the night-sky backdrop, such as skyfield.top, skyfield.lat and skyfield.lon.
+- **sky**: The night-sky backdrop behind the calendar.
+- **skyfield**: The prefix of every link key that sets the night-sky backdrop, such as skyfield.top and skyfield.lon.
 - **social**:
 - **solar**:
 - **solstice**: The moment the Sun reaches its farthest north or south of the equator, a summer or winter event in the Yearly cycle values.
