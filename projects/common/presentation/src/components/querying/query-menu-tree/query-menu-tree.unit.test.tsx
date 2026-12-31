@@ -183,9 +183,11 @@ const DRILLED: readonly QueryMenuNode[] = [
 /** Each column's row names, in order. */
 function columns(): string[][] {
   return [
-    ...screen.getByRole("tree").querySelectorAll("[data-slot=menu-column]"),
+    ...screen
+      .getByRole("tree")
+      .querySelectorAll<HTMLElement>("[data-slot=menu-column]"),
   ].map((column) =>
-    within(column as HTMLElement)
+    within(column)
       .getAllByRole("treeitem")
       .map((item) => item.dataset["value"] ?? ""),
   );
@@ -195,7 +197,11 @@ function columns(): string[][] {
 function focused(key: string): string | undefined {
   fireEvent.keyDown(document.activeElement ?? document.body, { key });
 
-  return (document.activeElement as HTMLElement).dataset["value"];
+  const { activeElement } = document;
+
+  return activeElement instanceof HTMLElement
+    ? activeElement.dataset["value"]
+    : undefined;
 }
 
 /** Renders the drilled rows in columns, and returns what a pick calls. */
