@@ -96,11 +96,11 @@ describe("plugin manifest utilities", () => {
           ({ entry, field }) => `${entry} ${field}`,
         ),
       ).toStrictEqual([
-        "check schema",
         "check implementation",
+        "check schema",
         "check batchImplementation",
-        "sync schema",
         "sync factory",
+        "sync schema",
       ]);
     });
 
@@ -112,13 +112,13 @@ describe("plugin manifest utilities", () => {
       expect(readReferences(root)).toStrictEqual([
         {
           entry: "check",
-          field: "schema",
+          field: "implementation",
           folder: "src/executors",
           value: undefined,
         },
         {
           entry: "check",
-          field: "implementation",
+          field: "schema",
           folder: "src/executors",
           value: undefined,
         },
