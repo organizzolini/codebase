@@ -6,9 +6,9 @@ Call stacks traced through `projects/caelundas/caelundas-web`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 2253 |
+| Callables | 2254 |
 | Files | 901 |
-| Calls traced | 2418 |
+| Calls traced | 2419 |
 | Call stacks | 283 |
 | Deepest stack | 6 |
 | Stacks through recursion | 1 |
@@ -476,10 +476,10 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Renders the skyfield's controls in few enough rows to leave the sky in view above them.
   └─> useSkyfieldStrips(): UseSkyfieldStripsResult [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/use-skyfield-strips.ts:19]
      ↳ Composes the Altitude, Longitude, Zoom, Focus, and Play strips for the Skyfield toolbar.
-    └─> useSkyfieldFocusMenu(…): UseSkyfieldFocusMenuResult [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:40]
+    └─> useSkyfieldFocusMenu(…): UseSkyfieldFocusMenuResult [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:41]
        ↳ Builds the Focus menu's rows from what the sky has loaded, hidden ones marked.
-      └─> useMemo(…)(): { details: Readonly<SkyfieldDetailsSnapshot>; items: QueryMenuNode[]; } [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:49]
-        └─> buildConstellationsBranch(…): QueryMenuNode [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:184]
+      └─> useMemo(…)(): { details: Readonly<SkyfieldDetailsSnapshot>; items: QueryMenuNode[]; } [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:50]
+        └─> buildConstellationsBranch(…): QueryMenuNode [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:188]
            ↳ Builds the Constellations folder grouped by sky region.
           └─> normalizeSlug(name: string): string [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/skyfield-geometry.utilities.ts:4]
              ↳ Normalizes a name or attribute to a lowercase ASCII underscore slug (`"Boötes"` → `"bootes"`).
@@ -492,10 +492,10 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Renders Skyfield toolbar strips: Altitude, Longitude, Zoom, Focus, and Play.
   └─> useSkyfieldStrips(): UseSkyfieldStripsResult [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/use-skyfield-strips.ts:19]
      ↳ Composes the Altitude, Longitude, Zoom, Focus, and Play strips for the Skyfield toolbar.
-    └─> useSkyfieldFocusMenu(…): UseSkyfieldFocusMenuResult [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:40]
+    └─> useSkyfieldFocusMenu(…): UseSkyfieldFocusMenuResult [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:41]
        ↳ Builds the Focus menu's rows from what the sky has loaded, hidden ones marked.
-      └─> useMemo(…)(): { details: Readonly<SkyfieldDetailsSnapshot>; items: QueryMenuNode[]; } [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:49]
-        └─> buildConstellationsBranch(…): QueryMenuNode [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:184]
+      └─> useMemo(…)(): { details: Readonly<SkyfieldDetailsSnapshot>; items: QueryMenuNode[]; } [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:50]
+        └─> buildConstellationsBranch(…): QueryMenuNode [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:188]
            ↳ Builds the Constellations folder grouped by sky region.
           └─> normalizeSlug(name: string): string [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/skyfield-geometry.utilities.ts:4]
              ↳ Normalizes a name or attribute to a lowercase ASCII underscore slug (`"Boötes"` → `"bootes"`).
@@ -3075,7 +3075,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `toLayoutAttributes` | 7 | `isPagedLayout`, `isMetricLayout`, `getSelectedColumnIds`, `isOfferedGroup`, `toLayoutAttribute`, `isSortableOn`, `toNameColumn` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities.ts:22` |
 | `toDisplaySearch` | 7 | `expandGrouping`, `toLayoutAttributes`, `toShownDisplay`, `isSame`, `toDisplayValue`, `defaultDisplay`, `toKnownSlugs` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/hooks/use-display-link/use-display-link.ts:46` |
 | `useCallback(…)` | 7 | `toSelecting`, `resolveMetrics`, `readSelectedMetrics`, `expandGrouping`, `toLayoutAttributes`, `readRules`, `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/use-query-link.ts:68` |
-| `useMemo(…)` | 7 | `buildBodiesBranch`, `buildSignsBranch`, `buildConstellationsBranch`, `buildStarsBranch`, `buildAspectsBranch`, `buildEclipsesBranch`, `buildSeasonsBranch` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:49` |
+| `useMemo(…)` | 7 | `buildBodiesBranch`, `buildSignsBranch`, `buildConstellationsBranch`, `buildStarsBranch`, `buildAspectsBranch`, `buildEclipsesBranch`, `buildSeasonsBranch` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:50` |
 | `useSkyfieldDisplay` | 7 | `useSkyfieldSettings`, `useSkyfieldControls`, `buildDisplayItems`, `buildBackdropBranch`, `listBranchLeaves`, `buildDisplayValues`, `every(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-skyfield-display/use-skyfield-display.ts:37` |
 | `resolveTableInputs` | 7 | `readSelectedColumns`, `readDisplay`, `readDateView`, `readDates`, `toPageQuery`, `resolveColumns`, `createEventGroupFields` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/calendar-reads.utilities.ts:283` |
 | `toQueries` | 7 | `dropMetricSorts`, `toDays`, `toQueriedGrouping`, `isPagedLayout`, `toEventSelectInput`, `readSelectedColumns`, `readDisplay` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/calendar-reads.utilities.ts:336` |
@@ -3343,7 +3343,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `toShownDisplay` | 3 | `isComparable`, `filter(…)`, `defaultDisplay` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/hooks/use-display-link/use-display-link.ts:86` |
 | `toSelecting` | 3 | `isMetricLayout`, `isPagedLayout`, `readSelectedColumns` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/use-query-link.ts:224` |
 | `toSelectSearch` | 3 | `isMetricLayout`, `toMetricsSelect`, `readSelectedColumns` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/use-query-link.ts:239` |
-| `useSkyfieldFocusMenu` | 3 | `useSkyfieldTargetLinks`, `useSkyfieldHiddenRows`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:40` |
+| `useSkyfieldFocusMenu` | 3 | `useSkyfieldTargetLinks`, `useSkyfieldHiddenRows`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:41` |
+| `buildAspectsBranch` | 3 | `listHeldAspects`, `parseSkyfieldTarget`, `drawAspectIcon` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:100` |
 | `buildAltitudeStrip` | 3 | `createSliderMenu`, `toSliderNodes`, `formatDegrees` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:106` |
 | `buildLongitudeStrip` | 3 | `createSliderMenu`, `toSliderNodes`, `formatDegrees` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:181` |
 | `useSkyfieldStripSources` | 3 | `useSkyfieldStore`, `useSyncExternalStore(…)`, `useSkyfieldPlayback` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-strip-sources/use-skyfield-strip-sources.ts:14` |
@@ -3544,8 +3545,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useSkyfieldSettings` | 2 | `useSkyfieldOverrides`, `useSkyfieldParameters` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings.ts:13` |
 | `useSkyfieldHiddenRows` | 2 | `useSkyfieldTargetLinks`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-hidden-rows/use-skyfield-hidden-rows.ts:20` |
 | `markHiddenSkyfieldRows` | 2 | `parseSkyfieldTarget`, `findReason` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-hidden-rows/use-skyfield-hidden-rows.ts:47` |
-| `buildAspectsBranch` | 2 | `listHeldAspects`, `parseSkyfieldTarget` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:99` |
-| `buildConstellationsBranch` | 2 | `normalizeSlug`, `isFilteredOut` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:184` |
+| `buildConstellationsBranch` | 2 | `normalizeSlug`, `isFilteredOut` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:188` |
 | `buildPlaybackStrip` | 2 | `formatPlaybackTimestamp`, `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:224` |
 | `onValueChange` | 2 | `find(…)`, `find(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:256` |
 | `subscribeThrottledCameraPose` | 2 | `readDisplayedCameraPose`, `subscribeSkyfieldCameraPose(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-viewed-settings/use-skyfield-viewed-settings.ts:121` |
@@ -3902,7 +3902,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `toResetChange` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls.ts:131` |
 | `toSkyParameterChange` | 1 | `isDefault` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls.ts:139` |
 | `findReason` | 1 | `isMissingFromSky` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-hidden-rows/use-skyfield-hidden-rows.ts:31` |
-| `buildStarsBranch` | 1 | `sort(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:392` |
+| `buildStarsBranch` | 1 | `sort(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:406` |
 | `onValueChange` | 1 | `parseSkyfieldTarget` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus/use-skyfield-focus.ts:67` |
 | `nameFocus` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus/use-skyfield-focus.ts:148` |
 | `onPick` | 1 | `toCenterChange` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:154` |
