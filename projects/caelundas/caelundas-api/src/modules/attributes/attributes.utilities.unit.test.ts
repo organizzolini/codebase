@@ -4,6 +4,8 @@ import { toExternalKey } from "./attributes.utilities";
 
 describe("attributes utilities", () => {
   it("writes a stored key hyphenated, leaving a hyphenated one alone", () => {
-    expect(toExternalKey("event_type_sign")).toBe("event-type-sign");
+    expect(toExternalKey("sign-portion_whole-sign")).toBe(
+      "sign-portion-whole-sign",
+    );
   });
 });

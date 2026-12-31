@@ -88,9 +88,9 @@ const VIEW_FILTER = [
     values: ["2026-11-23", "2027-01-15"],
   },
   {
-    field: "event-type",
+    field: "kind",
     operator: "IS_ANY_OF",
-    values: ["event-type_aspect"],
+    values: ["kind_aspect"],
   },
   {
     field: "body",
@@ -315,7 +315,7 @@ export async function seedMonthView(
     const ids = await saveAttributes(seeder);
     const id = (key: string): string => ids.get(key)?.id ?? "";
     const leaves = DAY_ATTRIBUTES.map((key) => id(key));
-    const parents = DAY_ATTRIBUTES.map(() => id("event-type_aspect"));
+    const parents = DAY_ATTRIBUTES.map(() => id("kind_aspect"));
     const event = `cast('00000000-0000-7000-8000-' || lpad(cast(i as text), 12, '0') as uuid)`;
 
     await seeder.query(
@@ -389,7 +389,7 @@ async function saveAttributes(
   const attributes = attributeRepository(dataSource);
   const saved = new Map<string, Attribute>();
   const keys = [
-    "event-type_aspect",
+    "kind_aspect",
     "temporality_progressive",
     ...GROUP_ATTRIBUTES,
     ...LEFT_OUT,

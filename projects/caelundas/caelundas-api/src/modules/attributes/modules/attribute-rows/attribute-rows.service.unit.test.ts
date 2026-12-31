@@ -16,9 +16,9 @@ type Row = GraphQLData<Attribute>;
 
 const ROOT_FIELDS: AttributeSpec[] = [
   {
-    children: [{ id: "solar", key: "event-type-solar", name: "Solar" }],
-    id: "event-type",
-    name: "Event Type",
+    children: [{ id: "solar", key: "kind-solar", name: "Solar" }],
+    id: "kind",
+    name: "Kind",
     rank: 1,
     section: "Event",
   },
@@ -96,7 +96,7 @@ describe(AttributeRowsService, () => {
     expect(slugs).toStrictEqual([
       "root-body",
       "root-event",
-      "event-type",
+      "kind",
       "temporality",
       "start",
       "end",
@@ -106,7 +106,7 @@ describe(AttributeRowsService, () => {
       "hour",
       "weekday",
       "text",
-      "event-type-solar",
+      "kind-solar",
       "duration-day",
       "duration-hour",
       "body-sun",
@@ -132,7 +132,7 @@ describe(AttributeRowsService, () => {
       "body-type",
     ]);
     expect(queryRootsService.expandRoots(["root-event"], rows)).toStrictEqual([
-      "event-type",
+      "kind",
       "temporality",
       "start",
       "end",
@@ -176,7 +176,7 @@ describe(AttributeRowsService, () => {
       operators: ["is", "all-of", "any"],
       valueType: AttributeValueType.CATEGORY,
     });
-    expect(bySlug.get("event-type")?.isMultivalued).toBe(false);
+    expect(bySlug.get("kind")?.isMultivalued).toBe(false);
     expect(bySlug.get("body-type")).toMatchObject({
       isFilterable: false,
       isGroupable: false,
