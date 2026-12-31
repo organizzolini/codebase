@@ -259,6 +259,7 @@ graph LR
   file_src_modules_render_render_service_unit_test_ts --> file_src_modules_render_modules_section_fit_section_fit_service_ts
   file_src_modules_render_render_service_unit_test_ts --> file_src_modules_render_render_module_ts
   file_src_modules_render_render_service_unit_test_ts --> file_src_modules_render_render_service_ts
+  file_src_modules_render_render_service_unit_test_ts --> file_src_modules_render_render_types_ts
   file_src_modules_render_render_service_unit_test_ts --> file_testing_change_report_ts
   file_src_modules_render_render_types_ts --> file_src_modules_render_modules_change_table_change_table_types_ts
   file_src_modules_reports_reports_module_ts --> file_src_modules_reports_reports_service_ts

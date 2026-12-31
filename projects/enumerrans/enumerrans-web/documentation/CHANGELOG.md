@@ -1,3 +1,9 @@
+## 0.0.43 (2026-12-30)
+
+### 🔥 Performance
+
+- **presentation:** ⚡️ send the groups opened together as one query ([#4452](https://github.com/organizzolini/codebase/pull/4452), [#4423](https://github.com/organizzolini/codebase/issues/4423))
+
 ## 0.0.42 (2026-12-30)
 
 This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.

@@ -6,13 +6,13 @@ Call stacks traced through `projects/ic-suite/conformetry/conformetry-interface`
 
 | Measure | Value |
 | --- | --- |
-| Callables | 5 |
+| Callables | 6 |
 | Files | 12 |
 | Calls traced | 0 |
 | Call stacks | 0 |
 | Deepest stack | 0 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 4 |
+| Unfollowable calls | 5 |
 
 ### Limits
 

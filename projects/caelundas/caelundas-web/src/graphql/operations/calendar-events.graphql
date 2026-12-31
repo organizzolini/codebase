@@ -1,5 +1,9 @@
-query CalendarEvents($query: QueryInput!, $metrics: [String!]) {
-  calendarEvents(query: $query, metrics: $metrics) {
+query CalendarEvents(
+  $paths: [[String!]!]!
+  $query: QueryInput!
+  $metrics: [String!]
+) {
+  calendarEventsByPath(paths: $paths, query: $query, metrics: $metrics) {
     ...CalendarEventsResultFields
   }
 }

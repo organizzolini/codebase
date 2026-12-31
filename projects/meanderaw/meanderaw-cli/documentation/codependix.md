@@ -804,7 +804,6 @@ graph LR
   file_testing_letters_latin_ts --> file_testing_letters_letter_fixture_ts
   file_testing_letters_letter_fixture_ts --> file_src_modules_attributes_modules_submatrix_utilities_modules_letter_utilities_letter_types_ts
   file_testing_letters_other_ts --> file_testing_letters_letter_fixture_ts
-  file_testing_meanderaw_cli_main_unit_test_ts --> file_src_meanderaw_cli_module_ts
   file_testing_meanders_ts --> file_src_modules_attributes_attributes_constants_ts
   file_testing_meanders_ts --> file_src_modules_attributes_attributes_types_ts
 ```

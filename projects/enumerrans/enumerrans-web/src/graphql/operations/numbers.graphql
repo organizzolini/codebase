@@ -1,5 +1,5 @@
-query Numbers($query: QueryInput!) {
-  numbers(query: $query) {
+query Numbers($paths: [[String!]!]!, $query: QueryInput!) {
+  numbersByPath(paths: $paths, query: $query) {
     numbers {
       fields {
         slug

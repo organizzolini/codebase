@@ -77,6 +77,7 @@ graph LR
   file_migrations_1798700000000_migration_ts["migrations/1798700000000-migration.ts"]
   file_migrations_1798800000000_migration_ts["migrations/1798800000000-migration.ts"]
   file_migrations_1798900000000_migration_ts["migrations/1798900000000-migration.ts"]
+  file_migrations_1799000000000_migration_ts["migrations/1799000000000-migration.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_modules_database_data_source_constants_ts["src/modules/database/data-source.constants.ts"]
   file_src_modules_database_database_constants_ts["src/modules/database/database.constants.ts"]
@@ -86,6 +87,7 @@ graph LR
   file_src_modules_database_database_service_ts["src/modules/database/database.service.ts"]
   file_src_modules_database_database_service_unit_test_ts["src/modules/database/database.service.unit.test.ts"]
   file_src_modules_database_modules_calendar_events_calendar_event_bodies_entities_integration_test_ts["src/modules/database/modules/calendar-events/calendar-event-bodies.entities.integration.test.ts"]
+  file_src_modules_database_modules_calendar_events_calendar_event_earth_entities_integration_test_ts["src/modules/database/modules/calendar-events/calendar-event-earth.entities.integration.test.ts"]
   file_src_modules_database_modules_calendar_events_calendar_events_constants_ts["src/modules/database/modules/calendar-events/calendar-events.constants.ts"]
   file_src_modules_database_modules_calendar_events_calendar_events_entities_integration_test_ts["src/modules/database/modules/calendar-events/calendar-events.entities.integration.test.ts"]
   file_src_modules_database_modules_calendar_events_calendar_events_entities_ts["src/modules/database/modules/calendar-events/calendar-events.entities.ts"]
@@ -131,6 +133,9 @@ graph LR
   file_src_modules_database_modules_calendar_events_calendar_event_bodies_entities_integration_test_ts --> file_src_modules_database_data_source_constants_ts
   file_src_modules_database_modules_calendar_events_calendar_event_bodies_entities_integration_test_ts --> file_src_modules_database_database_module_ts
   file_src_modules_database_modules_calendar_events_calendar_event_bodies_entities_integration_test_ts --> file_testing_undo_migrations_ts
+  file_src_modules_database_modules_calendar_events_calendar_event_earth_entities_integration_test_ts --> file_src_modules_database_data_source_constants_ts
+  file_src_modules_database_modules_calendar_events_calendar_event_earth_entities_integration_test_ts --> file_src_modules_database_database_module_ts
+  file_src_modules_database_modules_calendar_events_calendar_event_earth_entities_integration_test_ts --> file_testing_undo_migrations_ts
   file_src_modules_database_modules_calendar_events_calendar_events_entities_integration_test_ts --> file_src_modules_database_data_source_constants_ts
   file_src_modules_database_modules_calendar_events_calendar_events_entities_integration_test_ts --> file_src_modules_database_database_module_ts
   file_src_modules_database_modules_calendar_events_calendar_events_entities_integration_test_ts --> file_src_modules_database_modules_calendar_events_calendar_events_entities_ts

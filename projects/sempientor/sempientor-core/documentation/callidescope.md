@@ -6,13 +6,13 @@ Call stacks traced through `projects/sempientor/sempientor-core`, deepest first.
 
 | Measure | Value |
 | --- | --- |
-| Callables | 1207 |
-| Files | 182 |
-| Calls traced | 1411 |
-| Call stacks | 21 |
-| Deepest stack | 14 |
-| Stacks through recursion | 0 |
-| Unfollowable calls | 43 |
+| Callables | 1199 |
+| Files | 185 |
+| Calls traced | 1389 |
+| Call stacks | 131 |
+| Deepest stack | 15 |
+| Stacks through recursion | 8 |
+| Unfollowable calls | 44 |
 
 ### Limits
 
@@ -25,7 +25,41 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ### Call stacks (depth)
 
-**1. `AssaySurveyService.nextBatch`** — depth ≥ 14 · orphan-root
+**1. `SyntaxService.syntax`** — depth ≥ 15 · exported
+
+```text
+🚀 SyntaxService.syntax(input: SyntaxInput): Promise<SyntaxResult> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/syntax.service.ts:303]
+   ↳ Answers with ranked, commented candidates, or why there are none; a failing model costs only its step.
+  └─> SyntaxService.compose(matches: MorphemeMatches, language: string): Promise<SyntaxComposition> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/syntax.service.ts:146]
+     ↳ Composes with the model judge over the best fitting candidates; if a model step fails, once more with no meaning check,…
+    └─> ComposeCandidatesFromMatchesService.compose(…): Promise<ComposedCandidates> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/compose-candidates-from-matches/compose-candidates-from-matches.service.ts:424]
+       ↳ Composes and screens candidates from the matches, writing nothing; a `ZodError` refuses bad input.
+      └─> ComposeCandidatesFromMatchesService.screenMeaning(…): Promise<ComposedCandidate[]> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/compose-candidates-from-matches/compose-candidates-from-matches.service.ts:328]
+         ↳ Meaning: the nearest senses of other words for the best fitting survivors, up to the check limit, and the judge's…
+        └─> ComposeCandidatesFromMatchesService.neighborsOf(…): Promise<(CandidateMeaning & { form: string; })[]> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/compose-candidates-from-matches/compose-candidates-from-matches.service.ts:146]
+           ↳ Embeds the descriptions and finds each one's nearest senses of other words.
+          └─> SimilarSensesService.findSimilar(input: SimilarSensesInput): Promise<SimilarSense[]> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:97]
+             ↳ The `count` senses nearest the query by cosine, best first, leaving out a queried sense.
+            └─> SimilarSensesService.textToPoint(…): Promise<{ count: number; partOfSpeech?: string | undefined; pool: number; senseId: string; } | { count: number; partOfSpeech?: string | undefined; point: number[]; pool: number; }> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:74]
+               ↳ A text as a point, embedded before any transaction is open.
+              └─> ModelService.embed(texts: string[], options?: EmbedOptions): Promise<ModelResult<EmbeddingResult>> [projects/sempientor/sempientor-core/src/modules/model/model.service.ts:73]
+                 ↳ Embeds texts with the configured model.
+                └─> InferenceService.embed(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:263]
+                   ↳ Embeds texts in order, in batches of 500 that halve on a 5xx.
+                  └─> InferenceService.embedBatch(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:107]
+                     ↳ Embeds one batch through the retry loop.
+                    └─> InferenceService.withRetries(…)(): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:113]
+                      └─> EmbeddingsService.request(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/embeddings/embeddings.service.ts:99]
+                         ↳ Waits for the limiter, makes one request, and returns vectors in order.
+                        └─> RateLimiterService.acquire(signal?: AbortSignal): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:93]
+                           ↳ Resolves when a request may go out, in order; an aborted caller spends nothing.
+                          └─> RateLimiterService.take(previous: Promise<void>, signal: AbortSignal | undefined): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:57]
+                             ↳ Waits for the caller before and for a free token, then spends it and records the request.
+                            └─> RateLimiterService.refill(): void [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:44]
+                               ↳ Tops the bucket up for the time since the last refill.
+```
+
+**2. `AssaySurveyService.nextBatch`** — depth ≥ 14 · orphan-root
 
 ```text
 🚀 AssaySurveyService.nextBatch(state: AssayState): Promise<"done" | BatchResult<AssayState>> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/assay-survey/assay-survey.service.ts:197]
@@ -37,7 +71,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Places the wave's next embedded coinages after the cursor against the nearest word, database only.
         └─> SimilarSensesService.findSimilar(input: SimilarSensesInput): Promise<SimilarSense[]> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:97]
            ↳ The `count` senses nearest the query by cosine, best first, leaving out a queried sense.
-          └─> SimilarSensesService.textToPoint(…): Promise<{ count: number; pool: number; senseId: string; partOfSpeech?: string | undefined; } | { count: number; point: number[]; pool: number; partOfSpeech?: string | undefined; }> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:74]
+          └─> SimilarSensesService.textToPoint(…): Promise<{ count: number; partOfSpeech?: string | undefined; pool: number; senseId: string; } | { count: number; partOfSpeech?: string | undefined; point: number[]; pool: number; }> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:74]
              ↳ A text as a point, embedded before any transaction is open.
             └─> ModelService.embed(texts: string[], options?: EmbedOptions): Promise<ModelResult<EmbeddingResult>> [projects/sempientor/sempientor-core/src/modules/model/model.service.ts:73]
                ↳ Embeds texts with the configured model.
@@ -56,7 +90,7 @@ What this project is judged against, as declared in its own `callidescope.config
                              ↳ Tops the bucket up for the time since the last refill.
 ```
 
-**2. `InduceDefinitionsService.nextBatch`** — depth ≥ 14 · orphan-root
+**3. `InduceDefinitionsService.nextBatch`** — depth ≥ 14 · orphan-root
 
 ```text
 🚀 InduceDefinitionsService.nextBatch(state: BatchState): Promise<"done" | BatchResult<BatchState>> [projects/sempientor/sempientor-core/src/modules/induce-definitions/induce-definitions.service.ts:346]
@@ -87,30 +121,671 @@ What this project is judged against, as declared in its own `callidescope.config
                              ↳ The sum of products from an index to the end of the shorter vector.
 ```
 
-**3. `MorphemizeService.commit`** — depth 11 · orphan-root
+<details>
+<summary>128 more call stacks</summary>
+
+**4. `RenderSummariesService.renderSummaries`** — depth 13 · exported
 
 ```text
-🚀 MorphemizeService.commit(lines: string[]): Promise<MorphemizeSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:291]
-  └─> MorphemizeService.transaction(…)(manager: EntityManager): Promise<MorphemizeSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:292]
-    └─> MorphemizeService.commitBatch(lines: string[], manager: EntityManager): Promise<MorphemizeSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:68]
-       ↳ Writes one batch, then returns what it did.
-      └─> MorphemizeService.map(…)(line: string): ParsedMorphemizeLine [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:72]
-        └─> ReadDecompositionsService.parseMorphemizeLine(line: string): ParsedMorphemizeLine [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:173]
-           ↳ Maps one stream line to its kind; invalid lines are `malformed`, never errors.
-          └─> ReadDecompositionsService.readDecompositions(entry: MorphemizeEntry): Decomposition[] [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:204]
-             ↳ The distinct decompositions the entry's own-language templates state.
-            └─> ReadDecompositionsService.filter(…)(decomposition: Decomposition): boolean [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:222]
-              └─> ReadDecompositionsService.some(…)(other: Decomposition): boolean [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:224]
-                └─> ReadDecompositionsService.some(…)({ form }: Piece): boolean [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:227]
-                  └─> ReadDecompositionsService.spelling(decomposition: Decomposition): string [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:161]
-                     ↳ The decomposition's pieces joined into the word they spell, lowercase.
-                    └─> ReadDecompositionsService.map(…)({ form }: Piece): string [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:162]
+🚀 RenderSummariesService.renderSummaries(): Promise<RenderedSummaries> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:210]
+   ↳ The index and every survey's summary as files; no survey gives an index that says so.
+  └─> RenderSummariesService.summaryFiles(surveys: readonly SurveyCounts[]): RenderedSummaries [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:251]
+     ↳ The index and one summary per survey, surveys in a stable order that follows no id or time.
+    └─> RenderSummariesService.map(…)(…): { name: string; order: string; text: string; survey: SurveyCounts; } [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:253]
+      └─> RenderSummariesService.fileOf(survey: SurveyCounts): { name: string; order: string; text: string; } [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:63]
+         ↳ A survey's file name, text and the key that orders it.
+        └─> RenderSummariesService.renderSurvey(survey: SurveyCounts): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:217]
+           ↳ The summary of one survey: its identity, its readings by flag, and its review.
+          └─> RenderSummariesService.renderParameters(parameters: SurveyCounts["parameters"]): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:159]
+             ↳ One `key: value` line per parameter, keys in order, or a line saying there are none.
+            └─> RenderSummariesService.map(…)([key, value]: [string, unknown]): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:167]
+              └─> RenderSummariesService.parameterText(value: unknown): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:104]
+                 ↳ A parameter's value as text; an empty string shows as two quotes so the line is not blank.
+                └─> RenderSummariesService.canonicalJson(value: unknown): string (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:191]
+                   ↳ The value as JSON with every object's keys in order, so equal values give equal text.
+                  └─> RenderSummariesService.map(…)(item: unknown): string (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:193]
+                    └─> RenderSummariesService.map(…)([key, item]: [string, unknown]): string (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:200]
+                      └─> RenderSummariesService.toSorted(…)([a]: [string, unknown], [b]: [string, unknown]): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:198]
+                        └─> RenderSummariesService.compare(a: string, b: string): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:54]
+                           ↳ Strings in code unit order, so the result never follows a locale.
 ```
 
-<details>
-<summary>18 more call stacks</summary>
+**5. `SemantService.semant`** — depth ≥ 13 · exported
 
-**4. `DefineCoinagesService.nextBatch`** — depth ≥ 10 · orphan-root
+```text
+🚀 SemantService.semant(input: SemantInput): Promise<SemantResult> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/semant.service.ts:196]
+   ↳ Answers from the dictionary if the word is attested and it is wanted, else infers from its morphemes, and records the…
+  └─> SemantService.answer(request: SemantRequest): Promise<SemantResult> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/semant.service.ts:56]
+     ↳ The answer to a parsed request: the dictionary's, else an inference from its readings, else none.
+    └─> MorphemizeWordService.morphemizeWord(input: MorphemizeWordInput): Promise<MorphemizedWord> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:304]
+       ↳ Reads the word as its best legal sequences with every morpheme's senses.
+      └─> MorphemizeWordService.transaction(…)(…): Promise<{ attested: boolean; attestedSenses: WordSense[]; language: string; sequences: MorphemeSequence[]; sequencesFound: number; truncated: boolean; word: string; }> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:307]
+        └─> MorphemizeWordService.findSequences(…): Promise<PlainSequence[]> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:56]
+           ↳ Every sequence the word has: those etymology states and those that spell it.
+          └─> MorphemizeWordService.segmentedSequences(…): Promise<PlainSequence[]> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:199]
+             ↳ The word read as a root with affixes peeled off it, for each root the lexicon holds.
+            └─> MorphemizeWordService.splitWord(word: string, affixes: readonly Affix[], maximumAffixes: number): Split[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:410]
+               ↳ Every way to peel up to `maximumAffixes` known affixes off the word.
+              └─> MorphemizeWordService.peelSuffixes(rest: string, suffixes: readonly Affix[], budget: number): [Affix[], string][] (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:151]
+                 ↳ Every chain of suffixes from the right edge, in word order, with the root left.
+                └─> MorphemizeWordService.flatMap(…)(this: undefined, suffix: Affix): [Affix[], string][] (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:163]
+                  └─> MorphemizeWordService.flatMap(…)(this: undefined, base: string): [Affix[], string][] (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:164]
+                    └─> MorphemizeWordService.restoredBases(form: string, suffix: Affix): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:185]
+                       ↳ The bases that give `form` when the suffix is adjoined, by the same spelling rules.
+                      └─> MorphemizeWordService.filter(…)(base: string): boolean [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:194]
+                        └─> ComposeReadingsService.adjoin(base: string, affix: string, kind: "prefix" | "suffix"): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/compose-readings/compose-readings.service.ts:71]
+                           ↳ Joins an affix to a base, dropping a silent e or turning y to i.
+```
+
+**6. `ComposeCandidatesFromMatchesService.compose`** — depth ≥ 13 · exported
+
+```text
+🚀 ComposeCandidatesFromMatchesService.compose(…): Promise<ComposedCandidates> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/compose-candidates-from-matches/compose-candidates-from-matches.service.ts:424]
+   ↳ Composes and screens candidates from the matches, writing nothing; a `ZodError` refuses bad input.
+  └─> ComposeCandidatesFromMatchesService.screenMeaning(…): Promise<ComposedCandidate[]> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/compose-candidates-from-matches/compose-candidates-from-matches.service.ts:328]
+     ↳ Meaning: the nearest senses of other words for the best fitting survivors, up to the check limit, and the judge's…
+    └─> ComposeCandidatesFromMatchesService.neighborsOf(…): Promise<(CandidateMeaning & { form: string; })[]> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/compose-candidates-from-matches/compose-candidates-from-matches.service.ts:146]
+       ↳ Embeds the descriptions and finds each one's nearest senses of other words.
+      └─> SimilarSensesService.findSimilar(input: SimilarSensesInput): Promise<SimilarSense[]> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:97]
+         ↳ The `count` senses nearest the query by cosine, best first, leaving out a queried sense.
+        └─> SimilarSensesService.textToPoint(…): Promise<{ count: number; partOfSpeech?: string | undefined; pool: number; senseId: string; } | { count: number; partOfSpeech?: string | undefined; point: number[]; pool: number; }> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:74]
+           ↳ A text as a point, embedded before any transaction is open.
+          └─> ModelService.embed(texts: string[], options?: EmbedOptions): Promise<ModelResult<EmbeddingResult>> [projects/sempientor/sempientor-core/src/modules/model/model.service.ts:73]
+             ↳ Embeds texts with the configured model.
+            └─> InferenceService.embed(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:263]
+               ↳ Embeds texts in order, in batches of 500 that halve on a 5xx.
+              └─> InferenceService.embedBatch(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:107]
+                 ↳ Embeds one batch through the retry loop.
+                └─> InferenceService.withRetries(…)(): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:113]
+                  └─> EmbeddingsService.request(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/embeddings/embeddings.service.ts:99]
+                     ↳ Waits for the limiter, makes one request, and returns vectors in order.
+                    └─> RateLimiterService.acquire(signal?: AbortSignal): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:93]
+                       ↳ Resolves when a request may go out, in order; an aborted caller spends nothing.
+                      └─> RateLimiterService.take(previous: Promise<void>, signal: AbortSignal | undefined): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:57]
+                         ↳ Waits for the caller before and for a free token, then spends it and records the request.
+                        └─> RateLimiterService.refill(): void [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:44]
+                           ↳ Tops the bucket up for the time since the last refill.
+```
+
+**7. `IngestionService.ingestFile`** — depth ≥ 13 · exported
+
+```text
+🚀 IngestionService.ingestFile(file: string, { batchSize }?: IngestionOptions): Promise<IngestionSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:235]
+   ↳ Ingests a local snapshot after the lines already saved, skipping blank, malformed and non-English lines.
+  └─> FileImportService.importFile(…): Promise<Record<Count, number>> [projects/sempientor/sempientor-core/src/modules/core/modules/file-import/file-import.service.ts:33]
+     ↳ Imports a local file after the lines already saved; a changed file starts afresh.
+    └─> GraphRunsService.runFile(…): Promise<RunFileOutcome<Result>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:273]
+       ↳ Runs a command over a file's lines, a batch per checkpoint, resuming at the last byte offset.
+      └─> GraphRunsService.run(…): Promise<GraphRunOutcome<State>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:220]
+         ↳ One invocation: resumes or starts the thread with a fresh `budget`, stopping unfinished when the budget or daily quota…
+        └─> GraphRunsService.resumeOrStart({ arguments: input, command, }: GraphRunKey): Promise<GraphRun> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:195]
+           ↳ The newest unfinished thread of this command and arguments, else a new thread.
+          └─> ThreadService.listThreads(options: ListThreadsOptions): Promise<ThreadSummary[]> [projects/common/inference/src/modules/thread/thread.service.ts:182]
+             ↳ Threads whose metadata contains `metadata`, newest first.
+            └─> ThreadService.map(…)(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:185]
+              └─> ThreadService.summarize(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:71]
+                 ↳ A row with its newest checkpoint's status and state.
+                └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
+                   ↳ The saver, set up on the first call.
+                  └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
+                     ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
+                    └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
+                       ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
+                      └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
+                         ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
+                        └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+                           ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+**8. `MorphemizeService.morphemizeFile`** — depth ≥ 13 · exported
+
+```text
+🚀 MorphemizeService.morphemizeFile(file: string, { batchSize }?: MorphemizeOptions): Promise<MorphemizeSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:260]
+   ↳ Morphemizes a local snapshot after the lines already saved, skipping blank, malformed and non-English ones.
+  └─> FileImportService.importFile(…): Promise<Record<Count, number>> [projects/sempientor/sempientor-core/src/modules/core/modules/file-import/file-import.service.ts:33]
+     ↳ Imports a local file after the lines already saved; a changed file starts afresh.
+    └─> GraphRunsService.runFile(…): Promise<RunFileOutcome<Result>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:273]
+       ↳ Runs a command over a file's lines, a batch per checkpoint, resuming at the last byte offset.
+      └─> GraphRunsService.run(…): Promise<GraphRunOutcome<State>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:220]
+         ↳ One invocation: resumes or starts the thread with a fresh `budget`, stopping unfinished when the budget or daily quota…
+        └─> GraphRunsService.resumeOrStart({ arguments: input, command, }: GraphRunKey): Promise<GraphRun> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:195]
+           ↳ The newest unfinished thread of this command and arguments, else a new thread.
+          └─> ThreadService.listThreads(options: ListThreadsOptions): Promise<ThreadSummary[]> [projects/common/inference/src/modules/thread/thread.service.ts:182]
+             ↳ Threads whose metadata contains `metadata`, newest first.
+            └─> ThreadService.map(…)(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:185]
+              └─> ThreadService.summarize(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:71]
+                 ↳ A row with its newest checkpoint's status and state.
+                └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
+                   ↳ The saver, set up on the first call.
+                  └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
+                     ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
+                    └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
+                       ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
+                      └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
+                         ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
+                        └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+                           ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+**9. `PronunciationBackfillService.backfillFile`** — depth ≥ 13 · exported
+
+```text
+🚀 PronunciationBackfillService.backfillFile(…): Promise<PronunciationBackfillSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:289]
+   ↳ Backfills from a local dictionary file after the lines already saved, skipping comments and counting malformed lines.
+  └─> FileImportService.importFile(…): Promise<Record<Count, number>> [projects/sempientor/sempientor-core/src/modules/core/modules/file-import/file-import.service.ts:33]
+     ↳ Imports a local file after the lines already saved; a changed file starts afresh.
+    └─> GraphRunsService.runFile(…): Promise<RunFileOutcome<Result>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:273]
+       ↳ Runs a command over a file's lines, a batch per checkpoint, resuming at the last byte offset.
+      └─> GraphRunsService.run(…): Promise<GraphRunOutcome<State>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:220]
+         ↳ One invocation: resumes or starts the thread with a fresh `budget`, stopping unfinished when the budget or daily quota…
+        └─> GraphRunsService.resumeOrStart({ arguments: input, command, }: GraphRunKey): Promise<GraphRun> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:195]
+           ↳ The newest unfinished thread of this command and arguments, else a new thread.
+          └─> ThreadService.listThreads(options: ListThreadsOptions): Promise<ThreadSummary[]> [projects/common/inference/src/modules/thread/thread.service.ts:182]
+             ↳ Threads whose metadata contains `metadata`, newest first.
+            └─> ThreadService.map(…)(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:185]
+              └─> ThreadService.summarize(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:71]
+                 ↳ A row with its newest checkpoint's status and state.
+                └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
+                   ↳ The saver, set up on the first call.
+                  └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
+                     ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
+                    └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
+                       ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
+                      └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
+                         ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
+                        └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+                           ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+**10. `LoadFrequenciesService.loadFrequenciesFile`** — depth ≥ 13 · exported
+
+```text
+🚀 LoadFrequenciesService.loadFrequenciesFile(…): Promise<LoadFrequenciesSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.service.ts:78]
+   ↳ Loads a local corpus file after the lines already saved, skipping blank and malformed ones.
+  └─> FileImportService.importFile(…): Promise<Record<Count, number>> [projects/sempientor/sempientor-core/src/modules/core/modules/file-import/file-import.service.ts:33]
+     ↳ Imports a local file after the lines already saved; a changed file starts afresh.
+    └─> GraphRunsService.runFile(…): Promise<RunFileOutcome<Result>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:273]
+       ↳ Runs a command over a file's lines, a batch per checkpoint, resuming at the last byte offset.
+      └─> GraphRunsService.run(…): Promise<GraphRunOutcome<State>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:220]
+         ↳ One invocation: resumes or starts the thread with a fresh `budget`, stopping unfinished when the budget or daily quota…
+        └─> GraphRunsService.resumeOrStart({ arguments: input, command, }: GraphRunKey): Promise<GraphRun> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:195]
+           ↳ The newest unfinished thread of this command and arguments, else a new thread.
+          └─> ThreadService.listThreads(options: ListThreadsOptions): Promise<ThreadSummary[]> [projects/common/inference/src/modules/thread/thread.service.ts:182]
+             ↳ Threads whose metadata contains `metadata`, newest first.
+            └─> ThreadService.map(…)(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:185]
+              └─> ThreadService.summarize(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:71]
+                 ↳ A row with its newest checkpoint's status and state.
+                └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
+                   ↳ The saver, set up on the first call.
+                  └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
+                     ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
+                    └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
+                       ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
+                      └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
+                         ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
+                        └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+                           ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+**11. `RenderSummariesService.summaryFiles`** — depth 12 · exported
+
+```text
+🚀 RenderSummariesService.summaryFiles(surveys: readonly SurveyCounts[]): RenderedSummaries [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:251]
+   ↳ The index and one summary per survey, surveys in a stable order that follows no id or time.
+  └─> RenderSummariesService.map(…)(…): { name: string; order: string; text: string; survey: SurveyCounts; } [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:253]
+    └─> RenderSummariesService.fileOf(survey: SurveyCounts): { name: string; order: string; text: string; } [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:63]
+       ↳ A survey's file name, text and the key that orders it.
+      └─> RenderSummariesService.renderSurvey(survey: SurveyCounts): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:217]
+         ↳ The summary of one survey: its identity, its readings by flag, and its review.
+        └─> RenderSummariesService.renderParameters(parameters: SurveyCounts["parameters"]): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:159]
+           ↳ One `key: value` line per parameter, keys in order, or a line saying there are none.
+          └─> RenderSummariesService.map(…)([key, value]: [string, unknown]): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:167]
+            └─> RenderSummariesService.parameterText(value: unknown): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:104]
+               ↳ A parameter's value as text; an empty string shows as two quotes so the line is not blank.
+              └─> RenderSummariesService.canonicalJson(value: unknown): string (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:191]
+                 ↳ The value as JSON with every object's keys in order, so equal values give equal text.
+                └─> RenderSummariesService.map(…)(item: unknown): string (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:193]
+                  └─> RenderSummariesService.map(…)([key, item]: [string, unknown]): string (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:200]
+                    └─> RenderSummariesService.toSorted(…)([a]: [string, unknown], [b]: [string, unknown]): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:198]
+                      └─> RenderSummariesService.compare(a: string, b: string): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:54]
+                         ↳ Strings in code unit order, so the result never follows a locale.
+```
+
+**12. `MatchMorphemesService.matchMorphemes`** — depth ≥ 12 · exported
+
+```text
+🚀 MatchMorphemesService.matchMorphemes(input: MatchMorphemesInput): Promise<MorphemeMatches> [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/match-morphemes/match-morphemes.service.ts:141]
+   ↳ The root and affix morphemes nearest the description, best first, one best sense each.
+  └─> MatchMorphemesService.matchRoots(…): Promise<MatchedRoot[]> [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/match-morphemes/match-morphemes.service.ts:103]
+     ↳ The best root morphemes among the senses nearest the point.
+    └─> SimilarSensesService.findSimilar(input: SimilarSensesInput): Promise<SimilarSense[]> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:97]
+       ↳ The `count` senses nearest the query by cosine, best first, leaving out a queried sense.
+      └─> SimilarSensesService.textToPoint(…): Promise<{ count: number; partOfSpeech?: string | undefined; pool: number; senseId: string; } | { count: number; partOfSpeech?: string | undefined; point: number[]; pool: number; }> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:74]
+         ↳ A text as a point, embedded before any transaction is open.
+        └─> ModelService.embed(texts: string[], options?: EmbedOptions): Promise<ModelResult<EmbeddingResult>> [projects/sempientor/sempientor-core/src/modules/model/model.service.ts:73]
+           ↳ Embeds texts with the configured model.
+          └─> InferenceService.embed(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:263]
+             ↳ Embeds texts in order, in batches of 500 that halve on a 5xx.
+            └─> InferenceService.embedBatch(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:107]
+               ↳ Embeds one batch through the retry loop.
+              └─> InferenceService.withRetries(…)(): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:113]
+                └─> EmbeddingsService.request(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/embeddings/embeddings.service.ts:99]
+                   ↳ Waits for the limiter, makes one request, and returns vectors in order.
+                  └─> RateLimiterService.acquire(signal?: AbortSignal): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:93]
+                     ↳ Resolves when a request may go out, in order; an aborted caller spends nothing.
+                    └─> RateLimiterService.take(previous: Promise<void>, signal: AbortSignal | undefined): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:57]
+                       ↳ Waits for the caller before and for a free token, then spends it and records the request.
+                      └─> RateLimiterService.refill(): void [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:44]
+                         ↳ Tops the bucket up for the time since the last refill.
+```
+
+**13. `ClusterAffixSensesService.planMorpheme`** — depth 12 · exported
+
+```text
+🚀 ClusterAffixSensesService.planMorpheme(morpheme: MorphemeReference, input: Checked): Promise<MorphemePlan> [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service.ts:346]
+   ↳ Clusters one morpheme's embedded senses and sets them against its stored senses, writing nothing.
+  └─> PlanClustersService.induceClusters(…): InducedClusters [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/plan-clusters.service.ts:358]
+     ↳ Clusters senses and assigns each occurrence to one cluster of enough assigned words.
+    └─> PlanClustersService.candidateClusters(…): (readonly EmbeddedSense[])[] [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/plan-clusters.service.ts:100]
+       ↳ The clusters of similar senses, merged, with the most words first.
+      └─> PlanClustersService.clusterVectors(…): number[][] [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/plan-clusters.service.ts:339]
+         ↳ Groups vectors by cosine: leader pass, settle, then merge and settle until no clusters reach `threshold`.
+        └─> PlanClustersService.mergeAndSettle(…): readonly LabelledVector[] [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/plan-clusters.service.ts:218]
+           ↳ Merges what reaches `threshold` and settles, again and again, until a merge changes nothing.
+          └─> PlanClustersService.settle(items: readonly LabelledVector[], passes: number): LabelledVector[] [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/plan-clusters.service.ts:304]
+             ↳ Reassigns each vector to its nearest centroid until none moves or the passes run out.
+            └─> PlanClustersService.reassign(items: readonly LabelledVector[]): LabelledVector[] [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/plan-clusters.service.ts:293]
+               ↳ Each vector moved to its nearest centroid, the lowest label on a tie.
+              └─> CentroidsService.centroidsOf(items: readonly LabelledVector[]): Centroid[] [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/modules/centroids/centroids.service.ts:205]
+                 ↳ The centroid of each label, in label order.
+                └─> CentroidsService.map(…)([label, sum]: [number, number[]]): Centroid [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/modules/centroids/centroids.service.ts:216]
+                  └─> CentroidsService.centroidOf(label: number, sum: number[]): Centroid [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/modules/centroids/centroids.service.ts:193]
+                     ↳ A centroid of a label and its sum.
+                    └─> CentroidsService.dot(left: readonly number[], right: readonly number[]): number [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/modules/centroids/centroids.service.ts:220]
+                       ↳ The sum of products of two vectors' components, a missing one counting as zero.
+                      └─> CentroidsService.productsFrom(left: readonly number[], right: readonly number[], start: number): number [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/modules/centroids/centroids.service.ts:101]
+                         ↳ The sum of products from an index to the end of the shorter vector.
+```
+
+**14. `RetrievalQualityService.evaluateFile`** — depth ≥ 12 · exported
+
+```text
+🚀 RetrievalQualityService.evaluateFile(file: string): Promise<QualityReport> [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:273]
+   ↳ Reads a frozen sample file and evaluates it.
+  └─> RetrievalQualityService.evaluate(sample: QualitySample): Promise<QualityReport> [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:243]
+     ↳ Embeds the sample and scores exact and funnel search over its queries.
+    └─> RetrievalQualityService.embedSample(sample: QualitySample): Promise<number[][]> [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:97]
+       ↳ Embeds each sense's document, then each query's gloss, in that order.
+      └─> RetrievalQualityService.embedAll(texts: string[]): Promise<number[][]> [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:81]
+         ↳ Embeds the texts in slices of at most 500, in order.
+        └─> ModelService.embed(texts: string[], options?: EmbedOptions): Promise<ModelResult<EmbeddingResult>> [projects/sempientor/sempientor-core/src/modules/model/model.service.ts:73]
+           ↳ Embeds texts with the configured model.
+          └─> InferenceService.embed(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:263]
+             ↳ Embeds texts in order, in batches of 500 that halve on a 5xx.
+            └─> InferenceService.embedBatch(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:107]
+               ↳ Embeds one batch through the retry loop.
+              └─> InferenceService.withRetries(…)(): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:113]
+                └─> EmbeddingsService.request(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/embeddings/embeddings.service.ts:99]
+                   ↳ Waits for the limiter, makes one request, and returns vectors in order.
+                  └─> RateLimiterService.acquire(signal?: AbortSignal): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:93]
+                     ↳ Resolves when a request may go out, in order; an aborted caller spends nothing.
+                    └─> RateLimiterService.take(previous: Promise<void>, signal: AbortSignal | undefined): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:57]
+                       ↳ Waits for the caller before and for a free token, then spends it and records the request.
+                      └─> RateLimiterService.refill(): void [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:44]
+                         ↳ Tops the bucket up for the time since the last refill.
+```
+
+**15. `RetrievalQualityService.evaluateLexicon`** — depth ≥ 12 · exported
+
+```text
+🚀 RetrievalQualityService.evaluateLexicon(file: string): Promise<QualityReport> [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:280]
+   ↳ Reads a lexicon file and evaluates the sample it yields.
+  └─> RetrievalQualityService.evaluate(sample: QualitySample): Promise<QualityReport> [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:243]
+     ↳ Embeds the sample and scores exact and funnel search over its queries.
+    └─> RetrievalQualityService.embedSample(sample: QualitySample): Promise<number[][]> [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:97]
+       ↳ Embeds each sense's document, then each query's gloss, in that order.
+      └─> RetrievalQualityService.embedAll(texts: string[]): Promise<number[][]> [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:81]
+         ↳ Embeds the texts in slices of at most 500, in order.
+        └─> ModelService.embed(texts: string[], options?: EmbedOptions): Promise<ModelResult<EmbeddingResult>> [projects/sempientor/sempientor-core/src/modules/model/model.service.ts:73]
+           ↳ Embeds texts with the configured model.
+          └─> InferenceService.embed(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:263]
+             ↳ Embeds texts in order, in batches of 500 that halve on a 5xx.
+            └─> InferenceService.embedBatch(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:107]
+               ↳ Embeds one batch through the retry loop.
+              └─> InferenceService.withRetries(…)(): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:113]
+                └─> EmbeddingsService.request(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/embeddings/embeddings.service.ts:99]
+                   ↳ Waits for the limiter, makes one request, and returns vectors in order.
+                  └─> RateLimiterService.acquire(signal?: AbortSignal): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:93]
+                     ↳ Resolves when a request may go out, in order; an aborted caller spends nothing.
+                    └─> RateLimiterService.take(previous: Promise<void>, signal: AbortSignal | undefined): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:57]
+                       ↳ Waits for the caller before and for a free token, then spends it and records the request.
+                      └─> RateLimiterService.refill(): void [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:44]
+                         ↳ Tops the bucket up for the time since the last refill.
+```
+
+**16. `SurveySemanticService.surveySemantic`** — depth ≥ 12 · exported
+
+```text
+🚀 SurveySemanticService.surveySemantic(input: SurveySemanticInput): Promise<SurveySemanticSummary> [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/survey-semantic.service.ts:340]
+   ↳ Records the empty cells of the reduced domain, up to the limit, and returns the counts; reruns add only cells not yet…
+  └─> ReduceDomainService.reduceDomain(input: ReduceDomainInput): Promise<ReducedSubspace> [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/reduce-domain.service.ts:73]
+     ↳ The senses nearest the seeds, placed on the named axes, with a summary per axis.
+    └─> SimilarSensesService.findSimilar(input: SimilarSensesInput): Promise<SimilarSense[]> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:97]
+       ↳ The `count` senses nearest the query by cosine, best first, leaving out a queried sense.
+      └─> SimilarSensesService.textToPoint(…): Promise<{ count: number; partOfSpeech?: string | undefined; pool: number; senseId: string; } | { count: number; partOfSpeech?: string | undefined; point: number[]; pool: number; }> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:74]
+         ↳ A text as a point, embedded before any transaction is open.
+        └─> ModelService.embed(texts: string[], options?: EmbedOptions): Promise<ModelResult<EmbeddingResult>> [projects/sempientor/sempientor-core/src/modules/model/model.service.ts:73]
+           ↳ Embeds texts with the configured model.
+          └─> InferenceService.embed(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:263]
+             ↳ Embeds texts in order, in batches of 500 that halve on a 5xx.
+            └─> InferenceService.embedBatch(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:107]
+               ↳ Embeds one batch through the retry loop.
+              └─> InferenceService.withRetries(…)(): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:113]
+                └─> EmbeddingsService.request(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/embeddings/embeddings.service.ts:99]
+                   ↳ Waits for the limiter, makes one request, and returns vectors in order.
+                  └─> RateLimiterService.acquire(signal?: AbortSignal): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:93]
+                     ↳ Resolves when a request may go out, in order; an aborted caller spends nothing.
+                    └─> RateLimiterService.take(previous: Promise<void>, signal: AbortSignal | undefined): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:57]
+                       ↳ Waits for the caller before and for a free token, then spends it and records the request.
+                      └─> RateLimiterService.refill(): void [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:44]
+                         ↳ Tops the bucket up for the time since the last refill.
+```
+
+**17. `AssaySurveyService.assaySurvey`** — depth ≥ 11 · exported
+
+```text
+🚀 AssaySurveyService.assaySurvey(input: AssaySurveyInput): Promise<AssaySurveySummary> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/assay-survey/assay-survey.service.ts:182]
+   ↳ Runs the survey's assay from where its last run stopped; a quota or budget stop is no error.
+  └─> GraphRunsService.run(…): Promise<GraphRunOutcome<State>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:220]
+     ↳ One invocation: resumes or starts the thread with a fresh `budget`, stopping unfinished when the budget or daily quota…
+    └─> GraphRunsService.resumeOrStart({ arguments: input, command, }: GraphRunKey): Promise<GraphRun> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:195]
+       ↳ The newest unfinished thread of this command and arguments, else a new thread.
+      └─> ThreadService.listThreads(options: ListThreadsOptions): Promise<ThreadSummary[]> [projects/common/inference/src/modules/thread/thread.service.ts:182]
+         ↳ Threads whose metadata contains `metadata`, newest first.
+        └─> ThreadService.map(…)(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:185]
+          └─> ThreadService.summarize(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:71]
+             ↳ A row with its newest checkpoint's status and state.
+            └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
+               ↳ The saver, set up on the first call.
+              └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
+                 ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
+                └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
+                   ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
+                  └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
+                     ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
+                    └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+                       ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+**18. `DefineCoinagesService.defineCoinages`** — depth ≥ 11 · exported
+
+```text
+🚀 DefineCoinagesService.defineCoinages(input: DefineCoinagesInput): Promise<DefineCoinagesSummary> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:228]
+   ↳ Writes definitions for approved readings from where the last run of the same arguments stopped; a quota or budget stop…
+  └─> GraphRunsService.run(…): Promise<GraphRunOutcome<State>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:220]
+     ↳ One invocation: resumes or starts the thread with a fresh `budget`, stopping unfinished when the budget or daily quota…
+    └─> GraphRunsService.resumeOrStart({ arguments: input, command, }: GraphRunKey): Promise<GraphRun> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:195]
+       ↳ The newest unfinished thread of this command and arguments, else a new thread.
+      └─> ThreadService.listThreads(options: ListThreadsOptions): Promise<ThreadSummary[]> [projects/common/inference/src/modules/thread/thread.service.ts:182]
+         ↳ Threads whose metadata contains `metadata`, newest first.
+        └─> ThreadService.map(…)(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:185]
+          └─> ThreadService.summarize(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:71]
+             ↳ A row with its newest checkpoint's status and state.
+            └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
+               ↳ The saver, set up on the first call.
+              └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
+                 ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
+                └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
+                   ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
+                  └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
+                     ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
+                    └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+                       ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+**19. `RenderDictionaryService.renderDictionary`** — depth 11 · exported
+
+```text
+🚀 RenderDictionaryService.renderDictionary(): Promise<RenderedDictionary> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:174]
+   ↳ The dictionary text and its counts; an empty dictionary says so.
+  └─> RenderDictionaryService.dictionaryText(headwords: readonly DictionaryHeadword[], coinages: number): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:117]
+     ↳ The dictionary: a title, a note, the counts, then one section per headword in the order given.
+    └─> RenderDictionaryService.flatMap(…)(this: undefined, headword: DictionaryHeadword): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:138]
+      └─> RenderDictionaryService.renderHeadword({ form, senses }: DictionaryHeadword): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:190]
+         ↳ One word's section: its heading, then each sense, numbered when there are several.
+        └─> RenderDictionaryService.flatMap(…)(this: undefined, sense: DictionarySense, index: number): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:194]
+          └─> RenderDictionaryService.renderSense({ definition, parts }: DictionarySense, number: number | undefined): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:74]
+             ↳ A definition, numbered when `number` is given, then its derivation.
+            └─> RenderDictionaryService.derivation(parts: readonly PartRow[]): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:52]
+               ↳ The derivation lines of a sense, one per part.
+              └─> RenderDictionaryService.map(…)(part: PartRow): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:53]
+                └─> RenderDictionaryService.renderPart({ definition, form, glosses, kind }: PartRow): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:57]
+                   ↳ A morpheme as `form (kind): what describes it`, the description only if there is one.
+                  └─> RenderDictionaryService.map(…)(gloss: string): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:61]
+                    └─> EscapeMarkdownService.escapeMarkdown(text: string): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/modules/escape-markdown/escape-markdown.service.ts:21]
+                       ↳ The text on one line with Markdown-significant characters escaped, so it cannot open a heading, list, quote, table,…
+```
+
+**20. `MorphemizeWordService.morphemizeWord`** — depth 11 · exported
+
+```text
+🚀 MorphemizeWordService.morphemizeWord(input: MorphemizeWordInput): Promise<MorphemizedWord> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:304]
+   ↳ Reads the word as its best legal sequences with every morpheme's senses.
+  └─> MorphemizeWordService.transaction(…)(…): Promise<{ attested: boolean; attestedSenses: WordSense[]; language: string; sequences: MorphemeSequence[]; sequencesFound: number; truncated: boolean; word: string; }> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:307]
+    └─> MorphemizeWordService.findSequences(…): Promise<PlainSequence[]> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:56]
+       ↳ Every sequence the word has: those etymology states and those that spell it.
+      └─> MorphemizeWordService.segmentedSequences(…): Promise<PlainSequence[]> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:199]
+         ↳ The word read as a root with affixes peeled off it, for each root the lexicon holds.
+        └─> MorphemizeWordService.splitWord(word: string, affixes: readonly Affix[], maximumAffixes: number): Split[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:410]
+           ↳ Every way to peel up to `maximumAffixes` known affixes off the word.
+          └─> MorphemizeWordService.peelSuffixes(rest: string, suffixes: readonly Affix[], budget: number): [Affix[], string][] (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:151]
+             ↳ Every chain of suffixes from the right edge, in word order, with the root left.
+            └─> MorphemizeWordService.flatMap(…)(this: undefined, suffix: Affix): [Affix[], string][] (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:163]
+              └─> MorphemizeWordService.flatMap(…)(this: undefined, base: string): [Affix[], string][] (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:164]
+                └─> MorphemizeWordService.restoredBases(form: string, suffix: Affix): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:185]
+                   ↳ The bases that give `form` when the suffix is adjoined, by the same spelling rules.
+                  └─> MorphemizeWordService.filter(…)(base: string): boolean [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:194]
+                    └─> ComposeReadingsService.adjoin(base: string, affix: string, kind: "prefix" | "suffix"): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/compose-readings/compose-readings.service.ts:71]
+                       ↳ Joins an affix to a base, dropping a silent e or turning y to i.
+```
+
+**21. `EmbedSensesService.embedSenses`** — depth ≥ 11 · exported
+
+```text
+🚀 EmbedSensesService.embedSenses(input?: EmbedSensesInput): Promise<EmbedSensesSummary> [projects/sempientor/sempientor-core/src/modules/embed-senses/embed-senses.service.ts:132]
+   ↳ Embeds up to `limit` senses per call; a spent quota or budget leaves the run unfinished for the next call to resume.
+  └─> GraphRunsService.run(…): Promise<GraphRunOutcome<State>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:220]
+     ↳ One invocation: resumes or starts the thread with a fresh `budget`, stopping unfinished when the budget or daily quota…
+    └─> GraphRunsService.resumeOrStart({ arguments: input, command, }: GraphRunKey): Promise<GraphRun> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:195]
+       ↳ The newest unfinished thread of this command and arguments, else a new thread.
+      └─> ThreadService.listThreads(options: ListThreadsOptions): Promise<ThreadSummary[]> [projects/common/inference/src/modules/thread/thread.service.ts:182]
+         ↳ Threads whose metadata contains `metadata`, newest first.
+        └─> ThreadService.map(…)(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:185]
+          └─> ThreadService.summarize(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:71]
+             ↳ A row with its newest checkpoint's status and state.
+            └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
+               ↳ The saver, set up on the first call.
+              └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
+                 ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
+                └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
+                   ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
+                  └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
+                     ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
+                    └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+                       ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+**22. `InduceDefinitionsService.induceDefinitions`** — depth ≥ 11 · exported
+
+```text
+🚀 InduceDefinitionsService.induceDefinitions(input?: InduceDefinitionsInput): Promise<InduceDefinitionsSummary> [projects/sempientor/sempientor-core/src/modules/induce-definitions/induce-definitions.service.ts:314]
+   ↳ Defines morphemes, most words first, up to `limit` per call.
+  └─> GraphRunsService.run(…): Promise<GraphRunOutcome<State>> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:220]
+     ↳ One invocation: resumes or starts the thread with a fresh `budget`, stopping unfinished when the budget or daily quota…
+    └─> GraphRunsService.resumeOrStart({ arguments: input, command, }: GraphRunKey): Promise<GraphRun> [projects/common/inference/src/modules/graph-runs/graph-runs.service.ts:195]
+       ↳ The newest unfinished thread of this command and arguments, else a new thread.
+      └─> ThreadService.listThreads(options: ListThreadsOptions): Promise<ThreadSummary[]> [projects/common/inference/src/modules/thread/thread.service.ts:182]
+         ↳ Threads whose metadata contains `metadata`, newest first.
+        └─> ThreadService.map(…)(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:185]
+          └─> ThreadService.summarize(row: ThreadRow): Promise<ThreadSummary> [projects/common/inference/src/modules/thread/thread.service.ts:71]
+             ↳ A row with its newest checkpoint's status and state.
+            └─> CheckpointerService.saver(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:202]
+               ↳ The saver, set up on the first call.
+              └─> CheckpointerService.open(): Promise<PostgresSaver> [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:103]
+                 ↳ Connects the saver and creates its tables; a failed setup closes the connection again.
+                └─> CheckpointerService.connection(): PostgresConnection [projects/common/inference/src/modules/checkpointer/checkpointer.service.ts:162]
+                   ↳ Where the project's database is, read from its `<PROJECT>_POSTGRES_*` variables.
+                  └─> postgresConnection({ environment, project, }: PostgresConnectionSource): PostgresConnection [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103]
+                     ↳ The connection a project's prefixed variables describe, defaulted the way `postgresEnvironmentSchema` defaults them.
+                    └─> postgresEnvironmentKey(project: string, field: PostgresConnectionField): string [projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:166]
+                       ↳ The variable a project reads `field` from, such as `LEXICO_POSTGRES_DATABASE`.
+```
+
+**23. `RetrievalQualityService.evaluate`** — depth ≥ 11 · exported
+
+```text
+🚀 RetrievalQualityService.evaluate(sample: QualitySample): Promise<QualityReport> [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:243]
+   ↳ Embeds the sample and scores exact and funnel search over its queries.
+  └─> RetrievalQualityService.embedSample(sample: QualitySample): Promise<number[][]> [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:97]
+     ↳ Embeds each sense's document, then each query's gloss, in that order.
+    └─> RetrievalQualityService.embedAll(texts: string[]): Promise<number[][]> [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:81]
+       ↳ Embeds the texts in slices of at most 500, in order.
+      └─> ModelService.embed(texts: string[], options?: EmbedOptions): Promise<ModelResult<EmbeddingResult>> [projects/sempientor/sempientor-core/src/modules/model/model.service.ts:73]
+         ↳ Embeds texts with the configured model.
+        └─> InferenceService.embed(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:263]
+           ↳ Embeds texts in order, in batches of 500 that halve on a 5xx.
+          └─> InferenceService.embedBatch(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:107]
+             ↳ Embeds one batch through the retry loop.
+            └─> InferenceService.withRetries(…)(): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:113]
+              └─> EmbeddingsService.request(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/embeddings/embeddings.service.ts:99]
+                 ↳ Waits for the limiter, makes one request, and returns vectors in order.
+                └─> RateLimiterService.acquire(signal?: AbortSignal): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:93]
+                   ↳ Resolves when a request may go out, in order; an aborted caller spends nothing.
+                  └─> RateLimiterService.take(previous: Promise<void>, signal: AbortSignal | undefined): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:57]
+                     ↳ Waits for the caller before and for a free token, then spends it and records the request.
+                    └─> RateLimiterService.refill(): void [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:44]
+                       ↳ Tops the bucket up for the time since the last refill.
+```
+
+**24. `ProbePointsService.probe`** — depth ≥ 11 · exported
+
+```text
+🚀 ProbePointsService.probe(input: ProbePointsInput): Promise<ProbeMatch[]> [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.service.ts:182]
+   ↳ The `count` senses nearest the point, closest first, leaving out its operands unless asked.
+  └─> SimilarSensesService.findSimilar(input: SimilarSensesInput): Promise<SimilarSense[]> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:97]
+     ↳ The `count` senses nearest the query by cosine, best first, leaving out a queried sense.
+    └─> SimilarSensesService.textToPoint(…): Promise<{ count: number; partOfSpeech?: string | undefined; pool: number; senseId: string; } | { count: number; partOfSpeech?: string | undefined; point: number[]; pool: number; }> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:74]
+       ↳ A text as a point, embedded before any transaction is open.
+      └─> ModelService.embed(texts: string[], options?: EmbedOptions): Promise<ModelResult<EmbeddingResult>> [projects/sempientor/sempientor-core/src/modules/model/model.service.ts:73]
+         ↳ Embeds texts with the configured model.
+        └─> InferenceService.embed(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:263]
+           ↳ Embeds texts in order, in batches of 500 that halve on a 5xx.
+          └─> InferenceService.embedBatch(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:107]
+             ↳ Embeds one batch through the retry loop.
+            └─> InferenceService.withRetries(…)(): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:113]
+              └─> EmbeddingsService.request(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/embeddings/embeddings.service.ts:99]
+                 ↳ Waits for the limiter, makes one request, and returns vectors in order.
+                └─> RateLimiterService.acquire(signal?: AbortSignal): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:93]
+                   ↳ Resolves when a request may go out, in order; an aborted caller spends nothing.
+                  └─> RateLimiterService.take(previous: Promise<void>, signal: AbortSignal | undefined): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:57]
+                     ↳ Waits for the caller before and for a free token, then spends it and records the request.
+                    └─> RateLimiterService.refill(): void [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:44]
+                       ↳ Tops the bucket up for the time since the last refill.
+```
+
+**25. `ReduceDomainService.reduceDomain`** — depth ≥ 11 · exported
+
+```text
+🚀 ReduceDomainService.reduceDomain(input: ReduceDomainInput): Promise<ReducedSubspace> [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/reduce-domain.service.ts:73]
+   ↳ The senses nearest the seeds, placed on the named axes, with a summary per axis.
+  └─> SimilarSensesService.findSimilar(input: SimilarSensesInput): Promise<SimilarSense[]> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:97]
+     ↳ The `count` senses nearest the query by cosine, best first, leaving out a queried sense.
+    └─> SimilarSensesService.textToPoint(…): Promise<{ count: number; partOfSpeech?: string | undefined; pool: number; senseId: string; } | { count: number; partOfSpeech?: string | undefined; point: number[]; pool: number; }> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:74]
+       ↳ A text as a point, embedded before any transaction is open.
+      └─> ModelService.embed(texts: string[], options?: EmbedOptions): Promise<ModelResult<EmbeddingResult>> [projects/sempientor/sempientor-core/src/modules/model/model.service.ts:73]
+         ↳ Embeds texts with the configured model.
+        └─> InferenceService.embed(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:263]
+           ↳ Embeds texts in order, in batches of 500 that halve on a 5xx.
+          └─> InferenceService.embedBatch(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:107]
+             ↳ Embeds one batch through the retry loop.
+            └─> InferenceService.withRetries(…)(): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:113]
+              └─> EmbeddingsService.request(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/embeddings/embeddings.service.ts:99]
+                 ↳ Waits for the limiter, makes one request, and returns vectors in order.
+                └─> RateLimiterService.acquire(signal?: AbortSignal): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:93]
+                   ↳ Resolves when a request may go out, in order; an aborted caller spends nothing.
+                  └─> RateLimiterService.take(previous: Promise<void>, signal: AbortSignal | undefined): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:57]
+                     ↳ Waits for the caller before and for a free token, then spends it and records the request.
+                    └─> RateLimiterService.refill(): void [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:44]
+                       ↳ Tops the bucket up for the time since the last refill.
+```
+
+**26. `SimilarSensesService.findSimilar`** — depth ≥ 10 · exported
+
+```text
+🚀 SimilarSensesService.findSimilar(input: SimilarSensesInput): Promise<SimilarSense[]> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:97]
+   ↳ The `count` senses nearest the query by cosine, best first, leaving out a queried sense.
+  └─> SimilarSensesService.textToPoint(…): Promise<{ count: number; partOfSpeech?: string | undefined; pool: number; senseId: string; } | { count: number; partOfSpeech?: string | undefined; point: number[]; pool: number; }> [projects/sempientor/sempientor-core/src/modules/similar-senses/similar-senses.service.ts:74]
+     ↳ A text as a point, embedded before any transaction is open.
+    └─> ModelService.embed(texts: string[], options?: EmbedOptions): Promise<ModelResult<EmbeddingResult>> [projects/sempientor/sempientor-core/src/modules/model/model.service.ts:73]
+       ↳ Embeds texts with the configured model.
+      └─> InferenceService.embed(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:263]
+         ↳ Embeds texts in order, in batches of 500 that halve on a 5xx.
+        └─> InferenceService.embedBatch(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:107]
+           ↳ Embeds one batch through the retry loop.
+          └─> InferenceService.withRetries(…)(): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:113]
+            └─> EmbeddingsService.request(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/embeddings/embeddings.service.ts:99]
+               ↳ Waits for the limiter, makes one request, and returns vectors in order.
+              └─> RateLimiterService.acquire(signal?: AbortSignal): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:93]
+                 ↳ Resolves when a request may go out, in order; an aborted caller spends nothing.
+                └─> RateLimiterService.take(previous: Promise<void>, signal: AbortSignal | undefined): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:57]
+                   ↳ Waits for the caller before and for a free token, then spends it and records the request.
+                  └─> RateLimiterService.refill(): void [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:44]
+                     ↳ Tops the bucket up for the time since the last refill.
+```
+
+**27. `RenderDictionaryService.dictionaryText`** — depth 10 · exported
+
+```text
+🚀 RenderDictionaryService.dictionaryText(headwords: readonly DictionaryHeadword[], coinages: number): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:117]
+   ↳ The dictionary: a title, a note, the counts, then one section per headword in the order given.
+  └─> RenderDictionaryService.flatMap(…)(this: undefined, headword: DictionaryHeadword): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:138]
+    └─> RenderDictionaryService.renderHeadword({ form, senses }: DictionaryHeadword): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:190]
+       ↳ One word's section: its heading, then each sense, numbered when there are several.
+      └─> RenderDictionaryService.flatMap(…)(this: undefined, sense: DictionarySense, index: number): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:194]
+        └─> RenderDictionaryService.renderSense({ definition, parts }: DictionarySense, number: number | undefined): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:74]
+           ↳ A definition, numbered when `number` is given, then its derivation.
+          └─> RenderDictionaryService.derivation(parts: readonly PartRow[]): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:52]
+             ↳ The derivation lines of a sense, one per part.
+            └─> RenderDictionaryService.map(…)(part: PartRow): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:53]
+              └─> RenderDictionaryService.renderPart({ definition, form, glosses, kind }: PartRow): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:57]
+                 ↳ A morpheme as `form (kind): what describes it`, the description only if there is one.
+                └─> RenderDictionaryService.map(…)(gloss: string): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:61]
+                  └─> EscapeMarkdownService.escapeMarkdown(text: string): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/modules/escape-markdown/escape-markdown.service.ts:21]
+                     ↳ The text on one line with Markdown-significant characters escaped, so it cannot open a heading, list, quote, table,…
+```
+
+**28. `DiffAffixSensesService.diffAffixSenses`** — depth 10 · exported
+
+```text
+🚀 DiffAffixSensesService.diffAffixSenses(input?: DiffAffixSensesInput): Promise<DiffAffixSensesSummary> [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:128]
+   ↳ Diffs the induced senses of each affix against the dictionary's own entries for it.
+  └─> DiffAffixSensesService.map(…)(…): AffixDiff [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:157]
+    └─> DiffAffixSensesService.diffAffix(…): AffixDiff [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:53]
+       ↳ Compares one affix's induced senses with its dictionary glosses.
+      └─> DiffAffixSensesService.matchSenses(induced: readonly InducedSense[], glosses: readonly string[]): SenseMatching [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:175]
+         ↳ Pairs induced definitions with dictionary glosses, strongest agreement first, each used once; pairs under the threshold…
+        └─> DiffAffixSensesService.rankedPairs(…): { gloss: string; glossIndex: number; score: number; sense: InducedSense; }[] [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:84]
+           ↳ Every pair that agrees enough, strongest first, ties to the earlier sense and gloss.
+          └─> DiffAffixSensesService.flatMap(…)(…): { gloss: string; glossIndex: number; inducedIndex: number; score: number; sense: InducedSense; }[] [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:94]
+            └─> DiffAffixSensesService.map(…)(…): { gloss: string; glossIndex: number; inducedIndex: number; score: number; sense: InducedSense; } [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:95]
+              └─> DiffAffixSensesService.agreement(first: string, second: string): number [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:115]
+                 ↳ The share of all the content words of two texts that both have.
+                └─> DiffAffixSensesService.contentWords(text: string): Set<string> [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:42]
+                   ↳ The distinct content words of a text, lowercased.
+                  └─> DiffAffixSensesService.filter(…)(word: string): boolean [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:47]
+```
+
+**29. `DefineCoinagesService.nextBatch`** — depth ≥ 10 · orphan-root
 
 ```text
 🚀 DefineCoinagesService.nextBatch(state: BatchState): Promise<"done" | BatchResult<BatchState>> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:235]
@@ -132,27 +807,26 @@ What this project is judged against, as declared in its own `callidescope.config
                   └─> DefineCoinagesService.filter(…)(word: string): boolean [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:204]
 ```
 
-**5. `PronunciationBackfillService.commit`** — depth 10 · orphan-root
+**30. `MorphemizeService.commit`** — depth 10 · orphan-root
 
 ```text
-🚀 PronunciationBackfillService.commit(lines: string[]): Promise<PronunciationBackfillSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:317]
-  └─> PronunciationBackfillService.transaction(…)(manager: EntityManager): Promise<PronunciationBackfillSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:318]
-    └─> PronunciationBackfillService.commitBatch(lines: string[], manager: EntityManager): Promise<PronunciationBackfillSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:74]
-       ↳ Writes one batch, then returns what it did.
-      └─> PronunciationBackfillService.map(…)(line: string): ParsedDictionaryLine [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:78]
-        └─> PronunciationBackfillService.parseDictionaryLine(line: string): ParsedDictionaryLine [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:331]
-           ↳ Reads one `word PH1 PH2 …` line; blank and `;;;` lines are `blank`, other invalid ones `malformed`.
-          └─> PronunciationBackfillService.arpabetToIpa(phones: string[]): string [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:291]
-             ↳ Converts ARPAbet phones to General American IPA, with stress marks and syllable dots.
-            └─> PronunciationBackfillService.syllabify(phones: string[]): Syllable[] [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:205]
-               ↳ Splits the phones around their vowels, giving each syllable the longest legal onset.
-              └─> PronunciationBackfillService.map(…)(nucleus: number, position: number): { ipa: string; stress: string; } [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:219]
-                └─> PronunciationBackfillService.map(…)(phone: string): string [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:234]
-                  └─> PronunciationBackfillService.phoneIpa(phone: string): string [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:139]
-                     ↳ The IPA of one ARPAbet phone, its stress digit read for vowels.
+🚀 MorphemizeService.commit(lines: string[], manager: EntityManager): Promise<MorphemizeSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:267]
+  └─> MorphemizeService.commitBatch(lines: string[], manager: EntityManager): Promise<MorphemizeSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:44]
+     ↳ Writes one batch, then returns what it did.
+    └─> MorphemizeService.map(…)(line: string): ParsedMorphemizeLine [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:48]
+      └─> ReadDecompositionsService.parseMorphemizeLine(line: string): ParsedMorphemizeLine [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:173]
+         ↳ Maps one stream line to its kind; invalid lines are `malformed`, never errors.
+        └─> ReadDecompositionsService.readDecompositions(entry: MorphemizeEntry): Decomposition[] [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:204]
+           ↳ The distinct decompositions the entry's own-language templates state.
+          └─> ReadDecompositionsService.filter(…)(decomposition: Decomposition): boolean [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:222]
+            └─> ReadDecompositionsService.some(…)(other: Decomposition): boolean [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:224]
+              └─> ReadDecompositionsService.some(…)({ form }: Piece): boolean [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:227]
+                └─> ReadDecompositionsService.spelling(decomposition: Decomposition): string [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:161]
+                   ↳ The decomposition's pieces joined into the word they spell, lowercase.
+                  └─> ReadDecompositionsService.map(…)({ form }: Piece): string [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:162]
 ```
 
-**6. `EmbedSensesService.nextBatch`** — depth ≥ 10 · orphan-root
+**31. `EmbedSensesService.nextBatch`** — depth ≥ 10 · orphan-root
 
 ```text
 🚀 EmbedSensesService.nextBatch(state: BatchState): Promise<"done" | BatchResult<BatchState>> [projects/sempientor/sempientor-core/src/modules/embed-senses/embed-senses.service.ts:143]
@@ -175,25 +849,365 @@ What this project is judged against, as declared in its own `callidescope.config
                      ↳ Tops the bucket up for the time since the last refill.
 ```
 
-**7. `IngestionService.commit`** — depth 9 · orphan-root
+**32. `RenderSummariesService.renderSurvey`** — depth 9 · exported
 
 ```text
-🚀 IngestionService.commit(lines: string[]): Promise<IngestionSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:261]
-  └─> IngestionService.transaction(…)(manager: EntityManager): Promise<IngestionSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:262]
-    └─> IngestionService.commitBatch(lines: string[], manager: EntityManager): Promise<IngestionSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:70]
-       ↳ Writes one batch, then returns what it wrote.
-      └─> IngestionService.map(…)(line: string): ParsedLine [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:74]
-        └─> IngestionService.parseLexiconLine(line: string): ParsedLine [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:275]
-           ↳ Maps one stream line to its kind; invalid lines are `malformed`, never errors.
-          └─> IngestionService.mapEntry(entry: LexiconEntry): LexiconWord [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:100]
-             ↳ The entry as the word it writes.
-            └─> IngestionService.mapSenses(entry: LexiconEntry): LexiconSense[] [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:131]
-               ↳ The sense, with the lexicon's nested glosses joined parent first.
-              └─> IngestionService.flatMap(…)(…): { examples: string[]; gloss: string; }[] [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:132]
-                └─> IngestionService.flatMap(…)(this: undefined, { text }: { text?: string | undefined; }): string[] [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:137]
+🚀 RenderSummariesService.renderSurvey(survey: SurveyCounts): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:217]
+   ↳ The summary of one survey: its identity, its readings by flag, and its review.
+  └─> RenderSummariesService.renderParameters(parameters: SurveyCounts["parameters"]): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:159]
+     ↳ One `key: value` line per parameter, keys in order, or a line saying there are none.
+    └─> RenderSummariesService.map(…)([key, value]: [string, unknown]): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:167]
+      └─> RenderSummariesService.parameterText(value: unknown): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:104]
+         ↳ A parameter's value as text; an empty string shows as two quotes so the line is not blank.
+        └─> RenderSummariesService.canonicalJson(value: unknown): string (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:191]
+           ↳ The value as JSON with every object's keys in order, so equal values give equal text.
+          └─> RenderSummariesService.map(…)(item: unknown): string (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:193]
+            └─> RenderSummariesService.map(…)([key, item]: [string, unknown]): string (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:200]
+              └─> RenderSummariesService.toSorted(…)([a]: [string, unknown], [b]: [string, unknown]): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:198]
+                └─> RenderSummariesService.compare(a: string, b: string): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:54]
+                   ↳ Strings in code unit order, so the result never follows a locale.
 ```
 
-**8. `RankCandidatesService.anonymous`** — depth ≥ 7 · orphan-root
+**33. `SelectReadingsService.renderSemant`** — depth 9 · exported
+
+```text
+🚀 SelectReadingsService.renderSemant(result: SemantResult, format: SemantFormat): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/select-readings/select-readings.service.ts:260]
+   ↳ The result as pretty JSON in one key order for every source, or as Markdown with every dynamic text escaped.
+  └─> SelectReadingsService.renderMarkdown(result: SemantResult): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/select-readings/select-readings.service.ts:161]
+     ↳ What the word means, with its dictionary entries, if they are the answer, and each explored reading.
+    └─> SelectReadingsService.flatMap(…)(this: undefined, reading: SemantReading): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/select-readings/select-readings.service.ts:182]
+      └─> SelectReadingsService.readingLines(reading: SemantReading): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/select-readings/select-readings.service.ts:140]
+         ↳ One reading: its morphemes with their senses, then its inference.
+        └─> SelectReadingsService.flatMap(…)(this: undefined, morpheme: MorphemeInSequence): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/select-readings/select-readings.service.ts:155]
+          └─> SelectReadingsService.morphemeLines(morpheme: MorphemeInSequence): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/select-readings/select-readings.service.ts:105]
+             ↳ A morpheme with the senses it carries, at most the shown few.
+            └─> SelectReadingsService.map(…)(sense: AffixSense | WordSense): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/select-readings/select-readings.service.ts:112]
+              └─> SelectReadingsService.senseLine(sense: AffixSense | WordSense): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/select-readings/select-readings.service.ts:200]
+                 ↳ The sense of a morpheme as one list item.
+                └─> EscapeMarkdownService.escapeMarkdown(text: string): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/modules/escape-markdown/escape-markdown.service.ts:21]
+                   ↳ The text on one line with Markdown-significant characters escaped, so it cannot open a heading, list, quote, table,…
+```
+
+**34. `SynthesizeDefinitionsService.synthesizeDefinitions`** — depth ≥ 9 · exported
+
+```text
+🚀 SynthesizeDefinitionsService.synthesizeDefinitions(input: SynthesizeDefinitionsInput): Promise<SynthesizedDefinitions> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:188]
+   ↳ Infers a synthesis for each of the top sequences with one request; none is sent for a word with no sequence.
+  └─> SynthesizeDefinitionsService.synthesisPrompt(word: string, sequences: readonly MorphemeSequence[]): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:171]
+     ↳ The request: the instructions, the word, then each reading in its own numbered tag.
+    └─> SynthesizeDefinitionsService.map(…)(sequence: MorphemeSequence, index: number): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:179]
+      └─> SynthesizeDefinitionsService.map(…)(morpheme: MorphemeInSequence, place: number): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:181]
+        └─> SynthesizeDefinitionsService.describeMorpheme(morpheme: MorphemeInSequence, index: number): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:89]
+           ↳ A morpheme with its form, kind and the senses shown, or the statement that none is known.
+          └─> SynthesizeDefinitionsService.map(…)(sense: AffixSense | WordSense): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:97]
+            └─> SynthesizeDefinitionsService.describeSense(sense: AffixSense | WordSense): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:103]
+               ↳ One sense as a line: a dictionary gloss with its part of speech, or an induced definition.
+              └─> ModelRepliesService.plain(text: string): string [projects/sempientor/sempientor-core/src/modules/model/modules/model-replies/model-replies.service.ts:61]
+                 ↳ The text on one line with no angle brackets or quotes, so it cannot open or close a tag or attribute.
+                └─> ModelRepliesService.oneLine(text: string): string [projects/sempientor/sempientor-core/src/modules/model/modules/model-replies/model-replies.service.ts:37]
+                   ↳ The text on one line with its whitespace collapsed, trimmed.
+```
+
+**35. `ClusterAffixSensesService.writePlan`** — depth 9 · exported
+
+```text
+🚀 ClusterAffixSensesService.writePlan(plan: MorphemePlan, options?: WriteOptions): Promise<WrittenPlan> [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service.ts:397]
+   ↳ Writes a plan in one locked transaction: senses, members, centroids and parts of speech. A skipped plan writes nothing.
+  └─> ClusterAffixSensesService.transaction(…)(manager: EntityManager): Promise<{ definitionsWritten: number; kept: number; }> [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service.ts:406]
+    └─> ClusterAffixSensesService.rewrite(…): Promise<{ definitionsWritten: number; kept: number; }> [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service.ts:183]
+       ↳ Stores the planned clusters in order, keeping rows of identical ones; returns how many it kept.
+      └─> ClusterAffixSensesService.plannedClusters(…): Promise<DefinedCluster[]> [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service.ts:103]
+         ↳ The planned clusters of a morpheme, each with the definition its signature was given.
+        └─> PlanClustersService.planClusters(…): PlannedCluster[] [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/plan-clusters.service.ts:456]
+           ↳ The clusters against a morpheme's stored senses: a stored sense of the same members is kept, at the cluster's new…
+          └─> PlanClustersService.map(…)(…): { cluster: InducedCluster; kept: StoredSense | undefined; partsOfSpeech: string[]; position: number; signature: string; } [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/plan-clusters.service.ts:467]
+            └─> PlanClustersService.partsOfSpeechOf(cluster: InducedCluster, occurrences: readonly MorphemeOccurrence[]): string[] [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/plan-clusters.service.ts:440]
+               ↳ The base parts of speech the members of a cluster select.
+              └─> PlanClustersService.selectedPartsOfSpeech(partsOfSpeech: readonly string[], share?: number): string[] [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/plan-clusters.service.ts:481]
+                 ↳ The parts of speech making up at least `share` of the list, the commonest first, ties by name.
+                └─> PlanClustersService.map(…)([part]: [string, number]): string [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/plan-clusters.service.ts:497]
+```
+
+**36. `PronunciationBackfillService.commit`** — depth 9 · orphan-root
+
+```text
+🚀 PronunciationBackfillService.commit(lines: string[], manager: EntityManager): Promise<PronunciationBackfillSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:296]
+  └─> PronunciationBackfillService.commitBatch(lines: string[], manager: EntityManager): Promise<PronunciationBackfillSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:71]
+     ↳ Writes one batch, then returns what it did.
+    └─> PronunciationBackfillService.map(…)(line: string): ParsedDictionaryLine [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:75]
+      └─> PronunciationBackfillService.parseDictionaryLine(line: string): ParsedDictionaryLine [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:303]
+         ↳ Reads one `word PH1 PH2 …` line; blank and `;;;` lines are `blank`, other invalid ones `malformed`.
+        └─> PronunciationBackfillService.arpabetToIpa(phones: string[]): string [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:270]
+           ↳ Converts ARPAbet phones to General American IPA, with stress marks and syllable dots.
+          └─> PronunciationBackfillService.syllabify(phones: string[]): Syllable[] [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:202]
+             ↳ Splits the phones around their vowels, giving each syllable the longest legal onset.
+            └─> PronunciationBackfillService.map(…)(nucleus: number, position: number): { ipa: string; stress: string; } [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:216]
+              └─> PronunciationBackfillService.map(…)(phone: string): string [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:231]
+                └─> PronunciationBackfillService.phoneIpa(phone: string): string [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:136]
+                   ↳ The IPA of one ARPAbet phone, its stress digit read for vowels.
+```
+
+**37. `ModelService.embed`** — depth ≥ 8 · exported
+
+```text
+🚀 ModelService.embed(texts: string[], options?: EmbedOptions): Promise<ModelResult<EmbeddingResult>> [projects/sempientor/sempientor-core/src/modules/model/model.service.ts:73]
+   ↳ Embeds texts with the configured model.
+  └─> InferenceService.embed(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:263]
+     ↳ Embeds texts in order, in batches of 500 that halve on a 5xx.
+    └─> InferenceService.embedBatch(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:107]
+       ↳ Embeds one batch through the retry loop.
+      └─> InferenceService.withRetries(…)(): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/inference/inference.service.ts:113]
+        └─> EmbeddingsService.request(…): Promise<InferenceResult<EmbeddingResult>> [projects/common/inference/src/modules/embeddings/embeddings.service.ts:99]
+           ↳ Waits for the limiter, makes one request, and returns vectors in order.
+          └─> RateLimiterService.acquire(signal?: AbortSignal): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:93]
+             ↳ Resolves when a request may go out, in order; an aborted caller spends nothing.
+            └─> RateLimiterService.take(previous: Promise<void>, signal: AbortSignal | undefined): Promise<void> [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:57]
+               ↳ Waits for the caller before and for a free token, then spends it and records the request.
+              └─> RateLimiterService.refill(): void [projects/common/inference/src/modules/rate-limiter/rate-limiter.service.ts:44]
+                 ↳ Tops the bucket up for the time since the last refill.
+```
+
+**38. `RenderDictionaryService.renderHeadword`** — depth 8 · exported
+
+```text
+🚀 RenderDictionaryService.renderHeadword({ form, senses }: DictionaryHeadword): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:190]
+   ↳ One word's section: its heading, then each sense, numbered when there are several.
+  └─> RenderDictionaryService.flatMap(…)(this: undefined, sense: DictionarySense, index: number): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:194]
+    └─> RenderDictionaryService.renderSense({ definition, parts }: DictionarySense, number: number | undefined): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:74]
+       ↳ A definition, numbered when `number` is given, then its derivation.
+      └─> RenderDictionaryService.derivation(parts: readonly PartRow[]): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:52]
+         ↳ The derivation lines of a sense, one per part.
+        └─> RenderDictionaryService.map(…)(part: PartRow): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:53]
+          └─> RenderDictionaryService.renderPart({ definition, form, glosses, kind }: PartRow): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:57]
+             ↳ A morpheme as `form (kind): what describes it`, the description only if there is one.
+            └─> RenderDictionaryService.map(…)(gloss: string): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:61]
+              └─> EscapeMarkdownService.escapeMarkdown(text: string): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/modules/escape-markdown/escape-markdown.service.ts:21]
+                 ↳ The text on one line with Markdown-significant characters escaped, so it cannot open a heading, list, quote, table,…
+```
+
+**39. `SynthesizeDefinitionsService.synthesisPrompt`** — depth 8 · exported
+
+```text
+🚀 SynthesizeDefinitionsService.synthesisPrompt(word: string, sequences: readonly MorphemeSequence[]): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:171]
+   ↳ The request: the instructions, the word, then each reading in its own numbered tag.
+  └─> SynthesizeDefinitionsService.map(…)(sequence: MorphemeSequence, index: number): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:179]
+    └─> SynthesizeDefinitionsService.map(…)(morpheme: MorphemeInSequence, place: number): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:181]
+      └─> SynthesizeDefinitionsService.describeMorpheme(morpheme: MorphemeInSequence, index: number): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:89]
+         ↳ A morpheme with its form, kind and the senses shown, or the statement that none is known.
+        └─> SynthesizeDefinitionsService.map(…)(sense: AffixSense | WordSense): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:97]
+          └─> SynthesizeDefinitionsService.describeSense(sense: AffixSense | WordSense): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:103]
+             ↳ One sense as a line: a dictionary gloss with its part of speech, or an induced definition.
+            └─> ModelRepliesService.plain(text: string): string [projects/sempientor/sempientor-core/src/modules/model/modules/model-replies/model-replies.service.ts:61]
+               ↳ The text on one line with no angle brackets or quotes, so it cannot open or close a tag or attribute.
+              └─> ModelRepliesService.oneLine(text: string): string [projects/sempientor/sempientor-core/src/modules/model/modules/model-replies/model-replies.service.ts:37]
+                 ↳ The text on one line with its whitespace collapsed, trimmed.
+```
+
+**40. `LearnPhonotacticsService.learnPhonotactics`** — depth ≥ 8 · exported
+
+```text
+🚀 LearnPhonotacticsService.learnPhonotactics(input?: LearnPhonotacticsInput): Promise<LearnPhonotacticsSummary> [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service.ts:215]
+   ↳ Learns segment and biphone probabilities from every phonemic transcription, in one snapshot and one transaction.
+  └─> LearnPhonotacticsService.transaction(…)(…): Promise<{ biphones: number; rowsChanged: number; segments: number; wordTranscriptionsLearned: number; wordTranscriptionsSkipped: number; }> [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service.ts:220]
+    └─> LearnPhonotacticsService.toRows(counts: PhonotacticCounts): { biphones: BiphoneRow[]; segments: SegmentRow[]; } [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service.ts:264]
+       ↳ Turns counts into rows, each with its share of its position or preceding segment.
+      └─> LearnPhonotacticsService.flatMap(…)(this: undefined, slot: "coda" | "nucleus" | "onset"): SegmentRow[] [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service.ts:283]
+        └─> LearnPhonotacticsService.segmentRows(slot: SyllableSlot, counts: ReadonlyMap<string, number>): SegmentRow[] [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service.ts:114]
+           ↳ One slot's rows, each with its share of its position, in a stable order.
+          └─> LearnPhonotacticsService.withShares(…): (Entry & { probability: number; })[] [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service.ts:134]
+             ↳ The entries, each with its share of the occurrences in its group.
+            └─> LearnPhonotacticsService.flatMap(…)(this: undefined, members: Entry[]): (Entry & { probability: number; })[] [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service.ts:146]
+              └─> LearnPhonotacticsService.reduce(…)(sum: number, { occurrences }: Entry): number [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service.ts:148]
+```
+
+**41. `SurveyPhonotacticService.surveyPhonotactic`** — depth ≥ 8 · exported
+
+```text
+🚀 SurveyPhonotacticService.surveyPhonotactic(input?: SurveyPhonotacticInput): Promise<SurveyPhonotacticSummary> [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/survey-phonotactic.service.ts:361]
+   ↳ Records the attested monosyllables with their words and the most English unattested ones, up to the limit; scores are…
+  └─> SurveyPhonotacticService.transaction(…)(…): Promise<{ coinagesCreated: number; coinagesExisting: number; coinagesGap: number; coinagesOccupied: number; gaps: RankedGap[]; occupantsSkipped: number; sequencesAttested: number; sequencesEnumerated: number; sequencesUnattested: number; surveyId: string; truncated: boolean; }> [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/survey-phonotactic.service.ts:368]
+    └─> SurveyPhonotacticService.readOccupants(…): Promise<{ occupants: Map<string, string[]>; skipped: number; }> [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/survey-phonotactic.service.ts:134]
+       ↳ Reads every English transcription a page at a time, keeping the words of the monosyllabic ones by form.
+      └─> SurveyPhonotacticService.groupOccupants(rows: readonly OccupantRow[], occupants: Map<string, string[]>): number [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/survey-phonotactic.service.ts:282]
+         ↳ Adds the words of each monosyllabic transcription to the entry under its form, and counts the transcriptions the parser…
+        └─> TranscriptionsService.parseTranscription(ipa: string): Syllable[] | undefined [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:86]
+           ↳ Splits a phonemic transcription into syllables, or undefined when its structure is not clean.
+          └─> TranscriptionsService.toSyllable(segments: readonly string[]): Syllable | undefined [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:58]
+             ↳ Splits segments around one run of nucleus segments, undefined unless there is exactly one.
+            └─> TranscriptionsService.findIndex(…)(value: string): boolean [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:59]
+              └─> TranscriptionsService.isNucleus(value: string): boolean [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:33]
+                 ↳ Whether a segment is a vowel, or a consonant marked syllabic.
+```
+
+**42. `IngestionService.commit`** — depth 8 · orphan-root
+
+```text
+🚀 IngestionService.commit(lines: string[], manager: EntityManager): Promise<IngestionSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:242]
+  └─> IngestionService.commitBatch(lines: string[], manager: EntityManager): Promise<IngestionSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:51]
+     ↳ Writes one batch, then returns what it wrote.
+    └─> IngestionService.map(…)(line: string): ParsedLine [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:55]
+      └─> IngestionService.parseLexiconLine(line: string): ParsedLine [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:249]
+         ↳ Maps one stream line to its kind; invalid lines are `malformed`, never errors.
+        └─> IngestionService.mapEntry(entry: LexiconEntry): LexiconWord [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:81]
+           ↳ The entry as the word it writes.
+          └─> IngestionService.mapSenses(entry: LexiconEntry): LexiconSense[] [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:112]
+             ↳ The sense, with the lexicon's nested glosses joined parent first.
+            └─> IngestionService.flatMap(…)(…): { examples: string[]; gloss: string; }[] [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:113]
+              └─> IngestionService.flatMap(…)(this: undefined, { text }: { text?: string | undefined; }): string[] [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:118]
+```
+
+**43. `ComposeCoinagesService.composeCoinages`** — depth 7 · exported
+
+```text
+🚀 ComposeCoinagesService.composeCoinages(input?: ComposeCoinagesInput): Promise<ComposeCoinagesSummary> [projects/sempientor/sempientor-core/src/modules/compose-coinages/compose-coinages.service.ts:196]
+   ↳ Composes a reading of every affix sense on every base, and records them under the survey the parameters name.
+  └─> ComposeCoinagesService.transaction(…)(…): Promise<{ coinagesCreated: number; coinagesTotal: number; surveyId: string; }> [projects/sempientor/sempientor-core/src/modules/compose-coinages/compose-coinages.service.ts:208]
+    └─> ComposeCoinagesService.insertReadings(…): Promise<void> [projects/sempientor/sempientor-core/src/modules/compose-coinages/compose-coinages.service.ts:172]
+       ↳ Writes readings in batches, with their parts; a reading the survey holds keeps its row.
+      └─> ComposeCoinagesService.insertBatch(…): Promise<void> [projects/sempientor/sempientor-core/src/modules/compose-coinages/compose-coinages.service.ts:122]
+         ↳ Writes one batch of readings, then their parts.
+        └─> ComposeCoinagesService.insertParts(…): Promise<void> [projects/sempientor/sempientor-core/src/modules/compose-coinages/compose-coinages.service.ts:147]
+           ↳ Writes the parts of a batch of readings, each at its position.
+          └─> ComposeCoinagesService.flatMap(…)(…): { morphemeId: string; senseId: null | string; form: string; partsKey: string; position: number; }[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/compose-coinages.service.ts:152]
+            └─> ComposeCoinagesService.map(…)(…): { morphemeId: string; senseId: null | string; form: string; partsKey: string; position: number; } [projects/sempientor/sempientor-core/src/modules/compose-coinages/compose-coinages.service.ts:153]
+```
+
+**44. `ExportCoinagesService.exportCoinages`** — depth ≥ 7 · exported
+
+```text
+🚀 ExportCoinagesService.exportCoinages(input: ExportCoinagesInput): Promise<ExportedCoinages> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/modules/export-coinages/export-coinages.service.ts:89]
+   ↳ Renders the top surviving coinages of a survey; throws if the survey is missing.
+  └─> ExportCoinagesService.renderReview(…): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/modules/export-coinages/export-coinages.service.ts:142]
+     ↳ The review file: a header, then one section per reading in rank order.
+    └─> ExportCoinagesService.map(…)(coinage: CoinageEvidence, index: number): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/modules/export-coinages/export-coinages.service.ts:161]
+      └─> ExportCoinagesService.renderCoinage(coinage: CoinageEvidence, rank: number): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/modules/export-coinages/export-coinages.service.ts:124]
+         ↳ One reading's section, ranked `rank`, with its score, flags, decision and definition.
+        └─> ExportCoinagesService.map(…)(part: CoinagePartEvidence): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/modules/export-coinages/export-coinages.service.ts:132]
+          └─> ExportCoinagesService.renderPart({ definition, form, kind }: CoinagePartEvidence): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/modules/export-coinages/export-coinages.service.ts:80]
+             ↳ A morpheme as ` - form (kind): definition`, the definition only if induced.
+            └─> ExportCoinagesService.oneLine(text: string): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/modules/export-coinages/export-coinages.service.ts:63]
+               ↳ The text on one line, its whitespace collapsed.
+```
+
+**45. `RenderDictionaryService.groupHeadwords`** — depth 7 · exported
+
+```text
+🚀 RenderDictionaryService.groupHeadwords(…): DictionaryHeadword[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:144]
+   ↳ The coinages as headwords in byte order, each with its distinct senses in byte order; coinages equal in definition and…
+  └─> RenderDictionaryService.senseKey(definition: string, parts: readonly PartRow[]): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:90]
+     ↳ What makes two coinages of one word the same sense: the definition and the derivation text.
+    └─> RenderDictionaryService.derivation(parts: readonly PartRow[]): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:52]
+       ↳ The derivation lines of a sense, one per part.
+      └─> RenderDictionaryService.map(…)(part: PartRow): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:53]
+        └─> RenderDictionaryService.renderPart({ definition, form, glosses, kind }: PartRow): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:57]
+           ↳ A morpheme as `form (kind): what describes it`, the description only if there is one.
+          └─> RenderDictionaryService.map(…)(gloss: string): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/render-dictionary.service.ts:61]
+            └─> EscapeMarkdownService.escapeMarkdown(text: string): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/modules/escape-markdown/escape-markdown.service.ts:21]
+               ↳ The text on one line with Markdown-significant characters escaped, so it cannot open a heading, list, quote, table,…
+```
+
+**46. `MorphemizeWordService.splitWord`** — depth 7 · exported
+
+```text
+🚀 MorphemizeWordService.splitWord(word: string, affixes: readonly Affix[], maximumAffixes: number): Split[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:410]
+   ↳ Every way to peel up to `maximumAffixes` known affixes off the word.
+  └─> MorphemizeWordService.peelSuffixes(rest: string, suffixes: readonly Affix[], budget: number): [Affix[], string][] (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:151]
+     ↳ Every chain of suffixes from the right edge, in word order, with the root left.
+    └─> MorphemizeWordService.flatMap(…)(this: undefined, suffix: Affix): [Affix[], string][] (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:163]
+      └─> MorphemizeWordService.flatMap(…)(this: undefined, base: string): [Affix[], string][] (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:164]
+        └─> MorphemizeWordService.restoredBases(form: string, suffix: Affix): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:185]
+           ↳ The bases that give `form` when the suffix is adjoined, by the same spelling rules.
+          └─> MorphemizeWordService.filter(…)(base: string): boolean [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:194]
+            └─> ComposeReadingsService.adjoin(base: string, affix: string, kind: "prefix" | "suffix"): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/compose-readings/compose-readings.service.ts:71]
+               ↳ Joins an affix to a base, dropping a silent e or turning y to i.
+```
+
+**47. `RankCandidatesService.comment`** — depth ≥ 7 · exported
+
+```text
+🚀 RankCandidatesService.comment(input: CommentInput): Promise<CommentedCandidates> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:235]
+   ↳ Writes commentary for each of the first ranked candidates with one request; none is sent for no candidates.
+  └─> RankCandidatesService.commentaryPrompt(description: string, ranked: readonly RankedCandidate[]): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:288]
+     ↳ The prompt: the instructions, the description, then each candidate in its own numbered tag.
+    └─> RankCandidatesService.map(…)({ candidate }: RankedCandidate, index: number): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:296]
+      └─> RankCandidatesService.map(…)(part: CandidatePart): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:298]
+        └─> RankCandidatesService.describePart(part: CandidatePart): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:116]
+           ↳ A part as a tag: its place, kind, form and how it fit, with the matched sense and the applied definition.
+          └─> ModelRepliesService.plain(text: string): string [projects/sempientor/sempientor-core/src/modules/model/modules/model-replies/model-replies.service.ts:61]
+             ↳ The text on one line with no angle brackets or quotes, so it cannot open or close a tag or attribute.
+            └─> ModelRepliesService.oneLine(text: string): string [projects/sempientor/sempientor-core/src/modules/model/modules/model-replies/model-replies.service.ts:37]
+               ↳ The text on one line with its whitespace collapsed, trimmed.
+```
+
+**48. `RenderSyntaxService.renderSyntax`** — depth 7 · exported
+
+```text
+🚀 RenderSyntaxService.renderSyntax(result: SyntaxResult, format: SyntaxFormat): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/select-shown/modules/render-syntax/render-syntax.service.ts:180]
+   ↳ The result as pretty JSON in one key order, or as Markdown with every dynamic text escaped.
+  └─> RenderSyntaxService.renderMarkdown(result: SyntaxResult): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/select-shown/modules/render-syntax/render-syntax.service.ts:138]
+     ↳ The answer: what was asked, how it went, each candidate, and the caveats.
+    └─> RenderSyntaxService.flatMap(…)(this: undefined, candidate: SyntaxCandidate): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/select-shown/modules/render-syntax/render-syntax.service.ts:164]
+      └─> RenderSyntaxService.candidateLines(candidate: SyntaxCandidate): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/select-shown/modules/render-syntax/render-syntax.service.ts:37]
+         ↳ One candidate: its parts, scores, flags and the model's words.
+        └─> RenderSyntaxService.map(…)(part: SyntaxPart): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/select-shown/modules/render-syntax/render-syntax.service.ts:45]
+          └─> RenderSyntaxService.partPhrase(part: SyntaxPart): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/select-shown/modules/render-syntax/render-syntax.service.ts:127]
+             ↳ A part as its form, kind, what it means here and how near it is to the description.
+            └─> EscapeMarkdownService.escapeMarkdown(text: string): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-dictionary/modules/escape-markdown/escape-markdown.service.ts:21]
+               ↳ The text on one line with Markdown-significant characters escaped, so it cannot open a heading, list, quote, table,…
+```
+
+**49. `DiscoverAffixesService.discoverAffixes`** — depth ≥ 7 · exported
+
+```text
+🚀 DiscoverAffixesService.discoverAffixes(…): Promise<DiscoverAffixesSummary> [projects/sempientor/sempientor-core/src/modules/discover-affixes/discover-affixes.service.ts:304]
+   ↳ Discovers the affixes of one language and splits its words on them. `onProgress` hears each committed chunk of splits.
+  └─> DiscoverAffixesService.storeSplits(…): Promise<number> [projects/sempientor/sempientor-core/src/modules/discover-affixes/discover-affixes.service.ts:237]
+     ↳ Finds every real split of both kinds, keeps the affixes enough words split on, and writes them chunk by chunk.
+    └─> DiscoverAffixesService.findSplitsByLetter(runner: QueryRunner, { kind, letter, options }: SplitFind): Promise<void> [projects/sempientor/sempientor-core/src/modules/discover-affixes/discover-affixes.service.ts:174]
+       ↳ Finds the real splits of the words with one first or last letter, a page of words at a time.
+      └─> DiscoverAffixesService.chooseRealSplits(…): Promise<SplitCandidate[]> [projects/sempientor/sempientor-core/src/modules/discover-affixes/discover-affixes.service.ts:73]
+         ↳ Keeps the real splits: a restored stem that is another scanned word, with no shorter real affix on the word.
+        └─> DiscoverAffixesService.map(…)({ stem }: SplitCandidate): [string, string[]] [projects/sempientor/sempientor-core/src/modules/discover-affixes/discover-affixes.service.ts:79]
+          └─> DiscoverAffixesService.restoredStems(stem: string, kind: "prefix" | "suffix"): string[] [projects/sempientor/sempientor-core/src/modules/discover-affixes/discover-affixes.service.ts:339]
+             ↳ Words a stem may stand for, literal first: the stem, an `e` restored, undoubled, or `i` as `y`; prefixes never restore.
+            └─> DiscoverAffixesService.isConsonant(letter: string): boolean [projects/sempientor/sempientor-core/src/modules/discover-affixes/discover-affixes.service.ts:232]
+               ↳ Whether `letter` is a consonant, the only kind a stem doubles.
+```
+
+**50. `DiffAffixSensesService.matchSenses`** — depth 7 · exported
+
+```text
+🚀 DiffAffixSensesService.matchSenses(induced: readonly InducedSense[], glosses: readonly string[]): SenseMatching [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:175]
+   ↳ Pairs induced definitions with dictionary glosses, strongest agreement first, each used once; pairs under the threshold…
+  └─> DiffAffixSensesService.rankedPairs(…): { gloss: string; glossIndex: number; score: number; sense: InducedSense; }[] [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:84]
+     ↳ Every pair that agrees enough, strongest first, ties to the earlier sense and gloss.
+    └─> DiffAffixSensesService.flatMap(…)(…): { gloss: string; glossIndex: number; inducedIndex: number; score: number; sense: InducedSense; }[] [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:94]
+      └─> DiffAffixSensesService.map(…)(…): { gloss: string; glossIndex: number; inducedIndex: number; score: number; sense: InducedSense; } [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:95]
+        └─> DiffAffixSensesService.agreement(first: string, second: string): number [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:115]
+           ↳ The share of all the content words of two texts that both have.
+          └─> DiffAffixSensesService.contentWords(text: string): Set<string> [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:42]
+             ↳ The distinct content words of a text, lowercased.
+            └─> DiffAffixSensesService.filter(…)(word: string): boolean [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:47]
+```
+
+**51. `ProbePointsService.pointOfOperands`** — depth ≥ 7 · exported
+
+```text
+🚀 ProbePointsService.pointOfOperands(operands: readonly ProbeOperand[]): Promise<number[]> [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.service.ts:175]
+   ↳ The unit point the operands name, with the checks `probe` makes of them.
+  └─> ProbePointsService.resolveOperands(…): Promise<{ senseId: string; weight: number; }[]> [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.service.ts:125]
+     ↳ The operands with each sense reference resolved to an id.
+    └─> ProbePointsService.map(…)(…): Promise<{ senseId: string; weight: number; }> [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.service.ts:129]
+      └─> ProbePointsService.resolve(reference: string): Promise<string> [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.service.ts:97]
+         ↳ The id of the sense a reference names; ambiguity and absence are errors.
+        └─> ProbeExpressionsService.parseSenseReference(reference: string): SenseReference [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service.ts:101]
+           ↳ Reads a sense id, or `lemma`, `lemma#pos` or `lemma#pos#position`.
+          └─> ProbeExpressionsService.isReferenceShape(parts: readonly string[]): boolean [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service.ts:27]
+             ↳ One to three non-empty parts, the third a whole number that fits the `int` column.
+            └─> ProbeExpressionsService.every(…)(part: string, index: number): boolean [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service.ts:31]
+```
+
+**52. `RankCandidatesService.anonymous`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 RankCandidatesService.anonymous(…): Promise<(readonly string[] | undefined)[]> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:374]
@@ -209,7 +1223,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ The text on one line with no angle brackets, so it cannot open or close a tag.
 ```
 
-**9. `ModelService.generate`** — depth ≥ 6 · orphan-root
+**53. `ModelService.generate`** — depth ≥ 6 · exported
 
 ```text
 🚀 ModelService.generate(tier: InferenceTier, prompt: string): Promise<ModelResult<string>> [projects/sempientor/sempientor-core/src/modules/model/model.service.ts:81]
@@ -225,7 +1239,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Tops the bucket up for the time since the last refill.
 ```
 
-**10. `ModelService.generateStructured`** — depth ≥ 6 · orphan-root
+**54. `ModelService.generateStructured`** — depth ≥ 6 · exported
 
 ```text
 🚀 ModelService.generateStructured(…): Promise<ModelResult<Output>> [projects/sempientor/sempientor-core/src/modules/model/model.service.ts:89]
@@ -241,7 +1255,169 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Tops the bucket up for the time since the last refill.
 ```
 
-**11. `RetrievalQualityService.rank`** — depth 6 · orphan-root
+**55. `DefineCoinagesService.checkDefinition`** — depth 6 · exported
+
+```text
+🚀 DefineCoinagesService.checkDefinition(text: string): CheckedDefinition [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:210]
+   ↳ A reply's text as one trimmed line, or the reason it cannot be a definition.
+  └─> DefineCoinagesService.echoesInstructions(text: string): boolean [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:271]
+     ↳ Whether the text repeats a stretch of the instructions, or is one.
+    └─> DefineCoinagesService.instructionSentences(): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:142]
+       ↳ The sentences of the instructions as lower-case words, those long enough to be recognised.
+      └─> DefineCoinagesService.filter(…)(sentence: string): boolean [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:145]
+        └─> DefineCoinagesService.words(text: string): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:200]
+           ↳ The lower-case words of a text, without punctuation.
+          └─> DefineCoinagesService.filter(…)(word: string): boolean [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:204]
+```
+
+**56. `ImportReviewService.importReview`** — depth ≥ 6 · exported
+
+```text
+🚀 ImportReviewService.importReview(input: ImportReviewInput): Promise<ImportReviewSummary> [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/import-review.service.ts:399]
+   ↳ Imports the decisions a review file holds; throws only if the file is not a review file.
+  └─> ImportReviewService.parseReview(text: string): ParsedReview [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/import-review.service.ts:420]
+     ↳ Reads a review file into one entry per section; throws if it is not a `sempientor-review 1` file.
+    └─> ImportReviewService.map(…)(section: Section, index: number): ReadSection [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/import-review.service.ts:444]
+      └─> ImportReviewService.readSection(section: Section, row: number): ReadSection [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/import-review.service.ts:264]
+         ↳ A section as a row to apply, or an issue saying why it cannot be.
+        └─> ImportReviewService.readIdentity(…): Problem | { readonly coinageId: string; readonly form: string; } [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/import-review.service.ts:201]
+           ↳ The form a heading spells and the uuid of the Coinage line, or what is wrong with them.
+          └─> isUuid(value: string): boolean [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/import-review.constants.ts:19]
+             ↳ Whether a string is a uuid.
+```
+
+**57. `ExportCoinagesService.renderReview`** — depth 6 · exported
+
+```text
+🚀 ExportCoinagesService.renderReview(…): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/modules/export-coinages/export-coinages.service.ts:142]
+   ↳ The review file: a header, then one section per reading in rank order.
+  └─> ExportCoinagesService.map(…)(coinage: CoinageEvidence, index: number): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/modules/export-coinages/export-coinages.service.ts:161]
+    └─> ExportCoinagesService.renderCoinage(coinage: CoinageEvidence, rank: number): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/modules/export-coinages/export-coinages.service.ts:124]
+       ↳ One reading's section, ranked `rank`, with its score, flags, decision and definition.
+      └─> ExportCoinagesService.map(…)(part: CoinagePartEvidence): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/modules/export-coinages/export-coinages.service.ts:132]
+        └─> ExportCoinagesService.renderPart({ definition, form, kind }: CoinagePartEvidence): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/modules/export-coinages/export-coinages.service.ts:80]
+           ↳ A morpheme as ` - form (kind): definition`, the definition only if induced.
+          └─> ExportCoinagesService.oneLine(text: string): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/modules/export-coinages/export-coinages.service.ts:63]
+             ↳ The text on one line, its whitespace collapsed.
+```
+
+**58. `RenderSummariesService.surveySlug`** — depth 6 · exported
+
+```text
+🚀 RenderSummariesService.surveySlug(survey: SurveyCounts): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:266]
+   ↳ A name for the summary file: the survey's kind and a short hash of its parameters, which no database id enters.
+  └─> RenderSummariesService.canonicalJson(value: unknown): string (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:191]
+     ↳ The value as JSON with every object's keys in order, so equal values give equal text.
+    └─> RenderSummariesService.map(…)(item: unknown): string (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:193]
+      └─> RenderSummariesService.map(…)([key, item]: [string, unknown]): string (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:200]
+        └─> RenderSummariesService.toSorted(…)([a]: [string, unknown], [b]: [string, unknown]): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:198]
+          └─> RenderSummariesService.compare(a: string, b: string): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:54]
+             ↳ Strings in code unit order, so the result never follows a locale.
+```
+
+**59. `RankCandidatesService.commentaryPrompt`** — depth 6 · exported
+
+```text
+🚀 RankCandidatesService.commentaryPrompt(description: string, ranked: readonly RankedCandidate[]): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:288]
+   ↳ The prompt: the instructions, the description, then each candidate in its own numbered tag.
+  └─> RankCandidatesService.map(…)({ candidate }: RankedCandidate, index: number): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:296]
+    └─> RankCandidatesService.map(…)(part: CandidatePart): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:298]
+      └─> RankCandidatesService.describePart(part: CandidatePart): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:116]
+         ↳ A part as a tag: its place, kind, form and how it fit, with the matched sense and the applied definition.
+        └─> ModelRepliesService.plain(text: string): string [projects/sempientor/sempientor-core/src/modules/model/modules/model-replies/model-replies.service.ts:61]
+           ↳ The text on one line with no angle brackets or quotes, so it cannot open or close a tag or attribute.
+          └─> ModelRepliesService.oneLine(text: string): string [projects/sempientor/sempientor-core/src/modules/model/modules/model-replies/model-replies.service.ts:37]
+             ↳ The text on one line with its whitespace collapsed, trimmed.
+```
+
+**60. `RankCandidatesService.rank`** — depth 6 · exported
+
+```text
+🚀 RankCandidatesService.rank(…): RankedCandidate[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:378]
+   ↳ The candidates ordered best fitting first; none is dropped.
+  └─> RankCandidatesService.rankComposed(…): RankedCandidate[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:386]
+     ↳ Orders candidates by how well their parts fit the description, best first, ties by spelling then fewer parts; none is…
+    └─> RankCandidatesService.map(…)(…): { candidate: ComposedCandidate; components: { semantic: number; }; score: number; } [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:390]
+      └─> RankCandidatesService.semanticFit(parts: readonly CandidatePart[], affixShare: number): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:196]
+         ↳ The parts' similarities as one: roots and affixes averaged apart, the affixes weighed by their share, whichever is…
+        └─> RankCandidatesService.mean(values: readonly number[]): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:153]
+           ↳ The mean of the values, 0 for none.
+          └─> RankCandidatesService.reduce(…)(sum: number, value: number): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:156]
+```
+
+**61. `PronunciationBackfillService.parseDictionaryLine`** — depth 6 · exported
+
+```text
+🚀 PronunciationBackfillService.parseDictionaryLine(line: string): ParsedDictionaryLine [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:303]
+   ↳ Reads one `word PH1 PH2 …` line; blank and `;;;` lines are `blank`, other invalid ones `malformed`.
+  └─> PronunciationBackfillService.arpabetToIpa(phones: string[]): string [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:270]
+     ↳ Converts ARPAbet phones to General American IPA, with stress marks and syllable dots.
+    └─> PronunciationBackfillService.syllabify(phones: string[]): Syllable[] [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:202]
+       ↳ Splits the phones around their vowels, giving each syllable the longest legal onset.
+      └─> PronunciationBackfillService.map(…)(nucleus: number, position: number): { ipa: string; stress: string; } [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:216]
+        └─> PronunciationBackfillService.map(…)(phone: string): string [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:231]
+          └─> PronunciationBackfillService.phoneIpa(phone: string): string [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:136]
+             ↳ The IPA of one ARPAbet phone, its stress digit read for vowels.
+```
+
+**62. `DeterministicModelService.embed`** — depth 6 · exported
+
+```text
+🚀 DeterministicModelService.embed(texts: string[], options?: EmbedOptions): Promise<ModelResult<EmbeddingResult>> [projects/sempientor/sempientor-core/src/modules/model/modules/deterministic-model/deterministic-model.service.ts:92]
+   ↳ Embeds each text as a unit vector fixed by its hash.
+  └─> DeterministicModelService.result(…)(): { model: string; vectors: number[][]; } [projects/sempientor/sempientor-core/src/modules/model/modules/deterministic-model/deterministic-model.service.ts:101]
+    └─> DeterministicModelService.map(…)(text: string): number[] [projects/sempientor/sempientor-core/src/modules/model/modules/deterministic-model/deterministic-model.service.ts:103]
+      └─> DeterministicModelService.hashVector(text: string, dimensions: number): number[] [projects/sempientor/sempientor-core/src/modules/model/modules/deterministic-model/deterministic-model.service.ts:133]
+         ↳ A unit-length vector of `dimensions` numbers fixed by the text's hash.
+        └─> DeterministicModelService.digestNumbers(text: string, counter: number): number[] [projects/sempientor/sempientor-core/src/modules/model/modules/deterministic-model/deterministic-model.service.ts:70]
+           ↳ The numbers in [-1, 1) that one digest of the text and a counter yields.
+          └─> DeterministicModelService.from(…)(_: unknown, word: number): number [projects/sempientor/sempientor-core/src/modules/model/modules/deterministic-model/deterministic-model.service.ts:75]
+```
+
+**63. `SurveySemanticService.rankEmptyCells`** — depth 6 · exported
+
+```text
+🚀 SurveySemanticService.rankEmptyCells({ axes, points }: ReducedSubspace, bins: number, limit: number): CellRanking [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/survey-semantic.service.ts:312]
+   ↳ Every empty cell of the grid the domain leaves, the best `limit` ranked by how many occupied cells touch them.
+  └─> SurveySemanticService.map(…)(…): RankedCell [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/survey-semantic.service.ts:330]
+    └─> SurveySemanticService.rankedCell(…): RankedCell [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/survey-semantic.service.ts:245]
+       ↳ One ranked empty cell: its bounds, its nearest points and its label.
+      └─> SurveySemanticService.nearestPoints(…): CellNeighbor[] [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/survey-semantic.service.ts:186]
+         ↳ The domain senses nearest the cell's centre, nearest first, ties by sense id.
+        └─> SurveySemanticService.boundsOf(axes: readonly BinnedAxis[], indices: readonly number[]): CellBound[] [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/survey-semantic.service.ts:58]
+           ↳ One bound per axis: the bin's edges, the last bin ending at the maximum.
+          └─> SurveySemanticService.map(…)(…): { axis: string; bin: number; bins: number; from: number; to: number; } [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/survey-semantic.service.ts:62]
+```
+
+**64. `LearnPhonotacticsService.toRows`** — depth ≥ 6 · exported
+
+```text
+🚀 LearnPhonotacticsService.toRows(counts: PhonotacticCounts): { biphones: BiphoneRow[]; segments: SegmentRow[]; } [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service.ts:264]
+   ↳ Turns counts into rows, each with its share of its position or preceding segment.
+  └─> LearnPhonotacticsService.flatMap(…)(this: undefined, slot: "coda" | "nucleus" | "onset"): SegmentRow[] [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service.ts:283]
+    └─> LearnPhonotacticsService.segmentRows(slot: SyllableSlot, counts: ReadonlyMap<string, number>): SegmentRow[] [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service.ts:114]
+       ↳ One slot's rows, each with its share of its position, in a stable order.
+      └─> LearnPhonotacticsService.withShares(…): (Entry & { probability: number; })[] [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service.ts:134]
+         ↳ The entries, each with its share of the occurrences in its group.
+        └─> LearnPhonotacticsService.flatMap(…)(this: undefined, members: Entry[]): (Entry & { probability: number; })[] [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service.ts:146]
+          └─> LearnPhonotacticsService.reduce(…)(sum: number, { occurrences }: Entry): number [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service.ts:148]
+```
+
+**65. `SurveyPhonotacticService.rankSequences`** — depth ≥ 6 · exported
+
+```text
+🚀 SurveyPhonotacticService.rankSequences(…): SequenceRanking [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/survey-phonotactic.service.ts:316]
+   ↳ Scores every enumerated sequence, and keeps the `limit` unattested ones that sound most English.
+  └─> ScoreWordlikenessService.scoreSyllables(model: WordlikenessModel, syllables: readonly Syllable[]): WordlikenessScore [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.service.ts:105]
+     ↳ Scores syllables: the mean log probability of their positioned segments averaged with that of their pairs.
+    └─> ScoreWordlikenessService.map(…)(syllable: Syllable): SyllableEvents [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.service.ts:113]
+      └─> TranscriptionsService.syllableEvents(syllable: Syllable): SyllableEvents [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:113]
+         ↳ One syllable's positioned segments and its adjacent pairs, edge markers included.
+        └─> TranscriptionsService.flatMap(…)(…): { segment: string; slot: "coda" | "nucleus" | "onset"; slotIndex: number; }[] [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:114]
+          └─> TranscriptionsService.map(…)(…): { segment: string; slot: "coda" | "nucleus" | "onset"; slotIndex: number; } [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:115]
+```
+
+**66. `RetrievalQualityService.rank`** — depth 6 · orphan-root
 
 ```text
 🚀 RetrievalQualityService.rank(query: readonly number[], rest: readonly Candidate[]): string[] [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:256]
@@ -256,7 +1432,139 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Cosine similarity of two vectors, zero when either has no length.
 ```
 
-**12. `RetrievalQualityService.rank`** — depth 5 · orphan-root
+**67. `DefineCoinagesService.echoesInstructions`** — depth 5 · exported
+
+```text
+🚀 DefineCoinagesService.echoesInstructions(text: string): boolean [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:271]
+   ↳ Whether the text repeats a stretch of the instructions, or is one.
+  └─> DefineCoinagesService.instructionSentences(): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:142]
+     ↳ The sentences of the instructions as lower-case words, those long enough to be recognised.
+    └─> DefineCoinagesService.filter(…)(sentence: string): boolean [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:145]
+      └─> DefineCoinagesService.words(text: string): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:200]
+         ↳ The lower-case words of a text, without punctuation.
+        └─> DefineCoinagesService.filter(…)(word: string): boolean [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:204]
+```
+
+**68. `ImportReviewService.parseReview`** — depth ≥ 5 · exported
+
+```text
+🚀 ImportReviewService.parseReview(text: string): ParsedReview [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/import-review.service.ts:420]
+   ↳ Reads a review file into one entry per section; throws if it is not a `sempientor-review 1` file.
+  └─> ImportReviewService.map(…)(section: Section, index: number): ReadSection [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/import-review.service.ts:444]
+    └─> ImportReviewService.readSection(section: Section, row: number): ReadSection [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/import-review.service.ts:264]
+       ↳ A section as a row to apply, or an issue saying why it cannot be.
+      └─> ImportReviewService.readIdentity(…): Problem | { readonly coinageId: string; readonly form: string; } [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/import-review.service.ts:201]
+         ↳ The form a heading spells and the uuid of the Coinage line, or what is wrong with them.
+        └─> isUuid(value: string): boolean [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/import-review.constants.ts:19]
+           ↳ Whether a string is a uuid.
+```
+
+**69. `RenderSummariesService.canonicalJson`** — depth 5 · exported
+
+```text
+🚀 RenderSummariesService.canonicalJson(value: unknown): string (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:191]
+   ↳ The value as JSON with every object's keys in order, so equal values give equal text.
+  └─> RenderSummariesService.map(…)(item: unknown): string (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:193]
+    └─> RenderSummariesService.map(…)([key, item]: [string, unknown]): string (cycle) [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:200]
+      └─> RenderSummariesService.toSorted(…)([a]: [string, unknown], [b]: [string, unknown]): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:198]
+        └─> RenderSummariesService.compare(a: string, b: string): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/render-summaries/render-summaries.service.ts:54]
+           ↳ Strings in code unit order, so the result never follows a locale.
+```
+
+**70. `ScoreWordlikenessService.scoreSyllables`** — depth 5 · exported
+
+```text
+🚀 ScoreWordlikenessService.scoreSyllables(model: WordlikenessModel, syllables: readonly Syllable[]): WordlikenessScore [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.service.ts:105]
+   ↳ Scores syllables: the mean log probability of their positioned segments averaged with that of their pairs.
+  └─> ScoreWordlikenessService.map(…)(syllable: Syllable): SyllableEvents [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.service.ts:113]
+    └─> TranscriptionsService.syllableEvents(syllable: Syllable): SyllableEvents [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:113]
+       ↳ One syllable's positioned segments and its adjacent pairs, edge markers included.
+      └─> TranscriptionsService.flatMap(…)(…): { segment: string; slot: "coda" | "nucleus" | "onset"; slotIndex: number; }[] [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:114]
+        └─> TranscriptionsService.map(…)(…): { segment: string; slot: "coda" | "nucleus" | "onset"; slotIndex: number; } [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:115]
+```
+
+**71. `RankCandidatesService.rankComposed`** — depth 5 · exported
+
+```text
+🚀 RankCandidatesService.rankComposed(…): RankedCandidate[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:386]
+   ↳ Orders candidates by how well their parts fit the description, best first, ties by spelling then fewer parts; none is…
+  └─> RankCandidatesService.map(…)(…): { candidate: ComposedCandidate; components: { semantic: number; }; score: number; } [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:390]
+    └─> RankCandidatesService.semanticFit(parts: readonly CandidatePart[], affixShare: number): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:196]
+       ↳ The parts' similarities as one: roots and affixes averaged apart, the affixes weighed by their share, whichever is…
+      └─> RankCandidatesService.mean(values: readonly number[]): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:153]
+         ↳ The mean of the values, 0 for none.
+        └─> RankCandidatesService.reduce(…)(sum: number, value: number): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:156]
+```
+
+**72. `IngestionService.parseLexiconLine`** — depth 5 · exported
+
+```text
+🚀 IngestionService.parseLexiconLine(line: string): ParsedLine [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:249]
+   ↳ Maps one stream line to its kind; invalid lines are `malformed`, never errors.
+  └─> IngestionService.mapEntry(entry: LexiconEntry): LexiconWord [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:81]
+     ↳ The entry as the word it writes.
+    └─> IngestionService.mapSenses(entry: LexiconEntry): LexiconSense[] [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:112]
+       ↳ The sense, with the lexicon's nested glosses joined parent first.
+      └─> IngestionService.flatMap(…)(…): { examples: string[]; gloss: string; }[] [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:113]
+        └─> IngestionService.flatMap(…)(this: undefined, { text }: { text?: string | undefined; }): string[] [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:118]
+```
+
+**73. `PronunciationBackfillService.arpabetToIpa`** — depth 5 · exported
+
+```text
+🚀 PronunciationBackfillService.arpabetToIpa(phones: string[]): string [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:270]
+   ↳ Converts ARPAbet phones to General American IPA, with stress marks and syllable dots.
+  └─> PronunciationBackfillService.syllabify(phones: string[]): Syllable[] [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:202]
+     ↳ Splits the phones around their vowels, giving each syllable the longest legal onset.
+    └─> PronunciationBackfillService.map(…)(nucleus: number, position: number): { ipa: string; stress: string; } [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:216]
+      └─> PronunciationBackfillService.map(…)(phone: string): string [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:231]
+        └─> PronunciationBackfillService.phoneIpa(phone: string): string [projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:136]
+           ↳ The IPA of one ARPAbet phone, its stress digit read for vowels.
+```
+
+**74. `RetrievalQualityService.rankFunnel`** — depth 5 · exported
+
+```text
+🚀 RetrievalQualityService.rankFunnel(…): string[] [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:320]
+   ↳ Candidate ids as the production funnel returns them: the closest few by the leading slice, then re-ranked by cosine on…
+  └─> RetrievalQualityService.rankExact(query: readonly number[], candidates: readonly Candidate[]): string[] [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:309]
+     ↳ Candidate ids by cosine similarity to the query on the full vector, best first.
+    └─> RetrievalQualityService.byDescendingSimilarity(query: readonly number[], candidates: readonly Candidate[]): Candidate[] [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:56]
+       ↳ Candidates ordered by cosine similarity to `query`, best first.
+      └─> RetrievalQualityService.map(…)(candidate: Candidate): { candidate: Candidate; similarity: number; } [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:61]
+        └─> RetrievalQualityService.cosineSimilarity(left: readonly number[], right: readonly number[]): number [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:218]
+           ↳ Cosine similarity of two vectors, zero when either has no length.
+```
+
+**75. `PlaceAxesService.parseAxis`** — depth ≥ 5 · exported
+
+```text
+🚀 PlaceAxesService.parseAxis(text: string): AxisInput [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.service.ts:77]
+   ↳ Reads `name=positive vs negative`, each pole a probe expression.
+  └─> ProbeExpressionsService.parseProbeExpression(tokens: readonly string[]): ProbeOperand[] [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service.ts:74]
+     ↳ Reads `id`, `0.5*id` and `a + b - c` tokens into signed operands.
+    └─> ProbeExpressionsService.readTerm(token: string, sign: number): ProbeOperand [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service.ts:40]
+       ↳ One `[weight*]id` term carrying the sign of the operator before it.
+      └─> ProbeExpressionsService.readWeight(token: string, text: string): number [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service.ts:59]
+         ↳ The positive weight written before a `*`.
+        └─> ProbeExpressionError.constructor(reason: string): ProbeExpressionError [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.constants.ts:82]
+```
+
+**76. `SurveyPhonotacticService.groupOccupants`** — depth 5 · exported
+
+```text
+🚀 SurveyPhonotacticService.groupOccupants(rows: readonly OccupantRow[], occupants: Map<string, string[]>): number [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/survey-phonotactic.service.ts:282]
+   ↳ Adds the words of each monosyllabic transcription to the entry under its form, and counts the transcriptions the parser…
+  └─> TranscriptionsService.parseTranscription(ipa: string): Syllable[] | undefined [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:86]
+     ↳ Splits a phonemic transcription into syllables, or undefined when its structure is not clean.
+    └─> TranscriptionsService.toSyllable(segments: readonly string[]): Syllable | undefined [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:58]
+       ↳ Splits segments around one run of nucleus segments, undefined unless there is exactly one.
+      └─> TranscriptionsService.findIndex(…)(value: string): boolean [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:59]
+        └─> TranscriptionsService.isNucleus(value: string): boolean [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:33]
+           ↳ Whether a segment is a vowel, or a consonant marked syllabic.
+```
+
+**77. `RetrievalQualityService.rank`** — depth 5 · orphan-root
 
 ```text
 🚀 RetrievalQualityService.rank(query: readonly number[], rest: readonly Candidate[]): string[] [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:249]
@@ -269,29 +1577,53 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Cosine similarity of two vectors, zero when either has no length.
 ```
 
-**13. `SynthesizeDefinitionsService.check`** — depth 4 · orphan-root
+**78. `DefineCoinagesService.definitionPrompt`** — depth 4 · exported
 
 ```text
-🚀 SynthesizeDefinitionsService.check(entry: unknown): CheckedSynthesis [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:163]
-  └─> SynthesizeDefinitionsService.checkEntry(entry: unknown): CheckedSynthesis [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:58]
-     ↳ One entry of a reply as a synthesis within the caps, or the reason it is not one.
-    └─> SynthesizeDefinitionsService.map(…)(alternative: string): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:66]
-      └─> ModelRepliesService.oneLine(text: string): string [projects/sempientor/sempientor-core/src/modules/model/modules/model-replies/model-replies.service.ts:37]
+🚀 DefineCoinagesService.definitionPrompt(group: readonly Described[]): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:260]
+   ↳ The request for one group: the instructions, then each candidate in its own numbered tag.
+  └─> DefineCoinagesService.map(…)({ description, form }: Described, index: number): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:264]
+    └─> DefineCoinagesService.plain(text: string): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:154]
+       ↳ The text on one line with no angle brackets, so it cannot open or close a tag.
+      └─> DefineCoinagesService.oneLine(text: string): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:149]
          ↳ The text on one line with its whitespace collapsed, trimmed.
 ```
 
-**14. `LoadFrequenciesService.commit`** — depth 4 · orphan-root
+**79. `ExportCoinagesService.renderCoinage`** — depth 4 · exported
 
 ```text
-🚀 LoadFrequenciesService.commit(lines: string[]): Promise<LoadFrequenciesSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.service.ts:103]
-  └─> LoadFrequenciesService.transaction(…)(manager: EntityManager): Promise<LoadFrequenciesSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.service.ts:104]
-    └─> LoadFrequenciesService.commitFrequencies(…): Promise<LoadFrequenciesSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.service.ts:40]
-       ↳ Upserts one corpus batch, then reports it.
-      └─> LoadFrequenciesService.parseFrequencyLine(line: string): ParsedFrequencyLine [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.service.ts:120]
-         ↳ Reads one line as a word and its count; anything else is `malformed`, never an error.
+🚀 ExportCoinagesService.renderCoinage(coinage: CoinageEvidence, rank: number): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/modules/export-coinages/export-coinages.service.ts:124]
+   ↳ One reading's section, ranked `rank`, with its score, flags, decision and definition.
+  └─> ExportCoinagesService.map(…)(part: CoinagePartEvidence): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/modules/export-coinages/export-coinages.service.ts:132]
+    └─> ExportCoinagesService.renderPart({ definition, form, kind }: CoinagePartEvidence): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/modules/export-coinages/export-coinages.service.ts:80]
+       ↳ A morpheme as ` - form (kind): definition`, the definition only if induced.
+      └─> ExportCoinagesService.oneLine(text: string): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/modules/export-coinages/export-coinages.service.ts:63]
+         ↳ The text on one line, its whitespace collapsed.
 ```
 
-**15. `DeterministicModelService.generate`** — depth ≥ 4 · orphan-root
+**80. `MorphemizeWordService.groupSplitParts`** — depth 4 · exported
+
+```text
+🚀 MorphemizeWordService.groupSplitParts(rows: readonly SplitPartRow[]): PlainSequence[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:263]
+   ↳ Reads each split of the word as one sequence, stated when Wiktionary lists it.
+  └─> MorphemizeWordService.map(…)(parts: SplitPartRow[]): PlainSequence [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:270]
+    └─> MorphemizeWordService.plainSequence(morphemes: PlainSequence["morphemes"], stated: boolean): PlainSequence [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:351]
+       ↳ Builds a sequence, its affixUsage the usage of its non-root pieces.
+      └─> MorphemizeWordService.reduce(…)(total: number, { kind, usage }: PlainMorpheme): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:357]
+```
+
+**81. `MorphemizeWordService.rankSequences`** — depth 4 · exported
+
+```text
+🚀 MorphemizeWordService.rankSequences(sequences: readonly PlainSequence[]): PlainSequence[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:375]
+   ↳ Orders sequences: stated first, then fewest morphemes, most used affixes, key.
+  └─> MorphemizeWordService.toSorted(…)(a: PlainSequence, b: PlainSequence): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:377]
+    └─> MorphemizeWordService.sequenceKey(sequence: PlainSequence): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:386]
+       ↳ The pieces of a sequence as one string, which names it.
+      └─> MorphemizeWordService.map(…)({ form, kind }: PlainMorpheme): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:388]
+```
+
+**82. `DeterministicModelService.generate`** — depth ≥ 4 · exported
 
 ```text
 🚀 DeterministicModelService.generate(_tier: InferenceTier, prompt: string): Promise<ModelResult<string>> [projects/sempientor/sempientor-core/src/modules/model/modules/deterministic-model/deterministic-model.service.ts:108]
@@ -302,7 +1634,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> MissingCapturedResponseError.constructor(prompt: string): MissingCapturedResponseError [projects/sempientor/sempientor-core/src/modules/model/modules/deterministic-model/deterministic-model.constants.ts:44]
 ```
 
-**16. `DeterministicModelService.generateStructured`** — depth ≥ 4 · orphan-root
+**83. `DeterministicModelService.generateStructured`** — depth ≥ 4 · exported
 
 ```text
 🚀 DeterministicModelService.generateStructured(…): Promise<ModelResult<Output>> [projects/sempientor/sempientor-core/src/modules/model/modules/deterministic-model/deterministic-model.service.ts:124]
@@ -313,7 +1645,207 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> MissingCapturedResponseError.constructor(prompt: string): MissingCapturedResponseError [projects/sempientor/sempientor-core/src/modules/model/modules/deterministic-model/deterministic-model.constants.ts:44]
 ```
 
-**17. `RankCandidatesService.check`** — depth 3 · orphan-root
+**84. `RetrievalQualityService.buildSample`** — depth 4 · exported
+
+```text
+🚀 RetrievalQualityService.buildSample(lines: readonly string[], source: string): QualitySample [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:186]
+   ↳ Builds the corpus and queries from lexicon lines: four senses per English entry, minus short glosses, forms and repeats.
+  └─> RetrievalQualityService.queriesOf(records: readonly SampleRecord[]): QualitySample["queries"] [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:140]
+     ↳ A query for each sense that lists synonyms headed by other senses of the corpus.
+    └─> RetrievalQualityService.flatMap(…)(…): { expected: string[]; senseId: string; }[] [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:144]
+      └─> RetrievalQualityService.map(…)(word: string): string [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:145]
+```
+
+**85. `RetrievalQualityService.rankExact`** — depth 4 · exported
+
+```text
+🚀 RetrievalQualityService.rankExact(query: readonly number[], candidates: readonly Candidate[]): string[] [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:309]
+   ↳ Candidate ids by cosine similarity to the query on the full vector, best first.
+  └─> RetrievalQualityService.byDescendingSimilarity(query: readonly number[], candidates: readonly Candidate[]): Candidate[] [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:56]
+     ↳ Candidates ordered by cosine similarity to `query`, best first.
+    └─> RetrievalQualityService.map(…)(candidate: Candidate): { candidate: Candidate; similarity: number; } [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:61]
+      └─> RetrievalQualityService.cosineSimilarity(left: readonly number[], right: readonly number[]): number [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:218]
+         ↳ Cosine similarity of two vectors, zero when either has no length.
+```
+
+**86. `RetrievalQualityService.scoreRankings`** — depth ≥ 4 · exported
+
+```text
+🚀 RetrievalQualityService.scoreRankings(queries: readonly RankedQuery[]): RetrievalMetrics [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:343]
+   ↳ Recall at one, recall at ten and MRR over the queries' rankings.
+  └─> RetrievalQualityService.map(…)(query: RankedQuery): number [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:344]
+    └─> RetrievalQualityService.firstRank({ expected, ranking }: RankedQuery): number [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:109]
+       ↳ The place of the first expected id in the ranking, counted from 1; 0 when absent.
+      └─> RetrievalQualityService.findIndex(…)(id: string): boolean [projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:110]
+```
+
+**87. `ProbeExpressionsService.parseProbeExpression`** — depth ≥ 4 · exported
+
+```text
+🚀 ProbeExpressionsService.parseProbeExpression(tokens: readonly string[]): ProbeOperand[] [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service.ts:74]
+   ↳ Reads `id`, `0.5*id` and `a + b - c` tokens into signed operands.
+  └─> ProbeExpressionsService.readTerm(token: string, sign: number): ProbeOperand [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service.ts:40]
+     ↳ One `[weight*]id` term carrying the sign of the operator before it.
+    └─> ProbeExpressionsService.readWeight(token: string, text: string): number [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service.ts:59]
+       ↳ The positive weight written before a `*`.
+      └─> ProbeExpressionError.constructor(reason: string): ProbeExpressionError [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.constants.ts:82]
+```
+
+**88. `LearnPhonotacticsService.tally`** — depth 4 · exported
+
+```text
+🚀 LearnPhonotacticsService.tally(…): void [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service.ts:240]
+   ↳ Adds each syllable's positions and adjacent pairs to `counts`, `weight` times.
+  └─> TranscriptionsService.syllableEvents(syllable: Syllable): SyllableEvents [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:113]
+     ↳ One syllable's positioned segments and its adjacent pairs, edge markers included.
+    └─> TranscriptionsService.flatMap(…)(…): { segment: string; slot: "coda" | "nucleus" | "onset"; slotIndex: number; }[] [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:114]
+      └─> TranscriptionsService.map(…)(…): { segment: string; slot: "coda" | "nucleus" | "onset"; slotIndex: number; } [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:115]
+```
+
+**89. `SurveyPhonotacticService.enumerateSyllables`** — depth ≥ 4 · exported
+
+```text
+🚀 SurveyPhonotacticService.enumerateSyllables(inventory: Inventory, bounds: SlotBounds): Generator<Syllable> [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/survey-phonotactic.service.ts:229]
+   ↳ Every monosyllable the inventory allows: each position holds a shown segment, and each adjacent pair, edges included,…
+  └─> SurveyPhonotacticService.memoize(…)(): PhonotacticRun[] [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/survey-phonotactic.service.ts:242]
+    └─> SurveyPhonotacticService.runs(…): PhonotacticRun[] [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/survey-phonotactic.service.ts:156]
+       ↳ Every run of shown segments, up to `maximum` long, that may follow `previous`, the empty run first.
+      └─> SurveyPhonotacticService.grow(run: PhonotacticRun): void [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/survey-phonotactic.service.ts:166]
+         ↳ Records the run, then extends it by each shown segment that may follow its last.
+```
+
+**90. `SynthesizeDefinitionsService.check`** — depth 4 · orphan-root
+
+```text
+🚀 SynthesizeDefinitionsService.check(entry: unknown): CheckedSynthesis [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:163]
+  └─> SynthesizeDefinitionsService.checkEntry(entry: unknown): CheckedSynthesis [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:58]
+     ↳ One entry of a reply as a synthesis within the caps, or the reason it is not one.
+    └─> SynthesizeDefinitionsService.map(…)(alternative: string): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/synthesize-definitions/synthesize-definitions.service.ts:66]
+      └─> ModelRepliesService.oneLine(text: string): string [projects/sempientor/sempientor-core/src/modules/model/modules/model-replies/model-replies.service.ts:37]
+         ↳ The text on one line with its whitespace collapsed, trimmed.
+```
+
+**91. `MorphemizeWordService.mergeSequences`** — depth 3 · exported
+
+```text
+🚀 MorphemizeWordService.mergeSequences(sequences: readonly PlainSequence[]): PlainSequence[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:286]
+   ↳ Merges sequences by their pieces, the first of each kept; stated come first.
+  └─> MorphemizeWordService.sequenceKey(sequence: PlainSequence): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:386]
+     ↳ The pieces of a sequence as one string, which names it.
+    └─> MorphemizeWordService.map(…)({ form, kind }: PlainMorpheme): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:388]
+```
+
+**92. `MorphemizeWordService.splitSequence`** — depth 3 · exported
+
+```text
+🚀 MorphemizeWordService.splitSequence(split: Split, root: RootForm): PlainSequence [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:393]
+   ↳ Reads a split as a sequence, prefixes then root then suffixes.
+  └─> MorphemizeWordService.plainSequence(morphemes: PlainSequence["morphemes"], stated: boolean): PlainSequence [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:351]
+     ↳ Builds a sequence, its affixUsage the usage of its non-root pieces.
+    └─> MorphemizeWordService.reduce(…)(total: number, { kind, usage }: PlainMorpheme): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:357]
+```
+
+**93. `SelectReadingsService.selectReadings`** — depth 3 · exported
+
+```text
+🚀 SelectReadingsService.selectReadings(…): { found: number; note: null | string; sequences: MorphemeSequence[]; } [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/select-readings/select-readings.service.ts:267]
+   ↳ The readings to answer with, after skipping `offset` and limited, without an attested word's own unless the dictionary…
+  └─> SelectReadingsService.filter(…)(sequence: MorphemeSequence): boolean [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/select-readings/select-readings.service.ts:274]
+    └─> SelectReadingsService.isWholeWord(sequence: MorphemeSequence): boolean [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/select-readings/select-readings.service.ts:253]
+       ↳ Whether a reading is a single root, which for a word of the lexicon is the word itself.
+```
+
+**94. `ScoreWordlikenessService.loadModel`** — depth 3 · exported
+
+```text
+🚀 ScoreWordlikenessService.loadModel(): Promise<WordlikenessModel> [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.service.ts:87]
+   ↳ Reads every learned row into a model, failing when either table is empty.
+  └─> ScoreWordlikenessService.buildWordlikenessModel(…): WordlikenessModel [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.service.ts:58]
+     ↳ Indexes the learned rows, and sets the floor to the lesser of the option and half the rarest seen probability.
+    └─> ScoreWordlikenessService.map(…)({ probability }: SegmentProbability): number [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.service.ts:65]
+```
+
+**95. `RankCandidatesService.interpretCommentary`** — depth ≥ 3 · exported
+
+```text
+🚀 RankCandidatesService.interpretCommentary(output: z.output<typeof commentaryReplySchema>, size: number): unknown[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:305]
+   ↳ Each candidate's first entry in the reply, by index; one it does not name stays undefined.
+  └─> RankCandidatesService.placeEntries(…)(entry: unknown): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:312]
+    └─> RankCandidatesService.numberOf(entry: unknown): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:160]
+       ↳ The number an entry names, or 0 when it names none.
+```
+
+**96. `RankCandidatesService.judgedInput`** — depth 3 · exported
+
+```text
+🚀 RankCandidatesService.judgedInput(candidate: MeaningJudgeInput): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:347]
+   ↳ What the judge is shown of a candidate, and with the instructions what is hashed as its input.
+  └─> RankCandidatesService.map(…)({ gloss, lemma, partOfSpeech }: SimilarWordSense, index: number): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:349]
+    └─> RankCandidatesService.angleFree(text: string): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:64]
+       ↳ The text on one line with no angle brackets, so it cannot open or close a tag.
+```
+
+**97. `DiffAffixSensesService.agreement`** — depth 3 · exported
+
+```text
+🚀 DiffAffixSensesService.agreement(first: string, second: string): number [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:115]
+   ↳ The share of all the content words of two texts that both have.
+  └─> DiffAffixSensesService.contentWords(text: string): Set<string> [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:42]
+     ↳ The distinct content words of a text, lowercased.
+    └─> DiffAffixSensesService.filter(…)(word: string): boolean [projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service.ts:47]
+```
+
+**98. `DeterministicModelService.hashVector`** — depth 3 · exported
+
+```text
+🚀 DeterministicModelService.hashVector(text: string, dimensions: number): number[] [projects/sempientor/sempientor-core/src/modules/model/modules/deterministic-model/deterministic-model.service.ts:133]
+   ↳ A unit-length vector of `dimensions` numbers fixed by the text's hash.
+  └─> DeterministicModelService.digestNumbers(text: string, counter: number): number[] [projects/sempientor/sempientor-core/src/modules/model/modules/deterministic-model/deterministic-model.service.ts:70]
+     ↳ The numbers in [-1, 1) that one digest of the text and a counter yields.
+    └─> DeterministicModelService.from(…)(_: unknown, word: number): number [projects/sempientor/sempientor-core/src/modules/model/modules/deterministic-model/deterministic-model.service.ts:75]
+```
+
+**99. `ProbeExpressionsService.parseSenseReference`** — depth ≥ 3 · exported
+
+```text
+🚀 ProbeExpressionsService.parseSenseReference(reference: string): SenseReference [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service.ts:101]
+   ↳ Reads a sense id, or `lemma`, `lemma#pos` or `lemma#pos#position`.
+  └─> ProbeExpressionsService.isReferenceShape(parts: readonly string[]): boolean [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service.ts:27]
+     ↳ One to three non-empty parts, the third a whole number that fits the `int` column.
+    └─> ProbeExpressionsService.every(…)(part: string, index: number): boolean [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service.ts:31]
+```
+
+**100. `ProbePointsService.combineOperands`** — depth 3 · exported
+
+```text
+🚀 ProbePointsService.combineOperands(…): number[] | null [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.service.ts:139]
+   ↳ The weighted sum of the operands' unit vectors, scaled to unit length.
+  └─> ProbePointsService.normalize(vector: readonly number[]): null | number[] [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.service.ts:55]
+     ↳ The vector scaled to unit length, or null when it has none.
+    └─> ProbePointsService.map(…)(value: number): number [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.service.ts:62]
+```
+
+**101. `SurveySemanticService.cellLabel`** — depth 3 · exported
+
+```text
+🚀 SurveySemanticService.cellLabel(axes: readonly BinnedAxis[], indices: readonly number[]): string [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/survey-semantic.service.ts:298]
+   ↳ The label of a cell: each axis with its one-based bin out of the axis's bins.
+  └─> SurveySemanticService.cellKey(bounds: readonly Pick<CellBound, "axis" | "bin" | "bins">[]): string [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/survey-semantic.service.ts:77]
+     ↳ The cell's identity: each axis with its one-based bin out of the axis's bins.
+    └─> SurveySemanticService.map(…)({ axis, bin, bins }: Pick<CellBound, "axis" | "bin" | "bins">): string [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/survey-semantic.service.ts:81]
+```
+
+**102. `SurveyPhonotacticService.buildInventory`** — depth 3 · exported
+
+```text
+🚀 SurveyPhonotacticService.buildInventory(…): Inventory [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/survey-phonotactic.service.ts:190]
+   ↳ Indexes the rows the corpus shows often enough: the segments at each position and the pairs.
+  └─> SurveyPhonotacticService.sort(…)(a: string, b: string): number [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/survey-phonotactic.service.ts:207]
+    └─> TranscriptionsService.compareText(a: string, b: string): number [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:77]
+       ↳ Orders segments and forms by code unit, so row order never depends on the locale.
+```
+
+**103. `RankCandidatesService.check`** — depth 3 · orphan-root
 
 ```text
 🚀 RankCandidatesService.check(entry: unknown): CheckedCommentary [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:412]
@@ -323,14 +1855,214 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The text on one line with its whitespace collapsed, trimmed.
 ```
 
-**18. `refine(…)`** — depth 2 · orphan-root
+**104. `LoadFrequenciesService.commit`** — depth 3 · orphan-root
+
+```text
+🚀 LoadFrequenciesService.commit(lines: string[], manager: EntityManager): Promise<LoadFrequenciesSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.service.ts:88]
+  └─> LoadFrequenciesService.commitFrequencies(…): Promise<LoadFrequenciesSummary> [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.service.ts:38]
+     ↳ Upserts one corpus batch, then reports it.
+    └─> LoadFrequenciesService.parseFrequencyLine(line: string): ParsedFrequencyLine [projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.service.ts:96]
+       ↳ Reads one line as a word and its count; anything else is `malformed`, never an error.
+```
+
+**105. `AssaySurveyService.waveSize`** — depth 2 · exported
+
+```text
+🚀 AssaySurveyService.waveSize(state: AssayState): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/assay-survey/assay-survey.service.ts:235]
+   ↳ Coinages in the next wave: one embedding request's worth, or what the budget can carry through every phase.
+  └─> AssaySurveyService.remainingOf(state: AssayState): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/assay-survey/assay-survey.service.ts:230]
+     ↳ The readings the invocation may still process, unlimited when it has no budget.
+```
+
+**106. `DefineCoinagesService.interpretReply`** — depth 2 · exported
+
+```text
+🚀 DefineCoinagesService.interpretReply(…): (string | undefined)[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:282]
+   ↳ Each position's first definition in the reply; a position it does not name stays undefined.
+  └─> DefineCoinagesService.from(…)(): string | undefined [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/define-coinages/define-coinages.service.ts:288]
+```
+
+**107. `ImportReviewService.renderSummary`** — depth 2 · exported
+
+```text
+🚀 ImportReviewService.renderSummary(summary: Omit<ImportReviewSummary, "text">): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/import-review.service.ts:451]
+   ↳ The summary's text: counts per decision, what awaits a definition, and each error.
+  └─> ImportReviewService.tallyLine(name: string, counts: DecisionTally): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/import-review/import-review.service.ts:373]
+     ↳ One line of the summary: a decision's counts.
+```
+
+**108. `MorphemizeWordService.caseVariants`** — depth 2 · exported
+
+```text
+🚀 MorphemizeWordService.caseVariants(forms: readonly string[]): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:250]
+   ↳ The spellings a lemma may take: lowercase, capitalized and upper case.
+  └─> MorphemizeWordService.flatMap(…)(this: undefined, form: string): string[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:253]
+```
+
+**109. `MorphemizeWordService.plainSequence`** — depth 2 · exported
+
+```text
+🚀 MorphemizeWordService.plainSequence(morphemes: PlainSequence["morphemes"], stated: boolean): PlainSequence [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:351]
+   ↳ Builds a sequence, its affixUsage the usage of its non-root pieces.
+  └─> MorphemizeWordService.reduce(…)(total: number, { kind, usage }: PlainMorpheme): number [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:357]
+```
+
+**110. `MorphemizeWordService.preferDecomposed`** — depth 2 · exported
+
+```text
+🚀 MorphemizeWordService.preferDecomposed(sequences: readonly PlainSequence[]): PlainSequence[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:366]
+   ↳ Drops the whole word as one root only when an etymology states a breakdown.
+  └─> MorphemizeWordService.some(…)({ morphemes, stated }: PlainSequence): boolean [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:368]
+```
+
+**111. `MorphemizeWordService.sequenceKey`** — depth 2 · exported
+
+```text
+🚀 MorphemizeWordService.sequenceKey(sequence: PlainSequence): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:386]
+   ↳ The pieces of a sequence as one string, which names it.
+  └─> MorphemizeWordService.map(…)({ form, kind }: PlainMorpheme): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.service.ts:388]
+```
+
+**112. `SelectReadingsService.groupDictionary`** — depth 2 · exported
+
+```text
+🚀 SelectReadingsService.groupDictionary(senses: readonly WordSense[]): SemantDictionaryEntry[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/select-readings/select-readings.service.ts:223]
+   ↳ The attested senses grouped by entry, in the order given; an entry is a part of speech and etymology number.
+  └─> SelectReadingsService.find(…)(candidate: { entry: SemantDictionaryEntry; key: string; }): boolean [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/select-readings/select-readings.service.ts:228]
+```
+
+**113. `SelectReadingsService.toReadings`** — depth 2 · exported
+
+```text
+🚀 SelectReadingsService.toReadings(…): SemantReading[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/select-readings/select-readings.service.ts:286]
+   ↳ The sequences as readings numbered from `offset` + 1, each with the verdict at its index; a sequence with no verdict…
+  └─> SelectReadingsService.map(…)(…): { affixUsage: number; failure: string | null; morphemes: MorphemeInSequence[]; sequence: number; stated: boolean; synthesis: Synthesis | null; } [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/select-readings/select-readings.service.ts:291]
+```
+
+**114. `SelectReadingsService.verdictsOf`** — depth 2 · exported
+
+```text
+🚀 SelectReadingsService.verdictsOf(definitions: SynthesizedDefinitions, size: number): SemantVerdict[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/select-readings/select-readings.service.ts:302]
+   ↳ One verdict per sequence given to the synthesizer, by its 0-based index; an index outside them is ignored.
+  └─> SelectReadingsService.from(…)(): { failure: string; synthesis: null; } [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/modules/select-readings/select-readings.service.ts:306]
+```
+
+**115. `ScoreWordlikenessService.buildWordlikenessModel`** — depth 2 · exported
+
+```text
+🚀 ScoreWordlikenessService.buildWordlikenessModel(…): WordlikenessModel [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.service.ts:58]
+   ↳ Indexes the learned rows, and sets the floor to the lesser of the option and half the rarest seen probability.
+  └─> ScoreWordlikenessService.map(…)({ probability }: SegmentProbability): number [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.service.ts:65]
+```
+
+**116. `RankCandidatesService.checkCommentary`** — depth 2 · exported
+
+```text
+🚀 RankCandidatesService.checkCommentary(entry: unknown): CheckedCommentary [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:220]
+   ↳ One entry of a reply as commentary within the caps, or the reason it is not.
+  └─> ModelRepliesService.oneLine(text: string): string [projects/sempientor/sempientor-core/src/modules/model/modules/model-replies/model-replies.service.ts:37]
+     ↳ The text on one line with its whitespace collapsed, trimmed.
+```
+
+**117. `RankCandidatesService.interpretJudgments`** — depth 2 · exported
+
+```text
+🚀 RankCandidatesService.interpretJudgments(…): (string[] | undefined)[] [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:317]
+   ↳ The reply as the sense ids each candidate's judgment names, by position; one missing, repeated or naming no listed…
+  └─> RankCandidatesService.from(…)(): string[] | undefined [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:323]
+```
+
+**118. `RankCandidatesService.judgmentPrompt`** — depth 2 · exported
+
+```text
+🚀 RankCandidatesService.judgmentPrompt(inputs: readonly string[]): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:362]
+   ↳ The request for one group: the instructions, then each candidate in its own numbered tag.
+  └─> RankCandidatesService.map(…)(input: string, index: number): string [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:366]
+```
+
+**119. `RankCandidatesService.settleCommentary`** — depth ≥ 2 · exported
+
+```text
+🚀 RankCandidatesService.settleCommentary(named: readonly unknown[] | undefined, candidate: number): CheckedCommentary [projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:407]
+   ↳ A candidate's entry as commentary, or the reason it has none: no usable reply, no entry, or one that fails its checks.
+  └─> ModelRepliesService.settleEntry(…): Checked | { readonly reason: string; } [projects/sempientor/sempientor-core/src/modules/model/modules/model-replies/model-replies.service.ts:80]
+     ↳ An entry's checked result, or the reason it has none: no usable reply, no entry at its place, or what its check says.
+```
+
+**120. `DiscoverAffixesService.restoredStems`** — depth 2 · exported
+
+```text
+🚀 DiscoverAffixesService.restoredStems(stem: string, kind: "prefix" | "suffix"): string[] [projects/sempientor/sempientor-core/src/modules/discover-affixes/discover-affixes.service.ts:339]
+   ↳ Words a stem may stand for, literal first: the stem, an `e` restored, undoubled, or `i` as `y`; prefixes never restore.
+  └─> DiscoverAffixesService.isConsonant(letter: string): boolean [projects/sempientor/sempientor-core/src/modules/discover-affixes/discover-affixes.service.ts:232]
+     ↳ Whether `letter` is a consonant, the only kind a stem doubles.
+```
+
+**121. `InduceDefinitionsService.definitionPrompt`** — depth 2 · exported
+
+```text
+🚀 InduceDefinitionsService.definitionPrompt(evidence: AffixEvidence): string [projects/sempientor/sempientor-core/src/modules/induce-definitions/induce-definitions.service.ts:293]
+   ↳ The prompt that asks for one sense's definition; the same evidence gives the same text.
+  └─> InduceDefinitionsService.affixLabel(form: string, kind: string): string [projects/sempientor/sempientor-core/src/modules/induce-definitions/induce-definitions.service.ts:278]
+     ↳ The affix as a dictionary writes it: `un-`, `-er`, or the bare form.
+```
+
+**122. `PlaceAxesService.axisFrame`** — depth 2 · exported
+
+```text
+🚀 PlaceAxesService.axisFrame(positive: readonly number[], negative: readonly number[]): AxisFrame | null [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.service.ts:38]
+   ↳ The direction between two unit points, or null when they coincide.
+  └─> PlaceAxesService.map(…)(value: number, index: number): number [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.service.ts:43]
+```
+
+**123. `PlaceAxesService.coordinateOf`** — depth 2 · exported
+
+```text
+🚀 PlaceAxesService.coordinateOf(vector: readonly number[], { direction, separation }: AxisFrame): number [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.service.ts:58]
+   ↳ A vector's cosine along the axis over half the pole separation: poles at -1 and +1.
+  └─> PlaceAxesService.reduce(…)(sum: number, value: number, index: number): number [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.service.ts:69]
+```
+
+**124. `PlaceAxesService.summarize`** — depth 2 · exported
+
+```text
+🚀 PlaceAxesService.summarize(values: readonly number[]): AxisSummary [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.service.ts:103]
+   ↳ The extremes, mean and standard deviation of the values.
+  └─> PlaceAxesService.reduce(…)(sum: number, value: number): number [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.service.ts:104]
+```
+
+**125. `SurveySemanticService.binAxes`** — depth 2 · exported
+
+```text
+🚀 SurveySemanticService.binAxes(axes: readonly ReducedAxis[], bins: number): BinnedAxis[] [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/survey-semantic.service.ts:270]
+   ↳ Cuts each axis into `bins` equal bins between its extremes; an axis with no width is one bin.
+  └─> SurveySemanticService.map(…)(…): { bins: number; maximum: number; minimum: number; name: string; } [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/survey-semantic.service.ts:271]
+```
+
+**126. `SurveyPhonotacticService.compareGaps`** — depth 2 · exported
+
+```text
+🚀 SurveyPhonotacticService.compareGaps(a: RankedGap, b: RankedGap): number [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/survey-phonotactic.service.ts:221]
+   ↳ Highest score first, then by form, so ties never depend on arrival order.
+  └─> TranscriptionsService.compareText(a: string, b: string): number [projects/sempientor/sempientor-core/src/modules/survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service.ts:77]
+     ↳ Orders segments and forms by code unit, so row order never depends on the locale.
+```
+
+**127. `refine(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 refine(…)(…): boolean [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/reduce-domain.constants.ts:40]
   └─> map(…)(…): string [projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/reduce-domain.constants.ts:41]
 ```
 
-**19. `ReadDecompositionsService.affix`** — depth 2 · orphan-root
+**128. `FileImportService.commit`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 FileImportService.commit(lines: string[]): Promise<Readonly<Record<Count, number>>> [projects/sempientor/sempientor-core/src/modules/core/modules/file-import/file-import.service.ts:40]
+  └─> FileImportService.transaction(…)(manager: EntityManager): Promise<Readonly<Record<Count, number>>> [projects/sempientor/sempientor-core/src/modules/core/modules/file-import/file-import.service.ts:41]
+```
+
+**129. `ReadDecompositionsService.affix`** — depth 2 · orphan-root
 
 ```text
 🚀 ReadDecompositionsService.affix({ argument }: Slot): MorphemeKind [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:149]
@@ -338,7 +2070,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The kind an `affix` template's hyphens give a piece of `argument`.
 ```
 
-**20. `ReadDecompositionsService.compound`** — depth 2 · orphan-root
+**130. `ReadDecompositionsService.compound`** — depth 2 · orphan-root
 
 ```text
 🚀 ReadDecompositionsService.compound({ argument }: Slot): MorphemeKind [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:152]
@@ -346,7 +2078,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The kind an `affix` template's hyphens give a piece of `argument`.
 ```
 
-**21. `ReadDecompositionsService.confix`** — depth 2 · orphan-root
+**131. `ReadDecompositionsService.confix`** — depth 2 · orphan-root
 
 ```text
 🚀 ReadDecompositionsService.confix({ index, last }: Slot): MorphemeKind [projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:153]
@@ -365,7 +2097,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PlanClustersService.induceClusters` | 8 | `PlanClustersService.candidateClusters`, `PlanClustersService.filter(…)`, `PlanClustersService.assignStable`, `PlanClustersService.nearestClusters`, `PlanClustersService.map(…)`, `PlanClustersService.totalOf`, `PlanClustersService.map(…)`, `PlanClustersService.map(…)` | `projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/plan-clusters.service.ts:358` |
 
 <details>
-<summary>602 more callables</summary>
+<summary>596 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
@@ -377,7 +2109,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SemantService.infer` | 7 | `SynthesizeDefinitionsService.synthesizeDefinitions`, `SelectReadingsService.toReadings`, `SelectReadingsService.verdictsOf`, `SemantConfigurationError.constructor`, `SemantService.map(…)`, `ModelFailuresService.isConfigurationFailure`, `SemantModelError.constructor` | `projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/semant/semant.service.ts:117` |
 | `ComposeCandidatesFromMatchesService.compose` | 7 | `ScreenCandidatesService.emptyResult`, `ComposeCandidatesFromMatchesService.profilesOf`, `ComposeCandidatesFromMatchesService.skippedAffixes`, `ComposeCandidatesFromMatchesService.rankedFor`, `ComposeCandidatesFromMatchesService.screenMeaning`, `ComposeCandidatesFromMatchesService.screenCheap`, `ScreenCandidatesService.countStages` | `projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/compose-candidates-from-matches/compose-candidates-from-matches.service.ts:424` |
 | `SyntaxService.answer` | 7 | `RankCandidatesService.rank`, `SyntaxService.readings`, `SelectShownService.rankAndSelect`, `SyntaxService.detailsOf`, `SelectShownService.emptyResult`, `SyntaxService.comment`, `SelectShownService.toCandidates` | `projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/syntax.service.ts:72` |
-| `IngestionService.commitBatch` | 7 | `IngestionService.map(…)`, `IngestionService.flatMap(…)`, `IngestionService.writeWord`, `IngestionService.count`, `IngestionService.sum`, `IngestionService.map(…)`, `IngestionService.map(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:70` |
+| `IngestionService.commitBatch` | 7 | `IngestionService.map(…)`, `IngestionService.flatMap(…)`, `IngestionService.writeWord`, `IngestionService.count`, `IngestionService.sum`, `IngestionService.map(…)`, `IngestionService.map(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:51` |
 | `CentroidsService.mergeClusters` | 7 | `CentroidsService.startMerge`, `CentroidsService.centroidsOf`, `CentroidsService.map(…)`, `CentroidsService.map(…)`, `CentroidsService.mostSimilar`, `CentroidsService.mergePair`, `CentroidsService.map(…)` | `projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/modules/centroids/centroids.service.ts:241` |
 | `ProbePointsService.probe` | 7 | `ProbePointsService.resolveOperands`, `ProbePointsService.pointOf`, `ProbePointsService.map(…)`, `SimilarSensesService.findSimilar`, `ProbePointsService.filter(…)`, `ProbePointsService.map(…)`, `ProbePointsService.map(…)` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.service.ts:182` |
 | `ReduceDomainService.reduceDomain` | 7 | `ReduceDomainService.map(…)`, `ProbePointsService.pointOfOperands`, `SimilarSensesService.findSimilar`, `ReduceDomainService.map(…)`, `ReduceDomainService.map(…)`, `EmptyDomainError.constructor`, `ReduceDomainService.map(…)` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/reduce-domain.service.ts:73` |
@@ -391,7 +2123,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `RankCandidatesService.askJudge` | 6 | `RankCandidatesService.configured`, `RankCandidatesService.reply`, `RankCandidatesService.judgmentPrompt`, `RankCandidatesService.map(…)`, `RankCandidatesService.interpretJudgments`, `RankCandidatesService.map(…)` | `projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:79` |
 | `RankCandidatesService.semanticFit` | 6 | `RankCandidatesService.filter(…)`, `RankCandidatesService.filter(…)`, `RankCandidatesService.mean`, `RankCandidatesService.map(…)`, `RankCandidatesService.map(…)`, `RankCandidatesService.unit` | `projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.service.ts:196` |
 | `SyntaxService.syntax` | 6 | `SyntaxInputError.constructor`, `SyntaxService.match`, `SelectShownService.emptyResult`, `SyntaxService.compose`, `SyntaxService.answer`, `GraphRunsService.recordOnce` | `projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/syntax.service.ts:303` |
-| `MorphemizeService.commitBatch` | 6 | `MorphemizeService.map(…)`, `MorphemizeService.flatMap(…)`, `MorphemizeService.findWordId`, `MorphemizeService.writeWord`, `MorphemizeService.filter(…)`, `MorphemizeService.filter(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:68` |
+| `MorphemizeService.commitBatch` | 6 | `MorphemizeService.map(…)`, `MorphemizeService.flatMap(…)`, `MorphemizeService.findWordId`, `MorphemizeService.writeWord`, `MorphemizeService.filter(…)`, `MorphemizeService.filter(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:44` |
 | `DiscoverAffixesService.findSplitsByLetter` | 6 | `DiscoverAffixesService.map(…)`, `DiscoverAffixesService.map(…)`, `DiscoverAffixesService.chooseRealSplits`, `DiscoverAffixesService.map(…)`, `DiscoverAffixesService.map(…)`, `DiscoverAffixesService.map(…)` | `projects/sempientor/sempientor-core/src/modules/discover-affixes/discover-affixes.service.ts:174` |
 | `ClusterAffixSensesService.retain` | 6 | `ClusterAffixSensesService.flatMap(…)`, `ClusterAffixSensesService.map(…)`, `ClusterAffixSensesService.movePositions`, `ClusterAffixSensesService.filter(…)`, `ClusterAffixSensesService.refreshWordSenses`, `ClusterAffixSensesService.flatMap(…)` | `projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service.ts:153` |
 | `ClusterAffixSensesService.rewrite` | 6 | `ClusterAffixSensesService.plannedClusters`, `ClusterAffixSensesService.retain`, `ClusterAffixSensesService.updateKept`, `ClusterAffixSensesService.filter(…)`, `ClusterAffixSensesService.writeNew`, `ClusterAffixSensesService.filter(…)` | `projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service.ts:183` |
@@ -456,10 +2188,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SyntaxService.comment` | 4 | `RankCandidatesService.comment`, `SyntaxConfigurationError.constructor`, `SelectShownService.failureNote`, `SelectShownService.hasQuotaCause` | `projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/syntax.service.ts:106` |
 | `SyntaxService.compose` | 4 | `ComposeCandidatesFromMatchesService.compose`, `RankCandidatesService.meaningJudge`, `SelectShownService.matchNotes`, `SyntaxService.meaningLost` | `projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/syntax.service.ts:146` |
 | `SyntaxService.match` | 4 | `MatchMorphemesService.matchMorphemes`, `ModelFailuresService.isConfigurationFailure`, `SyntaxConfigurationError.constructor`, `SelectShownService.hasQuotaCause` | `projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/syntax.service.ts:208` |
-| `IngestionService.writePronunciations` | 4 | `IngestionService.map(…)`, `IngestionService.map(…)`, `IngestionService.filter(…)`, `IngestionService.map(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:163` |
-| `MorphemizeService.writeWord` | 4 | `MorphemizeService.morphemeIdsOf`, `MorphemizeService.writeReading`, `MorphemizeService.removeUnused`, `MorphemizeService.sum` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:249` |
-| `PronunciationBackfillService.commitBatch` | 4 | `PronunciationBackfillService.map(…)`, `PronunciationBackfillService.flatMap(…)`, `PronunciationBackfillService.writeEntries`, `PronunciationBackfillService.filter(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:74` |
-| `PronunciationBackfillService.writeEntries` | 4 | `PronunciationBackfillService.findWordIds`, `PronunciationBackfillService.map(…)`, `PronunciationBackfillService.findLexiconWordIds`, `PronunciationBackfillService.planBackfill` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:245` |
+| `IngestionService.writePronunciations` | 4 | `IngestionService.map(…)`, `IngestionService.map(…)`, `IngestionService.filter(…)`, `IngestionService.map(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:144` |
+| `MorphemizeService.writeWord` | 4 | `MorphemizeService.morphemeIdsOf`, `MorphemizeService.writeReading`, `MorphemizeService.removeUnused`, `MorphemizeService.sum` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:225` |
+| `PronunciationBackfillService.commitBatch` | 4 | `PronunciationBackfillService.map(…)`, `PronunciationBackfillService.flatMap(…)`, `PronunciationBackfillService.writeEntries`, `PronunciationBackfillService.filter(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:71` |
+| `PronunciationBackfillService.writeEntries` | 4 | `PronunciationBackfillService.findWordIds`, `PronunciationBackfillService.map(…)`, `PronunciationBackfillService.findLexiconWordIds`, `PronunciationBackfillService.planBackfill` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:242` |
 | `DiscoverAffixesService.chooseRealSplits` | 4 | `DiscoverAffixesService.map(…)`, `DiscoverAffixesService.map(…)`, `DiscoverAffixesService.flatMap(…)`, `DiscoverAffixesService.filter(…)` | `projects/sempientor/sempientor-core/src/modules/discover-affixes/discover-affixes.service.ts:73` |
 | `EmbedSensesService.embedSenses` | 4 | `EmbeddingWidthError.constructor`, `EmbedSensesService.countUpToDate`, `GraphRunsService.batchLoop`, `GraphRunsService.run` | `projects/sempientor/sempientor-core/src/modules/embed-senses/embed-senses.service.ts:132` |
 | `CentroidsService.mergePair` | 4 | `CentroidsService.centroidOf`, `CentroidsService.add`, `CentroidsService.setSimilarity`, `CentroidsService.refreshNearest` | `projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/modules/centroids/centroids.service.ts:25` |
@@ -514,8 +2246,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SelectShownService.map(…)` | 3 | `SelectShownService.find(…)`, `SelectShownService.find(…)`, `SelectShownService.map(…)` | `projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/select-shown/select-shown.service.ts:337` |
 | `SyntaxService.meaningLost` | 3 | `SyntaxConfigurationError.constructor`, `SelectShownService.hasQuotaCause`, `SelectShownService.failureNote` | `projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/syntax.service.ts:238` |
 | `ReadDecompositionsService.readDecompositions` | 3 | `ReadDecompositionsService.resolveTemplate`, `ReadDecompositionsService.piecesOf`, `ReadDecompositionsService.filter(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:204` |
-| `PronunciationBackfillService.syllabify` | 3 | `PronunciationBackfillService.flatMap(…)`, `PronunciationBackfillService.map(…)`, `PronunciationBackfillService.map(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:205` |
-| `PronunciationBackfillService.map(…)` | 3 | `PronunciationBackfillService.codaLength`, `PronunciationBackfillService.map(…)`, `PronunciationBackfillService.map(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:219` |
+| `PronunciationBackfillService.syllabify` | 3 | `PronunciationBackfillService.flatMap(…)`, `PronunciationBackfillService.map(…)`, `PronunciationBackfillService.map(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:202` |
+| `PronunciationBackfillService.map(…)` | 3 | `PronunciationBackfillService.codaLength`, `PronunciationBackfillService.map(…)`, `PronunciationBackfillService.map(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:216` |
 | `DiscoverAffixesService.storeSplits` | 3 | `DiscoverAffixesService.findSplitsByLetter`, `DiscoverAffixesService.writeSplits`, `DiscoverAffixesService.cleanUp` | `projects/sempientor/sempientor-core/src/modules/discover-affixes/discover-affixes.service.ts:237` |
 | `CentroidsService.startMerge` | 3 | `CentroidsService.map(…)`, `CentroidsService.setSimilarity`, `CentroidsService.nearestAbove` | `projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/modules/centroids/centroids.service.ts:163` |
 | `CentroidsService.centroidsOf` | 3 | `CentroidsService.add`, `CentroidsService.map(…)`, `CentroidsService.toSorted(…)` | `projects/sempientor/sempientor-core/src/modules/induce-definitions/modules/cluster-affix-senses/modules/plan-clusters/modules/centroids/centroids.service.ts:205` |
@@ -597,21 +2329,17 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SelectShownService.filter(…)` | 2 | `SelectShownService.isBlocked`, `SelectShownService.isHidden` | `projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/select-shown/select-shown.service.ts:317` |
 | `SelectShownService.verdictNotes` | 2 | `SelectShownService.some(…)`, `SelectShownService.some(…)` | `projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/select-shown/select-shown.service.ts:381` |
 | `SyntaxService.detailsOf` | 2 | `SyntaxService.some(…)`, `SelectShownService.verdictNotes` | `projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/syntax.service.ts:186` |
-| `IngestionService.mapEntry` | 2 | `IngestionService.mapPronunciations`, `IngestionService.mapSenses` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:100` |
-| `IngestionService.writeWord` | 2 | `IngestionService.writeSenses`, `IngestionService.writePronunciations` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:226` |
-| `IngestionService.ingestFile` | 2 | `GraphRunsService.runFile`, `IngestionService.reduce(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:254` |
-| `IngestionService.parseLexiconLine` | 2 | `IngestionService.readEntry`, `IngestionService.mapEntry` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:275` |
+| `IngestionService.mapEntry` | 2 | `IngestionService.mapPronunciations`, `IngestionService.mapSenses` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:81` |
+| `IngestionService.writeWord` | 2 | `IngestionService.writeSenses`, `IngestionService.writePronunciations` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:207` |
+| `IngestionService.parseLexiconLine` | 2 | `IngestionService.readEntry`, `IngestionService.mapEntry` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:249` |
 | `ReadDecompositionsService.piecesOf` | 2 | `ReadDecompositionsService.map(…)`, `ReadDecompositionsService.some(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:74` |
 | `ReadDecompositionsService.map(…)` | 2 | `ReadDecompositionsService.cleanForm`, `ReadDecompositionsService.kindOf` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:75` |
 | `ReadDecompositionsService.resolveTemplate` | 2 | `ReadDecompositionsService.shapeOf`, `ReadDecompositionsService.positionalFrom` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:116` |
 | `ReadDecompositionsService.affix` | 2 | `ReadDecompositionsService.affixKind`, `ReadDecompositionsService.unqualified` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:149` |
 | `ReadDecompositionsService.compound` | 2 | `ReadDecompositionsService.affixKind`, `ReadDecompositionsService.unqualified` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:152` |
 | `ReadDecompositionsService.parseMorphemizeLine` | 2 | `ReadDecompositionsService.readEntry`, `ReadDecompositionsService.readDecompositions` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:173` |
-| `MorphemizeService.writeReading` | 2 | `MorphemizeService.writeSplit`, `MorphemizeService.writePieces` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:211` |
-| `MorphemizeService.morphemizeFile` | 2 | `GraphRunsService.runFile`, `MorphemizeService.reduce(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:284` |
-| `PronunciationBackfillService.arpabetToIpa` | 2 | `PronunciationBackfillService.syllabify`, `PronunciationBackfillService.map(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:291` |
-| `PronunciationBackfillService.backfillFile` | 2 | `GraphRunsService.runFile`, `PronunciationBackfillService.reduce(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:310` |
-| `LoadFrequenciesService.loadFrequenciesFile` | 2 | `GraphRunsService.runFile`, `LoadFrequenciesService.reduce(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.service.ts:93` |
+| `MorphemizeService.writeReading` | 2 | `MorphemizeService.writeSplit`, `MorphemizeService.writePieces` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:187` |
+| `PronunciationBackfillService.arpabetToIpa` | 2 | `PronunciationBackfillService.syllabify`, `PronunciationBackfillService.map(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:270` |
 | `DiscoverAffixesService.cleanUp` | 2 | `DiscoverAffixesService.inTransaction(…)`, `DiscoverAffixesService.inTransaction` | `projects/sempientor/sempientor-core/src/modules/discover-affixes/discover-affixes.service.ts:110` |
 | `DiscoverAffixesService.writeSplits` | 2 | `DiscoverAffixesService.inTransaction(…)`, `DiscoverAffixesService.inTransaction` | `projects/sempientor/sempientor-core/src/modules/discover-affixes/discover-affixes.service.ts:265` |
 | `DiscoverAffixesService.discoverAffixes` | 2 | `DiscoverAffixesService.countAffixes`, `DiscoverAffixesService.storeSplits` | `projects/sempientor/sempientor-core/src/modules/discover-affixes/discover-affixes.service.ts:304` |
@@ -652,9 +2380,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ProbeExpressionsService.readTerm` | 2 | `ProbeExpressionError.constructor`, `ProbeExpressionsService.readWeight` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service.ts:40` |
 | `ProbeExpressionsService.parseProbeExpression` | 2 | `ProbeExpressionsService.readTerm`, `ProbeExpressionError.constructor` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service.ts:74` |
 | `ProbeExpressionsService.parseSenseReference` | 2 | `ProbeExpressionsService.isReferenceShape`, `ProbeExpressionError.constructor` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service.ts:101` |
-| `PlaceAxesService.axisFrame` | 2 | `PlaceAxesService.map(…)`, `PlaceAxesService.map(…)` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.service.ts:37` |
-| `PlaceAxesService.parseAxis` | 2 | `ProbeExpressionError.constructor`, `ProbeExpressionsService.parseProbeExpression` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.service.ts:76` |
-| `PlaceAxesService.summarize` | 2 | `PlaceAxesService.reduce(…)`, `PlaceAxesService.reduce(…)` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.service.ts:102` |
+| `PlaceAxesService.axisFrame` | 2 | `PlaceAxesService.map(…)`, `PlaceAxesService.map(…)` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.service.ts:38` |
+| `PlaceAxesService.parseAxis` | 2 | `ProbeExpressionError.constructor`, `ProbeExpressionsService.parseProbeExpression` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.service.ts:77` |
+| `PlaceAxesService.summarize` | 2 | `PlaceAxesService.reduce(…)`, `PlaceAxesService.reduce(…)` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.service.ts:103` |
 | `ProbePointsService.pointOfOperands` | 2 | `ProbePointsService.pointOf`, `ProbePointsService.resolveOperands` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.service.ts:175` |
 | `ReduceDomainService.map(…)` | 2 | `PlaceAxesService.summarize`, `ReduceDomainService.flatMap(…)` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/reduce-domain.service.ts:106` |
 | `SurveySemanticService.gridOf` | 2 | `SurveySemanticService.map(…)`, `SurveySemanticService.map(…)` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/survey-semantic.service.ts:136` |
@@ -833,17 +2561,18 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SelectShownService.toCandidates` | 1 | `SelectShownService.map(…)` | `projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/modules/select-shown/select-shown.service.ts:333` |
 | `SyntaxService.flatMap(…)` | 1 | `SyntaxService.map(…)` | `projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/syntax.service.ts:278` |
 | `SyntaxService.map(…)` | 1 | `SelectShownService.partsKeyOf` | `projects/sempientor/sempientor-core/src/modules/compose-coinages/modules/syntax/syntax.service.ts:283` |
-| `IngestionService.map(…)` | 1 | `IngestionService.parseLexiconLine` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:74` |
-| `IngestionService.count` | 1 | `IngestionService.filter(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:78` |
-| `IngestionService.mapSenses` | 1 | `IngestionService.flatMap(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:131` |
-| `IngestionService.flatMap(…)` | 1 | `IngestionService.flatMap(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:132` |
-| `IngestionService.sum` | 1 | `IngestionService.reduce(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:158` |
-| `IngestionService.map(…)` | 1 | `IngestionService.keyOf` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:172` |
-| `IngestionService.filter(…)` | 1 | `IngestionService.keyOf` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:190` |
-| `IngestionService.writeSenses` | 1 | `IngestionService.map(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:201` |
-| `IngestionService.commit` | 1 | `IngestionService.transaction(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:261` |
-| `IngestionService.transaction(…)` | 1 | `IngestionService.commitBatch` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:262` |
-| `IngestionService.reduce(…)` | 1 | `IngestionService.addSummaries` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:268` |
+| `FileImportService.importFile` | 1 | `GraphRunsService.runFile` | `projects/sempientor/sempientor-core/src/modules/core/modules/file-import/file-import.service.ts:33` |
+| `FileImportService.commit` | 1 | `FileImportService.transaction(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/file-import/file-import.service.ts:40` |
+| `IngestionService.map(…)` | 1 | `IngestionService.parseLexiconLine` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:55` |
+| `IngestionService.count` | 1 | `IngestionService.filter(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:59` |
+| `IngestionService.mapSenses` | 1 | `IngestionService.flatMap(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:112` |
+| `IngestionService.flatMap(…)` | 1 | `IngestionService.flatMap(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:113` |
+| `IngestionService.sum` | 1 | `IngestionService.reduce(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:139` |
+| `IngestionService.map(…)` | 1 | `IngestionService.keyOf` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:153` |
+| `IngestionService.filter(…)` | 1 | `IngestionService.keyOf` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:171` |
+| `IngestionService.writeSenses` | 1 | `IngestionService.map(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:182` |
+| `IngestionService.ingestFile` | 1 | `FileImportService.importFile` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:235` |
+| `IngestionService.commit` | 1 | `IngestionService.commitBatch` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/ingestion.service.ts:242` |
 | `ReadDecompositionsService.cleanForm` | 1 | `ReadDecompositionsService.unqualified` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:51` |
 | `ReadDecompositionsService.kindOf` | 1 | `ReadDecompositionsService.slotKinds` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:67` |
 | `ReadDecompositionsService.confix` | 1 | `ReadDecompositionsService.confixKind` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:153` |
@@ -851,29 +2580,26 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ReadDecompositionsService.filter(…)` | 1 | `ReadDecompositionsService.some(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:222` |
 | `ReadDecompositionsService.some(…)` | 1 | `ReadDecompositionsService.some(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:224` |
 | `ReadDecompositionsService.some(…)` | 1 | `ReadDecompositionsService.spelling` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/modules/read-decompositions/read-decompositions.service.ts:227` |
-| `MorphemizeService.map(…)` | 1 | `ReadDecompositionsService.parseMorphemizeLine` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:72` |
-| `MorphemizeService.morphemeIdsOf` | 1 | `MorphemizeService.map(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:140` |
-| `MorphemizeService.sum` | 1 | `MorphemizeService.reduce(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:172` |
-| `MorphemizeService.upsertForm` | 1 | `MorphemizeService.lemmaWordId` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:177` |
-| `MorphemizeService.writePieces` | 1 | `MorphemizeService.upsertForm` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:196` |
-| `MorphemizeService.writeSplit` | 1 | `MorphemizeService.map(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:225` |
-| `MorphemizeService.commit` | 1 | `MorphemizeService.transaction(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:291` |
-| `MorphemizeService.transaction(…)` | 1 | `MorphemizeService.commitBatch` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:292` |
-| `MorphemizeService.reduce(…)` | 1 | `MorphemizeService.addMorphemizeSummaries` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:299` |
-| `PronunciationBackfillService.map(…)` | 1 | `PronunciationBackfillService.parseDictionaryLine` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:78` |
-| `PronunciationBackfillService.findLexiconWordIds` | 1 | `PronunciationBackfillService.map(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:93` |
-| `PronunciationBackfillService.flatMap(…)` | 1 | `PronunciationBackfillService.isVowel` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:206` |
-| `PronunciationBackfillService.map(…)` | 1 | `PronunciationBackfillService.phoneIpa` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:213` |
-| `PronunciationBackfillService.map(…)` | 1 | `PronunciationBackfillService.phoneIpa` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:234` |
-| `PronunciationBackfillService.map(…)` | 1 | `PronunciationBackfillService.stressOf` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:238` |
-| `PronunciationBackfillService.commit` | 1 | `PronunciationBackfillService.transaction(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:317` |
-| `PronunciationBackfillService.transaction(…)` | 1 | `PronunciationBackfillService.commitBatch` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:318` |
-| `PronunciationBackfillService.reduce(…)` | 1 | `PronunciationBackfillService.addBackfillSummaries` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:325` |
-| `PronunciationBackfillService.parseDictionaryLine` | 1 | `PronunciationBackfillService.arpabetToIpa` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:331` |
-| `LoadFrequenciesService.commitFrequencies` | 1 | `LoadFrequenciesService.parseFrequencyLine` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.service.ts:40` |
-| `LoadFrequenciesService.commit` | 1 | `LoadFrequenciesService.transaction(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.service.ts:103` |
-| `LoadFrequenciesService.transaction(…)` | 1 | `LoadFrequenciesService.commitFrequencies` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.service.ts:104` |
-| `LoadFrequenciesService.reduce(…)` | 1 | `LoadFrequenciesService.addLoadSummaries` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.service.ts:111` |
+| `MorphemizeService.map(…)` | 1 | `ReadDecompositionsService.parseMorphemizeLine` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:48` |
+| `MorphemizeService.morphemeIdsOf` | 1 | `MorphemizeService.map(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:116` |
+| `MorphemizeService.sum` | 1 | `MorphemizeService.reduce(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:148` |
+| `MorphemizeService.upsertForm` | 1 | `MorphemizeService.lemmaWordId` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:153` |
+| `MorphemizeService.writePieces` | 1 | `MorphemizeService.upsertForm` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:172` |
+| `MorphemizeService.writeSplit` | 1 | `MorphemizeService.map(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:201` |
+| `MorphemizeService.morphemizeFile` | 1 | `FileImportService.importFile` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:260` |
+| `MorphemizeService.commit` | 1 | `MorphemizeService.commitBatch` | `projects/sempientor/sempientor-core/src/modules/core/modules/morphemize/morphemize.service.ts:267` |
+| `PronunciationBackfillService.map(…)` | 1 | `PronunciationBackfillService.parseDictionaryLine` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:75` |
+| `PronunciationBackfillService.findLexiconWordIds` | 1 | `PronunciationBackfillService.map(…)` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:90` |
+| `PronunciationBackfillService.flatMap(…)` | 1 | `PronunciationBackfillService.isVowel` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:203` |
+| `PronunciationBackfillService.map(…)` | 1 | `PronunciationBackfillService.phoneIpa` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:210` |
+| `PronunciationBackfillService.map(…)` | 1 | `PronunciationBackfillService.phoneIpa` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:231` |
+| `PronunciationBackfillService.map(…)` | 1 | `PronunciationBackfillService.stressOf` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:235` |
+| `PronunciationBackfillService.backfillFile` | 1 | `FileImportService.importFile` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:289` |
+| `PronunciationBackfillService.commit` | 1 | `PronunciationBackfillService.commitBatch` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:296` |
+| `PronunciationBackfillService.parseDictionaryLine` | 1 | `PronunciationBackfillService.arpabetToIpa` | `projects/sempientor/sempientor-core/src/modules/core/modules/pronunciation-backfill/pronunciation-backfill.service.ts:303` |
+| `LoadFrequenciesService.commitFrequencies` | 1 | `LoadFrequenciesService.parseFrequencyLine` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.service.ts:38` |
+| `LoadFrequenciesService.loadFrequenciesFile` | 1 | `FileImportService.importFile` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.service.ts:78` |
+| `LoadFrequenciesService.commit` | 1 | `LoadFrequenciesService.commitFrequencies` | `projects/sempientor/sempientor-core/src/modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.service.ts:88` |
 | `DiscoverAffixesService.map(…)` | 1 | `DiscoverAffixesService.restoredStems` | `projects/sempientor/sempientor-core/src/modules/discover-affixes/discover-affixes.service.ts:79` |
 | `DiscoverAffixesService.flatMap(…)` | 1 | `DiscoverAffixesService.find(…)` | `projects/sempientor/sempientor-core/src/modules/discover-affixes/discover-affixes.service.ts:87` |
 | `DiscoverAffixesService.filter(…)` | 1 | `DiscoverAffixesService.some(…)` | `projects/sempientor/sempientor-core/src/modules/discover-affixes/discover-affixes.service.ts:97` |
@@ -939,7 +2665,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `RetrievalQualityService.mean` | 1 | `RetrievalQualityService.reduce(…)` | `projects/sempientor/sempientor-core/src/modules/model/modules/retrieval-quality/retrieval-quality.service.ts:345` |
 | `ProbeExpressionsService.isReferenceShape` | 1 | `ProbeExpressionsService.every(…)` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service.ts:27` |
 | `ProbeExpressionsService.readWeight` | 1 | `ProbeExpressionError.constructor` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service.ts:59` |
-| `PlaceAxesService.coordinateOf` | 1 | `PlaceAxesService.reduce(…)` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.service.ts:57` |
+| `PlaceAxesService.coordinateOf` | 1 | `PlaceAxesService.reduce(…)` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.service.ts:58` |
 | `ProbePointsService.normalize` | 1 | `ProbePointsService.map(…)` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.service.ts:55` |
 | `ProbePointsService.map(…)` | 1 | `SenseNotEmbeddedError.constructor` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.service.ts:78` |
 | `ProbePointsService.map(…)` | 1 | `ProbePointsService.describeCandidate` | `projects/sempientor/sempientor-core/src/modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.service.ts:117` |
