@@ -24,17 +24,8 @@ args:
 database: meanderaw_staging
 settings:
   DRAW_EDGE_BUDGET: "16"
-  # One core: draw on the main thread. A worker is no faster there and takes about 250 MiB more.
+  # Draw on the main thread: each worker takes about 250 MiB more of the node every site shares.
   DRAW_WORKERS: "0"
-
-resources:
-  requests:
-    cpu: 250m
-    # The one node rarely has 1Gi unreserved, and a pod that asks for more than it has never starts.
-    memory: 384Mi
-  limits:
-    cpu: "1"
-    memory: 1536Mi
 
 env:
   - name: MEANDERAW_POSTGRES_HOST
