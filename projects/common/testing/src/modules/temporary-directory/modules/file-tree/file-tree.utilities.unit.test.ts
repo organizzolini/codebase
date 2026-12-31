@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -58,6 +59,17 @@ describe("file trees", () => {
 
       expect(fs.existsSync(path.join(plain, ".git"))).toBe(false);
       expect(fs.readdirSync(path.join(repository, ".git"))).toStrictEqual([]);
+    });
+
+    it("initializes a repository git reads, apart from any above it", () => {
+      const root = createFileTree({}, { repository: true });
+
+      expect(
+        execFileSync("git", ["rev-parse", "--show-toplevel"], {
+          cwd: root,
+          encoding: "utf8",
+        }).trim(),
+      ).toBe(root);
     });
 
     it("holds the root in the parent directory, creating it when missing", () => {

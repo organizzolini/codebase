@@ -176,6 +176,26 @@ import { describeShippedSkills } from "@codebase/testing";
 describeShippedSkills(path.resolve(import.meta.dirname, "../skills"));
 ```
 
+#### Checking an Nx plugin
+
+`describePluginManifest` registers the checks an Nx plugin's `executors.json`
+and `generators.json` must pass to load once installed: each module and schema
+they name is on disk, built, exported, and in the tarball.
+`describePluginRegistration` checks that a workspace's `nx.json` hashes the
+plugin's own sources, but not their tests, into every target it infers.
+
+```ts
+import path from "node:path";
+
+import { describePluginManifest } from "@codebase/testing";
+
+describePluginManifest({
+  executors: ["compare", "measure"],
+  name: "@codometer/nx",
+  packageDirectory: path.resolve(import.meta.dirname, ".."),
+});
+```
+
 ### End to end
 
 ```ts
@@ -257,6 +277,7 @@ which builds the class the same way and asserts its logger context, comes from
 | Command         | `buildTestingModule`, `answerPrompts`, `captureOutput`, `captureStandardOutput`, `captureExitCode`, `mockProcessExit`, `expectProcessExitOne`, `mockFileSystem` |
 | Command main    | `describeCommandMain`                                                                                                                                           |
 | Module          | `bootModule`                                                                                                                                                    |
+| Nx executor     | `createExecutorContext`, `createTaskGraph`, `describePluginManifest`, `countApplicationContexts` (from `/nestjs`)                                               |
 | Integration     | `createFileTree`, `createTemporaryDirectory`, `useWorkingDirectory`, `overrideEnvironment`, `loadTypescriptInChildren`, `mockDates`                             |
 | End-to-end CLI  | `runSourceCommand` over a `createFileTree({ ... }, { git: true })` root, or `createTarballSandboxRunner` for packed output                                      |
 | Utilities       | `mockPartially`, `stubFetch`, `loadFixture`, `mockDates`                                                                                                        |
