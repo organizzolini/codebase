@@ -9,7 +9,9 @@ import {
   startQuerySqlFixture,
 } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
 import { QuerySqlBinder } from "../../query-sql.entities";
+import { QuerySqlEntityService } from "../query-sql-entity/query-sql-entity.service";
 import { QuerySqlFilteringService } from "../query-sql-filtering/query-sql-filtering.service";
+import { QuerySqlPropertiesService } from "../query-sql-properties/query-sql-properties.service";
 import { QuerySqlSelectingService } from "../query-sql-selecting/query-sql-selecting.service";
 import { QuerySqlSortingService } from "../query-sql-sorting/query-sql-sorting.service";
 
@@ -82,6 +84,25 @@ const SORTED: readonly (readonly [string[], readonly number[]])[] = [
     ["active", "-color", "name"],
     [10, 2, 4, 12, 8, 6, 1, 5, 3, 7, 11, 9],
   ],
+  // By a property: records with no entity, or no value in it, last.
+  [["name-full-title"], [1, 4, 10, 3, 2, 5, 6, 7, 8, 9, 11, 12]],
+  [["-name-full-title"], [3, 10, 4, 1, 2, 5, 6, 7, 8, 9, 11, 12]],
+  [["name-weight"], [10, 1, 3, 2, 4, 5, 6, 7, 8, 9, 11, 12]],
+  [["-name-weight"], [1, 3, 10, 2, 4, 5, 6, 7, 8, 9, 11, 12]],
+  [["score-weight"], [12, 2, 8, 1, 3, 4, 5, 6, 7, 9, 10, 11]],
+  [["name-years"], [1, 10, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12]],
+  [["name-heft"], [1, 3, 10, 2, 4, 5, 6, 7, 8, 9, 11, 12]],
+  [["name-grade"], [3, 4, 1, 10, 2, 5, 6, 7, 8, 9, 11, 12]],
+  [["hardness-weight"], [2, 3, 4, 7, 8, 9, 11, 12, 1, 5, 10, 6]],
+  [
+    ["-name-grade", "name-kin", "-hardness-weight", "-material"],
+    [10, 1, 4, 3, 5, 2, 7, 8, 9, 11, 12, 6],
+  ],
+  [["name-kin"], [10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12]],
+  [
+    ["initial-weight", "-name-weight", "-rank"],
+    [1, 7, 2, 8, 3, 10, 12, 6, 5, 4, 9, 11],
+  ],
 ];
 
 /** A filter keeping ranks from 2 to 10. */
@@ -116,6 +137,22 @@ const PAGED: readonly (readonly [
     { paths: [[{ field: "rank", value: "other" }]] },
     2,
     [9, 11],
+  ],
+  [
+    "a property's filter, path and order",
+    {
+      filter: {
+        condition: {
+          field: "color-weight",
+          operator: "at-least",
+          values: ["7"],
+        },
+      },
+      paths: [[{ field: "material-weight", value: "5" }]],
+      sorting: sortingOf("-name-weight", "-rank"),
+    },
+    4,
+    [3, 1, 10, 2],
   ],
   ["a page past the end", { page: { limit: 5, offset: 20 } }, 12, [null]],
   [
@@ -173,7 +210,9 @@ describe(QuerySqlPaginationService, () => {
       QuerySqlPaginationService,
       {
         providers: [
+          QuerySqlEntityService,
           QuerySqlFilteringService,
+          QuerySqlPropertiesService,
           QuerySqlSelectingService,
           QuerySqlSortingService,
         ],
@@ -263,11 +302,19 @@ describe(QuerySqlPaginationService, () => {
       });
 
       it.each([
-        ["offset", map],
-        ["a project's own", { ...map, paging: standInPaging }],
+        ["offset paging", map, {}],
+        ["a project's own paging", { ...map, paging: standInPaging }, {}],
+        [
+          "a property's order, showing properties",
+          map,
+          {
+            properties: ["name-years", "name-full-title"],
+            sorting: sortingOf("-name-full-title"),
+          },
+        ],
       ])(
-        "pages several paths as each alone by %s paging",
-        async (_name, paged) => {
+        "pages several paths as each alone by %s",
+        async (_name, paged, asked) => {
           expect.hasAssertions();
 
           const query = {
@@ -275,6 +322,7 @@ describe(QuerySqlPaginationService, () => {
             filter: MIDDLE,
             page: { limit: 2, offset: 1 },
             sorting: sortingOf("-rank"),
+            ...asked,
           };
           const paths = [
             [{ field: "color", value: "green" }],
@@ -398,6 +446,70 @@ describe(QuerySqlPaginationService, () => {
           );
         },
       );
+
+      it.each([
+        ["alone", {}, [3, 4]],
+        [
+          "beside its own columns, under a property's order",
+          {
+            columns: { place: () => `n."rank"` },
+            sorting: sortingOf("-name-full-title"),
+          },
+          [3, 10],
+        ],
+      ])("shows properties %s", async (_name, query, ids) => {
+        expect.hasAssertions();
+
+        const binder = new QuerySqlBinder();
+        const { sort, sql } = await service.compilePage(
+          {
+            page: { limit: 2, offset: ids[1] === 4 ? 2 : 0 },
+            properties: ["name-years", "score-weight", "name-full-title"],
+            ...query,
+          },
+          map,
+          binder,
+        );
+        const shown = new Map([
+          [3, { title: ["beta"], years: [] }],
+          [4, { title: ["Apostrophe"], years: ["", "3"] }],
+          [10, { title: ["Other"], years: ["4", ""] }],
+        ]);
+
+        await expect(
+          fixture.select(sql, sort, binder.parameters),
+        ).resolves.toStrictEqual(
+          ids.map((id) => ({
+            id: String(id),
+            path: 0,
+            total: 12,
+            ...("columns" in query && { place: String(id) }),
+            "name-full-title": shown.get(id)?.title,
+            "name-years": shown.get(id)?.years,
+            "score-weight": null,
+          })),
+        );
+      });
+
+      it("shows a double's property, and null past the end", async () => {
+        expect.hasAssertions();
+
+        const rows: object[] = [];
+        for (const offset of [11, 20]) {
+          const binder = new QuerySqlBinder();
+          const { sort, sql } = await service.compilePage(
+            { page: { limit: 1, offset }, properties: ["score-weight"] },
+            map,
+            binder,
+          );
+          rows.push(...(await fixture.select(sql, sort, binder.parameters)));
+        }
+
+        expect(rows).toStrictEqual([
+          { id: "12", path: 0, "score-weight": ["1"], total: 12 },
+          { id: null, path: 0, "score-weight": null, total: 12 },
+        ]);
+      });
 
       it("returns null columns on the row past the end", async () => {
         expect.hasAssertions();

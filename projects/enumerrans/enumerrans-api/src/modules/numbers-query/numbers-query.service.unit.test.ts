@@ -7,9 +7,11 @@ import {
   QueryRootsService,
 } from "@codebase/interface";
 import {
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
 } from "@codebase/persistence";
@@ -32,9 +34,11 @@ const PROVIDERS = [
   RequestsService,
   BucketsService,
   FractionService,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
   QueryPathsService,
@@ -176,7 +180,7 @@ describe(NumbersQueryService, () => {
       [
         `p."path"`,
         `p."rank" is null`,
-        `p."count" desc`,
+        `p."count" desc nulls last`,
         `p."rank"`,
         `p."slug"`,
       ],

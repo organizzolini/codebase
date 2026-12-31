@@ -120,8 +120,9 @@ Key exports and responsibilities:
 - `AnalyticalIngestService`, from `AnalyticalIngestModule`: `install` and
   `uninstall` keep a project's [analytical tables](#analytical-ingest) in step
   with its transactional ones
-- `QuerySqlFilteringService`, `QuerySqlGroupingService`,
-  `QuerySqlPaginationService`, `QuerySqlSelectingService`,
+- `QuerySqlEntityService`, `QuerySqlFilteringService`,
+  `QuerySqlGroupingService`, `QuerySqlPaginationService`,
+  `QuerySqlPropertiesService`, `QuerySqlSelectingService`,
   `QuerySqlSortingService`, each from its module: Turn a part of a query into
   [SQL](#query-sql) over a project's attribute map
 - `AnalyticalIngestService.query`: Reads the analytical tables at the memory cap, four
@@ -684,15 +685,18 @@ with a letter, so it can prefix a variable and name a database unquoted.
 
 One service writes each part of a query. Import its module and inject it:
 
-| Service                     | Writes                                                  |
-| --------------------------- | ------------------------------------------------------- |
-| `QuerySqlFilteringService`  | Which records a filter and the opened paths keep        |
-| `QuerySqlGroupingService`   | A page of headings, with their counts and metrics       |
-| `QuerySqlPaginationService` | A page of records                                       |
-| `QuerySqlSelectingService`  | The columns, measures and metrics those two pages read  |
-| `QuerySqlSortingService`    | The terms a page of records is sorted by, ties included |
+| Service                     | Writes                                                   |
+| --------------------------- | -------------------------------------------------------- |
+| `QuerySqlEntityService`     | The heading a record falls under, and its entities       |
+| `QuerySqlFilteringService`  | Which records a filter and the opened paths keep         |
+| `QuerySqlGroupingService`   | A page of headings, their counts, metrics and properties |
+| `QuerySqlPaginationService` | A page of records                                        |
+| `QuerySqlPropertiesService` | The joins to entities that show or sort by properties    |
+| `QuerySqlSelectingService`  | The columns, measures and metrics those two pages read   |
+| `QuerySqlSortingService`    | The terms a page of records is sorted by, ties included  |
 
-A site needs the first three; the other two are what the pages are built from.
+A site needs those filtering, grouping and paginating; the others are what they
+are built from.
 
 `QuerySqlFilteringService.compileFilter(root, map, binder)` turns a filter tree
 into one condition that is true or false, never null, so a record with no value
@@ -700,13 +704,14 @@ never matches a plain comparison and always matches its `not`. The `map` says
 where the records are (`items`), what breaks sorting's ties (`ties`), and how
 each attribute is stored (`read`):
 
-| `kind`   | Stored as                                          | Operators                                                   |
-| -------- | -------------------------------------------------- | ----------------------------------------------------------- |
-| `column` | One column of a `type`                             | `is`, `all-of`, `any`, ranges if ordered, text ones if text |
-| `link`   | A link table of each record's value ids, each once | `is`, `all-of`, `any`, ranges over its `numbers`            |
-| `number` | A link table, each value standing for a number     | `is`, `all-of`, `any`, ranges                               |
-| `flags`  | A boolean column per value                         | `is`, `all-of`, `any`                                       |
-| `custom` | The project's own `filter`                         | Whatever `filter` takes                                     |
+| `kind`     | Stored as                                          | Operators                                                   |
+| ---------- | -------------------------------------------------- | ----------------------------------------------------------- |
+| `column`   | One column of a `type`                             | `is`, `all-of`, `any`, ranges if ordered, text ones if text |
+| `link`     | A link table of each record's value ids, each once | `is`, `all-of`, `any`, ranges over its `numbers`            |
+| `number`   | A link table, each value standing for a number     | `is`, `all-of`, `any`, ranges                               |
+| `flags`    | A boolean column per value                         | `is`, `all-of`, `any`                                       |
+| `custom`   | The project's own `filter`                         | Whatever `filter` takes                                     |
+| `property` | The entity of the attribute `of`                   | Those of the property's own storage                         |
 
 The values of `any` are its exceptions. For `link` and `flags`, `is` also takes
 `other`: holding none of the values. A `link` may give the `numbers` its values
@@ -714,10 +719,18 @@ stand for, which `is` and the ranges then compare. A `number` is `absent`, such
 as 0, for a record holding none of its values. An unknown field, an operator the storage
 does not take, or a value not of its type throws a `RangeError`.
 
+A `property` keeps the records whose entity matches: the one the map's `entityOf`
+gives for the record's heading under `of`. Under a `link` or `flags` attribute a
+record may have several entities and one must match, so two conditions may be met
+by two of them. A record with no entity matches only a `not`. An attribute with
+no entity, or an entity that does not know the property, throws a `RangeError`.
+
 `binder` binds every value, so none reaches the SQL text. Pass its
-`parameters` to `AnalyticalIngestService.query` with the statement. `compileHeading` gives the
-condition of one opened heading, and `compileKept` the records a `filter` keeps under
-each of the opened `paths`, which the facet and page statements both read.
+`parameters` to `AnalyticalIngestService.query` with the statement, and begin a
+statement of your own with its `expressions`, the common table expressions a
+condition may read. `compileHeading` gives the condition of one opened heading,
+and `compileKept` the records a `filter` keeps under each of the opened `paths`,
+which the facet and page statements both read.
 
 **One statement reads every opened path.** `compileFacet` and `compilePage` take
 `paths`, a list of the headings opened on the way to each page, and read the
@@ -726,12 +739,17 @@ place in the list. A record under several paths is on each one's page, and every
 path has at least one row, its `id` or `slug` null when its page holds nothing.
 Measured on 1.5 million records: eight paths take 90 ms, and eight statements 500 ms.
 
-**A statement reads a link table once**, whatever it asks. `binder.holds(table, ids)`
+**A statement reads a link table once** for its rules and sorts, whatever they ask. `binder.holds(table, ids)`
 is whether a record holds any of the ids, a bit of one `bit_or`, and
 `binder.least(table, numbers)` the least number of those it holds. Both are null
 for a record holding nothing asked for. `binder.joins(id)` is the pass that
 answers them all, joined to each record's `id`: write it after every condition
 and term, and after the records' `from`. `compileFacet` and `compilePage` do so.
+
+It also reads an attribute's entities once for every rule on their properties, a
+bit each, and a `link` attribute's table once more to find them. What a property
+is stored as may itself be a `link` or `number`: `binder.nested()` binds in the
+same statement but joins such links to the entity.
 
 ```ts
 const binder = new QuerySqlBinder();
@@ -751,8 +769,8 @@ names its ids twice, joined and in a `where`, as the join alone reads every file
 `QuerySqlGroupingService.compileFacet(query, map, binder)` is a page of the
 headings of `query.field` among the records `filter` and `paths` keep. Its
 statement's rows hold `total` (headings with records), `items` (records kept),
-`slug`, `count` and one column per metric; a page with no heading keeps one row,
-its `slug` and `count` null.
+`slug`, `count` and one column per metric and property; a page with no heading
+keeps one row, its `slug` and `count` null.
 
 - A `flags` or `link` attribute lists its `values` in menu order; a `column` or
   `custom` one its keys in their own order, `slug` being the key as text (a
@@ -762,13 +780,33 @@ its `slug` and `count` null.
   `slug` writes a key otherwise.
 - A `flags` or `link` facet groups the records by the columns its terms read, so
   write each `flags` term as `alias."column"`, without subqueries or string literals of that shape.
-- `headings` lists only those, in the order given. `order` sorts by count first.
-  `other`, holding no value, comes last.
+- `sorting` orders the headings, each entry in turn: by the facet's own field,
+  `count`, a requested metric, or a property of the entity below. A heading with
+  no value for a sort follows those with one, ties keep the headings' own order,
+  and `other` comes last, whichever way it goes. Anything else throws a
+  `RangeError`, so pass only the entries that act on this facet.
 - A record under several headings counts once in each.
 - A metric is a formula over its measures' quoted names and `"count"`, each
-  measure a `sum`, `min` or `max` over a record's term. Guard divisions with
-  `nullif` and divide doubles. One measure name means one SQL and aggregate.
-  Names and SQL come from constants.
+  measure a `sum`, `min`, `max` or `count-distinct` over a record's term. Guard
+  divisions with `nullif` and divide doubles. One measure name means one SQL and
+  aggregate. Names and SQL come from constants.
+- A `count-distinct` counts a heading's different values, 0 when its records hold
+  none. A `flags` facet refuses it with a `RangeError`. A `link` facet groups the
+  records by the counted term too, since partial counts would count a value again.
+- `properties` reads what each heading stands for, whatever the filter. The
+  map's `entityOf` gives an attribute's entity: its table (`from`), the `key`
+  matching a heading's slug, and each property's terms (`termsOf`), one or two for
+  a period. All of that SQL comes from constants, never from a reader.
+- A property is sorted by as its storage (`read`) says, so a `custom` one needs a
+  `sortKey`. The entities are joined once: before paging when a sort needs them,
+  else for the page's headings alone.
+- A property's column, named by its slug, holds its values as text: an empty
+  array when every term is null, an empty string for the open side of a period,
+  and null under `other` or a heading with no entity. A term must already be
+  written as filters write it: a whole double reads `2.0` on DuckDB and `2` on
+  Postgres.
+- Properties of a field without an entity, or unknown ones, throw a `RangeError`;
+  one named as a metric or a column above throws an `Error`.
 
 ```ts
 const binder = new QuerySqlBinder();
@@ -793,8 +831,8 @@ nulls. A `flags` attribute is refused, as it is grouped by `compileFacet` alone.
 
 `QuerySqlPaginationService.compilePage(query, map, binder)` is a page of the
 records `filter` and `paths` keep, ordered by each facet of `sorting`, then by
-`ties`. Its rows hold `total`, `id` and one column per entry of `columns`; a
-page with no record keeps one row, its `id` and `columns` null.
+`ties`. Its rows hold `total`, `id` and one column per entry of `columns` and of
+`properties`; a page with no record keeps one row, its `id` and the rest null.
 
 - `columns` maps each name to a term over a record, built from the `binder` after
   the filter. Name and SQL come from constants. A term that is also a sort key is
@@ -802,6 +840,10 @@ page with no record keeps one row, its `id` and `columns` null.
 - A `column` sorts by its value, text by its bytes; `flags` and `link` by the
   first value held in menu order; `number` by its number; `custom` by its `sortKey` term. Records with
   no value come last both ways.
+- A `property` sorts as its own storage does, and `properties` lists the slugs of
+  those to show, written as a facet writes them. Its entities are joined once to
+  sort and once, to the page alone, to show. A property of a `link` or `flags`
+  attribute has several values a record, so either throws a `RangeError`.
 - A map's `paging` replaces the plain offset. It gets `source`, the expression
   of each kept record's `id` and sort keys, the `keys` (their names, directions
   and attribute slugs, ties last, a key that is the id named `"id"`), `limit`,

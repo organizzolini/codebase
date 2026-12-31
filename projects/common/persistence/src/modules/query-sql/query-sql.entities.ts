@@ -1,6 +1,8 @@
 import { QUERY_SQL_BITS_PER_COLUMN } from "./query-sql.constants";
 
 import type {
+  QuerySqlEntity,
+  QuerySqlHeadings,
   QuerySqlLinksColumn,
   QuerySqlLinkTable,
   QuerySqlStorage,
@@ -103,6 +105,7 @@ class QuerySqlLinks {
  * only once.
  */
 export class QuerySqlBinder {
+  private readonly matched = new Map<string, QuerySqlMatches>();
   private readonly passes = new Map<string, QuerySqlLinks>();
   private readonly placeholders = new Map<string, string>();
   private readonly tables = new Map<string, string>();
@@ -152,11 +155,12 @@ export class QuerySqlBinder {
 
   /**
    * What follows the records' `from`, once every condition and term is written:
-   * one pass over each link table, joined to a record's `id`.
+   * a pass over each link table and entity.
    */
   public joins(id: string): string {
-    return [...this.passes.values()]
-      .map((links) => links.join(id, this))
+    // The entities are found by headings, which may read the links.
+    return [...this.passes.values(), ...this.matched.values()]
+      .map((pass) => pass.join(id, this))
       .join("");
   }
 
@@ -171,6 +175,30 @@ export class QuerySqlBinder {
     return numbers.size === 0
       ? "null::double precision"
       : this.linksOf(table).least(numbers);
+  }
+
+  /** What the statement asks of an attribute's entities; read by `joins`. */
+  public matchesOf(
+    attribute: string,
+    entity: Pick<QuerySqlEntity, "from" | "key">,
+    headings: QuerySqlHeadings,
+  ): QuerySqlMatches {
+    const matches =
+      this.matched.get(attribute) ??
+      new QuerySqlMatches(
+        `matched_${String(this.matched.size + 1)}`,
+        entity,
+        headings,
+        this.nested(),
+      );
+    this.matched.set(attribute, matches);
+
+    return matches;
+  }
+
+  /** A binder for a subquery: this one's values, but links joined there. */
+  public nested(): QuerySqlBinder {
+    return new QuerySqlNestedBinder(this);
   }
 
   /** The number a record's link stands for, or that of holding none. */
@@ -189,5 +217,116 @@ export class QuerySqlBinder {
     this.tables.set(sql, name);
 
     return name;
+  }
+}
+
+// 🔏 Private Classes
+
+/** Binds a subquery's values in its statement, keeping its links apart. */
+class QuerySqlNestedBinder extends QuerySqlBinder {
+  constructor(private readonly statement: QuerySqlBinder) {
+    super();
+  }
+
+  /** The statement's common table expressions. */
+  public override get expressions(): readonly string[] {
+    return this.statement.expressions;
+  }
+
+  /** The statement's parameters. */
+  public override get parameters(): readonly unknown[] {
+    return this.statement.parameters;
+  }
+
+  /** The placeholder of a value in the statement. */
+  public override bind(value: number | string, type: QuerySqlType): string {
+    return this.statement.bind(value, type);
+  }
+
+  /** The quoted name of one of the statement's common table expressions. */
+  public override with(sql: string): string {
+    return this.statement.with(sql);
+  }
+}
+
+// 🌎 Public Classes
+
+/** What a statement asks of one attribute's entities, all of it in one pass. */
+export class QuerySqlMatches {
+  constructor(
+    private readonly name: string,
+    private readonly entity: Pick<QuerySqlEntity, "from" | "key">,
+    private readonly headings: QuerySqlHeadings,
+    /** Binds the conditions, joining their links to the entities. */
+    public readonly binder: QuerySqlBinder,
+  ) {}
+
+  /** The conditions over an entity, a bit of a column each. */
+  private readonly asked: string[] = [];
+
+  /** The conditions' columns, by name, over an entity. */
+  private get columns(): [string, string][] {
+    const columns: [string, string][] = [];
+    for (let at = 0; at < this.asked.length; at += QUERY_SQL_BITS_PER_COLUMN) {
+      const bits = this.asked
+        .slice(at, at + QUERY_SQL_BITS_PER_COLUMN)
+        .map(
+          (condition, place) =>
+            `case when ${condition} then ${String(1n << BigInt(place))}::bigint else 0::bigint end`,
+        );
+      columns.push([
+        `bits_${String(at / QUERY_SQL_BITS_PER_COLUMN)}`,
+        bits.join(" | "),
+      ]);
+    }
+
+    return columns;
+  }
+
+  /** Whether any of a record's entities matches, null or false for none. */
+  public holds(condition: string): string {
+    if (!this.asked.includes(condition)) this.asked.push(condition);
+    const place = this.asked.indexOf(condition);
+    const bit = 1n << BigInt(place % QUERY_SQL_BITS_PER_COLUMN);
+    const column = `bits_${String(Math.floor(place / QUERY_SQL_BITS_PER_COLUMN))}`;
+    const { headings, name } = this;
+    if (headings.kind !== "flags") {
+      return `(${name}."${column}" & ${String(bit)}) <> 0`;
+    }
+    const terms = headings.flags.map(
+      ([flag], at) =>
+        `(${flag} and (${name}."${column}_${String(at)}" & ${String(bit)}) <> 0)`,
+    );
+
+    return `(${terms.join(" or ")})`;
+  }
+
+  /** The pass, joined to a record's `id`. */
+  public join(id: string): string {
+    const { columns, headings, name } = this;
+    const { from, key } = this.entity;
+    const selects = columns.map(
+      ([column, bits]) => `bit_or(${bits}) as "${column}"`,
+    );
+    const entities = `select (${key})::text as "slug", ${selects.join(", ")} from ${from}${this.binder.joins(key)} group by 1`;
+    if (headings.kind === "key") {
+      return ` left join (${entities}) as ${name} on ${name}."slug" = ${headings.slug}`;
+    }
+    if (headings.kind === "flags") {
+      const cells = headings.flags.flatMap(([, slug], at) =>
+        columns.map(
+          ([column]) =>
+            `bit_or(case when e."slug" = ${slug} then e."${column}" end) as "${column}_${String(at)}"`,
+        ),
+      );
+
+      return ` left join (select ${cells.join(", ")} from (${entities}) as e) as ${name} on true`;
+    }
+    const { ids, rows, table } = headings;
+    const reads = columns.map(
+      ([column]) => `bit_or(e."${column}") as "${column}"`,
+    );
+
+    return ` left join (select "linked".${table.item} as "item", ${reads.join(", ")} from ${table.table} as "linked" join (values ${rows.join(", ")}) as h("value", "slug", "rank") on h."value" = "linked".${table.value} join (${entities}) as e on e."slug" = h."slug" where "linked".${table.value} in (${ids.join(", ")}) group by 1) as ${name} on ${name}."item" = ${id}`;
   }
 }

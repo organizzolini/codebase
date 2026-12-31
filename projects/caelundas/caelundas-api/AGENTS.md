@@ -90,7 +90,7 @@ The whole set stops at `metrics`. Never keep a second form of a statement or an 
 | A year sorted by `body`     | 161 ms  | 152 ms        |
 | A year sorted by `duration` | 65 ms   | 65 ms         |
 
-`compileFacet` answers one facet and measures with `max`, `min` and `sum`. Every grouped read of the built-in views and of the calendar's counts by period has two facets, or a median, a distinct count or covered time, so it can say none of them. One facet counting events and minutes it can say. There, on one statement, best of four, with the same answers:
+`compileFacet` answers one facet and measures with `max`, `min`, `sum` and `count-distinct`. Every grouped read of the built-in views and of the calendar's counts by period has two facets, or a median or covered time, so it can say none of them. One facet counting events and minutes it can say. There, on one statement, best of four, with the same answers:
 
 | One facet over a year | Our statement | `compileFacet` |
 | --------------------- | ------------- | -------------- |

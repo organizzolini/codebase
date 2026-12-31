@@ -24,6 +24,7 @@ import {
 import {
   AnalyticalIngestService,
   QuerySqlBinder,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -256,6 +257,7 @@ describe("dictionary filtering integration suite", () => {
   beforeAll(async () => {
     ({ instance: querySqlFilteringService } = await buildTestingModule(
       QuerySqlFilteringService,
+      { providers: [QuerySqlEntityService] },
     ));
     ({ instance: analyticalIngestService } = await buildTestingModule(
       AnalyticalIngestService,

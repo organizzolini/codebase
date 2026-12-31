@@ -22,7 +22,7 @@ import type { UseFacetNameResult } from "./use-facet-name.types";
 // 🧩 Hook
 
 /**
- * Words a facet for strips, menus and sheets.
+ * Words a facet for strips, menus and sheets, and typed values anywhere.
  */
 export function useFacetName(): UseFacetNameResult {
   // 🪝 Hooks
@@ -34,7 +34,7 @@ export function useFacetName(): UseFacetNameResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { toFacetName };
+  return { toFacetName, toTyped };
 }
 
 // 🔏 Private Functions

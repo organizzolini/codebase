@@ -85,9 +85,9 @@ export class NumbersQueryService {
         metrics: this.requestsService
           .metricsOf(metrics)
           .map((metric) => this.numbersMapService.metricOf(metric)),
-        order: count?.order,
         page,
         paths,
+        sorting: count === undefined ? [] : [count],
       },
       map,
       binder,

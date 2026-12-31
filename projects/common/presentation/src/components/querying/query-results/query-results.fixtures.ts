@@ -15,7 +15,11 @@ import {
 } from "./hooks/use-query-read/use-query-read.utilities";
 import { toRequest } from "./query-results.utilities";
 
-import type { QueryCatalog, QueryState } from "../query-bar/query-bar.types";
+import type {
+  QueryCatalog,
+  QueryCatalogOption,
+  QueryState,
+} from "../query-bar/query-bar.types";
 import type {
   QueryPageRead,
   QueryReadSettings,
@@ -89,13 +93,19 @@ export function renderCard(item: Item): ReactElement {
   return createElement("article", null, item.id);
 }
 
-/** An item's cells, a row header first. */
-export function renderCells(item: Item): ReactElement {
+/** An item's cells, a row header first, then its weight where that is a column. */
+export function renderCells(
+  item: Item,
+  _isOpen: boolean,
+  columns: readonly QueryCatalogOption[],
+): ReactElement {
   return createElement(
     Fragment,
     null,
     createElement("th", { scope: "row" }, item.id),
-    createElement("td", null, item.weight),
+    columns.some(({ slug }) => slug === "weight")
+      ? createElement("td", null, item.weight)
+      : null,
   );
 }
 
@@ -200,6 +210,7 @@ export function toSettings(
   const value = overrides.value ?? { display: [], layout: "list" };
 
   return {
+    attributes: CATALOG.attributes,
     columnCount: COLUMNS.length + (overrides.detail === undefined ? 0 : 1),
     columns: COLUMNS,
     defaultPageSize: 50,

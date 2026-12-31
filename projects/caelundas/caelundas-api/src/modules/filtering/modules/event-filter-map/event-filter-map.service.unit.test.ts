@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { QuerySqlFilteringService } from "@codebase/persistence";
+import {
+  QuerySqlEntityService,
+  QuerySqlFilteringService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createAttributeIndex } from "../../../../../testing/attributes/attribute-index";
@@ -15,10 +18,13 @@ import type { QuerySqlOperator } from "@codebase/persistence";
 const PROVIDERS = [
   EventFilterTimeKeysService,
   EventFilterValuesService,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
 ];
 
-const querySqlFilteringService = new QuerySqlFilteringService();
+const querySqlFilteringService = new QuerySqlFilteringService(
+  new QuerySqlEntityService(),
+);
 const values = new EventFilterValuesService();
 const service = new EventFilterMapService(
   new EventFilterTimeKeysService(values),

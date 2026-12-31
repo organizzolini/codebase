@@ -19,9 +19,11 @@ import {
 import {
   AnalyticalAnswersService,
   AnalyticalIngestService,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
 } from "@codebase/persistence";
@@ -73,9 +75,11 @@ describe(AttributesResolver, () => {
           useValue: { query, readSnapshot },
         },
         AnalyticalAnswersService,
+        QuerySqlEntityService,
         QuerySqlFilteringService,
         QuerySqlGroupingService,
         QuerySqlPaginationService,
+        QuerySqlPropertiesService,
         QuerySqlSelectingService,
         QuerySqlSortingService,
         QueryPathsService,

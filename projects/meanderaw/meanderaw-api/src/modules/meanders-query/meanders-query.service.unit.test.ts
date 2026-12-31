@@ -10,9 +10,11 @@ import {
 import {
   AnalyticalAnswersService,
   AnalyticalIngestService,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
 } from "@codebase/persistence";
@@ -128,6 +130,8 @@ const providers = [
   QuerySqlPaginationService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
+  QuerySqlEntityService,
+  QuerySqlPropertiesService,
   QueryPathsService,
   QueryRootsService,
 ];

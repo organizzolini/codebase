@@ -1,3 +1,4 @@
+import type { Attribute } from "../query-bar/components/attribute-menu/attribute-menu.types";
 import type {
   QueryCatalogOption,
   QueryState,
@@ -30,6 +31,14 @@ export interface QueryHeading {
     value?: null | number | undefined;
   }[];
   name: string;
+  /**
+   * What it stands for has these, selected: one value, two for a period with
+   * `""` for an open side, none when missing.
+   */
+  properties?:
+    | null
+    | readonly { slug: string; values: readonly string[] }[]
+    | undefined;
 }
 
 /** What a read is given beside what it asks. */
@@ -60,6 +69,8 @@ export interface QueryResultsMemory {
 
 /** What every facet of the results is read and drawn with. */
 export interface QueryResultsSettings<TRow> extends QueryResultsShared<TRow> {
+  /** The attributes a property and its values are named by. */
+  attributes: readonly Attribute[];
   /** How many columns a table has beside its carets', the end column included. */
   columnCount: number;
   /** Rows per page while the query names none, from the catalog's sizes. */
@@ -78,7 +89,10 @@ export interface QueryResultsSettings<TRow> extends QueryResultsShared<TRow> {
 export interface QueryResultsShared<TRow> {
   /** The narrowest a card may be, as a CSS length; 12rem unnamed. */
   cardMinimumWidth?: string | undefined;
-  /** All the table's columns after the carets', the first included. */
+  /**
+   * All the table's columns after the carets', the first included; one a
+   * heading shows as a property is left out.
+   */
   columns: readonly QueryCatalogOption[];
   /** How many facets headings nest by; 0 draws rows alone. */
   depth: number;
@@ -113,10 +127,21 @@ export interface QueryResultsShared<TRow> {
     path: readonly string[],
     read: QueryReadContext,
   ) => Promise<QueryRowsAnswer<TRow>>;
-  /** One row as a whole card. */
-  renderCard: (row: TRow) => ReactNode;
-  /** A cell for each column, the first a `th` with `scope="row"`. */
-  renderCells: (row: TRow, isOpen: boolean) => ReactNode;
+  /** One row as a whole card, given the columns left to it. */
+  renderCard: (row: TRow, columns: readonly QueryCatalogOption[]) => ReactNode;
+  /** A cell for each column left, the first a `th` with `scope="row"`. */
+  renderCells: (
+    row: TRow,
+    isOpen: boolean,
+    columns: readonly QueryCatalogOption[],
+  ) => ReactNode;
+  /**
+   * Draws a heading's properties in place of the default, only as text within
+   * its button; `level` 0 is the outermost.
+   */
+  renderProperties?:
+    | ((heading: QueryHeading, level: number) => ReactNode)
+    | undefined;
   /** From `useResults`. */
   results: QueryResultsMemory;
   rowKey: (row: TRow) => string;

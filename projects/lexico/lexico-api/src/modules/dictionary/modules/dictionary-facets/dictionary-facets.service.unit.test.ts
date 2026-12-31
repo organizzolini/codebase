@@ -7,9 +7,12 @@ import { QueryPathsService } from "@codebase/interface";
 import { Lexeme, type Repository } from "@codebase/lexico-db";
 import {
   AnalyticalIngestService,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
+  QuerySqlSortingService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -25,9 +28,12 @@ const ANALYTICAL_INGEST = createMock<AnalyticalIngestService>();
 
 const PERSISTENCE = [
   { provide: AnalyticalIngestService, useValue: ANALYTICAL_INGEST },
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
+  QuerySqlSortingService,
 ];
 
 const REPOSITORY = {

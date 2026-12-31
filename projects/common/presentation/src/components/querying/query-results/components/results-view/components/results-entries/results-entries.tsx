@@ -27,7 +27,7 @@ export function ResultsEntries<TRow>(
   properties: Readonly<ResultsEntriesProperties<TRow>>,
 ): ReactNode {
   const { className, path, rows, settings } = properties;
-  const { cardMinimumWidth, layout, rowKey } = settings;
+  const { cardMinimumWidth, columns, layout, rowKey } = settings;
 
   // 🪝 Hooks
   const { toCardGrid } = useResultFormat();
@@ -58,7 +58,7 @@ export function ResultsEntries<TRow>(
     >
       <ul {...toCardGrid(cardMinimumWidth)}>
         {rows.map((row) => (
-          <li key={rowKey(row)}>{settings.renderCard(row)}</li>
+          <li key={rowKey(row)}>{settings.renderCard(row, columns)}</li>
         ))}
       </ul>
     </div>

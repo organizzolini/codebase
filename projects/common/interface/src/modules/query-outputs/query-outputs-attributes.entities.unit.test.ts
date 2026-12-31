@@ -44,6 +44,7 @@ describe("attribute outputs schema", () => {
         "note: String!",
         "operators: [ConditionOperator!]!",
         "parents: [AttributeParent!]!",
+        "properties: [String!]\n",
         "section: String\n",
         "slug: String!",
         "value: Float\n",

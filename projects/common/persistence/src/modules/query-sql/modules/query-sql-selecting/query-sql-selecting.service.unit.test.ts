@@ -20,6 +20,12 @@ const HIGH: QuerySqlMeasure = {
   sql: `n."rank"`,
 };
 
+const RANKS: QuerySqlMeasure = {
+  aggregate: "count-distinct",
+  name: "ranks",
+  sql: `n."rank"`,
+};
+
 const MEAN = { measures: [RANK], slug: "mean", sql: `"rank_sum" / "count"` };
 
 describe(QuerySqlSelectingService, () => {
@@ -69,17 +75,28 @@ describe(QuerySqlSelectingService, () => {
 
   describe("compileMeasures", () => {
     it("aggregates each measure's term over the records", () => {
-      expect(service.compileMeasures([RANK, HIGH])).toStrictEqual([
+      expect(service.compileMeasures([RANK, HIGH, RANKS])).toStrictEqual([
         `sum(n."rank") as "rank_sum"`,
         `max(n."rank") as "high"`,
+        `count(distinct n."rank") as "ranks"`,
       ]);
     });
   });
 
   describe("compileMeasureTotals", () => {
     it("aggregates each measure's column again", () => {
-      expect(service.compileMeasureTotals([RANK], "g")).toStrictEqual([
-        `sum(g."rank_sum")::double precision as "rank_sum"`,
+      expect(
+        service.compileMeasureTotals([RANK], "g", (term) => term),
+      ).toStrictEqual([`sum(g."rank_sum")::double precision as "rank_sum"`]);
+    });
+
+    it("counts distinct values by the column their term is grouped by", () => {
+      expect(
+        service.compileMeasureTotals([RANKS], "g", (term) =>
+          term === RANKS.sql ? `"key_1"` : term,
+        ),
+      ).toStrictEqual([
+        `count(distinct g."key_1")::double precision as "ranks"`,
       ]);
     });
   });
@@ -105,7 +122,7 @@ describe(QuerySqlSelectingService, () => {
         service.compileColumns(
           terms,
           { label: () => `n."name"`, size: () => `n."size"` },
-          { binder: new QuerySqlBinder(), id: `n."id"` },
+          { binder: new QuerySqlBinder(), id: `n."id"`, shown: [] },
         ),
       ).toStrictEqual({
         columns: [
@@ -113,6 +130,7 @@ describe(QuerySqlSelectingService, () => {
           `n."name" as "key_1"`,
           `n."size" as "column_2"`,
         ],
+        joins: [],
         keys: [
           { direction: "asc", field: "name", name: `"key_1"` },
           { direction: "asc", field: undefined, name: `"id"` },

@@ -144,6 +144,13 @@ export class Attribute extends CatalogAttribute {
   })
   parents!: AttributeParent[];
 
+  @Field(() => [String], {
+    description:
+      "The slugs of the attributes each of its headings has one value of; null when none.",
+    nullable: true,
+  })
+  properties?: null | string[] | undefined;
+
   @Field(() => String, {
     description: "The heading it is listed under; null when none.",
     nullable: true,

@@ -1,9 +1,51 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../../query-bar/query-bar.constants";
+
 import { HeadingItem } from "./heading-item";
 
+import type { QueryHeading } from "../../../../query-results.types";
+import type { HeadingItemProperties } from "./heading-item";
 import type { ReactNode } from "react";
+
+const ATTRIBUTES = [
+  { ...BARE_ATTRIBUTE, name: "Span", slug: "span", valueType: "PERIOD" },
+  { ...BARE_ATTRIBUTE, name: "Label", slug: "label", valueType: "TEXT" },
+] as const;
+
+/** Draws a closed heading in a layout, and gives its container. */
+function renderItem(
+  heading: QueryHeading,
+  layout: "list" | "table",
+  given: Partial<HeadingItemProperties> = {},
+): HTMLElement {
+  const item = (
+    <HeadingItem
+      attributes={ATTRIBUTES}
+      columnCount={1}
+      depth={1}
+      heading={heading}
+      isOpen={false}
+      layout={layout}
+      metrics={[]}
+      onOpenChange={vi.fn<(isOpen: boolean) => void>()}
+      renderOpen={() => null}
+      {...given}
+    />
+  );
+  const { container } = render(
+    layout === "table" ? (
+      <table>
+        <tbody>{item}</tbody>
+      </table>
+    ) : (
+      item
+    ),
+  );
+
+  return container;
+}
 
 describe(HeadingItem, () => {
   const heading = {
@@ -252,6 +294,56 @@ describe(HeadingItem, () => {
       );
 
       expect(screen.getByRole("button", { name: /2,488/u })).toBeDefined();
+    },
+  );
+
+  describe.each(["list", "table"] as const)(
+    "its properties in a %s",
+    (layout) => {
+      const properties = [
+        { slug: "span", values: ["3", "9"] },
+        { slug: "label", values: [] },
+      ];
+
+      it("says those it has by name, and nothing of one with no value", () => {
+        renderItem({ ...heading, properties }, layout);
+
+        expect(
+          screen.getByRole("button", {
+            name: /^Red (?:7 )?Span: 3 to 9 mean: 2\.3333 /u,
+          }),
+        ).toBeDefined();
+        expect(screen.queryByText(/Label/u)).toBeNull();
+      });
+
+      it.each([
+        ["null", null],
+        ["empty", []],
+        ["without values", [{ slug: "label", values: [] }]],
+      ])("draws nothing more when they are %s", (_what, none) => {
+        const bare = renderItem(heading, layout).innerHTML;
+
+        // The ids React makes are the only difference between two drawings.
+        expect(
+          renderItem(
+            { ...heading, properties: none },
+            layout,
+          ).innerHTML.replaceAll(/_r_\w+_/gu, ""),
+        ).toBe(bare.replaceAll(/_r_\w+_/gu, ""));
+      });
+
+      it("leaves them to the application's own drawing", () => {
+        const renderProperties = vi.fn<() => ReactNode>(() => <span>own</span>);
+        const given = { ...heading, properties };
+
+        renderItem(given, layout, { renderProperties });
+
+        expect(
+          screen.getByRole("button", { name: /\bown mean: /u }),
+        ).toBeDefined();
+        expect(screen.queryByText(/Span/u)).toBeNull();
+        expect(renderProperties).toHaveBeenCalledWith(given, 1);
+      });
     },
   );
 });

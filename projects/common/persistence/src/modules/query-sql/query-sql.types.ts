@@ -15,6 +15,21 @@ export interface QuerySqlCondition {
   readonly values: readonly string[];
 }
 
+/** What headings stand for. Its SQL comes from constants, never a reader. */
+export interface QuerySqlEntity {
+  /** The entities' `from` clause, one row or equal rows for each. */
+  readonly from: string;
+
+  /** The term over an entity matching a heading's slug. */
+  readonly key: string;
+
+  /** A property's storage over an entity, or undefined for an unknown slug. */
+  readonly read: (slug: string) => QuerySqlStorage | undefined;
+
+  /** Its terms as filters write them: two a period, none when unknown. */
+  readonly termsOf: (slug: string) => readonly string[];
+}
+
 /** One facet of headings to compile. */
 export interface QuerySqlGroupingQuery {
   /** The facet's attribute. */
@@ -26,14 +41,17 @@ export interface QuerySqlGroupingQuery {
   /** What is measured per heading. */
   readonly metrics?: readonly QuerySqlMetric[] | undefined;
 
-  /** Orders by count first. */
-  readonly order?: "ascending" | "descending" | undefined;
-
   /** The headings' page. */
   readonly page: { readonly limit: number; readonly offset: number };
 
   /** The headings opened on the way to each page, one page a path; one path of none by default. */
   readonly paths?: readonly (readonly QuerySqlHeading[])[] | undefined;
+
+  /** The slugs of the properties read for each heading. */
+  readonly properties?: readonly string[] | undefined;
+
+  /** By the field, `count`, a metric or a property, in turn. */
+  readonly sorting?: readonly QuerySqlSorting[] | undefined;
 }
 
 /** One heading of an opened path. */
@@ -44,6 +62,27 @@ export interface QuerySqlHeading {
   /** The heading's slug. */
   readonly value: string;
 }
+
+/** How a record's headings under an attribute are found, slugs as SQL. */
+export type QuerySqlHeadings =
+  | {
+      /** Each flag over a record and its slug, one or more. */
+      readonly flags: readonly (readonly [string, string])[];
+      readonly kind: "flags";
+    }
+  | {
+      /** The bound ids of `rows`, one or more. */
+      readonly ids: readonly string[];
+      readonly kind: "link";
+      /** Each id, slug and rank, as a row of `values`. */
+      readonly rows: readonly string[];
+      readonly table: QuerySqlLinkTable;
+    }
+  | {
+      readonly kind: "key";
+      /** The one heading's slug over a record, null for none. */
+      readonly slug: string;
+    };
 
 /** One column of a pass over a link table. */
 export interface QuerySqlLinksColumn {
@@ -77,6 +116,9 @@ export interface QuerySqlLinkTable {
 
 /** Where a project's records and their attributes are stored. */
 export interface QuerySqlMap {
+  /** What an attribute's headings stand for, or undefined for nothing. */
+  readonly entityOf?: (attribute: string) => QuerySqlEntity | undefined;
+
   /** The records' `from` clause, and the term of one record's id. */
   readonly items: { readonly from: string; readonly id: string };
 
@@ -92,8 +134,8 @@ export interface QuerySqlMap {
 
 /** One aggregate of a heading's records, a metric's part. */
 export interface QuerySqlMeasure {
-  /** How records' values are combined. */
-  readonly aggregate: "max" | "min" | "sum";
+  /** How records' values are combined; `flags` refuse a distinct count. */
+  readonly aggregate: "count-distinct" | "max" | "min" | "sum";
 
   /** The name the metric's formula reads. */
   readonly name: string;
@@ -160,6 +202,9 @@ export interface QuerySqlPaginationQuery {
 
   /** The headings opened on the way to each page, one page a path; one path of none by default. */
   readonly paths?: readonly (readonly QuerySqlHeading[])[] | undefined;
+
+  /** The slugs of the properties read for each record. */
+  readonly properties?: readonly string[] | undefined;
 
   /** What orders the records, the first facet first. */
   readonly sorting?: readonly QuerySqlSorting[] | undefined;
@@ -262,6 +307,11 @@ export type QuerySqlStorage =
       /** The column's term over a record. */
       readonly sql: string;
       readonly type: QuerySqlType;
+    }
+  | {
+      readonly kind: "property";
+      /** The attribute whose entity stores it, under the same slug. */
+      readonly of: string;
     };
 
 /** The SQL types a value is bound as. */

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
 } from "@codebase/persistence";
@@ -43,9 +45,11 @@ const PROVIDERS = [
   GroupingService,
   GroupOrderService,
   EventPageService,
+  QuerySqlEntityService,
   QuerySqlFilteringService,
   QuerySqlGroupingService,
   QuerySqlPaginationService,
+  QuerySqlPropertiesService,
   QuerySqlSelectingService,
   QuerySqlSortingService,
   { provide: MeasuresService, useValue: createMeasuresService() },

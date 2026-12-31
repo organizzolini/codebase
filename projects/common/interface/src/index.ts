@@ -60,6 +60,8 @@ export type {
   QueryInputValue,
   QueryLimits,
 } from "./modules/query-inputs/query-inputs.types";
+export { QueryPropertiesModule } from "./modules/query-outputs/modules/query-properties/query-properties.module";
+export { QueryPropertiesService } from "./modules/query-outputs/modules/query-properties/query-properties.service";
 export {
   CatalogAttribute,
   CatalogLimits,
@@ -67,6 +69,7 @@ export {
   FacetPageInfo,
   Heading,
   HeadingMetric,
+  HeadingProperty,
 } from "./modules/query-outputs/query-outputs.entities";
 export { QueryPathsModule } from "./modules/query-roots/modules/query-paths/query-paths.module";
 export { QueryPathsService } from "./modules/query-roots/modules/query-paths/query-paths.service";

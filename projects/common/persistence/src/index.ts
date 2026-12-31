@@ -101,12 +101,16 @@ export type {
   PostgresqlModuleOptions,
   PostgresqlOptions,
 } from "./modules/postgresql/postgresql.types";
+export { QuerySqlEntityModule } from "./modules/query-sql/modules/query-sql-entity/query-sql-entity.module";
+export { QuerySqlEntityService } from "./modules/query-sql/modules/query-sql-entity/query-sql-entity.service";
 export { QuerySqlFilteringModule } from "./modules/query-sql/modules/query-sql-filtering/query-sql-filtering.module";
 export { QuerySqlFilteringService } from "./modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service";
 export { QuerySqlGroupingModule } from "./modules/query-sql/modules/query-sql-grouping/query-sql-grouping.module";
 export { QuerySqlGroupingService } from "./modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service";
 export { QuerySqlPaginationModule } from "./modules/query-sql/modules/query-sql-pagination/query-sql-pagination.module";
 export { QuerySqlPaginationService } from "./modules/query-sql/modules/query-sql-pagination/query-sql-pagination.service";
+export { QuerySqlPropertiesModule } from "./modules/query-sql/modules/query-sql-properties/query-sql-properties.module";
+export { QuerySqlPropertiesService } from "./modules/query-sql/modules/query-sql-properties/query-sql-properties.service";
 export { QuerySqlSelectingModule } from "./modules/query-sql/modules/query-sql-selecting/query-sql-selecting.module";
 export { QuerySqlSelectingService } from "./modules/query-sql/modules/query-sql-selecting/query-sql-selecting.service";
 export { QuerySqlSortingModule } from "./modules/query-sql/modules/query-sql-sorting/query-sql-sorting.module";
@@ -116,6 +120,7 @@ export { QuerySqlBinder } from "./modules/query-sql/query-sql.entities";
 export { QuerySqlModule } from "./modules/query-sql/query-sql.module";
 export type {
   QuerySqlCondition,
+  QuerySqlEntity,
   QuerySqlGroupingQuery,
   QuerySqlHeading,
   QuerySqlLinkTable,
