@@ -3,7 +3,11 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { captureOutput } from "@codebase/testing";
+import {
+  captureOutput,
+  createExecutorContext,
+  createTaskGraph,
+} from "@codebase/testing";
 
 import { spyOnRun } from "../../../testing/run-spies";
 
@@ -11,7 +15,6 @@ import measureBatchExecutor from "./batch-executor";
 
 import type { RunSpies } from "../../../testing/run-spies";
 import type { CapturedOutput } from "@codebase/testing";
-import type { ExecutorContext, TaskGraph } from "@nx/devkit";
 import type * as ChildProcessModule from "node:child_process";
 
 vi.mock("node:child_process", async (importOriginal) => ({
@@ -21,55 +24,6 @@ vi.mock("node:child_process", async (importOriginal) => ({
 
 /** The configuration every task without one of its own is judged against. */
 const OPTIONS = { configuration: "codependix.config.ts" };
-
-/** A context whose graph says which projects' gate target is cached. */
-function buildContext(cachedProjects: string[]): ExecutorContext {
-  return {
-    cwd: "/workspace",
-    isVerbose: false,
-    nxJsonConfiguration: {},
-    projectGraph: {
-      dependencies: {},
-      nodes: Object.fromEntries(
-        cachedProjects.map((project) => [
-          project,
-          {
-            data: {
-              root: `packages/${project}`,
-              targets: { "codependix-measure": { cache: true } },
-            },
-            name: project,
-            type: "lib",
-          },
-        ]),
-      ),
-    },
-    projectsConfigurations: { projects: {}, version: 2 },
-    root: "/workspace",
-  };
-}
-
-/** A task graph of one `codependix-measure` task for each named project. */
-function buildTaskGraph(projectNames: string[]): TaskGraph {
-  return {
-    continuousDependencies: {},
-    dependencies: {},
-    roots: [],
-    tasks: Object.fromEntries(
-      projectNames.map((project) => [
-        `${project}:codependix-measure`,
-        {
-          cache: true,
-          id: `${project}:codependix-measure`,
-          outputs: [],
-          overrides: {},
-          parallelism: true,
-          target: { project, target: "codependix-measure" },
-        },
-      ]),
-    ),
-  };
-}
 
 describe(measureBatchExecutor, () => {
   let output: CapturedOutput;
@@ -88,10 +42,10 @@ describe(measureBatchExecutor, () => {
     expect.hasAssertions();
 
     await measureBatchExecutor(
-      buildTaskGraph(["alpha", "beta"]),
+      createTaskGraph("codependix-measure", ["alpha", "beta"]),
       {},
       OPTIONS,
-      buildContext([]),
+      createExecutorContext(),
     );
 
     expect(run.measureWorkspace).toHaveBeenCalledExactlyOnceWith(
@@ -109,10 +63,10 @@ describe(measureBatchExecutor, () => {
     expect.hasAssertions();
 
     await measureBatchExecutor(
-      buildTaskGraph(["alpha", "beta"]),
+      createTaskGraph("codependix-measure", ["alpha", "beta"]),
       { "alpha:codependix-measure": { configuration: "alpha.config.ts" } },
       { configuration: "overrides.config.ts" },
-      buildContext([]),
+      createExecutorContext(),
     );
 
     expect(
@@ -131,10 +85,10 @@ describe(measureBatchExecutor, () => {
     expect.hasAssertions();
 
     const results = await measureBatchExecutor(
-      buildTaskGraph(["alpha", "beta"]),
+      createTaskGraph("codependix-measure", ["alpha", "beta"]),
       { "alpha:codependix-measure": { configuration: "" } },
       OPTIONS,
-      buildContext([]),
+      createExecutorContext(),
     );
 
     expect(results["alpha:codependix-measure"]?.success).toBe(false);
@@ -145,10 +99,14 @@ describe(measureBatchExecutor, () => {
     expect.hasAssertions();
 
     const results = await measureBatchExecutor(
-      buildTaskGraph(["alpha", "bad-beta", "crash-gamma"]),
+      createTaskGraph("codependix-measure", [
+        "alpha",
+        "bad-beta",
+        "crash-gamma",
+      ]),
       {},
       OPTIONS,
-      buildContext([]),
+      createExecutorContext(),
     );
 
     expect(results["bad-beta:codependix-measure"]?.success).toBe(false);
@@ -163,10 +121,10 @@ describe(measureBatchExecutor, () => {
 
     await expect(
       measureBatchExecutor(
-        buildTaskGraph(["alpha"]),
+        createTaskGraph("codependix-measure", ["alpha"]),
         {},
         OPTIONS,
-        buildContext([]),
+        createExecutorContext(),
       ),
     ).rejects.toThrow("the run itself broke");
     expect(run.closed()).toBe(1);
@@ -176,10 +134,10 @@ describe(measureBatchExecutor, () => {
     expect.hasAssertions();
 
     await measureBatchExecutor(
-      buildTaskGraph(["alpha"]),
+      createTaskGraph("codependix-measure", ["alpha"]),
       { "alpha:codependix-measure": { configuration: "" } },
       OPTIONS,
-      buildContext([]),
+      createExecutorContext(),
     );
 
     expect(run.measureWorkspace).not.toHaveBeenCalled();
@@ -190,10 +148,10 @@ describe(measureBatchExecutor, () => {
     expect.hasAssertions();
 
     const results = await measureBatchExecutor(
-      buildTaskGraph(["alpha", "bad-beta"]),
+      createTaskGraph("codependix-measure", ["alpha", "bad-beta"]),
       {},
       OPTIONS,
-      buildContext([]),
+      createExecutorContext(),
     );
 
     expect(results["alpha:codependix-measure"]).toStrictEqual({
@@ -207,10 +165,10 @@ describe(measureBatchExecutor, () => {
     expect.hasAssertions();
 
     await measureBatchExecutor(
-      buildTaskGraph(["alpha", "bad-beta"]),
+      createTaskGraph("codependix-measure", ["alpha", "bad-beta"]),
       {},
       OPTIONS,
-      buildContext([]),
+      createExecutorContext(),
     );
 
     // Nx stores a batch task's output but never prints it, so without this a

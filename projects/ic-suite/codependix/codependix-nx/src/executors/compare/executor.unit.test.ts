@@ -6,14 +6,17 @@ import { ComparisonReportService } from "@codependix/output";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FileChangesService, NxService } from "@codebase/processes";
-import { captureOutput, useTemporaryDirectory } from "@codebase/testing";
+import {
+  captureOutput,
+  createExecutorContext,
+  useTemporaryDirectory,
+} from "@codebase/testing";
 
 import compareExecutor from "./executor";
 
 import type { CompareExecutorOptions } from "../../modules/compare-task/compare-task.types";
 import type { CapturedOutput } from "@codebase/testing";
 import type { CodependixComparison } from "@codependix/interface";
-import type { ExecutorContext } from "@nx/devkit";
 import type { MockInstance } from "vitest";
 
 /** A comparison that found nothing. */
@@ -27,15 +30,9 @@ const COMPARISON: CodependixComparison = {
   projects: { created: [], deleted: [] },
 };
 
-const CONTEXT: ExecutorContext = {
-  cwd: "/workspace",
-  isVerbose: false,
-  nxJsonConfiguration: {},
-  projectGraph: { dependencies: {}, nodes: {} },
-  projectsConfigurations: { projects: {}, version: 2 },
-  root: "/workspace",
+const CONTEXT = createExecutorContext({
   targetName: "codependix-compare",
-};
+});
 
 const OPTIONS = { configuration: "codependix.config.ts" };
 
