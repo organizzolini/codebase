@@ -97,7 +97,7 @@ describe(AttributeTree, () => {
       }),
     );
 
-    const heading = screen.getByTestId("value-heading");
+    const heading = screen.getByTestId("query-menu-heading");
 
     expect(heading.textContent).toBe("Thirds");
     expect(heading.nextElementSibling).toBe(

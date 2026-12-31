@@ -1101,6 +1101,46 @@ describe(QueryMenuTree, () => {
       expect(columns()[1]).toStrictEqual(["dome", "whole"]);
     });
 
+    it.each([true, false])(
+      "draws a header above the first row it heads, columns or not: %s",
+      (isColumns) => {
+        render(
+          <QueryMenuTree
+            columns={isColumns}
+            items={[
+              {
+                children: [
+                  { header: "Circle", label: "Disc", value: "disc" },
+                  { header: "Circle", label: "Dome", value: "dome" },
+                  { header: "Rectangle", label: "Grid", value: "grid" },
+                ],
+                defaultOpen: true,
+                header: "Maps",
+                label: "Skyfield",
+                value: "skyfield",
+              },
+            ]}
+            multiple={false}
+            onValueChange={() => {}}
+            value={["disc"]}
+          />,
+        );
+
+        const headings = screen.getAllByTestId("query-menu-heading");
+
+        expect(
+          headings.map((heading) => [
+            heading.textContent,
+            heading.nextElementSibling,
+          ]),
+        ).toStrictEqual([
+          ["Maps", row(/^Skyfield/)],
+          ["Circle", row(/^Disc/)],
+          ["Rectangle", row(/^Grid/)],
+        ]);
+      },
+    );
+
     it("draws one column where nothing opens", () => {
       renderColumns(["table"], [{ label: "Table", value: "table" }]);
 

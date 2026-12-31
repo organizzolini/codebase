@@ -148,6 +148,48 @@ describe("query-menu-tree utilities", () => {
     });
   });
 
+  describe("headers", () => {
+    const shapes: readonly QueryMenuNode[] = [
+      { label: "Bare", value: "bare" },
+      {
+        children: [
+          { header: "Circle", label: "Disc", value: "disc" },
+          { header: "Circle", label: "Dome", value: "dome" },
+          { header: "Rectangle", label: "Grid", value: "grid" },
+        ],
+        header: "Circle",
+        label: "Maps",
+        value: "maps",
+      },
+      { header: "Circle", label: "Ring", value: "ring" },
+    ];
+
+    it("heads the first row of each, among its neighbors alone", () => {
+      expect(
+        listRows(shapes, { open: ["maps"], query: "" }).rows.map((row) => [
+          row.node.value,
+          row.heading,
+        ]),
+      ).toStrictEqual([
+        ["bare", undefined],
+        ["maps", "Circle"],
+        ["disc", "Circle"],
+        ["dome", undefined],
+        ["grid", "Rectangle"],
+        ["ring", undefined],
+      ]);
+    });
+
+    it("finds a row by its header, listing matches without headings", () => {
+      expect(
+        listRows(shapes, { open: [], query: "rectangle" }).rows.map((row) => [
+          row.node.value,
+          row.heading,
+        ]),
+      ).toStrictEqual([["grid", undefined]]);
+    });
+  });
+
   describe("a value under two branches", () => {
     const shared = [{ label: "Two", value: "two" }];
     const items: readonly QueryMenuNode[] = [

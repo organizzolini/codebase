@@ -1,6 +1,7 @@
-import { useEffect, useRef as useReference } from "react";
+import { Fragment, useEffect, useRef as useReference } from "react";
 
 import { useMenuRows } from "../../hooks/use-menu-rows/use-menu-rows";
+import { QueryMenuHeading } from "../query-menu-heading/query-menu-heading";
 import { QueryOption } from "../query-option/query-option";
 
 import type {
@@ -80,11 +81,13 @@ export function QueryMenuColumns(
           role={branch && "group"}
         >
           {column.map((row) => (
-            <QueryOption
-              key={row.key}
-              nested={{ children: [], row }}
-              tree={tree}
-            />
+            <Fragment key={row.key}>
+              <QueryMenuHeading row={row} />
+              <QueryOption
+                nested={{ children: [], row }}
+                tree={tree}
+              />
+            </Fragment>
           ))}
         </div>
       ))}

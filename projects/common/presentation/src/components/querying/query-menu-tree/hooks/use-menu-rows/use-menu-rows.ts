@@ -106,8 +106,8 @@ function listMatches(
     const { node } = next;
     const isDisabled = next.isDisabled || node.disabled === true;
 
-    // Every word must be in the label, the note or a keyword.
-    const text = [node.label, node.note, ...(node.keywords ?? [])]
+    // Every word must be in the label, the note, the header or a keyword.
+    const text = [node.label, node.note, node.header, ...(node.keywords ?? [])]
       .join(" ")
       .toLowerCase();
     let hasWords = true;
@@ -146,14 +146,15 @@ function listOpenRows(
   open: readonly string[],
 ): QueryMenuRow[] {
   const rows: QueryMenuRow[] = [];
-  const pending: Pick<QueryMenuRow, "depth" | "node" | "parent">[] = [];
+  const pending: Pick<QueryMenuRow, "depth" | "heading" | "node" | "parent">[] =
+    [];
 
-  for (const node of items) {
-    pending.push({ depth: 0, node, parent: undefined });
+  for (const sibling of toHeaded(items)) {
+    pending.push({ ...sibling, depth: 0, parent: undefined });
   }
 
   for (let next = pending.shift(); next !== undefined; next = pending.shift()) {
-    const { depth, node, parent } = next;
+    const { depth, heading, node, parent } = next;
     const isBranch = node.children !== undefined;
     const isDisabled = node.disabled === true;
     const key =
@@ -164,6 +165,7 @@ function listOpenRows(
 
     rows.push({
       depth,
+      heading,
       isBranch,
       isDisabled,
       isExpanded,
@@ -173,8 +175,8 @@ function listOpenRows(
     });
 
     if (isExpanded) {
-      for (const [at, child] of (node.children ?? []).entries()) {
-        pending.splice(at, 0, { depth: depth + 1, node: child, parent: key });
+      for (const [at, child] of toHeaded(node.children ?? []).entries()) {
+        pending.splice(at, 0, { ...child, depth: depth + 1, parent: key });
       }
     }
   }
@@ -286,6 +288,22 @@ function noteShared(
   }
 
   return rows;
+}
+
+/** Neighbors, each with the heading it is the first under. */
+function toHeaded(
+  nodes: readonly QueryMenuNode[],
+): Pick<QueryMenuRow, "heading" | "node">[] {
+  const headed: Pick<QueryMenuRow, "heading" | "node">[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const node of nodes) {
+    const isSame = node.header === headed.at(-1)?.node.header;
+
+    headed.push({ heading: isSame ? undefined : node.header, node });
+  }
+
+  return headed;
 }
 
 /** The id a row is drawn with, for the search box to point to. */

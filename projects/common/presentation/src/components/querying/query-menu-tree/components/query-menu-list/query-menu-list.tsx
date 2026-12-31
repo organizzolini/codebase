@@ -1,4 +1,7 @@
+import { Fragment } from "react";
+
 import { useMenuRows } from "../../hooks/use-menu-rows/use-menu-rows";
+import { QueryMenuHeading } from "../query-menu-heading/query-menu-heading";
 import { QueryOption } from "../query-option/query-option";
 
 import type {
@@ -58,11 +61,13 @@ export function QueryMenuList(
         <p className="text-muted-foreground px-2 py-1.5 text-sm">No results</p>
       ) : null}
       {nestRows(rows).map((nested) => (
-        <QueryOption
-          key={nested.row.key}
-          nested={nested}
-          tree={tree}
-        />
+        <Fragment key={nested.row.key}>
+          <QueryMenuHeading row={nested.row} />
+          <QueryOption
+            nested={nested}
+            tree={tree}
+          />
+        </Fragment>
       ))}
     </div>
   );

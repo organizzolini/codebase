@@ -1,8 +1,9 @@
 import { cn } from "cn";
-import { useId } from "react";
+import { Fragment, useId } from "react";
 
 import { useMenuRows } from "../../hooks/use-menu-rows/use-menu-rows";
 import { useMenuValues } from "../../hooks/use-menu-values/use-menu-values";
+import { QueryMenuHeading } from "../query-menu-heading/query-menu-heading";
 
 import { QueryOptionLine } from "./components/query-option-line/query-option-line";
 import { useQueryOptionHandlers } from "./hooks/use-query-option-handlers/use-query-option-handlers";
@@ -102,11 +103,16 @@ export function QueryOption(
       {children.length === 0 ? null : (
         <div role="group">
           {children.map((child) => (
-            <QueryOption
-              key={child.row.key}
-              nested={child}
-              tree={tree}
-            />
+            <Fragment key={child.row.key}>
+              <QueryMenuHeading
+                depth={child.row.depth}
+                row={child.row}
+              />
+              <QueryOption
+                nested={child}
+                tree={tree}
+              />
+            </Fragment>
           ))}
         </div>
       )}
