@@ -20,8 +20,8 @@ import {
 } from "./attribute-metadata-cycles.constants";
 import {
   ASPECT_NOTES,
-  KINDS,
   HARMONIC_NOTES,
+  KINDS,
   PATTERN_NOTES,
   SIGN_FIGURES,
 } from "./attribute-metadata-notes.constants";
