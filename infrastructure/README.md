@@ -87,7 +87,7 @@ nx run deployment:start:copy-data --output-style=static -- --project lexico --so
 | `merge`   | The source's new and changed rows, and every row only the target had                         |
 | `replace` | Exactly the source's rows: its tables are dropped and created again, and readers wait for it |
 
-Either is one transaction, so a copy that fails leaves the target as it was. A finished one is undone only by restoring a backup, kept for 30 days. `--table` copies one table, and repeats. The Job runs [`postgresql-sync`](../projects/common/persistence/README.md#syncing-with-the-cluster) and then refreshes the target's materialized views.
+Either is one transaction, so a copy that fails leaves the target as it was. A finished one is undone only by restoring a backup, kept for 30 days. A `replace` needs [about twice the project's database free](AGENTS.md#postgres-runbooks) on the volume. `--table` copies one table, and repeats. The Job runs [`postgresql-sync`](../projects/common/persistence/README.md#syncing-with-the-cluster) and then refreshes the target's materialized views.
 
 **Every Job applies the pending migrations of the database it writes as it starts**, a dry run included, as the project's API does. A copy does not migrate its source, so run an ingestion there first if a release has changed the schema since the last.
 

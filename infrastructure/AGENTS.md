@@ -142,6 +142,37 @@ nx run <project>-db:sync -- --source production --target local
 
 The default `--mode merge` inserts the rows the target lacks and updates the ones that differ, deleting nothing, and the source always wins; `--mode replace` drops the tables and creates them again from the source. Use `--table` to move only some tables. Through the forward a merge moves about 6,000 rows a second, against 60,000 on one machine. Never start one, dry or real, while a release is deploying: a migration in the starting API waits for the merge's locks and blocks readers behind it, and a Postgres restart rolls the merge back. For millions of rows, rehearse against a restored copy of the target instead of a dry run. The target needs `kubectl` pointed at the cluster; the [persistence README](../projects/common/persistence/README.md#syncing-with-the-cluster) lists every option.
 
+**Leave room for a replace**: `--mode replace` keeps the old tables until it commits, so the volume holds both copies, the index builds' temporary files, and the WAL not yet archived. Expect to need about twice the size of the project's database free. Check the free space, what holds the rest, and that WAL is archived:
+
+```bash
+kubectl exec -n organizzolini postgres-1 -c postgres -- df -h /var/lib/postgresql/data
+kubectl exec -n organizzolini postgres-1 -c postgres -- du -sh /var/lib/postgresql/data/pgdata/pg_wal
+kubectl exec -n organizzolini postgres-1 -c postgres -- psql -c "select datname, pg_size_pretty(pg_database_size(datname)) from pg_database order by pg_database_size(datname) desc" -c "select last_archived_time, last_failed_time, failed_count from pg_stat_archiver"
+```
+
+When archiving fails, Postgres keeps every WAL file, so fix the backups before growing the volume or syncing.
+
+**Clear staging before a sync**: staging shares production's volume, and its rows can be drawn or synced again. Truncate the project's large tables there, naming together those that reference each other, which frees their space at once. For meanderaw:
+
+```bash
+kubectl exec -n organizzolini postgres-1 -c postgres -- psql -d meanderaw_staging -c "TRUNCATE TABLE meanderaw.meander_attributes, meanderaw.meanders"
+```
+
+Read the `-d` twice: nothing asks for confirmation, and `meanderaw_production` differs by one word.
+
+**Grow the volume**: raise `cluster.storage.size` in the chart's values and its test. A volume never shrinks, and Linode expands only a detached one, so once Argo CD has applied the new size, hibernate the cluster, which stops Postgres for every project and keeps the volume. Pick a quiet time, away from the daily backup and with no sync or Job running:
+
+```bash
+kubectl get pvc postgres-1 -n organizzolini -o jsonpath='{.spec.resources.requests.storage}{"\n"}' # the new size
+kubectl annotate cluster postgres -n organizzolini --overwrite cnpg.io/hibernation=on
+kubectl wait --for=delete pod/postgres-1 -n organizzolini --timeout=10m
+kubectl get pv "$(kubectl get pvc postgres-1 -n organizzolini -o jsonpath='{.spec.volumeName}')" --watch # until CAPACITY is the new size
+kubectl annotate cluster postgres -n organizzolini --overwrite cnpg.io/hibernation=off
+kubectl exec -n organizzolini postgres-1 -c postgres -- df -h /var/lib/postgresql/data # once the pod is ready
+```
+
+If the capacity does not change, `kubectl describe pvc postgres-1 -n organizzolini` says why. Turning hibernation off starts Postgres at the old size, with its data intact.
+
 **Copy between staging and production** inside the cluster with `copy-data`, or the workflow of that name, which needs no forward. The [README](README.md#ingest-and-copy-data-in-the-cluster) covers it. `nx run <project>-db:sync -- --source staging --target production` does the same over one forward, with the project's write login.
 
 A project whose data must not be merged says so in its CLI's `AGENTS.md`, and is filled by running its Job there instead.
