@@ -11,7 +11,13 @@ vi.mock("../src/codometer-cli.module", () => ({
 
 describeCommandMain({
   commandFactory: CommandFactory,
-  importMain: async () => import("../src/codometer-cli.main"),
+  importMain: async () => {
+    const commandLine = process.argv;
+
+    await import("../src/codometer-cli.main");
+    // The main file added its default command.
+    process.argv = commandLine;
+  },
   logsToStandardError: true,
   rootModuleName: "CodometerCliModule",
 });
