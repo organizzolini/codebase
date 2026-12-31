@@ -93,7 +93,7 @@ export async function findFacetName(
 }
 
 /**
- * Finds a Layout menu row by its value, such as `table`, opening the menu as needed.
+ * Finds a Layout menu row by its value, such as `table`, opening the menu and the branch that holds it as needed.
  */
 export async function findLayoutOption(value: string): Promise<HTMLElement> {
   if (screen.queryByLabelText("Layout menu") === null) {
@@ -102,15 +102,24 @@ export async function findLayoutOption(value: string): Promise<HTMLElement> {
     );
   }
 
+  const branches = within(
+    await screen.findByLabelText("Layout menu", {}, BUILDER_WAIT),
+  ).getAllByRole("treeitem", { expanded: false });
+
+  // Each branch pressed shows its rows in place of the last one's.
+  for (const branch of branches) {
+    if (queryLayoutRow(value) !== null) break;
+
+    fireEvent.click(branch);
+  }
+
   return findLayoutRow(value);
 }
 
 /** Waits for a row of the open Layout menu by its value, as Calendar and Timeline name theirs alike. */
 export async function findLayoutRow(value: string): Promise<HTMLElement> {
   return waitFor(() => {
-    const row = document.querySelector<HTMLElement>(
-      `[role="treeitem"][data-value="${value}"]`,
-    );
+    const row = queryLayoutRow(value);
 
     if (row === null) {
       throw new Error(`No layout option valued ${value}`);
@@ -261,6 +270,13 @@ async function openDisplayMenu(): Promise<void> {
   }
 
   await screen.findByLabelText("Display menu", {}, BUILDER_WAIT);
+}
+
+/** A row of the open Layout menu by its value, if it shows. */
+function queryLayoutRow(value: string): HTMLElement | null {
+  return document.querySelector<HTMLElement>(
+    `[role="treeitem"][data-value="${value}"]`,
+  );
 }
 
 /**

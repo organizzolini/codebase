@@ -450,6 +450,38 @@ describe(QueryBar, () => {
     });
   });
 
+  describe("layout", () => {
+    it("opens on the layout in use, and drills down to a projection", async () => {
+      const { getSearch } = await renderBar({ layout: "table" });
+
+      fireEvent.click(screen.getByRole("button", { name: "Layout" }));
+
+      const database = await screen.findByRole("group", { name: "Database" });
+
+      expect(
+        within(database)
+          .getByRole("treeitem", { name: "Table" })
+          .getAttribute("aria-selected"),
+      ).toBe("true");
+
+      fireEvent.click(screen.getByRole("treeitem", { name: "Skyfield" }));
+
+      const skyfield = screen.getByRole("group", { name: "Skyfield" });
+
+      expect(within(skyfield).getAllByRole("treeitem")).toHaveLength(9);
+      expect(screen.queryByRole("group", { name: "Database" })).toBeNull();
+
+      fireEvent.click(await findLayoutRow("skyfield-hammer"));
+
+      await waitFor(() => {
+        expect(getSearch()).toMatchObject({
+          layout: "skyfield",
+          "skyfield.projection": "hammer",
+        });
+      });
+    });
+  });
+
   describe("display", () => {
     it("draws one facet, the symbols, which a press switches and no menu or ellipsis joins", async () => {
       const { getSearch } = await renderBar({ layout: "table" });

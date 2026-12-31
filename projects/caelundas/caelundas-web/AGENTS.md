@@ -246,7 +246,9 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   name and decide each place. The `layout` search parameter holds the one picked.
   Their icons and the menu's rows are in the catalog's `calendar-layouts.constants.ts`: Year, Month, Week
   and Day draw their period's artwork, in the Layout strip and the date labels' menu alike.
-  The Layout menu's Timeline branch holds Year, Month, Week and Day (`timeline-week`), which are rows and not
+  The Layout menu draws Calendar, Timeline, Database and Skyfield in one column and the rows of the open one in the next
+  (presentation's `columns`), and a sheet draws them all as a tree, which is what `defaultOpen` is for.
+  Its Timeline branch holds Year, Month, Week and Day (`timeline-week`), which are rows and not
   layouts: a pick writes `timeline` and that period's days (`readLayoutOption`), and the row ticked is read back
   from the days (`toLayoutOptionSlug`), so the link has no key for it.
   Its Skyfield branch holds the nine projections (`skyfield-mercator`) the same way: a pick writes `skyfield`

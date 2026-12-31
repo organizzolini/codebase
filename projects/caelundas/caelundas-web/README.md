@@ -118,7 +118,7 @@ which cannot be told from the color it was meant to be, so a number is refused.
 
 - `skyfield=off` removes the backdrop.
 - `skyfield.projection` names the map the sky is drawn as, `stereographic` by
-  default and for a name it does not know. The Layout menu lists all nine beneath
+  default and for a name it does not know. The Layout menu lists all nine beside
   Skyfield, and the Display menu beneath the backdrop's Projection:
 
   | Link                   | Menu       | Family      | Shows                  |
