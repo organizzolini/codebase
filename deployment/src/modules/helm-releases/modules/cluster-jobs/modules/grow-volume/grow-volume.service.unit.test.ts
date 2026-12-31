@@ -10,6 +10,7 @@ import { ClusterJobsService } from "../../cluster-jobs.service";
 
 import { GrowVolumeService } from "./grow-volume.service";
 
+import type { PostgresVolume } from "./grow-volume.types";
 import type { LoggerService } from "@codebase/observability";
 import type { ExecutionResult } from "@codebase/processes";
 import type { Mocked } from "vitest";
@@ -27,7 +28,7 @@ const PSQL = `${KUBECTL} exec postgres-1 --container postgres -- psql `;
 const ANNOTATE = `${KUBECTL} annotate clusters.postgresql.cnpg.io/postgres --overwrite cnpg.io/hibernation`;
 const WAIT = `${KUBECTL} wait`;
 
-/** The steps of a whole run that change the cluster or wait for it, in order. */
+/** What stops Postgres, in order. */
 const STOP = [
   `${ANNOTATE}=on`,
   `${WAIT} pod/postgres-1 --for=delete --timeout=10m`,
@@ -69,7 +70,7 @@ const attachment = (name: string, volume: string): unknown => ({
   spec: { source: { persistentVolumeName: volume } },
 });
 
-/** A healthy cluster whose 40 GiB volume is asked to be 96 GiB. */
+/** A healthy cluster whose volume must grow from 40 to 96 GiB. */
 const CLUSTER_SCRIPT: Readonly<Record<string, Answer>> = {
   [DF]: [df(39.1), df(94.2)],
   [GET_ATTACHMENTS]: json({
@@ -93,7 +94,8 @@ describe(GrowVolumeService, () => {
     jobs: string[] = [],
   ): Promise<{
     changes: () => string[];
-    grow: (isDryRun?: boolean) => string;
+    check: () => PostgresVolume;
+    grow: () => string;
     logger: Mocked<LoggerService>;
   }> => {
     const { fake, module } = await buildProcessesTestingModule(
@@ -127,7 +129,13 @@ describe(GrowVolumeService, () => {
         fake.execution.calls
           .map(({ command }) => command.join(" "))
           .filter((line) => line.startsWith(ANNOTATE) || line.startsWith(WAIT)),
-      grow: (isDryRun = false) => service.grow(isDryRun),
+      check: () => service.check(),
+      grow: () => {
+        const volume = service.check();
+        service.grow(volume);
+
+        return service.confirm(volume);
+      },
       logger,
     };
   };
@@ -170,15 +178,18 @@ describe(GrowVolumeService, () => {
     expect(changes()).toStrictEqual([...STOP, EXPAND, ...START]);
   });
 
-  it("changes nothing when the volume already has the size", async () => {
+  it("asks for no quiet when the volume already has the size", async () => {
     expect.hasAssertions();
 
-    const { changes, grow } = await prepare({
-      [DF]: df(94.2),
-      [GET_CLAIM]: json({ items: [claim("96Gi", "96Gi")] }),
-    });
+    const { changes, check } = await prepare(
+      {
+        [DF]: df(94.2),
+        [GET_CLAIM]: json({ items: [claim("96Gi", "96Gi")] }),
+      },
+      ["lexico/lexico-cli"],
+    );
 
-    expect(grow()).toContain("already has the 96 GiB");
+    expect(check()).toMatchObject({ capacity: 96, requested: 96 });
     expect(changes()).toStrictEqual([]);
   });
 
@@ -193,12 +204,12 @@ describe(GrowVolumeService, () => {
     expect(changes()).toContain(`${ANNOTATE}=on`);
   });
 
-  it("only says that the volume can grow in a dry run", async () => {
+  it("changes nothing when it only checks", async () => {
     expect.hasAssertions();
 
-    const { changes, grow } = await prepare();
+    const { changes, check } = await prepare();
 
-    expect(grow(true)).toContain("can grow to 96 GiB: df shows 39.1 GiB");
+    expect(check()).toMatchObject({ capacity: 40, requested: 96 });
     expect(changes()).toStrictEqual([]);
   });
 
@@ -241,7 +252,6 @@ describe(GrowVolumeService, () => {
     const { changes, grow } = await prepare(script, jobs);
 
     expect(() => grow()).toThrow(reason);
-    expect(() => grow(true)).toThrow(reason);
     expect(changes()).toStrictEqual([]);
   });
 
@@ -326,11 +336,16 @@ describe(GrowVolumeService, () => {
     expect(changes()).toStrictEqual([START[0]]);
   });
 
-  it("fails when the filesystem keeps its old size", async () => {
-    expect.hasAssertions();
+  it.each([39.1, 94.2])(
+    "fails when the filesystem keeps its %d GiB",
+    async (size) => {
+      expect.hasAssertions();
 
-    const { grow } = await prepare({ [DF]: df(39.1) });
+      const { grow } = await prepare({ [DF]: df(size) });
 
-    expect(() => grow()).toThrow("df shows 39.1 GiB of the 96 GiB");
-  });
+      expect(() => grow()).toThrow(
+        `df shows ${String(size)} GiB of the 96 GiB`,
+      );
+    },
+  );
 });

@@ -8,7 +8,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { GrowVolumeCommand } from "./grow-volume.command";
 import { GrowVolumeService } from "./grow-volume.service";
 
-import type { GrowVolumeOptions } from "./grow-volume.types";
+import type { GrowVolumeOptions, PostgresVolume } from "./grow-volume.types";
 
 describe(GrowVolumeCommand, () => {
   const moduleOptions = {
@@ -17,9 +17,18 @@ describe(GrowVolumeCommand, () => {
   };
   const originalExitCode = process.exitCode;
 
-  /** Runs the command over a service that answers with `grow`. */
+  const small: PostgresVolume = {
+    capacity: 40,
+    filesystem: 39.1,
+    name: "postgres-1",
+    persistentVolume: "pv-1",
+    requested: 96,
+  };
+  const grown: PostgresVolume = { ...small, capacity: 96, filesystem: 94.2 };
+
+  /** Runs the command over a service whose check answers with `check`. */
   const runCommand = async (
-    grow: () => string,
+    check: () => PostgresVolume,
     options?: GrowVolumeOptions,
   ): Promise<GrowVolumeService> => {
     const { instance, module } = await buildTestingModule(
@@ -27,7 +36,8 @@ describe(GrowVolumeCommand, () => {
       moduleOptions,
     );
     const service = module.get(GrowVolumeService);
-    vi.mocked(service).grow.mockImplementation(grow);
+    vi.mocked(service).check.mockImplementation(check);
+    vi.mocked(service).confirm.mockReturnValue("grew");
     await instance.run([], options);
 
     return service;
@@ -61,18 +71,35 @@ describe(GrowVolumeCommand, () => {
     await expectLoggerContext(GrowVolumeCommand, moduleOptions);
   });
 
+  it("grows the volume and prints its new size", async () => {
+    expect.hasAssertions();
+
+    const service = await runCommand(() => small);
+
+    expect(service.grow).toHaveBeenCalledExactlyOnceWith(small);
+    expect(console.info).toHaveBeenCalledExactlyOnceWith("grew");
+    expect(process.exitCode).toBeUndefined();
+  });
+
   it.each([
-    { isDryRun: false, options: undefined },
-    { isDryRun: true, options: { dryRun: true } },
+    {
+      dryRun: true,
+      message: "can grow to 96 GiB: df shows 39.1 GiB",
+      volume: small,
+    },
+    { dryRun: true, message: "already has the 96 GiB", volume: grown },
+    { dryRun: false, message: "already has the 96 GiB", volume: grown },
   ])(
-    "prints what the service says, with dry run $isDryRun",
-    async ({ isDryRun, options }) => {
+    "stops nothing and says it $message, with dry run $dryRun",
+    async ({ dryRun, message, volume }) => {
       expect.hasAssertions();
 
-      const service = await runCommand(() => "grew", options);
+      const service = await runCommand(() => volume, { dryRun });
 
-      expect(service.grow).toHaveBeenCalledExactlyOnceWith(isDryRun);
-      expect(console.info).toHaveBeenCalledExactlyOnceWith("grew");
+      expect(service.grow).not.toHaveBeenCalled();
+      expect(console.info).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining(message),
+      );
       expect(process.exitCode).toBeUndefined();
     },
   );
@@ -91,7 +118,7 @@ describe(GrowVolumeCommand, () => {
   it("exits 1 with a readable message for an answer it cannot use", async () => {
     expect.hasAssertions();
 
-    await runCommand(() => z.string({ error: "not healthy" }).parse(1));
+    await runCommand(() => z.never({ error: "not healthy" }).parse(1));
 
     expect(console.error).toHaveBeenCalledExactlyOnceWith("✖ not healthy");
     expect(process.exitCode).toBe(1);

@@ -4,13 +4,13 @@ import type { PostgresVolume } from "./grow-volume.types";
 
 // 🔐 Private Constants
 
-/** A size in whole GiB, the only kind the chart and Linode both use. */
+/** A size in whole GiB, as Linode sells it. */
 const sizeSchema = z
   .string()
   .regex(/^\d+Gi$/u, "a volume's size must be in whole Gi, such as 96Gi")
   .transform((size) => Number.parseInt(size, 10));
 
-/** How much of its volume a filesystem fills at least: ext4 keeps the rest for itself. */
+/** The least of its volume a filesystem shows; ext4 keeps the rest. */
 const FILESYSTEM_SHARE = 0.95;
 
 /** The phases a backup ends in. */
@@ -43,11 +43,11 @@ export const FILESYSTEM_COMMAND = [
   "/var/lib/postgresql/data",
 ] as const;
 
-/** Names the work a restart would roll back, on one line, or prints nothing. */
+/** Names the transactions a restart would roll back, if any. */
 export const TRANSACTIONS_QUERY =
   "select string_agg(format('%s in %s for %s', usename, datname, date_trunc('second', now() - xact_start)), ', ') from pg_stat_activity where backend_type in ('client backend', 'pg_cron') and xact_start < now() - interval '1 minute'";
 
-/** How long each step may take before the run gives up on it. */
+/** How long each step may take. */
 export const TIMEOUTS = {
   /** Linode releasing the volume. */
   detach: "5m",

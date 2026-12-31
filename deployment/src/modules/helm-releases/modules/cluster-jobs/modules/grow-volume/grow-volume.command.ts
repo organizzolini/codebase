@@ -5,6 +5,7 @@ import { z } from "zod";
 import { LoggerService } from "@codebase/observability";
 import { ExecutionService } from "@codebase/processes";
 
+import { grownMessage, isGrown, readyMessage } from "./grow-volume.constants";
 import { GrowVolumeService } from "./grow-volume.service";
 
 import type { GrowVolumeOptions } from "./grow-volume.types";
@@ -55,7 +56,15 @@ export class GrowVolumeCommand extends CommandRunner {
   ): Promise<void> {
     await Promise.resolve();
     try {
-      console.info(this.growVolume.grow(dryRun));
+      const volume = this.growVolume.check();
+      if (isGrown(volume)) {
+        console.info(grownMessage(volume));
+      } else if (dryRun) {
+        console.info(readyMessage(volume));
+      } else {
+        this.growVolume.grow(volume);
+        console.info(this.growVolume.confirm(volume));
+      }
     } catch (error: unknown) {
       console.error(
         error instanceof z.ZodError

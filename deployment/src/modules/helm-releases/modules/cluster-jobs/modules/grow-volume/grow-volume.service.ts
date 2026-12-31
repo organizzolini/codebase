@@ -15,11 +15,9 @@ import {
   failedMessage,
   FILESYSTEM_COMMAND,
   grewMessage,
-  grownMessage,
   isGrown,
   NAMESPACE,
   notGrownMessage,
-  readyMessage,
   runningBackupsSchema,
   stoppedMessage,
   TIMEOUTS,
@@ -27,6 +25,7 @@ import {
 } from "./grow-volume.constants";
 
 import type { PostgresVolume } from "./grow-volume.types";
+import type { Command } from "@codebase/processes";
 
 /**
  * Grows the volume of the shared Postgres cluster to the size its claim asks
@@ -51,8 +50,8 @@ export class GrowVolumeService {
   // 🔏 Private Methods
 
   /**
-   * Stops Postgres until the volume has its new size. The volume must leave its
-   * node too: attached, it keeps showing the node its old size.
+   * Stops Postgres until the volume has its new size. It must leave its node:
+   * attached, it keeps its old size there.
    */
   private expand({ name, persistentVolume, requested }: PostgresVolume): void {
     const attachments = attachmentsSchema
@@ -91,12 +90,12 @@ export class GrowVolumeService {
 
   /** Runs `kubectl` in the cluster's namespace, and throws when it fails. */
   private kubectl(...given: string[]): string {
-    return this.execution.executeOrThrow([
-      "kubectl",
-      "--namespace",
-      NAMESPACE,
-      ...given,
-    ]).stdout;
+    const command: Command = ["kubectl", "--namespace", NAMESPACE, ...given];
+
+    return this.execution.requireSuccess(
+      this.execution.execute(command),
+      this.execution.commandLine(command),
+    );
   }
 
   /** What runs now that a restart would break. */
@@ -137,27 +136,6 @@ export class GrowVolumeService {
     return { ...claim, filesystem: Number(bytes) / 1024 ** 3 };
   }
 
-  /**
-   * Expands the volume, then starts Postgres whether or not that worked. Nothing
-   * between the two may throw, or Postgres stays stopped.
-   * @throws When either did not work, saying whether Postgres runs.
-   */
-  private restart(volume: PostgresVolume): void {
-    const failures: string[] = [];
-    try {
-      this.expand(volume);
-    } catch (error: unknown) {
-      failures.push(this.execution.describeError(error));
-    }
-    try {
-      this.start(volume);
-    } catch (error: unknown) {
-      failures.push(this.execution.describeError(error));
-      throw new Error(stoppedMessage(failures), { cause: error });
-    }
-    if (failures.length > 0) throw new Error(failedMessage(failures));
-  }
-
   /** Runs a command beside Postgres, in its container. */
   private runInPostgres(pod: string, command: readonly string[]): string {
     return this.kubectl(
@@ -195,26 +173,53 @@ export class GrowVolumeService {
   // 🌎 Public Methods
 
   /**
-   * Grows the volume, or only says whether it could. Postgres starts again
-   * whether or not the volume grew.
-   * @returns What happened, with the size `df` shows.
-   * @throws When something is running, or a step fails.
+   * Measures the volume, and stops nothing.
+   * @throws When it must grow but Postgres cannot stop now.
    */
-  public grow(isDryRun: boolean): string {
+  public check(): PostgresVolume {
     clusterSchema.parse(this.read(CLUSTER));
     const volume = this.readVolume();
-    if (isGrown(volume)) return grownMessage(volume);
+    if (isGrown(volume)) return volume;
 
     const work = this.listWork(volume);
     if (work.length > 0) throw new Error(busyMessage(work));
-    if (isDryRun) return readyMessage(volume);
 
-    this.restart(volume);
+    return volume;
+  }
+
+  /**
+   * Measures the volume again after `grow`.
+   * @throws When its filesystem kept its size.
+   */
+  public confirm(before: PostgresVolume): string {
     const after = this.readVolume();
-    if (!isGrown({ ...after, capacity: after.requested })) {
+    // The claim's own record may lag behind the filesystem.
+    const hasGrown = after.filesystem > before.filesystem;
+    if (!hasGrown || !isGrown({ ...after, capacity: after.requested })) {
       throw new Error(notGrownMessage(after));
     }
 
-    return grewMessage(volume.filesystem, after.filesystem);
+    return grewMessage(before.filesystem, after.filesystem);
+  }
+
+  /**
+   * Expands the volume, then starts Postgres even if that failed.
+   * @throws When either failed, saying whether Postgres runs.
+   */
+  public grow(volume: PostgresVolume): void {
+    const failures: string[] = [];
+    // Nothing between the two may throw, or Postgres stays stopped.
+    try {
+      this.expand(volume);
+    } catch (error: unknown) {
+      failures.push(this.execution.describeError(error));
+    }
+    try {
+      this.start(volume);
+    } catch (error: unknown) {
+      failures.push(this.execution.describeError(error));
+      throw new Error(stoppedMessage(failures), { cause: error });
+    }
+    if (failures.length > 0) throw new Error(failedMessage(failures));
   }
 }
