@@ -123,7 +123,11 @@
     "typecheck": {},
     "typecheck-code": {},
     "vitest": {
-      "inputs": ["...", "dependency-versions"]
+      "inputs": [
+        "...",
+        "{workspaceRoot}/infrastructure/docker/application/*.Dockerfile",
+        "dependency-versions"
+      ]
     },
     "yaml-lint": {}
   }

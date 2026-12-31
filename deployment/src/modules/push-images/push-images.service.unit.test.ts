@@ -829,4 +829,23 @@ describe(PushImagesService, () => {
     expect(projects).toContain("projects/common/persistence");
     expect(missing).toStrictEqual([]);
   });
+
+  it("builds every application image from one install stage", () => {
+    expect.hasAssertions();
+
+    const directory = path.join(
+      import.meta.dirname,
+      "../../../../infrastructure/docker/application",
+    );
+    const stages = fs
+      .globSync("*.Dockerfile", { cwd: directory })
+      .map((file) => fs.readFileSync(path.join(directory, file), "utf8"))
+      .map((text) => /^FROM \S+ AS install$.*?(?=\n\n)/msv.exec(text)?.[0]);
+
+    expect(stages).toHaveLength(3);
+    expect(new Set(stages).size).toBe(1);
+    // An argument of one image, or no stage at all, would end the sharing.
+    expect(stages[0]).toMatch(/pnpm install/v);
+    expect(stages[0]).not.toMatch(/^ARG /mv);
+  });
 });
