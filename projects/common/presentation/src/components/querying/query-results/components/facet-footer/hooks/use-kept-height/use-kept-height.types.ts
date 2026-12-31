@@ -1,10 +1,11 @@
+import type { QueryResultsLayout } from "../../../../query-results.types";
 import type { RefObject as ReferenceObject } from "react";
 
 // 🏷️ Types
 
 /** What the height of a facet is measured by. */
 export interface UseKeptHeightParameters {
-  layout: "list" | "table";
+  layout: QueryResultsLayout;
   /** Turns the facet to a page. */
   onTurn: (pagination: { page: number; size: number }) => void;
   /** The page shown. */

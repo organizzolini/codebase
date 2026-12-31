@@ -1,5 +1,7 @@
-import type { QueryState } from "../../../query-bar/query-bar.types";
-import type { QueryNavigationOptions } from "../../query-link.types";
+import type {
+  QueryNavigationOptions,
+  QueryState,
+} from "../../../query-bar/query-bar.types";
 
 // 🏷️ Types
 

@@ -447,6 +447,16 @@ describe(QueryResults, () => {
     ).toBe("30rem");
   });
 
+  it("packs headings, and the cards of an open one, in a grid", async () => {
+    renderPage({ ...NESTED, layout: "grid" });
+    await findHeading("red");
+    await press("blue");
+    await findHeading("square");
+
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(document.querySelectorAll("ul[data-masonry]")).toHaveLength(2);
+  });
+
   it("nests headings and rows in the one table, reading only the open", async () => {
     const reads = renderPage(NESTED);
     await findHeading("red");

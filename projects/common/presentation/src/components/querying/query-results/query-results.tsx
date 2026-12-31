@@ -15,6 +15,7 @@ import { toRequest } from "./query-results.utilities";
 
 import type { QueryCatalog } from "../query-bar/query-bar.types";
 import type {
+  QueryResultsLayout,
   QueryResultsSettings,
   QueryResultsShared,
 } from "./query-results.types";
@@ -68,7 +69,7 @@ export function QueryResults<TRow>(
     columnCount: columns.length + (hasDetail ? 1 : 0),
     columns,
     defaultPageSize: toDefaultPageSize(catalog.pageSizes),
-    layout: shared.value.layout === "table" ? "table" : "list",
+    layout: toLayout(shared.value.layout),
     metrics: catalog.metrics ?? [],
     pageSizes: catalog.pageSizes,
     request: toRequest(toQueryInput(shared.value)),
@@ -129,4 +130,11 @@ export function QueryResults<TRow>(
       </div>
     </div>
   );
+}
+
+// 🔏 Private Functions
+
+/** How results are drawn in a layout, as a list in one they do not know. */
+function toLayout(layout: string): QueryResultsLayout {
+  return layout === "grid" || layout === "table" ? layout : "list";
 }

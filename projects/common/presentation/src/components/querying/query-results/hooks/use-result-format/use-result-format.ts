@@ -1,7 +1,10 @@
 import { MEASURE_FORMAT } from "./use-result-format.constants";
 
-import type { UseResultFormatResult } from "./use-result-format.types";
-import type { CSSProperties } from "react";
+import type {
+  CardsLayout,
+  CardsLayoutOptions,
+  UseResultFormatResult,
+} from "./use-result-format.types";
 
 // 🧩 Hook
 
@@ -18,7 +21,7 @@ export function useResultFormat(): UseResultFormatResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { formatMeasure, formatValue, toCardGrid, toIndent };
+  return { formatMeasure, formatValue, toCardsLayout, toIndent };
 }
 
 // 🔏 Private Functions
@@ -40,15 +43,24 @@ function formatValue(value: null | number | undefined): string {
     : String(Number(value.toFixed(4)));
 }
 
-/** The grid cards are laid out in, each at least as wide as the CSS length. */
-function toCardGrid(minimumWidth = "12rem"): {
-  className: string;
-  style: CSSProperties & Record<"--query-card-width", string>;
-} {
+/** How a facet's cards are laid out, each at least as wide as the CSS length. */
+function toCardsLayout({
+  holds,
+  layout,
+  minimumWidth = "12rem",
+}: Readonly<CardsLayoutOptions>): CardsLayout {
+  if (layout === "list" && holds === "headings") {
+    return { className: "flex flex-col gap-2" };
+  }
+
   return {
     className:
-      "grid grid-cols-[repeat(auto-fill,minmax(min(var(--query-card-width),100%),1fr))] gap-2",
-    style: { "--query-card-width": minimumWidth },
+      `grid grid-cols-[repeat(auto-fill,minmax(min(var(--query-card-width),100%),1fr))] gap-2 ${layout === "grid" ? "items-start" : ""}`.trim(),
+    style: {
+      "--query-card-width":
+        // A heading's name, metrics and own cards need more room than some cards.
+        holds === "headings" ? `max(18rem, ${minimumWidth})` : minimumWidth,
+    },
   };
 }
 

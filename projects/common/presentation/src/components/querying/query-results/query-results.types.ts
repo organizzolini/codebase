@@ -1,9 +1,10 @@
 import type { Attribute } from "../query-bar/components/attribute-menu/attribute-menu.types";
 import type {
   QueryCatalogOption,
+  QueryNavigationOptions,
   QueryState,
 } from "../query-bar/query-bar.types";
-import type { QueryNavigationOptions } from "../query-link/query-link.types";
+import type { ResultCardsLayout } from "./components/result-cards/result-cards.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -57,6 +58,9 @@ export interface QueryResultsDetail<TRow> {
   renderEnd?: ((row: TRow) => ReactNode) | undefined;
 }
 
+/** Whether results are drawn as cards, either way, or as table rows. */
+export type QueryResultsLayout = "table" | ResultCardsLayout;
+
 /** What one page of results remembers. */
 export interface QueryResultsMemory {
   /** Drawn headings' path keys, by their facet's path key. */
@@ -75,8 +79,7 @@ export interface QueryResultsSettings<TRow> extends QueryResultsShared<TRow> {
   columnCount: number;
   /** Rows per page while the query names none, from the catalog's sizes. */
   defaultPageSize: number;
-  /** Whether results are table rows or cards. */
-  layout: "list" | "table";
+  layout: QueryResultsLayout;
   /** The metrics a metric's slug is named by. */
   metrics: readonly QueryCatalogOption[];
   /** The page sizes a heading's pager offers. */

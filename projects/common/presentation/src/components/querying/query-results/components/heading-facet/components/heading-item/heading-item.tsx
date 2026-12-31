@@ -14,6 +14,7 @@ import type { Attribute } from "../../../../../query-bar/components/attribute-me
 import type { QueryCatalogOption } from "../../../../../query-bar/query-bar.types";
 import type {
   QueryHeading,
+  QueryResultsLayout,
   QueryResultsShared,
 } from "../../../../query-results.types";
 import type { CSSProperties, ReactNode } from "react";
@@ -26,7 +27,7 @@ import type { CSSProperties, ReactNode } from "react";
 export interface HeadingItemProperties {
   /** The attributes a property and its values are named by. */
   attributes?: readonly Attribute[] | undefined;
-  /** Styles a list's card, such as its tint. */
+  /** Styles its card, such as its tint. */
   cardStyle?: CSSProperties | undefined;
   className?: string;
   /** How many columns a table has, beside its carets'. */
@@ -34,10 +35,10 @@ export interface HeadingItemProperties {
   /** How many headings this one is under. */
   depth: number;
   heading: QueryHeading;
-  /** Leads the name in a list's card. */
+  /** Leads the name on its card. */
   icon?: ReactNode;
   isOpen: boolean;
-  layout: "list" | "table";
+  layout: QueryResultsLayout;
   /** The metrics a metric's slug is named by. */
   metrics: readonly QueryCatalogOption[];
   onOpenChange: (isOpen: boolean) => void;

@@ -23,14 +23,6 @@ export interface QueryFacetPage {
   size: number;
 }
 
-/** How a change to the query moves through history. */
-export interface QueryNavigationOptions {
-  /** Replaces the history entry instead of adding one. */
-  replace?: boolean;
-  /** False keeps the reader where they are. */
-  resetScroll?: boolean;
-}
-
 /** What reading a link takes from its page. */
 export interface QueryReadOptions {
   /** Sets of sorts of which one applies at a time. */
