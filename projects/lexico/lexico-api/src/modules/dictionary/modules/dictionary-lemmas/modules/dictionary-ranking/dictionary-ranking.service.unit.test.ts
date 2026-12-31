@@ -14,7 +14,7 @@ import {
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DictionaryErrorsService } from "../../../dictionary-errors/dictionary-errors.service";
+import { QueryErrorsService } from "../../../../../queries/modules/query-errors/query-errors.service";
 import { DictionaryFilteringService } from "../../../dictionary-filtering/dictionary-filtering.service";
 import { DictionaryMapService } from "../../../dictionary-filtering/modules/dictionary-map/dictionary-map.service";
 
@@ -82,7 +82,7 @@ describe(DictionaryRankingService, () => {
     const { instance: mapService } = await buildTestingModule(
       DictionaryMapService,
       {
-        providers: [DictionaryErrorsService],
+        providers: [QueryErrorsService],
       },
     );
     const prepare = vi.fn<DictionaryFilteringService["prepare"]>(

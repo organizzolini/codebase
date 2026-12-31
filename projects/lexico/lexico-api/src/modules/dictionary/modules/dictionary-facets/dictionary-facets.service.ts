@@ -12,7 +12,7 @@ import { AttributesService } from "../attributes/attributes.service";
 import { DictionaryFilteringService } from "../dictionary-filtering/dictionary-filtering.service";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
 
-import type { DictionaryRequest } from "../dictionary-requests/dictionary-requests.types";
+import type { QueryRequest } from "../../../queries/queries.types";
 import type { DictionaryFacetRow } from "./dictionary-facets.types";
 import type { FacetPage, GraphQLData, QueryInput } from "@codebase/interface";
 
@@ -98,8 +98,8 @@ export class DictionaryFacetsService {
   /** A page of one facet's headings for each path, from one statement. */
   private async rowsOf(
     facet: string,
-    { filtering, pagination, path, sorts }: DictionaryRequest,
-    paths: readonly DictionaryRequest["path"][],
+    { filtering, pagination, path, sorts }: QueryRequest,
+    paths: readonly QueryRequest["path"][],
   ): Promise<DictionaryFacetRow[]> {
     const binder = new QuerySqlBinder();
     const { filter, map } = await this.filteringService.prepare(

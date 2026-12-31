@@ -1,5 +1,4 @@
 import type { TextSearch } from "./modules/dictionary-text/dictionary-text.types";
-import type { FilterNodeInput, QueryInputValue } from "@codebase/interface";
 import type {
   QuerySqlCondition,
   QuerySqlMap,
@@ -7,11 +6,6 @@ import type {
 } from "@codebase/persistence";
 
 // 🏷️ Types
-
-/** One condition as GraphQL gives it. */
-export type DictionaryCondition = Readonly<
-  NonNullable<FilterNodeInput["condition"]>
->;
 
 /** A filter ready for the shared builder to compile. */
 export interface DictionaryFilter {
@@ -24,9 +18,6 @@ export interface DictionaryFilter {
   /** The `score` term over a lemma. */
   score: string;
 }
-
-/** A query's filter, as sent or with its roots expanded. */
-export type DictionaryFiltering = NonNullable<QueryInputValue["filtering"]>;
 
 /** A tree checked and rid of blanks, before any database. */
 export interface DictionaryReading {

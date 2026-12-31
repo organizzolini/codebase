@@ -1,9 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { QueryRootsModule } from "@codebase/interface";
-
+import { QueriesModule } from "../../../queries/queries.module";
 import { AttributesModule } from "../attributes/attributes.module";
-import { DictionaryErrorsModule } from "../dictionary-errors/dictionary-errors.module";
 
 import { DictionaryRequestsService } from "./dictionary-requests.service";
 
@@ -13,7 +11,7 @@ import { DictionaryRequestsService } from "./dictionary-requests.service";
 @Module({
   controllers: [],
   exports: [DictionaryRequestsService],
-  imports: [AttributesModule, DictionaryErrorsModule, QueryRootsModule],
+  imports: [AttributesModule, QueriesModule],
   providers: [DictionaryRequestsService],
 })
 export class DictionaryRequestsModule {}

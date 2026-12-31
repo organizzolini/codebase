@@ -2,8 +2,8 @@ import { Module } from "@nestjs/common";
 
 import { QuerySqlFilteringModule } from "@codebase/persistence";
 
+import { QueryFiltersModule } from "../../../queries/modules/query-filters/query-filters.module";
 import { AttributesModule } from "../attributes/attributes.module";
-import { DictionaryErrorsModule } from "../dictionary-errors/dictionary-errors.module";
 
 import { DictionaryFilteringService } from "./dictionary-filtering.service";
 import { DictionaryMapModule } from "./modules/dictionary-map/dictionary-map.module";
@@ -18,10 +18,10 @@ import { MeaningModule } from "./modules/meaning/meaning.module";
   exports: [DictionaryFilteringService],
   imports: [
     AttributesModule,
-    DictionaryErrorsModule,
     DictionaryMapModule,
     DictionaryTextModule,
     MeaningModule,
+    QueryFiltersModule,
     QuerySqlFilteringModule,
   ],
   providers: [DictionaryFilteringService],

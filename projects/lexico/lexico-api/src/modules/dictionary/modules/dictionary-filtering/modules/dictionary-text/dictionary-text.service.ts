@@ -11,7 +11,7 @@ import {
   WordLexeme,
 } from "@codebase/lexico-db";
 
-import { DictionaryErrorsService } from "../../../dictionary-errors/dictionary-errors.service";
+import { QueryErrorsService } from "../../../../../queries/modules/query-errors/query-errors.service";
 import { MacronsService } from "../../../macrons/macrons.service";
 import { SearchMatchingService } from "../../../search-matching/search-matching.service";
 
@@ -22,7 +22,7 @@ import {
 } from "./dictionary-text.constants";
 import { DictionaryTiersService } from "./modules/dictionary-tiers/dictionary-tiers.service";
 
-import type { DictionaryFiltering } from "../../dictionary-filtering.types";
+import type { QueryFiltering } from "../../../../../queries/queries.types";
 import type {
   FilterTables,
   FilterWriter,
@@ -48,7 +48,7 @@ export class DictionaryTextService {
     @Inject(MacronsService) private readonly macronsService: MacronsService,
     @Inject(SearchMatchingService)
     private readonly matchingService: SearchMatchingService,
-    private readonly dictionaryErrorsService: DictionaryErrorsService,
+    private readonly queryErrorsService: QueryErrorsService,
     private readonly dictionaryTiersService: DictionaryTiersService,
   ) {}
 
@@ -60,7 +60,7 @@ export class DictionaryTextService {
 
   /** Postgres SQL for `lexeme_id, enclitic` of those lemmas that are a split host, if any. */
   private compileHosts(
-    filtering: DictionaryFiltering | undefined,
+    filtering: QueryFiltering | undefined,
     lexemeIds: string[],
   ): PostgresStatement | undefined {
     const enclitics = filtering ? this.encliticsOf(filtering.root) : [];
@@ -89,7 +89,7 @@ export class DictionaryTextService {
     and,
     condition,
     or,
-  }: DictionaryFiltering["root"]): { enclitic: string; host: string }[] {
+  }: QueryFiltering["root"]): { enclitic: string; host: string }[] {
     if (!condition) {
       return (and ?? or ?? []).flatMap((child) => this.encliticsOf(child));
     }
@@ -183,7 +183,7 @@ export class DictionaryTextService {
     } catch (error) {
       // Postgres's code for a cancelled statement.
       if (error instanceof Error && "code" in error && error.code === "57014") {
-        throw this.dictionaryErrorsService.badInput(
+        throw this.queryErrorsService.badInput(
           "This search takes too long. Try longer or fewer texts.",
         );
       }
@@ -297,7 +297,7 @@ export class DictionaryTextService {
 
   /** The enclitic of each of those lemmas that is a split host. */
   public async hostsOf(
-    filtering: DictionaryFiltering | undefined,
+    filtering: QueryFiltering | undefined,
     lexemeIds: string[],
   ): Promise<Map<string, string>> {
     const statement = this.compileHosts(filtering, lexemeIds);
@@ -323,7 +323,7 @@ export class DictionaryTextService {
   /** A text condition's values as searched, each once, blanks dropped. */
   public queriesOf(values: readonly string[]): string[] {
     if (values.some((value) => value.includes("\0"))) {
-      throw this.dictionaryErrorsService.badInput(
+      throw this.queryErrorsService.badInput(
         "A filter value holds a null character.",
       );
     }

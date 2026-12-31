@@ -8,13 +8,11 @@ import {
 } from "@codebase/lexico-db";
 
 import { LexemesService } from "../../../../../lexemes/lexemes.service";
-import { AttributesService } from "../../../attributes/attributes.service";
-import { DictionaryErrorsService } from "../../../dictionary-errors/dictionary-errors.service";
 
 import { SELECTED_RELATIONS } from "./dictionary-selection.constants";
 
 import type { DictionaryLemmaEntity } from "../../dictionary-lemmas.entities";
-import type { GraphQLData, QueryInput } from "@codebase/interface";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Reads the parts a query selects of the lemmas on a page.
@@ -26,10 +24,6 @@ export class DictionarySelectionService {
   public constructor(
     @InjectRepository(Lexeme)
     private readonly lexemeRepository: Repository<Lexeme>,
-    @Inject(AttributesService)
-    private readonly attributesService: AttributesService,
-    @Inject(DictionaryErrorsService)
-    private readonly dictionaryErrorsService: DictionaryErrorsService,
     @Inject(LexemesService) private readonly lexemesService: LexemesService,
   ) {}
 
@@ -84,30 +78,5 @@ export class DictionarySelectionService {
     return new Map(
       lexemes.map((lexeme) => [lexeme.id, this.toLemma(lexeme, selection)]),
     );
-  }
-
-  /** The attributes to read: all the selectable ones when none are named. */
-  public selectionOf(input: GraphQLData<QueryInput>): ReadonlySet<string> {
-    const selectable = this.attributesService
-      .findAll()
-      .attributes.filter(({ isSelectable }) => isSelectable)
-      .map(({ slug }) => slug);
-
-    if (!input.selecting) return new Set(selectable);
-
-    for (const attribute of input.selecting.attributes) {
-      if (!selectable.includes(attribute)) {
-        throw this.attributesService.refusalOf(
-          attribute,
-          `${attribute} cannot be selected.`,
-          this.dictionaryErrorsService.notFound(
-            "selectable attribute",
-            attribute,
-          ),
-        );
-      }
-    }
-
-    return new Set(input.selecting.attributes);
   }
 }

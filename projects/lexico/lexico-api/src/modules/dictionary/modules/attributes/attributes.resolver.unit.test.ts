@@ -7,14 +7,11 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
-
 import { AttributesResolver } from "./attributes.resolver";
 import { AttributesService } from "./attributes.service";
 
 const PROVIDERS = [
   AttributesService,
-  DictionaryErrorsService,
   { provide: ConfigService, useValue: new ConfigService({}) },
 ];
 
@@ -28,10 +25,7 @@ describe(AttributesResolver, () => {
   });
 
   it("serves the attributes the service builds", () => {
-    const service = new AttributesService(
-      new ConfigService({}),
-      new DictionaryErrorsService(),
-    );
+    const service = new AttributesService(new ConfigService({}));
 
     expect(new AttributesResolver(service).attributes()).toStrictEqual(
       service.findAll(),

@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
+import { QueryErrorsService } from "../../../../../queries/modules/query-errors/query-errors.service";
 import { DICTIONARY_ATTRIBUTES } from "../../../attributes/attributes.constants";
-import { DictionaryErrorsService } from "../../../dictionary-errors/dictionary-errors.service";
 import { TEXT_SOURCES } from "../dictionary-text/dictionary-text.constants";
 
 import {
@@ -27,9 +27,7 @@ import type {
 export class DictionaryMapService {
   // 🏗 Dependency Injection
 
-  public constructor(
-    private readonly dictionaryErrorsService: DictionaryErrorsService,
-  ) {}
+  public constructor(private readonly queryErrorsService: QueryErrorsService) {}
 
   // 🔐 Private Fields
 
@@ -49,7 +47,7 @@ export class DictionaryMapService {
         const option = options.find((candidate) => candidate.slug === value);
 
         if (!option)
-          throw this.dictionaryErrorsService.notFound(
+          throw this.queryErrorsService.notFound(
             "group or filter",
             `${slug}/${value}`,
           );

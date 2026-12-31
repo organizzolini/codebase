@@ -14,7 +14,7 @@ import { SearchMatchingService } from "../search-matching/search-matching.servic
 import { DictionaryRankingService } from "./modules/dictionary-ranking/dictionary-ranking.service";
 import { DictionarySelectionService } from "./modules/dictionary-selection/dictionary-selection.service";
 
-import type { DictionaryFiltering } from "../dictionary-filtering/dictionary-filtering.types";
+import type { QueryFiltering } from "../../../queries/queries.types";
 import type {
   DictionaryLemmaEntity,
   DictionaryLemmaPageEntity,
@@ -90,7 +90,7 @@ export class DictionaryLemmasService {
   ): Promise<GraphQLData<DictionaryLemmaPageEntity>[]> {
     const requests = inputs.map((input) => this.requestsService.read(input));
     const request = this.queryPathsService.firstOf(requests);
-    const selection = this.selectionService.selectionOf(
+    const selection = this.requestsService.selectionOf(
       this.queryPathsService.firstOf(inputs),
     );
     const rows = await this.rankingService.rank(
@@ -114,7 +114,7 @@ export class DictionaryLemmasService {
 
   /** Reads the ranked rows' lemmas, to give each page its own with their matches. */
   private async rankedLemmasOf(
-    filtering: DictionaryFiltering | undefined,
+    filtering: QueryFiltering | undefined,
     rows: readonly DictionaryPageRow[],
     selection: ReadonlySet<string>,
   ): Promise<

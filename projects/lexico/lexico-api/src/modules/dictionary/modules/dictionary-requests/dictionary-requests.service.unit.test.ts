@@ -8,14 +8,18 @@ import {
 } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { QueryErrorsService } from "../../../queries/modules/query-errors/query-errors.service";
+import { QueryFiltersService } from "../../../queries/modules/query-filters/query-filters.service";
+import { QueriesService } from "../../../queries/queries.service";
 import { AttributesService } from "../attributes/attributes.service";
-import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 
 import { DictionaryRequestsService } from "./dictionary-requests.service";
 
 const PROVIDERS = [
   AttributesService,
-  DictionaryErrorsService,
+  QueriesService,
+  QueryErrorsService,
+  QueryFiltersService,
   { provide: ConfigService, useValue: new ConfigService({}) },
   QueryRootsService,
 ];

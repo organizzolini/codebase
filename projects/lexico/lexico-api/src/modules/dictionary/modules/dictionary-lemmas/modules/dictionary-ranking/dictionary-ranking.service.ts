@@ -12,9 +12,9 @@ import { DictionaryFilteringService } from "../../../dictionary-filtering/dictio
 import { DEFAULT_SORTS, SORT_KEYS } from "./dictionary-ranking.constants";
 
 import type {
-  DictionaryRequest,
-  DictionarySort,
-} from "../../../dictionary-requests/dictionary-requests.types";
+  QueryRequest,
+  QuerySort,
+} from "../../../../../queries/queries.types";
 import type { DictionaryPageRow } from "./dictionary-ranking.types";
 import type { QuerySqlSorting } from "@codebase/persistence";
 
@@ -44,8 +44,8 @@ export class DictionaryRankingService {
 
   /** Each path's page of ids, scores and total, even past the end. */
   public async rank(
-    { filtering, pagination, path, sorts }: DictionaryRequest,
-    paths: readonly DictionaryRequest["path"][],
+    { filtering, pagination, path, sorts }: QueryRequest,
+    paths: readonly QueryRequest["path"][],
   ): Promise<DictionaryPageRow[]> {
     const binder = new QuerySqlBinder();
     const { filter, latinScore, map, score } =
@@ -78,7 +78,7 @@ export class DictionaryRankingService {
   }
 
   /** The chosen sorts as the shared builder's, relevance when none sorts lemmas. */
-  public sortingOf(sorts: readonly DictionarySort[]): QuerySqlSorting[] {
+  public sortingOf(sorts: readonly QuerySort[]): QuerySqlSorting[] {
     const chosen = sorts.filter(({ field }) => SORT_KEYS.has(field));
 
     return (chosen.length > 0 ? chosen : DEFAULT_SORTS).flatMap(
