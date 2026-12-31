@@ -99,43 +99,51 @@ function listChordItems({
 }: SkyfieldView): SkyfieldHitChord[] {
   const items: SkyfieldHitChord[] = [];
 
-  for (const { end, row, separationDegrees, start } of aspects) {
-    items.push({
-      aspect: {
-        // As the chord's badge reads.
-        actualAngleDegrees: Number(separationDegrees.toFixed(1)),
-        aspectGlyph: row.glyph,
-        aspectName: row.name,
-        aspectSlug: row.slug,
-        bodyASlug: row.bodyASlug,
-        bodyBSlug: row.bodyBSlug,
-        compoundSlug: row.compoundSlug,
-        eventId: row.eventId,
-      },
-      bodySlugs: row.bodySlugs,
-      end,
-      kind: "aspect",
-      start,
-    });
+  for (const { row, runs, separationDegrees } of aspects) {
+    const aspect = {
+      // As the chord's badge reads.
+      actualAngleDegrees: Number(separationDegrees.toFixed(1)),
+      aspectGlyph: row.glyph,
+      aspectName: row.name,
+      aspectSlug: row.slug,
+      bodyASlug: row.bodyASlug,
+      bodyBSlug: row.bodyBSlug,
+      compoundSlug: row.compoundSlug,
+      eventId: row.eventId,
+    };
+
+    for (const [start, end] of runs) {
+      items.push({
+        aspect,
+        bodySlugs: row.bodySlugs,
+        end,
+        kind: "aspect",
+        start,
+      });
+    }
   }
 
-  for (const { end, row, start } of eclipses) {
-    items.push({
-      aspect: {
-        actualAngleDegrees: 0,
-        aspectGlyph: row.glyph,
-        aspectName: row.name,
-        aspectSlug: row.kind,
-        bodyASlug: "sun",
-        bodyBSlug: "moon",
-        compoundSlug: undefined,
-        eventId: row.eventId,
-      },
-      bodySlugs: ["sun", "moon"],
-      end,
-      kind: "eclipse",
-      start,
-    });
+  for (const { row, runs } of eclipses) {
+    const aspect = {
+      actualAngleDegrees: 0,
+      aspectGlyph: row.glyph,
+      aspectName: row.name,
+      aspectSlug: row.kind,
+      bodyASlug: "sun",
+      bodyBSlug: "moon",
+      compoundSlug: undefined,
+      eventId: row.eventId,
+    };
+
+    for (const [start, end] of runs) {
+      items.push({
+        aspect,
+        bodySlugs: ["sun", "moon"],
+        end,
+        kind: "eclipse",
+        start,
+      });
+    }
   }
 
   return items;

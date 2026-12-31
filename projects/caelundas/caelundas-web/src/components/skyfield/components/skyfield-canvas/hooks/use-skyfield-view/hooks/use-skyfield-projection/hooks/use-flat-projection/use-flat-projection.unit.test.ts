@@ -8,11 +8,11 @@ import { useFlatProjection } from "./use-flat-projection";
 import type { SkyfieldFrame } from "../../../../use-skyfield-view.types";
 
 const {
-  computeEllipseBackdrop,
   computeEllipseEdge,
   computeFlatView,
-  crossesEllipseSeam,
-  measureRadian,
+  computeRectangleEdge,
+  crossesSeam,
+  cutAtSeam,
   projectOntoCylinder,
   projectOntoEllipse,
   unprojectFromEllipse,
@@ -46,13 +46,11 @@ describe(useFlatProjection, () => {
     const { result } = renderHook(() => useFlatProjection());
 
     expect(result.current).toStrictEqual({
-      computeCylindricalBackdrop: expect.any(Function) as unknown,
-      computeEllipseBackdrop: expect.any(Function) as unknown,
       computeEllipseEdge: expect.any(Function) as unknown,
       computeFlatView: expect.any(Function) as unknown,
       computeRectangleEdge: expect.any(Function) as unknown,
-      crossesEllipseSeam: expect.any(Function) as unknown,
-      measureRadian: expect.any(Function) as unknown,
+      crossesSeam: expect.any(Function) as unknown,
+      cutAtSeam: expect.any(Function) as unknown,
       projectOntoCylinder: expect.any(Function) as unknown,
       projectOntoEllipse: expect.any(Function) as unknown,
       unprojectFromCylinder: expect.any(Function) as unknown,
@@ -174,7 +172,7 @@ describe(useFlatProjection, () => {
     );
   });
 
-  describe(crossesEllipseSeam, () => {
+  describe(crossesSeam, () => {
     it.each(ELLIPSES)(
       "splits a %s line at the edge, at every height",
       (projection) => {
@@ -189,7 +187,7 @@ describe(useFlatProjection, () => {
               Float64Array.of(6 + from[0] / 15, from[1], 6 + to[0] / 15, to[1]),
             );
 
-          return crossesEllipseSeam(
+          return crossesSeam(
             frame,
             { x: startX, y: startY },
             { x: endX, y: endY },
@@ -253,41 +251,6 @@ describe(useFlatProjection, () => {
     });
   });
 
-  describe(computeEllipseBackdrop, () => {
-    it.each([
-      { height: 800, width: 1200 },
-      { height: 844, width: 390 },
-      { height: 300, width: 3000 },
-    ])(
-      "fits the whole ellipse in a window of $width by $height",
-      (viewport) => {
-        const frame = computeEllipseBackdrop(
-          {
-            pole: "north",
-            projection: "mollweide",
-            siderealDegrees: 30,
-            standardParallelDegrees: 0,
-          },
-          viewport,
-        );
-        const { halfHeight, halfWidth } = computeEllipseEdge(frame);
-        const filled = Math.max(
-          (2 * halfWidth) / viewport.width,
-          (2 * halfHeight) / viewport.height,
-        );
-
-        // As large as fits with a small margin.
-        expect(filled).toBeLessThan(0.98);
-        expect(filled).toBeGreaterThan(0.85);
-        expect(frame).toMatchObject({
-          origin: { x: viewport.width / 2, y: viewport.height / 2 },
-          rotationDegrees: -30,
-          zoom: 1,
-        });
-      },
-    );
-  });
-
   describe(projectOntoCylinder, () => {
     it("answers x and y in turn, NaN where the sky is not drawn", () => {
       const places = projectOntoCylinder(
@@ -299,14 +262,56 @@ describe(useFlatProjection, () => {
     });
   });
 
-  describe(measureRadian, () => {
+  describe(cutAtSeam, () => {
+    it.each(["equirectangular", ...ELLIPSES] as const)(
+      "takes a line the shorter way round a %s map, out at one edge and in at the other",
+      (projection) => {
+        const frame = createSkyfieldFrame({ projection, scale: 200 });
+        const { halfWidth } =
+          projection === "equirectangular"
+            ? computeRectangleEdge(frame)
+            : computeEllipseEdge(frame);
+        const from = { x: 400 - halfWidth * 0.9, y: 300 };
+        const to = { x: 400 + halfWidth * 0.7, y: 300 };
+        const cut = cutAtSeam(frame, from, to);
+
+        expect(cut?.part).toBeCloseTo(0.25, 9);
+        expect(cut?.leave.x).toBeCloseTo(400 - halfWidth, 9);
+        expect(cut?.enter.x).toBeCloseTo(400 + halfWidth, 9);
+        expect(cut?.leave.y).toBeCloseTo(300, 9);
+        expect(cutAtSeam(frame, to, from)?.leave.x).toBeCloseTo(
+          400 + halfWidth,
+          9,
+        );
+        expect(cutAtSeam(frame, from, { x: 400, y: 300 })).toBeUndefined();
+      },
+    );
+
+    it("cuts at an ellipse's own edge for the height the line has there", () => {
+      const frame = createSkyfieldFrame({ projection: "hammer", scale: 200 });
+      const { halfHeight, halfWidth } = computeEllipseEdge(frame);
+      const cut = cutAtSeam(
+        frame,
+        { x: 400 - halfWidth * 0.8, y: 300 - halfHeight / 2 },
+        { x: 400 + halfWidth * 0.8, y: 300 - halfHeight / 2 },
+      );
+
+      expect(cut?.leave.x).toBeCloseTo(400 - halfWidth * Math.sqrt(0.75), 9);
+      expect(cut?.enter.y).toBeCloseTo(300 - halfHeight / 2, 9);
+    });
+  });
+
+  describe(computeRectangleEdge, () => {
     it("narrows with the standard parallel on an even grid alone", () => {
       const frame = createSkyfieldFrame({ standardParallelDegrees: 60 });
 
       expect(
-        measureRadian({ ...frame, projection: "equirectangular" }),
-      ).toBeCloseTo(25, 9);
-      expect(measureRadian({ ...frame, projection: "mercator" })).toBe(50);
+        computeRectangleEdge({ ...frame, projection: "equirectangular" })
+          .halfWidth,
+      ).toBeCloseTo(25 * Math.PI, 9);
+      expect(
+        computeRectangleEdge({ ...frame, projection: "mercator" }).halfWidth,
+      ).toBeCloseTo(50 * Math.PI, 9);
     });
   });
 });

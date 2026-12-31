@@ -8,7 +8,6 @@ import { useSkyfieldFraming } from "../../../../../use-skyfield-target/hooks/use
 import {
   MINIMUM_ZOOMS,
   SKYFIELD_ALTITUDES,
-  SKYFIELD_PROJECTION_FAMILIES,
 } from "../../../../../use-skyfield/projection-tables.constants";
 import {
   DEFAULT_OPTIONS,
@@ -299,7 +298,7 @@ function createLoopStarter(
   renderMotionFrame: UseSkyfieldMotionLoopResult["renderMotionFrame"],
 ): UseSkyfieldMotionLoopResult["startMotionLoop"] {
   return (motion): void => {
-    if (motion.frameId !== 0 || rests(motion)) {
+    if (motion.frameId !== 0) {
       return;
     }
 
@@ -442,18 +441,6 @@ function readFollowed(
   };
 }
 
-/** Whether an ellipse stands behind the page, which only a glide moves. */
-function rests({
-  options,
-  transition,
-}: Readonly<SkyfieldMotionState>): boolean {
-  return (
-    options?.interactive === false &&
-    transition === undefined &&
-    SKYFIELD_PROJECTION_FAMILIES[options.projection] === "ellipse"
-  );
-}
-
 /** Moves the camera by as much as the followed pose moved, keeping what is left to ease. */
 function shiftCamera(
   {
@@ -486,7 +473,6 @@ function skipsFrame(
 ): boolean {
   return drift
     ? motion.transition === undefined &&
-        !rests(motion) &&
         elapsed * drift.pixelsPerSecond < DRIFT_STEP_PIXELS
     : SKYFIELD_DETAILS_STORE.playbackDrawing;
 }

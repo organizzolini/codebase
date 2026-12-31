@@ -330,27 +330,68 @@ describe(useSkyfieldCamera, () => {
     },
   );
 
-  it("glides an ellipse backdrop to a new date, then rests with no frame waiting", () => {
+  it("glides an ellipse backdrop to a new date, then drifts on", () => {
     const run = controlFrames();
     const backdrop = (lst: number): SkyfieldCommitted => ({
       ...buildSky({}, { lst }),
       interactive: false,
     });
+    const turn = (): number =>
+      getSkyfieldDrawing()?.frame.rotationDegrees ?? Number.NaN;
 
-    router.search = {
-      layout: "calendar-month",
-      "skyfield.projection": "mollweide",
-    };
+    router.search = { "skyfield.projection": "mollweide" };
     const { draw } = mountCamera(backdrop(120), { projection: "mollweide" });
-
-    expect(run(0)).toBe(0);
-    expect(getSkyfieldDrawing()?.frame.rotationDegrees).toBe(-120);
+    const before = turn();
 
     draw(backdrop(160));
 
-    expect(run(1)).toBe(1);
+    expect(turn()).toBeCloseTo(before, 6);
+
+    run(45);
+    const between = turn();
+
+    expect(between).toBeLessThan(before - 5);
+    expect(run(75)).toBe(1);
+    // About 40 degrees along the ecliptic, and what it drifted since.
+    expect(before - turn()).toBeGreaterThan(35);
+    expect(before - turn()).toBeLessThan(45);
+  });
+
+  it("glides from the chosen map's own backdrop when the Skyfield layout brings another map", () => {
+    const run = controlFrames();
+    const backdrop = { ...buildSky({}), interactive: false };
+    let sky: SkyfieldCommitted = backdrop;
+    let options = createSkyfieldOptions({ interactive: false });
+
+    router.search = {};
+
+    const { rerender } = renderHook(() => useSkyfieldCamera({ options, sky }));
+
+    options = createSkyfieldOptions({
+      interactive: true,
+      projection: "orthographic",
+    });
+    router.search = {
+      layout: "skyfield",
+      "skyfield.projection": "orthographic",
+    };
+    rerender();
+    sky = buildSky({});
+    rerender();
+
+    // The globe over the ecliptic, not Dome's numbers read as a globe's.
+    expect(getSkyfieldDrawing()?.frame).toMatchObject({
+      aimDegrees: 90,
+      origin: { x: 500, y: 400 },
+      projection: "orthographic",
+      tiltDegrees: 23.44,
+    });
+
     expect(run()).toBe(0);
-    expect(getSkyfieldDrawing()?.frame.rotationDegrees).toBe(-160);
+    expect(getSkyfieldDrawing()?.frame).toMatchObject({
+      aimDegrees: 0,
+      tiltDegrees: 0,
+    });
   });
 
   it("still eases the camera and the turn of an ellipse in the Skyfield layout", () => {

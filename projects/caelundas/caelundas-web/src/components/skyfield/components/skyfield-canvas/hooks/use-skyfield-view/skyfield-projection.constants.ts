@@ -1,15 +1,15 @@
 import { GNOMONIC_OUTER_DEGREES } from "../../../../hooks/use-skyfield/projection-tables.constants";
 import { POLE_MARGIN_DEGREES } from "../../../../hooks/use-skyfield/skyfield.constants";
 
-import type { SkyfieldPolarProjectionName } from "../../../../hooks/use-skyfield/skyfield.types";
+import type {
+  SkyfieldPolarProjectionName,
+  SkyfieldProjectionName,
+} from "../../../../hooks/use-skyfield/skyfield.types";
 import type { PolarProjection } from "./use-skyfield-view.types";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
-
-/** How much smaller than the window's fit an ellipse backdrop is. */
-export const ELLIPSE_BACKDROP_MARGIN = 1.1;
 
 /** A Mercator map's farthest latitude: at 90° it is endless. */
 export const MERCATOR_OUTER_DEGREES = 89;
@@ -71,6 +71,21 @@ export const EDGE_TOLERANCE = 1e-9;
 
 /** A sky's star lists and curves as hours and degrees, read once. */
 export const SKY_COORDINATES = new WeakMap<object, Float64Array>();
+
+/** Coordinates as unit vectors, worked out once. */
+export const SKY_VECTORS = new WeakMap<Float64Array, Float64Array>();
+
+/** An ellipse's width and height at each latitude, worked out once. */
+export const ELLIPSE_LEVELS = new WeakMap<
+  Float64Array,
+  Readonly<{ levels: Float64Array; projection: SkyfieldProjectionName }>
+>();
+
+/** Coordinates turned onto the ecliptic, with the tilt they were turned by. */
+export const TILTED_COORDINATES = new WeakMap<
+  Float64Array,
+  Readonly<{ tiltDegrees: number; tilted: Float64Array }>
+>();
 
 /** Pixels around the ring in the tuning view. */
 export const TUNING_MARGIN_PIXELS = 30;

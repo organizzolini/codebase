@@ -190,7 +190,7 @@ can zoom and tilt, and its family (`SKYFIELD_PROJECTION_FAMILIES`): polar, about
 whose `equirectangular` alone reads `skyfield.standardParallel`; and ellipse, which has no
 altitude. `toProjectionSearch` writes a pick for both menus, dropping `skyfield.altBottom`
 between families. The Display menu picks a projection behind the other layouts, before its own
-settings, and hides what a family ignores there (`FAMILY_UNUSED_KEYS`); in the Skyfield layout it shows
+settings, and the pole only for the two maps drawn as wheels there; in the Skyfield layout it shows
 a map's own settings but no picker, which is the Layout menu's.
 
 A filter also shapes the sky (`initializeScanState` in `use-skyfield-almanac`): its bodies, signs, wheel and,
@@ -200,8 +200,17 @@ for `sign-portion`, each decan or half it names (`first_decan` in the query's `s
 **Backdrop.** Behind every other layout the same sky is drawn with the bodies, signs, aspects and
 eclipses the Skyfield layout would show for the link's filter, less its cards, focus and playback.
 `readSkyfieldPeriod` dates it at the first day of the date rule, else of the layout's period, and only
-the stars drift: the date stays. Dome's view keeps to the ecliptic (`computeBackdropView`), about 30 degrees of
-sky from top to bottom, and opens on the Sun, or on the first body kept when the filter leaves the Sun out.
+the stars drift: the date stays. Every map keeps to the ecliptic (`computeBackdropView` in
+`use-skyfield-backdrop`) and opens on the Sun, or on the first body kept when the filter leaves the Sun out.
+Dome is a close-up about 30 degrees tall. The others are the same maps with the sky turned first
+(`use-skyfield-orientation`): `tiltDegrees`, the obliquity, makes the ecliptic the map's equator, so that
+drifting is only a turn, and `aimDegrees`, 90 for Globe and Window, moves a polar map's middle from its pole to
+the ecliptic. Both are 0 in the Skyfield layout, which then draws as if neither existed, and a glide blends
+them. Sizes are in `skyfield-backdrop.constants.ts`; `measurePixelsPerRadian` turns the drift speed, in
+pixels, into degrees for each map. A tilted sky, its vectors and an ellipse's latitudes are kept in weak maps
+by coordinate array, so never change such an array in place. `skyfield.debug` zooms out Dome alone.
+A chord across a flat map's side edges is cut in two (`cutAtSeam`), and one with an end on the far side of
+Globe or Window is not drawn.
 A new date or first body glides it back there, and `skyfield.lon` turns it at once. `useSkyfieldOverlays` reads
 the events its lines come from, and the period's bodies, once the page's own query has settled, so the
 backdrop never slows a page. The Display strip shows both layouts the same star, constellation, ecliptic and

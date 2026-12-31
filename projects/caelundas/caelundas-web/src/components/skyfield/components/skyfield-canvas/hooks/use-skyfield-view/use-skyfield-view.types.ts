@@ -32,11 +32,13 @@ export interface ScreenPoint {
 
 /** Two bodies a line joins, on screen. */
 export interface SkyfieldChord<Row> {
-  end: ScreenPoint;
+  /** Halfway along, where its badge goes. */
+  middle: ScreenPoint;
   row: Row;
+  /** One line, or two where a map's side edges cut it. */
+  runs: readonly (readonly [start: ScreenPoint, end: ScreenPoint])[];
   /** Degrees between the two along the ecliptic, from 0 to 180. */
   separationDegrees: number;
-  start: ScreenPoint;
 }
 
 /** A curve split where it leaves the sky. */
@@ -49,6 +51,8 @@ export interface SkyfieldCurve<Row> {
 
 /** How one frame maps the sky to the screen. */
 export interface SkyfieldFrame {
+  /** How far from its pole a polar map looks. */
+  aimDegrees: number;
   center: ScreenPoint;
   /** Declination of a cylindrical map's center line, 0 on others. */
   centerDeclinationDegrees: number;
@@ -64,6 +68,8 @@ export interface SkyfieldFrame {
   scale: number;
   /** Declination an equirectangular map is true to scale at. */
   standardParallelDegrees: number;
+  /** The sky's turn about the equinoxes; the obliquity levels the ecliptic. */
+  tiltDegrees: number;
   /** Set in the zoomed-out tuning view alone. */
   tuning?: SkyfieldTuning;
   viewport: Viewport;
@@ -144,6 +150,7 @@ export interface UseSkyfieldViewResult {
 /** A frame, and how sky coordinates fall on it. */
 export interface ViewPlane {
   crossesSeam: ViewProjection["crossesSeam"];
+  cutAtSeam: ViewProjection["cutAtSeam"];
   frame: SkyfieldFrame;
   projectCoordinates: ViewProjection["projectCoordinates"];
 }
@@ -160,6 +167,7 @@ export type ViewProjection = Pick<
   | "computeEclipticLongitude"
   | "computeMapEdge"
   | "crossesSeam"
+  | "cutAtSeam"
   | "projectCoordinates"
 >;
 

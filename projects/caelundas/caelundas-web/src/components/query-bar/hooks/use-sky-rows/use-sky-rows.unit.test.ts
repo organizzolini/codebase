@@ -317,18 +317,18 @@ describe(useSkyRows, () => {
     });
 
     it.each([
-      ["stereographic", [], true],
-      ["azimuthalEquidistant", ["branch:pole"], true],
-      ["lambertEqualArea", ["branch:pole"], true],
-      ["orthographic", [], true],
-      ["gnomonic", [], true],
-      ["equirectangular", ["skyfield.standardParallel"], true],
-      ["mercator", [], true],
-      ["mollweide", [], false],
-      ["hammer", [], false],
+      ["stereographic", []],
+      ["azimuthalEquidistant", ["branch:pole"]],
+      ["lambertEqualArea", ["branch:pole"]],
+      ["orthographic", []],
+      ["gnomonic", []],
+      ["equirectangular", ["skyfield.standardParallel"]],
+      ["mercator", []],
+      ["mollweide", []],
+      ["hammer", []],
     ])(
       "offers behind a calendar the picker, then only what changes a %s map",
-      async (projection, own, drifts) => {
+      async (projection, own) => {
         const { result } = await render("table", {
           "skyfield.projection": projection,
         });
@@ -339,9 +339,9 @@ describe(useSkyRows, () => {
           "sky:visible",
           "sky:reset",
           "skyfield.opacity",
-          ...(drifts ? ["skyfield.pixelsPerSecond"] : []),
+          "skyfield.pixelsPerSecond",
           "skyfield.lon",
-          ...(drifts ? ["skyfield.vFov"] : []),
+          "skyfield.vFov",
         ]);
       },
     );

@@ -56,19 +56,36 @@ describe(useSkyfieldEasing, () => {
       );
     });
 
-    it.each(["equirectangular", "mercator"] as const)(
-      "slides the center line of a %s map at the link's speed",
+    it.each([
+      "stereographic",
+      "azimuthalEquidistant",
+      "lambertEqualArea",
+      "orthographic",
+      "gnomonic",
+      "equirectangular",
+      "mercator",
+      "mollweide",
+      "hammer",
+    ] as const)(
+      "carries the ecliptic of a %s map to the right at the link's speed",
       (projection) => {
         const motion = createMotionState({
           pixelsPerSecond: 3,
           projection,
           standardParallelDegrees: 60,
         });
+        // The ecliptic's point at right ascension 300 degrees, half a turn on.
+        const declination =
+          (Math.atan(
+            Math.tan((23.44 * Math.PI) / 180) * Math.sin((300 * Math.PI) / 180),
+          ) *
+            180) /
+          Math.PI;
         const placeStar = (): ScreenPoint => {
           const frame = draw(motion)?.frame;
 
           return (
-            (frame && projectSkyPoint(frame, [18, 0])) ?? {
+            (frame && projectSkyPoint(frame, [20, declination])) ?? {
               x: Number.NaN,
               y: Number.NaN,
             }
@@ -78,21 +95,13 @@ describe(useSkyfieldEasing, () => {
 
         expect(driftSidereal(motion, 2)).toBe(false);
 
-        const to = placeStar();
-
-        // The sky turns west, which is to the right with north up.
-        expect(to.x - from.x).toBeCloseTo(6, 9);
-        expect(to.y).toBe(from.y);
+        // Dome's middle is only near the ecliptic; the others run along it.
+        expect(Math.abs(placeStar().x - from.x - 6)).toBeLessThan(0.4);
       },
     );
 
-    it.each([
-      ["without a sky", undefined],
-      ["about a pole in the middle", { projection: "lambertEqualArea" }],
-      ["on a Mollweide map", { projection: "mollweide" }],
-      ["on a Hammer map", { projection: "hammer" }],
-    ] as const)("stays still %s", (_case, options) => {
-      const motion = createMotionState(options);
+    it("stays still without a sky", () => {
+      const motion = createMotionState();
 
       expect(driftSidereal(motion, 1)).toBe(true);
       expect(motion.currentSidereal).toBe(120);

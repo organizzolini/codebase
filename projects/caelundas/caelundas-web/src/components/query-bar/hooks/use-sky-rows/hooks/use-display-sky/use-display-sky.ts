@@ -1,7 +1,4 @@
-import {
-  SKYFIELD_PROJECTION_FAMILIES,
-  SKYFIELD_WHEELS,
-} from "../../../../../skyfield/hooks/use-skyfield/projection-tables.constants";
+import { SKYFIELD_WHEELS } from "../../../../../skyfield/hooks/use-skyfield/projection-tables.constants";
 import {
   BACKDROP_OPTIONS,
   BACKGROUND_OPTIONS,
@@ -12,10 +9,7 @@ import {
 } from "../../use-sky-rows.constants";
 
 import { useDisplayProjection } from "./hooks/use-display-projection/use-display-projection";
-import {
-  FAMILY_UNUSED_KEYS,
-  STANDARD_PARALLEL_SLIDER,
-} from "./hooks/use-skyfield-controls/skyfield-controls.constants";
+import { STANDARD_PARALLEL_SLIDER } from "./hooks/use-skyfield-controls/skyfield-controls.constants";
 import { useSkyfieldControls } from "./hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "./hooks/use-skyfield-settings/use-skyfield-settings";
 
@@ -36,11 +30,7 @@ export function useDisplaySky(): UseDisplaySkyResult {
   const projection = useDisplayProjection(sky);
 
   // 🏗 Setup
-  const tools: SkyTools = {
-    controls,
-    family: SKYFIELD_PROJECTION_FAMILIES[sky.settings.projection],
-    sky,
-  };
+  const tools: SkyTools = { controls, sky };
   // Only an even grid has a parallel to choose.
   const parallel = toOptions(
     sky.settings.projection === "equirectangular"
@@ -63,7 +53,7 @@ export function useDisplaySky(): UseDisplaySkyResult {
       toNode("Projection", "branch:projection", {
         children: projection.items,
       }),
-      // Only a map centered on its pole has one to choose behind a layout.
+      // Only a wheel is centered on a pole, so has one to choose behind a layout.
       ...(SKYFIELD_WHEELS.includes(sky.settings.projection)
         ? projection.settings
         : []),
@@ -174,7 +164,7 @@ function toOptionNode(
 }
 
 /**
- * The rows of some options, without those that change nothing on the map drawn.
+ * The rows of some options.
  */
 function toOptions(
   options: readonly SkyOption[],
@@ -183,12 +173,7 @@ function toOptions(
   const nodes: QueryMenuNode[] = [];
 
   for (const option of options) {
-    if (
-      option.kind !== "slider" ||
-      !FAMILY_UNUSED_KEYS[tools.family].includes(option.control.key)
-    ) {
-      nodes.push(toOptionNode(option, tools));
-    }
+    nodes.push(toOptionNode(option, tools));
   }
 
   return nodes;

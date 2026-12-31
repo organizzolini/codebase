@@ -10,6 +10,7 @@ import { DEFAULT_OPTIONS } from "../use-skyfield/skyfield.constants";
 
 import { useSkyfieldCameraFollow } from "./hooks/use-skyfield-camera-follow/use-skyfield-camera-follow";
 import { useSkyfieldCameraRedraw } from "./hooks/use-skyfield-camera-redraw/use-skyfield-camera-redraw";
+import { useSkyfieldIncoming } from "./hooks/use-skyfield-incoming/use-skyfield-incoming";
 import { useSkyfieldMotionLoop } from "./hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop";
 import { useSkyfieldMotion } from "./hooks/use-skyfield-motion/use-skyfield-motion";
 import { MAXIMUM_ZOOM } from "./use-skyfield-camera.constants";
@@ -47,13 +48,15 @@ export function useSkyfieldCamera(
     structuralSharing: true,
   });
   const symbols = useRouterState({ select: selectCalendarSymbols });
-  // Called here, as a call from any hook below would pass the call depth limit.
+  // Both called here, as a call from any hook below would pass the call depth limit.
+  const { receiveSky } = useSkyfieldIncoming();
   const { createPlaybackListener, renderMotionFrame, startMotionLoop } =
     useSkyfieldMotionLoop();
   const { motionReference } = useSkyfieldMotion({ startMotionLoop, target });
   useSkyfieldCameraRedraw({
     motionReference,
     options,
+    receiveSky,
     renderMotionFrame,
     sky,
     startMotionLoop,

@@ -10,6 +10,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **6h**:
 - **abbreviate**: To write a duration's units by their short symbols, `8 y 11 mo 3 w`, rather than by name; every span under a day does, and a compact one always.
 - **about**: Around a pole: `projectAboutPole` and `unprojectAboutPole` map the sky around the chosen one.
+- **aim**: What a polar map has in its middle instead of its pole (`aimDegrees`), as Globe and Window look at the ecliptic behind a layout.
 - **air**: One of the four sign elements used as a filter field, with a value of fire, earth, air or water.
 - **almanac**:
 - **altitude**: Height of a star above the horizon in degrees, where the pole observer sees altitude equal declination, shown by the night sky.
@@ -82,8 +83,8 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **crescent**: Moon phase between new and quarter, offered as a filter value and drawn with waxing or waning crescent icons.
 - **crosshair**:
 - **curve**: A run of `[hours, degrees]` points of the sky, stroked as one path and split where it leaves the sky.
+- **cut**: Where a line leaves one side edge of a flat map and comes back in at the other (`cutAtSeam`), drawn as two.
 - **cylinder**: The surface a cylindrical map is unrolled from; `projectOntoCylinder` and `unprojectFromCylinder` map to and from it.
-- **cylindrical**: A map projection unrolled into a rectangle with north up (`equirectangular`, `mercator`), centered on any declination.
 - **damp**: Exponential smoothing rate (`CAMERA_DAMPING_RATE`) easing camera transitions in `useSkyfieldCamera`.
 - **darken**: The year's half of shortening days, value and event Darkening, drawn with its own glyph.
 - **darker**: The year's half from autumn to spring equinox, when nights outlast days, drawn with its own glyph.
@@ -355,6 +356,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **taurus**: Zodiac sign of the bull, whose glyph maps to its own SVG icon, and a constellation in the sky menu.
 - **taxonomy**: The roots, attributes and values `caelundas-cli` declares; a site test reads its listing to check the keys the site writes.
 - **terrestrial**: Event type for the days of the Sun and the Moon, and for twilight, as seen from the Earth.
+- **tilt**: The sky's turn about the equinoxes (`tiltDegrees`) that lays the ecliptic along a backdrop's equator.
 - **topocentric**: Seen from one place on Earth's surface, as an eclipse from the observer's own location, unlike geocentric.
 - **tran**: Stem of Trans in Trans-Neptunian, meaning beyond, in the value and icon for bodies past Neptune.
 - **transit**: Sign Transit, the Event Type of a body moving through a sign, a decan or a half, which the Signs view filters by.

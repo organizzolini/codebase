@@ -7,8 +7,8 @@ import type {
   Viewport,
 } from "../../../../use-skyfield-view.types";
 import type {
-  BackdropSettings,
   SkyfieldMapSettings,
+  SkyfieldSeamCut,
 } from "../../use-skyfield-projection.types";
 
 // 🏷️ Types
@@ -17,20 +17,6 @@ import type {
  * What useFlatProjection returns.
  */
 export interface UseFlatProjectionResult {
-  /**
-   * A cylindrical backdrop's view, which fills the window.
-   */
-  computeCylindricalBackdrop: (
-    settings: BackdropSettings,
-    viewport: Viewport,
-  ) => SkyfieldFrame;
-  /**
-   * An ellipse backdrop's view, the whole map.
-   */
-  computeEllipseBackdrop: (
-    settings: SkyfieldMapSettings,
-    viewport: Viewport,
-  ) => SkyfieldFrame;
   /**
    * Where the map ends about its middle.
    */
@@ -48,17 +34,21 @@ export interface UseFlatProjectionResult {
    */
   computeRectangleEdge: (frame: SkyfieldFrame) => SkyfieldMapEdge;
   /**
-   * Whether a line would cross the map from one edge to the other.
+   * Whether a line would cross the map from edge to edge.
    */
-  crossesEllipseSeam: (
+  crossesSeam: (
     frame: SkyfieldFrame,
     from: ScreenPoint,
     to: ScreenPoint,
   ) => boolean;
   /**
-   * Pixels a radian along the center line takes.
+   * Where such a line is cut instead.
    */
-  measureRadian: (frame: SkyfieldFrame) => number;
+  cutAtSeam: (
+    frame: SkyfieldFrame,
+    from: ScreenPoint,
+    to: ScreenPoint,
+  ) => SkyfieldSeamCut | undefined;
   /**
    * Screen places of hour and degree pairs.
    */

@@ -6,7 +6,6 @@ import {
   OPACITY_RANGE,
 } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 
-import type { SkyfieldProjectionFamily } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type {
   SkyColorControl,
   SkyParameterKey,
@@ -62,15 +61,6 @@ export const ANGLE_SLIDERS: readonly SkySliderControl[] = [
     unit: "°",
   },
 ];
-
-/** The settings that change nothing on a family's backdrop. */
-export const FAMILY_UNUSED_KEYS: Readonly<
-  Record<SkyfieldProjectionFamily, readonly SkyParameterKey[]>
-> = {
-  cylindrical: [],
-  ellipse: ["skyfield.pixelsPerSecond", "skyfield.vFov"],
-  polar: [],
-};
 
 /** The latitude an even grid keeps its shapes at. */
 export const STANDARD_PARALLEL_SLIDER: SkySliderControl = {

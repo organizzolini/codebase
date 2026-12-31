@@ -3,7 +3,7 @@ import { DEFAULT_OBSERVER } from "../../../../../../../../hooks/use-skyfield/sky
 import { RADIANS_PER_DEGREE } from "../../../../../../skyfield-canvas.constants";
 import {
   EDGE_TOLERANCE,
-  ELLIPSE_BACKDROP_MARGIN,
+  ELLIPSE_LEVELS,
   MERCATOR_OUTER_DEGREES,
   MOLLWEIDE_STEPS,
   REFERENCE_SPAN,
@@ -18,8 +18,8 @@ import type {
   Viewport,
 } from "../../../../use-skyfield-view.types";
 import type {
-  BackdropSettings,
   SkyfieldMapSettings,
+  SkyfieldSeamCut,
 } from "../../use-skyfield-projection.types";
 import type { UseFlatProjectionResult } from "./use-flat-projection.types";
 
@@ -39,13 +39,11 @@ export function useFlatProjection(): UseFlatProjectionResult {
 
   // 🎁 Result
   return {
-    computeCylindricalBackdrop,
-    computeEllipseBackdrop,
     computeEllipseEdge,
     computeFlatView,
     computeRectangleEdge,
-    crossesEllipseSeam,
-    measureRadian,
+    crossesSeam,
+    cutAtSeam,
     projectOntoCylinder,
     projectOntoEllipse,
     unprojectFromCylinder,
@@ -54,52 +52,6 @@ export function useFlatProjection(): UseFlatProjectionResult {
 }
 
 // 🔏 Private Functions
-
-/** A cylindrical backdrop: the equator across the middle, its field of view spanning the window's height, or its whole width if that is wider. */
-function computeCylindricalBackdrop(
-  settings: BackdropSettings,
-  viewport: Viewport,
-): SkyfieldFrame {
-  const camera = {
-    altitudeDegrees: 0,
-    longitudeDegrees: DEFAULT_OBSERVER.longitudeDegrees,
-    zoom: 1,
-  };
-  // One pixel a radian, to measure the map by.
-  const frame = {
-    ...computeFlatView(camera, viewport, settings),
-    scale: 2,
-  };
-  const reach = Math.min(90, Math.max(2, settings.verticalFieldOfViewDegrees));
-  const pixelsPerRadian = Math.max(
-    viewport.height /
-      (2 * toHeight(settings.projection, (reach / 2) * RADIANS_PER_DEGREE)),
-    viewport.width / (2 * Math.PI * measureRadian(frame)),
-  );
-
-  return { ...frame, scale: 2 * pixelsPerRadian };
-}
-
-/** An ellipse backdrop: the whole map in the window, with a margin. */
-function computeEllipseBackdrop(
-  settings: SkyfieldMapSettings,
-  viewport: Viewport,
-): SkyfieldFrame {
-  const camera = {
-    altitudeDegrees: 0,
-    longitudeDegrees: DEFAULT_OBSERVER.longitudeDegrees,
-    zoom: 1,
-  };
-
-  return {
-    ...computeFlatView(camera, viewport, settings),
-    scale:
-      Math.min(
-        viewport.width / (2 * Math.SQRT2),
-        viewport.height / Math.SQRT2,
-      ) / ELLIPSE_BACKDROP_MARGIN,
-  };
-}
 
 /** The ellipse the map fills, 2√2 by √2 radians about its middle. */
 function computeEllipseEdge({ scale }: SkyfieldFrame): SkyfieldMapEdge {
@@ -119,6 +71,7 @@ function computeFlatView(
   const center = { x: viewport.width / 2, y: viewport.height / 2 };
 
   return {
+    aimDegrees: 0,
     center,
     centerDeclinationDegrees:
       SKYFIELD_PROJECTION_FAMILIES[settings.projection] === "cylindrical"
@@ -134,6 +87,7 @@ function computeFlatView(
     ),
     scale: (camera.zoom * viewport.height) / REFERENCE_SPAN,
     standardParallelDegrees: settings.standardParallelDegrees,
+    tiltDegrees: 0,
     viewport,
     zoom: camera.zoom,
   };
@@ -150,13 +104,51 @@ function computeRectangleEdge(frame: SkyfieldFrame): SkyfieldMapEdge {
   };
 }
 
-/** Whether two places are more than half the map apart, each measured across the map at its own height. */
-function crossesEllipseSeam(
+/** Whether two places are more than half the map apart, each measured at its own height: the way round is shorter. */
+function crossesSeam(
   frame: SkyfieldFrame,
   from: ScreenPoint,
   to: ScreenPoint,
 ): boolean {
   return Math.abs(measureSide(frame, from) - measureSide(frame, to)) > 1;
+}
+
+/** Where a line between two places leaves the map and comes back in, if the way round is the shorter. */
+function cutAtSeam(
+  frame: SkyfieldFrame,
+  from: ScreenPoint,
+  to: ScreenPoint,
+): SkyfieldSeamCut | undefined {
+  const side = measureSide(frame, from);
+  const gap = measureSide(frame, to) - side;
+
+  if (Math.abs(gap) <= 1) {
+    return undefined;
+  }
+
+  const edge = -Math.sign(gap);
+  const part = (edge - side) / (gap + 2 * edge);
+  const y = from.y + (to.y - from.y) * part;
+  const reach = edge * measureHalfWidth(frame, y);
+
+  return {
+    enter: { x: frame.origin.x - reach, y },
+    leave: { x: frame.origin.x + reach, y },
+    part,
+  };
+}
+
+/** Pixels from the map's middle to its side edge at a height. */
+function measureHalfWidth(frame: SkyfieldFrame, y: number): number {
+  const { origin, projection, scale } = frame;
+
+  if (SKYFIELD_PROJECTION_FAMILIES[projection] === "cylindrical") {
+    return Math.PI * measureRadian(frame);
+  }
+
+  const rise = (y - origin.y) / (scale * Math.SQRT1_2);
+
+  return scale * Math.SQRT2 * Math.sqrt(Math.max(0, 1 - rise ** 2));
 }
 
 /** Pixels a radian along the center line takes, which the standard parallel narrows on an even grid alone. */
@@ -171,14 +163,10 @@ function measureRadian({
 }
 
 /** How far toward the edge at its height a place is, from -1 to 1; a pole is on neither side. */
-function measureSide(
-  { origin, scale }: SkyfieldFrame,
-  { x, y }: ScreenPoint,
-): number {
-  const rise = (y - origin.y) / (scale * Math.SQRT1_2);
-  const halfWidth = scale * Math.SQRT2 * Math.sqrt(Math.max(0, 1 - rise ** 2));
+function measureSide(frame: SkyfieldFrame, { x, y }: ScreenPoint): number {
+  const halfWidth = measureHalfWidth(frame, y);
 
-  return halfWidth < 1 ? 0 : (x - origin.x) / halfWidth;
+  return halfWidth < 1 ? 0 : (x - frame.origin.x) / halfWidth;
 }
 
 /** Each hour and degree pair's x and y; NaN where not drawn. */
@@ -220,28 +208,55 @@ function projectOntoEllipse(
     coordinates,
   );
 
+  const levels = readLevels(projection, coordinates);
+
   for (let index = 0; index < points.length; index += 2) {
     const longitude = Number(points[index]);
-    const latitude = Number(points[index + 1]);
+    const wide = Number(levels[index]);
+    const high = Number(levels[index + 1]);
 
     if (projection === "mollweide") {
-      const gap = solveMollweideGap(latitude);
-
-      points[index] =
-        origin.x - 2 * reach * (longitude / Math.PI) * Math.sin(gap);
-      points[index + 1] =
-        origin.y - reach * Math.sign(latitude) * Math.cos(gap);
+      points[index] = origin.x - 2 * reach * (longitude / Math.PI) * wide;
+      points[index + 1] = origin.y - reach * high;
     } else {
-      const depth = Math.sqrt(1 + Math.cos(latitude) * Math.cos(longitude / 2));
+      const depth = Math.sqrt(1 + wide * Math.cos(longitude / 2));
 
       points[index] =
-        origin.x -
-        (2 * reach * Math.cos(latitude) * Math.sin(longitude / 2)) / depth;
-      points[index + 1] = origin.y - (reach * Math.sin(latitude)) / depth;
+        origin.x - (2 * reach * wide * Math.sin(longitude / 2)) / depth;
+      points[index + 1] = origin.y - (reach * high) / depth;
     }
   }
 
   return points;
+}
+
+/** How wide and how high an ellipse is at each point's latitude, worked out once: Mollweide's takes several steps to solve. */
+function readLevels(
+  projection: SkyfieldFrame["projection"],
+  coordinates: Float64Array,
+): Float64Array {
+  const kept = ELLIPSE_LEVELS.get(coordinates);
+
+  if (kept?.projection === projection) {
+    return kept.levels;
+  }
+
+  const levels = new Float64Array(coordinates.length);
+
+  for (let index = 0; index < coordinates.length; index += 2) {
+    const latitude = Number(coordinates[index + 1]) * RADIANS_PER_DEGREE;
+    const gap =
+      projection === "mollweide"
+        ? solveMollweideGap(latitude)
+        : Math.PI / 2 - Math.abs(latitude);
+
+    levels[index] = Math.sin(gap);
+    levels[index + 1] = Math.sign(latitude) * Math.cos(gap);
+  }
+
+  ELLIPSE_LEVELS.set(coordinates, { levels, projection });
+
+  return levels;
 }
 
 /** How far from its center line a map is drawn. */
