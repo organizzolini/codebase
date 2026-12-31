@@ -1,6 +1,6 @@
 name: 🛳️ Setup Cluster
 description: |
-  Everything `ingest-data` and `copy-data` need: the deployment project's
+  Everything `ingest-data`, `copy-data` and `grow-volume` need: the deployment project's
   dependencies and a kubectl context (requires checkout first)
 
 inputs:
@@ -22,7 +22,7 @@ runs:
         python-dependencies: "false"
         uv: "false"
 
-    # The deployment CLI and the workspace packages it imports are all a Job's start needs.
+    # The deployment CLI and the workspace packages it imports are all these commands need.
     - name: 📚 Install Deployment Dependencies
       shell: bash
       run: |
