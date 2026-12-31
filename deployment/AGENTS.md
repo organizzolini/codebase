@@ -58,9 +58,8 @@ version and the packages' versions, so a release adds one commit to `main`.
 [`documentation/release-process.md`](documentation/release-process.md) describes each step.
 
 All are safe to re-run: Nx versions only what changed since each package's
-last tag, tagging skips a tag that exists, pnpm skips a version npm already has,
-and so does the mirror for GitHub Packages and the link for a tarball with a
-storage record.
+last tag, tagging skips a tag that exists, publishing skips a version GitHub
+Packages or npm already has, and linking skips a tarball with a storage record.
 
 Setting `NPM_REGISTRY` to anything but npmjs.org makes a run a rehearsal:
 `publish-packages` drops `--provenance` and refuses to start while

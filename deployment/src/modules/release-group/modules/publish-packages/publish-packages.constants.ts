@@ -25,9 +25,9 @@ export const MIRROR_UNSEALED_MESSAGE =
 export const unsealedMessage = (name: string, registry: string): string =>
   `❌ ${name} publishes to ${registry} whatever NPM_REGISTRY says; strip its publishConfig.registry to rehearse`;
 
-/** Reports a mirror GitHub Packages already has. */
+/** Reports a package whose mirror shows it was already published. */
 export const alreadyMirroredMessage = (specifier: string): string =>
-  `🐙 ${specifier} is already on GitHub Packages`;
+  `🐙 ${specifier} is already on GitHub Packages, so npm has it too`;
 
 /** Reports a package about to be mirrored. */
 export const mirroringMessage = (specifier: string, mirror: string): string =>
