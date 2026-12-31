@@ -2,43 +2,37 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { createMock } from "@golevelup/ts-vitest";
-import { readJsonFile, workspaceRoot } from "@nx/devkit";
-import { afterEach, describe, expect, it } from "vitest";
+import { workspaceRoot } from "@nx/devkit";
+import { describe, expect, it } from "vitest";
+
+import { describePluginRegistration } from "@codebase/testing";
 
 import { createFakeWorkspace } from "../testing/fake-workspace";
 
 import coinageriePlugin, * as pluginExports from "./index";
 
-import type { FakeWorkspace } from "../testing/fake-workspace";
 import type { CreateNodesContext } from "@nx/devkit";
 
 /** The registration every case runs with, unless it brings its own. */
 const OPTIONS = { projectConfigurationPath: "coinagerie.config.ts" };
 
 describe("coinagerie plugin", () => {
-  let workspace: FakeWorkspace | undefined;
-
   /** Runs node creation over a fake workspace, as Nx would for a match. */
   async function createNodes(args: {
     files: Record<string, string>;
     matched: string[];
     options?: unknown;
   }): Promise<unknown> {
-    workspace = createFakeWorkspace(args.files);
+    const workspace = createFakeWorkspace(args.files);
 
     const [, callback] = coinageriePlugin.createNodes;
 
     return await callback(
       args.matched,
       args.options ?? OPTIONS,
-      createMock<CreateNodesContext>({ workspaceRoot: workspace.root }),
+      createMock<CreateNodesContext>({ workspaceRoot: workspace }),
     );
   }
-
-  afterEach(() => {
-    workspace?.remove();
-    workspace = undefined;
-  });
 
   it("declares the name Nx registers it under", () => {
     expect.hasAssertions();
@@ -165,47 +159,12 @@ describe("coinagerie plugin", () => {
         '"configurationPath": "configuration/ic-suite/coinagerie.config.ts"',
       );
     });
+  });
 
-    /** The inputs `nx.json` adds to every inferred measure, with the workspace root stripped. */
-    function registeredInputs(): string[] {
-      const nxJson = readJsonFile<{
-        plugins: (
-          | string
-          | { options?: { inputs?: string[] }; plugin: string }
-        )[];
-      }>(path.join(workspaceRoot, "nx.json"));
-      const registration = nxJson.plugins.find(
-        (entry) =>
-          typeof entry !== "string" && entry.plugin === "@coinagerie/nx",
-      );
-      const inputs =
-        typeof registration === "object"
-          ? (registration.options?.inputs ?? [])
-          : [];
-
-      return inputs.map((input) => input.replace("{workspaceRoot}/", ""));
-    }
-
-    it("makes a change to coinagerie-core's source invalidate every cached measure", () => {
-      expect.hasAssertions();
-
-      const source =
-        "projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts";
-
-      expect(
-        registeredInputs().some((input) => path.matchesGlob(source, input)),
-      ).toBe(true);
-    });
-
-    it("leaves a test of coinagerie-core out of the inputs", () => {
-      expect.hasAssertions();
-
-      const test =
-        "projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.unit.test.ts";
-
-      expect(
-        registeredInputs().some((input) => path.matchesGlob(test, input)),
-      ).toBe(false);
-    });
+  describePluginRegistration({
+    plugin: "@coinagerie/nx",
+    source:
+      "projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service",
+    workspaceRoot,
   });
 });
