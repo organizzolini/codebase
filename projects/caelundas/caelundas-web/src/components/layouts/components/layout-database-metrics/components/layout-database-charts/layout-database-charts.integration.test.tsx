@@ -204,12 +204,12 @@ describe("charts layout", () => {
 
       expect(readServedApi().requests.calendarEvents).toHaveLength(4);
       expect(groups).toHaveLength(2);
+      // Two requests sent at once may arrive in either order.
       expect(
-        groups.map((call) => readCalendarEventsDays(call.filtering)),
-      ).toStrictEqual([
-        ["2026-03-01", "2026-03-30"],
-        ["2026-01-30", "2026-02-28"],
-      ]);
+        groups
+          .map((call) => readCalendarEventsDays(call.filtering)?.join(","))
+          .toSorted(),
+      ).toStrictEqual(["2026-01-30,2026-02-28", "2026-03-01,2026-03-30"]);
       expect(groups[0]?.selection).toContainEqual("events");
     });
   });
