@@ -65,13 +65,7 @@ function isOpening(
 ): boolean {
   if (path.length > (VALUED_STRIPS.has(strip) ? 2 : 1)) return false;
 
-  let isHolding = strip !== "select";
-
-  for (const { slug } of index.children.get(path.at(-1) ?? "") ?? []) {
-    isHolding ||= index.offered.select.has(slug);
-  }
-
-  return isHolding;
+  return strip !== "select" || index.holders.has(path.at(-1) ?? "");
 }
 
 /** How many are picked beneath, ranges and typed filters too, or that an input has one. */

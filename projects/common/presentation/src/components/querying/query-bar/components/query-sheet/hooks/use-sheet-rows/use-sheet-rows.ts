@@ -1,21 +1,12 @@
 import { STRIP_ORDER } from "../../../../query-bar.constants";
+import { ATTRIBUTE_STRIP_TITLES } from "../../../attribute-query-strip/attribute-query-strip.constants";
 import { usePickedCount } from "../use-picked-count/use-picked-count";
 
-import type { AttributeStrip } from "../../../attribute-menu/attribute-menu.types";
 import type { QuerySheetRow } from "../../query-sheet.types";
 import type {
   SheetRowsOptions,
   UseSheetRowsResult,
 } from "./use-sheet-rows.types";
-
-// 🔐 Private Constants
-
-const NAMES: Readonly<Record<AttributeStrip, string>> = {
-  filter: "Filter",
-  group: "Group",
-  select: "Select",
-  sort: "Sort",
-};
 
 // 🧩 Hook
 
@@ -38,7 +29,7 @@ export function useSheetRows(): UseSheetRowsResult {
         icon: icons[strip],
         // A phone's bar has no room for one button more.
         isListedOnly: strip === "select",
-        name: NAMES[strip],
+        name: ATTRIBUTE_STRIP_TITLES[strip],
         strip,
         value:
           counts[strip] > 0

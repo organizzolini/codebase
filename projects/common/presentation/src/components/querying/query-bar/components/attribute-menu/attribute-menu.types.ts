@@ -89,6 +89,8 @@ export interface AttributeIndex {
   covered: Readonly<
     Record<AttributeStrip, ReadonlyMap<string, readonly string[]>>
   >;
+  /** What opens in Select: whatever holds anything it offers. */
+  holders: ReadonlySet<string>;
   /** The attributes whose values are typed or picked as days, not listed. */
   inputs: ReadonlySet<string>;
   /** Whether Select always keeps a pick. */

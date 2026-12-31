@@ -221,9 +221,10 @@ with `children` a root, the rest under one named Metrics. They are written apart
 as `selecting.metrics`, after every attribute. `requiresSelect` keeps one pick.
 With nothing to offer, neither the strip nor its button is drawn.
 
-**Options.** Layouts, displays, views and metrics (`QueryCatalogOption`) take a
+**Options.** Layouts, displays and views (`QueryCatalogOption`) take a
 `note`, searched `keywords`, `links`, `icon`, `disabled`, `children` and
-`defaultOpen`; a `folder` only opens. A view's `query` is what picking it sets, and the strip says
+`defaultOpen`; a `folder` only opens. Metrics take a `note`, `links`, `icon`,
+`disabled` and one level of `children`, and are searched by name. A view's `query` is what picking it sets, and the strip says
 Custom once filter, group, sort or another slice it sets differs.
 
 **Date range.** The bar's `date` leads the filter strip with the days shown, a

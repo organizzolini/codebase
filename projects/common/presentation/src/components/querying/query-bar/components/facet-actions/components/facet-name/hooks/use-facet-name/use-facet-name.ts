@@ -1,4 +1,5 @@
 import {
+  METRIC_PREFIX,
   PICKING_OPERATORS,
   VALUED_STRIPS,
 } from "../../../../../../query-bar.constants";
@@ -102,7 +103,11 @@ function toName(
   }: Pick<FacetPlace, "strip"> & { field: string; slug: string },
 ): string {
   const attribute = attributes.get(slug);
-  const name = attribute?.name ?? slug;
+  // Not loaded, a metric goes by its own slug.
+  const bare = slug.startsWith(METRIC_PREFIX)
+    ? slug.slice(METRIC_PREFIX.length)
+    : slug;
+  const name = attribute?.name ?? bare;
 
   // A step's own filter, of its ready-made ranges.
   for (const step of strip === "filter" && ranged.has(field)

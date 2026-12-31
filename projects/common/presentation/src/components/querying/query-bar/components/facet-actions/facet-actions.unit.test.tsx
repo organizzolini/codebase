@@ -326,4 +326,57 @@ describe(FacetActions, () => {
     await focused("color");
     expect(emitted).toStrictEqual([]);
   });
+
+  it("tells the query a move makes", async () => {
+    const onChange = vi.fn<(query: QueryState) => void>();
+    render(
+      <FacetActions
+        at={1}
+        className="facet-actions"
+        index={indexAttributes(SAMPLE_ATTRIBUTES)}
+        onChange={onChange}
+        query={grouped("color", "shape")}
+        strip="group"
+        trigger={<button type="button">shape</button>}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "shape" }));
+
+    const menu = await screen.findByRole("menu");
+
+    expect(menu.className).toContain("facet-actions");
+
+    fireEvent.click(screen.getByRole("menuitem", { name: "Move left" }));
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({
+      ...EMPTY,
+      grouping: { facets: ["shape", "color"] },
+    });
+  });
+
+  it("tells which facet to collapse or expand", async () => {
+    const onCollapseAll = vi.fn<(level: number) => void>();
+    const onExpandAll = vi.fn<(level: number) => void>();
+    render(
+      <FacetActions
+        at={1}
+        index={indexAttributes(SAMPLE_ATTRIBUTES)}
+        onChange={vi.fn<() => void>()}
+        onCollapseAll={onCollapseAll}
+        onExpandAll={onExpandAll}
+        query={grouped("color", "shape")}
+        strip="group"
+        trigger={<button type="button">shape</button>}
+      />,
+    );
+
+    for (const name of ["Collapse all", "Expand all"]) {
+      fireEvent.click(screen.getByRole("button", { name: "shape" }));
+      await screen.findByRole("menu");
+      fireEvent.click(screen.getByRole("menuitem", { name }));
+    }
+
+    expect(onCollapseAll).toHaveBeenCalledExactlyOnceWith(1);
+    expect(onExpandAll).toHaveBeenCalledExactlyOnceWith(1);
+  });
 });

@@ -87,29 +87,9 @@ function leaveOnKey(
   focusColumn(root, { level: 1 });
 }
 
-/** The part of a path that opens in Select: an attribute there may hold nothing. */
-function toOpened(
-  { children, offered }: Pick<AttributeIndex, "children" | "offered">,
-  path: readonly string[],
-): string[] {
-  const opened: string[] = [];
-
-  for (const slug of path) {
-    let isHolding = false;
-
-    for (const child of children.get(slug) ?? []) {
-      isHolding ||= offered.select.has(child.slug);
-    }
-
-    if (isHolding) opened.push(slug);
-  }
-
-  return opened;
-}
-
 /** The path open for a slug or step: it and what is above it, as far as it opens. */
 function toOpenPath(
-  { attributes, children, offered, steps }: AttributeIndex,
+  { attributes, holders, steps }: AttributeIndex,
   strip: AttributeStrip,
   field = "",
 ): string[] {
@@ -125,10 +105,9 @@ function toOpenPath(
     node;
     node = attributes.get(node.parents[0]?.slug ?? "")
   ) {
-    path.unshift(node.slug);
+    // In Select, an attribute may hold nothing to open.
+    if (strip !== "select" || holders.has(node.slug)) path.unshift(node.slug);
   }
-
-  if (strip === "select") return toOpened({ children, offered }, path);
 
   return path.slice(0, VALUED_STRIPS.has(strip) ? 2 : 1);
 }

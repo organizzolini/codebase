@@ -61,10 +61,8 @@ function indexAttributes(attributes: readonly MenuAttribute[]): AttributeIndex {
   }
 
   const children = toChildren(attributes);
-  const offered = {
-    ...toOffered(attributes),
-    select: toSelectable(attributes, children),
-  };
+  const { holders, listed } = toSelectable(attributes, children);
+  const offered = { ...toOffered(attributes), select: listed };
   const ordered = toDeepestFirst(attributes);
 
   return {
@@ -76,6 +74,7 @@ function indexAttributes(attributes: readonly MenuAttribute[]): AttributeIndex {
       select: toCovered("select", ordered, { children, offered }),
       sort: toCovered("sort", ordered, { children, offered }),
     },
+    holders,
     inputs,
     // Said of a page, so of all its attributes alike.
     isSelectingRequired: attributes[0]?.isSelectingRequired === true,
@@ -307,12 +306,13 @@ function toReferences({
   return references;
 }
 
-/** The slugs Select lists: what it offers, and all that holds any. */
+/** The slugs Select lists: what it offers, and all that holds any, also apart. */
 function toSelectable(
   attributes: readonly Attribute[],
   children: AttributeIndex["children"],
-): Set<string> {
+): { holders: Set<string>; listed: Set<string> } {
   const above = new Map<string, Attribute["parents"]>();
+  const holders = new Set<string>();
   const listed = new Set<string>();
 
   for (const { isSelectable, parents, slug } of attributes) {
@@ -326,8 +326,11 @@ function toSelectable(
 
   // The set grows as it is read, up to the roots.
   for (const slug of listed) {
-    for (const parent of above.get(slug) ?? []) listed.add(parent.slug);
+    for (const parent of above.get(slug) ?? []) {
+      holders.add(parent.slug);
+      listed.add(parent.slug);
+    }
   }
 
-  return listed;
+  return { holders, listed };
 }
