@@ -1,3 +1,5 @@
+import { VALUED_STRIPS } from "../../../../../../query-bar.constants";
+
 import type {
   AttributeIndex,
   AttributeStrip,
@@ -87,14 +89,14 @@ function leaveOnKey(
 
 /** The path open for a slug or step: it and what is above it, as far as it opens. */
 function toOpenPath(
-  { attributes, steps }: AttributeIndex,
+  { attributes, holders, steps }: AttributeIndex,
   strip: AttributeStrip,
   field = "",
 ): string[] {
   const path: string[] = [];
-  // A filter names an attribute before a step of the same slug.
+  // These name an attribute before a step of the same slug.
   const own =
-    strip === "filter" && attributes.has(field)
+    VALUED_STRIPS.has(strip) && attributes.has(field)
       ? field
       : (steps.get(field) ?? field);
 
@@ -103,10 +105,11 @@ function toOpenPath(
     node;
     node = attributes.get(node.parents[0]?.slug ?? "")
   ) {
-    path.unshift(node.slug);
+    // In Select, an attribute may hold nothing to open.
+    if (strip !== "select" || holders.has(node.slug)) path.unshift(node.slug);
   }
 
-  return path.slice(0, strip === "filter" ? 2 : 1);
+  return path.slice(0, VALUED_STRIPS.has(strip) ? 2 : 1);
 }
 
 /** Finds a row by its id, whatever characters the id holds. */

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { captureOutput } from "@codebase/testing";
+import { captureOutput, createExecutorContext } from "@codebase/testing";
 
 import { spyOnRun } from "../../../testing/run-spies";
 
@@ -27,10 +27,7 @@ const OPTIONS = { configuration: "codependix.config.ts" };
  * fabricate a `projectName` Nx might omit.
  */
 function buildContext(projectName?: string, cache = false): ExecutorContext {
-  return {
-    cwd: "/workspace",
-    isVerbose: false,
-    nxJsonConfiguration: {},
+  return createExecutorContext({
     projectGraph: {
       dependencies: {},
       nodes:
@@ -47,12 +44,10 @@ function buildContext(projectName?: string, cache = false): ExecutorContext {
               },
             },
     },
-    projectsConfigurations: { projects: {}, version: 2 },
-    root: "/workspace",
     ...(projectName === undefined
       ? {}
       : { projectName, targetName: "codependix-measure" }),
-  };
+  });
 }
 
 describe(measureExecutor, () => {

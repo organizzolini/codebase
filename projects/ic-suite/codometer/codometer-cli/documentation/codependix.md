@@ -106,6 +106,7 @@ flowchart LR
   SidesModule
   SizeModule
   SnapshotsModule
+  SourceFilesModule
   SourceScopeModule
   SqlCommentsModule
   SqlModule
@@ -162,6 +163,7 @@ flowchart LR
   ConfigurationModule --> RunModule
   ContentsModule --> EntriesModule
   ContentsModule --> SyntaxModule
+  CssModule --> SourceFilesModule
   CustomizationModule --> TreeModule
   DecisionsModule --> ContentsModule
   DecisionsModule --> ItemsModule
@@ -171,14 +173,17 @@ flowchart LR
   DeliveryModule --> MarkdownModule
   DiscoveryModule --> IgnoreRulesModule
   HclCommentsModule --> BlockCommentsModule
+  HclModule --> SourceFilesModule
   HclModule --> SyntaxModule
   ItemsModule --> EntriesModule
   ItemsModule --> NamesModule
   ItemsModule --> ProjectsModule
   ItemsModule --> SyntaxModule
+  JsonModule --> SourceFilesModule
   JupyterModule --> JsonModule
   JupyterModule --> MarkdownModule
   JupyterModule --> PythonModule
+  JupyterModule --> SourceFilesModule
   LanguagesModule --> CommentsModule
   LanguagesModule --> CssModule
   LanguagesModule --> JsonModule
@@ -192,6 +197,7 @@ flowchart LR
   MarkdownGroupsModule --> MarkdownBadgeModule
   MarkdownModule --> MarkdownBadgeModule
   MarkdownModule --> MarkdownGroupsModule
+  MarkdownModule --> SourceFilesModule
   MeasureModule --> ConfigurationModule
   MeasureModule --> CustomizationModule
   MeasureModule --> DiscoveryModule
@@ -237,18 +243,22 @@ flowchart LR
   RunModule --> RenderModule
   RunModule --> ReportModule
   RunModule --> SourceScopeModule
+  ShellModule --> SourceFilesModule
   SidesModule --> ExecutionModule
   SidesModule --> ScratchModule
   SnapshotsModule --> ExecutionModule
   SnapshotsModule --> LinksModule
   SnapshotsModule --> ScratchModule
   SqlCommentsModule --> BlockCommentsModule
+  SqlModule --> SourceFilesModule
   SyntaxModule --> HclSyntaxModule
   SyntaxModule --> ScriptSyntaxModule
+  TomlModule --> SourceFilesModule
   TypescriptModule --> CommentsModule
   UnlistedModule --> ContentsModule
   UnlistedModule --> ItemsModule
   UnlistedModule --> OwnershipModule
+  YamlModule --> SourceFilesModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._
@@ -266,7 +276,6 @@ graph LR
   file_configuration_eslint_config_ts["configuration/eslint.config.ts"]
   file_configuration_vite_config_ts["configuration/vite.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
-  file_src_codometer_cli_constants_ts["src/codometer-cli.constants.ts"]
   file_src_codometer_cli_main_end_to_end_test_ts["src/codometer-cli.main.end-to-end.test.ts"]
   file_src_codometer_cli_main_ts["src/codometer-cli.main.ts"]
   file_src_codometer_cli_module_ts["src/codometer-cli.module.ts"]
@@ -290,10 +299,8 @@ graph LR
   file_testing_codometer_cli_packed_test_ts["testing/codometer-cli.packed.test.ts"]
   file_testing_codometer_cli_repl_unit_test_ts["testing/codometer-cli.repl.unit.test.ts"]
   file_testing_fixture_tree_ts["testing/fixture-tree.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_vite_library_config_integration_test_ts["testing/vite-library-config.integration.test.ts"]
   file_src_codometer_cli_main_end_to_end_test_ts --> file_testing_fixture_tree_ts
-  file_src_codometer_cli_main_ts --> file_src_codometer_cli_constants_ts
   file_src_codometer_cli_main_ts --> file_src_codometer_cli_module_ts
   file_src_codometer_cli_main_ts --> file_src_modules_measure_measure_utilities_ts
   file_src_codometer_cli_module_ts --> file_src_modules_compare_compare_module_ts

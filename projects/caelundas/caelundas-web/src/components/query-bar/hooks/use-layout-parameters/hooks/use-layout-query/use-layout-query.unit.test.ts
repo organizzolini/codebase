@@ -117,6 +117,58 @@ describe(useLayoutQuery, () => {
     expect(getSearch()).toHaveProperty(["skyfield.lines"], false);
   });
 
+  it("opens the skyfield in a projection, as one history entry", async () => {
+    const { getHistoryLength, getSearch, result } = await setup({
+      layout: "calendar-month",
+      "skyfield.altBottom": 20,
+    });
+    const before = getHistoryLength();
+
+    await act(async () => {
+      result.current.onChange({ layout: "skyfield", projection: "mercator" });
+      await Promise.resolve();
+    });
+
+    expect(getSearch()).toMatchObject({
+      layout: "skyfield",
+      "skyfield.focus": "sky:whole",
+      "skyfield.projection": "mercator",
+    });
+    expect(getSearch()).not.toHaveProperty("projection");
+    expect(getSearch()).not.toHaveProperty(["skyfield.altBottom"]);
+    expect(getHistoryLength()).toBe(before + 1);
+  });
+
+  it.each([
+    ["gnomonic", 20],
+    ["mercator", undefined],
+    ["hammer", undefined],
+  ] as const)(
+    "changes an open skyfield to %s, its altitude then %s, and keeps the focus",
+    async (projection, altitude) => {
+      const { getHistoryLength, getSearch, result } = await setup({
+        layout: "skyfield",
+        "skyfield.altBottom": 20,
+        "skyfield.focus": "body:mars",
+        "skyfield.lon": 15,
+      });
+      const before = getHistoryLength();
+
+      await act(async () => {
+        result.current.onChange({ layout: "skyfield", projection });
+        await Promise.resolve();
+      });
+
+      expect(getSearch()["skyfield.altBottom"]).toBe(altitude);
+      expect(getSearch()).toMatchObject({
+        "skyfield.focus": "body:mars",
+        "skyfield.lon": 15,
+        "skyfield.projection": projection,
+      });
+      expect(getHistoryLength()).toBe(before + 1);
+    },
+  );
+
   it("writes in place when asked to replace, the page staying where it is scrolled", async () => {
     const scrollTo = watchScroll();
     const { getHistoryLength, getSearch, result } = await setup({}, true);
@@ -153,7 +205,7 @@ describe(useLayoutQuery, () => {
       sorting: {
         facets: [
           { field: "unique-names", order: "ASCENDING" },
-          { field: "event-type", order: "ASCENDING" },
+          { field: "kind", order: "ASCENDING" },
         ],
       },
     });
@@ -164,7 +216,7 @@ describe(useLayoutQuery, () => {
     });
 
     expect(getSearch().sorting?.facets).toStrictEqual([
-      { field: "event-type", order: "ASCENDING" },
+      { field: "kind", order: "ASCENDING" },
     ]);
   });
 

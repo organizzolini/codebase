@@ -209,6 +209,7 @@ Body [globe] — The bodies an event involves and their kinds.
 │   ├── Moon [moon] — The Earth's satellite, ruling mood and rhythm.
 │   ├── Mercury [user] — The planet of mind and messages.
 │   ├── Venus [user] — The planet of love and value.
+│   ├── Earth [earth] — The planet we stand on, whose turning and orbit make its days and years.
 │   ├── Mars [user] — The planet of drive and conflict.
 │   ├── Jupiter [users] — The planet of growth and good fortune.
 │   ├── Saturn [users] — The planet of structure and limits.
@@ -391,7 +392,7 @@ Solar [sun] — The Sun's year.
 
 ```text
 Event [calendar] — The event itself: its kind, how it unfolds and how long it lasts.
-├── Event Type [tags] — What kind of event it is.
+├── Kind [tags] — What kind of event it is.
 │   ├── Sign [stars] — Transits of bodies through the signs.
 │   ├── Aspect [triangle] — Simple aspects and compound aspect patterns.
 │   ├── Solar [sun] — The Sun's year and the Earth's distance from the Sun.

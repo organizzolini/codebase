@@ -179,10 +179,10 @@ describe(Layouts, () => {
       attributes: [
         {
           depth: 1,
-          id: "event-type-sign",
+          id: "kind-sign",
           name: "Sign",
-          names: ["Event Type", "Sign"],
-          path: "event-type_sign",
+          names: ["Kind", "Sign"],
+          path: "kind_sign",
         },
       ],
       id: "event-ingress",

@@ -48,7 +48,7 @@ export function SheetTabs(
         isIconOnly
       />
       <SheetButtons
-        className="bg-muted/50 flex min-w-0 flex-1 gap-1 rounded-lg border p-1 *:min-w-0 *:flex-1"
+        className="bg-muted/50 flex min-w-0 flex-1 gap-1 rounded-lg border p-1 *:min-w-0"
         current={current}
         onPick={(row) => {
           onView(row.view);

@@ -669,7 +669,7 @@ describe(useQueryLink, () => {
 
     it("takes an attribute field's sort away with its column", () => {
       expect(sortsLeft(["body"], ["name"])).toBeUndefined();
-      expect(sortsLeft(["event-type"], ["name"])).toBeUndefined();
+      expect(sortsLeft(["kind"], ["name"])).toBeUndefined();
       expect(sortsLeft(["body", "sign"], ["body"])).toStrictEqual(["body"]);
     });
 
@@ -692,6 +692,8 @@ describe(useQueryLink, () => {
     expect(toQueryString(state, context).filtering).toBe(previous.filtering);
     expect(
       toQueryString(state, { ...context, dates: null }).filtering,
-    ).toStrictEqual({ rules: [sun] });
+    ).toStrictEqual({
+      rules: [sun],
+    });
   });
 });

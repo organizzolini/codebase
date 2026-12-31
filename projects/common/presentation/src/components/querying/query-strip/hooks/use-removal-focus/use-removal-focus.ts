@@ -24,8 +24,7 @@ export function useRemovalFocus(
 
   // 💪 Handlers
   const facets = given.map((facet, index) => {
-    const { actions, options } = facet;
-    const onRemove = options?.onRemove;
+    const { actions } = facet;
     const remember = (): void => {
       const length =
         strip.current?.querySelectorAll(FACET_SELECTOR).length ?? 0;
@@ -33,34 +32,17 @@ export function useRemovalFocus(
       pending.current = { count: length, index };
     };
 
-    const hasActions = actions !== undefined && actions.strip !== "select";
-
-    if (!hasActions && onRemove === undefined) return facet;
+    if (actions === undefined) return facet;
 
     return {
       ...facet,
-      ...(hasActions
-        ? {
-            actions: {
-              ...actions,
-              onRemove: () => {
-                remember();
-                actions.onRemove?.();
-              },
-            },
-          }
-        : {}),
-      ...(onRemove === undefined
-        ? {}
-        : {
-            options: {
-              ...options,
-              onRemove: () => {
-                remember();
-                onRemove();
-              },
-            },
-          }),
+      actions: {
+        ...actions,
+        onRemove: () => {
+          remember();
+          actions.onRemove?.();
+        },
+      },
     };
   });
 

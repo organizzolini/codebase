@@ -61,7 +61,6 @@ testing/
   index.ts                          # The @codebase/interface/testing entry
   interface.main.unit.test.ts       # Command bootstrap unit tests
   interface.repl.unit.test.ts       # REPL bootstrap unit tests
-  mocks.ts                          # Vitest mocks
 ```
 
 ## Development

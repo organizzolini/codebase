@@ -39,6 +39,7 @@ flowchart LR
   EmbeddingsModule
   EpigraphikDatenbankClaussSlabyModule
   EtymologyModule
+  ExecutionModule
   FormsBuilderModule
   FormsModule
   FormsTransientWordsModule
@@ -70,7 +71,22 @@ flowchart LR
   PerseusLibraryTextExtractionModule
   PerseusModule
   PostgresqlConnectionModule
+  PostgresqlCredentialsModule
+  PostgresqlDumpModule
+  PostgresqlMergeCatalogModule
+  PostgresqlMergeLimitsModule
+  PostgresqlMergeLinksModule
+  PostgresqlMergeModule
+  PostgresqlMergeRowsModule
+  PostgresqlMergeSqlModule
   PostgresqlModule
+  PostgresqlPortForwardModule
+  PostgresqlRefreshModule
+  PostgresqlSyncModule
+  PostgresqlTablesModule
+  PostgresqlTransferModule
+  PostgresqlUtilitiesModule
+  PostgresqlViewsModule
   PrincipalPartsModule
   PronunciationClassicalModule
   PronunciationClassifierModule
@@ -172,14 +188,36 @@ flowchart LR
   LiteratureWordLinkingModule --> TypeOrmModule
   MainModule --> DiscoveryModule
   MainModule --> LexicoIngestionModule
+  MainModule --> PostgresqlSyncModule
   ManualModule --> FormsBuilderModule
   ManualModule --> FormsTransientWordsModule
   ManualModule --> NumeralsModule
   ManualModule --> TypeOrmModule
   ManualModule --> WordsModule
   PerseusModule --> TeiSourcesModule
+  PostgresqlMergeCatalogModule --> PostgresqlTablesModule
+  PostgresqlMergeLinksModule --> PostgresqlMergeSqlModule
+  PostgresqlMergeModule --> PostgresqlCredentialsModule
+  PostgresqlMergeModule --> PostgresqlMergeCatalogModule
+  PostgresqlMergeModule --> PostgresqlMergeLimitsModule
+  PostgresqlMergeModule --> PostgresqlMergeLinksModule
+  PostgresqlMergeModule --> PostgresqlMergeRowsModule
+  PostgresqlMergeRowsModule --> PostgresqlMergeSqlModule
   PostgresqlModule --> PostgresqlConnectionModule
   PostgresqlModule --> TypeOrmModule
+  PostgresqlRefreshModule --> PostgresqlUtilitiesModule
+  PostgresqlSyncModule --> PostgresqlTablesModule
+  PostgresqlSyncModule --> PostgresqlTransferModule
+  PostgresqlTransferModule --> PostgresqlMergeModule
+  PostgresqlTransferModule --> PostgresqlPortForwardModule
+  PostgresqlTransferModule --> PostgresqlRefreshModule
+  PostgresqlTransferModule --> PostgresqlUtilitiesModule
+  PostgresqlUtilitiesModule --> ExecutionModule
+  PostgresqlUtilitiesModule --> PostgresqlCredentialsModule
+  PostgresqlUtilitiesModule --> PostgresqlDumpModule
+  PostgresqlUtilitiesModule --> PostgresqlTablesModule
+  PostgresqlUtilitiesModule --> PostgresqlViewsModule
+  PostgresqlViewsModule --> PostgresqlCredentialsModule
   PrincipalPartsModule --> TypeOrmModule
   PronunciationClassifierModule --> PronunciationClassicalModule
   PronunciationClassifierModule --> PronunciationEcclesiasticalModule
@@ -426,7 +464,6 @@ graph LR
   file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_wiktionary_ts["testing/wiktionary.ts"]
   file_src_lexico_cli_main_end_to_end_test_ts --> file_src_lexico_cli_constants_ts
-  file_src_lexico_cli_main_ts --> file_src_lexico_cli_constants_ts
   file_src_lexico_cli_main_ts --> file_src_lexico_cli_module_ts
   file_src_lexico_cli_module_ts --> file_src_lexico_cli_constants_ts
   file_src_lexico_cli_module_ts --> file_src_modules_lexico_ingestion_lexico_ingestion_module_ts

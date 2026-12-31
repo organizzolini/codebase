@@ -96,7 +96,6 @@ graph LR
   file_src_modules_database_modules_phonotactics_phonotactics_entities_ts["src/modules/database/modules/phonotactics/phonotactics.entities.ts"]
   file_src_modules_database_modules_surveys_surveys_entities_integration_test_ts["src/modules/database/modules/surveys/surveys.entities.integration.test.ts"]
   file_src_modules_database_modules_surveys_surveys_entities_ts["src/modules/database/modules/surveys/surveys.entities.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_sempientor_database_fixture_ts["testing/sempientor-database.fixture.ts"]
   file_src_modules_database_data_source_constants_ts --> file_src_modules_database_database_constants_ts
   file_src_modules_database_data_source_constants_ts --> file_src_modules_database_modules_coinages_coinages_entities_ts

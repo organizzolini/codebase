@@ -35,18 +35,8 @@
     "build": {
       "executor": "@nx/js:tsc",
       "options": {
-        "assets": [
-          {
-            "glob": "README.md",
-            "input": "projects/common/observability",
-            "output": "."
-          }
-        ],
-        "main": "projects/common/observability/src/index.ts",
-        "outputPath": "projects/common/observability/dist",
-        "tsConfig": "projects/common/observability/configuration/tsconfig.build.json"
-      },
-      "outputs": ["{options.outputPath}"]
+        "generatePackageJson": true
+      }
     },
     "build-projects": {},
     "dependency-cruiser": {},

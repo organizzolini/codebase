@@ -1,4 +1,5 @@
 import type { useSkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/use-skyfield-target";
+import type { SkyfieldProjectionName } from "../../../../../../hooks/use-skyfield/skyfield.types";
 import type { SkyfieldViewPosition } from "../../use-skyfield-explorer.types";
 import type { useSkyfieldHover } from "../use-skyfield-hover/use-skyfield-hover";
 import type { UseSkyfieldPendingWriteResult } from "../use-skyfield-pending-write/use-skyfield-pending-write.types";
@@ -21,7 +22,8 @@ export interface SkyfieldGestureParameters {
   /**
    * The link's view position.
    */
-  settings: Readonly<SkyfieldViewPosition>;
+  settings: Readonly<SkyfieldViewPosition> &
+    Readonly<{ projection: SkyfieldProjectionName }>;
   /**
    * The surface gestured on.
    */

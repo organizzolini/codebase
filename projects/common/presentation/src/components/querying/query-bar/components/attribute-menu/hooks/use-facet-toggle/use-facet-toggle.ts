@@ -2,6 +2,7 @@ import type { QuerySortFacet, QueryState } from "../../../../query-bar.types";
 import type {
   AttributeFacet,
   AttributeIndex,
+  FacetStrip,
 } from "../../attribute-menu.types";
 import type { UseAttributePicksResult } from "../use-attribute-picks/use-attribute-picks.types";
 import type { UseFacetToggleResult } from "./use-facet-toggle.types";
@@ -9,7 +10,7 @@ import type { UseFacetToggleResult } from "./use-facet-toggle.types";
 // 🧩 Hook
 
 /**
- * Ticks and clears grouping and sorting facets in the query.
+ * Ticks and clears facets of a grouping, selection or sort in the query.
  */
 export function useFacetToggle(): UseFacetToggleResult {
   // 🪝 Hooks
@@ -69,7 +70,7 @@ function toFacetMembers(
 }
 
 /**
- * Ticks or clears a box in Group or Sort. Gives the query itself when nothing
+ * Ticks or clears a box in Group, Select or Sort. Gives the query itself when nothing
  * may change.
  */
 function toggleFacet(
@@ -81,10 +82,12 @@ function toggleFacet(
     toFacets,
   }: {
     path: readonly string[];
-    strip: "group" | "sort";
+    strip: FacetStrip;
     toFacets: UseAttributePicksResult["toFacets"];
   },
 ): QueryState {
+  if (strip === "select") return toggleSelect(index, query, path);
+
   const slug = path.at(-1) ?? "";
   const covered = index.covered[strip].get(slug);
   const { facets, isDisabled, picked } = toFacetMembers(index, {
@@ -116,6 +119,36 @@ function toggleFacet(
   const grouping = grouped.length === 0 ? undefined : { facets: grouped };
 
   return { ...query, grouping };
+}
+
+/**
+ * Ticks or clears a box in Select, whose root writes out what it holds. The
+ * last pick of a required selection stays.
+ */
+function toggleSelect(
+  { attributes, covered, isSelectingRequired }: AttributeIndex,
+  query: QueryState,
+  path: readonly string[],
+): QueryState {
+  const targets = covered.select.get(path.at(-1) ?? "");
+  const picked = new Set(query.selecting?.attributes);
+  let isDisabled = targets === undefined;
+  let isOn = true;
+
+  for (const step of path) {
+    isDisabled ||= attributes.get(step)?.isDisabled === true;
+  }
+
+  for (const slug of targets ?? []) isOn &&= picked.has(slug);
+
+  for (const slug of targets ?? []) {
+    if (isOn) picked.delete(slug);
+    else picked.add(slug);
+  }
+
+  return isDisabled || (isSelectingRequired && picked.size === 0)
+    ? query
+    : { ...query, selecting: { attributes: [...picked] } };
 }
 
 /**

@@ -6,8 +6,8 @@ Call stacks traced through `projects/ic-suite/codependix/codependix-cli`, deepes
 
 | Measure | Value |
 | --- | --- |
-| Callables | 56 |
-| Files | 20 |
+| Callables | 54 |
+| Files | 19 |
 | Calls traced | 38 |
 | Call stacks | 23 |
 | Deepest stack | 15 |
@@ -336,10 +336,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **23. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [projects/ic-suite/codependix/codependix-cli/src/codependix-cli.main.ts:18]
+🚀 main(): Promise<void> [projects/ic-suite/codependix/codependix-cli/src/codependix-cli.main.ts:19]
    ↳ Bootstraps the CLI, logging to stderr since stdout is the result.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/ic-suite/codependix/codependix-cli/src/codependix-cli.constants.ts:10]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+  └─> createCommandFactoryOptions(options?: CommandLoggingOptions): CommandFactoryOptions [projects/common/observability/src/modules/logger/logger.utilities.ts:15]
+     ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
 </details>
@@ -358,7 +358,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `PathCommand.run` | 3 | `RunService.findPath`, `ReportingService.reportRejection`, `ReportingService.reportFailure` | `projects/ic-suite/codependix/codependix-cli/src/modules/path/path.command.ts:175` |
-| `main` | 2 | `createCommandFactoryOptions`, `write(…)` | `projects/ic-suite/codependix/codependix-cli/src/codependix-cli.main.ts:18` |
+| `main` | 2 | `createCommandFactoryOptions`, `write(…)` | `projects/ic-suite/codependix/codependix-cli/src/codependix-cli.main.ts:19` |
 | `CompareCommand.parseConfig` | 1 | `ConfigurationService.requireConfigurationPath` | `projects/ic-suite/codependix/codependix-cli/src/modules/compare/compare.command.ts:63` |
 | `CompareCommand.parseOutput` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codependix/codependix-cli/src/modules/compare/compare.command.ts:94` |
 | `MeasureCommand.parseConfig` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/codependix/codependix-cli/src/modules/measure/measure.command.ts:107` |

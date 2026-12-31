@@ -157,14 +157,14 @@ function chordShapesOf(
   const shapes: SkyfieldShape[] = [];
   const badges: SkyfieldShape[] = [];
 
-  for (const { end, row, separationDegrees, start } of aspects) {
+  for (const { middle, row, runs, separationDegrees } of aspects) {
     const hovered =
       highlight === `aspect:${row.slug}:${row.bodyASlug}:${row.bodyBSlug}`;
     const slug = row.compoundSlug ?? row.slug;
 
     shapes.push({
       kind: "path",
-      runs: [[start, end]],
+      runs,
       stroke: brush.scaleStroke(
         {
           ...ASPECT_STROKES[row.group],
@@ -178,7 +178,7 @@ function chordShapesOf(
     });
     badges.push(
       ...shapeBadge(
-        { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 },
+        middle,
         {
           color: row.color,
           file: SKYFIELD_ASPECT_FILES[slug],
@@ -194,9 +194,9 @@ function chordShapesOf(
 
   shapes.push(...badges);
 
-  for (const { end, row, start } of eclipses) {
+  for (const { middle, row, runs } of eclipses) {
     const { label, symbols: named } = brush.splitEventLabelSymbols(row.name);
-    const line: SkyfieldPath = { kind: "path", runs: [[start, end]] };
+    const line: SkyfieldPath = { kind: "path", runs };
     const stroke = { cap: "round", color: row.color } as const;
 
     shapes.push(
@@ -215,7 +215,7 @@ function chordShapesOf(
         ),
       },
       ...shapeBadge(
-        { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 },
+        middle,
         {
           color: row.color,
           file: FILE_BY_ECLIPSE[label.replace(/ Eclipse.*$/u, "")],

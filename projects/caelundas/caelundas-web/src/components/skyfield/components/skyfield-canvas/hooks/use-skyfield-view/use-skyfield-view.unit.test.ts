@@ -106,14 +106,126 @@ describe(useSkyfieldView, () => {
       expect(curve?.runs.map((run) => run.length)).toStrictEqual([2, 2]);
     });
 
+    it("splits a curve where a half-sky map stops", () => {
+      const curve = runsOf(
+        [
+          [0, 40],
+          [0, 0],
+          [0, -10],
+          [12, -10],
+          [12, 0],
+          [12, 20],
+          [12, 40],
+        ],
+        createSkyfieldFrame({ projection: "orthographic" }),
+      );
+
+      expect(curve?.runs.map((run) => run.length)).toStrictEqual([2, 3]);
+      // The rim is half the scale from the origin.
+      expect(curve?.runs[0]?.[1]?.y).toBeCloseTo(250, 9);
+      expect(curve?.runs[1]?.[0]?.y).toBeCloseTo(350, 9);
+    });
+
+    it.each([
+      ["the farthest sky drawn", {}, 100 * Math.tan((3 * Math.PI) / 8)],
+      [
+        "the same about the south pole",
+        { pole: "south" },
+        100 * Math.tan((3 * Math.PI) / 8),
+      ],
+      [
+        "no farther on the way in from the backdrop",
+        { outerPolarDegrees: 179 },
+        100 * Math.tan((3 * Math.PI) / 8),
+      ],
+      [
+        "the rim of a half-sky map",
+        { outerPolarDegrees: 90, projection: "orthographic" },
+        50,
+      ],
+      [
+        "the rim about the south pole",
+        { outerPolarDegrees: 90, pole: "south", projection: "orthographic" },
+        50,
+      ],
+    ] as const)("rings the map at %s", (_case, frame, radius) => {
+      const view = projectSkyfield(
+        createSkyfieldScene(),
+        createSkyfieldFrame(frame),
+      );
+
+      expect(view.mapEdge).toStrictEqual({
+        halfHeight: expect.closeTo(radius, 9) as number,
+        halfWidth: expect.closeTo(radius, 9) as number,
+        isRectangle: false,
+      });
+    });
+
+    it.each([0, 40])(
+      "splits a curve at the side edge of a map centered at %d degrees",
+      (centerDeclinationDegrees) => {
+        const frame = createSkyfieldFrame({
+          centerDeclinationDegrees,
+          projection: "equirectangular",
+        });
+        // Right ascension 12h is in the middle, so 0h is at both edges.
+        const runs =
+          runsOf(
+            [
+              [22, 10],
+              [23, 10],
+              [1, 10],
+              [2, 10],
+            ],
+            frame,
+          )?.runs ?? [];
+
+        expect(runs.map((run) => run.length)).toStrictEqual([2, 2]);
+
+        for (const run of runs) {
+          const places = run.map(({ x }) => x);
+
+          // An hour and a half at most, of the 24 across.
+          expect(Math.max(...places) - Math.min(...places)).toBeLessThan(
+            (100 * Math.PI) / 16,
+          );
+        }
+      },
+    );
+
+    it("keeps a curve whole beside a pole at the top of the map", () => {
+      const curve = runsOf(
+        [
+          [7, 88],
+          [17, 88],
+        ],
+        createSkyfieldFrame({ projection: "equirectangular" }),
+      );
+
+      expect(curve?.runs.map((run) => run.length)).toStrictEqual([2]);
+    });
+
+    it("bounds a cylindrical map by a rectangle", () => {
+      const { mapEdge } = projectSkyfield(
+        createSkyfieldScene(),
+        createSkyfieldFrame({ projection: "equirectangular" }),
+      );
+
+      expect(mapEdge).toStrictEqual({
+        halfHeight: expect.closeTo(25 * Math.PI, 9) as number,
+        halfWidth: expect.closeTo(50 * Math.PI, 9) as number,
+        isRectangle: true,
+      });
+    });
+
     it("shows nothing of a lone point or a curve off the canvas", () => {
-      const off = createSkyfieldFrame({ pole: { x: 5000, y: 5000 } });
+      const off = createSkyfieldFrame({ origin: { x: 5000, y: 5000 } });
 
       expect(runsOf([[0, 0]])).toMatchObject({ runs: [], visible: false });
       expect(runsOf(POINTS, off)?.visible).toBe(false);
     });
 
-    it("joins two bodies and measures the shorter way between them", () => {
+    describe("the line between two bodies", () => {
       const aspect = {
         bodyASlug: "a",
         bodyBSlug: "b",
@@ -125,7 +237,11 @@ describe(useSkyfieldView, () => {
         name: "Square",
         slug: "square",
       } as const;
-      const separate = (first: number, second: number): number | undefined =>
+      const join = (
+        first: number,
+        second: number,
+        frame = createSkyfieldFrame(),
+      ): SkyfieldView["aspects"][number] | undefined =>
         projectSkyfield(
           createSkyfieldScene(
             {},
@@ -144,11 +260,51 @@ describe(useSkyfieldView, () => {
               ],
             },
           ),
-          createSkyfieldFrame(),
-        ).aspects[0]?.separationDegrees;
+          frame,
+        ).aspects[0];
 
-      expect(separate(1, 23)).toBeLessThan(180);
-      expect(separate(0, 12)).toBeCloseTo(180);
+      it("measures the shorter way between them", () => {
+        expect(join(1, 23)?.separationDegrees).toBeLessThan(180);
+        expect(join(0, 12)?.separationDegrees).toBeCloseTo(180);
+      });
+
+      it.each(["equirectangular", "hammer"] as const)(
+        "is cut at the side edges of a %s map, its badge on the longer part",
+        (projection) => {
+          // Right ascension 12h in the middle, so 0h is at the edges.
+          const frame = createSkyfieldFrame({ projection });
+          const whole = join(9, 15, frame);
+          const cut = join(23, 3, frame);
+          const [first, second] = cut?.runs ?? [];
+
+          expect(whole?.runs).toHaveLength(1);
+          expect(whole?.middle.x).toBeCloseTo(400, 6);
+          expect(cut?.runs).toHaveLength(2);
+          expect(first?.[1].x).toBeLessThan(first?.[0].x ?? 0);
+          expect(second?.[0].x).toBeGreaterThan(second?.[1].x ?? 0);
+          expect((first?.[1].x ?? 0) + (second?.[0].x ?? 0)).toBeCloseTo(
+            800,
+            6,
+          );
+          expect(cut?.middle.x).toBeLessThan(second?.[0].x ?? 0);
+          expect(cut?.middle.x).toBeGreaterThan(second?.[1].x ?? 0);
+          // The same line the other way has the same badge.
+          expect(join(3, 23, frame)?.middle.x).toBeCloseTo(
+            cut?.middle.x ?? 0,
+            6,
+          );
+        },
+      );
+
+      it("is left out when an end is on the far side of the globe", () => {
+        const globe = createSkyfieldFrame({
+          aimDegrees: 90,
+          projection: "orthographic",
+        });
+
+        expect(join(11, 13, globe)?.runs).toHaveLength(1);
+        expect(join(12, 1, globe)).toBeUndefined();
+      });
     });
 
     it("leaves out a label whose point is past the sky", () => {

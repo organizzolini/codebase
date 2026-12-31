@@ -60,7 +60,6 @@ graph LR
   file_src_modules_codependix_interface_codependix_interface_service_ts["src/modules/codependix-interface/codependix-interface.service.ts"]
   file_src_modules_codependix_interface_codependix_interface_service_unit_test_ts["src/modules/codependix-interface/codependix-interface.service.unit.test.ts"]
   file_src_modules_codependix_interface_codependix_interface_types_ts["src/modules/codependix-interface/codependix-interface.types.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_codependix_interface_codependix_comparison_types_ts --> file_src_modules_codependix_interface_codependix_interface_types_ts
   file_src_modules_codependix_interface_codependix_graphs_types_ts --> file_src_modules_codependix_interface_codependix_interface_types_ts

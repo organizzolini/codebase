@@ -183,7 +183,6 @@ graph LR
   file_configuration_coinagerie_config_ts["configuration/coinagerie.config.ts"]
   file_configuration_eslint_config_ts["configuration/eslint.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
-  file_src_compliance_constants_ts["src/compliance.constants.ts"]
   file_src_compliance_main_end_to_end_test_ts["src/compliance.main.end-to-end.test.ts"]
   file_src_compliance_main_ts["src/compliance.main.ts"]
   file_src_compliance_module_ts["src/compliance.module.ts"]
@@ -325,8 +324,6 @@ graph LR
   file_src_modules_pull_request_pull_request_constants_ts["src/modules/pull-request/pull-request.constants.ts"]
   file_src_modules_pull_request_pull_request_module_ts["src/modules/pull-request/pull-request.module.ts"]
   file_src_modules_pull_request_pull_request_types_ts["src/modules/pull-request/pull-request.types.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
-  file_src_compliance_main_ts --> file_src_compliance_constants_ts
   file_src_compliance_main_ts --> file_src_compliance_module_ts
   file_src_compliance_module_ts --> file_src_modules_audit_files_audit_files_module_ts
   file_src_compliance_module_ts --> file_src_modules_issue_issue_module_ts

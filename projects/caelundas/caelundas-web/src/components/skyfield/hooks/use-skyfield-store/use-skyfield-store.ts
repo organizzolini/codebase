@@ -14,6 +14,7 @@ import type {
   SkyfieldCameraGesture,
   SkyfieldCameraPose,
   SkyfieldDetailsSnapshot,
+  SkyfieldDrawnPose,
   SkyfieldEquatorialPoint,
 } from "../use-skyfield/skyfield.types";
 import type { UseSkyfieldStoreResult } from "./use-skyfield-store.types";
@@ -101,7 +102,7 @@ function getSkyfieldAlmanac(): SkyfieldAlmanacSnapshot {
 }
 
 /** Returns where the camera last was, if it has drawn. */
-function getSkyfieldCameraPose(): SkyfieldCameraPose | undefined {
+function getSkyfieldCameraPose(): SkyfieldDrawnPose | undefined {
   return SKYFIELD_DETAILS_STORE.cameraPose;
 }
 
@@ -156,7 +157,7 @@ function publishSkyfieldAlmanac(almanac: SkyfieldAlmanacSnapshot): void {
 }
 
 /** Records where the camera is; subscribers rerender only when the displayed pose changes. */
-function publishSkyfieldCameraPose(pose?: Readonly<SkyfieldCameraPose>): void {
+function publishSkyfieldCameraPose(pose?: Readonly<SkyfieldDrawnPose>): void {
   SKYFIELD_DETAILS_STORE.cameraPose = pose && { ...pose };
 
   for (const listener of SKYFIELD_DETAILS_STORE.cameraPoseListeners) {

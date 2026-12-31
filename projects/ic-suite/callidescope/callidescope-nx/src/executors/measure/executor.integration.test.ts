@@ -4,7 +4,11 @@ import path from "node:path";
 import { MARKDOWN_DEEP_STACKS_HEADING } from "@callidescope/output";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { captureOutput, useTemporaryDirectory } from "@codebase/testing";
+import {
+  captureOutput,
+  createExecutorContext,
+  useTemporaryDirectory,
+} from "@codebase/testing";
 
 import { EMPTY_TRACE_REPORT } from "../../modules/plugin/plugin.constants";
 import { ProjectsService } from "../../modules/projects/projects.service";
@@ -13,7 +17,7 @@ import measureExecutor from "./executor";
 
 import type { MeasureExecutorOptions } from "../../modules/measure-task/measure-task.types";
 import type { CapturedOutput } from "@codebase/testing";
-import type { ExecutorContext, ProjectGraph } from "@nx/devkit";
+import type { ProjectGraph } from "@nx/devkit";
 
 /** Nx names, apart from roots, so no gate passes vacuously. */
 const BREACHING_PROJECT_NAME = "the-project-that-breaches";
@@ -71,25 +75,6 @@ const PROJECT_PROGRAM = {
   },
   include: ["../src/**/*.ts"],
 };
-
-/**
- * An executor context for one project of the fixture workspace. Built literally, not mocked,
- * because `createMock` fabricates every property it is not handed.
- */
-function buildContext(args: {
-  projectName: string;
-  workspaceRoot: string;
-}): ExecutorContext {
-  return {
-    cwd: args.workspaceRoot,
-    isVerbose: false,
-    nxJsonConfiguration: {},
-    projectGraph: { dependencies: {}, nodes: {} },
-    projectName: args.projectName,
-    projectsConfigurations: { projects: {}, version: 2 },
-    root: args.workspaceRoot,
-  };
-}
 
 /**
  * Gate options every case starts from. The configuration path is named, not searched for,
@@ -287,9 +272,9 @@ describe("the measure executor, against a workspace on disk", () => {
 
       const result = await measureExecutor(
         buildOptions({ workspaceRoot }),
-        buildContext({
+        createExecutorContext({
           projectName: BREACHING_PROJECT_NAME,
-          workspaceRoot,
+          root: workspaceRoot,
         }),
       );
       const report = output.stdout();
@@ -308,9 +293,9 @@ describe("the measure executor, against a workspace on disk", () => {
 
       const result = await measureExecutor(
         buildOptions({ workspaceRoot }),
-        buildContext({
+        createExecutorContext({
           projectName: DEPENDENT_PROJECT_NAME,
-          workspaceRoot,
+          root: workspaceRoot,
         }),
       );
       const report = output.stdout();
@@ -336,9 +321,9 @@ describe("the measure executor, against a workspace on disk", () => {
           ...buildOptions({ workspaceRoot }),
           projects: [DEPENDENT_PROJECT_NAME, BREACHING_PROJECT_NAME],
         },
-        buildContext({
+        createExecutorContext({
           projectName: DEPENDENT_PROJECT_NAME,
-          workspaceRoot,
+          root: workspaceRoot,
         }),
       );
       const report = output.stdout();
@@ -357,9 +342,9 @@ describe("the measure executor, against a workspace on disk", () => {
 
       const result = await measureExecutor(
         buildOptions({ workspaceRoot }),
-        buildContext({
+        createExecutorContext({
           projectName: UNREAD_PROJECT_NAME,
-          workspaceRoot,
+          root: workspaceRoot,
         }),
       );
       const report = output.stdout();

@@ -197,7 +197,7 @@ describe("calendar group store utilities", () => {
 
     it("reads the sort as given, and none for an empty one", () => {
       const sort: SortingFacetInput[] = [
-        { field: "event-type", order: "DESCENDING" },
+        { field: "kind", order: "DESCENDING" },
       ];
 
       expect(toGroupFacetsQuery({ ...base, sort }).sort).toStrictEqual(sort);

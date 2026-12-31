@@ -99,6 +99,7 @@ describe(useSkyfieldTarget, () => {
     publishSkyfieldCameraPose({
       altitudeDegrees: 20,
       longitudeDegrees: 10,
+      projection: "stereographic",
       zoom: 2,
     });
 
@@ -143,7 +144,12 @@ describe(useSkyfieldTarget, () => {
   it("tells the camera to follow again when the link's own target is focused", async () => {
     expect.hasAssertions();
 
-    const pose = { altitudeDegrees: 20, longitudeDegrees: 10, zoom: 2 };
+    const pose = {
+      altitudeDegrees: 20,
+      longitudeDegrees: 10,
+      projection: "stereographic",
+      zoom: 2,
+    } as const;
 
     publishSkyfieldCameraPose(pose);
 

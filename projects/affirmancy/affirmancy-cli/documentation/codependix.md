@@ -221,10 +221,8 @@ graph LR
   file_src_modules_thread_thread_command_unit_test_ts["src/modules/thread/thread.command.unit.test.ts"]
   file_src_modules_thread_thread_constants_ts["src/modules/thread/thread.constants.ts"]
   file_src_modules_thread_thread_module_ts["src/modules/thread/thread.module.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_run_command_ts["testing/run-command.ts"]
   file_src_affirmancy_cli_main_end_to_end_test_ts --> file_src_affirmancy_cli_constants_ts
-  file_src_affirmancy_cli_main_ts --> file_src_affirmancy_cli_constants_ts
   file_src_affirmancy_cli_main_ts --> file_src_affirmancy_cli_module_ts
   file_src_affirmancy_cli_module_ts --> file_src_affirmancy_cli_constants_ts
   file_src_affirmancy_cli_module_ts --> file_src_modules_generate_affirmations_generate_affirmations_module_ts

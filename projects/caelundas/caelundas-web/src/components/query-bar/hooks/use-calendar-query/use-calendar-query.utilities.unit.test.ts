@@ -60,8 +60,8 @@ describe("calendar query rules", () => {
         view(
           [
             "body",
-            "event-type",
-            "event-type-sign",
+            "kind",
+            "kind-sign",
             "sign",
             "sign-portion",
             "sign-portion-whole-sign",
@@ -72,7 +72,7 @@ describe("calendar query rules", () => {
         // No moment carries Boundary, so none needs omitting.
         filtering: {
           rules: [
-            filterRule("event-type", "IS", ["event-type-sign"]),
+            filterRule("kind", "IS", ["kind-sign"]),
             filterRule("sign-portion", "IS", ["sign-portion-whole-sign"]),
           ],
         },
@@ -152,7 +152,7 @@ describe("calendar query rules", () => {
             ...signs,
             filtering: { rules: [days, ...(signs.filtering?.rules ?? [])] },
           },
-          toValuedAttributes(["body", "event-type", "event-type-sign"]),
+          toValuedAttributes(["body", "kind", "kind-sign"]),
           [],
         ),
       ).toStrictEqual({

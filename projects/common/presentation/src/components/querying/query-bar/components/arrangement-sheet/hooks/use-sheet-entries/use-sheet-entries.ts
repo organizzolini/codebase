@@ -11,7 +11,6 @@ import type {
   QueryState,
 } from "../../../../query-bar.types";
 import type { AttributeStrip } from "../../../attribute-menu/attribute-menu.types";
-import type { SelectChoices } from "../../../presentation-strips/components/select-strip/select-strip.types";
 import type { QuerySheetEntry } from "../../../query-sheet/query-sheet.types";
 import type { SheetSettingName } from "../../arrangement-sheet.types";
 import type { UseSheetEntriesResult } from "./use-sheet-entries.types";
@@ -51,7 +50,6 @@ function toCloseLabel(total: number | undefined): string {
 function toSheetEntries(
   {
     catalog,
-    choices,
     hidden = [],
     icons = {},
     nameOf,
@@ -59,8 +57,6 @@ function toSheetEntries(
     view,
   }: Readonly<{
     catalog: QueryCatalog;
-    /** What the Select strip offers, by `useSelectMenu`. */
-    choices: SelectChoices | undefined;
     /** The strips the page does not draw. */
     hidden?: readonly string[] | undefined;
     icons?: QueryBarIcons | undefined;
@@ -70,17 +66,11 @@ function toSheetEntries(
   }>,
   render: (setting: SheetSettingName) => ReactNode,
 ): QuerySheetEntry[] {
-  const { displays, layouts, metrics = [], views } = catalog;
-  const { display, layout, pagination, selecting, viewing } = value;
+  const { displays, layouts, views } = catalog;
+  const { display, layout, pagination, viewing } = value;
   const shown = displays.flatMap(({ name, slug }) =>
     display.includes(slug) ? [name] : [],
   );
-  // The Select strip's own test.
-  const isSelectable = metrics.length > 0 || (choices?.offered.length ?? 0) > 0;
-
-  const picked =
-    (selecting?.attributes.length ?? 0) + (selecting?.metrics?.length ?? 0);
-  const selected = selecting === undefined ? "Default" : `${picked} picked`;
   const viewed =
     view === CUSTOM_VIEW.slug ? CUSTOM_VIEW.name : nameOf(views, view);
   // Each strip's setting; none leaves it out.
@@ -88,7 +78,6 @@ function toSheetEntries(
     ["Layout", "layout", layouts.length > 0 && nameOf(layouts, layout)],
     ["Display", "display", displays.length > 0 && (shown.join(", ") || "None")],
     ["View", "view", (views.length > 0 || viewing !== undefined) && viewed],
-    ["Select", "select", isSelectable && selected],
     ["Page", "page", `Page ${COUNT_FORMAT.format(pagination?.page ?? 1)}`],
   ] as const;
   const entries: QuerySheetEntry[] = [];
@@ -97,8 +86,8 @@ function toSheetEntries(
     if (setting !== false && !hidden.includes(key)) {
       entries.push({
         icon: icons[key],
-        // Few layouts have either, and a phone's bar has room for no more.
-        isListedOnly: key === "select" || key === "page",
+        // A phone's bar has room for no more.
+        isListedOnly: key === "page",
         label,
         render: (): ReactNode => render(key),
         strip: key,

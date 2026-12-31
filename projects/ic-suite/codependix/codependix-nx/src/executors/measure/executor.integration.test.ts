@@ -2,6 +2,8 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
   captureOutput,
+  createExecutorContext,
+  createTaskGraph,
   overrideEnvironment,
   useTemporaryDirectory,
   writeFileTree,
@@ -12,32 +14,12 @@ import measureExecutor from "./executor";
 
 import type { GateOptions } from "../../modules/gate/gate.types";
 import type { CapturedOutput } from "@codebase/testing";
-import type { ExecutorContext, TaskGraph } from "@nx/devkit";
 
 /** Long enough for one cold run on a slow CI runner. */
 const RUN_TIMEOUT = 180_000;
 
 /** Where the fixture workspace keeps its one configuration. */
 const CONFIGURATION = "boundaries.config.json";
-
-/**
- * An executor context for one project of the fixture workspace, built literally because
- * `createMock` fabricates every property it is not handed.
- */
-function buildContext(args: {
-  projectName: string;
-  workspaceRoot: string;
-}): ExecutorContext {
-  return {
-    cwd: args.workspaceRoot,
-    isVerbose: false,
-    nxJsonConfiguration: {},
-    projectGraph: { dependencies: {}, nodes: {} },
-    projectName: args.projectName,
-    projectsConfigurations: { projects: {}, version: 2 },
-    root: args.workspaceRoot,
-  };
-}
 
 /**
  * Writes a fixture workspace: `a → b` is forbidden, `c` depends on `a`.
@@ -103,7 +85,10 @@ describe("gate executor against a fixture workspace", () => {
   }): Promise<{ success: boolean }> {
     return await measureExecutor(
       { configuration: CONFIGURATION, ...args.options },
-      buildContext({ projectName: args.projectName, workspaceRoot }),
+      createExecutorContext({
+        projectName: args.projectName,
+        root: workspaceRoot,
+      }),
     );
   }
 
@@ -111,24 +96,7 @@ describe("gate executor against a fixture workspace", () => {
   async function runBatch(
     projectNames: string[],
   ): Promise<Record<string, { success: boolean; terminalOutput: string }>> {
-    const taskGraph: TaskGraph = {
-      continuousDependencies: {},
-      dependencies: {},
-      roots: [],
-      tasks: Object.fromEntries(
-        projectNames.map((project) => [
-          `${project}:codependix-measure`,
-          {
-            cache: true,
-            id: `${project}:codependix-measure`,
-            outputs: [],
-            overrides: {},
-            parallelism: true,
-            target: { project, target: "codependix-measure" },
-          },
-        ]),
-      ),
-    };
+    const taskGraph = createTaskGraph("codependix-measure", projectNames);
 
     return await measureBatchExecutor(
       taskGraph,
@@ -139,7 +107,7 @@ describe("gate executor against a fixture workspace", () => {
         ]),
       ),
       {},
-      buildContext({ projectName: "a", workspaceRoot }),
+      createExecutorContext({ projectName: "a", root: workspaceRoot }),
     );
   }
 

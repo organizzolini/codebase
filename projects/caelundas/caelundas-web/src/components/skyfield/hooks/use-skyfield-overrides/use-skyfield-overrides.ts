@@ -2,13 +2,19 @@ import { z } from "zod";
 
 import { useConstellationName } from "../use-constellation-name/use-constellation-name";
 import {
+  SKYFIELD_POLES,
+  skyfieldProjectionSchema,
+} from "../use-skyfield/projection-names.constants";
+import {
   COLOR_DIGITS_PATTERN,
   DEFAULT_CONSTELLATIONS,
   DEFAULT_OBSERVER,
   DEFAULT_OPTIONS,
   LINE_OPACITY_RANGE,
   LINE_WIDTH_RANGE,
+  MAXIMUM_STANDARD_PARALLEL_DEGREES,
   OPACITY_RANGE,
+  WHOLE_MAP_FIELD_OF_VIEW_DEGREES,
 } from "../use-skyfield/skyfield.constants";
 
 import type { SkyfieldOverrides } from "../use-skyfield/use-skyfield.types";
@@ -83,11 +89,23 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
       z.number().positive().max(1000),
       DEFAULT_OPTIONS.pixelsPerSecond,
     ),
+    pole: z
+      .enum(SKYFIELD_POLES)
+      .catch(DEFAULT_OPTIONS.pole)
+      .parse(search["skyfield.pole"]),
+    projection: skyfieldProjectionSchema
+      .catch(DEFAULT_OPTIONS.projection)
+      .parse(search["skyfield.projection"]),
     signPie: z.boolean().catch(false).parse(search["skyfield.signPie"]),
     skyOpacity: clampNumber(
       search["skyfield.opacity"],
       OPACITY_RANGE,
       DEFAULT_OPTIONS.skyOpacity,
+    ),
+    standardParallelDegrees: readNumber(
+      search["skyfield.standardParallel"],
+      z.number().min(0).max(MAXIMUM_STANDARD_PARALLEL_DEGREES),
+      DEFAULT_OPTIONS.standardParallelDegrees,
     ),
     starCards: z.boolean().catch(true).parse(search["skyfield.starCards"]),
     stars: z.boolean().catch(true).parse(search["skyfield.stars"]),
@@ -98,7 +116,7 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
     ),
     verticalFieldOfViewDegrees: readNumber(
       search["skyfield.vFov"],
-      z.number().positive().max(450),
+      z.number().positive().max(WHOLE_MAP_FIELD_OF_VIEW_DEGREES),
       DEFAULT_OPTIONS.verticalFieldOfViewDegrees,
     ),
   });

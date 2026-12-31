@@ -20,6 +20,7 @@ import {
   MetricCatalogContext,
 } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.constants";
 import { METRIC_BRANCHES } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.constants";
+import { SKYFIELD_PROJECTIONS } from "../../../use-layout-parameters/layout-names.constants";
 
 import { OPENING_VIEW_ID, VIEWS } from "./calendar-views.constants";
 import { useCalendarCatalog } from "./use-calendar-catalog";
@@ -36,7 +37,7 @@ const WITHOUT_MOON_OR_MINOR = [
 
 /** The rule keeping events of a type. */
 function type(name: string): unknown[] {
-  return ["event-type", "IS", [`event-type-${name}`]];
+  return ["kind", "IS", [`kind-${name}`]];
 }
 
 /** What each view but All Events holds: its rules, groups and sorts. */
@@ -225,7 +226,7 @@ describe(useCalendarCatalog, () => {
       );
 
       expect(keys.size).toBeGreaterThan(0);
-      expect(written(/["'`](event-type-[a-z-]+)["'`]/gu)).not.toStrictEqual([]);
+      expect(written(/["'`](kind-[a-z-]+)["'`]/gu)).not.toStrictEqual([]);
       expect(unknown).toStrictEqual([]);
     });
 
@@ -289,7 +290,6 @@ describe(useCalendarCatalog, () => {
       expect(totals.metrics?.map(({ name }) => name)).toStrictEqual(
         METRIC_BRANCHES.map(({ label }) => label),
       );
-      expect(counts).toMatchObject({ defaultOpen: true, picksLeaves: true });
       expect(
         counts?.children?.find(({ slug }) => slug === "events"),
       ).toMatchObject({
@@ -318,12 +318,12 @@ describe(useCalendarCatalog, () => {
       const [eclipses, everything] = toCatalog({
         valuedAttributes: [
           valuedAttribute({
-            id: "event-type",
-            name: "Event Type",
+            id: "kind",
+            name: "Kind",
             values: [
               attributeValue({
                 count: 1,
-                id: "event-type-eclipse",
+                id: "kind-eclipse",
                 name: "Eclipse",
               }),
             ],
@@ -353,6 +353,31 @@ describe(useCalendarCatalog, () => {
         slug: "eclipses",
       });
     });
+  });
+
+  it("lists the nine projections under Skyfield, each found by its formal name", () => {
+    const skyfield = toCatalog().layouts.find(
+      ({ slug }) => slug === "skyfield",
+    );
+    const rows = skyfield?.children ?? [];
+
+    expect(skyfield).toMatchObject({ folder: true, name: "Skyfield" });
+    expect(rows.map(({ name, slug }) => [name, slug])).toStrictEqual([
+      ["Dome", "skyfield-stereographic"],
+      ["Disc", "skyfield-azimuthalEquidistant"],
+      ["Equal area", "skyfield-lambertEqualArea"],
+      ["Globe", "skyfield-orthographic"],
+      ["Window", "skyfield-gnomonic"],
+      ["Grid", "skyfield-equirectangular"],
+      ["Mercator", "skyfield-mercator"],
+      ["Oval", "skyfield-mollweide"],
+      ["Hammer", "skyfield-hammer"],
+    ]);
+    expect(rows[1]?.keywords).toStrictEqual(["Azimuthal equidistant"]);
+    expect(new Set(rows.map(({ icon }): unknown => icon)).size).toBe(9);
+    expect(rows.map(({ note }) => note)).toStrictEqual(
+      SKYFIELD_PROJECTIONS.map(({ note }) => note),
+    );
   });
 
   describe("its icons", () => {

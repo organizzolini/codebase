@@ -1,7 +1,4 @@
-import {
-  CALLER_PREFIX,
-  FOLDER_PREFIX,
-} from "../../../query-bar/query-bar.constants";
+import { CALLER_PREFIX } from "../../../query-bar/query-bar.constants";
 
 import type { QueryCatalogNodeOption } from "../../../query-bar/query-bar.types";
 import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
@@ -23,7 +20,7 @@ export function useMenuNodes(): UseMenuNodesResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { toCallerMenu, toNodes, toReplaceMenu, toSingle };
+  return { toCallerMenu, toNodes, toSingle };
 }
 
 // 🔏 Private Functions
@@ -125,42 +122,8 @@ function toChanges(
   return toggled;
 }
 
-/** The nodes less others' picks and emptied folders. A pick that nests free rows stays as their folder. */
-function toFree(
-  nodes: readonly QueryMenuNode[],
-  others: ReadonlySet<string>,
-): QueryMenuNode[] {
-  const free: QueryMenuNode[] = [];
-
-  for (const node of nodes) {
-    const children = node.children && toFree(node.children, others);
-    const isEmpty = children?.length === 0;
-    const { checkable: box, ...rest } = node;
-
-    // A heading, and a branch only its rows pick, goes once none is free.
-    if (isEmpty && (box === "leaves" || node.nests !== true)) continue;
-
-    if (others.has(node.value)) {
-      if (node.nests === true && !isEmpty) {
-        const value = `${FOLDER_PREFIX}${node.value}`;
-
-        free.push({ ...rest, children, value });
-      }
-    } else if (node.nests === true && isEmpty) {
-      const { children: _none, ...leaf } = rest;
-
-      free.push(leaf);
-    } else {
-      free.push(children === undefined ? node : { ...node, children });
-    }
-  }
-
-  return free;
-}
-
 /**
- * A menu's tree of the options, valued `${prefix}${slug}`. Rows nested beneath
- * a row's own options follow them.
+ * A menu's tree of the options, valued `${prefix}${slug}`.
  */
 function toNodes(
   options: readonly QueryCatalogNodeOption[],
@@ -179,7 +142,6 @@ function toNodes(
       links,
       name,
       note,
-      picksLeaves,
     } = option;
     const nested = children && toNodes(children, prefix);
 
@@ -195,46 +157,14 @@ function toNodes(
       ...(nested === undefined
         ? {}
         : {
-            checkable: picksLeaves === true ? "leaves" : folder !== true,
+            checkable: folder !== true,
             children: nested,
           }),
       ...option.node,
-      // What a row nests follows its own options.
-      ...(option.node?.nests === true && {
-        children: [...(option.node.children ?? []), ...(nested ?? [])],
-      }),
     });
   }
 
   return nodes;
-}
-
-/**
- * The single-pick menu that replaces one pick: it offers no other pick, and
- * picking the current one again changes nothing.
- */
-function toReplaceMenu(
-  items: readonly QueryMenuNode[],
-  picks: Readonly<{
-    current: string;
-    picked: readonly string[];
-  }>,
-  onReplace: (next: string) => void,
-): QueryMenuModel {
-  const { current, picked } = picks;
-  const others = new Set(picked);
-  others.delete(current);
-
-  return {
-    items: toFree(items, others),
-    multiple: false,
-    onValueChange: toSingle((next) => {
-      if (next !== current) {
-        onReplace(next);
-      }
-    }),
-    value: [current],
-  };
 }
 
 /** Hands a single-pick menu's one value to a handler. */

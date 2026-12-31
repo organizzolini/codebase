@@ -17,7 +17,7 @@ import type { ReactNode } from "react";
 /** Icons in place of the strips' own, by strip; null draws none. */
 export type QueryBarIcons = Partial<
   Record<
-    "display" | "layout" | "page" | "select" | "view" | AttributeStrip,
+    "display" | "layout" | "page" | "view" | AttributeStrip,
     LucideIcon | null
   >
 >;
@@ -163,8 +163,6 @@ export interface QueryCatalogOption {
    * What the option adds to its name.
    */
   note?: string | undefined;
-  /** A branch whose box picks every leaf beneath, never itself. */
-  picksLeaves?: boolean | undefined;
   /**
    * A view's: what picking it sets, else the view is Custom.
    */

@@ -7,11 +7,6 @@ import { z } from "zod";
 /** Faintest magnitude stored, the naked-eye limit from a dark site. */
 export const MAXIMUM_MAGNITUDE = 6.5;
 
-/**
- * Most southern declination stored; -45 keeps southern zodiac figures whole.
- */
-export const MINIMUM_DECLINATION_DEGREES = -45;
-
 /** Vertex match tolerance; catalogs agree to 0.01 degree. */
 export const MATCH_TOLERANCE_DEGREES = 0.05;
 

@@ -152,7 +152,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     />
   );
 
-  // What the group, sort, filter and sheet drawings all take.
+  // What the select, group, sort, filter and sheet drawings all take.
   const arranging = {
     ...strip,
     canCollapse: properties.canCollapse,
@@ -250,6 +250,7 @@ function useBarStrips(): {
     const additions = {
       filter: date && { facets: { before: [toDateFacet(date)] } },
       group: { facets: locked, hint },
+      select: undefined,
       sort: undefined,
     };
 

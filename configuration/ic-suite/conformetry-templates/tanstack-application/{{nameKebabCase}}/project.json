@@ -9,17 +9,7 @@
     "type:application"
   ],
   "targets": {
-    "build": {
-      "description": "Build the application for production",
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "vite build --config configuration/vite.config.mts",
-        "cwd": "{projectRoot}"
-      },
-      "outputs": [
-        "{projectRoot}/dist"
-      ]
-    },
+    "build": {},
     "dependency-cruiser": {},
     "deprecate-code": {},
     "eslint": {},
@@ -31,26 +21,9 @@
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},
-    "preview": {
-      "dependsOn": [
-        "build"
-      ],
-      "description": "Serve the production build locally",
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "vite preview --config configuration/vite.config.mts",
-        "cwd": "{projectRoot}"
-      }
-    },
+    "preview": {},
     "spell-check": {},
-    "start": {
-      "description": "Start the development server with hot reload",
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "vite dev --config configuration/vite.config.mts",
-        "cwd": "{projectRoot}"
-      }
-    },
+    "start": {},
     "stylelint": {},
     "test-code": {},
     "type-coverage": {},

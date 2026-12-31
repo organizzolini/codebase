@@ -127,7 +127,6 @@ graph LR
   file_configuration_vite_config_ts["configuration/vite.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_coinagerie_cli_command_ts["src/coinagerie-cli.command.ts"]
-  file_src_coinagerie_cli_constants_ts["src/coinagerie-cli.constants.ts"]
   file_src_coinagerie_cli_main_end_to_end_test_ts["src/coinagerie-cli.main.end-to-end.test.ts"]
   file_src_coinagerie_cli_main_ts["src/coinagerie-cli.main.ts"]
   file_src_coinagerie_cli_module_ts["src/coinagerie-cli.module.ts"]
@@ -147,11 +146,9 @@ graph LR
   file_testing_coinagerie_cli_packed_test_ts["testing/coinagerie-cli.packed.test.ts"]
   file_testing_coinagerie_cli_repl_unit_test_ts["testing/coinagerie-cli.repl.unit.test.ts"]
   file_testing_examples_ts["testing/examples.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_run_command_ts["testing/run-command.ts"]
   file_src_coinagerie_cli_main_end_to_end_test_ts --> file_testing_examples_ts
   file_src_coinagerie_cli_main_end_to_end_test_ts --> file_testing_run_command_ts
-  file_src_coinagerie_cli_main_ts --> file_src_coinagerie_cli_constants_ts
   file_src_coinagerie_cli_main_ts --> file_src_coinagerie_cli_module_ts
   file_src_coinagerie_cli_module_ts --> file_src_coinagerie_cli_command_ts
   file_src_coinagerie_cli_module_ts --> file_src_modules_compare_compare_module_ts

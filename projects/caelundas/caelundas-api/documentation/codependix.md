@@ -405,7 +405,6 @@ graph LR
   file_testing_events_application_ts["testing/events-application.ts"]
   file_testing_metrics_evaluate_expression_ts["testing/metrics/evaluate-expression.ts"]
   file_testing_metrics_metric_catalog_ts["testing/metrics/metric-catalog.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_no_database_no_database_constants_ts["testing/no-database/no-database.constants.ts"]
   file_testing_no_database_no_database_module_ts["testing/no-database/no-database.module.ts"]
   file_testing_rolldown_application_bundle_integration_test_ts["testing/rolldown-application-bundle.integration.test.ts"]

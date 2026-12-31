@@ -147,7 +147,7 @@ and `QueryResults` reads and pages by.
 
 **The catalog.** `QueryCatalog.attributes` are the roots, attributes and values
 as the API returns them (`Attribute`). `sorts` are listed under a root named
-Results. `toIcon` draws an attribute's icon in menus, facets and Select, and
+Results. `toIcon` draws an attribute's icon in menus and facets, and
 `isRanked: false` keeps relevance from ever being a sort. `menus`, `icons` and
 `failedAttributes` apply wherever a menu or opener is drawn. `onLoadOptions` is
 asked for a category with nothing beneath it.
@@ -213,14 +213,18 @@ one attribute itself writes out the root holding it first, with
 takes their place, and they alone are never written. `limits` caps what a query
 holds.
 
-**Selecting.** Select offers the `isSelectable` attributes under their root's
-name; one not itself selectable is a branch whose box picks its values.
-`requiresSelect` keeps one pick.
+**Selecting.** Select is an attribute strip like Group, Sort and Filter: the same
+menu of columns, facets and sheet tab. It offers the `isSelectable` attributes and
+values beneath their roots; a box picks what can be picked itself, else all it
+holds. `metrics` are drawn as attributes, their slugs behind `METRIC_PREFIX`: each
+with `children` a root, the rest under one named Metrics. They are written apart
+as `selecting.metrics`, after every attribute. `requiresSelect` keeps one pick.
+With nothing to offer, neither the strip nor its button is drawn.
 
-**Options.** Layouts, displays, views and metrics (`QueryCatalogOption`) take a
+**Options.** Layouts, displays and views (`QueryCatalogOption`) take a
 `note`, searched `keywords`, `links`, `icon`, `disabled`, `children` and
-`defaultOpen`; a `folder` only opens, and `picksLeaves` gives a box that picks
-every leaf beneath. A view's `query` is what picking it sets, and the strip says
+`defaultOpen`; a `folder` only opens. Metrics take a `note`, `links`, `icon`,
+`disabled` and one level of `children`, and are searched by name. A view's `query` is what picking it sets, and the strip says
 Custom once filter, group, sort or another slice it sets differs.
 
 **Date range.** The bar's `date` leads the filter strip with the days shown, a
@@ -244,7 +248,7 @@ ticks the rows in `picked` and hands `onPick` every one a menu change toggles. A
 strip of your own does the same by giving `QueryStrip` those three as `caller`.
 The display strip ticks its picks in its menu alone, with no facet of its own.
 
-The layout, display, view and select strips take `menus`, over `STRIP_MENUS`: a search `placeholder`,
+The layout, display and view strips take `menus`, over `STRIP_MENUS`: a search `placeholder`,
 `revealPicks` (open the branches leading to a pick), `noteBranches` (tell apart
 matches sharing a name) and `pickOnEnter`. A `QueryMenuTree` also takes
 `focusSearch` for its search box where nothing else focuses it, and `listClassName`
@@ -265,8 +269,7 @@ once. A `QueryMenuLimit` is asked about every value a change would add at once.
 
 **Facets** (`QueryFacetModel`) can be locked with a `lockedReason`, icon-only, or
 a plain button with `onPress`. With `actions`, the name opens the facet's
-`FacetActions`: `{ strip: "select" }` takes them from `options`, with `menu`
-behind Replace.
+`FacetActions`.
 
 **Attribute menu.** `AttributeMenu` opens with every column showing, on `opensOn`,
 else the first pick, else the first attribute offered. Its value inputs write only comparisons the
@@ -317,7 +320,7 @@ in the bar and in the list alike (`useSheetRows`), so Filter and Sort come first
 there. The ellipsis lists every strip, those with a button included. A phone's
 buttons show an icon in place of the name, or the name with `icons={false}`, and
 share the width; Select and Page are listed alone (`isListedOnly`), as the bar has
-no room for more. An entry with `keepsPage` leaves the page in view and in use
+no room for more. Compact's buttons do include Select. An entry with `keepsPage` leaves the page in view and in use
 beside it, with a Close button in its corner.
 
 **A sheet's spacing.** A site's own sheet content matches the shared ones: rows

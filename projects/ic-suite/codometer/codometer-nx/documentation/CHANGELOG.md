@@ -1,3 +1,25 @@
+## 0.0.79 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** 🔥 remove the unused test mock files ([#4517](https://github.com/organizzolini/codebase/pull/4517), [#4516](https://github.com/organizzolini/codebase/issues/4516))
+- **configuration,ic-suite:** ♻️ declare the repeated build targets once ([#4519](https://github.com/organizzolini/codebase/pull/4519), [#4518](https://github.com/organizzolini/codebase/issues/4518))
+- **testing,ic-suite:** ♻️ share the nx plugins' test helpers ([#4515](https://github.com/organizzolini/codebase/pull/4515), [#4514](https://github.com/organizzolini/codebase/issues/4514))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.166
+- Updated codometer-input to 0.0.169
+- Updated codometer-core to 0.0.170
+
+## 0.0.78 (2026-12-31)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.165
+- Updated codometer-input to 0.0.168
+- Updated codometer-core to 0.0.169
+
 ## 0.0.77 (2026-12-31)
 
 ### 🧱 Updated Dependencies

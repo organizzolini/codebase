@@ -26,9 +26,11 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
+  ClusterJobsModule
   ComparisonDeliveryModule
   ConfigurationInputsModule
   ConfigurationSourcesModule
+  CopyDataModule
   DiscoveryModule
   EntriesModule
   ExecutionModule
@@ -42,6 +44,7 @@ flowchart LR
   HelmRenderModule
   ImageBuildFilesModule
   ImageInputsModule
+  IngestDataModule
   LandCommitModule
   LinkPackagesModule
   LinksModule
@@ -66,8 +69,12 @@ flowchart LR
   TaskOutputsModule
   VersionPackagesModule
   WorkspaceProjectModule
+  ClusterJobsModule --> HelmReleasesModule
+  ClusterJobsModule --> ProcessesModule
   ConfigurationInputsModule --> ConfigurationSourcesModule
   ConfigurationInputsModule --> TaskOutputsModule
+  CopyDataModule --> ClusterJobsModule
+  CopyDataModule --> ProcessesModule
   FileChangesModule --> SnapshotsModule
   FileMovesModule --> ProjectMovesModule
   GithubModule --> ExecutionModule
@@ -80,13 +87,17 @@ flowchart LR
   ImageBuildFilesModule --> ProcessesModule
   ImageBuildFilesModule --> ReleaseGroupModule
   ImageInputsModule --> ProcessesModule
+  IngestDataModule --> ClusterJobsModule
+  IngestDataModule --> ProcessesModule
   LandCommitModule --> MainTipModule
   LandCommitModule --> ProcessesModule
   LinkPackagesModule --> ProcessesModule
   LinkPackagesModule --> ReleaseGroupModule
+  MainModule --> CopyDataModule
   MainModule --> DiscoveryModule
   MainModule --> HelmLintModule
   MainModule --> HelmRenderModule
+  MainModule --> IngestDataModule
   MainModule --> LandCommitModule
   MainModule --> LinkPackagesModule
   MainModule --> PublishPackagesModule
@@ -169,6 +180,21 @@ graph LR
   file_src_modules_helm_releases_helm_releases_service_ts["src/modules/helm-releases/helm-releases.service.ts"]
   file_src_modules_helm_releases_helm_releases_service_unit_test_ts["src/modules/helm-releases/helm-releases.service.unit.test.ts"]
   file_src_modules_helm_releases_helm_releases_types_ts["src/modules/helm-releases/helm-releases.types.ts"]
+  file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_constants_ts["src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.constants.ts"]
+  file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_module_ts["src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.module.ts"]
+  file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts["src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.ts"]
+  file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_unit_test_ts["src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.service.unit.test.ts"]
+  file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_types_ts["src/modules/helm-releases/modules/cluster-jobs/cluster-jobs.types.ts"]
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_ts["src/modules/helm-releases/modules/cluster-jobs/modules/copy-data/copy-data.command.ts"]
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_unit_test_ts["src/modules/helm-releases/modules/cluster-jobs/modules/copy-data/copy-data.command.unit.test.ts"]
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_constants_ts["src/modules/helm-releases/modules/cluster-jobs/modules/copy-data/copy-data.constants.ts"]
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_module_ts["src/modules/helm-releases/modules/cluster-jobs/modules/copy-data/copy-data.module.ts"]
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_types_ts["src/modules/helm-releases/modules/cluster-jobs/modules/copy-data/copy-data.types.ts"]
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_ts["src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.command.ts"]
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_unit_test_ts["src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.command.unit.test.ts"]
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_constants_ts["src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.constants.ts"]
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_module_ts["src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.module.ts"]
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_types_ts["src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data/ingest-data.types.ts"]
   file_src_modules_helm_releases_modules_helm_lint_helm_lint_command_ts["src/modules/helm-releases/modules/helm-lint/helm-lint.command.ts"]
   file_src_modules_helm_releases_modules_helm_lint_helm_lint_command_unit_test_ts["src/modules/helm-releases/modules/helm-lint/helm-lint.command.unit.test.ts"]
   file_src_modules_helm_releases_modules_helm_lint_helm_lint_module_ts["src/modules/helm-releases/modules/helm-lint/helm-lint.module.ts"]
@@ -254,9 +280,10 @@ graph LR
   file_testing_deployment_repl_unit_test_ts["testing/deployment.repl.unit.test.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_src_deployment_main_end_to_end_test_ts --> file_src_deployment_constants_ts
-  file_src_deployment_main_ts --> file_src_deployment_constants_ts
   file_src_deployment_main_ts --> file_src_deployment_module_ts
   file_src_deployment_module_ts --> file_src_deployment_constants_ts
+  file_src_deployment_module_ts --> file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_module_ts
+  file_src_deployment_module_ts --> file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_module_ts
   file_src_deployment_module_ts --> file_src_modules_helm_releases_modules_helm_lint_helm_lint_module_ts
   file_src_deployment_module_ts --> file_src_modules_helm_releases_modules_helm_render_helm_render_module_ts
   file_src_deployment_module_ts --> file_src_modules_land_commit_land_commit_module_ts
@@ -273,6 +300,36 @@ graph LR
   file_src_modules_helm_releases_helm_releases_service_ts --> file_src_modules_helm_releases_helm_releases_types_ts
   file_src_modules_helm_releases_helm_releases_service_unit_test_ts --> file_src_modules_helm_releases_helm_releases_service_ts
   file_src_modules_helm_releases_helm_releases_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_module_ts --> file_src_modules_helm_releases_helm_releases_module_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_module_ts --> file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts --> file_src_modules_helm_releases_helm_releases_constants_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts --> file_src_modules_helm_releases_helm_releases_service_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts --> file_src_modules_helm_releases_helm_releases_types_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts --> file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_constants_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts --> file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_types_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_unit_test_ts --> file_src_modules_helm_releases_helm_releases_service_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_unit_test_ts --> file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_unit_test_ts --> file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_types_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_unit_test_ts --> file_testing_mocks_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_types_ts --> file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_constants_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_ts --> file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_ts --> file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_constants_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_ts --> file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_types_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_unit_test_ts --> file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_unit_test_ts --> file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_unit_test_ts --> file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_types_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_constants_ts --> file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_constants_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_module_ts --> file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_module_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_module_ts --> file_src_modules_helm_releases_modules_cluster_jobs_modules_copy_data_copy_data_command_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_ts --> file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_ts --> file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_constants_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_ts --> file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_types_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_unit_test_ts --> file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_service_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_unit_test_ts --> file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_unit_test_ts --> file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_types_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_constants_ts --> file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_constants_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_module_ts --> file_src_modules_helm_releases_modules_cluster_jobs_cluster_jobs_module_ts
+  file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_module_ts --> file_src_modules_helm_releases_modules_cluster_jobs_modules_ingest_data_ingest_data_command_ts
   file_src_modules_helm_releases_modules_helm_lint_helm_lint_command_ts --> file_src_modules_helm_releases_modules_helm_lint_helm_lint_service_ts
   file_src_modules_helm_releases_modules_helm_lint_helm_lint_command_unit_test_ts --> file_src_modules_helm_releases_modules_helm_lint_helm_lint_command_ts
   file_src_modules_helm_releases_modules_helm_lint_helm_lint_command_unit_test_ts --> file_src_modules_helm_releases_modules_helm_lint_helm_lint_service_ts
@@ -454,14 +511,5 @@ graph LR
   file_src_modules_version_packages_version_packages_service_unit_test_ts --> file_src_modules_version_packages_modules_image_build_files_image_build_files_service_ts
   file_src_modules_version_packages_version_packages_service_unit_test_ts --> file_src_modules_version_packages_version_packages_service_ts
   file_src_modules_version_packages_version_packages_service_unit_test_ts --> file_testing_mocks_ts
-  file_testing_deployment_main_unit_test_ts --> file_src_modules_helm_releases_modules_helm_lint_helm_lint_module_ts
-  file_testing_deployment_main_unit_test_ts --> file_src_modules_helm_releases_modules_helm_render_helm_render_module_ts
-  file_testing_deployment_main_unit_test_ts --> file_src_modules_land_commit_land_commit_module_ts
-  file_testing_deployment_main_unit_test_ts --> file_src_modules_push_images_push_images_module_ts
-  file_testing_deployment_main_unit_test_ts --> file_src_modules_release_group_modules_link_packages_link_packages_module_ts
-  file_testing_deployment_main_unit_test_ts --> file_src_modules_release_group_modules_publish_packages_publish_packages_module_ts
-  file_testing_deployment_main_unit_test_ts --> file_src_modules_tag_codebase_tag_codebase_module_ts
-  file_testing_deployment_main_unit_test_ts --> file_src_modules_tag_packages_tag_packages_module_ts
-  file_testing_deployment_main_unit_test_ts --> file_src_modules_version_packages_version_packages_module_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

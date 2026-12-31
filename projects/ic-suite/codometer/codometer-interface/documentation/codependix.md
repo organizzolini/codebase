@@ -62,7 +62,6 @@ graph LR
   file_testing_code_statistics_code_statistics_utilities_ts["testing/code-statistics/code-statistics.utilities.ts"]
   file_testing_codometer_report_codometer_report_utilities_ts["testing/codometer-report/codometer-report.utilities.ts"]
   file_testing_index_ts["testing/index.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_throw_unknown_throw_unknown_utilities_ts["testing/throw-unknown/throw-unknown.utilities.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_codometer_interface_codometer_interface_constants_ts --> file_src_modules_codometer_interface_codometer_interface_types_ts

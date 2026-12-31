@@ -6,7 +6,7 @@ Call stacks traced through `projects/meanderaw/meanderaw-cli`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 443 |
+| Callables | 441 |
 | Files | 126 |
 | Calls traced | 503 |
 | Call stacks | 32 |
@@ -381,10 +381,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **24. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [projects/meanderaw/meanderaw-cli/src/meanderaw-cli.main.ts:8]
+🚀 main(): Promise<void> [projects/meanderaw/meanderaw-cli/src/meanderaw-cli.main.ts:9]
    ↳ Bootstraps the NestJS CLI application via `nest-commander`, wiring up pino logging before the module initializes.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/meanderaw/meanderaw-cli/src/meanderaw-cli.constants.ts:21]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+  └─> createCommandFactoryOptions(options?: CommandLoggingOptions): CommandFactoryOptions [projects/common/observability/src/modules/logger/logger.utilities.ts:15]
+     ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
 **25. `inScript`** — depth 2 · orphan-root
@@ -706,7 +706,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `RunUtilitiesService.map(…)` | 1 | `RunUtilitiesService.longestRowRunLength` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/run-utilities/run-utilities.service.ts:106` |
 | `RunUtilitiesService.longestVerticalRunLength` | 1 | `RunUtilitiesService.from(…)` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/run-utilities/run-utilities.service.ts:114` |
 | `RunUtilitiesService.from(…)` | 1 | `RunUtilitiesService.longestColumnRunLength` | `projects/meanderaw/meanderaw-cli/src/modules/attributes/modules/submatrix-utilities/modules/run-utilities/run-utilities.service.ts:121` |
-| `main` | 1 | `createCommandFactoryOptions` | `projects/meanderaw/meanderaw-cli/src/meanderaw-cli.main.ts:8` |
+| `main` | 1 | `createCommandFactoryOptions` | `projects/meanderaw/meanderaw-cli/src/meanderaw-cli.main.ts:9` |
 | `bootstrap` | 1 | `on(…)` | `projects/meanderaw/meanderaw-cli/src/worker.ts:19` |
 
 </details>

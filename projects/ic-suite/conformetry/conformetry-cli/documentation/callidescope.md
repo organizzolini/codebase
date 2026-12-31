@@ -6,7 +6,7 @@ Call stacks traced through `projects/ic-suite/conformetry/conformetry-cli`, deep
 
 | Measure | Value |
 | --- | --- |
-| Callables | 33 |
+| Callables | 30 |
 | Files | 24 |
 | Calls traced | 26 |
 | Call stacks | 18 |
@@ -310,10 +310,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **18. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [projects/ic-suite/conformetry/conformetry-cli/src/conformetry-cli.main.ts:15]
+🚀 main(): Promise<void> [projects/ic-suite/conformetry/conformetry-cli/src/conformetry-cli.main.ts:16]
    ↳ Bootstraps the NestJS command application.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/ic-suite/conformetry/conformetry-cli/src/conformetry-cli.constants.ts:11]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+  └─> createCommandFactoryOptions(options?: CommandLoggingOptions): CommandFactoryOptions [projects/common/observability/src/modules/logger/logger.utilities.ts:15]
+     ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
 </details>
@@ -332,7 +332,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `TemplatesCommand.run` | 2 | `RunService.listTemplates`, `reportListing` | `projects/ic-suite/conformetry/conformetry-cli/src/modules/templates/templates.command.ts:90` |
-| `reportListing` | 1 | `reportRejection` | `projects/ic-suite/conformetry/conformetry-cli/src/conformetry-cli.constants.ts:33` |
+| `reportListing` | 1 | `reportRejection` | `projects/ic-suite/conformetry/conformetry-cli/src/conformetry-cli.constants.ts:9` |
 | `GenerateCommand.parseConfig` | 1 | `ConfigurationService.requireConfigurationPath` | `projects/ic-suite/conformetry/conformetry-cli/src/modules/generate/generate.command.ts:48` |
 | `GenerateCommand.parseDirectory` | 1 | `ConfigurationService.parseRequiredOption` | `projects/ic-suite/conformetry/conformetry-cli/src/modules/generate/generate.command.ts:61` |
 | `GenerateCommand.parseParent` | 1 | `ConfigurationService.parseRequiredOption` | `projects/ic-suite/conformetry/conformetry-cli/src/modules/generate/generate.command.ts:73` |
@@ -346,7 +346,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ValidateCommand.parseLanguages` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/conformetry/conformetry-cli/src/modules/validate/validate.command.ts:115` |
 | `ValidateCommand.parseTemplates` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/conformetry/conformetry-cli/src/modules/validate/validate.command.ts:132` |
 | `ValidateCommand.parseThreshold` | 1 | `ConfigurationService.parseThresholdOption` | `projects/ic-suite/conformetry/conformetry-cli/src/modules/validate/validate.command.ts:144` |
-| `main` | 1 | `createCommandFactoryOptions` | `projects/ic-suite/conformetry/conformetry-cli/src/conformetry-cli.main.ts:15` |
+| `main` | 1 | `createCommandFactoryOptions` | `projects/ic-suite/conformetry/conformetry-cli/src/conformetry-cli.main.ts:16` |
 
 </details>
 <!-- callidescope:end -->

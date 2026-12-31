@@ -88,10 +88,6 @@ export interface QueryMenuNode {
   keywords?: readonly string[] | undefined;
   label: string;
   links?: readonly QueryCatalogLink[] | undefined;
-  /**
-   * A branch of rows that stand on their own, so it can stay as their folder.
-   */
-  nests?: boolean | undefined;
   note?: string | undefined;
   /**
    * A branch with something picked beneath that it may not list.

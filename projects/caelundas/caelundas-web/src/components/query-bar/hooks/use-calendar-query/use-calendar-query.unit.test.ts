@@ -93,6 +93,35 @@ describe(useCalendarQuery, () => {
     expect(result.current.value.layout).toBe("timeline-week");
   });
 
+  it.each([
+    [undefined, "skyfield-stereographic"],
+    ["mercator", "skyfield-mercator"],
+    ["globe", "skyfield-stereographic"],
+  ])(
+    "names the skyfield's row by its projection, %s as %s",
+    async (projection, row) => {
+      const { wrapper } = await createSearchWrapper({
+        layout: "skyfield",
+        "skyfield.projection": projection,
+      });
+      const { result } = renderHook(
+        () =>
+          useCalendarQuery({
+            attributes: [],
+            layout: "skyfield",
+            valuedAttributes: [],
+          }),
+        { wrapper },
+      );
+
+      await act(async () => {
+        await Promise.resolve();
+      });
+
+      expect(result.current.value.layout).toBe(row);
+    },
+  );
+
   it("writes a new sort and returns to the first page", async () => {
     const { getSearch, result } = await renderCalendarQuery({
       pagination: PAGED,

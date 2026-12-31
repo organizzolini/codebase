@@ -43,7 +43,7 @@ export function useLayoutQuery(): UseLayoutQueryResult {
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
   const { catalog } = useMetricCatalog();
-  const { toLayoutViewSearch } = useSkyfieldTargetLinks();
+  const { toLayoutViewSearch, toProjectionSearch } = useSkyfieldTargetLinks();
   const { toFirstPage } = useQueryCatalog();
   const { readLinkDays, toDatesSearch } = useDateRules();
   const { periodDates, snapLinkDays } = useCalendarDays();
@@ -58,7 +58,7 @@ export function useLayoutQuery(): UseLayoutQueryResult {
 
   // 💪 Handlers
   const onChange = (edit: LayoutQueryChange, replace = false): void => {
-    const { dates, day, scale, ...change } = edit;
+    const { dates, day, projection, scale, ...change } = edit;
 
     void navigate({
       replace,
@@ -78,6 +78,8 @@ export function useLayoutQuery(): UseLayoutQueryResult {
           : toLayoutDrawing(previous, change.layout, catalog)),
         ...("layout" in change &&
           toLayoutViewSearch(previous.layout, change.layout)),
+        ...(projection &&
+          toProjectionSearch(previous["skyfield.projection"], projection)),
         ...change,
       }),
     });

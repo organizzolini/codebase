@@ -6,9 +6,9 @@ Call stacks traced through `projects/ic-suite/callidescope/callidescope-cli`, de
 
 | Measure | Value |
 | --- | --- |
-| Callables | 94 |
-| Files | 29 |
-| Calls traced | 107 |
+| Callables | 91 |
+| Files | 31 |
+| Calls traced | 98 |
 | Call stacks | 51 |
 | Deepest stack | 15 |
 | Stacks through recursion | 0 |
@@ -28,10 +28,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **1. `BreadthCommand.run`** — depth ≥ 15 · decorated-method
 
 ```text
-🚀 BreadthCommand.run(_passedParameters: string[], options: AddressCommandOptions): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:229]
+🚀 BreadthCommand.run(_passedParameters: string[], options: AddressCommandOptions): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:154]
    ↳ Prints each callable's direct callers and callees.
-  └─> BreadthCommand.printBreadth(options: AddressCommandOptions): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:46]
-     ↳ Resolves the addresses and prints their direct callers and callees.
+  └─> CallableReportService.print(args: CallableReportArguments): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/modules/callable-report/callable-report.service.ts:93]
+     ↳ Prints one command's report. Catches refusals caused by user-written files or command lines; anything else propagates.
     └─> AddressLookupService.locate(…): Promise<LocateResult> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:215]
        ↳ Loads the configuration and traces the workspace, matching nothing yet.
       └─> CallidescopeService.locate(args: MeasureArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:374]
@@ -63,10 +63,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **2. `DepthCommand.run`** — depth ≥ 15 · decorated-method
 
 ```text
-🚀 DepthCommand.run(_passedParameters: string[], options: AddressCommandOptions): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:229]
+🚀 DepthCommand.run(_passedParameters: string[], options: AddressCommandOptions): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:154]
    ↳ Prints every path above and below each address.
-  └─> DepthCommand.printDepth(options: AddressCommandOptions): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:46]
-     ↳ Traces every path above and below each resolved address, and prints them.
+  └─> CallableReportService.print(args: CallableReportArguments): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/modules/callable-report/callable-report.service.ts:93]
+     ↳ Prints one command's report. Catches refusals caused by user-written files or command lines; anything else propagates.
     └─> AddressLookupService.locate(…): Promise<LocateResult> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:215]
        ↳ Loads the configuration and traces the workspace, matching nothing yet.
       └─> CallidescopeService.locate(args: MeasureArguments): Promise<LocateOutcome> [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/callidescope.service.ts:374]
@@ -188,7 +188,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **6. `BreadthCommand.parseAddresses`** — depth 4 · decorated-method
 
 ```text
-🚀 BreadthCommand.parseAddresses(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:116]
+🚀 BreadthCommand.parseAddresses(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:41]
    ↳ Parses `--addresses`, a comma-separated list of callable addresses.
   └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
@@ -200,7 +200,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **7. `BreadthCommand.parseConfig`** — depth ≥ 4 · decorated-method
 
 ```text
-🚀 BreadthCommand.parseConfig(value: string | undefined): string [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:126]
+🚀 BreadthCommand.parseConfig(value: string | undefined): string [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:51]
    ↳ Parses `--config`, which every command that loads a configuration requires.
   └─> ConfigurationService.requireConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:136]
      ↳ Reads the configuration path, refusing an absent or blank one by surface.
@@ -213,7 +213,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **8. `BreadthCommand.parseDirectories`** — depth 4 · decorated-method
 
 ```text
-🚀 BreadthCommand.parseDirectories(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:140]
+🚀 BreadthCommand.parseDirectories(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:65]
    ↳ Parses `--directories`, a comma-separated list of project directories.
   └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
@@ -225,7 +225,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **9. `BreadthCommand.parseEntryPointAddresses`** — depth 4 · decorated-method
 
 ```text
-🚀 BreadthCommand.parseEntryPointAddresses(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:149]
+🚀 BreadthCommand.parseEntryPointAddresses(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:74]
    ↳ Parses `--entry-point-addresses`, overriding `entryPoints.addresses`.
   └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
@@ -237,7 +237,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **10. `BreadthCommand.parseEntryPointDecorators`** — depth 4 · decorated-method
 
 ```text
-🚀 BreadthCommand.parseEntryPointDecorators(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:158]
+🚀 BreadthCommand.parseEntryPointDecorators(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:83]
    ↳ Parses `--entry-point-decorators`, overriding `entryPoints.decorators`.
   └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
@@ -249,7 +249,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **11. `BreadthCommand.parseExclude`** — depth 4 · decorated-method
 
 ```text
-🚀 BreadthCommand.parseExclude(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:167]
+🚀 BreadthCommand.parseExclude(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:92]
    ↳ Parses `--exclude`, overriding `exclude`.
   └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
@@ -261,7 +261,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **12. `BreadthCommand.parseExcludeCallees`** — depth 4 · decorated-method
 
 ```text
-🚀 BreadthCommand.parseExcludeCallees(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:176]
+🚀 BreadthCommand.parseExcludeCallees(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:101]
    ↳ Parses `--exclude-callees`, overriding `excludeCallees`.
   └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
@@ -298,7 +298,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **15. `DepthCommand.parseAddresses`** — depth 4 · decorated-method
 
 ```text
-🚀 DepthCommand.parseAddresses(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:116]
+🚀 DepthCommand.parseAddresses(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:41]
    ↳ Parses `--addresses`, a comma-separated list of callable addresses.
   └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
@@ -310,7 +310,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **16. `DepthCommand.parseConfig`** — depth ≥ 4 · decorated-method
 
 ```text
-🚀 DepthCommand.parseConfig(value: string | undefined): string [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:126]
+🚀 DepthCommand.parseConfig(value: string | undefined): string [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:51]
    ↳ Parses `--config`, which every command that loads a configuration requires.
   └─> ConfigurationService.requireConfigurationPath(path: string | undefined, surface: string): string [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:136]
      ↳ Reads the configuration path, refusing an absent or blank one by surface.
@@ -323,7 +323,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **17. `DepthCommand.parseDirectories`** — depth 4 · decorated-method
 
 ```text
-🚀 DepthCommand.parseDirectories(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:140]
+🚀 DepthCommand.parseDirectories(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:65]
    ↳ Parses `--directories`, a comma-separated list of project directories.
   └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
@@ -335,7 +335,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **18. `DepthCommand.parseEntryPointAddresses`** — depth 4 · decorated-method
 
 ```text
-🚀 DepthCommand.parseEntryPointAddresses(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:149]
+🚀 DepthCommand.parseEntryPointAddresses(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:74]
    ↳ Parses `--entry-point-addresses`, overriding `entryPoints.addresses`.
   └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
@@ -347,7 +347,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **19. `DepthCommand.parseEntryPointDecorators`** — depth 4 · decorated-method
 
 ```text
-🚀 DepthCommand.parseEntryPointDecorators(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:158]
+🚀 DepthCommand.parseEntryPointDecorators(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:83]
    ↳ Parses `--entry-point-decorators`, overriding `entryPoints.decorators`.
   └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
@@ -359,7 +359,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **20. `DepthCommand.parseExclude`** — depth 4 · decorated-method
 
 ```text
-🚀 DepthCommand.parseExclude(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:167]
+🚀 DepthCommand.parseExclude(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:92]
    ↳ Parses `--exclude`, overriding `exclude`.
   └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
@@ -371,7 +371,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **21. `DepthCommand.parseExcludeCallees`** — depth 4 · decorated-method
 
 ```text
-🚀 DepthCommand.parseExcludeCallees(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:176]
+🚀 DepthCommand.parseExcludeCallees(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:101]
    ↳ Parses `--exclude-callees`, overriding `excludeCallees`.
   └─> ConfigurationService.parseCommaDelimitedOption(value: string | undefined): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:88]
      ↳ Splits a comma-separated flag value into its parts.
@@ -469,7 +469,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **29. `BreadthCommand.parseFormat`** — depth 3 · decorated-method
 
 ```text
-🚀 BreadthCommand.parseFormat(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:187]
+🚀 BreadthCommand.parseFormat(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:112]
    ↳ Parses `--format`, carried through as written: the resolver that knows the formats refuses an unknown one.
   └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
@@ -480,7 +480,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **30. `BreadthCommand.parseIncludeExports`** — depth 3 · decorated-method
 
 ```text
-🚀 BreadthCommand.parseIncludeExports(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:198]
+🚀 BreadthCommand.parseIncludeExports(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:123]
    ↳ Parses `--include-exports`, carried through as written like `--format`.
   └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
@@ -491,7 +491,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **31. `BreadthCommand.parseIncludeOrphans`** — depth 3 · decorated-method
 
 ```text
-🚀 BreadthCommand.parseIncludeOrphans(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:208]
+🚀 BreadthCommand.parseIncludeOrphans(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:133]
    ↳ Parses `--include-orphans`, overriding the entry-point rule.
   └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
@@ -502,7 +502,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **32. `BreadthCommand.parseIncludeTests`** — depth 3 · decorated-method
 
 ```text
-🚀 BreadthCommand.parseIncludeTests(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:217]
+🚀 BreadthCommand.parseIncludeTests(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:142]
    ↳ Parses `--include-tests`, overriding the entry-point rule.
   └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
@@ -524,7 +524,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **34. `DepthCommand.parseFormat`** — depth 3 · decorated-method
 
 ```text
-🚀 DepthCommand.parseFormat(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:187]
+🚀 DepthCommand.parseFormat(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:112]
    ↳ Parses `--format`, carried through as written: the resolver that knows the formats refuses an unknown one.
   └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
@@ -535,7 +535,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **35. `DepthCommand.parseIncludeExports`** — depth 3 · decorated-method
 
 ```text
-🚀 DepthCommand.parseIncludeExports(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:198]
+🚀 DepthCommand.parseIncludeExports(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:123]
    ↳ Parses `--include-exports`, carried through as written like `--format`.
   └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
@@ -546,7 +546,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **36. `DepthCommand.parseIncludeOrphans`** — depth 3 · decorated-method
 
 ```text
-🚀 DepthCommand.parseIncludeOrphans(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:208]
+🚀 DepthCommand.parseIncludeOrphans(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:133]
    ↳ Parses `--include-orphans`, overriding the entry-point rule.
   └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
@@ -557,7 +557,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **37. `DepthCommand.parseIncludeTests`** — depth 3 · decorated-method
 
 ```text
-🚀 DepthCommand.parseIncludeTests(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:217]
+🚀 DepthCommand.parseIncludeTests(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:142]
    ↳ Parses `--include-tests`, overriding the entry-point rule.
   └─> ConfigurationService.parseOptionalOption(value: string | undefined): string | undefined [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:93]
      ↳ Reads a flag that may have been written without a value.
@@ -711,10 +711,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **51. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.main.ts:14]
+🚀 main(): Promise<void> [projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.main.ts:15]
    ↳ Bootstraps the CLI. nest-commander's default handler leaves the exit code at zero, so errors are routed to…
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.constants.ts:10]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+  └─> createCommandFactoryOptions(options?: CommandLoggingOptions): CommandFactoryOptions [projects/common/observability/src/modules/logger/logger.utilities.ts:15]
+     ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
 </details>
@@ -723,52 +723,51 @@ What this project is judged against, as declared in its own `callidescope.config
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
+| `CallableReportService.print` | 8 | `ConfigurationService.resolveFormatOption`, `AddressLookupService.locate`, `CallableReportService.reject`, `readRejectionHeadline`, `CallableReportService.resolveAddresses`, `AddressLookupService.renderBreadth`, `AddressLookupService.renderDepth`, `CallableReportService.reportRefusal` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callable-report/callable-report.service.ts:93` |
 | `MeasureCommand.run` | 8 | `MeasureCommand.rejectCommandLine`, `RunService.prepare`, `MeasureCommand.reportRejection`, `MeasureCommand.logStart`, `CallidescopeService.measure`, `MeasureCommand.logAnalysis`, `MeasureCommand.deliver`, `MeasureCommand.reportRefusal` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:401` |
-| `BreadthCommand.printBreadth` | 6 | `ConfigurationService.resolveFormatOption`, `AddressLookupService.locate`, `BreadthCommand.reject`, `readRejectionHeadline`, `BreadthCommand.resolveAddresses`, `AddressLookupService.renderBreadth` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:46` |
-| `DepthCommand.printDepth` | 6 | `ConfigurationService.resolveFormatOption`, `AddressLookupService.locate`, `DepthCommand.reject`, `readRejectionHeadline`, `DepthCommand.resolveAddresses`, `AddressLookupService.renderDepth` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:46` |
+| `CompareCommand.run` | 5 | `CompareCommand.refuseRequest`, `ComparisonDeliveryService.readDestination`, `BranchComparisonService.compareReferences`, `ComparisonDeliveryService.deliver`, `ComparisonReportService.render` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/compare/compare.command.ts:125` |
 
 <details>
-<summary>60 more callables</summary>
+<summary>59 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `CompareCommand.run` | 5 | `CompareCommand.refuseRequest`, `ComparisonDeliveryService.readDestination`, `BranchComparisonService.compareReferences`, `ComparisonDeliveryService.deliver`, `ComparisonReportService.render` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/compare/compare.command.ts:125` |
 | `LimitsCommand.run` | 5 | `LimitsService.list`, `LimitsCommand.reject`, `readRejectionHeadline`, `RenderLimitsService.render`, `readRefusalHeadline` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.command.ts:79` |
 | `MeasureCommand.deliver` | 5 | `RunService.render`, `MeasureCommand.reportRejection`, `RunService.sync`, `MeasureCommand.logFinish`, `ReportFindingsService.reportFindings` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:59` |
-| `BreadthCommand.run` | 3 | `BreadthCommand.printBreadth`, `readRefusalHeadline`, `BreadthCommand.reject` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:229` |
-| `DepthCommand.run` | 3 | `DepthCommand.printDepth`, `readRefusalHeadline`, `DepthCommand.reject` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:229` |
 | `RenderLimitsService.renderTable` | 3 | `RenderLimitsService.renderRow`, `RenderLimitsService.map(…)`, `RenderLimitsService.map(…)` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/modules/render-limits/render-limits.service.ts:37` |
-| `BreadthCommand.resolveAddresses` | 2 | `ConfigurationService.promptForAutocompleteMultiselect`, `AddressLookupService.listAddresses` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:95` |
-| `DepthCommand.resolveAddresses` | 2 | `ConfigurationService.promptForAutocompleteMultiselect`, `AddressLookupService.listAddresses` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:95` |
+| `CallableReportService.reportRefusal` | 2 | `readRefusalHeadline`, `CallableReportService.reject` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callable-report/callable-report.service.ts:55` |
+| `CallableReportService.resolveAddresses` | 2 | `ConfigurationService.promptForAutocompleteMultiselect`, `AddressLookupService.listAddresses` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/callable-report/callable-report.service.ts:69` |
 | `MeasureCommand.rejectCommandLine` | 2 | `buildArgumentMessage`, `MeasureCommand.reject` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:134` |
 | `MeasureCommand.reportRefusal` | 2 | `readRefusalHeadline`, `MeasureCommand.reject` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:160` |
 | `MeasureCommand.reportRejection` | 2 | `MeasureCommand.reject`, `readRejectionHeadline` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:171` |
 | `readRefusalHeadline` | 1 | `isRefusedProjectConfiguration` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.constants.ts:47` |
-| `BreadthCommand.parseAddresses` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:116` |
-| `BreadthCommand.parseConfig` | 1 | `ConfigurationService.requireConfigurationPath` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:126` |
-| `BreadthCommand.parseDirectories` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:140` |
-| `BreadthCommand.parseEntryPointAddresses` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:149` |
-| `BreadthCommand.parseEntryPointDecorators` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:158` |
-| `BreadthCommand.parseExclude` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:167` |
-| `BreadthCommand.parseExcludeCallees` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:176` |
-| `BreadthCommand.parseFormat` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:187` |
-| `BreadthCommand.parseIncludeExports` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:198` |
-| `BreadthCommand.parseIncludeOrphans` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:208` |
-| `BreadthCommand.parseIncludeTests` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:217` |
+| `BreadthCommand.parseAddresses` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:41` |
+| `BreadthCommand.parseConfig` | 1 | `ConfigurationService.requireConfigurationPath` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:51` |
+| `BreadthCommand.parseDirectories` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:65` |
+| `BreadthCommand.parseEntryPointAddresses` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:74` |
+| `BreadthCommand.parseEntryPointDecorators` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:83` |
+| `BreadthCommand.parseExclude` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:92` |
+| `BreadthCommand.parseExcludeCallees` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:101` |
+| `BreadthCommand.parseFormat` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:112` |
+| `BreadthCommand.parseIncludeExports` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:123` |
+| `BreadthCommand.parseIncludeOrphans` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:133` |
+| `BreadthCommand.parseIncludeTests` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:142` |
+| `BreadthCommand.run` | 1 | `CallableReportService.print` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/breadth/breadth.command.ts:154` |
 | `CompareCommand.parseConfig` | 1 | `ConfigurationService.requireConfigurationPath` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/compare/compare.command.ts:75` |
 | `CompareCommand.parseDirectories` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/compare/compare.command.ts:89` |
 | `CompareCommand.parseOutput` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/compare/compare.command.ts:116` |
-| `DepthCommand.parseAddresses` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:116` |
-| `DepthCommand.parseConfig` | 1 | `ConfigurationService.requireConfigurationPath` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:126` |
-| `DepthCommand.parseDirectories` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:140` |
-| `DepthCommand.parseEntryPointAddresses` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:149` |
-| `DepthCommand.parseEntryPointDecorators` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:158` |
-| `DepthCommand.parseExclude` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:167` |
-| `DepthCommand.parseExcludeCallees` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:176` |
-| `DepthCommand.parseFormat` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:187` |
-| `DepthCommand.parseIncludeExports` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:198` |
-| `DepthCommand.parseIncludeOrphans` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:208` |
-| `DepthCommand.parseIncludeTests` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:217` |
+| `DepthCommand.parseAddresses` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:41` |
+| `DepthCommand.parseConfig` | 1 | `ConfigurationService.requireConfigurationPath` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:51` |
+| `DepthCommand.parseDirectories` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:65` |
+| `DepthCommand.parseEntryPointAddresses` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:74` |
+| `DepthCommand.parseEntryPointDecorators` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:83` |
+| `DepthCommand.parseExclude` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:92` |
+| `DepthCommand.parseExcludeCallees` | 1 | `ConfigurationService.parseCommaDelimitedOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:101` |
+| `DepthCommand.parseFormat` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:112` |
+| `DepthCommand.parseIncludeExports` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:123` |
+| `DepthCommand.parseIncludeOrphans` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:133` |
+| `DepthCommand.parseIncludeTests` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:142` |
+| `DepthCommand.run` | 1 | `CallableReportService.print` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/depth/depth.command.ts:154` |
 | `RenderLimitsService.map(…)` | 1 | `RenderLimitsService.renderRow` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/modules/render-limits/render-limits.service.ts:41` |
 | `RenderLimitsService.render` | 1 | `RenderLimitsService.renderTable` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/modules/render-limits/render-limits.service.ts:55` |
 | `LimitsCommand.parseConfig` | 1 | `ConfigurationService.requireConfigurationPath` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/limits/limits.command.ts:63` |
@@ -791,7 +790,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MeasureCommand.parseMaximumDomBreadth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:361` |
 | `MeasureCommand.parseMaximumDomDepth` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:370` |
 | `MeasureCommand.parseMermaid` | 1 | `ConfigurationService.parseOptionalOption` | `projects/ic-suite/callidescope/callidescope-cli/src/modules/measure/measure.command.ts:379` |
-| `main` | 1 | `createCommandFactoryOptions` | `projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.main.ts:14` |
+| `main` | 1 | `createCommandFactoryOptions` | `projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.main.ts:15` |
 
 </details>
 <!-- callidescope:end -->

@@ -275,7 +275,6 @@ graph LR
   file_src_modules_plugin_plugin_service_unit_test_ts["src/modules/plugin/plugin.service.unit.test.ts"]
   file_src_modules_plugin_plugin_types_ts["src/modules/plugin/plugin.types.ts"]
   file_testing_codependix_nx_packed_test_ts["testing/codependix-nx.packed.test.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_run_spies_ts["testing/run-spies.ts"]
   file_src_codependix_nx_module_ts --> file_src_modules_batch_batch_module_ts
   file_src_codependix_nx_module_ts --> file_src_modules_compare_task_compare_task_module_ts

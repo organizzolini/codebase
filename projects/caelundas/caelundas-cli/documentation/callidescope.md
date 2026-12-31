@@ -6,7 +6,7 @@ Call stacks traced through `projects/caelundas/caelundas-cli`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 1130 |
+| Callables | 1128 |
 | Files | 230 |
 | Calls traced | 1434 |
 | Call stacks | 65 |
@@ -537,15 +537,15 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Ingests the four files, downloading each one no option names.
   └─> SkyfieldService.ingest(files: SkyfieldFiles): Promise<SkyfieldRows> [projects/caelundas/caelundas-cli/src/modules/skyfield/skyfield.service.ts:98]
      ↳ Reads the four files, builds the rows and replaces the tables' rows with them, returning what was written.
-    └─> SkyfieldRowsService.buildSkyfieldRows(sources: SkyfieldSources): SkyfieldRows [projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:204]
+    └─> SkyfieldRowsService.buildSkyfieldRows(sources: SkyfieldSources): SkyfieldRows [projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:201]
        ↳ Builds the skyfield's rows from the four files: stars as bright as the eye sees, plus any fainter one a figure joins.
-      └─> SkyfieldRowsService.traceConstellationEdges(text: string, index: StarIndex): ReadonlyMap<string, ConstellationEdgeRow[]> [projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:372]
+      └─> SkyfieldRowsService.traceConstellationEdges(text: string, index: StarIndex): ReadonlyMap<string, ConstellationEdgeRow[]> [projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:368]
          ↳ Reads figures as segments between catalog stars by Hipparcos number, grouped by constellation, dropping ends with no…
-        └─> SkyfieldRowsService.map(…)(vertex: [number, number]): CatalogStar | undefined [projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:383]
-          └─> SkyfieldRowsService.findStar(index: StarIndex, vertex: readonly [number, number]): CatalogStar | undefined [projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:241]
+        └─> SkyfieldRowsService.map(…)(vertex: [number, number]): CatalogStar | undefined [projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:379]
+          └─> SkyfieldRowsService.findStar(index: StarIndex, vertex: readonly [number, number]): CatalogStar | undefined [projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:238]
              ↳ The catalog star a vertex of a figure lies on, within the tolerance, or nothing.
-            └─> SkyfieldRowsService.map(…)(star: CatalogStar): { separation: number; star: CatalogStar; } [projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:250]
-              └─> SkyfieldRowsService.measureSeparation(star: CatalogStar, [longitude, latitude]: readonly [number, number]): number [projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:69]
+            └─> SkyfieldRowsService.map(…)(star: CatalogStar): { separation: number; star: CatalogStar; } [projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:247]
+              └─> SkyfieldRowsService.measureSeparation(star: CatalogStar, [longitude, latitude]: readonly [number, number]): number [projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:68]
                  ↳ The degrees between a star and a vertex, along the sky, close enough for the small separations matching compares.
 ```
 
@@ -889,19 +889,19 @@ What this project is judged against, as declared in its own `callidescope.config
 **49. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [projects/caelundas/caelundas-cli/src/caelundas-cli.main.ts:8]
+🚀 main(): Promise<void> [projects/caelundas/caelundas-cli/src/caelundas-cli.main.ts:9]
    ↳ Bootstraps the NestJS CLI application via `nest-commander`, wiring up pino logging before the module initializes.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/caelundas/caelundas-cli/src/caelundas-cli.constants.ts:14]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+  └─> createCommandFactoryOptions(options?: CommandLoggingOptions): CommandFactoryOptions [projects/common/observability/src/modules/logger/logger.utilities.ts:15]
+     ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
 **50. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [projects/caelundas/caelundas-cli/src/ephemeris-download-cli.main.ts:8]
+🚀 main(): Promise<void> [projects/caelundas/caelundas-cli/src/ephemeris-download-cli.main.ts:9]
    ↳ Bootstraps the ephemeris download application.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/caelundas/caelundas-cli/src/caelundas-cli.constants.ts:14]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+  └─> createCommandFactoryOptions(options?: CommandLoggingOptions): CommandFactoryOptions [projects/common/observability/src/modules/logger/logger.utilities.ts:15]
+     ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
 **51. `flatMap(…)`** — depth 2 · orphan-root
@@ -1045,7 +1045,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MartianPhaseService.detectMartianPhases` | 7 | `PhaseCalculationService.isMorningRise`, `PhaseCalculationService.isMorningSet`, `PhaseCalculationService.isEveningRise`, `PhaseCalculationService.isEveningSet`, `PhaseCalculationService.isOpposition`, `PhaseCalculationService.isWestwardConjunction`, `MartianPhaseService.buildMartianPhaseEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/phases/modules/martian-phase/martian-phase.service.ts:48` |
 | `RetrogradesService.flatMap(…)` | 7 | `EphemerisConstantsService.bodyDisplayName`, `RetrogradesService.getEdgeStations`, `RetrogradesService.filter(…)`, `RetrogradesService.filter(…)`, `RetrogradesService.map(…)`, `ProgressiveUtilitiesService.pairProgressiveEvents`, `RetrogradesService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:481` |
 | `PerfectiveService.ephemerisNeedsFor` | 7 | `PerfectiveService.map(…)`, `PerfectiveService.filter(…)`, `PerfectiveService.filter(…)`, `PerfectiveService.filter(…)`, `PerfectiveService.filter(…)`, `PerfectiveService.some(…)`, `PerfectiveService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/perfective.service.ts:248` |
-| `SkyfieldRowsService.buildSkyfieldRows` | 7 | `SkyfieldRowsService.parseStarCatalog`, `SkyfieldRowsService.traceConstellationEdges`, `SkyfieldRowsService.indexStars`, `SkyfieldRowsService.parseConstellations`, `SkyfieldRowsService.parseConstellationBoundaries`, `SkyfieldRowsService.map(…)`, `SkyfieldRowsService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:204` |
+| `SkyfieldRowsService.buildSkyfieldRows` | 7 | `SkyfieldRowsService.parseStarCatalog`, `SkyfieldRowsService.traceConstellationEdges`, `SkyfieldRowsService.indexStars`, `SkyfieldRowsService.parseConstellations`, `SkyfieldRowsService.parseConstellationBoundaries`, `SkyfieldRowsService.map(…)`, `SkyfieldRowsService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:201` |
 | `AttributeMapService.constructor` | 6 | `AttributeMapService.buildSharedAttributeMap`, `AttributeMapService.buildPlanetaryCycleAttributeMaps`, `AttributeMapService.buildSolarYearAttributeMap`, `AttributeMapService.buildCompoundAspectAttributeMap`, `AttributeMapService.buildLunarPhaseAttributeMap`, `AttributeMapService.buildSimpleAspectAttributeMap` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attribute-paths/modules/attribute-map/attribute-map.service.ts:66` |
 | `AttributeMapService.buildCompoundAspectAttributeMap` | 6 | `AttributeMapService.map(…)`, `AttributeMapService.flatMap(…)`, `AttributeMapService.aspectStages`, `AttributeMapService.map(…)`, `AttributeMapService.map(…)`, `AttributeMapService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attribute-paths/modules/attribute-map/attribute-map.service.ts:131` |
 | `AttributeMapService.buildSolarYearAttributeMap` | 6 | `AttributeMapService.map(…)`, `AttributeMapService.map(…)`, `AttributeMapService.map(…)`, `AttributeMapService.map(…)`, `AttributeMapService.map(…)`, `AttributeMapService.mapValues(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attribute-paths/modules/attribute-map/attribute-map.service.ts:300` |
@@ -1111,7 +1111,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MetricExpressionsService.renderTable` | 4 | `MetricExpressionsService.map(…)`, `MetricExpressionsService.line`, `MetricExpressionsService.map(…)`, `MetricExpressionsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/metric-expressions/metric-expressions.service.ts:266` |
 | `MetricExpressionsService.renderMetricExpressionsBlock` | 4 | `MetricExpressionsService.map(…)`, `MetricExpressionsService.renderTable`, `MetricExpressionsService.map(…)`, `MetricExpressionsService.flatMap(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/metric-expressions/metric-expressions.service.ts:356` |
 | `MetricExpressionsService.sync` | 4 | `MetricExpressionsService.readCurrent`, `MetricExpressionsService.spliceMetricExpressionsMarkdown`, `MetricExpressionsService.read`, `MetricExpressionsCheckError.constructor` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/metric-expressions/metric-expressions.service.ts:420` |
-| `SkyfieldRowsService.findStar` | 4 | `SkyfieldRowsService.toBand`, `SkyfieldRowsService.flatMap(…)`, `SkyfieldRowsService.toSorted(…)`, `SkyfieldRowsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:241` |
+| `SkyfieldRowsService.findStar` | 4 | `SkyfieldRowsService.toBand`, `SkyfieldRowsService.flatMap(…)`, `SkyfieldRowsService.toSorted(…)`, `SkyfieldRowsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:238` |
 | `SkyfieldService.ingest` | 4 | `SkyfieldRowsService.buildSkyfieldRows`, `SkyfieldSourcesService.read`, `SkyfieldService.transaction(…)`, `SkyfieldService.reduce(…)` | `projects/caelundas/caelundas-cli/src/modules/skyfield/skyfield.service.ts:98` |
 | `AttributeMapService.buildSharedAttributeMap` | 3 | `AttributeMapService.map(…)`, `AttributeMapService.map(…)`, `AttributeMapService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attribute-paths/modules/attribute-map/attribute-map.service.ts:240` |
 | `AttributeMapService.map(…)` | 3 | `AttributeMapService.aspectValues`, `AttributeMapService.aspectType`, `AttributeMapService.natureAndHarmonic` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attribute-paths/modules/attribute-map/attribute-map.service.ts:279` |
@@ -1176,9 +1176,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PhasesEdgesService.getVisibility` | 3 | `EphemerisService.getCoordinateEphemerisByBody`, `MathService.normalizeDegrees`, `PhasesEdgesService.longitude` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/phases-edges/phases-edges.service.ts:215` |
 | `TwilightsEdgesService.getTwilightBand` | 3 | `EphemerisService.getAzimuthElevationFromEphemeris`, `TwilightsEdgesService.getSunHorizon`, `TwilightsEdgesService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/twilights-edges/twilights-edges.service.ts:66` |
 | `MetricExpressionsService.buildMetricExpressionTrees` | 3 | `MetricExpressionsService.map(…)`, `MetricExpressionsService.flatMap(…)`, `MetricExpressionsService.toSorted(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/metric-expressions/metric-expressions.service.ts:293` |
-| `SkyfieldRowsService.parseStarCatalog` | 3 | `SkyfieldRowsService.splitCsvLine`, `SkyfieldRowsService.map(…)`, `SkyfieldRowsService.flatMap(…)` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:346` |
-| `SkyfieldRowsService.flatMap(…)` | 3 | `SkyfieldRowsService.splitCsvLine`, `SkyfieldRowsService.readCatalogStar`, `SkyfieldRowsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:357` |
-| `SkyfieldRowsService.traceConstellationEdges` | 3 | `SkyfieldRowsService.map(…)`, `SkyfieldRowsService.toSorted(…)`, `SkyfieldRowsService.groupEdges` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:372` |
+| `SkyfieldRowsService.parseStarCatalog` | 3 | `SkyfieldRowsService.splitCsvLine`, `SkyfieldRowsService.map(…)`, `SkyfieldRowsService.flatMap(…)` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:342` |
+| `SkyfieldRowsService.flatMap(…)` | 3 | `SkyfieldRowsService.splitCsvLine`, `SkyfieldRowsService.readCatalogStar`, `SkyfieldRowsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:353` |
+| `SkyfieldRowsService.traceConstellationEdges` | 3 | `SkyfieldRowsService.map(…)`, `SkyfieldRowsService.toSorted(…)`, `SkyfieldRowsService.groupEdges` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:368` |
 | `AttributeMapService.map(…)` | 2 | `AttributeMapService.bodyPaths`, `AttributeMapService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attribute-paths/modules/attribute-map/attribute-map.service.ts:224` |
 | `AttributeMapService.map(…)` | 2 | `EphemerisConstantsService.bodyDisplayName`, `AttributeMapService.bodyPaths` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attribute-paths/modules/attribute-map/attribute-map.service.ts:244` |
 | `AttributePathsService.mappedPaths` | 2 | `AttributePathsService.flatMap(…)`, `AttributePathsService.flatMap(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attribute-paths/attribute-paths.service.ts:103` |
@@ -1188,7 +1188,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `AttributeMetadataService.flatMap(…)` | 2 | `AttributeMetadataService.fieldsOf`, `AttributeMetadataService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.service.ts:54` |
 | `AttributeMetadataService.bodyNote` | 2 | `EphemerisConstantsService.bodyDisplayName`, `AttributeMetadataService.find(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.service.ts:80` |
 | `AttributeMetadataService.map(…)` | 2 | `EphemerisConstantsService.bodyDisplayName`, `AttributeMetadataService.bodyNote` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.service.ts:96` |
-| `AttributeMetadataService.focalValues` | 2 | `AttributeMetadataService.map(…)`, `AttributeMetadataService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.service.ts:153` |
+| `AttributeMetadataService.focalValues` | 2 | `AttributeMetadataService.map(…)`, `AttributeMetadataService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.service.ts:152` |
 | `AttributesService.claimSlug` | 2 | `AttributePathsService.attributeSlug`, `AttributePathsService.attributeNodeKey` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/attributes.service.ts:46` |
 | `AttributesService.recordGraph` | 2 | `AttributesService.map(…)`, `AttributePathsService.attributeNodeKey` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/attributes.service.ts:123` |
 | `AttributesService.saveNode` | 2 | `AttributesService.claimSlug`, `AttributePathsService.attributeNodeKey` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/attributes.service.ts:157` |
@@ -1324,8 +1324,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MetricExpressionsService.flatMap(…)` | 2 | `MetricExpressionsService.renderFlowchart`, `MetricExpressionsService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/metric-expressions/metric-expressions.service.ts:374` |
 | `MetricExpressionsService.spliceMetricExpressionsMarkdown` | 2 | `MetricExpressionsService.renderMetricExpressionsBlock`, `MetricExpressionsAnchorError.constructor` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/metric-expressions/metric-expressions.service.ts:391` |
 | `MetricExpressionsCommand.run` | 2 | `MetricExpressionsOptionError.constructor`, `MetricExpressionsService.sync` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/metric-expressions/metric-expressions.command.ts:64` |
-| `SkyfieldRowsService.readCatalogStar` | 2 | `SkyfieldRowsService.some(…)`, `SkyfieldRowsService.roundStar` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:117` |
-| `SkyfieldRowsService.parseConstellationBoundaries` | 2 | `SkyfieldRowsService.readBorderPair`, `SkyfieldRowsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:287` |
+| `SkyfieldRowsService.readCatalogStar` | 2 | `SkyfieldRowsService.some(…)`, `SkyfieldRowsService.roundStar` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:116` |
+| `SkyfieldRowsService.parseConstellationBoundaries` | 2 | `SkyfieldRowsService.readBorderPair`, `SkyfieldRowsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:284` |
 | `flatMap(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-cli/src/modules/ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants.ts:153` |
 | `EphemerisConstantsService.map(…)` | 1 | `EphemerisConstantsService.bodyDisplayName` | `projects/caelundas/caelundas-cli/src/modules/ephemeris/modules/ephemeris-constants/ephemeris-constants.service.ts:47` |
 | `EphemerisConstantsService.assertSwissEphemerisResult` | 1 | `EphemerisUnavailableError.constructor` | `projects/caelundas/caelundas-cli/src/modules/ephemeris/modules/ephemeris-constants/ephemeris-constants.service.ts:67` |
@@ -1360,11 +1360,11 @@ What this project is judged against, as declared in its own `callidescope.config
 | `noted` | 1 | `map(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.utilities.ts:41` |
 | `rows` | 1 | `map(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.utilities.ts:53` |
 | `AttributeMetadataService.map(…)` | 1 | `AttributeMetadataService.fieldsOf` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.service.ts:56` |
-| `AttributeMetadataService.map(…)` | 1 | `EphemerisConstantsService.bodyDisplayName` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.service.ts:156` |
-| `AttributeMetadataService.knownAttributePaths` | 1 | `AttributeMetadataService.flatMap(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.service.ts:183` |
-| `AttributeMetadataService.flatMap(…)` | 1 | `AttributeMetadataService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.service.ts:184` |
-| `AttributeMetadataService.rootFields` | 1 | `AttributeMetadataService.findIndex(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.service.ts:191` |
-| `AttributeMetadataService.rootOf` | 1 | `AttributeMetadataService.find(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.service.ts:209` |
+| `AttributeMetadataService.map(…)` | 1 | `EphemerisConstantsService.bodyDisplayName` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.service.ts:155` |
+| `AttributeMetadataService.knownAttributePaths` | 1 | `AttributeMetadataService.flatMap(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.service.ts:182` |
+| `AttributeMetadataService.flatMap(…)` | 1 | `AttributeMetadataService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.service.ts:183` |
+| `AttributeMetadataService.rootFields` | 1 | `AttributeMetadataService.findIndex(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.service.ts:190` |
+| `AttributeMetadataService.rootOf` | 1 | `AttributeMetadataService.find(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/attributes/modules/attribute-metadata/attribute-metadata.service.ts:208` |
 | `CalendarEventsService.toRow` | 1 | `CalendarEventsService.formatCoordinate` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:103` |
 | `CalendarEventsService.map(…)` | 1 | `CalendarEventsService.calendarEventKey` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:144` |
 | `CalendarEventsService.calendarEventKey` | 1 | `CalendarEventsService.instantKey` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:157` |
@@ -1675,17 +1675,17 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MetricExpressionsService.infixOf` | 1 | `MetricExpressionsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/metric-expressions/metric-expressions.service.ts:326` |
 | `MetricExpressionsService.map(…)` | 1 | `MetricExpressionsService.infixOf` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/metric-expressions/metric-expressions.service.ts:333` |
 | `MetricExpressionsService.read` | 1 | `MetricExpressionsService.buildMetricExpressionTrees` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/metric-expressions/metric-expressions.service.ts:340` |
-| `SkyfieldRowsService.map(…)` | 1 | `SkyfieldRowsService.measureSeparation` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:250` |
-| `SkyfieldRowsService.indexStars` | 1 | `SkyfieldRowsService.toBand` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:266` |
-| `SkyfieldRowsService.map(…)` | 1 | `SkyfieldRowsService.toHoursPoint` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:312` |
-| `SkyfieldRowsService.map(…)` | 1 | `SkyfieldRowsService.findStar` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:383` |
+| `SkyfieldRowsService.map(…)` | 1 | `SkyfieldRowsService.measureSeparation` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:247` |
+| `SkyfieldRowsService.indexStars` | 1 | `SkyfieldRowsService.toBand` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:263` |
+| `SkyfieldRowsService.map(…)` | 1 | `SkyfieldRowsService.toHoursPoint` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:309` |
+| `SkyfieldRowsService.map(…)` | 1 | `SkyfieldRowsService.findStar` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:379` |
 | `SkyfieldSourcesService.readSource` | 1 | `SkyfieldSourcesService.download` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-sources/skyfield-sources.service.ts:48` |
 | `SkyfieldSourcesService.read` | 1 | `SkyfieldSourcesService.readSource` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-sources/skyfield-sources.service.ts:57` |
 | `SkyfieldService.replace` | 1 | `SkyfieldService.insertInBatches` | `projects/caelundas/caelundas-cli/src/modules/skyfield/skyfield.service.ts:78` |
 | `SkyfieldService.transaction(…)` | 1 | `SkyfieldService.replace` | `projects/caelundas/caelundas-cli/src/modules/skyfield/skyfield.service.ts:103` |
 | `SkyfieldCommand.run` | 1 | `SkyfieldService.ingest` | `projects/caelundas/caelundas-cli/src/modules/skyfield/skyfield.command.ts:83` |
-| `main` | 1 | `createCommandFactoryOptions` | `projects/caelundas/caelundas-cli/src/caelundas-cli.main.ts:8` |
-| `main` | 1 | `createCommandFactoryOptions` | `projects/caelundas/caelundas-cli/src/ephemeris-download-cli.main.ts:8` |
+| `main` | 1 | `createCommandFactoryOptions` | `projects/caelundas/caelundas-cli/src/caelundas-cli.main.ts:9` |
+| `main` | 1 | `createCommandFactoryOptions` | `projects/caelundas/caelundas-cli/src/ephemeris-download-cli.main.ts:9` |
 
 </details>
 <!-- callidescope:end -->

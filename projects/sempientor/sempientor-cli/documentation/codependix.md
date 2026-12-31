@@ -356,7 +356,6 @@ graph LR
   file_src_sempientor_cli_main_ts["src/sempientor-cli.main.ts"]
   file_src_sempientor_cli_module_ts["src/sempientor-cli.module.ts"]
   file_src_sempientor_cli_repl_ts["src/sempientor-cli.repl.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_run_command_ts["testing/run-command.ts"]
   file_testing_sempientor_cli_main_unit_test_ts["testing/sempientor-cli.main.unit.test.ts"]
   file_testing_sempientor_cli_repl_unit_test_ts["testing/sempientor-cli.repl.unit.test.ts"]
@@ -468,7 +467,6 @@ graph LR
   file_src_sempientor_cli_main_integration_test_ts --> file_src_modules_survey_survey_command_ts
   file_src_sempientor_cli_main_integration_test_ts --> file_src_modules_survey_survey_module_ts
   file_src_sempientor_cli_main_integration_test_ts --> file_src_sempientor_cli_constants_ts
-  file_src_sempientor_cli_main_ts --> file_src_sempientor_cli_constants_ts
   file_src_sempientor_cli_main_ts --> file_src_sempientor_cli_module_ts
   file_src_sempientor_cli_module_ts --> file_src_modules_backfill_pronunciations_backfill_pronunciations_module_ts
   file_src_sempientor_cli_module_ts --> file_src_modules_backfill_pronunciations_modules_learn_phonotactics_learn_phonotactics_module_ts

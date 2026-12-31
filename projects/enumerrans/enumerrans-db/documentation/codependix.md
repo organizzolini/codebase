@@ -73,7 +73,6 @@ graph LR
   file_src_modules_database_modules_numbers_numbers_entities_ts["src/modules/database/modules/numbers/numbers.entities.ts"]
   file_testing_analytical_ingest_constants_ts["testing/analytical-ingest.constants.ts"]
   file_testing_index_ts["testing/index.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_schema_description_constants_ts["testing/schema-description.constants.ts"]
   file_testing_schema_description_utilities_ts["testing/schema-description.utilities.ts"]
   file_src_modules_database_data_source_constants_ts --> file_src_modules_database_database_constants_ts

@@ -6,7 +6,7 @@ Call stacks traced through `projects/lexico/lexico-cli`, deepest first. Each fra
 
 | Measure | Value |
 | --- | --- |
-| Callables | 706 |
+| Callables | 704 |
 | Files | 149 |
 | Calls traced | 766 |
 | Call stacks | 34 |
@@ -599,10 +599,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **31. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [projects/lexico/lexico-cli/src/lexico-cli.main.ts:10]
+🚀 main(): Promise<void> [projects/lexico/lexico-cli/src/lexico-cli.main.ts:11]
    ↳ nest-commander's default handler exits 0 on a failed command, so this one logs the error and sets a non-zero exit code.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/lexico/lexico-cli/src/lexico-cli.constants.ts:14]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+  └─> createCommandFactoryOptions(options?: CommandLoggingOptions): CommandFactoryOptions [projects/common/observability/src/modules/logger/logger.utilities.ts:15]
+     ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
 **32. `PerseusLibraryService.readAttributes`** — depth 2 · orphan-root
@@ -982,7 +982,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `EmbeddingsService.embedWithinQuota` | 1 | `EmbeddingsService.embedBatch` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/embeddings/embeddings.service.ts:79` |
 | `EmbeddingsService.readLemmas` | 1 | `EmbeddingsService.tableOf` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/embeddings/embeddings.service.ts:134` |
 | `EmbeddingsService.removeOrphans` | 1 | `EmbeddingsService.tableOf` | `projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/embeddings/embeddings.service.ts:157` |
-| `main` | 1 | `createCommandFactoryOptions` | `projects/lexico/lexico-cli/src/lexico-cli.main.ts:10` |
+| `main` | 1 | `createCommandFactoryOptions` | `projects/lexico/lexico-cli/src/lexico-cli.main.ts:11` |
 
 </details>
 <!-- callidescope:end -->

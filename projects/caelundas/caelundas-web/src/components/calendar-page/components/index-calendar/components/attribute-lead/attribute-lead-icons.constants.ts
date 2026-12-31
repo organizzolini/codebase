@@ -70,7 +70,7 @@ export const AttributeIconsContext =
 export const FILE_BY_ATTRIBUTE_NAME: Readonly<Record<string, string>> = {
   ...FILE_BY_ECLIPSE,
   ...FILE_BY_EVENT_NAME,
-  // Fields and event types whose lucide icons another attribute leads with
+  // Fields and kinds whose lucide icons another attribute leads with
   "Aspect Nature": "neutral-nature-icon.svg",
   "Aspect Stage": "aspect-exact-icon.svg",
   Compound: "hexagram-icon.svg",
@@ -120,7 +120,7 @@ export const FILE_BY_ATTRIBUTE_NAME: Readonly<Record<string, string>> = {
   "Eclipse Stage / Beginning": "eclipse-beginning-icon.svg",
   "Eclipse Stage / Ending": "eclipse-ending-icon.svg",
   "Eclipse Stage / Maximum": "eclipse-maximum-icon.svg",
-  "Event Type / Eclipse": "total-solar-eclipse-icon.svg",
+  "Kind / Eclipse": "total-solar-eclipse-icon.svg",
   // How long an event lasts
   Boundary: "boundary-icon.svg",
   Centuries: "centuries-icon.svg",

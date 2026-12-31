@@ -54,6 +54,7 @@ flowchart LR
   EmbeddedUCountAttributeModule
   EndUtilitiesModule
   EnumerationModule
+  ExecutionModule
   GeometryModule
   GraphModule
   HistoricalCorpusModule
@@ -67,7 +68,22 @@ flowchart LR
   PatternAttributesModule
   PointUtilitiesModule
   PostgresqlConnectionModule
+  PostgresqlCredentialsModule
+  PostgresqlDumpModule
+  PostgresqlMergeCatalogModule
+  PostgresqlMergeLimitsModule
+  PostgresqlMergeLinksModule
+  PostgresqlMergeModule
+  PostgresqlMergeRowsModule
+  PostgresqlMergeSqlModule
   PostgresqlModule
+  PostgresqlPortForwardModule
+  PostgresqlRefreshModule
+  PostgresqlSyncModule
+  PostgresqlTablesModule
+  PostgresqlTransferModule
+  PostgresqlUtilitiesModule
+  PostgresqlViewsModule
   RectangleUtilitiesModule
   ReversesAtItsTightestTurnAttributeModule
   RunUtilitiesModule
@@ -139,11 +155,33 @@ flowchart LR
   MainModule --> DrawingModule
   MainModule --> DrawModule
   MainModule --> MatrixModule
+  MainModule --> PostgresqlSyncModule
   MatrixModule --> CodeModule
   PathCountAttributesModule --> ConnectivityModule
   PathCountAttributesModule --> PathUtilitiesModule
+  PostgresqlMergeCatalogModule --> PostgresqlTablesModule
+  PostgresqlMergeLinksModule --> PostgresqlMergeSqlModule
+  PostgresqlMergeModule --> PostgresqlCredentialsModule
+  PostgresqlMergeModule --> PostgresqlMergeCatalogModule
+  PostgresqlMergeModule --> PostgresqlMergeLimitsModule
+  PostgresqlMergeModule --> PostgresqlMergeLinksModule
+  PostgresqlMergeModule --> PostgresqlMergeRowsModule
+  PostgresqlMergeRowsModule --> PostgresqlMergeSqlModule
   PostgresqlModule --> PostgresqlConnectionModule
   PostgresqlModule --> TypeOrmModule
+  PostgresqlRefreshModule --> PostgresqlUtilitiesModule
+  PostgresqlSyncModule --> PostgresqlTablesModule
+  PostgresqlSyncModule --> PostgresqlTransferModule
+  PostgresqlTransferModule --> PostgresqlMergeModule
+  PostgresqlTransferModule --> PostgresqlPortForwardModule
+  PostgresqlTransferModule --> PostgresqlRefreshModule
+  PostgresqlTransferModule --> PostgresqlUtilitiesModule
+  PostgresqlUtilitiesModule --> ExecutionModule
+  PostgresqlUtilitiesModule --> PostgresqlCredentialsModule
+  PostgresqlUtilitiesModule --> PostgresqlDumpModule
+  PostgresqlUtilitiesModule --> PostgresqlTablesModule
+  PostgresqlUtilitiesModule --> PostgresqlViewsModule
+  PostgresqlViewsModule --> PostgresqlCredentialsModule
   RectangleUtilitiesModule --> SubmatrixUtilitiesModule
   ReversesAtItsTightestTurnAttributeModule --> ConnectivityModule
   ReversesAtItsTightestTurnAttributeModule --> PointUtilitiesModule
@@ -343,7 +381,6 @@ graph LR
   file_testing_meanders_ts["testing/meanders.ts"]
   file_src_meanderaw_cli_constants_ts --> file_src_modules_enumeration_enumeration_constants_ts
   file_src_meanderaw_cli_main_end_to_end_test_ts --> file_src_meanderaw_cli_constants_ts
-  file_src_meanderaw_cli_main_ts --> file_src_meanderaw_cli_constants_ts
   file_src_meanderaw_cli_main_ts --> file_src_meanderaw_cli_module_ts
   file_src_meanderaw_cli_module_ts --> file_src_meanderaw_cli_constants_ts
   file_src_meanderaw_cli_module_ts --> file_src_modules_draw_draw_module_ts

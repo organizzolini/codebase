@@ -55,7 +55,6 @@ graph LR
   file_src_modules_coinagerie_interface_coinagerie_interface_service_ts["src/modules/coinagerie-interface/coinagerie-interface.service.ts"]
   file_src_modules_coinagerie_interface_coinagerie_interface_service_unit_test_ts["src/modules/coinagerie-interface/coinagerie-interface.service.unit.test.ts"]
   file_src_modules_coinagerie_interface_coinagerie_interface_types_ts["src/modules/coinagerie-interface/coinagerie-interface.types.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_coinagerie_interface_coinagerie_interface_constants_ts --> file_src_modules_coinagerie_interface_coinagerie_interface_types_ts
   file_src_modules_coinagerie_interface_coinagerie_interface_module_ts --> file_src_modules_coinagerie_interface_coinagerie_interface_service_ts

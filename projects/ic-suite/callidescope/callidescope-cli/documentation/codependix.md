@@ -47,6 +47,7 @@ flowchart LR
   CallableDepthModule
   CallableGraphModule
   CallablePathsModule
+  CallableReportModule
   CallablesModule
   CallidescopeCliModule
   CallidescopeModule
@@ -60,17 +61,12 @@ flowchart LR
   ComparisonReportModule
   ComponentChildrenModule
   ComponentGraphModule
-  ComponentMeasurementModule
   ComponentTemplatesModule
-  ComponentTreeModule
   ConfigurationFileModule
   ConfigurationModule
   DepthModule
   DiscoveryModule
   DocumentationModule
-  DomGraphModule
-  DomMeasurementModule
-  DomTreeModule
   EdgesModule
   EntriesModule
   ExecutionModule
@@ -93,6 +89,7 @@ flowchart LR
   ProjectMovesModule
   ProjectReportsModule
   ReactGraphModule
+  ReactTreeModule
   RenderLimitsModule
   ReportBuilderModule
   ReportFindingsModule
@@ -121,7 +118,7 @@ flowchart LR
   BranchComparisonModule --> ProjectMovesModule
   BranchComparisonModule --> SidesModule
   BranchComparisonModule --> SnapshotsModule
-  BreadthModule --> AddressLookupModule
+  BreadthModule --> CallableReportModule
   BreadthModule --> ConfigurationModule
   CallableDepthModule --> CallablePathsModule
   CallableGraphModule --> CallableBreadthModule
@@ -129,6 +126,8 @@ flowchart LR
   CallableGraphModule --> StronglyConnectedComponentsModule
   CallablePathsModule --> DocumentationModule
   CallablePathsModule --> SignaturesModule
+  CallableReportModule --> AddressLookupModule
+  CallableReportModule --> ConfigurationModule
   CallablesModule --> CallableAddressModule
   CallablesModule --> ProgramModule
   CallablesModule --> WorkspaceModule
@@ -161,21 +160,14 @@ flowchart LR
   ComparisonReportModule --> ComparisonItemsModule
   ComponentGraphModule --> GraphDepthModule
   ComponentGraphModule --> StronglyConnectedComponentsModule
-  ComponentMeasurementModule --> ComponentGraphModule
-  ComponentMeasurementModule --> ComponentTreeModule
   ComponentTemplatesModule --> CallablesModule
   ComponentTemplatesModule --> TagsModule
-  ComponentTreeModule --> ComponentChildrenModule
   ConfigurationModule --> ConfigurationFileModule
   ConfigurationModule --> InputModule
   ConfigurationModule --> ProjectConfigurationModule
   ConfigurationModule --> RunPlanModule
-  DepthModule --> AddressLookupModule
+  DepthModule --> CallableReportModule
   DepthModule --> ConfigurationModule
-  DomGraphModule --> StronglyConnectedComponentsModule
-  DomMeasurementModule --> DomGraphModule
-  DomMeasurementModule --> DomTreeModule
-  DomTreeModule --> ComponentChildrenModule
   EdgesModule --> CallSitesModule
   EdgesModule --> ClassesModule
   EdgesModule --> ProgramModule
@@ -208,9 +200,8 @@ flowchart LR
   ProjectConfigurationModule --> ConfigurationFileModule
   ReactGraphModule --> ComponentChildrenModule
   ReactGraphModule --> ComponentGraphModule
-  ReactGraphModule --> ComponentMeasurementModule
-  ReactGraphModule --> DomGraphModule
-  ReactGraphModule --> DomMeasurementModule
+  ReactGraphModule --> ReactTreeModule
+  ReactTreeModule --> ComponentChildrenModule
   ReportBuilderModule --> GraphModule
   ReportBuilderModule --> SignaturesModule
   ReportModule --> MermaidReportModule
@@ -251,7 +242,6 @@ graph LR
   file_configuration_vite_config_ts["configuration/vite.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_callidescope_cli_command_ts["src/callidescope-cli.command.ts"]
-  file_src_callidescope_cli_constants_ts["src/callidescope-cli.constants.ts"]
   file_src_callidescope_cli_main_end_to_end_test_ts["src/callidescope-cli.main.end-to-end.test.ts"]
   file_src_callidescope_cli_main_ts["src/callidescope-cli.main.ts"]
   file_src_callidescope_cli_module_ts["src/callidescope-cli.module.ts"]
@@ -260,6 +250,10 @@ graph LR
   file_src_modules_breadth_breadth_command_ts["src/modules/breadth/breadth.command.ts"]
   file_src_modules_breadth_breadth_command_unit_test_ts["src/modules/breadth/breadth.command.unit.test.ts"]
   file_src_modules_breadth_breadth_module_ts["src/modules/breadth/breadth.module.ts"]
+  file_src_modules_callable_report_callable_report_module_ts["src/modules/callable-report/callable-report.module.ts"]
+  file_src_modules_callable_report_callable_report_service_ts["src/modules/callable-report/callable-report.service.ts"]
+  file_src_modules_callable_report_callable_report_service_unit_test_ts["src/modules/callable-report/callable-report.service.unit.test.ts"]
+  file_src_modules_callable_report_callable_report_types_ts["src/modules/callable-report/callable-report.types.ts"]
   file_src_modules_compare_compare_command_ts["src/modules/compare/compare.command.ts"]
   file_src_modules_compare_compare_command_unit_test_ts["src/modules/compare/compare.command.unit.test.ts"]
   file_src_modules_compare_compare_module_ts["src/modules/compare/compare.module.ts"]
@@ -279,12 +273,12 @@ graph LR
   file_src_modules_measure_measure_command_unit_test_ts["src/modules/measure/measure.command.unit.test.ts"]
   file_src_modules_measure_measure_constants_ts["src/modules/measure/measure.constants.ts"]
   file_src_modules_measure_measure_module_ts["src/modules/measure/measure.module.ts"]
+  file_testing_callable_report_command_ts["testing/callable-report-command.ts"]
   file_testing_callidescope_cli_command_unit_test_ts["testing/callidescope-cli.command.unit.test.ts"]
   file_testing_callidescope_cli_main_unit_test_ts["testing/callidescope-cli.main.unit.test.ts"]
   file_testing_callidescope_cli_packed_test_ts["testing/callidescope-cli.packed.test.ts"]
   file_testing_callidescope_cli_repl_unit_test_ts["testing/callidescope-cli.repl.unit.test.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
-  file_src_callidescope_cli_main_ts --> file_src_callidescope_cli_constants_ts
   file_src_callidescope_cli_main_ts --> file_src_callidescope_cli_module_ts
   file_src_callidescope_cli_module_ts --> file_src_callidescope_cli_command_ts
   file_src_callidescope_cli_module_ts --> file_src_modules_breadth_breadth_module_ts
@@ -293,15 +287,25 @@ graph LR
   file_src_callidescope_cli_module_ts --> file_src_modules_limits_limits_module_ts
   file_src_callidescope_cli_module_ts --> file_src_modules_measure_measure_module_ts
   file_src_callidescope_cli_repl_ts --> file_src_callidescope_cli_module_ts
-  file_src_modules_breadth_breadth_command_ts --> file_src_modules_measure_measure_constants_ts
+  file_src_modules_breadth_breadth_command_ts --> file_src_modules_callable_report_callable_report_service_ts
   file_src_modules_breadth_breadth_command_unit_test_ts --> file_src_modules_breadth_breadth_command_ts
+  file_src_modules_breadth_breadth_command_unit_test_ts --> file_src_modules_callable_report_callable_report_service_ts
+  file_src_modules_breadth_breadth_command_unit_test_ts --> file_testing_callable_report_command_ts
   file_src_modules_breadth_breadth_module_ts --> file_src_modules_breadth_breadth_command_ts
+  file_src_modules_breadth_breadth_module_ts --> file_src_modules_callable_report_callable_report_module_ts
+  file_src_modules_callable_report_callable_report_module_ts --> file_src_modules_callable_report_callable_report_service_ts
+  file_src_modules_callable_report_callable_report_service_ts --> file_src_modules_callable_report_callable_report_types_ts
+  file_src_modules_callable_report_callable_report_service_ts --> file_src_modules_measure_measure_constants_ts
+  file_src_modules_callable_report_callable_report_service_unit_test_ts --> file_src_modules_callable_report_callable_report_service_ts
   file_src_modules_compare_compare_command_ts --> file_src_modules_compare_compare_types_ts
   file_src_modules_compare_compare_command_ts --> file_src_modules_measure_measure_constants_ts
   file_src_modules_compare_compare_command_unit_test_ts --> file_src_modules_compare_compare_command_ts
   file_src_modules_compare_compare_module_ts --> file_src_modules_compare_compare_command_ts
-  file_src_modules_depth_depth_command_ts --> file_src_modules_measure_measure_constants_ts
+  file_src_modules_depth_depth_command_ts --> file_src_modules_callable_report_callable_report_service_ts
+  file_src_modules_depth_depth_command_unit_test_ts --> file_src_modules_callable_report_callable_report_service_ts
   file_src_modules_depth_depth_command_unit_test_ts --> file_src_modules_depth_depth_command_ts
+  file_src_modules_depth_depth_command_unit_test_ts --> file_testing_callable_report_command_ts
+  file_src_modules_depth_depth_module_ts --> file_src_modules_callable_report_callable_report_module_ts
   file_src_modules_depth_depth_module_ts --> file_src_modules_depth_depth_command_ts
   file_src_modules_limits_limits_command_ts --> file_src_modules_limits_limits_types_ts
   file_src_modules_limits_limits_command_ts --> file_src_modules_limits_modules_render_limits_render_limits_service_ts
@@ -318,6 +322,10 @@ graph LR
   file_src_modules_measure_measure_command_unit_test_ts --> file_src_modules_measure_measure_constants_ts
   file_src_modules_measure_measure_command_unit_test_ts --> file_testing_mocks_ts
   file_src_modules_measure_measure_module_ts --> file_src_modules_measure_measure_command_ts
+  file_testing_callable_report_command_ts --> file_src_modules_breadth_breadth_command_ts
+  file_testing_callable_report_command_ts --> file_src_modules_callable_report_callable_report_service_ts
+  file_testing_callable_report_command_ts --> file_src_modules_callable_report_callable_report_types_ts
+  file_testing_callable_report_command_ts --> file_src_modules_depth_depth_command_ts
   file_testing_callidescope_cli_command_unit_test_ts --> file_src_callidescope_cli_command_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

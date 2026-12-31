@@ -6,7 +6,7 @@ Call stacks traced through `installation`, deepest first. Each frame shows what 
 
 | Measure | Value |
 | --- | --- |
-| Callables | 394 |
+| Callables | 392 |
 | Files | 144 |
 | Calls traced | 580 |
 | Call stacks | 18 |
@@ -331,10 +331,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **18. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [installation/src/installation.main.ts:11]
+🚀 main(): Promise<void> [installation/src/installation.main.ts:12]
    ↳ Bootstraps the installation CLI application.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [installation/src/installation.constants.ts:12]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+  └─> createCommandFactoryOptions(options?: CommandLoggingOptions): CommandFactoryOptions [projects/common/observability/src/modules/logger/logger.utilities.ts:15]
+     ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
 </details>
@@ -562,7 +562,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SetupService.time(…)` | 1 | `SetupService.setUpLinux` | `installation/src/modules/setup/setup.service.ts:111` |
 | `SetupCommand.run` | 1 | `SetupService.setUp` | `installation/src/modules/setup/setup.command.ts:40` |
 | `VscodeSettingsCommand.run` | 1 | `VscodeSettingsCommand.synchronize` | `installation/src/modules/shell-configuration/modules/vscode-settings/vscode-settings.command.ts:87` |
-| `main` | 1 | `createCommandFactoryOptions` | `installation/src/installation.main.ts:11` |
+| `main` | 1 | `createCommandFactoryOptions` | `installation/src/installation.main.ts:12` |
 
 </details>
 <!-- callidescope:end -->

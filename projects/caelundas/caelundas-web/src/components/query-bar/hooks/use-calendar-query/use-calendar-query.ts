@@ -43,6 +43,7 @@ export function useCalendarQuery(
       layout: current.layout,
       pagination: current.pagination,
       selecting: current.selecting,
+      "skyfield.projection": current["skyfield.projection"],
       sorting: current.sorting,
     }),
     structuralSharing: true,
@@ -67,10 +68,11 @@ export function useCalendarQuery(
   // 🏗 Setup
   const value = {
     ...toCalendarQuery(search, context),
-    layout: toLayoutOptionSlug(
+    layout: toLayoutOptionSlug({
       layout,
-      readTimelineScale(search.filtering?.rules),
-    ),
+      projection: search["skyfield.projection"],
+      scale: readTimelineScale(search.filtering?.rules),
+    }),
   };
 
   // 💪 Handlers

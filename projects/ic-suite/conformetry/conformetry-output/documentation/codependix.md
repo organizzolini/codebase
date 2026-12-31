@@ -57,7 +57,6 @@ graph LR
   file_src_modules_reporting_reporting_service_ts["src/modules/reporting/reporting.service.ts"]
   file_src_modules_reporting_reporting_service_unit_test_ts["src/modules/reporting/reporting.service.unit.test.ts"]
   file_src_modules_reporting_reporting_types_ts["src/modules/reporting/reporting.types.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_inventory_inventory_module_ts --> file_src_modules_inventory_inventory_service_ts
   file_src_modules_inventory_inventory_service_ts --> file_src_modules_inventory_inventory_constants_ts

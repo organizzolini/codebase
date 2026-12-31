@@ -180,7 +180,7 @@ graph LR
   file_src_modules_plugin_plugin_types_ts["src/modules/plugin/plugin.types.ts"]
   file_testing_coinagerie_nx_packed_test_ts["testing/coinagerie-nx.packed.test.ts"]
   file_testing_fake_workspace_ts["testing/fake-workspace.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
+  file_testing_manifest_unit_test_ts["testing/manifest.unit.test.ts"]
   file_testing_run_spies_ts["testing/run-spies.ts"]
   file_src_coinagerie_nx_module_ts --> file_src_modules_compare_task_compare_task_module_ts
   file_src_coinagerie_nx_module_ts --> file_src_modules_measure_task_measure_task_module_ts

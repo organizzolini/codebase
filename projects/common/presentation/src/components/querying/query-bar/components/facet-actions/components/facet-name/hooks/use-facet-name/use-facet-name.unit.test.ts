@@ -195,6 +195,14 @@ describe("toFacetName", () => {
     ).toBe("tone");
   });
 
+  it("names a metric that is not loaded by its own slug", () => {
+    const query = { ...EMPTY, selecting: { attributes: ["metric:mean"] } };
+
+    expect(
+      toFacetName(indexAttributes([]), query, { at: 0, strip: "select" }).name,
+    ).toBe("mean");
+  });
+
   it("has no words for a place no longer there", () => {
     expect(toFacetName(index, EMPTY, { at: 0, strip: "sort" })).toStrictEqual({
       name: "",

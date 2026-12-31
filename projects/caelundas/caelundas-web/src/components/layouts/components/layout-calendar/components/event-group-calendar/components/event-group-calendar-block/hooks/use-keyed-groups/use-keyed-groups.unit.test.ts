@@ -29,17 +29,17 @@ describe(useKeyedGroups, () => {
   describe("toKeyedGroups", () => {
     const SUBTYPES = createEventGroupFields([
       valuedAttribute({
-        id: "event-type",
-        name: "Event Type",
+        id: "kind",
+        name: "Kind",
         values: [
           attributeValue({
             count: 1,
-            id: "event-type-planetary",
+            id: "kind-planetary",
             name: "Planetary",
           }),
           attributeValue({
             count: 1,
-            id: "event-type-eclipse",
+            id: "kind-eclipse",
             name: "Eclipse",
           }),
         ],
@@ -50,7 +50,7 @@ describe(useKeyedGroups, () => {
       colors: undefined,
       fields: SUBTYPES,
       grouping: {
-        facets: ["event-type"],
+        facets: ["kind"],
       },
     };
 
@@ -67,8 +67,8 @@ describe(useKeyedGroups, () => {
           label,
         })),
       ).toStrictEqual([
-        { count: 1, id: "/0:event-type-planetary", label: "Planetary" },
-        { count: 1, id: "/0:event-type-eclipse", label: "Eclipse" },
+        { count: 1, id: "/0:kind-planetary", label: "Planetary" },
+        { count: 1, id: "/0:kind-eclipse", label: "Eclipse" },
       ]);
     });
 
@@ -93,8 +93,8 @@ describe(useKeyedGroups, () => {
         ),
       ).toStrictEqual([
         {
-          id: "/0:event-type-planetary",
-          key: "event-type-planetary",
+          id: "/0:kind-planetary",
+          key: "kind-planetary",
           label: "Planetary",
         },
         { id: "/0:", key: null, label: "Other" },
@@ -115,15 +115,13 @@ describe(useKeyedGroups, () => {
       const [direction] = toKeyedGroups([fire], {
         ...VIEW_KEYED,
         grouping: {
-          facets: ["event-type", "fire"],
+          facets: ["kind", "fire"],
         },
       });
 
       expect(
         direction?.children.map(({ id, label }) => ({ id, label })),
-      ).toStrictEqual([
-        { id: "/0:event-type-planetary/1:fire", label: "Fire" },
-      ]);
+      ).toStrictEqual([{ id: "/0:kind-planetary/1:fire", label: "Fire" }]);
     });
 
     it("colors a group by its key, and its events as the loaded ones are", () => {
@@ -132,7 +130,7 @@ describe(useKeyedGroups, () => {
         {
           ...VIEW_KEYED,
           colorOf: () => "red",
-          colors: new Map([["event-type-planetary", "blue"]]),
+          colors: new Map([["kind-planetary", "blue"]]),
         },
       );
 
@@ -155,9 +153,9 @@ describe(useKeyedGroups, () => {
       };
       const [direction] = toKeyedGroups([fire], {
         ...VIEW_KEYED,
-        colors: new Map([["event-type-planetary", "blue"]]),
+        colors: new Map([["kind-planetary", "blue"]]),
         grouping: {
-          facets: ["event-type", "fire"],
+          facets: ["kind", "fire"],
         },
       });
 
@@ -208,16 +206,10 @@ describe(useKeyedGroups, () => {
       ]);
     });
 
-    it("groups by Event Type by default, then nests another field's values beneath", async () => {
+    it("groups by Kind by default, then nests another field's values beneath", async () => {
       const fields = createEventGroupFields(await findFixtureAttributes());
       const tree = toKeyedGroups(
-        [
-          attributed("square", [
-            "event-type-aspect",
-            "body-mars",
-            "body-saturn",
-          ]),
-        ],
+        [attributed("square", ["kind-aspect", "body-mars", "body-saturn"])],
         {
           colorOf: undefined,
           colors: undefined,
@@ -229,7 +221,7 @@ describe(useKeyedGroups, () => {
       expect(headers(tree)).toStrictEqual([
         {
           count: 1,
-          key: "event-type-aspect",
+          key: "kind-aspect",
           label: "Aspect",
         },
       ]);

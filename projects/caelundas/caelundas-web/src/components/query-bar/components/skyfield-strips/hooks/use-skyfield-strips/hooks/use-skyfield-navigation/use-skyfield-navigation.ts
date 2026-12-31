@@ -12,17 +12,18 @@ import {
   RotateCcw,
   ZoomIn,
 } from "lucide-react";
-import { createElement } from "react";
 
 import { useSkyfieldPlayback } from "../../../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
 import { useSkyfieldGeometry } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import {
+  SKYFIELD_ALTITUDES,
+  SKYFIELD_PROJECTION_FAMILIES,
+  WIDEST_FIELDS_OF_VIEW,
+} from "../../../../../../../skyfield/hooks/use-skyfield/projection-tables.constants";
+import {
   ALTITUDE_STEP_FRACTION,
   DEFAULT_OPTIONS,
   LONGITUDE_STEP_FRACTION,
-  MAXIMUM_ALTITUDE_OFFSET_DEGREES,
-  MAXIMUM_FIELD_OF_VIEW_DEGREES,
-  MINIMUM_ALTITUDE_OFFSET_DEGREES,
   MINIMUM_FIELD_OF_VIEW_DEGREES,
   SKYFIELD_PLAYBACK_SPEEDS,
   WHOLE_ECLIPTIC_ALTITUDE_OFFSET,
@@ -33,7 +34,10 @@ import { ANGLE_SLIDERS } from "../../../../../../hooks/use-sky-rows/hooks/use-di
 import { SKY_DESCRIPTIONS } from "../../../../../../hooks/use-sky-rows/use-sky-rows.constants";
 import { SKYFIELD_STRIP_PLACEHOLDERS } from "../../use-skyfield-strips.constants";
 
+import { useStepperStrip } from "./hooks/use-stepper-strip/use-stepper-strip";
+
 import type { SkyfieldPlaybackState } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
+import type { SkySearchChange } from "../../../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types";
 import type {
   PlaybackControls,
   StripContext,
@@ -45,7 +49,6 @@ import type {
   QueryMenuNode,
   QueryStripModel,
 } from "@codebase/presentation";
-import type { LucideIcon } from "lucide-react";
 
 // 🧩 Hook
 
@@ -63,15 +66,23 @@ export function useSkyfieldNavigation(
     toggleSkyfieldPlayback,
     toggleSkyfieldPlaybackLoop,
   } = useSkyfieldPlayback();
+  const { buildStepperStrip } = useStepperStrip();
 
   // 🏗 Setup
   const playbackStrip = buildPlaybackStrip(parameters.playback, {
+    buildStepperStrip,
     resetSkyfieldPlayback,
     setSkyfieldPlaybackSpeed,
     toggleSkyfieldPlayback,
     toggleSkyfieldPlaybackLoop,
   });
-  const context = { ...parameters, clampNumber, roundAngle, wrapLongitude };
+  const context = {
+    ...parameters,
+    buildStepperStrip,
+    clampNumber,
+    roundAngle,
+    wrapLongitude,
+  };
   const altitude = buildAltitudeStrip(context);
   const longitude = buildLongitudeStrip(context);
   const zoom = buildZoomStrip(context);
@@ -91,9 +102,10 @@ export function useSkyfieldNavigation(
 
 // 🔏 Private Functions
 
-/** Builds the Altitude stepper strip and center-pole preset menu. */
+/** Builds the Altitude stepper strip and its centering preset; a map holding the whole sky has no altitude to set. */
 function buildAltitudeStrip(context: Readonly<StripContext>): QueryStripModel {
   const {
+    buildStepperStrip,
     centerAltitude,
     change,
     clampNumber,
@@ -108,11 +120,22 @@ function buildAltitudeStrip(context: Readonly<StripContext>): QueryStripModel {
       Math.round(settings.verticalFieldOfViewDegrees * ALTITUDE_STEP_FRACTION),
     ),
   );
+  const { maximum, minimum, offset } = SKYFIELD_ALTITUDES[settings.projection];
+  const center =
+    SKYFIELD_PROJECTION_FAMILIES[settings.projection] === "polar"
+      ? {
+          label: "Center pole (90°)",
+          note: `Center the celestial ${settings.pole} pole and the sky around it.`,
+        }
+      : {
+          label: "Center equator (0°)",
+          note: "Center the celestial equator, halfway between the poles.",
+        };
   const stepAltitude = (delta: number): void => {
     const next = clampNumber(
       roundAngle(settings.bottomAltitudeDegrees + delta),
-      MINIMUM_ALTITUDE_OFFSET_DEGREES,
-      MAXIMUM_ALTITUDE_OFFSET_DEGREES,
+      minimum - offset,
+      maximum - offset,
     );
 
     change(controls.toSkyParameterChange("skyfield.altBottom", next));
@@ -120,37 +143,29 @@ function buildAltitudeStrip(context: Readonly<StripContext>): QueryStripModel {
 
   return buildStepperStrip({
     icon: ArrowUpDown,
-    menu: createSliderMenu({
-      items: [
-        {
-          label: "Center pole (90°)",
-          note: "Center the North Celestial Pole and whole sky dome.",
-          value: "preset:pole",
-        },
-        ...toSliderNodes(context, "skyfield.altBottom"),
-      ],
-      onPick: (picked) => {
-        if (picked === "preset:pole") {
-          change(
-            controls.toSkyParameterChange(
-              "skyfield.altBottom",
-              WHOLE_ECLIPTIC_ALTITUDE_OFFSET,
-            ),
-          );
-        }
-      },
-      placeholder: SKYFIELD_STRIP_PLACEHOLDERS.altitude,
-    }),
+    menu:
+      maximum === minimum
+        ? undefined
+        : createSliderMenu({
+            items: [
+              { ...center, value: "preset:center" },
+              ...toSliderNodes(context, "skyfield.altBottom"),
+            ],
+            onPick: (picked) => {
+              if (picked === "preset:center") change(toCenterChange(context));
+            },
+            placeholder: SKYFIELD_STRIP_PLACEHOLDERS.altitude,
+          }),
     nextIcon: ChevronUp,
     nextLabel: "Pan up",
     onNext:
-      settings.bottomAltitudeDegrees >= MAXIMUM_ALTITUDE_OFFSET_DEGREES
+      settings.bottomAltitudeDegrees >= maximum - offset
         ? undefined
         : () => {
             stepAltitude(step);
           },
     onPrevious:
-      settings.bottomAltitudeDegrees <= MINIMUM_ALTITUDE_OFFSET_DEGREES
+      settings.bottomAltitudeDegrees <= minimum - offset
         ? undefined
         : () => {
             stepAltitude(-step);
@@ -164,7 +179,8 @@ function buildAltitudeStrip(context: Readonly<StripContext>): QueryStripModel {
 
 /** Builds the Longitude stepper strip and slider menu. */
 function buildLongitudeStrip(context: Readonly<StripContext>): QueryStripModel {
-  const { change, controls, settings, wrapLongitude } = context;
+  const { buildStepperStrip, change, controls, settings, wrapLongitude } =
+    context;
   const step = Math.max(
     2,
     Math.min(
@@ -208,6 +224,7 @@ function buildLongitudeStrip(context: Readonly<StripContext>): QueryStripModel {
 function buildPlaybackStrip(
   playback: Readonly<SkyfieldPlaybackState>,
   {
+    buildStepperStrip,
     resetSkyfieldPlayback,
     setSkyfieldPlaybackSpeed,
     toggleSkyfieldPlayback,
@@ -276,89 +293,47 @@ function buildPlaybackStrip(
   });
 }
 
-/** Builds a standard `QueryStripModel` with previous, value-menu, and next segments. */
-function buildStepperStrip(
-  spec: Readonly<{
-    icon: LucideIcon;
-    menu: QueryMenuModel;
-    nextIcon: LucideIcon;
-    nextLabel: string;
-    onNext: (() => void) | undefined;
-    onPrevious: (() => void) | undefined;
-    previousIcon: LucideIcon;
-    previousLabel: string;
-    title: string;
-    valueLabel: string;
-  }>,
-): QueryStripModel {
-  return {
-    facets: [
-      {
-        icon: createElement(spec.previousIcon, { "aria-hidden": "true" }),
-        iconOnly: true,
-        key: spec.title.toLowerCase(),
-        label: spec.previousLabel,
-        onPress: spec.onPrevious,
-        segments: [
-          {
-            // A preset leaves the menu open, though it picks one.
-            closeOnPick: false,
-            key: "value",
-            label: spec.valueLabel,
-            menu: spec.menu,
-            title: `${spec.title} ${spec.valueLabel}`,
-          },
-          {
-            icon: createElement(spec.nextIcon, { "aria-hidden": "true" }),
-            iconOnly: true,
-            key: "next",
-            label: spec.nextLabel,
-            onPress: spec.onNext,
-          },
-        ],
-      },
-    ],
-    icon: spec.icon,
-    menu: spec.menu,
-    title: spec.title,
-  };
-}
-
-/** Builds the Zoom stepper strip and whole-ecliptic/default preset menu. */
+/** Builds the Zoom stepper strip and its preset menu. */
 function buildZoomStrip(context: Readonly<StripContext>): QueryStripModel {
-  const { change, clampNumber, controls, roundAngle, settings } = context;
+  const {
+    buildStepperStrip,
+    change,
+    clampNumber,
+    controls,
+    roundAngle,
+    settings,
+  } = context;
+  const family = SKYFIELD_PROJECTION_FAMILIES[settings.projection];
+  const widest = WIDEST_FIELDS_OF_VIEW[settings.projection];
+  // A map of half the sky about a pole stops short of the ecliptic's far side.
+  const hasEcliptic =
+    family === "polar" && SKYFIELD_ALTITUDES[settings.projection].minimum < 0;
   const stepZoom = (factor: number): void => {
     const next = clampNumber(
       roundAngle(settings.verticalFieldOfViewDegrees * factor),
       MINIMUM_FIELD_OF_VIEW_DEGREES,
-      MAXIMUM_FIELD_OF_VIEW_DEGREES,
+      widest,
     );
 
     change(controls.toSkyParameterChange("skyfield.vFov", next));
   };
 
-  const centerPole = controls.toSkyParameterChange(
-    "skyfield.altBottom",
-    WHOLE_ECLIPTIC_ALTITUDE_OFFSET,
-  );
+  const center = toCenterChange(context);
   const presets: Readonly<Record<string, Record<string, unknown>>> = {
     "preset:default": {
       "skyfield.altBottom": undefined,
       "skyfield.vFov": undefined,
     },
     "preset:ecliptic": {
-      ...centerPole,
+      ...center,
       ...controls.toSkyParameterChange(
         "skyfield.vFov",
         WHOLE_ECLIPTIC_FIELD_OF_VIEW,
       ),
     },
     "preset:sky": {
-      ...centerPole,
-      ...controls.toSkyParameterChange(
-        "skyfield.vFov",
-        MAXIMUM_FIELD_OF_VIEW_DEGREES,
-      ),
+      ...center,
+      ...controls.toSkyParameterChange("skyfield.vFov", widest),
     },
   };
 
@@ -367,15 +342,19 @@ function buildZoomStrip(context: Readonly<StripContext>): QueryStripModel {
     menu: createSliderMenu({
       items: [
         {
-          label: "Full sky (0.2×)",
+          label: `Full sky (${formatZoom(widest)})`,
           note: "Zoom out completely to show the full sky.",
           value: "preset:sky",
         },
-        {
-          label: "Whole ecliptic (0.4×)",
-          note: "Zoom out and center Polaris to show the full ecliptic.",
-          value: "preset:ecliptic",
-        },
+        ...(hasEcliptic
+          ? [
+              {
+                label: "Whole ecliptic (0.4×)",
+                note: "Zoom out and center the pole to show the full ecliptic.",
+                value: "preset:ecliptic",
+              },
+            ]
+          : []),
         {
           label: "Default view (1×)",
           note: "Return to 1× zoom and default framing.",
@@ -401,7 +380,7 @@ function buildZoomStrip(context: Readonly<StripContext>): QueryStripModel {
             stepZoom(ZOOM_STEP_FACTOR);
           },
     onPrevious:
-      settings.verticalFieldOfViewDegrees >= MAXIMUM_FIELD_OF_VIEW_DEGREES
+      settings.verticalFieldOfViewDegrees >= widest
         ? undefined
         : () => {
             stepZoom(1 / ZOOM_STEP_FACTOR);
@@ -460,20 +439,42 @@ function formatZoom(verticalFieldOfViewDegrees: number): string {
   return `${rounded < 1 ? rounded.toFixed(2).replace(/0$/u, "") : rounded.toFixed(1)}×`;
 }
 
+/** The change that centers a map's pole or equator; none on an ellipse. */
+function toCenterChange({
+  controls,
+  settings,
+}: Readonly<UseSkyfieldNavigationParameters>): SkySearchChange {
+  const family = SKYFIELD_PROJECTION_FAMILIES[settings.projection];
+
+  return family === "ellipse"
+    ? {}
+    : controls.toSkyParameterChange(
+        "skyfield.altBottom",
+        family === "polar" ? WHOLE_ECLIPTIC_ALTITUDE_OFFSET : 0,
+      );
+}
+
 /** The slider row of one sky key, written as it is dragged. */
 function toSliderNodes(
   context: Readonly<UseSkyfieldNavigationParameters>,
   key: string,
 ): QueryMenuNode[] {
   const nodes: QueryMenuNode[] = [];
+  const { projection } = context.settings;
+  const { maximum, minimum } = SKYFIELD_ALTITUDES[projection];
 
   for (const slider of ANGLE_SLIDERS) {
     if (slider.key === key) {
+      // An unrolled map's altitude is the declination in its middle.
+      const isDeclination =
+        SKYFIELD_PROJECTION_FAMILIES[projection] === "cylindrical" &&
+        key === "skyfield.altBottom";
+
       nodes.push({
         input: {
           kind: "slider",
-          maximum: slider.maximum,
-          minimum: slider.minimum,
+          maximum: isDeclination ? maximum : slider.maximum,
+          minimum: isDeclination ? minimum : slider.minimum,
           onValueChange: (next) => {
             context.change(
               context.controls.toSkyParameterChange(slider.key, next),
@@ -483,8 +484,10 @@ function toSliderNodes(
           unit: slider.unit,
           value: context.settings[slider.field],
         },
-        label: slider.label,
-        note: SKY_DESCRIPTIONS[slider.key],
+        label: isDeclination ? "Center declination" : slider.label,
+        note: isDeclination
+          ? "The declination in the middle of the view."
+          : SKY_DESCRIPTIONS[slider.key],
         value: slider.key,
       });
     }

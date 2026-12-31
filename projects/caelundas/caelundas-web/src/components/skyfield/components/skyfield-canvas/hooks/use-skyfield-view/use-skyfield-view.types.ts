@@ -2,6 +2,8 @@ import type { SkyfieldSkyFieldsFragment } from "../../../../../../graphql/genera
 import type {
   SkyfieldAlmanacAspect,
   SkyfieldAlmanacEclipse,
+  SkyfieldPole,
+  SkyfieldProjectionName,
 } from "../../../../hooks/use-skyfield/skyfield.types";
 import type {
   SkyfieldScene,
@@ -11,6 +13,17 @@ import type { UseSkyfieldProjectionResult } from "./hooks/use-skyfield-projectio
 
 // 🏷️ Types
 
+/** A polar map's radius: `toRadius(angleShare * polar) / (2 * angleShare)`. */
+export interface PolarProjection {
+  /** The part of the polar angle the radius is worked out from. */
+  angleShare: number;
+  /** Farthest from the pole it can draw. */
+  maximumPolarDegrees: number;
+  /** Undoes `toRadius`. */
+  toAngle: (radius: number) => number;
+  toRadius: (radians: number) => number;
+}
+
 /** A place on the screen, in CSS pixels. */
 export interface ScreenPoint {
   x: number;
@@ -19,11 +32,13 @@ export interface ScreenPoint {
 
 /** Two bodies a line joins, on screen. */
 export interface SkyfieldChord<Row> {
-  end: ScreenPoint;
+  /** Halfway along, where its badge goes. */
+  middle: ScreenPoint;
   row: Row;
+  /** One line, or two where a map's side edges cut it. */
+  runs: readonly (readonly [start: ScreenPoint, end: ScreenPoint])[];
   /** Degrees between the two along the ecliptic, from 0 to 180. */
   separationDegrees: number;
-  start: ScreenPoint;
 }
 
 /** A curve split where it leaves the sky. */
@@ -36,19 +51,38 @@ export interface SkyfieldCurve<Row> {
 
 /** How one frame maps the sky to the screen. */
 export interface SkyfieldFrame {
+  /** How far from its pole a polar map looks. */
+  aimDegrees: number;
   center: ScreenPoint;
-  /** Farthest polar distance drawn. */
+  /** Declination of a cylindrical map's center line, 0 on others. */
+  centerDeclinationDegrees: number;
+  /** Where the pole, the point aimed at, or the map's middle falls. */
+  origin: ScreenPoint;
+  /** Farthest distance from the pole drawn. */
   outerPolarDegrees: number;
-  pole: ScreenPoint;
-  /** Screen turn of right ascension 0h, which points up at zero. */
+  pole: SkyfieldPole;
+  projection: SkyfieldProjectionName;
+  /** Turn of 0h, or a tilted map's longitude 0°, up at zero. */
   rotationDegrees: number;
-  /** Pixels at 90° from the pole. */
+  /** Pixels that two radians take where the map is true to scale. */
   scale: number;
+  /** Declination an equirectangular map is true to scale at. */
+  standardParallelDegrees: number;
+  /** The sky's turn about the equinoxes; the obliquity levels the ecliptic. */
+  tiltDegrees: number;
   /** Set in the zoomed-out tuning view alone. */
   tuning?: SkyfieldTuning;
   viewport: Viewport;
   /** Multiplies star dots. */
   zoom: number;
+}
+
+/** Where a map ends, as distances from its origin. */
+export interface SkyfieldMapEdge {
+  halfHeight: number;
+  halfWidth: number;
+  /** An ellipse otherwise. */
+  isRectangle: boolean;
 }
 
 /** A point of the sky that shows. */
@@ -79,8 +113,7 @@ export interface SkyfieldView {
   /** The frame it was projected on. */
   frame: SkyfieldFrame;
   hexadecans: readonly SkyfieldCurve<unknown>[];
-  /** Radius of the circle about the pole through the catalog's -45°. */
-  mapEdgeRadius: number | undefined;
+  mapEdge: SkyfieldMapEdge;
   /** The Moon's angle east of the Sun, if both show. */
   moonPhaseDegrees: number | undefined;
   seasonArc: readonly SkyfieldCurve<{ color: string }>[];
@@ -116,6 +149,8 @@ export interface UseSkyfieldViewResult {
 
 /** A frame, and how sky coordinates fall on it. */
 export interface ViewPlane {
+  crossesSeam: ViewProjection["crossesSeam"];
+  cutAtSeam: ViewProjection["cutAtSeam"];
   frame: SkyfieldFrame;
   projectCoordinates: ViewProjection["projectCoordinates"];
 }
@@ -129,7 +164,11 @@ export interface Viewport {
 /** The projection a view is made with. */
 export type ViewProjection = Pick<
   UseSkyfieldProjectionResult,
-  "computeEclipticLongitude" | "projectCoordinates" | "projectSkyPoint"
+  | "computeEclipticLongitude"
+  | "computeMapEdge"
+  | "crossesSeam"
+  | "cutAtSeam"
+  | "projectCoordinates"
 >;
 
 /** One row of one of the sky's lists. */

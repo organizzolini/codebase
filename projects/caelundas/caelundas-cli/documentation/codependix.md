@@ -72,6 +72,7 @@ flowchart LR
   EphemerisModule
   EphemerisPhenomenaModule
   EphemerisTimeModule
+  ExecutionModule
   GraphRepositoryModule
   IngressesComposerModule
   IngressesModule
@@ -92,7 +93,22 @@ flowchart LR
   PhasesEdgesModule
   PhasesModule
   PostgresqlConnectionModule
+  PostgresqlCredentialsModule
+  PostgresqlDumpModule
+  PostgresqlMergeCatalogModule
+  PostgresqlMergeLimitsModule
+  PostgresqlMergeLinksModule
+  PostgresqlMergeModule
+  PostgresqlMergeRowsModule
+  PostgresqlMergeSqlModule
   PostgresqlModule
+  PostgresqlPortForwardModule
+  PostgresqlRefreshModule
+  PostgresqlSyncModule
+  PostgresqlTablesModule
+  PostgresqlTransferModule
+  PostgresqlUtilitiesModule
+  PostgresqlViewsModule
   ProgressiveAspectModule
   ProgressiveModule
   ProgressiveUtilitiesModule
@@ -241,6 +257,7 @@ flowchart LR
   MainModule --> DetectEventsModule
   MainModule --> DiscoveryModule
   MainModule --> MetricExpressionsModule
+  MainModule --> PostgresqlSyncModule
   MainModule --> SkyfieldModule
   MartianPhaseModule --> PhaseCalculationModule
   MetricExpressionsModule --> DatabaseModule
@@ -277,8 +294,29 @@ flowchart LR
   PhasesModule --> MartianPhaseModule
   PhasesModule --> MathModule
   PhasesModule --> ProgressiveUtilitiesModule
+  PostgresqlMergeCatalogModule --> PostgresqlTablesModule
+  PostgresqlMergeLinksModule --> PostgresqlMergeSqlModule
+  PostgresqlMergeModule --> PostgresqlCredentialsModule
+  PostgresqlMergeModule --> PostgresqlMergeCatalogModule
+  PostgresqlMergeModule --> PostgresqlMergeLimitsModule
+  PostgresqlMergeModule --> PostgresqlMergeLinksModule
+  PostgresqlMergeModule --> PostgresqlMergeRowsModule
+  PostgresqlMergeRowsModule --> PostgresqlMergeSqlModule
   PostgresqlModule --> PostgresqlConnectionModule
   PostgresqlModule --> TypeOrmModule
+  PostgresqlRefreshModule --> PostgresqlUtilitiesModule
+  PostgresqlSyncModule --> PostgresqlTablesModule
+  PostgresqlSyncModule --> PostgresqlTransferModule
+  PostgresqlTransferModule --> PostgresqlMergeModule
+  PostgresqlTransferModule --> PostgresqlPortForwardModule
+  PostgresqlTransferModule --> PostgresqlRefreshModule
+  PostgresqlTransferModule --> PostgresqlUtilitiesModule
+  PostgresqlUtilitiesModule --> ExecutionModule
+  PostgresqlUtilitiesModule --> PostgresqlCredentialsModule
+  PostgresqlUtilitiesModule --> PostgresqlDumpModule
+  PostgresqlUtilitiesModule --> PostgresqlTablesModule
+  PostgresqlUtilitiesModule --> PostgresqlViewsModule
+  PostgresqlViewsModule --> PostgresqlCredentialsModule
   ProgressiveAspectModule --> EphemerisConstantsModule
   ProgressiveAspectModule --> ProgressiveUtilitiesModule
   ProgressiveModule --> AnnualSolarCycleEdgesModule
@@ -670,7 +708,6 @@ graph LR
   file_testing_aspects_stellium_reference_unit_test_ts["testing/aspects/stellium-reference.unit.test.ts"]
   file_testing_caelundas_cli_workflow_integration_test_ts["testing/caelundas-cli-workflow.integration.test.ts"]
   file_testing_caelundas_cli_main_unit_test_ts["testing/caelundas-cli.main.unit.test.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_pipeline_moon_phases_reference_end_to_end_test_ts["testing/pipeline/moon-phases-reference.end-to-end.test.ts"]
   file_testing_pipeline_pipeline_reference_pipeline_reference_1_end_to_end_test_ts["testing/pipeline/pipeline-reference/pipeline-reference-1.end-to-end.test.ts"]
   file_testing_pipeline_pipeline_reference_pipeline_reference_2_end_to_end_test_ts["testing/pipeline/pipeline-reference/pipeline-reference-2.end-to-end.test.ts"]
@@ -713,14 +750,12 @@ graph LR
   file_src_caelundas_cli_main_end_to_end_test_ts --> file_src_modules_progressive_utilities_progressive_utilities_service_ts
   file_src_caelundas_cli_main_end_to_end_test_ts --> file_testing_support_calendar_command_calendar_command_utilities_ts
   file_src_caelundas_cli_main_end_to_end_test_ts --> file_testing_support_database_ts
-  file_src_caelundas_cli_main_ts --> file_src_caelundas_cli_constants_ts
   file_src_caelundas_cli_main_ts --> file_src_caelundas_cli_module_ts
   file_src_caelundas_cli_module_ts --> file_src_caelundas_cli_constants_ts
   file_src_caelundas_cli_module_ts --> file_src_modules_calendar_events_modules_detect_events_detect_events_module_ts
   file_src_caelundas_cli_module_ts --> file_src_modules_calendar_events_modules_metric_expressions_metric_expressions_module_ts
   file_src_caelundas_cli_module_ts --> file_src_modules_skyfield_skyfield_module_ts
   file_src_caelundas_cli_repl_ts --> file_src_caelundas_cli_module_ts
-  file_src_ephemeris_download_cli_main_ts --> file_src_caelundas_cli_constants_ts
   file_src_ephemeris_download_cli_main_ts --> file_src_ephemeris_download_cli_module_ts
   file_src_ephemeris_download_cli_module_ts --> file_src_modules_ephemeris_download_ephemeris_download_module_ts
   file_src_modules_boundary_search_boundary_search_module_ts --> file_src_modules_boundary_search_boundary_search_service_ts

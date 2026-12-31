@@ -36,7 +36,9 @@ export function SheetAttributes(
   properties: Readonly<SheetAttributesProperties>,
 ): ReactNode {
   const { attributes, className = "flex min-h-0 flex-1 flex-col" } = properties;
-  const { either, limits, onChange, onOpen, query, strip } = properties;
+  const { either, limits, onChange, query, strip } = properties;
+  // Select lists only values that are here already.
+  const onOpen = strip === "filter" ? properties.onOpen : undefined;
 
   // 🪝 Hooks
   const { indexAttributes } = useAttributeIndex();
@@ -93,9 +95,7 @@ export function SheetAttributes(
               <ScopeNotice
                 either={either}
                 index={index}
-                onEnd={() => {
-                  properties.onScope();
-                }}
+                onEnd={properties.onScope}
                 query={query}
               />
             )}

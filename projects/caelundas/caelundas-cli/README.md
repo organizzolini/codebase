@@ -318,7 +318,7 @@ member leaves or another body joins, which begins a larger stellium.
   A retrograde re-entry across a sign boundary does not fire a peak ingress.
 - **Sign transit** is a body's stay in one sign, from its sign ingress to the
   next one, named like `Moon in Taurus`. It carries the ingress, sign, and body
-  raw tags, and classifies as `event-type_sign`, `sign-portion_whole-sign` and `temporality_progressive`, so filtering by body, sign, or progressive finds it. A
+  raw tags, and classifies as `kind_sign`, `sign-portion_whole-sign` and `temporality_progressive`, so filtering by body, sign, or progressive finds it. A
   retrograde re-entry starts a new stay in the sign it left. Every body that has
   sign ingresses gets one, so a body is always in a sign.
 - **Decan transit** is a body's stay in one decan, named like `Mars in decan 2
@@ -409,7 +409,7 @@ The roots and their attributes, in menu order:
 
 | Root          | Attributes                                                                                                                                                                                 |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Event`       | `Event Type`, `Temporality` (`Perfective`, `Boundary` or `Progressive`, exactly one), `Duration` (`Minutes` to `Centuries`)                                                                |
+| `Event`       | `Kind`, `Temporality` (`Perfective`, `Boundary` or `Progressive`, exactly one), `Duration` (`Minutes` to `Centuries`)                                                                      |
 | `Body`        | `Body`, `Body Type`, `Body Class`, `Body Polarity`                                                                                                                                         |
 | `Sign`        | `Sign`, `Element`, `Modality`, `Sign Polarity`, `Dignity`, `Sign Portion` (`Whole Sign`, a decan or a half)                                                                                |
 | `Aspect`      | `Simple Aspect`, `Aspect Type` (`Major`, `Minor`, `Specialty`, `Declination` or `Compound`), `Compound Aspect`, `Compound Size`, `Focal Body`, `Aspect Nature`, `Harmonic`, `Aspect Stage` |
@@ -419,8 +419,8 @@ The roots and their attributes, in menu order:
 | `Planetary`   | `Direction` (`Retrograde` or `Prograde`), `Synodic Phase`                                                                                                                                  |
 | `Eclipse`     | `Eclipse Type` (such as `Total Solar` or `Penumbral Lunar`), `Eclipse Viewpoint` (`Geocentric` or `Topocentric`), `Eclipse Stage`                                                          |
 
-Each event has exactly one `Event Type`: `Sign`, `Aspect`, `Solar`, `Lunar`,
-`Terrestrial`, `Planetary` or `Eclipse`. Which kind of it an event is follows
+Each event has exactly one `Kind`: `Sign`, `Aspect`, `Solar`, `Lunar`,
+`Terrestrial`, `Planetary` or `Eclipse`. What an event is within its kind follows
 from the attributes it has beneath that root, such as `Lunar Phase`.
 
 Every passage of a planet past the Sun is a synodic phase headed `Conjunction`, by
@@ -497,13 +497,13 @@ gh workflow run caelundas-cli.yml -f command=skyfield -f environment=staging
 gh workflow run caelundas-cli.yml -f command=skyfield -f environment=production
 ```
 
-It stores the stars to magnitude 6.5 at declination -45 degrees or north,
+It stores the stars of the whole sky to magnitude 6.5,
 keyed by Hipparcos number, plus any fainter star a figure joins, each with its
 proper `name` where HYG's `proper` column gives one; the 88 IAU
 constellations, the twelve of the zodiac flagged (`is_zodiac`); and each figure's segments
 between two stored stars. d3-celestial draws its figures by position, so each
 vertex is matched to the catalog star within 0.05 degrees of it, and a segment
-south of the stored sky is left out. Each border between two constellations
+with an end that matches none is left out. Each border between two constellations
 is stored as a polyline in `constellation_boundaries`, its pair sorted
 alphabetically and its borders numbered by `sequence`, with every declination
 kept, so the borders reach the whole sphere.

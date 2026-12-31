@@ -22,6 +22,7 @@ import type {
   QueryFilterRule,
   QueryState,
 } from "../../query-bar.types";
+import type { AttributeStrip } from "../attribute-menu/attribute-menu.types";
 import type { ReactNode } from "react";
 
 const CATALOG: QueryCatalog = {
@@ -45,6 +46,16 @@ function buttons(): string[] {
     .map((button) => button.getAttribute("aria-label") ?? button.textContent);
 }
 
+/** The slugs listed in each open column, in order. */
+function columnSlugs(): (string | undefined)[][] {
+  return [...document.querySelectorAll<HTMLElement>("[data-level]")].map(
+    (column) =>
+      within(column)
+        .getAllByRole("treeitem")
+        .map((item) => item.dataset["slug"]),
+  );
+}
+
 /** Presses Escape in what is open. */
 async function escape(): Promise<void> {
   fireEvent.keyDown(document.activeElement ?? document.body, {
@@ -65,7 +76,7 @@ function Harness(
     /** Takes a change later, as a router does. */
     isLate?: boolean;
     onCollapseAll?: (level: number) => void;
-    strip: "filter" | "group" | "sort";
+    strip: AttributeStrip;
   }>,
 ): ReactNode {
   const [value, setValue] = useState<QueryState>({
@@ -120,6 +131,11 @@ function row(slug: string): HTMLElement {
   if (found === undefined) throw new Error(`No row of ${slug}.`);
 
   return found;
+}
+
+/** What the last change selects. */
+function selected(): readonly string[] | undefined {
+  return emitted.at(-1)?.selecting?.attributes;
 }
 
 /** Ticks a row's box. */
@@ -862,6 +878,179 @@ describe(AttributeQueryStrip, () => {
       expect(
         within(screen.getByTestId("attribute-menu")).queryByText("Results"),
       ).toBeNull();
+    });
+  });
+
+  describe("selecting", () => {
+    /** Color is listed for its values alone; shape is picked itself. */
+    const attributes = SAMPLE_ATTRIBUTES.map((attribute) => ({
+      ...attribute,
+      isSelectable: ["gold", "red", "round", "shape"].includes(attribute.slug),
+    }));
+
+    it("opens roots, attributes and values in columns of their own", async () => {
+      render(
+        <Harness
+          catalog={{ attributes }}
+          strip="select"
+        />,
+      );
+      await open("Select");
+
+      fireEvent.click(row("shape"));
+
+      expect(columnSlugs()).toStrictEqual([
+        ["look"],
+        ["color", "shape", "finish"],
+        ["round"],
+      ]);
+
+      tick("shape");
+      tick("round");
+
+      expect(selected()).toStrictEqual(["shape", "round"]);
+      expect(row("look").textContent).toContain("2");
+      expect(row("shape").getAttribute("aria-checked")).toBe("true");
+    });
+
+    it("picks the values of an attribute that cannot be picked itself", async () => {
+      render(
+        <Harness
+          catalog={{ attributes }}
+          strip="select"
+        />,
+      );
+      await open("Select");
+      fireEvent.click(row("look"));
+      tick("color");
+
+      expect(selected()).toStrictEqual(["red", "gold"]);
+
+      tick("color");
+
+      expect(selected()).toStrictEqual([]);
+    });
+
+    it("draws picks in their order, even one not offered, and moves them", async () => {
+      render(
+        <Harness
+          catalog={{ attributes }}
+          initial={{ selecting: { attributes: ["round", "gone", "shape"] } }}
+          strip="select"
+        />,
+      );
+
+      expect(buttons()).toStrictEqual(["Select", "round", "gone", "shape"]);
+
+      await open("shape", "menu");
+      fireEvent.click(screen.getByRole("menuitem", { name: "Move left" }));
+
+      expect(selected()).toStrictEqual(["round", "shape", "gone"]);
+    });
+
+    it("keeps the last pick where a selection is required", async () => {
+      render(
+        <Harness
+          catalog={{ attributes, requiresSelect: true }}
+          initial={{ selecting: { attributes: ["shape"] } }}
+          strip="select"
+        />,
+      );
+      await open("shape", "menu");
+
+      expect(screen.queryByRole("menuitem", { name: "Remove" })).toBeNull();
+
+      await escape();
+      await open("Select");
+      fireEvent.click(row("look"));
+      tick("shape");
+
+      expect(emitted).toStrictEqual([]);
+      expect(row("shape").textContent).toContain(
+        "At least one must stay selected.",
+      );
+    });
+
+    it("stops at the most attributes a query takes, metrics apart", async () => {
+      render(
+        <Harness
+          catalog={{
+            attributes,
+            limits: { selectingAttributes: 1 },
+            metrics: [{ name: "Mean", slug: "mean" }],
+          }}
+          initial={{ selecting: { attributes: ["shape"] } }}
+          strip="select"
+        />,
+      );
+      await open("Select");
+      fireEvent.click(row("look"));
+      tick("finish");
+
+      expect(emitted).toStrictEqual([]);
+      expect(row("finish").textContent).toContain(
+        "Selecting limit reached: attributes 1.",
+      );
+
+      fireEvent.click(row("metric:selecting-metrics"));
+      tick("metric:mean");
+
+      expect(emitted.at(-1)?.selecting).toStrictEqual({
+        attributes: ["shape"],
+        metrics: ["mean"],
+      });
+    });
+
+    it("lists metrics by branch, with their icons", async () => {
+      render(
+        <Harness
+          catalog={{
+            attributes: SAMPLE_ATTRIBUTES,
+            metrics: [
+              {
+                children: [
+                  {
+                    icon: <svg data-testid="mean-icon" />,
+                    name: "Mean",
+                    slug: "mean",
+                  },
+                  { name: "Most", slug: "most" },
+                ],
+                name: "Counts",
+                slug: "counts",
+              },
+            ],
+          }}
+          initial={{ selecting: { attributes: [], metrics: ["most"] } }}
+          strip="select"
+        />,
+      );
+
+      expect(buttons()).toStrictEqual(["Select", "Most"]);
+
+      await open("Select");
+      tick("metric:counts");
+
+      expect(emitted.at(-1)?.selecting).toStrictEqual({
+        attributes: [],
+        metrics: ["most", "mean"],
+      });
+      expect(screen.getAllByTestId("mean-icon").length).toBeGreaterThan(0);
+    });
+
+    it("draws nothing with nothing to select, but waits for what loads", () => {
+      const { rerender } = render(<Harness strip="select" />);
+
+      expect(screen.queryByRole("button", { name: "Select" })).toBeNull();
+
+      rerender(
+        <Harness
+          catalog={{ isLoading: true }}
+          strip="select"
+        />,
+      );
+
+      expect(screen.getByRole("button", { name: "Select" })).toBeDefined();
     });
   });
 

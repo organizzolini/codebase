@@ -53,15 +53,15 @@ async function readGrouping(): Promise<string> {
 
 describe("the link's grouping", () => {
   describe("event grouping", () => {
-    it("starts the table grouped by Event Type unless told otherwise", async () => {
+    it("starts the table grouped by Kind unless told otherwise", async () => {
       await renderCalendarRoute(
         `/?layout=table&${monthParameter("2026-03-04")}`,
       );
 
-      await expect(readGrouping()).resolves.toBe("GroupEvent Type");
+      await expect(readGrouping()).resolves.toBe("GroupKind");
     });
 
-    it("starts the table with one row per event type", async () => {
+    it("starts the table with one row per kind", async () => {
       await renderCalendarRoute(
         `/?layout=table&${monthParameter("2026-03-04")}`,
       );
@@ -69,7 +69,7 @@ describe("the link's grouping", () => {
 
       await waitFor(() => {
         expect(api.requests.calendarEvents.at(-1)?.grouping).toStrictEqual([
-          ["event-type"],
+          ["kind"],
         ]);
       });
 
@@ -110,7 +110,7 @@ describe("the link's grouping", () => {
       await expect(readGrouping()).resolves.toBe("GroupBodySimple Aspect");
     });
 
-    it("returns to Event Type when the last facet is removed from the link", async () => {
+    it("returns to Kind when the last facet is removed from the link", async () => {
       await renderCalendarRoute(
         groupedLink("2026-03-04", { facets: ["simple-aspect"] }),
       );
@@ -123,7 +123,7 @@ describe("the link's grouping", () => {
       fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
       await waitFor(async () => {
-        await expect(readGrouping()).resolves.toBe("GroupEvent Type");
+        await expect(readGrouping()).resolves.toBe("GroupKind");
       }, BUILDER_WAIT);
     });
 
@@ -176,12 +176,12 @@ describe("the link's grouping", () => {
       },
     );
 
-    it("colors the month by the first group, shown as Event Type", async () => {
+    it("colors the month by the first group, shown as Kind", async () => {
       await renderCalendarRoute(
         `/?layout=calendar-month&${dateParameter("2026-03-04")}`,
       );
 
-      await expect(readGrouping()).resolves.toBe("GroupMonthWeekDayEvent Type");
+      await expect(readGrouping()).resolves.toBe("GroupMonthWeekDayKind");
     });
   });
 

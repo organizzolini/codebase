@@ -198,13 +198,11 @@ graph LR
   file_testing_conformetry_cli_main_unit_test_ts["testing/conformetry-cli.main.unit.test.ts"]
   file_testing_conformetry_cli_packed_test_ts["testing/conformetry-cli.packed.test.ts"]
   file_testing_conformetry_cli_repl_unit_test_ts["testing/conformetry-cli.repl.unit.test.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_src_conformetry_cli_main_integration_test_ts --> file_src_conformetry_cli_module_ts
   file_src_conformetry_cli_main_integration_test_ts --> file_src_modules_generate_generate_command_ts
   file_src_conformetry_cli_main_integration_test_ts --> file_src_modules_instances_instances_command_ts
   file_src_conformetry_cli_main_integration_test_ts --> file_src_modules_templates_templates_command_ts
   file_src_conformetry_cli_main_integration_test_ts --> file_src_modules_validate_validate_command_ts
-  file_src_conformetry_cli_main_ts --> file_src_conformetry_cli_constants_ts
   file_src_conformetry_cli_main_ts --> file_src_conformetry_cli_module_ts
   file_src_conformetry_cli_module_ts --> file_src_modules_generate_generate_module_ts
   file_src_conformetry_cli_module_ts --> file_src_modules_instances_instances_module_ts

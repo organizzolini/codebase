@@ -37,12 +37,28 @@ flowchart LR
   DiscoveryModule
   DivisorsModule
   EnumerransCliModule
+  ExecutionModule
   FriendlinessModule
   IngestModule
   LoggerModule([LoggerModule])
   NumbersIngestModule
   PostgresqlConnectionModule
+  PostgresqlCredentialsModule
+  PostgresqlDumpModule
+  PostgresqlMergeCatalogModule
+  PostgresqlMergeLimitsModule
+  PostgresqlMergeLinksModule
+  PostgresqlMergeModule
+  PostgresqlMergeRowsModule
+  PostgresqlMergeSqlModule
   PostgresqlModule
+  PostgresqlPortForwardModule
+  PostgresqlRefreshModule
+  PostgresqlSyncModule
+  PostgresqlTablesModule
+  PostgresqlTransferModule
+  PostgresqlUtilitiesModule
+  PostgresqlViewsModule
   SequencesModule
   SievesModule
   TypeOrmModule
@@ -51,6 +67,7 @@ flowchart LR
   DatabaseModule --> PostgresqlModule
   EnumerransCliModule --> DiscoveryModule
   EnumerransCliModule --> IngestModule
+  EnumerransCliModule --> PostgresqlSyncModule
   FriendlinessModule --> SievesModule
   IngestModule --> CatalogIngestModule
   IngestModule --> DatabaseModule
@@ -59,8 +76,29 @@ flowchart LR
   NumbersIngestModule --> FriendlinessModule
   NumbersIngestModule --> SequencesModule
   NumbersIngestModule --> SievesModule
+  PostgresqlMergeCatalogModule --> PostgresqlTablesModule
+  PostgresqlMergeLinksModule --> PostgresqlMergeSqlModule
+  PostgresqlMergeModule --> PostgresqlCredentialsModule
+  PostgresqlMergeModule --> PostgresqlMergeCatalogModule
+  PostgresqlMergeModule --> PostgresqlMergeLimitsModule
+  PostgresqlMergeModule --> PostgresqlMergeLinksModule
+  PostgresqlMergeModule --> PostgresqlMergeRowsModule
+  PostgresqlMergeRowsModule --> PostgresqlMergeSqlModule
   PostgresqlModule --> PostgresqlConnectionModule
   PostgresqlModule --> TypeOrmModule
+  PostgresqlRefreshModule --> PostgresqlUtilitiesModule
+  PostgresqlSyncModule --> PostgresqlTablesModule
+  PostgresqlSyncModule --> PostgresqlTransferModule
+  PostgresqlTransferModule --> PostgresqlMergeModule
+  PostgresqlTransferModule --> PostgresqlPortForwardModule
+  PostgresqlTransferModule --> PostgresqlRefreshModule
+  PostgresqlTransferModule --> PostgresqlUtilitiesModule
+  PostgresqlUtilitiesModule --> ExecutionModule
+  PostgresqlUtilitiesModule --> PostgresqlCredentialsModule
+  PostgresqlUtilitiesModule --> PostgresqlDumpModule
+  PostgresqlUtilitiesModule --> PostgresqlTablesModule
+  PostgresqlUtilitiesModule --> PostgresqlViewsModule
+  PostgresqlViewsModule --> PostgresqlCredentialsModule
   SequencesModule --> SievesModule
   SievesModule --> DivisorsModule
 ```
@@ -104,9 +142,7 @@ graph LR
   file_src_modules_ingest_modules_numbers_ingest_numbers_ingest_service_ts["src/modules/ingest/modules/numbers-ingest/numbers-ingest.service.ts"]
   file_src_modules_ingest_modules_numbers_ingest_numbers_ingest_service_unit_test_ts["src/modules/ingest/modules/numbers-ingest/numbers-ingest.service.unit.test.ts"]
   file_src_modules_ingest_modules_numbers_ingest_numbers_ingest_types_ts["src/modules/ingest/modules/numbers-ingest/numbers-ingest.types.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_src_enumerrans_cli_main_end_to_end_test_ts --> file_src_enumerrans_cli_constants_ts
-  file_src_enumerrans_cli_main_ts --> file_src_enumerrans_cli_constants_ts
   file_src_enumerrans_cli_main_ts --> file_src_enumerrans_cli_module_ts
   file_src_enumerrans_cli_main_unit_test_ts --> file_src_enumerrans_cli_module_ts
   file_src_enumerrans_cli_main_unit_test_ts --> file_src_modules_ingest_ingest_module_ts

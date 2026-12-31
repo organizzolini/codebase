@@ -1,3 +1,30 @@
+## 0.0.47 (2026-12-31)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.49
+
+## 0.0.46 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** 🔥 remove the unused test mock files ([#4517](https://github.com/organizzolini/codebase/pull/4517), [#4516](https://github.com/organizzolini/codebase/issues/4516))
+- **configuration,ic-suite:** ♻️ declare the repeated build targets once ([#4519](https://github.com/organizzolini/codebase/pull/4519), [#4518](https://github.com/organizzolini/codebase/issues/4518))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.48
+
+## 0.0.45 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** ♻️ share the command lines' start-up options ([#4512](https://github.com/organizzolini/codebase/pull/4512), [#4511](https://github.com/organizzolini/codebase/issues/4511))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.47
+
 ## 0.0.44 (2026-12-31)
 
 ### 🚀 Features

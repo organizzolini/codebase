@@ -1,11 +1,14 @@
-import { SEARCH_EITHER } from "../../../../query-bar.constants";
+import { METRIC_PREFIX, SEARCH_EITHER } from "../../../../query-bar.constants";
 
 import type {
   QueryFilterRule,
   QuerySortFacet,
   QueryState,
 } from "../../../../query-bar.types";
-import type { AttributeIndex } from "../../../attribute-menu/attribute-menu.types";
+import type {
+  AttributeIndex,
+  FacetStrip,
+} from "../../../attribute-menu/attribute-menu.types";
 import type { UseAttributePicksResult } from "../../../attribute-menu/hooks/use-attribute-picks/use-attribute-picks.types";
 import type { FacetPlace } from "../../facet-actions.types";
 import type { UseFacetEditsResult } from "./use-facet-edits.types";
@@ -170,7 +173,10 @@ function keepOnly(
     : writeFacets(query, strip, kept);
 }
 
-/** The query with a facet one place earlier or later, else itself. */
+/**
+ * The query with a facet one place earlier or later, else itself. A selection
+ * holds its metrics apart, so none passes an attribute.
+ */
 function moveFacet(
   query: QueryState,
   {
@@ -190,6 +196,15 @@ function moveFacet(
   const other = facets[at + step];
 
   if (moved === undefined || other === undefined) return query;
+
+  const isMetric = moved.field.startsWith(METRIC_PREFIX);
+
+  if (
+    strip === "select" &&
+    isMetric !== other.field.startsWith(METRIC_PREFIX)
+  ) {
+    return query;
+  }
 
   facets[at] = other;
   facets[at + step] = moved;
@@ -238,6 +253,7 @@ function removeFacet(
 
   if (
     facet === undefined ||
+    (strip === "select" && index.isSelectingRequired && facets.length === 1) ||
     (strip === "group" &&
       (isRequiredFacet(index, facet) || isLoneDefault(index, facet)))
   ) {
@@ -294,7 +310,7 @@ function tidyFilters(query: QueryState): QueryState {
 /** The query with these facets. */
 function writeFacets(
   query: QueryState,
-  strip: "group" | "sort",
+  strip: FacetStrip,
   next: readonly QuerySortFacet[],
 ): QueryState {
   if (strip === "sort") {
@@ -306,6 +322,11 @@ function writeFacets(
   const facets: string[] = [];
 
   for (const { field } of next) facets.push(field);
+
+  // An empty selection selects nothing, where none selects the default.
+  if (strip === "select") {
+    return { ...query, selecting: { attributes: facets } };
+  }
 
   const grouping = facets.length === 0 ? undefined : { facets };
 

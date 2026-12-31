@@ -100,23 +100,23 @@ function canvasPainter(
 function drawPole(
   context: CanvasRenderingContext2D,
   backdrop: SkyfieldFrame,
-  { pole, zoom }: SkyfieldFrame,
+  { origin, zoom }: SkyfieldFrame,
 ): void {
   const { height, width } = backdrop.viewport;
 
   context.globalAlpha = 1;
   context.fillStyle = "#ffb877";
   context.beginPath();
-  context.arc(pole.x, pole.y, 26 * zoom, 0, 2 * Math.PI);
+  context.arc(origin.x, origin.y, 26 * zoom, 0, 2 * Math.PI);
   context.fill();
   context.font = [`${String(64 * zoom)}px`, SKYFIELD_TUNING_FONT].join(" ");
   context.textAlign = "left";
   context.textBaseline = "alphabetic";
-  context.fillText("pole", pole.x + 44 * zoom, pole.y + 22 * zoom);
+  context.fillText("pole", origin.x + 44 * zoom, origin.y + 22 * zoom);
   context.fillText(
     "screen",
-    pole.x + (width + 40 - backdrop.pole.x) * zoom,
-    pole.y + (height / 2 - backdrop.pole.y) * zoom,
+    origin.x + (width + 40 - backdrop.origin.x) * zoom,
+    origin.y + (height / 2 - backdrop.origin.y) * zoom,
   );
 }
 
@@ -143,12 +143,12 @@ function drawStarRings(
 function drawWindow(
   context: CanvasRenderingContext2D,
   backdrop: SkyfieldFrame,
-  { pole, zoom }: SkyfieldFrame,
+  { origin, zoom }: SkyfieldFrame,
 ): void {
   const { height, width } = backdrop.viewport;
   const rectangle = [
-    pole.x - backdrop.pole.x * zoom,
-    pole.y - backdrop.pole.y * zoom,
+    origin.x - backdrop.origin.x * zoom,
+    origin.y - backdrop.origin.y * zoom,
     width * zoom,
     height * zoom,
   ] as const;
@@ -318,7 +318,7 @@ function paintTuning(
 ): void {
   context.strokeStyle = "#ffb877";
   context.fillStyle = "#ffffff";
-  drawStarRings(context, frame.pole, tuning);
+  drawStarRings(context, frame.origin, tuning);
   drawWindow(context, tuning.backdrop, frame);
   drawPole(context, tuning.backdrop, frame);
 }

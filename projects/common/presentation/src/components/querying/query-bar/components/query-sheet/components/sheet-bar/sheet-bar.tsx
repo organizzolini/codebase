@@ -32,7 +32,7 @@ export function SheetBar(properties: Readonly<SheetBarProperties>): ReactNode {
   // 🪝 Hooks
 
   // 🏗 Setup
-  // A phone draws all that fit; a desktop's Compact keeps to the three named.
+  // A phone draws all that fit; a desktop's Compact keeps to the attribute strips.
   const drawn = rows.filter(({ isListedOnly, view }) =>
     isBottom ? !isListedOnly : view.menu !== "list",
   );

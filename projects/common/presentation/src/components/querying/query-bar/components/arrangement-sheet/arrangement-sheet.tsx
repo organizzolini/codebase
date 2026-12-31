@@ -1,8 +1,6 @@
 import { useQueryCatalog } from "../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useQuerySlices } from "../../../query-link/hooks/use-query-slices/use-query-slices";
 import { CUSTOM_VIEW, STRIP_ICONS } from "../../query-bar.constants";
-import { useAttributeIndex } from "../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
-import { useSelectMenu } from "../presentation-strips/components/select-strip/hooks/use-select-menu/use-select-menu";
 import { useShownView } from "../presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view";
 
 import { SheetSetting } from "./components/sheet-setting/sheet-setting";
@@ -69,12 +67,10 @@ export function ArrangementSheet(
   const { displayRows, hidden = [], icons = STRIP_ICONS } = properties;
 
   // 🪝 Hooks
-  const attributeIndex = useAttributeIndex();
   const { findOption, nameOf } = useQueryCatalog();
   const { findRequired } = useQuerySlices();
   const { toCloseLabel, toSheetEntries, toStrips } = useSheetEntries();
   const { toShownView } = useShownView();
-  const { toSharedChoices } = useSelectMenu();
 
   // 🏗 Setup
   const { required } = findRequired(value.filtering?.rules ?? [], catalog);
@@ -83,9 +79,8 @@ export function ArrangementSheet(
     CUSTOM_VIEW.slug;
   const { menus, onChange } = properties;
   const bound = { catalog, menus, onChange, total, value };
-  const choices = toSharedChoices(catalog, attributeIndex);
   const listed = toSheetEntries(
-    { catalog, choices, hidden, icons, nameOf, value, view },
+    { catalog, hidden, icons, nameOf, value, view },
     (setting) => (
       <SheetSetting
         {...bound}

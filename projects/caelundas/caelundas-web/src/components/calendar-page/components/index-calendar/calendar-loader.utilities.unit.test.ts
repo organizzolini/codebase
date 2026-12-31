@@ -93,19 +93,19 @@ describe(loadCalendar, () => {
       await loadCalendar(client, {
         ...MARCH,
         layout,
-        sorting: { facets: [{ field: "event-type", order: "ASCENDING" }] },
+        sorting: { facets: [{ field: "kind", order: "ASCENDING" }] },
       });
 
       const calls = layoutCalendarCalls(api);
 
       expect(calls.flatMap(({ sorting }) => sorting ?? [])).toContainEqual({
-        field: "event-type",
+        field: "kind",
         order: "ASCENDING",
       });
       // And measures no metric of that name.
       expect(
         calls.flatMap((call) => readCalendarEventsMetrics(call.selection)),
-      ).not.toContain("event-type");
+      ).not.toContain("kind");
     },
   );
 
@@ -659,7 +659,7 @@ describe(loadCalendar, () => {
     });
   });
 
-  it("falls back to Event Type when the link's grouping is empty", async () => {
+  it("falls back to Kind when the link's grouping is empty", async () => {
     serveCalendarApi();
 
     const fallback = await loadCalendar(client, MARCH);
@@ -668,7 +668,7 @@ describe(loadCalendar, () => {
       grouping: { facets: [] },
     });
 
-    expect(fallback.grouping).toStrictEqual({ facets: ["event-type"] });
+    expect(fallback.grouping).toStrictEqual({ facets: ["kind"] });
     expect(none.grouping).toStrictEqual(fallback.grouping);
   });
 
@@ -681,7 +681,7 @@ describe(loadCalendar, () => {
     const week = await loadCalendar(client, MARCH);
 
     expect(week.grouping).toStrictEqual(timeline.grouping);
-    expect(week.grouping).toStrictEqual({ facets: ["event-type"] });
+    expect(week.grouping).toStrictEqual({ facets: ["kind"] });
     // The timeline reads its groups itself, so the week's is the one flat events read.
     expect(
       api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),

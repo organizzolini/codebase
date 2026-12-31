@@ -231,7 +231,6 @@ function toMetrics({
 
       metrics.push({
         icon: createElement(AttributeIcon, { name: metric.icon }),
-        keywords: [metric.name],
         name: metric.name,
         note: metric.note,
         slug: metric.slug,
@@ -242,10 +241,8 @@ function toMetrics({
 
     branches.push({
       children: metrics,
-      defaultOpen: true,
       icon: createElement(AttributeIcon, { name: icon }),
       name: label,
-      picksLeaves: true,
       slug: value,
     });
   }

@@ -144,7 +144,6 @@ graph LR
   file_src_modules_reports_reports_service_ts["src/modules/reports/reports.service.ts"]
   file_src_modules_reports_reports_service_unit_test_ts["src/modules/reports/reports.service.unit.test.ts"]
   file_testing_change_report_ts["testing/change-report.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_delivery_delivery_constants_ts --> file_src_modules_delivery_modules_markdown_markdown_types_ts
   file_src_modules_delivery_delivery_module_ts --> file_src_modules_delivery_delivery_service_ts

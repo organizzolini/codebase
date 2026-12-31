@@ -21,14 +21,14 @@ const ATTRIBUTE_BY_LABEL: Readonly<Record<string, string>> = {
   "Daily solar cycle": "solar-day_sunrise",
   "Declination aspects": "aspect-type_declination",
   Directions: "direction_prograde",
-  Eclipses: "event-type_eclipse",
+  Eclipses: "kind_eclipse",
   "Lunar apsides": "lunar-apsides_perigee",
   "Major aspects": "aspect-type_major",
   "Minor aspects": "aspect-type_minor",
   "Monthly lunar cycle": "lunar-phase_full-moon",
   "Planetary phases": "synodic-phase_morning-rise",
   Retrogrades: "direction_retrograde",
-  "Sign transits": "event-type_sign",
+  "Sign transits": "kind_sign",
   "Solar apsides": "solar-apsides_aphelion",
   "Specialty aspects": "aspect-type_specialty",
   Twilight: "twilight_civil-dawn",
@@ -76,7 +76,7 @@ describe(useEventColors, () => {
           "aspect-type_compound",
           "solar-day_sunrise",
           "lunar-day_moonrise",
-          "event-type_sign",
+          "kind_sign",
           "twilight_civil-dawn",
         ].map((key) => getEventColor(eventWith([key]))),
       );
@@ -101,7 +101,7 @@ describe(useEventColors, () => {
 
     it("does not take a key that only starts like a rule's", () => {
       expect(
-        getEventColor(eventWith(["event-type_signature", "directions_north"])),
+        getEventColor(eventWith(["kind_signature", "directions_north"])),
       ).toBeNull();
     });
 

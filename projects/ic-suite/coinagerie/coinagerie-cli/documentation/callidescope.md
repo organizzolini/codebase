@@ -6,8 +6,8 @@ Call stacks traced through `projects/ic-suite/coinagerie/coinagerie-cli`, deepes
 
 | Measure | Value |
 | --- | --- |
-| Callables | 32 |
-| Files | 20 |
+| Callables | 30 |
+| Files | 19 |
 | Calls traced | 15 |
 | Call stacks | 3 |
 | Deepest stack | 13 |
@@ -81,10 +81,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **3. `main`** — depth 2 · module-bootstrap
 
 ```text
-🚀 main(): Promise<void> [projects/ic-suite/coinagerie/coinagerie-cli/src/coinagerie-cli.main.ts:13]
+🚀 main(): Promise<void> [projects/ic-suite/coinagerie/coinagerie-cli/src/coinagerie-cli.main.ts:14]
    ↳ Boots the command-line host. Diagnostics go to standard error, which must be chosen before the logger is first built.
-  └─> createCommandFactoryOptions(…): Readonly<CommandFactoryRunOptions> [projects/ic-suite/coinagerie/coinagerie-cli/src/coinagerie-cli.constants.ts:10]
-     ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
+  └─> createCommandFactoryOptions(options?: CommandLoggingOptions): CommandFactoryOptions [projects/common/observability/src/modules/logger/logger.utilities.ts:15]
+     ↳ Builds the options a command line's main file gives `CommandFactory.run`.
 ```
 
 ### Breadth
@@ -102,7 +102,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | --- | --- | --- | --- |
 | `MeasureCommand.refuseDirectories` | 1 | `findDirectoriesRefusal` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/measure/measure.command.ts:43` |
 | `MeasureCommand.reportVerdicts` | 1 | `MeasureCommand.every(…)` | `projects/ic-suite/coinagerie/coinagerie-cli/src/modules/measure/measure.command.ts:80` |
-| `main` | 1 | `createCommandFactoryOptions` | `projects/ic-suite/coinagerie/coinagerie-cli/src/coinagerie-cli.main.ts:13` |
+| `main` | 1 | `createCommandFactoryOptions` | `projects/ic-suite/coinagerie/coinagerie-cli/src/coinagerie-cli.main.ts:14` |
 
 </details>
 <!-- callidescope:end -->

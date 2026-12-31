@@ -108,6 +108,7 @@ flowchart LR
   SidesModule
   SizeModule
   SnapshotsModule
+  SourceFilesModule
   SourceScopeModule
   SqlCommentsModule
   SqlModule
@@ -159,6 +160,7 @@ flowchart LR
   ConfigurationModule --> ConfigurationResolverModule
   ContentsModule --> EntriesModule
   ContentsModule --> SyntaxModule
+  CssModule --> SourceFilesModule
   CustomizationModule --> TreeModule
   DecisionsModule --> ContentsModule
   DecisionsModule --> ItemsModule
@@ -168,14 +170,17 @@ flowchart LR
   DeliveryModule --> MarkdownModule
   DiscoveryModule --> IgnoreRulesModule
   HclCommentsModule --> BlockCommentsModule
+  HclModule --> SourceFilesModule
   HclModule --> SyntaxModule
   ItemsModule --> EntriesModule
   ItemsModule --> NamesModule
   ItemsModule --> ProjectsModule
   ItemsModule --> SyntaxModule
+  JsonModule --> SourceFilesModule
   JupyterModule --> JsonModule
   JupyterModule --> MarkdownModule
   JupyterModule --> PythonModule
+  JupyterModule --> SourceFilesModule
   LanguagesModule --> CommentsModule
   LanguagesModule --> CssModule
   LanguagesModule --> JsonModule
@@ -193,6 +198,7 @@ flowchart LR
   MarkdownGroupsModule --> MarkdownBadgeModule
   MarkdownModule --> MarkdownBadgeModule
   MarkdownModule --> MarkdownGroupsModule
+  MarkdownModule --> SourceFilesModule
   MeasurementFilesModule --> ConfigurationModule
   MeasurementFilesModule --> ConfigurationSourcesModule
   MeasurementFilesModule --> TaskOutputsModule
@@ -247,18 +253,21 @@ flowchart LR
   RunModule --> RenderModule
   RunModule --> ReportModule
   RunModule --> SourceScopeModule
+  ShellModule --> SourceFilesModule
   SidesModule --> ExecutionModule
   SidesModule --> ScratchModule
   SnapshotsModule --> ExecutionModule
   SnapshotsModule --> LinksModule
   SnapshotsModule --> ScratchModule
   SqlCommentsModule --> BlockCommentsModule
+  SqlModule --> SourceFilesModule
   SyntaxModule --> HclSyntaxModule
   SyntaxModule --> ScriptSyntaxModule
   TargetsModule --> HashedFilesModule
   TargetsModule --> MeasurementFilesModule
   TargetsModule --> WeighedInputsModule
   TaskOutputsModule --> ExecutionModule
+  TomlModule --> SourceFilesModule
   TypescriptModule --> CommentsModule
   UnlistedModule --> ContentsModule
   UnlistedModule --> ItemsModule
@@ -267,6 +276,7 @@ flowchart LR
   WeighedFilesModule --> InputsModule
   WeighedFilesModule --> TaskOutputsModule
   WeighedInputsModule --> WeighedFilesModule
+  YamlModule --> SourceFilesModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._
@@ -343,7 +353,7 @@ graph LR
   file_testing_codometer_nx_layout_packed_test_ts["testing/codometer-nx-layout.packed.test.ts"]
   file_testing_codometer_nx_packed_test_ts["testing/codometer-nx.packed.test.ts"]
   file_testing_fake_workspace_ts["testing/fake-workspace.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
+  file_testing_manifest_unit_test_ts["testing/manifest.unit.test.ts"]
   file_testing_run_spies_ts["testing/run-spies.ts"]
   file_src_codometer_nx_module_ts --> file_src_modules_compare_task_compare_task_module_ts
   file_src_codometer_nx_module_ts --> file_src_modules_measure_task_measure_task_module_ts

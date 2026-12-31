@@ -136,8 +136,7 @@ export class AttributeMetadataService {
     return {
       icon: definition.icon,
       isDefaultGroup:
-        isField &&
-        (definition.name === "Event Type" || definition.name === "Body"),
+        isField && (definition.name === "Kind" || definition.name === "Body"),
       isFilterable: true,
       isGroupable: true,
       isSelectable: isColumn,

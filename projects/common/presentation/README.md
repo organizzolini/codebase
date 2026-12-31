@@ -176,14 +176,13 @@ another. The strip shows the catalog's `defaultSort` until a sort replaces it:
 one exclusive with it, or any when no set holds it. The default can only be
 reversed, and is never written while it stands.
 
-The select strip offers the selectable attributes, in a branch per root and those
-without one at the top, and the `metrics` when there are any: they are worked out
+The select strip offers the selectable attributes and values, in the same columns as
+group, sort and filter, and the `metrics` when there are any: they are worked out
 for each group, so `toQueryInput` leaves them out for the caller to send. The
 display strip is for how results are presented, and is not drawn when nothing is
 offered.
 
-A catalog may set `requiresSelect`, keeping the last pick. A catalog's option with
-`picksLeaves` has a box that picks what is beneath it.
+A catalog may set `requiresSelect`, keeping the last pick.
 
 A grouping is `facets`, one attribute or grouping step each, and narrows nothing:
 the filter alone does. `defaultGroup` is drawn while the query has no grouping.
@@ -196,15 +195,14 @@ Each opener draws an icon. `icons` replaces some, by strip (`null` draws none), 
 The catalog's `limits` cap what the API takes. A pick that would pass one is
 disabled, saying why.
 
-Each strip is one joined shape: its opener, then a button per facet. A group,
-sort or filter facet's name opens its actions, and a select facet's opens
-Replace, the moves, Only and Remove.
+Each strip is one joined shape: its opener, then a button per facet. A select,
+group, sort or filter facet's name opens its actions.
 
 ### Attribute menu
 
 `AttributeMenu`, in `querying/query-bar/components/attribute-menu/`, draws the
-attributes as columns (roots, attributes and, for Filter, values or number, text
-and date inputs), with search, and writes the `QueryState`. A name opens, a box
+attributes as columns (roots, attributes and, for Select and Filter, values, or for
+Filter number, text and date inputs), with search, and writes the `QueryState`. A name opens, a box
 picks, and a dash is partly picked. A pill at the end of a row's name counts what is
 picked beneath it. Values that share a `section` sit under its
 heading, here and in the query sheet. Arrows move within and between columns, Enter
@@ -218,10 +216,10 @@ rows.
 
 `QuerySheet`, in `querying/query-bar/components/query-sheet/`, is what the bar
 draws on a phone, and with the Compact query controls display. Its
-buttons open a sheet, and an ellipsis lists every strip. Group, Filter and Sort
+buttons open a sheet, and an ellipsis lists every strip. Select, Group, Sort and Filter
 show what is picked, then every attribute under its root's heading, with values as chips.
 `variant="bottom"` is a phone's floating bar and a sheet as tall as its content;
-`"side"` is three named buttons and a drawer the page stays usable beside. The `date` range is
+`"side"` is the attribute strips' named buttons and a drawer the page stays usable beside. The `date` range is
 the first row of Filter, and `entries` draw the rest.
 
 ### Reading

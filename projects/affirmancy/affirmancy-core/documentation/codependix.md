@@ -232,7 +232,6 @@ graph LR
   file_src_modules_threads_threads_service_unit_test_ts["src/modules/threads/threads.service.unit.test.ts"]
   file_src_modules_threads_threads_types_ts["src/modules/threads/threads.types.ts"]
   file_testing_graph_state_ts["testing/graph-state.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_prompt_fixtures_ts["testing/prompt.fixtures.ts"]
   file_testing_source_fixtures_ts["testing/source-fixtures.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts

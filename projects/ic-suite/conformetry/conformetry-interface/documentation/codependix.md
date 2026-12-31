@@ -55,7 +55,6 @@ graph LR
   file_src_modules_conformetry_interface_conformetry_interface_service_ts["src/modules/conformetry-interface/conformetry-interface.service.ts"]
   file_src_modules_conformetry_interface_conformetry_interface_service_unit_test_ts["src/modules/conformetry-interface/conformetry-interface.service.unit.test.ts"]
   file_src_modules_conformetry_interface_conformetry_interface_types_ts["src/modules/conformetry-interface/conformetry-interface.types.ts"]
-  file_testing_mocks_ts["testing/mocks.ts"]
   file_src_index_unit_test_ts --> file_src_index_ts
   file_src_modules_conformetry_interface_conformetry_interface_module_ts --> file_src_modules_conformetry_interface_conformetry_interface_service_ts
   file_src_modules_conformetry_interface_conformetry_interface_service_unit_test_ts --> file_src_modules_conformetry_interface_conformetry_interface_service_ts

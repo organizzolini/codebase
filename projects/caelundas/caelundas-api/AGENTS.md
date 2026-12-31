@@ -96,7 +96,7 @@ The whole set stops at `metrics`. Never keep a second form of a statement or an 
 | --------------------- | ------------- | -------------- |
 | `sign`                | 67 ms         | 83 ms          |
 | `body`                | 104 ms        | 123 ms         |
-| `event-type`          | 75 ms         | 100 ms         |
+| `kind`                | 75 ms         | 100 ms         |
 | `month`               | 37 ms         | 27 ms          |
 | `day`                 | 36 ms         | 29 ms          |
 

@@ -1,3 +1,29 @@
+## 0.0.123 (2026-12-31)
+
+### 🚀 Features
+
+- **caelundas:** ✨ rename the event type attribute to kind ([#4496](https://github.com/organizzolini/codebase/pull/4496), [#4488](https://github.com/organizzolini/codebase/issues/4488))
+
+## 0.0.122 (2026-12-31)
+
+### 🚀 Features
+
+- **caelundas:** ✨ add selectable sky projections ([#4454](https://github.com/organizzolini/codebase/pull/4454), [#3399](https://github.com/organizzolini/codebase/issues/3399))
+
+### 🩹 Fixes
+
+- **presentation,caelundas,lexico:** 🐛 draw the select strip in columns like the other strips ([#4497](https://github.com/organizzolini/codebase/pull/4497), [#4486](https://github.com/organizzolini/codebase/issues/4486))
+
+## 0.0.121 (2026-12-31)
+
+### 💅 Refactors
+
+- **configuration,ic-suite:** ♻️ declare the repeated build targets once ([#4519](https://github.com/organizzolini/codebase/pull/4519), [#4518](https://github.com/organizzolini/codebase/issues/4518))
+
+## 0.0.120 (2026-12-31)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
 ## 0.0.119 (2026-12-31)
 
 This was a version bump only for caelundas-web to align it with other projects, there were no code changes.

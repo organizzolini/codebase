@@ -1,5 +1,8 @@
 import type { QueryState } from "../../query-bar.types";
-import type { AttributeIndex } from "../attribute-menu/attribute-menu.types";
+import type {
+  AttributeIndex,
+  AttributeStrip,
+} from "../attribute-menu/attribute-menu.types";
 
 // 🏷️ Types
 
@@ -22,13 +25,10 @@ export interface FacetName {
 /** A facet or filter, by strip and list place. */
 export interface FacetPlace {
   at: number;
-  strip: "filter" | "group" | "sort";
+  strip: AttributeStrip;
 }
 
-/** A facet that works out its actions, or a Select one. */
-export type FacetSource = QueryFacetSource | { strip: "select" };
-
-/** A facet of Group, Sort or Filter, and what its actions tell. */
+/** A facet, and what its actions tell. */
 export interface QueryFacetSource extends FacetPlace {
   /** Whether the facet has anything open to close; offered without it. */
   canCollapse?: ((at: number) => boolean) | undefined;
