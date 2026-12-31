@@ -5,11 +5,11 @@
 ```text
 Aspect [triangle] — Angles between bodies and the patterns they make.
 ├── Simple Aspect [triangle] — Aspects between two bodies.
-│   ├── Conjunct [star] — Bodies at the same longitude, 0°: their energies merge.
+│   ├── Conjunction [star] — Bodies at the same longitude, 0°: their energies merge.
 │   ├── Sextile [star] — Bodies 60° apart: an easy opening to cooperate.
 │   ├── Square [star] — Bodies 90° apart: friction that pushes toward action.
 │   ├── Trine [star] — Bodies 120° apart: a harmonious flow.
-│   ├── Opposite [star] — Bodies 180° apart: two sides pulling against each other.
+│   ├── Opposition [star] — Bodies 180° apart: two sides pulling against each other.
 │   ├── Semisextile [sparkle] — Bodies 30° apart: a mild, easily missed link.
 │   ├── Semisquare [sparkle] — Bodies 45° apart: a small irritation.
 │   ├── Sesquiquadrate [sparkle] — Bodies 135° apart: agitation that demands release.
@@ -147,7 +147,7 @@ Sign [stars] — The signs of the zodiac and their qualities.
 │   ├── Fall [arrow-down] — The planet sits opposite its exaltation: lowered.
 │   └── Peregrine [compass] — The planet holds no dignity or debility in the sign.
 └── Sign Portion [chart-pie] — The part of a sign a body is in: the whole, a decan or a half.
-    ├── Whole [log-in] — A body entering a whole sign or staying in it.
+    ├── Whole Sign [log-in] — A body entering a whole sign or staying in it.
     ├── First Decan [layers] — The first ten degrees of a sign.
     ├── Second Decan [layers] — The middle ten degrees of a sign.
     ├── Third Decan [layers] — The last ten degrees of a sign.
@@ -283,7 +283,7 @@ Body [globe] — The bodies an event involves and their kinds.
 │   ├── Pluto Perihelion [arrow-down-left] — Where Pluto comes nearest the Sun, seen from Earth.
 │   ├── Pluto South Node [map-pin] — Where Pluto's orbit crosses the ecliptic heading south, seen from Earth.
 │   ├── Andromeda Galaxy [map-pin] — The nearest large galaxy, M31, in Andromeda.
-│   ├── Cmb Dipole Apex [map-pin] — The direction of our motion against the cosmic microwave background.
+│   ├── CMB Dipole Apex [map-pin] — The direction of our motion against the cosmic microwave background.
 │   ├── Crab Nebula [map-pin] — The supernova remnant M1 in Taurus, seen in 1054.
 │   ├── Dipole Repeller [map-pin] — The void that large-scale flows move away from, opposite the Great Attractor.
 │   ├── Galactic Center [map-pin] — Sagittarius A*, the black hole at the heart of the Galaxy.
@@ -306,7 +306,7 @@ Body [globe] — The bodies an event involves and their kinds.
 │   ├── Main Belt [circle-dashed] — Asteroids between Mars and Jupiter.
 │   ├── Centaur [split] — Bodies whose orbits cross those of the giant planets.
 │   ├── Trans-Neptunian [rocket] — Bodies orbiting beyond Neptune.
-│   ├── Lunar [moon-star] — Points of the Moon's orbit, mean, true and osculating.
+│   ├── Lunar Point [moon-star] — Points of the Moon's orbit, mean, true and osculating.
 │   ├── Earth Apsis [sun] — Where the Earth comes nearest the Sun and lies farthest.
 │   ├── Planetary Node [waypoints] — Where each planet's orbit crosses the ecliptic.
 │   ├── Planetary Apsis [orbit] — Where each planet comes nearest the Sun and lies farthest from it.
@@ -442,11 +442,11 @@ Planetary [orbit] — The planets' motions and their cycles with the Sun.
     └── Morning Closing [fold-horizontal] — The span from greatest elongation to set, as the planet closes on the Sun.
 Lunar [moon] — The Moon's month.
 ├── Lunar Phase [moon-star] — The Moon's phases through the month.
-│   ├── New [circle-dot] — The Moon is between the Earth and the Sun, dark.
+│   ├── New Moon [circle-dot] — The Moon is between the Earth and the Sun, dark.
 │   ├── Waxing Crescent [moon-star] — A thin crescent, growing from new.
 │   ├── First Quarter [contrast] — Half the Moon is lit, waxing.
 │   ├── Waxing Gibbous [moon-star] — More than half lit, growing to full.
-│   ├── Full [circle] — The whole face of the Moon is lit.
+│   ├── Full Moon [circle] — The whole face of the Moon is lit.
 │   ├── Waning Gibbous [moon-star] — More than half lit, shrinking from full.
 │   ├── Last Quarter [moon-star] — Half the Moon is lit, waning.
 │   └── Waning Crescent [moon-star] — A thin crescent, shrinking to new.

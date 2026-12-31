@@ -25,7 +25,7 @@ const ATTRIBUTE_BY_LABEL: Readonly<Record<string, string>> = {
   "Lunar apsides": "lunar-apsides_perigee",
   "Major aspects": "aspect-type_major",
   "Minor aspects": "aspect-type_minor",
-  "Monthly lunar cycle": "lunar-phase_full",
+  "Monthly lunar cycle": "lunar-phase_full-moon",
   "Planetary phases": "synodic-phase_morning-rise",
   Retrogrades: "direction_retrograde",
   "Sign transits": "event-type_sign",

@@ -227,9 +227,17 @@ export const ASTEROID_PLACEMENT: Record<
   vesta: { rank: 3, subgroup: "Main Belt" },
 };
 
+/** Each value named otherwise than its raw tag, by that tag. */
+export const NAME_BY_RAW_TAG: Readonly<Record<string, string>> = {
+  Conjunct: "Conjunction",
+  Full: "Full Moon",
+  New: "New Moon",
+  Opposite: "Opposition",
+};
+
 /** The classes of point, in rank order. */
 export const POINT_SUBGROUPS: readonly PointSubgroup[] = [
-  "Lunar",
+  "Lunar Point",
   "Earth Apsis",
   "Planetary Node",
   "Planetary Apsis",
@@ -244,14 +252,14 @@ export const POINT_SUBGROUP_BY_POINT: Record<
 > = {
   "earth aphelion": "Earth Apsis",
   "earth perihelion": "Earth Apsis",
-  "interpolated lunar apogee": "Lunar",
-  "interpolated lunar perigee": "Lunar",
-  lilith: "Lunar",
-  "lunar apogee": "Lunar",
-  "lunar perigee": "Lunar",
-  "mean lunar node": "Lunar",
-  "north lunar node": "Lunar",
-  "south lunar node": "Lunar",
+  "interpolated lunar apogee": "Lunar Point",
+  "interpolated lunar perigee": "Lunar Point",
+  lilith: "Lunar Point",
+  "lunar apogee": "Lunar Point",
+  "lunar perigee": "Lunar Point",
+  "mean lunar node": "Lunar Point",
+  "north lunar node": "Lunar Point",
+  "south lunar node": "Lunar Point",
   ...z
     .record(z.enum(orbitalPointNames), z.enum(POINT_SUBGROUPS))
     .parse(

@@ -143,11 +143,11 @@ describe(useColorSchemes, () => {
     );
 
     expect(scheme.colorOf(event(["body-venus"]))).toBe(COLOR_PALETTE[2 + 2]);
-    expect(scheme.colorOf(event(["simple-aspect-conjunct"]))).toBe(
+    expect(scheme.colorOf(event(["simple-aspect-conjunction"]))).toBe(
       COLOR_PALETTE[0],
     );
     expect(scheme.legend.map((entry) => entry.label)).toStrictEqual([
-      "Conjunct",
+      "Conjunction",
       "Square",
     ]);
   });

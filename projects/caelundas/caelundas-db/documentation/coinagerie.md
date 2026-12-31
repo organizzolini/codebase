@@ -49,7 +49,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **planet**: The Body Type `body-type_planet`, of Mercury to Pluto and the Earth. The Sun and Moon are Luminaries, not planets, though astrology often calls them so.
 - **plpgsql**:
 - **polarity**: The Sign Polarity and Body Polarity fields; an old tag branch in `1797400000000-migration.ts`.
-- **portion**: The part of a sign a stay covers, the Sign Portion attribute: Whole, a decan, or a half.
+- **portion**: The part of a sign a stay covers, the Sign Portion attribute: Whole Sign, a decan, or a half.
 - **predicate**: The SQL condition a measure's catalog row sets that an event must meet to be counted, such as start equal to end.
 - **progressive**:
 - **quarter**:

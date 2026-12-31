@@ -50,7 +50,7 @@ const LINKS = [
   {
     fields: ["sign", "body"],
     id: OPENING_VIEW_ID,
-    rules: [type("sign"), ["sign-portion", "IS", ["sign-portion-whole"]]],
+    rules: [type("sign"), ["sign-portion", "IS", ["sign-portion-whole-sign"]]],
   },
   {
     fields: ["direction"],
@@ -292,7 +292,10 @@ describe(useCalendarCatalog, () => {
       expect(counts).toMatchObject({ defaultOpen: true, picksLeaves: true });
       expect(
         counts?.children?.find(({ slug }) => slug === "events"),
-      ).toMatchObject({ name: "Events", note: getMetric("events").note });
+      ).toMatchObject({
+        name: "Events",
+        note: getMetric("events").note,
+      });
       expect(charts.metrics?.map(({ name }) => name)).not.toContain("Times");
       expect(totals.requiresSelect).toBe(true);
       expect(

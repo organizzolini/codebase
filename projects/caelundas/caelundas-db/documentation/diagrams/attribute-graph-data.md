@@ -1,19 +1,19 @@
-[Aspect](#aspect) · [Body](#body) · [Event](#event-lunar) · [Lunar](#event-lunar) · [Sign](#sign) · [Terrestrial](#terrestrial) · [Planetary](#planetary) · [Solar](#solar) · [Eclipse](#eclipse)
+[Aspect](#aspect) · [Body](#body) · [Event](#event) · [Terrestrial](#terrestrial) · [Sign](#sign) · [Lunar](#lunar-planetary) · [Planetary](#lunar-planetary) · [Solar](#solar) · [Eclipse](#eclipse)
 
 ## Aspect
 
 ```mermaid
 flowchart LR
     classDef root fill:#e8f0fe,stroke:#1a73e8,stroke-width:3px
-    n0["Aspect"] --> n1["Aspect Nature"] & n2["Aspect Type"] & n3["Aspect Stage"] & n4["Harmonic"] & n5["Simple Aspect"] & n6["Compound Aspect"] & n7["Compound Size"] & n8["Focal Body"]
-    n1 --> n9["Hard"] & n10["Soft"] & n11["Neutral"]
-    n2 --> n12["Major"] & n13["Specialty"] & n14["Minor"] & n15["Declination"] & n16["Compound"]
-    n3 --> n17["Forming"] & n18["Dissolving"] & n19["Exact"]
-    n4 --> n141["Harmonic 4"] & n142["Harmonic 2"] & n143["Harmonic 5"] & n144["Harmonic 3"] & n145["Harmonic 12"] & n146["Harmonic 6"] & n147["Harmonic 8"] & n148["Harmonic 9"] & n149["Harmonic 7"] & n150["Harmonic 10"] & n151["Harmonic 11"] & n152["Harmonic 1"]
-    n5 --> n153["Square"] & n154["Opposite"] & n155["Quintile"] & n156["Trine"] & n157["Semisextile"] & n158["Sextile"] & n159["Semisquare"] & n160["Novile"] & n161["Biquintile"] & n162["Septile"] & n163["Tredecile"] & n164["Parallel"] & n165["Undecile"] & n166["Sesquiquadrate"] & n167["Quincunx"] & n168["Conjunct"] & n169["Decile"] & n170["Contraparallel"]
-    n6 --> n174["Cradle"] & n175["T Square"] & n176["Grand Cross"] & n177["Yod"] & n178["Hammer"] & n179["Stellium"] & n180["Kite"] & n181["Butterfly"] & n182["Grand Trine"] & n183["Mystic Rectangle"] & n184["Boomerang"] & n185["Hourglass"] & n186["Pentagram"] & n187["Hexagram"]
+    n0["Aspect"] --> n1["Aspect Nature"] & n2["Aspect Stage"] & n3["Aspect Type"] & n4["Harmonic"] & n5["Simple Aspect"] & n6["Compound Aspect"] & n7["Compound Size"] & n8["Focal Body"]
+    n1 --> n9["Soft"] & n10["Neutral"] & n11["Hard"]
+    n2 --> n12["Exact"] & n13["Dissolving"] & n14["Forming"]
+    n3 --> n15["Specialty"] & n16["Minor"] & n17["Major"] & n18["Compound"] & n19["Declination"]
+    n4 --> n141["Harmonic 5"] & n142["Harmonic 12"] & n143["Harmonic 4"] & n144["Harmonic 10"] & n145["Harmonic 6"] & n146["Harmonic 8"] & n147["Harmonic 3"] & n148["Harmonic 9"] & n149["Harmonic 11"] & n150["Harmonic 7"] & n151["Harmonic 1"] & n152["Harmonic 2"]
+    n5 --> n153["Quintile"] & n154["Quincunx"] & n155["Square"] & n156["Tredecile"] & n157["Sextile"] & n158["Sesquiquadrate"] & n159["Trine"] & n160["Novile"] & n161["Semisquare"] & n162["Undecile"] & n163["Septile"] & n164["Semisextile"] & n165["Contraparallel"] & n166["Conjunction"] & n167["Biquintile"] & n168["Decile"] & n169["Opposition"] & n170["Parallel"]
+    n6 --> n174["Cradle"] & n175["T Square"] & n176["Hammer"] & n177["Butterfly"] & n178["Grand Cross"] & n179["Stellium"] & n180["Yod"] & n181["Grand Trine"] & n182["Kite"] & n183["Mystic Rectangle"] & n184["Boomerang"] & n185["Hourglass"] & n186["Pentagram"] & n187["Hexagram"]
     n7 --> n188["4 Bodies"] & n189["3 Bodies"] & n190["5 Bodies"] & n191["6 Bodies"] & n192["7 Bodies"] & n193["8 Bodies"] & n194["9 Bodies"] & n195["10 Bodies"] & n196["11 Bodies"] & n197["12 Bodies"]
-    n8 --> n211["Moon Focal"] & n212["Uranus Focal"] & n213["Chiron Focal"] & n214["Eris Focal"] & n215["Sun Focal"] & n216["Gonggong Focal"] & n217["Hebe Focal"] & n218["Neptune Focal"] & n219["North Lunar Node Focal"] & n220["Jupiter Focal"] & n221["Venus Focal"] & n222["Pallas Focal"] & n223["Typhon Focal"] & n224["Ixion Focal"] & n225["Lunar Apogee Focal"] & n226["Lilith Focal"] & n227["Pholus Focal"] & n228["Haumea Focal"] & n229["Quaoar Focal"] & n230["Vesta Focal"] & n231["Ceres Focal"] & n232["Mars Focal"] & n233["Mercury Focal"] & n234["Astraea Focal"] & n235["Hygiea Focal"] & n236["Saturn Focal"] & n237["Orcus Focal"] & n238["Sedna Focal"] & n239["Juno Focal"] & n240["Pluto Focal"] & n241["Nessus Focal"] & n242["Makemake Focal"]
+    n8 --> n244["Venus Focal"] & n245["Moon Focal"] & n246["Gonggong Focal"] & n247["Hebe Focal"] & n248["Vesta Focal"] & n249["Eris Focal"] & n250["Ceres Focal"] & n251["Mars Focal"] & n252["Saturn Focal"] & n253["Pallas Focal"] & n254["Juno Focal"] & n255["Astraea Focal"] & n256["Pluto Focal"] & n257["Haumea Focal"] & n258["Orcus Focal"] & n259["Chiron Focal"] & n260["Lunar Apogee Focal"] & n261["Ixion Focal"] & n262["Jupiter Focal"] & n263["Typhon Focal"] & n264["Makemake Focal"] & n265["North Lunar Node Focal"] & n266["Sedna Focal"] & n267["Sun Focal"] & n268["Uranus Focal"] & n269["Nessus Focal"] & n270["Hygiea Focal"] & n271["Lilith Focal"] & n272["Mercury Focal"] & n273["Quaoar Focal"] & n274["Pholus Focal"] & n275["Neptune Focal"]
     class n0 root
 ```
 
@@ -23,48 +23,23 @@ flowchart LR
 flowchart LR
     classDef root fill:#e8f0fe,stroke:#1a73e8,stroke-width:3px
     n20["Body"] --> n21["Body"] & n22["Body Class"] & n23["Body Type"] & n24["Body Polarity"]
-    n21 --> n25["Moon"] & n26["Uranus North Node"] & n27["Mercury"] & n28["Pleiades"] & n29["Crab Nebula"] & n30["Pluto Empty Focus"] & n31["Pholus"] & n32["Sun"] & n33["Haumea"] & n34["Pluto North Node"] & n35["Gonggong"] & n36["Ixion"] & n37["Lilith"] & n38["Mercury South Node"] & n39["Saturn North Node"] & n40["Mars"] & n41["Saturn"] & n42["Ceres"] & n43["Makemake"] & n44["Vesta"] & n45["Mars Empty Focus"] & n46["Jupiter North Node"] & n47["Shapley Attractor"] & n48["Jupiter Aphelion"] & n49["Venus North Node"] & n50["Galactic Center"] & n51["Pluto Aphelion"] & n52["Jupiter Empty Focus"] & n53["Uranus Aphelion"] & n54["Hebe"] & n55["Neptune Perihelion"] & n56["Uranus"] & n57["Astraea"] & n58["Saturn Perihelion"] & n59["Earth Aphelion"] & n60["Juno"] & n61["Pluto"] & n62["Venus Empty Focus"] & n63["Typhon"] & n64["Venus"] & n65["Mars Aphelion"] & n66["Chiron"] & n67["Lunar Apogee"] & n68["Mars Perihelion"] & n69["Venus Perihelion"] & n70["Eris"] & n71["Mercury Empty Focus"] & n72["Neptune Aphelion"] & n73["Neptune South Node"] & n74["Mars North Node"] & n75["Solar Apex"] & n76["Cmb Dipole Apex"] & n77["Andromeda Galaxy"] & n78["Interpolated Lunar Apogee"] & n79["Hygiea"] & n80["Saturn South Node"] & n81["Venus Aphelion"] & n82["Orcus"] & n83["Mercury Perihelion"] & n84["Quaoar"] & n85["Jupiter"] & n86["Saturn Aphelion"] & n87["Neptune North Node"] & n88["Jupiter South Node"] & n89["Mercury Aphelion"] & n90["Nessus"] & n91["Pallas"] & n92["Mercury North Node"] & n93["Pluto Perihelion"] & n94["Venus South Node"] & n95["Galactic North Pole"] & n96["Supergalactic Center"] & n97["Uranus Empty Focus"] & n98["Mars South Node"] & n99["Earth Perihelion"] & n100["Pluto South Node"] & n101["Uranus South Node"] & n102["Great Attractor"] & n103["Neptune Empty Focus"] & n104["Dipole Repeller"] & n105["Uranus Perihelion"] & n106["Neptune"] & n107["Saturn Empty Focus"] & n108["Orion Nebula"] & n109["Interpolated Lunar Perigee"] & n110["Sedna"] & n111["North Lunar Node"] & n112["Mean Lunar Node"] & n113["Jupiter Perihelion"]
-    n22 --> n114["Planetary Node"] & n115["Deep Sky"] & n116["Personal"] & n117["Planetary Focus"] & n118["Centaur"] & n119["Trans-Neptunian"] & n120["Lunar"] & n121["Social"] & n122["Main Belt"] & n123["Planetary Apsis"] & n124["Outer"] & n125["Earth Apsis"]
-    n23 --> n126["Luminary"] & n127["Point"] & n128["Planet"] & n129["Asteroid"]
-    n24 --> n198["Malefic"] & n199["Benefic"]
+    n21 --> n25["Astraea"] & n26["Moon"] & n27["Jupiter Aphelion"] & n28["Mean Lunar Node"] & n29["Interpolated Lunar Perigee"] & n30["Neptune"] & n31["Mars Aphelion"] & n32["Saturn Empty Focus"] & n33["Uranus Aphelion"] & n34["Lunar Apogee"] & n35["Typhon"] & n36["Sun"] & n37["Venus Empty Focus"] & n38["Dipole Repeller"] & n39["Pallas"] & n40["Saturn Perihelion"] & n41["Mercury"] & n42["Orion Nebula"] & n43["Mars"] & n44["Shapley Attractor"] & n45["Chiron"] & n46["Pluto North Node"] & n47["Mercury Aphelion"] & n48["Saturn"] & n49["Pluto Aphelion"] & n50["Venus"] & n51["CMB Dipole Apex"] & n52["Andromeda Galaxy"] & n53["Jupiter South Node"] & n54["Earth Aphelion"] & n55["Earth Perihelion"] & n56["Neptune South Node"] & n57["Jupiter Empty Focus"] & n58["Neptune North Node"] & n59["Eris"] & n60["Mercury Empty Focus"] & n61["Uranus Perihelion"] & n62["Supergalactic Center"] & n63["Makemake"] & n64["Pluto"] & n65["Sedna"] & n66["Saturn Aphelion"] & n67["Neptune Perihelion"] & n68["Venus North Node"] & n69["Lilith"] & n70["Gonggong"] & n71["Hebe"] & n72["Uranus South Node"] & n73["Solar Apex"] & n74["Jupiter"] & n75["Mars South Node"] & n76["Pholus"] & n77["Vesta"] & n78["Mercury South Node"] & n79["Mars Empty Focus"] & n80["Uranus"] & n81["Ceres"] & n82["Quaoar"] & n83["Juno"] & n84["Jupiter North Node"] & n85["Mercury Perihelion"] & n86["Venus Perihelion"] & n87["Jupiter Perihelion"] & n88["Galactic Center"] & n89["Orcus"] & n90["Saturn South Node"] & n91["Pleiades"] & n92["Galactic North Pole"] & n93["North Lunar Node"] & n94["Nessus"] & n95["Mars North Node"] & n96["Mercury North Node"] & n97["Saturn North Node"] & n98["Neptune Empty Focus"] & n99["Hygiea"] & n100["Ixion"] & n101["Venus South Node"] & n102["Pluto South Node"] & n103["Interpolated Lunar Apogee"] & n104["Haumea"] & n105["Uranus Empty Focus"] & n106["Venus Aphelion"] & n107["Uranus North Node"] & n108["Neptune Aphelion"] & n109["Great Attractor"] & n110["Crab Nebula"] & n111["Mars Perihelion"] & n112["Pluto Empty Focus"] & n113["Pluto Perihelion"]
+    n22 --> n114["Main Belt"] & n115["Planetary Apsis"] & n116["Lunar Point"] & n117["Outer"] & n118["Planetary Focus"] & n119["Centaur"] & n120["Deep Sky"] & n121["Personal"] & n122["Planetary Node"] & n123["Social"] & n124["Earth Apsis"] & n125["Trans-Neptunian"]
+    n23 --> n126["Asteroid"] & n127["Luminary"] & n128["Point"] & n129["Planet"]
+    n24 --> n208["Malefic"] & n209["Benefic"]
     class n20 root
 ```
 
-## Event, Lunar
+## Event
 
 ```mermaid
 flowchart LR
     classDef root fill:#e8f0fe,stroke:#1a73e8,stroke-width:3px
-    subgraph nb2["Event"]
-        direction LR
-        n130["Event"] --> n131["Event Type"] & n132["Temporality"] & n133["Duration"]
-        n131 --> n134["Aspect"] & n135["Lunar"] & n136["Sign"] & n137["Terrestrial"] & n138["Planetary"] & n139["Solar"] & n140["Eclipse"]
-        n132 --> n171["Perfective"] & n172["Progressive"] & n173["Boundary"]
-        n133 --> n392["Hours"] & n393["Weeks"] & n394["Days"] & n395["Months"] & n396["Years"] & n397["Decades"] & n398["Minutes"] & n399["Centuries"]
-    end
-    subgraph nb3["Lunar"]
-        direction LR
-        n200["Lunar"] --> n201["Lunar Phase"] & n202["Lunar Apsides"]
-        n201 --> n203["Last Quarter"] & n204["Waning Crescent"] & n205["New"] & n206["Waxing Crescent"] & n207["First Quarter"] & n208["Waxing Gibbous"] & n209["Full"] & n210["Waning Gibbous"]
-        n202 --> n327["Apogee"] & n328["Perigee"] & n329["Retreating"] & n330["Advancing"]
-    end
-    nb2 ~~~ nb3
-    class n130,n200 root
-```
-
-## Sign
-
-```mermaid
-flowchart LR
-    classDef root fill:#e8f0fe,stroke:#1a73e8,stroke-width:3px
-    n243["Sign"] --> n244["Dignity"] & n245["Element"] & n246["Modality"] & n247["Sign"] & n248["Sign Polarity"] & n249["Sign Portion"]
-    n244 --> n250["Peregrine"] & n251["Detriment"] & n252["Fall"] & n253["Exaltation"] & n254["Domicile"]
-    n245 --> n255["Earth"] & n256["Water"] & n257["Fire"] & n258["Air"]
-    n246 --> n259["Mutable"] & n260["Fixed"] & n261["Cardinal"]
-    n247 --> n262["Virgo"] & n263["Scorpio"] & n264["Sagittarius"] & n265["Libra"] & n266["Aquarius"] & n267["Aries"] & n268["Capricorn"] & n269["Cancer"] & n270["Pisces"] & n271["Taurus"] & n272["Gemini"] & n273["Leo"]
-    n248 --> n274["Negative"] & n275["Positive"]
-    n249 --> n276["Second Decan"] & n277["Second Half"] & n278["Third Decan"] & n279["Whole"] & n280["First Decan"] & n281["First Half"]
-    class n243 root
+    n130["Event"] --> n131["Event Type"] & n132["Temporality"] & n133["Duration"]
+    n131 --> n134["Aspect"] & n135["Terrestrial"] & n136["Sign"] & n137["Lunar"] & n138["Planetary"] & n139["Solar"] & n140["Eclipse"]
+    n132 --> n171["Perfective"] & n172["Progressive"] & n173["Boundary"]
+    n133 --> n310["Hours"] & n311["Weeks"] & n312["Months"] & n313["Days"] & n314["Years"] & n315["Decades"] & n316["Minutes"] & n317["Centuries"]
+    class n130 root
 ```
 
 ## Terrestrial
@@ -72,22 +47,47 @@ flowchart LR
 ```mermaid
 flowchart LR
     classDef root fill:#e8f0fe,stroke:#1a73e8,stroke-width:3px
-    n282["Terrestrial"] --> n283["Twilight"] & n284["Lunar Day"] & n285["Solar Day"]
-    n283 --> n286["Astronomical Dawn"] & n287["Nautical Dawn"] & n288["Civil Dawn"] & n289["Civil Dusk"] & n290["Nautical Dusk"] & n291["Astronomical Dusk"] & n292["Astronomical Twilight"] & n293["Nautical Twilight"]
-    n284 --> n294["Lunar Zenith"] & n295["Moonset"] & n296["Lunar Nadir"] & n297["Moonrise"] & n298["Moon Up"] & n299["Moon Down"]
-    n285 --> n300["Sunrise"] & n301["Solar Zenith"] & n302["Sunset"] & n303["Solar Nadir"] & n304["Daylight"] & n305["Night"]
-    class n282 root
+    n198["Terrestrial"] --> n199["Solar Day"] & n200["Lunar Day"] & n201["Twilight"]
+    n199 --> n202["Solar Nadir"] & n203["Sunrise"] & n204["Solar Zenith"] & n205["Sunset"] & n206["Daylight"] & n207["Night"]
+    n200 --> n276["Moonset"] & n277["Lunar Nadir"] & n278["Moonrise"] & n279["Lunar Zenith"] & n280["Moon Up"] & n281["Moon Down"]
+    n201 --> n287["Astronomical Dawn"] & n288["Nautical Dawn"] & n289["Civil Dawn"] & n290["Civil Dusk"] & n291["Nautical Dusk"] & n292["Astronomical Dusk"] & n293["Astronomical Twilight"] & n294["Nautical Twilight"]
+    class n198 root
 ```
 
-## Planetary
+## Sign
 
 ```mermaid
 flowchart LR
     classDef root fill:#e8f0fe,stroke:#1a73e8,stroke-width:3px
-    n306["Planetary"] --> n307["Synodic Phase"] & n308["Direction"]
-    n307 --> n309["Western Brightest"] & n310["Morning Set"] & n311["Morning Visibility"] & n312["Morning Widening"] & n313["Morning Closing"] & n314["Inferior Conjunction"] & n315["Solar Conjunction"] & n316["Superior Conjunction"] & n317["Evening Rise"] & n318["Evening Set"] & n319["Morning Rise"] & n320["Evening Visibility"] & n321["Evening Widening"] & n322["Eastern Elongation"] & n323["Western Elongation"] & n324["Eastern Brightest"] & n325["Solar Opposition"] & n326["Evening Closing"]
-    n308 --> n400["Prograde"] & n401["Retrograde"]
-    class n306 root
+    n210["Sign"] --> n211["Element"] & n212["Modality"] & n213["Sign"] & n214["Sign Polarity"] & n215["Sign Portion"] & n216["Dignity"]
+    n211 --> n217["Earth"] & n218["Water"] & n219["Air"] & n220["Fire"]
+    n212 --> n221["Cardinal"] & n222["Mutable"] & n223["Fixed"]
+    n213 --> n224["Capricorn"] & n225["Pisces"] & n226["Gemini"] & n227["Virgo"] & n228["Aquarius"] & n229["Cancer"] & n230["Sagittarius"] & n231["Libra"] & n232["Leo"] & n233["Taurus"] & n234["Aries"] & n235["Scorpio"]
+    n214 --> n236["Negative"] & n237["Positive"]
+    n215 --> n238["Second Half"] & n239["Whole Sign"] & n240["First Decan"] & n241["Second Decan"] & n242["Third Decan"] & n243["First Half"]
+    n216 --> n282["Peregrine"] & n283["Detriment"] & n284["Domicile"] & n285["Exaltation"] & n286["Fall"]
+    class n210 root
+```
+
+## Lunar, Planetary
+
+```mermaid
+flowchart LR
+    classDef root fill:#e8f0fe,stroke:#1a73e8,stroke-width:3px
+    subgraph nb5["Lunar"]
+        direction LR
+        n295["Lunar"] --> n296["Lunar Phase"] & n297["Lunar Apsides"]
+        n296 --> n298["Waxing Gibbous"] & n299["Full Moon"] & n300["Waning Gibbous"] & n301["First Quarter"] & n302["New Moon"] & n303["Waxing Crescent"] & n304["Last Quarter"] & n305["Waning Crescent"]
+        n297 --> n306["Perigee"] & n307["Advancing"] & n308["Retreating"] & n309["Apogee"]
+    end
+    subgraph nb6["Planetary"]
+        direction LR
+        n318["Planetary"] --> n319["Direction"] & n320["Synodic Phase"]
+        n319 --> n321["Prograde"] & n322["Retrograde"]
+        n320 --> n323["Morning Visibility"] & n324["Evening Visibility"] & n325["Morning Closing"] & n326["Evening Widening"] & n327["Morning Widening"] & n328["Inferior Conjunction"] & n329["Solar Conjunction"] & n330["Superior Conjunction"] & n331["Evening Rise"] & n332["Evening Set"] & n333["Morning Rise"] & n334["Morning Set"] & n335["Eastern Elongation"] & n336["Western Elongation"] & n337["Eastern Brightest"] & n338["Western Brightest"] & n339["Solar Opposition"] & n340["Evening Closing"]
+    end
+    nb5 ~~~ nb6
+    class n295,n318 root
 ```
 
 ## Solar
@@ -95,12 +95,12 @@ flowchart LR
 ```mermaid
 flowchart LR
     classDef root fill:#e8f0fe,stroke:#1a73e8,stroke-width:3px
-    n331["Solar"] --> n332["Season"] & n333["Year Division"] & n334["Year Event"] & n335["Solar Apsides"]
-    n332 --> n336["Winter"] & n337["Autumn"] & n338["Spring"] & n339["Summer"]
-    n333 --> n340["Quarters"] & n341["Halves"] & n342["Eighths"] & n343["Sixteenths"]
-    n334 --> n344["Winter Solstice"] & n345["Darkening"] & n346["Autumn Season"] & n347["Darker"] & n348["Samhain to Yule"] & n349["Pre-Winter Solstice"] & n350["Winter Season"] & n351["Post-Winter Solstice"] & n352["Yule to Imbolc"] & n353["Brightening"] & n354["Brighter"] & n355["Vernal Equinox"] & n356["Summer Solstice"] & n357["Autumnal Equinox"] & n358["Spring Season"] & n359["Summer Season"] & n360["Imbolc"] & n361["Beltane"] & n362["Lammas"] & n363["Samhain"] & n364["Ostara to Beltane"] & n365["Beltane to Litha"] & n366["Litha to Lammas"] & n367["Lammas to Mabon"] & n368["Mabon to Samhain"] & n369["Imbolc to Ostara"] & n370["First Hexadecan"] & n371["Third Hexadecan"] & n372["Fifth Hexadecan"] & n373["Seventh Hexadecan"] & n374["Ninth Hexadecan"] & n375["Eleventh Hexadecan"] & n376["Thirteenth Hexadecan"] & n377["Fifteenth Hexadecan"] & n378["Post-Vernal Equinox"] & n379["Pre-Beltane"] & n380["Post-Beltane"] & n381["Pre-Summer Solstice"] & n382["Post-Summer Solstice"] & n383["Pre-Lammas"] & n384["Post-Lammas"] & n385["Pre-Autumnal Equinox"] & n386["Post-Autumnal Equinox"] & n387["Pre-Samhain"] & n388["Post-Samhain"] & n389["Pre-Imbolc"] & n390["Post-Imbolc"] & n391["Pre-Vernal Equinox"]
-    n335 --> n402["Advancing"] & n403["Perihelion"] & n404["Aphelion"] & n405["Retreating"]
-    class n331 root
+    n341["Solar"] --> n342["Solar Apsides"] & n343["Year Division"] & n344["Year Event"] & n345["Season"]
+    n342 --> n346["Retreating"] & n347["Perihelion"] & n348["Aphelion"] & n349["Advancing"]
+    n343 --> n350["Halves"] & n351["Quarters"] & n352["Eighths"] & n353["Sixteenths"]
+    n344 --> n354["Darker"] & n355["Winter Season"] & n356["Yule to Imbolc"] & n357["Brightening"] & n358["Pre-Imbolc"] & n359["Brighter"] & n360["Darkening"] & n361["Vernal Equinox"] & n362["Summer Solstice"] & n363["Autumnal Equinox"] & n364["Winter Solstice"] & n365["Spring Season"] & n366["Summer Season"] & n367["Autumn Season"] & n368["Imbolc"] & n369["Beltane"] & n370["Lammas"] & n371["Samhain"] & n372["Ostara to Beltane"] & n373["Beltane to Litha"] & n374["Litha to Lammas"] & n375["Lammas to Mabon"] & n376["Mabon to Samhain"] & n377["Samhain to Yule"] & n378["Imbolc to Ostara"] & n379["First Hexadecan"] & n380["Third Hexadecan"] & n381["Fifth Hexadecan"] & n382["Seventh Hexadecan"] & n383["Ninth Hexadecan"] & n384["Eleventh Hexadecan"] & n385["Thirteenth Hexadecan"] & n386["Fifteenth Hexadecan"] & n387["Post-Vernal Equinox"] & n388["Pre-Beltane"] & n389["Post-Beltane"] & n390["Pre-Summer Solstice"] & n391["Post-Summer Solstice"] & n392["Pre-Lammas"] & n393["Post-Lammas"] & n394["Pre-Autumnal Equinox"] & n395["Post-Autumnal Equinox"] & n396["Pre-Samhain"] & n397["Post-Samhain"] & n398["Pre-Winter Solstice"] & n399["Post-Winter Solstice"] & n400["Post-Imbolc"] & n401["Pre-Vernal Equinox"]
+    n345 --> n402["Winter"] & n403["Spring"] & n404["Summer"] & n405["Autumn"]
+    class n341 root
 ```
 
 ## Eclipse

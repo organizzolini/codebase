@@ -94,7 +94,7 @@ describe("calendar reads", () => {
         display: [],
         filtering: {
           rules: [
-            filterRule("sign", "IS", ["sign-portion-whole"]),
+            filterRule("sign", "IS", ["sign-portion-whole-sign"]),
             excludingRule("temporality", "IS", ["temporality-boundary"]),
             filterRule("temporality", "GREATER_THAN", [1]),
             dateRule("2026-03-15"),
@@ -114,7 +114,7 @@ describe("calendar reads", () => {
         sorting: {
           facets: [
             { field: "sign", order: "ASCENDING" },
-            { field: "sign-portion-whole", order: "ASCENDING" },
+            { field: "sign-portion-whole-sign", order: "ASCENDING" },
             { field: "unknown", order: "ASCENDING" },
             { field: "count", order: "DESCENDING" },
             { field: "event-type", order: "ASCENDING" },
@@ -142,7 +142,7 @@ describe("calendar reads", () => {
             condition: {
               field: "sign",
               operator: "IS",
-              values: ["sign-portion-whole"],
+              values: ["sign-portion-whole-sign"],
             },
           },
           {

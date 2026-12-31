@@ -157,7 +157,7 @@ function toScreen(
 const PAIR: SkyfieldTarget = {
   bodySlugs: ["mars", "venus"],
   kind: "aspect",
-  slug: "opposite",
+  slug: "opposition",
 };
 
 describe(useSkyfieldFraming, () => {

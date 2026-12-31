@@ -23,7 +23,7 @@ describe(AttributeLead, () => {
   it("leads a name that has a symbol with it, as an icon under the glyphs setting", () => {
     render(
       <CalendarSymbolsContext value="glyphs">
-        <AttributeLead label="Simple Aspect / Conjunct" />
+        <AttributeLead label="Simple Aspect / Conjunction" />
       </CalendarSymbolsContext>,
     );
 
@@ -47,8 +47,8 @@ describe(AttributeLead, () => {
     render(
       <CalendarSymbolsContext value="emojis">
         <AttributeLead
-          id="sign-portion-whole"
-          label="Whole"
+          id="sign-portion-whole-sign"
+          label="Whole Sign"
         />
       </CalendarSymbolsContext>,
     );

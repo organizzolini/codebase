@@ -39,6 +39,9 @@ describe(EphemerisConstantsService, () => {
         "North Lunar Node",
       );
       expect(service.bodyDisplayName("moon")).toBe("Moon");
+      expect(service.bodyDisplayName("cmb dipole apex")).toBe(
+        "CMB Dipole Apex",
+      );
     });
   });
 
