@@ -1,4 +1,3 @@
-import { SKYFIELD_WHEELS } from "../../../../../skyfield/hooks/use-skyfield/projection-tables.constants";
 import {
   BACKDROP_OPTIONS,
   BACKGROUND_OPTIONS,
@@ -41,31 +40,20 @@ export function useDisplaySky(): UseDisplaySkyResult {
 
   // 💪 Handlers
   const onPick = (leaf: string): void => {
-    projection.onPick(leaf);
-    pickLeaf(leaf, tools);
+    if (!projection.onPick(leaf)) pickLeaf(leaf, tools);
   };
 
   // ♻️ Lifecycle
 
   // 🎁 Result
   return {
-    backdrop: [
-      toNode("Projection", "branch:projection", {
-        children: projection.items,
-      }),
-      // Only a wheel is centered on a pole, so has one to choose behind a layout.
-      ...(SKYFIELD_WHEELS.includes(sky.settings.projection)
-        ? projection.settings
-        : []),
-      ...parallel,
-      ...toOptions(BACKDROP_OPTIONS, tools),
-    ],
+    backdrop: toOptions(BACKDROP_OPTIONS, tools),
     background: toOptions(BACKGROUND_OPTIONS, tools),
     constellations: toOptions(CONSTELLATION_OPTIONS, tools),
     ecliptic: toOptions(ECLIPTIC_OPTIONS, tools),
     onPick,
     picked: projection.picked,
-    projection: [...projection.settings, ...parallel],
+    projection: [...projection.items, ...parallel],
     stars: toOptions(STAR_OPTIONS, tools),
   };
 }
@@ -170,6 +158,7 @@ function toOptions(
   options: readonly SkyOption[],
   tools: SkyTools,
 ): QueryMenuNode[] {
+  // A loop, as a callback would pass the call depth limit.
   const nodes: QueryMenuNode[] = [];
 
   for (const option of options) {

@@ -21,7 +21,7 @@ function collect(args: {
   isExcluded?: (filePath: string) => boolean;
 }): CallableCollection {
   const projectProgram = buildFixtureProgram(args.files);
-  const services = buildFixtureServices({ projectProgram });
+  const services = buildFixtureServices();
 
   return services.callables.collect({
     fileFilter: { isExcluded: args.isExcluded ?? (() => false) },
@@ -207,7 +207,7 @@ describe(CallablesService, () => {
       "packages/example/src/modules/b/b.service.ts":
         "export function b(): void {}",
     });
-    const services = buildFixtureServices({ projectProgram });
+    const services = buildFixtureServices();
     const owned = [...projectProgram.ownedFilePaths].filter((filePath) =>
       filePath.includes("/a/"),
     );

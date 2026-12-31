@@ -137,9 +137,8 @@ which cannot be told from the color it was meant to be, so a number is refused.
   Picking one of another family removes `skyfield.altBottom`, which means
   something else there.
 
-- `skyfield.pole`, `north` by default or `south`, is the pole a polar map is
-  drawn around. Behind a layout it is the ecliptic's own pole, and does something for
-  `azimuthalEquidistant` and `lambertEqualArea` only.
+- `skyfield.pole`, `north` by default or `south`, is the pole a polar map is drawn
+  around. Behind a layout it is the ecliptic's own, and changes only the Disc and Equal area.
 - `skyfield.standardParallel`, from 0 to 80 and 0 by default, is the declination
   `equirectangular` keeps shapes true at; a higher one draws a narrower map.
 - Behind a layout the sky follows the link's filter, as the Skyfield layout does: its
@@ -156,13 +155,14 @@ which cannot be told from the color it was meant to be, so a number is refused.
   | Grid, Mercator   | the ecliptic across the middle, the sky scrolling past        |
   | Oval, Hammer     | the whole sky, its stars streaming from one edge to the other |
 
-- `skyfield.lon` turns the sky about its pole, or along the ecliptic behind a layout, -74 (New York's longitude) by default,
-  which leaves the backdrop on its opening point. `skyfield.lat` is accepted and does
+- `skyfield.lon` turns the sky about its pole, or along the ecliptic behind a layout, -74
+  (New York's longitude) by default, which leaves the backdrop on its opening point. `skyfield.lat` is accepted and does
   nothing.
 - `skyfield.vFov` sets how much sky is shown, 90 by default, which draws each backdrop at
   the size above; half of it draws the sky twice as close.
-  `skyfield.altBottom` sets the lowest altitude of the Skyfield layout alone, or on
-  a cylindrical map the declination in the middle; an ellipse has none.
+  `skyfield.altBottom`, from -90 to 90 and 0 by default, sets the lowest altitude of the
+  Skyfield layout alone, held to what the map can show; on a cylindrical map it is the
+  declination in the middle, and an ellipse has none.
 - `skyfield.pixelsPerSecond` sets the drift speed in on-screen pixels per second,
   3 by default.
 - `skyfield.maxMag` sets the faintest magnitude drawn, and `skyfield.starScale`

@@ -25,7 +25,10 @@ export const BACKDROP_OPTIONS: readonly SkyOption[] = [
 
 /** The gradient's rows, beneath Sky colors. */
 export const BACKGROUND_OPTIONS: readonly SkyOption[] = BACKGROUND_COLORS.map(
-  (control) => ({ control, kind: "color" as const }),
+  (control) => ({
+    control,
+    kind: "color" as const,
+  }),
 );
 
 /** The lines rows, then the boundaries rows, beneath Constellations. */
@@ -53,7 +56,10 @@ export const ECLIPTIC_OPTIONS: readonly SkyOption[] = [
 
 /** The rows beneath Stars. */
 export const STAR_OPTIONS: readonly SkyOption[] = STAR_SLIDERS.map(
-  (control) => ({ control, kind: "slider" as const }),
+  (control) => ({
+    control,
+    kind: "slider" as const,
+  }),
 );
 
 /**
@@ -61,7 +67,6 @@ export const STAR_OPTIONS: readonly SkyOption[] = STAR_SLIDERS.map(
  */
 export const SKY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "branch:pole": "Which half of the sky is in the middle.",
-  "branch:projection": "How the sky is flattened onto the screen.",
   "branch:sky": "The skyfield drawn behind the layout.",
   "pole:north": "The sky around the north celestial pole.",
   "pole:south": "The sky around the south celestial pole.",

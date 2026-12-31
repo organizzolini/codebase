@@ -1,11 +1,15 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
 
 import { useSkyfieldLink } from "./use-skyfield-link";
 
 describe(useSkyfieldLink, () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("returns its result", async () => {
     const { wrapper } = await createSearchWrapper({});
     const { result } = renderHook(() => useSkyfieldLink(), { wrapper });
@@ -32,10 +36,20 @@ describe(useSkyfieldLink, () => {
     },
   );
 
-  it("draws the north whatever the latitude of an old link", async () => {
-    const { wrapper } = await createSearchWrapper({ "skyfield.lat": -40 });
-    const { result } = renderHook(() => useSkyfieldLink(), { wrapper });
+  it.each(["stereographic", "gnomonic", "mercator"])(
+    "warns of nothing on a wide %s map from an old link's latitude",
+    async (projection) => {
+      const warn = vi.spyOn(console, "warn").mockReturnValue();
 
-    expect(result.current.options.pole).toBe("north");
-  });
+      const { wrapper } = await createSearchWrapper({
+        "skyfield.lat": 40,
+        "skyfield.projection": projection,
+        "skyfield.vFov": 90,
+      });
+
+      renderHook(() => useSkyfieldLink(), { wrapper });
+
+      expect(warn).not.toHaveBeenCalled();
+    },
+  );
 });

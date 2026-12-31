@@ -26,9 +26,9 @@ export interface UseDisplaySkyResult {
    * Writes a pick of a switch to the link.
    */
   onPick: (leaf: string) => void;
-  /** The projection and the pole ticked. */
+  /** The projection and pole ticked. */
   picked: readonly string[];
-  /** The selected projection's own settings. */
+  /** The projections to pick, then the chosen one's own settings. */
   projection: readonly QueryMenuNode[];
   /** How the stars are drawn. */
   stars: readonly QueryMenuNode[];

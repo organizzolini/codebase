@@ -37,7 +37,7 @@ function traceFixture(files: Record<string, string>): {
   unresolved: readonly UnresolvedCall[];
 } {
   const projectProgram = buildFixtureProgram(files);
-  const services = buildFixtureServices({ projectProgram });
+  const services = buildFixtureServices();
   const collection = collectFixtureCallables({ projectProgram, services });
   const collected = services.edges.build({
     callablesById: collection.byId,
@@ -69,8 +69,7 @@ describe(EdgesService, () => {
   });
 
   it("logs how many edges it built", () => {
-    const projectProgram = buildFixtureProgram({});
-    const fixture = buildFixtureServices({ projectProgram });
+    const fixture = buildFixtureServices();
     const logger: DeepMocked<LoggerService> = createMock<LoggerService>();
     const subject = new EdgesService(
       new CallSitesService(),
@@ -321,7 +320,7 @@ describe(EdgesService, () => {
         export function entry(runner: Runner): void { runner.run(); }
       `,
     });
-    const services = buildFixtureServices({ projectProgram });
+    const services = buildFixtureServices();
     const collection = collectFixtureCallables({ projectProgram, services });
     const collected = services.edges.build({
       callablesById: collection.byId,
@@ -342,7 +341,7 @@ describe(EdgesService, () => {
         export function entry(): void { new Repository(); }
       `,
     });
-    const services = buildFixtureServices({ projectProgram });
+    const services = buildFixtureServices();
     const collection = collectFixtureCallables({ projectProgram, services });
     const collected = services.edges.build({
       callablesById: collection.byId,
@@ -377,7 +376,7 @@ describe(EdgesService, () => {
         export function entry(logger: LoggerService): void { logger.info(); }
       `,
     });
-    const services = buildFixtureServices({ projectProgram });
+    const services = buildFixtureServices();
     const collection = collectFixtureCallables({ projectProgram, services });
     const collected = services.edges.build({
       callablesById: collection.byId,
@@ -411,7 +410,7 @@ describe(EdgesService, () => {
         export function entry(other: OtherService): void { other.run(); }
       `,
     });
-    const services = buildFixtureServices({ projectProgram });
+    const services = buildFixtureServices();
     const collection = collectFixtureCallables({ projectProgram, services });
     const collected = services.edges.build({
       callablesById: collection.byId,
@@ -444,7 +443,7 @@ describe(EdgesService, () => {
         export function entry(logger: LoggerService): void { logger.info(); }
       `,
     });
-    const services = buildFixtureServices({ projectProgram });
+    const services = buildFixtureServices();
     const collection = collectFixtureCallables({ projectProgram, services });
     const collected = services.edges.build({
       callablesById: collection.byId,
@@ -465,7 +464,7 @@ describe(EdgesService, () => {
         export function entry(): void { helper(); }
       `,
     });
-    const services = buildFixtureServices({ projectProgram });
+    const services = buildFixtureServices();
     const collection = services.callables.collect({
       // The callee's whole file is excluded, so the call resolves to a
       // declaration no callable was described for.

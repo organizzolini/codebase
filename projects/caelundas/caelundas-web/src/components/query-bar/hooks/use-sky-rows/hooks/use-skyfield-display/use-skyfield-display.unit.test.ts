@@ -73,13 +73,13 @@ describe(useSkyfieldDisplay, () => {
     expect(
       result.current.items[0]?.children?.map((child) => child.label),
     ).toStrictEqual([
-      "Projection",
       "Show the skyfield",
       "Default skyfield",
       "Opacity",
       "Star drift speed",
       "Longitude",
       "Zoom",
+      "Projection",
       "Stars",
       "Constellations",
       "Ecliptic",

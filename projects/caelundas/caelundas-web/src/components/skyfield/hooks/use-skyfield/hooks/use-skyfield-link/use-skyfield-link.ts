@@ -44,7 +44,10 @@ export function useSkyfieldLink(): UseSkyfieldLinkResult {
       toSkyfieldOptions(
         readSkyfieldOverrides(state.location.search),
         state.location.search,
-        { listTargetBodySlugs, readSkyfieldPeriod },
+        {
+          listTargetBodySlugs,
+          readSkyfieldPeriod,
+        },
       ),
     structuralSharing: true,
   });

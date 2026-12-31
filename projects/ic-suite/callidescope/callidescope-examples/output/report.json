@@ -15921,12 +15921,12 @@
                 "summary": "Fills in every field a configuration may leave out. Also used by hosts that assemble a configuration object themselves.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#8157",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7808",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 253
+                "line": 242
               },
               "signature": {
                 "parameters": [
@@ -17291,11 +17291,11 @@
             }
           ],
           "displayName": "ConfigurationFileService.resolveConfiguration",
-          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#8157",
+          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7808",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-            "line": 253
+            "line": 242
           },
           "signature": {
             "parameters": [
@@ -17327,15 +17327,15 @@
             },
             {
               "displayName": "ConfigurationFileService.resolveConfiguration",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#8157"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7808"
             }
           ],
           "displayName": "ConfigurationFileService.loadConfigurationFile",
-          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7310",
+          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#6961",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-            "line": 225
+            "line": 214
           },
           "signature": {
             "parameters": [
@@ -18359,34 +18359,6 @@
           "breadth": 1,
           "callees": [
             {
-              "displayName": "ConfigurationFileService.loadConfigurationFile",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7310"
-            }
-          ],
-          "displayName": "ConfigurationFileService.loadConfiguration",
-          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#6936",
-          "location": {
-            "column": 3,
-            "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-            "line": 213
-          },
-          "signature": {
-            "parameters": [
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "args",
-                "type": "LoadConfigurationArguments"
-              }
-            ],
-            "returnType": "Promise<ResolvedCallidescopeConfiguration>",
-            "text": "(args: LoadConfigurationArguments): Promise<ResolvedCallidescopeConfiguration>"
-          }
-        },
-        {
-          "breadth": 1,
-          "callees": [
-            {
               "displayName": "InputError.constructor",
               "id": "projects/ic-suite/callidescope/callidescope-interface/src/modules/callidescope-interface/callidescope-interface.constants.ts#3117"
             }
@@ -18954,7 +18926,7 @@
           "callees": [
             {
               "displayName": "ConfigurationFileService.loadConfigurationFile",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7310"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#6961"
             }
           ],
           "displayName": "ConfigurationService.loadConfigurationFile",
@@ -19292,7 +19264,7 @@
           "callees": [
             {
               "displayName": "ConfigurationFileService.resolveConfiguration",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#8157"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7808"
             }
           ],
           "displayName": "ConfigurationService.resolveConfiguration",
@@ -19524,15 +19496,15 @@
               "displayName": "ConfigurationFileService.loadConfigurationFile",
               "documentation": {
                 "isDeprecated": false,
-                "summary": "Loads a configuration, returning the authored object and the file it came from. Its path lets a caller skip the run's own file.",
+                "summary": "Loads and validates a configuration, returning the authored object and the file it came from. A missing path fails rather than tracing with defaults.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7310",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#6961",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 225
+                "line": 214
               },
               "signature": {
                 "parameters": [
@@ -19927,15 +19899,15 @@
               "displayName": "ConfigurationFileService.loadConfigurationFile",
               "documentation": {
                 "isDeprecated": false,
-                "summary": "Loads a configuration, returning the authored object and the file it came from. Its path lets a caller skip the run's own file.",
+                "summary": "Loads and validates a configuration, returning the authored object and the file it came from. A missing path fails rather than tracing with defaults.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7310",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#6961",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 225
+                "line": 214
               },
               "signature": {
                 "parameters": [
@@ -20793,15 +20765,15 @@
               "displayName": "ConfigurationFileService.loadConfigurationFile",
               "documentation": {
                 "isDeprecated": false,
-                "summary": "Loads a configuration, returning the authored object and the file it came from. Its path lets a caller skip the run's own file.",
+                "summary": "Loads and validates a configuration, returning the authored object and the file it came from. A missing path fails rather than tracing with defaults.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7310",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#6961",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 225
+                "line": 214
               },
               "signature": {
                 "parameters": [
@@ -20982,116 +20954,6 @@
             }
           ],
           "isLowerBound": false
-        },
-        {
-          "depth": 4,
-          "entryPointKind": "orphan-root",
-          "frames": [
-            {
-              "displayName": "ConfigurationFileService.loadConfiguration",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "Loads and validates a configuration file. The path is required and must exist, so a typo fails rather than tracing with defaults.",
-                "tags": []
-              },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#6936",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 213
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "args",
-                    "type": "LoadConfigurationArguments"
-                  }
-                ],
-                "returnType": "Promise<ResolvedCallidescopeConfiguration>",
-                "text": "(args: LoadConfigurationArguments): Promise<ResolvedCallidescopeConfiguration>"
-              }
-            },
-            {
-              "displayName": "ConfigurationFileService.loadConfigurationFile",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "Loads a configuration, returning the authored object and the file it came from. Its path lets a caller skip the run's own file.",
-                "tags": []
-              },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7310",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 225
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "args",
-                    "type": "LoadConfigurationArguments"
-                  }
-                ],
-                "returnType": "Promise<LoadedCallidescopeConfiguration>",
-                "text": "(args: LoadConfigurationArguments): Promise<LoadedCallidescopeConfiguration>"
-              }
-            },
-            {
-              "displayName": "ConfigurationFileService.resolveConfigurationPath",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "Resolves a configuration path against the working directory, and nothing else.",
-                "tags": []
-              },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3166",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 105
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "configurationPath",
-                    "type": "string"
-                  }
-                ],
-                "returnType": "string",
-                "text": "(configurationPath: string): string"
-              }
-            },
-            {
-              "displayName": "ConfigurationFileNotFoundError.constructor",
-              "id": "projects/ic-suite/callidescope/callidescope-interface/src/modules/callidescope-interface/callidescope-interface.constants.ts#2242",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/ic-suite/callidescope/callidescope-interface/src/modules/callidescope-interface/callidescope-interface.constants.ts",
-                "line": 77
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "filePath",
-                    "type": "string"
-                  }
-                ],
-                "returnType": "ConfigurationFileNotFoundError",
-                "text": "(filePath: string): ConfigurationFileNotFoundError"
-              }
-            }
-          ],
-          "isLowerBound": true
         },
         {
           "depth": 3,
@@ -21514,12 +21376,12 @@
                 "summary": "Fills in every field a configuration may leave out. Also used by hosts that assemble a configuration object themselves.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#8157",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7808",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 253
+                "line": 242
               },
               "signature": {
                 "parameters": [
@@ -22010,10 +21872,10 @@
         }
       ],
       "summary": {
-        "callableCount": 119,
+        "callableCount": 118,
         "cyclicComponentCount": 0,
-        "edgeCount": 143,
-        "entryPointCount": 23,
+        "edgeCount": 142,
+        "entryPointCount": 22,
         "fileCount": 29,
         "maximumDepth": 7,
         "projectCount": 1,
@@ -22082,10 +21944,10 @@
     }
   ],
   "summary": {
-    "callableCount": 514,
+    "callableCount": 513,
     "cyclicComponentCount": 3,
-    "edgeCount": 505,
-    "entryPointCount": 200,
+    "edgeCount": 504,
+    "entryPointCount": 199,
     "fileCount": 217,
     "maximumDepth": 8,
     "projectCount": 9,

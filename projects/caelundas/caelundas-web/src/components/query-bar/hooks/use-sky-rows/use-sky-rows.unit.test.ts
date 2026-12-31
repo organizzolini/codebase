@@ -282,7 +282,10 @@ describe(useSkyRows, () => {
       const { getSearch, result } = await render("table", {
         "skyfield.altBottom": 10,
       });
-      const radios = find(result.current.items, "branch:projection")?.children;
+      const radios = find(
+        result.current.items,
+        "branch:projection",
+      )?.children?.filter(({ radio }) => radio);
 
       expect(
         radios?.map(({ keywords, label, note, value }) => ({
@@ -327,22 +330,28 @@ describe(useSkyRows, () => {
       ["mollweide", []],
       ["hammer", []],
     ])(
-      "offers behind a calendar the picker, then only what changes a %s map",
+      "offers behind a calendar only what changes a %s map",
       async (projection, own) => {
         const { result } = await render("table", {
           "skyfield.projection": projection,
         });
 
-        expect(listValues(result, "branch:sky").slice(0, -4)).toStrictEqual([
-          "branch:projection",
-          ...own,
+        expect(listValues(result, "branch:sky")).toStrictEqual([
           "sky:visible",
           "sky:reset",
           "skyfield.opacity",
           "skyfield.pixelsPerSecond",
           "skyfield.lon",
           "skyfield.vFov",
+          "branch:projection",
+          "sky:stars",
+          "branch:lines-constellations",
+          "sky:ecliptic",
+          "branch:background",
         ]);
+        expect(listValues(result, "branch:projection").slice(9)).toStrictEqual(
+          own,
+        );
       },
     );
 
@@ -368,11 +377,9 @@ describe(useSkyRows, () => {
     );
 
     it.each(["table", "skyfield"] as const)(
-      "writes the pole in the %s layout, unless it is the default",
+      "writes the pole in the %s layout, unless it is the north",
       async (layout) => {
         const { getSearch, result } = await render(layout, {
-          // What an old link's latitude meant, it no longer does.
-          "skyfield.lat": -40,
           "skyfield.projection": "lambertEqualArea",
         });
 

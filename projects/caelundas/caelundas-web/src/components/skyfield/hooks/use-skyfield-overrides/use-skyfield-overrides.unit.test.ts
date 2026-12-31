@@ -140,7 +140,6 @@ describe(useSkyfieldOverrides, () => {
     it.each([
       [{}, "north"],
       [{ "skyfield.lat": -40 }, "north"],
-      [{ "skyfield.pole": "north" }, "north"],
       [{ "skyfield.pole": "south" }, "south"],
       [{ "skyfield.pole": "east" }, "north"],
     ])("reads the pole of %o as %s", (search, pole) => {

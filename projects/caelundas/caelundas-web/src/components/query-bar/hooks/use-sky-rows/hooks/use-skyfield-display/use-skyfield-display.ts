@@ -11,12 +11,16 @@ import {
 import { createElement } from "react";
 
 import { normalizeSlug } from "../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
+import { SKYFIELD_WHEELS } from "../../../../../skyfield/hooks/use-skyfield/projection-tables.constants";
 import { CONSTELLATIONS } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import { SKY_DESCRIPTIONS } from "../../use-sky-rows.constants";
 import { useSkyfieldControls } from "../use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "../use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 
-import type { ConstellationRegion } from "../../../../../skyfield/hooks/use-skyfield/skyfield.types";
+import type {
+  ConstellationRegion,
+  SkyfieldProjectionName,
+} from "../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type { SkySearchChange } from "../use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types";
 import type { UseDisplaySkyResult } from "../use-display-sky/use-display-sky.types";
 import type {
@@ -28,7 +32,7 @@ import type { QueryMenuNode } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Builds the skyfield's Display rows, behind a layout in one branch with the backdrop's own.
+ * Builds the skyfield's Display rows, ending in the projection's own settings, behind a layout in one branch with the backdrop's own.
  */
 export function useSkyfieldDisplay(
   parameters: Readonly<UseSkyfieldDisplayParameters>,
@@ -45,7 +49,9 @@ export function useSkyfieldDisplay(
     CONSTELLATIONS,
   );
   const rows = buildDisplayItems(sky, isBackdrop);
-  const items = isBackdrop ? [buildBackdropBranch(sky, rows)] : rows;
+  const items = isBackdrop
+    ? [buildBackdropBranch(sky, rows, settings.projection)]
+    : rows;
   const branches = listBranchLeaves(items);
   const picked = [
     ...sky.picked,
@@ -91,16 +97,29 @@ export function useSkyfieldDisplay(
 
 // 🔏 Private Functions
 
-/** The branch behind a layout: the backdrop's own rows, then the shared ones. */
+/** The branch behind a layout: the backdrop's own rows, its projection, then the shared ones. */
 function buildBackdropBranch(
   sky: Readonly<UseDisplaySkyResult>,
   rows: readonly QueryMenuNode[],
+  projection: SkyfieldProjectionName,
 ): QueryMenuNode {
   const note = SKY_DESCRIPTIONS["branch:sky"];
 
   return {
     ...(note === undefined ? {} : { note }),
-    children: [...sky.backdrop, ...rows],
+    children: [
+      ...sky.backdrop,
+      {
+        // Only a map centered on its pole has one to choose behind a layout.
+        children: SKYFIELD_WHEELS.includes(projection)
+          ? sky.projection
+          : sky.projection.filter(({ value }) => value !== "branch:pole"),
+        label: "Projection",
+        note: "How the sky is flattened onto the screen.",
+        value: "branch:projection",
+      },
+      ...rows,
+    ],
     icon: createElement(Galaxy, { "aria-hidden": "true" }),
     label: "Skyfield",
     value: "branch:sky",
@@ -245,10 +264,12 @@ function buildDisplayItems(
     // The Layout menu picks the projection, so only its settings are here.
     ...(isBackdrop
       ? []
-      : sky.projection.map((item) => ({
-          ...item,
-          icon: createElement(Globe, { "aria-hidden": "true" }),
-        }))),
+      : sky.projection
+          .filter((item) => item.radio !== true)
+          .map((item) => ({
+            ...item,
+            icon: createElement(Globe, { "aria-hidden": "true" }),
+          }))),
   ];
 }
 

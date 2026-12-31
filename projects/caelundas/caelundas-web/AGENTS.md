@@ -5,6 +5,11 @@ renders one shell page ahead of time, every route renders in the browser, and
 there are no server functions. All data comes from the `caelundas-api` GraphQL
 API, which the browser calls directly
 
+The shell page is drawn with no link, and React keeps its inline styles while
+hydrating. A style read from the link must wait for `useHydrated`, or a refresh
+keeps the shell's value; the dev and preview servers do not show this, so serve
+`dist/client` from a static file server to check it
+
 **Purpose**: Browse the astronomical events `caelundas-cli` calculates, as a
 calendar over the `caelundas-api` GraphQL API, which reads the Caelundas
 Postgres
@@ -61,7 +66,7 @@ nx run caelundas-web:codegen:check    # Fail when a committed file is stale
 nx run caelundas-web:codegen-watch    # Regenerate on change
 ```
 
-The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:graphql-schema:write`.
+The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:graphql-schema:write`. Running `oxfmt` over `src` reformats `operations.ts`, which fails `codegen:check`: run `codegen` again after it.
 
 **Reads.** `getRouter` makes one `QueryClient` per router (`createQueryClient`), puts
 it in the router context and provides it to the tree. It never reads an answer twice
@@ -186,12 +191,11 @@ drag or pick goes, a slider on each step its thumb reaches.
 `SKYFIELD_PROJECTION_NAMES`, and `SKYFIELD_PROJECTIONS` (`layout-names.constants.ts`) the label,
 formal name and note every menu gives it. `projection-tables.constants.ts` says how far each map
 can zoom and tilt, and its family (`SKYFIELD_PROJECTION_FAMILIES`): polar, about the pole
-`skyfield.pole` picks, north when absent; cylindrical, whose altitude is a declination and
+`skyfield.pole` picks; cylindrical, whose altitude is a declination and
 whose `equirectangular` alone reads `skyfield.standardParallel`; and ellipse, which has no
 altitude. `toProjectionSearch` writes a pick for both menus, dropping `skyfield.altBottom`
-between families. The Display menu picks a projection behind the other layouts, before its own
-settings, and the pole only for the two maps drawn as wheels there; in the Skyfield layout it shows
-a map's own settings but no picker, which is the Layout menu's.
+between families. The Display menu hides a pole that only wheels use there (`SKYFIELD_WHEELS`), and in
+the Skyfield layout shows a map's own settings but no picker, which is the Layout menu's.
 
 A filter also shapes the sky (`initializeScanState` in `use-skyfield-almanac`): its bodies, signs, wheel and,
 for `sign-portion`, each decan or half it names (`first_decan` in the query's `signs`), whose glyph places are
@@ -214,7 +218,8 @@ Globe or Window is not drawn.
 A new date or first body glides it back there, and `skyfield.lon` turns it at once. `useSkyfieldOverlays` reads
 the events its lines come from, and the period's bodies, once the page's own query has settled, so the
 backdrop never slows a page. The Display strip shows both layouts the same star, constellation, ecliptic and
-color rows; the backdrop adds its switch, Opacity, Star drift speed, Longitude and Zoom. `skyfield.lat`
+color rows; the backdrop adds its switch, Opacity, Star drift speed, Longitude, Zoom and
+Projection. `skyfield.lat`
 does nothing anywhere, and `skyfield.altBottom` nothing behind a layout. While a filter that names no body
 waits for those of its events, the last sky stays, so the view never swings to the Sun in between.
 

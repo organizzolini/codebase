@@ -35,10 +35,8 @@ export function useDisplayProjection(
     }),
   );
 
-  const poles: QueryMenuNode[] = [];
-
   if (SKYFIELD_PROJECTION_FAMILIES[projection] === "polar") {
-    poles.push({
+    items.push({
       children: [
         {
           label: "North",
@@ -89,6 +87,5 @@ export function useDisplayProjection(
     items,
     onPick,
     picked: [`projection:${projection}`, `pole:${pole}`],
-    settings: poles,
   };
 }

@@ -30,7 +30,7 @@ export function collectComponentTemplate(args: {
     "packages/example/src/jsx.d.ts": JSX_DECLARATIONS,
     ...args.additionalFiles,
   });
-  const fixtureServices = buildFixtureServices({ projectProgram });
+  const fixtureServices = buildFixtureServices();
   const collection = collectFixtureCallables({
     projectProgram,
     services: fixtureServices,

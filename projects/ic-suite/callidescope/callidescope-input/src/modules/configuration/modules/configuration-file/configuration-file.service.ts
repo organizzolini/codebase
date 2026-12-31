@@ -208,19 +208,8 @@ export class ConfigurationFileService {
   }
 
   /**
-   * Loads and validates a configuration file. The path is required and must exist, so a typo fails rather than tracing with defaults.
-   */
-  public async loadConfiguration(
-    args: LoadConfigurationArguments,
-  ): Promise<ResolvedCallidescopeConfiguration> {
-    const { configuration } = await this.loadConfigurationFile(args);
-
-    return configuration;
-  }
-
-  /**
-   * Loads a configuration, returning the authored object and the file it came from.
-   * Its path lets a caller skip the run's own file.
+   * Loads and validates a configuration, returning the authored object and the file it came from.
+   * A missing path fails rather than tracing with defaults.
    */
   public async loadConfigurationFile(
     args: LoadConfigurationArguments,
