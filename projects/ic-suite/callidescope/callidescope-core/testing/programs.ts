@@ -116,9 +116,7 @@ export function buildFixtureProgram(
 /**
  * Wires the analysis services by hand, so the dependency order stays visible.
  */
-export function buildFixtureServices(args: {
-  projectProgram: ProjectProgram;
-}): FixtureServices {
+export function buildFixtureServices(): FixtureServices {
   const workspace = new WorkspaceService(createMock<LoggerService>());
   const identity = new CallableIdentityService();
   // A real one, though nothing here ever asks it for a file: fixture programs
@@ -132,7 +130,6 @@ export function buildFixtureServices(args: {
   const hierarchy = buildFixtureHierarchy(external);
 
   external.configure({
-    ownedFilePaths: args.projectProgram.ownedFilePaths,
     workspaceRoot: FIXTURE_ROOT,
   });
 

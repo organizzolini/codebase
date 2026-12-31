@@ -596,7 +596,7 @@ configuration types, hook types, `--check` and format names, errors, and the
 `CallGraphResult` types that define the JSON report's shape live in
 [`@callidescope/interface`](https://github.com/Organizzolini/codebase/blob/main/projects/ic-suite/callidescope/callidescope-interface/README.md).
 
-`loadConfiguration` does the file I/O; `resolveConfiguration` is pure
+`loadConfigurationFile` does the file I/O; `resolveConfiguration` is pure
 defaulting. They are split so that a host embedding callidescope can hand over a
 configuration object it assembled itself and get the same resolved shape a file
 produces, without touching the disk.

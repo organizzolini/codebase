@@ -7,7 +7,6 @@ import { ReactGraphService } from "./modules/react-graph/react-graph.service";
 
 import type {
   AssembleCallableGraphArguments,
-  MeasureReactArguments,
   MeasureReactCollectionArguments,
   ReactTemplate,
 } from "./graph.types";
@@ -51,20 +50,6 @@ export class GraphService {
     });
   }
 
-  /** Measures component and DOM findings below the supplied React roots. */
-  public measureReact(args: MeasureReactArguments): ReactResult[] {
-    return this.reactGraphService.measureGroups({
-      rootGroups: [
-        {
-          limits: args.limits,
-          projectName: args.projectName,
-          roots: args.roots,
-        },
-      ],
-      templates: args.templates,
-    });
-  }
-
   /** Collects component templates once and measures each group's React roots. */
   public measureReactCollection(
     args: MeasureReactCollectionArguments,
@@ -85,9 +70,14 @@ export class GraphService {
       }
     }
 
-    return this.reactGraphService.measureGroups({
-      rootGroups: args.rootGroups,
-      templates,
-    });
+    const findings: ReactResult[] = [];
+
+    for (const rootGroup of args.rootGroups) {
+      findings.push(
+        ...this.reactGraphService.measureReact({ ...rootGroup, templates }),
+      );
+    }
+
+    return findings;
   }
 }

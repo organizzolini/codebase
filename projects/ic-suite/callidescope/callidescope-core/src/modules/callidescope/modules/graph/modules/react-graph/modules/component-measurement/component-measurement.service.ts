@@ -12,10 +12,7 @@ import type {
   MeasureReactArguments,
   ReactLimits,
 } from "../../../../graph.types";
-import type {
-  ComponentNodeSummary,
-  MeasureComponentRootArguments,
-} from "../component-graph/component-graph.types";
+import type { ComponentNodeSummary } from "../component-graph/component-graph.types";
 import type { CallableId, ReactResult } from "@callidescope/interface";
 
 /** Evaluates component depth and breadth limits for configured React roots. */
@@ -79,37 +76,25 @@ export class ComponentMeasurementService {
     const findings: ReactResult[] = [];
 
     for (const rootId of args.roots) {
+      if (!args.templates.has(rootId)) continue;
+
+      const summary = this.componentTreeService.measureComponent({
+        children: EMPTY_COMPONENT_NODES,
+        componentId: rootId,
+        context,
+        state: { visitedByComponent: new Map() },
+      });
+
       findings.push(
-        ...this.measureRoot({
-          context,
+        ...this.toFindings({
           limits: args.limits,
           projectName: args.projectName,
           rootId,
+          summary,
         }),
       );
     }
 
     return findings;
-  }
-
-  /** Measures one component root against its project's component limits. */
-  public measureRoot(args: MeasureComponentRootArguments): ReactResult[] {
-    if (!args.context.templates.has(args.rootId)) {
-      return [];
-    }
-
-    const summary = this.componentTreeService.measureComponent({
-      children: EMPTY_COMPONENT_NODES,
-      componentId: args.rootId,
-      context: args.context,
-      state: { visitedByComponent: new Map() },
-    });
-
-    return this.toFindings({
-      limits: args.limits,
-      projectName: args.projectName,
-      rootId: args.rootId,
-      summary,
-    });
   }
 }
