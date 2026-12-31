@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FileChangesService, NxService } from "@codebase/processes";
 import {
   captureOutput,
+  createExecutorContext,
   useTemporaryDirectory,
   writeFileTree,
 } from "@codebase/testing";
@@ -17,7 +18,6 @@ import compareExecutor from "./executor";
 import type { CompareExecutorOptions } from "../../modules/compare-task/compare-task.types";
 import type { CapturedOutput } from "@codebase/testing";
 import type { CoinagerieComparison } from "@coinagerie/interface";
-import type { ExecutorContext } from "@nx/devkit";
 import type { MockInstance } from "vitest";
 
 /** A comparison that found nothing. */
@@ -28,15 +28,9 @@ const COMPARISON: CoinagerieComparison = {
   redefined: [],
 };
 
-const CONTEXT: ExecutorContext = {
-  cwd: "/workspace",
-  isVerbose: false,
-  nxJsonConfiguration: {},
-  projectGraph: { dependencies: {}, nodes: {} },
-  projectsConfigurations: { projects: {}, version: 2 },
-  root: "/workspace",
+const CONTEXT = createExecutorContext({
   targetName: "coinagerie-compare",
-};
+});
 
 const OPTIONS = { projectConfigurationPath: "coinagerie.config.ts" };
 

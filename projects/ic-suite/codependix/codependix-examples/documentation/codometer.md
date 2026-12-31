@@ -4,8 +4,8 @@
 
 ### Project
 
-![Lines of Code](https://img.shields.io/badge/Lines_of_Code-5409-22c55e?style=flat-square)
-![Repository Size](https://img.shields.io/badge/Repository_Size-295.64_kB-6b7280?style=flat-square)
+![Lines of Code](https://img.shields.io/badge/Lines_of_Code-5374-22c55e?style=flat-square)
+![Repository Size](https://img.shields.io/badge/Repository_Size-295.02_kB-6b7280?style=flat-square)
 ![Folders](https://img.shields.io/badge/Folders-81-4a4a4a?style=flat-square)
 ![Source Files](https://img.shields.io/badge/Source_Files-90-3178c6?style=flat-square)
 
@@ -16,7 +16,7 @@
 ![Generic Declarations](https://img.shields.io/badge/Generic_Declarations-0-0369a1?style=flat-square)
 ![Enums](https://img.shields.io/badge/Enums-0-f97316?style=flat-square)
 ![Decorators](https://img.shields.io/badge/Decorators-29-db2777?style=flat-square)
-![Doc Comments](https://img.shields.io/badge/Doc_Comments-282-6366f1?style=flat-square)
+![Doc Comments](https://img.shields.io/badge/Doc_Comments-279-6366f1?style=flat-square)
 ![Static Methods](https://img.shields.io/badge/Static_Methods-1-166534?style=flat-square)
 
 ### JavaScript
@@ -25,15 +25,15 @@
 ![Test Files](https://img.shields.io/badge/Test_Files-3-10b981?style=flat-square)
 ![External Packages](https://img.shields.io/badge/External_Packages-17-8b5cf6?style=flat-square)
 ![Classes](https://img.shields.io/badge/Classes-27-7c3aed?style=flat-square)
-![Functions](https://img.shields.io/badge/Functions-295-16a34a?style=flat-square)
+![Functions](https://img.shields.io/badge/Functions-292-16a34a?style=flat-square)
 ![Methods](https://img.shields.io/badge/Methods-3-15803d?style=flat-square)
 ![Sync Functions](https://img.shields.io/badge/Sync_Functions-207-4ade80?style=flat-square)
-![Async Functions](https://img.shields.io/badge/Async_Functions-91-059669?style=flat-square)
-![Constants](https://img.shields.io/badge/Constants-266-dc2626?style=flat-square)
-![Imports](https://img.shields.io/badge/Imports-205-0284c7?style=flat-square)
+![Async Functions](https://img.shields.io/badge/Async_Functions-88-059669?style=flat-square)
+![Constants](https://img.shields.io/badge/Constants-258-dc2626?style=flat-square)
+![Imports](https://img.shields.io/badge/Imports-206-0284c7?style=flat-square)
 ![Exported Symbols](https://img.shields.io/badge/Exported_Symbols-168-ea580c?style=flat-square)
-![Comments](https://img.shields.io/badge/Comments-366-64748b?style=flat-square)
-![Comment Lines](https://img.shields.io/badge/Comment_Lines-427-475569?style=flat-square)
+![Comments](https://img.shields.io/badge/Comments-363-64748b?style=flat-square)
+![Comment Lines](https://img.shields.io/badge/Comment_Lines-424-475569?style=flat-square)
 ![TODO Comments](https://img.shields.io/badge/TODO_Comments-0-ca8a04?style=flat-square)
 
 ### Python

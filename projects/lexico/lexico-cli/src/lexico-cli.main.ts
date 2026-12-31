@@ -1,7 +1,8 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { createCommandFactoryOptions } from "./lexico-cli.constants";
+import { createCommandFactoryOptions } from "@codebase/observability";
+
 import { MainModule } from "./lexico-cli.module";
 
 /**

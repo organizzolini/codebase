@@ -30,7 +30,7 @@ export class PackageManifestsCommand
   constructor(
     private readonly logger: LoggerService,
     private readonly packageManifestsService: PackageManifestsService,
-    private readonly synchronizationModeService: SynchronizationService,
+    private readonly synchronizationService: SynchronizationService,
   ) {
     super();
     this.logger.setContext(PackageManifestsCommand.name);
@@ -50,18 +50,11 @@ export class PackageManifestsCommand
 
   /** Runs the package-manifests sync command and exits 1 on drift in check mode. */
   async run(passedParameters: string[]): Promise<void> {
-    const mode =
-      this.synchronizationModeService.resolveSynchronizationModeOrExit({
-        invalidModeLabel: "Invalid mode",
-        loggerService: this.logger,
-        passedParameters,
-        usageMessage:
-          "💡 Usage: nx run integration:package-manifests:check (or integration:package-manifests:write)",
-      });
-
-    if (!(await this.synchronize(mode))) {
-      process.exit(1);
-    }
+    await this.synchronizationService.run({
+      command: this,
+      loggerService: this.logger,
+      passedParameters,
+    });
   }
 
   /** Synchronizes package manifest metadata and reports success without exiting. */

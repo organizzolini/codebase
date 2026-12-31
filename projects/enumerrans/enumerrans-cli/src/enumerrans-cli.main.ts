@@ -1,7 +1,8 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { createCommandFactoryOptions } from "./enumerrans-cli.constants";
+import { createCommandFactoryOptions } from "@codebase/observability";
+
 import { EnumerransCliModule } from "./enumerrans-cli.module";
 
 /** Bootstraps the enumerrans command line through `nest-commander`, with pino logging. */

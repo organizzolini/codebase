@@ -1,204 +1,26 @@
-import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-/** This package's root, where both manifests sit. */
-const PACKAGE_DIRECTORY = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../..",
-);
+import { describePluginManifest, loadFixture } from "@codebase/testing";
 
-/** Whether a parsed JSON value is an array, of entries not yet checked. */
-function isList(value: unknown): value is unknown[] {
-  return Array.isArray(value);
-}
+const EXECUTORS = ["breadth", "compare", "depth", "measure"];
 
-/** Whether a parsed JSON value is an object rather than a scalar or array. */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+describePluginManifest({
+  executors: EXECUTORS,
+  name: "@callidescope/nx",
+  packageDirectory: path.resolve(import.meta.dirname, "../.."),
+});
 
-/** Reads one JSON manifest from this package's root. */
-function readManifest(fileName: string): Record<string, unknown> {
-  return readRecord(
-    JSON.parse(
-      readFileSync(path.join(PACKAGE_DIRECTORY, fileName), "utf8"),
-    ) as unknown,
-    fileName,
-  );
-}
-
-/** One object-valued field of a parsed manifest, or a refusal naming it. */
-function readRecord(value: unknown, field: string): Record<string, unknown> {
-  if (!isRecord(value)) {
-    throw new TypeError(`${field} is not a JSON object`);
-  }
-
-  return value;
-}
-
-const { exports, files, name, publishConfig } = readManifest("package.json");
-const packageExports = readRecord(exports, "exports");
-const { exports: publishedExportsField } = readRecord(
-  publishConfig,
-  "publishConfig",
-);
-const publishedExports = readRecord(
-  publishedExportsField,
-  "publishConfig.exports",
-);
-const packageFiles = isList(files)
-  ? files.filter((pattern): pattern is string => typeof pattern === "string")
-  : [];
-const { executors: executorsField } = readManifest("executors.json");
-const executors = readRecord(executorsField, "executors");
-
-/** One executor's entry in `executors.json`. */
-function readExecutor(executorName: string): Record<string, unknown> {
-  return readRecord(executors[executorName], executorName);
-}
-
-/**
- * Resolves a subpath through an `exports` map. Narrower than Node, so it can only reject maps Node would accept.
- */
-function resolveExport(
-  exportsMap: Record<string, unknown>,
-  subpath: string,
-): string | undefined {
-  for (const [key, target] of Object.entries(exportsMap)) {
-    if (typeof target === "string") {
-      if (key === subpath) {
-        return target;
-      }
-
-      const [prefix = "", suffix] = key.split("*");
-
-      if (
-        suffix !== undefined &&
-        subpath.startsWith(prefix) &&
-        subpath.endsWith(suffix)
-      ) {
-        const wildcard = subpath.slice(
-          prefix.length,
-          subpath.length - suffix.length,
-        );
-        return target.split("*").join(wildcard);
-      }
-    }
-  }
-
-  return undefined;
-}
-
-// A consumer installs only what `files` lists, and Nx resolves an installed
-// plugin's `implementation` and `schema` by joining them onto the package
-// directory or by `require.resolve` from it — never through a relative path
-// into sources the tarball does not carry.
-describe("executors.json", () => {
-  it("declares exactly the four executors the plugin infers", () => {
-    expect.hasAssertions();
-    expect(Object.keys(executors).toSorted()).toStrictEqual([
-      "breadth",
-      "compare",
-      "depth",
-      "measure",
-    ]);
-  });
-
-  it.each(Object.keys(executors))(
-    "names the %s implementation by package specifier, resolved to the build",
-    (executorName) => {
-      expect.hasAssertions();
-
-      const subpath = `src/executors/${executorName}/executor`;
-      const { implementation } = readExecutor(executorName);
-
-      // `./src/...` resolves against the installed package directory, where
-      // only `dist/` ships, so the specifier has to go through `exports`.
-      expect(name).toBe("@callidescope/nx");
-      expect(implementation).toBe(`${String(name)}/${subpath}`);
-      expect(resolveExport(publishedExports, `./${subpath}`)).toBe(
-        `./dist/${subpath}.js`,
-      );
-      expect(resolveExport(packageExports, `./${subpath}`)).toBe(
-        `./${subpath}`,
-      );
-      expect(existsSync(path.join(PACKAGE_DIRECTORY, `${subpath}.ts`))).toBe(
-        true,
-      );
-    },
-  );
-
-  // The build names its entry points one by one, so a file `executors.json`
-  // points at but `vite.config.ts` does not list is in the source and missing
-  // from the tarball: the plugin then fails to load in every consumer, with
-  // nothing in the workspace's own runs to say so.
-  it.each(
-    Object.keys(executors).flatMap((executorName) =>
-      ["implementation", "batchImplementation"]
-        .filter((field) => field in readExecutor(executorName))
-        .map((field): [string, string] => [executorName, field]),
-    ),
-  )("builds and ships the %s executor's %s", (executorName, field) => {
-    expect.hasAssertions();
-
-    const specifier = String(readExecutor(executorName)[field]);
-    const subpath = specifier.slice(`${String(name)}/`.length);
-
-    expect(specifier.startsWith(`${String(name)}/src/executors/`)).toBe(true);
-    expect(resolveExport(publishedExports, `./${subpath}`)).toBe(
-      `./dist/${subpath}.js`,
-    );
-    expect(existsSync(path.join(PACKAGE_DIRECTORY, `${subpath}.ts`))).toBe(
-      true,
-    );
+// Nothing searches for the workspace configuration, so Nx must refuse a
+// target that does not name it before the executor ever runs.
+describe("executor schemas", () => {
+  it.each(EXECUTORS)("requires configuration in the %s schema", (executor) => {
     expect(
-      readFileSync(
-        path.join(PACKAGE_DIRECTORY, "configuration", "vite.config.ts"),
-        "utf8",
-      ),
-    ).toContain(`"${subpath}":`);
+      JSON.parse(loadFixture(import.meta.url, `./${executor}/schema.json`)),
+    ).toHaveProperty(
+      "required",
+      expect.arrayContaining(["configuration"]) as unknown,
+    );
   });
-
-  it.each(Object.keys(executors))(
-    "ships the %s schema in the tarball",
-    (executorName) => {
-      expect.hasAssertions();
-
-      const { schema } = readExecutor(executorName);
-
-      expect(schema).toBeTypeOf("string");
-
-      const schemaPath = path.posix.normalize(String(schema));
-
-      expect(existsSync(path.join(PACKAGE_DIRECTORY, schemaPath))).toBe(true);
-      expect(
-        packageFiles.some((pattern) => path.matchesGlob(schemaPath, pattern)),
-      ).toBe(true);
-    },
-  );
-
-  // Nothing searches for the workspace configuration, so Nx must refuse a
-  // target that does not name it before the executor ever runs.
-  it.each(Object.keys(executors))(
-    "requires configuration in the %s schema",
-    (executorName) => {
-      expect.hasAssertions();
-
-      const { schema } = readExecutor(executorName);
-      const { required } = readRecord(
-        JSON.parse(
-          readFileSync(
-            path.join(PACKAGE_DIRECTORY, path.posix.normalize(String(schema))),
-            "utf8",
-          ),
-        ) as unknown,
-        String(schema),
-      );
-
-      expect(required).toStrictEqual(expect.arrayContaining(["configuration"]));
-    },
-  );
 });

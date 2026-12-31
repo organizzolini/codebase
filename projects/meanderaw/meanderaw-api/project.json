@@ -21,21 +21,7 @@
       }
     },
     "build-projects": {},
-    "bundle": {
-      "description": "Bundle the API and its workspace packages to dist/meanderaw-api with a production-only node_modules, ready to run with node",
-      "executor": "nx:run-commands",
-      "inputs": [
-        "^production",
-        "{workspaceRoot}/configuration/typescript/rolldown.application.config.ts",
-        "dependency-versions",
-        "production"
-      ],
-      "options": {
-        "command": "rolldown --config configuration/rolldown.config.ts",
-        "cwd": "{projectRoot}"
-      },
-      "outputs": ["{workspaceRoot}/dist/meanderaw-api"]
-    },
+    "bundle": {},
     "codometer-measure-build": {
       "dependsOn": ["...", "bundle"]
     },
@@ -67,15 +53,7 @@
     "markdown-lint": {},
     "oxfmt": {},
     "oxlint": {},
-    "prepare-local-env": {
-      "cache": false,
-      "description": "Create the local API environment from defaults if it is missing",
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "test -f configuration/.env || cp configuration/.env.default configuration/.env",
-        "cwd": "{projectRoot}"
-      }
-    },
+    "prepare-local-env": {},
     "prettier": {},
     "spell-check": {},
     "start": {

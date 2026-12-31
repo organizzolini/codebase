@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.30.2](https://github.com/organizzolini/codebase/compare/v8.30.1...v8.30.2) (2026-12-31)
+
+### ♻️ Code Refactoring
+
+* **configuration,ic-suite:** ♻️ declare the repeated build targets once ([#4519](https://github.com/organizzolini/codebase/issues/4519)) ([1741922](https://github.com/organizzolini/codebase/commit/174192215a25f11db2b61a94bc678c17e328456c)), closes [#4518](https://github.com/organizzolini/codebase/issues/4518)
+* **configuration,ic-suite:** 🔥 remove the unused test mock files ([#4517](https://github.com/organizzolini/codebase/issues/4517)) ([6c88fe3](https://github.com/organizzolini/codebase/commit/6c88fe36f664aad4d259dbc75a6a650cb6ab6137)), closes [#4516](https://github.com/organizzolini/codebase/issues/4516)
+* **testing,ic-suite:** ♻️ share the nx plugins' test helpers ([#4515](https://github.com/organizzolini/codebase/issues/4515)) ([6d0178d](https://github.com/organizzolini/codebase/commit/6d0178dccee01ee2dd725327a1c39c0531ac11e3)), closes [#4514](https://github.com/organizzolini/codebase/issues/4514)
+
+## [8.30.1](https://github.com/organizzolini/codebase/compare/v8.30.0...v8.30.1) (2026-12-31)
+
+### ♻️ Code Refactoring
+
+* **configuration,ic-suite:** ♻️ share the command lines' start-up options ([#4512](https://github.com/organizzolini/codebase/issues/4512)) ([c18468f](https://github.com/organizzolini/codebase/commit/c18468ff6a28e9b1b513b213d2bb78a1e77388ea)), closes [#4511](https://github.com/organizzolini/codebase/issues/4511)
+
+## [8.30.0](https://github.com/organizzolini/codebase/compare/v8.29.0...v8.30.0) (2026-12-31)
+
+### ✨ Features
+
+* **infrastructure,deployment,persistence:** ✨ ingest and copy staging to production in the cluster ([#4445](https://github.com/organizzolini/codebase/issues/4445)) ([dd63842](https://github.com/organizzolini/codebase/commit/dd6384261d81d4116f047e628bb7ac4f440188ee)), closes [#4440](https://github.com/organizzolini/codebase/issues/4440)
+
+### ♻️ Code Refactoring
+
+* **callidescope:** ♻️ share repeated react, command and test code ([#4500](https://github.com/organizzolini/codebase/issues/4500)) ([66c8729](https://github.com/organizzolini/codebase/commit/66c87295fed235f58e612c97c0d9da6c3f8d7419)), closes [#4499](https://github.com/organizzolini/codebase/issues/4499)
+* **codependix:** ♻️ share repeated graph export tests ([#4504](https://github.com/organizzolini/codebase/issues/4504)) ([ab29e00](https://github.com/organizzolini/codebase/commit/ab29e000ca57e609aac317bc345797e15fd18e3f)), closes [#4503](https://github.com/organizzolini/codebase/issues/4503)
+* **codometer:** ♻️ read every language's files through one service ([#4507](https://github.com/organizzolini/codebase/issues/4507)) ([d5983dd](https://github.com/organizzolini/codebase/commit/d5983ddb00cfc3947573efbec924a938b7ec4430)), closes [#4505](https://github.com/organizzolini/codebase/issues/4505)
+* **integration,processes:** ♻️ share command runs and lint executors ([#4510](https://github.com/organizzolini/codebase/issues/4510)) ([460bb1b](https://github.com/organizzolini/codebase/commit/460bb1bddbd35905c0c1ee76fd5bc21cc549232d)), closes [#4509](https://github.com/organizzolini/codebase/issues/4509)
+
 ## [8.29.0](https://github.com/organizzolini/codebase/compare/v8.28.1...v8.29.0) (2026-12-31)
 
 ### ✨ Features

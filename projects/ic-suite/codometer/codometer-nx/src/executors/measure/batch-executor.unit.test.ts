@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { captureOutput } from "@codebase/testing";
+import { captureOutput, createTaskGraph } from "@codebase/testing";
 
 import { spyOnRun } from "../../../testing/run-spies";
 
@@ -44,14 +44,7 @@ describe(measureBatchExecutor, () => {
     overrides: MeasureExecutorOptions = OPTIONS,
   ): MeasureBatchExecutorArguments {
     return [
-      {
-        tasks: Object.fromEntries(
-          names.map((name) => [
-            `${name}:codometer-measure`,
-            { target: { project: name } },
-          ]),
-        ),
-      },
+      createTaskGraph("codometer-measure", names),
       options,
       overrides,
       {

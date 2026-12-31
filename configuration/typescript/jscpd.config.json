@@ -20,7 +20,6 @@
     "**/pnpm-lock.yaml",
     "**/src/**/*.constants.ts",
     "**/src/**/*.types.ts",
-    "**/testing/mocks.ts",
     "**/tmp/**",
     ".claude/worktrees/**",
     "projects/ic-suite/callidescope/callidescope-examples/**"

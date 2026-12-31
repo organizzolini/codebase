@@ -13,7 +13,6 @@ import { createFakeWorkspace } from "../../../../../testing/fake-workspace";
 
 import { TargetsService } from "./targets.service";
 
-import type { FakeWorkspace } from "../../../../../testing/fake-workspace";
 import type { InferredTarget, InferredTargets } from "../../plugin.types";
 
 const CONFIGURATION_PATH = "configuration/coinagerie.config.mjs";
@@ -30,14 +29,12 @@ const DEPENDENCIES = {
 
 describe(TargetsService, () => {
   let service: TargetsService;
-  let workspace: FakeWorkspace | undefined;
-
   /** The targets of `packages/alpha`, whose configuration holds `source`. */
   async function targetsOf(
     source: string,
     files: Record<string, string> = {},
   ): Promise<InferredTargets | undefined> {
-    workspace = createFakeWorkspace({
+    const workspace = createFakeWorkspace({
       ...files,
       [`packages/alpha/${CONFIGURATION_PATH}`]: source,
     });
@@ -52,7 +49,7 @@ describe(TargetsService, () => {
       },
       projectRoots: ["packages/alpha"],
       workspaceProject: undefined,
-      workspaceRoot: workspace.root,
+      workspaceRoot: workspace,
     });
 
     return targets.get("packages/alpha");
@@ -77,8 +74,6 @@ describe(TargetsService, () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-    workspace?.remove();
-    workspace = undefined;
   });
 
   it("resolves with its dependencies", async () => {

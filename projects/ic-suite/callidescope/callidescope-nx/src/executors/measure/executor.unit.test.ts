@@ -1,7 +1,7 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { captureOutput } from "@codebase/testing";
+import { captureOutput, createExecutorContext } from "@codebase/testing";
 
 import { MeasureTaskService } from "../../modules/measure-task/measure-task.service";
 import { OptionsService } from "../../modules/options/options.service";
@@ -18,7 +18,6 @@ import type { PluginService } from "../../modules/plugin/plugin.service";
 import type { ResolvedTraceScope } from "../../modules/plugin/plugin.types";
 import type { ConfigurationService } from "@callidescope/input";
 import type { CapturedOutput } from "@codebase/testing";
-import type { ExecutorContext } from "@nx/devkit";
 
 /** The workspace configuration every run must name. */
 const CONFIGURATION_PATH = "configuration/callidescope.config.ts";
@@ -43,22 +42,6 @@ vi.mock("../../plugin-context.utilities", () => ({
       ),
     ),
 }));
-
-/**
- * An executor context for a run against one project or none. Built literally, since
- * `createMock` would fabricate the `projectName` Nx omits.
- */
-function buildContext(projectName?: string): ExecutorContext {
-  return {
-    cwd: "/workspace",
-    isVerbose: false,
-    nxJsonConfiguration: {},
-    projectGraph: { dependencies: {}, nodes: {} },
-    projectsConfigurations: { projects: {}, version: 2 },
-    root: "/workspace",
-    ...(projectName === undefined ? {} : { projectName }),
-  };
-}
 
 /** A resolved scope with nothing refused, overridable per test. */
 function buildScope(
@@ -96,7 +79,7 @@ describe(measureExecutor, () => {
     await expect(
       measureExecutor(
         { configuration: CONFIGURATION_PATH },
-        buildContext("alpha"),
+        createExecutorContext({ projectName: "alpha" }),
       ),
     ).resolves.toStrictEqual({ success: true });
     expect(pluginService.resolveTraceScope).toHaveBeenCalledWith({
@@ -117,7 +100,7 @@ describe(measureExecutor, () => {
     await expect(
       measureExecutor(
         { configuration: CONFIGURATION_PATH },
-        buildContext("alpha"),
+        createExecutorContext({ projectName: "alpha" }),
       ),
     ).resolves.toStrictEqual({ success: false });
     // The findings still reach stdout: a failing gate is exactly when the
@@ -130,7 +113,7 @@ describe(measureExecutor, () => {
 
     await measureExecutor(
       { configuration: CONFIGURATION_PATH },
-      buildContext("alpha"),
+      createExecutorContext({ projectName: "alpha" }),
     );
 
     expect(output.stdout()).toBe("## Call stacks over the depth limit (0)\n");
@@ -145,7 +128,7 @@ describe(measureExecutor, () => {
         projects: ["beta"],
         tags: ["type:package"],
       },
-      buildContext("alpha"),
+      createExecutorContext({ projectName: "alpha" }),
     );
 
     expect(pluginService.resolveTraceScope).toHaveBeenCalledWith({
@@ -160,7 +143,7 @@ describe(measureExecutor, () => {
 
     await measureExecutor(
       { configuration: "elsewhere.ts" },
-      buildContext("alpha"),
+      createExecutorContext({ projectName: "alpha" }),
     );
 
     expect(pluginService.runCheck).toHaveBeenCalledWith(
@@ -173,7 +156,7 @@ describe(measureExecutor, () => {
 
     await measureExecutor(
       { configuration: CONFIGURATION_PATH, withDependencies: false },
-      buildContext("alpha"),
+      createExecutorContext({ projectName: "alpha" }),
     );
 
     expect(pluginService.resolveTraceScope).toHaveBeenCalledWith(
@@ -192,7 +175,7 @@ describe(measureExecutor, () => {
     await expect(
       measureExecutor(
         { configuration: CONFIGURATION_PATH, projects: ["absent"] },
-        buildContext("alpha"),
+        createExecutorContext({ projectName: "alpha" }),
       ),
     ).rejects.toThrow("Unknown Nx projects.");
     expect(pluginService.runCheck).not.toHaveBeenCalled();
@@ -202,7 +185,10 @@ describe(measureExecutor, () => {
     expect.hasAssertions();
 
     await expect(
-      measureExecutor({ configuration: CONFIGURATION_PATH }, buildContext()),
+      measureExecutor(
+        { configuration: CONFIGURATION_PATH },
+        createExecutorContext(),
+      ),
     ).rejects.toThrow("must be run against a project");
   });
 
@@ -218,7 +204,7 @@ describe(measureExecutor, () => {
     await expect(
       measureExecutor(
         { configuration: CONFIGURATION_PATH },
-        buildContext("alpha"),
+        createExecutorContext({ projectName: "alpha" }),
       ),
     ).resolves.toStrictEqual({ success: false });
     expect(pluginService.runCheck).not.toHaveBeenCalled();
@@ -230,7 +216,7 @@ describe(measureExecutor, () => {
 
     await measureExecutor(
       { configuration: CONFIGURATION_PATH },
-      buildContext("alpha"),
+      createExecutorContext({ projectName: "alpha" }),
     );
 
     // Pinned exactly rather than partially: the scope-to-gate mapping is the
@@ -261,7 +247,7 @@ describe(measureExecutor, () => {
       await expect(
         measureExecutor(
           { configuration: CONFIGURATION_PATH, write: true },
-          buildContext("alpha"),
+          createExecutorContext({ projectName: "alpha" }),
         ),
       ).resolves.toStrictEqual({ success: true });
       expect(publishService.publish).toHaveBeenCalledWith({
@@ -277,7 +263,10 @@ describe(measureExecutor, () => {
     });
 
     it("writes the whole workspace for the project standing for it", async () => {
-      await measureExecutor(WORKSPACE, buildContext("configuration"));
+      await measureExecutor(
+        WORKSPACE,
+        createExecutorContext({ projectName: "configuration" }),
+      );
 
       expect(publishService.publish).toHaveBeenCalledWith({
         configurationPath: CONFIGURATION_PATH,
@@ -290,7 +279,7 @@ describe(measureExecutor, () => {
     it("writes only the projects named, even from the workspace's", async () => {
       await measureExecutor(
         { ...WORKSPACE, projects: ["alpha"] },
-        buildContext("configuration"),
+        createExecutorContext({ projectName: "configuration" }),
       );
 
       expect(publishService.publish.mock.calls[0]?.[0].scope).toBeDefined();
@@ -304,7 +293,7 @@ describe(measureExecutor, () => {
       await expect(
         measureExecutor(
           { configuration: CONFIGURATION_PATH, write: true },
-          buildContext("alpha"),
+          createExecutorContext({ projectName: "alpha" }),
         ),
       ).resolves.toStrictEqual({ success: true });
       expect(publishService.publish).not.toHaveBeenCalled();
@@ -315,7 +304,7 @@ describe(measureExecutor, () => {
     await expect(
       measureExecutor(
         { configuration: CONFIGURATION_PATH, covered: false },
-        buildContext("configuration"),
+        createExecutorContext({ projectName: "configuration" }),
       ),
     ).resolves.toStrictEqual({ success: true });
     expect(output.stdout()).toBe(`${NOT_COVERED_REPORT}\n`);

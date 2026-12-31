@@ -12,14 +12,7 @@
     "type:package"
   ],
   "targets": {
-    "build": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "vite build --config configuration/vite.config.ts",
-        "cwd": "{projectRoot}"
-      },
-      "outputs": ["{projectRoot}/dist"]
-    },
+    "build": {},
     "build-projects": {},
     "dependency-cruiser": {},
     "deprecate-code": {},

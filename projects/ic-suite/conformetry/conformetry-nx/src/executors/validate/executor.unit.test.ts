@@ -1,7 +1,7 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { captureOutput } from "@codebase/testing";
+import { captureOutput, createExecutorContext } from "@codebase/testing";
 
 import { resolvePluginService } from "../../plugin-context.utilities";
 
@@ -26,11 +26,7 @@ function createContext(
     projects?: Record<string, { root: string }>;
   } = {},
 ): ExecutorContext {
-  return {
-    cwd: "/w",
-    isVerbose: false,
-    nxJsonConfiguration: {},
-    projectGraph: { dependencies: {}, nodes: {} },
+  return createExecutorContext({
     projectsConfigurations: {
       projects: args.projects ?? { widgets: { root: "packages/widgets" } },
       version: 2,
@@ -39,7 +35,7 @@ function createContext(
     ...(args.projectName === undefined
       ? {}
       : { projectName: args.projectName }),
-  };
+  });
 }
 
 describe(validateExecutor, () => {
