@@ -53,12 +53,15 @@ overrides:
   # them. Remove both once cheerio and cheerio-select release on domutils 4.
   domutils@>=1.0.0 <=4.0.2: ^4.1.0
   "@graphql-tools/utils@<=12.0.1": ^12.0.2
-  glob@>=9.0.0 <=14.0.5: ^14.0.6
+  "@isaacs/nonrecursive-glob-match@>=1.0.1 <=1.1.10": ^1.1.13
+  glob@>=9.0.0 <=15.0.4: ^15.0.5
+  js-yaml@>=4.0.0 <4.3.3: ^4.3.3
   katex@>=0.11.0 <0.18.2: ^0.18.2
   minimatch@>=7.0.0 <11.0.25: ^11.0.25
   parse5@>=7.0.0 <8.1.1: ^8.1.1
   semver@>=7.0.0 <7.8.6: ^7.8.6
   tar@>=7.5.22 <8.0.2: ^8.0.2
+  ws@>=8.0.0 <8.23.4: ^8.23.4
   # recharts leaves react-is to its app. Unpinned, each project resolves another
   # old copy and so its own recharts, and production charts draw nothing.
   recharts>react-is: ^19.3.1
