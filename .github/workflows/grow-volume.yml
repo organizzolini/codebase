@@ -1,0 +1,58 @@
+name: 📈 grow-volume
+
+run-name: 📈 Grow the Postgres volume${{ inputs.dry-run && ' (dry run)' || '' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: >-
+          Only check that the volume can grow. Clear it to grow the volume, which stops every project's database for some
+          minutes; pick a quiet time, away from the daily backup at 03:00 UTC.
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: grow-volume
+  cancel-in-progress: false
+
+jobs:
+  grow:
+    name: 📈 grow-volume
+    runs-on: ubuntu-latest
+    # Longer than every wait of the command together, so it always gets to start Postgres itself.
+    timeout-minutes: 75
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 🛳️ Setup Cluster
+        uses: ./.github/actions/setup-cluster
+        with:
+          kubeconfig: ${{ secrets.KUBECONFIG }}
+
+      - name: 📈 Grow Volume
+        shell: bash
+        env:
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          options=()
+          if [ "$DRY_RUN" = "true" ]; then options+=("--dry-run"); fi
+          NODE_OPTIONS='' node --import @swc-node/register/esm-register \
+            deployment/src/deployment.main.ts grow-volume "${options[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # The command starts Postgres again itself. This covers a run that is cancelled or killed before it can, and
+      # changes nothing when Postgres is running.
+      - name: 🚀 Start Postgres
+        if: always() && !inputs.dry-run
+        shell: bash
+        run: |
+          kubectl annotate clusters.postgresql.cnpg.io/postgres --namespace organizzolini --overwrite \
+            cnpg.io/hibernation=off
