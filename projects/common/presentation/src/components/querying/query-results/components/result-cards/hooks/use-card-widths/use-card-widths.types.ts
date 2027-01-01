@@ -8,7 +8,6 @@ export type CardWidths = Map<string, number>;
 /** What makes the gap beside a card a handle. */
 export type CardWidthsHandle = Pick<
   HTMLAttributes<HTMLElement>,
-  | "aria-label"
   | "aria-orientation"
   | "aria-valuemin"
   | "onDoubleClick"

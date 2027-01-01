@@ -73,7 +73,7 @@ export function ResultCards(
           aria-hidden={isHidden}
           {...toCardsLayout({ holds, layout, minimumWidth })}
         >
-          {cards.map(({ key, node }) => (
+          {cards.map(({ key, node }, index) => (
             <li
               key={key}
               className="relative"
@@ -84,6 +84,7 @@ export function ResultCards(
               {isResizable && (
                 <div
                   {...handle}
+                  aria-label={`Width of card ${index + 1}`}
                   className="group/handle absolute inset-y-0 left-full flex w-2 cursor-ew-resize touch-none items-center justify-center outline-none select-none [[data-last]>&]:right-0 [[data-last]>&]:left-auto [[data-last]:not([data-width])>&]:pointer-events-none [[data-last]:not([data-width])>&]:not-focus-visible:opacity-0"
                 >
                   <span className="h-6 w-0.5 rounded-full bg-border transition-all group-hover/handle:h-full group-hover/handle:bg-primary group-focus-visible/handle:h-full group-focus-visible/handle:bg-primary group-active/handle:h-full group-active/handle:bg-primary" />

@@ -1,5 +1,3 @@
-import { GAP_REACH } from "./use-card-widths.constants";
-
 import type {
   UseCardWidthsProperties,
   UseCardWidthsResult,
@@ -23,6 +21,9 @@ export function useCardWidths(
     setWidth(event.currentTarget, 1, properties);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
+    // With these, the keys are the browser's, such as to go back a page.
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+
     const { columns, width } = readWidth(event.currentTarget);
     const wanted = new Map([
       ["ArrowLeft", width - 1],
@@ -37,14 +38,15 @@ export function useCardWidths(
     setWidth(event.currentTarget, wanted, properties);
   };
   const onPointerDown = (event: PointerEvent<HTMLElement>): void => {
-    const { button, clientX, clientY, currentTarget: handle } = event;
-    if (button !== 0) return;
+    const { clientX, clientY, currentTarget: handle } = event;
+    // A second finger is no drag of its own.
+    if (event.button !== 0 || !event.isPrimary) return;
 
     const { width } = readWidth(handle);
-    const step = readStep(handle);
+    const { step } = readColumns(handle);
     // The last card of a row has no gap after it to drag, so the one before
     // it widens it, leftwards, once its own card can be no narrower.
-    const last = findLast(handle, clientY);
+    const last = findRowEnd(handle, clientY);
     const lastWidth = last ? readWidth(last).width : 1;
     const drag = new AbortController();
     const { signal } = drag;
@@ -53,6 +55,7 @@ export function useCardWidths(
     handle.addEventListener(
       "pointermove",
       (move: globalThis.PointerEvent) => {
+        if (!move.isPrimary) return;
         const wanted = width + Math.round((move.clientX - clientX) / step);
 
         setWidth(handle, wanted, properties);
@@ -77,7 +80,6 @@ export function useCardWidths(
   // 🎁 Result
   return {
     handle: {
-      "aria-label": "Card width",
       "aria-orientation": "vertical",
       "aria-valuemin": 1,
       onDoubleClick,
@@ -92,11 +94,12 @@ export function useCardWidths(
 // 🔏 Private Functions
 
 /** The handle of the card across a handle's gap, at a height, if that card ends its row. */
-function findLast(
+function findRowEnd(
   handle: HTMLElement,
   height: number,
 ): HTMLElement | undefined {
   const card = handle.parentElement;
+  const { gap } = readColumns(handle);
   const right = card?.getBoundingClientRect().right ?? 0;
   const others = card?.parentElement?.querySelectorAll<HTMLElement>(
     ":scope > [data-last] > [role=separator]",
@@ -107,20 +110,20 @@ function findLast(
 
     return (
       box !== undefined &&
-      Math.abs(box.left - right) <= GAP_REACH &&
+      Math.abs(box.left - right) <= gap + 1 &&
       box.top <= height &&
       height <= box.bottom
     );
   });
 }
 
-/** How far apart the columns of a handle's grid begin. */
-function readStep(handle: HTMLElement): number {
+/** The gap between the columns of a handle's grid, and how far apart they begin. */
+function readColumns(handle: HTMLElement): { gap: number; step: number } {
   const grid = handle.parentElement?.parentElement ?? handle;
   const [column] = getComputedStyle(grid).gridTemplateColumns.split(" ");
   const gap = Number.parseFloat(getComputedStyle(grid).columnGap) || 0;
 
-  return Number.parseFloat(column ?? "") + gap;
+  return { gap, step: Number.parseFloat(column ?? "") + gap };
 }
 
 /** What `useMasonry` told a handle: its card's columns, and the grid's. */

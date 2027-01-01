@@ -94,7 +94,11 @@ describe(ResultCards, () => {
       widths: new Map([["b", 2]]),
     });
 
-    expect(screen.getAllByRole("separator")).toHaveLength(2);
+    expect(
+      screen
+        .getAllByRole("separator")
+        .map((handle) => handle.getAttribute("aria-label")),
+    ).toStrictEqual(["Width of card 1", "Width of card 2"]);
     expect(
       screen.getAllByRole("listitem").map((card) => card.dataset["width"]),
     ).toStrictEqual([undefined, "2"]);
