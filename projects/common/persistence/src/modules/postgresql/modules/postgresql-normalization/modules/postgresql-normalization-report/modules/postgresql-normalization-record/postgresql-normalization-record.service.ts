@@ -1,7 +1,10 @@
 import { Injectable } from "@nestjs/common";
 
 import { PostgresqlNormalizationReferencesService } from "../../../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
-import { POSTGRES_NORMALIZATION_LATE_REASON } from "../../../postgresql-normalization-query/postgresql-normalization-query.constants";
+import {
+  POSTGRES_NORMALIZATION_LATE_REASON,
+  POSTGRES_NORMALIZATION_PASSING_REASONS,
+} from "../../../postgresql-normalization-query/postgresql-normalization-query.constants";
 import { PostgresqlNormalizationReportService } from "../../postgresql-normalization-report.service";
 
 import {
@@ -127,15 +130,17 @@ export class PostgresqlNormalizationRecordService {
     );
   }
 
-  /** Recorded findings of tables that ran out of time, which this run neither found nor proved over. */
-  private keepLate(
+  /** Recorded findings of tables left untested by chance, which this run neither found nor proved over. */
+  private keepUntested(
     recorded: PostgresNormalizationReport,
     current: Omit<PostgresNormalizationAnalysis, "examples">,
     now: ReadonlyMap<string, PostgresNormalizationFinding>,
   ): Map<string, PostgresNormalizationFinding> {
-    const late = new Set(
+    const untested = new Set(
       current.skipped
-        .filter(({ reason }) => reason === POSTGRES_NORMALIZATION_LATE_REASON)
+        .filter(({ reason }) =>
+          POSTGRES_NORMALIZATION_PASSING_REASONS.has(reason),
+        )
         .map(({ table }) => table),
     );
     const over = this.keyCandidates(current.refuted);
@@ -146,7 +151,7 @@ export class PostgresqlNormalizationRecordService {
     return new Map(
       [...earlier].filter(
         ([key, finding]) =>
-          late.has(finding.candidate.table) &&
+          untested.has(finding.candidate.table) &&
           finding.grade !== "suspected" &&
           // A mere suspicion is not found.
           (now.get(key)?.grade ?? "suspected") === "suspected" &&
@@ -234,7 +239,7 @@ export class PostgresqlNormalizationRecordService {
       : `${[`## ${title}`, POSTGRES_NORMALIZATION_COMPARISON_INTRODUCTION, ...parts].join("\n\n")}\n`;
   }
 
-  /** The report to record: with what late tables had before, and the one already there when only what ran out of time differs. */
+  /** The report to record, or the one already there when only what ran out of time differs. */
   settle(
     recorded: PostgresNormalizationReport | undefined,
     current: Omit<PostgresNormalizationAnalysis, "examples">,
@@ -246,7 +251,7 @@ export class PostgresqlNormalizationRecordService {
     const now = this.keyCandidates(
       current.tables.flatMap(({ findings }) => findings),
     );
-    const kept = this.keepLate(recorded, current, now);
+    const kept = this.keepUntested(recorded, current, now);
     const report =
       kept.size === 0
         ? current

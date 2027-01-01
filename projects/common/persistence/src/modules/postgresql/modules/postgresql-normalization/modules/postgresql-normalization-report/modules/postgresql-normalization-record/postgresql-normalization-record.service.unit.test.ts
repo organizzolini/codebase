@@ -3,7 +3,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PostgresqlNormalizationReferencesService } from "../../../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
-import { POSTGRES_NORMALIZATION_LATE_REASON } from "../../../postgresql-normalization-query/postgresql-normalization-query.constants";
+import {
+  POSTGRES_NORMALIZATION_LATE_REASON,
+  POSTGRES_NORMALIZATION_PASSING_REASONS,
+} from "../../../postgresql-normalization-query/postgresql-normalization-query.constants";
 import { PostgresqlNormalizationReportService } from "../../postgresql-normalization-report.service";
 import { PostgresqlNormalizationFormService } from "../postgresql-normalization-form/postgresql-normalization-form.service";
 import { FindingSentencesService } from "../postgresql-normalization-render/modules/finding-sentences/finding-sentences.service";
@@ -546,7 +549,23 @@ describe(PostgresqlNormalizationRecordService, () => {
         });
       });
 
-      it("is nothing of a table left untested for another reason", () => {
+      it.each([...POSTGRES_NORMALIZATION_PASSING_REASONS])(
+        "is the same of a table left untested because %s",
+        (reason) => {
+          const current = run({
+            ...runLate(),
+            skipped: [{ reason, table: NAME }],
+          });
+
+          expect(
+            service
+              .settle(complete, current)
+              .tables.find(({ name }) => name === NAME)?.findings,
+          ).toHaveLength(4);
+        },
+      );
+
+      it("is nothing of a table left untested for a lasting reason", () => {
         const current = run({
           ...runLate(),
           skipped: [{ ...lateEntry, reason: "a reason" }],
