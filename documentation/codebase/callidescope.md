@@ -6,9 +6,9 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 
 | Measure | Value |
 | --- | --- |
-| Callables | 19149 |
+| Callables | 19152 |
 | Files | 5489 |
-| Calls traced | 20939 |
+| Calls traced | 20943 |
 | Call stacks | 5695 |
 | Deepest stack | 23 |
 | Stacks through recursion | 63 |
