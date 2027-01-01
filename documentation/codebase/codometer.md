@@ -7,7 +7,7 @@ Repository statistics measured by [codometer](../../projects/ic-suite/codometer/
 ### Repository
 
 ![Lines of Code](https://img.shields.io/badge/Lines_of_Code-81465-22c55e?style=flat-square)
-![Repository Size](https://img.shields.io/badge/Repository_Size-11.65_MB-6b7280?style=flat-square)
+![Repository Size](https://img.shields.io/badge/Repository_Size-11.66_MB-6b7280?style=flat-square)
 ![Folders](https://img.shields.io/badge/Folders-293-4a4a4a?style=flat-square)
 ![Source Files](https://img.shields.io/badge/Source_Files-740-3178c6?style=flat-square)
 
@@ -203,7 +203,7 @@ Repository statistics measured by [codometer](../../projects/ic-suite/codometer/
 ### Markdown
 
 ![Markdown Files](https://img.shields.io/badge/Markdown_Files-108-083fa1?style=flat-square)
-![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-58704-1f6feb?style=flat-square)
+![Markdown Lines](https://img.shields.io/badge/Markdown_Lines-58725-1f6feb?style=flat-square)
 ![H1](https://img.shields.io/badge/H1-78-7c3aed?style=flat-square)
 ![H2](https://img.shields.io/badge/H2-467-8b5cf6?style=flat-square)
 ![H3](https://img.shields.io/badge/H3-373-a78bfa?style=flat-square)
