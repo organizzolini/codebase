@@ -18,10 +18,6 @@
       "table": "lexico.lexemes"
     },
     {
-      "reason": "some of its tests, since a table gets 2 minutes",
-      "table": "lexico.tokens"
-    },
-    {
       "columns": [
         "degree",
         "form_case",
@@ -618,6 +614,81 @@
       "findings": [
         {
           "candidate": {
+            "breaks": "3NF/BCNF",
+            "dependents": ["is_punctuation"],
+            "determinant": ["data"],
+            "kind": "dependency",
+            "table": "lexico.tokens"
+          },
+          "grade": "sampled",
+          "redundantCells": 25000000,
+          "rows": 1000000,
+          "sampledRows": 1000000,
+          "score": 1,
+          "support": 8.3
+        },
+        {
+          "candidate": {
+            "breaks": "3NF/BCNF",
+            "dependents": ["word_id"],
+            "determinant": ["data"],
+            "kind": "dependency",
+            "table": "lexico.tokens"
+          },
+          "grade": "sampled",
+          "redundantCells": 20000000,
+          "rows": 1000000,
+          "sampledRows": 1000000,
+          "score": 1,
+          "support": 8.3
+        },
+        {
+          "candidate": {
+            "breaks": "2NF",
+            "dependents": ["author_id"],
+            "determinant": ["line_id"],
+            "kind": "dependency",
+            "table": "lexico.tokens"
+          },
+          "grade": "sampled",
+          "redundantCells": 26000000,
+          "rows": 1000000,
+          "sampledRows": 1000000,
+          "score": 1,
+          "support": 18
+        },
+        {
+          "candidate": {
+            "breaks": "2NF",
+            "dependents": ["text_id"],
+            "determinant": ["line_id"],
+            "kind": "dependency",
+            "table": "lexico.tokens"
+          },
+          "grade": "sampled",
+          "redundantCells": 26000000,
+          "rows": 1000000,
+          "sampledRows": 1000000,
+          "score": 1,
+          "support": 18
+        },
+        {
+          "candidate": {
+            "breaks": "3NF/BCNF",
+            "dependents": ["author_id"],
+            "determinant": ["text_id"],
+            "kind": "dependency",
+            "table": "lexico.tokens"
+          },
+          "grade": "sampled",
+          "redundantCells": 28000000,
+          "rows": 1000000,
+          "sampledRows": 1000000,
+          "score": 1,
+          "support": 520
+        },
+        {
+          "candidate": {
             "columns": ["author_id"],
             "kind": "shortcut-foreign-key",
             "path": [
@@ -753,11 +824,63 @@
           "rows": 1000000,
           "sampledRows": 1000000,
           "score": 1
+        },
+        {
+          "candidate": {
+            "column": "author_id",
+            "foreignKey": {
+              "columns": ["text_id"],
+              "referencedColumns": ["id"],
+              "referencedTable": "lexico.texts"
+            },
+            "kind": "copied-parent-column",
+            "table": "lexico.tokens"
+          },
+          "grade": "sampled",
+          "redundantCells": 28000000,
+          "rows": 1000000,
+          "sampledRows": 1000000,
+          "score": 1
+        },
+        {
+          "candidate": {
+            "column": "text_id",
+            "foreignKey": {
+              "columns": ["line_id"],
+              "referencedColumns": ["id"],
+              "referencedTable": "lexico.lines"
+            },
+            "kind": "copied-parent-column",
+            "table": "lexico.tokens"
+          },
+          "grade": "sampled",
+          "redundantCells": 28000000,
+          "rows": 1000000,
+          "sampledRows": 1000000,
+          "score": 1
+        },
+        {
+          "candidate": {
+            "column": "data",
+            "foreignKey": {
+              "columns": ["word_id"],
+              "referencedColumns": ["id"],
+              "referencedTable": "lexico.words"
+            },
+            "kind": "copied-parent-column",
+            "table": "lexico.tokens"
+          },
+          "grade": "near",
+          "possibleSnapshot": true,
+          "redundantCells": 23000000,
+          "rows": 820000,
+          "sampledRows": 1000000,
+          "score": 0.88
         }
       ],
       "name": "lexico.tokens",
       "normalForm": "1NF",
-      "redundantCells": 56000000
+      "redundantCells": 100000000
     },
     {
       "cells": 1100000,
