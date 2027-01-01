@@ -49,12 +49,15 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 ### Repeated facts
 
 `nx run sempientor-db:normalization:write` records which tables repeat a fact, and
-`nx run sempientor-db:normalization:check` prints what is new or gone since. Both
-need Docker: they migrate a throwaway container. No rows are read, so the report
-lists only what the schema hints at, and no normal form. See
-[documentation/normalization.md](documentation/normalization.md) for the report
-and the [persistence README](../../common/persistence/README.md#what-each-finding-means)
+`nx run sempientor-db:normalization:check` prints what is new or gone since. Both need
+Docker: they migrate a throwaway container. The `normalization` options in
+[project.json](project.json) say where the rows to test come from. Without any, the
+report lists only what the schema hints at, and no normal form. See the
+[persistence README](../../common/persistence/README.md#what-each-finding-means)
 for what each finding means.
+
+No rows are read for this project. See
+[documentation/normalization.md](documentation/normalization.md) for the report.
 
 ## Key Files
 
