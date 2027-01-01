@@ -86,9 +86,6 @@
         "copy-data": {
           "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts copy-data"
         },
-        "grow-volume": {
-          "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts grow-volume"
-        },
         "helm-lint": {
           "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts helm-lint"
         },

@@ -8,7 +8,6 @@ import { HelmReleasesService } from "../../helm-releases.service";
 import {
   ENTRY_FILE,
   JOB_CHART,
-  jobListSchema,
   jobSchema,
   runningJobMessage,
   startedJobMessage,
@@ -154,26 +153,6 @@ export class ClusterJobsService {
   }
 
   // 🌎 Public Methods
-
-  /**
-   * Finds every Job of the cluster that has not ended, whoever started it.
-   * @returns Each as `<namespace>/<name>`.
-   */
-  public listRunning(): string[] {
-    const { stdout } = this.execution.executeOrThrow([
-      "kubectl",
-      "get",
-      "jobs",
-      "--all-namespaces",
-      "--output",
-      "json",
-    ]);
-
-    return jobListSchema
-      .parse(JSON.parse(stdout))
-      .items.filter(({ finished }) => !finished)
-      .map(({ name, namespace }) => `${namespace}/${name}`);
-  }
 
   /**
    * Starts the Job, without waiting.
