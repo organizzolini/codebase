@@ -49,14 +49,14 @@ src/
       modules/postgresql-container/  # PostgresqlContainerService and startPostgresContainer: a throwaway migrated Postgres, also the testing entry's
       modules/postgresql-connection/  # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
       modules/postgresql-normalization/  # The postgresql-normalization command: one read-only transaction for the schema and one for the rows, a report on stdout, progress on stderr
-        modules/postgresql-normalization-candidates/    # Lists what a schema may repeat, from the catalog alone; its references module lists what crosses tables
+        modules/postgresql-normalization-candidates/    # Lists what a schema may repeat, from the catalog alone; its references module lists what crosses tables, and its deployment module tells what a deployed database can test
         modules/postgresql-normalization-catalog/       # Reads tables, keys, and columns, and every relation skipped
         modules/postgresql-normalization-dependencies/  # Tests dependencies and independent lists inside one table
         modules/postgresql-normalization-examples/      # Reads the rows `--examples` prints, which no file or log may hold
         modules/postgresql-normalization-links/         # Tests shortcuts, copies, and totals across tables
         modules/postgresql-normalization-query/         # Runs each test under a savepoint, counts tables, and picks samples
         modules/postgresql-normalization-report/        # Judges normal forms, counts repeated cells, and renders text, Markdown, and JSON
-        modules/postgresql-normalization-sources/       # Opens the database of --source-uri, or a container with a project's migrations and seeded rows, removed at exit
+        modules/postgresql-normalization-sources/       # Opens the database of --source-uri, or a container with a project's migrations, with seeded rows or those of the cluster, all closed at exit
       modules/shared-columns/       # shared-columns.entities.ts holds Nameable, Sluggable, Emotable, Describable, Sortable, Symbolizable: column mixins beside their check constants
     postgresql-erd/                 # The postgresql-erd command and module
       modules/postgresql-erd-model/   # PostgresqlErdModelService (exported as PostgresqlErdService): reads TypeORM entity metadata into the validated ERD model

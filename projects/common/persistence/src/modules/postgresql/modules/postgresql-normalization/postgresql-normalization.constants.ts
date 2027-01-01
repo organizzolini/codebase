@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { PROJECT_NAME_PATTERN } from "../../postgresql.constants";
 
+import type { PostgresNormalizationScope } from "./postgresql-normalization.types";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -22,6 +24,13 @@ export const POSTGRES_NORMALIZATION_BEGIN_SQL: readonly string[] = [
   "SET LOCAL max_parallel_workers_per_gather = 0",
 ];
 
+/** A scope of nothing. */
+export const POSTGRES_NORMALIZATION_EMPTY_SCOPE: PostgresNormalizationScope = {
+  candidates: [],
+  catalog: { skipped: [], tables: [] },
+  skipped: [],
+};
+
 /** The highest chance of luck that still confirms a finding. */
 export const POSTGRES_NORMALIZATION_MAXIMUM_LUCK = 0.001;
 
@@ -34,6 +43,12 @@ export const POSTGRES_NORMALIZATION_ROWS_SCHEMA = z.array(z.unknown());
 /** The options, and the message each bad one fails with. */
 export const POSTGRESQL_NORMALIZATION_OPTIONS_SCHEMA = z
   .object({
+    environment: z
+      .enum(
+        ["production", "staging"],
+        "--environment must be production or staging",
+      )
+      .exactOptional(),
     examples: z.boolean().default(false),
     extension: z.array(z.string()).default([]),
     maximumRows: z.coerce
@@ -73,15 +88,25 @@ export const POSTGRESQL_NORMALIZATION_OPTIONS_SCHEMA = z
     "pass one of --source-uri, for a running database, and --project, for a project's migrations",
   )
   .refine(
-    ({ extension, project, seedCommand }) =>
+    ({ environment, extension, project, seedCommand }) =>
       project !== undefined ||
-      (extension.length === 0 && seedCommand === undefined),
-    "--extension and --seed-command need --project: they fill its container",
+      (environment === undefined &&
+        extension.length === 0 &&
+        seedCommand === undefined),
+    "--environment, --extension and --seed-command need --project: they add to what it reads",
   )
   .refine(
-    ({ examples, project, seedCommand }) =>
-      !(examples && project !== undefined && seedCommand === undefined),
-    "--examples shows rows, and --project has none without --seed-command",
+    ({ environment, seedCommand }) =>
+      environment === undefined || seedCommand === undefined,
+    "pass one of --environment, for a deployed project's rows, and --seed-command, for rows of its own",
+  )
+  .refine(
+    ({ environment, examples, project, seedCommand }) =>
+      !examples ||
+      project === undefined ||
+      environment !== undefined ||
+      seedCommand !== undefined,
+    "--examples shows rows, and --project has none without --environment or --seed-command",
   )
   .refine(
     ({ examples, schemaOnly }) => !(examples && schemaOnly),

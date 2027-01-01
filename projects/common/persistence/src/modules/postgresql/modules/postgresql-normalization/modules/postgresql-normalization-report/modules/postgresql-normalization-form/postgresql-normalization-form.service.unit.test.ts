@@ -76,6 +76,9 @@ const find = (
   grade: PostgresNormalizationFinding["grade"] = "observed",
 ): PostgresNormalizationFinding => ({ candidate, grade });
 
+/** One column left out of the tests. */
+const UNTESTED = [{ columns: ["a"], reason: "a reason", table: NAME }];
+
 describe(PostgresqlNormalizationFormService, () => {
   let service: PostgresqlNormalizationFormService;
 
@@ -214,12 +217,10 @@ describe(PostgresqlNormalizationFormService, () => {
       ["a", "b", "c", "created_at", "generated"],
       [["a", "b", "c"]],
     );
-    const untested = [{ columns: ["a"], reason: "a reason", table: NAME }];
-
     it("is 4NF with a key of one column", () => {
       expect(
         judge({
-          skipped: untested,
+          skipped: UNTESTED,
           table: table(["id", "a", "b", "c"], [["id"], ["a", "b", "c"]]),
         }),
       ).toStrictEqual({ normalForm: "4NF" });
@@ -227,7 +228,7 @@ describe(PostgresqlNormalizationFormService, () => {
 
     it("is 4NF where lists were tested, and BCNF where they were not", () => {
       expect(judge({ table: lists })).toStrictEqual({ normalForm: "4NF" });
-      expect(judge({ skipped: untested, table: lists })).toStrictEqual({
+      expect(judge({ skipped: UNTESTED, table: lists })).toStrictEqual({
         normalForm: "BCNF",
       });
     });
@@ -237,7 +238,7 @@ describe(PostgresqlNormalizationFormService, () => {
       ["a key of 2 columns", [["a", "b"]], ["a", "b"]],
     ])("is 4NF with %s, where lists cannot be", (_, keys, columns) => {
       expect(
-        judge({ skipped: untested, table: table(columns, keys) }),
+        judge({ skipped: UNTESTED, table: table(columns, keys) }),
       ).toStrictEqual({ normalForm: "4NF" });
     });
   });
@@ -252,6 +253,20 @@ describe(PostgresqlNormalizationFormService, () => {
       [
         "not tested",
         { skipped: [{ reason: "a reason", table: NAME }], table: plain },
+      ],
+      [
+        "not tested",
+        {
+          skipped: [{ reason: "a reason", table: NAME }],
+          table: { ...plain, estimatedRows: 0 },
+        },
+      ],
+      [
+        "no rows",
+        {
+          skipped: [...UNTESTED, { reason: "it holds no rows", table: NAME }],
+          table: { ...plain, estimatedRows: 0 },
+        },
       ],
     ] as const)("says %s", (unjudged, evidence) => {
       expect(judge(evidence)).toStrictEqual({ unjudged });

@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { PostgresqlNormalizationDeploymentService } from "./modules/postgresql-normalization-candidates/modules/postgresql-normalization-deployment/postgresql-normalization-deployment.service";
 import { PostgresqlNormalizationCandidatesService } from "./modules/postgresql-normalization-candidates/postgresql-normalization-candidates.service";
 import { PostgresqlNormalizationCatalogService } from "./modules/postgresql-normalization-catalog/postgresql-normalization-catalog.service";
 import { PostgresqlNormalizationDependenciesService } from "./modules/postgresql-normalization-dependencies/postgresql-normalization-dependencies.service";
@@ -14,6 +15,7 @@ import { PostgresqlNormalizationQueryService } from "./modules/postgresql-normal
 import { PostgresqlNormalizationReportService } from "./modules/postgresql-normalization-report/postgresql-normalization-report.service";
 import {
   POSTGRES_NORMALIZATION_BEGIN_SQL,
+  POSTGRES_NORMALIZATION_EMPTY_SCOPE,
   POSTGRES_NORMALIZATION_PROGRESS_MILLISECONDS,
   POSTGRES_NORMALIZATION_ROWS_SCHEMA,
   POSTGRES_NORMALIZATION_TABLE_MILLISECONDS,
@@ -21,6 +23,7 @@ import {
 } from "./postgresql-normalization.constants";
 
 import type { PostgresQuery } from "../../../postgresql-utilities/postgresql-utilities.types";
+import type { PostgresNormalizationDeployment } from "./modules/postgresql-normalization-candidates/modules/postgresql-normalization-deployment/postgresql-normalization-deployment.types";
 import type { PostgresNormalizationSources } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.types";
 import type {
   PostgresNormalizationAnalysis,
@@ -48,6 +51,7 @@ export class PostgresqlNormalizationService {
     private readonly catalogs: PostgresqlNormalizationCatalogService,
     private readonly candidates: PostgresqlNormalizationCandidatesService,
     private readonly dependencies: PostgresqlNormalizationDependenciesService,
+    private readonly deployments: PostgresqlNormalizationDeploymentService,
     private readonly examples: PostgresqlNormalizationExamplesService,
     private readonly links: PostgresqlNormalizationLinksService,
     private readonly queries: PostgresqlNormalizationQueryService,
@@ -136,6 +140,25 @@ export class PostgresqlNormalizationService {
     ];
   }
 
+  /** Adds what the rows could not test, as the schema shows it. */
+  private joinUntested(
+    { counted, findings, skipped }: PostgresNormalizationTestedCatalog,
+    { tested, untested }: PostgresNormalizationDeployment,
+  ): PostgresNormalizationTestedCatalog {
+    return {
+      counted: {
+        skipped: counted.skipped,
+        tables: [...counted.tables, ...untested.catalog.tables],
+      },
+      findings: [
+        ...this.listUntested(tested.candidates, false),
+        ...this.listUntested(untested.candidates, true),
+        ...findings,
+      ],
+      skipped: [...tested.skipped, ...untested.skipped, ...skipped],
+    };
+  }
+
   /** What the schema alone shows: of every candidate, or only of those that no rows can test. */
   private listUntested(
     candidates: readonly PostgresNormalizationCandidate[],
@@ -167,16 +190,42 @@ export class PostgresqlNormalizationService {
       }));
   }
 
+  /** What the rows' database can test: everything, unless the schema came from another one. */
+  private async matchRows(
+    query: PostgresQuery,
+    scope: PostgresNormalizationScope,
+    {
+      isSame,
+      options,
+    }: {
+      readonly isSame: boolean;
+      readonly options: PostgresNormalizationOptions;
+    },
+  ): Promise<PostgresNormalizationDeployment> {
+    return isSame
+      ? { tested: scope, untested: POSTGRES_NORMALIZATION_EMPTY_SCOPE }
+      : this.deployments.split(scope, await this.catalogs.read(query, options));
+  }
+
+  /** Reads the catalog in a transaction of its own. */
+  private async readSchema(
+    schema: DataSource,
+    options: PostgresNormalizationOptions,
+  ): Promise<PostgresNormalizationCatalog> {
+    const { end, query } = await this.begin(schema);
+    try {
+      return await this.catalogs.read(query, options);
+    } finally {
+      await end();
+    }
+  }
+
   /** What to report and test of the tables named. Links lead to others, so it is listed from all of them. */
   private async readScope(
-    query: PostgresQuery,
+    schema: DataSource,
     options: PostgresNormalizationOptions,
   ): Promise<PostgresNormalizationScope> {
-    const { schemas } = options;
-    const read = await this.catalogs.read(
-      query,
-      schemas === undefined ? {} : { schemas },
-    );
+    const read = await this.readSchema(schema, options);
     const names = this.selectTables(read, options);
     const { candidates, skipped } = this.candidates.list(read);
 
@@ -315,12 +364,16 @@ export class PostgresqlNormalizationService {
     }
   }
 
-  /** Tests one table after another, and says on standard error how far it is. */
+  /** Tests one table after another, saying on standard error how far it is, and adds what no rows can test. */
   private async testTables(
     query: PostgresQuery,
-    { candidates, catalog: { skipped, tables } }: PostgresNormalizationScope,
+    deployment: PostgresNormalizationDeployment,
     options: PostgresNormalizationOptions,
   ): Promise<PostgresNormalizationTestedCatalog> {
+    const {
+      candidates,
+      catalog: { skipped, tables },
+    } = deployment.tested;
     const tested: PostgresNormalizationTestedCatalog = {
       counted: { skipped: [...skipped], tables: [] },
       findings: [],
@@ -348,38 +401,35 @@ export class PostgresqlNormalizationService {
       this.reportProgress(progress);
     }
 
-    return tested;
+    return this.joinUntested(tested, deployment);
   }
 
   // 🌎 Public Methods
 
   /**
-   * Reports how far a schema is normalized, and changes nothing. Without rows, findings stay suspected.
+   * Reports how far a schema is normalized, changing nothing. What no rows test stays suspected.
    * @throws PostgresqlNormalizationOptionsError for an unknown schema or table.
    */
   async analyze(
     { rows, schema }: PostgresNormalizationSources,
     options: PostgresNormalizationOptions,
   ): Promise<PostgresNormalizationAnalysis> {
-    const catalog = await this.begin(schema);
-    let scope: PostgresNormalizationScope;
-    try {
-      scope = await this.readScope(catalog.query, options);
-    } finally {
-      await catalog.end();
-    }
-
+    const scope = await this.readScope(schema, options);
     const schemaOnly = rows === undefined || options.schemaOnly;
     let examples: string[] = [];
     let tested: PostgresNormalizationTestedCatalog = {
       counted: scope.catalog,
-      findings: [],
-      skipped: [],
+      findings: this.listUntested(scope.candidates, schemaOnly),
+      skipped: scope.skipped,
     };
     if (!schemaOnly) {
       const { end, query } = await this.begin(rows);
       try {
-        tested = await this.testTables(query, scope, options);
+        const deployment = await this.matchRows(query, scope, {
+          isSame: rows === schema,
+          options,
+        });
+        tested = await this.testTables(query, deployment, options);
         if (options.examples) {
           examples = await this.examples.read(query, tested.findings);
         }
@@ -389,17 +439,7 @@ export class PostgresqlNormalizationService {
     }
 
     return {
-      ...this.reports.build(
-        tested.counted,
-        {
-          findings: [
-            ...this.listUntested(scope.candidates, schemaOnly),
-            ...tested.findings,
-          ],
-          skipped: [...scope.skipped, ...tested.skipped],
-        },
-        { schemaOnly },
-      ),
+      ...this.reports.build(tested.counted, tested, { schemaOnly }),
       examples,
     };
   }

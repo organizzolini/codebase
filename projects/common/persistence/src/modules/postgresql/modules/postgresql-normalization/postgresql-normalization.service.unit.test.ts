@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { captureOutput } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { PostgresqlNormalizationDeploymentService } from "./modules/postgresql-normalization-candidates/modules/postgresql-normalization-deployment/postgresql-normalization-deployment.service";
 import { PostgresqlNormalizationCandidatesService } from "./modules/postgresql-normalization-candidates/postgresql-normalization-candidates.service";
 import { PostgresqlNormalizationCatalogService } from "./modules/postgresql-normalization-catalog/postgresql-normalization-catalog.service";
 import { PostgresqlNormalizationDependenciesService } from "./modules/postgresql-normalization-dependencies/postgresql-normalization-dependencies.service";
@@ -15,8 +16,10 @@ import { PostgresqlNormalizationService } from "./postgresql-normalization.servi
 
 import type { PostgresNormalizationSources } from "./modules/postgresql-normalization-sources/postgresql-normalization-sources.types";
 import type {
+  PostgresNormalizationCandidate,
   PostgresNormalizationCatalog,
   PostgresNormalizationOptions,
+  PostgresNormalizationScope,
 } from "./postgresql-normalization.types";
 import type { DataSource, QueryRunner } from "typeorm";
 
@@ -31,6 +34,7 @@ const MOCKS = [
   PostgresqlNormalizationCandidatesService,
   PostgresqlNormalizationCatalogService,
   PostgresqlNormalizationDependenciesService,
+  PostgresqlNormalizationDeploymentService,
   PostgresqlNormalizationExamplesService,
   PostgresqlNormalizationLinksService,
   PostgresqlNormalizationQueryService,
@@ -143,6 +147,17 @@ describe(PostgresqlNormalizationService, () => {
       await query("catalog");
       return { skipped: [], tables: [table("sample.a")] };
     });
+    const scope: PostgresNormalizationScope = {
+      candidates: [],
+      catalog: { skipped: [], tables: [table("sample.a")] },
+      skipped: [],
+    };
+    vi.mocked(
+      module.get(PostgresqlNormalizationDeploymentService),
+    ).split.mockReturnValue({
+      tested: scope,
+      untested: { ...scope, catalog: { skipped: [], tables: [] } },
+    });
     const queries = vi.mocked(module.get(PostgresqlNormalizationQueryService));
     queries.countTable.mockImplementation(async (query) => {
       await query("count");
@@ -182,6 +197,7 @@ describe(PostgresqlNormalizationService, () => {
     expect(schemaSql?.slice(4)).toStrictEqual(["catalog", "ROLLBACK"]);
     expect(rowsSql?.slice(0, 4)).toStrictEqual(schemaSql?.slice(0, 4));
     expect(rowsSql?.slice(4)).toStrictEqual([
+      "catalog",
       "count",
       "links",
       "dependencies",
@@ -189,6 +205,97 @@ describe(PostgresqlNormalizationService, () => {
       "examples",
       "ROLLBACK",
     ]);
+  });
+
+  it("tests what the rows' database has, and suspects the rest", async () => {
+    captureOutput();
+    const { module, service, sources } = await build(["sample.a", "sample.b"]);
+    const copy = (name: string): PostgresNormalizationCandidate => ({
+      breaks: "3NF/BCNF",
+      dependents: ["city"],
+      determinant: ["zip"],
+      kind: "dependency",
+      table: name,
+    });
+    const derived = (name: string): PostgresNormalizationCandidate => ({
+      column: "area",
+      kind: "derived-column",
+      maintained: true,
+      table: name,
+    });
+    const deployed = { skipped: [], tables: [table("sample.a")] };
+    vi.mocked(module.get(PostgresqlNormalizationCatalogService))
+      .read.mockResolvedValueOnce({
+        skipped: [],
+        tables: [table("sample.a"), table("sample.b")],
+      })
+      .mockResolvedValueOnce(deployed);
+    const entry = { reason: "not there", table: "sample.b" };
+    const { split } = vi.mocked(
+      module.get(PostgresqlNormalizationDeploymentService),
+    );
+    split.mockReturnValue({
+      tested: {
+        candidates: [copy("sample.a"), derived("sample.a")],
+        catalog: deployed,
+        skipped: [],
+      },
+      untested: {
+        candidates: [copy("sample.b"), derived("sample.b")],
+        catalog: { skipped: [], tables: [table("sample.b")] },
+        skipped: [entry],
+      },
+    });
+    const queries = vi.mocked(module.get(PostgresqlNormalizationQueryService));
+    queries.countTable.mockResolvedValue(3);
+
+    await service.analyze(
+      {
+        ...sources,
+        rows: createMock<DataSource>({
+          createQueryRunner: () => createMock<QueryRunner>(),
+        }),
+      },
+      { ...OPTIONS, schemas: ["sample"] },
+    );
+
+    expect(
+      vi.mocked(module.get(PostgresqlNormalizationCatalogService)).read.mock
+        .lastCall?.[1],
+    ).toMatchObject({ schemas: ["sample"] });
+    expect(split.mock.lastCall?.[1]).toBe(deployed);
+    expect(queries.countTable).toHaveBeenCalledTimes(1);
+
+    const [counted, tested] =
+      vi.mocked(module.get(PostgresqlNormalizationReportService)).build.mock
+        .lastCall ?? [];
+
+    expect(counted?.tables).toStrictEqual([
+      { ...table("sample.a"), estimatedRows: 3 },
+      table("sample.b"),
+    ]);
+    expect(tested).toMatchObject({
+      findings: [
+        { candidate: derived("sample.a"), grade: "declared" },
+        { candidate: copy("sample.b"), grade: "suspected" },
+        { candidate: derived("sample.b"), grade: "declared" },
+      ],
+      skipped: [entry],
+    });
+  });
+
+  it("matches nothing when the schema's own database has the rows", async () => {
+    captureOutput();
+    const { module, service, sources } = await build(["sample.a"]);
+
+    await service.analyze(sources, OPTIONS);
+
+    expect(
+      vi.mocked(module.get(PostgresqlNormalizationCatalogService)).read,
+    ).toHaveBeenCalledTimes(1);
+    expect(
+      vi.mocked(module.get(PostgresqlNormalizationDeploymentService)).split,
+    ).not.toHaveBeenCalled();
   });
 
   it("treats sources without rows as a run on the schema alone", async () => {

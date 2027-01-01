@@ -4,6 +4,7 @@ import {
   POSTGRES_NORMALIZATION_AUDIT_COLUMNS,
   POSTGRES_NORMALIZATION_LIST_KEY_MINIMUM,
 } from "../../../postgresql-normalization-candidates/postgresql-normalization-candidates.constants";
+import { POSTGRES_NORMALIZATION_EMPTY_REASON } from "../../../postgresql-normalization-query/postgresql-normalization-query.constants";
 import { POSTGRES_NORMALIZATION_CONFIRMED_GRADES } from "../../postgresql-normalization-report.constants";
 
 import { POSTGRES_NORMALIZATION_BROKEN_FORMS } from "./postgresql-normalization-form.constants";
@@ -125,6 +126,7 @@ export class PostgresqlNormalizationFormService {
   /** Why nothing can be said of a table, whatever was found. */
   private findUnjudged({
     schemaOnly,
+    skipped,
     table,
   }: PostgresNormalizationEvidence): PostgresNormalizationUnjudged | undefined {
     if (schemaOnly) {
@@ -133,8 +135,17 @@ export class PostgresqlNormalizationFormService {
     if (table.uniqueKeys.length === 0) {
       return "no unique key";
     }
+    if (table.estimatedRows > 0) {
+      return undefined;
+    }
 
-    return table.estimatedRows === 0 ? "no rows" : undefined;
+    // Rows that could not be read are not known to be none.
+    return skipped.some(
+      ({ columns, reason }) =>
+        columns === undefined && reason !== POSTGRES_NORMALIZATION_EMPTY_REASON,
+    )
+      ? "not tested"
+      : "no rows";
   }
 
   // 🌎 Public Methods

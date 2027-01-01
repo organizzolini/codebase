@@ -127,7 +127,16 @@ describe(PostgresqlNormalizationCommand, () => {
     [[...SOURCE, "--extension", "vector"], "need --project"],
     [
       ["--project", "fixture", "--examples"],
-      "--project has none without --seed-command",
+      "--project has none without --environment or --seed-command",
+    ],
+    [[...SOURCE, "--environment", "production"], "need --project"],
+    [
+      ["--project", "fixture", "--environment", "local"],
+      "--environment must be production or staging",
+    ],
+    [
+      ["--project=fixture", "--environment=staging", "--seed-command=true"],
+      "pass one of --environment",
     ],
     [["--source-uri", "mysql://user@host/fixture"], "--source-uri must start"],
     [[...SOURCE, "--maximum-rows", "0"], "--maximum-rows must be"],
@@ -169,6 +178,20 @@ describe(PostgresqlNormalizationCommand, () => {
       seedCommand: "load --all",
     });
     expect(analyze.mock.lastCall?.[1]).toMatchObject({ schemas: ["fixture"] });
+
+    await runNormalization(
+      "--project=fixture",
+      "--environment=staging",
+      "--examples",
+    );
+
+    expect(open).toHaveBeenLastCalledWith({
+      environment: "staging",
+      extensions: [],
+      project: "fixture",
+      schemaOnly: false,
+    });
+    expect(analyze.mock.lastCall?.[1]).toMatchObject({ examples: true });
 
     await runNormalization("--project=fixture", "--schema=other");
 

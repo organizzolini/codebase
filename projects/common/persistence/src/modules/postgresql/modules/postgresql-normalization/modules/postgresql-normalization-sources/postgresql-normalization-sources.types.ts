@@ -1,9 +1,19 @@
 // 🏷️ Types
 
+import type { PostgresqlClusterEnvironment } from "../../../../../postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.types";
 import type { DataSource } from "typeorm";
+
+/** Open rows, and how to let go of them. */
+export interface PostgresNormalizationRows {
+  readonly close: () => Promise<void>;
+  readonly rows: DataSource;
+}
 
 /** Which database gives the schema, and which the rows. */
 export interface PostgresNormalizationSourcePlan {
+  /** The project's database in the cluster that holds the rows. */
+  readonly environment?: PostgresqlClusterEnvironment;
+
   /** Extensions the project's migrations need, such as `vector`. */
   readonly extensions: string[];
 

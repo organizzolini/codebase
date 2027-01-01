@@ -4,7 +4,7 @@ import { z } from "zod";
 
 // 🔑 Public Constants
 
-/** The relations of schemas `$1`, or all non-system ones, but the tables `$2`. Locks none. */
+/** Relations of schemas `$1`, or all non-system ones, without tables `$2`. */
 export const POSTGRES_NORMALIZATION_RELATIONS_SQL = `SELECT n.nspname || '.' || c.relname AS name,
   CASE
     WHEN strpos(n.nspname, '.') > 0 THEN 'a schema with a dot in its name'

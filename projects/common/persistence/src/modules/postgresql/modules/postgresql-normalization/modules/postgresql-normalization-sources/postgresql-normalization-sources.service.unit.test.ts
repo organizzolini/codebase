@@ -9,22 +9,42 @@ import {
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { PostgresqlPortForwardService } from "../../../../../postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service";
 import { PostgresqlCredentialsService } from "../../../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlContainerService } from "../../../postgresql-container/postgresql-container.service";
 
 import { PostgresqlNormalizationSourcesService } from "./postgresql-normalization-sources.service";
 
+import type { PostgresUriConnection } from "../../../../../postgresql-utilities/postgresql-utilities.types";
 import type { StartedPostgresContainer } from "../../../postgresql-container/postgresql-container.types";
 import type { PostgresNormalizationSourcePlan } from "./postgresql-normalization-sources.types";
 import type { ExecutionResult } from "@codebase/processes";
 import type { DataSource } from "typeorm";
 
-const MOCKS = [ExecutionService, PostgresqlContainerService];
+const MOCKS = [
+  ExecutionService,
+  PostgresqlContainerService,
+  PostgresqlPortForwardService,
+];
 
 const PROJECT: PostgresNormalizationSourcePlan = {
   extensions: [],
   project: "fixture",
   schemaOnly: false,
+};
+
+const CLUSTER: PostgresNormalizationSourcePlan = {
+  ...PROJECT,
+  environment: "production",
+};
+
+/** The reader's login, as the port forward gives it. */
+const READER: PostgresUriConnection = {
+  database: "fixture_production",
+  host: "127.0.0.1",
+  password: "reader-secret",
+  port: 1,
+  username: "fixture_reader",
 };
 
 const SOURCE: PostgresNormalizationSourcePlan = {
@@ -44,8 +64,11 @@ describe(PostgresqlNormalizationSourcesService, () => {
   const destroy = vi.fn<() => Promise<void>>();
   const initialize = vi.fn<() => Promise<DataSource>>();
   const stop = vi.fn<() => Promise<void>>();
+  const closeForward = vi.fn<() => Promise<void>>();
+  const connect = vi.fn<() => PostgresUriConnection>();
   let containers: ReturnType<typeof vi.mocked<PostgresqlContainerService>>;
   let execution: ReturnType<typeof vi.mocked<ExecutionService>>;
+  let forwards: ReturnType<typeof vi.mocked<PostgresqlPortForwardService>>;
   let output: ReturnType<typeof captureOutput>;
   let service: PostgresqlNormalizationSourcesService;
 
@@ -87,6 +110,10 @@ describe(PostgresqlNormalizationSourcesService, () => {
         stop,
       }),
     );
+    closeForward.mockReset().mockResolvedValue();
+    connect.mockReset().mockReturnValue(READER);
+    forwards = vi.mocked(module.get(PostgresqlPortForwardService));
+    forwards.open.mockResolvedValue({ close: closeForward, connect });
     execution = vi.mocked(module.get(ExecutionService));
     execution.executeAsync.mockResolvedValue(SUCCESS);
     output = captureOutput();
@@ -169,7 +196,9 @@ describe(PostgresqlNormalizationSourcesService, () => {
       migrations: ["migrations/*.ts"],
       project: "fixture",
     });
-    expect(output.stderr()).toContain("findings stay suspected");
+    expect(output.stderr()).toContain(
+      "findings stay suspected: --project needs --environment or --seed-command",
+    );
     expect(output.stdout()).toBe("");
   });
 
@@ -219,6 +248,106 @@ describe(PostgresqlNormalizationSourcesService, () => {
       expect(countListeners()).toBe(before);
     },
   );
+
+  describe("with --environment", () => {
+    const cluster = {
+      destroy: vi.fn<() => Promise<void>>(),
+      initialize: vi.fn<() => Promise<DataSource>>(),
+    };
+    let rows: DataSource;
+
+    beforeEach(() => {
+      cluster.destroy.mockReset().mockResolvedValue();
+      cluster.initialize
+        .mockReset()
+        .mockResolvedValue(createMock<DataSource>());
+      rows = createMock<DataSource>({ ...cluster, isInitialized: true });
+      vi.mocked(
+        PostgresqlCredentialsService.prototype.dataSource,
+      ).mockImplementation((connection) =>
+        connection === READER
+          ? rows
+          : createMock<DataSource>({
+              destroy,
+              initialize,
+              isInitialized: true,
+            }),
+      );
+    });
+
+    it("reads the rows of the cluster through the reader's login alone", async () => {
+      const sources = await service.open(CLUSTER);
+
+      expect(sources.rows).toBe(rows);
+      expect(sources.schema).not.toBe(rows);
+      expect(forwards.open).toHaveBeenCalledExactlyOnceWith({
+        access: ["read"],
+        project: "fixture",
+      });
+      expect(connect).toHaveBeenCalledExactlyOnceWith("production", "read");
+      expect(containers.start).toHaveBeenCalledBefore(forwards.open);
+      expect(output.stderr()).toContain("fixture_production");
+      expect(output.stderr()).not.toContain("findings stay suspected");
+
+      await sources.close();
+
+      expect(cluster.destroy).toHaveBeenCalledBefore(closeForward);
+      expect(closeForward).toHaveBeenCalledBefore(stop);
+      expect(closeForward).toHaveBeenCalledTimes(1);
+      expect(destroy).toHaveBeenCalledTimes(1);
+      expect(stop).toHaveBeenCalledTimes(1);
+    });
+
+    it("opens no forward when only the schema is wanted", async () => {
+      const sources = await service.open({ ...CLUSTER, schemaOnly: true });
+      await sources.close();
+
+      expect(sources).not.toHaveProperty("rows");
+      expect(forwards.open).not.toHaveBeenCalled();
+    });
+
+    it("stops the container when the cluster cannot be reached", async () => {
+      const before = countListeners();
+      forwards.open.mockRejectedValue(new Error("secrets is forbidden"));
+
+      await expect(service.open(CLUSTER)).rejects.toThrow(
+        "secrets is forbidden",
+      );
+      expect(stop).toHaveBeenCalledTimes(1);
+      expect(countListeners()).toBe(before);
+    });
+
+    it("closes everything and masks both passwords when the login is refused", async () => {
+      cluster.initialize.mockRejectedValue(
+        new Error("no reader-secret, no fixture_password"),
+      );
+
+      await expect(service.open(CLUSTER)).rejects.toThrow("no ****, no ****");
+      expect(closeForward).toHaveBeenCalledTimes(1);
+      expect(stop).toHaveBeenCalledTimes(1);
+    });
+
+    it("reports a refused login, not that closing the forward failed too", async () => {
+      cluster.initialize.mockRejectedValue(new Error("refused"));
+      closeForward.mockRejectedValue(new Error("no process"));
+
+      await expect(service.open(CLUSTER)).rejects.toThrow("refused");
+      expect(stop).toHaveBeenCalledTimes(1);
+    });
+
+    it("closes the rest when one part fails to close, and masks later errors", async () => {
+      const sources = await service.open(CLUSTER);
+      cluster.destroy.mockRejectedValue(new Error("lost"));
+
+      await expect(sources.close()).rejects.toThrow("lost");
+      expect(closeForward).toHaveBeenCalledTimes(1);
+      expect(destroy).toHaveBeenCalledTimes(1);
+      expect(stop).toHaveBeenCalledTimes(1);
+      expect(
+        sources.maskError(new Error("reader-secret fixture_password")).message,
+      ).toBe("**** ****");
+    });
+  });
 
   it("refuses a folder without migrations, and starts nothing", async () => {
     useWorkingDirectory(createFileTree({ "README.md": "" }));

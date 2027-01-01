@@ -88,6 +88,7 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
     }
 
     const {
+      environment,
       examples,
       extension,
       maximumRows,
@@ -117,6 +118,7 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
       source: {
         extensions: extension,
         schemaOnly,
+        ...(environment === undefined ? {} : { environment }),
         ...(project === undefined ? {} : { project }),
         ...(seedCommand === undefined ? {} : { seedCommand }),
         ...(sourceUri === undefined ? {} : { sourceUri }),
@@ -153,6 +155,16 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
   }
 
   // 🌎 Public Methods
+
+  /** Parses `--environment`, whose rows the project's schema is tested on. */
+  @Option({
+    description:
+      "With --project, test its schema on the rows of its production or staging database in the cluster, through the read-only login. Needs kubectl",
+    flags: "--environment <environment>",
+  })
+  parseEnvironment(value: string): string {
+    return value;
+  }
 
   /** Parses the boolean `--examples` flag. */
   @Option({

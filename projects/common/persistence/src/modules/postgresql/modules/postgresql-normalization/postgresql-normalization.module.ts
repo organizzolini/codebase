@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { PostgresqlNormalizationDeploymentModule } from "./modules/postgresql-normalization-candidates/modules/postgresql-normalization-deployment/postgresql-normalization-deployment.module";
 import { PostgresqlNormalizationCandidatesModule } from "./modules/postgresql-normalization-candidates/postgresql-normalization-candidates.module";
 import { PostgresqlNormalizationCatalogModule } from "./modules/postgresql-normalization-catalog/postgresql-normalization-catalog.module";
 import { PostgresqlNormalizationDependenciesModule } from "./modules/postgresql-normalization-dependencies/postgresql-normalization-dependencies.module";
@@ -21,6 +22,7 @@ import { PostgresqlNormalizationService } from "./postgresql-normalization.servi
     PostgresqlNormalizationCandidatesModule,
     PostgresqlNormalizationCatalogModule,
     PostgresqlNormalizationDependenciesModule,
+    PostgresqlNormalizationDeploymentModule,
     PostgresqlNormalizationExamplesModule,
     PostgresqlNormalizationLinksModule,
     PostgresqlNormalizationQueryModule,

@@ -109,7 +109,7 @@ export class PostgresqlPortForwardService {
       stderr: string;
       stdout: string;
     }>((resolve) => {
-      execFile(
+      const child = execFile(
         "kubectl",
         [
           "get",
@@ -121,9 +121,11 @@ export class PostgresqlPortForwardService {
           "json",
         ],
         (failure, output, errorOutput) => {
+          release();
           resolve({ error: failure, stderr: errorOutput, stdout: output });
         },
       );
+      const release = this.guard(child);
     });
     if (error !== null) {
       throw new PostgresPortForwardError(
@@ -148,10 +150,10 @@ export class PostgresqlPortForwardService {
   }
 
   /**
-   * Starts the forward, resolving once ready; logs why if it later stops.
+   * Starts the forward, resolving its stop once ready; logs why if it ends early.
    * @throws PostgresPortForwardError when it exits, errors, or times out.
    */
-  private async start(port: number): Promise<ChildProcess> {
+  private async start(port: number): Promise<() => Promise<void>> {
     const child = spawn(
       "kubectl",
       [
@@ -165,6 +167,8 @@ export class PostgresqlPortForwardService {
       ],
       { stdio: ["ignore", "pipe", "pipe"] },
     );
+    // From the start, since a signal can come before it is ready.
+    const release = this.guard(child);
     let stderr = "";
     child.stderr.on("data", (chunk: Buffer) => {
       stderr += chunk.toString();
@@ -191,6 +195,7 @@ export class PostgresqlPortForwardService {
     });
 
     if (outcome.kind !== "ready") {
+      release();
       child.kill();
       throw new PostgresPortForwardError(
         this.forwardFailureMessage(outcome, stderr),
@@ -201,7 +206,10 @@ export class PostgresqlPortForwardService {
       if (code === null) return;
       this.logger.error(forwardLostMessage(this.closedDetail(code, stderr)));
     });
-    return child;
+    return async () => {
+      release();
+      await this.stop(child);
+    };
   }
 
   /** Stops `child`, resolving once it has exited. */
@@ -249,14 +257,10 @@ export class PostgresqlPortForwardService {
       roles.set(kind, await this.readRole(secrets[kind]));
     }
     const port = await this.freePort();
-    const child = await this.start(port);
-    const release = this.guard(child);
+    const close = await this.start(port);
 
     return {
-      close: async (): Promise<void> => {
-        release();
-        await this.stop(child);
-      },
+      close,
       connect: (environment, kind) => {
         const role = roles.get(kind);
         if (role === undefined) {

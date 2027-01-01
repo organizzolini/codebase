@@ -927,20 +927,21 @@ whole run. So each table is counted again after its tests. One that lost rows
 this way, was dropped, or lacks a column that a test needs is listed as not
 tested, and gets no clean result. Findings made before the change stay.
 
-| Option                     | Does                                                                                                                                                                          |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--source-uri <uri>`       | The running database to read. Give this or `--project`. Passed in argv, so visible to `ps`; its password is masked in every error                                             |
-| `--project <name>`         | Reads the schema that the `migrations/*.ts` of the working directory build, in a throwaway container. See [below](#checking-the-schema-of-a-branch)                           |
-| `--extension <name>`       | Repeatable, with `--project`. An extension to create before the migrations run, such as `vector`                                                                              |
-| `--seed-command <command>` | With `--project`, a shell command that fills the container with rows to test                                                                                                  |
-| `--schema <name>`          | Repeatable. A schema to read. Default: the project's own with `--project`, else every one that is not a system schema                                                         |
-| `--table <name>`           | Repeatable. Limits the report to this table, as `schema.table`, or by its name alone when one schema is read. The other tables still count as parents and children            |
-| `--schema-only`            | Reads the catalog and no rows, so findings that Postgres does not enforce stay suspected. Lists only suspicions that one column decides others, not several together          |
-| `--minimum-support <n>`    | The average rows per distinct value that a dependency needs, a number of at least 1. Default 2. Raise it when chance looks like a rule                                        |
-| `--maximum-rows <n>`       | Tables with more rows are tested on a sample only, a whole number of at least 1. Default 1,000,000                                                                            |
-| `--examples`               | Prints, after the report, up to 3 values of each near dependency with the values that disagree. **These are private rows.** They go to stdout alone, never to a file or a log |
-| `--output-json <path>`     | Also writes the report as JSON, replacing the file                                                                                                                            |
-| `--output-markdown <path>` | Also writes the report as Markdown, replacing the file                                                                                                                        |
+| Option                        | Does                                                                                                                                                                                   |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--source-uri <uri>`          | The running database to read. Give this or `--project`. Passed in argv, so visible to `ps`; its password is masked in every error                                                      |
+| `--project <name>`            | Reads the schema that the `migrations/*.ts` of the working directory build, in a throwaway container. See [below](#checking-the-schema-of-a-branch)                                    |
+| `--extension <name>`          | Repeatable, with `--project`. An extension to create before the migrations run, such as `vector`                                                                                       |
+| `--environment <environment>` | With `--project`, tests the schema on the rows of the project's `production` or `staging` database in the cluster, through its read-only login. See [below](#testing-on-deployed-rows) |
+| `--seed-command <command>`    | With `--project`, a shell command that fills the container with rows to test                                                                                                           |
+| `--schema <name>`             | Repeatable. A schema to read. Default: the project's own with `--project`, else every one that is not a system schema                                                                  |
+| `--table <name>`              | Repeatable. Limits the report to this table, as `schema.table`, or by its name alone when one schema is read. The other tables still count as parents and children                     |
+| `--schema-only`               | Reads the catalog and no rows, so findings that Postgres does not enforce stay suspected. Lists only suspicions that one column decides others, not several together                   |
+| `--minimum-support <n>`       | The average rows per distinct value that a dependency needs, a number of at least 1. Default 2. Raise it when chance looks like a rule                                                 |
+| `--maximum-rows <n>`          | Tables with more rows are tested on a sample only, a whole number of at least 1. Default 1,000,000                                                                                     |
+| `--examples`                  | Prints, after the report, up to 3 values of each near dependency with the values that disagree. **These are private rows.** They go to stdout alone, never to a file or a log          |
+| `--output-json <path>`        | Also writes the report as JSON, replacing the file                                                                                                                                     |
+| `--output-markdown <path>`    | Also writes the report as Markdown, replacing the file                                                                                                                                 |
 
 The report goes to stdout and progress to stderr. Findings never fail the
 command: it exits 1 only on an error, such as a refused connection or a schema or
@@ -976,12 +977,39 @@ have, so `sempientor` and not `sempientor-db`. An error in a migration names the
 
 A new container has no rows but those that the migrations insert, so nothing is
 tested: the run is one with `--schema-only`, and says so on stderr. To test
-findings, pass a `--seed-command` that loads rows. It runs in a shell in the working
+findings, pass `--environment` for the rows of a deployed project, or a
+`--seed-command` that loads rows. It runs in a shell in the working
 directory, with the container's `<PROJECT>_POSTGRES_*` variables added to the
 environment, and what it prints goes to stderr. With `--schema-only` it does not run.
 
 Ctrl-C and `SIGTERM` remove the container too, then exit with 130 and 143. During
 the start they wait for it to finish, which takes a few seconds.
+
+### Testing on deployed rows
+
+With `--environment production` or `staging`, the schema still comes from the
+container, and the rows from that database in the cluster:
+
+```bash
+cd projects/enumerrans/enumerrans-db
+SWC_NODE_PROJECT=../../common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register \
+  ../../common/persistence/src/persistence.main.ts postgresql-normalization --project enumerrans --environment production
+```
+
+It needs `kubectl` and a kubeconfig that may read the `<project>-postgres-reader`
+Secret and forward a port, as [`postgresql-sync`](#syncing-with-the-cluster)
+does. It reads no other Secret, and logs in as the `<project>_reader` role, which
+can only read. The port forward closes with the container, on Ctrl-C too. With
+`--schema-only` none is opened.
+
+Tables and columns are matched by name, as the cluster has them when the tests start:
+
+- **Only the branch has it:** its findings stay suspected, and "Not tested" says
+  that it is not deployed yet. That holds for a whole project too.
+- **The reader may not read it:** its findings stay suspected, with that reason.
+- **It is linked to such a table or column:** a finding about a foreign key
+  needs both ends, so it stays suspected too.
+- **Only the cluster has it:** it is left out.
 
 ### What each finding means
 
