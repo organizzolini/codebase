@@ -77,6 +77,10 @@ CREATE MATERIALIZED VIEW shop.city_counts AS SELECT count(*) FROM shop.cities;
 CREATE TABLE shop.salaries (id integer PRIMARY KEY, amount text);
 INSERT INTO shop.salaries VALUES (1, 'zqx amount');
 
+CREATE TABLE shop.events (id integer PRIMARY KEY, label text) PARTITION BY RANGE (id);
+CREATE TABLE shop.events_low PARTITION OF shop.events FOR VALUES FROM (0) TO (100);
+INSERT INTO shop.events SELECT i, 'zqx event ' || i FROM generate_series(1, 20) AS i;
+
 CREATE SCHEMA other;
 CREATE TABLE other.widgets (id integer PRIMARY KEY);
 `;

@@ -15,13 +15,21 @@ export const POSTGRES_NORMALIZATION_EMPTY_REASON = "it holds no rows";
 export const POSTGRES_NORMALIZATION_EMPTY_SAMPLE_REASON =
   "a sample of it held no rows";
 
+/** Why a table that another session altered or dropped is not tested. */
+export const POSTGRES_NORMALIZATION_CHANGED_REASON =
+  "it changed while the run was going on";
+
 /** Why a test could not run, by Postgres's error code. */
 export const POSTGRES_NORMALIZATION_UNTESTED_REASONS: ReadonlyMap<
   string,
   string
 > = new Map([
+  ["42P01", POSTGRES_NORMALIZATION_CHANGED_REASON],
   ["42P22", "columns whose collations differ"],
   ["55P03", "another session kept it locked"],
+  // The catalog lists readable tables alone, so one made anew lost its grants.
+  ["42501", POSTGRES_NORMALIZATION_CHANGED_REASON],
+  ["42703", POSTGRES_NORMALIZATION_CHANGED_REASON],
   ["42804", POSTGRES_NORMALIZATION_INCOMPARABLE_REASON],
   ["42883", POSTGRES_NORMALIZATION_INCOMPARABLE_REASON],
   ["57014", "a query was canceled, for example by the statement timeout"],

@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createTemporaryDirectory } from "@codebase/testing";
 
 import { PostgresqlNormalizationCatalogService } from "../../../../src/modules/postgresql/modules/postgresql-normalization/modules/postgresql-normalization-catalog/postgresql-normalization-catalog.service";
+import { PostgresqlNormalizationQueryService } from "../../../../src/modules/postgresql/modules/postgresql-normalization/modules/postgresql-normalization-query/postgresql-normalization-query.service";
 import { PostgresqlNormalizationReportService } from "../../../../src/modules/postgresql/modules/postgresql-normalization/modules/postgresql-normalization-report/postgresql-normalization-report.service";
 import { runCliCommandLine } from "../../../command-line-runner";
 import {
@@ -21,6 +22,7 @@ import {
   NORMALIZATION_FIXTURES_SQL,
 } from "./normalization-fixtures.constants";
 
+import type { PostgresQuery } from "../../../../src/modules/postgresql-utilities/postgresql-utilities.types";
 import type { StartedPostgresContainer } from "../../../postgres-container/postgres-container.types";
 import type { DataSource } from "typeorm";
 
@@ -223,7 +225,7 @@ describe("postgresql-normalization", () => {
       const runner = owner.createQueryRunner();
       try {
         await runner.startTransaction();
-        for (const table of Object.keys(FINDINGS)) {
+        for (const table of [...Object.keys(FINDINGS), "shop.events_low"]) {
           await runner.query(`LOCK TABLE ${table} IN ACCESS EXCLUSIVE MODE`);
         }
         const { exitCode, stdout } = await runNormalization("--schema-only");
@@ -252,7 +254,7 @@ describe("postgresql-normalization", () => {
   );
 
   it(
-    "skips a table another session keeps locked, and tests the rest",
+    "skips a table locked by another session, itself or its partition, and tests the rest",
     async () => {
       expect.hasAssertions();
 
@@ -260,18 +262,20 @@ describe("postgresql-normalization", () => {
       try {
         await runner.startTransaction();
         await runner.query(
-          "LOCK TABLE shop.addresses IN ACCESS EXCLUSIVE MODE",
+          "LOCK TABLE shop.addresses, shop.events_low IN ACCESS EXCLUSIVE MODE",
         );
         const { exitCode, stdout } = await runNormalization(
           "--table",
           "addresses",
+          "--table",
+          "events",
           "--table",
           "shop.posts",
         );
 
         expect(exitCode).toBe(0);
         expect(stdout).toContain(
-          "- another session kept it locked: `shop.addresses`",
+          "- another session kept it locked: `shop.addresses`, `shop.events`",
         );
       } finally {
         await runner.rollbackTransaction();
@@ -304,6 +308,98 @@ describe("postgresql-normalization", () => {
       expect(
         reports.mock.lastCall?.[0].tables[0]?.cells,
       ).toBeGreaterThanOrEqual(300 * 4);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "holds no lock on a table once a step is over, and skips one that changes",
+    async () => {
+      expect.hasAssertions();
+
+      await owner.query(
+        `CREATE TABLE shop.dropped (id integer PRIMARY KEY, label text);
+         CREATE TABLE shop.renamed (id integer PRIMARY KEY, label text, zone text);
+         GRANT SELECT ON shop.dropped, shop.renamed TO fixture_reader`,
+      );
+      const { read } = PostgresqlNormalizationCatalogService.prototype;
+      const { run } = PostgresqlNormalizationQueryService.prototype;
+      const locked: unknown[] = [];
+      const steps: string[] = [];
+      /** Notes the locks that the run's own session holds after a step. */
+      const noteLocks = async (
+        query: PostgresQuery,
+        step: string,
+      ): Promise<void> => {
+        steps.push(step);
+        locked.push(
+          ...(await query(
+            `SELECT l.relation::regclass::text AS relation, l.mode, $1 AS step
+             FROM pg_locks l
+             JOIN pg_class c ON c.oid = l.relation
+             JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE l.pid = pg_backend_pid() AND n.nspname = 'shop'`,
+            [step],
+          )),
+        );
+      };
+      const catalogs = vi
+        .spyOn(PostgresqlNormalizationCatalogService.prototype, "read")
+        .mockImplementation(async function read_(
+          this: PostgresqlNormalizationCatalogService,
+          query,
+          options,
+        ) {
+          const catalog = await read.call(this, query, options);
+          await noteLocks(query, "catalog");
+          await owner.query(
+            `DROP TABLE IF EXISTS shop.dropped;
+             DO $$ BEGIN
+               ALTER TABLE shop.renamed RENAME COLUMN label TO title;
+             EXCEPTION WHEN undefined_column THEN NULL;
+             END $$`,
+          );
+          return catalog;
+        });
+      const queries = vi
+        .spyOn(PostgresqlNormalizationQueryService.prototype, "run")
+        .mockImplementation(async function run_(
+          this: PostgresqlNormalizationQueryService,
+          query,
+          sql,
+          parameters,
+        ) {
+          try {
+            return await run.call(this, query, sql, parameters);
+          } finally {
+            await noteLocks(query, sql);
+          }
+        });
+
+      const { exitCode, stdout } = await runNormalization("--examples");
+      await runNormalization("--maximum-rows", "100");
+      catalogs.mockRestore();
+      queries.mockRestore();
+      await owner.query("DROP TABLE shop.renamed");
+
+      expect(exitCode).toBe(0);
+      expect(stdout).toContain(
+        "- it changed while the run was going on: `shop.dropped`, `shop.renamed`",
+      );
+      expect(locked).toStrictEqual([]);
+      // Each kind of step was among those looked at.
+      expect(
+        [
+          "catalog",
+          "count(*)::float8 AS rows",
+          "EXPLAIN",
+          "TABLESAMPLE",
+          "LIMIT 0",
+          "AS excesses",
+          "array_agg(dependent0",
+          'shop"."comments',
+        ].filter((kind) => !steps.some((step) => step.includes(kind))),
+      ).toStrictEqual([]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );

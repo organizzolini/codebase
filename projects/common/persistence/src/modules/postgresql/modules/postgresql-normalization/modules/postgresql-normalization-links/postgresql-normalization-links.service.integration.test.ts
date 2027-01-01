@@ -659,16 +659,44 @@ describe(PostgresqlNormalizationLinksService, () => {
       ]);
     });
 
-    it("rethrows any other error, from a table or a link", async () => {
-      expect.hasAssertions();
+    it("lists a table or a parent that another session dropped", async () => {
+      const { findings, skipped } = await runTest([
+        copy("absent", "exact"),
+        copy("lines", "exact", key(["product_id"], "absent")),
+      ]);
 
-      await expect(runTest([copy("absent", "exact")])).rejects.toThrow(
-        /does not exist/u,
-      );
-      await expect(
-        runTest([copy("lines", "exact", key(["product_id"], "absent"))]),
-      ).rejects.toThrow(/does not exist/u);
+      expect(findings.map(({ grade }) => grade)).toStrictEqual([]);
+      expect(skipped).toStrictEqual([
+        {
+          reason: "it changed while the run was going on",
+          table: "fixture.absent",
+        },
+        {
+          columns: ["exact"],
+          reason: "it changed while the run was going on",
+          table: "fixture.lines",
+        },
+      ]);
     });
+
+    it.each(["lines", "products"])(
+      "rethrows any other error, first met at %s",
+      async (table) => {
+        expect.hasAssertions();
+
+        await expect(
+          runTest(
+            [copy("lines", "exact")],
+            undefined,
+            (query) => async (sql, parameters) => {
+              if (sql.includes(`"${table}"`))
+                throw new Error("connection lost");
+              return query(sql, parameters);
+            },
+          ),
+        ).rejects.toThrow("connection lost");
+      },
+    );
 
     it("quotes every name", async () => {
       expect.hasAssertions();

@@ -54,6 +54,12 @@ export class PostgresqlNormalizationQueryService {
     }
   }
 
+  /** Releasing alone would keep the query's locks until the run ends, and a migration waiting for one blocks every later reader. */
+  private async undo(query: PostgresQuery): Promise<void> {
+    await query("ROLLBACK TO SAVEPOINT normalization");
+    await query("RELEASE SAVEPOINT normalization");
+  }
+
   // 🌎 Public Methods
 
   /** Counts a source's rows, stopping at `limit` if given. */
@@ -172,8 +178,8 @@ export class PostgresqlNormalizationQueryService {
   }
 
   /**
-   * Runs one query under a savepoint. An error that spares other tests is
-   * undone and thrown as `PostgresNormalizationUntestedError`; any other ends the run.
+   * Runs one query under a savepoint and undoes it, so that no table stays locked.
+   * @throws PostgresNormalizationUntestedError when other tests can still run.
    */
   async run(
     query: PostgresQuery,
@@ -183,7 +189,7 @@ export class PostgresqlNormalizationQueryService {
     await query("SAVEPOINT normalization");
     try {
       const rows = await query(sql, parameters);
-      await query("RELEASE SAVEPOINT normalization");
+      await this.undo(query);
       return rows;
     } catch (error) {
       const { data } = POSTGRES_NORMALIZATION_ERROR_SCHEMA.safeParse(error);
@@ -192,8 +198,7 @@ export class PostgresqlNormalizationQueryService {
       if (data === undefined || reason === undefined) {
         throw error;
       }
-      await query("ROLLBACK TO SAVEPOINT normalization");
-      await query("RELEASE SAVEPOINT normalization");
+      await this.undo(query);
       throw new PostgresNormalizationUntestedError(reason, data.code, error);
     }
   }

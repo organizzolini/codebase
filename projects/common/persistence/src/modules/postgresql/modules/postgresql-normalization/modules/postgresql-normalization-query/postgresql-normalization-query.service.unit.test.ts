@@ -44,7 +44,7 @@ describe(PostgresqlNormalizationQueryService, () => {
     expect(instance).toBeInstanceOf(PostgresqlNormalizationQueryService);
   });
 
-  it("releases the savepoint of a query that worked", async () => {
+  it("undoes a query that worked too, so that its locks go", async () => {
     const query = vi.fn<PostgresQuery>().mockResolvedValue([{ rows: 1 }]);
 
     await expect(service.run(query, "SELECT $1", [1])).resolves.toStrictEqual([
@@ -53,6 +53,7 @@ describe(PostgresqlNormalizationQueryService, () => {
     expect(query.mock.calls).toStrictEqual([
       ["SAVEPOINT normalization"],
       ["SELECT $1", [1]],
+      ["ROLLBACK TO SAVEPOINT normalization"],
       ["RELEASE SAVEPOINT normalization"],
     ]);
   });
@@ -60,6 +61,9 @@ describe(PostgresqlNormalizationQueryService, () => {
   it.each([
     ["57014", "a query was canceled, for example by the statement timeout"],
     ["55P03", "another session kept it locked"],
+    ["42P01", "it changed while the run was going on"],
+    ["42501", "it changed while the run was going on"],
+    ["42703", "it changed while the run was going on"],
     ["42883", "a type that Postgres cannot compare"],
     ["42804", "a type that Postgres cannot compare"],
   ])("undoes a query failing with %s and says why", async (code, reason) => {
@@ -80,7 +84,7 @@ describe(PostgresqlNormalizationQueryService, () => {
   });
 
   it.each([
-    Object.assign(new Error("no such table"), { code: "42P01" }),
+    Object.assign(new Error("out of memory"), { code: "53200" }),
     new Error("connection lost"),
   ])("rethrows %s as it came", async (error) => {
     expect.hasAssertions();
@@ -99,7 +103,7 @@ describe(PostgresqlNormalizationQueryService, () => {
     await expect(
       service.listIncomparable(query, "sample.items", ["id"]),
     ).resolves.toStrictEqual([]);
-    expect(query).toHaveBeenCalledTimes(3);
+    expect(query).toHaveBeenCalledTimes(4);
     await expect(
       service.listIncomparable(query, "sample.items", ["id", "payload"]),
     ).resolves.toStrictEqual(["payload"]);

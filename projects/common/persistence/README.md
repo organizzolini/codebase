@@ -917,16 +917,19 @@ Not tested
 ```
 
 It changes nothing. Every query runs in one read-only transaction that is always
-rolled back, so a login with only `SELECT` is enough and all counts describe the
-same moment. The transaction keeps its light read locks to the end, so a
-migration of those tables waits for it.
+rolled back, so a login with only `SELECT` is enough. All counts describe the
+same moment, except those of a table that is truncated, rewritten, or dropped
+during the run. That can happen because each query gives its table locks back as
+soon as it ends, so that a migration waits for one query at most and not for the
+whole run. A table that is dropped meanwhile, or loses a column that a test
+needs, is listed as not tested.
 
 | Option                     | Does                                                                                                                                                                          |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--source-uri <uri>`       | Required. The database to read. Passed in argv, so visible to `ps`; its password is masked in every error                                                                     |
 | `--schema <name>`          | Repeatable. A schema to read. Default: every one that is not a system schema                                                                                                  |
 | `--table <name>`           | Repeatable. Limits the report to this table, as `schema.table`, or by its name alone when one schema is read. The other tables still count as parents and children            |
-| `--schema-only`            | Reads the catalog and no rows, so findings that Postgres does not enforce stay suspected                                                                                      |
+| `--schema-only`            | Reads the catalog and no rows, so findings that Postgres does not enforce stay suspected. Lists only suspicions that one column decides others, not several together          |
 | `--minimum-support <n>`    | The average rows per distinct value that a dependency needs, a number of at least 1. Default 2. Raise it when chance looks like a rule                                        |
 | `--maximum-rows <n>`       | Tables with more rows are tested on a sample only, a whole number of at least 1. Default 1,000,000                                                                            |
 | `--examples`               | Prints, after the report, up to 3 values of each near dependency with the values that disagree. **These are private rows.** They go to stdout alone, never to a file or a log |
@@ -936,8 +939,9 @@ migration of those tables waits for it.
 The report goes to stdout and progress to stderr. Findings never fail the
 command: it exits 1 only on an error, such as a refused connection or a schema or
 table that is not there. Without `--examples`, no output holds a value from a
-row, only names and rounded counts. Relative output paths resolve from the
-persistence project directory.
+row, only names and rounded counts. An output file needs a writable folder that
+exists, which is checked before the run starts. Relative output paths resolve
+from the persistence project directory.
 
 ### What each finding means
 

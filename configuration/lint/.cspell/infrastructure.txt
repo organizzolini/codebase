@@ -76,8 +76,9 @@ indisvalid
 indnkeyatts
 indnullsnotdistinct
 indpred
+inhparent
+inhrelid
 initcap
-isleaf
 isready
 jobid
 jobname

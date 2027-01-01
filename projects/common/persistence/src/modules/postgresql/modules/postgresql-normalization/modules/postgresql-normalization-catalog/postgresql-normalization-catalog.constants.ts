@@ -4,7 +4,7 @@ import { z } from "zod";
 
 // 🔑 Public Constants
 
-/** The relations of schemas `$1`, or all non-system ones when null. */
+/** The relations of schemas `$1`, or all non-system ones. Locks none. */
 export const POSTGRES_NORMALIZATION_RELATIONS_SQL = `SELECT n.nspname || '.' || c.relname AS name,
   CASE
     WHEN c.relkind = 'v' THEN 'a view'
@@ -14,9 +14,14 @@ export const POSTGRES_NORMALIZATION_RELATIONS_SQL = `SELECT n.nspname || '.' || 
     WHEN NOT (has_schema_privilege(n.oid, 'USAGE') AND has_table_privilege(c.oid, 'SELECT')) THEN 'the login may not read all of it'
     WHEN row_security_active(c.oid) THEN 'row security may hide rows from the login'
   END AS skip_reason,
-  (SELECT coalesce(sum(greatest(counted.reltuples, 0)), 0)::float8
-    FROM pg_class counted
-    WHERE (c.relkind = 'r' AND counted.oid = c.oid) OR counted.oid IN (SELECT relid FROM pg_partition_tree(c.oid) WHERE c.relkind = 'p' AND isleaf)
+  (WITH RECURSIVE parts AS (
+      SELECT c.oid
+      UNION ALL
+      SELECT i.inhrelid FROM parts JOIN pg_inherits i ON i.inhparent = parts.oid WHERE c.relkind = 'p'
+    )
+    SELECT coalesce(sum(greatest(counted.reltuples, 0)), 0)::float8
+    FROM parts JOIN pg_class counted ON counted.oid = parts.oid
+    WHERE counted.relkind <> 'p'
   ) AS estimated_rows,
   (SELECT coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
       'comment', (SELECT note.description FROM pg_description note WHERE note.classoid = 'pg_class'::regclass AND note.objoid = c.oid AND note.objsubid = a.attnum),

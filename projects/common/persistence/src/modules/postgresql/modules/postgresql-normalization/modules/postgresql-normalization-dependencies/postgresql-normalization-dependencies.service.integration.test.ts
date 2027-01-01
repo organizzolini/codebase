@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { connectDataSource } from "../../../../../../../testing/fixtures/fixture-persistence";
 import { startPostgresContainer } from "../../../../../../../testing/postgres-container/postgres-container.utilities";
@@ -672,12 +672,32 @@ describe(PostgresqlNormalizationDependenciesService, () => {
       ]);
     });
 
-    it("rethrows any other error", async () => {
+    it("lists a table that another session dropped", async () => {
       expect.hasAssertions();
 
       await expect(
         runTest([dependency("absent", ["zip"], ["city"])]),
-      ).rejects.toThrow(/does not exist/u);
+      ).resolves.toStrictEqual({
+        findings: [],
+        skipped: [
+          {
+            reason: "it changed while the run was going on",
+            table: "fixture.absent",
+          },
+        ],
+      });
+    });
+
+    it("rethrows any other error", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        runTest([dependency("absent", ["zip"], ["city"])], {}, () =>
+          vi
+            .fn<PostgresQuery>()
+            .mockRejectedValue(new Error("connection lost")),
+        ),
+      ).rejects.toThrow("connection lost");
     });
 
     it("leaves other kinds of candidate alone", async () => {
