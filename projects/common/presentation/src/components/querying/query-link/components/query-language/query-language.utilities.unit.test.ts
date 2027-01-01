@@ -35,6 +35,12 @@ describe(readLinkFiltering, () => {
     });
   });
 
+  it("reads the same filter wherever its days stand", () => {
+    expect(readLinkFiltering(toLink(RULE, MARCH))).toStrictEqual(
+      readLinkFiltering(toLink(MARCH, RULE)),
+    );
+  });
+
   it("leaves out days that are a current period", () => {
     expect(
       readLinkFiltering(toLink({ ...MARCH, values: ["this-month"] }, RULE)),
