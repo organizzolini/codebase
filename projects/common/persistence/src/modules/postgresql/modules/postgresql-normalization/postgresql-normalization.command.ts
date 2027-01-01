@@ -367,7 +367,7 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
   /** Parses the boolean `--schema-only` flag. */
   @Option({
     description:
-      "Read the catalog and no rows, so that findings Postgres does not enforce stay suspected",
+      "Read the catalog and no rows, so that the report lists only what Postgres enforces and what the schema hints at, and no normal form",
     flags: "--schema-only",
   })
   parseSchemaOnly(): boolean {

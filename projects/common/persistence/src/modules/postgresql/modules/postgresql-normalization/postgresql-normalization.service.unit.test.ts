@@ -213,14 +213,24 @@ describe(PostgresqlNormalizationService, () => {
     ]);
   });
 
-  it("tests what the rows' database has, and suspects the rest", async () => {
+  it("tests what the rows' database has, and lists of the rest what the schema hints at", async () => {
     captureOutput();
     const { module, service, sources } = await build(["sample.a", "sample.b"]);
-    const copy = (name: string): PostgresNormalizationCandidate => ({
+    const zip = (name: string): PostgresNormalizationCandidate => ({
       breaks: "3NF/BCNF",
       dependents: ["city"],
       determinant: ["zip"],
       kind: "dependency",
+      table: name,
+    });
+    const label = (name: string): PostgresNormalizationCandidate => ({
+      column: "label",
+      foreignKey: {
+        columns: ["note_id"],
+        referencedColumns: ["id"],
+        referencedTable: "sample.notes",
+      },
+      kind: "copied-parent-column",
       table: name,
     });
     const derived = (name: string): PostgresNormalizationCandidate => ({
@@ -242,12 +252,12 @@ describe(PostgresqlNormalizationService, () => {
     );
     split.mockReturnValue({
       tested: {
-        candidates: [copy("sample.a"), derived("sample.a")],
+        candidates: [zip("sample.a"), label("sample.a"), derived("sample.a")],
         catalog: deployed,
         skipped: [],
       },
       untested: {
-        candidates: [copy("sample.b"), derived("sample.b")],
+        candidates: [zip("sample.b"), label("sample.b"), derived("sample.b")],
         catalog: { skipped: [], tables: [table("sample.b")] },
         skipped: [entry],
       },
@@ -283,7 +293,7 @@ describe(PostgresqlNormalizationService, () => {
     expect(tested).toMatchObject({
       findings: [
         { candidate: derived("sample.a"), grade: "declared" },
-        { candidate: copy("sample.b"), grade: "suspected" },
+        { candidate: label("sample.b"), grade: "suspected" },
         { candidate: derived("sample.b"), grade: "declared" },
       ],
       skipped: [entry],

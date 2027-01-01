@@ -49,6 +49,20 @@ export class PostgresqlNormalizationDeploymentService {
     });
   }
 
+  /** Leaves out the columns a dependency decides that are not there, and it when none is. */
+  private keepDependents(
+    candidate: PostgresNormalizationCandidate,
+    there: PostgresNormalizationThere,
+  ): PostgresNormalizationCandidate[] {
+    const found = there.get(candidate.table);
+    if (candidate.kind !== "dependency" || found === undefined) {
+      return [candidate];
+    }
+    const dependents = candidate.dependents.filter((name) => found.has(name));
+
+    return dependents.length === 0 ? [] : [{ ...candidate, dependents }];
+  }
+
   /** Why a table, or some of its columns, cannot be tested. None when all of it can. */
   private skipTable(
     { columns, name: table }: PostgresNormalizationTable,
@@ -102,25 +116,6 @@ export class PostgresqlNormalizationDeploymentService {
     return { tested, unlinked, untested };
   }
 
-  /** Makes two candidates of a dependency when only some of the columns it decides are there. */
-  private splitDependents(
-    candidate: PostgresNormalizationCandidate,
-    there: PostgresNormalizationThere,
-  ): PostgresNormalizationCandidate[] {
-    const found = there.get(candidate.table);
-    if (candidate.kind !== "dependency" || found === undefined) {
-      return [candidate];
-    }
-    const { dependents } = candidate;
-
-    return [
-      dependents.filter((name) => found.has(name)),
-      dependents.filter((name) => !found.has(name)),
-    ]
-      .filter((part) => part.length > 0)
-      .map((part) => ({ ...candidate, dependents: part }));
-  }
-
   /** Parts the tables: those there with the columns found, the others without rows. */
   private splitTables(
     tables: readonly PostgresNormalizationTable[],
@@ -160,7 +155,7 @@ export class PostgresqlNormalizationDeploymentService {
       ]),
     );
     const parts = this.splitCandidates(
-      candidates.flatMap((candidate) => this.splitDependents(candidate, there)),
+      candidates.flatMap((candidate) => this.keepDependents(candidate, there)),
       there,
     );
     const tables = this.splitTables(catalog.tables, there);

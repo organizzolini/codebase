@@ -356,21 +356,17 @@ describe(PostgresqlNormalizationDependenciesService, () => {
       ["luck_few", "two notes in four rows"],
       // Every note that is filled is filled once.
       ["unrepeated", "no cell that repeats"],
-    ])("only suspects %s, for %s", async (table) => {
+    ])("leaves %s undecided, for %s", async (table) => {
       expect.hasAssertions();
 
       const candidate = dependency(table, ["shelf"], ["note"]);
 
       await expect(
         runTest([candidate], { minimumSupport: 1 }),
-      ).resolves.toStrictEqual({
-        findings: [{ candidate, grade: "suspected" }],
-        refuted: [],
-        skipped: [],
-      });
+      ).resolves.toStrictEqual({ findings: [], refuted: [], skipped: [] });
     });
 
-    it("counts the cells when the opposite is only suspected", async () => {
+    it("counts the cells when the opposite is undecided", async () => {
       expect.hasAssertions();
 
       const { findings } = await runTest([
@@ -386,7 +382,6 @@ describe(PostgresqlNormalizationDependenciesService, () => {
           redundantCells,
         ]),
       ).toStrictEqual([
-        [dependency("twins", ["zip"], ["city"]), "suspected", undefined],
         [dependency("twins", ["city"], ["zip"]), "observed", 9],
       ]);
     });
@@ -799,42 +794,26 @@ describe(PostgresqlNormalizationDependenciesService, () => {
       ["crossed_once", "one teacher of 60 with every pairing"],
       ["crossed_twice", "two teachers with two of each"],
       ["crossed_few", "three teachers of 60 with every pairing"],
-    ])("only suspects %s, for %s", async (table) => {
+    ])("leaves %s undecided, for %s", async (table) => {
       expect.hasAssertions();
 
       const candidate = lists(table, ["teacher"], ["course"], ["book"]);
 
       await expect(
         runTest([candidate], { minimumSupport: 1 }),
-      ).resolves.toStrictEqual({
-        findings: [{ candidate, grade: "suspected" }],
-        refuted: [],
-        skipped: [],
-      });
+      ).resolves.toStrictEqual({ findings: [], refuted: [], skipped: [] });
     });
 
-    it("lets a suspected pairing hide only what is no surer", async () => {
+    it("lets an undecided pairing hide no surer one", async () => {
       expect.hasAssertions();
 
-      const suspected = lists("crossed_constant", ["b"], ["a"], ["c", "d"]);
+      const undecided = lists("crossed_constant", ["b"], ["a"], ["c", "d"]);
       const observed = lists("crossed_constant", ["b", "c"], ["a"], ["d"]);
-      const { findings } = await runTest([suspected, observed]);
+      const { findings } = await runTest([undecided, observed]);
 
       expect(
         findings.map(({ candidate, grade }) => [candidate, grade]),
-      ).toStrictEqual([
-        [suspected, "suspected"],
-        [observed, "observed"],
-      ]);
-
-      const first = lists("crossed_twice", ["teacher"], ["course"], ["book"]);
-
-      await expect(
-        runTest([
-          first,
-          lists("crossed_twice", ["teacher"], ["book"], ["course"]),
-        ]),
-      ).resolves.toMatchObject({ findings: [{ candidate: first }] });
+      ).toStrictEqual([[observed, "observed"]]);
     });
 
     it("does not judge pairings from a sample", async () => {

@@ -131,15 +131,16 @@ FROM (
         source.parameters,
       ),
     );
-    const { complete, crossed, groups, lefts, rights, rows } = lists;
+    const { complete, groups, lefts, rights, rows } = lists;
     if (!complete && groups > 0) {
       tested.refuted.push({ candidate, sampled: false });
     }
-    if (!complete || crossed === 0 || rows / groups < limits.minimumSupport) {
+    if (
+      !complete ||
+      rows / groups < limits.minimumSupport ||
+      this.isLuck(lists)
+    ) {
       return undefined;
-    }
-    if (this.isLuck(lists)) {
-      return { candidate, grade: "suspected" };
     }
 
     return {
@@ -182,20 +183,14 @@ FROM (
     }
 
     const confirmed: PostgresNormalizationLists[] = [];
-    const suspected: PostgresNormalizationLists[] = [];
     for (const candidate of candidates.toSorted(
       (left, right) => left.determinant.length - right.determinant.length,
     )) {
       const finding = this.isListsImplied(candidate, confirmed)
         ? undefined
         : await this.testInTime(run, candidate);
-      const isSuspected = finding?.grade === "suspected";
-      // One that luck explains still implies larger ones that it explains too.
-      if (
-        finding &&
-        !(isSuspected && this.isListsImplied(candidate, suspected))
-      ) {
-        (isSuspected ? suspected : confirmed).push(candidate);
+      if (finding) {
+        confirmed.push(candidate);
         tested.findings.push(finding);
       }
     }

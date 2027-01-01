@@ -177,7 +177,6 @@ describe(PostgresqlNormalizationRecordService, () => {
         grown,
         dependency("zip", "city", { grade: "sampled", sampledRows: 50 }),
         dependency("zip", "city", { grade: "near", score: 0.97 }),
-        suspect(zip.candidate),
       ]) {
         expect(
           service.compare(
@@ -186,16 +185,23 @@ describe(PostgresqlNormalizationRecordService, () => {
           ),
         ).toStrictEqual({ gone: [], new: [] });
       }
+
+      expect(
+        service.compare(
+          report([table([copy])]),
+          run(report([table([suspect(copy.candidate)])])),
+        ),
+      ).toStrictEqual({ gone: [], new: [] });
     });
 
     it.each(["declared", "near", "observed", "sampled"] as const)(
       "is a finding suspected before and %s now",
       (grade) => {
-        const current = dependency("zip", "city", { grade });
+        const current = { ...copy, grade };
 
         expect(
           service.compare(
-            report([table([suspect(zip.candidate)])]),
+            report([table([suspect(copy.candidate)])]),
             run(report([table([current])])),
           ),
         ).toStrictEqual({ gone: [], new: [current] });
@@ -219,7 +225,7 @@ describe(PostgresqlNormalizationRecordService, () => {
         ),
       ],
     ])("is no suspicion about a recorded table that %s", (_, recorded) => {
-      const findings = [suspect(zip.candidate), suspect(copy.candidate)];
+      const findings = [suspect(copy.candidate)];
 
       expect(
         service.compare(recorded, run(report([untested(findings), notes]))),
@@ -231,12 +237,12 @@ describe(PostgresqlNormalizationRecordService, () => {
       [
         "the column was not there",
         report([
-          table([], { columns: ["id", "zip", "note_id", "phones"] }),
+          table([], { columns: ["id", "zip", "city", "label", "phones"] }),
           notes,
         ]),
       ],
     ])("is a suspicion when %s", (_, recorded) => {
-      const findings = [suspect(zip.candidate), suspect(copy.candidate)];
+      const findings = [suspect(copy.candidate)];
 
       expect(
         service.compare(recorded, run(report([untested(findings), notes]))).new,

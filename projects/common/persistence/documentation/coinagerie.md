@@ -51,7 +51,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **heavy**: A `heft` flag of the query SQL fixture's entities, for a weight of 6 or more, in `query-sql.fixtures.ts`.
 - **heft**: The property of the query SQL fixture's entities that is stored as flags, `light` or `heavy`, in `query-sql.fixtures.ts`.
 - **identifiable**: The entity base layer that adds a primary id, first in the identifiable, creatable, updatable, deletable chain.
-- **imply**: Said of a candidate that an earlier finding with fewer determining columns already covers, which `isListsImplied` leaves out, unless that one is only suspected and this one is confirmed; also of a dependency whose smaller determinant is already known to hold.
+- **imply**: Said of a candidate that an earlier finding with fewer determining columns already covers, which `isListsImplied` leaves out; also of a dependency whose smaller determinant is already known to hold.
 - **incomparable**: A column whose type Postgres cannot sort, such as `json` or `point`, so `listIncomparable` finds it and no test reads it.
 - **ingest**: Copying a schema's tables into their DuckLake analytical twins, by the procedure `AnalyticalIngestService.install` creates and schedules with pg_cron; `ingest-analytical-data` runs it on demand.
 - **initdb**:
@@ -66,7 +66,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **large**: The fixture table of 120,000 rows in the normalization dependencies test, big enough to be read through a small sample first.
 - **launcher**: pg_cron's background process that starts, watches and cancels job runs; `pauseCronJob` allows for its lag.
 - **letter**:
-- **luck**: The chance that rows agree without a rule behind them. What holds in every row stays suspected while that chance is over `POSTGRES_NORMALIZATION_MAXIMUM_LUCK`, for dependencies, independent lists, and links alike.
+- **luck**: The chance that rows agree without a rule behind them. While that chance is over `POSTGRES_NORMALIZATION_MAXIMUM_LUCK`, what holds in every row is no confirmed finding: a link stays suspected, and a dependency or independent lists undecided.
 - **maintain**: Kept in step by Postgres or TypeORM, as `maintained` says of a generated column or closure table.
 - **maintenance**: DuckLake's background upkeep, which flushes, compacts and expires a table's files; off in test containers.
 - **material**: The link attribute of the query SQL fixture, whose values such as `wood` stand for entities, in `query-sql.fixtures.ts`.
@@ -123,7 +123,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **subgraph**: Part of a graph as its nodes and edges, such as a path or a connected component (`GraphSubgraph`); in a drawn diagram, the Mermaid block that groups one neighborhood's nodes and edges under a title, written `subgraph nb0["Title"]` and closed by `end`.
 - **subscriber**:
 - **superuser**:
-- **suspect**: To report a normalization candidate without confirming it, graded `suspected`, since only the schema suggests it, no rows could tell, or luck explains what the rows show.
+- **suspect**: To report what the schema hints at without confirming it, graded `suspected`, since no rows could tell or luck explains what they show. Never a dependency or independent lists, which only rows show.
 - **symbolizable**:
 - **tangle**:
 - **team**: The fixture table `teams` in the normalization links test, referenced by the two columns of its key.
@@ -133,6 +133,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **translatable**: A foreign key `PostgresqlMergeLinksService` can rewrite from source ids to target ids: one column to a known one-column primary key, which gets an id map.
 - **twin**:
 - **uncounted**: A dependent column without a count of repeats, since the finding in the opposite direction has it, as `describeUncounted` says.
+- **undecided**: Of a dependency or independent lists: neither found nor refuted, since luck explains what the rows show or too few values repeat. No report lists it.
 - **under**:
 - **undirected**: A graph marked `@Graph({ directed: false })`, whose edges have no direction.
 - **uninstall**:
@@ -143,7 +144,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **unquoted**: A schema name written bare in SQL, which only names matching `PROJECT_NAME_PATTERN` can be; `postgresSearchPathOption` and `postgresSetLocalSearchPath` refuse any other.
 - **unreached**: A row no root's walk reaches, such as one in a cycle, which the batched loader reads by id.
 - **unrepeated**: A determinant whose values a sample repeats too little to confirm what they determine, listed once per table as skipped.
-- **untested**: Of a normalization candidate: one whose test could not run, for a canceled query, a lock, a type that cannot be compared, a table that changed or is empty, or its table's 2 minutes being up, raised as `PostgresNormalizationUntestedError` and listed as skipped; also one that no rows can test, which `listUntested` reports from the schema alone.
+- **untested**: Of a normalization candidate: one whose test could not run, for a canceled query, a lock, a type that cannot be compared, a table that changed or is empty, or its table's 2 minutes being up, raised as `PostgresNormalizationUntestedError` and listed as skipped; also one that no rows can test, which `listUntested` reports only where the schema hints at it.
 - **untold**: The property of the query SQL fixture's entities that has no sort key, so sorting by it is refused, in `query-sql.fixtures.ts`.
 - **updatable**: The entity base layer that adds update tracking columns, third in the identifiable, creatable, updatable, deletable chain.
 - **verb**: The verb in a log message that the export log convention test expects after the subject emoji, such as exists.

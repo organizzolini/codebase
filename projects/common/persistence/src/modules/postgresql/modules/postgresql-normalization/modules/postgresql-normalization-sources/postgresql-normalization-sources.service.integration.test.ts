@@ -104,16 +104,14 @@ describe(PostgresqlNormalizationSourcesService, () => {
     vi.restoreAllMocks();
   });
 
-  it("suspects what the migrated schema shows, without rows, and stops the container", async () => {
+  it("lists no dependency of the migrated schema, without rows, and stops the container", async () => {
     const { exitCode, stderr, stdout } = await runProject(createProject());
 
     expect(exitCode).toBe(0);
-    expect(stdout).toContain(
-      "`fixture.addresses`: not judged, only the schema was read.",
+    expect(stdout).toBe(
+      "`fixture.addresses`: not judged, only the schema was read. Repeated cells: not tested.\n",
     );
-    expect(stdout).toContain("Suspected");
-    expect(stdout).not.toContain("Confirmed");
-    expect(stderr).toContain("findings stay suspected");
+    expect(stderr).toContain("Testing no rows");
 
     expectStopped();
   });

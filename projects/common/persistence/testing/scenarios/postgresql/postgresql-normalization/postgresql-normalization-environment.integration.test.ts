@@ -211,15 +211,18 @@ describe("postgresql-normalization --environment", () => {
         "`fixture.addresses`: no violation found up to 2NF. Repeated cells: 270 (30%).",
       );
       expect(stdout).toMatch(/Confirmed\n {2}- `zip → city`/u);
-      expect(stdout).toMatch(/Suspected\n(?: {2}-.*\n)* {2}- `zip → region`/u);
+      // No dependency without rows that show it, only the copy of a label.
+      expect(stdout.match(/^ {2}(?:- `\w+|\w+)/gmu)).toStrictEqual([
+        "  Confirmed",
+        "  - `zip",
+        "  Suspected",
+        "  - `label",
+      ]);
       expect(stdout).not.toContain("legacy");
 
       for (const table of ["notes", "salaries"]) {
-        expect(stdout).toMatch(
-          new RegExp(
-            `\`fixture.${table}\`: not judged, its rows were not tested.*\\n {2}Suspected`,
-            "u",
-          ),
+        expect(stdout).toContain(
+          `\`fixture.${table}\`: not judged, its rows were not tested. Repeated cells: not tested.\n`,
         );
       }
 
@@ -239,7 +242,7 @@ describe("postgresql-normalization --environment", () => {
   );
 
   it(
-    "suspects everything of a project not deployed yet, and succeeds",
+    "claims nothing of a project not deployed yet, and succeeds",
     async () => {
       expect.hasAssertions();
 
@@ -247,7 +250,7 @@ describe("postgresql-normalization --environment", () => {
       const { exitCode, stdout } = await runProject(createProject(), "staging");
 
       expect(exitCode).toBe(0);
-      expect(stdout).not.toContain("Confirmed");
+      expect(stdout).not.toMatch(/Confirmed|→|no violation found/u);
       expect(stdout.split("Not tested\n")[1]).toBe(
         "- it is not deployed yet: `fixture.addresses`, `fixture.notes`, `fixture.salaries`, `fixture.visits`\n",
       );

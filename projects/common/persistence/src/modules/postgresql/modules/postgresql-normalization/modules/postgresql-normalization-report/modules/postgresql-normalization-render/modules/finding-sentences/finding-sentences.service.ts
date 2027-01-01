@@ -53,18 +53,12 @@ export class FindingSentencesService {
   }: PostgresNormalizationDependencies): string {
     const names = dependents.map(({ name }) => name);
     const follow = names.length === 1 ? "follows" : "follow";
-    const claim = {
-      declared: follow,
-      near: `almost always ${follow}`,
-      observed: follow,
-      sampled: follow,
-      suspected: "may follow",
-    }[grade];
+    const claim = grade === "near" ? `almost always ${follow}` : follow;
     const arrow = this.quote(`${determinant.join(", ")} → ${names.join(", ")}`);
 
     return [
       `${arrow}: ${this.join(names)} ${claim} from ${this.join(determinant)}${this.describeRepeats(dependents, grade)}.`,
-      ...(grade === "suspected" ? [] : this.describeUncounted(dependents)),
+      ...this.describeUncounted(dependents),
       ...(grade === "near" ? this.describeScores(dependents) : []),
     ].join(" ");
   }
@@ -116,17 +110,16 @@ export class FindingSentencesService {
 
   /** Which lists pair in full, and how many cells that repeats. */
   private describeLists(
-    { grade, redundantCells }: PostgresNormalizationFinding,
+    { redundantCells }: PostgresNormalizationFinding,
     { determinant, lists }: PostgresNormalizationLists,
   ): string {
     const [left, right] = lists;
-    const claim = grade === "suspected" ? "may appear" : "appears";
     const repeats =
       redundantCells === undefined
         ? ""
         : `, so ${this.formatCount(redundantCells)} cells repeat`;
 
-    return `For each ${this.join(determinant)}, every ${this.join(left)} ${claim} with every ${this.join(right)}${repeats}.`;
+    return `For each ${this.join(determinant)}, every ${this.join(left)} appears with every ${this.join(right)}${repeats}.`;
   }
 
   /** How often each counted column repeats, as the end of a sentence. */

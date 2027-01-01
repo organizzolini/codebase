@@ -179,14 +179,6 @@ describe(FindingSentencesService, () => {
         "`finger_id → planet_id`: `planet_id` follows from `finger_id`, judging by a sample of the rows. The repeats of `planet_id` are not counted, since those of the opposite finding already are.",
       ]);
     });
-
-    it("only suspects what no rows confirm", () => {
-      const { candidate } = dependency("planet_id");
-
-      expect(service.list([{ candidate, grade: "suspected" }])).toStrictEqual([
-        "`finger_id → planet_id`: `planet_id` may follow from `finger_id`.",
-      ]);
-    });
   });
 
   describe("links", () => {
@@ -298,15 +290,6 @@ describe(FindingSentencesService, () => {
       },
       "observed",
       "For each `a`, every `b` appears with every `c` and `d`, so 20 cells repeat.",
-    ],
-    [
-      {
-        determinant: ["a"],
-        kind: "independent-lists",
-        lists: [["b"], ["c"]],
-      },
-      "suspected",
-      "For each `a`, every `b` may appear with every `c`.",
     ],
   ] as const)("describes %o", (candidate, grade, sentence) => {
     const shared = { grade, table: TABLE };

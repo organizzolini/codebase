@@ -231,7 +231,7 @@ describe("postgresql-normalization", () => {
       expect(readHeadings()).toStrictEqual([]);
 
       await owner.query(
-        `CREATE TABLE shop.stores (id integer PRIMARY KEY, zip text, city text);
+        `CREATE TABLE shop.stores (id integer PRIMARY KEY, zip text, city text, tags text[]);
          INSERT INTO shop.stores SELECT id, "Zip Code", city FROM shop.addresses;
          GRANT SELECT ON shop.stores TO fixture_reader;
          UPDATE shop.addresses SET city = 'zqx moved ' || id % 11`,
@@ -250,9 +250,10 @@ describe("postgresql-normalization", () => {
         expect(changed.stdout).toContain("### Gone");
         expect(changed.stdout).not.toContain(FIXTURE_VALUE);
 
-        await runNormalization(...check, "--schema-only");
+        const unread = await runNormalization(...check, "--schema-only");
 
-        // Nothing is proven gone, and only a table not recorded is suspected.
+        // Nothing is proven gone, and only the array of a table not recorded is new.
+        expect(unread.stdout).not.toContain("→");
         expect(readHeadings()).toStrictEqual([
           "## Repeated facts",
           "### New",
@@ -372,15 +373,24 @@ describe("postgresql-normalization", () => {
       }
       const found = Object.entries(summarize());
 
-      expect(found.map(([table]) => table)).toStrictEqual(
-        expect.arrayContaining(Object.keys(FINDINGS)),
-      );
+      // Each table but those whose repeats only rows can show.
+      expect(found.map(([table]) => table)).toStrictEqual([
+        "shop.boxes",
+        "shop.contacts",
+        "shop.invoices",
+        "shop.people",
+        "shop.posts",
+        "shop.sales",
+        "shop.tags_closure",
+      ]);
       expect(
-        found.flatMap(([, findings]) =>
-          findings.filter(
-            (finding) => !/ (?:declared|suspected)$/u.test(finding),
+        found
+          .flatMap(([, findings]) => findings)
+          .filter(
+            (finding) =>
+              !/ (?:declared|suspected)$/u.test(finding) ||
+              /^(?:dependency|independent-lists) /u.test(finding),
           ),
-        ),
       ).toStrictEqual([]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,

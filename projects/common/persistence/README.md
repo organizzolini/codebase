@@ -936,7 +936,7 @@ tested, and gets no clean result. Findings made before the change stay.
 | `--seed-command <command>`    | With `--project`, a shell command that fills the container with rows to test                                                                                                           |
 | `--schema <name>`             | Repeatable. A schema to read. Default: the project's own with `--project`, else every one that is not a system schema                                                                  |
 | `--table <name>`              | Repeatable. Limits the report to this table, as `schema.table`, or by its name alone when one schema is read. The other tables still count as parents and children                     |
-| `--schema-only`               | Reads the catalog and no rows, so findings that Postgres does not enforce stay suspected. Lists only suspicions that one column decides others, not several together                   |
+| `--schema-only`               | Reads the catalog and no rows, so the report lists only what Postgres enforces and what the schema [hints at](#what-each-finding-means), and no normal form                            |
 | `--minimum-support <n>`       | The average rows per distinct value that a dependency needs, a number of at least 1. Default 2. Raise it when chance looks like a rule                                                 |
 | `--maximum-rows <n>`          | Tables with more rows are tested on a sample only, a whole number of at least 1. Default 1,000,000                                                                                     |
 | `--examples`                  | Prints, after the report, up to 3 values of each near dependency with the values that disagree. **These are private rows.** They go to stdout alone, never to a file or a log          |
@@ -979,8 +979,8 @@ The name is the one that the project's schema and `<PROJECT>_POSTGRES_*` variabl
 have, so `sempientor` and not `sempientor-db`. An error in a migration names the migration.
 
 A new container has no rows but those that the migrations insert, so nothing is
-tested: the run is one with `--schema-only`, and says so on stderr. To test
-findings, pass `--environment` for the rows of a deployed project, or a
+tested: the run is one with `--schema-only`, and stderr says that it tests no
+rows. To test findings, pass `--environment` for the rows of a deployed project, or a
 `--seed-command` that loads rows. It runs in a shell in the working
 directory, with the container's `<PROJECT>_POSTGRES_*` variables added to the
 environment, and what it prints goes to stderr. With `--schema-only` it does not run.
@@ -1008,9 +1008,10 @@ can only read. The port forward closes with the container, on Ctrl-C too. With
 
 Tables and columns are matched by name, as the cluster has them when the tests start:
 
-- **Only the branch has it:** its findings stay suspected, and "Not tested" says
-  that it is not deployed yet. That holds for a whole project too.
-- **The reader may not read it:** its findings stay suspected, with that reason.
+- **Only the branch has it:** "Not tested" says that it is not deployed yet, and
+  the report lists only what the schema [hints at](#what-each-finding-means).
+  That holds for a whole project too.
+- **The reader may not read it:** the same, with that reason.
 - **It is linked to such a table or column:** a finding about a foreign key
   needs both ends, so it stays suspected too.
 - **Only the cluster has it:** it is left out.
@@ -1060,8 +1061,8 @@ their kind, tables, and columns are.
 - **Neither:** everything else. That is a count or a grade that changed, such as
   a confirmed finding that is only almost true now, and a recorded finding that
   this run left undecided. It does so when it read no rows of the table, ran out of
-  time, or found too few repeated values, when a finding with fewer determining
-  columns now covers it, and when it no longer tries it, for example because the
+  time, or found too few repeated values to rule out luck, when a finding with
+  fewer determining columns now covers it, and when it no longer tries it, for example because the
   column became a timestamp or the key grew past 6 columns.
 
 The record covers every table, so neither flag goes with `--table`.
@@ -1087,12 +1088,16 @@ Each finding has a grade, and the report lists the surest first:
 | Confirmed     | Observed  | It holds in every row, with enough repetition that chance does not explain it                              |
 | Confirmed     | Sampled   | It holds in every row of a sample of a large table, so the rest could still disagree. Counts are estimates |
 | Almost true   | Near      | A few rows disagree, often because of a mistake in the data. Not counted in the repeated cells             |
-| Suspected     | Suspected | Only the schema suggests it, or the rows are too few or too alike to rule out luck                         |
+| Suspected     | Suspected | Only the schema hints at it, or the rows are too few or too alike to rule out luck                         |
+
+The schema hints at every finding but dependencies and independent lists, which
+could be any columns. So those are listed only when rows show them. What rows
+leave open, by luck or because too few values repeat, is undecided and not listed.
 
 - **A normal form is a ceiling.** "No violation found up to 3NF" means that
   the tests found nothing below it, not that nothing is there. Near and
-  suspected findings do not lower it. A table without rows or without a unique
-  key gets none, and neither does any table with `--schema-only`.
+  suspected findings do not lower it, nor does what the rows leave undecided. A
+  table without rows or without a unique key gets none, and neither does any table with `--schema-only`.
 - **A confirmed finding is a fact about today's rows**, not a rule of the
   business. A copied price that keeps what a customer paid is right to differ
   later, and the report says so when some rows already do.
@@ -1106,7 +1111,7 @@ Luck is ruled out when the chance of it is at most 1 in 1,000:
 - **Independent lists:** at least 2 groups must have several values of both
   lists, and hold most of the rows. Each pairing beyond the fewest that could
   show every value counts as an even chance. So 2 groups of 2 by 2 stay
-  suspected, and 2 groups of 3 by 4 do not.
+  undecided, and 2 groups of 3 by 4 do not.
 - **Across tables:** each row agrees by luck as often as the most frequent value
   to match occurs. The chance that as many rows do as were found must be low
   enough, whether all agree or only most. So 4 of 7 rows that match a parent's

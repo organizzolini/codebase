@@ -14,4 +14,4 @@ export const POSTGRES_NORMALIZATION_MIGRATIONS_GLOB = "migrations/*.ts";
 
 /** Log: a project's run has no rows to test. */
 export const POSTGRES_NORMALIZATION_NO_ROWS_MESSAGE =
-  "⏭️ Reading no rows, so findings stay suspected: --project needs --environment or --seed-command to have some\n";
+  "⏭️ Testing no rows: --project needs --environment or --seed-command to have some\n";

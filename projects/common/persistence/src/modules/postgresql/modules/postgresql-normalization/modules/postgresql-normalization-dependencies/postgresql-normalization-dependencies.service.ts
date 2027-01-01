@@ -297,7 +297,7 @@ export class PostgresqlNormalizationDependenciesService {
     }
   }
 
-  /** The finding of one dependency that holds, or nearly, with enough repetition. What luck explains stays suspected. */
+  /** The finding of one dependency that holds, or nearly, with enough repetition. What luck explains is undecided. */
   private async testMeasure(
     run: PostgresNormalizationTableRun,
     measure: PostgresNormalizationMeasure,
@@ -309,7 +309,7 @@ export class PostgresqlNormalizationDependenciesService {
     const { purity, spread, values } = spreads;
     const score = isExact ? 1 : this.score({ groups, purity, rows, spread });
     // A column of one value agrees with everything, so it says nothing. A table emptied meanwhile has none.
-    if (values < 2) {
+    if (values < 2 || (isExact && this.support.isLuck(measure, spreads))) {
       return undefined;
     }
     // Empty cells alone can make one almost hold that repeats nothing.
@@ -319,10 +319,6 @@ export class PostgresqlNormalizationDependenciesService {
     ) {
       this.refute(run, [measure]);
       return undefined;
-    }
-
-    if (isExact && this.support.isLuck(measure, spreads)) {
-      return { candidate, grade: "suspected" };
     }
 
     const confirmed = source.sampled ? "sampled" : "observed";
@@ -362,12 +358,12 @@ export class PostgresqlNormalizationDependenciesService {
       if (measure.excess === 0 && !isMet) {
         this.support.noteUnrepeated(run, determinant);
       }
-      // Too little repetition leaves it undecided.
+      // Too little repetition leaves it undecided, as luck does.
       const finding = isMet ? await this.testMeasure(run, measure) : undefined;
       if (finding) {
         run.tested.findings.push(finding);
       }
-      // One that holds with little repetition still implies larger ones.
+      // One that holds undecided still implies larger ones.
       if (finding ?? measure.excess === 0) {
         known.push({
           dependent: measure.dependent,

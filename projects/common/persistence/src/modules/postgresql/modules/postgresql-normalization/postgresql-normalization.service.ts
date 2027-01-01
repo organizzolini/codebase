@@ -140,7 +140,7 @@ export class PostgresqlNormalizationService {
     ];
   }
 
-  /** Adds what the rows could not test, as the schema shows it. */
+  /** Adds what the rows could not test, as far as the schema hints at it. */
   private joinUntested(
     { counted, findings, refuted, skipped }: PostgresNormalizationTestedCatalog,
     { tested, untested }: PostgresNormalizationDeployment,
@@ -160,27 +160,18 @@ export class PostgresqlNormalizationService {
     };
   }
 
-  /** What the schema alone shows: of every candidate, or only of those that no rows can test. */
+  /** What the schema alone hints at: of every candidate, or only of those that no rows can test. Only rows show a dependency or lists. */
   private listUntested(
     candidates: readonly PostgresNormalizationCandidate[],
     schemaOnly: boolean,
   ): PostgresNormalizationFinding[] {
     return candidates
-      .filter((candidate) =>
-        // Several columns add nothing to what one of them is already suspected of.
-        "determinant" in candidate
-          ? schemaOnly && candidate.determinant.length === 1
-          : schemaOnly ||
+      .filter(
+        (candidate) =>
+          !("determinant" in candidate) &&
+          (schemaOnly ||
             candidate.kind === "derived-column" ||
-            candidate.kind === "repeated-group",
-      )
-      .flatMap((candidate): PostgresNormalizationCandidate[] =>
-        candidate.kind === "dependency"
-          ? candidate.dependents.map((dependent) => ({
-              ...candidate,
-              dependents: [dependent],
-            }))
-          : [candidate],
+            candidate.kind === "repeated-group"),
       )
       .map((candidate) => ({
         candidate,
@@ -419,7 +410,7 @@ export class PostgresqlNormalizationService {
   // 🌎 Public Methods
 
   /**
-   * Reports how far a schema is normalized, changing nothing. What no rows test stays suspected.
+   * Reports how far a schema is normalized, changing nothing.
    * @throws PostgresqlNormalizationOptionsError for an unknown schema or table.
    */
   async analyze(

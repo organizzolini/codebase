@@ -197,7 +197,7 @@ describe(PostgresqlNormalizationSourcesService, () => {
       project: "fixture",
     });
     expect(output.stderr()).toContain(
-      "findings stay suspected: --project needs --environment or --seed-command",
+      "Testing no rows: --project needs --environment or --seed-command",
     );
     expect(output.stdout()).toBe("");
   });
@@ -212,7 +212,7 @@ describe(PostgresqlNormalizationSourcesService, () => {
       { env: { FIXTURE_POSTGRES_PORT: "1" }, output: "inherit" },
     );
     expect(execution.executeAsync).toHaveBeenCalledBefore(initialize);
-    expect(output.stderr()).not.toContain("findings stay suspected");
+    expect(output.stderr()).not.toContain("Testing no rows");
   });
 
   it("neither seeds nor warns when only the schema is wanted", async () => {
@@ -226,7 +226,7 @@ describe(PostgresqlNormalizationSourcesService, () => {
 
     expect(sources).not.toHaveProperty("rows");
     expect(execution.executeAsync).not.toHaveBeenCalled();
-    expect(output.stderr()).not.toContain("findings stay suspected");
+    expect(output.stderr()).not.toContain("Testing no rows");
   });
 
   it.each([
@@ -287,7 +287,7 @@ describe(PostgresqlNormalizationSourcesService, () => {
       expect(connect).toHaveBeenCalledExactlyOnceWith("production", "read");
       expect(containers.start).toHaveBeenCalledBefore(forwards.open);
       expect(output.stderr()).toContain("fixture_production");
-      expect(output.stderr()).not.toContain("findings stay suspected");
+      expect(output.stderr()).not.toContain("Testing no rows");
 
       await sources.close();
 

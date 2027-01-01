@@ -210,12 +210,7 @@ describe(PostgresqlNormalizationDeploymentService, () => {
     ).toStrictEqual({
       tested: scope([dependency(["zip"], "city")], there),
       untested: {
-        ...scope([
-          dependency(["zip"], "region"),
-          dependency(["region"], "city"),
-          lists,
-          derived,
-        ]),
+        ...scope([dependency(["region"], "city"), lists, derived]),
         skipped: [{ columns: ["region"], reason: ABSENT, table: "a" }],
       },
     });
