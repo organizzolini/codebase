@@ -49,7 +49,14 @@ export const POSTGRESQL_NORMALIZATION_OPTIONS_SCHEMA = z
       .default(2),
     outputJson: z.string().exactOptional(),
     outputMarkdown: z.string().exactOptional(),
-    schema: z.array(z.string()).exactOptional(),
+    schema: z
+      .array(
+        z.string().refine((schema) => !schema.includes("."), {
+          error: ({ input }) =>
+            `--schema cannot be ${String(input)}: a dot parts a schema from its table, so a schema with one in its name cannot be read`,
+        }),
+      )
+      .exactOptional(),
     schemaOnly: z.boolean().default(false),
     sourceUri: z.string(
       "--source-uri is required: name the database to read, e.g. --source-uri postgresql://user@host:5432/database",

@@ -122,6 +122,10 @@ describe(PostgresqlNormalizationCommand, () => {
     [[...SOURCE, "--maximum-rows", "many"], "--maximum-rows must be"],
     [[...SOURCE, "--minimum-support", "0.9"], "--minimum-support must be"],
     [[...SOURCE, "--minimum-support", "some"], "--minimum-support must be"],
+    [
+      [...SOURCE, "--schema", "sample.v2"],
+      "--schema cannot be sample.v2: a dot parts a schema from its table",
+    ],
     [[...SOURCE, "--examples", "--schema-only"], "--schema-only reads none"],
   ])("refuses %j before connecting", async (argv, message) => {
     const { exitCode, stderr } = await runNormalization(...argv);

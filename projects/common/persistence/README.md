@@ -949,7 +949,7 @@ query runs in parallel. Each column, and each pair of up to 20 columns, takes a
 sort of the rows tested, on disk when it does not fit in `work_mem`. In tables
 over 100,000 rows, a small sample and then a count of the distinct values first
 rule out what need not be sorted, such as every pair with a column that hardly
-repeats. One million rows of 20 random columns took 13 to 95 seconds in a local container,
+repeats. One million rows of 20 random columns took 13 to 100 seconds in a local container,
 and the full 2 minutes when every pair repeats often enough to need its sort. A
 run wrote up to 6 GB of temporary files in all, and under 1 GB at a time.
 
@@ -1016,6 +1016,9 @@ such as `json` and `point`. Beyond that:
   tried as the column that decides others. Pairs of columns are tried in tables
   with up to 20 such columns, and three or more only as part of a key of up to 6.
 - **Audit columns** of the shared base entities, such as `created_at`, are ignored.
+- **Schemas with a dot in their name:** tables are named `schema.table`, so
+  `--schema` refuses such a schema, and a run over every schema lists its tables
+  as not tested.
 - **Large tables:** in tables over 100,000 rows, near findings are best effort. A
   small sample first rules out what is clearly false, and it can rule out a near
   dependency too. Over `--maximum-rows`, there are no near dependencies and no

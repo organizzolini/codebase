@@ -152,6 +152,22 @@ describe(PostgresqlNormalizationCatalogService, () => {
     ]);
   });
 
+  it("skips the tables of a schema with a dot in its name", async () => {
+    expect.hasAssertions();
+
+    await dataSource.query('CREATE SCHEMA "fixture.v2"');
+    await dataSource.query(
+      'CREATE TABLE "fixture.v2".items (id int PRIMARY KEY, label text)',
+    );
+    const { skipped } = await service.read(query, {});
+    await dataSource.query('DROP SCHEMA "fixture.v2" CASCADE');
+
+    expect(skipped).toContainEqual({
+      reason: "a schema with a dot in its name",
+      table: "fixture.v2.items",
+    });
+  });
+
   it("leaves system and extension schemas out when none is named", async () => {
     expect.hasAssertions();
 

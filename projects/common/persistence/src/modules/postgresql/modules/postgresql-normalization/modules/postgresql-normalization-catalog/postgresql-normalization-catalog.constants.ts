@@ -7,6 +7,7 @@ import { z } from "zod";
 /** The relations of schemas `$1`, or all non-system ones. Locks none. */
 export const POSTGRES_NORMALIZATION_RELATIONS_SQL = `SELECT n.nspname || '.' || c.relname AS name,
   CASE
+    WHEN strpos(n.nspname, '.') > 0 THEN 'a schema with a dot in its name'
     WHEN c.relkind = 'v' THEN 'a view'
     WHEN c.relkind = 'm' THEN 'a materialized view'
     WHEN c.relkind = 'f' THEN 'a foreign table'
