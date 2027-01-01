@@ -356,7 +356,7 @@ describe(PostgresqlNormalizationCandidatesService, () => {
       },
     );
 
-    it("never lets a timestamp, float, JSON, generated, or unique column determine", () => {
+    it("never lets a timestamp, float, vector, JSON, generated, or unique column determine", () => {
       const determinants = listKind(
         "dependency",
         table(
@@ -369,6 +369,8 @@ describe(PostgresqlNormalizationCandidatesService, () => {
             column("day", { type: "date" }),
             column("heat", { type: "double precision" }),
             column("light", { type: "real" }),
+            column("meaning", { type: "halfvec(4096)" }),
+            column("sense", { type: "sample.vector(3)" }),
             column("raw", { type: "json" }),
             column("options", { type: "jsonb" }),
             column("total", { generated: true }),
@@ -386,12 +388,29 @@ describe(PostgresqlNormalizationCandidatesService, () => {
       ).toStrictEqual([
         {
           breaks: "3NF/BCNF",
-          dependents: ["heat", "light", "options", "raw", "seen", "station"],
+          dependents: [
+            "heat",
+            "light",
+            "meaning",
+            "options",
+            "raw",
+            "seen",
+            "sense",
+            "station",
+          ],
           determinant: ["day"],
         },
         {
           breaks: "2NF",
-          dependents: ["day", "heat", "light", "options", "raw"],
+          dependents: [
+            "day",
+            "heat",
+            "light",
+            "meaning",
+            "options",
+            "raw",
+            "sense",
+          ],
           determinant: ["station"],
         },
         {
@@ -401,7 +420,15 @@ describe(PostgresqlNormalizationCandidatesService, () => {
         },
         {
           breaks: "3NF/BCNF",
-          dependents: ["heat", "light", "options", "raw", "seen"],
+          dependents: [
+            "heat",
+            "light",
+            "meaning",
+            "options",
+            "raw",
+            "seen",
+            "sense",
+          ],
           determinant: ["day", "station"],
         },
       ]);

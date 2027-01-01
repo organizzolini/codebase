@@ -1128,8 +1128,8 @@ such as `json` and `point`. Beyond that:
   first column is not judged at all.
 - **Disk space:** a test that needs more temporary files than the server's
   `temp_file_limit` allows is listed, and ends the tests of its table.
-- **Determining columns:** timestamps, floating-point numbers, and JSON are never
-  tried as the column that decides others. Pairs of columns are tried in tables
+- **Determining columns:** timestamps, floating-point numbers, vectors, and JSON
+  are never tried as the column that decides others. Pairs of columns are tried in tables
   with up to 20 such columns, and three or more only as part of a key of up to 6.
   `boolean` columns are tried only beside a column of another type, and then not
   as deciding another `boolean`: flags set from one default agree without a rule.
