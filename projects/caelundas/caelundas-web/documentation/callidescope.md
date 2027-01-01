@@ -6,13 +6,13 @@ Call stacks traced through `projects/caelundas/caelundas-web`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 2247 |
+| Callables | 2250 |
 | Files | 889 |
-| Calls traced | 2411 |
-| Call stacks | 285 |
+| Calls traced | 2416 |
+| Call stacks | 286 |
 | Deepest stack | 6 |
 | Stacks through recursion | 1 |
-| Unfollowable calls | 895 |
+| Unfollowable calls | 896 |
 
 ### Limits
 
@@ -28,7 +28,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **1. `IndexPage`** — depth 6 · declared
 
 ```text
-🚀 IndexPage(): ReactNode [projects/caelundas/caelundas-web/src/routes/index.tsx:128]
+🚀 IndexPage(): ReactNode [projects/caelundas/caelundas-web/src/routes/index.tsx:129]
    ↳ Renders the landing page's heading.
   └─> useShownPage(options: Readonly<UseShownPageOptions>): UseShownPageResult [projects/caelundas/caelundas-web/src/components/calendar-page/hooks/use-shown-page/use-shown-page.ts:22]
      ↳ Gives the page to draw: what the load gave, else a page of the link alone, for its controls.
@@ -76,7 +76,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>282 more call stacks</summary>
+<summary>283 more call stacks</summary>
 
 **4. `SkyfieldCanvas`** — depth ≥ 6 · orphan-root
 
@@ -459,9 +459,9 @@ What this project is judged against, as declared in its own `callidescope.config
 **28. `Layouts`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 Layouts(properties: Readonly<LayoutsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layouts.tsx:150]
+🚀 Layouts(properties: Readonly<LayoutsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layouts.tsx:154]
    ↳ Renders one toolbar row over the picked layout: the timeline as a Gantt, the table as rows, every other layout in the…
-  └─> useLayoutToolbar(properties: Readonly<UseLayoutToolbarProperties>): UseLayoutToolbarResult [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-layout-toolbar/use-layout-toolbar.ts:17]
+  └─> useLayoutToolbar(properties: Readonly<UseLayoutToolbarProperties>): UseLayoutToolbarResult [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-layout-toolbar/use-layout-toolbar.ts:21]
      ↳ Coordinates toolbar navigation, date-range filter controls, and layout sizing.
     └─> useToolbarNavigation(…): UseToolbarNavigationResult [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.ts:19]
        ↳ Holds the toolbar's navigation in one place above every layout, so switching layouts keeps the focus on its layout…
@@ -615,7 +615,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **38. `beforeLoad`** — depth 6 · orphan-root
 
 ```text
-🚀 beforeLoad(…): void [projects/caelundas/caelundas-web/src/routes/index.tsx:36]
+🚀 beforeLoad(…): void [projects/caelundas/caelundas-web/src/routes/index.tsx:37]
   └─> readOpeningView(client: QueryClient, search: CalendarSearch): undefined | ViewSearch [projects/caelundas/caelundas-web/src/components/calendar-page/calendar-page-query.utilities.ts:83]
      ↳ The opening view, in the attributes the database has: whole while they are unread, none where it has none.
     └─> readWindowDays(linkSearch: CalendarSearch): readonly [string, string] [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts:154]
@@ -645,14 +645,14 @@ What this project is judged against, as declared in its own `callidescope.config
 **40. `readSkyfieldOverrides`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 readSkyfieldOverrides(search: Readonly<Record<string, unknown>>): SkyfieldOverrides [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:35]
-  └─> readStrokes(…): Pick<SkyfieldOverrides, "boundaryColor" | "boundaryOpacity" | "boundaryWidth" | "eclipticColor" | "eclipticOpacity" | "eclipticWidth" | "lineColor" | "lineOpacity" | "lineWidth" | "rejectedKeys"> [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:244]
+🚀 readSkyfieldOverrides(search: Readonly<Record<string, unknown>>): SkyfieldOverrides [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:36]
+  └─> readStrokes(…): Pick<SkyfieldOverrides, "boundaryColor" | "boundaryOpacity" | "boundaryWidth" | "eclipticColor" | "eclipticOpacity" | "eclipticWidth" | "lineColor" | "lineOpacity" | "lineWidth" | "rejectedKeys"> [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:245]
      ↳ Reads how the figures, the ecliptic and the boundaries are stroked, naming every key the link gives a value it cannot…
-    └─> readStroke(…): { color: string; opacity: number; rejected: string[]; width: number; } [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:210]
+    └─> readStroke(…): { color: string; opacity: number; rejected: string[]; width: number; } [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:211]
        ↳ Reads one stroke from the link: `<prefix>Color`, `Opacity` and `Width`, clamped; an unreadable key falls back and is…
-      └─> normalizeHexadecimalColor(value: unknown, fallback: string): string [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:163]
+      └─> normalizeHexadecimalColor(value: unknown, fallback: string): string [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:164]
          ↳ Reads a three or six digit hexadecimal color as lowercase `#rrggbb`, or the fallback; a number is never read.
-        └─> from(…)(digit: string): string [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:171]
+        └─> from(…)(digit: string): string [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:172]
 ```
 
 **41. `resetSkyfieldPlayback`** — depth ≥ 5 · orphan-root
@@ -697,12 +697,12 @@ What this project is judged against, as declared in its own `callidescope.config
 **44. `superRefine(…)`** — depth 5 · orphan-root
 
 ```text
-🚀 superRefine(…)(…): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:95]
-  └─> findRuleFault(rule: z.infer<typeof filterRuleSchema>): string | undefined [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:281]
+🚀 superRefine(…)(…): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:96]
+  └─> findRuleFault(rule: z.infer<typeof filterRuleSchema>): string | undefined [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:282]
      ↳ Why a rule is none the strips can draw, or nothing.
-    └─> findDaysFault(rule: z.infer<typeof filterRuleSchema>): string | undefined [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:225]
+    └─> findDaysFault(rule: z.infer<typeof filterRuleSchema>): string | undefined [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:226]
        ↳ Why a rule holds the wrong number of values: the days are one word or two dates.
-      └─> some(…)(value: string): value is "this-month" | "this-week" | "this-year" [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:230]
+      └─> some(…)(value: string): value is "this-month" | "this-week" | "this-year" [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:231]
         └─> isRelativePeriod(value: string): value is RelativePeriod [projects/common/presentation/src/components/querying/query-bar/components/date-facet/components/date-picker/date-picker.utilities.ts:10]
            ↳ Whether a value names a current period.
 ```
@@ -710,10 +710,10 @@ What this project is judged against, as declared in its own `callidescope.config
 **45. `superRefine(…)`** — depth 5 · orphan-root
 
 ```text
-🚀 superRefine(…)(…): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:202]
-  └─> findLayoutFaults(…): { message: string; path: string; }[] [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:244]
+🚀 superRefine(…)(…): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:203]
+  └─> findLayoutFaults(…): { message: string; path: string; }[] [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:245]
      ↳ What the link holds that its layout cannot draw.
-    └─> isDrawnSpan(…): boolean [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:326]
+    └─> isDrawnSpan(…): boolean [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:327]
        ↳ Whether a layout can draw the days a filter names: the table, Charts and Totals a year at most.
       └─> readDates(…): readonly [string, string] | undefined [projects/common/presentation/src/components/querying/query-link/query-rules.utilities.ts:106]
          ↳ The days a filter holds, a word standing for its period around the reader's day.
@@ -805,14 +805,14 @@ What this project is judged against, as declared in its own `callidescope.config
 **52. `previewZoom`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 previewZoom(fieldOfViewDegrees: number, context: Readonly<ZoomContext>): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:69]
-  └─> zoomPreview(…): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:233]
+🚀 previewZoom(fieldOfViewDegrees: number, context: Readonly<ZoomContext>): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:73]
+  └─> zoomPreview(…): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:263]
      ↳ Previews a zoom about the center, which keeps the focus.
-    └─> startPreview(…): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:200]
+    └─> startPreview(…): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:187]
        ↳ Publishes a 60fps live camera preview and schedules a debounced URL commit; an ellipse an upright drag leaves as it was…
-      └─> gestureStart(…): SkyfieldViewPosition [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:120]
+      └─> gestureStart(…): SkyfieldViewPosition [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:125]
          ↳ Where a gesture moves from: an unwritten pan, else the pose on screen.
-        └─> hasPendingPan(state: Readonly<SkyfieldExplorerState>): boolean [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:147]
+        └─> hasPendingPan(state: Readonly<SkyfieldExplorerState>): boolean [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:152]
            ↳ Whether a pan is previewed and not yet written.
 ```
 
@@ -970,7 +970,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **64. `LayoutsSkeleton`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 LayoutsSkeleton(properties: Readonly<LayoutsSkeletonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:39]
+🚀 LayoutsSkeleton(properties: Readonly<LayoutsSkeletonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:43]
    ↳ Renders the shape of the layout the page opens on, shown while the events load, with the dates the link already names.
   └─> useSkeletonDays(options: Readonly<UseSkeletonDaysOptions>): UseSkeletonDaysResult [projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-skeleton-days/use-skeleton-days.ts:23]
      ↳ Reads the days a layout opens on from the link alone, before any event is read.
@@ -984,7 +984,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **65. `loader`** — depth 5 · orphan-root
 
 ```text
-🚀 loader(…): void [projects/caelundas/caelundas-web/src/routes/index.tsx:70]
+🚀 loader(…): void [projects/caelundas/caelundas-web/src/routes/index.tsx:71]
   └─> calendarPageOptions(…): ReadOptions<CalendarData> & { retry: false; retryOnMount: false; } [projects/caelundas/caelundas-web/src/components/calendar-page/calendar-page-query.utilities.ts:34]
      ↳ The page a link names, keyed by what its layout reads and the day it anchors on.
     └─> getCalendarReloadKey(search: Readonly<CalendarSearch>): string [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:151]
@@ -1262,12 +1262,12 @@ What this project is judged against, as declared in its own `callidescope.config
 **89. `schedulePreview`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 schedulePreview(…): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:77]
-  └─> startPreview(…): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:200]
+🚀 schedulePreview(…): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:81]
+  └─> startPreview(…): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:187]
      ↳ Publishes a 60fps live camera preview and schedules a debounced URL commit; an ellipse an upright drag leaves as it was…
-    └─> gestureStart(…): SkyfieldViewPosition [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:120]
+    └─> gestureStart(…): SkyfieldViewPosition [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:125]
        ↳ Where a gesture moves from: an unwritten pan, else the pose on screen.
-      └─> hasPendingPan(state: Readonly<SkyfieldExplorerState>): boolean [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:147]
+      └─> hasPendingPan(state: Readonly<SkyfieldExplorerState>): boolean [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:152]
          ↳ Whether a pan is previewed and not yet written.
 ```
 
@@ -1545,7 +1545,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **113. `IndexError`** — depth 3 · declared
 
 ```text
-🚀 IndexError(properties: Readonly<Pick<ErrorComponentProps, "error" | "reset">>): ReactNode [projects/caelundas/caelundas-web/src/routes/index.tsx:87]
+🚀 IndexError(properties: Readonly<Pick<ErrorComponentProps, "error" | "reset">>): ReactNode [projects/caelundas/caelundas-web/src/routes/index.tsx:88]
    ↳ Renders a link that cannot be read, else a failed load with a retry.
   └─> useLinkError(error: unknown): UseLinkErrorResult [projects/caelundas/caelundas-web/src/components/calendar-page/components/layout-error/hooks/use-link-error/use-link-error.ts:10]
      ↳ Reads where a failed load's link is wrong.
@@ -1679,20 +1679,20 @@ What this project is judged against, as declared in its own `callidescope.config
 **126. `anonymous`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 anonymous(elapsedSeconds: number | undefined): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:261]
-  └─> applyFramedPose(…): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:150]
+🚀 anonymous(elapsedSeconds: number | undefined): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:262]
+  └─> applyFramedPose(…): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:151]
      ↳ Makes the framed pose the camera's goal, moving with it during playback; unframed holds position.
-    └─> holdCamera(…): SkyfieldCameraState [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:349]
+    └─> holdCamera(…): SkyfieldCameraState [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:350]
        ↳ The camera where it is, brought onto this map if another left it off, its zoom the user's to change.
 ```
 
 **127. `step`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 step(now: number): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:307]
-  └─> applyFramedPose(…): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:150]
+🚀 step(now: number): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:308]
+  └─> applyFramedPose(…): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:151]
      ↳ Makes the framed pose the camera's goal, moving with it during playback; unframed holds position.
-    └─> holdCamera(…): SkyfieldCameraState [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:349]
+    └─> holdCamera(…): SkyfieldCameraState [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:350]
        ↳ The camera where it is, brought onto this map if another left it off, its zoom the user's to change.
 ```
 
@@ -1837,17 +1837,27 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Normalizes a name or attribute to a lowercase ASCII underscore slug (`"Boötes"` → `"bootes"`).
 ```
 
-**142. `readGestureStart`** — depth ≥ 3 · orphan-root
+**142. `computePanPosition`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 readGestureStart(state: Readonly<SkyfieldExplorerState>): SkyfieldViewPosition [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:75]
-  └─> gestureStart(…): SkyfieldViewPosition [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:120]
+🚀 computePanPosition(…): SkyfieldViewPosition [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:67]
+  └─> panPosition(…): SkyfieldViewPosition [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:157]
+     ↳ Computes a panned camera position from pixel deltas, turning a polar map the way the sky under the pointer runs.
+    └─> turnDirection(…): number [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:220]
+       ↳ How a drag to the right turns the sky under the pointer: 1, or -1 past a pole, through 0 at it.
+```
+
+**143. `readGestureStart`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 readGestureStart(state: Readonly<SkyfieldExplorerState>): SkyfieldViewPosition [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:79]
+  └─> gestureStart(…): SkyfieldViewPosition [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:125]
      ↳ Where a gesture moves from: an unwritten pan, else the pose on screen.
-    └─> hasPendingPan(state: Readonly<SkyfieldExplorerState>): boolean [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:147]
+    └─> hasPendingPan(state: Readonly<SkyfieldExplorerState>): boolean [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:152]
        ↳ Whether a pan is previewed and not yet written.
 ```
 
-**143. `cancelDrag`** — depth ≥ 3 · orphan-root
+**144. `cancelDrag`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 cancelDrag(event: PointerEvent<HTMLDivElement>): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:206]
@@ -1856,7 +1866,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> lift(…)(): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:276]
 ```
 
-**144. `endDrag`** — depth ≥ 3 · orphan-root
+**145. `endDrag`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 endDrag(event: PointerEvent<HTMLDivElement>): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:209]
@@ -1865,7 +1875,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> lift(…)(): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:276]
 ```
 
-**145. `pruneOpenIds`** — depth 3 · orphan-root
+**146. `pruneOpenIds`** — depth 3 · orphan-root
 
 ```text
 🚀 pruneOpenIds(open: ReadonlySet<string>, facets: GroupFacetsStore["facets"]): string[] [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-facet-merging/use-facet-merging.ts:69]
@@ -1876,7 +1886,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ A group's own id, without the place a year's read keeps before it.
 ```
 
-**146. `EventTooltip`** — depth ≥ 3 · orphan-root
+**147. `EventTooltip`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 EventTooltip(properties: Readonly<EventTooltipProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/event-calendar/components/event-hover-overlay/components/event-tooltip/event-tooltip.tsx:34]
@@ -1886,7 +1896,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useCallback(…)(next: boolean, { reason }: { reason: string; }): void [projects/common/presentation/src/components/querying/query-strip/components/query-facet/components/query-facet-locked/hooks/use-tap-tooltip/use-tap-tooltip.ts:29]
 ```
 
-**147. `holds`** — depth 3 · orphan-root
+**148. `holds`** — depth 3 · orphan-root
 
 ```text
 🚀 holds(event: CalendarEventRecord): boolean [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/hooks/use-grid-views/use-grid-views.ts:128]
@@ -1896,7 +1906,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Writes the zone's calendar day for an instant as `YYYY-MM-DD`, the search parameter's form.
 ```
 
-**148. `holds`** — depth 3 · orphan-root
+**149. `holds`** — depth 3 · orphan-root
 
 ```text
 🚀 holds(event: CalendarEventRecord): boolean [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/hooks/use-grid-views/use-grid-views.ts:149]
@@ -1906,7 +1916,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Writes the zone's calendar day for an instant as `YYYY-MM-DD`, the search parameter's form.
 ```
 
-**149. `CalendarGroupList`** — depth ≥ 3 · orphan-root
+**150. `CalendarGroupList`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 CalendarGroupList(properties: Readonly<CalendarGroupListProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-open-groups/components/calendar-group-list/calendar-group-list.tsx:33]
@@ -1916,7 +1926,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useCallback(…)(color: null | string, percent?: number): CSSProperties | undefined [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-name-tint/use-name-tint.ts:18]
 ```
 
-**150. `EventRowList`** — depth ≥ 3 · orphan-root
+**151. `EventRowList`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 EventRowList(properties: Readonly<EventRowListProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/event-row-list/event-row-list.tsx:31]
@@ -1926,7 +1936,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useCallback(…)(attributes: readonly EventAttributeFieldsFragment[], width: number): number [projects/caelundas/caelundas-web/src/components/layouts/components/event-row-list/hooks/use-event-row-height/use-event-row-height.ts:28]
 ```
 
-**151. `anonymous`** — depth ≥ 3 · orphan-root
+**152. `anonymous`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 anonymous(event: CalendarEventRecord): CalendarGroupReference [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-layout-calendar-clusters/hooks/use-cluster-input/use-cluster-input.ts:70]
@@ -1936,7 +1946,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The key earliest in the tree; those it lacks rank last, in the event's own order.
 ```
 
-**152. `LayoutCalendarYear`** — depth ≥ 3 · orphan-root
+**153. `LayoutCalendarYear`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 LayoutCalendarYear(properties: Readonly<LayoutCalendarYearProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/layout-calendar-frame/components/layout-calendar-year/layout-calendar-year.tsx:39]
@@ -1946,7 +1956,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useMemo(…)(): { next: () => void; prev: () => void; title: string; today: () => void; } [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/layout-calendar-frame/components/layout-calendar-year/hooks/use-year-navigation/use-year-navigation.ts:23]
 ```
 
-**153. `TableNameCell`** — depth ≥ 3 · orphan-root
+**154. `TableNameCell`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 TableNameCell(properties: Readonly<TableNameCellProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/event-database/components/table-name-cell/table-name-cell.tsx:25]
@@ -1956,7 +1966,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useCallback(…)(event: CalendarEventRecord): EventLabel [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/hooks/use-event-label/use-event-label.ts:22]
 ```
 
-**154. `EventsTable`** — depth ≥ 3 · orphan-root
+**155. `EventsTable`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 EventsTable(properties: Readonly<EventsTableProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/events-table/events-table.tsx:47]
@@ -1967,7 +1977,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Words and lays out what the results draw.
 ```
 
-**155. `EventClusterDialog`** — depth 3 · orphan-root
+**156. `EventClusterDialog`** — depth 3 · orphan-root
 
 ```text
 🚀 EventClusterDialog(properties: Readonly<EventClusterDialogProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/event-cluster-dialog/event-cluster-dialog.tsx:41]
@@ -1976,7 +1986,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> map(…)(record: CalendarEventRecord): { record: CalendarEventRecord; } [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/event-cluster-dialog/event-cluster-dialog.tsx:48]
 ```
 
-**156. `toDisplaySearch`** — depth ≥ 3 · orphan-root
+**157. `toDisplaySearch`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 toDisplaySearch(…): ("colors" | "compact" | "compare" | "emojis" | "icons")[] | undefined [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/hooks/use-display-link/use-display-link.ts:46]
@@ -1987,7 +1997,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ A grouping's facets or a sort's fields as the APIs count them: a root as its attributes, disabled too, each once.
 ```
 
-**157. `isKeptSort`** — depth 3 · orphan-root
+**158. `isKeptSort`** — depth 3 · orphan-root
 
 ```text
 🚀 isKeptSort(field: string): boolean [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/use-query-link.ts:111]
@@ -1997,7 +2007,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether a link's name is a metric's, by the catalog; `duration` is the column, its metric named in full.
 ```
 
-**158. `markHiddenSkyfieldRows`** — depth ≥ 3 · orphan-root
+**159. `markHiddenSkyfieldRows`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 markHiddenSkyfieldRows(…): QueryMenuNode[] [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-hidden-rows/use-skyfield-hidden-rows.ts:47]
@@ -2006,7 +2016,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether the committed sky leaves out what the target draws.
 ```
 
-**159. `SkyfieldPlayer`** — depth 3 · orphan-root
+**160. `SkyfieldPlayer`** — depth 3 · orphan-root
 
 ```text
 🚀 SkyfieldPlayer(properties: Readonly<SkyfieldPlayerProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/skyfield-player/skyfield-player.tsx:30]
@@ -2017,7 +2027,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Gives the angle, clamping and screen geometry the skyfield's code shares.
 ```
 
-**160. `SkyfieldPresetSelect`** — depth 3 · orphan-root
+**161. `SkyfieldPresetSelect`** — depth 3 · orphan-root
 
 ```text
 🚀 SkyfieldPresetSelect(properties: Readonly<SkyfieldPresetSelectProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/skyfield-preset-select/skyfield-preset-select.tsx:19]
@@ -2026,7 +2036,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> flatMap(…)(…): { label: string; menu: QueryMenuModel; value: string; }[] [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/skyfield-preset-select/skyfield-preset-select.tsx:28]
 ```
 
-**161. `AttributeIconsProvider`** — depth 3 · orphan-root
+**162. `AttributeIconsProvider`** — depth 3 · orphan-root
 
 ```text
 🚀 AttributeIconsProvider(properties: Readonly<AttributeIconsProviderProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/calendar-providers/components/attribute-icons-provider/attribute-icons-provider.tsx:22]
@@ -2036,7 +2046,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useMemo(…)(): Map<string, string> [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/calendar-providers/components/attribute-icons-provider/hooks/use-attribute-icons/use-attribute-icons.ts:15]
 ```
 
-**162. `OutsideDataset`** — depth ≥ 3 · orphan-root
+**163. `OutsideDataset`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 OutsideDataset(properties: Readonly<OutsideDatasetProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-empty/components/outside-dataset/outside-dataset.tsx:34]
@@ -2046,7 +2056,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useCallback(…)(date: Date): string [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-empty/components/outside-dataset/hooks/use-outside-dataset/use-outside-dataset.ts:20]
 ```
 
-**163. `handleGroupingChange`** — depth ≥ 3 · orphan-root
+**164. `handleGroupingChange`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 handleGroupingChange(field: string, write: (grouping: FacetsGrouping) => FacetsGrouping): void [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-index-calendar/use-index-calendar.ts:84]
@@ -2056,7 +2066,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether a layout lists its events a page at a time: the table, the list and the grid.
 ```
 
-**164. `handleSortChange`** — depth ≥ 3 · orphan-root
+**165. `handleSortChange`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 handleSortChange(…): void [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-index-calendar/use-index-calendar.ts:99]
@@ -2066,7 +2076,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether a layout lists its events a page at a time: the table, the list and the grid.
 ```
 
-**165. `toOwnEventDays`** — depth 3 · orphan-root
+**166. `toOwnEventDays`** — depth 3 · orphan-root
 
 ```text
 🚀 toOwnEventDays(event: CalendarEventRecord): [string, string] [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-empty/calendar-emptiness.utilities.ts:282]
@@ -2077,7 +2087,16 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Writes the zone's calendar day for an instant as `YYYY-MM-DD`, the search parameter's form.
 ```
 
-**166. `findSkyfieldStar`** — depth 2 · orphan-root
+**167. `IndexPending`** — depth 2 · declared
+
+```text
+🚀 IndexPending(): ReactNode [projects/caelundas/caelundas-web/src/routes/index.tsx:201]
+   ↳ Renders the skeleton of the layout the link names while the page's own code loads.
+  └─> readDisplay(…): { colors: boolean; compact: boolean; compare: boolean; icons: boolean; symbols: CalendarSymbols; } [projects/caelundas/caelundas-web/src/components/query-bar/query-string.utilities.ts:61]
+     ↳ How the link says the page looks.
+```
+
+**168. `findSkyfieldStar`** — depth 2 · orphan-root
 
 ```text
 🚀 findSkyfieldStar(hipparcosNumber: number): SkyfieldEquatorialPoint | undefined [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:69]
@@ -2085,7 +2104,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> find(…)(entry: SkyfieldNamedStar): boolean [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:76]
 ```
 
-**167. `subscribeLiveSkyfieldCamera`** — depth 2 · orphan-root
+**169. `subscribeLiveSkyfieldCamera`** — depth 2 · orphan-root
 
 ```text
 🚀 subscribeLiveSkyfieldCamera(…): () => void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:218]
@@ -2094,7 +2113,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Adds a listener to a subscription set and returns an unsubscribe callback.
 ```
 
-**168. `subscribeSkyfieldAlmanac`** — depth 2 · orphan-root
+**170. `subscribeSkyfieldAlmanac`** — depth 2 · orphan-root
 
 ```text
 🚀 subscribeSkyfieldAlmanac(listener: () => void): () => void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:234]
@@ -2103,7 +2122,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Adds a listener to a subscription set and returns an unsubscribe callback.
 ```
 
-**169. `subscribeSkyfieldCameraPose`** — depth 2 · orphan-root
+**171. `subscribeSkyfieldCameraPose`** — depth 2 · orphan-root
 
 ```text
 🚀 subscribeSkyfieldCameraPose(listener: () => void): () => void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:239]
@@ -2112,7 +2131,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Adds a listener to a subscription set and returns an unsubscribe callback.
 ```
 
-**170. `subscribeSkyfieldDetails`** — depth 2 · orphan-root
+**172. `subscribeSkyfieldDetails`** — depth 2 · orphan-root
 
 ```text
 🚀 subscribeSkyfieldDetails(listener: () => void): () => void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:244]
@@ -2121,7 +2140,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Adds a listener to a subscription set and returns an unsubscribe callback.
 ```
 
-**171. `subscribeSkyfieldDrawing`** — depth 2 · orphan-root
+**173. `subscribeSkyfieldDrawing`** — depth 2 · orphan-root
 
 ```text
 🚀 subscribeSkyfieldDrawing(listener: () => void): () => void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:249]
@@ -2130,7 +2149,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Adds a listener to a subscription set and returns an unsubscribe callback.
 ```
 
-**172. `subscribeSkyfieldEvents`** — depth 2 · orphan-root
+**174. `subscribeSkyfieldEvents`** — depth 2 · orphan-root
 
 ```text
 🚀 subscribeSkyfieldEvents(listener: () => void): () => void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:254]
@@ -2139,7 +2158,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Adds a listener to a subscription set and returns an unsubscribe callback.
 ```
 
-**173. `subscribeSkyfieldHighlight`** — depth 2 · orphan-root
+**175. `subscribeSkyfieldHighlight`** — depth 2 · orphan-root
 
 ```text
 🚀 subscribeSkyfieldHighlight(listener: () => void): () => void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:259]
@@ -2148,7 +2167,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Adds a listener to a subscription set and returns an unsubscribe callback.
 ```
 
-**174. `scaleStroke`** — depth 2 · orphan-root
+**176. `scaleStroke`** — depth 2 · orphan-root
 
 ```text
 🚀 scaleStroke(stroke: SkyfieldStroke, scale: number): SkyfieldStroke [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-marks/use-skyfield-marks.ts:90]
@@ -2156,7 +2175,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(dash: number): number [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-marks/use-skyfield-marks.ts:93]
 ```
 
-**175. `shapeEvent`** — depth 2 · orphan-root
+**177. `shapeEvent`** — depth 2 · orphan-root
 
 ```text
 🚀 shapeEvent(…): SkyfieldPath[] [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-bodies/hooks/use-skyfield-rings/use-skyfield-rings.ts:114]
@@ -2165,7 +2184,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The Sun's ring, warm at perihelion and cool at aphelion.
 ```
 
-**176. `projectOntoCylinder`** — depth 2 · orphan-root
+**178. `projectOntoCylinder`** — depth 2 · orphan-root
 
 ```text
 🚀 projectOntoCylinder(frame: SkyfieldFrame, coordinates: Float64Array): Float64Array [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-flat-projection/use-flat-projection.ts:187]
@@ -2174,7 +2193,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ How far from its center line a map is drawn.
 ```
 
-**177. `unprojectFromEllipse`** — depth 2 · orphan-root
+**179. `unprojectFromEllipse`** — depth 2 · orphan-root
 
 ```text
 🚀 unprojectFromEllipse(…): SkyPoint | undefined [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-flat-projection/use-flat-projection.ts:398]
@@ -2183,7 +2202,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The longitude drawn at parts of the way to a Hammer map's edge, across and up.
 ```
 
-**178. `equirectangular`** — depth 2 · orphan-root
+**180. `equirectangular`** — depth 2 · orphan-root
 
 ```text
 🚀 equirectangular(…): number [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-backdrop/skyfield-backdrop.constants.ts:45]
@@ -2191,7 +2210,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A cylinder's scale; zooming out stops where it just covers the window.
 ```
 
-**179. `mercator`** — depth 2 · orphan-root
+**181. `mercator`** — depth 2 · orphan-root
 
 ```text
 🚀 mercator({ height, width, zoom }: Readonly<BackdropFit>): number [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-backdrop/skyfield-backdrop.constants.ts:58]
@@ -2199,7 +2218,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A cylinder's scale; zooming out stops where it just covers the window.
 ```
 
-**180. `computeBackdropView`** — depth ≥ 2 · orphan-root
+**182. `computeBackdropView`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 computeBackdropView(settings: BackdropSettings, viewport: Viewport): SkyfieldFrame [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-backdrop/use-skyfield-backdrop.ts:53]
@@ -2208,7 +2227,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The stereographic backdrop: the window's height spans the field of view about the ecliptic, which it follows as the sky…
 ```
 
-**181. `projectCoordinates`** — depth ≥ 2 · orphan-root
+**183. `projectCoordinates`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 projectCoordinates(…): Float64Array<ArrayBufferLike> [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-blend/use-skyfield-blend.ts:71]
@@ -2216,7 +2235,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Each place as far between the maps as they count; NaN where any does not draw it.
 ```
 
-**182. `aimVectors`** — depth 2 · orphan-root
+**184. `aimVectors`** — depth 2 · orphan-root
 
 ```text
 🚀 aimVectors(frame: SkyfieldFrame, coordinates: Float64Array): Float64Array [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-orientation/use-skyfield-orientation.ts:45]
@@ -2225,7 +2244,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The turn that brings what is aimed at, below the pole on screen, to the pole.
 ```
 
-**183. `restorePoint`** — depth 2 · orphan-root
+**185. `restorePoint`** — depth 2 · orphan-root
 
 ```text
 🚀 restorePoint(frame: SkyfieldFrame, point: SkyPoint): SkyPoint [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-orientation/use-skyfield-orientation.ts:98]
@@ -2234,7 +2253,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The turn that brings what is aimed at, below the pole on screen, to the pole.
 ```
 
-**184. `tiltCoordinates`** — depth 2 · orphan-root
+**186. `tiltCoordinates`** — depth 2 · orphan-root
 
 ```text
 🚀 tiltCoordinates({ tiltDegrees }: SkyfieldFrame, coordinates: Float64Array): Float64Array [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-orientation/use-skyfield-orientation.ts:118]
@@ -2243,56 +2262,56 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Hour and degree pairs after a turn.
 ```
 
-**185. `projectOntoMap`** — depth ≥ 2 · orphan-root
+**187. `projectOntoMap`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 projectOntoMap(…): Float64Array<ArrayBufferLike> [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:76]
-  └─> isPolar(projection: SkyfieldProjectionName): projection is SkyfieldPolarProjectionName [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:299]
+🚀 projectOntoMap(…): Float64Array<ArrayBufferLike> [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:79]
+  └─> isPolar(projection: SkyfieldProjectionName): projection is SkyfieldPolarProjectionName [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:329]
      ↳ Whether a map is drawn about a pole.
 ```
 
-**186. `computeMapEdge`** — depth ≥ 2 · orphan-root
+**188. `computeMapEdge`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 computeMapEdge(frame: SkyfieldFrame): SkyfieldMapEdge [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:93]
-  └─> isPolar(projection: SkyfieldProjectionName): projection is SkyfieldPolarProjectionName [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:299]
+🚀 computeMapEdge(frame: SkyfieldFrame): SkyfieldMapEdge [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:96]
+  └─> isPolar(projection: SkyfieldProjectionName): projection is SkyfieldPolarProjectionName [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:329]
      ↳ Whether a map is drawn about a pole.
 ```
 
-**187. `cutAtSeam`** — depth ≥ 2 · orphan-root
+**189. `cutAtSeam`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 cutAtSeam(…): SkyfieldSeamCut | undefined [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:97]
-  └─> isPolar(projection: SkyfieldProjectionName): projection is SkyfieldPolarProjectionName [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:299]
+🚀 cutAtSeam(…): SkyfieldSeamCut | undefined [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:100]
+  └─> isPolar(projection: SkyfieldProjectionName): projection is SkyfieldPolarProjectionName [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:329]
      ↳ Whether a map is drawn about a pole.
 ```
 
-**188. `computeCameraView`** — depth ≥ 2 · orphan-root
+**190. `computeCameraView`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 computeCameraView(…): SkyfieldFrame [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:104]
-  └─> isPolar(projection: SkyfieldProjectionName): projection is SkyfieldPolarProjectionName [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:299]
+🚀 computeCameraView(…): SkyfieldFrame [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:107]
+  └─> isPolar(projection: SkyfieldProjectionName): projection is SkyfieldPolarProjectionName [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:329]
      ↳ Whether a map is drawn about a pole.
 ```
 
-**189. `unprojectScreenPoint`** — depth ≥ 2 · orphan-root
+**191. `unprojectScreenPoint`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 unprojectScreenPoint(frame: SkyfieldFrame, point: ScreenPoint): SkyPoint | undefined [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:119]
-  └─> isPolar(projection: SkyfieldProjectionName): projection is SkyfieldPolarProjectionName [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:299]
+🚀 unprojectScreenPoint(frame: SkyfieldFrame, point: ScreenPoint): SkyPoint | undefined [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:122]
+  └─> isPolar(projection: SkyfieldProjectionName): projection is SkyfieldPolarProjectionName [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:329]
      ↳ Whether a map is drawn about a pole.
 ```
 
-**190. `centerPlaneFrame`** — depth 2 · orphan-root
+**192. `centerPlaneFrame`** — depth 2 · orphan-root
 
 ```text
-🚀 centerPlaneFrame(…): SkyfieldFrame [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:169]
-   ↳ A plane turned to a sky point, and centered on it if cylindrical; a polar one stays about its pole.
-  └─> isPolar(projection: SkyfieldProjectionName): projection is SkyfieldPolarProjectionName [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:299]
+🚀 centerPlaneFrame(plane: SkyfieldFrame, points: readonly SkyPoint[]): SkyfieldFrame [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:207]
+   ↳ A polar plane aimed at some sky points' middle, or a flat one turned to the first, and centered on it if cylindrical.
+  └─> isPolar(projection: SkyfieldProjectionName): projection is SkyfieldPolarProjectionName [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:329]
      ↳ Whether a map is drawn about a pole.
 ```
 
-**191. `subscribePixelRatio`** — depth 2 · orphan-root
+**193. `subscribePixelRatio`** — depth 2 · orphan-root
 
 ```text
 🚀 subscribePixelRatio(listener: () => void): () => void [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/use-skyfield-paint.ts:62]
@@ -2300,14 +2319,14 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> watch(): void [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/use-skyfield-paint.ts:65]
 ```
 
-**192. `change`** — depth ≥ 2 · orphan-root
+**194. `change`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 change(): void [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/use-skyfield-paint.ts:72]
   └─> watch(): void [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/use-skyfield-paint.ts:65]
 ```
 
-**193. `SkyfieldAnimation`** — depth 2 · orphan-root
+**195. `SkyfieldAnimation`** — depth 2 · orphan-root
 
 ```text
 🚀 SkyfieldAnimation(properties: Readonly<SkyfieldAnimationProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-animation/skyfield-animation.tsx:20]
@@ -2316,7 +2335,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads, publishes and subscribes to what the skyfield's parts share.
 ```
 
-**194. `computeSunAscensionDegrees`** — depth 2 · orphan-root
+**196. `computeSunAscensionDegrees`** — depth 2 · orphan-root
 
 ```text
 🚀 computeSunAscensionDegrees(timeMs: number): number [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry.ts:78]
@@ -2325,7 +2344,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Converts a tropical ecliptic longitude (degrees) to equatorial coordinates.
 ```
 
-**195. `toPoseSearch`** — depth 2 · orphan-root
+**197. `toPoseSearch`** — depth 2 · orphan-root
 
 ```text
 🚀 toPoseSearch(pose: Readonly<SkyfieldDrawnPose>): Partial<SkyfieldParameters> [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry.ts:123]
@@ -2334,7 +2353,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Rounds an angle to one decimal place for compact URL parameters.
 ```
 
-**196. `setSkyfieldPlaybackRange`** — depth ≥ 2 · orphan-root
+**198. `setSkyfieldPlaybackRange`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 setSkyfieldPlaybackRange(rangeStartMs: number, rangeEndMs: number): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.ts:370]
@@ -2343,7 +2362,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Stores a new playback snapshot and notifies all playback subscribers.
 ```
 
-**197. `setSkyfieldPlaybackSpeed`** — depth ≥ 2 · orphan-root
+**199. `setSkyfieldPlaybackSpeed`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 setSkyfieldPlaybackSpeed(speed: SkyfieldPlaybackSpeed): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.ts:393]
@@ -2352,7 +2371,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Stores a new playback snapshot and notifies all playback subscribers.
 ```
 
-**198. `toggleSkyfieldPlaybackLoop`** — depth ≥ 2 · orphan-root
+**200. `toggleSkyfieldPlaybackLoop`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 toggleSkyfieldPlaybackLoop(): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.ts:498]
@@ -2361,7 +2380,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Stores a new playback snapshot and notifies all playback subscribers.
 ```
 
-**199. `map(…)`** — depth 2 · orphan-root
+**201. `map(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 map(…)({ name }: ConstellationListing): [string, string] [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/use-skyfield-target.constants.ts:134]
@@ -2369,15 +2388,15 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Normalizes a name or attribute to a lowercase ASCII underscore slug (`"Boötes"` → `"bootes"`).
 ```
 
-**200. `anonymous`** — depth ≥ 2 · orphan-root
+**202. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 anonymous(motion: SkyfieldMotionState, fromPlayback?: boolean): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:196]
-  └─> readDrawable(…): { options: SkyfieldOptions; sky: SkyfieldCommitted; viewport: NonNullable<SkyfieldMotionState["viewport"]>; } | null | undefined [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:387]
+🚀 anonymous(motion: SkyfieldMotionState, fromPlayback?: boolean): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:197]
+  └─> readDrawable(…): { options: SkyfieldOptions; sky: SkyfieldCommitted; viewport: NonNullable<SkyfieldMotionState["viewport"]>; } | null | undefined [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:407]
      ↳ What the motion has to draw: null while the last drawing is to be held.
 ```
 
-**201. `select`** — depth ≥ 2 · orphan-root
+**203. `select`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 select(…): SkyfieldLinkCamera [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/use-skyfield-camera.ts:41]
@@ -2385,7 +2404,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the target Skyfield camera pose from router search parameters.
 ```
 
-**202. `selectCalendarSymbols`** — depth 2 · orphan-root
+**204. `selectCalendarSymbols`** — depth 2 · orphan-root
 
 ```text
 🚀 selectCalendarSymbols(…): CalendarSymbols [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/use-skyfield-camera.ts:128]
@@ -2394,23 +2413,23 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The symbols a link's `display` names.
 ```
 
-**203. `transform(…)`** — depth 2 · orphan-root
+**205. `transform(…)`** — depth 2 · orphan-root
 
 ```text
-🚀 transform(…)(…): (Omit<{ either?: string | undefined; field: string; negated?: boolean | undefined; operator: "ALL_OF" | "ANY" | "AT_LEAST" | "AT_MOST" | "BETWEEN" | "CONTAINS" | "GREATER_THAN" | "IS" | "LESS_THAN"; values: string[]; }, "negated"> & { ...; })[] [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:109]
+🚀 transform(…)(…): (Omit<{ either?: string | undefined; field: string; negated?: boolean | undefined; operator: "ALL_OF" | "ANY" | "AT_LEAST" | "AT_MOST" | "BETWEEN" | "CONTAINS" | "GREATER_THAN" | "IS" | "LESS_THAN"; values: string[]; }, "negated"> & { ...; })[] [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:110]
   └─> toStatedRules(…): (Omit<TRule, "negated"> & { negated?: true; })[] [projects/common/presentation/src/components/querying/query-link/query-rules.utilities.ts:161]
      ↳ The rules as a link writes them, `negated: false` left out.
 ```
 
-**204. `refine(…)`** — depth 2 · orphan-root
+**206. `refine(…)`** — depth 2 · orphan-root
 
 ```text
-🚀 refine(…)(value: string): boolean [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:138]
+🚀 refine(…)(value: string): boolean [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:139]
   └─> parseSkyfieldTarget(value: unknown): SkyfieldTarget | undefined [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/skyfield-target.utilities.ts:8]
      ↳ Reads a `skyfield.focus` value, or nothing when it names no known target.
 ```
 
-**205. `recordAspectChords`** — depth 2 · orphan-root
+**207. `recordAspectChords`** — depth 2 · orphan-root
 
 ```text
 🚀 recordAspectChords(…): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-almanac/hooks/use-skyfield-almanac-records/use-skyfield-almanac-records.ts:127]
@@ -2419,7 +2438,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Returns the first two body slugs when every body in the aspect is allowed.
 ```
 
-**206. `recordLuminaryEvents`** — depth 2 · orphan-root
+**208. `recordLuminaryEvents`** — depth 2 · orphan-root
 
 ```text
 🚀 recordLuminaryEvents(state: SkyfieldAlmanacScanState, event: Readonly<CalendarEventRecord>): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-almanac/hooks/use-skyfield-almanac-records/use-skyfield-almanac-records.ts:252]
@@ -2428,7 +2447,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Adds each slug to `state.bodySlugs` when allowed by active Body filters.
 ```
 
-**207. `recordSignAndWheelAttributes`** — depth 2 · orphan-root
+**209. `recordSignAndWheelAttributes`** — depth 2 · orphan-root
 
 ```text
 🚀 recordSignAndWheelAttributes(state: SkyfieldAlmanacScanState, event: Readonly<CalendarEventRecord>): void [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-almanac/hooks/use-skyfield-almanac-records/use-skyfield-almanac-records.ts:292]
@@ -2437,7 +2456,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Applies one year attribute key onto `state.wheelTokens`.
 ```
 
-**208. `readLayoutOption`** — depth 2 · orphan-root
+**210. `readLayoutOption`** — depth 2 · orphan-root
 
 ```text
 🚀 readLayoutOption(slug: string): LayoutPick [projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names.ts:48]
@@ -2446,7 +2465,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The row of the Layout menu ticked for a layout: the timeline's by its scale, the skyfield's by its projection.
 ```
 
-**209. `select`** — depth 2 · orphan-root
+**211. `select`** — depth 2 · orphan-root
 
 ```text
 🚀 select(…): LayoutQueryValue [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:52]
@@ -2454,7 +2473,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The layout keys a parsed link names, none being absent rather than undefined.
 ```
 
-**210. `WeekNavigation`** — depth ≥ 2 · orphan-root
+**212. `WeekNavigation`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 WeekNavigation(properties: Readonly<WeekNavigationProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/layout-calendar-frame/components/week-navigation/week-navigation.tsx:26]
@@ -2462,7 +2481,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> useLayoutEffect(…)(): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/layout-calendar-frame/components/week-navigation/week-navigation.tsx:42]
 ```
 
-**211. `TimelineNavigation`** — depth ≥ 2 · orphan-root
+**213. `TimelineNavigation`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 TimelineNavigation(properties: Readonly<TimelineNavigationProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/timeline-navigation/timeline-navigation.tsx:26]
@@ -2470,7 +2489,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> useLayoutEffect(…)(): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/timeline-navigation/timeline-navigation.tsx:42]
 ```
 
-**212. `formatDrawnTimes`** — depth 2 · orphan-root
+**214. `formatDrawnTimes`** — depth 2 · orphan-root
 
 ```text
 🚀 formatDrawnTimes(start: Date, end: Date): string [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.utilities.ts:25]
@@ -2479,14 +2498,14 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Writes one side of a drawn bar, such as "Mar 4, 10:20 AM".
 ```
 
-**213. `flatMap(…)`** — depth 2 · orphan-root
+**215. `flatMap(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 flatMap(…)(…): [string, string][] [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/attribute-lead/attribute-lead-icons.constants.ts:168]
   └─> map(…)([point, mark]: [string, "◉" | "☊" | "☋" | "❄️" | "🔥"]): [string, string] [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/attribute-lead/attribute-lead-icons.constants.ts:169]
 ```
 
-**214. `buildAttributeItems`** — depth ≥ 2 · orphan-root
+**216. `buildAttributeItems`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 buildAttributeItems(…): EventQueryItem[] [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-attributes/use-event-query-attributes.ts:29]
@@ -2494,7 +2513,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(…): { checked: boolean; count?: undefined | { picked: number; total: number; } | undefined; direction?: SortOrder | undefined; id: string; onSelect: () => void; depth: number; disabled: boolean; icon: ReactNode; label: string; } [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-attributes/use-event-query-attributes.ts:33]
 ```
 
-**215. `day`** — depth 2 · orphan-root
+**217. `day`** — depth 2 · orphan-root
 
 ```text
 🚀 day(day: string): string [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/event-menu.constants.ts:27]
@@ -2502,7 +2521,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Writes a `YYYY-MM-DD` day at noon UTC as a short date.
 ```
 
-**216. `week`** — depth 2 · orphan-root
+**218. `week`** — depth 2 · orphan-root
 
 ```text
 🚀 week(day: string): string [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/event-menu.constants.ts:38]
@@ -2510,7 +2529,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Writes a `YYYY-MM-DD` day at noon UTC as a short date.
 ```
 
-**217. `listEventAttributes`** — depth 2 · orphan-root
+**219. `listEventAttributes`** — depth 2 · orphan-root
 
 ```text
 🚀 listEventAttributes(…): EventQueryAttribute[] [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-menu/use-event-query-menu.ts:77]
@@ -2519,7 +2538,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ One attribute as a menu offers it, with its lead symbol.
 ```
 
-**218. `listTimingPicks`** — depth ≥ 2 · orphan-root
+**220. `listTimingPicks`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 listTimingPicks(…): { detail: string; icon: string; id: string; label: string; pick: EventQueryPick; }[] [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-filter/hooks/use-timing-picks/use-timing-picks.ts:30]
@@ -2527,7 +2546,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> range(day: string): EventQueryPick [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-filter/hooks/use-timing-picks/use-timing-picks.ts:42]
 ```
 
-**219. `describe`** — depth ≥ 2 · orphan-root
+**221. `describe`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 describe(…): { checked: boolean; id: string; onSelect: () => void; } [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-filter/use-event-query-filter.ts:49]
@@ -2535,21 +2554,21 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The rule that adds the attribute to its field's values.
 ```
 
-**220. `describe`** — depth 2 · orphan-root
+**222. `describe`** — depth 2 · orphan-root
 
 ```text
 🚀 describe(…): { checked: boolean; id: string; onSelect: () => void; } [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-group/use-event-query-group.ts:57]
   └─> select(id: string): () => void [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-group/use-event-query-group.ts:48]
 ```
 
-**221. `anonymous`** — depth ≥ 2 · orphan-root
+**223. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(next: string[]): void [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/components/event-menu-submenu/event-menu-submenu.tsx:93]
   └─> find(…)(item: EventQueryItem): boolean [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/components/event-menu-submenu/event-menu-submenu.tsx:99]
 ```
 
-**222. `toFullDay`** — depth 2 · orphan-root
+**224. `toFullDay`** — depth 2 · orphan-root
 
 ```text
 🚀 toFullDay(day: string): Omit<TimelineAxisPart, "span"> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/hooks/use-timeline-axis/use-timeline-axis.ts:178]
@@ -2558,7 +2577,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Writes a `YYYY-MM-DD` day.
 ```
 
-**223. `toFullMonth`** — depth 2 · orphan-root
+**225. `toFullMonth`** — depth 2 · orphan-root
 
 ```text
 🚀 toFullMonth(day: string): Omit<TimelineAxisPart, "span"> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/hooks/use-timeline-axis/use-timeline-axis.ts:193]
@@ -2567,7 +2586,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Writes a `YYYY-MM-DD` day.
 ```
 
-**224. `toMonth`** — depth 2 · orphan-root
+**226. `toMonth`** — depth 2 · orphan-root
 
 ```text
 🚀 toMonth(day: string): Omit<TimelineAxisPart, "span"> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/hooks/use-timeline-axis/use-timeline-axis.ts:212]
@@ -2576,7 +2595,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Writes a `YYYY-MM-DD` day.
 ```
 
-**225. `toWeek`** — depth 2 · orphan-root
+**227. `toWeek`** — depth 2 · orphan-root
 
 ```text
 🚀 toWeek(day: string): Omit<TimelineAxisPart, "span"> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/hooks/use-timeline-axis/use-timeline-axis.ts:243]
@@ -2585,7 +2604,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The calendar day a number of days after a `YYYY-MM-DD` one, or before it for a negative number.
 ```
 
-**226. `SkeletonBody`** — depth ≥ 2 · orphan-root
+**228. `SkeletonBody`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 SkeletonBody(properties: Readonly<SkeletonBodyProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:31]
@@ -2594,28 +2613,28 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a layout measures the events, drawing metrics and not the events.
 ```
 
-**227. `next`** — depth ≥ 2 · orphan-root
+**229. `next`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 next(): void [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-range-navigation/use-range-navigation.ts:101]
   └─> apply(range: { first: string; last: string; }): void [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-range-navigation/use-range-navigation.ts:96]
 ```
 
-**228. `prev`** — depth ≥ 2 · orphan-root
+**230. `prev`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 prev(): void [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-range-navigation/use-range-navigation.ts:104]
   └─> apply(range: { first: string; last: string; }): void [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-range-navigation/use-range-navigation.ts:96]
 ```
 
-**229. `today`** — depth ≥ 2 · orphan-root
+**231. `today`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 today(): void [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-range-navigation/use-range-navigation.ts:108]
   └─> apply(range: { first: string; last: string; }): void [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-range-navigation/use-range-navigation.ts:96]
 ```
 
-**230. `SkyfieldHoverAttributes`** — depth 2 · orphan-root
+**232. `SkyfieldHoverAttributes`** — depth 2 · orphan-root
 
 ```text
 🚀 SkyfieldHoverAttributes(properties: Readonly<SkyfieldHoverAttributesProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/components/skyfield-hover-card/components/skyfield-hover-attributes/skyfield-hover-attributes.tsx:19]
@@ -2623,7 +2642,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)({ color, points, text }: SkyfieldHoverCardAttribute): JSX.Element [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/components/skyfield-hover-card/components/skyfield-hover-attributes/skyfield-hover-attributes.tsx:41]
 ```
 
-**231. `anonymous`** — depth ≥ 2 · orphan-root
+**233. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(…): SkyfieldHitItem[] [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/hooks/use-skyfield-hit-items/use-skyfield-hit-items.ts:66]
@@ -2631,7 +2650,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The aspect chords, then each eclipse's from the Sun to the Moon.
 ```
 
-**232. `buildSkyfieldHitIndex`** — depth 2 · orphan-root
+**234. `buildSkyfieldHitIndex`** — depth 2 · orphan-root
 
 ```text
 🚀 buildSkyfieldHitIndex(items: readonly SkyfieldHitItem[], cellSize: number): SkyfieldHitIndex [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/hooks/use-skyfield-hit-search/use-skyfield-hit-search.ts:52]
@@ -2640,7 +2659,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ One number for a grid cell.
 ```
 
-**233. `select`** — depth 2 · orphan-root
+**235. `select`** — depth 2 · orphan-root
 
 ```text
 🚀 select(…): SkyfieldTarget | undefined [projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/use-skyfield-target.ts:24]
@@ -2648,7 +2667,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads a `skyfield.focus` value, or nothing when it names no known target.
 ```
 
-**234. `writePending`** — depth ≥ 2 · orphan-root
+**236. `writePending`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 writePending(…): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-pending-write/use-skyfield-pending-write.ts:105]
@@ -2657,15 +2676,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Drops the write a gesture is waiting to make.
 ```
 
-**235. `computePanPosition`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 computePanPosition(…): SkyfieldViewPosition [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:63]
-  └─> panPosition(…): SkyfieldViewPosition [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:152]
-     ↳ Computes a panned camera position from pixel deltas, reversing rotation beyond a polar map's pole and about the south…
-```
-
-**236. `move`** — depth ≥ 2 · orphan-root
+**237. `move`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 move(…): boolean [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-pinch/use-skyfield-pinch.ts:54]
@@ -2673,7 +2684,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The distance between the first two fingers down.
 ```
 
-**237. `press`** — depth ≥ 2 · orphan-root
+**238. `press`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 press(event: PointerEvent<HTMLDivElement>, readFieldOfView: () => number): boolean [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-pinch/use-skyfield-pinch.ts:71]
@@ -2681,7 +2692,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The distance between the first two fingers down.
 ```
 
-**238. `listener`** — depth ≥ 2 · orphan-root
+**239. `listener`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 listener(event: WheelEvent): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:119]
@@ -2689,21 +2700,21 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Handles wheel/pinch zoom and two-finger wheel panning.
 ```
 
-**239. `onPointerDown`** — depth ≥ 2 · orphan-root
+**240. `onPointerDown`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onPointerDown(event: PointerEvent<HTMLDivElement>): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:219]
   └─> press(…)(): number [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:228]
 ```
 
-**240. `onPointerMove`** — depth ≥ 2 · orphan-root
+**241. `onPointerMove`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onPointerMove(event: PointerEvent<HTMLDivElement>): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:246]
   └─> move(…)(degrees: number): void [projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:247]
 ```
 
-**241. `week`** — depth 2 · orphan-root
+**242. `week`** — depth 2 · orphan-root
 
 ```text
 🚀 week(key: string): string [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants.ts:32]
@@ -2711,7 +2722,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Writes a `YYYY-MM-DD` day in full, such as "Wednesday, March 4, 2026".
 ```
 
-**242. `applyEvents`** — depth 2 · orphan-root
+**243. `applyEvents`** — depth 2 · orphan-root
 
 ```text
 🚀 applyEvents(…): GroupFacetsStore [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-store.utilities.ts:25]
@@ -2720,7 +2731,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The store with a page of a group's events added, on the same query: a page that is not later changes nothing.
 ```
 
-**243. `mergeFacets`** — depth 2 · orphan-root
+**244. `mergeFacets`** — depth 2 · orphan-root
 
 ```text
 🚀 mergeFacets(…): GroupFacetsStore [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-facet-merging/use-facet-merging.ts:32]
@@ -2729,7 +2740,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The store with pages added: a later page of a facet follows those kept, an older one changes nothing, and events keep…
 ```
 
-**244. `combineReads`** — depth 2 · orphan-root
+**245. `combineReads`** — depth 2 · orphan-root
 
 ```text
 🚀 combineReads(…): { errors: (Error | null)[]; reads: GroupBatchRead[]; } [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-open-group-reads/use-open-group-reads.ts:109]
@@ -2737,7 +2748,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(result: UseQueryResult<GroupBatchRead>): Error | null [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-open-group-reads/use-open-group-reads.ts:114]
 ```
 
-**245. `indexPlacedEvents`** — depth 2 · orphan-root
+**246. `indexPlacedEvents`** — depth 2 · orphan-root
 
 ```text
 🚀 indexPlacedEvents(store: GroupFacetsStore): Map<string, Map<string, LoadedEvents>> [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets.ts:95]
@@ -2746,7 +2757,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A group's own id, without the place a year's read keeps before it.
 ```
 
-**246. `createAttributeIndex`** — depth 2 · orphan-root
+**247. `createAttributeIndex`** — depth 2 · orphan-root
 
 ```text
 🚀 createAttributeIndex(fields: readonly EventGroupField[]): AttributeIndex [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/hooks/use-attribute-index/use-attribute-index.ts:29]
@@ -2755,7 +2766,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Records one attribute field and its values, which arrive in rank order.
 ```
 
-**247. `CalendarOpenGroups`** — depth 2 · orphan-root
+**248. `CalendarOpenGroups`** — depth 2 · orphan-root
 
 ```text
 🚀 CalendarOpenGroups(properties: Readonly<CalendarOpenGroupsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-open-groups/calendar-open-groups.tsx:49]
@@ -2764,7 +2775,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a group is open in a place: by its own choice there, else its facet's, else the whole place's, else…
 ```
 
-**248. `OpenLayoutOptions`** — depth 2 · orphan-root
+**249. `OpenLayoutOptions`** — depth 2 · orphan-root
 
 ```text
 🚀 OpenLayoutOptions(properties: Readonly<OpenLayoutOptionsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/open-layout-options/open-layout-options.tsx:31]
@@ -2772,21 +2783,21 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> filter(…)(level: "day" | "month" | "week" | "year"): boolean [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/open-layout-options/open-layout-options.tsx:39]
 ```
 
-**249. `anonymous`** — depth ≥ 2 · orphan-root
+**250. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(_data: unknown, index: number): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/chart-plot/chart-plot.tsx:121]
   └─> handleClick(index: number): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/chart-plot/chart-plot.tsx:59]
 ```
 
-**250. `anonymous`** — depth ≥ 2 · orphan-root
+**251. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(_data: unknown, index: number): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/chart-plot/chart-plot.tsx:137]
   └─> handleClick(index: number): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/chart-plot/chart-plot.tsx:59]
 ```
 
-**251. `MetricChart`** — depth 2 · orphan-root
+**252. `MetricChart`** — depth 2 · orphan-root
 
 ```text
 🚀 MetricChart(properties: Readonly<MetricChartProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/layout-database-charts/components/metric-chart/metric-chart.tsx:36]
@@ -2794,14 +2805,14 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(bar: ChartBar): JSX.Element [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/layout-database-charts/components/metric-chart/metric-chart.tsx:93]
 ```
 
-**252. `anonymous`** — depth ≥ 2 · orphan-root
+**253. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/layout-database-charts/hooks/use-layout-database-charts/hooks/use-chart-list/use-chart-list.ts:59]
   └─> onSortChange(…)(held: readonly SortingFacetInput[]): SortingFacetInput[] | undefined [projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/layout-database-charts/hooks/use-layout-database-charts/hooks/use-chart-list/use-chart-list.ts:60]
 ```
 
-**253. `moveListItem`** — depth 2 · orphan-root
+**254. `moveListItem`** — depth 2 · orphan-root
 
 ```text
 🚀 moveListItem<Item>(list: readonly Item[], index: number, step: -1 | 1): Item[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/hooks/use-facet-menu/use-facet-menu.ts:32]
@@ -2809,35 +2820,35 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> filter(…)(_: Item, position: number): boolean [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/hooks/use-facet-menu/use-facet-menu.ts:44]
 ```
 
-**254. `anonymous`** — depth ≥ 2 · orphan-root
+**255. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/hooks/use-sort-columns/use-sort-columns.ts:107]
   └─> onSortChange(…)(held: readonly SortingFacetInput[]): SortingFacetInput[] | undefined [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/hooks/use-sort-columns/use-sort-columns.ts:108]
 ```
 
-**255. `onSort`** — depth ≥ 2 · orphan-root
+**256. `onSort`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onSort(direction: SortOrder): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/hooks/use-sort-columns/use-sort-columns.ts:113]
   └─> onSortChange(…)(held: readonly SortingFacetInput[]): SortingFacetInput[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/hooks/use-sort-columns/use-sort-columns.ts:114]
 ```
 
-**256. `anonymous`** — depth ≥ 2 · orphan-root
+**257. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/hooks/use-table-column-heads/use-table-column-heads.ts:64]
   └─> filter(…)(id: string): boolean [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-column-head/hooks/use-table-column-heads/use-table-column-heads.ts:65]
 ```
 
-**257. `colorOf`** — depth 2 · orphan-root
+**258. `colorOf`** — depth 2 · orphan-root
 
 ```text
 🚀 colorOf(event: CalendarEventRecord): string | null [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-group-colorings/hooks/use-color-schemes/hooks/use-paint-attributes/use-paint-attributes.ts:41]
   └─> find(…)(color: string | undefined): color is string [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-group-colorings/hooks/use-color-schemes/hooks/use-paint-attributes/use-paint-attributes.ts:44]
 ```
 
-**258. `onChange`** — depth 2 · orphan-root
+**259. `onChange`** — depth 2 · orphan-root
 
 ```text
 🚀 onChange(…): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:81]
@@ -2845,7 +2856,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ What of a state, when it changes, is a new history entry.
 ```
 
-**259. `onPageChange`** — depth 2 · orphan-root
+**260. `onPageChange`** — depth 2 · orphan-root
 
 ```text
 🚀 onPageChange({ page, size, }: { page: number; size: number; }): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:96]
@@ -2853,21 +2864,21 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The table's page and size a link naming neither stands for.
 ```
 
-**260. `search`** — depth 2 · orphan-root
+**261. `search`** — depth 2 · orphan-root
 
 ```text
 🚀 search(…): { filtering?: undefined | { rules: readonly QueryFilterRule[]; } | undefined; selecting?: undefined | { attributes: readonly string[]; metrics?: readonly string[] | undefined; } | undefined; ... 37 more ...; pagination: { ...; } | undefined; } [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:104]
   └─> find(…)(offered: 100 | 250 | 500 | 1000): boolean [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:112]
 ```
 
-**261. `onPress`** — depth ≥ 2 · orphan-root
+**262. `onPress`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onPress(): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:177]
   └─> filter(…)(slug: string): boolean [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:181]
 ```
 
-**262. `listShown`** — depth ≥ 2 · orphan-root
+**263. `listShown`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 listShown(…): Set<string> [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls.ts:24]
@@ -2875,7 +2886,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The names of the constellations a choice of figures draws.
 ```
 
-**263. `toResetChange`** — depth 2 · orphan-root
+**264. `toResetChange`** — depth 2 · orphan-root
 
 ```text
 🚀 toResetChange(): SkySearchChange [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls.ts:131]
@@ -2883,7 +2894,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(key: keyof SkyfieldParameters): [keyof SkyfieldParameters, undefined] [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls.ts:132]
 ```
 
-**264. `toSkyParameterChange`** — depth 2 · orphan-root
+**265. `toSkyParameterChange`** — depth 2 · orphan-root
 
 ```text
 🚀 toSkyParameterChange(key: SkyParameterKey, value: number | string): SkySearchChange [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls.ts:139]
@@ -2892,7 +2903,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a value is its key's default, a color in any case.
 ```
 
-**265. `onValueChange`** — depth ≥ 2 · orphan-root
+**266. `onValueChange`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onValueChange(next: string[]): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus/use-skyfield-focus.ts:67]
@@ -2900,50 +2911,50 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads a `skyfield.focus` value, or nothing when it names no known target.
 ```
 
-**266. `onPick`** — depth ≥ 2 · orphan-root
+**267. `onPick`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 onPick(picked: string): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:154]
-  └─> toCenterChange(…): Partial<Pick<SkyfieldParameters, keyof SkyfieldParameters>> [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:443]
+🚀 onPick(picked: string): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:155]
+  └─> toCenterChange(…): Partial<Pick<SkyfieldParameters, keyof SkyfieldParameters>> [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:444]
      ↳ The change that centers a map's pole or equator; none on an ellipse.
-```
-
-**267. `anonymous`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:164]
-  └─> stepAltitude(delta: number): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:134]
 ```
 
 **268. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:170]
-  └─> stepAltitude(delta: number): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:134]
+🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:165]
+  └─> stepAltitude(delta: number): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:135]
 ```
 
-**269. `onValueChange`** — depth ≥ 2 · orphan-root
+**269. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 onValueChange(next: string[]): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:256]
-  └─> find(…)(item: string): boolean [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:257]
+🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:171]
+  └─> stepAltitude(delta: number): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:135]
 ```
 
-**270. `anonymous`** — depth ≥ 2 · orphan-root
+**270. `onValueChange`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:379]
-  └─> stepZoom(factor: number): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:311]
+🚀 onValueChange(next: string[]): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:257]
+  └─> find(…)(item: string): boolean [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:258]
 ```
 
 **271. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:385]
-  └─> stepZoom(factor: number): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:311]
+🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:380]
+  └─> stepZoom(factor: number): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:312]
 ```
 
-**272. `PanelSelect`** — depth 2 · orphan-root
+**272. `anonymous`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:386]
+  └─> stepZoom(factor: number): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:312]
+```
+
+**273. `PanelSelect`** — depth 2 · orphan-root
 
 ```text
 🚀 PanelSelect(properties: Readonly<PanelSelectProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/panel-select/panel-select.tsx:23]
@@ -2951,35 +2962,35 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(option: Readonly<{ label: string; value: string; }>): JSX.Element [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/panel-select/panel-select.tsx:62]
 ```
 
-**273. `anonymous`** — depth ≥ 2 · orphan-root
+**274. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(next: string): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/skyfield-player/skyfield-player.tsx:72]
   └─> find(…)(…): boolean [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/skyfield-player/skyfield-player.tsx:74]
 ```
 
-**274. `anonymous`** — depth ≥ 2 · orphan-root
+**275. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(next: string): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/skyfield-preset-select/skyfield-preset-select.tsx:47]
   └─> find(…)({ value }: { label: string; menu: QueryMenuModel; value: string; }): boolean [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/components/skyfield-preset-select/skyfield-preset-select.tsx:49]
 ```
 
-**275. `onValueChange`** — depth ≥ 2 · orphan-root
+**276. `onValueChange`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onValueChange(value: number): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/hooks/use-skyfield-dials/use-skyfield-dials.ts:58]
   └─> pan(moved: Partial<SkyfieldViewPosition>): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/hooks/use-skyfield-dials/use-skyfield-dials.ts:43]
 ```
 
-**276. `onValueChange`** — depth ≥ 2 · orphan-root
+**277. `onValueChange`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onValueChange(value: number): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/hooks/use-skyfield-dials/use-skyfield-dials.ts:70]
   └─> pan(moved: Partial<SkyfieldViewPosition>): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/hooks/use-skyfield-dials/use-skyfield-dials.ts:43]
 ```
 
-**277. `onValueChange`** — depth ≥ 2 · orphan-root
+**278. `onValueChange`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onValueChange(value: number): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/hooks/use-skyfield-dials/use-skyfield-dials.ts:81]
@@ -2987,7 +2998,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The field of view at a place on the zoom slider.
 ```
 
-**278. `toText`** — depth ≥ 2 · orphan-root
+**279. `toText`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 toText(value: number): string [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/hooks/use-skyfield-dials/use-skyfield-dials.ts:88]
@@ -2995,21 +3006,21 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The field of view at a place on the zoom slider.
 ```
 
-**279. `anonymous`** — depth ≥ 2 · orphan-root
+**280. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(event: KeyboardEvent<HTMLDivElement>): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/skyfield-panel.tsx:76]
   └─> closeChoices(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/skyfield-panel.tsx:44]
 ```
 
-**280. `anonymous`** — depth ≥ 2 · orphan-root
+**281. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(next: string[]): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/skyfield-panel.tsx:90]
   └─> closeChoices(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/skyfield-panel.tsx:44]
 ```
 
-**281. `anonymous`** — depth 2 · orphan-root
+**282. `anonymous`** — depth 2 · orphan-root
 
 ```text
 🚀 anonymous(attribute: Attribute): ReactNode [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.ts:132]
@@ -3017,14 +3028,14 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ An attribute's glyph: a root's heads its attributes, a value's is its own.
 ```
 
-**282. `onPick`** — depth ≥ 2 · orphan-root
+**283. `onPick`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onPick(leaf: string): boolean [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-display-projection/use-display-projection.ts:63]
   └─> find(…)(…): boolean [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-display-projection/use-display-projection.ts:65]
 ```
 
-**283. `onPick`** — depth ≥ 2 · orphan-root
+**284. `onPick`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onPick(leaf: string): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/use-display-sky.ts:42]
@@ -3032,7 +3043,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Writes a pick of a switch to the link.
 ```
 
-**284. `findPagePlace`** — depth 2 · orphan-root
+**285. `findPagePlace`** — depth 2 · orphan-root
 
 ```text
 🚀 findPagePlace(…): PageData | null [projects/caelundas/caelundas-web/src/components/calendar-page/hooks/use-loaded-read/use-loaded-read.ts:44]
@@ -3041,7 +3052,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Whether a layout lists its events a page at a time: the table, the list and the grid.
 ```
 
-**285. `getRouter`** — depth 2 · orphan-root
+**286. `getRouter`** — depth 2 · orphan-root
 
 ```text
 🚀 getRouter(): Router<typeof routeTree, "never", true> [projects/caelundas/caelundas-web/src/router.tsx:13]
@@ -3057,11 +3068,11 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `SkyfieldCanvas` | 8 | `useSkyfieldStore`, `useSkyfieldView`, `useSkyfieldWheel`, `useSkyfieldBodies`, `useSkyfieldShapes`, `useSkyfieldPaint`, `useLayoutEffect(…)`, `useLayoutEffect(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/skyfield-canvas.tsx:31` |
-| `useSkyfieldMotionLoop` | 8 | `useSkyfieldEasing`, `useSkyfieldMotionTargets`, `useSkyfieldFraming`, `useSkyfieldProjection`, `useSkyfieldPlayback`, `useSkyfieldGeometry`, `useSkyfieldStore`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:50` |
+| `useSkyfieldMotionLoop` | 8 | `useSkyfieldEasing`, `useSkyfieldMotionTargets`, `useSkyfieldFraming`, `useSkyfieldProjection`, `useSkyfieldPlayback`, `useSkyfieldGeometry`, `useSkyfieldStore`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:51` |
 | `queryFn` | 8 | `toEventFilterInput`, `findValuedAttributes`, `readEveryEvent`, `addCalendarDays`, `readCalendarEvents`, `toCalendarEventsInput`, `withoutHorizon`, `listBodySlugs` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-request-input/hooks/use-skyfield-overlays/use-skyfield-overlays.ts:60` |
 
 <details>
-<summary>930 more callables</summary>
+<summary>932 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
@@ -3077,7 +3088,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useQueryLink` | 8 | `useStatedQuery`, `useShownView`, `useDateRules`, `useCalendarDays`, `useDisplayLink`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/use-query-link.ts:57` |
 | `useCallback(…)` | 8 | `listMissingRules`, `toStripFilter`, `readDates`, `toStatedSearch`, `resolveMetrics`, `readSelectedMetrics`, `toSelectSearch`, `toSelecting` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/use-query-link.ts:119` |
 | `useCalendarQuery` | 8 | `useMetricCatalog`, `useMemo(…)`, `useQueryLink`, `useCalendarDays`, `useLayoutNames`, `readLayoutColumns`, `defaultPage`, `toSymbolsFacet` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:30` |
-| `useSkyfieldNavigation` | 8 | `useSkyfieldGeometry`, `useSkyfieldPlayback`, `useStepperStrip`, `buildPlaybackStrip`, `buildAltitudeStrip`, `buildLongitudeStrip`, `buildZoomStrip`, `formatPlaybackTimestamp` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:58` |
+| `useSkyfieldNavigation` | 8 | `useSkyfieldGeometry`, `useSkyfieldPlayback`, `useStepperStrip`, `buildPlaybackStrip`, `buildAltitudeStrip`, `buildLongitudeStrip`, `buildZoomStrip`, `formatPlaybackTimestamp` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:59` |
 | `useSkyfieldStrips` | 8 | `useSkyfieldSettings`, `useSkyfieldControls`, `useSkyfieldTarget`, `useSkyfieldStripSources`, `useSkyfieldFocusMenu`, `useSkyfieldFocus`, `useSkyfieldViewedSettings`, `useSkyfieldNavigation` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/use-skyfield-strips.ts:19` |
 | `useGroupCapabilities` | 8 | `useLayoutQuery`, `useCalendarDays`, `useMemo(…)`, `isDatabaseLayout`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-group-capabilities/use-group-capabilities.ts:28` |
 | `QueryBar` | 8 | `useCalendarQuery`, `useCalendarCatalog`, `useLoadingCatalog`, `useHiddenStrips`, `useSkyRows`, `useGroupCapabilities`, `useLayoutQuery`, `useLayoutNames` | `projects/caelundas/caelundas-web/src/components/query-bar/query-bar.tsx:55` |
@@ -3111,7 +3122,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `readShownEventDays` | 7 | `toDays`, `isEdgesLayout`, `hasShown`, `readCalendarEvents`, `toCalendarEventsInput`, `withoutEndingOn`, `readProbeEvents` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-empty/calendar-emptiness.utilities.ts:249` |
 | `readBasics` | 7 | `resolveWindow`, `findAttributes`, `readMetricCatalog`, `expandSearch`, `toCompleteLink`, `refuseBrokenLink`, `chooseMetrics` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts:213` |
 | `anonymous` | 6 | `prepareCanvas`, `paintDots`, `paintGlows`, `paintMark`, `paintPath`, `paintTuning` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/hooks/use-skyfield-painter/use-skyfield-painter.ts:65` |
-| `readStroke` | 6 | `isHexadecimalColor`, `isFiniteNumber`, `normalizeHexadecimalColor`, `clampNumber`, `map(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:210` |
+| `readStroke` | 6 | `isHexadecimalColor`, `isFiniteNumber`, `normalizeHexadecimalColor`, `clampNumber`, `map(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:211` |
 | `useSkyfieldCameraFollow` | 6 | `useSkyfieldGeometry`, `useSkyfieldStore`, `useSkyfieldPlayback`, `useSkyfieldEasing`, `useEffect(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-camera-follow/use-skyfield-camera-follow.ts:27` |
 | `readSkyfieldPeriod` | 6 | `readOpeningLayout`, `readDateView`, `parseCalendarDate`, `toDays`, `getLayoutDays`, `getRangeDays` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-link/hooks/use-skyfield-period/use-skyfield-period.ts:37` |
 | `drainQueue` | 6 | `isStillMounted`, `isSettledRequest`, `fetchSkyfieldFrame`, `isCurrentRequest`, `bufferPlaybackFrame`, `commitSkyfieldFrame` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-queue/use-skyfield-queue.ts:152` |
@@ -3141,8 +3152,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `planGroupTree` | 6 | `readGridLayout`, `toCalendarInputQuery`, `toTimelineInputQuery`, `isPagedLayout`, `toTableQuery`, `toMetricInputQuery` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-open-group-reads/calendar-group-plan.utilities.ts:22` |
 | `resolveWindow` | 6 | `readOpeningLayout`, `readDateView`, `readDates`, `parseCalendarDate`, `getLayoutDays`, `toDays` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts:313` |
 | `splitRuns` | 5 | `mixPlaces`, `some(…)`, `readPlace`, `cutBetween`, `extendRun` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-blend/use-skyfield-blend.ts:312` |
-| `useSkyfieldProjection` | 5 | `useSkyfieldBackdrop`, `useSkyfieldBlend`, `useSkyfieldOrientation`, `useFlatProjection`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:46` |
-| `readSkyfieldOverrides` | 5 | `normalizeHexadecimalColor`, `readNumber`, `readConstellationNames`, `readStrokes`, `clampNumber` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:35` |
+| `useSkyfieldProjection` | 5 | `useSkyfieldBackdrop`, `useSkyfieldBlend`, `useSkyfieldOrientation`, `useFlatProjection`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:49` |
+| `readSkyfieldOverrides` | 5 | `normalizeHexadecimalColor`, `readNumber`, `readConstellationNames`, `readStrokes`, `clampNumber` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:36` |
 | `advancePlayback` | 5 | `getPlaybackKeyframeStepMs`, `readBufferedCeiling`, `releaseSkyfieldPlaybackFrames`, `finishPlaybackRange`, `commitPlaybackClock` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.ts:85` |
 | `useSkyfieldCameraRedraw` | 5 | `useSkyfieldStore`, `useWindowSize`, `useSyncEffect(…)`, `useSyncEffect(…)`, `useSyncEffect(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-camera-redraw/use-skyfield-camera-redraw.ts:23` |
 | `takeSky` | 5 | `map(…)`, `openBackdrop`, `updateTargetSidereal`, `applyIncomingTargets`, `seedNewBodies` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-incoming/use-skyfield-incoming.ts:207` |
@@ -3181,7 +3192,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useLayoutTimelineBarDialog` | 5 | `useEventLabel`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/hooks/use-layout-timeline/hooks/use-layout-timeline-bar-dialog/use-layout-timeline-bar-dialog.ts:19` |
 | `useLayoutTimeline` | 5 | `useLayoutTimelineScale`, `useLayoutTimelineClusters`, `useLayoutTimelineLanes`, `useLayoutTimelineWindow`, `useLayoutTimelineBarDialog` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/hooks/use-layout-timeline/use-layout-timeline.ts:18` |
 | `useGroupColorings` | 5 | `useEventColors`, `useColorSchemes`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts/hooks/use-group-colorings/use-group-colorings.ts:18` |
-| `Layouts` | 5 | `useLayoutToolbar`, `useGroupColorings`, `isPagedLayout`, `isMetricLayout`, `isComparing` | `projects/caelundas/caelundas-web/src/components/layouts/layouts.tsx:150` |
+| `Layouts` | 5 | `useLayoutToolbar`, `useGroupColorings`, `isPagedLayout`, `isMetricLayout`, `isComparing` | `projects/caelundas/caelundas-web/src/components/layouts/layouts.tsx:154` |
 | `useSkyfieldFocus` | 5 | `useSkyfieldTargetLinks`, `useSkyfieldHiddenRows`, `nameFocus`, `useEffect(…)`, `symbol` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus/use-skyfield-focus.ts:33` |
 | `IndexCalendar` | 5 | `useCalendarQuery`, `useIndexCalendar`, `useLoadedRead`, `readDateView`, `readDates` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/index-calendar.tsx:43` |
 | `chooseMetrics` | 5 | `isMetricLayout`, `readSelectedMetrics`, `resolveMetrics`, `listReadMetrics`, `isZeroIfEmptyMetric` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.utilities.ts:28` |
@@ -3190,7 +3201,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `calendarPageOptions` | 5 | `readDateView`, `readDates`, `readOpeningLayout`, `parseCalendarDate`, `getCalendarReloadKey` | `projects/caelundas/caelundas-web/src/components/calendar-page/calendar-page-query.utilities.ts:34` |
 | `shapeEvent` | 4 | `shapeHeliosRing`, `shapeApsisRing`, `shapePhase`, `shapeMotion` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-bodies/hooks/use-skyfield-rings/use-skyfield-rings.ts:114` |
 | `projectOntoCylinder` | 4 | `readOuterDegrees`, `measureRadian`, `turnToCenter`, `toHeight` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-flat-projection/use-flat-projection.ts:187` |
-| `projectOntoMap` | 4 | `isPolar`, `mapOf`, `projectAboutPole`, `projectAimed` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:76` |
+| `projectOntoMap` | 4 | `isPolar`, `mapOf`, `projectAboutPole`, `projectAimed` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:79` |
 | `paintPath` | 4 | `traceArcs`, `traceRuns`, `fillPath`, `strokePath` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/hooks/use-skyfield-painter/use-skyfield-painter.ts:263` |
 | `useMemo(…)` | 4 | `signMarks`, `shapeSpokes`, `seasonMarks`, `shapeApsides` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-wheel/use-skyfield-wheel.ts:51` |
 | `finishPlaybackRange` | 4 | `retainRangeStartKeyframe`, `syncLiveBodyDetails`, `setPlayback`, `notifyPlaybackFrames` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.ts:155` |
@@ -3200,7 +3211,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useSkyfieldFraming` | 4 | `useSkyfieldGeometry`, `useSkyfieldProjection`, `useSkyfieldTargetLinks`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing.ts:50` |
 | `listEclipticLongitudes` | 4 | `map(…)`, `filter(…)`, `find(…)`, `from(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing.ts:164` |
 | `useSkyfieldMotion` | 4 | `useSkyfieldStore`, `createInitialMotionState`, `useEffect(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/use-skyfield-motion.ts:21` |
-| `findRuleFault` | 4 | `findDateRuleFault`, `findValueFault`, `findDaysFault`, `findOrderFailure` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:281` |
+| `findRuleFault` | 4 | `findDateRuleFault`, `findValueFault`, `findDaysFault`, `findOrderFailure` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:282` |
 | `recordAspectChords` | 4 | `getAllowedAspectPair`, `find(…)`, `recordCompoundAspectChords`, `findSimpleAspectStyle` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-almanac/hooks/use-skyfield-almanac-records/use-skyfield-almanac-records.ts:127` |
 | `toValuedAttributes` | 4 | `toAttributeValue`, `isEventAttribute`, `toValuedAttribute`, `toDateAttributes` | `projects/caelundas/caelundas-web/src/components/calendar-frame/events-api.utilities.ts:200` |
 | `listKnownViews` | 4 | `listAttributeKeys`, `toKnownQuery`, `listRules`, `listMissingRules` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.utilities.ts:43` |
@@ -3209,14 +3220,15 @@ What this project is judged against, as declared in its own `callidescope.config
 | `periodDates` | 4 | `getGridDays`, `getVisibleDays`, `getTimelineDays`, `toDays` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.ts:114` |
 | `snapDates` | 4 | `periodDates`, `framedDay`, `addCalendarDays`, `isDatabaseLayout` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.ts:146` |
 | `useEventQueryFilter` | 4 | `useTimingPicks`, `useEventQueryMenu`, `useEventQueryAttributes`, `useEventQueryFilterRules` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-filter/use-event-query-filter.ts:25` |
-| `toEventSelectInput` | 4 | `getSelectedColumnIds`, `map(…)`, `filter(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/query-string.utilities.ts:104` |
+| `toEventSelectInput` | 4 | `getSelectedColumnIds`, `map(…)`, `filter(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/query-string.utilities.ts:106` |
 | `useEventQuerySort` | 4 | `useEventQueryAttributes`, `useEventQueryMenu`, `useEventFormat`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-sort/use-event-query-sort.ts:34` |
 | `EventMenuItems` | 4 | `useEventQueryFilter`, `useMenuClick`, `useEventQueryGroup`, `useEventQuerySort` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-menu/components/event-menu-items/event-menu-items.tsx:29` |
 | `LayoutCalendarSkeleton` | 4 | `useWeekNumber`, `useMemo(…)`, `toLabel`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:33` |
 | `LayoutCalendarYearSkeleton` | 4 | `useYearPeriods`, `useMemo(…)`, `toLabel`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:31` |
 | `SkyfieldHoverCard` | 4 | `useSkyfieldHoverCardView`, `useSkyfieldAspectEvent`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/components/skyfield-hover-card/skyfield-hover-card.tsx:43` |
 | `useSkyfieldParameters` | 4 | `useSkyfieldStore`, `useSkyfieldTargetLinks`, `useSkyfieldGeometry`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-parameters/use-skyfield-parameters.ts:18` |
-| `zoomPreview` | 4 | `startPreview`, `gestureStart`, `clampFieldOfView`, `hasPendingPan` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:233` |
+| `useSkyfieldGesturePreview` | 4 | `useSkyfieldGeometry`, `useSkyfieldStore`, `useSkyfieldProjection`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:41` |
+| `zoomPreview` | 4 | `startPreview`, `gestureStart`, `clampFieldOfView`, `hasPendingPan` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:263` |
 | `applyCounts` | 4 | `indexRows`, `listPeriods`, `countSpans`, `toPeriodCounts` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-open-group-reads/calendar-group-extras.utilities.ts:22` |
 | `toCountCalls` | 4 | `toCountCall`, `toSpanningFilter`, `listNarrowest`, `listClauses` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-open-group-reads/calendar-group-extras.utilities.ts:86` |
 | `toOpenGroupCall` | 4 | `parseGroupPath`, `toPathSlugs`, `assembleOpenCall`, `toCountedMetrics` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/group-pages-api.utilities.ts:105` |
@@ -3256,7 +3268,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useWindowRows` | 4 | `useVirtualWindow`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/hooks/use-layout-timeline-window/hooks/use-window-rows/use-window-rows.ts:20` |
 | `useColorSchemes` | 4 | `usePaintValues`, `usePaintAttributes`, `useEventColors`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/hooks/use-group-colorings/hooks/use-color-schemes/use-color-schemes.ts:22` |
 | `useToolbarNavigation` | 4 | `useCalendarDays`, `useCallback(…)`, `useMemo(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.ts:19` |
-| `buildZoomStrip` | 4 | `toCenterChange`, `createSliderMenu`, `formatZoom`, `toSliderNodes` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:297` |
+| `buildZoomStrip` | 4 | `toCenterChange`, `createSliderMenu`, `formatZoom`, `toSliderNodes` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:298` |
 | `useSkyfieldViewedSettings` | 4 | `useSkyfieldGeometry`, `useSkyfieldStore`, `useMemo(…)`, `useSyncExternalStore(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-viewed-settings/use-skyfield-viewed-settings.ts:27` |
 | `useCalendarCatalog` | 4 | `useMetricCatalog`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.ts:52` |
 | `useMemo(…)` | 4 | `createEventGroupFields`, `defaultGroup`, `toViewOptions`, `listKnownViews` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.ts:67` |
@@ -3268,15 +3280,15 @@ What this project is judged against, as declared in its own `callidescope.config
 | `readOpeningView` | 4 | `attributesOptions`, `readWindowDays`, `listKnownViews`, `find(…)` | `projects/caelundas/caelundas-web/src/components/calendar-page/calendar-page-query.utilities.ts:83` |
 | `useShownPage` | 4 | `attributesOptions`, `readWindowDays`, `metricCatalogOptions`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/calendar-page/hooks/use-shown-page/use-shown-page.ts:22` |
 | `useMemo(…)` | 4 | `readDateView`, `readDates`, `parseCalendarDate`, `formatCalendarDate` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-skeleton-days/use-skeleton-days.ts:31` |
-| `LayoutsSkeleton` | 4 | `useWideViewport`, `useSkeletonWidth`, `useLayoutNames`, `useSkeletonDays` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:39` |
-| `beforeLoad` | 4 | `readOpeningView`, `calendarPageOptions`, `primeCalendarPage`, `dropHiddenPages` | `projects/caelundas/caelundas-web/src/routes/index.tsx:36` |
-| `IndexPage` | 4 | `useIndexParts`, `calendarPageOptions`, `useShownPage`, `useCompleteLink` | `projects/caelundas/caelundas-web/src/routes/index.tsx:128` |
+| `LayoutsSkeleton` | 4 | `useWideViewport`, `useSkeletonWidth`, `useLayoutNames`, `useSkeletonDays` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:43` |
+| `beforeLoad` | 4 | `readOpeningView`, `calendarPageOptions`, `primeCalendarPage`, `dropHiddenPages` | `projects/caelundas/caelundas-web/src/routes/index.tsx:37` |
+| `IndexPage` | 4 | `useIndexParts`, `calendarPageOptions`, `useShownPage`, `useCompleteLink` | `projects/caelundas/caelundas-web/src/routes/index.tsx:129` |
 | `useSkyfieldBodies` | 3 | `useSkyfieldMarks`, `useSkyfieldRings`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-bodies/use-skyfield-bodies.ts:41` |
 | `computeRectangleEdge` | 3 | `readOuterDegrees`, `toHeight`, `measureRadian` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-flat-projection/use-flat-projection.ts:98` |
 | `cutAtSeam` | 3 | `crossesSeam`, `measureSide`, `measureHalfWidth` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-flat-projection/use-flat-projection.ts:118` |
 | `joinMaps` | 3 | `map(…)`, `some(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-blend/use-skyfield-blend.ts:160` |
-| `computeMapEdge` | 3 | `isPolar`, `computeCircleEdge`, `mapOf` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:93` |
-| `unprojectScreenPoint` | 3 | `isPolar`, `unprojectAboutPole`, `mapOf` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:119` |
+| `computeMapEdge` | 3 | `isPolar`, `computeCircleEdge`, `mapOf` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:96` |
+| `unprojectScreenPoint` | 3 | `isPolar`, `unprojectAboutPole`, `mapOf` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:122` |
 | `useSkyfieldPainter` | 3 | `useSkyfieldProjection`, `useSkyfieldIcons`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/hooks/use-skyfield-painter/use-skyfield-painter.ts:38` |
 | `paintTuning` | 3 | `drawStarRings`, `drawWindow`, `drawPole` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/hooks/use-skyfield-painter/use-skyfield-painter.ts:314` |
 | `useSkyfieldPaint` | 3 | `useSkyfieldIcons`, `useSkyfieldPainter`, `useLayoutEffect(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/use-skyfield-paint.ts:20` |
@@ -3289,12 +3301,13 @@ What this project is judged against, as declared in its own `callidescope.config
 | `resetPlayback` | 3 | `retainRangeStartKeyframe`, `syncLiveBodyDetails`, `setPlayback` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.ts:335` |
 | `listFixedPoints` | 3 | `find(…)`, `map(…)`, `listEclipticLongitudes` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing.ts:195` |
 | `locateTarget` | 3 | `flatMap(…)`, `map(…)`, `listFixedPoints` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing.ts:220` |
-| `measureReach` | 3 | `map(…)`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing.ts:263` |
-| `useMemo(…)` | 3 | `createFrameRenderer`, `createLoopStarter`, `createListenerFactory` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:81` |
-| `step` | 3 | `skipsFrame`, `readFollowed`, `applyFramedPose` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:307` |
-| `findDaysFault` | 3 | `some(…)`, `isCounted`, `findCountFailure` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:225` |
-| `findLayoutFaults` | 3 | `some(…)`, `findUnofferedPeriod`, `isDrawnSpan` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:244` |
-| `isDrawnSpan` | 3 | `readDates`, `isDatabaseLayout`, `addCalendarDays` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:326` |
+| `measureReach` | 3 | `map(…)`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing.ts:264` |
+| `useMemo(…)` | 3 | `createFrameRenderer`, `createLoopStarter`, `createListenerFactory` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:82` |
+| `applyFramedPose` | 3 | `holdCamera`, `keepPoleSide`, `shiftCamera` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:151` |
+| `step` | 3 | `skipsFrame`, `readFollowed`, `applyFramedPose` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:308` |
+| `findDaysFault` | 3 | `some(…)`, `isCounted`, `findCountFailure` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:226` |
+| `findLayoutFaults` | 3 | `some(…)`, `findUnofferedPeriod`, `isDrawnSpan` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:245` |
+| `isDrawnSpan` | 3 | `readDates`, `isDatabaseLayout`, `addCalendarDays` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:327` |
 | `describeSkyfieldProblems` | 3 | `map(…)`, `map(…)`, `findUnknownConstellationNames` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-link/use-skyfield-link.ts:83` |
 | `toSkyfieldOptions` | 3 | `readDates`, `readRules`, `parseSkyfieldTarget` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-link/use-skyfield-link.ts:127` |
 | `useSkyfieldQueue` | 3 | `useSkyfieldPlayback`, `useSkyfieldStore`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-queue/use-skyfield-queue.ts:34` |
@@ -3327,7 +3340,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useMemo(…)` | 3 | `toDays`, `getVisibleDays`, `from(…)` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:56` |
 | `LayoutLoading` | 3 | `useCalendarDays`, `useLayoutNames`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-loading/layout-loading.tsx:46` |
 | `formatCard` | 3 | `formatBodyCard`, `formatStarCard`, `formatConstellationCard` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/components/skyfield-hover-card/hooks/use-skyfield-hover-card-view/use-skyfield-hover-card-view.ts:96` |
-| `useSkyfieldGesturePreview` | 3 | `useSkyfieldGeometry`, `useSkyfieldStore`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:39` |
 | `useSkyfieldRangePlayback` | 3 | `useSkyfieldPlayback`, `useEffect(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-range-playback/use-skyfield-range-playback.ts:15` |
 | `filter(…)` | 3 | `readOpenEntry`, `parentOfGroupId`, `isOpenAt` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-groups.utilities.ts:35` |
 | `useExpandAllAnswer` | 3 | `useExpandDepth`, `useEffectEvent(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-expand-all-answer/use-expand-all-answer.ts:16` |
@@ -3365,14 +3377,14 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useClusterRun` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/hooks/use-layout-timeline-clusters/hooks/use-cluster-run/use-cluster-run.ts:15` |
 | `useLanePacking` | 3 | `useCallback(…)`, `useCallback(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/hooks/use-layout-timeline-lanes/hooks/use-lane-packing/use-lane-packing.ts:13` |
 | `useCallback(…)` | 3 | `toDays`, `getRangeDays`, `getLayoutDays` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-index-parts/hooks/use-layouts/use-layouts.ts:29` |
-| `useLayoutToolbar` | 3 | `useToolbarNavigation`, `useLayouts`, `useToolbarFilters` | `projects/caelundas/caelundas-web/src/components/layouts/hooks/use-layout-toolbar/use-layout-toolbar.ts:17` |
+| `useLayoutToolbar` | 3 | `useToolbarNavigation`, `useLayouts`, `useToolbarFilters` | `projects/caelundas/caelundas-web/src/components/layouts/hooks/use-layout-toolbar/use-layout-toolbar.ts:21` |
 | `toShownDisplay` | 3 | `isComparable`, `filter(…)`, `defaultDisplay` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/hooks/use-display-link/use-display-link.ts:86` |
 | `toSelecting` | 3 | `isMetricLayout`, `isPagedLayout`, `readSelectedColumns` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/use-query-link.ts:224` |
 | `toSelectSearch` | 3 | `isMetricLayout`, `toMetricsSelect`, `readSelectedColumns` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-query-link/use-query-link.ts:239` |
 | `useSkyfieldFocusMenu` | 3 | `useSkyfieldTargetLinks`, `useSkyfieldHiddenRows`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:41` |
 | `buildAspectsBranch` | 3 | `listHeldAspects`, `parseSkyfieldTarget`, `drawAspectIcon` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:100` |
-| `buildAltitudeStrip` | 3 | `createSliderMenu`, `toSliderNodes`, `formatDegrees` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:106` |
-| `buildLongitudeStrip` | 3 | `createSliderMenu`, `toSliderNodes`, `formatDegrees` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:181` |
+| `buildAltitudeStrip` | 3 | `createSliderMenu`, `toSliderNodes`, `formatDegrees` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:107` |
+| `buildLongitudeStrip` | 3 | `createSliderMenu`, `toSliderNodes`, `formatDegrees` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:182` |
 | `useSkyfieldStripSources` | 3 | `useSkyfieldStore`, `useSyncExternalStore(…)`, `useSkyfieldPlayback` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-strip-sources/use-skyfield-strip-sources.ts:14` |
 | `SkyfieldPanel` | 3 | `useSkyfieldStrips`, `useSkyfieldDials`, `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/skyfield-panel.tsx:27` |
 | `useMemo(…)` | 3 | `expandGrouping`, `toCalendarCatalog`, `isComparable` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.ts:85` |
@@ -3389,7 +3401,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `toTimelineInputQuery` | 3 | `getLayoutDays`, `toGroupFacetsQuery`, `toDays` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities.ts:161` |
 | `expandSearch` | 3 | `toLayoutAttributes`, `expandGrouping`, `expandSorting` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts:163` |
 | `readMetricCatalog` | 3 | `buildMetricCatalog`, `readShared`, `metricCatalogOptions` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts:272` |
-| `loader` | 3 | `primeCalendarPage`, `calendarPageOptions`, `validateCalendarSearch` | `projects/caelundas/caelundas-web/src/routes/index.tsx:70` |
+| `loader` | 3 | `primeCalendarPage`, `calendarPageOptions`, `validateCalendarSearch` | `projects/caelundas/caelundas-web/src/routes/index.tsx:71` |
 | `findSkyfieldStar` | 2 | `find(…)`, `find(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store.ts:69` |
 | `shapeOutline` | 2 | `resolveSkyfieldOutline`, `map(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-bodies/hooks/use-skyfield-rings/use-skyfield-rings.ts:222` |
 | `useMemo(…)` | 2 | `chordShapesOf`, `bodyShapesOf` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-bodies/use-skyfield-bodies.ts:55` |
@@ -3402,28 +3414,28 @@ What this project is judged against, as declared in its own `callidescope.config
 | `cutBetween` | 2 | `findCut`, `cutWhole` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-blend/use-skyfield-blend.ts:81` |
 | `aimVectors` | 2 | `aimAt`, `readVectors` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-orientation/use-skyfield-orientation.ts:45` |
 | `restorePoint` | 2 | `aimAt`, `turnSky` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-orientation/use-skyfield-orientation.ts:98` |
-| `computeCameraView` | 2 | `isPolar`, `computePolarView` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:104` |
+| `computeCameraView` | 2 | `isPolar`, `computePolarView` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:107` |
+| `centerPlaneFrame` | 2 | `isPolar`, `aimPlaneFrame` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:207` |
 | `figureShapes` | 2 | `filter(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-shapes/use-skyfield-shapes.ts:79` |
 | `useSkyfieldView` | 2 | `useSkyfieldProjection`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.ts:29` |
 | `computeMoonPhase` | 2 | `find(…)`, `find(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.ts:82` |
 | `useSkyfieldWheel` | 2 | `useSkyfieldMarks`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-wheel/use-skyfield-wheel.ts:38` |
 | `shapeSpokes` | 2 | `map(…)`, `createDivisionMark` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-wheel/use-skyfield-wheel.ts:229` |
 | `toPoseSearch` | 2 | `roundAngle`, `wrapLongitude` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry.ts:123` |
-| `readConstellationNames` | 2 | `filter(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:180` |
+| `readConstellationNames` | 2 | `filter(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:181` |
 | `interpolateBodyDetails` | 2 | `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.ts:226` |
 | `syncLiveBodyDetails` | 2 | `getSkyfieldPlaybackBracket`, `interpolateBodyDetails` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.ts:451` |
 | `useSkyfieldEasing` | 2 | `useSkyfieldProjection`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-easing/use-skyfield-easing.ts:32` |
 | `useSkyfieldMotionTargets` | 2 | `useSkyfieldPlayback`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-targets/use-skyfield-motion-targets.ts:19` |
 | `receiveSky` | 2 | `glideFrom`, `takeSky` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-incoming/use-skyfield-incoming.ts:52` |
 | `glideFrom` | 2 | `isNewView`, `startGlide` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-incoming/use-skyfield-incoming.ts:102` |
-| `applyFramedPose` | 2 | `holdCamera`, `shiftCamera` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:150` |
-| `anonymous` | 2 | `readDrawable`, `listDrawnBodies` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:196` |
-| `anonymous` | 2 | `readFollowed`, `applyFramedPose` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:261` |
+| `anonymous` | 2 | `readDrawable`, `listDrawnBodies` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:197` |
+| `anonymous` | 2 | `readFollowed`, `applyFramedPose` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/hooks/use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.ts:262` |
 | `toEventDays` | 2 | `formatCalendarDate`, `toLastInstant` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities.ts:353` |
 | `toRangeDates` | 2 | `getRangeDays`, `shiftDays` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities.ts:375` |
 | `isDatabaseLayout` | 2 | `isPagedLayout`, `isMetricLayout` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/layout-names.utilities.ts:24` |
 | `readOpeningLayout` | 2 | `readWideViewport`, `getDefaultLayout` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/layout-names.utilities.ts:62` |
-| `superRefine(…)` | 2 | `findRuleFault`, `filter(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:95` |
+| `superRefine(…)` | 2 | `findRuleFault`, `filter(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:96` |
 | `readDateView` | 2 | `framedDay`, `fitScale` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities.ts:12` |
 | `enqueueLookahead` | 2 | `some(…)`, `some(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-queue/use-skyfield-queue.ts:189` |
 | `toBodyEvents` | 2 | `some(…)`, `flatMap(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-almanac/hooks/use-skyfield-almanac-records/use-skyfield-almanac-records.ts:338` |
@@ -3487,8 +3499,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `readSkyfieldHitTarget` | 2 | `parseSkyfieldTarget`, `formatFocus` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/hooks/use-skyfield-hit-search/use-skyfield-hit-search.ts:319` |
 | `readCard` | 2 | `readBodyCard`, `readStarCard` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hover/use-skyfield-hover.ts:106` |
 | `useEffect(…)` | 2 | `cancelPendingWrite`, `subscribeLiveSkyfieldCamera(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-pending-write/use-skyfield-pending-write.ts:71` |
-| `gestureStart` | 2 | `hasPendingPan`, `clampFieldOfView` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:120` |
-| `startPreview` | 2 | `gestureStart`, `setTimeout(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:200` |
+| `gestureStart` | 2 | `hasPendingPan`, `clampFieldOfView` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:125` |
+| `startPreview` | 2 | `gestureStart`, `setTimeout(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:187` |
 | `endDrag` | 2 | `finishPointerDrag`, `clickTarget` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:209` |
 | `onPointerMove` | 2 | `move(…)`, `handlePointerMove` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:246` |
 | `readGroupBatch` | 2 | `readFacet`, `readOpenEvents` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/group-pages-api.utilities.ts:74` |
@@ -3572,8 +3584,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useSkyfieldHiddenRows` | 2 | `useSkyfieldTargetLinks`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-hidden-rows/use-skyfield-hidden-rows.ts:20` |
 | `markHiddenSkyfieldRows` | 2 | `parseSkyfieldTarget`, `findReason` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-hidden-rows/use-skyfield-hidden-rows.ts:47` |
 | `buildConstellationsBranch` | 2 | `normalizeSlug`, `isFilteredOut` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:188` |
-| `buildPlaybackStrip` | 2 | `formatPlaybackTimestamp`, `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:224` |
-| `onValueChange` | 2 | `find(…)`, `find(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:256` |
+| `buildPlaybackStrip` | 2 | `formatPlaybackTimestamp`, `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:225` |
+| `onValueChange` | 2 | `find(…)`, `find(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:257` |
 | `subscribeThrottledCameraPose` | 2 | `readDisplayedCameraPose`, `subscribeSkyfieldCameraPose(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-viewed-settings/use-skyfield-viewed-settings.ts:121` |
 | `redraw` | 2 | `readDisplayedCameraPose`, `setTimeout(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-viewed-settings/use-skyfield-viewed-settings.ts:134` |
 | `subscribeSkyfieldCameraPose(…)` | 2 | `readDisplayedCameraPose`, `redraw` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-viewed-settings/use-skyfield-viewed-settings.ts:146` |
@@ -3629,8 +3641,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `moveView` | 1 | `lookFromPole` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-blend/use-skyfield-blend.ts:251` |
 | `weighMap` | 1 | `moveView` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-blend/use-skyfield-blend.ts:348` |
 | `tiltCoordinates` | 1 | `turnSky` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/hooks/use-skyfield-orientation/use-skyfield-orientation.ts:118` |
-| `cutAtSeam` | 1 | `isPolar` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:97` |
-| `centerPlaneFrame` | 1 | `isPolar` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:169` |
+| `cutAtSeam` | 1 | `isPolar` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.ts:100` |
 | `useMemo(…)` | 1 | `canvasPainter` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/hooks/use-skyfield-painter/use-skyfield-painter.ts:47` |
 | `paintGlows` | 1 | `renderGlow` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/hooks/use-skyfield-painter/use-skyfield-painter.ts:208` |
 | `paintMark` | 1 | `paintTexts` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/hooks/use-skyfield-painter/use-skyfield-painter.ts:226` |
@@ -3645,10 +3656,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `selectBorders` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.ts:335` |
 | `SkyfieldAnimation` | 1 | `useSkyfieldStore` | `projects/caelundas/caelundas-web/src/components/skyfield/components/skyfield-animation/skyfield-animation.tsx:20` |
 | `computeSunAscensionDegrees` | 1 | `eclipticToEquatorial` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry.ts:78` |
-| `useSkyfieldOverrides` | 1 | `useConstellationName` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:28` |
-| `clampNumber` | 1 | `isFiniteNumber` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:135` |
-| `normalizeHexadecimalColor` | 1 | `from(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:163` |
-| `readStrokes` | 1 | `readStroke` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:244` |
+| `useSkyfieldOverrides` | 1 | `useConstellationName` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:29` |
+| `clampNumber` | 1 | `isFiniteNumber` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:136` |
+| `normalizeHexadecimalColor` | 1 | `from(…)` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:164` |
+| `readStrokes` | 1 | `readStroke` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:245` |
 | `advanceSkyfieldPlayback` | 1 | `advancePlayback` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.ts:46` |
 | `resetSkyfieldPlayback` | 1 | `resetPlayback` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.ts:49` |
 | `toggleSkyfieldPlayback` | 1 | `togglePlayback` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback.ts:52` |
@@ -3684,7 +3695,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `frameSkyfieldTarget` | 1 | `frameTarget` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing.ts:75` |
 | `locateSkyfieldTarget` | 1 | `locateTarget` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing.ts:80` |
 | `find(…)` | 1 | `normalizeSlug` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing.ts:209` |
-| `zoomFor` | 1 | `measureReach` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing.ts:288` |
+| `zoomFor` | 1 | `measureReach` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing.ts:289` |
 | `select` | 1 | `readTargetCamera` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/use-skyfield-camera.ts:41` |
 | `selectCalendarSymbols` | 1 | `toSymbols` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-camera/use-skyfield-camera.ts:128` |
 | `useSkyfieldOpacity` | 1 | `useSkyfieldOverrides` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield-opacity/use-skyfield-opacity.ts:11` |
@@ -3694,11 +3705,11 @@ What this project is judged against, as declared in its own `callidescope.config
 | `findUnofferedPeriod` | 1 | `isOfferedGroup` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-group-query/event-group-layouts.utilities.ts:12` |
 | `isComparing` | 1 | `isComparable` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-group-query/event-group-layouts.utilities.ts:47` |
 | `isLinkComparing` | 1 | `isComparable` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-group-query/event-group-layouts.utilities.ts:55` |
-| `transform(…)` | 1 | `toStatedRules` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:109` |
-| `refine(…)` | 1 | `parseSkyfieldTarget` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:138` |
-| `superRefine(…)` | 1 | `findLayoutFaults` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:202` |
-| `some(…)` | 1 | `isRelativePeriod` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:230` |
-| `findValueFault` | 1 | `some(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:296` |
+| `transform(…)` | 1 | `toStatedRules` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:110` |
+| `refine(…)` | 1 | `parseSkyfieldTarget` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:139` |
+| `superRefine(…)` | 1 | `findLayoutFaults` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:203` |
+| `some(…)` | 1 | `isRelativePeriod` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:231` |
+| `findValueFault` | 1 | `some(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:297` |
 | `select` | 1 | `toSkyfieldOptions` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-link/use-skyfield-link.ts:41` |
 | `useEffect(…)` | 1 | `describeSkyfieldProblems` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-link/use-skyfield-link.ts:62` |
 | `useMemo(…)` | 1 | `createQueue` | `projects/caelundas/caelundas-web/src/components/skyfield/hooks/use-skyfield/hooks/use-skyfield-queue/use-skyfield-queue.ts:47` |
@@ -3806,10 +3817,11 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useCallback(…)` | 1 | `readCard` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hover/use-skyfield-hover.ts:53` |
 | `subscribeLiveSkyfieldCamera(…)` | 1 | `cancelPendingWrite` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-pending-write/use-skyfield-pending-write.ts:79` |
 | `writePending` | 1 | `cancelPendingWrite` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-pending-write/use-skyfield-pending-write.ts:105` |
-| `computePanPosition` | 1 | `panPosition` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:63` |
-| `previewZoom` | 1 | `zoomPreview` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:69` |
-| `readGestureStart` | 1 | `gestureStart` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:75` |
-| `schedulePreview` | 1 | `startPreview` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:77` |
+| `computePanPosition` | 1 | `panPosition` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:67` |
+| `previewZoom` | 1 | `zoomPreview` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:73` |
+| `readGestureStart` | 1 | `gestureStart` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:79` |
+| `schedulePreview` | 1 | `startPreview` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:81` |
+| `panPosition` | 1 | `turnDirection` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.ts:157` |
 | `move` | 1 | `measureSpread` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-pinch/use-skyfield-pinch.ts:54` |
 | `press` | 1 | `measureSpread` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-pinch/use-skyfield-pinch.ts:71` |
 | `useMemo(…)` | 1 | `createPointerHandlers` | `projects/caelundas/caelundas-web/src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-surface-gestures/use-skyfield-surface-gestures.ts:60` |
@@ -3935,11 +3947,11 @@ What this project is judged against, as declared in its own `callidescope.config
 | `buildStarsBranch` | 1 | `sort(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus-menu/use-skyfield-focus-menu.ts:406` |
 | `onValueChange` | 1 | `parseSkyfieldTarget` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus/use-skyfield-focus.ts:67` |
 | `nameFocus` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus/use-skyfield-focus.ts:148` |
-| `onPick` | 1 | `toCenterChange` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:154` |
-| `anonymous` | 1 | `stepAltitude` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:164` |
-| `anonymous` | 1 | `stepAltitude` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:170` |
-| `anonymous` | 1 | `stepZoom` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:379` |
-| `anonymous` | 1 | `stepZoom` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:385` |
+| `onPick` | 1 | `toCenterChange` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:155` |
+| `anonymous` | 1 | `stepAltitude` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:165` |
+| `anonymous` | 1 | `stepAltitude` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:171` |
+| `anonymous` | 1 | `stepZoom` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:380` |
+| `anonymous` | 1 | `stepZoom` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:386` |
 | `anonymous` | 1 | `subscribeThrottledCameraPose` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-viewed-settings/use-skyfield-viewed-settings.ts:38` |
 | `useSyncExternalStore(…)` | 1 | `readDisplayedCameraPose` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-viewed-settings/use-skyfield-viewed-settings.ts:44` |
 | `setTimeout(…)` | 1 | `redraw` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-viewed-settings/use-skyfield-viewed-settings.ts:138` |
@@ -3993,7 +4005,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useMemo(…)` | 1 | `buildMetricCatalog` | `projects/caelundas/caelundas-web/src/components/calendar-page/hooks/use-shown-page/use-shown-page.ts:39` |
 | `useSkeletonDays` | 1 | `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-skeleton-days/use-skeleton-days.ts:23` |
 | `useSkeletonWidth` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-skeleton-width/use-skeleton-width.ts:10` |
-| `IndexError` | 1 | `useLinkError` | `projects/caelundas/caelundas-web/src/routes/index.tsx:87` |
+| `IndexError` | 1 | `useLinkError` | `projects/caelundas/caelundas-web/src/routes/index.tsx:88` |
+| `IndexPending` | 1 | `readDisplay` | `projects/caelundas/caelundas-web/src/routes/index.tsx:201` |
 | `getRouter` | 1 | `createQueryClient` | `projects/caelundas/caelundas-web/src/router.tsx:13` |
 
 </details>

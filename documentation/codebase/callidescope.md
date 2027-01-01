@@ -6,13 +6,13 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 
 | Measure | Value |
 | --- | --- |
-| Callables | 19152 |
+| Callables | 19156 |
 | Files | 5489 |
-| Calls traced | 20943 |
-| Call stacks | 5695 |
+| Calls traced | 20947 |
+| Call stacks | 5696 |
 | Deepest stack | 23 |
 | Stacks through recursion | 63 |
-| Unfollowable calls | 2493 |
+| Unfollowable calls | 2495 |
 
 ### Projects
 
@@ -125,7 +125,7 @@ None.
 **3. `dom-depth` — unresolved DOM output (floor ≥ 1)**
 
 ```text
-🚀 component <LayoutError> [projects/caelundas/caelundas-web/src/routes/index.tsx:95]
+🚀 component <LayoutError> [projects/caelundas/caelundas-web/src/routes/index.tsx:96]
   └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/calendar-page/components/layout-error/layout-error.tsx:44]
     └─> component <Empty> [projects/caelundas/caelundas-web/src/components/calendar-page/components/layout-error/layout-error.tsx:49]
 ```
@@ -133,7 +133,7 @@ None.
 **4. `dom-depth` — unresolved DOM output (floor ≥ 1)**
 
 ```text
-🚀 component <LayoutError> [projects/caelundas/caelundas-web/src/routes/index.tsx:98]
+🚀 component <LayoutError> [projects/caelundas/caelundas-web/src/routes/index.tsx:99]
   └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/calendar-page/components/layout-error/layout-error.tsx:44]
     └─> component <Empty> [projects/caelundas/caelundas-web/src/components/calendar-page/components/layout-error/layout-error.tsx:49]
 ```
@@ -141,8 +141,8 @@ None.
 **5. `dom-depth` — unresolved DOM output (floor ≥ 1)**
 
 ```text
-🚀 component <IndexError> [projects/caelundas/caelundas-web/src/routes/index.tsx:166]
-  └─> component <LayoutError> [projects/caelundas/caelundas-web/src/routes/index.tsx:95]
+🚀 component <IndexError> [projects/caelundas/caelundas-web/src/routes/index.tsx:167]
+  └─> component <LayoutError> [projects/caelundas/caelundas-web/src/routes/index.tsx:96]
     └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/calendar-page/components/layout-error/layout-error.tsx:44]
       └─> component <Empty> [projects/caelundas/caelundas-web/src/components/calendar-page/components/layout-error/layout-error.tsx:49]
 ```
@@ -150,8 +150,8 @@ None.
 **6. `dom-depth` — unresolved DOM output (floor ≥ 1)**
 
 ```text
-🚀 component <IndexError> [projects/caelundas/caelundas-web/src/routes/index.tsx:166]
-  └─> component <LayoutError> [projects/caelundas/caelundas-web/src/routes/index.tsx:98]
+🚀 component <IndexError> [projects/caelundas/caelundas-web/src/routes/index.tsx:167]
+  └─> component <LayoutError> [projects/caelundas/caelundas-web/src/routes/index.tsx:99]
     └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/calendar-page/components/layout-error/layout-error.tsx:44]
       └─> component <Empty> [projects/caelundas/caelundas-web/src/components/calendar-page/components/layout-error/layout-error.tsx:49]
 ```
@@ -159,17 +159,17 @@ None.
 **7. `dom-depth` — unresolved DOM output (floor ≥ 1)**
 
 ```text
-🚀 dom-element <section> [projects/caelundas/caelundas-web/src/routes/index.tsx:177]
-  └─> component <MetricCatalogContext> [projects/caelundas/caelundas-web/src/routes/index.tsx:183]
+🚀 dom-element <section> [projects/caelundas/caelundas-web/src/routes/index.tsx:178]
+  └─> component <MetricCatalogContext> [projects/caelundas/caelundas-web/src/routes/index.tsx:184]
 ```
 
 **8. `dom-depth` — unresolved DOM output (floor ≥ 3)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonToolbar> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:86]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonToolbar> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:93]
         └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-toolbar/skeleton-toolbar.tsx:46]
           └─> component <Skeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-toolbar/skeleton-toolbar.tsx:51]
 ```
@@ -177,10 +177,10 @@ None.
 **9. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <SkeletonColumns> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:43]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:80]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:84]
@@ -193,10 +193,10 @@ None.
 **10. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <SkeletonColumns> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:43]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:80]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:102]
@@ -208,10 +208,10 @@ None.
 **11. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <SkeletonColumns> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:43]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:80]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:102]
@@ -223,10 +223,10 @@ None.
 **12. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <SkeletonColumns> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:43]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:80]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:112]
@@ -238,10 +238,10 @@ None.
 **13. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <SkeletonColumns> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:43]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:80]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:112]
@@ -254,10 +254,10 @@ None.
 **14. `dom-depth` — unresolved DOM output (floor ≥ 7)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <SkeletonColumns> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:43]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:80]
             └─> component <SkeletonHours> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/skeleton-columns.tsx:129]
@@ -271,10 +271,10 @@ None.
 **15. `dom-depth` — unresolved DOM output (floor ≥ 8)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:50]
           └─> component <LayoutSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:52]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/layout-skeleton.tsx:54]
@@ -289,10 +289,10 @@ None.
 **16. `dom-depth` — unresolved DOM output (floor ≥ 8)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:50]
           └─> component <LayoutSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:52]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/layout-skeleton.tsx:54]
@@ -307,10 +307,10 @@ None.
 **17. `dom-depth` — unresolved DOM output (floor ≥ 7)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:50]
           └─> component <LayoutSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:52]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/layout-skeleton.tsx:54]
@@ -324,10 +324,10 @@ None.
 **18. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:50]
           └─> component <LayoutSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:52]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/layout-skeleton.tsx:54]
@@ -340,10 +340,10 @@ None.
 **19. `dom-depth` — unresolved DOM output (floor ≥ 8)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:50]
           └─> component <LayoutSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:52]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/layout-skeleton.tsx:54]
@@ -358,10 +358,10 @@ None.
 **20. `dom-depth` — unresolved DOM output (floor ≥ 11)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:50]
           └─> component <LayoutSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:52]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/layout-skeleton.tsx:54]
@@ -379,10 +379,10 @@ None.
 **21. `dom-depth` — unresolved DOM output (floor ≥ 10)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:50]
           └─> component <LayoutSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:52]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/layout-skeleton.tsx:54]
@@ -399,10 +399,10 @@ None.
 **22. `dom-depth` — unresolved DOM output (floor ≥ 7)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:50]
           └─> component <LayoutSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:52]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/layout-skeleton.tsx:54]
@@ -416,10 +416,10 @@ None.
 **23. `dom-depth` — unresolved DOM output (floor ≥ 7)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:50]
           └─> component <LayoutSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:52]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/layout-skeleton.tsx:54]
@@ -433,10 +433,10 @@ None.
 **24. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:50]
           └─> component <LayoutSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:52]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/layout-skeleton.tsx:54]
@@ -449,10 +449,10 @@ None.
 **25. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:50]
           └─> component <LayoutSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:52]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/layout-skeleton.tsx:54]
@@ -465,10 +465,10 @@ None.
 **26. `dom-depth` — unresolved DOM output (floor ≥ 10)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:50]
           └─> component <LayoutSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:52]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/layout-skeleton.tsx:54]
@@ -485,10 +485,10 @@ None.
 **27. `dom-depth` — unresolved DOM output (floor ≥ 10)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:50]
           └─> component <LayoutSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:52]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/layout-skeleton.tsx:54]
@@ -505,10 +505,10 @@ None.
 **28. `dom-depth` — unresolved DOM output (floor ≥ 10)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:50]
           └─> component <LayoutSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:52]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/layout-skeleton.tsx:54]
@@ -525,10 +525,10 @@ None.
 **29. `dom-depth` — unresolved DOM output (floor ≥ 10)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:50]
           └─> component <LayoutSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:52]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/layout-skeleton.tsx:54]
@@ -545,10 +545,10 @@ None.
 **30. `dom-depth` — unresolved DOM output (floor ≥ 9)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:50]
           └─> component <LayoutSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:52]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-skeleton/layout-skeleton.tsx:54]
@@ -564,10 +564,10 @@ None.
 **31. `dom-depth` — unresolved DOM output (floor ≥ 4)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:50]
           └─> component <LayoutDatabaseCardsSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:54]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-database-cards-skeleton/layout-database-cards-skeleton.tsx:45]
@@ -578,10 +578,10 @@ None.
 **32. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutCalendarSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:60]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:60]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:64]
@@ -593,10 +593,10 @@ None.
 **33. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutCalendarSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:60]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:60]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:64]
@@ -608,10 +608,10 @@ None.
 **34. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutCalendarSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:60]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:60]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:76]
@@ -624,10 +624,10 @@ None.
 **35. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutCalendarSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:60]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:60]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:76]
@@ -640,10 +640,10 @@ None.
 **36. `dom-depth` — unresolved DOM output (floor ≥ 7)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutCalendarSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:60]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:60]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:76]
@@ -657,10 +657,10 @@ None.
 **37. `dom-depth` — unresolved DOM output (floor ≥ 7)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutCalendarSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:60]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:60]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:76]
@@ -674,10 +674,10 @@ None.
 **38. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutCalendarYearSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:61]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:55]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:59]
@@ -689,10 +689,10 @@ None.
 **39. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutCalendarYearSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:61]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:55]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:59]
@@ -704,10 +704,10 @@ None.
 **40. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutCalendarYearSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:61]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:55]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:65]
@@ -719,10 +719,10 @@ None.
 **41. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutCalendarYearSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:61]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:55]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:65]
@@ -734,10 +734,10 @@ None.
 **42. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutCalendarYearSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:61]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:55]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:71]
@@ -749,10 +749,10 @@ None.
 **43. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutCalendarYearSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:61]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:55]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:71]
@@ -764,10 +764,10 @@ None.
 **44. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutCalendarYearSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:61]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:55]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:75]
@@ -780,10 +780,10 @@ None.
 **45. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutCalendarYearSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:61]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:55]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:75]
@@ -796,10 +796,10 @@ None.
 **46. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutDatabaseTableSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:63]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:50]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:54]
@@ -811,10 +811,10 @@ None.
 **47. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutDatabaseTableSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:63]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:50]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:54]
@@ -826,10 +826,10 @@ None.
 **48. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutDatabaseTableSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:63]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:50]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:54]
@@ -841,10 +841,10 @@ None.
 **49. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutDatabaseTableSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:63]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:50]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:54]
@@ -856,10 +856,10 @@ None.
 **50. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutDatabaseTableSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:63]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:50]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:54]
@@ -871,10 +871,10 @@ None.
 **51. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutDatabaseTableSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:63]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:50]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:54]
@@ -886,10 +886,10 @@ None.
 **52. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutDatabaseTableSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:63]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:50]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:54]
@@ -901,10 +901,10 @@ None.
 **53. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutDatabaseTableSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:63]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:50]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:54]
@@ -916,10 +916,10 @@ None.
 **54. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutTimelineSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:64]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton.tsx:65]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton.tsx:69]
@@ -930,10 +930,10 @@ None.
 **55. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutTimelineSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:64]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton.tsx:65]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton.tsx:69]
@@ -944,10 +944,10 @@ None.
 **56. `dom-depth` — unresolved DOM output (floor ≥ 8)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutTimelineSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:64]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton.tsx:65]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton.tsx:91]
@@ -961,10 +961,10 @@ None.
 **57. `dom-depth` — unresolved DOM output (floor ≥ 8)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutTimelineSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:64]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton.tsx:65]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton.tsx:91]
@@ -978,10 +978,10 @@ None.
 **58. `dom-depth` — unresolved DOM output (floor ≥ 8)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutTimelineSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:64]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton.tsx:65]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton.tsx:91]
@@ -995,10 +995,10 @@ None.
 **59. `dom-depth` — unresolved DOM output (floor ≥ 8)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutTimelineSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:64]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton.tsx:65]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton.tsx:91]
@@ -1012,10 +1012,10 @@ None.
 **60. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
-🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:204]
-  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:73]
-    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:77]
-      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:87]
+🚀 component <LayoutsSkeleton> [projects/caelundas/caelundas-web/src/routes/index.tsx:205]
+  └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:80]
+    └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:84]
+      └─> component <SkeletonBody> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/layouts-skeleton.tsx:94]
         └─> component <LayoutTimelineSkeleton> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/skeleton-body.tsx:64]
           └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton.tsx:65]
             └─> dom-element <div> [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton.tsx:91]
@@ -1433,7 +1433,19 @@ None.
 ```text
 🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
   └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
-    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:190]
+      └─> component <SearchBox> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:197]
+        └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:88]
+          └─> dom-element <form> [projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:92]
+            └─> component <Input> [projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:96]
+```
+
+**90. `dom-depth` — unresolved DOM output (floor ≥ 4)**
+
+```text
+🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
+  └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
+    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
       └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
         └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
           └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
@@ -1443,12 +1455,12 @@ None.
                   └─> component <InputGroup> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-search/query-search.tsx:72]
 ```
 
-**90. `dom-depth` — unresolved DOM output (floor ≥ 9)**
+**91. `dom-depth` — unresolved DOM output (floor ≥ 9)**
 
 ```text
 🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
   └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
-    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
       └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
         └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
           └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
@@ -1466,12 +1478,12 @@ None.
                                   └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-buttons/query-option-buttons.tsx:42]
 ```
 
-**91. `dom-depth` — unresolved DOM output (floor ≥ 9)**
+**92. `dom-depth` — unresolved DOM output (floor ≥ 9)**
 
 ```text
 🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
   └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
-    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
       └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
         └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
           └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
@@ -1489,12 +1501,12 @@ None.
                                   └─> component <ColorPicker> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-color/query-option-color.tsx:60]
 ```
 
-**92. `dom-depth` — unresolved DOM output (floor ≥ 9)**
+**93. `dom-depth` — unresolved DOM output (floor ≥ 9)**
 
 ```text
 🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
   └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
-    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
       └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
         └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
           └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
@@ -1512,12 +1524,12 @@ None.
                                   └─> component <Slider> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-slider/query-option-slider.tsx:49]
 ```
 
-**93. `dom-depth` — unresolved DOM output (floor ≥ 6)**
+**94. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
 🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
   └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
-    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
       └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
         └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
           └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
@@ -1531,12 +1543,12 @@ None.
                           └─> vendored-component <ChevronRight> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:114]
 ```
 
-**94. `dom-depth` — unresolved DOM output (floor ≥ 8)**
+**95. `dom-depth` — unresolved DOM output (floor ≥ 8)**
 
 ```text
 🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
   └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
-    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
       └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
         └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
           └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
@@ -1553,12 +1565,12 @@ None.
                                 └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-buttons/query-option-buttons.tsx:42]
 ```
 
-**95. `dom-depth` — unresolved DOM output (floor ≥ 8)**
+**96. `dom-depth` — unresolved DOM output (floor ≥ 8)**
 
 ```text
 🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
   └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
-    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
       └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
         └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
           └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
@@ -1575,12 +1587,12 @@ None.
                                 └─> component <ColorPicker> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-color/query-option-color.tsx:60]
 ```
 
-**96. `dom-depth` — unresolved DOM output (floor ≥ 8)**
+**97. `dom-depth` — unresolved DOM output (floor ≥ 8)**
 
 ```text
 🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
   └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
-    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
       └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
         └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
           └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
@@ -1597,12 +1609,12 @@ None.
                                 └─> component <Slider> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-slider/query-option-slider.tsx:49]
 ```
 
-**97. `dom-depth` — unresolved DOM output (floor ≥ 5)**
+**98. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
 🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
   └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
-    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
       └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
         └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
           └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
@@ -1615,30 +1627,16 @@ None.
                         └─> vendored-component <ChevronRight> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:114]
 ```
 
-**98. `dom-depth` — unresolved DOM output (floor ≥ 2)**
-
-```text
-🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
-  └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
-    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
-      └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
-        └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:68]
-          └─> component <LayoutStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:69]
-            └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip.tsx:58]
-              └─> dom-element <div> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:108]
-                └─> component <StripMenuContext> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:115]
-```
-
 **99. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
   └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
-    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
       └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
         └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:68]
-          └─> component <DisplayStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:75]
-            └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip.tsx:58]
+          └─> component <LayoutStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:69]
+            └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip.tsx:58]
               └─> dom-element <div> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:108]
                 └─> component <StripMenuContext> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:115]
 ```
@@ -1648,11 +1646,11 @@ None.
 ```text
 🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
   └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
-    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
       └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
         └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:68]
-          └─> component <ViewStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:82]
-            └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/view-strip/view-strip.tsx:107]
+          └─> component <DisplayStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:75]
+            └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip.tsx:58]
               └─> dom-element <div> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:108]
                 └─> component <StripMenuContext> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:115]
 ```
@@ -1662,11 +1660,13 @@ None.
 ```text
 🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
   └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
-    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
       └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
-        └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:78]
-          └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:82]
-            └─> component <Button> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:64]
+        └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:68]
+          └─> component <ViewStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:82]
+            └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/view-strip/view-strip.tsx:107]
+              └─> dom-element <div> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:108]
+                └─> component <StripMenuContext> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:115]
 ```
 
 **102. `dom-depth` — unresolved DOM output (floor ≥ 2)**
@@ -1674,65 +1674,65 @@ None.
 ```text
 🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
   └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
-    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
+      └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
+        └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:78]
+          └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:82]
+            └─> component <Button> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:64]
+```
+
+**103. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+
+```text
+🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
+  └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
+    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
       └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
         └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:78]
           └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:82]
             └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:90]
 ```
 
-**103. `dom-depth` — unresolved DOM output (floor ≥ 4)**
+**104. `dom-depth` — unresolved DOM output (floor ≥ 4)**
 
 ```text
 🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
   └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
-    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
       └─> component <SheetStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:101]
-        └─> component <QuerySheet> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:80]
-          └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:104]
-            └─> component <SheetBar> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:108]
-              └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:57]
-                └─> component <SheetButtons> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:67]
-                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-buttons/sheet-buttons.tsx:46]
-                    └─> component <Button> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-buttons/sheet-buttons.tsx:51]
+        └─> component <QuerySheet> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:79]
+          └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:105]
+            └─> component <SheetBar> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:110]
+              └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:52]
+                └─> component <SheetButtons> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:64]
+                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-buttons/sheet-buttons.tsx:44]
+                    └─> component <Button> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-buttons/sheet-buttons.tsx:49]
 ```
 
-**104. `dom-depth` — unresolved DOM output (floor ≥ 3)**
+**105. `dom-depth` — unresolved DOM output (floor ≥ 3)**
 
 ```text
 🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
   └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
-    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
       └─> component <SheetStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:101]
-        └─> component <QuerySheet> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:80]
-          └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:104]
-            └─> component <SheetBar> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:108]
-              └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:57]
-                └─> component <Button> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:75]
+        └─> component <QuerySheet> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:79]
+          └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:105]
+            └─> component <SheetBar> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:110]
+              └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:52]
+                └─> component <Button> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:72]
 ```
 
-**105. `dom-depth` — unresolved DOM output (floor ≥ 2)**
+**106. `dom-depth` — unresolved DOM output (floor ≥ 2)**
 
 ```text
 🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
   └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
-    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+    └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
       └─> component <SheetStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:101]
-        └─> component <QuerySheet> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:80]
-          └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:104]
-            └─> component <Drawer> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:117]
-```
-
-**106. `dom-depth` — unresolved DOM output (floor ≥ 4)**
-
-```text
-🚀 dom-element <div> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:105]
-  └─> component <QueryBar> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:109]
-    └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:208]
-      └─> component <SearchBox> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:215]
-        └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:88]
-          └─> dom-element <form> [projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:92]
-            └─> component <Input> [projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:96]
+        └─> component <QuerySheet> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:79]
+          └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:105]
+            └─> component <Drawer> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:119]
 ```
 
 **107. `dom-depth` — unresolved DOM output (floor ≥ 2)**
@@ -2922,7 +2922,21 @@ None.
   └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+        └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:190]
+          └─> component <SearchBox> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:197]
+            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:88]
+              └─> dom-element <form> [projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:92]
+                └─> component <Input> [projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:96]
+```
+
+**190. `dom-depth` — unresolved DOM output (floor ≥ 5)**
+
+```text
+🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
+  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
+    └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
+      └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
               └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
@@ -2932,14 +2946,14 @@ None.
                       └─> component <InputGroup> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-search/query-search.tsx:72]
 ```
 
-**190. `dom-depth` — unresolved DOM output (floor ≥ 10)**
+**191. `dom-depth` — unresolved DOM output (floor ≥ 10)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
   └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
               └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
@@ -2957,14 +2971,14 @@ None.
                                       └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-buttons/query-option-buttons.tsx:42]
 ```
 
-**191. `dom-depth` — unresolved DOM output (floor ≥ 10)**
+**192. `dom-depth` — unresolved DOM output (floor ≥ 10)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
   └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
               └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
@@ -2982,14 +2996,14 @@ None.
                                       └─> component <ColorPicker> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-color/query-option-color.tsx:60]
 ```
 
-**192. `dom-depth` — unresolved DOM output (floor ≥ 10)**
+**193. `dom-depth` — unresolved DOM output (floor ≥ 10)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
   └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
               └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
@@ -3007,14 +3021,14 @@ None.
                                       └─> component <Slider> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-slider/query-option-slider.tsx:49]
 ```
 
-**193. `dom-depth` — unresolved DOM output (floor ≥ 7)**
+**194. `dom-depth` — unresolved DOM output (floor ≥ 7)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
   └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
               └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
@@ -3028,14 +3042,14 @@ None.
                               └─> vendored-component <ChevronRight> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:114]
 ```
 
-**194. `dom-depth` — unresolved DOM output (floor ≥ 9)**
+**195. `dom-depth` — unresolved DOM output (floor ≥ 9)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
   └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
               └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
@@ -3052,14 +3066,14 @@ None.
                                     └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-buttons/query-option-buttons.tsx:42]
 ```
 
-**195. `dom-depth` — unresolved DOM output (floor ≥ 9)**
+**196. `dom-depth` — unresolved DOM output (floor ≥ 9)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
   └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
               └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
@@ -3076,14 +3090,14 @@ None.
                                     └─> component <ColorPicker> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-color/query-option-color.tsx:60]
 ```
 
-**196. `dom-depth` — unresolved DOM output (floor ≥ 9)**
+**197. `dom-depth` — unresolved DOM output (floor ≥ 9)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
   └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
               └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
@@ -3100,14 +3114,14 @@ None.
                                     └─> component <Slider> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/components/query-option-slider/query-option-slider.tsx:49]
 ```
 
-**197. `dom-depth` — unresolved DOM output (floor ≥ 6)**
+**198. `dom-depth` — unresolved DOM output (floor ≥ 6)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
   └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:46]
               └─> component <QueryMenuTree> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:48]
@@ -3120,22 +3134,6 @@ None.
                             └─> vendored-component <ChevronRight> [projects/common/presentation/src/components/querying/query-menu-tree/components/query-option/components/query-option-line/query-option-line.tsx:114]
 ```
 
-**198. `dom-depth` — unresolved DOM output (floor ≥ 3)**
-
-```text
-🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
-  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
-    └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
-      └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
-          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
-            └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:68]
-              └─> component <LayoutStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:69]
-                └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip.tsx:58]
-                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:108]
-                    └─> component <StripMenuContext> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:115]
-```
-
 **199. `dom-depth` — unresolved DOM output (floor ≥ 3)**
 
 ```text
@@ -3143,11 +3141,11 @@ None.
   └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:68]
-              └─> component <DisplayStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:75]
-                └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip.tsx:58]
+              └─> component <LayoutStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:69]
+                └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip.tsx:58]
                   └─> dom-element <div> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:108]
                     └─> component <StripMenuContext> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:115]
 ```
@@ -3159,11 +3157,11 @@ None.
   └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:68]
-              └─> component <ViewStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:82]
-                └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/view-strip/view-strip.tsx:107]
+              └─> component <DisplayStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:75]
+                └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip.tsx:58]
                   └─> dom-element <div> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:108]
                     └─> component <StripMenuContext> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:115]
 ```
@@ -3175,11 +3173,13 @@ None.
   └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
-            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:78]
-              └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:82]
-                └─> component <Button> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:64]
+            └─> component <PresentationStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:68]
+              └─> component <ViewStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/presentation-strips.tsx:82]
+                └─> component <QueryStrip> [projects/common/presentation/src/components/querying/query-bar/components/presentation-strips/components/view-strip/view-strip.tsx:107]
+                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:108]
+                    └─> component <StripMenuContext> [projects/common/presentation/src/components/querying/query-strip/query-strip.tsx:115]
 ```
 
 **202. `dom-depth` — unresolved DOM output (floor ≥ 3)**
@@ -3189,73 +3189,73 @@ None.
   └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
+          └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
+            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:78]
+              └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:82]
+                └─> component <Button> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:64]
+```
+
+**203. `dom-depth` — unresolved DOM output (floor ≥ 3)**
+
+```text
+🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
+  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
+    └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
+      └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
           └─> component <SheetSetting> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:85]
             └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:78]
               └─> component <QueryPager> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-setting/sheet-setting.tsx:82]
                 └─> component <ButtonGroup> [projects/common/presentation/src/components/querying/query-pager/query-pager.tsx:90]
 ```
 
-**203. `dom-depth` — unresolved DOM output (floor ≥ 5)**
+**204. `dom-depth` — unresolved DOM output (floor ≥ 5)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
   └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
           └─> component <SheetStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:101]
-            └─> component <QuerySheet> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:80]
-              └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:104]
-                └─> component <SheetBar> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:108]
-                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:57]
-                    └─> component <SheetButtons> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:67]
-                      └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-buttons/sheet-buttons.tsx:46]
-                        └─> component <Button> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-buttons/sheet-buttons.tsx:51]
+            └─> component <QuerySheet> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:79]
+              └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:105]
+                └─> component <SheetBar> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:110]
+                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:52]
+                    └─> component <SheetButtons> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:64]
+                      └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-buttons/sheet-buttons.tsx:44]
+                        └─> component <Button> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-buttons/sheet-buttons.tsx:49]
 ```
 
-**204. `dom-depth` — unresolved DOM output (floor ≥ 4)**
+**205. `dom-depth` — unresolved DOM output (floor ≥ 4)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
   └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
           └─> component <SheetStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:101]
-            └─> component <QuerySheet> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:80]
-              └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:104]
-                └─> component <SheetBar> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:108]
-                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:57]
-                    └─> component <Button> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:75]
+            └─> component <QuerySheet> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:79]
+              └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:105]
+                └─> component <SheetBar> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:110]
+                  └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:52]
+                    └─> component <Button> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/components/sheet-bar/sheet-bar.tsx:72]
 ```
 
-**205. `dom-depth` — unresolved DOM output (floor ≥ 3)**
+**206. `dom-depth` — unresolved DOM output (floor ≥ 3)**
 
 ```text
 🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
   └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
     └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
       └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:191]
+        └─> component <ArrangementSheet> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:213]
           └─> component <SheetStrips> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/arrangement-sheet.tsx:101]
-            └─> component <QuerySheet> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:80]
-              └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:104]
-                └─> component <Drawer> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:117]
-```
-
-**206. `dom-depth` — unresolved DOM output (floor ≥ 5)**
-
-```text
-🚀 dom-element <section> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:109]
-  └─> component <MeandersPage> [projects/meanderaw/meanderaw-web/src/routes/index.tsx:114]
-    └─> dom-element <div> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:40]
-      └─> component <QueryBar> [projects/meanderaw/meanderaw-web/src/components/meanders-page/meanders-page.tsx:44]
-        └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:208]
-          └─> component <SearchBox> [projects/common/presentation/src/components/querying/query-bar/query-bar.tsx:215]
-            └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:88]
-              └─> dom-element <form> [projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:92]
-                └─> component <Input> [projects/common/presentation/src/components/querying/query-bar/components/search-box/search-box.tsx:96]
+            └─> component <QuerySheet> [projects/common/presentation/src/components/querying/query-bar/components/arrangement-sheet/components/sheet-strips/sheet-strips.tsx:79]
+              └─> dom-element <div> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:105]
+                └─> component <Drawer> [projects/common/presentation/src/components/querying/query-bar/components/query-sheet/query-sheet.tsx:119]
 ```
 
 **207. `dom-depth` — unresolved DOM output (floor ≥ 3)**
