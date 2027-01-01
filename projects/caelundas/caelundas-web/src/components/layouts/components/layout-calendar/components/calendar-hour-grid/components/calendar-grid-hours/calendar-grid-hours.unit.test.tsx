@@ -113,4 +113,35 @@ describe(CalendarGridHours, () => {
       expect(readLines()).toStrictEqual(widths);
     },
   );
+
+  it("labels the hours as on any day, though the clocks change on the first drawn", () => {
+    const { container } = render(
+      <CalendarGridHours
+        {...PROPERTIES}
+        days={[
+          createHourDay("2026-03-08", {
+            date: new Date("2026-03-08T05:00:00Z"),
+          }),
+        ]}
+      />,
+      {
+        wrapper: ({ children }) => (
+          <MetricCatalogFixture>
+            <EventCalendar
+              events={[]}
+              timeZone="America/New_York"
+            >
+              {children}
+            </EventCalendar>
+          </MetricCatalogFixture>
+        ),
+      },
+    );
+    const labels = container.querySelectorAll(
+      "[data-slot=event-calendar-time-gutter] span",
+    );
+
+    expect(labels[1]?.textContent).toBe("2 AM");
+    expect(labels).toHaveLength(23);
+  });
 });

@@ -23,7 +23,7 @@ export function createQueryWrapper(
 }
 
 /**
- * The query wrapper in a router of no pages, for what follows the page's navigations without one of its own.
+ * The query wrapper in a router of no pages, for what follows the page's links without one of its own.
  */
 export function createRouterQueryWrapper(
   client?: QueryClient,

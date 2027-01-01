@@ -37,13 +37,7 @@ export function useNearWeeks(
   const sort = properties.sort?.length ? [...properties.sort] : undefined;
 
   // 🏗 Setup
-  const [first] = toDays(getLayoutDays(layout, anchor).visible);
-  const sunday = toSunday(first);
-  const sundays = [
-    addCalendarDays(sunday, -WEEK_DAYS),
-    sunday,
-    addCalendarDays(sunday, WEEK_DAYS),
-  ];
+  const { days, sundays } = listWeeks(layout, anchor);
   const reads = useQueries({
     queries: sundays.map((week) => ({
       ...weekEventsOptions(client, { filter, sort, sunday: week }),
@@ -56,7 +50,7 @@ export function useNearWeeks(
     [after, before, colorOf, current, events],
   );
   const pendingKey = sundays
-    .filter((_, index) => reads[index]?.data === undefined)
+    .filter((_, index) => reads[index]?.isPending)
     .join("|");
   const pending = useMemo(() => new Set(pendingKey.split("|")), [pendingKey]);
 
@@ -71,10 +65,7 @@ export function useNearWeeks(
 
   // 🎁 Result
   return {
-    days: [
-      addCalendarDays(sunday, -WEEK_DAYS),
-      addCalendarDays(sunday, 2 * WEEK_DAYS - 1),
-    ],
+    days,
     error: reads.find((read) => read.isError)?.error ?? null,
     events: near,
     pending,
@@ -110,4 +101,21 @@ function joinEvents(
   }
 
   return joined.length === events.length ? events : joined;
+}
+
+/**
+ * The Sundays of the week shown and of those on either side, and their first and last days.
+ */
+function listWeeks(
+  layout: UseNearWeeksProperties["layout"],
+  anchor: Date,
+): Pick<UseNearWeeksResult, "days"> & { sundays: string[] } {
+  const [first] = toDays(getLayoutDays(layout, anchor).visible);
+  const sunday = toSunday(first);
+  const before = addCalendarDays(sunday, -WEEK_DAYS);
+
+  return {
+    days: [before, addCalendarDays(sunday, 2 * WEEK_DAYS - 1)],
+    sundays: [before, sunday, addCalendarDays(sunday, WEEK_DAYS)],
+  };
 }

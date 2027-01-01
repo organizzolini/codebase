@@ -11,10 +11,11 @@ import {
   toSunday,
 } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
+import { MINUTES_PER_DAY } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.constants";
 import { MINUTE_MILLISECONDS } from "../../../../hooks/use-layout-calendar/hooks/use-layout-calendar-clusters/calendar-clusters.constants";
 import { useKeyedGroups } from "../../../event-group-calendar/components/event-group-calendar-block/hooks/use-keyed-groups/use-keyed-groups";
 
-import { NO_EVENTS } from "./use-hour-days.constants";
+import { LATEST_START, NO_EVENTS } from "./use-hour-days.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupNode } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
@@ -43,6 +44,7 @@ export function useHourDays(
     days,
     events,
     isDivided,
+    isStale = false,
     isWeek,
     pending,
     period,
@@ -64,11 +66,12 @@ export function useHourDays(
     () => placeBlocks(blocks, timeZone),
     [blocks, timeZone],
   );
-  // A day's events are known once its week is read, and the period's with the page.
+  // A day's events are known once its week is read, and the period's with its page.
   const isUnread = useCallback(
     (day: string): boolean =>
-      pending.has(toSunday(day)) && (day < firstShown || day > lastShown),
-    [firstShown, lastShown, pending],
+      pending.has(toSunday(day)) &&
+      (isStale || day < firstShown || day > lastShown),
+    [firstShown, isStale, lastShown, pending],
   );
 
   // 🏗 Setup
@@ -229,13 +232,8 @@ function placeBlocks(
 function placeEvent(
   event: CalendarEventRecord,
   byDay: ReadonlyMap<string, PlacedDay>,
-  {
-    isWeek,
-    timeZone,
-  }: Readonly<Pick<UseHourDaysProperties, "isWeek" | "timeZone">>,
+  { isWeek, span }: Readonly<{ isWeek: boolean; span: [string, string] }>,
 ): void {
-  const span = toEventDays(event, timeZone);
-
   for (const [day, placed] of byDay) {
     if (isWeek && isThrough(span, placed.week)) {
       placed.weekly.push(event);
@@ -254,7 +252,8 @@ function placeEvents(
   events: readonly CalendarEventRecord[],
   {
     days: [first, last],
-    ...view
+    isWeek,
+    timeZone,
   }: Readonly<Pick<UseHourDaysProperties, "days" | "isWeek" | "timeZone">>,
 ): Map<string, PlacedDay> {
   const byDay = new Map<string, PlacedDay>();
@@ -272,7 +271,8 @@ function placeEvents(
 
   for (const event of events) {
     if (Number.isFinite(event.end.getTime() - event.start.getTime())) {
-      placeEvent(event, byDay, view);
+      // The days are read here, not in each placing, which keeps the call stack shallow.
+      placeEvent(event, byDay, { isWeek, span: toEventDays(event, timeZone) });
     }
   }
 
@@ -327,8 +327,10 @@ function toSegments(
       continuesAfter: false,
       continuesBefore: false,
       day: date,
-      endMin: Math.trunc(
-        (block.end.getTime() - midnight) / MINUTE_MILLISECONDS,
+      // A day of 25 hours ends with the column, whose labels are of 24.
+      endMin: Math.min(
+        Math.trunc((block.end.getTime() - midnight) / MINUTE_MILLISECONDS),
+        MINUTES_PER_DAY,
       ),
       isEnd: true,
       isStart: true,
@@ -341,8 +343,9 @@ function toSegments(
         key: block.id,
         start: block.start,
       },
-      startMin: Math.trunc(
-        (block.start.getTime() - midnight) / MINUTE_MILLISECONDS,
+      startMin: Math.min(
+        Math.trunc((block.start.getTime() - midnight) / MINUTE_MILLISECONDS),
+        LATEST_START,
       ),
     });
   }

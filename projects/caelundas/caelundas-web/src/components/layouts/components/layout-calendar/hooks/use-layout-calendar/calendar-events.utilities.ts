@@ -1,16 +1,21 @@
 import { DATE_FIELD } from "@codebase/presentation";
 
-import { findEventPage } from "../../../../../calendar-frame/events-api.utilities";
+import {
+  readCalendarEvents,
+  readShared,
+} from "../../../../../calendar-frame/events-api.utilities";
+import { toCalendarEventsInput } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities";
 import { WEEK_DAYS } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.constants";
 import {
   addCalendarDays,
   toEventDays,
+  toSunday,
 } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { CALENDAR_PAGE_SIZE } from "../../../layout-sections/calendar-reads.constants";
 
 import type {
   CalendarEventRecord,
-  EventPageRead,
+  CalendarEventsCall,
   EventsReadQuery,
   ReadOptions,
 } from "../../../../../calendar-frame/events-api.types";
@@ -18,27 +23,6 @@ import type { QueryFilterNode } from "@codebase/presentation";
 import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
-
-/**
- * Keeps the events on any of `days`: a midnight ending is last on the day before.
- */
-export function keepShownEvents(
-  events: readonly CalendarEventRecord[],
-  days: readonly [string, string],
-): CalendarEventRecord[] {
-  const kept: CalendarEventRecord[] = [];
-
-  // A loop rather than a callback keeps the call stacks shallow.
-  for (const event of events) {
-    const [startDay, lastDay] = toEventDays(event, event.timezone);
-
-    if (startDay <= days[1] && lastDay >= days[0]) {
-      kept.push(event);
-    }
-  }
-
-  return kept;
-}
 
 /**
  * Reads every page of a query's events, flat, those after the first side by side; rejects, reading no more, once the signal is aborted.
@@ -49,26 +33,54 @@ export async function readEveryEvent(
   paging: Readonly<{ signal?: AbortSignal | undefined; size: number }>,
 ): Promise<CalendarEventRecord[]> {
   const { signal, size } = paging;
-  const first = await findEventPage(
+  const flat = { ...query, grouping: undefined };
+  const [first] = await readCalendarEvents(
     client,
-    { ...query, page: { page: 1, size } },
+    [toCalendarEventsInput({ ...flat, pagination: { page: 1, size } })],
     signal,
   );
-  const rest: Promise<EventPageRead>[] = [];
+  const rest: CalendarEventsCall[] = [];
 
-  for (let page = 2; page <= first.page.count; page += 1) {
-    rest.push(
-      findEventPage(client, { ...query, page: { page, size } }, signal),
-    );
+  for (let page = 2; page <= (first?.eventPage?.page.count ?? 1); page += 1) {
+    rest.push(toCalendarEventsInput({ ...flat, pagination: { page, size } }));
   }
 
-  const events = [...first.events];
+  const events: CalendarEventRecord[] = [];
 
-  for (const page of await Promise.all(rest)) {
-    events.push(...page.events);
+  for (const answer of [
+    first,
+    ...(await readCalendarEvents(client, rest, signal)),
+  ]) {
+    if (!answer?.eventPage) {
+      throw new Error("Missing eventPage in calendarEvents response.");
+    }
+
+    events.push(...answer.eventPage.events);
   }
 
   return events;
+}
+
+/**
+ * Reads the events on a week's or day's days, from its whole week's read, which its layout shares.
+ */
+export async function readHourEvents(
+  client: QueryClient,
+  { days, filter, sort }: EventsReadQuery,
+  signal?: AbortSignal,
+): Promise<CalendarEventRecord[]> {
+  const sunday = toSunday(days[0]);
+  const week = weekEventsOptions(client, { filter, sort, sunday });
+  const shown: CalendarEventRecord[] = [];
+
+  // A loop rather than a filtering callback keeps the call stacks shallow.
+  for (const event of await readShared(client, week, signal)) {
+    const [startDay, lastDay] = toEventDays(event, event.timezone);
+
+    if (startDay <= days[1] && lastDay >= days[0]) shown.push(event);
+  }
+
+  return shown;
 }
 
 /**

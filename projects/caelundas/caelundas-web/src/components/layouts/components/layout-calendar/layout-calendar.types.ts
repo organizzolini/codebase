@@ -105,6 +105,10 @@ export interface CalendarLayoutProperties {
    * Whether the groups divide each day of the week and day; they do not when absent.
    */
   isDivided?: boolean | undefined;
+  /**
+   * Whether the events are still those of the link before.
+   */
+  isStale?: boolean | undefined;
   layout: GridLayoutName;
   onDateChange: (date: Date) => void;
   /**

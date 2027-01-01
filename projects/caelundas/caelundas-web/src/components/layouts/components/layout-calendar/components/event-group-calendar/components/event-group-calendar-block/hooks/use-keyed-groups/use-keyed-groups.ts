@@ -84,24 +84,6 @@ export function useKeyedGroups(): UseKeyedGroupsResult {
 // 🔏 Private Functions
 
 /**
- * Puts an event in the group of each of its keys; whether it had any.
- */
-function addKeyed(
-  buckets: Map<string, KeyedBucket>,
-  event: CalendarEventRecord,
-  keys: readonly KeyedGroupMeta[],
-): boolean {
-  for (const meta of keys) {
-    const bucket = buckets.get(meta.key) ?? { events: [], key: meta };
-
-    bucket.events.push(event);
-    buckets.set(meta.key, bucket);
-  }
-
-  return keys.length > 0;
-}
-
-/**
  * The events of a parent with a key at a facet, each with its group; those with none last, under "Other".
  */
 function collectKeyed(
@@ -113,32 +95,20 @@ function collectKeyed(
 
   for (const event of events) {
     const keys = metaByEvent.get(event) ?? [];
-    if (!addKeyed(buckets, event, keys)) {
-      lacking.push(event);
+
+    if (keys.length === 0) lacking.push(event);
+
+    for (const meta of keys) {
+      const bucket = buckets.get(meta.key) ?? { events: [], key: meta };
+
+      bucket.events.push(event);
+      buckets.set(meta.key, bucket);
     }
   }
 
   return lacking.length === 0
     ? [...buckets.values()]
     : [...buckets.values(), { events: lacking, key: null }];
-}
-
-/**
- * The events colored as the loaded ones are, as they are when nothing colors them.
- */
-function colorEvents(
-  events: readonly CalendarEventRecord[],
-  colorOf: KeyedGroupsView["colorOf"],
-): CalendarEventRecord[] {
-  const colored: CalendarEventRecord[] = [];
-
-  for (const event of events) {
-    colored.push(
-      colorOf === undefined ? event : { ...event, color: colorOf(event) },
-    );
-  }
-
-  return colored;
 }
 
 /**
@@ -270,13 +240,23 @@ function toKeyedNode(
     rank: NO_GROUP_RANK,
   };
   const idSuffix = key ?? "";
+  const events: CalendarEventRecord[] = [];
+
+  // A loop rather than a mapping callback keeps the call stack shallow.
+  for (const event of bucket.events) {
+    events.push(
+      view.colorOf === undefined
+        ? event
+        : { ...event, color: view.colorOf(event) },
+    );
+  }
 
   return {
     node: {
       children: [],
       color: view.colors?.get(idSuffix) ?? parent.color,
       count: bucket.events.length,
-      events: colorEvents(bucket.events, view.colorOf),
+      events,
       id: `${parent.id}/${String(level)}:${idSuffix}`,
       key,
       label,

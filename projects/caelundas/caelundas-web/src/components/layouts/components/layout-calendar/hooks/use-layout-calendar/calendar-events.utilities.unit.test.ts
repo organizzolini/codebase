@@ -9,16 +9,15 @@ import {
   toReadResponse,
 } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { createBusyEvents } from "../../../../../../../testing/calendar/calendar-fixture";
-import { createEventRecord } from "../../../../../../../testing/calendar/calendar-records";
 
 import {
-  keepShownEvents,
   readEveryEvent,
+  readHourEvents,
   toSpanningFilter,
   weekEventsOptions,
 } from "./calendar-events.utilities";
 
-import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
+import type { FixtureEvent } from "../../../../../../../testing/calendar/calendar-fixture";
 import type { QueryFilterNode } from "@codebase/presentation";
 
 const WEEKS: [string, string][] = [["2026-03-01", "2026-03-07"]];
@@ -73,30 +72,32 @@ describe("calendar events", () => {
     });
   });
 
-  describe(keepShownEvents, () => {
-    it("keeps the events on any of the days, each by the days its own zone gives it", () => {
-      const event = (
-        id: string,
-        start: string,
-        end: string,
-      ): CalendarEventRecord =>
-        createEventRecord({
-          end: new Date(end),
-          id,
-          start: new Date(start),
-          timezone: "America/New_York",
-        });
+  describe(readHourEvents, () => {
+    it("keeps the events on any of the days, each by the days its own zone gives it", async () => {
+      const event = (id: string, start: string, end: string): FixtureEvent => ({
+        attributeIds: [],
+        end,
+        id,
+        name: id,
+        note: "",
+        start,
+        timezone: "America/New_York",
+      });
 
-      const kept = keepShownEvents(
-        [
+      serveCalendarApi({
+        attributes: [],
+        events: [
           // New York is UTC-4 in mid March, so this ends at midnight.
           event("before", "2026-03-10T12:00:00Z", "2026-03-12T04:00:00Z"),
           event("through", "2026-03-01T12:00:00Z", "2026-03-31T12:00:00Z"),
           event("on", "2026-03-12T14:00:00Z", "2026-03-12T15:00:00Z"),
           event("after", "2026-03-14T04:00:00Z", "2026-03-14T12:00:00Z"),
         ],
-        ["2026-03-12", "2026-03-13"],
-      );
+      });
+
+      const kept = await readHourEvents(client, {
+        days: ["2026-03-12", "2026-03-13"],
+      });
 
       expect(kept.map(({ id }) => id)).toStrictEqual(["through", "on"]);
     });

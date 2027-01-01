@@ -466,9 +466,10 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   before that day and its last day is after it, an event ending at a midnight being last on the day it ends; a divided day's lists
   those events in its groups' columns. Above the
   week's columns an All week row draws, once, the groups with events running so through all seven days, which no column
-  repeats; a week with none has no row, and the day view never has one. It is stricter than the month's All week bar: an
+  repeats; the row goes when no week drawn has any, and the day view never has one. It is stricter than the month's All week bar: an
   event starting on the Sunday is in the hour grid that day, so its other days stay in their columns.
-  While a week beside the period is unread, its cells draw three placeholder pills.
+  While a week is unread, its cells draw three placeholder pills, and so do the period's while the page is still the last
+  link's (`isStale`); one whose read failed draws none, under the error and its Retry.
   A closed card is a pill of its icon, name and count, or with `icons` in `display` of its icon and count alone, on every calendar
   layout, the hour grid's blocks included (`EventGroupCalendarCard`); an open one always shows its name, and a month's cell of icons has no cap. The days' button names its days (`Dec 13-19`,
   `Dec 15` in the day view) and the All week row's names the week (`W51`). A click on a button

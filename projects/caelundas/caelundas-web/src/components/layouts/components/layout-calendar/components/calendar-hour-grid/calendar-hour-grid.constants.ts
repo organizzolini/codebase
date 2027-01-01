@@ -41,3 +41,8 @@ export const HOUR_SLOTS: number[] = Array.from(
   { length: HOURS_PER_DAY },
   (_, hour) => hour * MINUTES_PER_HOUR,
 );
+
+/**
+ * The day the hours are labeled by, on which no clocks change.
+ */
+export const LABEL_DAYS: Date[] = [new Date("2026-01-15T12:00:00Z")];

@@ -11,7 +11,7 @@ import {
 import { useGridScroll } from "./use-grid-scroll";
 import { SETTLE_MILLISECONDS } from "./use-grid-scroll.constants";
 
-import type { GridGeometry } from "../use-grid-geometry/use-grid-geometry.types";
+import type { GridGeometry } from "../../calendar-hour-grid.types";
 import type { UseGridScrollProperties } from "./use-grid-scroll.types";
 
 const DAY_WIDTH = 100;
@@ -196,13 +196,45 @@ describe(useGridScroll, () => {
 
     scrollTo(hours, 1250);
     rerender({
-      anchorDay: "2026-03-17",
+      // A week's link opens on its Sunday, whichever day was reported.
+      anchorDay: "2026-03-15",
       geometry: createGeometry(200),
       period: ["2026-03-15", "2026-03-21"],
     });
 
     // Half into 13 March, as before.
     expect(hours.scrollLeft).toBe(2500);
+  });
+
+  it("opens a day at itself, wherever in its week the page was", () => {
+    const { hours, rerender } = setup({ geometry: createGeometry(500) });
+
+    scrollTo(hours, 4700);
+    rerender({
+      geometry: createGeometry(700),
+      period: ["2026-03-08", "2026-03-08"],
+    });
+
+    expect(hours.scrollLeft).toBe(4900);
+  });
+
+  it("holds the place as the days around it widen", () => {
+    const { hours, rerender } = setup();
+
+    scrollTo(hours, 750);
+    rerender({ geometry: createGeometry(200) });
+
+    expect(hours.scrollLeft).toBe(1500);
+  });
+
+  it("forgets a day reported once scrolled back into the period", () => {
+    const { hours, rerender } = setup();
+
+    scrollTo(hours, 1250);
+    scrollTo(hours, 750);
+    rerender({ anchorDay: "2026-03-15", period: ["2026-03-15", "2026-03-21"] });
+
+    expect(hours.scrollLeft).toBe(1400);
   });
 
   it("opens at the link's day when something else changes it", () => {

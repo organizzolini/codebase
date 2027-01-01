@@ -4,7 +4,7 @@ import {
 } from "@codebase/presentation";
 
 import { WEEK_DAYS } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.constants";
-import { HOUR_SLOTS } from "../../calendar-hour-grid.constants";
+import { HOUR_SLOTS, LABEL_DAYS } from "../../calendar-hour-grid.constants";
 import { CalendarGridRow } from "../calendar-grid-row/calendar-grid-row";
 
 import { CalendarHourColumn } from "./components/calendar-hour-column/calendar-hour-column";
@@ -66,7 +66,7 @@ export function CalendarGridHours(
         className="flex min-h-0 min-w-0 flex-1"
         gutter={
           <EventCalendarTimeGutter
-            days={dates.slice(0, 1)}
+            days={LABEL_DAYS}
             interval={60}
             slots={HOUR_SLOTS}
             startHour={0}

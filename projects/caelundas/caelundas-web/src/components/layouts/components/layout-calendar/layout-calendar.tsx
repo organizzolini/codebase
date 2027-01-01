@@ -1,5 +1,3 @@
-import { useMemo } from "react";
-
 import { LayoutGroupsError } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/components/layout-groups-error/layout-groups-error";
 import { useGroupFacets } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets";
 import { useLayoutOpen } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
@@ -8,7 +6,6 @@ import { useLayoutSync } from "../../../calendar-page/components/index-calendar/
 import { DRAWN_PLACES } from "../layout-sections/calendar-reads.constants";
 
 import { LayoutCalendarFrame } from "./components/layout-calendar-frame/layout-calendar-frame";
-import { useAttributeIndex } from "./hooks/use-layout-calendar-groups/hooks/use-attribute-index/use-attribute-index";
 import { useLayoutCalendarGroups } from "./hooks/use-layout-calendar-groups/use-layout-calendar-groups";
 import { useNamedGroups } from "./hooks/use-named-groups/use-named-groups";
 import { useNearWeeks } from "./hooks/use-near-weeks/use-near-weeks";
@@ -53,7 +50,6 @@ export function LayoutCalendar(
   } = properties;
 
   // 🪝 Hooks
-  const { createAttributeIndex } = useAttributeIndex();
   const near = useNearWeeks(properties);
   // The loader read the tree; only the facets a group opens are read here, at the top, so the stack of a read stays shallow beneath the calendar.
   // Each layout opens groups in the places it draws: days, months, or the all-day section.
@@ -73,10 +69,6 @@ export function LayoutCalendar(
     valuedAttributes,
   });
   const { fields } = shared;
-  const attributes = useMemo(
-    () => createAttributeIndex(fields),
-    [createAttributeIndex, fields],
-  );
   // The hour layouts read no tree: their events name the groups.
   const { groups } = useNamedGroups({
     fields,
@@ -114,7 +106,6 @@ export function LayoutCalendar(
       <CalendarGroupsContext value={shared}>
         <LayoutCalendarFrame
           {...properties}
-          attributes={attributes}
           className="contents"
           fields={fields}
           near={near}

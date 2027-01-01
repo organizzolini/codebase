@@ -115,6 +115,17 @@ describe(CalendarAllDay, () => {
     expect(screen.queryByTestId("calendar-event-pill")).toBeNull();
   });
 
+  it("draws the week's row for what runs through a neighbor alone, and none for no week's", () => {
+    const empty = { groups: [], place: "week/none" };
+    const { rerender } = render(<Harness weeks={[empty, WEEK]} />);
+
+    expect(screen.getByRole("group", { name: "All week" })).toBeDefined();
+
+    rerender(<Harness weeks={[empty, empty]} />);
+
+    expect(screen.queryByRole("group", { name: "All week" })).toBeNull();
+  });
+
   it("opens a group on one day alone", () => {
     render(<Harness />);
     fireEvent.click(

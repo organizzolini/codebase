@@ -9,8 +9,7 @@ import {
 
 import { useGridGeometry } from "./use-grid-geometry";
 
-import type { HourDay } from "../../calendar-hour-grid.types";
-import type { GridGeometry } from "./use-grid-geometry.types";
+import type { GridGeometry, HourDay } from "../../calendar-hour-grid.types";
 
 const DAY = "2026-03-04";
 const ARIES = groupNode({ id: "Aries", label: "Aries" });

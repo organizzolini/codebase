@@ -3,10 +3,13 @@ import { useMemo } from "react";
 import { WEEK_DAYS } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.constants";
 import { COLUMN_WIDTH, LANE_WIDTH } from "../../calendar-hour-grid.constants";
 
-import type { GridSpan, HourColumn } from "../../calendar-hour-grid.types";
 import type {
   GridGeometry,
+  GridSpan,
   HeadingSpan,
+  HourColumn,
+} from "../../calendar-hour-grid.types";
+import type {
   UseGridGeometryProperties,
   UseGridGeometryResult,
 } from "./use-grid-geometry.types";

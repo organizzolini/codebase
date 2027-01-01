@@ -237,6 +237,33 @@ describe(useHourDays, () => {
     expect(weeks.map(({ groups }) => groups)).toStrictEqual([null, null]);
   });
 
+  it("gives no groups for the period itself while the page is another's", () => {
+    const pending = new Set(["2026-03-01"]);
+
+    expect(readDay(build({ isStale: true, pending })).groups).toBeNull();
+    expect(readDay(build({ isStale: true })).groups).toStrictEqual([]);
+  });
+
+  it("ends a day of 25 hours with its column", () => {
+    // New York leaves daylight time on 1 November.
+    const late = createRecord(
+      "late",
+      "2026-11-02T04:30:00Z",
+      "2026-11-02T05:00:00Z",
+    );
+    const { days } = build({
+      blocks: [toBlock(late)],
+      days: ["2026-11-01", "2026-11-01"],
+      events: [late],
+      timeZone: "America/New_York",
+    });
+
+    expect(days[0]?.columns[0]?.segments[0]).toMatchObject({
+      endMin: 1440,
+      startMin: 1425,
+    });
+  });
+
   it("places a block by its minutes in the calendar's zone, and skips an event of no time", () => {
     const lost = createRecord("lost", "never");
     const { days } = build({

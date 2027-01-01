@@ -1,15 +1,17 @@
+import { useMemo } from "react";
+
 import { DAY_LENGTH } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.constants";
 import {
   getLayoutDays,
   toDays,
 } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { useAttributeIndex } from "../../hooks/use-layout-calendar-groups/hooks/use-attribute-index/use-attribute-index";
 import { useLayoutCalendar } from "../../hooks/use-layout-calendar/use-layout-calendar";
 
 import { LayoutCalendarMonth } from "./components/layout-calendar-month/layout-calendar-month";
 import { LayoutCalendarWeek } from "./components/layout-calendar-week/layout-calendar-week";
 import { LayoutCalendarYear } from "./components/layout-calendar-year/layout-calendar-year";
 
-import type { AttributeIndex } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { UseLayoutCalendarProperties } from "../../hooks/use-layout-calendar/use-layout-calendar.types";
 import type { UseNearWeeksResult } from "../../hooks/use-near-weeks/use-near-weeks.types";
 import type { CalendarLayoutProperties } from "../../layout-calendar.types";
@@ -21,7 +23,6 @@ import type { ReactNode } from "react";
  * Scale-resolved calendar layout inputs and group expansion state.
  */
 export interface LayoutCalendarFrameProperties extends CalendarLayoutProperties {
-  attributes?: AttributeIndex;
   className?: string;
   fields: UseLayoutCalendarProperties["fields"];
   /**
@@ -42,6 +43,7 @@ export function LayoutCalendarFrame(
   const {
     anchor,
     className,
+    fields,
     groupColors,
     layout,
     near,
@@ -52,7 +54,12 @@ export function LayoutCalendarFrame(
   } = properties;
 
   // 🪝 Hooks
-  const calendar = useLayoutCalendar({ ...properties, ...near });
+  const { createAttributeIndex } = useAttributeIndex();
+  const attributes = useMemo(
+    () => createAttributeIndex(fields),
+    [createAttributeIndex, fields],
+  );
+  const calendar = useLayoutCalendar({ ...properties, ...near, attributes });
 
   // 🏗 Setup
   // The app draws the month and the year, each in a grid of its own; the event calendar draws the rest.
@@ -83,6 +90,7 @@ export function LayoutCalendarFrame(
             anchorDay: anchor.toISOString().slice(0, DAY_LENGTH),
             compact: properties.compact,
             isDivided: properties.isDivided ?? false,
+            isStale: properties.isStale,
             onDayScroll: properties.onDayScroll ?? ((): void => {}),
             onOpenDay,
             period: toDays(getLayoutDays(layout, anchor).visible),

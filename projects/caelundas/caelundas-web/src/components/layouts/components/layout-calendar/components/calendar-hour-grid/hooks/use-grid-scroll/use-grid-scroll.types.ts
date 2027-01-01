@@ -1,5 +1,4 @@
-import type { GridWindow } from "../../calendar-hour-grid.types";
-import type { GridGeometry } from "../use-grid-geometry/use-grid-geometry.types";
+import type { GridGeometry, GridWindow } from "../../calendar-hour-grid.types";
 import type { RefObject as ReferenceObject } from "react";
 
 // 🏷️ Types
@@ -10,6 +9,14 @@ import type { RefObject as ReferenceObject } from "react";
 export interface HeldPlace {
   day: string;
   fraction: number;
+}
+
+/**
+ * What the link last opened, and the day scrolling then reported.
+ */
+export interface LinkPlace {
+  opened: null | string;
+  reported: null | string;
 }
 
 /**

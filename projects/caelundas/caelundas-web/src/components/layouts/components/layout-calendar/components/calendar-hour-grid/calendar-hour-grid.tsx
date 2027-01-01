@@ -20,8 +20,9 @@ import { useHourDays } from "./hooks/use-hour-days/use-hour-days";
 
 import type { SortingFacetInput } from "../../../../../../graphql/generated/operations";
 import type { DayOpener } from "../../layout-calendar.types";
+import type { GridStyle } from "./calendar-hour-grid.types";
 import type { UseHourDaysProperties } from "./hooks/use-hour-days/use-hour-days.types";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 // 🔖 Type
 
@@ -104,6 +105,10 @@ export function CalendarHourGrid(
   // 🏗 Setup
   const getEdge = (isLast: boolean): string =>
     isDivided && isLast ? EDGE_LINES.day : EDGE_LINES.column;
+  const style: GridStyle = {
+    "--ec-hour-height": "4rem",
+    "--grid-width": `${String(width || UNMEASURED_WIDTH)}px`,
+  };
   const part = { days, geometry, getEdge, window };
 
   // 💪 Handlers
@@ -118,12 +123,7 @@ export function CalendarHourGrid(
       ref={root}
       className={className}
       data-testid="calendar-hour-grid"
-      style={
-        {
-          "--ec-hour-height": "4rem",
-          "--grid-width": `${String(width || UNMEASURED_WIDTH)}px`,
-        } as CSSProperties
-      }
+      style={style}
     >
       <EventCalendarViewContext value={{ view: scale }}>
         <CalendarGridHeadings

@@ -100,6 +100,10 @@ export interface LayoutsProperties {
    */
   isLoading?: boolean;
   /**
+   * Whether the events are still those of the link before.
+   */
+  isStale?: boolean | undefined;
+  /**
    * The last day the table and metric layouts show, as `YYYY-MM-DD`; the date's whole month when absent.
    */
   lastDay?: string | undefined;
@@ -221,7 +225,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
       data-testid="layouts"
     >
       <div
-        className={`flex h-full flex-col ${EDGE_CLASS_NAMES} ${STICKY_CLASS_NAMES} ${GROUP_BLOCK_CLASS_NAMES} ${VENDORED_SURFACE_CLASS_NAMES.gridCells} ${OPAQUE_CLASS_NAMES.buttons} ${OPAQUE_CLASS_NAMES.events} ${OPAQUE_CLASS_NAMES.ganttBars} ${OPAQUE_CLASS_NAMES.labels} ${OPAQUE_CLASS_NAMES.pills}`}
+        className={`flex h-full flex-col ${EDGE_CLASS_NAMES} ${STICKY_CLASS_NAMES} ${GROUP_BLOCK_CLASS_NAMES} ${VENDORED_SURFACE_CLASS_NAMES.gridCells} ${OPAQUE_CLASS_NAMES.buttons} ${OPAQUE_CLASS_NAMES.events} ${OPAQUE_CLASS_NAMES.ganttBars} ${OPAQUE_CLASS_NAMES.pills}`}
       >
         {above}
         {properties.isLoading ? (
@@ -274,6 +278,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             filter={properties.eventFilter}
             icons={properties.icons}
             isDivided={properties.isDivided}
+            isStale={properties.isStale}
             layout={layout}
             onDayScroll={properties.onDayScroll}
             onOpenDay={properties.onDayOpen}

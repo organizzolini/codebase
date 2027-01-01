@@ -51,6 +51,10 @@ export interface UseHourDaysProperties {
    */
   isDivided: boolean;
   /**
+   * Whether the page's events are still another period's.
+   */
+  isStale?: boolean | undefined;
+  /**
    * Whether a row of their own draws the events through a whole week.
    */
   isWeek: boolean;

@@ -195,20 +195,12 @@ function hasDateGroup(grouping: FacetsGrouping | undefined): boolean {
   return false;
 }
 
-/** Whether the last group was taken off a week or day; a view naming no grouping asks for the default. */
+/** Whether the last group was taken off; a view naming no grouping asks for the default. */
 function isGroupingCleared(
   { grouping, viewing }: Readonly<Pick<QueryState, "grouping" | "viewing">>,
-  {
-    layout,
-    previous,
-    views,
-  }: Readonly<{
-    layout: LayoutName;
-    previous: CalendarSearch;
-    views: readonly ViewLink[];
-  }>,
+  previous: CalendarSearch,
+  views: readonly ViewLink[],
 ): boolean {
-  if (!isHourLayout(layout)) return false;
   if (grouping !== undefined) return grouping.facets.length === 0;
   if (previous.grouping === undefined) return false;
 
@@ -335,9 +327,10 @@ function toStatedSearch(
   return {
     ...search,
     filtering,
-    grouping: isGroupingCleared(state, { layout, previous, views })
-      ? NO_FACETS
-      : grouping,
+    grouping:
+      isHourLayout(layout) && isGroupingCleared(state, previous, views)
+        ? NO_FACETS
+        : grouping,
     // Only a layout the link names draws date groups.
     ...(previous.layout === undefined && hasDateGroup(grouping)
       ? { layout }

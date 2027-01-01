@@ -65,6 +65,9 @@ export function CalendarAllDay(
     day: first,
     onOpenDay,
   } as const;
+  // A neighbor's are in no day's cell, so its row shows before it is scrolled to.
+  const hasWeekly =
+    week?.groups === null || weeks.some(({ groups }) => groups?.length);
   const columns = days.flatMap((day) =>
     day.columns.map((column) => ({ column, day })),
   );
@@ -82,7 +85,7 @@ export function CalendarAllDay(
       className={className}
       data-testid="calendar-all-day"
     >
-      {week?.groups?.length === 0 || week === undefined ? null : (
+      {hasWeekly ? (
         <CalendarGridRow
           className="flex max-h-[20vh] min-h-9 min-w-0 border-b"
           gutter={
@@ -108,7 +111,7 @@ export function CalendarAllDay(
             />
           )}
         </CalendarGridRow>
-      )}
+      ) : null}
       <CalendarGridRow
         className="flex max-h-[30vh] min-h-9 min-w-0 border-b"
         gutter={

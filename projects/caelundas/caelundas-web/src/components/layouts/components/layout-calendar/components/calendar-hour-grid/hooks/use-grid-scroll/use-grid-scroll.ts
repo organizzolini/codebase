@@ -24,6 +24,7 @@ import {
 import type { GridSpan, GridWindow } from "../../calendar-hour-grid.types";
 import type {
   HeldPlace,
+  LinkPlace,
   UseGridScrollProperties,
   UseGridScrollResult,
 } from "./use-grid-scroll.types";
@@ -40,27 +41,28 @@ export function useGridScroll(
 
   // 🪝 Hooks
   const held = useReference<HeldPlace | null>(null);
-  // The link's day last scrolled to, or the one scrolling wrote.
-  const reached = useReference<null | string>(null);
-  const router = useRouter();
+  // The period and day last opened at, and the day scrolling reported since.
+  const link = useReference<LinkPlace>({ opened: null, reported: null });
+  const { subscribe } = useRouter();
   const timer = useReference<null | ReturnType<typeof setTimeout>>(null);
   const [scrolled, setScrolled] = useState<GridWindow | null>(null);
 
   // 🏗 Setup
   const isMeasured = width > 0;
+  const opening = [...period, anchorDay].join("|");
 
   // 💪 Handlers
   const settle = useEffectEvent((left: number): void => {
     const middle = findSpan(geometry.days, left + width / 2)?.id;
 
-    if (
-      middle !== undefined &&
-      (middle < period[0] || middle > period[1]) &&
-      middle !== reached.current
-    ) {
-      reached.current = middle;
-      onDayScroll(middle);
-    }
+    if (middle === undefined || middle === link.current.reported) return;
+
+    // A day back in the period takes back the one reported.
+    const isPast = !isWithin(middle, period);
+
+    link.current.reported = isPast ? middle : null;
+
+    if (isPast) onDayScroll(middle);
   });
   const hold = useEffectEvent((left: number): void => {
     const span = findSpan(geometry.days, left);
@@ -101,13 +103,21 @@ export function useGridScroll(
   const restore = useEffectEvent((): void => {
     if (root.current === null || !isMeasured) return;
 
-    const isReached = reached.current === anchorDay;
-    const left =
-      isReached && held.current !== null
-        ? findHeld(geometry.days, held.current)
-        : findOpening(geometry.days, { anchorDay, period, width });
+    const { opened, reported } = link.current;
+    const isHeld = opened === opening || isWithin(reported, period);
+    const left = findPlace(geometry.days, {
+      anchorDay,
+      held: isHeld ? held.current : null,
+      period,
+      width,
+    });
 
-    reached.current = anchorDay;
+    if (opened === null) openHours(root.current);
+
+    link.current = {
+      opened: opening,
+      reported: opened === opening ? reported : null,
+    };
     alignRows(root.current, SIDEWAYS_ATTRIBUTE, { left });
     hold(left);
   });
@@ -116,29 +126,16 @@ export function useGridScroll(
   // Before paint, so the days never jump as those before them load or widen.
   useLayoutEffect(() => {
     restore();
-  }, [anchorDay, geometry, isMeasured]);
+  }, [geometry, isMeasured, opening]);
 
   // The router puts every scroller back where the last link left it, which is another day here.
   useEffect(
     () =>
-      router.subscribe("onRendered", () => {
+      subscribe("onRendered", () => {
         restore();
       }),
-    [router],
+    [subscribe],
   );
-
-  useLayoutEffect(() => {
-    if (root.current === null || !isMeasured) return;
-
-    const hour = root.current.querySelector(
-      "[data-slot=event-calendar-time-gutter] > div",
-    );
-    const height = hour?.getBoundingClientRect().height ?? 0;
-
-    alignRows(root.current, UPWARD_ATTRIBUTE, {
-      top: OPENING_HOUR * (height || HOUR_HEIGHT) - OPENING_MARGIN,
-    });
-  }, [isMeasured, root]);
 
   useEffect(() => {
     const element = root.current;
@@ -178,32 +175,27 @@ function alignRows(
 }
 
 /**
- * Where the held place is now; the start when its day is no longer drawn.
+ * Where the held day is now; without one, the link's day, less what would show past the period's last.
  */
-function findHeld(days: readonly GridSpan[], held: HeldPlace): number {
-  for (const { id, start, width } of days) {
-    if (id === held.day) return start + held.fraction * width;
-  }
-
-  return 0;
-}
-
-/**
- * Where a period opens: at the link's day, less what would show past the period's last.
- */
-function findOpening(
+function findPlace(
   days: readonly GridSpan[],
   {
     anchorDay,
+    held,
     period: [first, last],
     width,
-  }: Readonly<Pick<UseGridScrollProperties, "anchorDay" | "period" | "width">>,
+  }: Readonly<
+    Pick<UseGridScrollProperties, "anchorDay" | "period" | "width"> & {
+      held: HeldPlace | null;
+    }
+  >,
 ): number {
   let opening = 0;
   let start = 0;
   let end = 0;
 
   for (const day of days) {
+    if (day.id === held?.day) return day.start + held.fraction * day.width;
     if (day.id === first) start = day.start;
     if (day.id === anchorDay) opening = day.start;
     if (day.id === last) end = day.start + day.width;
@@ -224,6 +216,30 @@ function findSpan(
   }
 
   return days.at(-1);
+}
+
+/**
+ * Whether a day is in the period; none is in no period.
+ */
+function isWithin(
+  day: null | string,
+  [first, last]: readonly [string, string],
+): boolean {
+  return day !== null && day >= first && day <= last;
+}
+
+/**
+ * Scrolls the hours to the morning.
+ */
+function openHours(root: HTMLElement): void {
+  const hour = root.querySelector(
+    "[data-slot=event-calendar-time-gutter] > div",
+  );
+  const height = hour?.getBoundingClientRect().height ?? 0;
+
+  alignRows(root, UPWARD_ATTRIBUTE, {
+    top: OPENING_HOUR * (height || HOUR_HEIGHT) - OPENING_MARGIN,
+  });
 }
 
 /**

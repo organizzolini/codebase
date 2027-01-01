@@ -15,10 +15,11 @@ import {
 
 import type {
   GridSpan,
+  GridStyle,
   GridWindow,
   HourColumn,
 } from "../../../../calendar-hour-grid.types";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 // 🔖 Type
 
@@ -103,19 +104,18 @@ export function CalendarHourColumn(
             endMinimum - startMinimum < COMPACT_MINUTES
               ? CHIP_CLASS_NAMES.compact
               : CHIP_CLASS_NAMES.stacked;
+          const style: GridStyle = {
+            ...minuteBlockStyle(startMinimum, endMinimum, 0),
+            "--ec-z": LANE_LAYER + lane,
+            left: `calc(${EVENT_TRACK_WIDTH} * ${String(lane / columnCount)})`,
+            width: `calc(${EVENT_TRACK_WIDTH} * ${String(columnSpan / columnCount)})`,
+          };
 
           return (
             <div
               key={occurrence.key}
               className="absolute z-(--ec-z) min-h-(--ec-event-min-h,1.5rem) px-0.5 hover:z-40"
-              style={
-                {
-                  ...minuteBlockStyle(startMinimum, endMinimum, 0),
-                  "--ec-z": LANE_LAYER + lane,
-                  left: `calc(${EVENT_TRACK_WIDTH} * ${String(lane / columnCount)})`,
-                  width: `calc(${EVENT_TRACK_WIDTH} * ${String(columnSpan / columnCount)})`,
-                } as CSSProperties
-              }
+              style={style}
             >
               <EventCalendarEvent
                 className={`${chip} ${columnCount > 1 ? CHIP_CLASS_NAMES.ringed : ""}`}

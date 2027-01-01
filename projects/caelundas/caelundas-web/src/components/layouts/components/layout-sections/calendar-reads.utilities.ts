@@ -2,10 +2,7 @@ import { ZodError } from "zod";
 
 import { readDates, readRules } from "@codebase/presentation";
 
-import {
-  findEventPage,
-  readShared,
-} from "../../../calendar-frame/events-api.utilities";
+import { findEventPage } from "../../../calendar-frame/events-api.utilities";
 import {
   countSentNodes,
   listClauses,
@@ -14,7 +11,6 @@ import {
 import {
   toDays,
   toRangeDates,
-  toSunday,
 } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { isLinkComparing } from "../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { createEventGroupFields } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
@@ -35,9 +31,8 @@ import {
   toEventSelectInput,
 } from "../../../query-bar/query-string.utilities";
 import {
-  keepShownEvents,
   readEveryEvent,
-  weekEventsOptions,
+  readHourEvents,
 } from "../layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 import { dropMetricSorts } from "../layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 
@@ -109,16 +104,12 @@ export async function readEvents(
   }
 
   if (isHourLayout(search.layout)) {
-    const days = toDays(context.visible);
-    // The week's events, which its layout reads too, with its neighbors'.
-    const week = weekEventsOptions(client, {
-      filter: selected.filter,
-      sort: selected.sort,
-      sunday: toSunday(days[0]),
-    });
-
     return {
-      events: keepShownEvents(await readShared(client, week, signal), days),
+      events: await readHourEvents(
+        client,
+        { ...selected, days: toDays(context.visible) },
+        signal,
+      ),
       page: null,
     };
   }

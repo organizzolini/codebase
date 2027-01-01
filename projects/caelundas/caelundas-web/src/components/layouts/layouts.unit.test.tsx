@@ -16,7 +16,7 @@ import { Layouts } from "./layouts";
 import type { RenderResult } from "@testing-library/react";
 import type { ReactNode } from "react";
 
-/** The layouts over the loaded catalog, in a router, whose navigations the hour grid follows. */
+/** The layouts over the loaded catalog, in a router, whose links the hour grid follows. */
 function renderLayouts(ui: ReactNode): RenderResult {
   const RouterWrapper = createRouterQueryWrapper();
 

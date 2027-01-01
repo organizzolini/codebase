@@ -118,6 +118,8 @@ describe(useNearWeeks, () => {
 
     await waitFor(() => {
       expect(result.current.error?.message).toContain("blip");
+      // Nothing more comes for a week that failed.
+      expect(result.current.pending.has("2026-03-08")).toBe(false);
     });
 
     api.recover();
