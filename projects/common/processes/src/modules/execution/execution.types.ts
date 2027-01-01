@@ -18,6 +18,8 @@ export interface ExecutionOptions {
   readonly cwd?: string;
   /** Variables added to this process's environment, or the whole environment with `replaceEnvironment`. */
   readonly env?: NodeJS.ProcessEnv;
+  /** Runs in its own process group, ended at this process's exit. `executeAsync` only. */
+  readonly group?: boolean;
   /** Text written to standard input, which is closed after it. */
   readonly input?: string;
   /** Bytes each captured stream may hold before the process is stopped. Defaults to 64 MiB. */
