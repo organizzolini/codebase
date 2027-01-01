@@ -10,7 +10,10 @@ import { PostgresqlNormalizationCatalogService } from "./modules/postgresql-norm
 import { PostgresqlNormalizationDependenciesService } from "./modules/postgresql-normalization-dependencies/postgresql-normalization-dependencies.service";
 import { PostgresqlNormalizationExamplesService } from "./modules/postgresql-normalization-examples/postgresql-normalization-examples.service";
 import { PostgresqlNormalizationLinksService } from "./modules/postgresql-normalization-links/postgresql-normalization-links.service";
-import { PostgresNormalizationUntestedError } from "./modules/postgresql-normalization-query/postgresql-normalization-query.constants";
+import {
+  POSTGRES_NORMALIZATION_LATE_REASON,
+  PostgresNormalizationUntestedError,
+} from "./modules/postgresql-normalization-query/postgresql-normalization-query.constants";
 import { PostgresqlNormalizationQueryService } from "./modules/postgresql-normalization-query/postgresql-normalization-query.service";
 import { PostgresqlNormalizationReportService } from "./modules/postgresql-normalization-report/postgresql-normalization-report.service";
 import { PostgresqlNormalizationService } from "./postgresql-normalization.service";
@@ -468,6 +471,53 @@ describe(PostgresqlNormalizationService, () => {
       vi.mocked(module.get(PostgresqlNormalizationReportService)).build.mock
         .lastCall?.[1].skipped,
     ).toStrictEqual([{ reason, table }]);
+  });
+
+  it("decides nothing of a table whose time ended after an undecided column", async () => {
+    captureOutput();
+    const { module, service, sources } = await build(["sample.a", "sample.b"]);
+    vi.mocked(
+      module.get(PostgresqlNormalizationQueryService),
+    ).countTable.mockResolvedValue(1);
+    const zip = (name: string): PostgresNormalizationCandidate => ({
+      breaks: "3NF/BCNF",
+      dependents: ["city"],
+      determinant: ["zip"],
+      kind: "dependency",
+      table: name,
+    });
+    vi.mocked(
+      module.get(PostgresqlNormalizationCandidatesService),
+    ).list.mockReturnValue({
+      candidates: [zip("sample.a"), zip("sample.b")],
+      skipped: [],
+    });
+    vi.mocked(
+      module.get(PostgresqlNormalizationDependenciesService),
+    ).test.mockImplementation(async (_, [candidate]) => {
+      await Promise.resolve();
+      const name = candidate?.table ?? "";
+
+      return {
+        findings: [],
+        refuted:
+          name === "sample.b" ? [{ candidate: zip(name), sampled: false }] : [],
+        skipped: [
+          {
+            columns: ["city"],
+            reason: POSTGRES_NORMALIZATION_LATE_REASON,
+            table: name,
+          },
+        ],
+      };
+    });
+
+    await service.analyze(sources, OPTIONS);
+
+    expect(
+      vi.mocked(module.get(PostgresqlNormalizationReportService)).build.mock
+        .lastCall?.[2],
+    ).toStrictEqual({ schemaOnly: false, undecided: ["sample.a"] });
   });
 
   it("passes on what the rows contradict, but not of a table that changed meanwhile", async () => {

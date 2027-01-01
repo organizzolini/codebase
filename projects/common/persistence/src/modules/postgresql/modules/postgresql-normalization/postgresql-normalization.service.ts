@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { PostgresqlNormalizationDeploymentService } from "./modules/postgresql-normalization-candidates/modules/postgresql-normalization-deployment/postgresql-normalization-deployment.service";
+import { POSTGRES_NORMALIZATION_AUDIT_COLUMNS } from "./modules/postgresql-normalization-candidates/postgresql-normalization-candidates.constants";
 import { PostgresqlNormalizationCandidatesService } from "./modules/postgresql-normalization-candidates/postgresql-normalization-candidates.service";
 import { PostgresqlNormalizationCatalogService } from "./modules/postgresql-normalization-catalog/postgresql-normalization-catalog.service";
 import { PostgresqlNormalizationDependenciesService } from "./modules/postgresql-normalization-dependencies/postgresql-normalization-dependencies.service";
@@ -112,6 +113,22 @@ export class PostgresqlNormalizationService {
     }
   }
 
+  /** Whether two columns or more belong to no key, so that one may decide another. */
+  private hasOpenColumns({
+    columns,
+    uniqueKeys,
+  }: PostgresNormalizationTable): boolean {
+    const keyColumns = new Set(uniqueKeys.flat());
+    const open = columns.filter(
+      ({ generated, name }) =>
+        !generated &&
+        !POSTGRES_NORMALIZATION_AUDIT_COLUMNS.has(name) &&
+        !keyColumns.has(name),
+    );
+
+    return open.length > 1;
+  }
+
   /** Makes one entry of all that a table's time did not suffice for. */
   private joinLate(
     table: string,
@@ -157,16 +174,13 @@ export class PostgresqlNormalizationService {
       ],
       refuted,
       skipped: [...tested.skipped, ...untested.skipped, ...skipped],
-      undecided: this.listUndecided(tested.candidates, [
-        ...findings,
-        ...refuted,
-      ]),
+      undecided: this.listUndecided(tested, [...findings, ...refuted]),
     };
   }
 
-  /** Tables that may have dependencies or lists, none of which the rows show or contradict. */
+  /** Tables that may have dependencies or lists, none of which the tests found or refuted. */
   private listUndecided(
-    candidates: readonly PostgresNormalizationCandidate[],
+    { candidates, catalog }: PostgresNormalizationScope,
     decided: readonly Pick<PostgresNormalizationFinding, "candidate">[],
   ): string[] {
     const settled = new Set(
@@ -174,12 +188,17 @@ export class PostgresqlNormalizationService {
         .filter(({ candidate }) => "determinant" in candidate)
         .map(({ candidate }) => candidate.table),
     );
-    const open = candidates.filter(
-      (candidate) =>
-        "determinant" in candidate && !settled.has(candidate.table),
-    );
+    const open = [
+      ...candidates
+        .filter((candidate) => "determinant" in candidate)
+        .map(({ table }) => table),
+      // Their types may leave nothing to try.
+      ...catalog.tables
+        .filter((table) => this.hasOpenColumns(table))
+        .map(({ name }) => name),
+    ];
 
-    return [...new Set(open.map(({ table }) => table))];
+    return [...new Set(open)].filter((name) => !settled.has(name));
   }
 
   /** What the schema alone hints at: of every candidate, or only of those that no rows can test. Only rows show dependencies or lists. */

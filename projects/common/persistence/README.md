@@ -1092,13 +1092,18 @@ Each finding has a grade, and the report lists the surest first:
 
 The schema hints at every finding but dependencies and independent lists, which
 could be any columns. So those are listed only when rows show them. What rows
-leave open, by luck or because too few values repeat, is undecided and not listed.
+leave open, by luck or because too few values repeat, is undecided and not listed,
+and so is what was not tested.
 
 - **A normal form is a ceiling.** "No violation found up to 3NF" means that
   the tests found nothing below it, not that nothing is there. Near and
-  suspected findings do not lower it, nor does what the rows leave undecided. No
-  form is named for a table without rows or without a unique key, for one whose
-  rows decide no dependency and no lists, or with `--schema-only`.
+  suspected findings do not lower it, nor does what is undecided. No
+  form is named for a table without rows or without a unique key, or with
+  `--schema-only`.
+- **"No dependency was decided"** stands in place of a form when the tests
+  neither found nor ruled out a single dependency or pair of lists: too few rows,
+  types that Postgres cannot compare, no time left, or no column of a type that
+  is [tried](#what-is-not-tested), as with an `id` and two `real` columns.
 - **A confirmed finding is a fact about today's rows**, not a rule of the
   business. A copied price that keeps what a customer paid is right to differ
   later, and the report says so when some rows already do.

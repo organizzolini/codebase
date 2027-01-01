@@ -21,5 +21,5 @@ export const POSTGRES_NORMALIZATION_UNJUDGED_REASONS: Readonly<
   "not tested": "its rows were not tested",
   "no unique key": "it has no unique key",
   "schema only": "only the schema was read",
-  undecided: "its rows show too little",
+  undecided: "no dependency was decided",
 };

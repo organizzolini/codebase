@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PostgresqlNormalizationReferencesService } from "../postgresql-normalization-candidates/modules/postgresql-normalization-references/postgresql-normalization-references.service";
+import { POSTGRES_NORMALIZATION_LATE_REASON } from "../postgresql-normalization-query/postgresql-normalization-query.constants";
 
 import { PostgresqlNormalizationFormService } from "./modules/postgresql-normalization-form/postgresql-normalization-form.service";
 import { FindingSentencesService } from "./modules/postgresql-normalization-render/modules/finding-sentences/finding-sentences.service";
@@ -285,6 +286,31 @@ describe(PostgresqlNormalizationReportService, () => {
       ).toStrictEqual([
         { cells: 800, name: NAME, normalForm: "2NF", redundantCells: 190 },
       ]);
+    });
+
+    it("says of a table late after an undecided column that no dependency was decided", () => {
+      const report = service.build(
+        { skipped: [], tables: [fingerings] },
+        {
+          findings: [],
+          refuted: [],
+          skipped: [
+            {
+              columns: ["planet_id"],
+              reason: POSTGRES_NORMALIZATION_LATE_REASON,
+              table: NAME,
+            },
+          ],
+        },
+        { schemaOnly: false, undecided: [NAME] },
+      );
+
+      expect(service.renderText(report))
+        .toBe(`\`${NAME}\`: not judged, no dependency was decided. Repeated cells: none confirmed.
+
+Not tested
+- some of its tests, since a table gets 2 minutes: \`${NAME}\` (\`planet_id\`)
+`);
     });
 
     it("counts a table without a key", () => {

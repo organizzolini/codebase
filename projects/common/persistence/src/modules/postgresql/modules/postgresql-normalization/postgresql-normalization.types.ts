@@ -274,7 +274,7 @@ export interface PostgresNormalizationTested {
 export interface PostgresNormalizationTestedCatalog extends PostgresNormalizationTested {
   readonly counted: PostgresNormalizationCatalog;
 
-  /** Tables whose rows decide no dependency or lists. */
+  /** Tables of which no dependency or lists were found or refuted. */
   readonly undecided: string[];
 }
 

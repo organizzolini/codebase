@@ -133,7 +133,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **translatable**: A foreign key `PostgresqlMergeLinksService` can rewrite from source ids to target ids: one column to a known one-column primary key, which gets an id map.
 - **twin**:
 - **uncounted**: A dependent column without a count of repeats, since the finding in the opposite direction has it, as `describeUncounted` says.
-- **undecided**: Of a dependency or independent lists: neither found nor refuted, since luck explains what the rows show or too few values repeat. No report lists it, but a table whose rows leave all of them undecided gets no normal form.
+- **undecided**: Of a dependency or independent lists: neither found nor refuted, whatever the cause: luck explains what the rows show, too few values repeat, or its test was left untested. No report lists it, but a table with all of them undecided gets no normal form, nor does one whose column types leave none to try.
 - **under**:
 - **undirected**: A graph marked `@Graph({ directed: false })`, whose edges have no direction.
 - **uninstall**:

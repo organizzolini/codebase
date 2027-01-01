@@ -27,7 +27,7 @@ export interface PostgresNormalizationEvidence {
 
   readonly table: PostgresNormalizationTable;
 
-  /** Whether its rows decide no dependency or lists. */
+  /** Whether no dependency or lists were found or refuted. */
   readonly undecided: boolean;
 }
 

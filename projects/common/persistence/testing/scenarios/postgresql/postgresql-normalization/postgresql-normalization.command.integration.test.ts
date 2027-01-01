@@ -326,23 +326,45 @@ describe("postgresql-normalization", () => {
   );
 
   it(
-    "names no form of a table whose rows decide nothing",
+    "names no form of a table of which no dependency was decided",
     async () => {
       expect.hasAssertions();
 
+      // Too few rows, a type that cannot be compared, no type to try, and a single column beside the key.
       await owner.query(
         `CREATE TABLE shop.few (id integer PRIMARY KEY, zip integer, city integer);
          INSERT INTO shop.few VALUES (1, 1, 1), (2, 1, 1), (3, 2, 2), (4, 2, 2);
-         GRANT SELECT ON shop.few TO fixture_reader`,
+         CREATE TABLE shop.few_json (id integer PRIMARY KEY, label integer, body json);
+         INSERT INTO shop.few_json SELECT i, i, '{}' FROM generate_series(1, 300) AS i;
+         CREATE TABLE shop.few_reals (id integer PRIMARY KEY, width real, height real);
+         INSERT INTO shop.few_reals SELECT i, i % 9, i % 9 FROM generate_series(1, 300) AS i;
+         CREATE TABLE shop.few_real (id integer PRIMARY KEY, width real);
+         INSERT INTO shop.few_real SELECT i, i % 9 FROM generate_series(1, 300) AS i;
+         GRANT SELECT ON shop.few, shop.few_json, shop.few_reals, shop.few_real TO fixture_reader`,
       );
       try {
-        const { stdout } = await runNormalization("--table", "few");
+        const { stdout } = await runNormalization(
+          ...["few", "few_json", "few_real", "few_reals"].flatMap((table) => [
+            "--table",
+            table,
+          ]),
+        );
 
-        expect(stdout).toBe(
-          "`shop.few`: not judged, its rows show too little. Repeated cells: none confirmed.\n",
+        expect(
+          stdout.split("\n").filter((line) => line.startsWith("`shop.")),
+        ).toStrictEqual([
+          "`shop.few`: not judged, no dependency was decided. Repeated cells: none confirmed.",
+          "`shop.few_json`: not judged, no dependency was decided. Repeated cells: none confirmed.",
+          "`shop.few_real`: no violation found up to 4NF. Repeated cells: none.",
+          "`shop.few_reals`: not judged, no dependency was decided. Repeated cells: none confirmed.",
+        ]);
+        expect(stdout).toContain(
+          "- a type that Postgres cannot compare: `shop.few_json` (`body`)",
         );
       } finally {
-        await owner.query("DROP TABLE shop.few");
+        await owner.query(
+          "DROP TABLE shop.few, shop.few_json, shop.few_reals, shop.few_real",
+        );
       }
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
