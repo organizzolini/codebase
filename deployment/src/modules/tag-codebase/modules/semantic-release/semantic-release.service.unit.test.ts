@@ -20,8 +20,9 @@ const CONFIGURATION = `module.exports = {
   branches: ["main"],
   plugins: [
     "@semantic-release/commit-analyzer",
-    ["@semantic-release/npm", { npmPublish: false }],
+    ["@semantic-release/release-notes-generator", { preset: "angular" }],
   ],
+  repositoryUrl: "https://example.com/codebase.git",
   tagFormat: "v\${version}",
 };
 `;
@@ -45,7 +46,6 @@ describe(SemanticReleaseService, () => {
     workspace = createTemporaryDirectory("workspace", TEMPORARY_ROOT);
     writeFileTree(workspace, { [RELEASE_CONFIGURATION_PATH]: CONFIGURATION });
     vi.spyOn(process, "cwd").mockReturnValue(workspace);
-    vi.spyOn(console, "error").mockReturnValue(undefined);
   });
 
   afterEach(() => {
@@ -60,77 +60,82 @@ describe(SemanticReleaseService, () => {
     expect(instance).toBeInstanceOf(SemanticReleaseService);
   });
 
-  it("runs semantic-release over the repository's own configuration", async () => {
+  it("asks for a dry run over the repository's own configuration", async () => {
     expect.hasAssertions();
 
     const service = await buildService();
 
-    await service.release();
-
-    expect(release).toHaveBeenCalledExactlyOnceWith(
-      expect.anything(),
-      expect.anything(),
-    );
+    await service.readNextRelease();
 
     const [options, environment] = release.mock.calls[0] ?? [];
 
     expect(options).toStrictEqual({
       branches: ["main"],
-      dryRun: false,
+      dryRun: true,
       plugins: [
         "@semantic-release/commit-analyzer",
-        ["@semantic-release/npm", { npmPublish: false }],
+        ["@semantic-release/release-notes-generator", { preset: "angular" }],
       ],
+      repositoryUrl: "https://example.com/codebase.git",
       tagFormat: "v${version}",
     });
-    expect(environment).toMatchObject({ cwd: workspace });
+    expect(environment).toMatchObject({
+      cwd: workspace,
+      env: {
+        GIT_CONFIG_KEY_0: `url.${workspace}.insteadOf`,
+        GIT_CONFIG_VALUE_0: "https://example.com/codebase.git",
+      },
+    });
   });
 
-  it("turns Husky's hooks off for the commits it makes", async () => {
+  it("returns the next version and its notes", async () => {
     expect.hasAssertions();
 
-    vi.stubEnv("HUSKY", "1");
+    release.mockResolvedValue({
+      commits: [],
+      lastRelease: {
+        channels: [],
+        gitHead: "a",
+        gitTag: "v1.0.0",
+        name: "v1.0.0",
+        version: "1.0.0",
+      },
+      nextRelease: {
+        channel: "latest",
+        gitHead: "b",
+        gitTag: "v1.1.0",
+        name: "v1.1.0",
+        notes: "## 1.1.0",
+        type: "minor",
+        version: "1.1.0",
+      },
+      releases: [],
+    });
 
     const service = await buildService();
 
-    await service.release();
-
-    const [, environment] = release.mock.calls[0] ?? [];
-
-    expect(environment).toMatchObject({ env: { HUSKY: "0" } });
-
-    vi.unstubAllEnvs();
+    await expect(service.readNextRelease()).resolves.toStrictEqual({
+      notes: "## 1.1.0",
+      version: "1.1.0",
+    });
   });
 
-  it("asks for a dry run when told to", async () => {
+  it("returns nothing when no commit asks for a release", async () => {
     expect.hasAssertions();
 
     const service = await buildService();
 
-    await service.release({ dryRun: true });
-
-    expect(release.mock.calls[0]?.[0]).toMatchObject({ dryRun: true });
+    await expect(service.readNextRelease()).resolves.toBeUndefined();
   });
 
-  it("reports success when semantic-release finishes", async () => {
+  it("throws what semantic-release threw", async () => {
     expect.hasAssertions();
+
+    release.mockRejectedValue(new Error("no tags"));
 
     const service = await buildService();
 
-    await expect(service.release()).resolves.toBe(true);
-  });
-
-  it("reports failure, and says why, when semantic-release throws", async () => {
-    expect.hasAssertions();
-
-    release.mockRejectedValue(new Error("no token"));
-
-    const service = await buildService();
-
-    await expect(service.release()).resolves.toBe(false);
-    expect(console.error).toHaveBeenCalledWith(
-      expect.stringContaining("no token"),
-    );
+    await expect(service.readNextRelease()).rejects.toThrow("no tags");
   });
 
   it("lists every failure an aggregate gathers", async () => {
@@ -145,23 +150,25 @@ describe(SemanticReleaseService, () => {
 
     const service = await buildService();
 
-    await service.release();
-
-    expect(console.error).toHaveBeenCalledWith("no token\nno rules");
+    await expect(service.readNextRelease()).rejects.toThrow(
+      "no token\nno rules",
+    );
   });
 
-  it("reports failure when the configuration is missing", async () => {
+  it("throws when the configuration is missing", async () => {
     expect.hasAssertions();
 
     vi.spyOn(process, "cwd").mockReturnValue(path.join(workspace, "elsewhere"));
 
     const service = await buildService();
 
-    await expect(service.release()).resolves.toBe(false);
+    await expect(service.readNextRelease()).rejects.toThrow(
+      "release.config.cjs",
+    );
     expect(release).not.toHaveBeenCalled();
   });
 
-  it("reports failure when the configuration names no plugins", async () => {
+  it("throws when the configuration names no plugins", async () => {
     expect.hasAssertions();
 
     writeFileTree(workspace, {
@@ -170,7 +177,7 @@ describe(SemanticReleaseService, () => {
 
     const service = await buildService();
 
-    await expect(service.release()).resolves.toBe(false);
+    await expect(service.readNextRelease()).rejects.toThrow("plugins");
     expect(release).not.toHaveBeenCalled();
   });
 });

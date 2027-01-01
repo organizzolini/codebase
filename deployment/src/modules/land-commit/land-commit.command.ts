@@ -10,12 +10,10 @@ import { LandCommitService } from "./land-commit.service";
  * CLI command that commits every changed file and lands the commit on `main`,
  * as the 🛬 Land Reports step of Continuous Reporting.
  *
- * Reads `GITHUB_REPOSITORY`, and `GH_TOKEN` through `gh`. Exits 1 when the
- * commit cannot land, else 0.
+ * Exits 1 when the commit cannot land, else 0.
  */
 @Command({
-  description:
-    "Commit every changed file and land it on main between merges and releases",
+  description: "Commit every changed file and land it on main between merges",
   name: "land-commit",
 })
 @Injectable()

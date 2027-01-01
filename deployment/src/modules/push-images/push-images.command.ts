@@ -10,8 +10,7 @@ import { PushImagesService } from "./push-images.service";
  * Pushes the images not yet released, then writes each project's version as
  * the image tag in its Helm values, before the codebase release commits them.
  *
- * Steps aside when `main` moved. `DRY_RUN=1` pushes and writes nothing. Exits
- * with the push's code, or 1 on any other failure.
+ * `DRY_RUN=1` pushes and writes nothing. Exits with the push's code, or 1 on any other failure.
  */
 @Command({
   description:

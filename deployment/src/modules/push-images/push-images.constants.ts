@@ -54,7 +54,7 @@ export const unreadableMessage = (
 export const retryingDigestMessage = (failure: string): string =>
   `${failure}\n🔁 Trying again in ${String(READ_RETRY_DELAY)}s`;
 
-/** Every project-owned Helm values file, which semantic-release also commits. */
+/** Every project-owned Helm values file, which the release commit carries. */
 export const VALUES_GLOB = "projects/*/*/infrastructure/helm-values.yaml";
 
 /** The tag of a project whose release builds and pushes its image. */

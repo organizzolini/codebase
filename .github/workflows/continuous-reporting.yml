@@ -29,7 +29,7 @@ jobs:
     name: 🧝 Reports
     runs-on: ubuntu-latest
     # Writing takes about 20 minutes, 15 of them for normalization, and at most
-    # about 30. 🛬 Land Reports waits in what is left, several releases long.
+    # about 30. 🛬 Land Reports waits for the merge queue in what is left.
     timeout-minutes: 80
     permissions:
       contents: read
@@ -136,8 +136,8 @@ jobs:
       - name: 🔎 Check Commit Signing Configuration
         run: bash scripts/git/check-commit-signing-configuration.sh
 
-      # A commit on `main` restarts queued merge groups and stops a running release,
-      # so this waits for both. Its message starts no workflow.
+      # A commit on `main` restarts queued merge groups, so this waits for the
+      # merge queue to empty. Its message starts no workflow.
       - name: 🛬 Land Reports
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}

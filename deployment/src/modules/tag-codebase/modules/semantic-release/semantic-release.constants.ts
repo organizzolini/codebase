@@ -8,8 +8,15 @@ import { z } from "zod";
 export const RELEASE_CONFIGURATION_PATH =
   "configuration/repository/release.config.cjs";
 
-/** What a release adds to the environment: Husky's hooks off. */
-export const RELEASE_ENVIRONMENT = { HUSKY: "0" };
+/** Points git at `cwd` wherever it would use the GitHub repository. */
+export const localRepositoryEnvironment = (
+  cwd: string,
+  repositoryUrl: string,
+): Record<string, string> => ({
+  GIT_CONFIG_COUNT: "1",
+  GIT_CONFIG_KEY_0: `url.${cwd}.insteadOf`,
+  GIT_CONFIG_VALUE_0: repositoryUrl,
+});
 
 /** One plugin entry: a name, or a name with its options. */
 export const pluginSchema = z.union([
@@ -26,4 +33,5 @@ export const aggregateFailureSchema = z.object({
 export const releaseConfigurationSchema = z.looseObject({
   branches: z.array(z.string()),
   plugins: z.array(pluginSchema),
+  repositoryUrl: z.string(),
 });

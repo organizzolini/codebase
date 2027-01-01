@@ -16,7 +16,6 @@ import {
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { scriptCommands, TEMPORARY_ROOT } from "../../../testing/mocks";
-import { MainTipService } from "../main-tip/main-tip.service";
 
 import { ImageInputsService } from "./modules/image-inputs/image-inputs.service";
 import { PushImagesCommand } from "./push-images.command";
@@ -60,7 +59,6 @@ describe(PushImagesCommand, () => {
       {
         providers: [
           ImageInputsService,
-          MainTipService,
           PushImagesService,
           { provide: ConfigService, useValue: new ConfigService() },
         ],

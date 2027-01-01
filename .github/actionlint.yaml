@@ -9,3 +9,8 @@ paths:
   .github/workflows/continuous-compliance.yml:
     ignore:
       - invalid activity type "status_changed" for "issues"
+  # GitHub added `queue` to concurrency groups in May 2026, which actionlint
+  # has not learned yet.
+  .github/workflows/continuous-deployment.yml:
+    ignore:
+      - unexpected key "queue" for "concurrency" section

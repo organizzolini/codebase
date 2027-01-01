@@ -17,6 +17,7 @@ runs a child process goes through `ExecutionService` from
 | `tag-packages`     | `src/modules/tag-packages`                                           | 🔖 Tag Packages in Continuous Deployment, and `version-packages` first |
 | `publish-packages` | `src/modules/release-group/modules/publish-packages`                 | 📦 Publish Packages in Continuous Deployment                           |
 | `link-packages`    | `src/modules/release-group/modules/link-packages`                    | 🔗 Link Packages in Continuous Deployment                              |
+| `land-release`     | `src/modules/land-commit/modules/land-release`                       | 🛬 Land Release in Continuous Deployment                               |
 | `land-commit`      | `src/modules/land-commit`                                            | 🛬 Land Reports in Continuous Reporting                                |
 | `ingest-data`      | `src/modules/helm-releases/modules/cluster-jobs/modules/ingest-data` | The `<project>-cli` workflows, and people                              |
 | `copy-data`        | `src/modules/helm-releases/modules/cluster-jobs/modules/copy-data`   | The `copy-data` workflow, and people                                   |
@@ -33,11 +34,10 @@ keeps the reason a command never ran in the message a caller prints, and its
 `describeError` and `requireVariable` word what a step threw and what it needs set.
 `src/modules/push-images/modules/image-inputs` says whether the files a `docker` target declares as `inputs` changed since the deployed image was built, so `push-images` keeps that image's tag while they have not.
 `src/modules/version-packages/modules/image-build-files` patch-bumps the images whose shared build files changed, which Nx cannot see, at the end of `version-packages`. `src/modules/release-group` reads the Nx release
-group and runs registry calls six at a time; `src/modules/main-tip` notices when
-`main` moved during a release run and sets `RELEASE_SUPERSEDED`, which every
-later release step skips on. `tag-codebase` also waits there for the merge queue to
-empty, since its commit on `main` would restart every queued group. `land-commit` waits for
-the queue and for the release of `main`'s tip, which its commit would otherwise stop.
+group and runs registry calls six at a time; `src/modules/main-tip` says where
+`main` is and whether the merge queue is busy, since a commit on `main` restarts every
+queued group. `src/modules/land-commit/modules/land-release` carries release commits
+from the merge they release to the current `main`, by way of `refs/releases/pending`.
 
 ### Helm Targets
 
@@ -52,9 +52,10 @@ of those charts. They are the renderings and lint the
 ### Release Steps
 
 The release job of `.github/workflows/continuous-deployment.yml` runs the
-release commands, `version-packages` to `link-packages`, in the table's order, with semantic-release (`tag-codebase`)
-between versioning and tagging: its release commit carries both the codebase's
-version and the packages' versions, so a release adds one commit to `main`.
+release commands, `version-packages` to `land-release`, in the table's order. The one commit
+`tag-codebase` makes carries the codebase's version, the packages' versions and the
+image tags, and every tag goes on the merged commit, never on that release commit,
+which changes its hash when it lands.
 [`documentation/release-process.md`](documentation/release-process.md) describes each step.
 
 All are safe to re-run: Nx versions only what changed since each package's

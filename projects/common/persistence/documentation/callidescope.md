@@ -6,13 +6,13 @@ Call stacks traced through `projects/common/persistence`, deepest first. Each fr
 
 | Measure | Value |
 | --- | --- |
-| Callables | 1274 |
+| Callables | 1290 |
 | Files | 208 |
-| Calls traced | 1432 |
+| Calls traced | 1451 |
 | Call stacks | 99 |
 | Deepest stack | 11 |
 | Stacks through recursion | 3 |
-| Unfollowable calls | 132 |
+| Unfollowable calls | 137 |
 
 ### Limits
 
@@ -101,7 +101,27 @@ What this project is judged against, as declared in its own `callidescope.config
 <details>
 <summary>96 more call stacks</summary>
 
-**4. `QuerySqlFilteringService.compileFilter`** — depth ≥ 9 · exported
+**4. `PostgresqlSyncCommand.run`** — depth ≥ 9 · decorated-method
+
+```text
+🚀 PostgresqlSyncCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql-sync/postgresql-sync.command.ts:216]
+   ↳ Syncs the project's tables from the source to the target.
+  └─> PostgresqlTransferService.run(plan: PostgresqlTransferPlan): Promise<void> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:308]
+     ↳ Syncs the plan's tables from source to target, closing the forward however it ends.
+    └─> PostgresqlTransferService.replaceTables(…): Promise<void> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:205]
+       ↳ Drops the tables in the target and recreates them from the source through a temporary dump; a dry run only names them.
+      └─> PostgresqlTransferService.requireSameMigrations(…): Promise<void> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:252]
+         ↳ Refuses differing migrations, since a replace copies table definitions but not the record of migrations.
+        └─> PostgresqlTransferService.migrationsOf(connection: PostgresUriConnection): Promise<string[]> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:259]
+          └─> PostgresqlUtilitiesService.listMigrations({ connection, schema, }: PostgresListOptions): Promise<string[]> [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:289]
+             ↳ The migrations run in `schema`, in order; none without a migrations table.
+            └─> PostgresqlUtilitiesService.read(…)(query: PostgresQuery): Promise<string[]> [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:293]
+              └─> PostgresqlTablesService.quotePostgresTable(table: string): string [projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-tables/postgresql-tables.service.ts:43]
+                 ↳ Quotes a schema-qualified `table` as `"schema"."table"`, doubling any quote inside either part.
+                └─> PostgresqlTablesService.map(…)(part: string): string [projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-tables/postgresql-tables.service.ts:46]
+```
+
+**5. `QuerySqlFilteringService.compileFilter`** — depth ≥ 9 · exported
 
 ```text
 🚀 QuerySqlFilteringService.compileFilter(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:368]
@@ -122,7 +142,7 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Whether a reader's value is a number.
 ```
 
-**5. `QuerySqlPropertiesService.compileProperties`** — depth ≥ 9 · exported
+**6. `QuerySqlPropertiesService.compileProperties`** — depth ≥ 9 · exported
 
 ```text
 🚀 QuerySqlPropertiesService.compileProperties(…): PropertiesSql | undefined [projects/common/persistence/src/modules/query-sql/modules/query-sql-properties/query-sql-properties.service.ts:185]
@@ -142,7 +162,7 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ The placeholder of a value, the same one for the same value and type.
 ```
 
-**6. `QuerySqlPropertiesService.compileSorted`** — depth ≥ 9 · exported
+**7. `QuerySqlPropertiesService.compileSorted`** — depth ≥ 9 · exported
 
 ```text
 🚀 QuerySqlPropertiesService.compileSorted({ sorting }: QuerySqlPaginationQuery, context: EntityContext): EntityJoin[] [projects/common/persistence/src/modules/query-sql/modules/query-sql-properties/query-sql-properties.service.ts:262]
@@ -162,7 +182,7 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ The placeholder of a value, the same one for the same value and type.
 ```
 
-**7. `QuerySqlFilteringService.compileHeading`** — depth ≥ 8 · exported
+**8. `QuerySqlFilteringService.compileHeading`** — depth ≥ 8 · exported
 
 ```text
 🚀 QuerySqlFilteringService.compileHeading(…): Promise<string> [projects/common/persistence/src/modules/query-sql/modules/query-sql-filtering/query-sql-filtering.service.ts:396]
@@ -182,7 +202,7 @@ What this project is judged against, as declared in its own `callidescope.config
                  ↳ Whether a reader's value is a number.
 ```
 
-**8. `QuerySqlSortingService.compileSorting`** — depth ≥ 8 · exported
+**9. `QuerySqlSortingService.compileSorting`** — depth ≥ 8 · exported
 
 ```text
 🚀 QuerySqlSortingService.compileSorting(…): QuerySqlSortTerm[] [projects/common/persistence/src/modules/query-sql/modules/query-sql-sorting/query-sql-sorting.service.ts:93]
@@ -202,7 +222,7 @@ What this project is judged against, as declared in its own `callidescope.config
                  ↳ The place of a question among those asked, once each.
 ```
 
-**9. `GraphRepository.findShortestPath`** — depth ≥ 7 · exported
+**10. `GraphRepository.findShortestPath`** — depth ≥ 7 · exported
 
 ```text
 🚀 GraphRepository.findShortestPath(…): Promise<GraphSubgraph<Node> | null> [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:489]
@@ -219,7 +239,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> GraphRepository.map(…)(part: string): string [projects/common/persistence/src/modules/graph-repository/graph-repository.entities.ts:303]
 ```
 
-**10. `PostgresqlErdCommand.run`** — depth ≥ 7 · decorated-method
+**11. `PostgresqlErdCommand.run`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 PostgresqlErdCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.command.ts:142]
@@ -234,23 +254,6 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> PostgresqlErdModelService.map(…)(…): { name: string; nullable: boolean; primaryKey: boolean; type: string; } [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:112]
             └─> PostgresqlErdModelService.isEntityClass(value: unknown): value is PostgresqlErdEntityClass [projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:252]
                ↳ Narrows decorator targets to class constructors.
-```
-
-**11. `PostgresqlSyncCommand.run`** — depth ≥ 7 · decorated-method
-
-```text
-🚀 PostgresqlSyncCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql-sync/postgresql-sync.command.ts:216]
-   ↳ Syncs the project's tables from the source to the target.
-  └─> PostgresqlTransferService.run(plan: PostgresqlTransferPlan): Promise<void> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:261]
-     ↳ Syncs the plan's tables from source to target, closing the forward however it ends.
-    └─> PostgresqlTransferService.connect(plan: PostgresqlTransferPlan): Promise<PostgresqlTransferSession> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:92]
-       ↳ Reaches the cluster, then reads the source and target as the plan names them.
-      └─> PostgresqlPortForwardService.open(…): Promise<PostgresqlPortForward> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:238]
-         ↳ Opens a forward to the cluster's Postgres, which the caller closes; it also stops at process exit.
-        └─> PostgresqlPortForwardService.readRole(secret: string): Promise<PostgresqlClusterRole> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:105]
-           ↳ The role in `secret`.
-          └─> PostgresqlPortForwardService.anonymous(…): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:110]
-            └─> PostgresqlPortForwardService.execFile(…)(failure: ExecException | null, output: string, errorOutput: string): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:122]
 ```
 
 **12. `AnalyticalIngestService.query`** — depth ≥ 7 · exported
@@ -311,11 +314,11 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Checks the dump, applies any `--clean`, then restores the tables in one transaction. `--dry-run` stops before any…
   └─> PostgresqlImportCommand.truncate(…): Promise<boolean> [projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-import/postgresql-import.command.ts:245]
      ↳ Empties the plan's tables before a `--clean --data` restore, unless `--ddl` drops and recreates them.
-    └─> PostgresqlUtilitiesService.truncate({ connection, tables, }: PostgresTruncateOptions): Promise<void> [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:344]
+    └─> PostgresqlUtilitiesService.truncate({ connection, tables, }: PostgresTruncateOptions): Promise<void> [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:383]
        ↳ Empties tables through the `pg` driver, since `pg_restore` cannot do data-only restores. Commits on its own.
-      └─> PostgresqlUtilitiesService.truncatePostgresTables(query: PostgresQuery, tables: readonly string[]): Promise<void> [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:374]
+      └─> PostgresqlUtilitiesService.truncatePostgresTables(query: PostgresQuery, tables: readonly string[]): Promise<void> [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:413]
          ↳ Empties exactly `tables` in one `TRUNCATE` without `CASCADE`, which fails if an outside table references them.
-        └─> PostgresqlUtilitiesService.map(…)(table: string): string [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:378]
+        └─> PostgresqlUtilitiesService.map(…)(table: string): string [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:417]
           └─> PostgresqlTablesService.quotePostgresTable(table: string): string [projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-tables/postgresql-tables.service.ts:43]
              ↳ Quotes a schema-qualified `table` as `"schema"."table"`, doubling any quote inside either part.
             └─> PostgresqlTablesService.map(…)(part: string): string [projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-tables/postgresql-tables.service.ts:46]
@@ -830,9 +833,9 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 PostgresqlExportCommand.run(…): Promise<void> [projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-export/postgresql-export.command.ts:243]
    ↳ Validates the options, then dumps the selected tables to `--file`, which a failed dump leaves untouched. `--dry-run`…
-  └─> PostgresqlUtilitiesService.dump({ connection, content, file, tables, }: PostgresDumpOptions): Promise<void> [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:190]
+  └─> PostgresqlUtilitiesService.dump({ connection, content, file, tables, }: PostgresDumpOptions): Promise<void> [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:218]
      ↳ Dumps exactly `tables` to a custom-format `file`; `--strict-names` makes a missing table an error.
-    └─> PostgresqlUtilitiesService.run(…): Promise<PostgresClientOutput> [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:150]
+    └─> PostgresqlUtilitiesService.run(…): Promise<PostgresClientOutput> [projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:178]
        ↳ Runs `tool` with its connection in the environment, resolving its output once it exits zero.
       └─> ExecutionService.executeAsync(command: Command, options?: ExecutionOptions): Promise<ExecutionResult> [projects/common/processes/src/modules/execution/execution.service.ts:300]
          ↳ Runs a command to completion without blocking. Never rejects.
@@ -1348,7 +1351,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlErdModelService.readModel` | 7 | `PostgresqlErdModelService.findEntityFiles`, `PostgresqlErdModelService.importEntityFiles`, `PostgresqlErdModelService.map(…)`, `PostgresqlErdModelService.readDerivedTables`, `PostgresqlErdModelService.map(…)`, `PostgresqlErdModelService.flatMap(…)`, `PostgresqlErdModelService.map(…)` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:330` |
 
 <details>
-<summary>516 more callables</summary>
+<summary>524 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
@@ -1359,7 +1362,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlMergeRowsService.mergeRows` | 7 | `PostgresqlMergeRowsService.declarationsOf`, `PostgresqlMergeRowsService.linkStatementsOf`, `PostgresqlMergeRowsService.writeStatementsOf`, `PostgresqlMergeRowsService.pagesOf`, `PostgresqlMergeRowsService.verifyPage`, `PostgresqlMergeRowsService.upsertPage`, `PostgresqlMergeRowsService.advanceSequences` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-rows/postgresql-merge-rows.service.ts:281` |
 | `PostgresqlMergeService.transfer` | 7 | `PostgresqlMergeCatalogService.tablesOf`, `PostgresqlMergeLimitsService.limitTables`, `PostgresqlMergeLinksService.foreignKeysOf`, `PostgresqlMergeLinksService.linkTables`, `PostgresqlMergeLinksService.orderTables`, `PostgresqlMergeRowsService.mergeRows`, `PostgresqlMergeRowsService.finishDeferred` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:165` |
 | `PostgresqlMergeService.merge` | 7 | `PostgresqlMergeService.open`, `PostgresqlMergeService.begin`, `PostgresqlMergeService.transfer`, `PostgresqlMergeService.finish`, `PostgresqlMergeService.abort`, `PostgresqlMergeService.explain`, `PostgresqlMergeService.close` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:222` |
-| `PostgresqlTransferService.run` | 7 | `PostgresqlTransferService.connect`, `PostgresqlTransferService.tablesOf`, `PostgresqlTransferService.announce`, `PostgresqlMergeService.merge`, `PostgresqlTransferService.replaceTables`, `PostgresqlTransferService.conclude`, `PostgresqlTransferService.refreshViews` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:261` |
+| `PostgresqlTransferService.run` | 7 | `PostgresqlTransferService.connect`, `PostgresqlTransferService.tablesOf`, `PostgresqlTransferService.announce`, `PostgresqlMergeService.merge`, `PostgresqlTransferService.replaceTables`, `PostgresqlTransferService.conclude`, `PostgresqlTransferService.refreshViews` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:308` |
 | `QuerySqlPropertiesService.compileProperties` | 7 | `QuerySqlPropertiesService.shownOf`, `QuerySqlPropertiesService.map(…)`, `QuerySqlPropertiesService.sortedEntity`, `QuerySqlEntityService.entitiesOf`, `QuerySqlPropertiesService.propertyValues`, `QuerySqlPropertiesService.map(…)`, `QuerySqlPropertiesService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-properties/query-sql-properties.service.ts:185` |
 | `QuerySqlGroupingService.valuesHeaded` | 7 | `QuerySqlBinder.bind`, `QuerySqlGroupingService.rankedRow`, `QuerySqlFilteringService.compileValueHeading`, `QuerySqlGroupingService.overKeys`, `QuerySqlSelectingService.compileMeasureTotals`, `QuerySqlGroupingService.filter(…)`, `QuerySqlGroupingService.groupingSql` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:254` |
 | `QuerySqlPaginationService.compilePage` | 7 | `QuerySqlFilteringService.compileKept`, `QuerySqlPaginationService.sortedSql`, `QuerySqlSelectingService.compileColumns`, `QuerySqlPropertiesService.compileShown`, `QuerySqlPaginationService.offsetPaging`, `QuerySqlPaginationService.map(…)`, `QuerySqlBinder.joins` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-pagination/query-sql-pagination.service.ts:86` |
@@ -1374,6 +1377,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `RenderMermaidService.renderGraphFileTree` | 6 | `RenderMermaidService.indexNodes`, `RenderMermaidSectionsService.packNeighborhoods`, `RenderMermaidSectionsService.findNeighborhoods`, `RenderMermaidService.fileTreeLines`, `RenderMermaidService.map(…)`, `RenderMermaidService.map(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:215` |
 | `PostgresqlMergeCatalogService.readColumns` | 6 | `PostgresqlMergeCatalogService.map(…)`, `PostgresqlMergeCatalogService.map(…)`, `PostgresqlMergeCatalogService.filter(…)`, `PostgresqlMergeCatalogService.filter(…)`, `PostgresqlMergeCatalogService.columnsWhere`, `columnMismatchMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-catalog/postgresql-merge-catalog.service.ts:79` |
 | `PostgresqlMergeLimitsService.limitTables` | 6 | `PostgresqlMergeLimitsService.checkFilters`, `PostgresqlMergeLimitsService.map(…)`, `PostgresqlMergeLimitsService.limitedBy`, `PostgresqlMergeLimitsService.refuseCycles`, `PostgresqlMergeLimitsService.pathsFrom`, `PostgresqlMergeLimitsService.clauseOf` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-limits/postgresql-merge-limits.service.ts:163` |
+| `PostgresqlTransferService.replaceTables` | 6 | `PostgresqlUtilitiesService.ensureTool`, `PostgresqlTransferService.requireSameMigrations`, `replaceDryRunMessage`, `PostgresqlUtilitiesService.dump`, `PostgresqlUtilitiesService.restore`, `PostgresqlUtilitiesService.list` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:205` |
 | `QuerySqlPropertiesService.compileSorted` | 6 | `QuerySqlPropertiesService.filter(…)`, `QuerySqlPropertiesService.map(…)`, `QuerySqlPropertiesService.slugsByAttribute`, `QuerySqlPropertiesService.sortedEntity`, `QuerySqlEntityService.entitiesOf`, `QuerySqlPropertiesService.joinOf` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-properties/query-sql-properties.service.ts:262` |
 | `QuerySqlGroupingService.orderOf` | 6 | `QuerySqlGroupingService.map(…)`, `QuerySqlGroupingService.map(…)`, `QuerySqlPropertiesService.compileProperties`, `QuerySqlGroupingService.filter(…)`, `QuerySqlGroupingService.map(…)`, `QuerySqlGroupingService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:125` |
 | `QuerySqlGroupingService.pagedFacet` | 6 | `QuerySqlSelectingService.compileMetrics`, `QuerySqlGroupingService.map(…)`, `QuerySqlGroupingService.sourceSql`, `QuerySqlGroupingService.pagesSql`, `QuerySqlGroupingService.map(…)`, `QuerySqlGroupingService.map(…)` | `projects/common/persistence/src/modules/query-sql/modules/query-sql-grouping/query-sql-grouping.service.ts:157` |
@@ -1389,13 +1393,12 @@ What this project is judged against, as declared in its own `callidescope.config
 | `RenderMermaidSectionsService.neighborhoodTitle` | 5 | `RenderMermaidSectionsService.map(…)`, `RenderMermaidSectionsService.filter(…)`, `RenderMermaidSectionsService.filter(…)`, `RenderMermaidSectionsService.map(…)`, `RenderMermaidSectionsService.find(…)` | `projects/common/persistence/src/modules/render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service.ts:82` |
 | `PostgresqlErdRenderService.renderPostgresqlErdModel` | 5 | `PostgresqlErdRenderService.filter(…)`, `PostgresqlErdRenderService.renderRelationship`, `PostgresqlErdRenderService.isEntityDetails`, `PostgresqlErdRenderService.renderEntityDefinition`, `PostgresqlErdRenderService.renderMermaidEntityName` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:188` |
 | `PostgresqlErdRenderService.splicePostgresqlErdMarkdown` | 5 | `PostgresqlErdRenderService.renderPostgresqlErdSections(…)`, `PostgresqlErdSectionsService.renderPostgresqlErdSections`, `PostgresqlErdRenderService.findAnchorRange`, `PostgresqlErdRenderService.appendAnchoredBlock`, `PostgresqlErdRenderService.replaceAnchoredBlock` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-render/postgresql-erd-render.service.ts:231` |
-| `PostgresqlUtilitiesService.recreatingRuns` | 5 | `PostgresqlViewsService.readingViews`, `PostgresqlUtilitiesService.map(…)`, `PostgresqlDumpService.dumpedTables`, `PostgresqlTablesService.quotePostgresTable`, `PostgresqlUtilitiesService.map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:84` |
-| `PostgresqlUtilitiesService.run` | 5 | `ExecutionService.executeAsync`, `PostgresqlCredentialsService.postgresProcessEnvironment`, `PostgresClientError.constructor`, `PostgresqlCredentialsService.maskPostgresCredentials`, `PostgresqlCredentialsService.describePostgresFailure` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:150` |
-| `PostgresqlUtilitiesService.truncate` | 5 | `PostgresqlCredentialsService.dataSource`, `PostgresqlUtilitiesService.truncatePostgresTables(…)`, `PostgresqlUtilitiesService.truncatePostgresTables`, `PostgresTruncateError.constructor`, `PostgresqlCredentialsService.maskPostgresCredentials` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:344` |
+| `PostgresqlUtilitiesService.recreatingRuns` | 5 | `PostgresqlViewsService.readingViews`, `PostgresqlUtilitiesService.map(…)`, `PostgresqlDumpService.dumpedTables`, `PostgresqlTablesService.quotePostgresTable`, `PostgresqlUtilitiesService.map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:112` |
+| `PostgresqlUtilitiesService.run` | 5 | `ExecutionService.executeAsync`, `PostgresqlCredentialsService.postgresProcessEnvironment`, `PostgresClientError.constructor`, `PostgresqlCredentialsService.maskPostgresCredentials`, `PostgresqlCredentialsService.describePostgresFailure` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:178` |
+| `PostgresqlUtilitiesService.truncate` | 5 | `PostgresqlCredentialsService.dataSource`, `PostgresqlUtilitiesService.truncatePostgresTables(…)`, `PostgresqlUtilitiesService.truncatePostgresTables`, `PostgresTruncateError.constructor`, `PostgresqlCredentialsService.maskPostgresCredentials` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:383` |
 | `PostgresqlMergeCatalogService.tablesOf` | 5 | `PostgresqlTablesService.quotePostgresTable`, `PostgresqlMergeCatalogService.checkNaturalKey`, `PostgresqlMergeCatalogService.readColumns`, `PostgresMergeError.constructor`, `missingMatchKeyMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-catalog/postgresql-merge-catalog.service.ts:119` |
 | `PostgresqlMergeLinksService.orderTables` | 5 | `PostgresqlMergeLinksService.map(…)`, `PostgresqlMergeLinksService.orderParentsFirst`, `PostgresqlMergeLinksService.map(…)`, `PostgresqlMergeLinksService.withoutDeferred`, `PostgresqlMergeLinksService.toSorted(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-links/postgresql-merge-links.service.ts:304` |
 | `PostgresqlPortForwardService.start` | 5 | `PostgresqlPortForwardService.on(…)`, `PostgresqlPortForwardService.anonymous`, `PostgresPortForwardError.constructor`, `PostgresqlPortForwardService.forwardFailureMessage`, `PostgresqlPortForwardService.once(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:153` |
-| `PostgresqlTransferService.replaceTables` | 5 | `PostgresqlUtilitiesService.ensureTool`, `replaceDryRunMessage`, `PostgresqlUtilitiesService.dump`, `PostgresqlUtilitiesService.restore`, `PostgresqlUtilitiesService.list` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:190` |
 | `PostgresqlSyncCommand.plan` | 5 | `PostgresqlSyncOptionsError.constructor`, `PostgresqlSyncCommand.map(…)`, `PostgresqlSyncCommand.localOf`, `PostgresqlSyncCommand.filtersOf`, `replaceFilterMessage` | `projects/common/persistence/src/modules/postgresql-sync/postgresql-sync.command.ts:91` |
 | `AnalyticalIngestService.install` | 5 | `AnalyticalIngestService.requireIdentifiers`, `AnalyticalIngestService.setDatabaseDuckLakePath`, `AnalyticalIngestService.map(…)`, `AnalyticalIngestService.queryCronDatabase(…)`, `AnalyticalIngestService.queryCronDatabase` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:260` |
 | `QuerySqlLinks.join` | 5 | `QuerySqlLinks.map(…)`, `QuerySqlLinks.map(…)`, `QuerySqlLinks.flatMap(…)`, `QuerySqlLinks.map(…)`, `QuerySqlLinks.map(…)` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:73` |
@@ -1441,17 +1444,17 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlErdSectionsService.groupPostgresqlErdTables` | 4 | `PostgresqlErdSectionsService.connectTables`, `PostgresqlErdSectionsService.indexTables`, `PostgresqlErdSectionsService.tableOf`, `PostgresqlErdSectionsService.groupTitle` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-sections/postgresql-erd-sections.service.ts:65` |
 | `PostgresqlErdSectionsService.renderPostgresqlErdSections` | 4 | `PostgresqlErdSectionsService.groupPostgresqlErdTables`, `RenderMermaidSectionsService.fencedBlock`, `RenderMermaidSectionsService.slugger`, `RenderMermaidSectionsService.markdownText` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-sections/postgresql-erd-sections.service.ts:136` |
 | `PostgresqlDumpService.selectPostgresDumpEntries` | 4 | `PostgresqlDumpService.map(…)`, `PostgresqlDumpService.every(…)`, `PostgresqlDumpService.filter(…)`, `PostgresqlDumpService.every(…)` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-dump/postgresql-dump.service.ts:148` |
-| `PostgresqlUtilitiesService.ensureTool` | 4 | `ExecutionService.executeAsync`, `PostgresClientToolError.constructor`, `PostgresqlCredentialsService.describePostgresFailure`, `PostgresqlUtilitiesService.parsePostgresMajorVersion` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:214` |
-| `PostgresqlUtilitiesService.listTables` | 4 | `PostgresqlCredentialsService.dataSource`, `PostgresqlUtilitiesService.map(…)`, `PostgresListTablesError.constructor`, `PostgresqlCredentialsService.maskPostgresCredentials` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:262` |
-| `PostgresqlUtilitiesService.restore` | 4 | `PostgresqlUtilitiesService.writeRestoreList`, `PostgresqlDumpService.postgresContentFlags`, `PostgresqlUtilitiesService.recreatingRuns`, `PostgresqlUtilitiesService.run` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:301` |
-| `PostgresqlUtilitiesService.truncatePostgresTables` | 4 | `PostgresqlUtilitiesService.map(…)`, `PostgresqlUtilitiesService.postgresErrorCode`, `PostgresqlUtilitiesService.map(…)`, `PostgresReferencedTablesError.constructor` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:374` |
+| `PostgresqlUtilitiesService.ensureTool` | 4 | `ExecutionService.executeAsync`, `PostgresClientToolError.constructor`, `PostgresqlCredentialsService.describePostgresFailure`, `PostgresqlUtilitiesService.parsePostgresMajorVersion` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:242` |
+| `PostgresqlUtilitiesService.restore` | 4 | `PostgresqlUtilitiesService.writeRestoreList`, `PostgresqlDumpService.postgresContentFlags`, `PostgresqlUtilitiesService.recreatingRuns`, `PostgresqlUtilitiesService.run` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:340` |
+| `PostgresqlUtilitiesService.truncatePostgresTables` | 4 | `PostgresqlUtilitiesService.map(…)`, `PostgresqlUtilitiesService.postgresErrorCode`, `PostgresqlUtilitiesService.map(…)`, `PostgresReferencedTablesError.constructor` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:413` |
 | `PostgresqlMergeLimitsService.checkFilters` | 4 | `PostgresqlMergeLimitsService.find(…)`, `PostgresMergeError.constructor`, `skippedFilterMessage`, `emptyFilterMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-limits/postgresql-merge-limits.service.ts:42` |
 | `PostgresqlMergeRowsService.verifyPage` | 4 | `PostgresqlMergeRowsService.findValues`, `PostgresMergeError.constructor`, `unresolvedLinkMessage`, `primaryKeyCollisionMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-rows/postgresql-merge-rows.service.ts:175` |
 | `PostgresqlMergeRowsService.writeStatementsOf` | 4 | `PostgresqlMergeSqlService.translatedRowsSql`, `PostgresqlMergeSqlService.collisionSql`, `PostgresqlMergeSqlService.fillMapSql`, `PostgresqlMergeSqlService.upsertPageSql` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-rows/postgresql-merge-rows.service.ts:248` |
 | `PostgresqlPortForwardService.anonymous` | 4 | `PostgresqlPortForwardService.setTimeout(…)`, `PostgresqlPortForwardService.on(…)`, `PostgresqlPortForwardService.once(…)`, `PostgresqlPortForwardService.once(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:172` |
 | `PostgresqlPortForwardService.open` | 4 | `PostgresqlPortForwardService.readRole`, `PostgresqlPortForwardService.freePort`, `PostgresqlPortForwardService.start`, `PostgresqlPortForwardService.guard` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:238` |
 | `PostgresqlRefreshService.refresh` | 4 | `PostgresqlCredentialsService.dataSource`, `PostgresqlRefreshService.map(…)`, `PostgresqlRefreshService.map(…)`, `PostgresqlRefreshService.refreshInOrder` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-refresh/postgresql-refresh.service.ts:70` |
-| `PostgresqlTransferService.tablesOf` | 4 | `PostgresqlUtilitiesService.listTables`, `PostgresqlTablesService.qualifyTableNames`, `PostgresqlTransferError.constructor`, `noTablesMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:237` |
+| `PostgresqlTransferService.requireSameMigrations` | 4 | `PostgresqlTransferService.migrationsOf`, `PostgresqlTransferService.missingMigrations`, `PostgresqlTransferError.constructor`, `migrationsDifferMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:252` |
+| `PostgresqlTransferService.tablesOf` | 4 | `PostgresqlUtilitiesService.listTables`, `PostgresqlTablesService.qualifyTableNames`, `PostgresqlTransferError.constructor`, `noTablesMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:284` |
 | `PostgresqlSyncCommand.filtersOf` | 4 | `PostgresqlTablesService.qualifyTableNames`, `PostgresqlSyncCommand.map(…)`, `PostgresqlSyncOptionsError.constructor`, `repeatedFilterMessage` | `projects/common/persistence/src/modules/postgresql-sync/postgresql-sync.command.ts:54` |
 | `AnalyticalIngestService.repairSession` | 4 | `AnalyticalIngestService.attempt(…)`, `AnalyticalIngestService.attempt`, `AnalyticalIngestService.attempt(…)`, `AnalyticalIngestService.attempt(…)` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:165` |
 | `QuerySqlMatches.join` | 4 | `QuerySqlMatches.map(…)`, `QuerySqlBinder.joins`, `QuerySqlMatches.flatMap(…)`, `QuerySqlMatches.map(…)` | `projects/common/persistence/src/modules/query-sql/query-sql.entities.ts:306` |
@@ -1502,7 +1505,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `RenderMermaidService.renderGraphPagesMarkdown` | 3 | `RenderMermaidSectionsService.sectionCount`, `RenderMermaidSectionsService.renderSectionsMarkdown`, `RenderMermaidSectionsService.renderPagesMarkdown` | `projects/common/persistence/src/modules/render/modules/render-mermaid/render-mermaid.service.ts:321` |
 | `PostgresqlTablesService.qualifyTableNames` | 3 | `PostgresqlTablesService.filter(…)`, `PostgresTableNameError.constructor`, `PostgresqlTablesService.map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-tables/postgresql-tables.service.ts:26` |
 | `PostgresqlViewsService.readingViews` | 3 | `PostgresqlCredentialsService.dataSource`, `PostgresViewsError.constructor`, `PostgresqlCredentialsService.maskPostgresCredentials` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-views/postgresql-views.service.ts:37` |
-| `PostgresqlUtilitiesService.dump` | 3 | `PostgresqlUtilitiesService.run`, `PostgresqlDumpService.postgresContentFlags`, `PostgresqlUtilitiesService.map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:190` |
+| `PostgresqlUtilitiesService.read` | 3 | `PostgresqlCredentialsService.dataSource`, `PostgresqlUtilitiesService.reading(…)`, `PostgresqlCredentialsService.maskPostgresCredentials` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:85` |
+| `PostgresqlUtilitiesService.dump` | 3 | `PostgresqlUtilitiesService.run`, `PostgresqlDumpService.postgresContentFlags`, `PostgresqlUtilitiesService.map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:218` |
+| `PostgresqlUtilitiesService.read(…)` | 3 | `PostgresqlTablesService.quotePostgresTable`, `postgresMigrationsSql`, `PostgresqlUtilitiesService.map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:293` |
 | `PostgresqlMergeCatalogService.checkNaturalKey` | 3 | `PostgresMergeError.constructor`, `unusableNaturalKeyMessage`, `nullsDistinctNaturalKeyMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-catalog/postgresql-merge-catalog.service.ts:46` |
 | `PostgresqlMergeLimitsService.refuseCycles` | 3 | `PostgresqlMergeLimitsService.filter(…)`, `PostgresMergeError.constructor`, `limitCycleMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-limits/postgresql-merge-limits.service.ts:130` |
 | `PostgresqlMergeLinksService.translatableKeys` | 3 | `PostgresqlMergeLinksService.find(…)`, `PostgresMergeError.constructor`, `compositeForeignKeyMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-links/postgresql-merge-links.service.ts:176` |
@@ -1514,7 +1519,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlPortForwardService.readRole` | 3 | `PostgresqlPortForwardService.anonymous`, `PostgresPortForwardError.constructor`, `secretUnreadableMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:105` |
 | `PostgresqlPortForwardService.forwardFailureMessage` | 3 | `forwardTimeoutMessage`, `forwardExitedMessage`, `PostgresqlPortForwardService.closedDetail` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:220` |
 | `PostgresqlRefreshService.refreshInOrder` | 3 | `PostgresqlRefreshError.constructor`, `refreshFailedMessage`, `PostgresqlCredentialsService.maskPostgresCredentials` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-refresh/postgresql-refresh.service.ts:41` |
-| `PostgresqlTransferService.connect` | 3 | `PostgresqlTransferService.directAccess`, `PostgresqlPortForwardService.open`, `PostgresqlTransferService.endpoint` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:92` |
+| `PostgresqlTransferService.connect` | 3 | `PostgresqlTransferService.directAccess`, `PostgresqlPortForwardService.open`, `PostgresqlTransferService.endpoint` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:93` |
 | `createDataSource` | 3 | `postgresDataSourceOptions`, `postgresConnection`, `withGeneratedEntities` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:62` |
 | `postgresEnvironmentSchema` | 3 | `postgresSettingsSchema`, `postgresEnvironmentKey`, `assertPostgresEnvironmentKeys` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:194` |
 | `AnalyticalIngestService.queryInTransaction` | 3 | `postgresSetLocalSearchPath`, `AnalyticalIngestService.queryCapped`, `AnalyticalIngestService.repairSession` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:114` |
@@ -1574,8 +1579,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlErdCommand.staleFiles` | 2 | `PostgresqlErdCommand.map(…)`, `PostgresqlErdCommand.filter(…)` | `projects/common/persistence/src/modules/postgresql-erd/postgresql-erd.command.ts:84` |
 | `PostgresqlCredentialsService.parsePostgresUri` | 2 | `PostgresUriError.constructor`, `PostgresqlCredentialsService.postgresUriProblem` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service.ts:94` |
 | `PostgresqlDumpService.parsePostgresDumpContents` | 2 | `PostgresqlDumpService.describeEntry`, `PostgresqlDumpService.dependencyIds` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-dump/postgresql-dump.service.ts:106` |
-| `PostgresqlUtilitiesService.writeRestoreList` | 2 | `PostgresqlDumpService.selectPostgresDumpEntries`, `PostgresqlUtilitiesService.map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:173` |
-| `PostgresqlUtilitiesService.list` | 2 | `PostgresqlUtilitiesService.run`, `PostgresqlDumpService.parsePostgresDumpContents` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:248` |
+| `PostgresqlUtilitiesService.writeRestoreList` | 2 | `PostgresqlDumpService.selectPostgresDumpEntries`, `PostgresqlUtilitiesService.map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:201` |
+| `PostgresqlUtilitiesService.list` | 2 | `PostgresqlUtilitiesService.run`, `PostgresqlDumpService.parsePostgresDumpContents` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:276` |
+| `PostgresqlUtilitiesService.listMigrations` | 2 | `PostgresqlUtilitiesService.read(…)`, `PostgresqlUtilitiesService.read` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:289` |
+| `PostgresqlUtilitiesService.listTables` | 2 | `PostgresqlUtilitiesService.read(…)`, `PostgresqlUtilitiesService.read` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:311` |
 | `PostgresqlMergeLimitsService.clauseOf` | 2 | `PostgresqlMergeLimitsService.every(…)`, `PostgresqlMergeLimitsService.map(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-limits/postgresql-merge-limits.service.ts:62` |
 | `PostgresqlMergeLinksService.cyclicKeys` | 2 | `PostgresqlMergeLinksService.map(…)`, `PostgresqlMergeLinksService.filter(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-links/postgresql-merge-links.service.ts:64` |
 | `PostgresqlMergeLinksService.readParents` | 2 | `PostgresqlMergeSqlService.fillMapSql`, `PostgresqlMergeSqlService.translatedRowsSql` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-links/postgresql-merge-links.service.ts:148` |
@@ -1585,8 +1592,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlMergeService.close` | 2 | `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.filter(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:77` |
 | `PostgresqlPortForwardService.once(…)` | 2 | `forwardLostMessage`, `PostgresqlPortForwardService.closedDetail` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:198` |
 | `PostgresqlPortForwardService.connect` | 2 | `PostgresPortForwardError.constructor`, `accessNotOpenedMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:259` |
-| `PostgresqlTransferService.conclude` | 2 | `mergedTableMessage`, `transferDoneMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:77` |
-| `PostgresqlTransferService.refreshViews` | 2 | `PostgresqlRefreshService.refresh`, `refreshedViewsMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:170` |
+| `migrationsDifferMessage` | 2 | `map(…)`, `filter(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.constants.ts:27` |
+| `PostgresqlTransferService.conclude` | 2 | `mergedTableMessage`, `transferDoneMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:78` |
+| `PostgresqlTransferService.missingMigrations` | 2 | `PostgresqlTransferService.findIndex(…)`, `PostgresqlTransferService.filter(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:171` |
+| `PostgresqlTransferService.refreshViews` | 2 | `PostgresqlRefreshService.refresh`, `refreshedViewsMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:185` |
 | `openDataSource` | 2 | `runMigrationsLocked`, `catch(…)` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:78` |
 | `postgresConnection` | 2 | `postgresEnvironmentKey`, `postgresSettingsSchema` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:103` |
 | `runMigrationsLocked` | 2 | `postgresSetLocalSearchPath`, `grantReader` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:253` |
@@ -1722,7 +1731,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlDumpService.describeEntry` | 1 | `PostgresqlDumpService.tableEntry` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-dump/postgresql-dump.service.ts:43` |
 | `PostgresqlDumpService.dumpedTables` | 1 | `PostgresqlDumpService.flatMap(…)` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-dump/postgresql-dump.service.ts:81` |
 | `PostgresqlDumpService.missingDumpTables` | 1 | `PostgresqlDumpService.map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/modules/postgresql-dump/postgresql-dump.service.ts:96` |
-| `PostgresqlUtilitiesService.map(…)` | 1 | `PostgresqlTablesService.quotePostgresTable` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:378` |
+| `PostgresqlUtilitiesService.read(…)` | 1 | `PostgresqlUtilitiesService.map(…)` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:315` |
+| `PostgresqlUtilitiesService.map(…)` | 1 | `PostgresqlTablesService.quotePostgresTable` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:417` |
 | `PostgresqlMergeLinksService.withLinks` | 1 | `PostgresqlMergeLinksService.linksOf` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-links/postgresql-merge-links.service.ts:206` |
 | `PostgresqlMergeLinksService.orderParentsFirst` | 1 | `PostgresqlMergeLinksService.nextIndex` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-links/postgresql-merge-links.service.ts:279` |
 | `PostgresqlMergeLinksService.withoutDeferred` | 1 | `PostgresqlMergeLinksService.filter(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-links/postgresql-merge-links.service.ts:323` |
@@ -1736,7 +1746,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlPortForwardService.anonymous` | 1 | `PostgresqlPortForwardService.once(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:209` |
 | `PostgresqlPortForwardService.close` | 1 | `PostgresqlPortForwardService.stop` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:255` |
 | `PostgresqlRefreshService.map(…)` | 1 | `PostgresqlTablesService.quotePostgresTable` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-refresh/postgresql-refresh.service.ts:84` |
-| `PostgresqlTransferService.announce` | 1 | `transferStartMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:68` |
+| `PostgresqlTransferService.announce` | 1 | `transferStartMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:69` |
+| `PostgresqlTransferService.migrationsOf` | 1 | `PostgresqlUtilitiesService.listMigrations` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:259` |
 | `assertPostgresEnvironmentKeys` | 1 | `postgresEnvironmentKeys` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:38` |
 | `postgresDataSourceOptions` | 1 | `postgresSearchPathOption` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:121` |
 | `postgresEnvironment` | 1 | `postgresEnvironmentKey` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:147` |

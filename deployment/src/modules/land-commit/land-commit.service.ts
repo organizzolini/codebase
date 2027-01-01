@@ -1,41 +1,35 @@
 import { setTimeout } from "node:timers/promises";
 
 import { Injectable } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
 
 import { ExecutionService } from "@codebase/processes";
 
 import { MainTipService } from "../main-tip/main-tip.service";
 
 import {
-  deploymentRunsPath,
   LAND_COMMIT_MESSAGE,
   LAND_POLL_LIMIT,
   LAND_POLL_MILLISECONDS,
   NOTHING_MESSAGE,
   OUTCOME_MESSAGES,
-  SKIP_MARKER,
   TIMEOUT_MESSAGE,
-  UNFINISHED_STATUSES,
   WAITING_MESSAGE,
 } from "./land-commit.constants";
 
-import type { Environment } from "../../deployment.types";
-import type { LandOutcome, ReleaseState } from "./land-commit.types";
+import type { LandOutcome } from "./land-commit.types";
 import type { Command } from "@codebase/processes";
 
 /**
  * Commits what the reports wrote and lands it on the current `main`.
  *
- * A commit on `main` restarts every queued merge group and makes a running
- * release step aside, so it waits for both to finish first.
+ * A commit on `main` restarts every queued merge group, so it waits for the
+ * queue to empty first.
  */
 @Injectable()
 export class LandCommitService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly configService: ConfigService<Environment>,
     private readonly execution: ExecutionService,
     private readonly mainTipService: MainTipService,
   ) {}
@@ -113,58 +107,11 @@ export class LandCommitService {
     return "retry";
   }
 
-  /** Lands the commit if no merge or release is under way. */
+  /** Lands the commit if the merge queue is empty. */
   private landWhenFree(): LandOutcome {
-    if (this.mainTipService.isQueueBusy()) {
-      return "retry";
-    }
-
-    const tip = this.mainTipService.fetchTip();
-
-    const release = this.releaseOf(tip);
-
-    if (release === "running") return "retry";
-
-    return release === "failed" ? "unreleased" : this.landOn(tip);
-  }
-
-  /**
-   * How the tip's release stands. One not listed yet is running, unless the
-   * tip's message skipped it.
-   */
-  private releaseOf(tip: string): ReleaseState {
-    const repository = this.execution.requireVariable(
-      "GITHUB_REPOSITORY",
-      this.configService.get("GITHUB_REPOSITORY", { infer: true }),
-    );
-    const listed = this.execution.execute([
-      "gh",
-      "api",
-      deploymentRunsPath(repository, tip),
-      "--jq",
-      ".workflow_runs[] | .conclusion // .status",
-    ]);
-
-    if (listed.status !== 0) {
-      console.error(this.execution.stderrOf(listed).trim());
-
-      return "running";
-    }
-
-    const state = listed.stdout.trim();
-
-    if (state === "") return this.skipsWorkflows(tip) ? "finished" : "running";
-
-    if (UNFINISHED_STATUSES.has(state)) return "running";
-
-    return state === "success" ? "finished" : "failed";
-  }
-
-  /** Whether the commit's message keeps GitHub from starting any workflow. */
-  private skipsWorkflows(commit: string): boolean {
-    return this.execution
-      .execute(["git", "log", "-1", "--format=%B", commit])
-      .stdout.includes(SKIP_MARKER);
+    return this.mainTipService.isQueueBusy()
+      ? "retry"
+      : this.landOn(this.mainTipService.fetchTip());
   }
 
   /** Runs a command, streaming its output, and reports whether it succeeded. */

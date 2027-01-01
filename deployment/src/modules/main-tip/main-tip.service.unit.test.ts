@@ -1,24 +1,15 @@
-import fs from "node:fs";
-import path from "node:path";
-import { setTimeout } from "node:timers/promises";
-
-import { ConfigService } from "@nestjs/config";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ExecutionService } from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
-import { createTemporaryDirectory, failed, succeeded } from "@codebase/testing";
+import { failed, succeeded } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { scriptCommands, TEMPORARY_ROOT } from "../../../testing/mocks";
+import { scriptCommands } from "../../../testing/mocks";
 
 import { MainTipService } from "./main-tip.service";
 
 import type { ProcessesFake, ScriptedCommand } from "../../../testing/mocks";
-
-vi.mock("node:timers/promises", () => ({
-  setTimeout: vi.fn<() => Promise<void>>(),
-}));
 
 const FETCH = "git fetch --quiet origin main";
 const TIP = "git rev-parse FETCH_HEAD";
@@ -28,38 +19,22 @@ const QUEUED = succeeded(
 );
 
 describe(MainTipService, () => {
-  let reportLines: string[];
-
   /** Builds the service over the processes fake, answering from the script. */
   const createService = async (
     script: Record<string, ScriptedCommand>,
   ): Promise<{ fake: ProcessesFake; service: MainTipService }> => {
-    const { fake, module } = await buildProcessesTestingModule(MainTipService, {
-      providers: [{ provide: ConfigService, useValue: new ConfigService() }],
-    });
+    const { fake, module } = await buildProcessesTestingModule(MainTipService);
 
     scriptCommands(fake, script);
 
     return { fake, service: await module.resolve(MainTipService) };
   };
 
-  beforeEach(() => {
-    reportLines = [];
-    vi.spyOn(console, "info").mockImplementation((line: unknown): void => {
-      reportLines.push(String(line));
-    });
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(MainTipService, {
       mocks: [ExecutionService],
-      providers: [{ provide: ConfigService, useValue: new ConfigService() }],
     });
 
     expect(instance).toBeInstanceOf(MainTipService);
@@ -78,120 +53,16 @@ describe(MainTipService, () => {
       expect(fake.commands).toStrictEqual([FETCH, TIP]);
     });
 
-    it("returns the last fetched tip when the fetch fails", async () => {
+    it("fails when the fetch fails, rather than name an older tip", async () => {
       expect.hasAssertions();
 
       const { service: subject } = await createService({
-        [FETCH]: failed("offline"),
-        [TIP]: succeeded("base\n"),
+        [FETCH]: failed("offline", 128),
       });
 
-      expect(subject.fetchTip()).toBe("base");
-    });
-
-    it("prints why a fetch failed, so a wrong tip is explained", async () => {
-      expect.hasAssertions();
-
-      const errors: string[] = [];
-      vi.spyOn(console, "error").mockImplementation((line: unknown): void => {
-        errors.push(String(line));
-      });
-      const { service: subject } = await createService({
-        [FETCH]: failed("fatal: could not read from remote\n", 128),
-        [TIP]: succeeded("older\n"),
-      });
-
-      expect(subject.fetchTip()).toBe("older");
-      expect(errors).toStrictEqual(["fatal: could not read from remote"]);
-    });
-  });
-
-  describe("hasMovedAfterQueueWait", () => {
-    beforeEach(() => {
-      vi.mocked(setTimeout).mockClear();
-    });
-
-    it("goes on at once when no merge group is queued", async () => {
-      expect.hasAssertions();
-
-      const { service: subject } = await createService({
-        [FETCH]: succeeded(),
-        [QUEUE]: succeeded(),
-        [TIP]: succeeded("base\n"),
-      });
-
-      await expect(subject.hasMovedAfterQueueWait("base")).resolves.toBe(false);
-      expect(setTimeout).not.toHaveBeenCalled();
-    });
-
-    it("waits for a group that leaves the queue without merging", async () => {
-      expect.hasAssertions();
-
-      const { service: subject } = await createService({
-        [FETCH]: succeeded(),
-        [QUEUE]: [QUEUED, QUEUED, succeeded()],
-        [TIP]: succeeded("base\n"),
-      });
-
-      await expect(subject.hasMovedAfterQueueWait("base")).resolves.toBe(false);
-      expect(setTimeout).toHaveBeenCalledTimes(2);
-    });
-
-    it("stops waiting as soon as a group merges", async () => {
-      expect.hasAssertions();
-
-      const { service: subject } = await createService({
-        [FETCH]: succeeded(),
-        [QUEUE]: QUEUED,
-        [TIP]: [succeeded("base\n"), succeeded("newer\n")],
-      });
-
-      await expect(subject.hasMovedAfterQueueWait("base")).resolves.toBe(true);
-      expect(setTimeout).toHaveBeenCalledExactlyOnceWith(30_000);
-    });
-
-    it("notices a merge that emptied the queue", async () => {
-      expect.hasAssertions();
-
-      const { service: subject } = await createService({
-        [FETCH]: succeeded(),
-        [QUEUE]: succeeded(),
-        [TIP]: succeeded("newer\n"),
-      });
-
-      await expect(subject.hasMovedAfterQueueWait("base")).resolves.toBe(true);
-    });
-
-    it("goes on after the longest a group may take", async () => {
-      expect.hasAssertions();
-
-      const { service: subject } = await createService({
-        [FETCH]: succeeded(),
-        [QUEUE]: QUEUED,
-        [TIP]: succeeded("base\n"),
-      });
-
-      await expect(subject.hasMovedAfterQueueWait("base")).resolves.toBe(false);
-      expect(setTimeout).toHaveBeenCalledTimes(64);
-      expect(setTimeout).toHaveBeenLastCalledWith(30_000);
-    });
-
-    it("looks again when the queue cannot be read, and prints why", async () => {
-      expect.hasAssertions();
-
-      const errors: string[] = [];
-      vi.spyOn(console, "error").mockImplementation((line: unknown): void => {
-        errors.push(String(line));
-      });
-      const { service: subject } = await createService({
-        [FETCH]: succeeded(),
-        [QUEUE]: [failed("offline\n", 128), succeeded()],
-        [TIP]: succeeded("base\n"),
-      });
-
-      await expect(subject.hasMovedAfterQueueWait("base")).resolves.toBe(false);
-      expect(setTimeout).toHaveBeenCalledExactlyOnceWith(30_000);
-      expect(errors).toStrictEqual(["offline"]);
+      expect(() => subject.fetchTip()).toThrow(
+        "❌ git fetch origin main exited 128: offline",
+      );
     });
   });
 
@@ -219,40 +90,38 @@ describe(MainTipService, () => {
     });
   });
 
-  describe("stepAsideFrom", () => {
-    it("sets RELEASE_SUPERSEDED for later steps and says why", async () => {
+  describe("isQueueBusy", () => {
+    it("is busy while a merge group is queued", async () => {
       expect.hasAssertions();
 
-      const environmentFile = path.join(
-        createTemporaryDirectory("workspace", TEMPORARY_ROOT),
-        "github-env",
-      );
-      fs.writeFileSync(environmentFile, "EARLIER=1\n");
-      vi.stubEnv("GITHUB_ENV", environmentFile);
-      const { service: subject } = await createService({
-        "git rev-parse --short base": succeeded("abc123\n"),
-        "git rev-parse --short FETCH_HEAD": succeeded("def456\n"),
-      });
+      const { service: subject } = await createService({ [QUEUE]: QUEUED });
 
-      subject.stepAsideFrom("base");
-
-      expect(fs.readFileSync(environmentFile, "utf8")).toBe(
-        "EARLIER=1\nRELEASE_SUPERSEDED=true\n",
-      );
-      expect(reportLines).toStrictEqual([
-        "⏭️ main moved from abc123 to def456 during this run, whose release the newer run makes instead",
-      ]);
+      expect(subject.isQueueBusy()).toBe(true);
     });
 
-    it("fails when GITHUB_ENV is unset", async () => {
+    it("is free when no merge group is queued", async () => {
       expect.hasAssertions();
 
-      vi.stubEnv("GITHUB_ENV", undefined);
-      const { service: subject } = await createService({});
+      const { service: subject } = await createService({
+        [QUEUE]: succeeded(),
+      });
 
-      expect(() => {
-        subject.stepAsideFrom("base");
-      }).toThrow("❌ GITHUB_ENV is unset");
+      expect(subject.isQueueBusy()).toBe(false);
+    });
+
+    it("counts as busy when it cannot be read, and prints why", async () => {
+      expect.hasAssertions();
+
+      const errors: string[] = [];
+      vi.spyOn(console, "error").mockImplementation((line: unknown): void => {
+        errors.push(String(line));
+      });
+      const { service: subject } = await createService({
+        [QUEUE]: failed("offline\n", 128),
+      });
+
+      expect(subject.isQueueBusy()).toBe(true);
+      expect(errors).toStrictEqual(["offline"]);
     });
   });
 });

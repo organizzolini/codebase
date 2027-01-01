@@ -72,9 +72,9 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> AddressReportService.renderDepthStacks(…): string [projects/ic-suite/callidescope/callidescope-output/src/modules/address-report/address-report.service.ts:86]
                ↳ Renders one direction's paths as headed, fenced trees.
               └─> AddressReportService.map(…)(stack: CallAddressStack, index: number): string [projects/ic-suite/callidescope/callidescope-output/src/modules/address-report/address-report.service.ts:97]
-                └─> ReportService.renderStackTree(stack: { frames: readonly StackFrame[]; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:121]
+                └─> ReportService.renderStackTree(stack: { frames: readonly StackFrame[]; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:139]
                    ↳ Renders every frame of a stack, entry point first, from anything holding a frame list, not only a full `CallStack`.
-                  └─> ReportService.map(…)(frame: StackFrame, depth: number): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:123]
+                  └─> ReportService.map(…)(frame: StackFrame, depth: number): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:141]
                     └─> ReportService.renderFrame(args: { depth: number; frame: StackFrame; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:44]
                        ↳ Renders one frame at its indentation, with whatever it says about itself.
                       └─> ReportService.shortenSummary(summary: string): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:84]
@@ -101,9 +101,9 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> MarkdownReportService.map(…)(stack: CallStack, index: number): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:397]
               └─> MarkdownReportService.renderStack(args: { index: number; stack: CallStack; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:196]
                  ↳ Renders one stack: a labelled heading line and its tree in a fence.
-                └─> ReportService.renderStackTree(stack: { frames: readonly StackFrame[]; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:121]
+                └─> ReportService.renderStackTree(stack: { frames: readonly StackFrame[]; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:139]
                    ↳ Renders every frame of a stack, entry point first, from anything holding a frame list, not only a full `CallStack`.
-                  └─> ReportService.map(…)(frame: StackFrame, depth: number): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:123]
+                  └─> ReportService.map(…)(frame: StackFrame, depth: number): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:141]
                     └─> ReportService.renderFrame(args: { depth: number; frame: StackFrame; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:44]
                        ↳ Renders one frame at its indentation, with whatever it says about itself.
                       └─> ReportService.shortenSummary(summary: string): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:84]
@@ -203,7 +203,31 @@ What this project is judged against, as declared in its own `callidescope.config
                          ↳ Works out whether a file is outside the traced set.
 ```
 
-**7. `AddressLookupService.renderBreadth`** — depth ≥ 11 · exported
+**7. `RunService.render`** — depth 12 · exported
+
+```text
+🚀 RunService.render(args: TracedRunArguments): RenderResult [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:211]
+   ↳ Checks the outcome and renders the report the host prints, in the requested format.
+  └─> RunService.renderMarkdown(args: RenderMarkdownArguments): string [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:257]
+     ↳ Renders a result as a markdown tree, or as a diagram when asked for mermaid.
+    └─> MarkdownReportService.renderRun(args: RenderRunArguments): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:341]
+       ↳ Renders a whole run, for a terminal or a report file. Opens with the summary, the project index, and the headroom.
+      └─> MarkdownReportService.renderRunBreadthAndFindings(…): string[] [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:168]
+         ↳ Renders the run's breadth section and any React results below it.
+        └─> MarkdownReportService.renderCallableBreadths(…): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:61]
+           ↳ Renders each callable's breadth, the first few openly and the rest behind a disclosure, shared by project and run…
+          └─> MarkdownReportService.map(…)(report: CallableBreadthReport): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:73]
+            └─> MarkdownReportService.toRow(report: CallableBreadthReport): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:67]
+              └─> MarkdownReportService.map(…)(callee: WideCallableCallee): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:68]
+                └─> MarkdownReportService.toCell(text: string): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:65]
+                  └─> ReportService.renderCodeCell(text: string): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:105]
+                     ↳ Renders a code span for a table cell, where a bare pipe would end the cell.
+                    └─> ReportService.renderCodeSpan(text: string): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:112]
+                       ↳ Renders text as a code span on one line, fenced by more backticks than it holds.
+                      └─> ReportService.map(…)(run: string): number [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:115]
+```
+
+**8. `AddressLookupService.renderBreadth`** — depth ≥ 11 · exported
 
 ```text
 🚀 AddressLookupService.renderBreadth(…): RenderResult [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/address-lookup/address-lookup.service.ts:264]
@@ -228,52 +252,26 @@ What this project is judged against, as declared in its own `callidescope.config
                        ↳ Renders a frame's label, escaping what mermaid would read as syntax.
 ```
 
-**8. `RunService.render`** — depth 11 · exported
-
-```text
-🚀 RunService.render(args: TracedRunArguments): RenderResult [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:211]
-   ↳ Checks the outcome and renders the report the host prints, in the requested format.
-  └─> RunService.renderMarkdown(args: RenderMarkdownArguments): string [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:257]
-     ↳ Renders a result as a markdown tree, or as a diagram when asked for mermaid.
-    └─> MarkdownReportService.renderRun(args: RenderRunArguments): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:341]
-       ↳ Renders a whole run, for a terminal or a report file. Opens with the summary, the project index, and the headroom.
-      └─> MarkdownReportService.renderStacks(args: RenderStacksArguments): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:388]
-         ↳ Renders every stack, drawn as a diagram when asked, otherwise the first few openly and the rest behind a disclosure, so…
-        └─> MarkdownReportService.map(…)(stack: CallStack, index: number): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:397]
-          └─> MarkdownReportService.renderStack(args: { index: number; stack: CallStack; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:196]
-             ↳ Renders one stack: a labelled heading line and its tree in a fence.
-            └─> ReportService.renderStackTree(stack: { frames: readonly StackFrame[]; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:121]
-               ↳ Renders every frame of a stack, entry point first, from anything holding a frame list, not only a full `CallStack`.
-              └─> ReportService.map(…)(frame: StackFrame, depth: number): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:123]
-                └─> ReportService.renderFrame(args: { depth: number; frame: StackFrame; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:44]
-                   ↳ Renders one frame at its indentation, with whatever it says about itself.
-                  └─> ReportService.shortenSummary(summary: string): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:84]
-                     ↳ Shortens a summary to fit an indented frame, keeping the opening sentence whole, or cutting on a word and marking it.
-                    └─> ReportService.readFirstSentence(summary: string): string | undefined [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:37]
-                       ↳ Reads a summary's opening sentence, when it has more than one.
-```
-
-**9. `RunService.renderMarkdown`** — depth 10 · exported
+**9. `RunService.renderMarkdown`** — depth 11 · exported
 
 ```text
 🚀 RunService.renderMarkdown(args: RenderMarkdownArguments): string [projects/ic-suite/callidescope/callidescope-core/src/modules/callidescope/modules/run/run.service.ts:257]
    ↳ Renders a result as a markdown tree, or as a diagram when asked for mermaid.
   └─> MarkdownReportService.renderRun(args: RenderRunArguments): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:341]
      ↳ Renders a whole run, for a terminal or a report file. Opens with the summary, the project index, and the headroom.
-    └─> MarkdownReportService.renderStacks(args: RenderStacksArguments): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:388]
-       ↳ Renders every stack, drawn as a diagram when asked, otherwise the first few openly and the rest behind a disclosure, so…
-      └─> MarkdownReportService.map(…)(stack: CallStack, index: number): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:397]
-        └─> MarkdownReportService.renderStack(args: { index: number; stack: CallStack; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:196]
-           ↳ Renders one stack: a labelled heading line and its tree in a fence.
-          └─> ReportService.renderStackTree(stack: { frames: readonly StackFrame[]; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:121]
-             ↳ Renders every frame of a stack, entry point first, from anything holding a frame list, not only a full `CallStack`.
-            └─> ReportService.map(…)(frame: StackFrame, depth: number): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:123]
-              └─> ReportService.renderFrame(args: { depth: number; frame: StackFrame; }): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:44]
-                 ↳ Renders one frame at its indentation, with whatever it says about itself.
-                └─> ReportService.shortenSummary(summary: string): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:84]
-                   ↳ Shortens a summary to fit an indented frame, keeping the opening sentence whole, or cutting on a word and marking it.
-                  └─> ReportService.readFirstSentence(summary: string): string | undefined [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:37]
-                     ↳ Reads a summary's opening sentence, when it has more than one.
+    └─> MarkdownReportService.renderRunBreadthAndFindings(…): string[] [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:168]
+       ↳ Renders the run's breadth section and any React results below it.
+      └─> MarkdownReportService.renderCallableBreadths(…): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:61]
+         ↳ Renders each callable's breadth, the first few openly and the rest behind a disclosure, shared by project and run…
+        └─> MarkdownReportService.map(…)(report: CallableBreadthReport): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:73]
+          └─> MarkdownReportService.toRow(report: CallableBreadthReport): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:67]
+            └─> MarkdownReportService.map(…)(callee: WideCallableCallee): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:68]
+              └─> MarkdownReportService.toCell(text: string): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/markdown-report.service.ts:65]
+                └─> ReportService.renderCodeCell(text: string): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:105]
+                   ↳ Renders a code span for a table cell, where a bare pipe would end the cell.
+                  └─> ReportService.renderCodeSpan(text: string): string [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:112]
+                     ↳ Renders text as a code span on one line, fenced by more backticks than it holds.
+                    └─> ReportService.map(…)(run: string): number [projects/ic-suite/callidescope/callidescope-output/src/modules/report/report.service.ts:115]
 ```
 
 **10. `RunService.prepare`** — depth ≥ 9 · exported

@@ -16,6 +16,7 @@ const BOOT_TIMEOUT_MILLISECONDS = 60_000;
 const COMMAND_NAMES = [
   "helm-lint",
   "helm-render",
+  "land-release",
   "link-packages",
   "publish-packages",
   "push-images",
@@ -40,7 +41,6 @@ const runHelp = (): { output: string; status: number } => {
         DRY_RUN: "",
         FORCE_COLOR: "0",
         GIT_DIR: path.join(WORKSPACE_ROOT, "deployment/tmp/no-repository"),
-        GITHUB_ENV: "",
         GITHUB_OUTPUT: "",
         GITHUB_PACKAGES_TOKEN: "",
         GITHUB_REPOSITORY: "",

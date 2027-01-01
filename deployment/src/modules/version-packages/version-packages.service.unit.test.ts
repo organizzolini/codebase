@@ -10,7 +10,7 @@ import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { scriptCommands, TEMPORARY_ROOT } from "../../../testing/mocks";
-import { MainTipService } from "../main-tip/main-tip.service";
+import { LandReleaseService } from "../land-commit/modules/land-release/land-release.service";
 import { TagPackagesService } from "../tag-packages/tag-packages.service";
 
 import { ImageBuildFilesService } from "./modules/image-build-files/image-build-files.service";
@@ -21,7 +21,7 @@ describe(VersionPackagesService, () => {
     mocks: [
       ConfigService,
       ImageBuildFilesService,
-      MainTipService,
+      LandReleaseService,
       TagPackagesService,
     ],
   };
@@ -38,12 +38,9 @@ describe(VersionPackagesService, () => {
       moduleOptions,
     );
     const configuration = module.get(ConfigService);
-    const mainTip = module.get(MainTipService);
 
     scriptCommands(fake, { "env *": { status: releaseStatus } });
     vi.mocked(configuration.get).mockReturnValue("value");
-    vi.mocked(mainTip.head).mockReturnValue("abc");
-    vi.mocked(mainTip.fetchTip).mockReturnValue("abc");
     vi.mocked(module.get(TagPackagesService).run).mockResolvedValue(0);
 
     return {
