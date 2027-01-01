@@ -75,7 +75,49 @@ describe(Layouts, () => {
     );
 
     expect(screen.getByTestId("calendar-toolbar")).toBe(toolbar);
+
+    rerender(
+      <Layouts
+        {...properties}
+        layout="calendar-week"
+        filtersBelow
+      />,
+    );
+
+    // Floated at the bottom, it is the same toolbar after the layout.
+    expect(toolbar.className).toBe("order-last");
+    expect(document.activeElement).toBe(selector);
   });
+
+  it.each([
+    { isSized: true, layout: "calendar-month" },
+    { isSized: false, layout: "calendar-week" },
+  ] as const)(
+    "sizes the $layout by its events above floating filters: $isSized",
+    ({ isSized, layout }) => {
+      renderWithCatalog(
+        <Layouts
+          anchor={new Date("2026-03-01T12:00:00.000Z")}
+          events={[]}
+          grouping={{ facets: [] }}
+          layout={layout}
+          loadedMetrics={null}
+          onDateChange={() => {}}
+          timeZone="America/New_York"
+          tree={null}
+          valuedAttributes={[]}
+          filtersBelow
+        />,
+      );
+
+      // A week scrolls by itself, so its own hours must not stretch the page.
+      expect(
+        screen
+          .getByTestId("calendar-toolbar")
+          .parentElement?.className.includes("flex-[1_0_auto]"),
+      ).toBe(isSized);
+    },
+  );
 
   it.each([
     ["charts", "layout-database-charts"],

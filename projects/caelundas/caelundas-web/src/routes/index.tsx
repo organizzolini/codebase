@@ -20,6 +20,7 @@ import {
   readCalendarSearch,
   validateCalendarSearch,
 } from "../components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { readDisplay } from "../components/query-bar/query-string.utilities";
 
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -198,10 +199,11 @@ function IndexPage(): ReactNode {
  * Renders the skeleton of the layout the link names while the page's own code loads.
  */
 function IndexPending(): ReactNode {
-  const { filtering, layout } = Route.useSearch();
+  const { display, filtering, layout } = Route.useSearch();
 
   return (
     <LayoutsSkeleton
+      isCompact={readDisplay(display).compact}
       layout={layout}
       rules={filtering?.rules}
     />

@@ -370,8 +370,11 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - Unselecting a table column also drops the sorts that need it (presentation's `useStatedQuery`), and, like a new range, takes the page
   back to the first.
 - **The bar and the sheet.** Below 768 pixels, and on a desktop with Compact query controls (`display`
-  `compact`), the shared bar draws its sheet, with the date range
-  first in Filter and every strip listed behind the ellipsis. A phone has a bottom bar and no toolbar; a desktop has a side drawer. The skyfield layout
+  `compact`), the shared bar floats at the bottom and draws its sheet, with the date range
+  first in Filter. Neither has a toolbar above the layout: a phone draws the bar after it, and a desktop only orders its
+  toolbar last (`filtersBelow`), since a bar drawn again elsewhere would lose the focus. The layouts that scroll the page
+  (`PAGE_SCROLLING_LAYOUTS`) are then sized by what they draw, so that the bar's room comes after it; add one there
+  when it has no scroller of its own. The skyfield layout
   has no Group or Sort. Its own controls are `SkyfieldPanel` there and `SkyfieldStrips` on a wide desktop, both from
   `useSkyfieldStrips`. The panel stays short enough to leave the sky's center in view, and its sliders move the
   sky live and write the link once they rest, as a drag does (`useSkyfieldDials`). The closing button reads "Show N results" on every layout: `findTotal` counts the

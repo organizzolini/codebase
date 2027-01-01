@@ -68,14 +68,11 @@ async function openDisplay(): Promise<void> {
   await screen.findByRole("tree");
 }
 
-/** Opens the list of every strip, and gives their names. */
-async function openRest(): Promise<string[]> {
-  fireEvent.click(screen.getByRole("button", { name: "All options" }));
-  const rest = await screen.findByTestId("sheet-list");
-
-  return [...rest.querySelectorAll<HTMLElement>("[data-entry]")].map(
-    (entry) => entry.dataset["entry"] ?? "",
-  );
+/** The names of the floating bar's buttons, in order. */
+function listButtons(): string[] {
+  return within(screen.getByTestId("query-sheet-bar"))
+    .getAllByRole("button")
+    .map((button) => button.textContent.replace(/\d+$/u, ""));
 }
 
 async function renderBar(
@@ -354,13 +351,13 @@ describe(QueryBar, () => {
 
       expect(screen.getByRole("button", { name: /^Group/u })).toBeDefined();
       expect(screen.getByRole("button", { name: /^Sort/u })).toBeDefined();
-      await expect(openRest()).resolves.toStrictEqual([
-        "Layout",
-        "Display",
-        "View",
-        "Group",
-        "Sort",
+      expect(listButtons()).toStrictEqual([
         "Filter",
+        "Sort",
+        "Group",
+        "View",
+        "Display",
+        "Layout",
       ]);
     });
 
@@ -368,7 +365,7 @@ describe(QueryBar, () => {
       "counts the results on the button that closes the %s's sheet",
       async (layout) => {
         await renderBar({ layout, total: 14 }, compact);
-        await openRest();
+        fireEvent.click(screen.getByRole("button", { name: /^Filter/u }));
 
         expect(
           screen.getByRole("button", { name: "Show 14 results" }),
@@ -380,12 +377,12 @@ describe(QueryBar, () => {
       await renderBar({ layout: "skyfield" }, compact);
 
       expect(screen.queryByRole("button", { name: /^Group/u })).toBeNull();
-      await expect(openRest()).resolves.toStrictEqual([
-        "Layout",
-        "Display",
-        "View",
-        "Filter",
+      expect(listButtons()).toStrictEqual([
         "Skyfield",
+        "Filter",
+        "View",
+        "Display",
+        "Layout",
       ]);
 
       fireEvent.click(screen.getByRole("button", { name: /^Skyfield/u }));
@@ -397,7 +394,6 @@ describe(QueryBar, () => {
 
     it("writes a picked layout to the link", async () => {
       const { getSearch } = await renderBar({}, compact);
-      await openRest();
       fireEvent.click(screen.getByRole("button", { name: /^Layout/u }));
       fireEvent.click(await screen.findByRole("treeitem", { name: /^Table/u }));
 
@@ -408,7 +404,6 @@ describe(QueryBar, () => {
 
     it("writes a picked timeline period to the link as its days", async () => {
       const { getSearch } = await renderBar({}, compact);
-      await openRest();
       fireEvent.click(screen.getByRole("button", { name: /^Layout/u }));
       fireEvent.click(await findLayoutRow("timeline-week"));
 
@@ -430,7 +425,6 @@ describe(QueryBar, () => {
           "skyfield.projection": "hammer",
         },
       );
-      await openRest();
       fireEvent.click(screen.getByRole("button", { name: /^Layout/u }));
 
       const hammer = await findLayoutRow("skyfield-hammer");
