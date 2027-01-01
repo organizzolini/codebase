@@ -48,8 +48,8 @@ export const HIDDEN_DESCRIPTIONS: Readonly<
     filter: "Hidden by Filter — enable in Filter to focus.",
     sky: "Not drawn in this sky.",
   },
-  constellation: { sky: "Not drawn — check Constellations in Display." },
-  star: { sky: "Not drawn — check Stars in Display." },
+  constellation: { sky: "Not drawn — check Constellations in Settings." },
+  star: { sky: "Not drawn — check Stars in Settings." },
 };
 
 /** Ends a hidden focus's title in the strip. */

@@ -22,7 +22,7 @@ describe(useSkyfieldDisplay, () => {
     });
   });
 
-  it("folds Stars, Constellations, Ecliptic, Info cards, and styling into Skyfield Display without a Zodiac folder", async () => {
+  it("folds Stars, Constellations, Ecliptic, Info cards, and styling into Skyfield Settings without a Zodiac folder", async () => {
     const { wrapper } = await createSearchWrapper({ layout: "skyfield" });
     const { result } = renderHook(
       () => useSkyfieldDisplay({ isBackdrop: false, sky: useDisplaySky() }),

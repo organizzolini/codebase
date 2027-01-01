@@ -9,7 +9,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the Display strip's sky rows: on the skyfield as they are, elsewhere under one Skyfield branch.
+ * Gives the Settings strip's sky rows: on the skyfield as they are, elsewhere under one Skyfield branch.
  */
 export function useSkyRows(
   properties: Readonly<UseSkyRowsProperties>,

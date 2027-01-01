@@ -36,7 +36,7 @@ export interface UseCalendarQueryResult {
   onPageChange: (pagination: NonNullable<QueryState["pagination"]>) => void;
   /** The table's page and page size the link holds. */
   pagination: NonNullable<QueryState["pagination"]>;
-  /** The Display strip's symbols facet. */
+  /** The Settings strip's symbols facet. */
   symbolsFacet: QueryFacetModel;
   /** The link a state would write over the previous one. */
   toSearch: (next: QueryState, previous: CalendarSearch) => CalendarSearch;

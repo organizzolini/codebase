@@ -177,7 +177,7 @@ writes when hidden) their lines, `skyfield.boundaries` (likewise) the constellat
 with `skyfield.boundaryColor`, `skyfield.boundaryOpacity` and `skyfield.boundaryWidth`
 (`ffffff`, `0.24`, `0.8`), and `skyfield.ecliptic` with its three style keys
 the ecliptic, all drawn on the canvas. The skyfield controls (`src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/`)
-are in the query bar's Display strip (`useSkyRows`), under its Skyfield branch: each
+are in the query bar's Settings strip (`useSkyRows`), under its Skyfield branch: each
 number is a slider over the range its control declares (`minimum`, `maximum`, `step`; the
 opacities step by 0.05), each color the ReUI color picker writing the same six-digit
 hexadecimal the link always held, and each option's label says what it sets ("Skyfield
@@ -198,7 +198,7 @@ can zoom and tilt, and its family (`SKYFIELD_PROJECTION_FAMILIES`): polar, drawn
 about whatever is in the middle of the window (`aimDegrees`), with the pole `skyfield.pole` picks up; cylindrical, whose altitude is a declination and
 whose `equirectangular` alone reads `skyfield.standardParallel`; and ellipse, which has no
 altitude. `toProjectionSearch` writes a pick for both menus, dropping `skyfield.altBottom`
-between families. The Display menu hides a pole that only wheels use there (`SKYFIELD_WHEELS`), and in
+between families. The Settings menu hides a pole that only wheels use there (`SKYFIELD_WHEELS`), and in
 the Skyfield layout shows a map's own settings but no picker, which is the Layout menu's.
 
 A filter also shapes the sky (`initializeScanState` in `use-skyfield-almanac`): its bodies, signs, wheel and,
@@ -221,7 +221,7 @@ A chord across a flat map's side edges is cut in two (`cutAtSeam`), and one with
 the orthographic or gnomonic is not drawn.
 A new date or first body glides it back there, and `skyfield.lon` turns it at once. `useSkyfieldOverlays` reads
 the events its lines come from, and the period's bodies, once the page's own query has settled, so the
-backdrop never slows a page. The Display strip shows both layouts the same star, constellation, ecliptic and
+backdrop never slows a page. The Settings strip shows both layouts the same star, constellation, ecliptic and
 color rows; the backdrop adds its switch, Opacity, Star drift speed, Longitude, Zoom and
 Projection. `skyfield.altBottom`
 does nothing behind a layout. While a filter that names no body
@@ -269,7 +269,7 @@ exactly the window's height, the month too: its weeks split what the toolbar
 leaves, each day row never under 6rem, so only a window or phone too short for
 that scrolls the page) under a toolbar of two
 rows: today, previous and next and the
-period's title at the right; then the query bar, whose strips are Layout, Display, View,
+period's title at the right; then the query bar, whose strips are Layout, Settings, View,
 Select, Group, Sort, Filter and Page, each a labelled row of facets (the
 Layout strip lists the layouts). A phone, or Compact query controls, has the sheet
 instead (see **The bar and the sheet** below). Times render in the zone the dataset's events carry.
@@ -348,7 +348,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   events (`open`, `display`, the columns, the sky's keys) also passes `resetScroll: false`, as the router
   otherwise scrolls the page to its top. The View menu's links are built as it opens
   (`toHref`), so the bar never subscribes to the sky's keys.
-- **The Display strip** `display` names what is ticked
+- **The Settings strip** `display` names what is ticked
   (`colors`, `compare`, `emojis`, `icons`), absent for colors alone and `[]` for none. Each layout offers its own
   (`OFFERED_DISPLAYS`) and keeps the rest in the link; the sky's rows write `skyfield.*`.
   Its one facet names the symbols drawn, Glyphs or Emojis, and a press switches them.

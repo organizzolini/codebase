@@ -163,7 +163,7 @@ function toEntry({
   return [filtering?.rules ?? [], grouping, selecting, sorting, viewing];
 }
 
-/** The Display strip's one facet: which symbols are drawn, a press switching them. */
+/** The Settings strip's one facet: which symbols are drawn, a press switching them. */
 function toSymbolsFacet(
   value: QueryState,
   onChange: UseCalendarQueryResult["onChange"],
