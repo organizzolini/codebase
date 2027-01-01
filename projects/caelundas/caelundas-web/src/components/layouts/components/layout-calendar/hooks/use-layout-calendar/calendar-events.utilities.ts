@@ -1,16 +1,23 @@
 import { DATE_FIELD } from "@codebase/presentation";
 
-import { DAY_MILLISECONDS } from "../../../../../calendar-frame/events-api.constants";
-import { readCalendarEvents } from "../../../../../calendar-frame/events-api.utilities";
 import {
-  listClauses,
-  toCalendarEventsInput,
-} from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities";
-import { toEventDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+  readCalendarEvents,
+  readShared,
+} from "../../../../../calendar-frame/events-api.utilities";
+import { toCalendarEventsInput } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities";
+import { WEEK_DAYS } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.constants";
+import {
+  addCalendarDays,
+  toEventDays,
+  toSunday,
+} from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { CALENDAR_PAGE_SIZE } from "../../../layout-sections/calendar-reads.constants";
 
 import type {
   CalendarEventRecord,
+  CalendarEventsCall,
   EventsReadQuery,
+  ReadOptions,
 } from "../../../../../calendar-frame/events-api.types";
 import type { QueryFilterNode } from "@codebase/presentation";
 import type { QueryClient } from "@tanstack/react-query";
@@ -18,28 +25,7 @@ import type { QueryClient } from "@tanstack/react-query";
 // 🌎 Public Functions
 
 /**
- * Keeps the events starting on one of `days`, or last on one: a midnight ending is last on the day before.
- */
-export function keepEdgeEvents(
-  events: readonly CalendarEventRecord[],
-  days: readonly [string, string],
-): CalendarEventRecord[] {
-  const kept: CalendarEventRecord[] = [];
-
-  // A loop rather than a callback keeps the call stacks shallow.
-  for (const event of events) {
-    const [startDay, lastDay] = toEventDays(event, event.timezone);
-
-    if (isInDays(startDay, days) || isInDays(lastDay, days)) {
-      kept.push(event);
-    }
-  }
-
-  return kept;
-}
-
-/**
- * Reads every page of a query's events, flat; rejects, sending no more requests, once the signal is aborted.
+ * Reads every page of a query's events, flat, those after the first side by side; rejects, reading no more, once the signal is aborted.
  */
 export async function readEveryEvent(
   client: QueryClient,
@@ -47,34 +33,54 @@ export async function readEveryEvent(
   paging: Readonly<{ signal?: AbortSignal | undefined; size: number }>,
 ): Promise<CalendarEventRecord[]> {
   const { signal, size } = paging;
+  const flat = { ...query, grouping: undefined };
+  const [first] = await readCalendarEvents(
+    client,
+    [toCalendarEventsInput({ ...flat, pagination: { page: 1, size } })],
+    signal,
+  );
+  const rest: CalendarEventsCall[] = [];
+
+  for (let page = 2; page <= (first?.eventPage?.page.count ?? 1); page += 1) {
+    rest.push(toCalendarEventsInput({ ...flat, pagination: { page, size } }));
+  }
+
   const events: CalendarEventRecord[] = [];
-  const read = query.edgesOnly
-    ? { ...query, filter: withEdgeFilter(query) }
-    : query;
-  let count = 1;
 
-  for (let page = 1; page <= count; page += 1) {
-    const [answer] = await readCalendarEvents(
-      client,
-      [
-        toCalendarEventsInput({
-          ...read,
-          grouping: undefined,
-          pagination: { page, size },
-        }),
-      ],
-      signal,
-    );
-
+  for (const answer of [
+    first,
+    ...(await readCalendarEvents(client, rest, signal)),
+  ]) {
     if (!answer?.eventPage) {
       throw new Error("Missing eventPage in calendarEvents response.");
     }
 
     events.push(...answer.eventPage.events);
-    count = answer.eventPage.page.count;
   }
 
   return events;
+}
+
+/**
+ * Reads the events on a week's or day's days, from its whole week's read, which its layout shares.
+ */
+export async function readHourEvents(
+  client: QueryClient,
+  { days, filter, sort }: EventsReadQuery,
+  signal?: AbortSignal,
+): Promise<CalendarEventRecord[]> {
+  const sunday = toSunday(days[0]);
+  const week = weekEventsOptions(client, { filter, sort, sunday });
+  const shown: CalendarEventRecord[] = [];
+
+  // A loop rather than a filtering callback keeps the call stacks shallow.
+  for (const event of await readShared(client, week, signal)) {
+    const [startDay, lastDay] = toEventDays(event, event.timezone);
+
+    if (startDay <= days[1] && lastDay >= days[0]) shown.push(event);
+  }
+
+  return shown;
 }
 
 /**
@@ -106,48 +112,25 @@ export function toSpanningFilter(
   return { or: through };
 }
 
-// 🔏 Private Functions
-
 /**
- * Whether a `YYYY-MM-DD` day falls within `days`, both included.
+ * Every event on a week's days, kept by its Sunday, so moving between weeks reads only the new one.
  */
-function isInDays(day: string, days: readonly [string, string]): boolean {
-  return day >= days[0] && day <= days[1];
-}
+export function weekEventsOptions(
+  client: QueryClient,
+  week: Readonly<Pick<EventsReadQuery, "filter" | "sort"> & { sunday: string }>,
+): ReadOptions<CalendarEventRecord[]> {
+  const { filter, sort, sunday } = week;
+  const days = [sunday, addCalendarDays(sunday, WEEK_DAYS - 1)] as const;
 
-/**
- * The rules an event meets by starting on a day of `days`, or ending on one through the day after its last.
- */
-function toEdgeRules(days: readonly [string, string]): QueryFilterNode[] {
-  const firstMs = Date.parse(`${days[0]}T00:00:00Z`);
-  const lastMs = Date.parse(`${days[1]}T00:00:00Z`);
-  const starts: string[] = [];
-  const ends: string[] = [];
-
-  // Loops rather than a mapping callback keep the call stacks shallow.
-  for (let at = firstMs; at <= lastMs; at += DAY_MILLISECONDS) {
-    starts.push(`day-${new Date(at).toISOString().slice(0, 10)}`);
-  }
-
-  for (
-    let at = firstMs;
-    at <= lastMs + DAY_MILLISECONDS;
-    at += DAY_MILLISECONDS
-  ) {
-    ends.push(`end-day-${new Date(at).toISOString().slice(0, 10)}`);
-  }
-
-  return [
-    { condition: { field: "day", operator: "IS", values: starts } },
-    { condition: { field: "end-day", operator: "IS", values: ends } },
-  ];
-}
-
-/**
- * The query's filter with the time keys of an edges read ANDed in, beside the filter the link holds.
- */
-function withEdgeFilter(query: EventsReadQuery): QueryFilterNode {
   return {
-    and: [{ or: toEdgeRules(query.days) }, ...listClauses(query.filter)],
+    queryFn: async ({ signal }) =>
+      readEveryEvent(
+        client,
+        { days, filter, sort },
+        { signal, size: CALENDAR_PAGE_SIZE },
+      ),
+    queryKey: ["weekEvents", sunday, filter ?? null, sort ?? null],
   };
 }
+
+// 🔏 Private Functions

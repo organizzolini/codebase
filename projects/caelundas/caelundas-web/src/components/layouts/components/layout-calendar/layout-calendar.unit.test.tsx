@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createQueryWrapper } from "../../../../../testing/api/query-client";
+import { createRouterQueryWrapper } from "../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { createRecord } from "../../../../../testing/calendar/calendar-records";
 
@@ -36,7 +36,7 @@ function renderGrid(
       timeZone="UTC"
       tree={null}
     />,
-    { wrapper: createQueryWrapper() },
+    { wrapper: createRouterQueryWrapper() },
   );
 
   return { onNavigationChange };
@@ -60,7 +60,7 @@ describe(LayoutCalendar, () => {
         timeZone="America/New_York"
         tree={null}
       />,
-      { wrapper: createQueryWrapper() },
+      { wrapper: createRouterQueryWrapper() },
     );
 
     expect(screen.getByTestId("layout-calendar").className).toBe(
@@ -107,7 +107,7 @@ describe(LayoutCalendar, () => {
     expect(document.body.textContent).not.toMatch(/[«»]/u);
   });
 
-  it("merges events of one group that crowd the week into a pill that opens in place", () => {
+  it("draws every event of a crowd in the week, and no group in their place", () => {
     renderGrid({
       events: ["00", "02", "05", "07", "10"].map((minute) =>
         createRecord(`at-${minute}`, `2026-03-04T10:${minute}:00Z`),
@@ -115,33 +115,7 @@ describe(LayoutCalendar, () => {
       layout: "calendar-week",
     });
 
-    expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
-
-    fireEvent.click(screen.getByTestId("calendar-group-pill"));
-
     expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(5);
-  });
-
-  it("lists each event of an open group block with its own start and end", () => {
-    renderGrid({
-      events: [
-        createRecord("a", "2026-03-04T10:00:00Z", "2026-03-04T11:00:00Z"),
-        createRecord("b", "2026-03-04T10:30:00Z", "2026-03-04T12:15:00Z"),
-        // Three more side by side with both, so the week is crowded.
-        ...["c", "d", "e"].map((id) =>
-          createRecord(id, "2026-03-04T10:45:00Z"),
-        ),
-      ],
-      layout: "calendar-week",
-    });
-
-    expect(screen.queryByTestId("calendar-group-block-body")).toBeNull();
-
-    fireEvent.click(screen.getByTestId("calendar-group-pill"));
-
-    const body = screen.getByTestId("calendar-group-block-body");
-
-    expect(body.textContent).toContain("10:00 AM – 11:00 AM");
-    expect(body.textContent).toContain("10:30 AM – 12:15 PM");
+    expect(screen.queryByTestId("calendar-group-pill")).toBeNull();
   });
 });

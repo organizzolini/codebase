@@ -26,6 +26,7 @@ import {
   POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES,
   PostgresClientError,
   PostgresClientToolError,
+  PostgresListMigrationsError,
   PostgresListTablesError,
   PostgresReferencedTablesError,
 } from "./postgresql-utilities.constants";
@@ -550,6 +551,30 @@ describe(PostgresqlUtilitiesService, () => {
       await expect(
         instance.listTables({ connection: CONNECTION, schema: "fixture" }),
       ).rejects.toThrow(/refused/u);
+    });
+  });
+
+  describe("listMigrations", () => {
+    it("reports a driver failure with no password in it", async () => {
+      expect.hasAssertions();
+
+      vi.spyOn(DataSource.prototype, "initialize").mockRejectedValue(
+        new Error(`login failed for ${CONNECTION.password}`),
+      );
+      onTestFinished(() => {
+        vi.restoreAllMocks();
+      });
+      const { instance } = await buildTestingModule(
+        PostgresqlUtilitiesService,
+        { providers: PROVIDERS },
+      );
+
+      const failure = await instance
+        .listMigrations({ connection: CONNECTION, schema: "fixture" })
+        .catch((error: unknown) => error);
+
+      expect(failure).toBeInstanceOf(PostgresListMigrationsError);
+      expect(String(failure)).not.toContain(CONNECTION.password);
     });
   });
 

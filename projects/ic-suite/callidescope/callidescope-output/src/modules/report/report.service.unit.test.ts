@@ -249,4 +249,22 @@ describe(ReportService, () => {
   it("renders nothing for a stack with no frames", () => {
     expect(service.renderStackTree(stack([]))).toBe("");
   });
+
+  // 🔤 Code spans
+
+  it.each([
+    ["a plain name", "Alpha.run", "`Alpha.run`"],
+    ["a name over several lines", "each([\n  a\n])", "`each([ a ])`"],
+    ["a name holding a template", "each([`a`, b])", "``each([`a`, b])``"],
+    ["a name holding a run of backticks", "a ``b` c", "```a ``b` c```"],
+    ["a name ending in a backtick", "tag`a`", "`` tag`a` ``"],
+  ])("fences %s so its backticks cannot close the span", (_, name, span) => {
+    expect(service.renderCodeSpan(name)).toBe(span);
+  });
+
+  it("escapes a pipe inside a table cell's code span", () => {
+    expect(service.renderCodeCell("each([`a`, b | c])")).toBe(
+      "``each([`a`, b \\| c])``",
+    );
+  });
 });

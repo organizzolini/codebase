@@ -31,6 +31,8 @@ export interface UseLayoutToolbarProperties {
  */
 export interface UseLayoutToolbarResult {
   handleNavigationChange: (reported: DateRangeNavigation) => void;
+  /** Whether the page scrolls behind a floating query bar. */
+  isPageScrolling: boolean;
   layoutClassName: string;
   toolbarFilters: ReactNode;
 }

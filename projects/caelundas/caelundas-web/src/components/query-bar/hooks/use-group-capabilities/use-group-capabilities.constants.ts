@@ -6,6 +6,10 @@ import type {
 
 // 🔐 Private Constants
 
+const COLOR_HINT = "Colors events by the first group";
+
+const DIVIDE_HINT = "Divides each day into a column per group";
+
 // 🔑 Public Constants
 
 /**
@@ -14,7 +18,7 @@ import type {
 export const LOCKED_CALENDAR_GROUPS: Readonly<
   Partial<Record<LayoutName, readonly DerivedPeriodId[]>>
 > = {
-  "calendar-day": ["day"],
+  "calendar-day": ["week", "day"],
   "calendar-month": ["month", "week", "day"],
   "calendar-week": ["week", "day"],
   "calendar-year": ["year", "month"],
@@ -32,5 +36,13 @@ export const LOCKED_TIMELINE_GROUPS: Readonly<
   year: ["year", "month"],
 };
 
-/** What the strip says where the first group only colors. */
-export const COLOR_HINT = "Colors events by the first group";
+/**
+ * What the strip says of a layout with no rows to section.
+ */
+export const LAYOUT_HINTS: Readonly<Partial<Record<LayoutName, string>>> = {
+  "calendar-day": DIVIDE_HINT,
+  "calendar-month": COLOR_HINT,
+  "calendar-week": DIVIDE_HINT,
+  "calendar-year": COLOR_HINT,
+  skyfield: COLOR_HINT,
+};

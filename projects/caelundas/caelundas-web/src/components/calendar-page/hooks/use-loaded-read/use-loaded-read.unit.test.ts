@@ -10,8 +10,8 @@ import { useLoadedRead } from "./use-loaded-read";
 
 import type { GroupTree } from "../../components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-group-facet-store/calendar-group-tree.types";
 
-const { findLoadedFor, findPagePlace, findTotal } = renderHook(() =>
-  useLoadedRead(),
+const { findLoadedFor, findPagePlace, findTotal, isLoadedFor } = renderHook(
+  () => useLoadedRead(),
 ).result.current;
 
 describe(useLoadedRead, () => {
@@ -22,6 +22,22 @@ describe(useLoadedRead, () => {
       findLoadedFor: expect.any(Function),
       findPagePlace: expect.any(Function),
       findTotal: expect.any(Function),
+      isLoadedFor: expect.any(Function),
+    });
+  });
+
+  describe("isLoadedFor", () => {
+    const loaded = {
+      anchor: new Date("2026-03-04T12:00:00Z"),
+      layout: "calendar-week",
+    } as const;
+
+    it("holds for the layout and day the load was for, and no other", () => {
+      const other = new Date("2026-06-04T12:00:00Z");
+
+      expect(isLoadedFor(loaded, "calendar-week", loaded.anchor)).toBe(true);
+      expect(isLoadedFor(loaded, "calendar-week", other)).toBe(false);
+      expect(isLoadedFor(loaded, "calendar-day", loaded.anchor)).toBe(false);
     });
   });
 

@@ -4,7 +4,7 @@
 
 The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
-- **anti**: The half of `podAntiAffinity` that keeps the pods of one Deployment on different nodes when the pool has more than one, in `helm/kubernetes-deployment/templates/deployment.yaml`.
+- **anti**: The half of `podAntiAffinity` that keeps pods apart: those of one Deployment on different nodes when the pool has more than one, in `helm/kubernetes-deployment/templates/deployment.yaml`, and those of any two Jobs off one node at the same time, in `helm/kubernetes-job/templates/job.yaml`.
 - **automount**: Whether Kubernetes mounts a service account's token into its pods, `automount_service_account_token`, turned off for `cluster-reader` in `terraform/modules/cluster-reader/main.tf`, since no pod runs as it.
 - **cnpg**: CloudNativePG, as its API group and labels spell it, such as `cnpg.io/reload`, which has the operator apply a changed password Secret at once.
 - **dimension**: Length of an embedding vector, here the 4096 native dimensions of the sempientor embedding model, which the pgvector column must match.

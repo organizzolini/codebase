@@ -1,3 +1,13 @@
+## 0.0.172 (2027-01-01)
+
+### 🩹 Fixes
+
+- **callidescope,testing:** 🐛 keep names with backticks in one code span ([#4583](https://github.com/organizzolini/codebase/pull/4583), [#4580](https://github.com/organizzolini/codebase/issues/4580))
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-interface to 0.0.168
+
 ## 0.0.171 (2027-01-01)
 
 ### 🧱 Updated Dependencies

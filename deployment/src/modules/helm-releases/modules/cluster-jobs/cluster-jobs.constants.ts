@@ -21,25 +21,38 @@ export const projectOptionSchema = z
   .string({ error: "--project is required, such as --project lexico" })
   .regex(/^[a-z][a-z0-9_]*$/u, "--project must be a project's name");
 
-/** Which Job it is, and whether it ended. */
-export const jobSchema = z
+/** The label every Job carries, whichever project it belongs to. */
+export const JOB_SELECTOR = `app.kubernetes.io/name=${JOB_CHART}`;
+
+/** The cluster's Jobs: which each is, and whether it ended. */
+export const jobListSchema = z
   .object({
-    metadata: z.object({ uid: z.string().min(1) }),
-    status: z
-      .object({
-        conditions: z
-          .array(z.object({ status: z.string(), type: z.string() }))
-          .optional(),
-      })
-      .optional(),
-  })
-  .transform(({ metadata, status }) => ({
-    finished: (status?.conditions ?? []).some(
-      ({ status: state, type }) =>
-        state === "True" && FINISHED_CONDITIONS.has(type),
+    items: z.array(
+      z
+        .object({
+          metadata: z.object({
+            name: z.string().min(1),
+            namespace: z.string().min(1),
+            uid: z.string().min(1),
+          }),
+          status: z
+            .object({
+              conditions: z
+                .array(z.object({ status: z.string(), type: z.string() }))
+                .optional(),
+            })
+            .optional(),
+        })
+        .transform(({ metadata, status }) => ({
+          ...metadata,
+          finished: (status?.conditions ?? []).some(
+            ({ status: state, type }) =>
+              state === "True" && FINISHED_CONDITIONS.has(type),
+          ),
+        })),
     ),
-    uid: metadata.uid,
-  }));
+  })
+  .transform(({ items }) => items);
 
 /** Message: a project none of whose command lines runs as a Job. */
 export const unknownProjectMessage = (
@@ -48,9 +61,9 @@ export const unknownProjectMessage = (
 ): string =>
   `❌ ${project} has no command line that runs in the cluster: choose ${known.join(", ")}`;
 
-/** Message: the project's one Job slot is taken. */
+/** Message: the cluster's one Job slot is taken. */
 export const runningJobMessage = (job: string, namespace: string): string =>
-  `❌ ${job} is still running, and a project runs one Job at a time. Follow it with \`kubectl logs -f job/${job} -n ${namespace}\`, or stop it with \`kubectl delete job ${job} -n ${namespace}\``;
+  `❌ ${job} is still running, and the cluster runs one Job at a time. Follow it with \`kubectl logs -f job/${job} -n ${namespace}\`, or stop it with \`kubectl delete job ${job} -n ${namespace}\``;
 
 /** Message: how to follow the Job just created. */
 export const startedJobMessage = (

@@ -175,6 +175,21 @@ enum ConditionOperator {
   STARTS_WITH
 }
 
+"""One of the conditions that all hold, or the sole formula."""
+type EquationCondition {
+  """Its text, in order."""
+  parts: [EquationPart!]!
+}
+
+"""A run of an equation's text, which may name an attribute."""
+type EquationPart {
+  """The slug of the attribute it names; null for the rest."""
+  attribute: String
+
+  """The text, spaces included."""
+  text: String!
+}
+
 type FacetPage {
   headings: [Heading!]!
   pageInfo: FacetPageInfo!
@@ -331,6 +346,14 @@ type Query {
   Every root, the attributes a meander can be queried by under it and their values, and a query's limits, all from the database.
   """
   attributes: Attributes!
+
+  """
+  The conditions that define a combined attribute, which all hold together; null for one measured on the drawing, or that does not exist.
+  """
+  equation(
+    """The attribute's slug."""
+    attribute: String!
+  ): [EquationCondition!]
 
   """
   One page of the meanders a query keeps, filtered by their attributes and sorted by their values, then Code; under a grouping, one page of headings until the path opens its last facet.

@@ -8,7 +8,8 @@ import { HelmReleasesService } from "../../helm-releases.service";
 import {
   ENTRY_FILE,
   JOB_CHART,
-  jobSchema,
+  JOB_SELECTOR,
+  jobListSchema,
   runningJobMessage,
   startedJobMessage,
   unknownProjectMessage,
@@ -17,10 +18,11 @@ import {
 import type { HelmRelease } from "../../helm-releases.types";
 import type { ClusterJob } from "./cluster-jobs.types";
 import type { Command } from "@codebase/processes";
+import type { z } from "zod";
 
 /**
- * Starts a project's command line as a Job, with `kubectl` alone. Every Job of
- * a project has one name, so the cluster itself refuses a second while one runs.
+ * Starts a project's command line as a Job, with `kubectl` alone, unless any
+ * project's Job runs. Of two started at once, the chart keeps one waiting.
  */
 @Injectable()
 export class ClusterJobsService {
@@ -38,33 +40,20 @@ export class ClusterJobsService {
   // 🔏 Private Methods
 
   /**
-   * Removes the finished Job, freeing its name, by uid, so never a Job started
+   * Removes a finished Job, freeing its name, by uid, so never a Job started
    * meanwhile.
-   * @throws When the Job is still running.
    */
-  private clearFinished(job: string, namespace: string): void {
-    const found = this.execution.executeOrThrow([
-      "kubectl",
-      "get",
-      "job",
-      job,
-      "--namespace",
-      namespace,
-      "--ignore-not-found",
-      "--output",
-      "json",
-    ]).stdout;
-    if (found.trim() === "") return;
-
-    const { finished, uid } = jobSchema.parse(JSON.parse(found));
-    if (!finished) throw new Error(runningJobMessage(job, namespace));
-
+  private clearFinished({
+    name,
+    namespace,
+    uid,
+  }: z.infer<typeof jobListSchema>[number]): void {
     this.execution.executeOrThrow(
       [
         "kubectl",
         "delete",
         "--raw",
-        `/apis/batch/v1/namespaces/${namespace}/jobs/${job}`,
+        `/apis/batch/v1/namespaces/${namespace}/jobs/${name}`,
         "--filename",
         "-",
       ],
@@ -98,7 +87,10 @@ export class ClusterJobsService {
       this.execution.requireSuccess(first, this.execution.commandLine(command));
     }
 
-    this.clearFinished(job, namespace);
+    const finished = this.requireNoneRunning().find(
+      (found) => found.name === job && found.namespace === namespace,
+    );
+    if (finished !== undefined) this.clearFinished(finished);
     this.execution.executeOrThrow(command, { input: manifest });
   }
 
@@ -123,6 +115,31 @@ export class ClusterJobsService {
       ["helm", "template", `${project}-cli`, ...chart, "--values", "-"],
       { input },
     ).stdout;
+  }
+
+  /**
+   * Refuses while any project's Job runs.
+   * @returns Every project's Jobs, all finished.
+   * @throws When one is still running, naming it.
+   */
+  private requireNoneRunning(): z.infer<typeof jobListSchema> {
+    const listed = this.execution.executeOrThrow([
+      "kubectl",
+      "get",
+      "jobs",
+      "--all-namespaces",
+      "--selector",
+      JOB_SELECTOR,
+      "--output",
+      "json",
+    ]).stdout;
+    const jobs = jobListSchema.parse(JSON.parse(listed));
+    const running = jobs.find(({ finished }) => !finished);
+    if (running !== undefined) {
+      throw new Error(runningJobMessage(running.name, running.namespace));
+    }
+
+    return jobs;
   }
 
   /**
@@ -157,7 +174,7 @@ export class ClusterJobsService {
   /**
    * Starts the Job, without waiting.
    * @returns How to follow it, as Markdown.
-   * @throws When the last Job still runs, or a tool fails.
+   * @throws When any project's Job still runs, or a tool fails.
    */
   public start(job: ClusterJob, root = WORKSPACE_ROOT): string {
     const { project, target } = job;
@@ -173,6 +190,7 @@ export class ClusterJobsService {
       this.helmReleases.chartArguments(root, release),
     );
 
+    this.requireNoneRunning();
     this.create(name, project, manifest);
 
     return startedJobMessage(name, project, database);

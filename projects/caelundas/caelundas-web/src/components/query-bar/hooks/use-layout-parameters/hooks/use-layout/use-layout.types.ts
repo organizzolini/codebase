@@ -12,6 +12,8 @@ export interface UseLayoutResult {
   handleDateChange: (date: Date) => void;
   /** Opens a day in another layout, or the timeline at another scale. */
   handleDayOpen: DayOpener;
+  /** Shows the period of a day scrolled to, in the same history entry. */
+  handleDayScroll: (day: string) => void;
   /** Switches the layout. */
   handleLayoutChange: (layout: LayoutName) => void;
   /** Writes the range a layout shows. */

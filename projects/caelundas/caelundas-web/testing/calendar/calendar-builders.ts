@@ -4,6 +4,10 @@ import type {
   AttributeValue,
   ValuedAttribute,
 } from "../../src/components/calendar-frame/events-api.types";
+import type {
+  HourColumn,
+  HourDay,
+} from "../../src/components/layouts/components/layout-calendar/components/calendar-hour-grid/calendar-hour-grid.types";
 import type { EventGroupNode } from "../../src/components/query-bar/hooks/use-group-query/event-groups.types";
 import type { AttributeFieldsFragment } from "../../src/graphql/generated/operations";
 
@@ -240,3 +244,39 @@ export const SAMPLE_ROWS: readonly AttributeFieldsFragment[] = [
     valueType: null,
   }),
 ];
+
+/**
+ * A column of a day, whole and empty unless told.
+ */
+export function createHourColumn(
+  day: string,
+  change: Partial<HourColumn> = {},
+): HourColumn {
+  return {
+    day,
+    events: [],
+    groups: [],
+    id: `${day}${change.groups?.at(-1)?.id ?? ""}`,
+    isLast: true,
+    lanes: 1,
+    segments: [],
+    ...change,
+  };
+}
+
+/**
+ * A day of the hour grid, whole and with nothing running through it unless told.
+ */
+export function createHourDay(
+  day: string,
+  change: Partial<HourDay> = {},
+): HourDay {
+  return {
+    columns: [createHourColumn(day)],
+    date: new Date(`${day}T00:00:00.000Z`),
+    day,
+    groups: [],
+    place: `all-day/${day}`,
+    ...change,
+  };
+}

@@ -18,6 +18,7 @@ const LOADED: CalendarData = {
   filter: undefined,
   grouping: { facets: [] },
   groups: null,
+  isDivided: true,
   layout: "calendar-month",
   metrics: null,
   page: null,

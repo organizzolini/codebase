@@ -1,4 +1,10 @@
 import { QueryClientProvider } from "@tanstack/react-query";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterContextProvider,
+} from "@tanstack/react-router";
 
 import { createQueryClient } from "@codebase/presentation";
 
@@ -13,6 +19,25 @@ export function createQueryWrapper(
 ): (properties: { children?: ReactNode }) => ReactNode {
   return ({ children }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+}
+
+/**
+ * The query wrapper in a router of no pages, for what follows the page's links without one of its own.
+ */
+export function createRouterQueryWrapper(
+  client?: QueryClient,
+): (properties: { children?: ReactNode }) => ReactNode {
+  const QueryWrapper = createQueryWrapper(client);
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routeTree: createRootRoute(),
+  });
+
+  return ({ children }) => (
+    <RouterContextProvider router={router}>
+      <QueryWrapper>{children}</QueryWrapper>
+    </RouterContextProvider>
   );
 }
 

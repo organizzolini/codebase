@@ -6,10 +6,9 @@ import { useCalendarDays } from "../../../calendar-page/components/index-calenda
 import { DERIVED_PERIOD_ICONS } from "../use-group-query/event-groups.constants";
 import { useLayoutQuery } from "../use-layout-parameters/hooks/use-layout-query/use-layout-query";
 import { LAYOUT_LABELS } from "../use-layout-parameters/layout-names.constants";
-import { isDatabaseLayout } from "../use-layout-parameters/layout-names.utilities";
 
 import {
-  COLOR_HINT,
+  LAYOUT_HINTS,
   LOCKED_CALENDAR_GROUPS,
   LOCKED_TIMELINE_GROUPS,
 } from "./use-group-capabilities.constants";
@@ -62,8 +61,6 @@ export function useGroupCapabilities(
       ? { after: toFacets(LOCKED_TIMELINE_GROUPS[scale]), before: [] }
       : { after: [], before: toFacets(LOCKED_CALENDAR_GROUPS[layout] ?? []) };
   }, [valuedAttributes, layout, scale]);
-  // Month, week and day have no rows to section: the first group only colors.
-  const hasRows = isDatabaseLayout(layout) || layout === "timeline";
 
   // 💪 Handlers
   const canCollapse = useCallback(
@@ -93,7 +90,7 @@ export function useGroupCapabilities(
   return {
     canCollapse,
     canExpand,
-    hint: hasRows ? undefined : COLOR_HINT,
+    hint: LAYOUT_HINTS[layout],
     locked,
     onCollapseAll,
     onExpandAll,

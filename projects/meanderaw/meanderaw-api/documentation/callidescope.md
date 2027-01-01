@@ -6,13 +6,13 @@ Call stacks traced through `projects/meanderaw/meanderaw-api`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 146 |
-| Files | 35 |
-| Calls traced | 153 |
-| Call stacks | 8 |
+| Callables | 170 |
+| Files | 44 |
+| Calls traced | 174 |
+| Call stacks | 10 |
 | Deepest stack | 16 |
-| Stacks through recursion | 0 |
-| Unfollowable calls | 2 |
+| Stacks through recursion | 1 |
+| Unfollowable calls | 3 |
 
 ### Limits
 
@@ -95,7 +95,33 @@ What this project is judged against, as declared in its own `callidescope.config
                                  ↳ Whether a reader's value is a number.
 ```
 
-**3. `AttributesService.constructor`** — depth ≥ 10 · orphan-root
+**3. `EquationsService.constructor`** — depth ≥ 12 · orphan-root
+
+```text
+🚀 EquationsService.constructor(…): EquationsService [projects/meanderaw/meanderaw-api/src/modules/equations/equations.service.ts:27]
+  └─> EquationsService.keep(…)(…): Promise<Map<string, { parts: { attribute: null | string; text: string; }[]; }[]>> [projects/meanderaw/meanderaw-api/src/modules/equations/equations.service.ts:33]
+    └─> EquationsService.build(): Promise<Map<string, GraphQLData<EquationConditionEntity>[]>> [projects/meanderaw/meanderaw-api/src/modules/equations/equations.service.ts:50]
+       ↳ Every equation as the copies hold it now.
+      └─> EquationTextService.write(…): Map<string, { parts: { attribute: null | string; text: string; }[]; }[]> [projects/meanderaw/meanderaw-api/src/modules/equations/modules/equation-text/equation-text.service.ts:144]
+         ↳ Every equation by the slug it defines, from all their nodes, operands in order.
+        └─> EquationTextService.flatMap(…)(…): [] | [readonly [string, { parts: { attribute: null | string; text: string; }[]; }[]]] [projects/meanderaw/meanderaw-api/src/modules/equations/modules/equation-text/equation-text.service.ts:155]
+          └─> EquationTextService.conditions(…): { parts: { attribute: null | string; text: string; }[]; }[] (cycle) [projects/meanderaw/meanderaw-api/src/modules/equations/modules/equation-text/equation-text.service.ts:38]
+             ↳ What must all hold, each once: an equation may share a base with another.
+            └─> EquationTextService.flatMap(…)(…): { parts: { attribute: null | string; text: string; }[]; }[] (cycle) [projects/meanderaw/meanderaw-api/src/modules/equations/modules/equation-text/equation-text.service.ts:44]
+              └─> EquationTextService.join(…): WrittenNode (cycle) [projects/meanderaw/meanderaw-api/src/modules/equations/modules/equation-text/equation-text.service.ts:64]
+                 ↳ The operands with the symbol between them, in parentheses where needed.
+                └─> EquationTextService.flatMap(…)(…): { attribute: null | string; text: string; }[] (cycle) [projects/meanderaw/meanderaw-api/src/modules/equations/modules/equation-text/equation-text.service.ts:70]
+                  └─> EquationTextService.writeNode(row: EquationRow, operands: EquationOperands): WrittenNode (cycle) [projects/meanderaw/meanderaw-api/src/modules/equations/modules/equation-text/equation-text.service.ts:99]
+                     ↳ A node as text; flags that add up to one or more read as "or".
+                    └─> EquationTextService.every(…)(flag: EquationRow): boolean [projects/meanderaw/meanderaw-api/src/modules/equations/modules/equation-text/equation-text.service.ts:134]
+                      └─> EquationTextService.isFlag(row: EquationRow): boolean [projects/meanderaw/meanderaw-api/src/modules/equations/modules/equation-text/equation-text.service.ts:57]
+                         ↳ Whether a node answers yes or no.
+```
+
+<details>
+<summary>7 more call stacks</summary>
+
+**4. `AttributesService.constructor`** — depth ≥ 10 · orphan-root
 
 ```text
 🚀 AttributesService.constructor(…): AttributesService [projects/meanderaw/meanderaw-api/src/modules/attributes/attributes.service.ts:43]
@@ -115,10 +141,7 @@ What this project is judged against, as declared in its own `callidescope.config
                   └─> AnalyticalIngestService.anonymous(_: (value: PromiseLike<never>) => void, reject: (reason?: any) => void): void [projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:154]
 ```
 
-<details>
-<summary>5 more call stacks</summary>
-
-**4. `MeandersResolver.svg`** — depth ≥ 7 · decorated-method
+**5. `MeandersResolver.svg`** — depth ≥ 7 · decorated-method
 
 ```text
 🚀 MeandersResolver.svg(meander: GraphQLData<MeanderEntity>, repeats: number): string [projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.resolver.ts:33]
@@ -137,7 +160,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Rounds a coordinate to five decimal places and trims any trailing zeros.
 ```
 
-**5. `MeandersMapService.read`** — depth 4 · orphan-root
+**6. `MeandersMapService.read`** — depth 4 · orphan-root
 
 ```text
 🚀 MeandersMapService.read(slug: string): QuerySqlStorage | undefined [projects/meanderaw/meanderaw-api/src/modules/meanders-query/modules/meanders-map/meanders-map.service.ts:84]
@@ -148,7 +171,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> MeandersMapService.filter(…)({ parentId }: NamedAttribute): boolean [projects/meanderaw/meanderaw-api/src/modules/meanders-query/modules/meanders-map/meanders-map.service.ts:32]
 ```
 
-**6. `MeandersQueryService.anonymous`** — depth 3 · orphan-root
+**7. `MeandersQueryService.anonymous`** — depth 3 · orphan-root
 
 ```text
 🚀 MeandersQueryService.anonymous(…): (MeanderAttributeEntity & { slug: string; values: string[]; })[] [projects/meanderaw/meanderaw-api/src/modules/meanders-query/meanders-query.service.ts:231]
@@ -156,7 +179,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> MeandersQueryService.filter(…)(row: SelectionRow): boolean [projects/meanderaw/meanderaw-api/src/modules/meanders-query/meanders-query.service.ts:234]
 ```
 
-**7. `bootstrap`** — depth 3 · orphan-root
+**8. `bootstrap`** — depth 3 · orphan-root
 
 ```text
 🚀 bootstrap(): Promise<void> [projects/meanderaw/meanderaw-api/src/meanderaw-api.ts:11]
@@ -167,7 +190,16 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ CORS options for the allowed origins: `*` allows all, an empty list none. `maxAge` is a preflight's lifetime in seconds.
 ```
 
-**8. `OperationDefinition`** — depth 2 · orphan-root
+**9. `EquationsResolver.equation`** — depth ≥ 2 · decorated-method
+
+```text
+🚀 EquationsResolver.equation(attribute: string): Promise<GraphQLData<EquationConditionEntity>[] | null> [projects/meanderaw/meanderaw-api/src/modules/equations/equations.resolver.ts:23]
+   ↳ What defines the attribute of a slug.
+  └─> EquationsService.findBySlug(slug: string): Promise<GraphQLData<EquationConditionEntity>[] | null> [projects/meanderaw/meanderaw-api/src/modules/equations/equations.service.ts:67]
+     ↳ What defines an attribute, or null for one that is measured or unknown.
+```
+
+**10. `OperationDefinition`** — depth 2 · orphan-root
 
 ```text
 🚀 OperationDefinition(operation: OperationDefinitionNode): void [projects/meanderaw/meanderaw-api/src/meanderaw-api.constants.ts:85]
@@ -186,13 +218,15 @@ What this project is judged against, as declared in its own `callidescope.config
 | `QueryLookupService.readAttributes` | 6 | `QueryLookupService.filter(…)`, `QueryLookupService.map(…)`, `AnalyticalIngestService.query`, `QueryLookupService.flatMap(…)`, `QueryLookupService.map(…)`, `QueryLookupService.filter(…)` | `projects/meanderaw/meanderaw-api/src/modules/meanders-query/modules/query-lookup/query-lookup.service.ts:206` |
 
 <details>
-<summary>65 more callables</summary>
+<summary>77 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `MeandersQueryService.catalogOf` | 6 | `QueryPathsService.firstOf`, `MeandersQueryService.validated`, `MeandersQueryService.flatMap(…)`, `QueryLookupService.readAttributes`, `MeandersQueryService.namedBy`, `MeandersHeadingsService.slugsOf` | `projects/meanderaw/meanderaw-api/src/modules/meanders-query/meanders-query.service.ts:83` |
 | `QueryLookupService.expandedFacets` | 4 | `QueryLookupService.every(…)`, `QueryLookupService.map(…)`, `QueryLookupService.flatMap(…)`, `QueryRootsService.expandRoots` | `projects/meanderaw/meanderaw-api/src/modules/meanders-query/modules/query-lookup/query-lookup.service.ts:50` |
 | `MeandersCheckService.checkCondition` | 4 | `QueryLookupService.attributeOf`, `QueryLookupService.badInput`, `MeandersCheckService.checkNumbers`, `MeandersCheckService.checkValues` | `projects/meanderaw/meanderaw-api/src/modules/meanders-query/modules/meanders-check/meanders-check.service.ts:36` |
+| `EquationTextService.conditions` | 3 | `EquationTextService.flatMap(…)`, `EquationTextService.writeNode`, `EquationTextService.map(…)` | `projects/meanderaw/meanderaw-api/src/modules/equations/modules/equation-text/equation-text.service.ts:38` |
+| `EquationTextService.writeNode` | 3 | `EquationTextService.parenthesize`, `EquationTextService.every(…)`, `EquationTextService.join` | `projects/meanderaw/meanderaw-api/src/modules/equations/modules/equation-text/equation-text.service.ts:99` |
 | `QueryLookupService.expandedFilter` | 3 | `QueryLookupService.map(…)`, `QueryLookupService.map(…)`, `QueryRootsService.expandRootFilters` | `projects/meanderaw/meanderaw-api/src/modules/meanders-query/modules/query-lookup/query-lookup.service.ts:101` |
 | `QueryLookupService.expandedQuery` | 3 | `QueryLookupService.expandedFacets`, `QueryLookupService.filter(…)`, `QueryLookupService.flatMap(…)` | `projects/meanderaw/meanderaw-api/src/modules/meanders-query/modules/query-lookup/query-lookup.service.ts:136` |
 | `MeandersCheckService.check` | 3 | `MeandersCheckService.checkNode`, `MeandersCheckService.isKept`, `QueryLookupService.badInput` | `projects/meanderaw/meanderaw-api/src/modules/meanders-query/modules/meanders-check/meanders-check.service.ts:167` |
@@ -206,6 +240,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `AttributesService.constructor` | 2 | `AttributesService.keep(…)`, `AnalyticalAnswersService.keep` | `projects/meanderaw/meanderaw-api/src/modules/attributes/attributes.service.ts:43` |
 | `AttributesService.attribute` | 2 | `AttributesService.defaultFilter`, `AttributesService.operators` | `projects/meanderaw/meanderaw-api/src/modules/attributes/attributes.service.ts:63` |
 | `AttributesService.build` | 2 | `AnalyticalIngestService.query`, `AttributesService.map(…)` | `projects/meanderaw/meanderaw-api/src/modules/attributes/attributes.service.ts:102` |
+| `EquationTextService.flatMap(…)` | 2 | `EquationTextService.writeNode`, `EquationTextService.parenthesize` | `projects/meanderaw/meanderaw-api/src/modules/equations/modules/equation-text/equation-text.service.ts:70` |
+| `EquationsService.constructor` | 2 | `EquationsService.keep(…)`, `AnalyticalAnswersService.keep` | `projects/meanderaw/meanderaw-api/src/modules/equations/equations.service.ts:27` |
+| `EquationsService.build` | 2 | `AnalyticalIngestService.query`, `EquationTextService.write` | `projects/meanderaw/meanderaw-api/src/modules/equations/equations.service.ts:50` |
 | `MeandersService.draw` | 2 | `CodeService.parse`, `DrawingService.render` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.service.ts:36` |
 | `QueryLookupService.flatMap(…)` | 2 | `QueryLookupService.map(…)`, `QueryLookupService.expandedFacets` | `projects/meanderaw/meanderaw-api/src/modules/meanders-query/modules/query-lookup/query-lookup.service.ts:153` |
 | `MeandersCheckService.checkNode` | 2 | `MeandersCheckService.checkCondition`, `QueryLookupService.badInput` | `projects/meanderaw/meanderaw-api/src/modules/meanders-query/modules/meanders-check/meanders-check.service.ts:62` |
@@ -231,6 +268,13 @@ What this project is judged against, as declared in its own `callidescope.config
 | `AttributesService.keep(…)` | 1 | `AttributesService.build` | `projects/meanderaw/meanderaw-api/src/modules/attributes/attributes.service.ts:48` |
 | `AttributesService.map(…)` | 1 | `AttributesService.attribute` | `projects/meanderaw/meanderaw-api/src/modules/attributes/attributes.service.ts:124` |
 | `AttributesService.defaultFilter` | 1 | `AttributesService.find(…)` | `projects/meanderaw/meanderaw-api/src/modules/attributes/attributes.service.ts:142` |
+| `EquationTextService.flatMap(…)` | 1 | `EquationTextService.conditions` | `projects/meanderaw/meanderaw-api/src/modules/equations/modules/equation-text/equation-text.service.ts:44` |
+| `EquationTextService.join` | 1 | `EquationTextService.flatMap(…)` | `projects/meanderaw/meanderaw-api/src/modules/equations/modules/equation-text/equation-text.service.ts:64` |
+| `EquationTextService.every(…)` | 1 | `EquationTextService.isFlag` | `projects/meanderaw/meanderaw-api/src/modules/equations/modules/equation-text/equation-text.service.ts:134` |
+| `EquationTextService.write` | 1 | `EquationTextService.flatMap(…)` | `projects/meanderaw/meanderaw-api/src/modules/equations/modules/equation-text/equation-text.service.ts:144` |
+| `EquationTextService.flatMap(…)` | 1 | `EquationTextService.conditions` | `projects/meanderaw/meanderaw-api/src/modules/equations/modules/equation-text/equation-text.service.ts:155` |
+| `EquationsService.keep(…)` | 1 | `EquationsService.build` | `projects/meanderaw/meanderaw-api/src/modules/equations/equations.service.ts:33` |
+| `EquationsResolver.equation` | 1 | `EquationsService.findBySlug` | `projects/meanderaw/meanderaw-api/src/modules/equations/equations.resolver.ts:23` |
 | `MeandersResolver.svg` | 1 | `MeandersService.draw` | `projects/meanderaw/meanderaw-api/src/modules/meanders/meanders.resolver.ts:33` |
 | `QueryLookupService.attributeOf` | 1 | `QueryLookupService.notFound` | `projects/meanderaw/meanderaw-api/src/modules/meanders-query/modules/query-lookup/query-lookup.service.ts:78` |
 | `QueryLookupService.filter(…)` | 1 | `QueryLookupService.findIndex(…)` | `projects/meanderaw/meanderaw-api/src/modules/meanders-query/modules/query-lookup/query-lookup.service.ts:162` |

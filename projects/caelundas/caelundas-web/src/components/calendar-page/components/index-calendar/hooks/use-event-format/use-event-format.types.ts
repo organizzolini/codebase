@@ -15,13 +15,6 @@ export interface UseEventFormatResult {
    */
   formatDuration: (minutes: number) => string;
   /**
-   * Writes the times an event runs between, such as "10:20 AM.
-   */
-  formatEventRange: (
-    event: Readonly<{ end: Date; start: Date }>,
-    timeZone: string,
-  ) => string;
-  /**
    * Writes an event's start and end in a zone, adding years.
    */
   formatEventSpan: (start: Date, end: Date, timeZone: string) => string;

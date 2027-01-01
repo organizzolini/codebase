@@ -1,5 +1,4 @@
 import { PillContent } from "./components/pill-content/pill-content";
-import { PillInlineButton } from "./components/pill-inline-button/pill-inline-button";
 import {
   DEFAULT_PILL_CLASS_NAME,
   PILL_BUTTON_CLASS_NAME,
@@ -38,10 +37,6 @@ export interface PillProperties {
    * The symbol that leads the label.
    */
   icon?: ReactNode;
-  /**
-   * Whether the pill presses from inside another button, as in an hour-grid block.
-   */
-  isInline?: boolean | undefined;
   label?: string | undefined;
   /**
    * Replaces the label's default truncation.
@@ -73,7 +68,6 @@ export function Pill(properties: Readonly<PillProperties>): ReactNode {
     dense = false,
     expanded,
     icon,
-    isInline,
     label,
     labelClassName = "truncate",
     onPress,
@@ -106,22 +100,6 @@ export function Pill(properties: Readonly<PillProperties>): ReactNode {
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (onPress !== undefined && isInline === true) {
-    return (
-      <PillInlineButton
-        ariaLabel={ariaLabel}
-        buttonClassName={`${className} ${PILL_BUTTON_CLASS_NAME}`}
-        expanded={expanded}
-        onPress={onPress}
-        style={style}
-        testId={testId}
-        title={title}
-      >
-        {content}
-      </PillInlineButton>
-    );
-  }
-
   if (onPress !== undefined) {
     return (
       <button

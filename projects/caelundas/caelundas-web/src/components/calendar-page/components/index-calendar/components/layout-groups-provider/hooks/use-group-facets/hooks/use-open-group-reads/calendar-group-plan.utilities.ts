@@ -1,4 +1,7 @@
-import { isPagedLayout } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import {
+  isHourLayout,
+  isPagedLayout,
+} from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import {
   toCalendarInputQuery,
   toMetricInputQuery,
@@ -8,16 +11,13 @@ import {
 
 import type { TreeInputs } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.types";
 import type { CalendarSearch } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
-import type {
-  GridLayoutName,
-  LayoutName,
-} from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { GroupTreePlan } from "../use-group-facet-store/calendar-group-tree.types";
 
 // 🌎 Public Functions
 
 /**
- * The tree a layout reads, by the query that layout builds; none for the skyfield or no grouping.
+ * The tree a layout reads, by the query that layout builds; none for the skyfield, a week, a day or no grouping.
  */
 export function planGroupTree(
   search: CalendarSearch,
@@ -28,22 +28,14 @@ export function planGroupTree(
   // A link that names no layout, and no window to measure, reads as the month.
   const layout = search.layout ?? "calendar-month";
 
-  if (grouping.facets.length === 0 || layout === "skyfield") {
+  if (isUngrouped(layout, grouping)) {
     return null;
   }
 
-  const gridLayout = readGridLayout(layout);
-
-  if (gridLayout !== undefined) {
+  if (layout === "calendar-month" || layout === "calendar-year") {
     return {
       options: { isEveryPage: true },
-      query: toCalendarInputQuery({
-        anchor,
-        filter,
-        grouping,
-        layout: gridLayout,
-        sort,
-      }),
+      query: toCalendarInputQuery({ anchor, filter, grouping, layout, sort }),
     };
   }
 
@@ -94,14 +86,14 @@ export function planGroupTree(
 
 // 🔏 Private Functions
 
-/** The layout when it is a calendar grid, whose groups are all read one way. */
-function readGridLayout(
-  layout: LayoutName | undefined,
-): GridLayoutName | undefined {
-  return layout === "calendar-month" ||
-    layout === "calendar-week" ||
-    layout === "calendar-day" ||
-    layout === "calendar-year"
-    ? layout
-    : undefined;
+/** Whether a layout reads no groups: nothing is grouped, the skyfield draws none, or a week or day groups the events it reads whole. */
+function isUngrouped(
+  layout: LayoutName,
+  grouping: TreeInputs["grouping"],
+): boolean {
+  return (
+    grouping.facets.length === 0 ||
+    layout === "skyfield" ||
+    isHourLayout(layout)
+  );
 }

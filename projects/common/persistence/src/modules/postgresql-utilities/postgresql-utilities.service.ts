@@ -14,6 +14,9 @@ import {
   POSTGRES_CLIENT_MAJOR_VERSION,
   POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES,
   POSTGRES_FEATURE_NOT_SUPPORTED,
+  POSTGRES_HAS_MIGRATIONS_SCHEMA,
+  POSTGRES_HAS_MIGRATIONS_SQL,
+  POSTGRES_MIGRATIONS_SCHEMA,
   POSTGRES_REFERENCING_TABLES_SCHEMA,
   POSTGRES_REFERENCING_TABLES_SQL,
   POSTGRES_SCHEMA_TABLES_SCHEMA,
@@ -22,7 +25,9 @@ import {
   POSTGRES_VERSION_PATTERN,
   PostgresClientError,
   PostgresClientToolError,
+  PostgresListMigrationsError,
   PostgresListTablesError,
+  postgresMigrationsSql,
   PostgresReferencedTablesError,
   PostgresTruncateError,
 } from "./postgresql-utilities.constants";
@@ -33,7 +38,7 @@ import type {
   PostgresClientTool,
   PostgresDumpEntry,
   PostgresDumpOptions,
-  PostgresListTablesOptions,
+  PostgresListOptions,
   PostgresQuery,
   PostgresRestoreOptions,
   PostgresTruncateOptions,
@@ -74,6 +79,29 @@ export class PostgresqlUtilitiesService {
       typeof error.code === "string"
       ? error.code
       : undefined;
+  }
+
+  /** Reads `connection` through the `pg` driver, throwing a `Failure` with credentials masked. */
+  private async read<Result>(
+    connection: PostgresUriConnection,
+    Failure: new (detail: string) => Error,
+    reading: (query: PostgresQuery) => Promise<Result>,
+  ): Promise<Result> {
+    const dataSource = this.credentials.dataSource(connection);
+
+    try {
+      await dataSource.initialize();
+      return await reading(async (sql, parameters = []) =>
+        dataSource.query<unknown[]>(sql, [...parameters]),
+      );
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new Failure(
+        this.credentials.maskPostgresCredentials(detail, connection.password),
+      );
+    } finally {
+      if (dataSource.isInitialized) await dataSource.destroy();
+    }
   }
 
   /**
@@ -255,6 +283,27 @@ export class PostgresqlUtilitiesService {
   }
 
   /**
+   * The migrations run in `schema`, in order; none without a migrations table.
+   * @throws PostgresListMigrationsError when it cannot connect or run.
+   */
+  async listMigrations({
+    connection,
+    schema,
+  }: PostgresListOptions): Promise<string[]> {
+    return this.read(connection, PostgresListMigrationsError, async (query) => {
+      const [{ found }] = POSTGRES_HAS_MIGRATIONS_SCHEMA.parse(
+        await query(POSTGRES_HAS_MIGRATIONS_SQL, [schema]),
+      );
+      if (!found) return [];
+      const table = this.tableNames.quotePostgresTable(`${schema}.migrations`);
+      const rows = POSTGRES_MIGRATIONS_SCHEMA.parse(
+        await query(postgresMigrationsSql(table)),
+      );
+      return rows.map(({ name }) => name);
+    });
+  }
+
+  /**
    * The base tables of `schema` but the migrations and typeorm_metadata tables, sorted, as
    * `schema.table`.
    * @throws PostgresListTablesError when it cannot connect or run.
@@ -262,26 +311,16 @@ export class PostgresqlUtilitiesService {
   async listTables({
     connection,
     schema,
-  }: PostgresListTablesOptions): Promise<string[]> {
-    const dataSource = this.credentials.dataSource(connection);
-
-    try {
-      await dataSource.initialize();
+  }: PostgresListOptions): Promise<string[]> {
+    return this.read(connection, PostgresListTablesError, async (query) => {
       const rows = POSTGRES_SCHEMA_TABLES_SCHEMA.parse(
-        await dataSource.query<unknown[]>(POSTGRES_SCHEMA_TABLES_SQL, [
+        await query(POSTGRES_SCHEMA_TABLES_SQL, [
           schema,
           POSTGRES_SKIPPED_TABLES,
         ]),
       );
       return rows.map(({ table }) => `${schema}.${table}`);
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error);
-      throw new PostgresListTablesError(
-        this.credentials.maskPostgresCredentials(detail, connection.password),
-      );
-    } finally {
-      if (dataSource.isInitialized) await dataSource.destroy();
-    }
+    });
   }
 
   /**

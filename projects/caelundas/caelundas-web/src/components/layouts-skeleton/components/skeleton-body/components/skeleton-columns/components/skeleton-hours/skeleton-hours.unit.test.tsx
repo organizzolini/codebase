@@ -17,12 +17,12 @@ describe(SkeletonHours, () => {
     );
   });
 
-  it("labels every hour but midnight, hiding those before seven save on a phone", () => {
+  it("labels every hour but midnight, hiding those before seven where the grid scrolls by itself", () => {
     render(<SkeletonHours days={["2026-12-30"]} />);
 
     expect(screen.queryByText("12 AM")).toBeNull();
     expect(screen.getByText("6 AM").parentElement?.className).toContain(
-      "md:hidden",
+      "md:in-data-contained:hidden",
     );
     expect(screen.getByText("7 AM").parentElement?.className).not.toContain(
       "hidden",

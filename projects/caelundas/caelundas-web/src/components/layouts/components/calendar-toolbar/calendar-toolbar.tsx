@@ -46,7 +46,7 @@ export function CalendarToolbar(
       data-testid="calendar-toolbar"
     >
       <div
-        className="flex min-w-0 flex-wrap items-start gap-2 px-2 py-2 [&_[data-slot=button]]:active:translate-y-0!"
+        className={`flex min-w-0 flex-wrap items-start gap-2 [&_[data-slot=button]]:active:translate-y-0! ${isLast ? "" : "p-2"}`}
         data-testid="calendar-toolbar-row"
       >
         {filters}
