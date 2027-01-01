@@ -4,7 +4,7 @@ import { Field, Int, ObjectType } from "@nestjs/graphql";
 
 /** One matched span of a field, as offsets into the field's value. */
 @ObjectType("LibraryMatch")
-export class LibraryMatchType {
+export class LibraryMatchEntity {
   @Field(() => Int, { description: "Offset just past the match." })
   public end!: number;
 

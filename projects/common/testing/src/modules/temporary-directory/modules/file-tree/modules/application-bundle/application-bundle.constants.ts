@@ -26,12 +26,13 @@ export const DEVELOPMENT_STORE_PREFIXES = [
 export const NON_RUNTIME_FILE =
   /^(?!licen[cs]e|notice|copying).*\.(?:d\.[cm]?ts|map|md|tsbuildinfo)$|\.(?:a|o)$/iu;
 
-/** Test-only dependencies of shared packages the image omits; others must ship. */
+/** Shared packages' test or command-line dependencies; every other one must ship. */
 export const NOT_SHIPPED = new Set([
   "@codebase/testing",
   "@golevelup/ts-vitest",
   "@nestjs/testing",
   "@testcontainers/postgresql",
+  "nest-commander",
   "typescript",
   "vitest",
 ]);

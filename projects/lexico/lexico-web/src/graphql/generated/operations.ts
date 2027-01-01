@@ -511,60 +511,6 @@ export type LexemeWordFormEdge = {
   node: LexemeWordForm;
 };
 
-export type LibraryAuthor = {
-  __typename?: 'LibraryAuthor';
-  author: Author;
-  matches: Array<LibraryMatch>;
-  /** Every top-level work in scope, even when works omits some. */
-  workCount: Scalars['Int']['output'];
-  /** The card's top-level works in scope, at most 50. A work whose child matches is in scope. */
-  works: Array<LibraryText>;
-};
-
-export type LibraryFacetValue = {
-  __typename?: 'LibraryFacetValue';
-  /** How many Texts carry this value. */
-  count: Scalars['Int']['output'];
-  /** The stored value. */
-  value: Scalars['String']['output'];
-};
-
-export type LibraryFacets = {
-  __typename?: 'LibraryFacets';
-  /** Distinct inscription types, sorted by value. */
-  inscriptionTypes: Array<LibraryFacetValue>;
-  /** Distinct inscription materials, sorted by value. */
-  materials: Array<LibraryFacetValue>;
-  /** Distinct inscription provinces, sorted by value. */
-  provinces: Array<LibraryFacetValue>;
-};
-
-export type LibraryFilters = {
-  /** Authors whose years overlap this range. Authors missing a start or end year are left out, even when the range has one bound. */
-  authorYears?: InputMaybe<LibraryRange>;
-  /** Authors in any of these eras. */
-  eras?: InputMaybe<Array<AuthorEra>>;
-  /** Inscriptions of any of these EDCS types. */
-  inscriptionTypes?: InputMaybe<Array<Scalars['String']['input']>>;
-  /** Inscriptions whose dating overlaps this range. Texts missing a start or end year are left out, even when the range has one bound. */
-  inscriptionYears?: InputMaybe<LibraryRange>;
-  /** Texts with a line count in this range. */
-  lineCount?: InputMaybe<LibraryRange>;
-  /** Inscriptions made of any of these materials. */
-  materials?: InputMaybe<Array<Scalars['String']['input']>>;
-  /** Texts whose edition was printed in this range. */
-  printYears?: InputMaybe<LibraryRange>;
-  /** Inscriptions found in any of these provinces. */
-  provinces?: InputMaybe<Array<Scalars['String']['input']>>;
-  /** Texts with a word count in this range. */
-  wordCount?: InputMaybe<LibraryRange>;
-};
-
-/** An attribute the library's authors are grouped by. */
-export enum LibraryGroupField {
-  Era = 'ERA'
-}
-
 export type LibraryMatch = {
   __typename?: 'LibraryMatch';
   /** Offset just past the match. */
@@ -575,69 +521,8 @@ export type LibraryMatch = {
   start: Scalars['Int']['output'];
 };
 
-export type LibraryPage = {
-  __typename?: 'LibraryPage';
-  authors: Array<LibraryAuthor>;
-  pageCount: Scalars['Int']['output'];
-  totalCount: Scalars['Int']['output'];
-};
-
-export type LibraryRange = {
-  /** The highest value kept, inclusive. */
-  max?: InputMaybe<Scalars['Int']['input']>;
-  /** The lowest value kept, inclusive. */
-  min?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export type LibrarySort = {
-  /** The direction to order in. Defaults to ascending. */
-  direction?: InputMaybe<LibrarySortDirection>;
-  /** The attribute to order by. */
-  field: LibrarySortField;
-};
-
-/** The direction a library page is ordered in. */
-export enum LibrarySortDirection {
-  Asc = 'ASC',
-  Desc = 'DESC'
-}
-
-/** An attribute the library can be ordered by. */
-export enum LibrarySortField {
-  AuthorEndYear = 'AUTHOR_END_YEAR',
-  AuthorEra = 'AUTHOR_ERA',
-  AuthorFullName = 'AUTHOR_FULL_NAME',
-  AuthorName = 'AUTHOR_NAME',
-  AuthorStartYear = 'AUTHOR_START_YEAR',
-  TextCollection = 'TEXT_COLLECTION',
-  TextEdition = 'TEXT_EDITION',
-  TextEndYear = 'TEXT_END_YEAR',
-  TextLineCount = 'TEXT_LINE_COUNT',
-  TextPrintYear = 'TEXT_PRINT_YEAR',
-  TextRecognisedWordCount = 'TEXT_RECOGNISED_WORD_COUNT',
-  TextStartYear = 'TEXT_START_YEAR',
-  TextTitle = 'TEXT_TITLE',
-  TextWordCount = 'TEXT_WORD_COUNT'
-}
-
 export type LibraryText = {
   __typename?: 'LibraryText';
-  /** The Texts directly under this one, whatever the search. */
-  childCount: Scalars['Int']['output'];
-  matches: Array<LibraryMatch>;
-  /** The Text. Its parentText is the book it belongs to, if any. */
-  text: Text;
-};
-
-export type LibraryTextPage = {
-  __typename?: 'LibraryTextPage';
-  /** The page's place and size, and how many texts there are. */
-  pageInfo: FacetPageInfo;
-  texts: Array<LibraryTextRow>;
-};
-
-export type LibraryTextRow = {
-  __typename?: 'LibraryTextRow';
   /** Where a search is in what the row shows, `title` or an attribute's slug: offsets into its text, or into its value's name. A field's are together, in order, and never overlap. */
   matches: Array<LibraryMatch>;
   /** Each attribute selected and its values, but for those an opened heading shows. */
@@ -647,11 +532,11 @@ export type LibraryTextRow = {
   title: Scalars['String']['output'];
 };
 
-export type LibraryTextsPage = {
-  __typename?: 'LibraryTextsPage';
-  pageCount: Scalars['Int']['output'];
+export type LibraryTextPage = {
+  __typename?: 'LibraryTextPage';
+  /** The page's place and size, and how many texts there are. */
+  pageInfo: FacetPageInfo;
   texts: Array<LibraryText>;
-  totalCount: Scalars['Int']['output'];
 };
 
 export type Line = {
@@ -841,24 +726,16 @@ export type Query = {
   lexeme?: Maybe<Lexeme>;
   /** Retrieves multiple dictionary lexemes by ID. */
   lexemes: Array<Lexeme>;
-  /** @deprecated Read libraryFacet. */
-  library: LibraryPage;
   /** Every root, attribute and value a library query can name, its limits, and the metrics of a heading. */
   libraryAttributes: Attributes;
-  /** @deprecated Read libraryTexts. */
-  libraryChildren: LibraryTextsPage;
   /** One page of headings: the values of the facet the path opens, with how many texts each holds, the metrics asked for, and the properties selected of what it stands for. */
   libraryFacet: FacetPage;
   /** What `libraryFacet` answers for each opened path, in the paths' order: 1 to 32 different ones, all equally deep, with no `path` in the query. Several take at most 25,000 rows in all, their number times the page's size. */
   libraryFacetByPath: Array<FacetPage>;
-  /** @deprecated Read libraryAttributes. */
-  libraryFacets: LibraryFacets;
   /** One page of the readable texts at the query's path, in the order of its sorts and then by title, with the attributes selected. */
   libraryTexts: LibraryTextPage;
   /** What `libraryTexts` answers for each opened path, in the paths' order: 1 to 32 different ones, all equally deep, with no `path` in the query. Several take at most 25,000 rows in all, their number times the page's size. */
   libraryTextsByPath: Array<LibraryTextPage>;
-  /** @deprecated Read libraryFacet. */
-  libraryWorks: LibraryTextsPage;
   lines: LineConnection;
   searchAuthors: AuthorConnection;
   searchLines: LineConnection;
@@ -923,24 +800,6 @@ export type QueryLexemesArgs = {
 };
 
 
-export type QueryLibraryArgs = {
-  filters?: InputMaybe<LibraryFilters>;
-  group?: InputMaybe<Array<LibraryGroupField>>;
-  page?: InputMaybe<Scalars['Int']['input']>;
-  pageSize?: InputMaybe<Scalars['Int']['input']>;
-  search?: InputMaybe<Scalars['String']['input']>;
-  sort?: InputMaybe<Array<LibrarySort>>;
-};
-
-
-export type QueryLibraryChildrenArgs = {
-  page?: InputMaybe<Scalars['Int']['input']>;
-  pageSize?: InputMaybe<Scalars['Int']['input']>;
-  parentTextId: Scalars['ID']['input'];
-  search?: InputMaybe<Scalars['String']['input']>;
-};
-
-
 export type QueryLibraryFacetArgs = {
   metrics?: InputMaybe<Array<Scalars['String']['input']>>;
   query: QueryInput;
@@ -962,17 +821,6 @@ export type QueryLibraryTextsArgs = {
 export type QueryLibraryTextsByPathArgs = {
   paths: Array<Array<Scalars['String']['input']>>;
   query: QueryInput;
-};
-
-
-export type QueryLibraryWorksArgs = {
-  authorId: Scalars['ID']['input'];
-  filters?: InputMaybe<LibraryFilters>;
-  group?: InputMaybe<Array<LibraryGroupField>>;
-  page?: InputMaybe<Scalars['Int']['input']>;
-  pageSize?: InputMaybe<Scalars['Int']['input']>;
-  search?: InputMaybe<Scalars['String']['input']>;
-  sort?: InputMaybe<Array<LibrarySort>>;
 };
 
 

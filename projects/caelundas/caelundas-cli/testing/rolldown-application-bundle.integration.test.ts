@@ -19,6 +19,13 @@ describeApplicationBundle({
   },
   // 934,080 bytes today, plus a margin.
   maximumFileBytes: 1_100_000,
-  packages: ["@nestjs/core", "pg", "pino-pretty", "sweph", "typeorm"],
+  packages: [
+    "@nestjs/core",
+    "nest-commander",
+    "pg",
+    "pino-pretty",
+    "sweph",
+    "typeorm",
+  ],
   workspaceRoot: WORKSPACE_ROOT,
 });

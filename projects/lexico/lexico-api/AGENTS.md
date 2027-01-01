@@ -22,7 +22,8 @@ run ingestion separately.
 - `lexemes/` — dictionary lexeme lookup queries (`LexemesService`).
 - `literature/` — author, text, line, and token literature resolution (`LiteratureService`). The library's queries are under `modules/library/modules/`:
   - `library-attributes/` — lists what a query can name, its values read from `lexico_analytical` (`LibraryAttributesService`).
-  - `library-requests/` — checks a query and runs its statement (`LibraryRequestsService`), over the map in its `modules/library-map` that says how the shared query builder filters, groups, sorts and shows each attribute (`LibraryMapService`).
+  - `library-map/` — says how the shared query builder filters, groups, sorts and shows each attribute (`LibraryMapService`).
+  - `library-requests/` — checks a query and runs its statement over that map (`LibraryRequestsService`).
   - `library-facets/` — answers a facet's headings with their metrics and properties, for one opened path or several (`LibraryFacetsService`).
   - `library-texts/` — pages the texts with the attributes selected, for one opened path or several (`LibraryTextsService`): its `modules/library-selection` says which to show (`LibrarySelectionService`), and its `modules/library-matching` where a search is in them (`LibraryMatchingService`).
 - `pagination/` — pages a filtered query into a Relay connection for literature (`PaginationService`).

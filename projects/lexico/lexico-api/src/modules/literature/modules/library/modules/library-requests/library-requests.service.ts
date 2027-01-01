@@ -12,8 +12,7 @@ import { QueryFiltersService } from "../../../../../queries/modules/query-filter
 import { QueriesService } from "../../../../../queries/queries.service";
 import { LIBRARY_METRICS } from "../library-attributes/library-attributes.constants";
 import { LibraryAttributesService } from "../library-attributes/library-attributes.service";
-
-import { LibraryMapService } from "./modules/library-map/library-map.service";
+import { LibraryMapService } from "../library-map/library-map.service";
 
 import type { LibraryCompiler, LibraryRequest } from "./library-requests.types";
 import type { GraphQLData, QueryInput } from "@codebase/interface";

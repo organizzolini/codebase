@@ -1,4 +1,4 @@
-/* cspell:words Mynors mynors stanbul İstanbul */
+/* cspell:words stanbul İstanbul */
 
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -31,56 +31,6 @@ describe(LibraryMatchingService, () => {
     const { instance } = await buildTestingModule(LibraryMatchingService);
 
     expect(instance).toBeInstanceOf(LibraryMatchingService);
-  });
-
-  describe("matchRangesOf", () => {
-    it("finds every non-overlapping occurrence, case-insensitively", () => {
-      expect.hasAssertions();
-
-      expect(service.matchRangesOf({ title: "Ana Ana" }, "ana")).toStrictEqual([
-        { end: 3, field: "title", start: 0 },
-        { end: 7, field: "title", start: 4 },
-      ]);
-    });
-
-    it("indexes the original value where lowercasing changes its length", () => {
-      expect.hasAssertions();
-
-      expect(
-        service.matchRangesOf({ title: "İstanbul" }, "stanbul"),
-      ).toStrictEqual([{ end: 8, field: "title", start: 1 }]);
-    });
-
-    it("reads regular-expression characters in a term literally", () => {
-      expect.hasAssertions();
-
-      expect(service.matchRangesOf({ title: "a.b axb" }, "a.b")).toStrictEqual([
-        { end: 3, field: "title", start: 0 },
-      ]);
-    });
-
-    it("returns nothing without a term or a value", () => {
-      expect.hasAssertions();
-
-      expect(service.matchRangesOf({ title: "Aeneid" }, null)).toStrictEqual(
-        [],
-      );
-      expect(service.matchRangesOf({ title: "Aeneid" }, "")).toStrictEqual([]);
-      expect(service.matchRangesOf({ title: null }, "aeneid")).toStrictEqual(
-        [],
-      );
-    });
-
-    it("collects the ranges of every field in field order", () => {
-      expect.hasAssertions();
-
-      expect(
-        service.matchRangesOf({ editors: "Mynors", title: "Mynors" }, "mynors"),
-      ).toStrictEqual([
-        { end: 6, field: "editors", start: 0 },
-        { end: 6, field: "title", start: 0 },
-      ]);
-    });
   });
 
   describe("matchesOf", () => {
@@ -144,6 +94,28 @@ describe(LibraryMatchingService, () => {
         { end: 3, field: "title", start: 1 },
         { end: 6, field: "title", start: 5 },
       ]);
+    });
+
+    it.each([
+      ["every place, in any case", "Ana Ana", "ana", [0, 4]],
+      ["where lowercasing changes the length", "İstanbul", "stanbul", [1]],
+      ["a pattern's signs as they are", "a.b axb", "a.b", [0]],
+      ["nothing for a blank search", "Aeneid", " ", []],
+    ])("marks %s", (_name, title, term, starts) => {
+      expect.hasAssertions();
+
+      expect(
+        service.matchesOf(
+          { properties: [], title },
+          { attributes, filter: search(term) },
+        ),
+      ).toStrictEqual(
+        starts.map((start) => ({
+          end: start + term.length,
+          field: "title",
+          start,
+        })),
+      );
     });
 
     it("joins searches that overlap in a field, and orders the rest", () => {

@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { QueryPropertiesService } from "@codebase/interface";
 
-import { LibraryMapService } from "../../../library-requests/modules/library-map/library-map.service";
+import { LibraryMapService } from "../../../library-map/library-map.service";
 
 import type { LibraryRequest } from "../../../library-requests/library-requests.types";
 import type { LibraryTextsRow } from "./library-selection.types";

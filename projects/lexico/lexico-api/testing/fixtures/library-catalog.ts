@@ -4,11 +4,11 @@ import { Author, Text, textCollection } from "@codebase/lexico-db";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-/** Inscriptions the EDCS author's province holds; more than one card carries. */
-export const LIBRARY_INSCRIPTION_COUNT = 52;
+/** Inscriptions the EDCS author's province holds. */
+const LIBRARY_INSCRIPTION_COUNT = 52;
 
 /** How many numbered books the seeded Fasti holds. */
-export const LIBRARY_FASTI_BOOK_COUNT = 12;
+const LIBRARY_FASTI_BOOK_COUNT = 12;
 
 /** Seeds a library whose attributes the library query searches, filters, and pages. */
 export async function seedLibraryCatalog(

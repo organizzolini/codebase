@@ -46,7 +46,6 @@ export class Author extends PostgresqlDeletableEntity {
     nullable: true,
     transformer: BIGINT_NUMBER_TRANSFORMER,
   })
-  @Index()
   endYear?: null | number;
 
   @Column({
@@ -56,7 +55,6 @@ export class Author extends PostgresqlDeletableEntity {
     nullable: true,
     type: "enum",
   })
-  @Index()
   era?: AuthorEra | null;
 
   @Column("varchar", {
@@ -70,7 +68,6 @@ export class Author extends PostgresqlDeletableEntity {
   metadata?: null | Record<string, unknown>;
 
   @Column("varchar", { comment: "The display name of the author", length: 64 })
-  @Index()
   name!: string;
 
   @Column("varchar", {
@@ -84,7 +81,6 @@ export class Author extends PostgresqlDeletableEntity {
     nullable: true,
     transformer: BIGINT_NUMBER_TRANSFORMER,
   })
-  @Index()
   startYear?: null | number;
 
   @OneToMany("Text", "author", { cascade: true })
@@ -166,7 +162,6 @@ export class Text extends PostgresqlDeletableEntity {
     nullable: true,
     type: "enum",
   })
-  @Index()
   collection?: null | TextCollection;
 
   @Column("varchar", {
@@ -187,7 +182,6 @@ export class Text extends PostgresqlDeletableEntity {
     nullable: true,
     transformer: BIGINT_NUMBER_TRANSFORMER,
   })
-  @Index()
   endYear?: null | number;
 
   @Column("varchar", {
@@ -200,7 +194,6 @@ export class Text extends PostgresqlDeletableEntity {
     comment: "The EDCS type of an inscription, null otherwise",
     nullable: true,
   })
-  @Index()
   inscriptionType?: null | string;
 
   @Column("bigint", {
@@ -208,7 +201,6 @@ export class Text extends PostgresqlDeletableEntity {
     nullable: true,
     transformer: BIGINT_NUMBER_TRANSFORMER,
   })
-  @Index()
   lineCount?: null | number;
 
   @OneToMany("Line", "text", { cascade: true })
@@ -218,7 +210,6 @@ export class Text extends PostgresqlDeletableEntity {
     comment: "The material of an inscription, null otherwise",
     nullable: true,
   })
-  @Index()
   material?: null | string;
 
   @Column("jsonb", { comment: "Unstructured metadata", nullable: true })
@@ -238,14 +229,12 @@ export class Text extends PostgresqlDeletableEntity {
     nullable: true,
     transformer: BIGINT_NUMBER_TRANSFORMER,
   })
-  @Index()
   printYear?: null | number;
 
   @Column("varchar", {
     comment: "The province an inscription was found in, null otherwise",
     nullable: true,
   })
-  @Index()
   province?: null | string;
 
   @Column("varchar", {
@@ -259,7 +248,6 @@ export class Text extends PostgresqlDeletableEntity {
     nullable: true,
     transformer: BIGINT_NUMBER_TRANSFORMER,
   })
-  @Index()
   recognisedWordCount?: null | number;
 
   @Column("varchar", {
@@ -274,7 +262,6 @@ export class Text extends PostgresqlDeletableEntity {
     nullable: true,
     transformer: BIGINT_NUMBER_TRANSFORMER,
   })
-  @Index()
   startYear?: null | number;
 
   @Column("varchar", { comment: "The title of the text", length: 128 })
@@ -293,7 +280,6 @@ export class Text extends PostgresqlDeletableEntity {
     nullable: true,
     transformer: BIGINT_NUMBER_TRANSFORMER,
   })
-  @Index()
   wordCount?: null | number;
 
   @Column("varchar", {

@@ -97,8 +97,9 @@ describe("analytical tables", { timeout: 60_000 }, () => {
     await owner.query(job?.command ?? "missing job");
   }
 
-  /** Reverses the library copies' migration, then each back to these copies'. */
+  /** Reverses the newest migration, then each back to these copies'. */
   async function undoCopies(): Promise<void> {
+    await owner.undoLastMigration();
     await owner.undoLastMigration();
     await owner.undoLastMigration();
     await owner.undoLastMigration();
@@ -229,7 +230,8 @@ describe("analytical tables", { timeout: 60_000 }, () => {
   });
 
   it("fills the copies' sort key when it is added, before any ingest", async () => {
-    // The library copies' migration is newer.
+    // The dropped indexes' and library copies' migrations are newer.
+    await owner.undoLastMigration();
     await owner.undoLastMigration();
     await owner.undoLastMigration();
     await owner.runMigrations({ transaction: "each" });

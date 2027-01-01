@@ -4,7 +4,7 @@ import { QueryPropertiesService } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LIBRARY_ROW_DEFAULTS } from "../../../library-attributes/library-attributes.constants";
-import { LibraryMapService } from "../../../library-requests/modules/library-map/library-map.service";
+import { LibraryMapService } from "../../../library-map/library-map.service";
 
 import { LibrarySelectionService } from "./library-selection.service";
 

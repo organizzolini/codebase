@@ -10,9 +10,9 @@ import {
 import { QueryFiltersModule } from "../../../../../queries/modules/query-filters/query-filters.module";
 import { QueriesModule } from "../../../../../queries/queries.module";
 import { LibraryAttributesModule } from "../library-attributes/library-attributes.module";
+import { LibraryMapModule } from "../library-map/library-map.module";
 
 import { LibraryRequestsService } from "./library-requests.service";
-import { LibraryMapModule } from "./modules/library-map/library-map.module";
 
 /**
  * Checks library queries and runs their statements.

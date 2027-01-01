@@ -31,30 +31,6 @@ const LIBRARY_TEXTS_BY_PATH = `query($query: QueryInput!, $paths: [[String!]!]!)
   libraryTextsByPath(query: $query, paths: $paths) ${TEXTS_PAGE}
 }`;
 
-/** Today's page, whose matches the new ones must equal. */
-const LIBRARY = `query($search: String, $filters: LibraryFilters) {
-  library(search: $search, filters: $filters, pageSize: 100) {
-    authors {
-      works {
-        childCount
-        matches { end field start }
-        text { id slug }
-      }
-    }
-  }
-}`;
-
-/** The texts a work holds, which the page loads as it opens. */
-const LIBRARY_CHILDREN = `query($parentTextId: ID!, $search: String) {
-  libraryChildren(parentTextId: $parentTextId, search: $search) {
-    texts {
-      childCount
-      matches { end field start }
-      text { id slug }
-    }
-  }
-}`;
-
 const matchesSchema = z.array(
   z.object({ end: z.number(), field: z.string(), start: z.number() }),
 );
@@ -90,26 +66,6 @@ const answerSchema = z.object({
     .optional(),
 });
 
-const todayTextsSchema = z.array(
-  z.object({
-    childCount: z.number(),
-    matches: matchesSchema,
-    text: z.object({ id: z.string(), slug: z.string() }),
-  }),
-);
-
-const todaySchema = z.object({
-  data: z.object({
-    library: z.object({
-      authors: z.array(z.object({ works: todayTextsSchema })),
-    }),
-  }),
-});
-
-const childrenSchema = z.object({
-  data: z.object({ libraryChildren: z.object({ texts: todayTextsSchema }) }),
-});
-
 type Page = z.infer<typeof pageSchema>;
 
 /** A texts request, its page apart. */
@@ -139,12 +95,6 @@ const search = (text: string): object =>
 
 const slugsOf = ({ texts }: Page): string[] => texts.map(({ slug }) => slug);
 
-/** The topmost texts of some texts. */
-const worksOf = (slugs: readonly string[]): string[] =>
-  [
-    ...new Set(slugs.map((slug) => slug.split("/").slice(0, 2).join("/"))),
-  ].toSorted();
-
 const CICERO = ["cicero/de-officiis", "cicero/oratio"];
 const HANDS = [1, 2, 3, 4].map((number) => `hands/regions/${String(number)}`);
 const BOOKS = ["ovid/metamorphoses/2", "ovid/metamorphoses/10"];
@@ -160,28 +110,31 @@ const TITLES = [
   "cicero/oratio",
 ];
 
-/** Today's filters and kinds of search, as both APIs take them. */
-const TODAY: [
+/** A span marked in a field. */
+const span = (
+  field: string,
+  start: number,
+  end: number,
+): Page["texts"][0]["matches"][0] => ({ end, field, start });
+
+/** Ovid's names, as a search for "ovid" marks them. */
+const OVID_NAMES = [span("author", 0, 4), span("author-full-name", 8, 12)];
+
+/** Each filter or search, its texts, and the spans marked in each. */
+const CASES: [
   name: string,
-  today: { filters?: object; search?: string },
   filter: object,
   texts: string[],
+  matches?: Page["texts"][0]["matches"][],
 ][] = [
-  [
-    "era",
-    { filters: { eras: ["NEO_LATIN"] } },
-    where("era", "IS", "neo-latin"),
-    ["erasmus/moria"],
-  ],
+  ["era", where("era", "IS", "neo-latin"), ["erasmus/moria"]],
   [
     "author years",
-    { filters: { authorYears: { max: 10, min: -50 } } },
     where("author-years", "BETWEEN", "-50", "10"),
     ["cicero/de-officiis", "ovid/fasti", ...BOOKS, "cicero/oratio"],
   ],
   [
     "province and material",
-    { filters: { materials: ["marble"], provinces: ["Roma"] } },
     {
       and: [where("province", "IS", "roma"), where("material", "IS", "marble")],
     },
@@ -189,65 +142,57 @@ const TODAY: [
   ],
   [
     "inscription type",
-    { filters: { inscriptionTypes: ["altar"] } },
     where("inscription-type", "IS", "altar"),
     HANDS.slice(1, 2),
   ],
   [
     "inscription years",
-    { filters: { inscriptionYears: { min: 45 } } },
     where("inscription-years", "BETWEEN", "45", ""),
     HANDS.slice(1, 3),
   ],
-  [
-    "print years",
-    { filters: { printYears: { min: 1908 } } },
-    where("print-year", "AT_LEAST", "1908"),
-    CICERO,
-  ],
+  ["print years", where("print-year", "AT_LEAST", "1908"), CICERO],
   [
     "line count",
-    { filters: { lineCount: { max: 20, min: 5 } } },
     where("line-count", "BETWEEN", "5", "20"),
     [...HANDS.slice(1, 2), ...BOOKS],
   ],
   [
     "word count, with a search for an author",
-    { filters: { wordCount: { min: 500 } }, search: "ovid" },
     { and: [search("ovid"), where("word-count", "AT_LEAST", "500")] },
     ["ovid/fasti", "ovid/metamorphoses/10"],
+    [OVID_NAMES, OVID_NAMES],
   ],
   [
     "a search for a full name",
-    { search: "naso" },
     search("naso"),
     ["ovid/fasti", ...BOOKS],
+    [1, 2, 3].map(() => [span("author-full-name", 16, 20)]),
   ],
   [
     "a search for an edition",
-    { search: " Teubner " },
     search(" Teubner "),
     ["cicero/de-officiis", "ovid/fasti"],
+    [[span("edition", 5, 12)], [span("edition", 0, 7)]],
   ],
   [
     "a search for a title and a province",
-    { search: "dacia" },
     search("dacia"),
     [...HANDS.slice(2, 3), "cicero/oratio"],
+    [[span("province", 0, 5)], [span("title", 10, 15), span("work", 10, 15)]],
   ],
   [
     "a search for a find spot",
-    { search: "via app" },
     search("via app"),
     HANDS.slice(0, 1),
+    [[span("find-spot", 0, 7)]],
   ],
   [
     "a search for a material",
-    { search: "marble" },
     search("marble"),
     [HANDS[0] ?? "", ...HANDS.slice(2)],
+    [1, 2, 3].map(() => [span("material", 0, 6)]),
   ],
-  ["a search for nothing there", { search: "%_" }, search("%_"), []],
+  ["a search for nothing there", search("%_"), []],
 ];
 
 /** Asks the served API for texts of a small library. */
@@ -302,21 +247,6 @@ describe("libraryTexts", { timeout: 60_000 }, () => {
     expect(errors).toBeUndefined();
 
     return pageSchema.parse(data?.libraryTexts);
-  }
-
-  /** A work's texts as today's page lists them, the search only marked. */
-  async function readChildren(
-    parentTextId: string,
-    text: string | undefined,
-  ): Promise<z.infer<typeof todayTextsSchema>> {
-    const { data } = childrenSchema.parse(
-      await application.execute(LIBRARY_CHILDREN, {
-        parentTextId,
-        search: text,
-      }),
-    );
-
-    return data.libraryChildren.texts;
   }
 
   it("shows everything known of a text, and the author's facts, when nothing is grouped", async () => {
@@ -463,49 +393,18 @@ describe("libraryTexts", { timeout: 60_000 }, () => {
     });
   });
 
-  it.each(TODAY)(
-    "finds the texts and the spans today's library does by %s",
-    async (_name, today, filter, expected) => {
+  it.each(CASES)(
+    "finds texts, and marks what a search finds, by %s",
+    async (_name, filter, expected, matches) => {
       expect.hasAssertions();
 
       const page = await read({ filter });
-      const { data } = todaySchema.parse(
-        await application.execute(LIBRARY, { ...today }),
-      );
-      const works = data.library.authors.flatMap((author) => author.works);
 
       expect(slugsOf(page)).toStrictEqual(expected);
       expect(page.pageInfo.total).toBe(expected.length);
-      expect(works.map(({ text }) => text.slug).toSorted()).toStrictEqual(
-        worksOf(expected),
+      expect(page.texts.map((text) => text.matches)).toStrictEqual(
+        matches ?? expected.map(() => []),
       );
-
-      const rows: typeof works = [];
-      for (const work of works) {
-        if (work.childCount === 0) rows.push(work);
-        else rows.push(...(await readChildren(work.text.id, today.search)));
-      }
-      const spans = new Map(
-        rows.map(({ matches, text }) => [
-          text.slug,
-          matches.map((match) => ({
-            ...match,
-            // Today names a field, such as `findSpot`, and the row its slug.
-            field: match.field.replaceAll(
-              /[A-Z]/gu,
-              (letter) => `-${letter.toLowerCase()}`,
-            ),
-          })),
-        ]),
-      );
-      for (const { matches, slug } of page.texts) {
-        // Today draws an author's and a work's own on their cards.
-        const own = matches.filter(
-          ({ field }) => !/^(?:author|work)/u.test(field),
-        );
-
-        expect(new Set(own)).toStrictEqual(new Set(spans.get(slug)));
-      }
     },
   );
 

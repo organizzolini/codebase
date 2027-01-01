@@ -22,9 +22,9 @@ import { QueryErrorsService } from "../../../../../queries/modules/query-errors/
 import { QueryFiltersService } from "../../../../../queries/modules/query-filters/query-filters.service";
 import { QueriesService } from "../../../../../queries/queries.service";
 import { LibraryAttributesService } from "../library-attributes/library-attributes.service";
+import { LibraryMapService } from "../library-map/library-map.service";
 
 import { LibraryRequestsService } from "./library-requests.service";
-import { LibraryMapService } from "./modules/library-map/library-map.service";
 
 const PAGINATION = { page: 1, size: 5 };
 
