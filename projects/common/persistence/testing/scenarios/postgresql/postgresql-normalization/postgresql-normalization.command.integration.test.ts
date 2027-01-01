@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
 
+import { startPostgresContainer } from "../../../../src/modules/postgresql/modules/postgresql-container/postgresql-container.utilities";
 import { PostgresqlNormalizationCatalogService } from "../../../../src/modules/postgresql/modules/postgresql-normalization/modules/postgresql-normalization-catalog/postgresql-normalization-catalog.service";
 import { PostgresqlNormalizationQueryService } from "../../../../src/modules/postgresql/modules/postgresql-normalization/modules/postgresql-normalization-query/postgresql-normalization-query.service";
 import { PostgresqlNormalizationReportService } from "../../../../src/modules/postgresql/modules/postgresql-normalization/modules/postgresql-normalization-report/postgresql-normalization-report.service";
@@ -15,7 +16,6 @@ import {
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   postgresUri,
 } from "../../../fixtures/fixture-persistence";
-import { startPostgresContainer } from "../../../postgres-container/postgres-container.utilities";
 
 import {
   FIXTURE_VALUE,
@@ -23,7 +23,7 @@ import {
 } from "./normalization-fixtures.constants";
 
 import type { PostgresQuery } from "../../../../src/modules/postgresql-utilities/postgresql-utilities.types";
-import type { StartedPostgresContainer } from "../../../postgres-container/postgres-container.types";
+import type { StartedPostgresContainer } from "../../../../src/modules/postgresql/modules/postgresql-container/postgresql-container.types";
 import type { DataSource } from "typeorm";
 
 /** Needs percent-encoding in a URI. */

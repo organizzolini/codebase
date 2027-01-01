@@ -1,10 +1,10 @@
 import { DataSource } from "typeorm";
 import { describe, expect, it } from "vitest";
 
-import { postgresDataSourceOptions } from "../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
-import { CreateWidgets1767225600000 } from "../fixtures/migrations/1767225600000-create-widgets";
+import { CreateWidgets1767225600000 } from "../../../../../testing/fixtures/migrations/1767225600000-create-widgets";
+import { postgresDataSourceOptions } from "../postgresql-connection/postgresql-connection.utilities";
 
-import { startPostgresContainer } from "./postgres-container.utilities";
+import { startPostgresContainer } from "./postgresql-container.utilities";
 
 import type { MigrationInterface } from "typeorm";
 

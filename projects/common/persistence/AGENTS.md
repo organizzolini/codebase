@@ -46,6 +46,7 @@ src/
       modules/base-entities/        # identifiable → creatable → updatable → deletable
       modules/analytical-ingest/    # AnalyticalIngestService: a migration's DuckLake path, change triggers, ingest procedure, and pg_cron job, and the queries on the copies
         modules/analytical-answers/  # AnalyticalAnswersService: keeps an answer from the copies until they change, built as the application starts
+      modules/postgresql-container/  # PostgresqlContainerService and startPostgresContainer: a throwaway migrated Postgres, also the testing entry's
       modules/postgresql-connection/  # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
       modules/postgresql-normalization/  # The postgresql-normalization command: one read-only transaction, a report on stdout, progress on stderr
         modules/postgresql-normalization-candidates/    # Lists what a schema may repeat, from the catalog alone; its references module lists what crosses tables
@@ -107,9 +108,8 @@ testing/
   fixtures/                         # Entities, migrations, and fixture-persistence.ts (a migrated container for integration tests)
   fixtures/postgresql-erd/          # The postgresql-erd suites' entities (external/ holds the chain of external references)
   natural-key/                      # expectNaturalKeys and its entity fixtures (invalid/ holds the ones it rejects)
-  postgres-container/               # startPostgresContainer, the testing entry's harness
   fixtures/graphs/, fixtures/trees/ # @DirectedAcyclicGraph and @Graph edge entities (graphs/generated/ for the generated form), and @Tree entities, for the drawing commands
-  scenarios/                        # Entry bootstrap unit tests, postgresql/ (ingest-analytical-data and postgresql-normalization), and postgresql-export, postgresql-import (clean/ for --clean), and render CLI scenarios
+  scenarios/                        # Entry bootstrap unit tests, postgresql/ (ingest-analytical-data, postgresql-normalization, and the throwaway container's cron, DuckLake, and image suites), and postgresql-export, postgresql-import (clean/ for --clean), and render CLI scenarios
   mocks.ts                          # Vitest mocks
 ```
 

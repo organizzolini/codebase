@@ -13,11 +13,11 @@ import {
 import {
   ANALYTICAL_SETTINGS_URL,
   REAPER_CONTAINER_IMAGE,
-} from "../../postgres-container/postgres-container.constants";
+} from "../../../src/modules/postgresql/modules/postgresql-container/postgresql-container.constants";
 import {
   analyticalSettingFlags,
   resolvePostgresImage,
-} from "../../postgres-container/postgres-container.utilities";
+} from "../../../src/modules/postgresql/modules/postgresql-container/postgresql-container.utilities";
 
 import type { PostgresConnection } from "../../../src/modules/postgresql/postgresql.types";
 import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";

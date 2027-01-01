@@ -9,12 +9,11 @@ import {
   it,
 } from "vitest";
 
-import { postgresDataSourceOptions } from "../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
+import { postgresDataSourceOptions } from "../../../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
+import { startPostgresContainer } from "../../../../src/modules/postgresql/modules/postgresql-container/postgresql-container.utilities";
 
-import { startPostgresContainer } from "./postgres-container.utilities";
-
-import type { PostgresConnection } from "../../src/modules/postgresql/postgresql.types";
-import type { StartedPostgresContainer } from "./postgres-container.types";
+import type { StartedPostgresContainer } from "../../../../src/modules/postgresql/modules/postgresql-container/postgresql-container.types";
+import type { PostgresConnection } from "../../../../src/modules/postgresql/postgresql.types";
 
 // 🔐 Private Constants
 

@@ -1,9 +1,9 @@
+import { startPostgresContainer } from "../../../src/modules/postgresql/modules/postgresql-container/postgresql-container.utilities";
 import { runCliCommandLine } from "../../command-line-runner";
 import {
   connectDataSource,
   postgresUri,
 } from "../../fixtures/fixture-persistence";
-import { startPostgresContainer } from "../../postgres-container/postgres-container.utilities";
 
 import type { CommandLineResult } from "../../command-line-runner";
 

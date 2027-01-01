@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { connectDataSource } from "../../../../../../../testing/fixtures/fixture-persistence";
-import { startPostgresContainer } from "../../../../../../../testing/postgres-container/postgres-container.utilities";
 import { PostgresqlTablesService } from "../../../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
+import { startPostgresContainer } from "../../../postgresql-container/postgresql-container.utilities";
 import { PostgresqlNormalizationQueryService } from "../postgresql-normalization-query/postgresql-normalization-query.service";
 
 import { PostgresqlNormalizationListsService } from "./modules/postgresql-normalization-lists/postgresql-normalization-lists.service";
@@ -10,8 +10,8 @@ import { PostgresqlNormalizationMeasureService } from "./modules/postgresql-norm
 import { PostgresqlNormalizationSupportService } from "./modules/postgresql-normalization-support/postgresql-normalization-support.service";
 import { PostgresqlNormalizationDependenciesService } from "./postgresql-normalization-dependencies.service";
 
-import type { StartedPostgresContainer } from "../../../../../../../testing/postgres-container/postgres-container.types";
 import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
+import type { StartedPostgresContainer } from "../../../postgresql-container/postgresql-container.types";
 import type {
   PostgresNormalizationCandidate,
   PostgresNormalizationLimits,

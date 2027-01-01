@@ -14,8 +14,8 @@ import {
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ANALYTICAL_SETTINGS_URL } from "../../../../../testing/postgres-container/postgres-container.constants";
-import { analyticalSettingValue } from "../../../../../testing/postgres-container/postgres-container.utilities";
+import { ANALYTICAL_SETTINGS_URL } from "../postgresql-container/postgresql-container.constants";
+import { analyticalSettingValue } from "../postgresql-container/postgresql-container.utilities";
 
 import {
   ANALYTICAL_SNAPSHOT_SQL,

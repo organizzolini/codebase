@@ -4,7 +4,7 @@ import { LoggerService } from "@codebase/observability";
 
 import { AnalyticalIngestService } from "../../../../src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service";
 import { postgresDataSourceOptions } from "../../../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
-import { startPostgresContainer } from "../../../postgres-container/postgres-container.utilities";
+import { startPostgresContainer } from "../../../../src/modules/postgresql/modules/postgresql-container/postgresql-container.utilities";
 
 import type { QuerySqlBinder } from "../../../../src/modules/query-sql/query-sql.entities";
 import type {

@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { connectDataSource } from "../../../../../../../testing/fixtures/fixture-persistence";
-import { startPostgresContainer } from "../../../../../../../testing/postgres-container/postgres-container.utilities";
+import { startPostgresContainer } from "../../../postgresql-container/postgresql-container.utilities";
 
 import { PostgresqlNormalizationCatalogService } from "./postgresql-normalization-catalog.service";
 
-import type { StartedPostgresContainer } from "../../../../../../../testing/postgres-container/postgres-container.types";
 import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
+import type { StartedPostgresContainer } from "../../../postgresql-container/postgresql-container.types";
 import type {
   PostgresNormalizationCatalog,
   PostgresNormalizationTable,

@@ -228,12 +228,12 @@ background workers, which need no password. Compose
 passes each line to Postgres as a `-c` flag, the Testcontainers harness does the
 same, and the chart reads the same file. Change the settings there only, then
 update the tests that pin their values: the chart's `tests/postgres_test.yaml` and
-`postgres-container.ducklake.integration.test.ts`. Some settings
+`postgresql-container.ducklake.integration.test.ts`. Some settings
 [restart the cluster](../../../infrastructure/AGENTS.md#postgres-runbooks).
 
 ### DuckLake transactions and pg_cron
 
-`testing/postgres-container/postgres-container.ducklake.integration.test.ts` pins
+`testing/scenarios/postgresql/postgresql-container/postgresql-container.ducklake.integration.test.ts` pins
 the behavior the analytical ingest relies on, against a container from the
 analytical image with fixture tables only:
 
@@ -253,7 +253,7 @@ Repeat it with:
 
 ```bash
 cd projects/common/persistence
-pnpm exec vitest run --config configuration/vitest.config.ts --silent=false testing/postgres-container/postgres-container.ducklake.integration.test.ts
+pnpm exec vitest run --config configuration/vitest.config.ts --silent=false testing/scenarios/postgresql/postgresql-container/postgresql-container.ducklake.integration.test.ts
 ```
 
 The timings print as `first DuckDB query per fresh connection (ms)`.
@@ -673,9 +673,11 @@ executing or committing, and throws after 30 s or for a job that is not
 scheduled. DuckLake's own upkeep, which would conflict too, is off in every
 container.
 
-The entry lives under `testing/` rather than `src/`: dependency-cruiser's
+The entry lives under `testing/`: dependency-cruiser's
 `no-test-imports-in-app` lets only a `testing/` path import test tooling, so
-import it only from tests and `testing/` harnesses.
+import it only from tests and `testing/` harnesses. The container itself is in
+`src/modules/postgresql/modules/postgresql-container`, for commands, and stays
+out of `src/index.ts`, so no application bundles Testcontainers.
 Docker must be running.
 
 A project name must be lowercase letters, digits, and underscores, starting

@@ -1,15 +1,14 @@
 import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { postgresDataSourceOptions } from "../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
-
-import { CRON_LAUNCHER_SETTLE_MILLISECONDS } from "./postgres-container.constants";
+import { postgresDataSourceOptions } from "../../../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
+import { CRON_LAUNCHER_SETTLE_MILLISECONDS } from "../../../../src/modules/postgresql/modules/postgresql-container/postgresql-container.constants";
 import {
   pauseCronJob,
   startPostgresContainer,
-} from "./postgres-container.utilities";
+} from "../../../../src/modules/postgresql/modules/postgresql-container/postgresql-container.utilities";
 
-import type { StartedPostgresContainer } from "./postgres-container.types";
+import type { StartedPostgresContainer } from "../../../../src/modules/postgresql/modules/postgresql-container/postgresql-container.types";
 
 // 🧪 Tests
 
