@@ -35,6 +35,27 @@ describe(DailySummary, () => {
     expect(onSummaryTime).toHaveBeenCalledExactlyOnceWith("08:00");
   });
 
+  it("offers the time it had when it is ticked again", () => {
+    const onSummaryTime = vi.fn();
+    const properties = { onSummaryTime, summaryZone: "Asia/Tokyo" };
+    const { rerender } = render(
+      <DailySummary
+        {...properties}
+        summaryTime="21:15"
+      />,
+    );
+
+    rerender(
+      <DailySummary
+        {...properties}
+        summaryTime={null}
+      />,
+    );
+    fireEvent.click(screen.getByRole("checkbox"));
+
+    expect(onSummaryTime).toHaveBeenCalledExactlyOnceWith("21:15");
+  });
+
   it("takes another time, and none once it is off", () => {
     const onSummaryTime = vi.fn();
 

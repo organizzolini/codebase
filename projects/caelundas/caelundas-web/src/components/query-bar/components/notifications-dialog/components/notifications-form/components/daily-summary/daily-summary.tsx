@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 
 import { Checkbox, Input } from "@codebase/presentation";
 
@@ -31,6 +31,7 @@ export function DailySummary(
 
   // 🪝 Hooks
   const id = useId();
+  const [firstTime] = useState(summaryTime ?? DEFAULT_SUMMARY_TIME);
 
   // 🏗 Setup
 
@@ -51,7 +52,7 @@ export function DailySummary(
           checked={summaryTime !== null}
           id={id}
           onCheckedChange={(isTicked) => {
-            onSummaryTime(isTicked ? DEFAULT_SUMMARY_TIME : null);
+            onSummaryTime(isTicked ? firstTime : null);
           }}
         />
         <label htmlFor={id}>
