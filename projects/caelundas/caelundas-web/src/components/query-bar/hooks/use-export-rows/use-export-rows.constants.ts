@@ -11,7 +11,7 @@ export const EXPORT_NOTES: Readonly<
 > = {
   empty: "There are no events to export.",
   failed: "The export failed. Try again.",
-  idle: "Save the dates and filters shown.",
+  idle: "Save the dates and filters shown as a ZIP.",
 };
 
 /** The formats offered, in order. */

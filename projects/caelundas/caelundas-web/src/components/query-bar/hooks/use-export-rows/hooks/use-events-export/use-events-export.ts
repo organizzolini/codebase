@@ -6,7 +6,6 @@ import { addCalendarDays } from "../../../../../calendar-page/components/index-c
 import { useCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 
 import { useEventFiles } from "./hooks/use-event-files/use-event-files";
-import { EXPORT_TYPES } from "./hooks/use-event-files/use-event-files.constants";
 import {
   EXPORT_FILE_SIZE,
   EXPORT_READS,
@@ -25,7 +24,7 @@ import type { QueryClient } from "@tanstack/react-query";
 // 🧩 Hook
 
 /**
- * Saves a query's events in the browser: one file, or a ZIP of numbered files when there are too many for one.
+ * Saves a query's events in the browser as one ZIP of numbered files.
  */
 export function useEventsExport(): UseEventsExportResult {
   // 🪝 Hooks
@@ -59,15 +58,8 @@ export function useEventsExport(): UseEventsExportResult {
       toFile: (events) => toEventFile(events, options),
     };
 
-    if (count > 1) {
+    if (total > 0) {
       saveFile(`${parts.name}_${format}.zip`, await packFiles(parts, format));
-    } else if (total > 0) {
-      saveFile(
-        `${parts.name}.${format}`,
-        new Blob([parts.toFile(first.events)], {
-          type: EXPORT_TYPES[format],
-        }),
-      );
     }
 
     return total;

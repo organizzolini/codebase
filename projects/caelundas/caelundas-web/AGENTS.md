@@ -356,8 +356,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   Its one facet names the symbols drawn, Glyphs or Emojis, and a press switches them.
 - **Export events** (`useExportRows`) is a row of the Settings strip, a button for each of ICS, CSV and JSON. It
   reads every event of the days and filters shown, not the page or the groups, in the browser. One page of the API
-  is one file, as Google Calendar is said to refuse an ICS file over 1 MB. Several files are saved as one ZIP
-  (`fflate`), as a browser asks before, or blocks, several downloads from one press. Each file stands on its own, and
+  is one file, as Google Calendar is said to refuse an ICS file over 1 MB. Every export, one file or many, is one
+  ZIP (`fflate`), as a browser asks before, or blocks, several downloads from one press. Each file stands on its own, and
   an event's `UID` is its id, so importing again updates it. An event the dataset has no start or end for
   is cut at the days exported and says so.
 - **Attribute glyphs.** An attribute with an astrological symbol leads with it, from

@@ -45,13 +45,15 @@ async function exportMarch(
   });
 }
 
-/** The content of the only file saved. */
-function readSaved(): Blob {
+/** The name and text of each file in the only ZIP saved. */
+async function readSaved(): Promise<{ name: string; text: string }[]> {
   const [only] = saved;
 
   if (!only || saved.length > 1) throw new Error("Expected one saved file.");
 
-  return only.file;
+  return Object.entries(
+    unzipSync(new Uint8Array(await only.file.arrayBuffer())),
+  ).map(([name, content]) => ({ name, text: strFromU8(content) }));
 }
 
 describe(useEventsExport, () => {
@@ -106,22 +108,33 @@ describe(useEventsExport, () => {
 
     await exportMarch({ format: "ics" });
 
-    const file = await readSaved().text();
-
     // New York's clocks go forward in March.
-    expect(file).toContain("DTSTART:20260301T050000Z");
-    expect(file).toContain("DTEND:20260401T040000Z");
+    await expect(readSaved()).resolves.toMatchObject([
+      {
+        text: expect.stringContaining(
+          "DTSTART:20260301T050000Z\r\nDTEND:20260401T040000Z",
+        ),
+      },
+    ]);
   });
 
-  it("saves one file named for its days", async () => {
+  it("saves a few events as a ZIP named for their days", async () => {
     serveCalendarApi({ events: createEvents(3) });
 
     await expect(exportMarch()).resolves.toBe(3);
 
     expect(saved.map(({ name }) => name)).toStrictEqual([
-      "caelundas_2026-03-01_2026-03-31.json",
+      "caelundas_2026-03-01_2026-03-31_json.zip",
     ]);
-    expect(JSON.parse(await readSaved().text())).toHaveLength(3);
+
+    const files = await readSaved();
+
+    expect(files.map(({ name }) => name)).toStrictEqual([
+      "caelundas_2026-03-01_2026-03-31_1-of-1.json",
+    ]);
+    expect(files.map(({ text }) => JSON.parse(text))).toStrictEqual([
+      expect.objectContaining({ length: 3 }),
+    ]);
   });
 
   it("saves nothing when there are no events", async () => {
@@ -145,9 +158,7 @@ describe(useEventsExport, () => {
       "caelundas_2026-03-01_2026-03-31_ics.zip",
     ]);
 
-    const files = Object.entries(
-      unzipSync(new Uint8Array(await readSaved().arrayBuffer())),
-    ).map(([name, content]) => ({ name, text: strFromU8(content) }));
+    const files = await readSaved();
 
     expect(files.map(({ name }) => name)).toStrictEqual(
       [1, 2, 3, 4, 5, 6].map(
