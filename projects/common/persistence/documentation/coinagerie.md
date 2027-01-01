@@ -17,7 +17,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **clover**:
 - **collation**: The `collate "C"` clause `compileFacet` puts on a text column's heading order, so Postgres sorts by bytes as DuckDB does.
 - **collide**: A new source row, matched on the match key, taking a primary key another target row already holds; `PostgresqlMergeRowsService` refuses it with `primaryKeyCollisionMessage`.
-- **commonest**: How many of the rows compared link to the parent value seen most often, which a copied column's matches must beat, in `PostgresqlNormalizationLinksService`.
+- **commonest**: How many of the rows compared reach the value seen most often (a parent's value, a target, or a number of children), which agreement must beat, in `PostgresqlNormalizationLinksService`.
 - **creatable**: The entity base layer that adds create-time columns, sitting second in the identifiable, creatable, updatable, deletable chain.
 - **db**: A stray fragment for database; this package's code and docs use the full word, so the headword carries no local role.
 - **degree**:
@@ -35,6 +35,8 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **errand**: A root in the render tests' sample tree, the fixture label `--page` tests draw alone.
 - **estimate**: The planner's row count of a table, as `estimatedRows`, read by `PostgresqlNormalizationCatalogService`; zero before the first analyze.
 - **excess**: The dependent values beyond the first within each group of a determinant, summed as `excess` on a `PostgresNormalizationMeasure`; 0 when the dependency holds exactly.
+- **family**: The fixture table `families` in the normalization links test, whose two-valued column its child tables copy.
+- **few**: In the normalization links test, a fixture with too few rows to tell agreement from luck, `children_few`, or with few parents that have children, `comments_few`.
 - **filetree**:
 - **forest**: The rows of a tree table taken together, whose roots `--limit` and `--page` count and page.
 - **gamma**: A placeholder project name in the extractor's unit test fixtures, with no meaning beyond the test.
@@ -59,6 +61,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **large**: The fixture table of 120,000 rows in the normalization dependencies test, big enough to be read through a small sample first.
 - **launcher**: pg_cron's background process that starts, watches and cancels job runs; `pauseCronJob` allows for its lag.
 - **letter**:
+- **luck**: The share of the compared rows that hold the commonest value, so how often two linked columns would agree without a rule, in `PostgresqlNormalizationLinksService`.
 - **maintain**: Kept in step by Postgres or TypeORM, as `maintained` says of a generated column or closure table.
 - **maintenance**: DuckLake's background upkeep, which flushes, compacts and expires a table's files; off in test containers.
 - **material**: The link attribute of the query SQL fixture, whose values such as `wood` stand for entities, in `query-sql.fixtures.ts`.
@@ -115,6 +118,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **symbolizable**:
 - **tangle**:
 - **team**: The fixture table `teams` in the normalization links test, referenced by the two columns of its key.
+- **tenant**: The column of the normalization fixtures that two-column foreign keys share, so that it reaches a target by two paths unchanged.
 - **texted**:
 - **tiny**: The fixture table of 200 rows in the normalization dependencies test, so few pages that a sample of it is empty.
 - **translatable**: A foreign key `PostgresqlMergeLinksService` can rewrite from source ids to target ids: one column to a known one-column primary key, which gets an id map.

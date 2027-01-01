@@ -5,13 +5,25 @@ import type {
   PostgresNormalizationLimits,
 } from "../../postgresql-normalization.types";
 import type { PostgresNormalizationSource } from "../postgresql-normalization-query/postgresql-normalization-query.types";
-import type {
-  POSTGRES_NORMALIZATION_SHORTCUT_SCHEMA,
-  POSTGRES_NORMALIZATION_TOTAL_SCHEMA,
-} from "./postgresql-normalization-links.constants";
+import type { POSTGRES_NORMALIZATION_LINK_SCHEMA } from "./postgresql-normalization-links.constants";
 import type { z } from "zod";
 
 // 🏷️ Types
+
+/** How to compare the two sides of a link, in SQL. */
+export interface PostgresNormalizationComparison {
+  /** Whether a row's two sides agree. */
+  readonly agreement: string;
+
+  /** What `count` counts as a filled copy. */
+  readonly filled: string;
+
+  /** What follows `FROM`. */
+  readonly from: string;
+
+  /** The value to expect, which the rows are grouped by. */
+  readonly reached: string;
+}
 
 /** A parent column repeated in its child. */
 export type PostgresNormalizationCopy = Extract<
@@ -37,11 +49,9 @@ export type PostgresNormalizationLink =
   | PostgresNormalizationTotal;
 
 /** What comparing the rows of a link gives. */
-export interface PostgresNormalizationLinkMeasure {
-  readonly agreeing: number;
-  readonly redundantCells: number;
-  readonly rows: number;
-}
+export type PostgresNormalizationLinkMeasure = z.infer<
+  typeof POSTGRES_NORMALIZATION_LINK_SCHEMA
+>[0];
 
 /** The rows that links from one table are tested against. */
 export interface PostgresNormalizationLinkRun {
@@ -56,18 +66,8 @@ export type PostgresNormalizationShortcut = Extract<
   { readonly kind: "shortcut-foreign-key" }
 >;
 
-/** What following both paths of a shortcut gives. */
-export type PostgresNormalizationShortcutMeasure = z.infer<
-  typeof POSTGRES_NORMALIZATION_SHORTCUT_SCHEMA
->[0];
-
 /** A count of a child table's rows. */
 export type PostgresNormalizationTotal = Extract<
   PostgresNormalizationCandidate,
   { readonly kind: "stored-total" }
 >;
-
-/** What comparing a total with its children gives. */
-export type PostgresNormalizationTotalMeasure = z.infer<
-  typeof POSTGRES_NORMALIZATION_TOTAL_SCHEMA
->[0];

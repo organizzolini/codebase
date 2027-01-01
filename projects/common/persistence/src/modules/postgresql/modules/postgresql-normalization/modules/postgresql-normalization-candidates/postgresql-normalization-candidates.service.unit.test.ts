@@ -139,6 +139,14 @@ describe(PostgresqlNormalizationCandidatesService, () => {
     expect(list(...reversed)).toStrictEqual(list(...tables));
   });
 
+  it("orders names that differ only in leading zeros", () => {
+    const names = ["a1", "a01"];
+
+    expect(list(table("words", ["id", ...names]))).toStrictEqual(
+      list(table("words", ["id", ...names.toReversed()])),
+    );
+  });
+
   describe("repeated groups", () => {
     it("lists numbered columns together, and each array or JSON column alone", () => {
       expect(

@@ -5,11 +5,10 @@ import { PostgresNormalizationUntestedError } from "../postgresql-normalization-
 import { PostgresqlNormalizationQueryService } from "../postgresql-normalization-query/postgresql-normalization-query.service";
 
 import {
-  POSTGRES_NORMALIZATION_COPY_SCHEMA,
+  POSTGRES_NORMALIZATION_LINK_SCHEMA,
+  POSTGRES_NORMALIZATION_MAXIMUM_LUCK,
+  POSTGRES_NORMALIZATION_MINIMUM_LIFT,
   POSTGRES_NORMALIZATION_NEAR_SHARE,
-  POSTGRES_NORMALIZATION_SHORTCUT_SCHEMA,
-  POSTGRES_NORMALIZATION_SNAPSHOT_SHARE,
-  POSTGRES_NORMALIZATION_TOTAL_SCHEMA,
 } from "./postgresql-normalization-links.constants";
 
 import type { PostgresQuery } from "../../../../../postgresql-utilities/postgresql-utilities.types";
@@ -21,15 +20,14 @@ import type {
 } from "../../postgresql-normalization.types";
 import type { PostgresNormalizationSource } from "../postgresql-normalization-query/postgresql-normalization-query.types";
 import type {
+  PostgresNormalizationComparison,
   PostgresNormalizationCopy,
   PostgresNormalizationJoin,
   PostgresNormalizationLink,
   PostgresNormalizationLinkMeasure,
   PostgresNormalizationLinkRun,
   PostgresNormalizationShortcut,
-  PostgresNormalizationShortcutMeasure,
   PostgresNormalizationTotal,
-  PostgresNormalizationTotalMeasure,
 } from "./postgresql-normalization-links.types";
 
 /**
@@ -58,33 +56,28 @@ export class PostgresqlNormalizationLinksService {
     return `(SELECT * FROM ${sql}) AS ${alias}`;
   }
 
-  /** The finding of a link tested, `near` unless every row agrees. */
-  private grade(
-    { source }: PostgresNormalizationLinkRun,
-    candidate: PostgresNormalizationLink,
-    { agreeing, redundantCells, rows }: PostgresNormalizationLinkMeasure,
-  ): PostgresNormalizationFinding {
-    const confirmed = source.sampled ? "sampled" : "observed";
+  /** Groups by the parent's value, so that its commonest one tells how far luck goes. */
+  private compareCopy(
+    source: PostgresNormalizationSource,
+    { column, foreignKey }: PostgresNormalizationCopy,
+  ): PostgresNormalizationComparison {
+    const copy = this.qualify("child", [column]);
+    const original = this.qualify("parent", [column]);
 
     return {
-      candidate,
-      grade: agreeing === rows ? confirmed : "near",
-      redundantCells,
-      rows,
-      score: agreeing / rows,
+      agreement: `${copy} IS NOT DISTINCT FROM ${original}`,
+      filled: copy,
+      from: `${this.aliasSource(source, "child")}
+${this.join({ from: "child", key: foreignKey, to: "parent" })}`,
+      reached: original,
     };
   }
 
-  /** Joins the table a foreign key references, on every column of the key. */
-  private join({ from, key, to }: PostgresNormalizationJoin): string {
-    return `JOIN ${this.tables.quotePostgresTable(key.referencedTable)} AS ${to} ON ROW(${this.qualify(to, key.referencedColumns)}) = ROW(${this.qualify(from, key.columns)})`;
-  }
-
   /** Looks the shortcut's target up, since the path may reference another key of it. */
-  private async measureShortcut(
-    { query, source }: PostgresNormalizationLinkRun,
+  private compareShortcut(
+    source: PostgresNormalizationSource,
     { path, shortcut }: PostgresNormalizationShortcut,
-  ): Promise<PostgresNormalizationShortcutMeasure> {
+  ): PostgresNormalizationComparison {
     const steps = path.map((key, index) => ({
       from: index === 0 ? "child" : `step${index}`,
       key,
@@ -101,45 +94,98 @@ export class PostgresqlNormalizationLinksService {
       ...steps.slice(0, -1),
       { from: "child", key: shortcut, to: "target" },
     ].map((step) => this.join(step));
+
     // A row is not null only when none of its columns is.
-    const [measure] = POSTGRES_NORMALIZATION_SHORTCUT_SCHEMA.parse(
-      await this.queries.run(
-        query,
-        `SELECT count(*)::float8 AS rows,
-  count(*) FILTER (WHERE ROW(${reached}) IS NOT DISTINCT FROM ROW(${expected}))::float8 AS agreeing,
-  count(DISTINCT ROW(${expected}))::float8 AS targets
-FROM ${this.aliasSource(source, "child")}
+    return {
+      agreement: `ROW(${reached}) IS NOT DISTINCT FROM ROW(${expected})`,
+      filled: "*",
+      from: `${this.aliasSource(source, "child")}
 ${joins.join("\n")}
 WHERE ROW(${reached}) IS NOT NULL`,
-        source.parameters,
-      ),
-    );
-
-    return measure;
+      reached,
+    };
   }
 
   /** Counts the children of every parent, 0 for one without any. */
-  private async measureTotal(
-    { query, source }: PostgresNormalizationLinkRun,
+  private compareTotal(
+    source: PostgresNormalizationSource,
     { childKey, childTable, column }: PostgresNormalizationTotal,
-  ): Promise<PostgresNormalizationTotalMeasure> {
+  ): PostgresNormalizationComparison {
     const keys = childKey.columns.map((_, index) => `children.key${index}`);
-    const [measure] = POSTGRES_NORMALIZATION_TOTAL_SCHEMA.parse(
+    const counted = "coalesce(children.cells, 0)";
+
+    return {
+      agreement: `${this.qualify("parent", [column])} = ${counted}`,
+      filled: "*",
+      from: `${this.aliasSource(source, "parent")}
+LEFT JOIN (
+  SELECT ${this.queries.nameColumns(childKey.columns, "key").join(", ")}, count(*) AS cells
+  FROM ${this.tables.quotePostgresTable(childTable)}
+  GROUP BY ${keys.map((_, index) => index + 1).join(", ")}
+) AS children ON ROW(${this.qualify("parent", childKey.referencedColumns)}) = ROW(${keys.join(", ")})`,
+      reached: counted,
+    };
+  }
+
+  /** Joins the table a foreign key references, on every column of the key. */
+  private join({ from, key, to }: PostgresNormalizationJoin): string {
+    return `JOIN ${this.tables.quotePostgresTable(key.referencedTable)} AS ${to} ON ROW(${this.qualify(to, key.referencedColumns)}) = ROW(${this.qualify(from, key.columns)})`;
+  }
+
+  /** Grades how the rows agree, unless the commonest value alone could explain it. */
+  private judge(
+    { source }: PostgresNormalizationLinkRun,
+    candidate: PostgresNormalizationLink,
+    { agreeing, commonest, filled, rows }: PostgresNormalizationLinkMeasure,
+  ): PostgresNormalizationFinding | undefined {
+    if (rows === 0) {
+      return this.suspect(candidate);
+    }
+
+    const isCopy = candidate.kind === "copied-parent-column";
+    const score = agreeing / rows;
+    const luck = commonest / rows;
+    const tested = {
+      candidate,
+      redundantCells:
+        "columns" in candidate ? filled * candidate.columns.length : filled,
+      rows,
+      score,
+    };
+    if (agreeing === rows) {
+      return luck ** rows > POSTGRES_NORMALIZATION_MAXIMUM_LUCK
+        ? this.suspect(candidate)
+        : { ...tested, grade: source.sampled ? "sampled" : "observed" };
+    }
+    // Half of what luck leaves open is always over half of the rows.
+    if (
+      score - luck < POSTGRES_NORMALIZATION_MINIMUM_LIFT * (1 - luck) ||
+      (!isCopy && score < POSTGRES_NORMALIZATION_NEAR_SHARE)
+    ) {
+      return undefined;
+    }
+
+    return {
+      ...tested,
+      grade: "near",
+      ...(isCopy ? { possibleSnapshot: true } : {}),
+    };
+  }
+
+  /** Compares the rows of a link, grouped by the value to expect. */
+  private async measure(
+    { query, source }: PostgresNormalizationLinkRun,
+    { agreement, filled, from, reached }: PostgresNormalizationComparison,
+  ): Promise<PostgresNormalizationLinkMeasure> {
+    const [measure] = POSTGRES_NORMALIZATION_LINK_SCHEMA.parse(
       await this.queries.run(
         query,
-        `SELECT count(*)::float8 AS rows,
-  count(*) FILTER (WHERE total = coalesce(cells, 0))::float8 AS agreeing,
-  count(cells)::float8 AS parents,
-  count(DISTINCT total)::float8 AS totals
+        `SELECT coalesce(sum(cells), 0)::float8 AS rows, coalesce(sum(agreeing), 0)::float8 AS agreeing, coalesce(sum(filled), 0)::float8 AS filled, coalesce(max(cells), 0)::float8 AS commonest
 FROM (
-  SELECT ${this.qualify("parent", [column])} AS total, children.cells
-  FROM ${this.aliasSource(source, "parent")}
-  LEFT JOIN (
-    SELECT ${this.queries.nameColumns(childKey.columns, "key").join(", ")}, count(*) AS cells
-    FROM ${this.tables.quotePostgresTable(childTable)}
-    GROUP BY ${keys.map((_, index) => index + 1).join(", ")}
-  ) AS children ON ROW(${this.qualify("parent", childKey.referencedColumns)}) = ROW(${keys.join(", ")})
-) AS counted`,
+  SELECT count(*) AS cells, count(*) FILTER (WHERE ${agreement}) AS agreeing, count(${filled}) AS filled
+  FROM ${from}
+  GROUP BY ${reached}
+) AS grouped`,
         source.parameters,
       ),
     );
@@ -174,73 +220,30 @@ FROM (
     }
   }
 
-  /** What only the schema suggests, with no rows to tell. */
+  /** What only the schema suggests, where the rows cannot tell. */
   private suspect(
     candidate: PostgresNormalizationLink,
   ): PostgresNormalizationFinding {
     return { candidate, grade: "suspected" };
   }
 
-  /** A copy must beat the matches that the parents' commonest value alone would give. */
-  private async testCopy(
+  /** Tests one link by its kind. */
+  private async testLink(
     run: PostgresNormalizationLinkRun,
-    candidate: PostgresNormalizationCopy,
+    link: PostgresNormalizationLink,
   ): Promise<PostgresNormalizationFinding | undefined> {
-    const { column, foreignKey } = candidate;
-    const [{ agreeing, commonest, filled, rows }] =
-      POSTGRES_NORMALIZATION_COPY_SCHEMA.parse(
-        await this.queries.run(
-          run.query,
-          `WITH pairs AS (
-  SELECT ${this.qualify("child", [column])} AS copy, ${this.qualify("parent", [column])} AS original, count(*) AS cells
-  FROM ${this.aliasSource(run.source, "child")}
-  ${this.join({ from: "child", key: foreignKey, to: "parent" })}
-  GROUP BY 1, 2
-)
-SELECT coalesce(sum(cells), 0)::float8 AS rows,
-  coalesce(sum(cells) FILTER (WHERE copy IS NOT DISTINCT FROM original), 0)::float8 AS agreeing,
-  coalesce(sum(cells) FILTER (WHERE copy IS NOT NULL), 0)::float8 AS filled,
-  (SELECT coalesce(max(cells), 0)::float8 FROM (SELECT sum(cells) AS cells FROM pairs GROUP BY original) AS originals) AS commonest
-FROM pairs`,
-          run.source.parameters,
-        ),
-      );
-    if (rows === 0) {
-      return this.suspect(candidate);
-    }
-    if (
-      agreeing <= commonest ||
-      agreeing <= rows * POSTGRES_NORMALIZATION_SNAPSHOT_SHARE
-    ) {
-      return undefined;
+    let comparison: PostgresNormalizationComparison;
+    if (link.kind === "stored-total") {
+      await this.requireChildren(run, link);
+      comparison = this.compareTotal(run.source, link);
+    } else {
+      comparison =
+        link.kind === "shortcut-foreign-key"
+          ? this.compareShortcut(run.source, link)
+          : this.compareCopy(run.source, link);
     }
 
-    return {
-      ...this.grade(run, candidate, { agreeing, redundantCells: filled, rows }),
-      ...(agreeing === rows ? {} : { possibleSnapshot: true }),
-    };
-  }
-
-  /** Tests a shortcut, whose paths may meet at one row only by chance. */
-  private async testShortcut(
-    run: PostgresNormalizationLinkRun,
-    candidate: PostgresNormalizationShortcut,
-  ): Promise<PostgresNormalizationFinding | undefined> {
-    const { agreeing, rows, targets } = await this.measureShortcut(
-      run,
-      candidate,
-    );
-    if (agreeing / rows < POSTGRES_NORMALIZATION_NEAR_SHARE) {
-      return undefined;
-    }
-
-    return targets < 2
-      ? this.suspect(candidate)
-      : this.grade(run, candidate, {
-          agreeing,
-          redundantCells: rows * candidate.columns.length,
-          rows,
-        });
+    return this.judge(run, link, await this.measure(run, comparison));
   }
 
   /** Tests the links from one table, going on after one that cannot be tested. */
@@ -251,12 +254,7 @@ FROM pairs`,
   ): Promise<void> {
     for (const link of links) {
       try {
-        const finding =
-          link.kind === "copied-parent-column"
-            ? await this.testCopy(run, link)
-            : link.kind === "stored-total"
-              ? await this.testTotal(run, link)
-              : await this.testShortcut(run, link);
+        const finding = await this.testLink(run, link);
         if (finding) {
           findings.push(finding);
         }
@@ -271,28 +269,6 @@ FROM pairs`,
         });
       }
     }
-  }
-
-  /** Tests a total. One that never changes, such as 0, agrees by chance. */
-  private async testTotal(
-    run: PostgresNormalizationLinkRun,
-    candidate: PostgresNormalizationTotal,
-  ): Promise<PostgresNormalizationFinding | undefined> {
-    await this.requireChildren(run, candidate);
-    const { agreeing, parents, rows, totals } = await this.measureTotal(
-      run,
-      candidate,
-    );
-    if (agreeing / rows < POSTGRES_NORMALIZATION_NEAR_SHARE) {
-      return undefined;
-    }
-    if (parents === 0) {
-      return this.suspect(candidate);
-    }
-
-    return totals < 2
-      ? undefined
-      : this.grade(run, candidate, { agreeing, redundantCells: rows, rows });
   }
 
   // 🌎 Public Methods

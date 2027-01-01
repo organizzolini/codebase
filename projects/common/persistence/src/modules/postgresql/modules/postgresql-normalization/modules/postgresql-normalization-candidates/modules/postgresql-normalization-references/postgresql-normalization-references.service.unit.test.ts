@@ -138,6 +138,63 @@ describe(PostgresqlNormalizationReferencesService, () => {
       ).toStrictEqual([]);
     });
 
+    it("drops a composite key only when all its columns travel unchanged", () => {
+      const key = (
+        columns: string[],
+        name: string,
+        referencedColumns = columns,
+      ): PostgresNormalizationForeignKey => ({
+        columns,
+        referencedColumns,
+        referencedTable: `sample.${name}`,
+      });
+      const toTenant = key(["tenant"], "tenants", ["id"]);
+      const toOwner = key(["tenant", "owner"], "owners");
+      const lines = table("lines", ["tenant", "number", "owner"], {
+        foreignKeys: [key(["tenant", "number"], "orders"), toTenant, toOwner],
+      });
+      const orders = table("orders", ["tenant", "number", "owner"], {
+        foreignKeys: [toTenant, toOwner],
+      });
+
+      // The tenant of a line is its order's already, yet the owner may differ.
+      expect(
+        listKind(
+          "shortcut-foreign-key",
+          lines,
+          orders,
+          table("tenants", ["id"]),
+          table("owners", ["tenant", "owner"]),
+        ).map(({ columns, table: name }) => [name, columns]),
+      ).toStrictEqual([["sample.lines", ["tenant", "owner"]]]);
+    });
+
+    it("keeps a column that arrives at another column of the target", () => {
+      const [first, second] = ["code", "other"].map((referenced) => ({
+        columns: ["code"],
+        referencedColumns: [referenced],
+        referencedTable: "sample.targets",
+      }));
+
+      expect(
+        listKind(
+          "shortcut-foreign-key",
+          table("starts", ["code"], {
+            foreignKeys: [
+              ...(first ? [first] : []),
+              {
+                columns: ["code"],
+                referencedColumns: ["code"],
+                referencedTable: "sample.middles",
+              },
+            ],
+          }),
+          table("middles", ["code"], { foreignKeys: second ? [second] : [] }),
+          table("targets", ["code", "other"]),
+        ),
+      ).toHaveLength(1);
+    });
+
     it("drops a route through a table that was not read", () => {
       expect(
         listKind(

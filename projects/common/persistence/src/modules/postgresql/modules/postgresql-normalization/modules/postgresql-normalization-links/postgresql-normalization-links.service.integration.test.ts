@@ -22,26 +22,36 @@ const TABLES = {
     '("Ci""ty", region, "Zip Code") AS SELECT i % 20 + 1, (i % 20 + 1) % 4 + 1, \'z\' || i % 20 + 1 FROM generate_series(1, 100) AS i',
   '"Mixed ""City"""':
     '("I""d", "Region Id", "Zip Code") AS SELECT i, i % 4 + 1, \'z\' || i FROM generate_series(1, 20) AS i',
+  children_few: "(parent_id, active) AS VALUES (1, false), (2, true)",
+  children_most:
+    "(parent_id, active) AS SELECT i, i % 2 = 0 FROM generate_series(1, 10) AS i",
   cities:
     "(id, region_id, region_code) AS SELECT i::bigint, CASE WHEN i < 21 THEN i::bigint % 4 + 1 END, 'r' || i % 4 + 1 FROM generate_series(1, 21) AS i",
+  cities_crowded:
+    "(id, region_id) AS SELECT i, CASE WHEN i = 50 THEN 2 ELSE 1 END FROM generate_series(1, 50) AS i",
   comments:
     "(post_id, post_part, key0) AS SELECT nullif(i % 10, 0), 1, i FROM generate_series(1, 20) AS i",
+  comments_few: "(post_id) AS SELECT generate_series(1, 30)",
   comments_never: "(post_id) AS SELECT 1 WHERE false",
   countries: "(id) AS SELECT generate_series(1, 2)",
+  families:
+    "(id, active) AS SELECT i, i % 2 = 0 FROM generate_series(1, 10) AS i",
   lines:
-    "(product_id, exact, dirty, mostly, rarely, constant, skewed, sparse, missing, payload, collated) AS SELECT i % 10 + 1, i % 10, CASE WHEN i = 7 THEN -1 ELSE i % 10 END, CASE WHEN i <= 30 THEN -1 ELSE i % 10 END, CASE WHEN i <= 50 THEN -1 ELSE i % 10 END, 'x', true, CASE WHEN i % 10 < 4 THEN i % 10 END, NULL::int, json_build_object(), (i % 10)::text COLLATE \"POSIX\" FROM generate_series(1, 100) AS i",
+    "(product_id, exact, dirty, mostly, rarely, constant, skewed, sparse, missing, payload, collated, weak, strong) AS SELECT i % 10 + 1, i % 10, CASE WHEN i = 7 THEN -1 ELSE i % 10 END, CASE WHEN i <= 30 THEN -1 ELSE i % 10 END, CASE WHEN i <= 50 THEN -1 ELSE i % 10 END, 'x', true, CASE WHEN i % 10 < 4 THEN i % 10 END, NULL::int, json_build_object(), (i % 10)::text COLLATE \"POSIX\", CASE WHEN i <= 21 THEN -1 ELSE greatest(i % 10, 5) END, CASE WHEN i <= 19 THEN -1 ELSE greatest(i % 10, 5) END FROM generate_series(1, 100) AS i",
   lines_unlinked: "(product_id, exact) AS VALUES (NULL::int, 1), (NULL, 2)",
   lines_void: "(product_id, exact) AS SELECT 1, 1 WHERE false",
   memberships:
     "(tenant, account, title) AS SELECT i % 2, i % 5, i % 2 * 100 + i % 5 FROM generate_series(1, 50) AS i",
   posts:
-    "(id, comment_count, off_count, zero_count, one_count, part, key0) AS SELECT i, CASE WHEN i < 10 THEN 2 ELSE 0 END, CASE WHEN i < 9 THEN 2 ELSE 0 END, 0, 1, 1, 1 FROM generate_series(1, 12) AS i",
+    "(id, comment_count, off_count, zero_count, one_count, part, key0) AS SELECT i, CASE WHEN i < 10 THEN 2 ELSE 0 END, CASE WHEN i < 9 THEN 2 ELSE 0 END, 0, 1, 1, 1 FROM generate_series(1, 18) AS i",
   posts_dirty:
     "(id, comment_count, zero_count) AS SELECT i, CASE WHEN i < 10 THEN 2 WHEN i = 50 THEN 1 ELSE 0 END, 0 FROM generate_series(1, 200) AS i",
   posts_large:
     "(id, comment_count, padding) AS SELECT i, (i % 20 = 0)::int, repeat('x', 100) FROM generate_series(1, 20000) AS i",
+  posts_stray:
+    "(id, comment_count) AS SELECT i, CASE WHEN i = 500 THEN 7 ELSE 0 END FROM generate_series(1, 1000) AS i",
   products:
-    "(id, exact, dirty, mostly, rarely, constant, skewed, sparse, missing, payload, collated) AS SELECT i + 1, i, i, i, i, 'x', i > 0, CASE WHEN i < 4 THEN i END, CASE WHEN i < 2 THEN i END, json_build_object(), i::text COLLATE \"C\" FROM generate_series(0, 9) AS i",
+    "(id, exact, dirty, mostly, rarely, constant, skewed, sparse, missing, payload, collated, weak, strong) AS SELECT i + 1, i, i, i, i, 'x', i > 0, CASE WHEN i < 4 THEN i END, CASE WHEN i < 2 THEN i END, json_build_object(), i::text COLLATE \"C\", greatest(i, 5), greatest(i, 5) FROM generate_series(0, 9) AS i",
   reactions: "(post_id) AS SELECT i FROM generate_series(20, 20000, 20) AS i",
   regions:
     "(id, code, country_id) AS SELECT i, 'r' || i, i % 2 + 1 FROM generate_series(1, 4) AS i",
@@ -49,8 +59,10 @@ const TABLES = {
     "(city_id, region_id, dirty_id, far_id, region_code, dirty_code, country_id) AS SELECT city, city % 4 + 1, CASE WHEN i = 8 THEN 1 ELSE city % 4 + 1 END, CASE WHEN i % 10 = 1 THEN (city + 1) % 4 + 1 ELSE city % 4 + 1 END, 'r' || city % 4 + 1, CASE WHEN i = 8 THEN 'r1' ELSE 'r' || city % 4 + 1 END, (city % 4 + 1) % 2 + 1 FROM (SELECT i, i % 20 + 1 AS city FROM generate_series(1, 100) AS i) AS numbered",
   sites_alike:
     "(city_id, region_id) AS SELECT 4, 1 FROM generate_series(1, 10) AS i",
+  sites_crowded:
+    "(city_id, region_id) AS SELECT i % 50 + 1, CASE WHEN i % 50 = 0 THEN 2 ELSE 1 END FROM generate_series(1, 1000) AS i",
   sites_empties:
-    "(city_id, region_id, unlinked_id) AS VALUES (1, 2, NULL::int), (2, 3, NULL), (NULL, 1, NULL), (3, NULL, NULL), (21, 1, NULL)",
+    "(city_id, region_id, unlinked_id) AS SELECT CASE WHEN i <= 20 THEN i WHEN i = 21 THEN 21 WHEN i = 22 THEN 3 END, CASE WHEN i <> 22 THEN i % 4 + 1 END, NULL::int FROM generate_series(1, 23) AS i",
   sites_large:
     "(city_id, region_id, padding) AS SELECT i % 20 + 1, (i % 20 + 1) % 4 + 1, repeat('x', 100) FROM generate_series(1, 20000) AS i",
   teams:
@@ -241,7 +253,7 @@ describe(PostgresqlNormalizationLinksService, () => {
         unlinked,
       ]);
 
-      expect(findings.map(({ rows }) => rows)).toStrictEqual([2, undefined]);
+      expect(findings.map(({ rows }) => rows)).toStrictEqual([20, undefined]);
       expect(findings[1]).toStrictEqual({
         candidate: unlinked,
         grade: "suspected",
@@ -257,6 +269,20 @@ describe(PostgresqlNormalizationLinksService, () => {
         findings: [{ candidate, grade: "suspected" }],
         skipped: [],
       });
+    });
+
+    it("finds nothing where most rows reach one target anyway", async () => {
+      expect.hasAssertions();
+
+      // 980 rows reach region 1, and 960 agree.
+      await expect(
+        runTest([
+          shortcut("sites_crowded", key(["region_id"], "regions"), [
+            key(["city_id"], "cities_crowded"),
+            key(["region_id"], "regions"),
+          ]),
+        ]),
+      ).resolves.toStrictEqual({ findings: [], skipped: [] });
     });
 
     it("samples a child table over the maximum", async () => {
@@ -317,17 +343,49 @@ describe(PostgresqlNormalizationLinksService, () => {
       ]);
     });
 
-    it("finds nothing in a constant, or in matches that chance explains", async () => {
+    it("finds nothing in matches that the commonest value explains", async () => {
       expect.hasAssertions();
 
       // `skewed` and `missing` match in 90 and 80 rows, as their commonest value would.
       await expect(
-        runTest([
-          copy("lines", "constant"),
-          copy("lines", "skewed"),
-          copy("lines", "missing"),
-        ]),
+        runTest([copy("lines", "skewed"), copy("lines", "missing")]),
       ).resolves.toStrictEqual({ findings: [], skipped: [] });
+    });
+
+    it("asks an inexact copy for half of what chance leaves open", async () => {
+      expect.hasAssertions();
+
+      // The commonest value is in 60 rows; 79 match `weak`, and 81 `strong`.
+      const { findings } = await runTest([
+        copy("lines", "weak"),
+        copy("lines", "strong"),
+      ]);
+
+      expect(
+        findings.map(({ candidate, score }) => [candidate, score]),
+      ).toStrictEqual([[copy("lines", "strong"), 0.81]]);
+    });
+
+    it("only suspects a constant, and agreement in too few rows", async () => {
+      expect.hasAssertions();
+
+      const toFamily = key(["parent_id"], "families");
+      const few = copy("children_few", "active", toFamily);
+      const constant = copy("lines", "constant");
+
+      // Two values agree by luck in 2 rows, yet hardly in 10.
+      const { findings } = await runTest([
+        few,
+        copy("children_most", "active", toFamily),
+        constant,
+      ]);
+
+      expect(findings.map(({ grade }) => grade)).toStrictEqual([
+        "suspected",
+        "observed",
+        "suspected",
+      ]);
+      expect(findings[0]).toStrictEqual({ candidate: few, grade: "suspected" });
     });
 
     it("matches empty with empty, and counts filled cells alone", async () => {
@@ -389,8 +447,8 @@ describe(PostgresqlNormalizationLinksService, () => {
           {
             candidate,
             grade: "observed",
-            redundantCells: 12,
-            rows: 12,
+            redundantCells: 18,
+            rows: 18,
             score: 1,
           },
         ],
@@ -403,9 +461,13 @@ describe(PostgresqlNormalizationLinksService, () => {
 
       const near = total("posts_dirty", "comment_count");
 
-      // `zero_count` agrees with the 191 parents that have no children.
+      // Both zero counts agree with just the parents that have no children.
       await expect(
-        runTest([near, total("posts_dirty", "zero_count")]),
+        runTest([
+          near,
+          total("posts_dirty", "zero_count"),
+          total("posts_stray", "comment_count", "comments_few"),
+        ]),
       ).resolves.toStrictEqual({
         findings: [
           {

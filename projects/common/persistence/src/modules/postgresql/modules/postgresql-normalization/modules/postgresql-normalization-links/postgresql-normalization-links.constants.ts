@@ -4,8 +4,11 @@ import { z } from "zod";
 
 // 🔑 Public Constants
 
-/** How many rows agree with their parent, and with chance. */
-export const POSTGRES_NORMALIZATION_COPY_SCHEMA = z.tuple([
+/** The most likely that luck alone may make every row agree. */
+export const POSTGRES_NORMALIZATION_MAXIMUM_LUCK = 0.001;
+
+/** What comparing the rows of a link gives. */
+export const POSTGRES_NORMALIZATION_LINK_SCHEMA = z.tuple([
   z.object({
     agreeing: z.number(),
     commonest: z.number(),
@@ -14,23 +17,8 @@ export const POSTGRES_NORMALIZATION_COPY_SCHEMA = z.tuple([
   }),
 ]);
 
+/** The least of what luck leaves open that must agree. */
+export const POSTGRES_NORMALIZATION_MINIMUM_LIFT = 0.5;
+
 /** The least share of agreeing rows of a near link. */
 export const POSTGRES_NORMALIZATION_NEAR_SHARE = 0.95;
-
-/** How many rows reach the same target by both paths. */
-export const POSTGRES_NORMALIZATION_SHORTCUT_SCHEMA = z.tuple([
-  z.object({ agreeing: z.number(), rows: z.number(), targets: z.number() }),
-]);
-
-/** Copies must match in more than this share of rows. */
-export const POSTGRES_NORMALIZATION_SNAPSHOT_SHARE = 0.5;
-
-/** How many parents hold their number of children. */
-export const POSTGRES_NORMALIZATION_TOTAL_SCHEMA = z.tuple([
-  z.object({
-    agreeing: z.number(),
-    parents: z.number(),
-    rows: z.number(),
-    totals: z.number(),
-  }),
-]);

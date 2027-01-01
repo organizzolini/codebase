@@ -63,6 +63,26 @@ export class PostgresqlNormalizationReferencesService {
     return paths;
   }
 
+  /** Whether every column of the shortcut travels unchanged along the path, which then always agrees. */
+  private isImplied(
+    { columns, referencedColumns }: PostgresNormalizationForeignKey,
+    path: readonly PostgresNormalizationForeignKey[],
+  ): boolean {
+    return referencedColumns.every((target, index) =>
+      path
+        .reduce(
+          (reached, key) =>
+            key.columns.flatMap((column, position) =>
+              reached.includes(column)
+                ? key.referencedColumns.slice(position, position + 1)
+                : [],
+            ),
+          columns.slice(index, index + 1),
+        )
+        .includes(target),
+    );
+  }
+
   /** Whether `comment_count` counts `comments` or `post_comments`. */
   private isTotalOf(column: string, childTable: string): boolean {
     const counted = column.replace(POSTGRES_NORMALIZATION_TOTAL_PATTERN, "");
@@ -103,19 +123,21 @@ export class PostgresqlNormalizationReferencesService {
     });
   }
 
-  /** Foreign keys whose table a longer route reaches too. */
+  /** Foreign keys whose table a longer route reaches too, unless the keys on it make both agree. */
   private listShortcuts(
     table: PostgresNormalizationTable,
     tables: readonly PostgresNormalizationTable[],
   ): PostgresNormalizationCandidate[] {
     return table.foreignKeys.flatMap((shortcut) =>
-      this.findPaths(table, shortcut.referencedTable, tables).map((path) => ({
-        columns: shortcut.columns,
-        kind: "shortcut-foreign-key",
-        path,
-        shortcut,
-        table: table.name,
-      })),
+      this.findPaths(table, shortcut.referencedTable, tables)
+        .filter((path) => !this.isImplied(shortcut, path))
+        .map((path) => ({
+          columns: shortcut.columns,
+          kind: "shortcut-foreign-key",
+          path,
+          shortcut,
+          table: table.name,
+        })),
     );
   }
 

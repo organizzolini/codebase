@@ -319,7 +319,7 @@ export class PostgresqlNormalizationCandidatesService {
     ];
   }
 
-  /** Every other table in a fixed order, without audit columns or foreign keys to tables not read. */
+  /** Every table that is no closure table, in a fixed order, without audit columns or foreign keys to tables not read. */
   private prepareTables(
     tables: readonly PostgresNormalizationTable[],
   ): PostgresNormalizationTable[] {
@@ -357,9 +357,15 @@ export class PostgresqlNormalizationCandidatesService {
     items: readonly Item[],
     name: (item: Item) => string,
   ): Item[] {
-    return items.toSorted((left, right) =>
-      name(left).localeCompare(name(right), "en", { numeric: true }),
-    );
+    return items.toSorted((left, right) => {
+      const [first, second] = [name(left), name(right)];
+
+      // `a1` and `a01` are equal as numbers.
+      return (
+        first.localeCompare(second, "en", { numeric: true }) ||
+        Number(first > second) - Number(first < second)
+      );
+    });
   }
 
   // 🌎 Public Methods
