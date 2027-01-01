@@ -12,6 +12,8 @@ import { Place } from "./place.entities";
 
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /**
  * A hand-written edge entity with an owner column of its own: each row says two
  * places of a district are joined.

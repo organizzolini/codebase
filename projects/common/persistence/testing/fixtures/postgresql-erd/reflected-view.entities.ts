@@ -1,5 +1,7 @@
 import { ViewColumn, ViewEntity } from "typeorm";
 
+// 🧬 Entities
+
 /** A view whose column types come from emitted decorator metadata. */
 @ViewEntity({ name: "reflected_view" })
 export class ErdReflectedView {

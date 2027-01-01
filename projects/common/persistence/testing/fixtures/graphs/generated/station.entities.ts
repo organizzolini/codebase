@@ -9,6 +9,8 @@ import { GraphLabel } from "../../../../src/modules/render/modules/render-entiti
 import type { GraphEdgeRow } from "../../../../src/modules/render/modules/render-entities/render-entities.types";
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /** A node of `Network`, keyed by its number and labelled by its title. */
 @Entity({ name: "stations" })
 export class Station {

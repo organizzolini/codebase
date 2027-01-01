@@ -1,5 +1,3 @@
-// 🧬 Entities
-
 import { Check, Column } from "typeorm";
 
 import {
@@ -28,6 +26,8 @@ import type {
   SymbolizableColumns,
 } from "./shared-columns.types";
 import type { ValueTransformer } from "typeorm";
+
+// 🧬 Entities
 
 /** Reads bigint columns as numbers; Postgres sends them as strings. */
 const RANK_NUMBER_TRANSFORMER = {

@@ -7,6 +7,8 @@ import {
   TreeParent,
 } from "typeorm";
 
+// 🧬 Entities
+
 /** A tree in the materialized-path storage, whose path column lists each row's ancestors. */
 @Entity({ name: "path_tags" })
 @Tree("materialized-path")

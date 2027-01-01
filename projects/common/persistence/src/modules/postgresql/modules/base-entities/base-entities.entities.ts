@@ -1,5 +1,3 @@
-// 🧬 Entities
-
 import {
   Column,
   CreateDateColumn,
@@ -7,6 +5,8 @@ import {
   PrimaryColumn,
   UpdateDateColumn,
 } from "typeorm";
+
+// 🧬 Entities
 
 /**
  * The base every table's entity extends. A `uuid` primary key the database

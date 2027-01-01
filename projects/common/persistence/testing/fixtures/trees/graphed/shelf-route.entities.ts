@@ -14,6 +14,8 @@ import {
   GraphWeight,
 } from "../../../../src/modules/render/modules/render-entities/render-entities.utilities";
 
+// 🧬 Entities
+
 /** A hand-declared edge between shelves, which may form a cycle and may lead to one not stored. */
 @Entity({ name: "shelf_routes" })
 @Graph()

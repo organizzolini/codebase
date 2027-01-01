@@ -6,6 +6,8 @@ import {
   GraphTarget,
 } from "../../../src/modules/render/modules/render-entities/render-entities.utilities";
 
+// 🧬 Entities
+
 /** A general graph, which `render-directed-acyclic-graph-data` refuses to draw. */
 @Entity({ name: "graph_links" })
 @Graph({ directed: false })

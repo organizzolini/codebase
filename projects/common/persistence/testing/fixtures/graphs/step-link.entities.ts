@@ -6,6 +6,8 @@ import {
   GraphTarget,
 } from "../../../src/modules/render/modules/render-entities/render-entities.utilities";
 
+// 🧬 Entities
+
 /** A second directed acyclic graph, of numeric step ids with no label or weight, in a named schema. */
 @DirectedAcyclicGraph()
 @Entity({ name: "step_links", schema: "fixture" })

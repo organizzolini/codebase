@@ -4,6 +4,8 @@ import { Graph } from "../../../../src/modules/render/modules/render-entities/re
 
 import { Station } from "./station.entities";
 
+// 🧬 Entities
+
 /**
  * An undirected graph that generates its own edge entity: each row of
  * `networks` is one network, and its edges join two stations.

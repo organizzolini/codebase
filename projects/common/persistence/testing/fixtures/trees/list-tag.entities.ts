@@ -7,6 +7,8 @@ import {
   TreeParent,
 } from "typeorm";
 
+// 🧬 Entities
+
 /** A tree in the adjacency-list storage, where each row names its parent column. */
 @Entity({ name: "list_tags" })
 @Tree("adjacency-list")

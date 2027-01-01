@@ -7,6 +7,8 @@ import {
   TreeParent,
 } from "typeorm";
 
+// 🧬 Entities
+
 /** A tree in the closure-table storage: one row per node, plus its closure table. */
 @Entity({ name: "closure_tags" })
 @Tree("closure-table")

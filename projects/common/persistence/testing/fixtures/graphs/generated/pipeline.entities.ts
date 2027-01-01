@@ -7,6 +7,8 @@ import {
 
 import { Job } from "./job.entities";
 
+// 🧬 Entities
+
 /**
  * A directed acyclic graph that generates its own edge entity: each row of
  * `pipelines` is one pipeline, whose edges say a job waits for another. It

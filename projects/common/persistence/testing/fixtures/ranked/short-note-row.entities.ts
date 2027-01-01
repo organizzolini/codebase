@@ -8,6 +8,8 @@ import {
   Sluggable,
 } from "../../../src/modules/postgresql/modules/shared-columns/shared-columns.entities";
 
+// 🧬 Entities
+
 /** A required note, an optional emoji, and name and slug columns of 16 characters, the slug not unique. */
 @Entity({ name: "short_note_rows" })
 export class ShortNoteRow extends Sluggable(
