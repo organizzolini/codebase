@@ -44,14 +44,13 @@ export class PostgresqlNormalizationReportService {
 
   // 🔏 Private Methods
 
-  /** What one table's findings say of it. */
+  /** What one table's findings, their counts being of the whole table, say of it. */
   private buildTable(
     evidence: PostgresNormalizationEvidence,
   ): PostgresNormalizationReportTable {
     const { schemaOnly, skipped, table } = evidence;
-    const findings = this.sortBy(
-      evidence.findings.map((finding) => this.scale(finding, table)),
-      (finding) => this.rank(finding),
+    const findings = this.sortBy(evidence.findings, (finding) =>
+      this.rank(finding),
     );
     const redundantCells = this.countRedundantCells(findings);
     const isTested =
@@ -216,6 +215,36 @@ export class PostgresqlNormalizationReportService {
 
   // 🌎 Public Methods
 
+  /** Judges the tables of a report anew by other findings, whose counts are already of the whole table. */
+  amend(
+    report: PostgresNormalizationReport,
+    findings: readonly PostgresNormalizationFinding[],
+    catalog: PostgresNormalizationCatalog,
+  ): PostgresNormalizationReport {
+    const { skipped } = report;
+    const tables: PostgresNormalizationReportTable[] = [];
+    for (const table of this.sortBy(catalog.tables, ({ name }) => name)) {
+      const own = findings.filter(
+        ({ candidate }) => candidate.table === table.name,
+      );
+      tables.push(
+        this.buildTable({
+          findings: own,
+          schemaOnly: false,
+          skipped: skipped.filter((entry) => entry.table === table.name),
+          table,
+          undecided:
+            report.tables.some(
+              ({ name, unjudged }) =>
+                name === table.name && unjudged === "undecided",
+            ) && own.every(({ candidate }) => !("determinant" in candidate)),
+        }),
+      );
+    }
+
+    return { skipped, tables };
+  }
+
   /** Builds the report of a catalog and what testing it gave, its counts exact. */
   build(
     catalog: PostgresNormalizationCatalog,
@@ -239,9 +268,9 @@ export class PostgresqlNormalizationReportService {
       ),
       tables: this.sortBy(catalog.tables, ({ name }) => name).map((table) =>
         this.buildTable({
-          findings: tested.findings.filter(
-            ({ candidate }) => candidate.table === table.name,
-          ),
+          findings: tested.findings
+            .filter(({ candidate }) => candidate.table === table.name)
+            .map((finding) => this.scale(finding, table)),
           schemaOnly,
           skipped: tested.skipped.filter((entry) => entry.table === table.name),
           table,

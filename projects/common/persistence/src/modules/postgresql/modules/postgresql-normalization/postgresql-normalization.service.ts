@@ -490,6 +490,7 @@ export class PostgresqlNormalizationService {
         schemaOnly,
         undecided: tested.undecided,
       }),
+      catalog: tested.counted,
       examples,
       refuted: tested.refuted,
     };

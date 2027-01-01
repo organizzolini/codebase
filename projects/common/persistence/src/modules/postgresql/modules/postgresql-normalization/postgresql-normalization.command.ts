@@ -231,7 +231,7 @@ export class PostgresqlNormalizationCommand extends CommandRunner {
   private writeReport(
     { outputJson, outputMarkdown, write }: PostgresqlNormalizationCommandPlan,
     recorded: PostgresNormalizationReport | undefined,
-    current: PostgresNormalizationReport,
+    current: Omit<PostgresNormalizationAnalysis, "examples">,
   ): void {
     const report = write ? this.records.settle(recorded, current) : current;
     for (const { contents, file } of [

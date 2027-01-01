@@ -6,6 +6,9 @@ import type { z } from "zod";
 
 /** A report, and example rows that no file may hold. */
 export interface PostgresNormalizationAnalysis extends PostgresNormalizationReport {
+  /** What was read, with its keys, for no file or terminal. */
+  readonly catalog: PostgresNormalizationCatalog;
+
   /** One line per near dependency, for a terminal only. */
   readonly examples: string[];
 

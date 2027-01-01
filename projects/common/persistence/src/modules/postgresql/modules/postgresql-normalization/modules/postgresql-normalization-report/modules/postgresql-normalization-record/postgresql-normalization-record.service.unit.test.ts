@@ -18,6 +18,7 @@ import type {
   PostgresNormalizationReport,
   PostgresNormalizationReportTable,
   PostgresNormalizationSkip,
+  PostgresNormalizationTable,
 } from "../../../../postgresql-normalization.types";
 
 const NAME = "sample.visits";
@@ -31,6 +32,20 @@ const PROVIDERS = [
 ];
 
 const COLUMNS = ["id", "zip", "city", "region", "note_id", "label", "phones"];
+
+/** The same table as its database has it. */
+const CATALOG_TABLE: PostgresNormalizationTable = {
+  columns: COLUMNS.map((name) => ({
+    generated: false,
+    name,
+    nullable: true,
+    type: "text",
+  })),
+  estimatedRows: 100,
+  foreignKeys: [],
+  name: NAME,
+  uniqueKeys: [["id"]],
+};
 
 /** A table whose rows were tested. */
 const table = (
@@ -71,6 +86,19 @@ const run = (
   ...findings: PostgresNormalizationFinding[]
 ): Omit<PostgresNormalizationAnalysis, "examples"> => ({
   ...current,
+  catalog: {
+    skipped: [],
+    tables: [
+      CATALOG_TABLE,
+      {
+        ...CATALOG_TABLE,
+        columns: CATALOG_TABLE.columns.filter(({ name }) =>
+          notes.columns.includes(name),
+        ),
+        name: notes.name,
+      },
+    ],
+  },
   refuted: findings.map(({ candidate }) => ({ candidate, sampled: false })),
 });
 
@@ -121,13 +149,16 @@ const phones = suspect({
 });
 
 describe(PostgresqlNormalizationRecordService, () => {
+  let reports: PostgresqlNormalizationReportService;
   let service: PostgresqlNormalizationRecordService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(
+    const { instance, module } = await buildTestingModule(
       PostgresqlNormalizationRecordService,
       { providers: PROVIDERS },
-    ));
+    );
+    service = instance;
+    reports = module.get(PostgresqlNormalizationReportService);
   });
 
   it("resolves with its dependencies", async () => {
@@ -333,7 +364,7 @@ describe(PostgresqlNormalizationRecordService, () => {
         sampled,
       ];
       const current = {
-        ...report([table(), notes]),
+        ...run(report([table(), notes])),
         refuted: recorded.map(({ candidate }) => ({
           candidate,
           sampled: true,
@@ -389,7 +420,7 @@ describe(PostgresqlNormalizationRecordService, () => {
     it("is the recorded report when only what ran out of time differs", () => {
       const recorded = late("city", "zip");
 
-      expect(service.settle(recorded, late("label"))).toBe(recorded);
+      expect(service.settle(recorded, run(late("label")))).toBe(recorded);
     });
 
     it.each<[string, PostgresNormalizationReport | undefined]>([
@@ -408,9 +439,139 @@ describe(PostgresqlNormalizationRecordService, () => {
         }),
       ],
     ])("is the current report when %s", (_, recorded) => {
-      const current = late("label");
+      const current = run(late("label"));
 
       expect(service.settle(recorded, current)).toBe(current);
+    });
+
+    describe("of a table that ran out of time", () => {
+      const region = dependency("zip", "region", {
+        grade: "near",
+        redundantCells: 80,
+        score: 0.97,
+      });
+      const label = dependency("note_id", "label", { redundantCells: 60 });
+      const lateEntry = {
+        columns: ["zip"],
+        reason: POSTGRES_NORMALIZATION_LATE_REASON,
+        table: NAME,
+      };
+      const complete = report([
+        table([zip, label, copy, region], {
+          normalForm: "2NF",
+          redundantCells: 150,
+        }),
+        notes,
+      ]);
+      /** A later run, whose time ended before it decided a dependency. */
+      const runLate = (
+        findings: PostgresNormalizationFinding[] = [],
+        overrides: Partial<PostgresNormalizationReportTable> = {},
+      ): PostgresNormalizationReport =>
+        report(
+          [
+            untested(findings, {
+              cells: 700,
+              columns: COLUMNS.toSorted(),
+              redundantCells: 0,
+              unjudged: "undecided",
+              ...overrides,
+            }),
+            notes,
+          ],
+          lateEntry,
+        );
+      /** What is recorded of the table next. */
+      const settle = (
+        current: Omit<PostgresNormalizationAnalysis, "examples">,
+        recorded = complete,
+      ): Record<string, unknown> | undefined => {
+        const settled = service
+          .settle(recorded, current)
+          .tables.find(({ name }) => name === NAME);
+
+        return settled && { ...settled };
+      };
+
+      it("is each finding that this run neither found nor refuted, counted and judged anew", () => {
+        expect(settle(run(runLate(), label))).toStrictEqual({
+          cells: 700,
+          columns: COLUMNS.toSorted(),
+          findings: [zip, copy, region],
+          name: NAME,
+          normalForm: "2NF",
+          redundantCells: 90,
+        });
+      });
+
+      it("is a confirmed finding that this run only suspects", () => {
+        expect(
+          settle(run(runLate([suspect(copy.candidate), phones]), zip, label)),
+        ).toMatchObject({
+          findings: [copy, region, phones],
+          normalForm: "4NF",
+          redundantCells: 0,
+        });
+      });
+
+      it("is this run's own finding, where both have it", () => {
+        // Its count is of the whole table already, not of the sample.
+        const current = dependency("zip", "city", {
+          grade: "sampled",
+          redundantCells: 95,
+          sampledRows: 50,
+        });
+
+        expect(
+          settle(run(runLate([current], { redundantCells: 95 }), label)),
+        ).toMatchObject({
+          findings: [current, copy, region],
+          redundantCells: 95,
+        });
+      });
+
+      it("is no suspicion, and nothing that the schema lost", () => {
+        const recorded = report([
+          table([zip, suspect(copy.candidate), phones]),
+          notes,
+        ]);
+        const columns = COLUMNS.filter((name) => name !== "city");
+
+        expect(settle(run(runLate()), recorded)).toMatchObject({
+          findings: [zip],
+        });
+        expect(settle(run(runLate([], { columns })), recorded)).toMatchObject({
+          findings: [],
+          unjudged: "undecided",
+        });
+      });
+
+      it("is nothing of a table left untested for another reason", () => {
+        const current = run({
+          ...runLate(),
+          skipped: [{ ...lateEntry, reason: "a reason" }],
+        });
+
+        expect(service.settle(complete, current)).toBe(current);
+      });
+
+      it("says the same in both files, and changes neither when written again", () => {
+        const current = run(runLate([suspect(copy.candidate)]), label);
+        const first = service.settle(complete, current);
+        const json = reports.renderJson(first);
+        const second = service.settle(reports.parseJson(json), current);
+
+        expect(reports.renderMarkdown(first)).toContain(
+          "no violation found up to 2NF | 90 (13%)       | 2 confirmed, 1 almost true",
+        );
+        expect(reports.renderMarkdown(reports.parseJson(json))).toBe(
+          reports.renderMarkdown(first),
+        );
+        expect(reports.renderJson(second)).toBe(json);
+        expect(reports.renderMarkdown(second)).toBe(
+          reports.renderMarkdown(first),
+        );
+      });
     });
   });
 

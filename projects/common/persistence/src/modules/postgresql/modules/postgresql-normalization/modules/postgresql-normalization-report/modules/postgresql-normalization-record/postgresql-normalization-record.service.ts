@@ -21,7 +21,7 @@ import type { PostgresNormalizationNeed } from "../../../postgresql-normalizatio
 import type { PostgresNormalizationRecordComparison } from "./postgresql-normalization-record.types";
 
 /**
- * Tells what is new and what is gone since a report was recorded. What a run left undecided is neither.
+ * Tells what is new and what is gone since a report was recorded, and what to record next. What a run left undecided is neither.
  */
 @Injectable()
 export class PostgresqlNormalizationRecordService {
@@ -127,6 +127,34 @@ export class PostgresqlNormalizationRecordService {
     );
   }
 
+  /** Recorded findings of tables that ran out of time, which this run neither found nor proved over. */
+  private keepLate(
+    recorded: PostgresNormalizationReport,
+    current: Omit<PostgresNormalizationAnalysis, "examples">,
+    now: ReadonlyMap<string, PostgresNormalizationFinding>,
+  ): Map<string, PostgresNormalizationFinding> {
+    const late = new Set(
+      current.skipped
+        .filter(({ reason }) => reason === POSTGRES_NORMALIZATION_LATE_REASON)
+        .map(({ table }) => table),
+    );
+    const over = this.keyCandidates(current.refuted);
+    const earlier = this.keyCandidates(
+      recorded.tables.flatMap(({ findings }) => findings),
+    );
+
+    return new Map(
+      [...earlier].filter(
+        ([key, finding]) =>
+          late.has(finding.candidate.table) &&
+          finding.grade !== "suspected" &&
+          // A mere suspicion is not found.
+          (now.get(key)?.grade ?? "suspected") === "suspected" &&
+          !this.isGone(finding, current, over.get(key)),
+      ),
+    );
+  }
+
   /** Findings or refutations by kind, tables, and columns, which tell a candidate from any other. */
   private keyCandidates<
     Item extends { readonly candidate: PostgresNormalizationCandidate },
@@ -206,15 +234,31 @@ export class PostgresqlNormalizationRecordService {
       : `${[`## ${title}`, POSTGRES_NORMALIZATION_COMPARISON_INTRODUCTION, ...parts].join("\n\n")}\n`;
   }
 
-  /** The report to record: the one already there when only what ran out of time differs. */
+  /** The report to record: with what late tables had before, and the one already there when only what ran out of time differs. */
   settle(
     recorded: PostgresNormalizationReport | undefined,
-    current: PostgresNormalizationReport,
+    current: Omit<PostgresNormalizationAnalysis, "examples">,
   ): PostgresNormalizationReport {
-    return recorded &&
-      this.reports.renderJson(this.blankLate(recorded)) ===
-        this.reports.renderJson(this.blankLate(current))
+    if (!recorded) {
+      return current;
+    }
+
+    const now = this.keyCandidates(
+      current.tables.flatMap(({ findings }) => findings),
+    );
+    const kept = this.keepLate(recorded, current, now);
+    const report =
+      kept.size === 0
+        ? current
+        : this.reports.amend(
+            current,
+            [...new Map([...now, ...kept]).values()],
+            current.catalog,
+          );
+
+    return this.reports.renderJson(this.blankLate(recorded)) ===
+      this.reports.renderJson(this.blankLate(report))
       ? recorded
-      : current;
+      : report;
   }
 }

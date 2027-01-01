@@ -32,6 +32,8 @@ const MOCKS = [
 
 const SOURCE_URI = "postgresql://user:secret@localhost:1/fixture";
 
+const COLUMNS = ["city", "id", "region", "street", "zip"];
+
 const SOURCE = ["--source-uri", SOURCE_URI];
 
 /** Runs the command with `argv`. */
@@ -59,6 +61,7 @@ describe(PostgresqlNormalizationCommand, () => {
     analyze = vi
       .spyOn(PostgresqlNormalizationService.prototype, "analyze")
       .mockResolvedValue({
+        catalog: { skipped: [], tables: [] },
         examples: [],
         refuted: [],
         skipped: [],
@@ -316,6 +319,7 @@ describe(PostgresqlNormalizationCommand, () => {
 
   it("prints examples after the report, and none to a file", async () => {
     analyze.mockResolvedValue({
+      catalog: { skipped: [], tables: [] },
       examples: ["- private"],
       refuted: [],
       skipped: [],
@@ -371,6 +375,23 @@ describe(PostgresqlNormalizationCommand, () => {
       refuted: PostgresNormalizationFinding[] = [],
     ): void => {
       analyze.mockResolvedValue({
+        catalog: {
+          skipped: [],
+          tables: [
+            {
+              columns: COLUMNS.map((name) => ({
+                generated: false,
+                name,
+                nullable: true,
+                type: "text",
+              })),
+              estimatedRows: 240,
+              foreignKeys: [],
+              name: "shop.addresses",
+              uniqueKeys: [["id"]],
+            },
+          ],
+        },
         examples: ["- private"],
         refuted: refuted.map(({ candidate }) => ({
           candidate,
@@ -389,7 +410,7 @@ describe(PostgresqlNormalizationCommand, () => {
         tables: [
           {
             cells: 1200,
-            columns: ["city", "id", "region", "street", "zip"],
+            columns: COLUMNS,
             findings,
             name: "shop.addresses",
             normalForm: "2NF",
@@ -575,6 +596,26 @@ describe(PostgresqlNormalizationCommand, () => {
       expect(
         [json, markdown].map((file) => fs.statSync(file).mtimeMs),
       ).toStrictEqual([0, 0]);
+    });
+
+    it("keeps what a slower run did not reach, in both files, which a second one leaves alone", async () => {
+      const { json, markdown, read, run } = useFiles();
+      answer([find("zip"), find("street")]);
+      await run("--write");
+      answer([find("zip")], ["street"]);
+
+      await run("--write");
+      const recorded = read();
+
+      expect(recorded["normalization.json"]).toContain('"street"');
+      expect(recorded["normalization.md"]).toContain("`street → city`");
+
+      const { stderr } = await run("--write");
+
+      expect(stderr).toBe(
+        `📝 ${json} is up to date\n📝 ${markdown} is up to date\n`,
+      );
+      expect(read()).toStrictEqual(recorded);
     });
 
     it("brings back a file that is missing beside one up to date", async () => {

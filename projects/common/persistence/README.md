@@ -1039,6 +1039,12 @@ people. Counts are rounded, so a few rows more or less rarely change a file, and
 one that is up to date is not touched. Nor is either when only the columns that
 ran out of time differ, since those depend on how fast the server is.
 
+For the same reason, `--write` keeps what it could not repeat. When a table runs
+out of its 2 minutes, its recorded confirmed and almost true findings stay, with
+their recorded counts, unless this run contradicts them or the schema lost their
+columns. The normal form and the repeated cells of the table are worked out with
+them. So the files can list more than the run prints.
+
 `--check` prints the report and then what is new and what is gone. It exits 0
 whatever it finds, and 1 on an error, such as a recorded file that it cannot read.
 Without a recorded file, every finding is new. Two findings are the same when
