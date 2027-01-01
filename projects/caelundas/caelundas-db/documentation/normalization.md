@@ -6,20 +6,20 @@ It lists where tables repeat facts. A normal form is a ceiling, not a certificat
 
 ## Summary
 
-| Table                                  | Normal form                  | Repeated cells | Findings    |
-| -------------------------------------- | ---------------------------- | -------------- | ----------- |
-| `caelundas.attribute_edges`            | no violation found up to 4NF | none           | none        |
-| `caelundas.attributes`                 | no violation found up to 4NF | none           | none        |
-| `caelundas.calendar_event_attributes`  | no violation found up to 4NF | none           | none        |
-| `caelundas.calendar_events`            | no violation found up to 4NF | none           | 3 confirmed |
-| `caelundas.constellation_boundaries`   | no violation found up to 4NF | none           | 1 suspected |
-| `caelundas.constellation_edges`        | no violation found up to 4NF | none           | none        |
-| `caelundas.constellations`             | no violation found up to 4NF | none           | none        |
-| `caelundas.measures`                   | no violation found up to 4NF | none           | 1 suspected |
-| `caelundas.metric_expressions`         | no violation found up to 4NF | none           | 1 suspected |
-| `caelundas.metric_expressions_closure` | no violation found up to 4NF | none           | 1 confirmed |
-| `caelundas.metrics`                    | no violation found up to 4NF | none           | none        |
-| `caelundas.stars`                      | no violation found up to 4NF | none           | none        |
+| Table                                  | Normal form                          | Repeated cells | Findings    |
+| -------------------------------------- | ------------------------------------ | -------------- | ----------- |
+| `caelundas.attribute_edges`            | no violation found up to 4NF         | none           | none        |
+| `caelundas.attributes`                 | no violation found up to 4NF         | none           | none        |
+| `caelundas.calendar_event_attributes`  | no violation found up to 4NF         | none           | none        |
+| `caelundas.calendar_events`            | no violation found up to 4NF         | none           | 3 confirmed |
+| `caelundas.constellation_boundaries`   | no violation found up to 4NF         | none           | 1 suspected |
+| `caelundas.constellation_edges`        | no violation found up to 4NF         | none           | none        |
+| `caelundas.constellations`             | not judged, its rows show too little | none confirmed | none        |
+| `caelundas.measures`                   | no violation found up to 4NF         | none           | none        |
+| `caelundas.metric_expressions`         | no violation found up to 4NF         | none           | none        |
+| `caelundas.metric_expressions_closure` | no violation found up to 4NF         | none           | 1 confirmed |
+| `caelundas.metrics`                    | no violation found up to 4NF         | none           | none        |
+| `caelundas.stars`                      | not judged, its rows show too little | none confirmed | none        |
 
 ## `caelundas.calendar_events`
 
@@ -34,18 +34,6 @@ Confirmed:
 Suspected:
 
 - `points` may hold several values in one cell.
-
-## `caelundas.measures`
-
-Suspected:
-
-- `expression → unit`: `unit` may follow from `expression`.
-
-## `caelundas.metric_expressions`
-
-Suspected:
-
-- `kind → metric_id`: `metric_id` may follow from `kind`.
 
 ## `caelundas.metric_expressions_closure`
 

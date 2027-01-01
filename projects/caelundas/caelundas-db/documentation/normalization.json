@@ -135,8 +135,8 @@
       "columns": ["designation", "is_zodiac", "name"],
       "findings": [],
       "name": "caelundas.constellations",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     },
     {
       "cells": 250,
@@ -156,18 +156,7 @@
         "updated_at",
         "updated_by"
       ],
-      "findings": [
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["unit"],
-            "determinant": ["expression"],
-            "kind": "dependency",
-            "table": "caelundas.measures"
-          },
-          "grade": "suspected"
-        }
-      ],
+      "findings": [],
       "name": "caelundas.measures",
       "normalForm": "4NF",
       "redundantCells": 0
@@ -187,18 +176,7 @@
         "updated_at",
         "updated_by"
       ],
-      "findings": [
-        {
-          "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["metric_id"],
-            "determinant": ["kind"],
-            "kind": "dependency",
-            "table": "caelundas.metric_expressions"
-          },
-          "grade": "suspected"
-        }
-      ],
+      "findings": [],
       "name": "caelundas.metric_expressions",
       "normalForm": "4NF",
       "redundantCells": 0
@@ -254,8 +232,8 @@
       ],
       "findings": [],
       "name": "caelundas.stars",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     }
   ]
 }
