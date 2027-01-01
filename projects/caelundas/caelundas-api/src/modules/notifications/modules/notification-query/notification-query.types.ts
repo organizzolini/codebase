@@ -28,9 +28,9 @@ export interface NotificationWindow {
   to: Date;
 }
 
-/** A lasting event that has started and not yet ended. */
+/** A lasting event going on, either edge infinite when unknown. */
 export interface OngoingEvent {
   name: string;
-  since: Date;
-  until: Date;
+  since: Date | number;
+  until: Date | number;
 }

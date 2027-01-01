@@ -176,14 +176,14 @@ export class NotificationQueryService {
     }));
   }
 
-  /** The lasting events going on as the window ends, the first to end first. */
+  /** The lasting events going on at an instant of the query's days, the first to end first. */
   public async findOngoing(
     { filtering }: Pick<NotificationQuery, "filtering">,
-    window: NotificationWindow,
+    at: Date,
   ): Promise<OngoingEvent[]> {
     const rows = await this.read<OngoingEvent & { id: string }>(
       filtering,
-      window,
+      { from: moment(at).subtract(1, "millisecond").toDate(), to: at },
       {
         expressions: [],
         sort: ["until", "name", "id"],

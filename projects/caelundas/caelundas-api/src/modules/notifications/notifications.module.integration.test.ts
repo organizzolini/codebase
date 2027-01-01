@@ -113,6 +113,13 @@ describe("notifications suite", { timeout: 60_000 }, () => {
       name: "Mars Station",
       start: "2026-03-05T03:30:00.000Z",
     });
+    // Its end is past the ephemeris data.
+    await insertCalendarEvent(application.database, {
+      attributes: mars === undefined ? [] : [mars],
+      end: "infinity",
+      name: "Mars Era",
+      start: "2026-05-10T04:00:00.000Z",
+    });
     await refreshAttributeViews(application.database);
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
@@ -276,6 +283,28 @@ describe("notifications suite", { timeout: 60_000 }, () => {
 
     expect(payload).toContain(
       "Mars Retrograde: 30 minutes in, 60 minutes left",
+    );
+  });
+
+  it("sums up at midnight on the query's days, and not as they are over", async () => {
+    expect.hasAssertions();
+
+    await subscribe({
+      filtering: filtering(
+        on("body", "IS", "body-mars"),
+        on("date", "BETWEEN", "2026-05-13", "2026-05-14"),
+      ),
+      moments: [],
+      summaryTime: "00:00",
+      summaryZone: "America/New_York",
+    });
+    const midnights = ["12", "13", "14", "15"].map(
+      (day) => `2026-05-${day}T04:00:00.000Z`,
+    );
+
+    await expect(tickAt(...midnights)).resolves.toHaveLength(2);
+    expect(vi.mocked(sendNotification).mock.calls[0]?.[1]).toContain(
+      '"Mars Era: 3 days in"',
     );
   });
 

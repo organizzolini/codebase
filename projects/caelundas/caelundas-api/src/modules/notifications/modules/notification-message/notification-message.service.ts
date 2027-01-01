@@ -49,7 +49,7 @@ export class NotificationMessageService {
   }
 
   /** The time between two instants, in its largest fitting unit. */
-  private writeLength(from: Date, to: Date): string {
+  private writeLength(from: Date | number, to: Date | number): string {
     return moment.duration(moment(to).diff(from)).humanize(LENGTH_THRESHOLDS);
   }
 
@@ -66,6 +66,19 @@ export class NotificationMessageService {
   /** What a moment is, such as `Mars in Virgo starts`. */
   private writeMoment({ moment: kind, name }: EventMoment): string {
     return `${name}${MOMENT_ENDINGS[kind]}`;
+  }
+
+  /** How long an event has gone on and has left, without an edge not known. */
+  private writeProgress(
+    { name, since, until }: OngoingEvent,
+    now: Date,
+  ): string {
+    const parts = [
+      ...(since === -Infinity ? [] : [`${this.writeLength(since, now)} in`]),
+      ...(until === Infinity ? [] : [`${this.writeLength(now, until)} left`]),
+    ];
+
+    return [name, ...(parts.length === 0 ? [] : [parts.join(", ")])].join(": ");
   }
 
   /** When a moment is, in the zone of every event. */
@@ -114,10 +127,7 @@ export class NotificationMessageService {
   ): PushNotification {
     return {
       body: this.writeLines(
-        events.map(
-          ({ name, since, until }) =>
-            `${name}: ${this.writeLength(since, now)} in, ${this.writeLength(now, until)} left`,
-        ),
+        events.map((event) => this.writeProgress(event, now)),
         MAXIMUM_ONGOING_LINES,
       ),
       navigate: this.toUrl(link),

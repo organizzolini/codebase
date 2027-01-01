@@ -58,7 +58,7 @@ export class NotificationScheduleService {
   private compose(
     subscription: ClaimedSubscription,
     window: NotificationWindow,
-    { moments: [first, ...others], ongoing }: DueEvents,
+    { moments: [first, ...others], ongoing, summaryAt }: DueEvents,
   ): PushNotification[] {
     const { link } = subscription;
 
@@ -69,10 +69,10 @@ export class NotificationScheduleService {
       ...(first === undefined
         ? []
         : [this.notificationMessageService.announce([first, ...others], link)]),
-      ...(ongoing.length === 0
+      ...(summaryAt === null || ongoing.length === 0
         ? []
         : [
-            this.notificationMessageService.summarize(ongoing, window.to, link),
+            this.notificationMessageService.summarize(ongoing, summaryAt, link),
           ]),
     ];
   }
@@ -94,6 +94,22 @@ export class NotificationScheduleService {
     return "sent";
   }
 
+  /** When in the window a subscription's summary is due, if it is. */
+  private findSummary(
+    { summaryTime, summaryZone }: ClaimedSubscription,
+    { from, to }: NotificationWindow,
+  ): Date | null {
+    if (summaryTime === null || summaryZone === null) return null;
+
+    // The window can be over midnight, so the time can be on either day.
+    const due = [from, to]
+      .map((instant) => moment.tz(instant, summaryZone).format("YYYY-MM-DD"))
+      .map((day) => moment.tz(`${day} ${summaryTime}`, summaryZone))
+      .find((instant) => instant.isAfter(from) && instant.isSameOrBefore(to));
+
+    return due?.toDate() ?? null;
+  }
+
   /** The subscriptions that share a key, each group with its first. */
   private group(
     claimed: readonly ClaimedSubscription[],
@@ -110,22 +126,6 @@ export class NotificationScheduleService {
     }
 
     return [...groups.values()];
-  }
-
-  /** Whether the window has a subscription's time of day for its summary. */
-  private isSummaryDue(
-    { summaryTime, summaryZone }: ClaimedSubscription,
-    { from, to }: NotificationWindow,
-  ): boolean {
-    if (summaryTime === null || summaryZone === null) return false;
-
-    // The window can be over midnight, so the time can be on either day.
-    return [from, to].some((instant) => {
-      const day = moment.tz(instant, summaryZone).format("YYYY-MM-DD");
-      const due = moment.tz(`${day} ${summaryTime}`, summaryZone);
-
-      return due.isAfter(from) && due.isSameOrBefore(to);
-    });
   }
 
   /** The warnings of a range that fall due in the window. */
@@ -176,13 +176,19 @@ export class NotificationScheduleService {
     window: NotificationWindow,
     hasEvents: boolean,
   ): Promise<void> {
+    const summaryAt = this.findSummary(group[0], window);
     const events: DueEvents = {
       moments: hasEvents
         ? await this.notificationQueryService.findMoments(group[0], window)
         : [],
-      ongoing: this.isSummaryDue(group[0], window)
-        ? await this.notificationQueryService.findOngoing(group[0], window)
-        : [],
+      ongoing:
+        summaryAt === null
+          ? []
+          : await this.notificationQueryService.findOngoing(
+              group[0],
+              summaryAt,
+            ),
+      summaryAt,
     };
 
     for (let at = 0; at < group.length; at += CONCURRENT_PUSHES) {
@@ -247,16 +253,16 @@ export class NotificationScheduleService {
     for (const batch of batches) {
       const earliest = to.getTime() - LATEST_MILLISECONDS;
       const from = new Date(Math.max(batch[0].since.getTime(), earliest));
-      // Most minutes have no event at all, which is cheap to ask.
       const window = { from, to };
+      // Most minutes have no event at all, which is cheap to ask.
       const hasEvents = await this.notificationQueryService.hasMoments(window);
       const groups = this.group(batch, (subscription) => {
         const { filtering, moments } = subscription;
-        const isSummaryDue = this.isSummaryDue(subscription, window);
+        const summaryAt = this.findSummary(subscription, window);
 
         // Those with nothing to read are settled as one.
-        return hasEvents || isSummaryDue
-          ? JSON.stringify([filtering, moments, isSummaryDue])
+        return hasEvents || summaryAt !== null
+          ? JSON.stringify([filtering, moments, summaryAt])
           : "";
       });
 

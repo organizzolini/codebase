@@ -13,4 +13,6 @@ export type ClaimedGroup = [ClaimedSubscription, ...ClaimedSubscription[]];
 export interface DueEvents {
   moments: readonly EventMoment[];
   ongoing: readonly OngoingEvent[];
+  /** When its daily summary is due, if it is. */
+  summaryAt: Date | null;
 }

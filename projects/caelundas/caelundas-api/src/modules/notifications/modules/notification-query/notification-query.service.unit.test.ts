@@ -134,14 +134,14 @@ describe(NotificationQueryService, () => {
     expect(query).not.toHaveBeenCalled();
   });
 
-  it("reads the events going on as the window ends", async () => {
+  it("reads the events going on at an instant", async () => {
     expect.hasAssertions();
 
     const event = { name: "Mars in Virgo", since: INSTANT, until: WINDOW.to };
     const { query, service } = await build(null, [{ ...event, id: "1" }]);
 
     await expect(
-      service.findOngoing({ filtering: FILTERING }, WINDOW),
+      service.findOngoing({ filtering: FILTERING }, WINDOW.to),
     ).resolves.toStrictEqual([event]);
     expect(query.mock.calls[0]?.[0].sql).toContain(
       `e.start <= due.until and e."end" > due.until`,

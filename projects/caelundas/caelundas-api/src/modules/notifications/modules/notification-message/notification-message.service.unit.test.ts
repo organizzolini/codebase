@@ -114,6 +114,20 @@ describe(NotificationMessageService, () => {
     });
   });
 
+  it.each([
+    { body: "Era: 2 days left", since: -Infinity, until: 1_799_766_000_000 },
+    { body: "Era: 2 days in", since: 1_799_420_400_000, until: Infinity },
+    { body: "Era", since: -Infinity, until: Infinity },
+  ])("says $body of an event with an open edge", ({ body, since, until }) => {
+    expect.hasAssertions();
+
+    const now = new Date("2027-01-10T15:00:00.000Z");
+
+    expect(
+      service.summarize([{ name: "Era", since, until }], now, "").body,
+    ).toBe(body);
+  });
+
   it("sums up the first ten ongoing events", () => {
     expect.hasAssertions();
 
