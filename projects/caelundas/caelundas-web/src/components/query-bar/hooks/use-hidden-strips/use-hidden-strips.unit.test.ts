@@ -18,6 +18,7 @@ describe(useHiddenStrips, () => {
     ["charts", PAGE, ["page"]],
     ["table", null, ["page"]],
     ["list", PAGE, []],
+    ["grid", PAGE, []],
     ["list", null, ["page"]],
   ] as const)("leaves out what the %s has no use for", (layout, page, left) => {
     const { result } = renderHook(() => useHiddenStrips(layout, page));

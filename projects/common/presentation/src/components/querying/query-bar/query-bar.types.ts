@@ -59,9 +59,10 @@ export interface QueryBarStripProperties {
    */
   menus?: QueryMenuOptions | undefined;
   /**
-   * Hands over the whole next query, with only this strip's slice changed.
+   * Hands over the whole next query, with only this strip's slice changed,
+   * and how it moves through history where that matters.
    */
-  onChange: (next: QueryState) => void;
+  onChange: (next: QueryState, options?: QueryNavigationOptions) => void;
   /** Draws the strip's menu in place, for the sheet. */
   renderInPlace?: RenderStripInPlace | undefined;
   value: QueryState;
@@ -209,6 +210,14 @@ export interface QueryInputShape {
   selecting?: { attributes: string[] };
   sorting?: { facets: QuerySortFacet[] };
   viewing?: { view: string };
+}
+
+/** How a change to the query moves through history. */
+export interface QueryNavigationOptions {
+  /** Replaces the history entry instead of adding one. */
+  replace?: boolean;
+  /** False keeps the reader where they are. */
+  resetScroll?: boolean;
 }
 
 /** How a condition compares, named as the GraphQL enum is. */

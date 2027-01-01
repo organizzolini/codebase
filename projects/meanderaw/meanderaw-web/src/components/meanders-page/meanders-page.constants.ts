@@ -20,6 +20,7 @@ export const DEFAULT_LAYOUT = "list";
 /** The layouts the results can be drawn in. */
 export const LAYOUTS: readonly QueryCatalogOption[] = [
   { name: "List", slug: "list" },
+  { name: "Grid", slug: "grid" },
   { name: "Table", slug: "table" },
 ];
 

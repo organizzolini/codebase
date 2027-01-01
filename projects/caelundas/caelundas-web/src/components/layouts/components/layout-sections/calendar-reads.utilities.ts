@@ -64,7 +64,7 @@ import type { QueryClient } from "@tanstack/react-query";
 // 🌎 Public Functions
 
 /**
- * Reads the period's events: the table's or list's page, or every page of a flat layout; none for a grouped or metric one.
+ * Reads the period's events: a paged layout's page, or every page of a flat layout; none for a grouped or metric one.
  */
 export async function readEvents(
   client: QueryClient,

@@ -10,7 +10,7 @@ import type { UseHiddenStripsResult } from "./use-hidden-strips.types";
 // 🧩 Hook
 
 /**
- * Gives the shared strips a layout has no use for: only the table and list page, and only the Database layouts select.
+ * Gives the shared strips a layout has no use for: only the table, list and grid page, and only the Database layouts select.
  */
 export function useHiddenStrips(
   layout: LayoutName,

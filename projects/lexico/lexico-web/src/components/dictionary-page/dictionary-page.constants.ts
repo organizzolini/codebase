@@ -27,6 +27,7 @@ export const DEFAULT_LAYOUT = "table";
 export const LAYOUTS: readonly QueryCatalogOption[] = [
   { name: "Table", slug: "table" },
   { name: "List", slug: "list" },
+  { name: "Grid", slug: "grid" },
 ];
 
 /** The API's operators a search looks by, as the query bar names them. */

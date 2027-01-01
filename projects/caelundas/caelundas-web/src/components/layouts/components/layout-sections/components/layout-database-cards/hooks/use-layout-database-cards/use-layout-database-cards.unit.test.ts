@@ -1,10 +1,10 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useLayoutDatabaseList } from "./use-layout-database-list";
+import { useLayoutDatabaseCards } from "./use-layout-database-cards";
 
 import type { TableRowModel } from "../../../layout-database-table/layout-database-table.types";
-import type { DatabaseListNode } from "./use-layout-database-list.types";
+import type { DatabaseListNode } from "./use-layout-database-cards.types";
 import type { DateRangeNavigation } from "@codebase/presentation";
 
 /** A group's row, open at a depth. */
@@ -43,9 +43,9 @@ const OPTIONS = {
   timeZone: "UTC",
 };
 
-describe(useLayoutDatabaseList, () => {
+describe(useLayoutDatabaseCards, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useLayoutDatabaseList(OPTIONS, []));
+    const { result } = renderHook(() => useLayoutDatabaseCards(OPTIONS, []));
 
     expect(result.current).toStrictEqual({ nodeColors: undefined, nodes: [] });
   });
@@ -59,7 +59,7 @@ describe(useLayoutDatabaseList, () => {
       group("b", 0),
       placeholder("bx", 1),
     ];
-    const { result } = renderHook(() => useLayoutDatabaseList(OPTIONS, rows));
+    const { result } = renderHook(() => useLayoutDatabaseCards(OPTIONS, rows));
 
     expect(outline(result.current.nodes)).toStrictEqual([
       [
@@ -76,9 +76,9 @@ describe(useLayoutDatabaseList, () => {
   it("colors its groups only when given colors", () => {
     const rows = [group("a", 0)];
     const groupColors = new Map([["a", "oklch(0.7 0.1 20)"]]);
-    const plain = renderHook(() => useLayoutDatabaseList(OPTIONS, rows));
+    const plain = renderHook(() => useLayoutDatabaseCards(OPTIONS, rows));
     const colored = renderHook(() =>
-      useLayoutDatabaseList({ ...OPTIONS, groupColors }, rows),
+      useLayoutDatabaseCards({ ...OPTIONS, groupColors }, rows),
     );
 
     expect(plain.result.current.nodeColors).toBeUndefined();
@@ -89,7 +89,7 @@ describe(useLayoutDatabaseList, () => {
 
   it("tells the toolbar the days it lists", () => {
     renderHook(() =>
-      useLayoutDatabaseList({ ...OPTIONS, lastDay: "2026-03-09" }, []),
+      useLayoutDatabaseCards({ ...OPTIONS, lastDay: "2026-03-09" }, []),
     );
 
     expect(OPTIONS.onNavigationChange).toHaveBeenLastCalledWith(

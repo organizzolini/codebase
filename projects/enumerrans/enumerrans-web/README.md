@@ -38,7 +38,7 @@ The public host `enumerrans.organizzolini.net`, its DNS record and tunnel routes
 
 ## Results
 
-The results are one table, or nested cards, by the layout. A grouped query draws headings;
+The results are one table, or nested cards in a list or a grid, by the layout. A grouped query draws headings;
 opening one draws the next facet, or its numbers, inside it. A heading with more than one
 page ends with its own pager. Every number is drawn in a box that links to its page;
 attribute values are plain text. A heading's caret shows whether it is open: in a table

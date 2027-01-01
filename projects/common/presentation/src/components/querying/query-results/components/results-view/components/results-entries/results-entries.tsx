@@ -1,4 +1,4 @@
-import { useResultFormat } from "../../../../hooks/use-result-format/use-result-format";
+import { ResultCards } from "../../../result-cards/result-cards";
 
 import { ResultsRow } from "./components/results-row/results-row";
 
@@ -21,7 +21,7 @@ export interface ResultsEntriesProperties<TRow> {
 // 🧩 Component
 
 /**
- * Renders a page of rows as the application's cells in table rows, or as its cards in a grid.
+ * Renders a page of rows as the application's cells in table rows, or as its cards.
  */
 export function ResultsEntries<TRow>(
   properties: Readonly<ResultsEntriesProperties<TRow>>,
@@ -30,7 +30,6 @@ export function ResultsEntries<TRow>(
   const { cardMinimumWidth, columns, layout, rowKey } = settings;
 
   // 🪝 Hooks
-  const { toCardGrid } = useResultFormat();
 
   // 🏗 Setup
 
@@ -56,11 +55,15 @@ export function ResultsEntries<TRow>(
       className={className}
       data-testid="results-entries"
     >
-      <ul {...toCardGrid(cardMinimumWidth)}>
-        {rows.map((row) => (
-          <li key={rowKey(row)}>{settings.renderCard(row, columns)}</li>
-        ))}
-      </ul>
+      <ResultCards
+        cards={rows.map((row) => ({
+          key: rowKey(row),
+          node: settings.renderCard(row, columns),
+        }))}
+        holds="rows"
+        layout={layout}
+        minimumWidth={cardMinimumWidth}
+      />
     </div>
   );
 }

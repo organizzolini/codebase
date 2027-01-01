@@ -3,6 +3,7 @@ import { Fragment, useEffect } from "react";
 import { useQuerySlices } from "../../../../../query-link/hooks/use-query-slices/use-query-slices";
 import { toPathKey } from "../../../../../query-link/query-link.utilities";
 import { FacetFooter } from "../../../facet-footer/facet-footer";
+import { ResultCards } from "../../../result-cards/result-cards";
 import { HeadingItem } from "../heading-item/heading-item";
 
 import { useHeadingEntries } from "./hooks/use-heading-entries/use-heading-entries";
@@ -133,11 +134,12 @@ export function HeadingList<TRow>(
       className={className}
       data-testid="heading-list"
     >
-      <ul className="flex flex-col gap-2">
-        {items.map(({ key, node }) => (
-          <li key={key}>{node}</li>
-        ))}
-      </ul>
+      <ResultCards
+        cards={items}
+        holds="headings"
+        layout={layout}
+        minimumWidth={settings.cardMinimumWidth}
+      />
       {footer}
     </div>
   );

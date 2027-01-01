@@ -12,7 +12,7 @@ describe("a link that cannot be read", () => {
     ["the old magnitude key", "skyMagnitude=4"],
     ["the old sky key", "sky=off"],
     ["the old page size key", "limit=100"],
-    ["a layout there is none of", "layout=grid"],
+    ["a layout there is none of", "layout=shelves"],
     ["a layout in capitals", "layout=Table"],
     ["a page size not offered", "size=30"],
     ["a page of nothing", "page=0"],
@@ -78,7 +78,7 @@ describe("a link that cannot be read", () => {
   });
 
   it("gives the plain reason, naming the parameter", async () => {
-    await renderCalendarRoute("/?layout=grid");
+    await renderCalendarRoute("/?layout=shelves");
 
     const alert = await screen.findByRole("alert");
 

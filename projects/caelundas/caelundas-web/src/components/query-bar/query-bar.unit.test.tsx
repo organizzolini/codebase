@@ -5,7 +5,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   attributeRow,
@@ -479,6 +479,26 @@ describe(QueryBar, () => {
           "skyfield.projection": "hammer",
         });
       });
+    });
+  });
+
+  describe("on a phone", () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("turns a link to the grid into the list, on the page it names", async () => {
+      vi.stubGlobal("innerWidth", 390);
+      const { getSearch } = await renderBar(
+        { layout: "grid" },
+        { layout: "grid", pagination: { page: 3, size: 100 } },
+      );
+
+      await waitFor(() => {
+        expect(getSearch().layout).toBe("list");
+      });
+
+      expect(getSearch().pagination).toStrictEqual({ page: 3, size: 100 });
     });
   });
 

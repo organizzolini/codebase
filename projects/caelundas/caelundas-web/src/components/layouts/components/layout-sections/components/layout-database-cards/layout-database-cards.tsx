@@ -2,23 +2,25 @@ import { LayoutGroupsError } from "../../../../../calendar-page/components/index
 import { useGroupFacets } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets";
 import { useLayoutOpen } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutSync } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
-import { LayoutDatabaseListSkeleton } from "../../../../../layouts-skeleton/components/skeleton-body/components/layout-database-list-skeleton/layout-database-list-skeleton";
+import { LayoutDatabaseCardsSkeleton } from "../../../../../layouts-skeleton/components/skeleton-body/components/layout-database-cards-skeleton/layout-database-cards-skeleton";
 import { useTableColumns } from "../layout-database-table/hooks/use-table-columns/use-table-columns";
 import { useTableRows } from "../layout-database-table/hooks/use-table-rows/use-table-rows";
 
-import { DatabaseListNodes } from "./components/database-list-nodes/database-list-nodes";
-import { useLayoutDatabaseList } from "./hooks/use-layout-database-list/use-layout-database-list";
+import { DatabaseCardNodes } from "./components/database-card-nodes/database-card-nodes";
+import { useLayoutDatabaseCards } from "./hooks/use-layout-database-cards/use-layout-database-cards";
 
 import type { TableLayoutProperties } from "../layout-database-table/layout-database-table.types";
+import type { ResultCardsLayout } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * The list's query, columns and handlers, and its class name.
+ * The query, columns and handlers of the cards, and their layout.
  */
-export interface LayoutDatabaseListProperties extends TableLayoutProperties {
+export interface LayoutDatabaseCardsProperties extends TableLayoutProperties {
   className?: string;
+  layout: ResultCardsLayout;
 }
 
 // 🧩 Component
@@ -26,10 +28,10 @@ export interface LayoutDatabaseListProperties extends TableLayoutProperties {
 /**
  * Renders the events as cards, each with the columns picked, nested in cards of their groups that open and close.
  */
-export function LayoutDatabaseList(
-  properties: Readonly<LayoutDatabaseListProperties>,
+export function LayoutDatabaseCards(
+  properties: Readonly<LayoutDatabaseCardsProperties>,
 ): ReactNode {
-  const { className, grouping, timeZone, tree } = properties;
+  const { className, grouping, layout, timeZone, tree } = properties;
 
   // 🪝 Hooks
   // The table's own reads: the list only draws its rows as cards.
@@ -41,7 +43,7 @@ export function LayoutDatabaseList(
     facets,
     open,
   });
-  const { nodeColors, nodes } = useLayoutDatabaseList(properties, rows);
+  const { nodeColors, nodes } = useLayoutDatabaseCards(properties, rows);
 
   // 🏗 Setup
 
@@ -56,9 +58,9 @@ export function LayoutDatabaseList(
       <div
         aria-busy="true"
         className={className}
-        data-testid="layout-database-list"
+        data-testid="layout-database-cards"
       >
-        <LayoutDatabaseListSkeleton />
+        <LayoutDatabaseCardsSkeleton layout={layout} />
       </div>
     );
   }
@@ -67,18 +69,19 @@ export function LayoutDatabaseList(
   return (
     <div
       className={className}
-      data-testid="layout-database-list"
+      data-testid="layout-database-cards"
     >
       <div className="flex h-full flex-col border-t">
         <LayoutGroupsError
           error={facets.error}
           onRetry={facets.retry}
-          subject="list"
+          subject={layout}
         />
         <div className="min-h-0 flex-1 overflow-auto p-2">
-          <DatabaseListNodes
+          <DatabaseCardNodes
             columns={columns}
             facetIcons={facetIcons}
+            layout={layout}
             nodeColors={nodeColors}
             nodes={nodes}
             onMore={more}

@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { Skeleton } from "../../../../ui/skeleton";
 import { TableCell, TableRow } from "../../../../ui/table";
 import { useResultFormat } from "../../hooks/use-result-format/use-result-format";
+import { ResultCards } from "../result-cards/result-cards";
 
 import {
   BAR_CLASS_NAME,
@@ -11,6 +12,7 @@ import {
   ROW_HEIGHT,
 } from "./facet-skeleton.constants";
 
+import type { QueryResultsLayout } from "../../query-results.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -32,7 +34,7 @@ export interface FacetSkeletonProperties {
   holds: "headings" | "rows";
   /** Whether the table starts with the carets' column. */
   isGrouped?: boolean;
-  layout: "list" | "table";
+  layout: QueryResultsLayout;
   /** The page's size. */
   size: number;
 }
@@ -58,7 +60,7 @@ export function FacetSkeleton(
   } = properties;
 
   // 🪝 Hooks
-  const { toCardGrid, toIndent } = useResultFormat();
+  const { toIndent } = useResultFormat();
 
   // 🏗 Setup
   const places = Array.from(
@@ -139,23 +141,21 @@ export function FacetSkeleton(
       data-testid="facet-skeleton"
       style={height > 0 ? { minHeight: height } : undefined}
     >
-      <ul
-        aria-hidden="true"
-        {...(isHeadings
-          ? { className: "flex flex-col gap-2" }
-          : toCardGrid(cardMinimumWidth))}
-      >
-        {places.map((place) => (
-          <li
-            key={place}
-            data-skeleton={isHeadings ? "headings" : "cards"}
-          >
+      <ResultCards
+        cards={places.map((place) => ({
+          key: String(place),
+          node: (
             <Skeleton
               className={`w-full rounded-xl motion-reduce:animate-none ${isHeadings ? "h-12" : "h-32"}`}
+              data-skeleton={isHeadings ? "headings" : "cards"}
             />
-          </li>
-        ))}
-      </ul>
+          ),
+        }))}
+        holds={holds}
+        layout={layout}
+        minimumWidth={cardMinimumWidth}
+        isHidden
+      />
     </div>
   );
 }

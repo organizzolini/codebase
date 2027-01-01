@@ -23,7 +23,11 @@ import type {
   ValuedAttribute,
 } from "../calendar-frame/events-api.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
-import type { FilterDateRange, QueryState } from "@codebase/presentation";
+import type {
+  FilterDateRange,
+  QueryState,
+  QueryBarProperties as SharedQueryBarProperties,
+} from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -91,11 +95,14 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
 
   // 💪 Handlers
   // The link's layout and page have writers of their own.
-  const handleChange = (next: QueryState): void => {
+  const handleChange: SharedQueryBarProperties["onChange"] = (
+    next,
+    options,
+  ) => {
     const { pagination = query.pagination, ...rest } = next;
 
     if (next.layout !== value.layout) {
-      onLayoutChange(readLayoutOption(next.layout));
+      onLayoutChange(readLayoutOption(next.layout), options?.replace);
     } else if (
       JSON.stringify(rest) === JSON.stringify(query.value) &&
       JSON.stringify(pagination) !== JSON.stringify(query.pagination)

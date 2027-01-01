@@ -17,7 +17,7 @@ describe(useLinkError, () => {
   it("names each parameter the link got wrong", () => {
     const { error } = z
       .object({ layout: z.literal("table", "No such layout.") })
-      .safeParse({ layout: "grid" });
+      .safeParse({ layout: "shelves" });
 
     expect(fault(new Error("Refused.", { cause: error }))).toBe(
       "layout: No such layout.",

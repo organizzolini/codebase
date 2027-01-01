@@ -71,7 +71,10 @@ export function useLayoutQuery(): UseLayoutQueryResult {
               { periodDates, readLinkDays, snapLinkDays, toDatesSearch },
             )
           : toScaleSearch(previous, scale, { periodDates, toDatesSearch })),
-        pagination: toFirstPage(previous.pagination, DEFAULT_PAGE_SIZE),
+        // A link redirected in place, as a phone's grid is, keeps its page.
+        pagination: replace
+          ? previous.pagination
+          : toFirstPage(previous.pagination, DEFAULT_PAGE_SIZE),
         // A layout opens without what it cannot draw: periods and metric sorts.
         ...(change.layout === undefined
           ? {}

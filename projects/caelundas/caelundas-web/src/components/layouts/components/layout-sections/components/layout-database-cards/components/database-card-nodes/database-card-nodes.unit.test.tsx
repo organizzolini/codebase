@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 
-import { DatabaseListNodes } from "./database-list-nodes";
+import { DatabaseCardNodes } from "./database-card-nodes";
 
-import type { DatabaseListNode } from "../../hooks/use-layout-database-list/use-layout-database-list.types";
+import type { DatabaseListNode } from "../../hooks/use-layout-database-cards/use-layout-database-cards.types";
 
 const AT = new Date("2026-03-04T10:00:00.000Z");
 
@@ -80,17 +80,18 @@ function group(
 /** Draws nodes, and gives the handlers they call. */
 function renderNodes(
   nodes: readonly DatabaseListNode[],
-  properties: Partial<Parameters<typeof DatabaseListNodes>[0]> = {},
-): Pick<Parameters<typeof DatabaseListNodes>[0], "onMore" | "onToggle"> {
+  properties: Partial<Parameters<typeof DatabaseCardNodes>[0]> = {},
+): Pick<Parameters<typeof DatabaseCardNodes>[0], "onMore" | "onToggle"> {
   const handlers = {
     onMore: vi.fn<(listId: string, shown: number) => void>(),
     onToggle: vi.fn<(id: string) => void>(),
   };
 
   render(
-    <DatabaseListNodes
+    <DatabaseCardNodes
       columns={[{ id: "name", kind: "name", label: "Name" }]}
       facetIcons={[]}
+      layout="list"
       nodeColors={undefined}
       nodes={nodes}
       timeZone="UTC"
@@ -102,13 +103,14 @@ function renderNodes(
   return handlers;
 }
 
-describe(DatabaseListNodes, () => {
+describe(DatabaseCardNodes, () => {
   it("applies its class name", () => {
     render(
-      <DatabaseListNodes
-        className="database-list-nodes"
+      <DatabaseCardNodes
+        className="database-card-nodes"
         columns={[]}
         facetIcons={[]}
+        layout="list"
         nodeColors={undefined}
         nodes={[]}
         onMore={() => {}}
@@ -117,8 +119,8 @@ describe(DatabaseListNodes, () => {
       />,
     );
 
-    expect(screen.getByTestId("database-list-nodes").className).toBe(
-      "database-list-nodes",
+    expect(screen.getByTestId("database-card-nodes").className).toBe(
+      "database-card-nodes",
     );
   });
 
@@ -163,6 +165,16 @@ describe(DatabaseListNodes, () => {
     fireEvent.click(screen.getByRole("button", { name: /load 100 more/u }));
 
     expect(onMore).toHaveBeenCalledExactlyOnceWith("aspect", 100);
+  });
+
+  it("packs a grid's groups, and the events in them, into columns", () => {
+    renderNodes([group(true, [EVENT, MORE])], { layout: "grid" });
+    const [groups, events] = screen.getAllByRole("list");
+
+    expect(groups?.dataset["masonry"]).toBe("");
+    expect(events?.dataset["masonry"]).toBe("");
+    // What loads more is beneath the columns, not a card in one of them.
+    expect(events?.textContent).not.toContain("more");
   });
 
   it("stands in for contents still loading", () => {

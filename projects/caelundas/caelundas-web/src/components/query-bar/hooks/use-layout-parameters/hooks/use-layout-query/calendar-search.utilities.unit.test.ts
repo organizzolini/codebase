@@ -34,22 +34,22 @@ const KEY_PARAMETERS: readonly {
   {
     change: { display: [] },
     name: "colors",
-    reads: ["table", "list"],
+    reads: ["table", "list", "grid"],
   },
   {
     change: { selecting: { attributes: ["start"] } },
     name: "select",
-    reads: ["table", "list", ...METRIC_LAYOUTS],
+    reads: ["table", "list", "grid", ...METRIC_LAYOUTS],
   },
   {
     change: { pagination: { page: 2, size: 100 } },
     name: "page",
-    reads: ["table", "list"],
+    reads: ["table", "list", "grid"],
   },
   {
     change: { pagination: { page: 1, size: 250 } },
     name: "size",
-    reads: ["table", "list"],
+    reads: ["table", "list", "grid"],
   },
   {
     change: { display: ["colors", "compare"] },

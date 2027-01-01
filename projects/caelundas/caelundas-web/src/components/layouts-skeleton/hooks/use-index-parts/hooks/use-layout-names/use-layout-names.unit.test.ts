@@ -76,13 +76,14 @@ describe(useLayoutNames, () => {
       });
     });
 
-    it("reads the List, the Charts and the Totals, after the table", () => {
+    it("reads the List, the Grid, the Charts and the Totals, after the table", () => {
       expect(readLayoutOption("list").layout).toBe("list");
+      expect(readLayoutOption("grid").layout).toBe("grid");
       expect(readLayoutOption("charts").layout).toBe("charts");
       expect(readLayoutOption("totals").layout).toBe("totals");
       expect(
-        LAYOUT_NAMES.slice(LAYOUT_NAMES.indexOf("table")).slice(0, 4),
-      ).toStrictEqual(["table", "list", "charts", "totals"]);
+        LAYOUT_NAMES.slice(LAYOUT_NAMES.indexOf("table")).slice(0, 5),
+      ).toStrictEqual(["table", "list", "grid", "charts", "totals"]);
     });
 
     it("reads nothing from a name in capitals", () => {

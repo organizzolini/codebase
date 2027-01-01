@@ -19,6 +19,7 @@ export const LIBRARY_DEFAULT_LAYOUT = "list";
 /** The layouts the texts can be drawn in, the default first. */
 export const LIBRARY_LAYOUTS: readonly QueryCatalogOption[] = [
   { name: "List", slug: LIBRARY_DEFAULT_LAYOUT },
+  { name: "Grid", slug: "grid" },
   { name: "Table", slug: "table" },
 ];
 

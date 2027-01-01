@@ -124,10 +124,19 @@ A page with its own link format writes it with `useQueryCatalog`'s
 under headings read only once open. The page gives `QueryResults` its reads and
 how a row is drawn, and `useResults` what it remembers and the total, on the
 first drawing too if the client holds it. `HeadingItem`, one heading as a row or a
-card, is exported for a page that reads its groups itself, as Caelundas's List does. Reads go through the TanStack Query
+card, is exported for a page that reads its groups itself, as Caelundas does. Reads go through the TanStack Query
 client around them, so a test or page needs a `QueryClientProvider`. A read's
 answer may depend only on what an API is sent of the query, its metrics and the
 path, which are its query key.
+
+`ResultCards` draws every list of cards, in Caelundas too. A `list` stacks its
+headings and lines its results up in rows; a `grid` packs either into as many
+columns as fit. `useMasonry` packs it: every card stays in the document's order,
+so Tab follows the sort, and is only pushed down below the cards above it in its
+column, so an open heading moves nothing beside it. What follows the cards, such
+as a pager, is `ResultCards`' children or its sibling, never a card. A phone is
+too narrow for columns, so there `useSheetCatalog` leaves a catalog's `grid`
+layout out and `usePhoneLayout` replaces a link to it with `list`.
 
 With a `detail`, a table's row opens into a second row under it, by its caret at
 the row's end or a press anywhere on it. `useResults` remembers which are open,

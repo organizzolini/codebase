@@ -1,4 +1,4 @@
-import { LayoutDatabaseList } from "./components/layout-database-list/layout-database-list";
+import { LayoutDatabaseCards } from "./components/layout-database-cards/layout-database-cards";
 import { LayoutDatabaseTable } from "./components/layout-database-table/layout-database-table";
 import { LayoutTimeline } from "./components/layout-timeline/layout-timeline";
 
@@ -127,7 +127,12 @@ export function LayoutSections(
       data-testid="layout-sections"
     >
       {layout === "table" ? <LayoutDatabaseTable {...paged} /> : null}
-      {layout === "list" ? <LayoutDatabaseList {...paged} /> : null}
+      {layout === "grid" || layout === "list" ? (
+        <LayoutDatabaseCards
+          {...paged}
+          layout={layout}
+        />
+      ) : null}
       {layout === "timeline" ? (
         <LayoutTimeline
           {...shared}

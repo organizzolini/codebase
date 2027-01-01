@@ -28,6 +28,7 @@ export const LAYOUTS: Readonly<
   "calendar-week": "columns",
   "calendar-year": "grid",
   charts: "bars",
+  grid: "cards",
   list: "cards",
   skyfield: "skyfield",
   table: "list",

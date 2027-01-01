@@ -42,4 +42,16 @@ describe(useSheetCatalog, () => {
     expect(at(390, SHARED).sheet?.variant).toBe("bottom");
     expect(at(390, SHARED).offered.displays).toStrictEqual([]);
   });
+
+  it("does not offer a phone the grid, in whichever branch it is", () => {
+    const grid = { name: "Grid", slug: "grid" };
+    const list = { name: "List", slug: "list" };
+    const branch = { folder: true, name: "Database", slug: "database" };
+    const layouts = [grid, { ...branch, children: [grid, list] }];
+
+    expect(at(1200, { ...SHARED, layouts }).offered.layouts).toBe(layouts);
+    expect(at(390, { ...SHARED, layouts }).offered.layouts).toStrictEqual([
+      { ...branch, children: [list] },
+    ]);
+  });
 });

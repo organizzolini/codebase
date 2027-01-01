@@ -84,6 +84,7 @@ describe("numbers-catalog utilities", () => {
       ]);
       expect(catalog.layouts.map((layout) => layout.slug)).toStrictEqual([
         "list",
+        "grid",
         "table",
       ]);
     });

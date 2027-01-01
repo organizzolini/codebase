@@ -4,6 +4,7 @@ import { useQueryCatalog } from "../query-link/hooks/use-query-catalog/use-query
 
 import { ArrangementSheet } from "./components/arrangement-sheet/arrangement-sheet";
 import { useCompactFocus } from "./components/arrangement-sheet/hooks/use-compact-focus/use-compact-focus";
+import { usePhoneLayout } from "./components/arrangement-sheet/hooks/use-phone-layout/use-phone-layout";
 import { useSheetCatalog } from "./components/arrangement-sheet/hooks/use-sheet-catalog/use-sheet-catalog";
 import { ValuePanel } from "./components/attribute-menu/components/value-panel/value-panel";
 import { AttributeQueryStrip } from "./components/attribute-query-strip/attribute-query-strip";
@@ -122,6 +123,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     useQueryCatalog();
 
   const { offered, sheet } = useSheetCatalog({ catalog, value });
+  usePhoneLayout({ onChange, value });
   const { bar, follow } = useCompactFocus(value);
   const { drawStrips } = useBarStrips();
 

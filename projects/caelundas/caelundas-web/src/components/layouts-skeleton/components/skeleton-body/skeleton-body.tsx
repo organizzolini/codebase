@@ -5,7 +5,7 @@ import { LayoutTimelineSkeleton } from "../layout-timeline-skeleton/layout-timel
 
 import { LayoutCalendarSkeleton } from "./components/layout-calendar-skeleton/layout-calendar-skeleton";
 import { LayoutCalendarYearSkeleton } from "./components/layout-calendar-year-skeleton/layout-calendar-year-skeleton";
-import { LayoutDatabaseListSkeleton } from "./components/layout-database-list-skeleton/layout-database-list-skeleton";
+import { LayoutDatabaseCardsSkeleton } from "./components/layout-database-cards-skeleton/layout-database-cards-skeleton";
 import { SkeletonColumns } from "./components/skeleton-columns/skeleton-columns";
 
 import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
@@ -45,25 +45,26 @@ export function SkeletonBody(
         layout={layout}
       />
     );
-  } else if (layout === "list" || isMetricLayout(layout)) {
+  } else if (layout === "grid" || layout === "list" || isMetricLayout(layout)) {
     content = (
       <div className="min-h-0 flex-1 overflow-hidden">
-        {layout === "list" ? (
-          <LayoutDatabaseListSkeleton />
-        ) : (
+        {isMetricLayout(layout) ? (
           <LayoutSkeleton layout={layout} />
+        ) : (
+          <LayoutDatabaseCardsSkeleton layout={layout} />
         )}
       </div>
     );
   } else {
-    const simpleBodies: Partial<Record<LayoutName, () => ReactNode>> = {
+    const simpleBodies: Record<typeof layout, () => ReactNode> = {
       "calendar-month": () => <LayoutCalendarSkeleton days={days} />,
       "calendar-year": () => <LayoutCalendarYearSkeleton days={days} />,
+      skyfield: () => null,
       table: () => <LayoutDatabaseTableSkeleton />,
       timeline: () => <LayoutTimelineSkeleton days={days} />,
     };
 
-    content = simpleBodies[layout]?.() ?? null;
+    content = simpleBodies[layout]();
   }
 
   // 💪 Handlers

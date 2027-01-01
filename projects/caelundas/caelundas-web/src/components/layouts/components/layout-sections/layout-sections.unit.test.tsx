@@ -29,25 +29,28 @@ describe(LayoutSections, () => {
     expect(screen.getByTestId("layout-database-table")).toBeDefined();
   });
 
-  it("renders the list layout when selected", () => {
-    render(
-      <LayoutSections
-        anchor={new Date("2026-03-04T12:00:00.000Z")}
-        events={[]}
-        grouping={{ facets: [] }}
-        layout="list"
-        onDateChange={() => {}}
-        onNavigationChange={() => {}}
-        timeZone="UTC"
-        tree={null}
-        valuedAttributes={[]}
-      />,
-      { wrapper: createQueryWrapper() },
-    );
+  it.each(["grid", "list"] as const)(
+    "renders the %s layout as cards",
+    (layout) => {
+      render(
+        <LayoutSections
+          anchor={new Date("2026-03-04T12:00:00.000Z")}
+          events={[]}
+          grouping={{ facets: [] }}
+          layout={layout}
+          onDateChange={() => {}}
+          onNavigationChange={() => {}}
+          timeZone="UTC"
+          tree={null}
+          valuedAttributes={[]}
+        />,
+        { wrapper: createQueryWrapper() },
+      );
 
-    expect(screen.getByTestId("layout-database-list")).toBeDefined();
-    expect(screen.queryByTestId("layout-database-table")).toBeNull();
-  });
+      expect(screen.getByTestId("layout-database-cards")).toBeDefined();
+      expect(screen.queryByTestId("layout-database-table")).toBeNull();
+    },
+  );
 
   it("renders the timeline layout when selected", () => {
     render(

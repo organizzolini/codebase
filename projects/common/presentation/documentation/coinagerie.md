@@ -32,12 +32,14 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **groupable**: Said of an attribute items may be grouped by, as `isGroupable` in the attribute shape.
 - **horizon**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no concept in this project.
 - **horizontal**: Orientation option or layout axis, such as a horizontal Separator or a horizontal scroll area in the code block.
+- **htmlu**: The start of `HTMLUListElement`, the DOM type of the grid that cards are packed in.
 - **hydration**: React taking over a server-drawn page, which the query bar's tests do with `hydrateRoot`.
 - **inert**: The HTML attribute that keeps an element from focus and presses, set on the input of a menu row that cannot be picked.
 - **ink**: Emoji picker flag set when a glyph measures as drawn by the device font, so the picker knows the emoji is supported.
 - **instant**: Scroll behavior value that jumps to the target without animation, used by data-grid when moving focus to a cell.
 - **letter**: Single character typed for typeahead matching in the cascader, and a letter that a file extension must contain to count.
 - **magnitude**: Size of a relative date offset in the filters date editor, parsed from counted text and signed by past or future direction.
+- **masonry**: The Grid layout's packing: cards dealt across columns, each right below the one above it in its own.
 - **modifier**: Composable transform in meanderaw's motif library that adjusts how a Greek meander motif is drawn.
 - **multivalued**: Said of an attribute one item may hold several values of, as `isMultivalued` in the attribute shape.
 - **observer**: Browser instance created to react when DOM children or subtrees change, used to re-measure layout after updates.

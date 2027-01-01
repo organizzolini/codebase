@@ -45,7 +45,7 @@ export function isMetricLayout(
 }
 
 /**
- * Whether a layout lists its events a page at a time: the table and the list.
+ * Whether a layout lists its events a page at a time: the table, the list and the grid.
  */
 export function isPagedLayout(
   layout: LayoutName | undefined,
