@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.42.0](https://github.com/organizzolini/codebase/compare/v8.41.0...v8.42.0) (2027-01-01)
+
+### ✨ Features
+
+* **caelundas,presentation:** ✨ divide each day of the week and day by its groups ([#4584](https://github.com/organizzolini/codebase/issues/4584)) ([2e741c1](https://github.com/organizzolini/codebase/commit/2e741c146ab745332031f183721b6322859ec4d9)), closes [#4545](https://github.com/organizzolini/codebase/issues/4545)
+
 ## [8.41.0](https://github.com/organizzolini/codebase/compare/v8.40.0...v8.41.0) (2027-01-01)
 
 ### ✨ Features

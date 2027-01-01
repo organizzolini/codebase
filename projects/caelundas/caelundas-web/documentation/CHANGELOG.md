@@ -1,3 +1,9 @@
+## 0.0.136 (2027-01-01)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ divide each day of the week and day by its groups ([#4584](https://github.com/organizzolini/codebase/pull/4584), [#4545](https://github.com/organizzolini/codebase/issues/4545))
+
 ## 0.0.135 (2027-01-01)
 
 ### 🚀 Features
