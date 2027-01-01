@@ -99,6 +99,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **decile**: Aspect of 36 degrees, one tenth of the circle, drawn with its own decile-36 icon image in calendar glyphs.
 - **declination**: Celestial north-south angle (`declinationDegrees`) used for stars, bodies, and focus targeting in `skyfield-details.utilities.ts`.
 - **decuple**: Stellium label for a cluster of ten bodies, as the CLI's symbol map names it.
+- **deflate**: The compression each exported file gets inside a ZIP, as in fflate's `ZipDeflate`, in `use-events-export.ts`.
 - **degree**: Angle unit for all night sky coordinates, such as the 90-degree default vertical field and full turns.
 - **designation**: Three-letter IAU constellation code shown on constellation hover cards in `SkyfieldHoverCard`.
 - **detriment**: Weak dignity of a planet opposite its home sign, drawn as a red skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
@@ -145,6 +146,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **farthest**: How far from its middle a map draws the sky at this moment, its usual limit widened by the spill of a glide. In `use-flat-projection.ts` and `use-skyfield-projection.ts`.
 - **fault**: Why a link's filter rule is refused, which the error screen then states.
 - **few**:
+- **fflate**: The library that packs an export of several files into one ZIP in the browser.
 - **filterable**:
 - **finger**: One touch of a gesture on the sky, reported as its own pointer.
 - **fire**: A value of the Element filter that marks a sign as belonging to the fire element.
@@ -155,6 +157,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **funnel**:
 - **galactic**: Belonging to the Milky Way, as in the Galactic Center and Galactic North Pole deep-sky points.
 - **gap**: The spacing between a flex or grid layout's items, set with Tailwind gap utilities such as gap-2 in the calendar.
+- **gc**: Garbage collection, as in TanStack Query's `gcTime`: how long a read nothing uses is kept.
 - **gemini**: The zodiac sign of the twins, mapped from ♊ to its icon and drawn as a night-sky constellation figure.
 - **geocentric**: An Earth-centered eclipse marker, drawn as a globe emoji with its own SVG icon in the event glyph table.
 - **gibbous**: The Moon's phase between quarter and full, as the phase filter and its waxing and waning icons name it.

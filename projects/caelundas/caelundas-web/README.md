@@ -108,6 +108,14 @@ only says how events nest; `filtering` alone narrows them. `sorting` is
 
 `notifications=open` opens the notifications dialog over the page.
 
+## Exporting events
+
+Settings, then Export events, saves every event of the days and filters shown as
+ICS, for a calendar app, or as CSV or JSON. Each file holds up to 1,000 events. An export
+of more is a ZIP of numbered files, each of which opens or imports on its own.
+It is a copy of the events at that moment, not a subscription, and nothing about
+it is stored on the server.
+
 ## Skyfield link parameters
 
 The backdrop reads these from the page link; a value that does not parse shows
