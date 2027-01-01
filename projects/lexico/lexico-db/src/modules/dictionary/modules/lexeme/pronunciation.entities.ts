@@ -4,6 +4,8 @@ import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
 import type { Lexeme } from "./lexeme.entities";
 
+// 🧬 Entities
+
 export const pronunciationVariant = {
   classical: "classical",
   ecclesiastical: "ecclesiastical",

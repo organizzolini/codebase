@@ -4,6 +4,8 @@ import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
 import type { Lexeme } from "./lexeme.entities";
 
+// 🧬 Entities
+
 /**
  * A named principal part associated with a lexeme. Its natural key is its lexeme and name.
  */

@@ -1,3 +1,5 @@
+// 🧬 Entities
+
 export const partOfSpeech = {
   abbreviation: "abbreviation",
   adjective: "adjective",

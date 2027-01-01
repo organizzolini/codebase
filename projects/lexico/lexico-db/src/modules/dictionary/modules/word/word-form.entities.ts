@@ -7,6 +7,8 @@ import { Form } from "../form/form.entities";
 import type { Word } from "./word.entities";
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /**
  * Junction linking a normalized Latin word string to a morphological form.
  *

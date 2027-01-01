@@ -6,6 +6,8 @@ import { Inflection } from "./inflection.entities";
 
 import type { VerbConjugation } from "../../dictionary.types";
 
+// 🧬 Entities
+
 /**
  * Inflection metadata for verb lexemes.
  */

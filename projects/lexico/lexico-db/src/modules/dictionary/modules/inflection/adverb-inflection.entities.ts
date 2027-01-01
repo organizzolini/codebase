@@ -6,6 +6,8 @@ import { Inflection } from "./inflection.entities";
 
 import type { AdverbDegree, AdverbType } from "../../dictionary.types";
 
+// 🧬 Entities
+
 /**
  * Inflection metadata for adverb lexemes.
  */
