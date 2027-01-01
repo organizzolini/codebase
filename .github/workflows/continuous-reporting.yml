@@ -51,8 +51,6 @@ jobs:
           nx-cache: "false"
           nx-shas: "false"
           python-dependencies: "false"
-          # The normalization reports pull the analytical Postgres image.
-          container-registry: "true"
 
       - name: 📈 Write Reports
         run: |
@@ -77,8 +75,19 @@ jobs:
       - name: 🪙 Coinagerie Measure
         run: pnpm exec nx run-many --target=coinagerie-measure --configuration=write
 
+      # The normalization reports pull the analytical Postgres image. Neither this
+      # nor the cluster may keep the other reports from landing.
+      - name: 🔐 Login to GitHub Container Registry
+        continue-on-error: true
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
       - name: 🔭 Setup Cluster Reader
         id: cluster-reader
+        continue-on-error: true
         uses: ./.github/actions/setup-cluster-reader
         with:
           kubeconfig: ${{ secrets.CLUSTER_READER_KUBECONFIG }}
@@ -98,6 +107,15 @@ jobs:
           fi
           pnpm exec nx run-many --target=normalization --configuration=write --parallel=1 ||
             echo "::warning::A normalization report could not be written, so it stays as it was."
+
+      # The steps after this one, which push to `main`, need no cluster.
+      - name: 🧹 Remove Cluster Reader
+        if: always()
+        run: |
+          if [ -n "${KUBECONFIG:-}" ]; then
+            rm -f "$KUBECONFIG"
+            echo "KUBECONFIG=" >> "$GITHUB_ENV"
+          fi
 
       # Runs last, since it also counts the lines of the reports above. It reads
       # Python files through uv, and counts none of them without it.

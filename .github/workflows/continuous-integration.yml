@@ -472,6 +472,7 @@ jobs:
           (matrix.check.target == 'normalization-comment' ||
           (matrix.check.target == 'test-code' &&
           matrix.check.shard != 'ic-suite'))
+        continue-on-error: ${{ matrix.check.target == 'normalization-comment' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -554,6 +555,7 @@ jobs:
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
           matrix.check.target == 'normalization-comment'
+        continue-on-error: true
         uses: ./.github/actions/setup-cluster-reader
         with:
           kubeconfig: ${{ secrets.CLUSTER_READER_KUBECONFIG }}
