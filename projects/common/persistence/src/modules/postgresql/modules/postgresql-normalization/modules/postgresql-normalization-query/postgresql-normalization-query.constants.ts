@@ -23,6 +23,7 @@ export const POSTGRES_NORMALIZATION_UNTESTED_REASONS: ReadonlyMap<
   string,
   string
 > = new Map([
+  ["42P22", "columns whose collations differ"],
   ["42804", POSTGRES_NORMALIZATION_INCOMPARABLE_REASON],
   ["42883", POSTGRES_NORMALIZATION_INCOMPARABLE_REASON],
   [

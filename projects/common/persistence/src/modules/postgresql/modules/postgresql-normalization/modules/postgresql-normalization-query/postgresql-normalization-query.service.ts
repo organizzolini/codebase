@@ -31,26 +31,6 @@ export class PostgresqlNormalizationQueryService {
 
   // 🔏 Private Methods
 
-  /** Counts a source's rows, stopping at `limit`. */
-  private async countRows(
-    query: PostgresQuery,
-    {
-      parameters,
-      sql,
-    }: Pick<PostgresNormalizationSource, "parameters" | "sql">,
-    limit: number,
-  ): Promise<number> {
-    const [{ rows }] = POSTGRES_NORMALIZATION_COUNT_SCHEMA.parse(
-      await this.run(
-        query,
-        `SELECT count(*)::float8 AS rows FROM (SELECT FROM ${sql} LIMIT $${parameters.length + 1}) AS counted`,
-        [...parameters, limit],
-      ),
-    );
-
-    return rows;
-  }
-
   /** Asks Postgres to plan, not run, a sort by the columns. */
   private async isComparable(
     query: PostgresQuery,
@@ -75,6 +55,26 @@ export class PostgresqlNormalizationQueryService {
   }
 
   // 🌎 Public Methods
+
+  /** Counts a source's rows, stopping at `limit`. */
+  async countRows(
+    query: PostgresQuery,
+    {
+      parameters,
+      sql,
+    }: Pick<PostgresNormalizationSource, "parameters" | "sql">,
+    limit: number,
+  ): Promise<number> {
+    const [{ rows }] = POSTGRES_NORMALIZATION_COUNT_SCHEMA.parse(
+      await this.run(
+        query,
+        `SELECT count(*)::float8 AS rows FROM (SELECT FROM ${sql} LIMIT $${parameters.length + 1}) AS counted`,
+        [...parameters, limit],
+      ),
+    );
+
+    return rows;
+  }
 
   /** The columns whose type cannot tell equal values apart, such as `json` and `point`. */
   async listIncomparable(

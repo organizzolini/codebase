@@ -12,10 +12,12 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **cainfo**: The certificate-authority file apt or git trusts, apt's `Acquire::https::CaInfo` and git's `GIT_SSL_CAINFO`, set by `infrastructure/docker/trust-ca-bundle.sh` only while a build step has the `ca-bundle` secret.
 - **cardinality**: The relation category that distinguishes one-to-one, one-to-many, many-to-one, and many-to-many links in the ERD model.
 - **cert**: Certificate, as in `SSL_CERT_FILE`: the file of certificate authorities a build trusts behind a gateway that re-signs TLS.
+- **city**: A place that sites belong to in the normalization links test, and the value a `zip` determines in the dependencies test.
 - **cloth**: A link value of the query SQL fixture that no record holds, in `query-sql.fixtures.ts`.
 - **clover**:
 - **collation**: The `collate "C"` clause `compileFacet` puts on a text column's heading order, so Postgres sorts by bytes as DuckDB does.
 - **collide**: A new source row, matched on the match key, taking a primary key another target row already holds; `PostgresqlMergeRowsService` refuses it with `primaryKeyCollisionMessage`.
+- **commonest**: How many of the rows compared link to the parent value seen most often, which a copied column's matches must beat, in `PostgresqlNormalizationLinksService`.
 - **creatable**: The entity base layer that adds create-time columns, sitting second in the identifiable, creatable, updatable, deletable chain.
 - **db**: A stray fragment for database; this package's code and docs use the full word, so the headword carries no local role.
 - **degree**:
@@ -61,6 +63,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **maintenance**: DuckLake's background upkeep, which flushes, compacts and expires a table's files; off in test containers.
 - **material**: The link attribute of the query SQL fixture, whose values such as `wood` stand for entities, in `query-sql.fixtures.ts`.
 - **mem**: A stray fragment for memory; the one place it appears is the Compose service's `mem_limit` key, and the docs use the full word, so the headword carries no local role.
+- **membership**: The fixture table `memberships` in the normalization links test, whose key to `teams` has two columns.
 - **migrator**:
 - **mislabelled**:
 - **nameable**:
@@ -73,12 +76,14 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **pgsslmode**: The variable naming whether a Postgres client tool connects over TLS; `disable` through the forward, whose tunnel `kubectl` already encrypts. Set by `postgresProcessEnvironment` in `postgresql-credentials.service.ts`.
 - **possible**: The mark of a copied column that may keep an earlier value on purpose, `possibleSnapshot` on a `PostgresNormalizationFinding`.
 - **predicate**: A `--filter` once its column is resolved, the comparison of one column with one value that becomes one WHERE term.
+- **product**: The fixture table `products` in the normalization links test, whose columns its child table `lines` copies.
 - **provenance**:
 - **psql**:
 - **purity**: The chance that two rows alike in a determinant agree in the dependent, pdep(X→Y), from which `PostgresqlNormalizationDependenciesService` scores a near dependency.
 - **qualifier**: The schema a `schema.table` name carries before its dot, which `--table` checks against `--schema`.
 - **quit**: The psql command that stops a sourced extension script, so `cron_scheduler--1.0.sql` loads only through `CREATE EXTENSION`.
 - **race**: The throwaway project the migration concurrency test names, whose two instances start together on a fresh database.
+- **reaction**: The fixture table `reactions` in the normalization links test, the children that a sampled table of posts counts.
 - **reaper**: The helper container testcontainers starts to remove a run's containers afterwards, pulled from `REAPER_CONTAINER_IMAGE`.
 - **recycle**: Restarting a session's DuckDB with `ducklake.recycle_ddb()`, which reloads the DuckLake catalogue that a rollback wiped.
 - **redeclared**: A subclass property that repeats a base class's endpoint name, which counts once rather than as a second endpoint.
@@ -106,8 +111,10 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **subgraph**: Part of a graph as its nodes and edges, such as a path or a connected component (`GraphSubgraph`); in a drawn diagram, the Mermaid block that groups one neighborhood's nodes and edges under a title, written `subgraph nb0["Title"]` and closed by `end`.
 - **subscriber**:
 - **superuser**:
+- **suspect**: To report a normalization candidate that only the schema suggests, graded `suspected` since no rows could tell, as `suspect` in `PostgresqlNormalizationLinksService` does.
 - **symbolizable**:
 - **tangle**:
+- **team**: The fixture table `teams` in the normalization links test, referenced by the two columns of its key.
 - **texted**:
 - **tiny**: The fixture table of 200 rows in the normalization dependencies test, so few pages that a sample of it is empty.
 - **translatable**: A foreign key `PostgresqlMergeLinksService` can rewrite from source ids to target ids: one column to a known one-column primary key, which gets an id map.

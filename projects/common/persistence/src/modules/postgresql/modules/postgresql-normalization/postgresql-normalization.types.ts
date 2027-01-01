@@ -101,7 +101,7 @@ export interface PostgresNormalizationFinding {
   /** Rows tested, those with an empty determinant left out. */
   readonly rows?: number;
 
-  /** The μ+ of a near dependency, 1 when it holds exactly. */
+  /** A dependency's μ+, or the share of rows agreeing across tables. */
   readonly score?: number;
 
   /** Rows per distinct value of the determinant. */
