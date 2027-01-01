@@ -114,7 +114,7 @@ describe(Layouts, () => {
       expect(
         screen
           .getByTestId("calendar-toolbar")
-          .parentElement?.className.includes("flex-[1_0_auto]"),
+          .nextElementSibling?.className.includes("flex-[1_0_auto]"),
       ).toBe(isSized);
     },
   );

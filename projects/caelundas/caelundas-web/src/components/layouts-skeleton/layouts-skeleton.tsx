@@ -66,6 +66,8 @@ export function LayoutsSkeleton(
   const days = useSkeletonDays({ isHydrated, layout: shown, rules });
 
   // 🏗 Setup
+  // As much room as the floating bar leaves itself.
+  const bottomClassName = hasToolbar ? "" : "md:pb-28";
 
   // 💪 Handlers
 
@@ -82,7 +84,7 @@ export function LayoutsSkeleton(
       <div
         aria-busy="true"
         aria-label="Loading events"
-        className={`flex h-dvh flex-col overflow-hidden ${REDUCED_MOTION}`}
+        className={`flex h-dvh flex-col overflow-hidden ${bottomClassName} ${REDUCED_MOTION}`}
         data-layout={LAYOUTS[shown]}
         data-view={shown}
         role="status"
@@ -93,8 +95,6 @@ export function LayoutsSkeleton(
           days={days}
           layout={shown}
         />
-        {/* As much room as the floating bar leaves itself. */}
-        {hasToolbar ? null : <div className="hidden h-28 shrink-0 md:block" />}
       </div>
     </div>
   );

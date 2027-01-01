@@ -17,8 +17,6 @@ import {
   EDGE_CLASS_NAMES,
   GROUP_BLOCK_CLASS_NAMES,
   OPAQUE_CLASS_NAMES,
-  PAGE_SCROLLING_CLASS_NAME,
-  PAGE_SCROLLING_LAYOUTS,
   STICKY_CLASS_NAMES,
   VENDORED_SURFACE_CLASS_NAMES,
 } from "./layouts.constants";
@@ -197,22 +195,14 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     onRangeChange: properties.onRangeChange,
   };
   const listed = { ...shared, colorOf };
-  const pageScrollingClassName =
-    properties.filtersBelow && PAGE_SCROLLING_LAYOUTS.has(layout)
-      ? PAGE_SCROLLING_CLASS_NAME
-      : "";
+  const toolbar = (
+    <CalendarToolbar
+      filters={toolbarFilters}
+      isLast={properties.filtersBelow}
+    />
+  );
   // A phone has no toolbar row: its filters follow the layout.
-  const [above, below] = compact
-    ? [null, toolbarFilters]
-    : [
-        // Moved by order alone: drawn elsewhere, it would lose the focus.
-        <CalendarToolbar
-          key="toolbar"
-          className={properties.filtersBelow ? "order-last" : ""}
-          filters={toolbarFilters}
-        />,
-        null,
-      ];
+  const [above, below] = compact ? [null, toolbarFilters] : [toolbar, null];
   // 💪 Handlers
   // ♻️ Lifecycle
   // 🏁 Early Returns
@@ -223,7 +213,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
       data-testid="layouts"
     >
       <div
-        className={`flex h-full flex-col ${pageScrollingClassName} ${EDGE_CLASS_NAMES} ${STICKY_CLASS_NAMES} ${GROUP_BLOCK_CLASS_NAMES} ${VENDORED_SURFACE_CLASS_NAMES.gridCells} ${OPAQUE_CLASS_NAMES.buttons} ${OPAQUE_CLASS_NAMES.events} ${OPAQUE_CLASS_NAMES.ganttBars} ${OPAQUE_CLASS_NAMES.labels} ${OPAQUE_CLASS_NAMES.pills}`}
+        className={`flex h-full flex-col ${EDGE_CLASS_NAMES} ${STICKY_CLASS_NAMES} ${GROUP_BLOCK_CLASS_NAMES} ${VENDORED_SURFACE_CLASS_NAMES.gridCells} ${OPAQUE_CLASS_NAMES.buttons} ${OPAQUE_CLASS_NAMES.events} ${OPAQUE_CLASS_NAMES.ganttBars} ${OPAQUE_CLASS_NAMES.labels} ${OPAQUE_CLASS_NAMES.pills}`}
       >
         {above}
         {properties.isLoading ? (

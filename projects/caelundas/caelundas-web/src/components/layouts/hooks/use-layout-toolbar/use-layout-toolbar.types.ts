@@ -18,6 +18,7 @@ export interface UseLayoutToolbarProperties {
   anchor: Date;
   compact?: boolean;
   filters?: ((date: FilterDateRange) => ReactNode) | undefined;
+  filtersBelow?: boolean;
   lastDay?: string | undefined;
   layout?: LayoutName;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;

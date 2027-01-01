@@ -53,6 +53,13 @@ const VALUED_ATTRIBUTES = [
   }),
 ];
 
+/** The names of the floating bar's buttons, in order. */
+function listButtons(): string[] {
+  return within(screen.getByTestId("query-sheet-bar"))
+    .getAllByRole("button")
+    .map((button) => button.textContent.replace(/\d+$/u, ""));
+}
+
 function listGroups(): string[] {
   return screen
     .getAllByRole("group")
@@ -66,13 +73,6 @@ async function openDisplay(): Promise<void> {
     }),
   );
   await screen.findByRole("tree");
-}
-
-/** The names of the floating bar's buttons, in order. */
-function listButtons(): string[] {
-  return within(screen.getByTestId("query-sheet-bar"))
-    .getAllByRole("button")
-    .map((button) => button.textContent.replace(/\d+$/u, ""));
 }
 
 async function renderBar(

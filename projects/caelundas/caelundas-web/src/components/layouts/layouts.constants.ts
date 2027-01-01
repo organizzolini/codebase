@@ -9,16 +9,16 @@ import type { LayoutName } from "../query-bar/hooks/use-layout-parameters/layout
  */
 export const PHONE_LAYOUT_CLASS_NAME = "min-h-[calc(100dvh-6rem)] flex-1";
 
-/** The layouts that scroll the page in a short window; the rest scroll by themselves. */
+/** The layouts with no scroller of their own. */
 export const PAGE_SCROLLING_LAYOUTS: ReadonlySet<LayoutName> = new Set([
   "calendar-month",
   "calendar-year",
   "totals",
 ]);
 
-/** Sizes those layouts by what they draw, so the query bar's room comes after it. */
+/** Fits them, or the calendar within, to their content. */
 export const PAGE_SCROLLING_CLASS_NAME =
-  "[&_:is([data-slot=event-calendar],[data-testid=layout-database-metrics])]:flex-[1_0_auto]";
+  "flex-[1_0_auto] [&_[data-slot=event-calendar]]:flex-[1_0_auto]";
 
 /**
  * Vendored calendar surfaces, set through class hooks.
