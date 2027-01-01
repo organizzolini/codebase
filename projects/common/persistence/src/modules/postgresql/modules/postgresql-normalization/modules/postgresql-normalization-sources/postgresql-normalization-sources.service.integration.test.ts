@@ -73,6 +73,17 @@ const findContainers = (filter: string): string =>
     encoding: "utf8",
   }).trim();
 
+/** Whether a process is there, and is not one that ended unnoticed. */
+const isRunning = (pid: number): boolean => {
+  try {
+    return !execFileSync("ps", ["-o", "stat=", "-p", String(pid)], {
+      encoding: "utf8",
+    }).startsWith("Z");
+  } catch {
+    return false;
+  }
+};
+
 describe(PostgresqlNormalizationSourcesService, () => {
   let start: MockInstance<PostgresqlContainerService["start"]>;
 
@@ -164,27 +175,26 @@ describe(PostgresqlNormalizationSourcesService, () => {
     ["SIGINT", 130],
     ["SIGTERM", 143],
   ] as const)(
-    "removes the container on %s, and exits %i",
+    "removes the container and ends the seed command on %s, and exits %i",
     async (signal, code) => {
       loadTypescriptInChildren(
         path.join(PERSISTENCE_FOLDER, "configuration/tsconfig.json"),
       );
       const directory = createProject();
-      // In a group of its own, so that the seed's `sleep` can be ended too.
       const child = spawn(
         process.execPath,
         [
           path.join(PERSISTENCE_FOLDER, "src/persistence.main.ts"),
           "postgresql-normalization",
           "--project=fixture",
-          "--seed-command=echo loading; echo $FIXTURE_POSTGRES_PORT > port; mv port seeded; sleep 300",
+          "--seed-command=echo loading; sleep 300 & echo $FIXTURE_POSTGRES_PORT $$ $! > ids; mv ids seeded; wait",
         ],
         {
           cwd: directory,
-          detached: true,
           stdio: ["ignore", "pipe", "pipe"],
         },
       );
+      const seeds: number[] = [];
       const output = { stderr: "", stdout: "" };
       for (const name of ["stderr", "stdout"] as const) {
         child[name].setEncoding("utf8").on("data", (chunk: string) => {
@@ -200,7 +210,12 @@ describe(PostgresqlNormalizationSourcesService, () => {
           },
           { interval: 200, timeout: 90_000 },
         );
-        const filter = `publish=${fs.readFileSync(seeded, "utf8").trim()}`;
+        const [port, ...ids] = fs
+          .readFileSync(seeded, "utf8")
+          .trim()
+          .split(" ");
+        seeds.push(...ids.map(Number));
+        const filter = `publish=${String(port)}`;
 
         expect(findContainers(filter)).not.toBe("");
 
@@ -209,10 +224,16 @@ describe(PostgresqlNormalizationSourcesService, () => {
 
         expect(exitCode).toBe(code);
         expect(findContainers(filter)).toBe("");
+        await vi.waitFor(() => {
+          expect(seeds.filter((pid) => isRunning(pid))).toStrictEqual([]);
+        });
         expect(output.stderr).toContain("loading\n");
         expect(output.stdout).toBe("");
       } finally {
-        if (child.pid !== undefined) process.kill(-child.pid, "SIGKILL");
+        child.kill("SIGKILL");
+        for (const pid of seeds.filter((seed) => isRunning(seed))) {
+          process.kill(pid, "SIGKILL");
+        }
       }
     },
   );

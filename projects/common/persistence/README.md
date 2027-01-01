@@ -985,8 +985,9 @@ findings, pass `--environment` for the rows of a deployed project, or a
 directory, with the container's `<PROJECT>_POSTGRES_*` variables added to the
 environment, and what it prints goes to stderr. With `--schema-only` it does not run.
 
-Ctrl-C and `SIGTERM` remove the container too, then exit with 130 and 143. During
-the start they wait for it to finish, which takes a few seconds.
+Ctrl-C and `SIGTERM` end the seed command and remove the container too, then exit
+with 130 and 143. During the start they wait for it to finish, which takes a few
+seconds.
 
 ### Testing on deployed rows
 

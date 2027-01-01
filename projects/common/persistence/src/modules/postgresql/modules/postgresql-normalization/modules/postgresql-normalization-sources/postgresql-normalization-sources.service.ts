@@ -243,10 +243,11 @@ export class PostgresqlNormalizationSourcesService {
     }
 
     // Standard output is the report, so the command prints to standard error.
+    // It ends at every exit: Ctrl-C does not reach its group, nor SIGTERM any child.
     process.stderr.write("🌱 Running --seed-command\n");
     const { failure, status } = await this.execution.executeAsync(
       ["sh", "-c", `exec 1>&2\n${seedCommand}`],
-      { env: variables, output: "inherit" },
+      { env: variables, group: true, output: "inherit" },
     );
     if (status !== 0) {
       const reason = failure === undefined ? "" : ` (${failure.message})`;
