@@ -1,3 +1,9 @@
+## 0.0.53 (2027-01-01)
+
+### 🩹 Fixes
+
+- **persistence:** 🐛 keep the cluster tunnel open through a whole sync ([#4539](https://github.com/organizzolini/codebase/pull/4539), [#4536](https://github.com/organizzolini/codebase/issues/4536))
+
 ## 0.0.52 (2027-01-01)
 
 ### 💅 Refactors

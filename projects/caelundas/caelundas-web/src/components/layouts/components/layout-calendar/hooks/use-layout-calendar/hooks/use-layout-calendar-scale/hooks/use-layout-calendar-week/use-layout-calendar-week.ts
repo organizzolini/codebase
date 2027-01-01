@@ -1,4 +1,5 @@
 import {
+  PAGE_WEEK_GEOMETRY,
   SCROLLING_GEOMETRY,
   WEEK_GEOMETRY,
 } from "../../../../../../layout-calendar.constants";
@@ -9,14 +10,16 @@ import type { UseLayoutCalendarWeekResult } from "./use-layout-calendar-week.typ
 // 🧩 Hook
 
 /**
- * Gives how the week lays out: on a phone it scrolls sideways under a sticky hour column; its crowded times merge into counted blocks.
+ * Gives how the week lays out: sideways on a phone, with the page under floating filters; crowded times merge into counted blocks.
  */
 export function useLayoutCalendarWeek(
   compact: boolean,
+  filtersBelow = false,
 ): UseLayoutCalendarWeekResult {
   // 🪝 Hooks
 
   // 🏗 Setup
+  const wide = filtersBelow ? PAGE_WEEK_GEOMETRY : WEEK_GEOMETRY;
 
   // 💪 Handlers
 
@@ -25,6 +28,6 @@ export function useLayoutCalendarWeek(
   // 🎁 Result
   return {
     crowdingLimit: CROWDING_LIMITS.week,
-    geometry: compact ? SCROLLING_GEOMETRY : WEEK_GEOMETRY,
+    geometry: compact ? SCROLLING_GEOMETRY : wide,
   };
 }

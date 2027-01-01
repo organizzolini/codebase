@@ -166,7 +166,8 @@ left, with scroll anchoring off while a read is pending.
 A heading draws the `properties` the API answers with, named and worded by the
 catalog's `attributes`; one with no value is left out. `renderName` and
 `renderProperties` replace the drawing of either, as text inside the heading's
-button. A metric's digits are grouped (`formatMeasure`), as the count's are; an
+button. `renderIcon` leads its name, and `renderLead`, asked only while it is open,
+leads what it holds: in a table, as a row of its own. A metric's digits are grouped (`formatMeasure`), as the count's are; an
 attribute's value, such as a year, is not (`formatValue`). `useShownColumns` takes away
 the column of a property that a grouping facet fixes, as
 `QueryPropertiesService.facetOf` finds it, so draw `renderCells` and `renderCard`

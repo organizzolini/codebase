@@ -141,6 +141,7 @@ export function LayoutSections(
       {layout === "timeline" ? (
         <LayoutTimeline
           {...shared}
+          className={["flex flex-col", layoutClassName].join(" ")}
           compact={compact}
           onOpenDay={onOpenDay}
           scale={scale}

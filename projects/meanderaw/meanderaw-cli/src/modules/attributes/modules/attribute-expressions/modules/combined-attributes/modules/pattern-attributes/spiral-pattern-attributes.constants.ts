@@ -22,7 +22,7 @@ export const SPIRAL_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether every stroke is a separate square spiral, winding one way from its rim to its center.",
+        "Every stroke is a separate square spiral, winding one way from its rim to its center.",
       key: "isBoxes",
       name: "Is Boxes",
     },
@@ -41,7 +41,7 @@ export const SPIRAL_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether each stroke runs from the center of one square spiral to the center of the next, joining them like links.",
+        "Each stroke runs from the center of one square spiral to the center of the next, joining them like links.",
       key: "isChain",
       name: "Is Chain",
     },
@@ -58,7 +58,7 @@ export const SPIRAL_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether strokes pair up into square spirals, two hooks wound into each other without touching.",
+        "Strokes pair up into square spirals, two hooks wound into each other without touching.",
       key: "isClasps",
       name: "Is Clasps",
     },
@@ -82,7 +82,7 @@ export const SPIRAL_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether every stroke winds one way through the same four or more turns, short of a square spiral.",
+        "Every stroke winds one way through the same four or more turns, stopping short of a square spiral.",
       key: "isCoils",
       name: "Is Coils",
     },
@@ -102,7 +102,7 @@ export const SPIRAL_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether two strokes a repeat join square spirals that wind in alternating directions, each from one center to the next.",
+        "Two strokes a repeat join square spirals that wind in alternating directions, each from one center to the next.",
       key: "isDoubleChain",
       name: "Is Double Chain",
     },
@@ -122,8 +122,7 @@ export const SPIRAL_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   ),
   pattern(
     {
-      description:
-        "Whether every stroke is a hook, turning three times the same way.",
+      description: "Every stroke is a hook, turning three times the same way.",
       key: "isHooks",
       name: "Is Hooks",
     },
@@ -138,7 +137,7 @@ export const SPIRAL_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether every stroke curls three or more turns one way, then as many the other, short of a chain, swirl or whirl.",
+        "Every stroke curls three or more turns one way, then as many the other, but it is not a chain, swirl or whirl.",
       key: "isScrolls",
       name: "Is Scrolls",
     },
@@ -158,7 +157,7 @@ export const SPIRAL_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether one unbroken line runs the length of the band, winding into the center of each square spiral and back out.",
+        "One unbroken line runs the length of the band, winding into the center of each square spiral and back out.",
       key: "isSnake",
       name: "Is Snake",
     },
@@ -176,7 +175,7 @@ export const SPIRAL_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether every stroke links two square spirals side by side, winding out of one and into the other.",
+        "Every stroke links two square spirals side by side, winding out of one and into the other.",
       key: "isSwirl",
       name: "Is Swirl",
     },
@@ -198,7 +197,7 @@ export const SPIRAL_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether every stroke winds into the center of a square spiral, turns, and winds back out to the far border.",
+        "Every stroke winds into the center of a square spiral, turns, and winds back out to the far border.",
       key: "isWhirl",
       name: "Is Whirl",
     },

@@ -79,7 +79,7 @@ export interface LayoutsProperties {
    */
   filters?: ((date: FilterDateRange) => ReactNode) | undefined;
   /**
-   * Whether the filters float at the bottom of a wide page; they are above the layout when absent.
+   * Whether the filters float at the bottom of a wide page, which scrolls behind them; they are above the layout when absent.
    */
   filtersBelow?: boolean;
   /**
@@ -159,6 +159,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     anchor,
     className,
     events: loadedEvents,
+    filtersBelow,
     grouping,
     layout,
     scale = DEFAULT_TIMELINE_SCALE,
@@ -171,13 +172,12 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
 
   // 🪝 Hooks
   const [cardWidths] = useState<CardWidths>(() => new Map());
-  const { handleNavigationChange, layoutClassName, toolbarFilters } =
-    useLayoutToolbar({
-      ...properties,
-      compact,
-      layout,
-      scale,
-    });
+  const {
+    handleNavigationChange,
+    isPageScrolling,
+    layoutClassName,
+    toolbarFilters,
+  } = useLayoutToolbar({ ...properties, compact, layout, scale });
   const { colorOf, events, groupColors } = useGroupColorings({
     colors: properties.colors !== false,
     events: loadedEvents,
@@ -190,19 +190,17 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   const shared = {
     anchor,
     className: layoutClassName,
+    lastDay: properties.lastDay,
     onDateChange: properties.onDateChange,
     onNavigationChange: handleNavigationChange,
-    timeZone,
-  };
-  const range = {
-    lastDay: properties.lastDay,
     onRangeChange: properties.onRangeChange,
+    timeZone,
   };
   const listed = { ...shared, colorOf };
   const toolbar = (
     <CalendarToolbar
       filters={toolbarFilters}
-      isLast={properties.filtersBelow}
+      isLast={filtersBelow}
     />
   );
   // A phone has no toolbar row: its filters follow the layout.
@@ -223,15 +221,14 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         {properties.isLoading ? (
           <LayoutLoading
             {...shared}
-            {...range}
+            isPageScrolling={isPageScrolling}
             layout={layout}
             scale={scale}
           />
         ) : layout === "skyfield" ? (
           <LayoutSkyfield
             {...shared}
-            {...range}
-            compact={compact}
+            compact={isPageScrolling}
             events={loadedEvents}
           />
         ) : isPagedLayout(layout) || layout === "timeline" ? (
@@ -244,7 +241,6 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             events={events}
             firstPosition={properties.firstPosition}
             {...groups}
-            {...range}
             layout={layout}
             layoutClassName={layoutClassName}
             onColumnsChange={properties.onColumnsChange}
@@ -257,7 +253,6 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
           <LayoutDatabaseMetrics
             {...shared}
             {...groups}
-            {...range}
             compare={isComparing(properties.compare, grouping.facets)}
             layout={layout}
             loadedMetrics={properties.loadedMetrics}
@@ -270,6 +265,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             {...groups}
             compact={compact}
             events={events}
+            filtersBelow={filtersBelow}
             icons={properties.icons}
             layout={layout}
             onOpenDay={properties.onDayOpen}

@@ -1,3 +1,15 @@
+## 0.0.36 (2027-01-01)
+
+### 🚀 Features
+
+- **meanderaw,presentation:** ✨ show a pattern's note on its group card ([#4544](https://github.com/organizzolini/codebase/pull/4544), [#4542](https://github.com/organizzolini/codebase/issues/4542))
+
+## 0.0.35 (2027-01-01)
+
+### 🚀 Features
+
+- **presentation,caelundas:** ✨ float compact query controls at every width ([#4541](https://github.com/organizzolini/codebase/pull/4541), [#4537](https://github.com/organizzolini/codebase/issues/4537))
+
 ## 0.0.34 (2027-01-01)
 
 This was a version bump only for meanderaw-web to align it with other projects, there were no code changes.

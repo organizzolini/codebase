@@ -6,9 +6,9 @@ Call stacks traced through `projects/common/persistence`, deepest first. Each fr
 
 | Measure | Value |
 | --- | --- |
-| Callables | 1271 |
+| Callables | 1274 |
 | Files | 208 |
-| Calls traced | 1428 |
+| Calls traced | 1432 |
 | Call stacks | 99 |
 | Deepest stack | 11 |
 | Stacks through recursion | 3 |
@@ -245,12 +245,12 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Syncs the plan's tables from source to target, closing the forward however it ends.
     └─> PostgresqlTransferService.connect(plan: PostgresqlTransferPlan): Promise<PostgresqlTransferSession> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:92]
        ↳ Reaches the cluster, then reads the source and target as the plan names them.
-      └─> PostgresqlPortForwardService.open(…): Promise<PostgresqlPortForward> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:227]
+      └─> PostgresqlPortForwardService.open(…): Promise<PostgresqlPortForward> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:238]
          ↳ Opens a forward to the cluster's Postgres, which the caller closes; it also stops at process exit.
-        └─> PostgresqlPortForwardService.readRole(secret: string): Promise<PostgresqlClusterRole> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:95]
+        └─> PostgresqlPortForwardService.readRole(secret: string): Promise<PostgresqlClusterRole> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:105]
            ↳ The role in `secret`.
-          └─> PostgresqlPortForwardService.anonymous(…): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:100]
-            └─> PostgresqlPortForwardService.execFile(…)(failure: ExecException | null, output: string, errorOutput: string): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:112]
+          └─> PostgresqlPortForwardService.anonymous(…): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:110]
+            └─> PostgresqlPortForwardService.execFile(…)(failure: ExecException | null, output: string, errorOutput: string): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:122]
 ```
 
 **12. `AnalyticalIngestService.query`** — depth ≥ 7 · exported
@@ -330,12 +330,12 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Ingests the plan's tables into the plan's database, closing the forward however it ends.
     └─> IngestRunService.open(plan: IngestRunPlan): Promise<IngestRunSession> [projects/common/persistence/src/modules/postgresql/modules/ingest-analytical-data/modules/ingest-run/ingest-run.service.ts:72]
        ↳ The connection to the plan's database, opening a port forward for one in the cluster.
-      └─> PostgresqlPortForwardService.open(…): Promise<PostgresqlPortForward> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:227]
+      └─> PostgresqlPortForwardService.open(…): Promise<PostgresqlPortForward> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:238]
          ↳ Opens a forward to the cluster's Postgres, which the caller closes; it also stops at process exit.
-        └─> PostgresqlPortForwardService.readRole(secret: string): Promise<PostgresqlClusterRole> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:95]
+        └─> PostgresqlPortForwardService.readRole(secret: string): Promise<PostgresqlClusterRole> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:105]
            ↳ The role in `secret`.
-          └─> PostgresqlPortForwardService.anonymous(…): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:100]
-            └─> PostgresqlPortForwardService.execFile(…)(failure: ExecException | null, output: string, errorOutput: string): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:112]
+          └─> PostgresqlPortForwardService.anonymous(…): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:110]
+            └─> PostgresqlPortForwardService.execFile(…)(failure: ExecException | null, output: string, errorOutput: string): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:122]
 ```
 
 **17. `RenderDirectedAcyclicGraphDataCommand.run`** — depth ≥ 7 · decorated-method
@@ -920,11 +920,11 @@ What this project is judged against, as declared in its own `callidescope.config
 **54. `PostgresqlPortForwardService.close`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 PostgresqlPortForwardService.close(): Promise<void> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:244]
-  └─> PostgresqlPortForwardService.stop(child: ChildProcess): Promise<void> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:192]
+🚀 PostgresqlPortForwardService.close(): Promise<void> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:255]
+  └─> PostgresqlPortForwardService.stop(child: ChildProcess): Promise<void> [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:207]
      ↳ Stops `child`, resolving once it has exited.
-    └─> PostgresqlPortForwardService.anonymous(resolve: (value: void | PromiseLike<void>) => void): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:194]
-      └─> PostgresqlPortForwardService.once(…)(): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:195]
+    └─> PostgresqlPortForwardService.anonymous(resolve: (value: void | PromiseLike<void>) => void): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:209]
+      └─> PostgresqlPortForwardService.once(…)(): void [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:210]
 ```
 
 **55. `QuerySqlPropertiesService.describe`** — depth 4 · orphan-root
@@ -1277,7 +1277,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **92. `PostgresqlPortForwardService.connect`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 PostgresqlPortForwardService.connect(…): { password: string; username: string; database: string; host: string; port: number; } [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:248]
+🚀 PostgresqlPortForwardService.connect(…): { password: string; username: string; database: string; host: string; port: number; sslMode: "disable"; } [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:259]
   └─> PostgresPortForwardError.constructor(message: string): PostgresPortForwardError [projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.constants.ts:45]
 ```
 
@@ -1348,7 +1348,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlErdModelService.readModel` | 7 | `PostgresqlErdModelService.findEntityFiles`, `PostgresqlErdModelService.importEntityFiles`, `PostgresqlErdModelService.map(…)`, `PostgresqlErdModelService.readDerivedTables`, `PostgresqlErdModelService.map(…)`, `PostgresqlErdModelService.flatMap(…)`, `PostgresqlErdModelService.map(…)` | `projects/common/persistence/src/modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service.ts:330` |
 
 <details>
-<summary>515 more callables</summary>
+<summary>516 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
@@ -1394,6 +1394,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlUtilitiesService.truncate` | 5 | `PostgresqlCredentialsService.dataSource`, `PostgresqlUtilitiesService.truncatePostgresTables(…)`, `PostgresqlUtilitiesService.truncatePostgresTables`, `PostgresTruncateError.constructor`, `PostgresqlCredentialsService.maskPostgresCredentials` | `projects/common/persistence/src/modules/postgresql-utilities/postgresql-utilities.service.ts:344` |
 | `PostgresqlMergeCatalogService.tablesOf` | 5 | `PostgresqlTablesService.quotePostgresTable`, `PostgresqlMergeCatalogService.checkNaturalKey`, `PostgresqlMergeCatalogService.readColumns`, `PostgresMergeError.constructor`, `missingMatchKeyMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-catalog/postgresql-merge-catalog.service.ts:119` |
 | `PostgresqlMergeLinksService.orderTables` | 5 | `PostgresqlMergeLinksService.map(…)`, `PostgresqlMergeLinksService.orderParentsFirst`, `PostgresqlMergeLinksService.map(…)`, `PostgresqlMergeLinksService.withoutDeferred`, `PostgresqlMergeLinksService.toSorted(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-links/postgresql-merge-links.service.ts:304` |
+| `PostgresqlPortForwardService.start` | 5 | `PostgresqlPortForwardService.on(…)`, `PostgresqlPortForwardService.anonymous`, `PostgresPortForwardError.constructor`, `PostgresqlPortForwardService.forwardFailureMessage`, `PostgresqlPortForwardService.once(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:153` |
 | `PostgresqlTransferService.replaceTables` | 5 | `PostgresqlUtilitiesService.ensureTool`, `replaceDryRunMessage`, `PostgresqlUtilitiesService.dump`, `PostgresqlUtilitiesService.restore`, `PostgresqlUtilitiesService.list` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:190` |
 | `PostgresqlSyncCommand.plan` | 5 | `PostgresqlSyncOptionsError.constructor`, `PostgresqlSyncCommand.map(…)`, `PostgresqlSyncCommand.localOf`, `PostgresqlSyncCommand.filtersOf`, `replaceFilterMessage` | `projects/common/persistence/src/modules/postgresql-sync/postgresql-sync.command.ts:91` |
 | `AnalyticalIngestService.install` | 5 | `AnalyticalIngestService.requireIdentifiers`, `AnalyticalIngestService.setDatabaseDuckLakePath`, `AnalyticalIngestService.map(…)`, `AnalyticalIngestService.queryCronDatabase(…)`, `AnalyticalIngestService.queryCronDatabase` | `projects/common/persistence/src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service.ts:260` |
@@ -1447,9 +1448,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlMergeLimitsService.checkFilters` | 4 | `PostgresqlMergeLimitsService.find(…)`, `PostgresMergeError.constructor`, `skippedFilterMessage`, `emptyFilterMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-limits/postgresql-merge-limits.service.ts:42` |
 | `PostgresqlMergeRowsService.verifyPage` | 4 | `PostgresqlMergeRowsService.findValues`, `PostgresMergeError.constructor`, `unresolvedLinkMessage`, `primaryKeyCollisionMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-rows/postgresql-merge-rows.service.ts:175` |
 | `PostgresqlMergeRowsService.writeStatementsOf` | 4 | `PostgresqlMergeSqlService.translatedRowsSql`, `PostgresqlMergeSqlService.collisionSql`, `PostgresqlMergeSqlService.fillMapSql`, `PostgresqlMergeSqlService.upsertPageSql` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-rows/postgresql-merge-rows.service.ts:248` |
-| `PostgresqlPortForwardService.start` | 4 | `PostgresqlPortForwardService.on(…)`, `PostgresqlPortForwardService.anonymous`, `PostgresPortForwardError.constructor`, `PostgresqlPortForwardService.forwardFailureMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:143` |
-| `PostgresqlPortForwardService.anonymous` | 4 | `PostgresqlPortForwardService.setTimeout(…)`, `PostgresqlPortForwardService.on(…)`, `PostgresqlPortForwardService.once(…)`, `PostgresqlPortForwardService.once(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:162` |
-| `PostgresqlPortForwardService.open` | 4 | `PostgresqlPortForwardService.readRole`, `PostgresqlPortForwardService.freePort`, `PostgresqlPortForwardService.start`, `PostgresqlPortForwardService.guard` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:227` |
+| `PostgresqlPortForwardService.anonymous` | 4 | `PostgresqlPortForwardService.setTimeout(…)`, `PostgresqlPortForwardService.on(…)`, `PostgresqlPortForwardService.once(…)`, `PostgresqlPortForwardService.once(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:172` |
+| `PostgresqlPortForwardService.open` | 4 | `PostgresqlPortForwardService.readRole`, `PostgresqlPortForwardService.freePort`, `PostgresqlPortForwardService.start`, `PostgresqlPortForwardService.guard` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:238` |
 | `PostgresqlRefreshService.refresh` | 4 | `PostgresqlCredentialsService.dataSource`, `PostgresqlRefreshService.map(…)`, `PostgresqlRefreshService.map(…)`, `PostgresqlRefreshService.refreshInOrder` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-refresh/postgresql-refresh.service.ts:70` |
 | `PostgresqlTransferService.tablesOf` | 4 | `PostgresqlUtilitiesService.listTables`, `PostgresqlTablesService.qualifyTableNames`, `PostgresqlTransferError.constructor`, `noTablesMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:237` |
 | `PostgresqlSyncCommand.filtersOf` | 4 | `PostgresqlTablesService.qualifyTableNames`, `PostgresqlSyncCommand.map(…)`, `PostgresqlSyncOptionsError.constructor`, `repeatedFilterMessage` | `projects/common/persistence/src/modules/postgresql-sync/postgresql-sync.command.ts:54` |
@@ -1510,8 +1510,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlMergeRowsService.finishDeferred` | 3 | `PostgresqlMergeRowsService.declarationsOf`, `PostgresqlMergeRowsService.linkStatementsOf`, `PostgresqlMergeRowsService.writeDeferred` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-rows/postgresql-merge-rows.service.ts:265` |
 | `PostgresqlMergeService.connect` | 3 | `PostgresqlCredentialsService.dataSource`, `PostgresqlMergeService.singleStatementOn`, `PostgresqlMergeService.queryOn` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:90` |
 | `PostgresqlMergeService.explain` | 3 | `PostgresMergeError.constructor`, `mergeFailedMessage`, `PostgresqlCredentialsService.maskPostgresCredentials` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:103` |
-| `PostgresqlPortForwardService.freePort` | 3 | `PostgresqlPortForwardService.anonymous`, `PostgresqlPortForwardService.anonymous`, `PostgresPortForwardError.constructor` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:50` |
-| `PostgresqlPortForwardService.readRole` | 3 | `PostgresqlPortForwardService.anonymous`, `PostgresPortForwardError.constructor`, `secretUnreadableMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:95` |
+| `PostgresqlPortForwardService.freePort` | 3 | `PostgresqlPortForwardService.anonymous`, `PostgresqlPortForwardService.anonymous`, `PostgresPortForwardError.constructor` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:60` |
+| `PostgresqlPortForwardService.readRole` | 3 | `PostgresqlPortForwardService.anonymous`, `PostgresPortForwardError.constructor`, `secretUnreadableMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:105` |
+| `PostgresqlPortForwardService.forwardFailureMessage` | 3 | `forwardTimeoutMessage`, `forwardExitedMessage`, `PostgresqlPortForwardService.closedDetail` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:220` |
 | `PostgresqlRefreshService.refreshInOrder` | 3 | `PostgresqlRefreshError.constructor`, `refreshFailedMessage`, `PostgresqlCredentialsService.maskPostgresCredentials` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-refresh/postgresql-refresh.service.ts:41` |
 | `PostgresqlTransferService.connect` | 3 | `PostgresqlTransferService.directAccess`, `PostgresqlPortForwardService.open`, `PostgresqlTransferService.endpoint` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:92` |
 | `createDataSource` | 3 | `postgresDataSourceOptions`, `postgresConnection`, `withGeneratedEntities` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:62` |
@@ -1582,8 +1583,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlMergeRowsService.linkStatementsOf` | 2 | `PostgresqlMergeSqlService.deferredWriteSql`, `PostgresqlMergeSqlService.unresolvedSql` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-rows/postgresql-merge-rows.service.ts:112` |
 | `PostgresqlMergeRowsService.writeDeferred` | 2 | `PostgresqlMergeRowsService.pagesOf`, `PostgresqlMergeRowsService.writeDeferredPage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-rows/postgresql-merge-rows.service.ts:205` |
 | `PostgresqlMergeService.close` | 2 | `PostgresqlMergeService.map(…)`, `PostgresqlMergeService.filter(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:77` |
-| `PostgresqlPortForwardService.forwardFailureMessage` | 2 | `forwardTimeoutMessage`, `forwardExitedMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:205` |
-| `PostgresqlPortForwardService.connect` | 2 | `PostgresPortForwardError.constructor`, `accessNotOpenedMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:248` |
+| `PostgresqlPortForwardService.once(…)` | 2 | `forwardLostMessage`, `PostgresqlPortForwardService.closedDetail` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:198` |
+| `PostgresqlPortForwardService.connect` | 2 | `PostgresPortForwardError.constructor`, `accessNotOpenedMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:259` |
 | `PostgresqlTransferService.conclude` | 2 | `mergedTableMessage`, `transferDoneMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:77` |
 | `PostgresqlTransferService.refreshViews` | 2 | `PostgresqlRefreshService.refresh`, `refreshedViewsMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:170` |
 | `openDataSource` | 2 | `runMigrationsLocked`, `catch(…)` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:78` |
@@ -1728,12 +1729,12 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PostgresqlMergeRowsService.advanceSequences` | 1 | `PostgresqlMergeSqlService.quoteIdentifier` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-rows/postgresql-merge-rows.service.ts:50` |
 | `PostgresqlMergeRowsService.upsertPage` | 1 | `PostgresqlMergeRowsService.filter(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/modules/postgresql-merge-rows/postgresql-merge-rows.service.ts:158` |
 | `PostgresqlMergeService.open` | 1 | `PostgresqlMergeService.connect` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts:130` |
-| `PostgresqlPortForwardService.anonymous` | 1 | `PostgresqlPortForwardService.close(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:56` |
-| `PostgresqlPortForwardService.guard` | 1 | `PostgresqlPortForwardService.map(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:69` |
-| `PostgresqlPortForwardService.anonymous` | 1 | `PostgresqlPortForwardService.execFile(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:100` |
-| `PostgresqlPortForwardService.stop` | 1 | `PostgresqlPortForwardService.anonymous` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:192` |
-| `PostgresqlPortForwardService.anonymous` | 1 | `PostgresqlPortForwardService.once(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:194` |
-| `PostgresqlPortForwardService.close` | 1 | `PostgresqlPortForwardService.stop` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:244` |
+| `PostgresqlPortForwardService.anonymous` | 1 | `PostgresqlPortForwardService.close(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:66` |
+| `PostgresqlPortForwardService.guard` | 1 | `PostgresqlPortForwardService.map(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:79` |
+| `PostgresqlPortForwardService.anonymous` | 1 | `PostgresqlPortForwardService.execFile(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:110` |
+| `PostgresqlPortForwardService.stop` | 1 | `PostgresqlPortForwardService.anonymous` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:207` |
+| `PostgresqlPortForwardService.anonymous` | 1 | `PostgresqlPortForwardService.once(…)` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:209` |
+| `PostgresqlPortForwardService.close` | 1 | `PostgresqlPortForwardService.stop` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts:255` |
 | `PostgresqlRefreshService.map(…)` | 1 | `PostgresqlTablesService.quotePostgresTable` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-refresh/postgresql-refresh.service.ts:84` |
 | `PostgresqlTransferService.announce` | 1 | `transferStartMessage` | `projects/common/persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts:68` |
 | `assertPostgresEnvironmentKeys` | 1 | `postgresEnvironmentKeys` | `projects/common/persistence/src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities.ts:38` |

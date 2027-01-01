@@ -1276,5 +1276,30 @@ describe(QueryResults, () => {
       await expect(screen.findByText("1: round")).resolves.toBeDefined();
       await expect(screen.findByText("round at 1")).resolves.toBeDefined();
     });
+
+    it.each(["list", "table"])(
+      "leads each name in a %s, and what an open heading holds, as the application does",
+      async (layout) => {
+        renderPage(
+          { ...NESTED, layout, open: { "color/red": 1 } },
+          serveWeights(serveReads()),
+          {
+            catalog,
+            renderIcon: (_heading, path) => <i>{path.join(" > ")}</i>,
+            renderLead: ({ name }) => <p>{`All about ${name}`}</p>,
+          },
+        );
+
+        const inner = await screen.findByText("color/red > shape/round");
+        const lead = screen.getByText("All about red");
+
+        expect(screen.getByText("color/red")).toBeDefined();
+        expect(lead.compareDocumentPosition(inner)).toBe(
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+        // Closed, so it says nothing yet.
+        expect(screen.queryByText("All about round")).toBeNull();
+      },
+    );
   });
 });

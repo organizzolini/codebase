@@ -1,3 +1,14 @@
+## 0.0.133 (2027-01-01)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.132 (2027-01-01)
+
+### 🚀 Features
+
+- **presentation,caelundas:** ✨ float compact query controls at every width ([#4541](https://github.com/organizzolini/codebase/pull/4541), [#4537](https://github.com/organizzolini/codebase/issues/4537))
+- **caelundas:** ✨ scroll polar sky maps about any point ([#4540](https://github.com/organizzolini/codebase/pull/4540), [#4534](https://github.com/organizzolini/codebase/issues/4534))
+
 ## 0.0.131 (2027-01-01)
 
 ### 🚀 Features

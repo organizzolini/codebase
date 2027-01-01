@@ -125,6 +125,52 @@ describe(useVisibleRows, () => {
     container.remove();
   });
 
+  it("measures again as the page scrolls or resizes, until stopped", () => {
+    // Frames wait to be run, as a browser's do.
+    const frames: FrameRequestCallback[] = [];
+    const runFrames = (): void => {
+      for (const frame of frames.splice(0)) {
+        frame(0);
+      }
+    };
+
+    vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) =>
+      frames.push(frame),
+    );
+
+    const readViewport = vi.fn<typeof READERS.readViewport>(
+      READERS.readViewport,
+    );
+    const { result } = renderHook(() =>
+      useVisibleRows(getVisibleTimelineRows, { ...READERS, readViewport }),
+    );
+    const container = document.createElement("div");
+
+    container.innerHTML = VIEWPORT_HTML;
+
+    const stop = result.current.watchVisibleRows(container, vi.fn());
+
+    runFrames();
+
+    expect(readViewport).toHaveBeenCalledTimes(1);
+
+    globalThis.dispatchEvent(new Event("scroll"));
+    runFrames();
+
+    expect(readViewport).toHaveBeenCalledTimes(2);
+
+    globalThis.dispatchEvent(new Event("resize"));
+    runFrames();
+
+    expect(readViewport).toHaveBeenCalledTimes(3);
+
+    stop();
+    globalThis.dispatchEvent(new Event("scroll"));
+    runFrames();
+
+    expect(readViewport).toHaveBeenCalledTimes(3);
+  });
+
   it("returns the same function across a rerender with the same inputs", () => {
     expect(
       readChangedMembers(() => useVisibleRows(getVisibleTimelineRows, READERS)),

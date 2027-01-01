@@ -147,7 +147,7 @@ export function IndexCalendar(
       </CalendarSymbolsContext>
       {loaded.emptiness === null || isFetching ? null : (
         <LayoutEmpty
-          className="pointer-events-none absolute inset-x-0 top-1/3 z-40 flex justify-center px-4"
+          className="pointer-events-none absolute inset-x-0 top-[33dvh] z-40 flex justify-center px-4"
           emptiness={loaded.emptiness}
           onClearFilters={derived.handleFilterClear}
           onJump={layoutHandlers.handleDateChange}
