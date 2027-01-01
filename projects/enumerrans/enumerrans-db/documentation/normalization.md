@@ -6,26 +6,25 @@ It lists where tables repeat facts. A normal form is a ceiling, not a certificat
 
 ## Summary
 
-| Table                                   | Normal form                  | Repeated cells | Findings                   |
-| --------------------------------------- | ---------------------------- | -------------- | -------------------------- |
-| `enumerrans.aliquot_edges`              | no violation found up to 4NF | none           | none                       |
-| `enumerrans.divisor_edges`              | no violation found up to 4NF | none           | none                       |
-| `enumerrans.measures`                   | no violation found up to 4NF | none           | none                       |
-| `enumerrans.metric_expressions`         | no violation found up to 4NF | none           | 2 suspected                |
-| `enumerrans.metric_expressions_closure` | no violation found up to 4NF | none           | 1 confirmed                |
-| `enumerrans.metrics`                    | no violation found up to 4NF | none           | none                       |
-| `enumerrans.number_tags`                | no violation found up to 4NF | none           | none                       |
-| `enumerrans.numbers`                    | no violation found up to 2NF | 520,000 (3%)   | 2 confirmed, 4 almost true |
-| `enumerrans.oeis_sequences`             | no violation found up to 4NF | none           | none                       |
-| `enumerrans.tag_edges`                  | no violation found up to 4NF | none           | none                       |
-| `enumerrans.tag_oeis_sequences`         | no violation found up to 4NF | none           | none                       |
-| `enumerrans.tags`                       | no violation found up to 4NF | none           | none                       |
+| Table                                   | Normal form                          | Repeated cells | Findings                   |
+| --------------------------------------- | ------------------------------------ | -------------- | -------------------------- |
+| `enumerrans.aliquot_edges`              | no violation found up to 4NF         | none           | none                       |
+| `enumerrans.divisor_edges`              | no violation found up to 4NF         | none           | none                       |
+| `enumerrans.measures`                   | no violation found up to 4NF         | none           | none                       |
+| `enumerrans.metric_expressions`         | no violation found up to 4NF         | none           | 1 suspected                |
+| `enumerrans.metric_expressions_closure` | no violation found up to 4NF         | none           | 1 confirmed                |
+| `enumerrans.metrics`                    | no violation found up to 4NF         | none           | none                       |
+| `enumerrans.number_tags`                | no violation found up to 4NF         | none           | none                       |
+| `enumerrans.numbers`                    | no violation found up to 2NF         | 520,000 (3%)   | 2 confirmed, 4 almost true |
+| `enumerrans.oeis_sequences`             | no violation found up to 4NF         | none           | none                       |
+| `enumerrans.tag_edges`                  | no violation found up to 4NF         | none           | none                       |
+| `enumerrans.tag_oeis_sequences`         | no violation found up to 4NF         | none           | none                       |
+| `enumerrans.tags`                       | not judged, its rows show too little | none confirmed | none                       |
 
 ## `enumerrans.metric_expressions`
 
 Suspected:
 
-- `kind → operator`: `operator` may follow from `kind`.
 - `parent_id` may lead to the same row of `enumerrans.metric_expressions` as `metric_id` through `expression_id` of `enumerrans.metrics`.
 
 ## `enumerrans.metric_expressions_closure`

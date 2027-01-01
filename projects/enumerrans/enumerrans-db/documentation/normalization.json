@@ -85,16 +85,6 @@
       "findings": [
         {
           "candidate": {
-            "breaks": "3NF/BCNF",
-            "dependents": ["operator"],
-            "determinant": ["kind"],
-            "kind": "dependency",
-            "table": "enumerrans.metric_expressions"
-          },
-          "grade": "suspected"
-        },
-        {
-          "candidate": {
             "columns": ["parent_id"],
             "kind": "shortcut-foreign-key",
             "path": [
@@ -322,8 +312,8 @@
       ],
       "findings": [],
       "name": "enumerrans.tags",
-      "normalForm": "4NF",
-      "redundantCells": 0
+      "redundantCells": 0,
+      "unjudged": "undecided"
     }
   ]
 }
