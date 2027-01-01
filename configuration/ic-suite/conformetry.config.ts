@@ -350,6 +350,28 @@ const generators: ConformetryNxConfiguration["generators"] = [
   },
   {
     description:
+      "An entities file — the section banner for the TypeORM or GraphQL entities a module or testing folder declares — added to an existing folder",
+    inputs: defineInputs({
+      module: z.string().describe("Folder to add the file to, in kebab-case"),
+      name: z.string().describe("File name stem in kebab-case"),
+      project: z.string().describe("Parent project name in kebab-case"),
+    }),
+    instances: [
+      {
+        patterns: [
+          "src/modules/**/*.entities.ts",
+          "src/*.entities.ts",
+          "testing/**/*.entities.ts",
+        ],
+        tags: ["framework:nestjs"],
+      },
+    ],
+    name: "nestjs-entity-file",
+    templatePath:
+      "configuration/ic-suite/conformetry-templates/nestjs-entity-file",
+  },
+  {
+    description:
       "A service and unit test file template for an existing NestJS module, without the surrounding module files",
     inputs: defineInputs({
       module: z.string().describe("Target module name in kebab-case"),
