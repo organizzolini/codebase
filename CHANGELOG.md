@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.41.0](https://github.com/organizzolini/codebase/compare/v8.40.0...v8.41.0) (2027-01-01)
+
+### ✨ Features
+
+* **presentation,caelundas:** ✨ widen a grid's cards by the gaps between them ([#4575](https://github.com/organizzolini/codebase/issues/4575)) ([275cf48](https://github.com/organizzolini/codebase/commit/275cf48e938f59dbd67e8eb8dcc8c42e9223e3c7)), closes [#4543](https://github.com/organizzolini/codebase/issues/4543)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 keep the current-time line behind the floating query bar ([#4588](https://github.com/organizzolini/codebase/issues/4588)) ([881c42d](https://github.com/organizzolini/codebase/commit/881c42d58907c97510164c31f1d5350d948180b5)), closes [#4587](https://github.com/organizzolini/codebase/issues/4587), references [#4579](https://github.com/organizzolini/codebase/issues/4579)
+
 ## [8.40.0](https://github.com/organizzolini/codebase/compare/v8.39.0...v8.40.0) (2027-01-01)
 
 ### ✨ Features

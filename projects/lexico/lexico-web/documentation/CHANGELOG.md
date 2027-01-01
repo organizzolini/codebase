@@ -1,3 +1,9 @@
+## 0.0.38 (2027-01-01)
+
+### 🚀 Features
+
+- **presentation,caelundas:** ✨ widen a grid's cards by the gaps between them ([#4575](https://github.com/organizzolini/codebase/pull/4575), [#4543](https://github.com/organizzolini/codebase/issues/4543))
+
 ## 0.0.37 (2027-01-01)
 
 This was a version bump only for lexico-web to align it with other projects, there were no code changes.

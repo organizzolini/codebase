@@ -1,3 +1,13 @@
+## 0.0.135 (2027-01-01)
+
+### 🚀 Features
+
+- **presentation,caelundas:** ✨ widen a grid's cards by the gaps between them ([#4575](https://github.com/organizzolini/codebase/pull/4575), [#4543](https://github.com/organizzolini/codebase/issues/4543))
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 keep the current-time line behind the floating query bar ([#4588](https://github.com/organizzolini/codebase/pull/4588), [#4587](https://github.com/organizzolini/codebase/issues/4587))
+
 ## 0.0.134 (2027-01-01)
 
 ### 🩹 Fixes
