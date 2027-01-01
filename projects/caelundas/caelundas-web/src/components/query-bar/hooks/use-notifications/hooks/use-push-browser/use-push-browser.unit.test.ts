@@ -23,11 +23,21 @@ describe(usePushBrowser, () => {
     const { result } = renderHook(() => usePushBrowser());
 
     expect(result.current).toStrictEqual({
+      isSignedWith: expect.any(Function),
       readEndpoint: expect.any(Function),
       subscribe: expect.any(Function),
       support: "none",
       unsubscribe: expect.any(Function),
     });
+  });
+
+  it("tells an address made with another server key", async () => {
+    // "-_8" is base64url, which btoa writes as "+/8=".
+    stubPushBrowser({ isSubscribed: true, serverKey: "+/8=" });
+    const { isSignedWith } = readHook();
+
+    await expect(isSignedWith("-_8")).resolves.toBe(true);
+    await expect(isSignedWith("bmV3")).resolves.toBe(false);
   });
 
   it("has no address where the browser takes no notifications", async () => {

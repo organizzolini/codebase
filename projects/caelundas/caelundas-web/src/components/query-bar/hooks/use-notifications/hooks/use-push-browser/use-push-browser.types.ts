@@ -16,6 +16,8 @@ export type PushSupport = "install" | "none" | "ready";
  * The browser's own side of notifications.
  */
 export interface UsePushBrowserResult {
+  /** Whether its address, if any, was made with a server key. */
+  isSignedWith: (serverKey: null | string) => Promise<boolean>;
   /** The address this browser was given, if it has one. */
   readEndpoint: () => Promise<null | string>;
   /** Asks the person's permission, and the push service for an address. */

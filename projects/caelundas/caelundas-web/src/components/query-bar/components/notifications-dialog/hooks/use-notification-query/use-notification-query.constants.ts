@@ -8,6 +8,3 @@ export const EXTENSIONS = [
   { label: "3 months", months: 3 },
   { label: "1 year", months: 12 },
 ] as const;
-
-/** The zone notifications count days in, that of every event. */
-export const NOTIFICATION_ZONE = "America/New_York";

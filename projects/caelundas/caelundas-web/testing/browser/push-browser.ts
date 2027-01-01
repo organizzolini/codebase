@@ -16,13 +16,25 @@ export interface PushBrowser {
 export function stubPushBrowser({
   isSubscribed = false,
   permission = "granted",
+  serverKey,
 }: Readonly<{
   isSubscribed?: boolean;
   permission?: NotificationPermission;
+  /** The server key of the address, in base64, where the browser tells it. */
+  serverKey?: string;
 }> = {}): PushBrowser {
   let held = isSubscribed;
   const subscription = {
     endpoint: PUSH_ENDPOINT,
+    options: {
+      applicationServerKey:
+        serverKey === undefined
+          ? null
+          : Uint8Array.from(
+              atob(serverKey),
+              (character) => character.codePointAt(0) ?? 0,
+            ).buffer,
+    },
     toJSON: () => ({
       endpoint: PUSH_ENDPOINT,
       keys: { auth: "auth-key", p256dh: "public-key" },

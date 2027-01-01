@@ -8,11 +8,9 @@ import {
 } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/calendar-events-api.utilities";
 import { formatCalendarDate } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { calendarSearchSchema } from "../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import { NOTIFICATION_ZONE } from "../../../../hooks/use-notifications/use-notifications.constants";
 
-import {
-  EXTENSIONS,
-  NOTIFICATION_ZONE,
-} from "./use-notification-query.constants";
+import { EXTENSIONS } from "./use-notification-query.constants";
 
 import type { FilteringInput } from "../../../../../../graphql/generated/operations";
 import type { CalendarSearch } from "../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";

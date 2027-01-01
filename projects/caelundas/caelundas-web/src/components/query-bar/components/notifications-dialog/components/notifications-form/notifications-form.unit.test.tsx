@@ -64,7 +64,7 @@ describe(NotificationsForm, () => {
     const turnOn = renderForm();
 
     await expect(
-      screen.findByText("About 42 notifications in the next 30 days."),
+      screen.findByText("About 42 notifications in the first 30 days."),
     ).resolves.toBeDefined();
     fireEvent.click(screen.getByRole("checkbox", { name: /Happens/u }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Ends" }));

@@ -17,7 +17,7 @@ import type { ReactNode } from "react";
  */
 export interface CurrentNotificationsProperties extends Pick<
   UseNotificationsResult,
-  "isPending" | "turnOff"
+  "isOn" | "isPending" | "turnOff"
 > {
   className?: string;
   /** The later last days it can have; none when its days are open. */
@@ -34,7 +34,7 @@ export interface CurrentNotificationsProperties extends Pick<
 export function CurrentNotifications(
   properties: Readonly<CurrentNotificationsProperties>,
 ): ReactNode {
-  const { className, extensions, isPending, subscription } = properties;
+  const { className, extensions, isOn, isPending, subscription } = properties;
   const { onExtend, turnOff } = properties;
 
   // 🪝 Hooks
@@ -55,7 +55,7 @@ export function CurrentNotifications(
       data-testid="current-notifications"
     >
       <p>
-        Notifications are on for{" "}
+        Notifications {isOn ? "are on" : "have ended"} for{" "}
         <a
           className="underline underline-offset-3"
           href={`/${subscription.link}`}

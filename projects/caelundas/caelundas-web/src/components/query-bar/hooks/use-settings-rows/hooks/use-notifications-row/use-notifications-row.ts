@@ -25,7 +25,7 @@ export function useNotificationsRow(
     from: "/",
     select: ({ notifications }) => notifications === "open",
   });
-  const { isOffered, subscription } = useNotifications();
+  const { isOffered, isOn } = useNotifications();
 
   // 🏗 Setup
   const row = {
@@ -60,6 +60,6 @@ export function useNotificationsRow(
       if (slugs.includes(row.value)) setOpen(true);
       else onPick(slugs);
     },
-    picked: subscription === null ? picked : [...picked, row.value],
+    picked: isOn ? [...picked, row.value] : picked,
   };
 }

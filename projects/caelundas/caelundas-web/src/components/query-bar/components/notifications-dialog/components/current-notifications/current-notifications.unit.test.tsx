@@ -26,6 +26,7 @@ describe(CurrentNotifications, () => {
         onExtend={vi.fn()}
         subscription={{ ...SUBSCRIPTION, firstDay: null, lastDay: null }}
         turnOff={vi.fn()}
+        isOn
       />,
     );
 
@@ -45,6 +46,7 @@ describe(CurrentNotifications, () => {
     render(
       <CurrentNotifications
         extensions={[{ label: "1 month", request: REQUEST }]}
+        isOn={false}
         isPending={false}
         onExtend={onExtend}
         subscription={SUBSCRIPTION}
@@ -53,7 +55,7 @@ describe(CurrentNotifications, () => {
     );
 
     expect(screen.getByTestId("current-notifications").textContent).toContain(
-      "from January 1, 2027 until January 31, 2027.",
+      "Notifications have ended for the query you chose from January 1, 2027 until January 31, 2027.",
     );
     expect(screen.getByRole("link").getAttribute("href")).toBe("/?layout=grid");
 

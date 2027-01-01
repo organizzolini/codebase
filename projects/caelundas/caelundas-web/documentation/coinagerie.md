@@ -35,6 +35,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **astraea**: The event glyph for the minor planet Astraea, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **astronomical**: Twilight stage, such as Astronomical Dawn or Dusk, that the calendar labels and draws with a glyph icon.
 - **atan**: The arctangent, used to read a declination back from a point on the stereographic sky plane.
+- **atob**: The browser's base64 decoder, with which a test writes the server key of a push address.
 - **attractor**: A mass of galaxies that pulls others toward it, as in the Great Attractor and the Shapley Attractor.
 - **autumn**: The September equinox division on the Wheel of the Year, marked by its leaf glyph on the skyfield.
 - **autumnal**: Names the September equinox in the Yearly cycle values, when the Sun crosses the celestial equator southward.
@@ -56,6 +57,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **brighten**: The year's half of lengthening days, value and event Brightening, drawn with its own glyph.
 - **brighter**: The year's half from spring to autumn equinox, when days outlast nights, drawn with its own glyph.
 - **brightness**: Glyph for the maximum brightness event, keyed by a bright emoji and drawn from maximum-brightness-icon.svg.
+- **btoa**: The browser's base64 encoder, with which `isSignedWith` compares a push address's server key.
 - **butterfly**: Emoji-keyed icon image, butterfly-icon.svg, the calendar shows for one of its event label symbols.
 - **camera**: Interactive altitude, longitude, and zoom transform smoothly animated in `useSkyfieldCamera`.
 - **cancer**: Zodiac sign whose ingress event, such as event-sun-ingress-cancer, the filter tests and collections reference by id.

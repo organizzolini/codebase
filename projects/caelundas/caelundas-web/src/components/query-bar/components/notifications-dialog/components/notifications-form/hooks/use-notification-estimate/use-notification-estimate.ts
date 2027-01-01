@@ -11,7 +11,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Asks how many notifications a query would send over the next 30 days.
+ * Asks how many notifications a query would send in its first 30 days from now on.
  */
 export function useNotificationEstimate(
   parameters: Readonly<UseNotificationEstimateParameters>,
@@ -40,7 +40,7 @@ export function useNotificationEstimate(
   if (isError) estimate = "The notifications to expect could not be counted.";
 
   if (count !== undefined) {
-    estimate = `About ${count.toLocaleString("en-US")} ${count === 1 ? "notification" : "notifications"} in the next 30 days.`;
+    estimate = `About ${count.toLocaleString("en-US")} ${count === 1 ? "notification" : "notifications"} in the first 30 days.`;
   }
 
   // 💪 Handlers

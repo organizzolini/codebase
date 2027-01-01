@@ -799,7 +799,8 @@ query, one query a browser ([API](../caelundas-api/AGENTS.md#notifications)). Th
 changing it reads nothing again.
 
 - **The browser's side** is `usePushBrowser`, and `useNotifications` joins it to the API. The row
-  hides where the browser or the server cannot notify. An iPhone or iPad takes notifications only in
+  hides where the browser or the server cannot notify, and loses its tick once the last day is over. An
+  address made with an earlier server key counts as not subscribed. An iPhone or iPad takes notifications only in
   a Home Screen app, so there the dialog says how to install one. `public/manifest.json` has no
   `start_url` on purpose: the app then opens the query it was installed from.
 - **What is sent** is the page's filter with its days and its link (`useNotificationQuery`). A

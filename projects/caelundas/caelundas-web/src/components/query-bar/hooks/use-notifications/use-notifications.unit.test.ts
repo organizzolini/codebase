@@ -40,8 +40,10 @@ describe(useNotifications, () => {
     });
 
     expect(result.current).toStrictEqual({
+      clearError: expect.any(Function),
       error: null,
       isOffered: false,
+      isOn: false,
       isPending: false,
       subscription: null,
       support: "none",
@@ -107,6 +109,43 @@ describe(useNotifications, () => {
       expect(result.current.error?.message).toBe("Too many.");
     });
     expect(result.current.subscription).toStrictEqual(SUBSCRIPTION);
+
+    act(() => {
+      result.current.clearError();
+    });
+
+    await waitFor(() => {
+      expect(result.current.error).toBeNull();
+    });
+  });
+
+  it.each([
+    { isOn: true, lastDay: null },
+    { isOn: true, lastDay: "2999-12-31" },
+    { isOn: false, lastDay: "2020-12-31" },
+  ])("is on until $lastDay: $isOn", async ({ isOn, lastDay }) => {
+    stubPushBrowser({ isSubscribed: true });
+    serveNotificationsApi({ subscription: { ...SUBSCRIPTION, lastDay } });
+    const { result } = renderNotifications();
+
+    await waitFor(() => {
+      expect(result.current.subscription).not.toBeNull();
+    });
+    expect(result.current.isOn).toBe(isOn);
+  });
+
+  it("is off for an address made with an earlier server key", async () => {
+    stubPushBrowser({ isSubscribed: true, serverKey: "b2xk" });
+    serveNotificationsApi({
+      publicKey: "bmV3",
+      subscription: SUBSCRIPTION,
+    });
+    const { result } = renderNotifications();
+
+    await waitFor(() => {
+      expect(result.current.isOffered).toBe(true);
+    });
+    expect(result.current.subscription).toBeNull();
   });
 
   it("turns off on the server and in the browser", async () => {

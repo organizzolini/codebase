@@ -42,8 +42,8 @@ describe(useNotificationEstimate, () => {
   });
 
   it.each([
-    [1, "About 1 notification in the next 30 days."],
-    [1200, "About 1,200 notifications in the next 30 days."],
+    [1, "About 1 notification in the first 30 days."],
+    [1200, "About 1,200 notifications in the first 30 days."],
   ])("counts %s", async (estimate, text) => {
     serveNotificationsApi({ estimate });
     const read = readEstimate();

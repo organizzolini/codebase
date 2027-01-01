@@ -18,10 +18,14 @@ export interface NotificationRequest {
  * The one query this browser has, and how to change it.
  */
 export interface UseNotificationsResult {
+  /** Forgets why the last change failed. */
+  clearError: () => void;
   /** Why the last change failed. */
   error: Error | null;
   /** Whether the server sends notifications; not before it says so. */
   isOffered: boolean;
+  /** Whether there is a subscription whose last day is not over. */
+  isOn: boolean;
   /** Whether a change is on its way. */
   isPending: boolean;
   subscription: NotificationSubscriptionFieldsFragment | null;

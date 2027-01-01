@@ -7,14 +7,6 @@ import type { QueryMenuNode } from "@codebase/presentation";
 
 // 🏷️ Types
 
-/**
- * One option of a branch, by the control that sets it.
- */
-export type SkyOption =
-  | { control: SkyColorControl; kind: "color" }
-  | { control: SkySliderControl; kind: "slider" }
-  | { kind: "checkbox"; label: string; value: string };
-
 /** Rows of the Settings menu. */
 export interface SettingsRows {
   /**
@@ -30,6 +22,14 @@ export interface SettingsRows {
    */
   picked: readonly string[];
 }
+
+/**
+ * One option of a branch, by the control that sets it.
+ */
+export type SkyOption =
+  | { control: SkyColorControl; kind: "color" }
+  | { control: SkySliderControl; kind: "slider" }
+  | { kind: "checkbox"; label: string; value: string };
 
 /** The layout shown. */
 export interface UseSettingsRowsParameters {

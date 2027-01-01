@@ -38,8 +38,10 @@ export function NotificationsDialog(
 
   // 🪝 Hooks
   const {
+    clearError,
     error,
     isOffered,
+    isOn,
     isPending,
     subscription,
     support,
@@ -66,7 +68,11 @@ export function NotificationsDialog(
     >
       <Dialog
         onOpenChange={(next) => {
-          if (!next) onClose();
+          if (next) return;
+
+          // It would be read as being of the query the dialog opens on next.
+          clearError();
+          onClose();
         }}
         open={isOpen}
       >
@@ -89,6 +95,7 @@ export function NotificationsDialog(
             <CurrentNotifications
               className="flex flex-col gap-3"
               extensions={query.listExtensions(subscription)}
+              isOn={isOn}
               isPending={isPending}
               onExtend={(request) => {
                 turnOn(request, () => {

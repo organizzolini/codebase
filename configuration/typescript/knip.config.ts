@@ -17,7 +17,9 @@ const config: KnipConfig = {
   ],
 
   // Blank constants/types/utilities files are conformance placeholders; keep them out of unused-file checks only.
+  // A service worker is registered by its address, so nothing imports it.
   ignoreFiles: [
+    "**/public/service-worker.js",
     "**/src/**/*.constants.ts",
     "**/src/**/*.types.ts",
     "**/src/**/*.utilities.ts",

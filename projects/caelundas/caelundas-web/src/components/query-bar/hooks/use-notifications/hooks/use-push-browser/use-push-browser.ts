@@ -20,7 +20,7 @@ export function usePushBrowser(): UsePushBrowserResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { readEndpoint, subscribe, support, unsubscribe };
+  return { isSignedWith, readEndpoint, subscribe, support, unsubscribe };
 }
 
 // 🔏 Private Functions
@@ -32,6 +32,21 @@ async function findSubscription(): Promise<null | PushSubscription> {
   const registration = await navigator.serviceWorker.getRegistration();
 
   return (await registration?.pushManager.getSubscription()) ?? null;
+}
+
+/** Whether the address, if any, was made with a server key, as far as the browser tells. */
+async function isSignedWith(serverKey: null | string): Promise<boolean> {
+  const subscription = await findSubscription();
+  const key = subscription?.options.applicationServerKey;
+
+  if (!key) return true;
+
+  const written = btoa(String.fromCodePoint(...new Uint8Array(key)))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replaceAll("=", "");
+
+  return written === serverKey;
 }
 
 /** The address this browser was given, if it has one. */

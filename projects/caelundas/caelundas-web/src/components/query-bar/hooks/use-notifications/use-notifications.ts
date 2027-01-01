@@ -6,9 +6,13 @@ import {
   UnsubscribeFromNotificationsDocument,
 } from "../../../../graphql/generated/operations";
 import { queryApi } from "../../../calendar-frame/events-api.constants";
+import { formatCalendarDate } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import { usePushBrowser } from "./hooks/use-push-browser/use-push-browser";
-import { NOTIFICATIONS_KEY } from "./use-notifications.constants";
+import {
+  NOTIFICATION_ZONE,
+  NOTIFICATIONS_KEY,
+} from "./use-notifications.constants";
 
 import type { NotificationsQuery } from "../../../../graphql/generated/operations";
 import type {
@@ -24,20 +28,28 @@ import type {
 export function useNotifications(): UseNotificationsResult {
   // 🪝 Hooks
   const client = useQueryClient();
-  const { readEndpoint, subscribe, support, unsubscribe } = usePushBrowser();
+  const { isSignedWith, readEndpoint, subscribe, support, unsubscribe } =
+    usePushBrowser();
   const { data } = useQuery({
     enabled: support !== "none",
-    queryFn: async ({ signal }) =>
-      queryApi(
+    queryFn: async ({ signal }) => {
+      const { notifications } = await queryApi(
         NotificationsDocument,
         { endpoint: await readEndpoint() },
         { signal },
-      ),
+      );
+
+      // An address made with an earlier server key takes nothing any more.
+      return (await isSignedWith(notifications.publicKey ?? null))
+        ? { notifications }
+        : { notifications: { ...notifications, subscription: null } };
+    },
     queryKey: NOTIFICATIONS_KEY,
   });
 
   // 🏗 Setup
   const { publicKey = null, subscription = null } = data?.notifications ?? {};
+  const today = formatCalendarDate(new Date(), NOTIFICATION_ZONE);
   const keep = (
     next: NotificationsQuery["notifications"]["subscription"],
   ): void => {
@@ -76,8 +88,10 @@ export function useNotifications(): UseNotificationsResult {
 
   // 🎁 Result
   return {
+    clearError: change.reset,
     error: change.error,
     isOffered: publicKey !== null,
+    isOn: subscription !== null && (subscription.lastDay ?? today) >= today,
     isPending: change.isPending,
     subscription,
     support,
