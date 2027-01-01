@@ -33,6 +33,8 @@ export interface LayoutLoadingProperties extends Omit<
   "maximumDays"
 > {
   className?: string;
+  /** Whether the page scrolls, not the layout. */
+  isPageScrolling?: boolean;
   layout: LayoutName;
   onDateChange: (date: Date) => void;
   scale: TimelineScale;
@@ -49,6 +51,7 @@ export function LayoutLoading(
   const {
     anchor,
     className,
+    isPageScrolling,
     lastDay,
     layout,
     onDateChange,
@@ -89,6 +92,7 @@ export function LayoutLoading(
   return (
     <div
       className={className}
+      data-contained={isPageScrolling ? undefined : ""}
       data-testid="layout-loading"
     >
       <div

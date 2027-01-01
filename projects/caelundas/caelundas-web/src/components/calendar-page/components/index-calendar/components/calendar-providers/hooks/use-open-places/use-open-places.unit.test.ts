@@ -5,8 +5,9 @@ import { isOpenAt } from "../use-open-query/open-places.utilities";
 
 import { useOpenPlaces } from "./use-open-places";
 
-const { clearPlaces, findPlaces, setOpenAt, setPlaces, toBlockPlace, toPlace } =
-  renderHook(() => useOpenPlaces()).result.current;
+const { clearPlaces, findPlaces, setOpenAt, setPlaces, toPlace } = renderHook(
+  () => useOpenPlaces(),
+).result.current;
 
 const ARIES = "/0:Aries";
 const SATURN = "/0:Aries/1:Saturn";
@@ -31,17 +32,15 @@ describe(useOpenPlaces, () => {
       findPlaces: expect.any(Function),
       setOpenAt: expect.any(Function),
       setPlaces: expect.any(Function),
-      toBlockPlace: expect.any(Function),
       toPlace: expect.any(Function),
     });
   });
 
   it("names each kind of place apart for the same day", () => {
-    const kinds = ["all-day", "block", "day", "month", "week"] as const;
+    const kinds = ["all-day", "day", "month", "week"] as const;
 
     expect(kinds.map((kind) => toPlace(kind, DAY))).toStrictEqual([
       "a2026-12-15",
-      "b2026-12-15",
       "2026-12-15",
       "m2026-12-15",
       "w2026-12-15",
@@ -186,13 +185,6 @@ describe(useOpenPlaces, () => {
         hasOpen: false,
       });
     });
-  });
-
-  it("names an hour-grid block by its first event", () => {
-    expect(toBlockPlace([{ id: "first" }, { id: "second" }])).toBe(
-      toPlace("block", "first"),
-    );
-    expect(toBlockPlace(undefined)).toBe(toPlace("block", ""));
   });
 
   describe("the year's places", () => {

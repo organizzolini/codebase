@@ -8,7 +8,11 @@ import { useMeandersFailure } from "../../hooks/use-meanders-failure/use-meander
 import { useMeandersReads } from "../../hooks/use-meanders-reads/use-meanders-reads";
 import { MeanderEntry } from "../meander-entry/meander-entry";
 
+import { MeanderSample } from "./components/meander-sample/meander-sample";
+import { PatternEquation } from "./components/pattern-equation/pattern-equation";
+
 import type { UseMeandersQueryResult } from "../../hooks/use-meanders-query/use-meanders-query.types";
+import type { QueryHeading } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -39,6 +43,27 @@ export function MeanderResults(
   const { unknownError } = query;
 
   // 💪 Handlers
+  // Only a value with a note is a shape to picture and define: a number says itself.
+  const renderIcon = (
+    { note }: QueryHeading,
+    path: readonly string[],
+  ): ReactNode =>
+    note ? (
+      <MeanderSample
+        path={path}
+        query={query.shown}
+      />
+    ) : null;
+  const renderLead = ({ filter, note }: QueryHeading): ReactNode =>
+    note ? (
+      <PatternEquation
+        attribute={filter.slice(filter.indexOf("/") + 1)}
+        attributes={query.catalog.attributes}
+      />
+    ) : null;
+  // Unlabelled, as a pattern's note says what its name does not.
+  const renderProperties = ({ note }: QueryHeading): ReactNode =>
+    note ? <span className="text-muted-foreground">{note}</span> : null;
 
   // ♻️ Lifecycle
 
@@ -88,6 +113,9 @@ export function MeanderResults(
               selected={query.selected}
             />
           )}
+          renderIcon={renderIcon}
+          renderLead={renderLead}
+          renderProperties={renderProperties}
           results={query.results}
           rowKey={(meander) => meander.id}
           value={query.shown}

@@ -50,6 +50,10 @@ export interface CalendarData {
    */
   groups: GroupTree | null;
   /**
+   * Whether the groups divide each day of the week and day; not once the link's last facet is taken off.
+   */
+  isDivided: boolean;
+  /**
    * The layout the load was for, whichever the page shows.
    */
   layout: LayoutName | undefined;

@@ -14,6 +14,7 @@ import { PostgresqlRefreshService } from "../postgresql-refresh/postgresql-refre
 
 import {
   mergedTableMessage,
+  migrationsDifferMessage,
   noTablesMessage,
   POSTGRESQL_TRANSFER_REPLACE_CONTENT,
   PostgresqlTransferError,
@@ -164,6 +165,20 @@ export class PostgresqlTransferService {
   }
 
   /**
+   * The `others` missing from `ran`, but those before the first both share: a
+   * squash leaves their names where they ran.
+   */
+  private missingMigrations(
+    ran: readonly string[],
+    others: readonly string[],
+  ): string[] {
+    const shared = others.findIndex((name) => ran.includes(name));
+    return others
+      .slice(Math.max(shared, 0))
+      .filter((name) => !ran.includes(name));
+  }
+
+  /**
    * Refreshes the target schema's materialized views when asked, whatever the
    * sync changed, so views an interrupted run left stale come right.
    */
@@ -197,6 +212,7 @@ export class PostgresqlTransferService {
     await this.postgresClient.ensureTool("pg_dump");
     await this.postgresClient.ensureTool("pg_restore");
     await this.postgresClient.ensureTool("psql");
+    await this.requireSameMigrations({ labels, plan, source, target });
     if (plan.dryRun) {
       this.logger.log(
         replaceDryRunMessage(tables, labels.source, labels.target),
@@ -227,6 +243,37 @@ export class PostgresqlTransferService {
     } finally {
       await fs.rm(directory, { force: true, recursive: true });
     }
+  }
+
+  /**
+   * Refuses differing migrations, since a replace copies table definitions but
+   * not the record of migrations. @throws PostgresqlTransferError.
+   */
+  private async requireSameMigrations({
+    labels,
+    plan,
+    source,
+    target,
+  }: Omit<PostgresqlTransferWork, "tables">): Promise<void> {
+    const { schema } = plan.local;
+    const migrationsOf = async (
+      connection: PostgresUriConnection,
+    ): Promise<string[]> =>
+      this.postgresClient.listMigrations({ connection, schema });
+    const [ofSource, ofTarget] = await Promise.all([
+      migrationsOf(source),
+      migrationsOf(target),
+    ]);
+    const missingFromSource = this.missingMigrations(ofSource, ofTarget);
+    const missingFromTarget = this.missingMigrations(ofTarget, ofSource);
+    if (missingFromSource.length + missingFromTarget.length === 0) return;
+
+    throw new PostgresqlTransferError(
+      migrationsDifferMessage({
+        [labels.source]: missingFromSource,
+        [labels.target]: missingFromTarget,
+      }),
+    );
   }
 
   /**

@@ -23,6 +23,17 @@ export class PostgresqlTransferError extends Error {
 export const noTablesMessage = (schema: string, source: string): string =>
   `${source} has no tables in schema ${schema} to sync: name some with --table, or check the project and environment`;
 
+/** Message: the migrations each side of a replace lacks, by its label. */
+export const migrationsDifferMessage = (
+  missing: Readonly<Record<string, readonly string[]>>,
+): string =>
+  `Cannot replace between databases on different migrations. ${Object.entries(
+    missing,
+  )
+    .filter(([, names]) => names.length > 0)
+    .map(([label, names]) => `${label} has not run ${names.join(", ")}`)
+    .join("; ")}. Run the migrations there first; nothing was changed.`;
+
 /** Log: the dry run of a replace. */
 export const replaceDryRunMessage = (
   tables: readonly string[],

@@ -13,7 +13,7 @@ export interface CalendarAllDayCellProperties {
   /**
    * Null while they are still to be read.
    */
-  groups: EventGroupNode[] | null;
+  groups: null | readonly EventGroupNode[];
   /**
    * Where the groups open, as `toPlace` names it.
    */

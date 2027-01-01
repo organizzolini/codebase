@@ -49,10 +49,12 @@ function Grid({
   cards,
   inner,
   isMasonry = true,
+  widths = {},
 }: Readonly<{
   cards: readonly string[];
   inner?: ReactNode;
   isMasonry?: boolean;
+  widths?: Readonly<Record<string, number>>;
 }>): ReactNode {
   const { attach } = useMasonry(isMasonry);
 
@@ -62,8 +64,13 @@ function Grid({
         <li
           key={card}
           data-testid={card}
+          data-width={widths[card]}
         >
           {index === 0 ? inner : null}
+          <div
+            data-testid={`${card} handle`}
+            role="separator"
+          />
         </li>
       ))}
     </ul>
@@ -198,6 +205,58 @@ describe(useMasonry, () => {
         .mocked(getComputedStyle)
         .mock.calls.map(([grid]) => grid.children.length),
     ).toStrictEqual([1, 3]);
+  });
+
+  it("packs a wide card below those above all its columns", async () => {
+    render(
+      <Grid
+        cards={["a", "b", "c", "d"]}
+        widths={{ c: 2 }}
+      />,
+    );
+    await paint();
+
+    expect(placeOf("c")).toStrictEqual(["1 / 1 / auto / span 2", "58px"]);
+    expect(placeOf("d")).toStrictEqual(["1 / 1", "96px"]);
+  });
+
+  it("puts a card too wide for the rest of its row against the end", async () => {
+    style.gridTemplateColumns = "100px 100px 100px";
+    render(
+      <Grid
+        cards={["a", "b", "c", "d"]}
+        widths={{ c: 2 }}
+      />,
+    );
+    await paint();
+
+    expect(placeOf("c")).toStrictEqual(["1 / 2 / auto / span 2", "28px"]);
+    expect(placeOf("d")).toStrictEqual(["1 / 1", "58px"]);
+  });
+
+  it("keeps a card within the columns that fit, and tells its handle", async () => {
+    render(
+      <Grid
+        cards={["a", "b"]}
+        widths={{ a: 5 }}
+      />,
+    );
+    await paint();
+    const handle = screen.getByTestId("a handle");
+
+    expect(placeOf("a")).toStrictEqual(["1 / 1 / auto / span 2", "0px"]);
+    expect(handle.getAttribute("aria-valuenow")).toBe("2");
+    expect(handle.getAttribute("aria-valuemax")).toBe("2");
+    expect(screen.getByTestId("a").dataset["last"]).toBe("");
+    expect(screen.getByTestId("b").dataset["last"]).toBeUndefined();
+  });
+
+  it("hides the handles when only one column fits", async () => {
+    style.gridTemplateColumns = "100px";
+    render(<Grid cards={["a"]} />);
+    await paint();
+
+    expect(screen.getByTestId("a handle").hidden).toBe(true);
   });
 
   it("puts the cards back in rows once no longer a grid", async () => {

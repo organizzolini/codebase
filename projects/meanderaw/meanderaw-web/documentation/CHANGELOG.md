@@ -1,3 +1,31 @@
+## 0.0.40 (2027-01-01)
+
+This was a version bump only for meanderaw-web to align it with other projects, there were no code changes.
+
+## 0.0.39 (2027-01-01)
+
+This was a version bump only for meanderaw-web to align it with other projects, there were no code changes.
+
+## 0.0.38 (2027-01-01)
+
+This was a version bump only for meanderaw-web to align it with other projects, there were no code changes.
+
+## 0.0.37 (2027-01-01)
+
+### 🚀 Features
+
+- **meanderaw,presentation:** ✨ show a pattern's equation and a sample meander ([#4582](https://github.com/organizzolini/codebase/pull/4582), [#4576](https://github.com/organizzolini/codebase/issues/4576))
+
+### 🩹 Fixes
+
+- **meanderaw:** ✏️ describe each pattern plainly in its note ([#4581](https://github.com/organizzolini/codebase/pull/4581), [#4577](https://github.com/organizzolini/codebase/issues/4577))
+
+## 0.0.36 (2027-01-01)
+
+### 🚀 Features
+
+- **meanderaw,presentation:** ✨ show a pattern's note on its group card ([#4544](https://github.com/organizzolini/codebase/pull/4544), [#4542](https://github.com/organizzolini/codebase/issues/4542))
+
 ## 0.0.35 (2027-01-01)
 
 ### 🚀 Features

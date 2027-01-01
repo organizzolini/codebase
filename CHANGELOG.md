@@ -2,6 +2,56 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.44.0](https://github.com/organizzolini/codebase/compare/v8.43.0...v8.44.0) (2027-01-01)
+
+### ✨ Features
+
+* **caelundas:** ✨ put the All week row above the days, in the day view too ([#4595](https://github.com/organizzolini/codebase/issues/4595)) ([7b4c37a](https://github.com/organizzolini/codebase/commit/7b4c37a4bcbaaf6d69c434466ffc66d0100d339e)), closes [#4594](https://github.com/organizzolini/codebase/issues/4594)
+
+### 🐛 Bug Fixes
+
+* **callidescope,testing:** 🐛 keep names with backticks in one code span ([#4583](https://github.com/organizzolini/codebase/issues/4583)) ([f874c46](https://github.com/organizzolini/codebase/commit/f874c46124a27521dd29a5551f4f469aace0900f)), closes [#4580](https://github.com/organizzolini/codebase/issues/4580), references [#4578](https://github.com/organizzolini/codebase/issues/4578)
+* **persistence:** 🐛 refuse a replace between databases on different migrations ([#4593](https://github.com/organizzolini/codebase/issues/4593)) ([f2c5cf9](https://github.com/organizzolini/codebase/commit/f2c5cf9c3f3fc60547cbf17e6b615f32c71ac928)), closes [#4591](https://github.com/organizzolini/codebase/issues/4591)
+
+## [8.43.0](https://github.com/organizzolini/codebase/compare/v8.42.0...v8.43.0) (2027-01-01)
+
+### ✨ Features
+
+* **deployment,infrastructure:** ✨ run one ingestion or copy job at a time across projects ([#4548](https://github.com/organizzolini/codebase/issues/4548)) ([e4e10f1](https://github.com/organizzolini/codebase/commit/e4e10f119bbf74e602069e76feb8821d83189cbd)), closes [#4547](https://github.com/organizzolini/codebase/issues/4547)
+
+## [8.42.0](https://github.com/organizzolini/codebase/compare/v8.41.0...v8.42.0) (2027-01-01)
+
+### ✨ Features
+
+* **caelundas,presentation:** ✨ divide each day of the week and day by its groups ([#4584](https://github.com/organizzolini/codebase/issues/4584)) ([2e741c1](https://github.com/organizzolini/codebase/commit/2e741c146ab745332031f183721b6322859ec4d9)), closes [#4545](https://github.com/organizzolini/codebase/issues/4545)
+
+## [8.41.0](https://github.com/organizzolini/codebase/compare/v8.40.0...v8.41.0) (2027-01-01)
+
+### ✨ Features
+
+* **presentation,caelundas:** ✨ widen a grid's cards by the gaps between them ([#4575](https://github.com/organizzolini/codebase/issues/4575)) ([275cf48](https://github.com/organizzolini/codebase/commit/275cf48e938f59dbd67e8eb8dcc8c42e9223e3c7)), closes [#4543](https://github.com/organizzolini/codebase/issues/4543)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 keep the current-time line behind the floating query bar ([#4588](https://github.com/organizzolini/codebase/issues/4588)) ([881c42d](https://github.com/organizzolini/codebase/commit/881c42d58907c97510164c31f1d5350d948180b5)), closes [#4587](https://github.com/organizzolini/codebase/issues/4587), references [#4579](https://github.com/organizzolini/codebase/issues/4579)
+
+## [8.40.0](https://github.com/organizzolini/codebase/compare/v8.39.0...v8.40.0) (2027-01-01)
+
+### ✨ Features
+
+* **meanderaw,presentation:** ✨ show a pattern's equation and a sample meander ([#4582](https://github.com/organizzolini/codebase/issues/4582)) ([cfd7c71](https://github.com/organizzolini/codebase/commit/cfd7c71c585ca9107fe662f9c131fc6567d9eef9)), closes [#4576](https://github.com/organizzolini/codebase/issues/4576)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 run the calendar behind the floating query bar ([#4579](https://github.com/organizzolini/codebase/issues/4579)) ([c925511](https://github.com/organizzolini/codebase/commit/c9255118ae3fb08afc0046a655f418f1ac493cea)), closes [#4549](https://github.com/organizzolini/codebase/issues/4549), references [#4541](https://github.com/organizzolini/codebase/issues/4541)
+* **meanderaw:** ✏️ describe each pattern plainly in its note ([#4581](https://github.com/organizzolini/codebase/issues/4581)) ([4cfbfa5](https://github.com/organizzolini/codebase/commit/4cfbfa5daeff028546e393c4fadbb8f74022dd60)), closes [#4577](https://github.com/organizzolini/codebase/issues/4577), references [#4544](https://github.com/organizzolini/codebase/issues/4544)
+
+## [8.39.0](https://github.com/organizzolini/codebase/compare/v8.38.0...v8.39.0) (2027-01-01)
+
+### ✨ Features
+
+* **meanderaw,presentation:** ✨ show a pattern's note on its group card ([#4544](https://github.com/organizzolini/codebase/issues/4544)) ([d525c93](https://github.com/organizzolini/codebase/commit/d525c93f0d8d3348b0c14f38dbb0f5de00751217)), closes [#4542](https://github.com/organizzolini/codebase/issues/4542), references [#4293](https://github.com/organizzolini/codebase/issues/4293)
+
 ## [8.38.0](https://github.com/organizzolini/codebase/compare/v8.37.0...v8.38.0) (2027-01-01)
 
 ### ✨ Features

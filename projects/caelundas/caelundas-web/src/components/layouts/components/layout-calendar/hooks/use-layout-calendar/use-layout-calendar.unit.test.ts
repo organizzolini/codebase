@@ -1,25 +1,19 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
+
 import { useLayoutCalendar } from "./use-layout-calendar";
 
 import type { UseLayoutCalendarProperties } from "./use-layout-calendar.types";
 
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
-const NO_FIELDS: UseLayoutCalendarProperties["fields"] = [];
+const DAYS = ["2026-02-22", "2026-03-14"] as const;
 const EVENTS: UseLayoutCalendarProperties["events"] = [];
-const OPENING = {
-  expanded: new Set<string>(),
-  groups: null,
-  toggle: (): void => {},
-};
-const GROUPING: NonNullable<UseLayoutCalendarProperties["grouping"]> = {
-  facets: [],
-};
 
 function setup(
   layout: UseLayoutCalendarProperties["layout"],
-  compact = false,
+  options: Partial<UseLayoutCalendarProperties> = {},
 ): ReturnType<
   typeof renderHook<
     ReturnType<typeof useLayoutCalendar>,
@@ -29,13 +23,11 @@ function setup(
   return renderHook(() =>
     useLayoutCalendar({
       anchor: ANCHOR,
-      compact,
+      days: DAYS,
       events: EVENTS,
-      fields: NO_FIELDS,
-      grouping: GROUPING,
       layout,
-      opening: OPENING,
       timeZone: "UTC",
+      ...options,
     }),
   );
 }
@@ -45,18 +37,15 @@ describe(useLayoutCalendar, () => {
     const { result } = renderHook(() =>
       useLayoutCalendar({
         anchor: ANCHOR,
-        compact: false,
+        days: DAYS,
         events: EVENTS,
-        fields: NO_FIELDS,
-        grouping: GROUPING,
         layout: "calendar-week",
-        opening: OPENING,
         timeZone: "UTC",
       }),
     );
 
     expect(result.current).toStrictEqual({
-      contentClassName: undefined,
+      blocks: [],
       frame: expect.objectContaining({ view: "week", views: ["week"] }),
       grid: expect.objectContaining({ events: [] }),
     });
@@ -70,16 +59,22 @@ describe(useLayoutCalendar, () => {
 
     expect(result.current.frame).toBe(first.frame);
     expect(result.current.grid).toBe(first.grid);
-    expect(result.current.contentClassName).toBe(first.contentClassName);
+    expect(result.current.blocks).toBe(first.blocks);
   });
 
-  it("scrolls the content of a phone's week", () => {
-    expect(setup("calendar-week", true).result.current.contentClassName).toBe(
-      "overflow-auto",
+  it.each([
+    ["calendar-week", 7],
+    ["calendar-month", 0],
+  ] as const)("draws each event of a crowd in the %s", (layout, count) => {
+    const events = Array.from({ length: 7 }, (_, index) =>
+      createRecord(
+        String(index),
+        "2026-03-04T10:00:00Z",
+        "2026-03-04T11:00:00Z",
+      ),
     );
-    expect(
-      setup("calendar-day", true).result.current.contentClassName,
-    ).toBeUndefined();
+
+    expect(setup(layout, { events }).result.current.blocks).toHaveLength(count);
   });
 
   it("frames the month, the week and the day as the scale they are", () => {

@@ -4,6 +4,7 @@ import type {
   QueryNavigationOptions,
   QueryState,
 } from "../query-bar/query-bar.types";
+import type { CardWidths } from "./components/result-cards/hooks/use-card-widths/use-card-widths.types";
 import type { ResultCardsLayout } from "./components/result-cards/result-cards.types";
 import type { ReactNode } from "react";
 
@@ -32,6 +33,8 @@ export interface QueryHeading {
     value?: null | number | undefined;
   }[];
   name: string;
+  /** What it stands for, in words, for an application to draw. */
+  note?: null | string | undefined;
   /**
    * What it stands for has these, selected: one value, two for a period with
    * `""` for an open side, none when missing.
@@ -69,6 +72,8 @@ export interface QueryResultsMemory {
   kept: Set<string>;
   /** The rows open into a detail, by their path and `rowKey` as a path key. */
   opened: Set<string>;
+  /** The widened cards' columns, by the path key each card has in `opened` or `drawn`. */
+  widths: CardWidths;
 }
 
 /** What every facet of the results is read and drawn with. */
@@ -138,6 +143,15 @@ export interface QueryResultsShared<TRow> {
     isOpen: boolean,
     columns: readonly QueryCatalogOption[],
   ) => ReactNode;
+  /**
+   * Draws what leads a heading's name, only as text or pictures within its
+   * button; `path` is the slugs down to it.
+   */
+  renderIcon?:
+    | ((heading: QueryHeading, path: readonly string[]) => ReactNode)
+    | undefined;
+  /** Draws what an open heading says before what it holds. */
+  renderLead?: ((heading: QueryHeading) => ReactNode) | undefined;
   /**
    * Draws a heading's name in place of the default, which null keeps, only as
    * text within its button; `level` 0 is the outermost.

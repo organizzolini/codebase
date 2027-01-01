@@ -1,3 +1,21 @@
+## 0.0.38 (2027-01-01)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.54
+
+## 0.0.37 (2027-01-01)
+
+### 🚀 Features
+
+- **deployment,infrastructure:** ✨ run one ingestion or copy job at a time across projects ([#4548](https://github.com/organizzolini/codebase/pull/4548), [#4547](https://github.com/organizzolini/codebase/issues/4547))
+
+## 0.0.36 (2027-01-01)
+
+### 🩹 Fixes
+
+- **meanderaw:** ✏️ describe each pattern plainly in its note ([#4581](https://github.com/organizzolini/codebase/pull/4581), [#4577](https://github.com/organizzolini/codebase/issues/4577))
+
 ## 0.0.35 (2027-01-01)
 
 ### 🧱 Updated Dependencies

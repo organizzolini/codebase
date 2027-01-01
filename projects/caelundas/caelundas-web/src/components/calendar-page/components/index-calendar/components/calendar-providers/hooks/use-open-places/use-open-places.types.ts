@@ -38,12 +38,6 @@ export interface UseOpenPlacesResult {
     isOpen: boolean,
   ) => Set<string>;
   /**
-   * The place of an hour-grid block, by its first event.
-   */
-  toBlockPlace: (
-    members: readonly { readonly id: string }[] | undefined,
-  ) => string;
-  /**
    * The name of a place whose groups open on their own.
    */
   toPlace: (kind: PlaceKind, name: string) => string;

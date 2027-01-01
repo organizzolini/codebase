@@ -1,3 +1,35 @@
+## 0.0.137 (2027-01-01)
+
+### 🚀 Features
+
+- **caelundas:** ✨ put the All week row above the days, in the day view too ([#4595](https://github.com/organizzolini/codebase/pull/4595), [#4594](https://github.com/organizzolini/codebase/issues/4594))
+
+## 0.0.136 (2027-01-01)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ divide each day of the week and day by its groups ([#4584](https://github.com/organizzolini/codebase/pull/4584), [#4545](https://github.com/organizzolini/codebase/issues/4545))
+
+## 0.0.135 (2027-01-01)
+
+### 🚀 Features
+
+- **presentation,caelundas:** ✨ widen a grid's cards by the gaps between them ([#4575](https://github.com/organizzolini/codebase/pull/4575), [#4543](https://github.com/organizzolini/codebase/issues/4543))
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 keep the current-time line behind the floating query bar ([#4588](https://github.com/organizzolini/codebase/pull/4588), [#4587](https://github.com/organizzolini/codebase/issues/4587))
+
+## 0.0.134 (2027-01-01)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 run the calendar behind the floating query bar ([#4579](https://github.com/organizzolini/codebase/pull/4579), [#4549](https://github.com/organizzolini/codebase/issues/4549))
+
+## 0.0.133 (2027-01-01)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
 ## 0.0.132 (2027-01-01)
 
 ### 🚀 Features

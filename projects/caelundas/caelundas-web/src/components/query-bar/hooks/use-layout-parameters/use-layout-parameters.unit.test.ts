@@ -21,6 +21,7 @@ describe(useLayoutParameters, () => {
     expect(result.current).toStrictEqual({
       handleDateChange: expect.any(Function),
       handleDayOpen: expect.any(Function),
+      handleDayScroll: expect.any(Function),
       handleLayoutChange: expect.any(Function),
       handleRangeChange: expect.any(Function),
       params: expect.objectContaining({ layout: "calendar-week" }),
