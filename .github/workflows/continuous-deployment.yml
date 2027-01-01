@@ -7,6 +7,8 @@ on:
   workflow_dispatch:
 
 permissions:
+  # 🛬 Land Release looks for newer runs of this workflow.
+  actions: read
   contents: write
   packages: write
   issues: write
@@ -19,9 +21,6 @@ permissions:
   attestations: write
   artifact-metadata: write
 
-# Never cancel a deployment or release run, so releases and applies queue per ref.
-# Pull requests run Continuous Integration instead.
-#
 # The shared Nx cache bucket. Only trusted runs get read-write keys: a pull request
 # or a manual run off `main` gets read-only keys.
 env:
@@ -34,14 +33,18 @@ env:
     ${{ (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') && secrets.NX_CACHE_READ_ONLY_SECRET_ACCESS_KEY || '' }}${{ !((github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')) && secrets.NX_CACHE_READ_WRITE_SECRET_ACCESS_KEY || '' }}
   NX_SHARED_CACHE_REMOTE_WRITABLE: ${{ !((github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')) }}
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   continuous-deployment:
     name: ${{ matrix.target.emoji }} ${{ matrix.target.name }}
+    # A release commit holds nothing of its own to deploy.
+    if: ${{ !startsWith(github.event.head_commit.message, 'chore(release)') }}
     runs-on: ubuntu-latest
+    # One line per target, where every merge waits its turn: no run is stopped,
+    # and none replaces one that waits. Pull requests run Continuous Integration.
+    concurrency:
+      group: ${{ github.workflow }}-${{ matrix.target.id }}-${{ github.ref }}
+      cancel-in-progress: false
+      queue: max
     timeout-minutes: ${{ matrix.target.timeout }}
     strategy:
       fail-fast: false
@@ -53,8 +56,8 @@ jobs:
             emoji: 🧑‍🏭
             timeout: 12
           # Runs take 3.8 minutes at the median and 23.5 at most. A cold
-          # analytical image build measured about 60 minutes, and 🔖 Tag Codebase
-          # waits up to 32 for the merge queue. 128 leaves room so a release
+          # analytical image build measured about 60 minutes, and 🛬 Land Release
+          # waits up to 37 for the merge queue. 128 leaves room so a release
           # without a registry cache is not killed before its push.
           - id: push-releases
             name: Releases
@@ -111,14 +114,15 @@ jobs:
             fi
           fi
 
+          # A run started again after a later merge's release has nothing left to
+          # release, and would reuse version numbers that release took.
           if [ "$TARGET_ID" = "push-releases" ]; then
-            tip="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
-            if [ "$tip" != "$SHA" ]; then
-              echo "⏭️ $SHA superseded by $tip, whose run releases instead"
+            latest="$(gh api "repos/$REPOSITORY/releases/latest" --jq .tag_name)"
+            position="$(gh api "repos/$REPOSITORY/compare/${SHA}...${latest}" --jq .status)"
+            if [ "$position" = "ahead" ]; then
+              echo "⏭️ $latest was released from a later merge and holds $SHA already"
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
-            else
-              echo "🦸 $SHA holds main's tip, releasing"
             fi
           fi
 
@@ -234,15 +238,19 @@ jobs:
           matrix.target.id == 'push-releases'
         run: bash scripts/git/check-commit-signing-configuration.sh
 
-      # Versions the ic-suite packages and writes their changelogs, uncommitted.
-      # If `main` moves during the run, later steps skip, since the newer run releases it all.
+      # Puts earlier releases' commits on top of the merged commit, then versions the
+      # ic-suite packages and writes their changelogs, uncommitted. 🛬 Land Release
+      # moves the release commit to `main`, so a newer merge never stops this run.
       # It runs before the build, so npm gets the build of the published manifest.
       - name: 🏷️ Version Packages
+        id: version-packages
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
           matrix.target.id == 'push-releases'
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          GIT_COMMITTER_EMAIL: jimmypaolini@gmail.com
+          GIT_COMMITTER_NAME: Jimmy Paolini
         run: |
           NODE_OPTIONS='' node --import @swc-node/register/esm-register \
             deployment/src/deployment.main.ts version-packages
@@ -250,19 +258,17 @@ jobs:
       - name: 👷 Build Projects
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
-          matrix.target.id == 'push-releases' &&
-          env.RELEASE_SUPERSEDED != 'true'
+          matrix.target.id == 'push-releases'
         run: pnpm exec nx run-many --target=build
 
       # Pushes each image whose version has no release tag or is missing from the registry,
-      # unless `main` has moved, then writes each project's version into its Helm values,
+      # then writes each project's version into its Helm values,
       # uncommitted. It runs before 🔖 Tag Codebase so no release commit names a missing image.
       - name: 🐳 Push Images
         id: push-images
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
-          matrix.target.id == 'push-releases' &&
-          env.RELEASE_SUPERSEDED != 'true'
+          matrix.target.id == 'push-releases'
         run: |
           NODE_OPTIONS='' node --import @swc-node/register/esm-register \
             deployment/src/deployment.main.ts push-images
@@ -280,15 +286,13 @@ jobs:
           subject-checksums: ${{ runner.temp }}/image-attestation-subjects.txt
           create-storage-record: false
 
-      # semantic-release tags the codebase and makes its `v*` release, once the merge
-      # queue is empty, since a push to `main` restarts every queued group. Its one
-      # commit also carries the package versions written above, so it comes before
-      # anything is published.
+      # Commits the versions, changelogs and image tags written above, tags the merged
+      # commit `v*`, and makes the GitHub release. The commit lands on `main` at once
+      # when the merge queue is empty, and with 🛬 Land Release below when it is not.
       - name: 🔖 Tag Codebase
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
-          matrix.target.id == 'push-releases' &&
-          env.RELEASE_SUPERSEDED != 'true'
+          matrix.target.id == 'push-releases'
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           GIT_COMMITTER_EMAIL: jimmypaolini@gmail.com
@@ -297,15 +301,11 @@ jobs:
           NODE_OPTIONS='' node --import @swc-node/register/esm-register \
             deployment/src/deployment.main.ts tag-codebase
 
-      # Tags each newly versioned package on the release commit and pushes the
-      # tags. The `tag-packages` command of the `deployment` project explains
-      # the commit it makes when there was no codebase release to carry the
-      # versions.
+      # Tags the merged commit for each newly versioned package and pushes the tags.
       - name: 🔖 Tag Packages
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
-          matrix.target.id == 'push-releases' &&
-          env.RELEASE_SUPERSEDED != 'true'
+          matrix.target.id == 'push-releases'
         env:
           GIT_COMMITTER_EMAIL: jimmypaolini@gmail.com
           GIT_COMMITTER_NAME: Jimmy Paolini
@@ -320,8 +320,7 @@ jobs:
         id: publish-packages
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
-          matrix.target.id == 'push-releases' &&
-          env.RELEASE_SUPERSEDED != 'true'
+          matrix.target.id == 'push-releases'
         env:
           GITHUB_PACKAGES_TOKEN: ${{ github.token }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
@@ -354,6 +353,21 @@ jobs:
         with:
           subject-checksums: ${{ runner.temp }}/attestation-subjects.txt
           create-storage-record: false
+
+      # Lands the release commit once the merge queue is empty, since a push to `main`
+      # restarts every queued group, or leaves it to the next release when one waits.
+      # It also runs after a failure above, for a release that was already tagged.
+      - name: 🛬 Land Release
+        if: >-
+          !cancelled() &&
+          contains(fromJSON('["success", "failure"]'), steps.version-packages.outcome)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GIT_COMMITTER_EMAIL: jimmypaolini@gmail.com
+          GIT_COMMITTER_NAME: Jimmy Paolini
+        run: |
+          NODE_OPTIONS='' node --import @swc-node/register/esm-register \
+            deployment/src/deployment.main.ts land-release
 
       # Infrastructure Steps
       - name: 🏗️ Apply Terraform

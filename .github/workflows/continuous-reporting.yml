@@ -90,8 +90,8 @@ jobs:
       - name: 🔎 Check Commit Signing Configuration
         run: bash scripts/git/check-commit-signing-configuration.sh
 
-      # A commit on `main` restarts queued merge groups and stops a running release,
-      # so this waits for both. Its message starts no workflow.
+      # A commit on `main` restarts queued merge groups, so this waits for the
+      # merge queue to empty. Its message starts no workflow.
       - name: 🛬 Land Reports
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
