@@ -45,3 +45,7 @@ Suspected:
 
 - `parent_id` may lead to the same row of `meanderaw.attributes` as `expression_id` through `attribute_id` of `meanderaw.attribute_expressions`.
 - `value` may match `value` of the row of `meanderaw.attribute_expressions` that `expression_id` leads to.
+
+## Not tested
+
+- too few repeated values in the sample: `meanderaw.meanders` (`lattice`, `symmetrical_codes`)

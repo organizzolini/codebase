@@ -1,5 +1,11 @@
 {
-  "skipped": [],
+  "skipped": [
+    {
+      "columns": ["lattice", "symmetrical_codes"],
+      "reason": "too few repeated values in the sample",
+      "table": "meanderaw.meanders"
+    }
+  ],
   "tables": [
     {
       "cells": 21000,
@@ -295,7 +301,7 @@
       "redundantCells": 9900
     },
     {
-      "cells": 77000000,
+      "cells": 120000000,
       "columns": ["attribute_id", "meander_id"],
       "findings": [],
       "name": "meanderaw.meander_attributes",
@@ -303,7 +309,7 @@
       "redundantCells": 0
     },
     {
-      "cells": 12000000,
+      "cells": 18000000,
       "columns": [
         "code",
         "columns",
