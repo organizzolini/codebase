@@ -110,7 +110,7 @@ describe(useExportRows, () => {
             ],
           }),
           label: "Export events",
-          note: "Save the dates and filters shown.",
+          note: "Save the dates and filters shown as a ZIP.",
         }),
       ],
     });
@@ -211,7 +211,7 @@ describe(useExportRows, () => {
     expect(row()).toMatchObject({
       disabled: false,
       input: { value: "" },
-      note: "Save the dates and filters shown.",
+      note: "Save the dates and filters shown as a ZIP.",
     });
   });
 
