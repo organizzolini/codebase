@@ -1,6 +1,6 @@
 import { TableCell, useQueryCatalog } from "@codebase/presentation";
 
-import { useMeanderDrawing } from "./hooks/use-meander-drawing/use-meander-drawing";
+import { useMeanderDrawing } from "../../hooks/use-meander-drawing/use-meander-drawing";
 
 import type { MeanderRow } from "../../meanders-page.types";
 import type { Attribute } from "@codebase/presentation";
