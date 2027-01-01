@@ -1,6 +1,9 @@
 import { useMemo } from "react";
 
-import { SKYFIELD_PROJECTION_FAMILIES } from "../../../../../../hooks/use-skyfield/projection-tables.constants";
+import {
+  SKYFIELD_HALF_MAPS,
+  SKYFIELD_PROJECTION_FAMILIES,
+} from "../../../../../../hooks/use-skyfield/projection-tables.constants";
 import {
   DEFAULT_OBSERVER,
   OBLIQUITY_DEGREES,
@@ -162,7 +165,7 @@ export function useSkyfieldProjection(): UseSkyfieldProjectionResult {
 
 // 🔏 Private Functions
 
-/** A polar plane aimed at the middle of some sky points, nearer its pole the closer they come to having none. */
+/** A polar plane aimed at some sky points' middle, nearer its pole as they spread if it shows over half the sky. */
 function aimPlaneFrame(
   plane: SkyfieldFrame,
   points: readonly SkyPoint[],
@@ -183,7 +186,10 @@ function aimPlaneFrame(
   up *= plane.pole === "north" ? 1 : -1;
 
   // Opposite bodies have no middle: without this the view would swing as they cross.
-  const spread = Math.max(0, 1 - Math.hypot(first, second, up));
+  // Half the sky holds them from their middle alone.
+  const spread = SKYFIELD_HALF_MAPS.includes(plane.projection)
+    ? 0
+    : Math.max(0, 1 - Math.hypot(first, second, up));
 
   return {
     ...plane,

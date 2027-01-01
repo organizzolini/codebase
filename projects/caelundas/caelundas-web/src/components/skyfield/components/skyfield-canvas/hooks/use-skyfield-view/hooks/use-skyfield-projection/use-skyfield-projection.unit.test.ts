@@ -809,6 +809,30 @@ describe(useSkyfieldProjection, () => {
       expect(aimAt(0)).toBeCloseTo(0, 6);
       expect(Math.abs(aimAt(1) - aimAt(-1))).toBeLessThan(5);
     });
+
+    it.each(["orthographic", "gnomonic"] as const)(
+      "keeps two bodies nearly opposite on the %s map",
+      (projection) => {
+        const plane = createPlaneFrame(VIEWPORT, { projection });
+
+        for (const pair of [
+          [
+            [6, 23.4],
+            [17, -23.4],
+          ],
+          [
+            [0, -6],
+            [12, -6],
+          ],
+        ] as const) {
+          const aimed = centerPlaneFrame(plane, pair);
+
+          for (const point of pair) {
+            expect(projectSkyPoint(aimed, point)).toBeDefined();
+          }
+        }
+      },
+    );
   });
 
   describe(blendFrames, () => {

@@ -16,7 +16,7 @@ const PROJECTION_TEXTS: Readonly<
   azimuthalEquidistant: {
     formalName: "Azimuthal equidistant",
     label: "Equidistant azimuthal",
-    note: "The sky around the pole, with distances from it kept true.",
+    note: "The sky around the middle, with distances from it kept true.",
   },
   equirectangular: {
     formalName: "Equirectangular",
@@ -36,7 +36,7 @@ const PROJECTION_TEXTS: Readonly<
   lambertEqualArea: {
     formalName: "Lambert azimuthal equal-area",
     label: "Equiareal azimuthal",
-    note: "Lambert: the sky around the pole, with areas kept true.",
+    note: "Lambert: the sky around the middle, with areas kept true.",
   },
   mercator: {
     formalName: "Mercator",
@@ -56,7 +56,7 @@ const PROJECTION_TEXTS: Readonly<
   stereographic: {
     formalName: "Stereographic",
     label: "Conformal azimuthal",
-    note: "Stereographic: the sky around the pole, with shapes kept true.",
+    note: "Stereographic: the sky around the middle, with shapes kept true.",
   },
 };
 

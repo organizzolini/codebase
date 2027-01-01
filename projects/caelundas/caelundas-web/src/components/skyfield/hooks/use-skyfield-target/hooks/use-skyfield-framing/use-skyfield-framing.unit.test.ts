@@ -425,16 +425,26 @@ describe(useSkyfieldFraming, () => {
       expect(Math.min(...reaches)).toBeGreaterThan(330);
     });
 
-    it("frames nothing for a pair a half-sky map cannot hold", () => {
+    it("frames nothing for bodies a half-sky map cannot hold together", () => {
       const context = makeContext({
         bodies: makeBodies({
-          mars: { declinationDegrees: 40, rightAscensionHours: 6 },
-          venus: { declinationDegrees: -40, rightAscensionHours: 18 },
+          jupiter: { declinationDegrees: 0, rightAscensionHours: 15 },
+          mars: { declinationDegrees: 0, rightAscensionHours: 0 },
+          venus: { declinationDegrees: 0, rightAscensionHours: 10 },
         }),
         plane: createPlaneFrame(VIEWPORT, { projection: "orthographic" }),
       });
 
-      expect(frameSkyfieldTarget(PAIR, context)).toBeUndefined();
+      expect(
+        frameSkyfieldTarget(
+          {
+            bodySlugs: ["jupiter", "mars", "venus"],
+            kind: "aspect",
+            slug: "grand_trine",
+          },
+          context,
+        ),
+      ).toBeUndefined();
     });
 
     it.each(["equirectangular", "mercator"] as const)(
