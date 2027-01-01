@@ -1,4 +1,4 @@
-import type { MeanderRow } from "../../../../meanders-page.types";
+import type { MeanderRow } from "../../meanders-page.types";
 import type { UseMeanderDrawingResult } from "./use-meander-drawing.types";
 
 // 🧩 Hook

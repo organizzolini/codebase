@@ -11,6 +11,7 @@ import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema, singleScanRule } from "./meanderaw-api.constants";
 import { AttributesModule } from "./modules/attributes/attributes.module";
+import { EquationsModule } from "./modules/equations/equations.module";
 import { MeandersQueryModule } from "./modules/meanders-query/meanders-query.module";
 import { MeandersModule } from "./modules/meanders/meanders.module";
 
@@ -35,6 +36,7 @@ import type { ApolloDriverConfig } from "@nestjs/apollo";
     LoggerModule,
     AttributesModule,
     ApiBootstrapModule,
+    EquationsModule,
     MeandersModule,
     MeandersQueryModule,
   ],

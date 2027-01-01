@@ -1,4 +1,4 @@
-import { render, renderHook, screen } from "@testing-library/react";
+import { render, renderHook, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { settleGraphqlMockServer } from "@codebase/interface/testing";
@@ -44,8 +44,8 @@ describe(MeanderResults, () => {
     await settleGraphqlMockServer();
   });
 
-  it("says what a pattern looks like beside its name", async () => {
-    serveMeandersPageApi();
+  it("says and pictures what a pattern looks like beside its name", async () => {
+    const api = serveMeandersPageApi();
     render(
       <MeanderResults query={queryOf({ display: [], layout: "list" })} />,
       { wrapper: RouterWrapper },
@@ -54,12 +54,42 @@ describe(MeanderResults, () => {
     const heading = await screen.findByRole("button", { name: /^Arcade /u });
 
     expect(heading.textContent).toContain("Arches in a row.");
+    await waitFor(() => {
+      expect(heading.querySelector("img")).not.toBeNull();
+    });
+    expect(api.samples.map(({ path }) => path)).toStrictEqual([
+      ["pattern/arcade"],
+    ]);
+    // Closed, so nobody has asked what defines it.
+    expect(api.equations).toStrictEqual([]);
+
+    await settleGraphqlMockServer();
+  });
+
+  it("says what defines a pattern once it is open", async () => {
+    const api = serveMeandersPageApi();
+    render(
+      <MeanderResults
+        query={queryOf({
+          display: [],
+          layout: "list",
+          open: { "pattern/arcade": 1 },
+        })}
+      />,
+      { wrapper: RouterWrapper },
+    );
+
+    await expect(
+      screen.findByRole("button", { name: "Dot Count" }),
+    ).resolves.toBeDefined();
+    expect(api.equations).toStrictEqual(["arcade"]);
 
     await settleGraphqlMockServer();
   });
 
   it("draws only the name of a heading without a note", async () => {
-    serveMeandersPageApi().note = null;
+    const api = serveMeandersPageApi();
+    api.note = null;
     render(
       <MeanderResults query={queryOf({ display: [], layout: "list" })} />,
       { wrapper: RouterWrapper },
@@ -68,6 +98,7 @@ describe(MeanderResults, () => {
     const heading = await screen.findByRole("button", { name: /^Arcade /u });
 
     expect(heading.querySelector(".text-muted-foreground")).toBeNull();
+    expect(api.samples).toStrictEqual([]);
 
     await settleGraphqlMockServer();
   });

@@ -35,7 +35,7 @@ export interface HeadingItemProperties {
   /** How many headings this one is under. */
   depth: number;
   heading: QueryHeading;
-  /** Leads the name on its card. */
+  /** Leads its name. */
   icon?: ReactNode;
   isOpen: boolean;
   layout: QueryResultsLayout;
@@ -139,6 +139,7 @@ export function HeadingItem(
               className="flex flex-wrap items-center gap-2 text-left tabular-nums"
               id={labelId}
             >
+              {icon}
               <span className="font-medium">{name}</span>{" "}
               <Badge variant="secondary">{count}</Badge> {facts}
             </span>

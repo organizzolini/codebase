@@ -141,6 +141,15 @@ export interface QueryResultsShared<TRow> {
     columns: readonly QueryCatalogOption[],
   ) => ReactNode;
   /**
+   * Draws what leads a heading's name, only as text or pictures within its
+   * button; `path` is the slugs down to it.
+   */
+  renderIcon?:
+    | ((heading: QueryHeading, path: readonly string[]) => ReactNode)
+    | undefined;
+  /** Draws what an open heading says before what it holds. */
+  renderLead?: ((heading: QueryHeading) => ReactNode) | undefined;
+  /**
    * Draws a heading's name in place of the default, which null keeps, only as
    * text within its button; `level` 0 is the outermost.
    */
