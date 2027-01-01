@@ -8,7 +8,6 @@ import {
 import { createEventRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 import { useGroupFacets } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/use-group-facets";
 import { useLayoutOpen } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
-import { useTableColumns } from "../use-table-columns/use-table-columns";
 import { useTableRows } from "../use-table-rows/use-table-rows";
 
 import { useLayoutDatabaseTable } from "./use-layout-database-table";
@@ -18,10 +17,7 @@ import type {
   LoadedGroup,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type { TableLayoutProperties } from "../../layout-database-table.types";
-import type {
-  UseLayoutDatabaseTableData,
-  UseLayoutDatabaseTableOptions,
-} from "./use-layout-database-table.types";
+import type { UseLayoutDatabaseTableOptions } from "./use-layout-database-table.types";
 
 vi.hoisted(() => {
   vi.resetModules();
@@ -48,30 +44,26 @@ vi.mock(
 );
 
 /**
+ * The rows the table's component reads and hands its hook.
+ */
+function useRows(
+  properties: UseLayoutDatabaseTableOptions,
+): ReturnType<typeof useTableRows> {
+  const open = useLayoutOpen();
+  const facets = useGroupFacets(properties.tree, open.read, open.prune);
+
+  return useTableRows(properties, { facets, open });
+}
+
+/**
  * The table's hook with its rows, given what its component reads for it.
  */
 function useTable(
   properties: UseLayoutDatabaseTableOptions,
 ): ReturnType<typeof useLayoutDatabaseTable> & ReturnType<typeof useTableRows> {
-  const parts = useTableParts(properties);
+  const tableRows = useRows(properties);
 
-  return {
-    ...parts.tableRows,
-    ...useLayoutDatabaseTable(properties, parts),
-  };
-}
-
-/**
- * What the table's component reads and hands its hook, in its order.
- */
-function useTableParts(
-  properties: UseLayoutDatabaseTableOptions,
-): UseLayoutDatabaseTableData {
-  const { columns } = useTableColumns(properties);
-  const open = useLayoutOpen();
-  const facets = useGroupFacets(properties.tree, open.read, open.prune);
-
-  return { columns, tableRows: useTableRows(properties, { facets, open }) };
+  return { ...tableRows, ...useLayoutDatabaseTable(properties, tableRows) };
 }
 
 const AT = new Date("2026-03-04T10:00:00.000Z");
@@ -121,16 +113,10 @@ describe(useLayoutDatabaseTable, () => {
       valuedAttributes: VALUED_ATTRIBUTES,
     };
     const { result } = renderHook(() =>
-      useLayoutDatabaseTable(options, useTableParts(options)),
+      useLayoutDatabaseTable(options, useRows(options)),
     );
 
-    expect(result.current).toStrictEqual({
-      bodyReference: { current: null },
-      columns: expect.any(Array),
-      headReference: { current: null },
-      nodeColors: undefined,
-      syncScroll: expect.any(Function),
-    });
+    expect(result.current).toStrictEqual({ nodeColors: undefined });
   });
 
   it("keeps its colors and toolbar navigation across a rerender", () => {
@@ -191,29 +177,10 @@ describe(useLayoutDatabaseTable, () => {
     }
   });
 
-  it("numbers an ungrouped table and lists a row for each event", () => {
+  it("lists a row for each event", () => {
     const { result } = renderTable();
 
-    expect(result.current.columns[0]?.kind).toBe("number");
     expect(result.current.rows).toHaveLength(2);
-  });
-
-  it("leads a grouped table with the group column", () => {
-    const { result } = renderTable({
-      grouping: { facets: ["type"] },
-    });
-
-    expect(result.current.columns[0]?.kind).toBe("group");
-  });
-
-  it("picks the columns the link names after the first", () => {
-    const { result } = renderTable({ columns: ["name", "end"] });
-
-    expect(result.current.columns.map((column) => column.id)).toStrictEqual([
-      "number",
-      "name",
-      "end",
-    ]);
   });
 
   it("titles the days it lists to the toolbar", () => {

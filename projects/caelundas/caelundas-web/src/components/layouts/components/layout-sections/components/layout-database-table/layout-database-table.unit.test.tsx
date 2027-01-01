@@ -192,31 +192,20 @@ describe(LayoutDatabaseTable, () => {
     expect(
       screen.getByTestId("layout-database-table").getAttribute("aria-busy"),
     ).toBe("true");
-    expect(screen.queryByTestId("calendar-table-body")).toBeNull();
+    expect(screen.queryByTestId("results-table-body")).toBeNull();
   });
 
-  it("keeps the header out of the scroller, in step with it", () => {
+  it("draws the shared table, its header kept over the rows' box", () => {
     renderTable();
 
-    const head = screen.getByTestId("table-head-strip");
-    const scroller = head.firstElementChild;
-    const body = screen.getByTestId("calendar-table-body");
+    const body = screen.getByTestId("results-table-body");
 
-    expect(head.contains(screen.getByTestId("table-column-heads"))).toBe(true);
-    expect(body.contains(screen.getByTestId("table-column-heads"))).toBe(false);
-    expect(head.querySelectorAll("th[style]")).toHaveLength(4);
-    expect(body.querySelectorAll("th[style]")).toHaveLength(4);
-
-    for (const table of [head, body]) {
-      const element = table.querySelector("table");
-
-      expect(element?.style.width).toMatch(/^max\(100%, \d+rem\)$/u);
-    }
-
-    body.scrollLeft = 24;
-    fireEvent.scroll(body);
-
-    expect(scroller?.scrollLeft).toBe(24);
+    expect(body.contains(screen.getAllByRole("columnheader")[0] ?? null)).toBe(
+      false,
+    );
+    expect(
+      body.contains(screen.getAllByTestId("event-database")[0] ?? null),
+    ).toBe(true);
   });
 
   it("heads the default columns and lists a row for each event", () => {

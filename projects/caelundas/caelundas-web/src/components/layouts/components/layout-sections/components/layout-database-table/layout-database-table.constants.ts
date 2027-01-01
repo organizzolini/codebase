@@ -69,23 +69,3 @@ export const COLUMN_WIDTH_REM: Readonly<Record<TableColumn["kind"], number>> = {
   number: 4,
   start: 13,
 };
-
-/**
- * A group header's height in rem.
- */
-export const GROUP_ROW_HEIGHT_REM = 2.25;
-
-/**
- * How near its place a row counts as stuck.
- */
-export const STICKY_TOLERANCE = 1;
-
-/**
- * The clip that hides a whole row.
- */
-export const FULL_CLIP = "inset(100%)";
-
-/**
- * The row before the first, so no group has a section end.
- */
-export const NO_ROW = { depth: -1, top: Infinity };

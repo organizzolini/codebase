@@ -6,13 +6,13 @@ Call stacks traced through `projects/caelundas/caelundas-web`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 2252 |
-| Files | 901 |
-| Calls traced | 2417 |
+| Callables | 2253 |
+| Files | 902 |
+| Calls traced | 2416 |
 | Call stacks | 282 |
 | Deepest stack | 6 |
 | Stacks through recursion | 1 |
-| Unfollowable calls | 904 |
+| Unfollowable calls | 903 |
 
 ### Limits
 
@@ -408,10 +408,10 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ The last Expand all, with a new serial for another one; a Collapse all takes its facets from it.
 ```
 
-**25. `LayoutDatabaseList`** — depth ≥ 6 · orphan-root
+**25. `LayoutDatabaseCards`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 LayoutDatabaseList(properties: Readonly<LayoutDatabaseListProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-list/layout-database-list.tsx:29]
+🚀 LayoutDatabaseCards(properties: Readonly<LayoutDatabaseCardsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-cards/layout-database-cards.tsx:31]
    ↳ Renders the events as cards, each with the columns picked, nested in cards of their groups that open and close.
   └─> useLayoutOpen(drawn?: DrawnPlaces): UseLayoutOpenResult [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.ts:22]
      ↳ A layout's open groups, shared or its own, those to read (a drawn kind of place's too), and what drops ids no facet…
@@ -504,11 +504,11 @@ What this project is judged against, as declared in its own `callidescope.config
 **31. `QueryBar`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 QueryBar(properties: Readonly<QueryBarProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/query-bar/query-bar.tsx:51]
+🚀 QueryBar(properties: Readonly<QueryBarProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/query-bar/query-bar.tsx:55]
    ↳ Renders the shared query bar over the calendar's link, with the sky's own rows and strips.
   └─> useCalendarQuery(properties: Readonly<UseCalendarQueryProperties>): UseCalendarQueryResult [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:30]
      ↳ Reads the link as the shared strips' state and writes their changes, all but the display as history entries.
-    └─> useMemo(…)(…): { attributes: readonly AttributeFieldsFragment[]; fields: EventGroupField[]; layout: "calendar-day" | "calendar-month" | "calendar-week" | "calendar-year" | ... 5 more ... | "totals"; metricCatalog: MetricCatalog; views: readonly ViewLink[]; } [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:53]
+    └─> useMemo(…)(…): { attributes: readonly AttributeFieldsFragment[]; fields: EventGroupField[]; layout: "calendar-day" | "calendar-month" | "calendar-week" | "calendar-year" | ... 6 more ... | "totals"; metricCatalog: MetricCatalog; views: readonly ViewLink[]; } [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:53]
       └─> listKnownViews(…): ViewLink[] [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.utilities.ts:43]
          ↳ Each view naming only attributes the database has, as the API refuses others, and each required filter; one matching…
         └─> toKnownQuery(…): Pick<QueryState, "filtering" | "grouping" | "sorting"> | undefined [projects/common/presentation/src/components/querying/query-link/query-rules.utilities.ts:142]
@@ -555,7 +555,7 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Renders the calendar with its providers, query controls, and emptiness status notice.
   └─> useCalendarQuery(properties: Readonly<UseCalendarQueryProperties>): UseCalendarQueryResult [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:30]
      ↳ Reads the link as the shared strips' state and writes their changes, all but the display as history entries.
-    └─> useMemo(…)(…): { attributes: readonly AttributeFieldsFragment[]; fields: EventGroupField[]; layout: "calendar-day" | "calendar-month" | "calendar-week" | "calendar-year" | ... 5 more ... | "totals"; metricCatalog: MetricCatalog; views: readonly ViewLink[]; } [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:53]
+    └─> useMemo(…)(…): { attributes: readonly AttributeFieldsFragment[]; fields: EventGroupField[]; layout: "calendar-day" | "calendar-month" | "calendar-week" | "calendar-year" | ... 6 more ... | "totals"; metricCatalog: MetricCatalog; views: readonly ViewLink[]; } [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.ts:53]
       └─> listKnownViews(…): ViewLink[] [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/use-calendar-query.utilities.ts:43]
          ↳ Each view naming only attributes the database has, as the API refuses others, and each required filter; one matching…
         └─> toKnownQuery(…): Pick<QueryState, "filtering" | "grouping" | "sorting"> | undefined [projects/common/presentation/src/components/querying/query-link/query-rules.utilities.ts:142]
@@ -709,9 +709,9 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ```text
 🚀 search(…): { filtering?: undefined | { rules: readonly QueryFilterRule[]; } | undefined; selecting?: undefined | { attributes: readonly string[]; metrics?: readonly string[] | undefined; } | undefined; ... 37 more ...; pagination: { ...; } | undefined; } [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:66]
-  └─> toDaysSearch(…): CalendarSearch [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:101]
+  └─> toDaysSearch(…): CalendarSearch [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:104]
      ↳ The link showing the days asked for or the period of a day, else its own snapped to a new layout.
-    └─> toPeriodSearch(…): CalendarSearch [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:191]
+    └─> toPeriodSearch(…): CalendarSearch [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:194]
        ↳ The link showing a day's period in the layout given, else the one shown, at a timeline scale when given.
       └─> readOpeningLayout(named: LayoutName | undefined): LayoutName | undefined [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/layout-names.utilities.ts:62]
          ↳ The layout the link names, else the one the page opens on; none without a page to measure.
@@ -1184,11 +1184,11 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ The calendar day a number of days after a `YYYY-MM-DD` one, or before it for a negative number.
 ```
 
-**83. `LayoutDatabaseListSkeleton`** — depth 4 · orphan-root
+**83. `LayoutDatabaseCardsSkeleton`** — depth 4 · orphan-root
 
 ```text
-🚀 LayoutDatabaseListSkeleton(properties: Readonly<LayoutDatabaseListSkeletonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-database-list-skeleton/layout-database-list-skeleton.tsx:22]
-   ↳ Draws a column of closed group cards.
+🚀 LayoutDatabaseCardsSkeleton(properties: Readonly<LayoutDatabaseCardsSkeletonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-database-cards-skeleton/layout-database-cards-skeleton.tsx:24]
+   ↳ Draws closed group cards, in a column or a grid.
   └─> useListKeys(prefix: string, count: number): UseListKeysResult [projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-list-keys/use-list-keys.ts:10]
      ↳ Names the items of a list that never reorders, so each can be a key.
     └─> useMemo(…)(): string[] [projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-list-keys/use-list-keys.ts:15]
@@ -1337,11 +1337,11 @@ What this project is judged against, as declared in its own `callidescope.config
 **96. `map(…)`** — depth 4 · orphan-root
 
 ```text
-🚀 map(…)(…): { children: QueryCatalogOption[]; defaultOpen: true; folder: true; icon: FunctionComponentElement<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>> | ReactNode; name: string; note: string; slug: "calendar" | ... 2 more ... | "timeline"; } [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:181]
-  └─> toBranchOptions(row: (typeof LAYOUT_MENU)[number]): QueryCatalogOption[] [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:167]
+🚀 map(…)(…): { children: QueryCatalogOption[]; defaultOpen: true; folder: true; icon: FunctionComponentElement<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>> | ReactNode; name: string; note: string; slug: "calendar" | ... 2 more ... | "timeline"; } [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:183]
+  └─> toBranchOptions(row: (typeof LAYOUT_MENU)[number]): QueryCatalogOption[] [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:169]
      ↳ The rows beneath a branch of the Layout menu.
-    └─> map(…)(scale: "day" | "month" | "week" | "year"): QueryCatalogOption [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:170]
-      └─> toScaleOption(scale: (typeof TIMELINE_SCALES)[number]): QueryCatalogOption [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:137]
+    └─> map(…)(scale: "day" | "month" | "week" | "year"): QueryCatalogOption [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:172]
+      └─> toScaleOption(scale: (typeof TIMELINE_SCALES)[number]): QueryCatalogOption [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:139]
          ↳ A timeline scale as a row of the Layout menu.
 ```
 
@@ -1440,28 +1440,28 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.ts:39]
 ```
 
-**105. `EventDatabaseCard`** — depth ≥ 4 · orphan-root
+**105. `DatabaseGroupCard`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 EventDatabaseCard(properties: Readonly<EventDatabaseCardProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-list/components/database-list-nodes/components/event-database-card/event-database-card.tsx:27]
+🚀 DatabaseGroupCard(properties: Readonly<DatabaseGroupCardProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-cards/components/database-card-nodes/components/database-group-card/database-group-card.tsx:30]
+   ↳ Renders a group as a card tinted by its color, which opens on what it holds.
+  └─> useTableGroupRow(): UseTableGroupRowResult [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/hooks/use-table-group-row/use-table-group-row.ts:22]
+     ↳ Places each group row's color, name tint, header height, indent and sticky top.
+    └─> useColorDerive(): UseColorDeriveResult [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-color-derive/use-color-derive.ts:11]
+       ↳ Derives a child's color from its parent's, spreading hue across siblings, and reads `#rrggbb` or oklch colors.
+      └─> useCallback(…)(…): string [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-color-derive/use-color-derive.ts:17]
+```
+
+**106. `EventDatabaseCard`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 EventDatabaseCard(properties: Readonly<EventDatabaseCardProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-cards/components/database-card-nodes/components/event-database-card/event-database-card.tsx:27]
    ↳ Renders an event as a card: its name, then each other column picked that it has a value for, by its label.
   └─> useTable(): UseTableResult [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/hooks/use-table/use-table.ts:19]
      ↳ Resolves the table's columns and widths, and writes each event's cell text, time and day listing.
     └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.ts:34]
        ↳ Writes zoned midnights, tells a whole month, and frames the dates a layout shows.
       └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.ts:39]
-```
-
-**106. `DatabaseListNodes`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 DatabaseListNodes(properties: Readonly<DatabaseListNodesProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-list/components/database-list-nodes/database-list-nodes.tsx:34]
-   ↳ Renders rows as a grid of event cards, or as group cards that hold their own rows once open.
-  └─> useTableGroupRow(): UseTableGroupRowResult [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/hooks/use-table-group-row/use-table-group-row.ts:22]
-     ↳ Places each group row's color, name tint, header height, indent and sticky top.
-    └─> useColorDerive(): UseColorDeriveResult [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-color-derive/use-color-derive.ts:11]
-       ↳ Derives a child's color from its parent's, spreading hue across siblings, and reads `#rrggbb` or oklch colors.
-      └─> useCallback(…)(…): string [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-color-derive/use-color-derive.ts:17]
 ```
 
 **107. `TimelineDateMenu`** — depth ≥ 4 · orphan-root
@@ -2014,7 +2014,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> toLayoutAttributes(…): Attribute[] [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities.ts:22]
      ↳ The API's attributes as a layout offers them, with the table's name column.
     └─> isPagedLayout(layout: LayoutName | undefined): layout is PagedLayoutName [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/layout-names.utilities.ts:50]
-       ↳ Whether a layout lists its events a page at a time: the table and the list.
+       ↳ Whether a layout lists its events a page at a time: the table, the list and the grid.
 ```
 
 **161. `handleSortChange`** — depth ≥ 3 · orphan-root
@@ -2024,7 +2024,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> toLayoutAttributes(…): Attribute[] [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities.ts:22]
      ↳ The API's attributes as a layout offers them, with the table's name column.
     └─> isPagedLayout(layout: LayoutName | undefined): layout is PagedLayoutName [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/layout-names.utilities.ts:50]
-       ↳ Whether a layout lists its events a page at a time: the table and the list.
+       ↳ Whether a layout lists its events a page at a time: the table, the list and the grid.
 ```
 
 **162. `toOwnEventDays`** — depth 3 · orphan-root
@@ -2412,7 +2412,7 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ```text
 🚀 select(…): LayoutQueryValue [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:52]
-  └─> toLayoutValue(parameters: LayoutQueryValue): LayoutQueryValue [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:163]
+  └─> toLayoutValue(parameters: LayoutQueryValue): LayoutQueryValue [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:166]
      ↳ The layout keys a parsed link names, none being absent rather than undefined.
 ```
 
@@ -3000,7 +3000,7 @@ What this project is judged against, as declared in its own `callidescope.config
 🚀 findPagePlace(…): PageData | null [projects/caelundas/caelundas-web/src/components/calendar-page/hooks/use-loaded-read/use-loaded-read.ts:44]
    ↳ Where the table stands among its pages: its events' page, or its top facet's when it is grouped and the load was for it.
   └─> isPagedLayout(layout: LayoutName | undefined): layout is PagedLayoutName [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/layout-names.utilities.ts:50]
-     ↳ Whether a layout lists its events a page at a time: the table and the list.
+     ↳ Whether a layout lists its events a page at a time: the table, the list and the grid.
 ```
 
 **282. `getRouter`** — depth 2 · orphan-root
@@ -3042,7 +3042,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useSkyfieldNavigation` | 8 | `useSkyfieldGeometry`, `useSkyfieldPlayback`, `useStepperStrip`, `buildPlaybackStrip`, `buildAltitudeStrip`, `buildLongitudeStrip`, `buildZoomStrip`, `formatPlaybackTimestamp` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:58` |
 | `useSkyfieldStrips` | 8 | `useSkyfieldSettings`, `useSkyfieldControls`, `useSkyfieldTarget`, `useSkyfieldStripSources`, `useSkyfieldFocusMenu`, `useSkyfieldFocus`, `useSkyfieldViewedSettings`, `useSkyfieldNavigation` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/use-skyfield-strips.ts:19` |
 | `useGroupCapabilities` | 8 | `useLayoutQuery`, `useCalendarDays`, `useMemo(…)`, `isDatabaseLayout`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-group-capabilities/use-group-capabilities.ts:28` |
-| `QueryBar` | 8 | `useCalendarQuery`, `useCalendarCatalog`, `useLoadingCatalog`, `useHiddenStrips`, `useSkyRows`, `useGroupCapabilities`, `useLayoutQuery`, `useLayoutNames` | `projects/caelundas/caelundas-web/src/components/query-bar/query-bar.tsx:51` |
+| `QueryBar` | 8 | `useCalendarQuery`, `useCalendarCatalog`, `useLoadingCatalog`, `useHiddenStrips`, `useSkyRows`, `useGroupCapabilities`, `useLayoutQuery`, `useLayoutNames` | `projects/caelundas/caelundas-web/src/components/query-bar/query-bar.tsx:55` |
 | `useIndexCalendar` | 8 | `readOpeningLayout`, `readDay`, `useAttributeIndex`, `useMemo(…)`, `useMemo(…)`, `expandSort`, `useMemo(…)`, `readDisplay` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-index-calendar/use-index-calendar.ts:41` |
 | `readEvents` | 8 | `readEveryEvent`, `isLoadedWithoutEvents`, `isPagedLayout`, `findEventPage`, `toDays`, `toPageQuery`, `isEdgesLayout`, `keepEdgeEvents` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/calendar-reads.utilities.ts:69` |
 | `toCalendarInputQuery` | 8 | `getLayoutDays`, `toDays`, `toGroupFacetsQuery`, `toYearSpans`, `listThroughSpans`, `toMonthSpans`, `getMonthGrid`, `toThroughLeaf` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities.ts:39` |
@@ -3096,7 +3096,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `TableHeadStrip` | 6 | `useTable`, `useTableColumnHeads`, `map(…)`, `filter(…)`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/components/table-head-strip/table-head-strip.tsx:35` |
 | `useTableRows` | 6 | `useEventColors`, `useFacetIcons`, `usePendingContents`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/hooks/use-table-rows/use-table-rows.ts:27` |
 | `LayoutDatabaseTable` | 6 | `useTableColumns`, `useLayoutOpen`, `useGroupFacets`, `useLayoutSync`, `useTableRows`, `useLayoutDatabaseTable` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/layout-database-table.tsx:30` |
-| `LayoutDatabaseList` | 6 | `useTableColumns`, `useLayoutOpen`, `useGroupFacets`, `useLayoutSync`, `useTableRows`, `useLayoutDatabaseList` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-list/layout-database-list.tsx:29` |
+| `LayoutDatabaseCards` | 6 | `useTableColumns`, `useLayoutOpen`, `useGroupFacets`, `useLayoutSync`, `useTableRows`, `useLayoutDatabaseCards` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-cards/layout-database-cards.tsx:31` |
 | `usePaintValues` | 6 | `useEventGroupLabels`, `useEventGroupKeys`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/hooks/use-group-colorings/hooks/use-color-schemes/hooks/use-paint-values/use-paint-values.ts:25` |
 | `useSkyfieldDials` | 6 | `useSkyfieldGeometry`, `useSkyfieldTarget`, `useSkyfieldPendingWrite`, `useSkyfieldGesturePreview`, `toZoomPlace`, `flatMap(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/hooks/use-skyfield-dials/use-skyfield-dials.ts:26` |
 | `toCalendarCatalog` | 6 | `isMetricLayout`, `toStandingSorts`, `toMetricSorts`, `toDisplayOptions`, `toMetrics`, `toAttributeIcon` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.ts:142` |
@@ -3211,8 +3211,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `EventGroupDatabaseTotals` | 4 | `useMetricCompact`, `useMetricValues`, `useTotalsSubtotal`, `useOpenGroups` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/layout-database-totals/components/event-group-database-totals/event-group-database-totals.tsx:43` |
 | `useStickyPlan` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/hooks/use-table-sticky/hooks/use-sticky-plan/use-sticky-plan.ts:19` |
 | `toFacetRows` | 4 | `map(…)`, `toGroupNode`, `listChildren`, `listEvents` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/hooks/use-table-rows/use-table-rows.ts:183` |
-| `EventDatabaseCard` | 4 | `useTable`, `find(…)`, `filter(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-list/components/database-list-nodes/components/event-database-card/event-database-card.tsx:27` |
-| `useLayoutDatabaseList` | 4 | `useTableGroupRow`, `useRangeNavigation`, `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-list/hooks/use-layout-database-list/use-layout-database-list.ts:18` |
+| `EventDatabaseCard` | 4 | `useTable`, `find(…)`, `filter(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-cards/components/database-card-nodes/components/event-database-card/event-database-card.tsx:27` |
+| `useLayoutDatabaseCards` | 4 | `useTableGroupRow`, `useRangeNavigation`, `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-cards/hooks/use-layout-database-cards/use-layout-database-cards.ts:18` |
 | `useMemo(…)` | 4 | `split(…)`, `split`, `split(…)`, `split(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/timeline-period-row/hooks/use-timeline-periods/use-timeline-periods.ts:27` |
 | `useGanttEvents` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/hooks/use-layout-timeline-rows/hooks/use-gantt-events/use-gantt-events.ts:22` |
 | `useGanttGroups` | 4 | `useFacetIcons`, `useMemo(…)`, `useCollapsedGroups`, `useRowLabels` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/hooks/use-layout-timeline-tree/hooks/use-gantt-groups/use-gantt-groups.ts:17` |
@@ -3270,9 +3270,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `Skyfield` | 3 | `useSkyfield`, `useSkyfieldOpacity`, `useSkyfieldCamera` | `projects/caelundas/caelundas-web/src/components/skyfield/skyfield.tsx:20` |
 | `useCalendarDays` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.ts:34` |
 | `search` | 3 | `toDaysSearch`, `toScaleSearch`, `toLayoutDrawing` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:66` |
-| `toLayoutDrawing` | 3 | `isMetricLayout`, `dropMetricSorts`, `toOfferedGrouping` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:143` |
-| `toPeriodSearch` | 3 | `readOpeningLayout`, `readDates`, `fitScale` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:191` |
-| `toScaleSearch` | 3 | `readDates`, `parseCalendarDate`, `framedDay` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:218` |
+| `toLayoutDrawing` | 3 | `isMetricLayout`, `dropMetricSorts`, `toOfferedGrouping` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:146` |
+| `toPeriodSearch` | 3 | `readOpeningLayout`, `readDates`, `fitScale` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:194` |
+| `toScaleSearch` | 3 | `readDates`, `parseCalendarDate`, `framedDay` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:221` |
 | `useSymbolIcons` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/event-glyphs/hooks/use-event-icons/hooks/use-symbol-icons/use-symbol-icons.ts:24` |
 | `useEventStamps` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:15` |
 | `AttributePills` | 3 | `useAttributeColors`, `usePill`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/attribute-pills/attribute-pills.tsx:24` |
@@ -3298,7 +3298,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `CalendarBlockSpans` | 3 | `useGroupBlock`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/event-group-calendar/components/event-group-calendar-block/components/calendar-block-spans/calendar-block-spans.tsx:40` |
 | `toPlacedNode` | 3 | `isOpenAt`, `readPlaceEvents`, `listPlacedEvents` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-open-groups/hooks/use-placed-groups/use-placed-groups.ts:118` |
 | `CalendarGroupList` | 3 | `useNameTint`, `useEventOutline`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-open-groups/components/calendar-group-list/calendar-group-list.tsx:33` |
-| `toBranchOptions` | 3 | `map(…)`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:167` |
+| `toBranchOptions` | 3 | `map(…)`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:169` |
 | `VirtualList` | 3 | `useViewportSize`, `useVirtualList`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/event-row-list/components/virtual-list/virtual-list.tsx:44` |
 | `EventRowList` | 3 | `useEventRowHeight`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/event-row-list/event-row-list.tsx:31` |
 | `useOverflowRows` | 3 | `useTable`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/event-overflow-list/hooks/use-overflow-rows/use-overflow-rows.ts:18` |
@@ -3320,7 +3320,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useCallback(…)` | 3 | `map(…)`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/hooks/use-table-sticky/hooks/use-sticky-plan/use-sticky-plan.ts:82` |
 | `useTableSticky` | 3 | `useStickyShapes`, `useStickyPlan`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/hooks/use-table-sticky/use-table-sticky.ts:16` |
 | `useEventColors` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/hooks/use-group-colorings/hooks/use-event-colors/use-event-colors.ts:14` |
-| `DatabaseListNodes` | 3 | `useTableGroupRow`, `useResultFormat`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-list/components/database-list-nodes/database-list-nodes.tsx:34` |
 | `useAxisDay` | 3 | `useCalendarDays`, `useDayFormat`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/timeline-date-menu/hooks/use-axis-day/use-axis-day.ts:14` |
 | `TimelinePeriodRow` | 3 | `useTimelinePeriods`, `useLayoutEffect(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/timeline-period-row/timeline-period-row.tsx:27` |
 | `useLayoutTimelineRows` | 3 | `useKeptGroups`, `useRowLayout`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/hooks/use-layout-timeline-rows/use-layout-timeline-rows.ts:17` |
@@ -3435,7 +3434,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useYearPeriods` | 2 | `useOpenPlaces`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/layout-calendar-frame/hooks/use-year-periods/use-year-periods.ts:18` |
 | `map(…)` | 2 | `toLabel`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:63` |
 | `map(…)` | 2 | `toLabel`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-calendar-year-skeleton/layout-calendar-year-skeleton.tsx:69` |
-| `LayoutDatabaseListSkeleton` | 2 | `useListKeys`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-database-list-skeleton/layout-database-list-skeleton.tsx:22` |
+| `LayoutDatabaseCardsSkeleton` | 2 | `useListKeys`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/layout-database-cards-skeleton/layout-database-cards-skeleton.tsx:24` |
 | `useCallback(…)` | 2 | `flatMap(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-all-day/hooks/use-all-day/use-all-day.ts:23` |
 | `map(…)` | 2 | `map(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/skeleton-body/components/skeleton-columns/components/skeleton-hours/skeleton-hours.tsx:84` |
 | `YearNavigation` | 2 | `useYearNavigation`, `useLayoutEffect(…)` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-loading/components/year-navigation/year-navigation.tsx:25` |
@@ -3680,8 +3679,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useCallback(…)` | 1 | `readWideViewport` | `projects/caelundas/caelundas-web/src/components/layouts-skeleton/hooks/use-index-parts/hooks/use-wide-viewport/use-wide-viewport.ts:23` |
 | `dropMetricSorts` | 1 | `isMetricName` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities.ts:50` |
 | `select` | 1 | `toLayoutValue` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:52` |
-| `toDaysSearch` | 1 | `toPeriodSearch` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:101` |
-| `toOfferedGrouping` | 1 | `isOfferedGroup` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:176` |
+| `toDaysSearch` | 1 | `toPeriodSearch` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:104` |
+| `toOfferedGrouping` | 1 | `isOfferedGroup` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.ts:179` |
 | `WeekNavigation` | 1 | `useLayoutEffect(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/layout-calendar-frame/components/week-navigation/week-navigation.tsx:26` |
 | `TimelineNavigation` | 1 | `useLayoutEffect(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/timeline-navigation/timeline-navigation.tsx:26` |
 | `formatDrawnTimes` | 1 | `formatDrawnTime` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.utilities.ts:25` |
@@ -3809,10 +3808,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `isThrough` | 1 | `formatCalendarDate` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/hooks/use-grid-views/use-grid-views.ts:99` |
 | `countOf` | 1 | `countSpan` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/hooks/use-grid-views/use-grid-views.ts:144` |
 | `holds` | 1 | `isThrough` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/hooks/use-grid-views/use-grid-views.ts:149` |
-| `map(…)` | 1 | `toScaleOption` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:170` |
-| `map(…)` | 1 | `toProjectionOption` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:173` |
-| `map(…)` | 1 | `toLayoutOption` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:174` |
-| `map(…)` | 1 | `toBranchOptions` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:181` |
+| `map(…)` | 1 | `toScaleOption` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:172` |
+| `map(…)` | 1 | `toProjectionOption` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:175` |
+| `map(…)` | 1 | `toLayoutOption` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:176` |
+| `map(…)` | 1 | `toBranchOptions` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-layouts.constants.ts:183` |
 | `useCallback(…)` | 1 | `listThroughSpans` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-all-day/hooks/use-day-column/use-day-column.ts:26` |
 | `useViewportSize` | 1 | `useEffect(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/event-row-list/components/virtual-list/hooks/use-viewport-size/use-viewport-size.ts:15` |
 | `useEffect(…)` | 1 | `anonymous` | `projects/caelundas/caelundas-web/src/components/layouts/components/event-row-list/components/virtual-list/hooks/use-viewport-size/use-viewport-size.ts:29` |
@@ -3857,7 +3856,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useFacetIcons` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-facet-icons/use-facet-icons.ts:15` |
 | `toGroupNode` | 1 | `toNode` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/hooks/use-table-rows/use-table-rows.ts:272` |
 | `useMemo(…)` | 1 | `createEventGroupFields` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/hooks/use-table-columns/use-table-columns.ts:46` |
-| `useMemo(…)` | 1 | `nestRows` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-list/hooks/use-layout-database-list/use-layout-database-list.ts:46` |
+| `DatabaseGroupCard` | 1 | `useTableGroupRow` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-cards/components/database-card-nodes/components/database-group-card/database-group-card.tsx:30` |
+| `useMemo(…)` | 1 | `nestRows` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-cards/hooks/use-layout-database-cards/use-layout-database-cards.ts:46` |
 | `useCallback(…)` | 1 | `readAxisDate` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/timeline-date-menu/hooks/use-axis-day/use-axis-day.ts:24` |
 | `TimelineDateMenu` | 1 | `useAxisDay` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/timeline-date-menu/timeline-date-menu.tsx:30` |
 | `split(…)` | 1 | `toMonth` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/components/timeline-period-row/hooks/use-timeline-periods/use-timeline-periods.ts:64` |

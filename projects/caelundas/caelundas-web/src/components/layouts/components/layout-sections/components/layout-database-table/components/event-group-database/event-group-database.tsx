@@ -48,7 +48,7 @@ export function EventGroupDatabase(
   } = properties;
 
   // 🪝 Hooks
-  const { getGroupIndent, getGroupTint } = useTableGroupRow();
+  const { getGroupTint } = useTableGroupRow();
 
   // 🏗 Setup
   const Chevron = row.expanded ? ChevronDown : ChevronRight;
@@ -72,10 +72,7 @@ export function EventGroupDatabase(
           onClick={() => {
             onToggle?.(row.id);
           }}
-          style={{
-            ...getGroupTint(nodeColors, row.node),
-            marginLeft: getGroupIndent(row.depth),
-          }}
+          style={getGroupTint(nodeColors, row.node)}
           type="button"
         >
           <Chevron aria-hidden="true" />

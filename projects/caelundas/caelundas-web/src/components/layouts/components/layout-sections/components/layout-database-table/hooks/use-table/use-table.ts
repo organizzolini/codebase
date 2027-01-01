@@ -5,7 +5,7 @@ import { useDurationSpan } from "../../../../../../hooks/use-duration-span/use-d
 
 import { useTableCellText } from "./hooks/use-table-cell-text/use-table-cell-text";
 import { useTableCells } from "./hooks/use-table-cells/use-table-cells";
-import { useTableColumns } from "./hooks/use-table-columns/use-table-columns";
+import { resolveColumns } from "./use-table.utilities";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { DayRange } from "../../layout-database-table.types";
@@ -14,7 +14,7 @@ import type { UseTableResult } from "./use-table.types";
 // 🧩 Hook
 
 /**
- * Resolves the table's columns and widths, and writes each event's cell text, time and day listing.
+ * Resolves the table's columns, and writes each event's cell text, time and day listing.
  */
 export function useTable(): UseTableResult {
   // 🪝 Hooks
@@ -27,7 +27,6 @@ export function useTable(): UseTableResult {
     isPositionColumn,
     isTimeColumn,
   } = useTableCells();
-  const { getColumnWidth, getTableWidth, resolveColumns } = useTableColumns();
   const { formatEventDuration, getCellText } = useTableCellText({
     formatCellTime,
     formatDurationSpan,
@@ -68,9 +67,7 @@ export function useTable(): UseTableResult {
     formatEventDuration,
     getAttributeCellEntries,
     getCellText,
-    getColumnWidth,
     getDayListing,
-    getTableWidth,
     isPositionColumn,
     isTimeColumn,
     resolveColumns,

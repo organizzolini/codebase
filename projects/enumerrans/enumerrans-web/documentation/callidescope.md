@@ -154,7 +154,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 NumberFields(properties: Readonly<NumberFieldsProperties>): ReactNode [projects/enumerrans/enumerrans-web/src/components/numbers-page/components/number-entry/components/number-fields/number-fields.tsx:28]
    ↳ Renders a card's fields, each by its name, in the selection's order.
-  └─> useResultFormat(): UseResultFormatResult [projects/common/presentation/src/components/querying/query-results/hooks/use-result-format/use-result-format.ts:11]
+  └─> useResultFormat(): UseResultFormatResult [projects/common/presentation/src/components/querying/query-results/hooks/use-result-format/use-result-format.ts:14]
      ↳ Words and lays out what the results draw.
 ```
 

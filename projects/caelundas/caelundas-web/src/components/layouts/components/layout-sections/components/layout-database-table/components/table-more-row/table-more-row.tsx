@@ -1,6 +1,5 @@
 import { ChevronsDown } from "lucide-react";
 
-import { useTableGroupRow } from "../../hooks/use-table-group-row/use-table-group-row";
 import { PILL_CLASS_NAME } from "../../layout-database-table.constants";
 
 import type { TableRowModel } from "../../layout-database-table.types";
@@ -26,7 +25,6 @@ export function TableMoreRow(
   const { className, onMore, row } = properties;
 
   // 🪝 Hooks
-  const { getGroupIndent } = useTableGroupRow();
 
   // 🏗 Setup
   const { groupId, next, shown, total } = row;
@@ -46,16 +44,13 @@ export function TableMoreRow(
     >
       <button
         aria-label={text}
-        className="flex h-9 w-full cursor-pointer items-center px-2 text-left"
+        className="flex h-9 w-full cursor-pointer items-center ps-(--query-indent) pe-2 text-left"
         onClick={() => {
           onMore?.(groupId, shown);
         }}
         type="button"
       >
-        <span
-          className={`${PILL_CLASS_NAME} text-sm font-medium`}
-          style={{ marginLeft: getGroupIndent(row.depth) }}
-        >
+        <span className={`${PILL_CLASS_NAME} text-sm font-medium`}>
           <ChevronsDown aria-hidden="true" />
           {text}
         </span>
