@@ -1,3 +1,9 @@
+## 0.0.130 (2027-01-01)
+
+### 💅 Refactors
+
+- **presentation,caelundas:** ♻️ draw every app's table with one component ([#4538](https://github.com/organizzolini/codebase/pull/4538), [#4482](https://github.com/organizzolini/codebase/issues/4482))
+
 ## 0.0.129 (2027-01-01)
 
 ### 🚀 Features

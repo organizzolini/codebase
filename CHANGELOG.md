@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.36.1](https://github.com/organizzolini/codebase/compare/v8.36.0...v8.36.1) (2027-01-01)
+
+### ♻️ Code Refactoring
+
+* **presentation,caelundas:** ♻️ draw every app's table with one component ([#4538](https://github.com/organizzolini/codebase/issues/4538)) ([eb19885](https://github.com/organizzolini/codebase/commit/eb1988540192675174d225fcc503a9fa88bf5ee7)), closes [#4482](https://github.com/organizzolini/codebase/issues/4482), references [#4526](https://github.com/organizzolini/codebase/issues/4526) [#4513](https://github.com/organizzolini/codebase/issues/4513)
+
 ## [8.36.0](https://github.com/organizzolini/codebase/compare/v8.35.1...v8.36.0) (2027-01-01)
 
 ### ✨ Features
