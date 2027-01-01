@@ -41,6 +41,20 @@ export class PostgresqlNormalizationCandidatesService {
 
   // 🔏 Private Methods
 
+  /** Leaves out flags, which decide others only as part of a key. Ones set from one default agree without a rule. */
+  private dropFlags(
+    { columns }: PostgresNormalizationTable,
+    determining: readonly string[],
+  ): string[] {
+    const flags = new Set(
+      columns
+        .filter(({ type }) => type === POSTGRES_NORMALIZATION_FLAG_TYPE)
+        .map(({ name }) => name),
+    );
+
+    return determining.filter((column) => !flags.has(column));
+  }
+
   /** Whether two keys to the tree's own table make up the primary key. */
   private isClosureTable({
     foreignKeys,
@@ -221,17 +235,6 @@ export class PostgresqlNormalizationCandidatesService {
     );
   }
 
-  /** Determining columns that need no key beside them. Flags set from one default agree without a rule. */
-  private listPairedColumns(table: PostgresNormalizationTable): string[] {
-    return this.listPlainColumns(table)
-      .filter(
-        ({ type }) =>
-          type !== POSTGRES_NORMALIZATION_FLAG_TYPE &&
-          !POSTGRES_NORMALIZATION_EXCLUDED_TYPE_PATTERN.test(type),
-      )
-      .map(({ name }) => name);
-  }
-
   /** Columns holding facts of their own that are no key alone. */
   private listPlainColumns({
     columns,
@@ -274,7 +277,7 @@ export class PostgresqlNormalizationCandidatesService {
   ): PostgresNormalizationCandidates["skipped"] {
     return [
       {
-        columns: this.listPairedColumns(table),
+        columns: this.dropFlags(table, this.listDeterminingColumns(table)),
         maximum: POSTGRES_NORMALIZATION_PAIR_MAXIMUM,
         reason: `${POSTGRES_NORMALIZATION_PAIRS}, since more than ${POSTGRES_NORMALIZATION_PAIR_MAXIMUM} columns may determine others`,
       },
@@ -298,12 +301,12 @@ export class PostgresqlNormalizationCandidatesService {
     table: PostgresNormalizationTable,
   ): { readonly from: string[]; readonly size: number }[] {
     const columns = this.listDeterminingColumns(table);
-    const paired = this.listPairedColumns(table);
+    const notFlags = this.dropFlags(table, columns);
 
     return [
       {
-        from: paired,
-        size: paired.length > POSTGRES_NORMALIZATION_PAIR_MAXIMUM ? 1 : 2,
+        from: notFlags,
+        size: notFlags.length > POSTGRES_NORMALIZATION_PAIR_MAXIMUM ? 1 : 2,
       },
       ...this.listKeys(table).map((key) => ({
         from: columns.filter((column) => key.includes(column)),
