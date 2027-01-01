@@ -153,6 +153,9 @@ export interface PostgresUriConnection {
   /** The server's port; 5432 when the URI names none. */
   readonly port: number;
 
+  /** The TLS mode of a client tool; libpq's own default when absent. */
+  readonly sslMode?: "disable";
+
   /** The decoded role name. */
   readonly username: string;
 }

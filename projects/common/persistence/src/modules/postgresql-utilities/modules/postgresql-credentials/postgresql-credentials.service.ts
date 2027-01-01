@@ -126,7 +126,7 @@ export class PostgresqlCredentialsService {
     );
     if (connection === undefined) return inherited;
 
-    const { database, host, password, port, username } = connection;
+    const { database, host, password, port, sslMode, username } = connection;
     return {
       ...inherited,
       PGDATABASE: database,
@@ -134,6 +134,7 @@ export class PostgresqlCredentialsService {
       PGPORT: String(port),
       PGUSER: username,
       ...(password === "" ? {} : { PGPASSWORD: password }),
+      ...(sslMode === undefined ? {} : { PGSSLMODE: sslMode }),
     };
   }
 }

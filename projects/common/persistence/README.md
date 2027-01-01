@@ -1018,6 +1018,11 @@ other connection option. The truncate for `--clean --data` connects through
 the `pg` driver with no `ssl` option at all. A server that requires TLS is
 therefore not reachable through these commands today.
 
+A sync's client tools connect through its port-forward without TLS. Postgres
+resets a TLS connection as it closes, and `kubectl` ends the whole forward on a
+reset, so the next tool would find nothing there. `kubectl` itself encrypts
+what it forwards.
+
 ## Seeding a local database
 
 Every `*-db` project has a `seed` target, which gives a machine with nothing but
