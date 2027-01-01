@@ -37,7 +37,8 @@ jobs:
   continuous-deployment:
     name: ${{ matrix.target.emoji }} ${{ matrix.target.name }}
     # A release commit holds nothing of its own to deploy.
-    if: ${{ !startsWith(github.event.head_commit.message, 'chore(release)') }}
+    if: >-
+      !startsWith(github.event.head_commit.message, 'chore(release): 🔖 tag ')
     runs-on: ubuntu-latest
     # One line per target, where every merge waits its turn: no run is stopped,
     # and none replaces one that waits. Pull requests run Continuous Integration.
@@ -84,6 +85,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           SHA: ${{ github.sha }}
           TARGET_ID: ${{ matrix.target.id }}
+          REF: ${{ github.ref }}
           EVENT_NAME: ${{ github.event_name }}
           PUSH_BEFORE: ${{ github.event.before }}
         run: |
@@ -114,9 +116,15 @@ jobs:
             fi
           fi
 
-          # A run started again after a later merge's release has nothing left to
-          # release, and would reuse version numbers that release took.
+          # Only `main` is released. A run started again after a later merge's release
+          # has nothing left to release, and would reuse version numbers it took.
           if [ "$TARGET_ID" = "push-releases" ]; then
+            if [ "$REF" != "refs/heads/main" ]; then
+              echo "⏭️ $REF is not main, so nothing is released from it"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
             latest="$(gh api "repos/$REPOSITORY/releases/latest" --jq .tag_name)"
             position="$(gh api "repos/$REPOSITORY/compare/${SHA}...${latest}" --jq .status)"
             if [ "$position" = "ahead" ]; then
@@ -239,8 +247,7 @@ jobs:
         run: bash scripts/git/check-commit-signing-configuration.sh
 
       # Puts earlier releases' commits on top of the merged commit, then versions the
-      # ic-suite packages and writes their changelogs, uncommitted. 🛬 Land Release
-      # moves the release commit to `main`, so a newer merge never stops this run.
+      # ic-suite packages and writes their changelogs, uncommitted.
       # It runs before the build, so npm gets the build of the published manifest.
       - name: 🏷️ Version Packages
         id: version-packages
