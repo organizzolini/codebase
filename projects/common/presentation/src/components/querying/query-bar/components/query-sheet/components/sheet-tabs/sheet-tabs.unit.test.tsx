@@ -18,6 +18,7 @@ describe(SheetTabs, () => {
           { count: 0, name: "Sort", view: { menu: "sort" } },
           { count: 0, name: "View", view: { entry: "View", menu: "list" } },
         ]}
+        hasList
       />,
     );
 

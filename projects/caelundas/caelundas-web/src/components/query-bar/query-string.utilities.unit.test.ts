@@ -43,12 +43,16 @@ describe("query string", () => {
     it("reads what the page draws", () => {
       expect(readDisplay()).toStrictEqual({
         colors: true,
+        compact: false,
         compare: false,
         icons: false,
         symbols: "glyphs",
       });
-      expect(readDisplay(["emojis", "compare", "icons"])).toStrictEqual({
+      expect(
+        readDisplay(["emojis", "compact", "compare", "icons"]),
+      ).toStrictEqual({
         colors: false,
+        compact: true,
         compare: true,
         icons: true,
         symbols: "emojis",

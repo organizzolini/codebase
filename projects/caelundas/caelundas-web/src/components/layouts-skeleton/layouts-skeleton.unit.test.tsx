@@ -54,6 +54,12 @@ describe(LayoutsSkeleton, () => {
     },
   );
 
+  it("draws no toolbar where the link floats the query bar", () => {
+    render(<LayoutsSkeleton isCompact />);
+
+    expect(screen.queryByTestId("skeleton-toolbar")).toBeNull();
+  });
+
   it("heads a timeline of the link's year with its halves and quarters", () => {
     render(
       <LayoutsSkeleton

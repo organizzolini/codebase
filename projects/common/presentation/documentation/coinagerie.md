@@ -18,7 +18,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **cut**: Cell-selection action that clears the source cells after a copy, applied as a clear-or-cut batch in data-grid.
 - **degree**: Angle unit in gantt arrow geometry, where a 45-degree bend shapes the pointer of a dependency bubble.
 - **dimension**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no measurement in this project.
-- **dismissal**: A sheet or menu closing from a press outside it, which the side drawer turns off with `disablePointerDismissal`.
+- **dismissal**: A sheet or menu closing from a press outside it, which a sheet entry with `keepsPage` turns off with `disablePointerDismissal`.
 - **either**: The name filter rules share when a result needs to match only one of them, as every way of one search does.
 - **epoch**: Counter ref in cascader async loading that increments on each request, so stale responses can be detected and dropped.
 - **estimate**: Verb or pre-measurement value in data-grid and cascader virtualization, used to size rows before real measurement.

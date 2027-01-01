@@ -54,12 +54,12 @@ describe(SheetButtons, () => {
   });
 
   it.each([
-    [undefined, ["Filter", "Sort"]],
-    [true, ["Sort"]],
+    [true, ["Filter", "Sort"]],
+    [undefined, ["Sort"]],
   ])(
-    "fitted %s, shows the name of each button without an icon in its place",
-    (isFitted, shown) => {
-      draw({ isFitted });
+    "as tabs %s, shows the name of each button without an icon in its place",
+    (isTabs, shown) => {
+      draw({ isTabs });
 
       expect(
         ["Filter", "Sort"].filter(

@@ -121,6 +121,7 @@ export function IndexCalendar(
                 valuedAttributes={loaded.valuedAttributes}
               />
             )}
+            filtersBelow={derived.compact}
             firstPosition={derived.firstPosition}
             grouping={loaded.grouping}
             icons={derived.icons}

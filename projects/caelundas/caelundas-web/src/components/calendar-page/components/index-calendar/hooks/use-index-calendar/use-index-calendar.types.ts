@@ -35,6 +35,8 @@ export interface UseIndexCalendarOptions {
 export interface UseIndexCalendarResult {
   anchor: Date;
   colors: boolean;
+  /** Whether the query bar floats at the bottom. */
+  compact: boolean;
   compare: boolean;
   fields: readonly EventGroupField[];
   firstPosition: number | undefined;

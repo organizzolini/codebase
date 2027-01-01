@@ -1,3 +1,5 @@
+import type { LayoutName } from "../query-bar/hooks/use-layout-parameters/layout-names.types";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -6,6 +8,17 @@
  * A phone's layout fills the viewport less the query bar's room.
  */
 export const PHONE_LAYOUT_CLASS_NAME = "min-h-[calc(100dvh-6rem)] flex-1";
+
+/** The layouts with no scroller of their own. */
+export const PAGE_SCROLLING_LAYOUTS: ReadonlySet<LayoutName> = new Set([
+  "calendar-month",
+  "calendar-year",
+  "totals",
+]);
+
+/** Fits them, or the calendar within, to their content. */
+export const PAGE_SCROLLING_CLASS_NAME =
+  "flex-[1_0_auto] [&_[data-slot=event-calendar]]:flex-[1_0_auto]";
 
 /**
  * Vendored calendar surfaces, set through class hooks.

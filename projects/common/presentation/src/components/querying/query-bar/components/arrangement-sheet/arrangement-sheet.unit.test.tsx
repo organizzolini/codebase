@@ -33,7 +33,7 @@ function draw(properties: Partial<ArrangementSheetProperties> = {}): void {
       onChange={vi.fn<() => void>()}
       renderValuePanel={renderSampleValuePanel}
       value={EMPTY}
-      variant="bottom"
+      isPhone
       {...properties}
     />,
   );

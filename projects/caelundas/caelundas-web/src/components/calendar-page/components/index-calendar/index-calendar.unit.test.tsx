@@ -109,6 +109,26 @@ describe(IndexCalendar, () => {
     });
   });
 
+  it("moves the query bar below the calendar when the link says compact", async () => {
+    serveCalendarApi();
+    const parameters = { display: ["compact" as const] };
+    const { wrapper } = await createSearchWrapper(parameters);
+
+    render(
+      <IndexCalendar
+        layout="calendar-month"
+        layoutHandlers={{ ...HANDLERS, params: parameters }}
+        loaded={LOADED}
+        shown={{ groups: null, metrics: null }}
+        timeZone="America/New_York"
+        isWide
+      />,
+      { wrapper },
+    );
+
+    expect(screen.getByTestId("calendar-toolbar").className).toBe("order-last");
+  });
+
   it("passes selected columns through on the table layout", async () => {
     serveCalendarApi();
     const { wrapper } = await createSearchWrapper({

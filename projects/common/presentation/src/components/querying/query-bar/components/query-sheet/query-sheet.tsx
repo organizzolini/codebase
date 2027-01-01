@@ -30,9 +30,9 @@ import type { ReactNode } from "react";
 
 // 🔐 Private Constants
 
-/** The width beside a page; the drawer fits height to content. */
-const SIDE_WIDTH =
-  "data-[swipe-axis=x]:[--drawer-content-width:min(25rem,100vw)] data-[swipe-axis=x]:sm:[--drawer-content-width:25rem]";
+/** A wide screen's popup, above the bar. */
+const POPUP =
+  "data-[swipe-direction=down]:md:bottom-19 data-[swipe-direction=down]:md:rounded-xl data-[swipe-direction=down]:md:border data-[swipe-direction=down]:md:[--closed-transform:translate3d(0,1rem,0)] md:mx-auto md:w-100 md:shadow-lg md:after:hidden md:data-ending-style:opacity-0 md:data-starting-style:opacity-0";
 
 // 🔖 Type
 
@@ -45,16 +45,16 @@ export interface QuerySheetProperties extends QuerySheetBinding {
   entries?: readonly QuerySheetEntry[] | undefined;
   /** The buttons' icons; the strips' own without it. */
   icons?: QueryBarIcons | undefined;
+  /** A phone's sheet covers its page; a wider screen's leaves the page in use. */
+  isPhone: boolean;
   /** The strips drawn; all of them without it. */
   strips?: readonly AttributeStrip[] | undefined;
-  /** A phone's bar below a sheet, or buttons beside a drawer the page is used past. */
-  variant: "bottom" | "side";
 }
 
 // 🧩 Component
 
 /**
- * Renders the strips as buttons that open a sheet, and an ellipsis that lists them all.
+ * Renders the strips as buttons that open a sheet, and a phone's ellipsis that lists them all.
  */
 export function QuerySheet(
   properties: Readonly<QuerySheetProperties>,
@@ -64,8 +64,8 @@ export function QuerySheet(
     closeLabel = "Close",
     entries = [],
     icons = STRIP_ICONS,
+    isPhone,
     strips = ARRANGEMENT_STRIPS,
-    variant,
     ...binding
   } = properties;
   const { onChange, query } = binding;
@@ -76,12 +76,13 @@ export function QuerySheet(
   const { either, setView, view } = useSheetView(query);
   /** The button the sheet hands the focus back to. */
   const opener = useReference<HTMLElement | null>(null);
+  const root = useReference<HTMLDivElement>(null);
 
   // 🏗 Setup
-  const isBottom = variant === "bottom";
-  const rows = toRows({ entries, icons, isReversed: isBottom, query, strips });
+  const rows = toRows({ entries, icons, query, strips });
   const { entry, held } = toShown(view, rows, entries);
-  const isModal = isBottom && entry?.keepsPage !== true;
+  const keepsPage = entry?.keepsPage === true;
+  const isModal = isPhone && !keepsPage;
 
   // 💪 Handlers
   // Leaving an "or" makes plain whatever it left alone.
@@ -102,32 +103,33 @@ export function QuerySheet(
   // 🎨 Markup
   return (
     <div
+      ref={root}
       className={className}
       data-testid="query-sheet"
     >
       <SheetBar
         held={held}
+        isPhone={isPhone}
         onPick={(next, button) => {
           opener.current = button;
           turnTo(toShown(next, rows, entries).held === held ? undefined : next);
         }}
         rows={rows}
-        variant={variant}
       />
       <Drawer
-        disablePointerDismissal={!isModal}
+        disablePointerDismissal={keepsPage}
         modal={isModal}
         onOpenChange={(isOpen, details) => {
-          // The page beside a drawer keeps its own Escape.
-          if (isOpen || (!isModal && isPageEscape(details))) return;
+          const isKept =
+            !isModal && isElsewhere(details, root.current, keepsPage);
 
-          turnTo();
+          if (!isOpen && !isKept) turnTo();
         }}
         open={view !== undefined}
-        swipeDirection={isBottom ? "down" : "right"}
+        swipeDirection="down"
       >
         <DrawerContent
-          className={SIDE_WIDTH}
+          className={POPUP}
           finalFocus={opener}
         >
           <DrawerTitle className="sr-only">Query</DrawerTitle>
@@ -135,10 +137,9 @@ export function QuerySheet(
             <SheetList
               className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3 *:shrink-0"
               entry={entry}
+              hasList={isPhone}
               left={view.left}
-              onClose={() => {
-                setView(undefined);
-              }}
+              onClose={turnTo}
               onView={setView}
               rows={rows}
             />
@@ -157,6 +158,7 @@ export function QuerySheet(
               <SheetTabs
                 className="flex shrink-0 items-center p-2"
                 current={held}
+                hasList={isPhone}
                 onView={turnTo}
                 rows={rows}
               />
@@ -171,12 +173,10 @@ export function QuerySheet(
               />
             </div>
           )}
-          {entry?.keepsPage ? null : (
+          {keepsPage ? null : (
             <SheetFooter
               label={closeLabel}
-              onClose={() => {
-                turnTo();
-              }}
+              onClose={turnTo}
             />
           )}
         </DrawerContent>
@@ -187,18 +187,25 @@ export function QuerySheet(
 
 // 🔏 Private Functions
 
-/** Whether an Escape was pressed outside any dialog, as in the page. */
-function isPageEscape({
-  event,
-  reason,
-}: DrawerRootChangeEventDetails): boolean {
-  const { target } = event;
+/** Whether a sheet beside its page stays open: the bar turns it, and the page keeps its Escapes. */
+function isElsewhere(
+  { event, reason }: DrawerRootChangeEventDetails,
+  bar: HTMLElement | null,
+  keepsPage: boolean,
+): boolean {
+  const target =
+    event instanceof FocusEvent ? event.relatedTarget : event.target;
 
-  return (
-    reason === "escape-key" &&
-    target instanceof Element &&
-    target.closest('[role="dialog"]') === null
-  );
+  // The focus went nowhere, as when what held it is no longer drawn.
+  if (!(target instanceof Element)) return reason === "focus-out";
+
+  const isOnBar = bar?.contains(target) === true;
+
+  if (reason === "escape-key")
+    return !isOnBar && target.closest('[role="dialog"]') === null;
+  if (reason === "focus-out") return keepsPage || isOnBar;
+
+  return reason === "outside-press" && isOnBar;
 }
 
 /** The sheet's closing button. */
@@ -210,7 +217,9 @@ function SheetFooter({
     <DrawerFooter className="p-3 pt-2">
       <Button
         className="h-auto min-h-12 whitespace-normal"
-        onClick={onClose}
+        onClick={() => {
+          onClose();
+        }}
       >
         {label}
       </Button>

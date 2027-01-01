@@ -19,7 +19,7 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** What the strips take, and where their sheet sits. */
+/** What the strips take, and what their sheet adds. */
 export interface ArrangementSheetProperties extends Pick<
   AttributeQueryStripProperties,
   | "canCollapse"
@@ -45,14 +45,14 @@ export interface ArrangementSheetProperties extends Pick<
   hidden?: readonly (AttributeStrip | SheetSettingName)[] | undefined;
   /** The strips' icons; their own without it. */
   icons?: QueryBarIcons | undefined;
+  /** Whether the screen is a phone's. */
+  isPhone: boolean;
   /** The facets a page sets itself, drawn locked in Group. */
   locked?: QuerySheetProperties["locked"];
   /** How the listed strips' menus search and open. */
   menus?: QueryMenuOptions | undefined;
   /** How many results, or groups of them, the closing button says. */
   total?: number | undefined;
-  /** A phone's bar, or buttons beside a drawer. */
-  variant: "bottom" | "side";
 }
 
 // 🧩 Component
@@ -63,7 +63,7 @@ export interface ArrangementSheetProperties extends Pick<
 export function ArrangementSheet(
   properties: Readonly<ArrangementSheetProperties>,
 ): ReactNode {
-  const { catalog, className, total, value, variant } = properties;
+  const { catalog, className, total, value } = properties;
   const { displayRows, hidden = [], icons = STRIP_ICONS } = properties;
 
   // 🪝 Hooks
@@ -109,6 +109,7 @@ export function ArrangementSheet(
       failedAttributes={properties.failedAttributes}
       hint={properties.hint}
       icons={icons}
+      isPhone={properties.isPhone}
       locked={properties.locked}
       onChange={onChange}
       onCollapseAll={properties.onCollapseAll}
@@ -117,7 +118,6 @@ export function ArrangementSheet(
       renderValuePanel={properties.renderValuePanel}
       strips={toStrips(hidden)}
       value={value}
-      variant={variant}
     />
   );
 }

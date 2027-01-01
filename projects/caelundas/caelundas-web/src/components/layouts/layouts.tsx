@@ -76,6 +76,10 @@ export interface LayoutsProperties {
    */
   filters?: ((date: FilterDateRange) => ReactNode) | undefined;
   /**
+   * Whether the filters float at the bottom of a wide page; they are above the layout when absent.
+   */
+  filtersBelow?: boolean;
+  /**
    * The place of the table's first event when it is not grouped, from 1; the first when absent.
    */
   firstPosition?: number | undefined;
@@ -191,16 +195,14 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     onRangeChange: properties.onRangeChange,
   };
   const listed = { ...shared, colorOf };
+  const toolbar = (
+    <CalendarToolbar
+      filters={toolbarFilters}
+      isLast={properties.filtersBelow}
+    />
+  );
   // A phone has no toolbar row: its filters follow the layout.
-  const [above, below] = compact
-    ? [null, toolbarFilters]
-    : [
-        <CalendarToolbar
-          key="toolbar"
-          filters={toolbarFilters}
-        />,
-        null,
-      ];
+  const [above, below] = compact ? [null, toolbarFilters] : [toolbar, null];
   // 💪 Handlers
   // ♻️ Lifecycle
   // 🏁 Early Returns
