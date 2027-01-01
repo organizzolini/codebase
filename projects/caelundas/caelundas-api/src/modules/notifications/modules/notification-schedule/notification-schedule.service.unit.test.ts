@@ -10,7 +10,10 @@ import { PushSubscriptionsService } from "../push-subscriptions/push-subscriptio
 
 import { NotificationScheduleService } from "./notification-schedule.service";
 
-import type { EventMoment } from "../notification-query/notification-query.types";
+import type {
+  EventMoment,
+  OngoingEvent,
+} from "../notification-query/notification-query.types";
 import type { ClaimedSubscription } from "../push-subscriptions/push-subscriptions.types";
 
 const NOW = new Date("2027-03-10T15:24:30.000Z");
@@ -30,6 +33,8 @@ const claimed = (
   moments: ["start"],
   publicKey: "p256dh",
   since: SINCE,
+  summaryTime: null,
+  summaryZone: null,
   ...overrides,
 });
 
@@ -39,15 +44,23 @@ const event: EventMoment = {
   name: "Mars in Virgo",
 };
 
+const lasting: OngoingEvent = {
+  name: "Venus in Leo",
+  since: new Date("2027-03-05T15:24:00.000Z"),
+  until: new Date("2027-03-20T15:24:00.000Z"),
+};
+
 /** Builds the service over the subscriptions and moments due. */
 async function build({
   hasMoments = true,
   moments = [event],
+  ongoing = [lasting],
   publicKey = "key",
   subscriptions = [claimed()],
 }: {
   hasMoments?: boolean;
   moments?: EventMoment[];
+  ongoing?: OngoingEvent[];
   publicKey?: null | string;
   subscriptions?: ClaimedSubscription[];
 } = {}): Promise<{
@@ -55,6 +68,9 @@ async function build({
   error: ReturnType<typeof vi.fn<LoggerService["error"]>>;
   findMoments: ReturnType<
     typeof vi.fn<NotificationQueryService["findMoments"]>
+  >;
+  findOngoing: ReturnType<
+    typeof vi.fn<NotificationQueryService["findOngoing"]>
   >;
   finish: ReturnType<typeof vi.fn<PushSubscriptionsService["finish"]>>;
   hasMomentsAsked: ReturnType<
@@ -72,6 +88,9 @@ async function build({
   const findMoments = vi
     .fn<NotificationQueryService["findMoments"]>()
     .mockResolvedValue(moments);
+  const findOngoing = vi
+    .fn<NotificationQueryService["findOngoing"]>()
+    .mockResolvedValue(ongoing);
   const finish = vi
     .fn<PushSubscriptionsService["finish"]>()
     .mockResolvedValue();
@@ -107,6 +126,7 @@ async function build({
           provide: NotificationQueryService,
           useValue: {
             findMoments,
+            findOngoing,
             hasMoments: hasMomentsAsked,
           },
         },
@@ -122,6 +142,7 @@ async function build({
     claim,
     error,
     findMoments,
+    findOngoing,
     finish,
     hasMomentsAsked,
     release,
@@ -317,6 +338,82 @@ describe(NotificationScheduleService, () => {
     await service.tick();
 
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { now: "2027-03-10T14:00:00.000Z", title: "a winter morning in Chicago" },
+    { now: "2027-03-20T13:00:00.000Z", title: "a summer morning there" },
+  ])("sums up at the time of day asked for, $title", async ({ now }) => {
+    expect.hasAssertions();
+
+    const at = new Date(now);
+    const summary = { summaryTime: "08:00", summaryZone: "America/Chicago" };
+    const since = new Date(at.getTime() - 60_000);
+    const { findMoments, findOngoing, send, service } = await build({
+      hasMoments: false,
+      subscriptions: [
+        claimed({ ...summary, since }),
+        claimed({ endpoint: "two", id: "2", since }),
+        claimed({ ...summary, endpoint: "three", id: "3", since }),
+        claimed({
+          ...summary,
+          endpoint: "four",
+          id: "4",
+          since,
+          summaryTime: "08:01",
+        }),
+      ],
+    });
+
+    vi.setSystemTime(at);
+    await service.tick();
+
+    expect(
+      send.mock.calls.map(([{ endpoint }, { title }]) => [endpoint, title]),
+    ).toStrictEqual([
+      ["one", "1 ongoing event"],
+      ["three", "1 ongoing event"],
+    ]);
+    // One query, so one read.
+    expect(findOngoing).toHaveBeenCalledTimes(1);
+    expect(findMoments).not.toHaveBeenCalled();
+  });
+
+  it("sums up a time before midnight that a minute after it makes up for", async () => {
+    expect.hasAssertions();
+
+    const { send, service } = await build({
+      hasMoments: false,
+      subscriptions: [
+        claimed({
+          since: new Date("2027-03-10T14:55:00.000Z"),
+          summaryTime: "23:58",
+          summaryZone: "Asia/Tokyo",
+        }),
+      ],
+    });
+
+    vi.setSystemTime(new Date("2027-03-10T15:02:00.000Z"));
+    await service.tick();
+
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends no summary when nothing is ongoing", async () => {
+    expect.hasAssertions();
+
+    const { finish, send, service } = await build({
+      hasMoments: false,
+      ongoing: [],
+      subscriptions: [
+        claimed({ summaryTime: "15:24", summaryZone: "Europe/London" }),
+      ],
+    });
+
+    await service.tick();
+
+    expect(send).not.toHaveBeenCalled();
+    expect(finish).toHaveBeenCalledExactlyOnceWith(["1"], MINUTE);
   });
 
   it("sends nothing without a key", async () => {

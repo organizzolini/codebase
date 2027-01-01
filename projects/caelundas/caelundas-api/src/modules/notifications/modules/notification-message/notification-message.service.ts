@@ -4,8 +4,10 @@ import moment from "moment-timezone";
 import { NOTIFICATION_ZONE } from "../notification-query/notification-query.constants";
 
 import {
+  LENGTH_THRESHOLDS,
   MAXIMUM_LINES,
   MAXIMUM_LINK_LENGTH,
+  MAXIMUM_ONGOING_LINES,
   MOMENT_ENDINGS,
   SETTINGS_LINK,
   SITE_URL,
@@ -14,6 +16,7 @@ import {
 import type {
   EventMoment,
   NotificationRange,
+  OngoingEvent,
 } from "../notification-query/notification-query.types";
 import type {
   PushNotification,
@@ -43,6 +46,21 @@ export class NotificationMessageService {
   /** A day as people write it. */
   private writeDay(day: string): string {
     return moment.utc(day).format("MMMM D, YYYY");
+  }
+
+  /** The time between two instants, in its largest fitting unit. */
+  private writeLength(from: Date, to: Date): string {
+    return moment.duration(moment(to).diff(from)).humanize(LENGTH_THRESHOLDS);
+  }
+
+  /** The first of the lines, and how many more there are. */
+  private writeLines(lines: readonly string[], maximum: number): string {
+    const more = lines.length - maximum;
+
+    return [
+      ...lines.slice(0, maximum),
+      ...(more > 0 ? [`and ${String(more)} more`] : []),
+    ].join("\n");
   }
 
   /** What a moment is, such as `Mars in Virgo starts`. */
@@ -76,17 +94,35 @@ export class NotificationMessageService {
       };
     }
 
-    const lines = moments
-      .slice(0, MAXIMUM_LINES)
-      .map((each) => `${this.writeTime(each)} ${this.writeMoment(each)}`);
-    const more = moments.length - lines.length;
-
     return {
       ...shared,
-      body: [...lines, ...(more > 0 ? [`and ${String(more)} more`] : [])].join(
-        "\n",
+      body: this.writeLines(
+        moments.map(
+          (each) => `${this.writeTime(each)} ${this.writeMoment(each)}`,
+        ),
+        MAXIMUM_LINES,
       ),
       title: `${String(moments.length)} events, New York time`,
+    };
+  }
+
+  /** The daily notification of how far along each ongoing event is. */
+  public summarize(
+    events: readonly OngoingEvent[],
+    now: Date,
+    link: string,
+  ): PushNotification {
+    return {
+      body: this.writeLines(
+        events.map(
+          ({ name, since, until }) =>
+            `${name}: ${this.writeLength(since, now)} in, ${this.writeLength(now, until)} left`,
+        ),
+        MAXIMUM_ONGOING_LINES,
+      ),
+      navigate: this.toUrl(link),
+      tag: "summary",
+      title: `${String(events.length)} ongoing ${events.length === 1 ? "event" : "events"}`,
     };
   }
 

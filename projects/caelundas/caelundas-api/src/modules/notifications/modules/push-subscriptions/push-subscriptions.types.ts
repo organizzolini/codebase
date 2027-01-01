@@ -22,6 +22,8 @@ export interface StoredSubscription
       | "lastDay"
       | "link"
       | "publicKey"
+      | "summaryTime"
+      | "summaryZone"
     > {
   moments: NotificationMoment[];
 }

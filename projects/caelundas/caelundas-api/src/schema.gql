@@ -489,6 +489,14 @@ type NotificationSubscription {
   """The query string that opens the query on the site."""
   link: String!
   moments: [NotificationMoment!]!
+
+  """
+  When to sum up the query's ongoing events each day, as HH:mm; null for never.
+  """
+  summaryTime: String
+
+  """The IANA zone of that time, such as America/New_York."""
+  summaryZone: String
 }
 
 input NotificationSubscriptionInput {
@@ -509,6 +517,14 @@ input NotificationSubscriptionInput {
 
   """The browser's p256dh key."""
   publicKey: String!
+
+  """
+  When to sum up the query's ongoing events each day, as HH:mm; null for never.
+  """
+  summaryTime: String
+
+  """The IANA zone of that time, such as America/New_York."""
+  summaryZone: String
 }
 
 type Notifications {

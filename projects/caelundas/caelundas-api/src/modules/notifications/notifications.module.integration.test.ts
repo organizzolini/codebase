@@ -40,10 +40,10 @@ vi.mock("web-push", async (importOriginal) => ({
 
 const ENDPOINT = "https://fcm.googleapis.com/fcm/send/one";
 const SUBSCRIBE = `mutation ($subscription: NotificationSubscriptionInput!) {
-  subscribeToNotifications(subscription: $subscription) { firstDay lastDay link moments }
+  subscribeToNotifications(subscription: $subscription) { firstDay lastDay link moments summaryTime summaryZone }
 }`;
 const FIND = `query ($endpoint: String) {
-  notifications(endpoint: $endpoint) { publicKey subscription { firstDay lastDay link moments } }
+  notifications(endpoint: $endpoint) { publicKey subscription { firstDay lastDay link moments summaryTime summaryZone } }
 }`;
 const ESTIMATE = `query ($filtering: FilteringInput!, $moments: [NotificationMoment!]!) {
   notificationEstimate(filtering: $filtering, moments: $moments)
@@ -147,6 +147,8 @@ describe("notifications suite", { timeout: 60_000 }, () => {
           lastDay: "2026-03-31",
           link: "?filtering=march",
           moments: ["HAPPEN"],
+          summaryTime: null,
+          summaryZone: null,
         },
       },
     });
@@ -242,6 +244,39 @@ describe("notifications suite", { timeout: 60_000 }, () => {
     await expect(
       tickAt("2026-03-05T03:30:00.000Z", "2026-03-05T05:00:00.000Z"),
     ).resolves.toStrictEqual(["Mars Retrograde ends"]);
+  });
+
+  it("sums up what is ongoing once a day, at the time asked for, on the query's days", async () => {
+    expect.hasAssertions();
+
+    // The retrograde goes on from 10:30 PM on the 4th in New York to midnight.
+    const summary = {
+      filtering: filtering(
+        on("body", "IS", "body-mars"),
+        on("date", "BETWEEN", "2026-03-04", "2026-03-04"),
+      ),
+      moments: [],
+      summaryTime: "20:00",
+      summaryZone: "America/Los_Angeles",
+    };
+    const { errors } = await subscribe(summary);
+
+    expect(errors).toBeUndefined();
+    await expect(
+      tickAt(
+        "2026-03-04T04:00:00.000Z",
+        "2026-03-05T03:59:00.000Z",
+        "2026-03-05T04:00:00.000Z",
+        "2026-03-05T04:01:00.000Z",
+        "2026-03-06T04:00:00.000Z",
+      ),
+    ).resolves.toStrictEqual(["1 ongoing event"]);
+
+    const [, payload] = vi.mocked(sendNotification).mock.calls[0] ?? [];
+
+    expect(payload).toContain(
+      "Mars Retrograde: 30 minutes in, 60 minutes left",
+    );
   });
 
   it("sends again what a busy push service did not take", async () => {

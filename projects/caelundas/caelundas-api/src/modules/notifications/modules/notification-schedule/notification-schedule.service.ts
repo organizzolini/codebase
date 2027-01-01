@@ -27,11 +27,12 @@ import type {
   NotificationWindow,
 } from "../notification-query/notification-query.types";
 import type { ClaimedSubscription } from "../push-subscriptions/push-subscriptions.types";
-import type { ClaimedGroup } from "./notification-schedule.types";
+import type { ClaimedGroup, DueEvents } from "./notification-schedule.types";
 
 /**
  * Sends each subscription, every minute, the moments of its query since the
- * last, and warns when its days are about to start or run out.
+ * last, sums up the ongoing ones at the time of day it asked for, and warns
+ * when its days are about to start or run out.
  */
 @Injectable()
 export class NotificationScheduleService {
@@ -52,6 +53,29 @@ export class NotificationScheduleService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Writes a subscription all that is due to it. */
+  private compose(
+    subscription: ClaimedSubscription,
+    window: NotificationWindow,
+    { moments: [first, ...others], ongoing }: DueEvents,
+  ): PushNotification[] {
+    const { link } = subscription;
+
+    return [
+      ...this.listWarnings(subscription, window).map((warning) =>
+        this.notificationMessageService.warn(warning, subscription),
+      ),
+      ...(first === undefined
+        ? []
+        : [this.notificationMessageService.announce([first, ...others], link)]),
+      ...(ongoing.length === 0
+        ? []
+        : [
+            this.notificationMessageService.summarize(ongoing, window.to, link),
+          ]),
+    ];
+  }
 
   /** Sends a subscription what is due, until its push service stops taking it. */
   private async deliver(
@@ -86,6 +110,22 @@ export class NotificationScheduleService {
     }
 
     return [...groups.values()];
+  }
+
+  /** Whether the window has a subscription's time of day for its summary. */
+  private isSummaryDue(
+    { summaryTime, summaryZone }: ClaimedSubscription,
+    { from, to }: NotificationWindow,
+  ): boolean {
+    if (summaryTime === null || summaryZone === null) return false;
+
+    // The window can be over midnight, so the time can be on either day.
+    return [from, to].some((instant) => {
+      const day = moment.tz(instant, summaryZone).format("YYYY-MM-DD");
+      const due = moment.tz(`${day} ${summaryTime}`, summaryZone);
+
+      return due.isAfter(from) && due.isSameOrBefore(to);
+    });
   }
 
   /** The warnings of a range that fall due in the window. */
@@ -130,15 +170,20 @@ export class NotificationScheduleService {
     );
   }
 
-  /** Sends subscriptions their warnings and the same events, and settles each. */
+  /** Sends subscriptions of one query all that is due, and settles each. */
   private async sendGroup(
     group: ClaimedGroup,
     window: NotificationWindow,
     hasEvents: boolean,
   ): Promise<void> {
-    const [first, ...others] = hasEvents
-      ? await this.notificationQueryService.findMoments(group[0], window)
-      : [];
+    const events: DueEvents = {
+      moments: hasEvents
+        ? await this.notificationQueryService.findMoments(group[0], window)
+        : [],
+      ongoing: this.isSummaryDue(group[0], window)
+        ? await this.notificationQueryService.findOngoing(group[0], window)
+        : [],
+    };
 
     for (let at = 0; at < group.length; at += CONCURRENT_PUSHES) {
       const settled: Record<Delivery, ClaimedSubscription[]> = {
@@ -150,23 +195,10 @@ export class NotificationScheduleService {
 
       await Promise.all(
         group.slice(at, at + CONCURRENT_PUSHES).map(async (subscription) => {
-          const warnings = this.listWarnings(subscription, window).map(
-            (warning) =>
-              this.notificationMessageService.warn(warning, subscription),
+          const delivery = await this.deliver(
+            subscription,
+            this.compose(subscription, window, events),
           );
-          const events =
-            first === undefined
-              ? []
-              : [
-                  this.notificationMessageService.announce(
-                    [first, ...others],
-                    subscription.link,
-                  ),
-                ];
-          const delivery = await this.deliver(subscription, [
-            ...warnings,
-            ...events,
-          ]);
 
           settled[delivery].push(subscription);
         }),
@@ -216,19 +248,21 @@ export class NotificationScheduleService {
       const earliest = to.getTime() - LATEST_MILLISECONDS;
       const from = new Date(Math.max(batch[0].since.getTime(), earliest));
       // Most minutes have no event at all, which is cheap to ask.
-      const hasEvents = await this.notificationQueryService.hasMoments({
-        from,
-        to,
+      const window = { from, to };
+      const hasEvents = await this.notificationQueryService.hasMoments(window);
+      const groups = this.group(batch, (subscription) => {
+        const { filtering, moments } = subscription;
+        const isSummaryDue = this.isSummaryDue(subscription, window);
+
+        // Those with nothing to read are settled as one.
+        return hasEvents || isSummaryDue
+          ? JSON.stringify([filtering, moments, isSummaryDue])
+          : "";
       });
-      const groups = hasEvents
-        ? this.group(batch, ({ filtering, moments }) =>
-            JSON.stringify([filtering, moments]),
-          )
-        : [batch];
 
       for (const group of groups) {
         try {
-          await this.sendGroup(group, { from, to }, hasEvents);
+          await this.sendGroup(group, window, hasEvents);
         } catch (error) {
           await this.recover(group, to, error);
         }

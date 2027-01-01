@@ -27,3 +27,10 @@ export interface NotificationWindow {
   from: Date;
   to: Date;
 }
+
+/** A lasting event that has started and not yet ended. */
+export interface OngoingEvent {
+  name: string;
+  since: Date;
+  until: Date;
+}

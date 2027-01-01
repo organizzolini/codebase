@@ -50,6 +50,19 @@ export class NotificationSubscriptionEntity {
 
   @Field(() => [NotificationMoment])
   moments!: NotificationMoment[];
+
+  @Field(() => String, {
+    description:
+      "When to sum up the query's ongoing events each day, as HH:mm; null for never.",
+    nullable: true,
+  })
+  summaryTime!: null | string;
+
+  @Field(() => String, {
+    description: "The IANA zone of that time, such as America/New_York.",
+    nullable: true,
+  })
+  summaryZone!: null | string;
 }
 
 /**
@@ -102,4 +115,17 @@ export class NotificationSubscriptionInput {
 
   @Field(() => String, { description: "The browser's p256dh key." })
   publicKey!: string;
+
+  @Field(() => String, {
+    description:
+      "When to sum up the query's ongoing events each day, as HH:mm; null for never.",
+    nullable: true,
+  })
+  summaryTime?: null | string;
+
+  @Field(() => String, {
+    description: "The IANA zone of that time, such as America/New_York.",
+    nullable: true,
+  })
+  summaryZone?: null | string;
 }

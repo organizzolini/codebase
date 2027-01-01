@@ -4,7 +4,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { NotificationMessageService } from "./notification-message.service";
 
-import type { EventMoment } from "../notification-query/notification-query.types";
+import type {
+  EventMoment,
+  OngoingEvent,
+} from "../notification-query/notification-query.types";
 
 const SITE = "https://caelundas.organizzolini.net/";
 
@@ -73,6 +76,62 @@ describe(NotificationMessageService, () => {
     expect(service.announce([moment(), moment()], "").body).not.toContain(
       "more",
     );
+  });
+
+  it("sums up how long each ongoing event has gone on and has left", () => {
+    expect.hasAssertions();
+
+    const now = new Date("2027-01-10T15:00:00.000Z");
+    const ongoing = (
+      name: string,
+      since: string,
+      until: string,
+    ): OngoingEvent => ({
+      name,
+      since: new Date(since),
+      until: new Date(until),
+    });
+
+    expect(
+      service.summarize(
+        [
+          ongoing("1", "2027-01-10T14:20:00Z", "2027-01-10T18:00:00Z"),
+          ongoing("2", "2027-01-08T20:00:00Z", "2027-01-22T15:00:00Z"),
+          ongoing("3", "2026-10-10T15:00:00Z", "2044-01-19T15:00:00Z"),
+        ],
+        now,
+        "?filtering=one",
+      ),
+    ).toStrictEqual({
+      body: [
+        "1: 40 minutes in, 3 hours left",
+        "2: 43 hours in, 12 days left",
+        "3: 3 months in, 17 years left",
+      ].join("\n"),
+      navigate: `${SITE}?filtering=one`,
+      tag: "summary",
+      title: "3 ongoing events",
+    });
+  });
+
+  it("sums up the first ten ongoing events", () => {
+    expect.hasAssertions();
+
+    const now = new Date("2027-01-10T15:00:00.000Z");
+    const event: OngoingEvent = {
+      name: "Mars in Virgo",
+      since: new Date("2027-01-05T15:00:00.000Z"),
+      until: new Date("2027-01-13T15:00:00.000Z"),
+    };
+    const { body } = service.summarize(
+      Array.from({ length: 12 }, () => event),
+      now,
+      "",
+    );
+
+    expect(body.split("\n")).toHaveLength(11);
+    expect(body).toContain("and 2 more");
+    expect(service.summarize([event], now, "").title).toBe("1 ongoing event");
   });
 
   it("opens the settings when a push cannot hold the link", () => {

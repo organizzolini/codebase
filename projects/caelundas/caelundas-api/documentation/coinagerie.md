@@ -54,6 +54,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **harmonic**: A numbered aspect family, such as Harmonic 6, whose trailing number filters can compare.
 - **hexadecan**: A sixteenth of the ecliptic, 22.5 degrees. The `hexadecans` token draws ticks halfway between the eight Wheel of the Year divisions, in `SkyfieldWheelService`.
 - **hipparco**: Hipparcos, the star catalog whose number identifies each drawn star, as `hipparcosNumber` in `skyfield.entities.ts`.
+- **humanize**: To write a length of time in words, such as "3 days", as `moment` does for the lengths in a daily summary.
 - **imply**: To hold wherever another value does, as a sign does its element; the `implies` field of the API's `Attribute` type lists those values.
 - **ingest**: The copy of the events and attributes into those DuckLake tables, which `ingest_analytical_data` does in the database and tests run through `ingest-analytical-data`.
 - **instant**: An event whose start and end are equal, lasting zero minutes.

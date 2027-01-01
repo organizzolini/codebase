@@ -69,7 +69,7 @@ export class PushSubscriptionsService {
     endpoint: string,
   ): Promise<null | Pick<
     StoredSubscription,
-    "firstDay" | "lastDay" | "link" | "moments"
+    "firstDay" | "lastDay" | "link" | "moments" | "summaryTime" | "summaryZone"
   >> {
     const row = await this.pushSubscriptionRepository.findOneBy({ endpoint });
 
@@ -79,6 +79,8 @@ export class PushSubscriptionsService {
         lastDay: row.lastDay,
         link: row.link,
         moments: MOMENTS_SCHEMA.parse(row.moments),
+        summaryTime: row.summaryTime,
+        summaryZone: row.summaryZone,
       }
     );
   }

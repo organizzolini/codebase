@@ -189,7 +189,26 @@ describe(NotificationsService, () => {
       ...INPUT,
       ...range,
       moments: ["end", "start"],
+      summaryTime: null,
+      summaryZone: null,
     });
+  });
+
+  it("stores a daily summary alone", async () => {
+    expect.hasAssertions();
+
+    const summary = {
+      moments: [],
+      summaryTime: "08:30",
+      summaryZone: "Asia/Tokyo",
+    };
+    const { save, service } = await build();
+
+    await service.subscribe({ ...INPUT, ...summary });
+
+    expect(save).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining(summary),
+    );
   });
 
   it.each([
@@ -236,6 +255,9 @@ describe(NotificationsService, () => {
     { link: `?${"a".repeat(4096)}` },
     { moments: [] },
     { publicKey: "not base64!" },
+    { summaryTime: "08:30" },
+    { summaryTime: "24:00", summaryZone: "Asia/Tokyo" },
+    { summaryTime: "08:30", summaryZone: "Asia/Nowhere" },
   ])("refuses %j", async (overrides) => {
     expect.hasAssertions();
 

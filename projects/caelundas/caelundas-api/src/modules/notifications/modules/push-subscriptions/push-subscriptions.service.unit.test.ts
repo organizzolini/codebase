@@ -21,6 +21,8 @@ const STORED: StoredSubscription = {
   link: "?one",
   moments: ["start"],
   publicKey: "p256dh",
+  summaryTime: "08:30",
+  summaryZone: "Asia/Tokyo",
 };
 const CLAIMED = { ...STORED, id: "1", since: SINCE };
 
@@ -139,6 +141,8 @@ describe(PushSubscriptionsService, () => {
       lastDay: "2027-03-31",
       link: "?one",
       moments: ["start"],
+      summaryTime: "08:30",
+      summaryZone: "Asia/Tokyo",
     });
     expect(repository.findOneBy).toHaveBeenCalledWith({ endpoint: "one" });
   });

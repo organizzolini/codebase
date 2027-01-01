@@ -123,6 +123,31 @@ describe(NotificationQueryService, () => {
     expect(statement?.sql).not.toContain("'end' as moment");
   });
 
+  it("reads no moment when none is asked for", async () => {
+    expect.hasAssertions();
+
+    const asked = { filtering: FILTERING, moments: [] };
+    const { query, service } = await build(null);
+
+    await expect(service.count(asked, WINDOW)).resolves.toBe(0);
+    await expect(service.findMoments(asked, WINDOW)).resolves.toStrictEqual([]);
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it("reads the events going on as the window ends", async () => {
+    expect.hasAssertions();
+
+    const event = { name: "Mars in Virgo", since: INSTANT, until: WINDOW.to };
+    const { query, service } = await build(null, [{ ...event, id: "1" }]);
+
+    await expect(
+      service.findOngoing({ filtering: FILTERING }, WINDOW),
+    ).resolves.toStrictEqual([event]);
+    expect(query.mock.calls[0]?.[0].sql).toContain(
+      `e.start <= due.until and e."end" > due.until`,
+    );
+  });
+
   it("counts the minutes, none for no answer", async () => {
     expect.hasAssertions();
 

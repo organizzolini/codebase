@@ -16,11 +16,13 @@ import { MOMENT_SQL, NOTIFICATION_ZONE } from "./notification-query.constants";
 
 import type { EventsStatement } from "../../../events/modules/events-query/events-query.types";
 import type { DateRange } from "../../../filtering/filtering.types";
+import type { NotificationMoment } from "../../notifications.entities";
 import type {
   EventMoment,
   NotificationQuery,
   NotificationRange,
   NotificationWindow,
+  OngoingEvent,
 } from "./notification-query.types";
 import type { FilteringInput, GraphQLData } from "@codebase/interface";
 
@@ -63,18 +65,25 @@ export class NotificationQueryService {
     return clipped.from < clipped.to ? clipped : null;
   }
 
+  /** `moments`: those of the query's events in the window. */
+  private compileMoments(moments: readonly NotificationMoment[]): string {
+    const edges = moments.map((name) => MOMENT_SQL[name]).join(" union all ");
+
+    return `moments as (select edges.* from (${edges}) as edges, due where instant > due.since and instant <= due.until)`;
+  }
+
   /**
-   * Runs `select` over `moments`, those of the query's events in the window;
-   * nothing when its days leave none.
+   * Runs `select` over `filtering`, the query's events, and `due`, the part of
+   * the window on its days; nothing when they leave none.
    */
   private async read<Row extends object>(
-    query: NotificationQuery,
+    filteringInput: NotificationQuery["filtering"],
     window: NotificationWindow,
-    select: Pick<EventsStatement, "sort" | "sql">,
+    select: Pick<EventsStatement, "sort" | "sql"> & { expressions: string[] },
   ): Promise<Row[]> {
     const index = await this.attributesService.index();
     const { dates, filter } = this.calendarEventsInputService.readFiltering(
-      query.filtering,
+      filteringInput,
       index,
     );
     const clipped = this.clip(window, dates);
@@ -87,13 +96,11 @@ export class NotificationQueryService {
       { filter, index },
       binder,
     );
-    const edges = query.moments.map((name) => MOMENT_SQL[name]);
-    const due = `instant > cast('${clipped.from.toISOString()}' as timestamptz) and instant <= cast('${clipped.to.toISOString()}' as timestamptz)`;
     const expressions = [
       ...binder.expressions,
       filtering,
-      `edges as (${edges.join(" union all ")})`,
-      `moments as (select * from edges where ${due})`,
+      `due as (select cast('${clipped.from.toISOString()}' as timestamptz) as since, cast('${clipped.to.toISOString()}' as timestamptz) as until)`,
+      ...select.expressions,
     ];
 
     return this.eventsService.query<Row>({
@@ -131,10 +138,13 @@ export class NotificationQueryService {
 
   /** How many minutes of the window have a moment. */
   public async count(
-    query: NotificationQuery,
+    { filtering, moments }: NotificationQuery,
     window: NotificationWindow,
   ): Promise<number> {
-    const [row] = await this.read<{ count: string }>(query, window, {
+    if (moments.length === 0) return 0;
+
+    const [row] = await this.read<{ count: string }>(filtering, window, {
+      expressions: [this.compileMoments(moments)],
       sort: ["count"],
       sql: "select count(distinct instant) as count from moments",
     });
@@ -144,19 +154,44 @@ export class NotificationQueryService {
 
   /** The moments in the window, in their order. */
   public async findMoments(
-    query: NotificationQuery,
+    { filtering, moments }: NotificationQuery,
     window: NotificationWindow,
   ): Promise<EventMoment[]> {
-    const rows = await this.read<EventMoment & { id: string }>(query, window, {
-      sort: ["instant", "moment", "name", "id"],
-      sql: "select id, name, moment, instant from moments",
-    });
+    if (moments.length === 0) return [];
+
+    const rows = await this.read<EventMoment & { id: string }>(
+      filtering,
+      window,
+      {
+        expressions: [this.compileMoments(moments)],
+        sort: ["instant", "moment", "name", "id"],
+        sql: "select id, name, moment, instant from moments",
+      },
+    );
 
     return rows.map(({ instant, moment: kind, name }) => ({
       instant,
       moment: kind,
       name,
     }));
+  }
+
+  /** The lasting events going on as the window ends, the first to end first. */
+  public async findOngoing(
+    { filtering }: Pick<NotificationQuery, "filtering">,
+    window: NotificationWindow,
+  ): Promise<OngoingEvent[]> {
+    const rows = await this.read<OngoingEvent & { id: string }>(
+      filtering,
+      window,
+      {
+        expressions: [],
+        sort: ["until", "name", "id"],
+        sql: `select e.id, e.name, e.start as since, e."end" as until from filtering e, due where e.start <= due.until and e."end" > due.until`,
+      },
+    );
+
+    return rows.map(({ name, since, until }) => ({ name, since, until }));
   }
 
   /** Whether any event at all starts or ends in the window, which is cheap to ask. */

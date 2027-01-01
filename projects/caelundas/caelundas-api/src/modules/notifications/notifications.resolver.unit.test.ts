@@ -22,6 +22,8 @@ describe(NotificationsResolver, () => {
       lastDay: null,
       link: "",
       moments: ["start" as const],
+      summaryTime: null,
+      summaryZone: null,
     };
     const estimate = vi
       .fn<NotificationsService["estimate"]>()
