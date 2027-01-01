@@ -105,6 +105,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **dipole**: A pattern with two opposite ends, as in CMB Dipole Apex, the way we move against that glow, and Dipole Repeller.
 - **disc**:
 - **discrete**: Picked from a set of separate values, as opposed to compared or matched as text. `DISCRETE_OPERATORS` in `event-filters.constants.ts` holds `is_any_of` and `is_none_of`.
+- **divide**: To split each day of the week and day layouts into a column per group, with a heading row per facet; `isDivided` says whether the link's groups do.
 - **dividend**: The number a slider's value divides to give the link's, for a control that
   reads the other way round: Zoom doubles as the degrees of sky halve. A field of
   `SkySliderControl` in `skyfield-controls.types.ts`.

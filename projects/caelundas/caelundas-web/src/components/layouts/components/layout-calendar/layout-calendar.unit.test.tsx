@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createQueryWrapper } from "../../../../../testing/api/query-client";
+import { createRouterQueryWrapper } from "../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { createRecord } from "../../../../../testing/calendar/calendar-records";
 
@@ -36,7 +36,7 @@ function renderGrid(
       timeZone="UTC"
       tree={null}
     />,
-    { wrapper: createQueryWrapper() },
+    { wrapper: createRouterQueryWrapper() },
   );
 
   return { onNavigationChange };
@@ -60,7 +60,7 @@ describe(LayoutCalendar, () => {
         timeZone="America/New_York"
         tree={null}
       />,
-      { wrapper: createQueryWrapper() },
+      { wrapper: createRouterQueryWrapper() },
     );
 
     expect(screen.getByTestId("layout-calendar").className).toBe(

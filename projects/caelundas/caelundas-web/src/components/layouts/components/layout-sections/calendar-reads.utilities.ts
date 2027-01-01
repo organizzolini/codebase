@@ -2,7 +2,10 @@ import { ZodError } from "zod";
 
 import { readDates, readRules } from "@codebase/presentation";
 
-import { findEventPage } from "../../../calendar-frame/events-api.utilities";
+import {
+  findEventPage,
+  readShared,
+} from "../../../calendar-frame/events-api.utilities";
 import {
   countSentNodes,
   listClauses,
@@ -11,13 +14,14 @@ import {
 import {
   toDays,
   toRangeDates,
+  toSunday,
 } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { isLinkComparing } from "../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { createEventGroupFields } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { readDateView } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import {
-  isEdgesLayout,
+  isHourLayout,
   isMetricLayout,
   isPagedLayout,
 } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
@@ -31,8 +35,9 @@ import {
   toEventSelectInput,
 } from "../../../query-bar/query-string.utilities";
 import {
-  keepEdgeEvents,
+  keepShownEvents,
   readEveryEvent,
+  weekEventsOptions,
 } from "../layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 import { dropMetricSorts } from "../layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 
@@ -103,19 +108,17 @@ export async function readEvents(
     );
   }
 
-  // A week or day holds the events that start or end on its shown days; the events running through them are drawn by their groups.
-  if (isEdgesLayout(search.layout)) {
+  if (isHourLayout(search.layout)) {
     const days = toDays(context.visible);
+    // The week's events, which its layout reads too, with its neighbors'.
+    const week = weekEventsOptions(client, {
+      filter: selected.filter,
+      sort: selected.sort,
+      sunday: toSunday(days[0]),
+    });
 
     return {
-      events: keepEdgeEvents(
-        await readEveryEvent(
-          client,
-          { ...selected, days, edgesOnly: true },
-          paging,
-        ),
-        days,
-      ),
+      events: keepShownEvents(await readShared(client, week, signal), days),
       page: null,
     };
   }
@@ -265,7 +268,7 @@ function refuseWideFilter(filter: null | QueryFilterNode): void {
   }
 }
 
-/** The grouping for any view: the link's as written, else the default. */
+/** The grouping for any view: the link's as written, else the default, which a day of no groups still merges its crowded events by. */
 function resolveGrouping(
   search: CalendarSearch,
   valuedAttributes: readonly ValuedAttribute[],

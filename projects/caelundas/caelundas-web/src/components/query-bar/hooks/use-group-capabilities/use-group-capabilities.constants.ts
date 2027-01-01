@@ -34,3 +34,6 @@ export const LOCKED_TIMELINE_GROUPS: Readonly<
 
 /** What the strip says where the first group only colors. */
 export const COLOR_HINT = "Colors events by the first group";
+
+/** What the strip says where the groups divide each day. */
+export const DIVIDE_HINT = "Divides each day into a column per group";

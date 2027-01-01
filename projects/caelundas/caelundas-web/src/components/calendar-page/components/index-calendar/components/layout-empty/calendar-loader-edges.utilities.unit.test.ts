@@ -16,7 +16,7 @@ import { loadCalendar } from "../../calendar-loader.utilities";
 
 import type { FixtureEvent } from "../../../../../../../testing/calendar/calendar-fixture";
 
-// A week, whose hour grid reads its events flat; a grouped month reads none.
+// A week, whose hour grid reads its events; a grouped month reads none.
 const MARCH = {
   filtering: { rules: [dateRule("2026-03-15")] },
   layout: "calendar-week",
@@ -39,8 +39,7 @@ describe(loadCalendar, () => {
     );
 
     expect(data.events.length).toBeGreaterThan(1);
-    // A week reads only the events starting or ending on its days, beside the date range.
-    expect(call?.filtering).toHaveLength(2);
+    expect(call?.filtering).toHaveLength(1);
     expect(readCalendarEventsDays(call?.filtering)).toHaveLength(2);
   });
 
@@ -66,10 +65,6 @@ describe(loadCalendar, () => {
         values: readCalendarEventsDays(call?.filtering),
       },
       {
-        operator: "IS_ANY_OF",
-        values: readCalendarEventsOpenKeys(call?.filtering),
-      },
-      {
         field: "body",
         operator: "IS_ANY_OF",
         values: ["body-venus"],
@@ -88,12 +83,12 @@ describe(loadCalendar, () => {
         filtering: { rules: [dateRule("2026-03-12")] },
       } as const;
 
-      it("reads a flat week's events only where they start or end on its days, on every page", async () => {
+      it("reads every page of a day's whole week, which its neighbors are drawn from", async () => {
         const api = serveCalendarApi({
           events: createBusyEvents(MARCH_12, 1001),
         });
 
-        await loadCalendar(client, BUSY);
+        await loadCalendar(client, { ...BUSY, layout: "calendar-day" });
 
         const pages = api.requests.calendarEvents.filter(
           isCalendarEventsEventPageCall,
@@ -101,12 +96,10 @@ describe(loadCalendar, () => {
 
         expect(pages).toHaveLength(3);
         for (const page of pages) {
-          expect(readCalendarEventsOpenKeys(page.filtering)).toContain(
-            "day-2026-03-12",
-          );
-          expect(readCalendarEventsOpenKeys(page.filtering)).toContain(
-            "end-day-2026-03-13",
-          );
+          expect(readCalendarEventsDays(page.filtering)).toStrictEqual([
+            "2026-03-08",
+            "2026-03-14",
+          ]);
         }
       });
 
@@ -156,7 +149,6 @@ describe(loadCalendar, () => {
 
       it("reads every page though the first shows no event in the days, and names the days empty beyond the data", async () => {
         // The bulk ends at the midnight the day opens on: the API sends it, and the day shows none of it.
-        // Ungrouped, so the day's own read is the events' pages, not a tree's top facet, which would count the bulk.
         const api = serveCalendarApi({
           attributes: [],
           events: [
@@ -175,10 +167,9 @@ describe(loadCalendar, () => {
           layout: "calendar-day",
         });
 
-        // Four pages of the starts-or-ends read, then the one-row probe for events running through the day.
         expect(
           api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
-        ).toHaveLength(5);
+        ).toHaveLength(4);
         expect(data.events).toHaveLength(0);
         expect(data.emptiness).toMatchObject({ kind: "range" });
       }, 60_000);
@@ -211,7 +202,7 @@ describe(loadCalendar, () => {
     });
   });
 
-  describe("the empty notice of a week or day holding only events that run through it", () => {
+  describe("the empty notice of a week or day", () => {
     // Starts before March 2026's weeks and ends after them, so no day of the week starts or ends it.
     const RUNS_THROUGH: FixtureEvent = {
       attributeIds: [],
@@ -223,7 +214,7 @@ describe(loadCalendar, () => {
       timezone: "America/New_York",
     };
 
-    // Ends at the midnight the first shown day opens on: the groups count it, the edges do not.
+    // Ends at the midnight the first shown day opens on: the week read holds it, and no shown day does.
     const ENDS_AT_MIDNIGHT: FixtureEvent = {
       ...RUNS_THROUGH,
       end: "2026-03-15T04:00:00.000Z",
@@ -231,7 +222,7 @@ describe(loadCalendar, () => {
       name: "Ends at midnight",
       start: "2026-03-14T12:00:00.000Z",
     };
-    // Starts on the first shown day, so an edge read finds it in a week and a day alike.
+    // Starts on the first shown day, of the week and of the day alike.
     const STARTS_ON_FIRST: FixtureEvent = {
       ...RUNS_THROUGH,
       end: "2026-03-15T18:00:00.000Z",
@@ -240,31 +231,24 @@ describe(loadCalendar, () => {
       start: "2026-03-15T12:00:00.000Z",
     };
 
-    it.each([
-      ["a grouped week", MARCH, undefined],
-      ["an ungrouped week", { ...MARCH, layout: "calendar-week" }, []],
-      ["a grouped day", { ...MARCH, layout: "calendar-day" }, undefined],
-      ["an ungrouped day", { ...MARCH, layout: "calendar-day" }, []],
-    ] as const)(
-      "names nothing for %s holding only an event running through it",
-      async (_, link, attributes) => {
-        serveCalendarApi(
-          attributes === undefined
-            ? { events: [RUNS_THROUGH] }
-            : { attributes, events: [RUNS_THROUGH] },
-        );
+    it.each(["calendar-week", "calendar-day"] as const)(
+      "names nothing for a %s holding only an event running through it",
+      async (layout) => {
+        serveCalendarApi({ events: [RUNS_THROUGH] });
 
-        const data = await loadCalendar(client, link);
+        const data = await loadCalendar(client, { ...MARCH, layout });
 
-        expect(data.groups === null).toBe(attributes !== undefined);
-        expect(data.events).toStrictEqual([]);
+        expect(data.groups).toBeNull();
+        expect(data.events.map(({ id }) => id)).toStrictEqual([
+          "event-runs-through",
+        ]);
         expect(data.emptiness).toBeNull();
       },
     );
 
     it.each([
-      ["a grouped week", MARCH],
-      ["a grouped day", { ...MARCH, layout: "calendar-day" }],
+      ["a week", MARCH],
+      ["a day", { ...MARCH, layout: "calendar-day" }],
     ] as const)(
       "names the empty notice for %s holding only an event that ends at the midnight it opens on",
       async (_, link) => {
@@ -273,15 +257,14 @@ describe(loadCalendar, () => {
         const data = await loadCalendar(client, link);
 
         // The one event starts the day before the week, so the dataset ends outside it: a range notice.
-        expect(data.groups).not.toBeNull();
         expect(data.events).toStrictEqual([]);
         expect(data.emptiness).toMatchObject({ kind: "range" });
       },
     );
 
     it.each([
-      ["a grouped week", MARCH],
-      ["a grouped day", { ...MARCH, layout: "calendar-day" }],
+      ["a week", MARCH],
+      ["a day", { ...MARCH, layout: "calendar-day" }],
     ] as const)(
       "names the filter for %s when it hides an event ending later than one at the midnight it opens on",
       async (_, link) => {
@@ -298,15 +281,14 @@ describe(loadCalendar, () => {
           },
         });
 
-        expect(data.groups).not.toBeNull();
         expect(data.events).toStrictEqual([]);
         expect(data.emptiness).toStrictEqual({ kind: "filter" });
       },
     );
 
     it.each([
-      ["a grouped week", MARCH],
-      ["a grouped day", { ...MARCH, layout: "calendar-day" }],
+      ["a week", MARCH],
+      ["a day", { ...MARCH, layout: "calendar-day" }],
     ] as const)(
       "draws no empty notice for %s holding only an event that starts on its first day",
       async (_, link) => {
@@ -314,7 +296,6 @@ describe(loadCalendar, () => {
 
         const data = await loadCalendar(client, link);
 
-        expect(data.groups).not.toBeNull();
         expect(data.events.map((event) => event.id)).toStrictEqual([
           "event-starts-on-first",
         ]);

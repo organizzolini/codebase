@@ -1,0 +1,149 @@
+import { use, useMemo, useRef as useReference } from "react";
+
+import { EventCalendarViewContext } from "@codebase/presentation";
+
+import { WEEK_DAYS } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.constants";
+import { CalendarGroupsContext } from "../../layout-calendar.constants";
+import { CalendarAllDay } from "../calendar-all-day/calendar-all-day";
+
+import {
+  EDGE_LINES,
+  PHONE_WEEK_WIDTH,
+  UNMEASURED_WIDTH,
+} from "./calendar-hour-grid.constants";
+import { CalendarGridHeadings } from "./components/calendar-grid-headings/calendar-grid-headings";
+import { CalendarGridHours } from "./components/calendar-grid-hours/calendar-grid-hours";
+import { useGridGeometry } from "./hooks/use-grid-geometry/use-grid-geometry";
+import { useGridScroll } from "./hooks/use-grid-scroll/use-grid-scroll";
+import { useGridWidth } from "./hooks/use-grid-width/use-grid-width";
+import { useHourDays } from "./hooks/use-hour-days/use-hour-days";
+
+import type { SortingFacetInput } from "../../../../../../graphql/generated/operations";
+import type { DayOpener } from "../../layout-calendar.types";
+import type { UseHourDaysProperties } from "./hooks/use-hour-days/use-hour-days.types";
+import type { CSSProperties, ReactNode } from "react";
+
+// 🔖 Type
+
+/**
+ * The days to draw, and what scrolling past the period does.
+ */
+export interface CalendarHourGridProperties extends Omit<
+  UseHourDaysProperties,
+  "isWeek" | "view"
+> {
+  /**
+   * The link's day, as `YYYY-MM-DD`.
+   */
+  anchorDay: string;
+  className?: string;
+  compact: boolean;
+  /**
+   * Called with the day scrolled to, once it is past the period.
+   */
+  onDayScroll: (day: string) => void;
+  onOpenDay?: DayOpener | undefined;
+  /**
+   * How much of the week is the period: its seven days, or one.
+   */
+  scale: "day" | "week";
+  sort?: readonly SortingFacetInput[] | undefined;
+}
+
+// 🧩 Component
+
+/**
+ * Draws the period's hours and those of the weeks around it, each day divided by its groups, under headings that scroll with them.
+ */
+export function CalendarHourGrid(
+  properties: Readonly<CalendarHourGridProperties>,
+): ReactNode {
+  const {
+    anchorDay,
+    className,
+    compact,
+    isDivided,
+    onDayScroll,
+    onOpenDay,
+    period,
+    scale,
+    sort,
+    timeZone,
+  } = properties;
+
+  // 🪝 Hooks
+  const root = useReference<HTMLDivElement>(null);
+  const { fields, groupColors, grouping } = use(CalendarGroupsContext);
+  // The events are colored already.
+  const view = useMemo(
+    () => ({ colorOf: undefined, colors: groupColors, fields, grouping, sort }),
+    [fields, groupColors, grouping, sort],
+  );
+  const isWeek = scale === "week";
+  const { days, weeks } = useHourDays({ ...properties, isWeek, view });
+  const { width } = useGridWidth(root);
+  const facets = isDivided ? grouping.facets : [];
+  const shownWidth = Math.max(
+    width || UNMEASURED_WIDTH,
+    compact && isWeek ? PHONE_WEEK_WIDTH : 0,
+  );
+  const { geometry } = useGridGeometry({
+    days,
+    dayWidth: shownWidth / (isWeek ? WEEK_DAYS : 1),
+    levels: facets.length,
+  });
+  const { window } = useGridScroll({
+    anchorDay,
+    geometry,
+    onDayScroll,
+    period,
+    root,
+    width,
+  });
+
+  // 🏗 Setup
+  const getEdge = (isLast: boolean): string =>
+    isDivided && isLast ? EDGE_LINES.day : EDGE_LINES.column;
+  const part = { days, geometry, getEdge, window };
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
+  // 🎨 Markup
+  return (
+    <div
+      ref={root}
+      className={className}
+      data-testid="calendar-hour-grid"
+      style={
+        {
+          "--ec-hour-height": "4rem",
+          "--grid-width": `${String(width || UNMEASURED_WIDTH)}px`,
+        } as CSSProperties
+      }
+    >
+      <EventCalendarViewContext value={{ view: scale }}>
+        <CalendarGridHeadings
+          {...part}
+          current={scale}
+          facets={facets}
+          onOpenDay={onOpenDay}
+        />
+        <CalendarAllDay
+          {...part}
+          onOpenDay={onOpenDay}
+          period={period}
+          timeZone={timeZone}
+          weeks={weeks}
+        />
+        <CalendarGridHours
+          {...part}
+          isNowWeekly={isWeek && !isDivided}
+        />
+      </EventCalendarViewContext>
+    </div>
+  );
+}

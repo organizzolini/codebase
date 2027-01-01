@@ -5,8 +5,6 @@ import { EventCalendar } from "../../../../components/event-calendar/event-calen
 import { EventGroupCalendar } from "../../../../components/event-group-calendar/event-group-calendar";
 import { useWeekEdges } from "../use-week-edges/use-week-edges";
 
-import { useGridSections } from "./hooks/use-grid-sections/use-grid-sections";
-
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type {
   UseCalendarGridRenderersProperties,
@@ -17,27 +15,17 @@ import type { EventCalendarRenderEventProps } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Makes the functions the event calendar draws its events, its all-day row, its day headings and its "+N more" lists with.
+ * Makes the function the event calendar draws its events with.
  */
 export function useCalendarGridRenderers(
   properties: Readonly<UseCalendarGridRenderersProperties>,
 ): UseCalendarGridRenderersResult {
-  const {
-    clustered,
-    events,
-    fields,
-    groupColors,
-    grouping,
-    onOpenDay,
-    timeZone,
-  } = properties;
+  const { clustered, fields, groupColors, grouping, timeZone } = properties;
   const { expanded, groups, members, origins } = clustered;
 
   // 🪝 Hooks
   const { describeEvent } = useEventFormat();
   const { isEdgeId } = useWeekEdges();
-  const { renderAllDaySection, renderDayHeader, renderMoreContent } =
-    useGridSections({ events, groupColors, onOpenDay, timeZone });
   // A pill's label holds only title and time; its attributes are spelled out inside.
   const renderEvent = useCallback(
     (eventProperties: EventCalendarRenderEventProps<CalendarEventRecord>) => {
@@ -92,10 +80,5 @@ export function useCalendarGridRenderers(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return {
-    renderAllDaySection,
-    renderDayHeader,
-    renderEvent,
-    renderMoreContent,
-  };
+  return { renderEvent };
 }

@@ -394,9 +394,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - Three widths are told apart, in `useWideViewport` (`src/components/layouts-skeleton/hooks/use-index-parts/hooks/use-wide-viewport/`): a
   phone below 768 pixels, a tablet from 768, and a desktop from 1024. Below a
   desktop the view selector is a menu, as five buttons do not fit beside the
-  other controls. On a phone the week also scrolls sideways with a sticky
-  hour column (the time grid in page scroll mode inside a scrolling content
-  area), and the query bar ends the page, below the layout.
+  other controls. On a phone the week's days are never narrower than a 672 pixel
+  week (`PHONE_WEEK_WIDTH`), and the query bar ends the page, below the layout.
   A phone's layout has only a minimum height (`PHONE_LAYOUT_CLASS_NAME`), so a
   child's percentage height, such as `size-full`, resolves to 0 there: give it
   a box of its own, and measure it in a browser, since jsdom has no layout.
@@ -409,14 +408,27 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   `useVirtualWindow`. An event is listed once, on
   the day it begins, or on the first day for one already under way. An open
   group's list (`CalendarGroupList`) has no cap and no "+N more": it shows every
-  event, wrapping inline, so the all-day section scrolls within `ALL_DAY_CLASS_NAME`'s height
+  event, wrapping inline, so an all-day cell scrolls within its row's height
   and a month cell or bar scrolls or grows rather than truncating.
 - The month is drawn by the app (`LayoutCalendarMonth`), not the vendored calendar,
   which is handed no events for it. An "All month" bar above the weekday
   header draws the groups of the events running through every day of the drawn grid, its first cell to its last; the
-  day cells do not repeat them. An All week bar above each week draws those running through its whole Sunday to Saturday, less the month's, which its day cells do not repeat either (a month-long event is in All month alone, and a week with none has no bar). The bars and cells read no events while closed: every figure is a `spanCounts` entry of the month's group reads (`toMonthSpans`: the grid and its weeks). One count read gives them all: the same groups by the `day` and the `end-day` of their events (`toCountCalls`). A day's or a span's events are those started by its first day and not ended before its last (`countSpans`). It goes out with the facet's read. "Runs through A and B" covers the first day of A to the last of B, an event ending at a midnight counting that day, as the API does. So the month bar counts the grid; a week bar the week's span less the grid's (`toSpanView`); and a day cell its `periodCounts` entry less the week bar's figure (`toCellView`), which holds the month bar's. An open group in a bar lists only the events that run through its span. While the month's counts are unread, the grid is `aria-busy` and each bar and each day cell draws three silent placeholder pills (`SkeletonPills`), and a bar with nothing in it then disappears. A day's button (`CalendarDayName`) writes its weekday in two letters below 768 pixels, where three are cut off. The weeks share the height there is, each cell scrolling inside itself rather than into the next; each bar's button is the all-day row's, and each day's date is that button too, over its own cell. The week
-  and day views keep the vendored time grid and replace its all-day row
-  (`CalendarAllDay`) and day headings through its render props.
+  day cells do not repeat them. An All week bar above each week draws those running through its whole Sunday to Saturday, less the month's, which its day cells do not repeat either (a month-long event is in All month alone, and a week with none has no bar). The bars and cells read no events while closed: every figure is a `spanCounts` entry of the month's group reads (`toMonthSpans`: the grid and its weeks). One count read gives them all: the same groups by the `day` and the `end-day` of their events (`toCountCalls`). A day's or a span's events are those started by its first day and not ended before its last (`countSpans`). It goes out with the facet's read. "Runs through A and B" covers the first day of A to the last of B, an event ending at a midnight counting that day, as the API does. So the month bar counts the grid; a week bar the week's span less the grid's (`toSpanView`); and a day cell its `periodCounts` entry less the week bar's figure (`toCellView`), which holds the month bar's. An open group in a bar lists only the events that run through its span. While the month's counts are unread, the grid is `aria-busy` and each bar and each day cell draws three silent placeholder pills (`SkeletonPills`), and a bar with nothing in it then disappears. A day's button (`CalendarDayName`) writes its weekday in two letters below 768 pixels, where three are cut off. The weeks share the height there is, each cell scrolling inside itself rather than into the next; each bar's button is the all-day row's, and each day's date is that button too, over its own cell.
+- The week and day are drawn by the app too (`CalendarHourGrid`), inside the vendored calendar, which
+  steps through the dates and draws each event's box. One column of labels stands before rows that
+  scroll sideways as one (`useGridScroll`): the days' headings, one row per grouping facet, All week, All day and the hours.
+  Under its heading each day is **divided by the link's facets**, in their order: a
+  column for each innermost group, headed by its group at each facet (`CalendarGroupHeading`), which holds that group's
+  events, timed in the hours and running through the day in the All day row. An event of two groups is in both
+  columns, and a day with no event keeps one empty column. `useHourDays` builds the days from the events alone, as no group tree is read. A link whose
+  `grouping` has no facets leaves each day whole (`isDivided` on the load): its crowded events merge into blocks, and its all-day
+  cells hold groups that open, all by the default grouping.
+  - **Width** (`useGridGeometry`): a whole day is its share of the page. A divided day is at least that, and wider where its
+    columns need it: 120 pixels each, or 56 for each event side by side. Only the cells and lanes near the screen are in the page.
+  - **Scrolling past the period**: the week shown and the one on either side are read (`useNearWeeks`) and drawn.
+    Once scrolling rests with a day outside the period in the middle, the link takes that day's
+    period in the same history entry (`handleDayScroll`), and the day on screen stays where it was while the next week loads
+    beside it. The router restores every scroller's old place after a navigation, so the grid puts its own back (`onRendered`).
 - The year is drawn by the app too (`LayoutCalendarYear`): three columns by four rows of months, with
   the month's bars (`CalendarPeriodBand`) for the year, each half and each quarter above the rows they
   span. A bar draws the groups of the events running through its whole span, less those a wider bar
@@ -432,16 +444,15 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   so `useYearNavigation` titles it and steps it.
 - Busy cells show **facet groups**, never per-event bars or kind counters.
   Every layout groups its events consistently: the table, list, timeline and
-  metric layouts, the month's cells and bars and the week and day's all-day row draw the group tree the page load read (see
-  below), while an hour-grid block
-  groups the events it holds on the client with `readGroupKeys`
+  metric layouts and the month's cells and bars draw the group tree the page load read (see
+  below), while the week and day group the events they hold on the client with `readGroupKeys`
   (`useEventGroupKeys`) and `toKeyedGroups` (`useKeyedGroups`), and, save for
   which block holds it (below), an event falls in every group it has a key for, so a pill's count is its group's distinct events
-  and counts across pills can add up to more than the events. With no grouping in the link the default is Kind.
+  and counts across pills can add up to more than the events. With no grouping in the link the default is Kind. Taking the last facet off the week or day writes an empty `facets`, which divides nothing; elsewhere it writes the default.
   An event with no key at a facet is drawn in an "Other" group, as the table does.
   Every layout orders groups the same way, the Sort in the link and then attribute
-  rank: `calendarEvents` orders each facet a group page returns, and an hour-grid block
-  ranks the groups it builds itself (`rankKeyed`); no layout reads
+  rank: `calendarEvents` orders each facet a group page returns, and the week and day
+  order the groups they build themselves (`splitKeyed`); no layout reads
   a whole group tree. A group takes the scheme's color for its
   key (`groupColors`), else its parent's, and none when neither has one. Pills show the group's icon, name and count
   and open in place, each card on its own: an entry of the link's `open` names the place it is open
@@ -451,17 +462,13 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   Expand all and the other layouts write, is open everywhere a place has no choice of its own.
   Expand all and Collapse all are in each Group facet's menu in every layout, for that facet:
   a layout registers the groups it draws (`useLayoutSync`), and the menu offers what those allow, so no layout is named there.
-  Each column of the week and day's all-day row draws the groups with events running through its whole day: it began
-  before that day and its last day is after it, an event ending at a midnight being last on the day it ends. Above the
+  Each whole day's all-day cell draws the groups with events running through its whole day: it began
+  before that day and its last day is after it, an event ending at a midnight being last on the day it ends; a divided day's lists
+  those events in its groups' columns. Above the
   week's columns an All week row draws, once, the groups with events running so through all seven days, which no column
   repeats; a week with none has no row, and the day view never has one. It is stricter than the month's All week bar: an
-  event starting on the Sunday is in the hour grid that day, so its other days stay in their columns. The counts
-  are `spanCounts`, one span per day shown and the week's own (`listThroughSpans`, for the load and the row alike), a column's less
-  the week's (`toSpanView`, which the month's and year's bars share through `useSpanGroups`), and a closed group
-  reads no events. An open one reads those overlapping both ends of a day's span (the query's `leaf` filter, which leaves the week's out: its events overlap every day's, and each span costs filter nodes the API caps), and each column keeps its
-  own day's. The read covers groups open everywhere, in a column or in the All week row, never those open only in an hour-grid block.
-  While the top facet is unread each column, and the All week row, draws three placeholder pills, and an open group's card draws one for its
-  unread contents, as a month cell does.
+  event starting on the Sunday is in the hour grid that day, so its other days stay in their columns.
+  While a week beside the period is unread, its cells draw three placeholder pills.
   A closed card is a pill of its icon, name and count, or with `icons` in `display` of its icon and count alone, on every calendar
   layout, the hour grid's blocks included (`EventGroupCalendarCard`); an open one always shows its name, and a month's cell of icons has no cap. The days' button names its days (`Dec 13-19`,
   `Dec 15` in the day view) and the All week row's names the week (`W51`). A click on a button
@@ -510,7 +517,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   a whole attribute, Sort fields, Filter a field's values, and a row that cannot
   be picked is grayed. Timings follow;
   the submenu scrolls within `SUBMENU_CLASS_NAME`.
-- The hour grid groups its events only where they are crowded, a day at a time
+- The hour grid merges the events of a whole day, never of one its groups divide, and only where they are crowded, a day at a time
   (`useClusterEvents`): where more than `CROWDING_LIMITS` (4 in the week and on a
   phone's day, 12 in the day) stand side by side, edge blocks included and each at
   least as long as it is drawn (`CLUSTER_MINIMUM_MILLISECONDS`), that time is
@@ -534,11 +541,11 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - An event that starts and ends on different days draws, in the hour grid, a block from its
   start to the next midnight on its first day and one from midnight to its end on its last
   (`addEdgeBlocks`), in the data's zone, so a daylight-saving day splits at its real midnight; one ending at a midnight is last
-  on the day before. The blocks replace the event, which the grid is never handed beside
+  on the day before. The blocks replace the event, which the hours never draw beside
   them, however short it is. The days between show it in the all-day row alone. The
   clipped side of a block is squared off, with no marker.
 - Every date is the row button above (`CalendarPeriodButton`) for its own groups: a month's day, a year's month
-  and a week's or day's heading (`CalendarDayHeading`), which opens its all-day column.
+  and a week's or day's heading (`CalendarDayHeading`), which opens its all-day cell where the day is whole.
 - Every date's and every bar's or row's menu ends in Open day, week, month and year (`OpenLayoutOptions`), less the
   one on screen, at its first day, or a month's first week at the month's (`onDayOpen`), keeping every other link parameter. The timeline's dates have the same menu
   (`TimelineDateMenu`), which stays in the timeline and changes its scale; a click there does nothing, as its groups open by
@@ -546,15 +553,15 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - The timeline's header stacks each period under the one that holds it: days under weeks under months at the week and month
   scales, and months under quarters under halves under the year at the year's. The Gantt draws the lower two, so `TimelinePeriodRow` adds the rest to its header; the day scale has none.
 - Each load reads only the days the view shows plus a day either side
-  (a week's or day's events excepted, which start or end on the days shown alone; `getLayoutDays` in `src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities.ts`), each read
+  (a week's or day's excepted, whose whole weeks are read; `getLayoutDays` in `src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities.ts`), each read
   kept by what it sends. The table, List, Grid, Charts and Totals show the date rule's days,
   else the month holding today, up to 366 days; the arrows step a whole month, or
   a range by its own length.
 - The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): the loader asks for the top-level page of its groups (`pagination`, a page from 1 and a size, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (last, in the table, the List and the Grid only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. Its headers and Show more rows show the API's counts; an open group's children and events are read when it opens, and a group's own Show more row loads its events at the link's page size.
 - **The loader reads the group tree.** The tree's code lives under `layout-groups-provider`, beside the hooks that fill and sync it (`use-open-group-reads`, `use-layout-sync`, and `use-group-facet-store`), and calls no hook. `planGroupTree` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-facets/hooks/use-open-group-reads/calendar-group-plan.utilities.ts`) plans
-  the query each layout's tree is read by, and none for an ungrouped load: the
-  year's, month's, week's and day's are read every page (`toCalendarInputQuery`), the year's and month's with their
-  cells' counts and their bars' span counts (`toYearSpans`, `toMonthSpans`), the week's and day's with each day's span count and the week's own; the timeline's every
+  the query each layout's tree is read by, and none for an ungrouped load or the week and day, whose events name their groups: the
+  year's and month's are read every page (`toCalendarInputQuery`), with their
+  cells' counts and their bars' span counts (`toYearSpans`, `toMonthSpans`); the timeline's every
   page (`toTimelineInputQuery`); the table's only its top-level page (`toTableQuery`); the metric
   layouts' only their first pages, once the catalog names their metrics (`toMetricInputQuery`); all
   four are in `src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities.ts`. The
@@ -589,10 +596,10 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   The top facet's page is the Page strip's (`findPagePlace`).
 - **One load reads the period.** `loadCalendar` (`src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts`) starts every
   read through the router's query client, reading `attributes` (folded into valued attributes by `toValuedAttributes`, with the data's `timezone`) and the `metrics` catalog beside them, and reads, for
-  the layout the link names, what that layout draws (`readEvents` in `src/components/layouts/components/layout-sections/calendar-reads.utilities.ts`, using `readEveryEvent` in `src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities.ts`): the year, month, week, day and timeline their group tree; the
+  the layout the link names, what that layout draws (`readEvents` in `src/components/layouts/components/layout-sections/calendar-reads.utilities.ts`, using `readEveryEvent` in `src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities.ts`): the year, month and timeline their group tree; the
   table its top-level page of groups over the table's days, or its page of events when nothing is
-  grouped; the week and day every page of the events starting or ending on the days shown (`edgesOnly`, which keeps an event whose first or last day is one of them: one ending at a midnight is last on the day before), with the events running through them left to their groups; the
-  charts and totals their metrics and groups, and no events. `describeLoad` gives the empty notice, and only then reads the dataset's span (`describeDataset`). When a tree was read (a grouped layout), a grouped week or day shows it only when no kept edge event is loaded and no top-level group has a positive span count (`hasGroupedEvents`, `hasRunThrough`), since the groups' date counts include an event ending at the opening midnight; any other grouped layout shows it only when its top-level total is zero. An ungrouped week or day, with no kept edge event, reads one row running through its days (`readShownEventDays`) before it shows the notice, and any other ungrouped layout judges the events read; an ungrouped metric layout has none.
+  grouped; the week and day every event of their whole Sunday-to-Saturday week (`weekEventsOptions`, kept by its Sunday, filter and sort), and of it the load holds those on the days shown (`keepShownEvents`, an event ending at a midnight being last on the day before); the
+  charts and totals their metrics and groups, and no events. `describeLoad` gives the empty notice, and only then reads the dataset's span (`describeDataset`). A layout whose tree was read shows it when the top-level total is zero, and any other judges the events read; an ungrouped metric layout has none.
 - **The page is a query.** `calendarPageOptions` (`calendar-page-query.utilities.ts`) keys it by
   `getCalendarReloadKey` and the day it anchors on (so a link with no date rule loads anew on
   another day). The key is the link's calendar search with `layout` as the layout the page opens
@@ -812,8 +819,8 @@ is never taller than the room beside its button, a phone on its side included; i
 | -------- | ---------------------------------------------- | ------------ | -------------- |
 | Year     | Works; three columns, pills icon and count     | Works        | Works          |
 | Month    | Works                                          | Works        | Works          |
-| Week     | Works; the grid scrolls sideways, hours fixed  | Works        | Works          |
-| Day      | Works                                          | Works        | Works          |
+| Week     | Works; the days scroll sideways, hours fixed   | Works        | Works          |
+| Day      | Works; grouped columns scroll sideways         | Works        | Works          |
 | Table    | Works; it is the default                       | Works        | Works          |
 | List     | Works; one card across                         | Works        | Works          |
 | Grid     | Not offered; a link to it opens the List       | Works        | Works          |

@@ -10,6 +10,8 @@ import { DRAWN_PLACES } from "../layout-sections/calendar-reads.constants";
 import { LayoutCalendarFrame } from "./components/layout-calendar-frame/layout-calendar-frame";
 import { useAttributeIndex } from "./hooks/use-layout-calendar-groups/hooks/use-attribute-index/use-attribute-index";
 import { useLayoutCalendarGroups } from "./hooks/use-layout-calendar-groups/use-layout-calendar-groups";
+import { useNamedGroups } from "./hooks/use-named-groups/use-named-groups";
+import { useNearWeeks } from "./hooks/use-near-weeks/use-near-weeks";
 import {
   CalendarGroupsContext,
   NO_GROUPING,
@@ -42,13 +44,17 @@ export function LayoutCalendar(
     groupColors,
     grouping = NO_GROUPING,
     icons = false,
+    isDivided,
     layout,
+    sort,
+    timeZone,
     tree,
     valuedAttributes = NO_VALUED_ATTRIBUTES,
   } = properties;
 
   // 🪝 Hooks
   const { createAttributeIndex } = useAttributeIndex();
+  const near = useNearWeeks(properties);
   // The loader read the tree; only the facets a group opens are read here, at the top, so the stack of a read stays shallow beneath the calendar.
   // Each layout opens groups in the places it draws: days, months, or the all-day section.
   const open = useLayoutOpen(DRAWN_PLACES[layout]);
@@ -71,7 +77,18 @@ export function LayoutCalendar(
     () => createAttributeIndex(fields),
     [createAttributeIndex, fields],
   );
-  useLayoutSync({ facets, open, query: tree?.query });
+  // The hour layouts read no tree: their events name the groups.
+  const { groups } = useNamedGroups({
+    fields,
+    grouping,
+    isDivided,
+    layout,
+    near,
+    read: facets.groups,
+    sort,
+    timeZone,
+  });
+  useLayoutSync({ facets: { ...facets, groups }, open, query: tree?.query });
 
   // 🏗 Setup
 
@@ -87,8 +104,11 @@ export function LayoutCalendar(
       style={{ display: "contents" }}
     >
       <LayoutGroupsError
-        error={facets.error}
-        onRetry={facets.retry}
+        error={facets.error ?? near.error}
+        onRetry={() => {
+          facets.retry();
+          near.retry();
+        }}
         subject="calendar"
       />
       <CalendarGroupsContext value={shared}>
@@ -97,7 +117,8 @@ export function LayoutCalendar(
           attributes={attributes}
           className="contents"
           fields={fields}
-          opening={shared}
+          near={near}
+          opening={{ ...shared, groups }}
         />
       </CalendarGroupsContext>
     </div>

@@ -92,6 +92,10 @@ export interface LayoutsProperties {
    */
   icons?: boolean;
   /**
+   * Whether the groups divide each day of the week and day layouts; they do not when absent.
+   */
+  isDivided?: boolean;
+  /**
    * Draws the layout's skeleton in its place; the skyfield has none.
    */
   isLoading?: boolean;
@@ -119,6 +123,10 @@ export interface LayoutsProperties {
    * Called when a button's menu opens its day in another layout.
    */
   onDayOpen?: DayOpener | undefined;
+  /**
+   * Called with the day, as `YYYY-MM-DD`, the week or day is scrolled to past its period.
+   */
+  onDayScroll?: ((day: string) => void) | undefined;
   /**
    * Called with the days the toolbar's date picker applies; the title is plain text without it.
    */
@@ -190,11 +198,11 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     onNavigationChange: handleNavigationChange,
     timeZone,
   };
-  const range = {
+  const ranged = {
+    ...shared,
     lastDay: properties.lastDay,
     onRangeChange: properties.onRangeChange,
   };
-  const listed = { ...shared, colorOf };
   const toolbar = (
     <CalendarToolbar
       filters={toolbarFilters}
@@ -218,28 +226,26 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         {above}
         {properties.isLoading ? (
           <LayoutLoading
-            {...shared}
-            {...range}
+            {...ranged}
             layout={layout}
             scale={scale}
           />
         ) : layout === "skyfield" ? (
           <LayoutSkyfield
-            {...shared}
-            {...range}
+            {...ranged}
             compact={compact}
             events={loadedEvents}
           />
         ) : isPagedLayout(layout) || layout === "timeline" ? (
           <LayoutSections
-            {...listed}
+            {...ranged}
             className={`flex flex-col ${layoutClassName}`}
+            colorOf={colorOf}
             columns={properties.columns}
             compact={compact}
             events={events}
             firstPosition={properties.firstPosition}
             {...groups}
-            {...range}
             layout={layout}
             layoutClassName={layoutClassName}
             onColumnsChange={properties.onColumnsChange}
@@ -250,9 +256,8 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
           />
         ) : isMetricLayout(layout) ? (
           <LayoutDatabaseMetrics
-            {...shared}
+            {...ranged}
             {...groups}
-            {...range}
             compare={isComparing(properties.compare, grouping.facets)}
             layout={layout}
             loadedMetrics={properties.loadedMetrics}
@@ -261,12 +266,16 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
           />
         ) : (
           <LayoutCalendar
-            {...listed}
+            {...shared}
             {...groups}
+            colorOf={colorOf}
             compact={compact}
             events={events}
+            filter={properties.eventFilter}
             icons={properties.icons}
+            isDivided={properties.isDivided}
             layout={layout}
+            onDayScroll={properties.onDayScroll}
             onOpenDay={properties.onDayOpen}
             tree={tree}
           />

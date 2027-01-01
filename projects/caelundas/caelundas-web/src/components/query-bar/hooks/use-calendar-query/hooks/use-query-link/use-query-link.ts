@@ -25,8 +25,12 @@ import {
   readSelectedColumns,
   readSelectedMetrics,
 } from "../../../../query-string.utilities";
-import { PERIODS_BY_SLUG } from "../../../use-group-query/event-groups.constants";
 import {
+  NO_FACETS,
+  PERIODS_BY_SLUG,
+} from "../../../use-group-query/event-groups.constants";
+import {
+  isHourLayout,
   isMetricLayout,
   isPagedLayout,
 } from "../../../use-layout-parameters/layout-names.utilities";
@@ -40,6 +44,7 @@ import type { MetricCatalog } from "../../../../../layouts/components/layout-dat
 import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 import type { CalendarSearch } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
+import type { ViewLink } from "../use-calendar-catalog/use-calendar-catalog.types";
 import type { UseQueryLinkResult } from "./use-query-link.types";
 import type {
   LinkDays,
@@ -116,7 +121,10 @@ export function useQueryLink(): UseQueryLinkResult {
   );
   // A new grouping, sort or column returns to the first page.
   const toQueryString = useCallback<UseQueryLinkResult["toQueryString"]>(
-    (state, { attributes, dates, fields, layout, metricCatalog, previous }) => {
+    (
+      state,
+      { attributes, dates, fields, layout, metricCatalog, previous, views },
+    ) => {
       const link = previous.filtering?.rules;
       const rules = state.filtering?.rules ?? [];
       // However the rules were changed, a required filter stays.
@@ -139,7 +147,7 @@ export function useQueryLink(): UseQueryLinkResult {
           }),
         },
         state,
-        { fields, filtering, layout, previous, toStatedQuery },
+        { fields, filtering, layout, previous, toStatedQuery, views },
       );
       const defaults = resolveMetrics(metricCatalog, layout);
       const measured = resolveMetrics(
@@ -185,6 +193,31 @@ function hasDateGroup(grouping: FacetsGrouping | undefined): boolean {
   }
 
   return false;
+}
+
+/** Whether the last group was taken off a week or day; a view naming no grouping asks for the default. */
+function isGroupingCleared(
+  { grouping, viewing }: Readonly<Pick<QueryState, "grouping" | "viewing">>,
+  {
+    layout,
+    previous,
+    views,
+  }: Readonly<{
+    layout: LayoutName;
+    previous: CalendarSearch;
+    views: readonly ViewLink[];
+  }>,
+): boolean {
+  if (!isHourLayout(layout)) return false;
+  if (grouping !== undefined) return grouping.facets.length === 0;
+  if (previous.grouping === undefined) return false;
+
+  // A loop rather than a finding callback keeps the call stacks shallow.
+  for (const { id, search } of views) {
+    if (id === viewing?.view) return search.grouping !== undefined;
+  }
+
+  return true;
 }
 
 /** Whether a sort needs no column: a root's sorts by whatever of its attributes the table shows. */
@@ -272,19 +305,21 @@ function toSelectSearch(
 /** The link with the strips' grouping and sort, its page kept while they and the rules are. */
 function toStatedSearch(
   search: CalendarSearch,
-  state: Readonly<Pick<QueryState, "grouping" | "sorting">>,
+  state: Readonly<Pick<QueryState, "grouping" | "sorting" | "viewing">>,
   {
     fields,
     filtering,
     layout,
     previous,
     toStatedQuery,
+    views,
   }: Readonly<{
     fields: readonly EventGroupField[];
     filtering: CalendarSearch["filtering"];
     layout: LayoutName;
     previous: CalendarSearch;
     toStatedQuery: UseStatedQueryResult["toStatedQuery"];
+    views: readonly ViewLink[];
   }>,
 ): CalendarSearch {
   const { grouping, pagination, sorting } = toStatedQuery(
@@ -300,7 +335,9 @@ function toStatedSearch(
   return {
     ...search,
     filtering,
-    grouping,
+    grouping: isGroupingCleared(state, { layout, previous, views })
+      ? NO_FACETS
+      : grouping,
     // Only a layout the link names draws date groups.
     ...(previous.layout === undefined && hasDateGroup(grouping)
       ? { layout }

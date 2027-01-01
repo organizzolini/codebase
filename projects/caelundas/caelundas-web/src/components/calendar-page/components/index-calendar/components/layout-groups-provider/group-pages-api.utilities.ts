@@ -189,7 +189,6 @@ async function readOpenEvents(
   const base = toCalendarEventsInput({
     ...query,
     extras: undefined,
-    ...query.leaf,
     // A group's own id starts at its first slash, after its place.
     ...toPlacedRead(parent.slice(0, parent.indexOf("/")), query.filter),
   });

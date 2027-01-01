@@ -428,6 +428,54 @@ describe(useQueryLink, () => {
         ).toBeUndefined();
       }
     });
+
+    it.each([
+      ["calendar-week", { facets: [] }],
+      ["calendar-day", { facets: [] }],
+      ["calendar-month", undefined],
+    ] as const)(
+      "writes, as the last facet of a %s is taken off, the grouping %j",
+      (layout, written) => {
+        const previous = { grouping: { facets: ["body"] }, layout };
+
+        expect(
+          toQueryString(
+            { display: ["colors"], layout },
+            {
+              ...context,
+              layout,
+              previous,
+            },
+          ).grouping,
+        ).toStrictEqual(written);
+      },
+    );
+
+    it("writes the default grouping of a week for a view that names none", () => {
+      const view = {
+        description: "",
+        icon: "list",
+        id: "all",
+        name: "All",
+        search: {},
+      };
+
+      expect(
+        toQueryString(
+          {
+            display: ["colors"],
+            layout: "calendar-week",
+            viewing: { view: view.id },
+          },
+          {
+            ...context,
+            layout: "calendar-week",
+            previous: { grouping: { facets: ["body"] } },
+            views: [view],
+          },
+        ).grouping,
+      ).toBeUndefined();
+    });
   });
 
   describe("display", () => {

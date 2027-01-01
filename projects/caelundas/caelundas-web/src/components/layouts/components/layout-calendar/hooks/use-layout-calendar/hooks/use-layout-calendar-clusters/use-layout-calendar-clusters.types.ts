@@ -3,9 +3,9 @@ import type {
   FacetsGrouping,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type { AttributeIndex } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
-import type { LayoutName } from "../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
 import type { CalendarGroupsValue } from "../../../../layout-calendar.types";
+import type { UseClusterInputOptions } from "./hooks/use-cluster-input/use-cluster-input.types";
 import type { EventCalendarOccurrence } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -14,15 +14,18 @@ import type { EventCalendarOccurrence } from "@codebase/presentation";
  * The events a layout draws, and how it merges them.
  */
 export interface UseLayoutCalendarClustersProperties {
-  anchor: Date;
   /**
    * Prebuilt attribute hierarchy for client group key derivation.
    */
   attributes?: AttributeIndex | undefined;
   /**
-   * The most events side by side before they merge; none when the layout merges nothing, as the month does.
+   * The most events side by side before they merge; none when nothing is merged, as where the groups divide the days.
    */
   crowdingLimit: number | undefined;
+  /**
+   * The first and last day drawn, as `YYYY-MM-DD`.
+   */
+  days: readonly [string, string];
   events: readonly CalendarEventRecord[];
   /**
    * The groups' colors by attribute, which clusters are drawn in.
@@ -32,11 +35,15 @@ export interface UseLayoutCalendarClustersProperties {
    * The grouping whose first facet names the groups clusters are of.
    */
   grouping: FacetsGrouping;
-  layout: LayoutName;
+  /**
+   * Whether the layout draws its days by the hour; if not, no event is marked or merged.
+   */
+  isHours: boolean;
   /**
    * The open groups the calendar shares, what toggles one, and the tree ordering groups.
    */
-  opening: Pick<CalendarGroupsValue, "expanded" | "groups" | "toggle">;
+  opening: Pick<CalendarGroupsValue, "expanded" | "toggle"> &
+    Pick<UseClusterInputOptions, "groups">;
   timeZone: string;
 }
 

@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 
-import { getLayoutDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useGroupBlock } from "../../../use-group-block/use-group-block";
 import { useClusterEvents } from "../use-cluster-events/use-cluster-events";
 import { useWeekEdges } from "../use-week-edges/use-week-edges";
@@ -22,13 +21,13 @@ export function useLayoutCalendarClusters(
   properties: Readonly<UseLayoutCalendarClustersProperties>,
 ): UseLayoutCalendarClustersResult {
   const {
-    anchor,
     attributes,
     crowdingLimit,
+    days: [firstDay, lastDay],
     events,
     groupColors,
     grouping,
-    layout,
+    isHours,
     opening,
     timeZone,
   } = properties;
@@ -39,17 +38,10 @@ export function useLayoutCalendarClusters(
   const { placeSpans } = useGroupBlock();
 
   // 🏗 Setup
-  // The days are UTC midnights standing for calendar days, so their ISO
-  // dates are the days the layout shows. Read here, a frame above the memo.
-  const { visible } = getLayoutDays(layout, anchor);
-  const firstDay = visible.start.toISOString().slice(0, 10);
-  const lastDay = new Date(visible.end.getTime() - 1)
-    .toISOString()
-    .slice(0, 10);
   const { all, edges, groupOf } = useClusterInput({
     addEdgeBlocks,
     attributes,
-    enabled: crowdingLimit !== undefined,
+    enabled: isHours,
     events,
     firstDay,
     grouping,

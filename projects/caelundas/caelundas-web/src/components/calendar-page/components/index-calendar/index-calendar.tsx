@@ -125,6 +125,7 @@ export function IndexCalendar(
             firstPosition={derived.firstPosition}
             grouping={loaded.grouping}
             icons={derived.icons}
+            isDivided={loaded.isDivided}
             // The sky draws itself, with or without the events.
             isLoading={isLoading && layout !== "skyfield"}
             lastDay={view.lastDay}
@@ -133,6 +134,7 @@ export function IndexCalendar(
             onColumnsChange={query.onColumnsChange}
             onDateChange={layoutHandlers.handleDateChange}
             onDayOpen={layoutHandlers.handleDayOpen}
+            onDayScroll={layoutHandlers.handleDayScroll}
             onRangeChange={(range) => {
               layoutHandlers.handleRangeChange(layout, range);
             }}

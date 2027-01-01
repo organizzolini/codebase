@@ -72,6 +72,33 @@ describe(useKeyedGroups, () => {
       ]);
     });
 
+    it.each([
+      ["kind", "ASCENDING", ["Planetary", "Eclipse", "Other"]],
+      ["kind", "DESCENDING", ["Eclipse", "Planetary", "Other"]],
+      ["count", "ASCENDING", ["Planetary", "Eclipse", "Other"]],
+      ["count", "DESCENDING", ["Eclipse", "Planetary", "Other"]],
+    ] as const)(
+      "orders the groups by %s %s, those with no key last",
+      (field, order, labels) => {
+        const events = ["Planetary", "Eclipse", "Eclipse", undefined].map(
+          (kind, index) =>
+            createRecord(
+              String(index),
+              "2026-03-10T10:00:00Z",
+              undefined,
+              kind === undefined ? [] : [kind],
+            ),
+        );
+
+        expect(
+          toKeyedGroups(events, {
+            ...VIEW_KEYED,
+            sort: [{ field, order }],
+          }).map(({ label }) => label),
+        ).toStrictEqual(labels);
+      },
+    );
+
     it("names the events with no key as Other, last, with no key", () => {
       const keyless = createRecord(
         "none",

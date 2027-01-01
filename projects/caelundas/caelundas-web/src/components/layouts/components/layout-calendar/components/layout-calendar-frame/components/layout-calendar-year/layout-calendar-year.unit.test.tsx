@@ -10,6 +10,7 @@ import type { DateRangeNavigation } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
+const DAYS = ["2026-02-22", "2026-03-14"] as const;
 const OPENING = {
   expanded: new Set<string>(),
   groups: null,
@@ -21,6 +22,7 @@ const calendar = renderHook(() =>
   useLayoutCalendar({
     anchor: ANCHOR,
     compact: false,
+    days: DAYS,
     events: [],
     fields: [],
     grouping: GROUPING,

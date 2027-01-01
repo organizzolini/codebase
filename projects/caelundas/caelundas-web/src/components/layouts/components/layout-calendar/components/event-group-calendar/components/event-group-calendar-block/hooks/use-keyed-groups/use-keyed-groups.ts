@@ -6,6 +6,7 @@ import { useEventGroupTime } from "../../../../../../hooks/use-layout-calendar-g
 import {
   NATURAL_COLLATOR,
   NO_GROUP_RANK,
+  SORT_SIGNS,
 } from "../../../../../../hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
@@ -195,6 +196,25 @@ function linkKeyed(
 }
 
 /**
+ * How the first sort that orders a facet's groups does, by its name or its size; by name when none does.
+ */
+function readOrder(
+  { grouping, sort }: Readonly<KeyedGroupsView>,
+  level: number,
+): { isCounted: boolean; sign: number } {
+  const facet = grouping.facets[level];
+
+  // A loop rather than a finding callback keeps the call stack shallow.
+  for (const { field, order } of sort ?? []) {
+    if (field === "count" || field === "group" || field === facet) {
+      return { isCounted: field === "count", sign: SORT_SIGNS[order] };
+    }
+  }
+
+  return { isCounted: false, sign: 1 };
+}
+
+/**
  * Splits a parent's events into the groups of a facet, adding them to the parent; none when the facet leaves it whole.
  */
 function splitKeyed(
@@ -219,7 +239,15 @@ function splitKeyed(
     });
   }
 
-  made.sort((left, right) => NATURAL_COLLATOR.compare(left.rank, right.rank));
+  const order = readOrder(view, level);
+
+  made.sort(
+    (left, right) =>
+      // The events with no group stay last, whichever way the rest go.
+      Number(left.node.key === null) - Number(right.node.key === null) ||
+      (order.isCounted ? left.node.count - right.node.count : 0) * order.sign ||
+      NATURAL_COLLATOR.compare(left.rank, right.rank) * order.sign,
+  );
 
   return linkKeyed(parent, made);
 }

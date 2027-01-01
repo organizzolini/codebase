@@ -1,3 +1,4 @@
+import type { SortingFacetInput } from "../../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   FacetsGrouping,
@@ -49,6 +50,10 @@ export interface KeyedGroupsView {
    * The facets the groups nest by.
    */
   grouping: FacetsGrouping;
+  /**
+   * How the link orders the groups; by name when absent.
+   */
+  sort?: readonly SortingFacetInput[] | undefined;
 }
 
 /**

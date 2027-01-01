@@ -1,26 +1,20 @@
 import { useMemo } from "react";
 
-import {
-  addCalendarDays,
-  listThroughSpans,
-} from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useDayFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-day-format/use-day-format";
 import { usePlaceOpening } from "../../../../hooks/use-place-opening/use-place-opening";
-import { useSpanGroups } from "../../../../hooks/use-span-groups/use-span-groups";
-import { useDayColumn } from "../../hooks/use-day-column/use-day-column";
 import { CalendarPeriodButton } from "../calendar-period-button/calendar-period-button";
 
+import type { DrawnPlace } from "../../../../hooks/use-place-opening/use-place-opening.types";
 import type { LayoutTarget } from "../../../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * A day of the week or day view, and its menu.
+ * A day of the grid, its groups, and its menu.
  */
-export interface CalendarDayHeadingProperties extends LayoutTarget {
+export interface CalendarDayHeadingProperties extends DrawnPlace, LayoutTarget {
   className?: string;
-  timeZone: string;
 }
 
 // 🧩 Component
@@ -31,24 +25,12 @@ export interface CalendarDayHeadingProperties extends LayoutTarget {
 export function CalendarDayHeading(
   properties: Readonly<CalendarDayHeadingProperties>,
 ): ReactNode {
-  const { className, current, day, onOpenDay, timeZone } = properties;
+  const { className, current, day, groups, onOpenDay, place } = properties;
 
   // 🪝 Hooks
   const { formatDayHeading, formatDayName } = useDayFormat();
-  const { toSpanGroups } = useSpanGroups({ groupColors: undefined, timeZone });
-  const { toColumn } = useDayColumn({ toSpanGroups });
   const date = useMemo(() => new Date(`${day}T12:00:00.000Z`), [day]);
-  const column = useMemo(() => {
-    const first = addCalendarDays(day, -date.getUTCDay());
-    // The week's own row draws what runs through it; a day alone has none.
-    const week =
-      current === "week"
-        ? listThroughSpans([first, addCalendarDays(first, 6)]).at(-1)
-        : undefined;
-
-    return toColumn(day, week);
-  }, [current, date, day, toColumn]);
-  const { isOpen, toggle } = usePlaceOpening([column]);
+  const { isOpen, toggle } = usePlaceOpening([{ groups, place }]);
 
   // 🏗 Setup
 

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   isCalendarEventsEventPageCall,
+  isCalendarEventsGroupCall,
   readCalendarEventsOpenKeys,
   readServedApi,
 } from "../../../../../testing/calendar/calendar-api/calendar-api";
@@ -24,6 +25,9 @@ import {
 
 // Grouped by body alone: Mercury, Venus and Mars, in rank order, hold events on the fourth of March.
 const BODY_GROUPING = encodeURIComponent(JSON.stringify({ facets: ["body"] }));
+
+// No facet, which leaves each day whole.
+const NO_GROUPING = encodeURIComponent(JSON.stringify({ facets: [] }));
 
 // The first of a list the test has already waited for.
 function first(elements: readonly HTMLElement[]): HTMLElement {
@@ -52,13 +56,23 @@ async function pickBodyAction(name: string): Promise<void> {
 }
 
 /**
+ * The groups a facet's row heads the days' columns with.
+ */
+function readHeadings(facet: string): (null | string)[] {
+  return within(screen.getByRole("group", { name: facet }))
+    .queryAllByTestId("calendar-group-heading")
+    .map((heading) => heading.textContent)
+    .filter((text) => text !== "");
+}
+
+/**
  * Whether each group pill on the page is open, once.
  */
 function readOpenStates(): Set<null | string> {
   return new Set(
     [
       ...document.querySelectorAll(
-        "[data-testid=calendar-group-pill], [data-testid=calendar-period-button] [aria-expanded]",
+        "[data-testid=calendar-group-pill][aria-expanded], [data-testid=calendar-period-button] [aria-expanded]",
       ),
     ].map((opener) => opener.getAttribute("aria-expanded")),
   );
@@ -225,7 +239,7 @@ describe("calendar layouts read their groups one facet at a time", () => {
     ).not.toHaveLength(0);
   });
 
-  it("draws a week's all-day row as pills, reading its events flat for the hour grid and no order of groups", async () => {
+  it("draws a week's rows from its events, reading no groups", async () => {
     await renderCalendarRoute(
       `/?layout=calendar-week&${dateParameter("2026-03-04")}&grouping=${BODY_GROUPING}`,
     );
@@ -242,9 +256,12 @@ describe("calendar layouts read their groups one facet at a time", () => {
       calendarEvents.filter((call) => isCalendarEventsEventPageCall(call))
         .length,
     ).toBeGreaterThan(0);
+    expect(
+      calendarEvents.filter((call) => isCalendarEventsGroupCall(call)),
+    ).toHaveLength(0);
   });
 
-  it("still draws a week's timed events in the hour grid with every group closed, each at its own time", async () => {
+  it("draws a week's timed event in the column of each of its groups", async () => {
     await renderCalendarRoute(
       `/?layout=calendar-week&${dateParameter("2026-03-04")}&grouping=${BODY_GROUPING}`,
     );
@@ -255,7 +272,10 @@ describe("calendar layouts read their groups one facet at a time", () => {
         [
           ...document.querySelectorAll('[data-slot="event-calendar-event"]'),
         ].map((box) => box.textContent),
-      ).toStrictEqual([expect.stringContaining("Mars Conjunct Venus")]);
+      ).toStrictEqual([
+        expect.stringContaining("Mars Conjunct Venus"),
+        expect.stringContaining("Mars Conjunct Venus"),
+      ]);
     }, BUILDER_WAIT);
   });
 
@@ -385,19 +405,19 @@ describe("calendar layouts read their groups one facet at a time", () => {
     });
 
     it("opens and closes each row's groups from its button, in the link", async () => {
-      const venusRetrograde: FixtureEvent = {
-        attributeIds: ["direction-retrograde", "body-venus"],
+      const venus: FixtureEvent = {
+        attributeIds: ["kind-aspect", "body-venus"],
         end: "2026-03-06T19:00:00.000Z",
-        id: "event-venus-retrograde",
-        name: "Venus Retrograde",
-        note: "Venus appears to move backward",
+        id: "event-venus",
+        name: "Venus Aspect",
+        note: "Venus is in aspect",
         start: "2026-03-02T06:00:00.000Z",
         timezone: "America/New_York",
       };
 
       await renderCalendarRoute(
-        `/?layout=calendar-week&${dateParameter("2026-03-04")}&grouping=${BODY_GROUPING}${openGroups("/0:body-venus")}`,
-        { api: { events: [...FIXTURE_EVENTS, venusRetrograde] } },
+        `/?layout=calendar-week&${dateParameter("2026-03-04")}&grouping=${NO_GROUPING}${openGroups("/0:kind-aspect")}`,
+        { api: { events: [...FIXTURE_EVENTS, venus] } },
       );
 
       const row = await screen.findByTestId("calendar-all-day");
@@ -407,31 +427,33 @@ describe("calendar layouts read their groups one facet at a time", () => {
           .find((pill) => pill.ariaLabel?.startsWith(name));
 
       await waitFor(() => {
-        expect(pillOf("Venus")?.getAttribute("aria-expanded")).toBe("true");
-        expect(pillOf("Mercury")?.getAttribute("aria-expanded")).toBe("false");
+        expect(pillOf("Aspect")?.getAttribute("aria-expanded")).toBe("true");
+        expect(pillOf("Planetary")?.getAttribute("aria-expanded")).toBe(
+          "false",
+        );
       }, BUILDER_WAIT);
 
       const press = (name: RegExp): void => {
         fireEvent.click(within(row).getByRole("button", { name }));
       };
 
-      // The week's row holds Mercury alone, and the days' Venus.
+      // The week's row holds Mercury alone, which is planetary, and the days' Venus.
       press(/^W10\. Click to open/u);
 
       await waitFor(() => {
-        expect(pillOf("Mercury")?.getAttribute("aria-expanded")).toBe("true");
+        expect(pillOf("Planetary")?.getAttribute("aria-expanded")).toBe("true");
       }, BUILDER_WAIT);
 
       press(/^Mar 1-7\. Click to close/u);
 
       await waitFor(() => {
-        expect(pillOf("Venus")?.getAttribute("aria-expanded")).toBe("false");
+        expect(pillOf("Aspect")?.getAttribute("aria-expanded")).toBe("false");
       }, BUILDER_WAIT);
       // Written to the link, so a shared link reproduces it; Venus stays open everywhere but this week's days.
       await waitFor(() => {
         expect(readOpenLink()).toStrictEqual(
           expect.arrayContaining([
-            "/0:body-venus",
+            "/0:kind-aspect",
             "w2026-03-01/*",
             "!a2026-03-04/*",
           ]),
@@ -443,7 +465,7 @@ describe("calendar layouts read their groups one facet at a time", () => {
   describe("the hour grid's groups", () => {
     it("names the events with no key at the first facet as Other", async () => {
       await renderCalendarRoute(
-        `/?layout=calendar-week&${dateParameter("2026-03-04")}&grouping=${BODY_GROUPING}`,
+        `/?layout=calendar-week&${dateParameter("2026-03-04")}&grouping=${NO_GROUPING}`,
         {
           api: {
             events: [
@@ -463,7 +485,7 @@ describe("calendar layouts read their groups one facet at a time", () => {
       }, BUILDER_WAIT);
     });
 
-    it("nests an opened block's events under its subgroups, from each event's own keys", async () => {
+    it("nests a second facet's columns under the first's groups, from each event's own keys", async () => {
       const nested = encodeURIComponent(
         JSON.stringify({ facets: ["body", "simple-aspect"] }),
       );
@@ -479,47 +501,26 @@ describe("calendar layouts read their groups one facet at a time", () => {
 
       await renderCalendarRoute(
         `/?layout=calendar-week&${dateParameter("2026-03-04")}&grouping=${nested}`,
-        {
-          api: { events: [...FIXTURE_EVENTS, ...squares] },
-        },
+        { api: { events: squares } },
       );
 
-      const [block] = await screen.findAllByTestId(
-        "calendar-group-block-label",
+      const column = await screen.findByRole(
+        "group",
+        { name: /, Mars, Square$/u },
+        BUILDER_WAIT,
       );
 
-      fireEvent.click(first(block === undefined ? [] : [block]));
-
-      // The block's own pill names Mars; the aspect facet beneath it, built from each event's keys, names Square.
-      await waitFor(() => {
-        const [opened] = screen.getAllByTestId("event-group-calendar-block");
-
-        expect(
-          within(first(opened === undefined ? [] : [opened]))
-            .getAllByTestId("calendar-group-pill")
-            .map((pill) => pill.textContent),
-        ).toStrictEqual(["Mars5", "Square5"]);
-      }, BUILDER_WAIT);
-
-      // Each facet opens by its own caret, and the block's own stays open.
-      expect(screen.queryAllByTestId("calendar-block-event")).toHaveLength(0);
-
-      fireEvent.click(screen.getByRole("button", { name: "Square, 5 events" }));
-
-      await waitFor(() => {
-        expect(screen.getAllByTestId("calendar-block-event")).toHaveLength(5);
-      }, BUILDER_WAIT);
-
-      fireEvent.click(screen.getByRole("button", { name: "Mars, 5 events" }));
-
-      await waitFor(() => {
-        expect(screen.queryByTestId("calendar-group-block-body")).toBeNull();
-      }, BUILDER_WAIT);
+      // Side by side rather than merged, for the column is as wide as they need.
+      expect(
+        column.querySelectorAll('[data-slot="event-calendar-event"]'),
+      ).toHaveLength(5);
+      expect(readHeadings("Body")).toStrictEqual(["Mars5"]);
+      expect(readHeadings("Simple Aspect")).toStrictEqual(["Square5"]);
     });
   });
 
   describe("the Group menu's Expand all and Collapse all", () => {
-    it.each(["calendar-month", "calendar-week", "calendar-day"])(
+    it.each(["calendar-month", "calendar-week"])(
       "open and close every card on the page in the %s",
       async (layout) => {
         await renderCalendarRoute(
@@ -544,22 +545,21 @@ describe("calendar layouts read their groups one facet at a time", () => {
           expect(readOpenStates()).toStrictEqual(new Set(["true"]));
         }, BUILDER_WAIT);
 
-        // The hour grid's blocks are cards too.
-        expect(
-          screen.queryAllByTestId("calendar-group-block-body"),
-        ).toHaveLength(
-          screen.queryAllByTestId("event-group-calendar-block").length,
-        );
-
         await pickBodyAction("Collapse all");
         await waitFor(() => {
           expect(readOpenStates()).toStrictEqual(new Set(["false"]));
         }, BUILDER_WAIT);
-
-        expect(
-          screen.queryAllByTestId("calendar-group-block-body"),
-        ).toHaveLength(0);
       },
     );
+
+    it("are not offered in the day the groups divide, which has nothing to open", async () => {
+      await renderCalendarRoute(
+        `/?layout=calendar-day&${dateParameter("2026-03-04")}&grouping=${BODY_GROUPING}`,
+      );
+      fireEvent.click(await findFacetName("Body"));
+      await screen.findByRole("menuitem", { name: /^Remove/u }, BUILDER_WAIT);
+
+      expect(screen.queryByRole("menuitem", { name: "Expand all" })).toBeNull();
+    });
   });
 });

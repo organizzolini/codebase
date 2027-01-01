@@ -1,30 +1,34 @@
 import { usePlaceOpening } from "../../hooks/use-place-opening/use-place-opening";
-import { useSpanGroups } from "../../hooks/use-span-groups/use-span-groups";
+import { CalendarGridRow } from "../calendar-hour-grid/components/calendar-grid-row/calendar-grid-row";
+import { CalendarGroupList } from "../calendar-open-groups/components/calendar-group-list/calendar-group-list";
 
-import {
-  ALL_DAY_CLASS_NAME,
-  ALL_DAY_GUTTER_CLASS_NAME,
-  ALL_WEEK_NAME,
-} from "./calendar-all-day.constants";
+import { ALL_DAY_NAME, ALL_WEEK_NAME } from "./calendar-all-day.constants";
 import { CalendarAllDayCell } from "./components/calendar-all-day-cell/calendar-all-day-cell";
 import { CalendarPeriodButton } from "./components/calendar-period-button/calendar-period-button";
-import { useAllDayColumns } from "./hooks/use-all-day-columns/use-all-day-columns";
 import { useAllDay } from "./hooks/use-all-day/use-all-day";
 
+import type { DrawnPlace } from "../../hooks/use-place-opening/use-place-opening.types";
 import type { DayOpener } from "../../layout-calendar.types";
+import type { CalendarGridPartProperties } from "../calendar-hour-grid/calendar-hour-grid.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * The all-day row's days, and what colors their groups.
+ * The days drawn, the weeks they are of, and where each is.
  */
-export interface CalendarAllDayProperties {
+export interface CalendarAllDayProperties extends CalendarGridPartProperties {
   className?: string;
-  days: readonly Date[];
-  groupColors: ReadonlyMap<string, string> | undefined;
   onOpenDay?: DayOpener | undefined;
+  /**
+   * The first and last day shown, which the rows' buttons open.
+   */
+  period: readonly [string, string];
   timeZone: string;
+  /**
+   * What runs through each whole week; none in the day's layout.
+   */
+  weeks: readonly DrawnPlace[];
 }
 
 // 🧩 Component
@@ -36,27 +40,34 @@ export function CalendarAllDay(
   properties: Readonly<CalendarAllDayProperties>,
 ): ReactNode {
   const {
-    className = ALL_DAY_CLASS_NAME,
+    className = "flex min-w-0 flex-col",
     days,
-    groupColors,
+    geometry,
+    getEdge,
     onOpenDay,
+    period: [first, last],
     timeZone,
+    weeks,
+    window,
   } = properties;
 
   // 🪝 Hooks
   const { formatAllDayLabel, formatAllWeekLabel } = useAllDay();
-  const { toSpanGroups } = useSpanGroups({ groupColors, timeZone });
-  const { columns, week } = useAllDayColumns({ days, timeZone, toSpanGroups });
-  const allDays = usePlaceOpening(columns);
-  const allWeek = usePlaceOpening(week === null ? [] : [week]);
+  const shown = days.filter(({ day }) => day >= first && day <= last);
+  const week = weeks[geometry.weeks.findIndex(({ id }) => id === first)];
+  const allDays = usePlaceOpening(shown);
+  const allWeek = usePlaceOpening(week === undefined ? [] : [week]);
 
   // 🏗 Setup
-  const dates = columns.map((column) => column.day);
+  const dates = shown.map(({ day }) => day);
   const target = {
-    current: days.length > 1 ? "week" : "day",
-    day: dates[0] ?? "",
+    current: first === last ? "day" : "week",
+    day: first,
     onOpenDay,
   } as const;
+  const columns = days.flatMap((day) =>
+    day.columns.map((column) => ({ column, day })),
+  );
 
   // 💪 Handlers
 
@@ -67,68 +78,79 @@ export function CalendarAllDay(
   // 🎨 Markup
   return (
     <div
-      aria-busy={columns.some((column) => column.groups === null)}
+      aria-busy={shown.some(({ groups }) => groups === null)}
       className={className}
       data-testid="calendar-all-day"
     >
-      {week === null ? null : (
-        <div
-          aria-label={ALL_WEEK_NAME}
-          className="flex min-h-9 min-w-0 border-b"
-          role="group"
-        >
-          <div className={`${ALL_DAY_GUTTER_CLASS_NAME} py-1.5`}>
+      {week?.groups?.length === 0 || week === undefined ? null : (
+        <CalendarGridRow
+          className="flex max-h-[20vh] min-h-9 min-w-0 border-b"
+          gutter={
             <CalendarPeriodButton
-              className="w-full"
+              className="w-full py-1.5"
               isOpen={allWeek.isOpen}
               label={formatAllWeekLabel(dates)}
               onToggle={allWeek.toggle}
               target={target}
             />
-          </div>
-          <CalendarAllDayCell
-            className="min-w-0 flex-1 overflow-y-auto p-1"
-            groups={week.groups}
-            place={week.place}
-            timeZone={timeZone}
-          />
-        </div>
-      )}
-      <div className="flex min-h-9 min-w-0">
-        <div
-          className={`${ALL_DAY_GUTTER_CLASS_NAME} py-1.5`}
-          data-testid="calendar-all-day-gutter"
+          }
+          label={ALL_WEEK_NAME}
+          spans={geometry.weeks}
+          width={geometry.width}
+          window={window}
         >
+          {(index) => (
+            <CalendarAllDayCell
+              className="sticky start-0 max-h-[20vh] w-(--grid-width) max-w-full overflow-y-auto p-1"
+              groups={weeks[index]?.groups ?? null}
+              place={weeks[index]?.place ?? ""}
+              timeZone={timeZone}
+            />
+          )}
+        </CalendarGridRow>
+      )}
+      <CalendarGridRow
+        className="flex max-h-[30vh] min-h-9 min-w-0 border-b"
+        gutter={
           <CalendarPeriodButton
-            className="w-full"
+            className="w-full py-1.5"
             isOpen={allDays.isOpen}
             label={formatAllDayLabel(dates)}
             onToggle={allDays.toggle}
             target={target}
           />
-        </div>
-        <div
-          className="grid min-w-0 flex-1 overflow-y-auto"
-          style={{
-            gridTemplateColumns: `repeat(${String(days.length)}, minmax(0, 1fr))`,
-          }}
-        >
-          {columns.map((column) => (
+        }
+        label={ALL_DAY_NAME}
+        spans={geometry.columns}
+        width={geometry.width}
+        window={window}
+      >
+        {(index) => {
+          const { column, day } = columns[index] ?? {};
+
+          return column === undefined ? null : (
             <div
-              key={column.day}
-              className="min-w-0 border-e p-1 last:border-e-transparent"
+              className={`h-full max-h-[30vh] min-w-0 overflow-y-auto p-1 ${getEdge(column.isLast)}`}
               data-slot="event-calendar-all-day-cell"
             >
-              <CalendarAllDayCell
-                className="contents"
-                groups={column.groups}
-                place={column.place}
-                timeZone={timeZone}
-              />
+              {column.groups.length === 0 ? (
+                <CalendarAllDayCell
+                  className="contents"
+                  groups={day?.groups ?? null}
+                  place={day?.place ?? ""}
+                  timeZone={timeZone}
+                />
+              ) : (
+                <CalendarGroupList
+                  events={column.events}
+                  showTime={false}
+                  timeZone={timeZone}
+                />
+              )}
             </div>
-          ))}
-        </div>
-      </div>
+          );
+        }}
+      </CalendarGridRow>
     </div>
   );
 }

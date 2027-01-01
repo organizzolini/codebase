@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { createQueryWrapper } from "../../../testing/api/query-client";
+import { createRouterQueryWrapper } from "../../../testing/api/query-client";
 import {
   readServedApi,
   serveCalendarApi,
@@ -9,9 +9,25 @@ import {
 import { readMetricTree } from "../../../testing/calendar/calendar-api/calendar-group-tree";
 import { createEventRecord } from "../../../testing/calendar/calendar-records";
 import { createLoadedMetrics } from "../../../testing/metrics/loaded-metrics";
-import { renderWithCatalog } from "../../../testing/metrics/metric-catalog";
+import { MetricCatalogFixture } from "../../../testing/metrics/metric-catalog";
 
 import { Layouts } from "./layouts";
+
+import type { RenderResult } from "@testing-library/react";
+import type { ReactNode } from "react";
+
+/** The layouts over the loaded catalog, in a router, whose navigations the hour grid follows. */
+function renderLayouts(ui: ReactNode): RenderResult {
+  const RouterWrapper = createRouterQueryWrapper();
+
+  return render(ui, {
+    wrapper: ({ children }) => (
+      <RouterWrapper>
+        <MetricCatalogFixture>{children}</MetricCatalogFixture>
+      </RouterWrapper>
+    ),
+  });
+}
 
 describe(Layouts, () => {
   it("applies its class name", () => {
@@ -28,7 +44,7 @@ describe(Layouts, () => {
         tree={null}
         valuedAttributes={[]}
       />,
-      { wrapper: createQueryWrapper() },
+      { wrapper: createRouterQueryWrapper() },
     );
 
     expect(screen.getByTestId("layouts").className).toBe("layouts");
@@ -46,7 +62,7 @@ describe(Layouts, () => {
       tree: null,
       valuedAttributes: [],
     };
-    const { rerender } = renderWithCatalog(
+    const { rerender } = renderLayouts(
       <Layouts
         {...properties}
         layout="calendar-month"
@@ -95,7 +111,7 @@ describe(Layouts, () => {
   ] as const)(
     "sizes the $layout by its events above floating filters: $isSized",
     ({ isSized, layout }) => {
-      renderWithCatalog(
+      renderLayouts(
         <Layouts
           anchor={new Date("2026-03-01T12:00:00.000Z")}
           events={[]}
@@ -135,7 +151,7 @@ describe(Layouts, () => {
         loadedMetrics,
       });
 
-      renderWithCatalog(
+      renderLayouts(
         <Layouts
           anchor={new Date("2026-03-01T12:00:00.000Z")}
           events={[]}
@@ -182,7 +198,7 @@ describe(Layouts, () => {
     (layout) => {
       const onDateChange = vi.fn<(date: Date) => void>();
 
-      renderWithCatalog(
+      renderLayouts(
         <Layouts
           anchor={new Date("2026-03-15T12:00:00.000Z")}
           events={[]}
@@ -235,7 +251,7 @@ describe(Layouts, () => {
     });
 
     function renderWeek(colors: boolean): void {
-      renderWithCatalog(
+      renderLayouts(
         <Layouts
           anchor={new Date("2026-03-20T12:00:00.000Z")}
           colors={colors}

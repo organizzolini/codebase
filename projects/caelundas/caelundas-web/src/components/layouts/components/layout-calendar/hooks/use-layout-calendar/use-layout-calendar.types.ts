@@ -3,10 +3,7 @@ import type {
   AttributeIndex,
   EventGroupField,
 } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
-import type {
-  CalendarLayoutProperties,
-  LayoutCalendarGeometry,
-} from "../../layout-calendar.types";
+import type { CalendarLayoutProperties } from "../../layout-calendar.types";
 import type { UseCalendarGridRenderersResult } from "./hooks/use-calendar-grid-renderers/use-calendar-grid-renderers.types";
 import type { UseLayoutCalendarClustersProperties } from "./hooks/use-layout-calendar-clusters/use-layout-calendar-clusters.types";
 import type {
@@ -21,18 +18,16 @@ import type {
  * What the vendored calendar is handed, whatever the scale.
  */
 export interface LayoutCalendarFrame {
-  classNames: Record<string, string>;
   date: Date;
   i18n: { functions: { formatEventLabel: () => undefined } };
   interactions: { drag: false; resize: false; selectSlot: false };
-  scrollMode: LayoutCalendarGeometry["scrollMode"];
   timeZone: string;
   view: CalendarView;
   views: CalendarView[];
 }
 
 /**
- * The hour grid's events, and the functions that draw them.
+ * What the vendored calendar calls for the events the app places.
  */
 export interface LayoutCalendarGrid extends UseCalendarGridRenderersResult {
   events: CalendarEvent<CalendarEventRecord>[];
@@ -49,14 +44,18 @@ export type UseLayoutCalendarProperties = Pick<
   | "events"
   | "groupColors"
   | "grouping"
+  | "isDivided"
   | "layout"
-  | "onOpenDay"
   | "timeZone"
 > & {
   /**
    * Prebuilt attribute hierarchy for client group key derivation.
    */
   attributes?: AttributeIndex;
+  /**
+   * The first and last day drawn, as `YYYY-MM-DD`.
+   */
+  days: readonly [string, string];
   /**
    * The attribute fields and derived fields the grouping names.
    */
@@ -72,9 +71,9 @@ export type UseLayoutCalendarProperties = Pick<
  */
 export interface UseLayoutCalendarResult {
   /**
-   * The class names of the calendar's content, which scrolls on a phone's week.
+   * The events the hours draw: each of one day, or a long one's end, or a crowd merged.
    */
-  contentClassName: string | undefined;
+  blocks: readonly CalendarEvent<CalendarEventRecord>[];
   frame: LayoutCalendarFrame;
   grid: LayoutCalendarGrid;
 }

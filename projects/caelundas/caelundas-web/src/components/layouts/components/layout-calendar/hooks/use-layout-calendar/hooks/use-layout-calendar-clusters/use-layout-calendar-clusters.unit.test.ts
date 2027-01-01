@@ -47,7 +47,8 @@ const at = (id: string, minute: number): CalendarEventRecord =>
 
 // Five events within ten minutes of the first, on 4 March: more than a week takes.
 const EVENTS = [at("a", 0), at("b", 2), at("c", 5), at("d", 7), at("e", 10)];
-const ANCHOR = new Date(Date.UTC(2026, 2, 4));
+// The week of 4 March and those around it.
+const DAYS = ["2026-02-22", "2026-03-14"] as const;
 const GROUPING = { facets: [] };
 const OPENING = {
   expanded: new Set<string>(),
@@ -118,12 +119,12 @@ function draw(
   };
   const { events: shownEvents, members } = renderHook(() =>
     useLayoutCalendarClusters({
-      anchor: ANCHOR,
       attributes: ATTRIBUTES,
       crowdingLimit: pickLimit(layout, false),
+      days: DAYS,
       events,
       grouping: KINDS,
-      layout,
+      isHours: layout !== "calendar-month",
       opening,
       timeZone: "UTC",
     }),
@@ -166,10 +167,10 @@ function render(
 > {
   return renderHook(() =>
     useLayoutCalendarClusters({
-      anchor: new Date(Date.UTC(2026, 2, 4)),
+      days: DAYS,
       events,
       grouping: { facets: [] },
-      layout,
+      isHours: layout !== "calendar-month",
       opening: OPENING,
       timeZone: "UTC",
       // The scale hooks give these: the month merges nothing, a phone's day merges as a week.
@@ -191,11 +192,11 @@ describe(useLayoutCalendarClusters, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
       useLayoutCalendarClusters({
-        anchor: new Date(Date.UTC(2026, 2, 4)),
         crowdingLimit: CROWDING_LIMITS.week,
+        days: DAYS,
         events: [],
         grouping: { facets: [] },
-        layout: "calendar-week",
+        isHours: true,
         opening: OPENING,
         timeZone: "UTC",
       }),
@@ -215,11 +216,11 @@ describe(useLayoutCalendarClusters, () => {
     expect(
       readChangedMembers(() =>
         useLayoutCalendarClusters({
-          anchor: ANCHOR,
           crowdingLimit: CROWDING_LIMITS.week,
+          days: DAYS,
           events: EVENTS,
           grouping: GROUPING,
-          layout: "calendar-week",
+          isHours: true,
           opening: OPENING,
           timeZone: "UTC",
         }),
@@ -411,11 +412,11 @@ describe(useLayoutCalendarClusters, () => {
       const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
 
       return useLayoutCalendarClusters({
-        anchor: ANCHOR,
         crowdingLimit: CROWDING_LIMITS.week,
+        days: DAYS,
         events: EVENTS,
         grouping: GROUPING,
-        layout: "calendar-week",
+        isHours: true,
         opening: {
           expanded,
           groups: null,

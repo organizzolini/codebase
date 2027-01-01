@@ -1,3 +1,8 @@
+import { DAY_LENGTH } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.constants";
+import {
+  getLayoutDays,
+  toDays,
+} from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useLayoutCalendar } from "../../hooks/use-layout-calendar/use-layout-calendar";
 
 import { LayoutCalendarMonth } from "./components/layout-calendar-month/layout-calendar-month";
@@ -6,6 +11,7 @@ import { LayoutCalendarYear } from "./components/layout-calendar-year/layout-cal
 
 import type { AttributeIndex } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { UseLayoutCalendarProperties } from "../../hooks/use-layout-calendar/use-layout-calendar.types";
+import type { UseNearWeeksResult } from "../../hooks/use-near-weeks/use-near-weeks.types";
 import type { CalendarLayoutProperties } from "../../layout-calendar.types";
 import type { ReactNode } from "react";
 
@@ -18,6 +24,10 @@ export interface LayoutCalendarFrameProperties extends CalendarLayoutProperties 
   attributes?: AttributeIndex;
   className?: string;
   fields: UseLayoutCalendarProperties["fields"];
+  /**
+   * The days drawn around the period, their events, and the weeks still to be read.
+   */
+  near: Pick<UseNearWeeksResult, "days" | "events" | "pending">;
   opening: UseLayoutCalendarProperties["opening"];
 }
 
@@ -34,6 +44,7 @@ export function LayoutCalendarFrame(
     className,
     groupColors,
     layout,
+    near,
     onDateChange,
     onNavigationChange,
     onOpenDay,
@@ -41,7 +52,7 @@ export function LayoutCalendarFrame(
   } = properties;
 
   // 🪝 Hooks
-  const calendar = useLayoutCalendar(properties);
+  const calendar = useLayoutCalendar({ ...properties, ...near });
 
   // 🏗 Setup
   // The app draws the month and the year, each in a grid of its own; the event calendar draws the rest.
@@ -67,6 +78,17 @@ export function LayoutCalendarFrame(
       {Grid === undefined ? (
         <LayoutCalendarWeek
           calendar={calendar}
+          hours={{
+            ...near,
+            anchorDay: anchor.toISOString().slice(0, DAY_LENGTH),
+            compact: properties.compact,
+            isDivided: properties.isDivided ?? false,
+            onDayScroll: properties.onDayScroll ?? ((): void => {}),
+            onOpenDay,
+            period: toDays(getLayoutDays(layout, anchor).visible),
+            sort: properties.sort,
+            timeZone,
+          }}
           onDateChange={onDateChange}
           onNavigationChange={onNavigationChange}
           scale={layout === "calendar-day" ? "day" : "week"}

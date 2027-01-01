@@ -120,9 +120,9 @@ export const MAXIMUM_DAYS = 366;
 /** The API's most entries in a facet, filter or rule's values. */
 export const MAXIMUM_ENTRIES = 256;
 
-/** The link's `grouping`: slugs, outermost first. */
+/** The link's `grouping`: slugs, outermost first; none leaves days whole. */
 export const groupingSchema = z
-  .strictObject({ facets: z.array(z.string().min(1)).min(1).max(16) })
+  .strictObject({ facets: z.array(z.string().min(1)).max(16) })
   .refine(
     ({ facets }) => new Set(facets).size === facets.length,
     "Each group facet names one attribute of its own.",
