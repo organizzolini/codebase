@@ -149,7 +149,7 @@ export const maximumReportCharacters = (tool: string, note = ""): number =>
   1 -
   (note === "" ? 0 : note.length + 2);
 
-/** A report cut at the end of a line, with a note, when over a limit. */
+/** A report over the limit, cut at a line's end. */
 export const shortenReport = (report: string, limit: number): string => {
   if (report.length <= limit) {
     return report;
