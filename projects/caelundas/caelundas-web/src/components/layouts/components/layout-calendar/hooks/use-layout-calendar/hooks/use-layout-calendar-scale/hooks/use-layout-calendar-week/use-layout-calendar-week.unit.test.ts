@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { readChangedMembers } from "@codebase/testing/react";
 
 import {
+  PAGE_WEEK_GEOMETRY,
   SCROLLING_GEOMETRY,
   WEEK_GEOMETRY,
 } from "../../../../../../layout-calendar.constants";
@@ -25,6 +26,14 @@ describe(useLayoutCalendarWeek, () => {
     const { result } = renderHook(() => useLayoutCalendarWeek(true));
 
     expect(result.current.geometry).toBe(SCROLLING_GEOMETRY);
+  });
+
+  it("scrolls with a wide page whose filters float below, but sideways on a phone", () => {
+    const wide = renderHook(() => useLayoutCalendarWeek(false, true));
+    const phone = renderHook(() => useLayoutCalendarWeek(true, true));
+
+    expect(wide.result.current.geometry).toBe(PAGE_WEEK_GEOMETRY);
+    expect(phone.result.current.geometry).toBe(SCROLLING_GEOMETRY);
   });
 
   it("keeps each member of its result across a rerender", () => {

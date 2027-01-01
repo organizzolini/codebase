@@ -1,9 +1,5 @@
 import { useLayouts } from "../../../layouts-skeleton/hooks/use-index-parts/hooks/use-layouts/use-layouts";
 import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
-import {
-  PAGE_SCROLLING_CLASS_NAME,
-  PAGE_SCROLLING_LAYOUTS,
-} from "../../layouts.constants";
 
 import { useToolbarFilters } from "./hooks/use-toolbar-filters/use-toolbar-filters";
 import { useToolbarNavigation } from "./hooks/use-toolbar-navigation/use-toolbar-navigation";
@@ -44,10 +40,8 @@ export function useLayoutToolbar(
   });
 
   // 🏗 Setup
-  const layoutClassName =
-    filtersBelow && PAGE_SCROLLING_LAYOUTS.has(layout)
-      ? PAGE_SCROLLING_CLASS_NAME
-      : getLayoutClassName(compact);
+  const isPageScrolling = compact || filtersBelow;
+  const layoutClassName = getLayoutClassName(isPageScrolling);
 
   // 💪 Handlers
 
@@ -56,6 +50,7 @@ export function useLayoutToolbar(
   // 🎁 Result
   return {
     handleNavigationChange,
+    isPageScrolling,
     layoutClassName,
     toolbarFilters,
   };

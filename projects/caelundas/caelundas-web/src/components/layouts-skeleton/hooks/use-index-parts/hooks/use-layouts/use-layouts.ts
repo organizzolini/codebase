@@ -5,7 +5,7 @@ import {
   getRangeDays,
   toDays,
 } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { PHONE_LAYOUT_CLASS_NAME } from "../../../../../layouts/layouts.constants";
+import { PAGE_SCROLLING_CLASS_NAME } from "../../../../../layouts/layouts.constants";
 
 import { LAYOUT_UNITS } from "./use-layouts.constants";
 
@@ -48,11 +48,11 @@ export function useLayouts(): UseLayoutsResult {
   }, []);
 
   /**
-   * Layout classes: phones leave the query bar room.
+   * Layout classes: under a floating query bar, the page scrolls.
    */
   const getLayoutClassName = useCallback(
-    (compact: boolean): string =>
-      compact ? PHONE_LAYOUT_CLASS_NAME : "min-h-0 flex-1",
+    (isPageScrolling: boolean): string =>
+      isPageScrolling ? PAGE_SCROLLING_CLASS_NAME : "min-h-0 flex-1",
     [],
   );
 

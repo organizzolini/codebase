@@ -82,6 +82,17 @@ describe("index", () => {
     expect(section?.className).not.toContain("min-h-dvh");
   });
 
+  it("grows past the window under compact query controls, so that the page scrolls behind the bar", async () => {
+    const display = encodeURIComponent(JSON.stringify(["compact"]));
+    await renderCalendarRoute(
+      `/?${dateParameter("2026-03-01")}&display=${display}`,
+    );
+
+    await screen.findByTestId("layout-calendar-month");
+
+    expect(document.querySelector("section")?.className).toContain("min-h-dvh");
+  });
+
   it("draws the month's week bars in the same paint as the grid, from the load, with no event page read after it", async () => {
     await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
     const api = readServedApi();

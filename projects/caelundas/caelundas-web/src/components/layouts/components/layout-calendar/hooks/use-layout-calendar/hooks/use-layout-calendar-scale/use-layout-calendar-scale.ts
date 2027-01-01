@@ -15,12 +15,12 @@ import type {
 export function useLayoutCalendarScale(
   properties: Readonly<UseLayoutCalendarScaleProperties>,
 ): UseLayoutCalendarScaleResult {
-  const { compact, layout } = properties;
+  const { compact, filtersBelow, layout } = properties;
 
   // 🪝 Hooks
   const month = useLayoutCalendarMonth();
-  const week = useLayoutCalendarWeek(compact);
-  const day = useLayoutCalendarDay(compact);
+  const week = useLayoutCalendarWeek(compact, filtersBelow);
+  const day = useLayoutCalendarDay(compact, filtersBelow);
 
   // 🏗 Setup
   const scale = {

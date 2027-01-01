@@ -24,7 +24,7 @@ import type { ReactNode } from "react";
 export interface LayoutSkyfieldProperties {
   anchor?: Date | undefined;
   className?: string;
-  /** Covers a phone's whole screen, as the sky behind it does. */
+  /** Covers the whole screen, as the sky behind it does. */
   compact?: boolean;
   events?: readonly CalendarEventRecord[] | undefined;
   lastDay?: string | undefined;
