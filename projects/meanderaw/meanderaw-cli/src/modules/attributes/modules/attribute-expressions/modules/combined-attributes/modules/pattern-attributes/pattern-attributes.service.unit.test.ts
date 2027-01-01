@@ -126,6 +126,12 @@ describe(PatternAttributesService, () => {
     expect([...sampled].toSorted()).toStrictEqual(patterns.toSorted());
   });
 
+  it("describes each pattern by what it looks like", () => {
+    for (const { metadata } of new PatternAttributesService().definitions()) {
+      expect(metadata.description).not.toMatch(/^whether\b/iu);
+    }
+  });
+
   it("files every definition as a pattern", () => {
     for (const { metadata } of new PatternAttributesService().definitions()) {
       expect(metadata).toMatchObject({

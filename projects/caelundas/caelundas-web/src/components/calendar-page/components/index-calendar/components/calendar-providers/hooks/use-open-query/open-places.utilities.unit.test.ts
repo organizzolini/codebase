@@ -81,45 +81,6 @@ describe("open places", () => {
     it("reads only what is open everywhere when no place draws read groups", () => {
       expect([...listReadGroups(open)]).toStrictEqual(["/0:Leo"]);
     });
-
-    it("reads what is open in an all-day column, and never what is open only in an hour-grid block", () => {
-      const placed = new Set([
-        "/0:Leo",
-        `${DAY}/0:Virgo`,
-        `a${DAY}${ARIES}`,
-        `b1${SATURN}`,
-        "b1/*",
-      ]);
-
-      expect([...listReadGroups(placed, "all-day", [SATURN])]).toStrictEqual([
-        "/0:Leo",
-        ARIES,
-      ]);
-    });
-
-    it("reads what is open in the week's own row beside its columns, which a day never draws", () => {
-      const placed = new Set([`a${DAY}${ARIES}`, `w2026-12-13${SATURN}`]);
-
-      expect([...listReadGroups(placed, "week")]).toStrictEqual([
-        ARIES,
-        SATURN,
-      ]);
-      expect([...listReadGroups(placed, "all-day")]).toStrictEqual([ARIES]);
-    });
-
-    it("reads the loaded groups a whole all-day column opens, apart from those closed there", () => {
-      const filled = new Set([`!a${DAY}${ARIES}`, `a${DAY}/*`]);
-
-      expect([
-        ...listReadGroups(filled, "all-day", [ARIES, SATURN, "/0:Leo"]),
-      ]).toStrictEqual([SATURN, "/0:Leo"]);
-      expect(
-        listReadGroups(new Set([`!a${DAY}/*`]), "all-day", [ARIES]).size,
-      ).toBe(0);
-      expect(listReadGroups(new Set(["b1/*"]), "all-day", [ARIES]).size).toBe(
-        0,
-      );
-    });
   });
 
   describe("the year's places", () => {

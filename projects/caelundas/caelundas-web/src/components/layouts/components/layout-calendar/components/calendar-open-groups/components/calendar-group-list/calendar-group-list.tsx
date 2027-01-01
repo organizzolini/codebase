@@ -15,10 +15,6 @@ export interface CalendarGroupListProperties {
   className?: string;
   events: readonly CalendarEventRecord[];
   /**
-   * Whether the time is the start and the end, which a block of the hour grid reads its events by.
-   */
-  showRange?: boolean;
-  /**
    * Whether each row starts with the event's time; it does when absent.
    */
   showTime?: boolean;
@@ -33,24 +29,13 @@ export interface CalendarGroupListProperties {
 export function CalendarGroupList(
   properties: Readonly<CalendarGroupListProperties>,
 ): ReactNode {
-  const {
-    className,
-    events,
-    showRange = false,
-    showTime = true,
-    timeZone,
-  } = properties;
+  const { className, events, showTime = true, timeZone } = properties;
 
   // 🪝 Hooks
   const { getNameTint } = useNameTint();
   const { getEventOutline } = useEventOutline();
 
   // 🏗 Setup
-  let time: "none" | "range" | "start" = "none";
-
-  if (showTime) {
-    time = showRange ? "range" : "start";
-  }
 
   // 💪 Handlers
 
@@ -76,7 +61,11 @@ export function CalendarGroupList(
             }}
           >
             <EventCalendar
-              drawing={{ time, timeZone, variant: "list" }}
+              drawing={{
+                showTime,
+                timeZone,
+                variant: "list",
+              }}
               event={event}
             />
           </li>

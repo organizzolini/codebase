@@ -31,4 +31,12 @@ export interface UseLoadedReadResult {
     >,
     layout: LayoutName,
   ) => number | undefined;
+  /**
+   * Whether the load was for the layout and day shown.
+   */
+  isLoadedFor: (
+    loaded: Readonly<Pick<CalendarData, "anchor" | "layout">>,
+    layout: LayoutName,
+    anchor: Date,
+  ) => boolean;
 }

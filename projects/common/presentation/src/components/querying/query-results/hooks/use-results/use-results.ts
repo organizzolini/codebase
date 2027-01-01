@@ -29,6 +29,7 @@ export function useResults(
     drawn: new Map(),
     kept: new Set(),
     opened: new Set(),
+    widths: new Map(),
   }));
   const [counted, setCounted] = useState<{ scope: string; total: number }>();
   // The query apart from its page: what a total is of.

@@ -91,7 +91,7 @@ Either is one transaction, so a copy that fails leaves the target as it was. A f
 
 **Every Job applies the pending migrations of the database it writes as it starts**, a dry run included, as the project's API does. A copy does not migrate its source, so run an ingestion there first if a release has changed the schema since the last.
 
-**Each command returns once the Job is created**, and prints how to follow, wait for and stop it. A project runs one Job at a time, so a copy never reads a database that an ingestion is filling: a second is refused while one runs, and otherwise removes the finished one, with its logs, once the cluster has accepted the new one.
+**Each command returns once the Job is created**, and prints how to follow, wait for and stop it. **The cluster runs one Job at a time, whatever its project**, since two could use up the node's memory, and a copy never reads a database that an ingestion is filling. A second is refused while one runs, and the message names that one. Of two projects' Jobs started at the same moment, one waits as `Pending` and runs once the other ends. A new Job removes its project's finished one, with its logs, once the cluster has accepted it.
 
 #### Start a Workflow
 

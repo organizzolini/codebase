@@ -1,3 +1,15 @@
+## 0.0.32 (2027-01-01)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.54
+
+## 0.0.31 (2027-01-01)
+
+### 🚀 Features
+
+- **meanderaw,presentation:** ✨ show a pattern's equation and a sample meander ([#4582](https://github.com/organizzolini/codebase/pull/4582), [#4576](https://github.com/organizzolini/codebase/issues/4576))
+
 ## 0.0.30 (2027-01-01)
 
 ### 🧱 Updated Dependencies

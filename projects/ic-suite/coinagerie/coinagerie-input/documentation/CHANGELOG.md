@@ -1,3 +1,9 @@
+## 0.0.110 (2027-01-01)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.107
+
 ## 0.0.109 (2027-01-01)
 
 ### 🧱 Updated Dependencies

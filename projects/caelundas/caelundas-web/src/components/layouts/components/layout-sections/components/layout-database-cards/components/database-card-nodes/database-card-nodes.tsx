@@ -8,7 +8,11 @@ import { EventDatabaseCard } from "./components/event-database-card/event-databa
 
 import type { TableColumn } from "../../../layout-database-table/layout-database-table.types";
 import type { DatabaseListNode } from "../../hooks/use-layout-database-cards/use-layout-database-cards.types";
-import type { ResultCard, ResultCardsLayout } from "@codebase/presentation";
+import type {
+  CardWidths,
+  ResultCard,
+  ResultCardsLayout,
+} from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -25,6 +29,8 @@ export interface DatabaseCardNodesProperties {
   onMore: (listId: string, shown: number) => void;
   onToggle: (id: string) => void;
   timeZone: string;
+  /** The columns each widened card takes, by its row's id. */
+  widths: CardWidths;
 }
 
 // 🧩 Component
@@ -121,6 +127,7 @@ export function DatabaseCardNodes(
         holds={nodes[0]?.row.kind === "group" ? "headings" : "rows"}
         layout={layout}
         minimumWidth="18rem"
+        widths={shared.widths}
       >
         {footer}
       </ResultCards>

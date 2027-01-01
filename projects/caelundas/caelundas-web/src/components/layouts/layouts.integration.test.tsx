@@ -234,12 +234,20 @@ describe("calendar views", () => {
       link: `calendar-month&${dateParameter("2026-03-04")}`,
     },
     {
-      // The hour grid's events starting or ending on the days shown, and the all-day row's groups on the same days.
-      days: ["2026-03-01 to 2026-03-07"],
+      // The whole week and the one on either side, which scrolling sideways reaches.
+      days: [
+        "2026-02-22 to 2026-02-28",
+        "2026-03-01 to 2026-03-07",
+        "2026-03-08 to 2026-03-14",
+      ],
       link: `calendar-week&${dateParameter("2026-03-04")}`,
     },
     {
-      days: ["2026-03-04 to 2026-03-04"],
+      days: [
+        "2026-02-22 to 2026-02-28",
+        "2026-03-01 to 2026-03-07",
+        "2026-03-08 to 2026-03-14",
+      ],
       link: `calendar-day&${dateParameter("2026-03-04")}`,
     },
     {
@@ -316,47 +324,59 @@ describe("calendar views", () => {
     ).resolves.toBeDefined();
   });
 
-  it("reads a week already seen only once", async () => {
+  it("reads a week already seen only once, and the one past it ahead", async () => {
     await renderCalendarRoute(
       `/?layout=calendar-week&${dateParameter("2026-03-04")}`,
     );
     const api = readServedApi();
-    const layoutCalls = (): typeof api.requests.calendarEvents =>
-      api.requests.calendarEvents.filter(
-        (call) => !isCalendarEventsDatasetCall(call),
-      );
-
+    const readWeeks = (): (string | undefined)[] =>
+      api.requests.calendarEvents
+        .filter((call) => !isCalendarEventsDatasetCall(call))
+        .map(({ filtering }) => readCalendarEventsDays(filtering)?.[0])
+        .toSorted();
+    const weeks = ["2026-02-22", "2026-03-01", "2026-03-08"];
     const toolbar = await findToolbar();
 
     await screen.findByRole("button", { name: /^Mars Conjunct Venus/u });
-    const first = layoutCalls().length;
+    await waitFor(() => {
+      expect(readWeeks()).toStrictEqual(weeks);
+    });
 
     fireEvent.click(within(toolbar).getByRole("button", { name: /Next/u }));
     await waitFor(() => {
-      expect(layoutCalls()).toHaveLength(first * 2);
+      expect(readWeeks()).toStrictEqual([...weeks, "2026-03-15"]);
     });
     fireEvent.click(within(toolbar).getByRole("button", { name: /Previous/u }));
     await screen.findByRole("button", { name: /^Mars Conjunct Venus/u });
+    await api.settle();
 
-    expect(layoutCalls()).toHaveLength(first * 2);
+    expect(readWeeks()).toStrictEqual([...weeks, "2026-03-15"]);
   });
 
-  it("scrolls a phone's week sideways under a sticky hour column", async () => {
+  it("scrolls a phone's week sideways beside its hours, wider than the page", async () => {
     setViewportWidth(375);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(320);
     await renderCalendarRoute(
       `/?layout=calendar-week&${dateParameter("2026-03-04")}`,
     );
+    await screen.findByTestId("calendar-hour-grid");
 
-    const event = await screen.findByRole("button", {
-      name: /^Mars Conjunct Venus/u,
+    const hours = document.querySelector<HTMLElement>("[data-grid-hours]");
+
+    // Three weeks of at least 672 pixels, opened at the link's own day.
+    await waitFor(() => {
+      expect(
+        Number.parseFloat(
+          hours?.querySelector<HTMLElement>(":scope > div")?.style.width ?? "",
+        ),
+      ).toBeGreaterThanOrEqual(3 * 672);
     });
-    const grid = event.closest('[data-slot="event-calendar-time-grid"]');
-
-    expect(grid?.className).toContain("min-w-[48rem]");
+    expect(hours?.scrollLeft).toBeGreaterThan(672);
     expect(
-      grid?.querySelector('[data-slot="event-calendar-time-gutter"]')
-        ?.className,
-    ).toContain("sticky");
+      hours?.querySelector('[data-slot="event-calendar-time-gutter"]'),
+    ).toBeNull();
+
+    vi.restoreAllMocks();
   });
 
   it("hides the last window's empty notice while the next one loads", async () => {

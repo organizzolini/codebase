@@ -6,6 +6,8 @@ import type { DurationUnit } from "./calendar-format.types";
 
 // 🔑 Public Constants
 
+export const MINUTE_MILLISECONDS = 60_000;
+
 export const MINUTES_PER_HOUR = 60;
 
 export const MINUTES_PER_DAY = 1440;

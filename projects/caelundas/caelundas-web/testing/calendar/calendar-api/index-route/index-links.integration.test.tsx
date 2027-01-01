@@ -716,6 +716,10 @@ describe("index", () => {
     const router = getRenderedRouter();
     const api = readServedApi();
 
+    await api.settle();
+
+    const { length } = api.requests.calendarEvents;
+
     fireEvent.click(
       await screen.findByRole("button", { name: "Display" }, BUILDER_WAIT),
     );
@@ -728,10 +732,7 @@ describe("index", () => {
     });
     await api.settle();
 
-    // The week's page alone.
-    expect(
-      api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
-    ).toHaveLength(1);
+    expect(api.requests.calendarEvents).toHaveLength(length);
   });
 
   it("reads a link's roots written out, drawing and keeping them as made", async () => {

@@ -142,6 +142,7 @@ export async function loadCalendar(
     filter: queries.effectiveFilter,
     grouping: queries.grouping,
     groups: groupTree,
+    isDivided: linkSearch.grouping?.facets.length !== 0,
     layout: search.layout,
     metrics: metricRead,
     page: eventRead.page,

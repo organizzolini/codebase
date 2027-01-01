@@ -218,19 +218,9 @@ describe(planGroupTree, () => {
   });
 
   it.each(["calendar-week", "calendar-day"] as const)(
-    "reads the %s's tree by the calendar's query, to the last page",
+    "reads no tree for the %s, whose events name its groups",
     (layout) => {
-      const planned = plan({ ...MARCH, layout });
-
-      expect(planned?.query).toStrictEqual(
-        toCalendarInputQuery({
-          anchor: ANCHOR,
-          grouping: GROUPING,
-          layout,
-          sort: [],
-        }),
-      );
-      expect(planned?.options).toStrictEqual({ isEveryPage: true });
+      expect(plan({ ...MARCH, layout })).toBeNull();
     },
   );
 

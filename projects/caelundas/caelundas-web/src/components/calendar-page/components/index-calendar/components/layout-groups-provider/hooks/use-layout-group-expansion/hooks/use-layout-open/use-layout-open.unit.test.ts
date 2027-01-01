@@ -73,35 +73,6 @@ describe(useLayoutOpen, () => {
     expect(result.current.table.state.expanded.size).toBe(1);
   });
 
-  it("reads for an all-day row the loaded groups a whole column opens, and never a block's", () => {
-    const { result } = renderHook(() => useLayoutOpen("all-day"));
-
-    act(() => {
-      result.current.dispatch({
-        groupIds: ["/0:a", "/0:b"],
-        groupLevels: [0, 0],
-        type: "register",
-      });
-      result.current.dispatch({
-        id: "/0:a",
-        place: "b1",
-        type: "toggle",
-      });
-    });
-
-    expect(result.current.read.size).toBe(0);
-
-    act(() => {
-      result.current.dispatch({
-        isOpen: true,
-        places: ["a2026-12-15"],
-        type: "place",
-      });
-    });
-
-    expect([...result.current.read]).toStrictEqual(["/0:a", "/0:b"]);
-  });
-
   it("reads a year's group in each month it is open in, and drops it in all once its facet lacks it", () => {
     const { result } = renderHook(() => useLayoutOpen("year"));
 

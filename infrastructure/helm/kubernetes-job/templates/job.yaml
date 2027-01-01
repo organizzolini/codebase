@@ -19,6 +19,16 @@ spec:
       {{- with .Values.priorityClassName }}
       priorityClassName: {{ . }}
       {{- end }}
+      # One Job at a time, whatever its project: two together could use up the node's memory. Of two created at once, the
+      # second stays Pending until the first ends.
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              namespaceSelector: {}
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: {{ .Chart.Name }}
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001

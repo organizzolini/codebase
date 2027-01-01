@@ -145,6 +145,31 @@ export const POSTGRES_SCHEMA_TABLES_SCHEMA = z.array(
   z.object({ table: z.string() }),
 );
 
+/** Whether schema `$1` has a migrations table. */
+export const POSTGRES_HAS_MIGRATIONS_SQL = `SELECT to_regclass(format('%I.migrations', $1::text)) IS NOT NULL AS "found"`;
+
+/** The row `POSTGRES_HAS_MIGRATIONS_SQL` resolves. */
+export const POSTGRES_HAS_MIGRATIONS_SCHEMA = z.tuple([
+  z.object({ found: z.boolean() }),
+]);
+
+/** The names in the quoted migrations table `table`, in order. */
+export const postgresMigrationsSql = (table: string): string =>
+  `SELECT name FROM ${table} ORDER BY timestamp, name`;
+
+/** The rows `postgresMigrationsSql` resolves. */
+export const POSTGRES_MIGRATIONS_SCHEMA = z.array(
+  z.object({ name: z.string() }),
+);
+
+/** A listing of a schema's migrations that could not connect or run, credentials masked. */
+export class PostgresListMigrationsError extends Error {
+  constructor(detail: string) {
+    super(`Could not list the migrations: ${detail}`);
+    this.name = PostgresListMigrationsError.name;
+  }
+}
+
 /**
  * A listing of a schema's tables that could not connect or run, carrying the
  * driver's own error text with credentials masked.

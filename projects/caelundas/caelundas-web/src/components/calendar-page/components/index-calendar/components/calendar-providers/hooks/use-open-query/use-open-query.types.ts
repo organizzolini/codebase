@@ -3,7 +3,7 @@
 /**
  * Which places a layout draws its read groups in.
  */
-export type DrawnPlaces = "all-day" | "month" | "week" | "year";
+export type DrawnPlaces = "month" | "year";
 
 /**
  * What one id of the open groups says.
@@ -32,7 +32,6 @@ export interface OpenEntry {
  */
 export type PlaceKind =
   | "all-day"
-  | "block"
   | "day"
   | "half"
   | "month"

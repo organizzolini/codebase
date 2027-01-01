@@ -119,7 +119,8 @@ function hashView({ filtering, grouping, sorting }: ViewSearch): string {
     rules.push([rule, negated === true]);
   }
 
-  return hashKey([rules, grouping?.facets ?? [], sorting?.facets ?? []]);
+  // A grouping of no facets leaves days whole, where none written is the default.
+  return hashKey([rules, grouping?.facets ?? null, sorting?.facets ?? []]);
 }
 
 /** The rules a link or a view holds. */

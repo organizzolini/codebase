@@ -13,5 +13,5 @@ export interface UseLayoutsResult {
   /**
    * The layout's class names, narrower on a phone.
    */
-  getLayoutClassName: (compact: boolean) => string;
+  getLayoutClassName: (isPageScrolling: boolean) => string;
 }

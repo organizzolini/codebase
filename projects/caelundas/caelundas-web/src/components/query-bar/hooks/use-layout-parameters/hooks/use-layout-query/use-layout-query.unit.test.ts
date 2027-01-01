@@ -397,6 +397,16 @@ describe(useLayoutQuery, () => {
     });
   });
 
+  it.each([
+    ["calendar-day", { facets: [] }],
+    ["calendar-month", undefined],
+  ] as const)(
+    "leaves the days of a week of no groups whole on a %s: %j",
+    async (layout, grouping) => {
+      await expect(groupingOn([], layout)).resolves.toStrictEqual(grouping);
+    },
+  );
+
   it("is none when no facet is left", async () => {
     await expect(
       groupingOn(["end-day"], "calendar-month"),

@@ -1,0 +1,8 @@
+query Equation($attribute: String!) {
+  equation(attribute: $attribute) {
+    parts {
+      attribute
+      text
+    }
+  }
+}

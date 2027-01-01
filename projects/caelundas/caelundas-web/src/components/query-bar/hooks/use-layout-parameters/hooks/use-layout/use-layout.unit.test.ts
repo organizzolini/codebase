@@ -58,6 +58,7 @@ describe(useLayout, () => {
     expect(result.current).toStrictEqual({
       handleDateChange: expect.any(Function),
       handleDayOpen: expect.any(Function),
+      handleDayScroll: expect.any(Function),
       handleLayoutChange: expect.any(Function),
       handleRangeChange: expect.any(Function),
     });
@@ -74,6 +75,25 @@ describe(useLayout, () => {
         filtering: { rules: [dateRule("2026-03-08", "2026-03-14")] },
         layout: "calendar-week",
         pagination: undefined,
+      },
+    });
+  });
+
+  it("shows the period of a day scrolled to in the same entry, keeping the page's place", () => {
+    const { result } = renderHook(() => useLayout("America/New_York"));
+
+    result.current.handleDayScroll("2026-03-12");
+
+    expect(
+      readWritten({
+        layout: "calendar-week",
+        pagination: { page: 2, size: 50 },
+      }),
+    ).toMatchObject({
+      replace: true,
+      search: {
+        filtering: { rules: [dateRule("2026-03-08", "2026-03-14")] },
+        pagination: { page: 2, size: 50 },
       },
     });
   });
