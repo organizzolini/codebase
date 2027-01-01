@@ -26,10 +26,10 @@ export interface MeanderSampleProperties {
 export function MeanderSample(
   properties: Readonly<MeanderSampleProperties>,
 ): ReactNode {
-  const { className = "", path, query } = properties;
+  const { className = "shrink-0", path, query } = properties;
   const { filtering, grouping, sorting } = query;
 
-  // 🏗 Setup
+  // 🪝 Hooks
   // Only what decides which meander is first, so opening a heading asks nothing.
   const first: QueryState = {
     display: [],
@@ -40,7 +40,6 @@ export function MeanderSample(
     sorting,
   };
 
-  // 🪝 Hooks
   const { readRows } = useMeandersReads();
   const { data } = useQuery({
     queryFn: async ({ signal }) => readRows(first, path, { signal }),
@@ -58,6 +57,8 @@ export function MeanderSample(
     Math.ceil((3 * (rows + 2)) / (columns * repeats)),
   );
 
+  // 🏗 Setup
+
   // 💪 Handlers
 
   // ♻️ Lifecycle
@@ -66,20 +67,22 @@ export function MeanderSample(
 
   // 🎨 Markup
   return (
-    <span
-      className={`block h-10 w-28 shrink-0 overflow-hidden rounded-md border border-(--line) bg-(--drawing-panel) py-0.5 ${className}`}
+    <div
+      className={className}
       data-testid="meander-sample"
     >
-      {meander ? (
-        <img
-          alt=""
-          className="h-full w-auto max-w-none"
-          decoding="async"
-          height={height}
-          src={source}
-          width={width}
-        />
-      ) : null}
-    </span>
+      <span className="block h-10 w-28 overflow-hidden rounded-md border border-(--line) bg-(--drawing-panel) py-0.5">
+        {meander ? (
+          <img
+            alt=""
+            className="h-full w-auto max-w-none"
+            decoding="async"
+            height={height}
+            src={source}
+            width={width}
+          />
+        ) : null}
+      </span>
+    </div>
   );
 }

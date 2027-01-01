@@ -27,7 +27,7 @@ export interface EquationTermProperties {
 export function EquationTerm(
   properties: Readonly<EquationTermProperties>,
 ): ReactNode {
-  const { className = "", name, note } = properties;
+  const { className = "inline", name, note } = properties;
 
   // 🪝 Hooks
   const { onOpenChange, open, triggerHandlers } = useTapTooltip();
@@ -42,25 +42,29 @@ export function EquationTerm(
 
   // 🎨 Markup
   return (
-    <Tooltip
-      onOpenChange={onOpenChange}
-      open={open}
+    <div
+      className={className}
+      data-testid="equation-term"
     >
-      <TooltipTrigger
-        aria-description={note}
-        className={`cursor-help text-left underline decoration-dotted underline-offset-4 ${className}`}
-        closeOnClick={false}
-        data-testid="equation-term"
-        {...triggerHandlers}
+      <Tooltip
+        onOpenChange={onOpenChange}
+        open={open}
       >
-        {name}
-      </TooltipTrigger>
-      <TooltipContent
-        aria-hidden="true"
-        role="tooltip"
-      >
-        {note}
-      </TooltipContent>
-    </Tooltip>
+        <TooltipTrigger
+          aria-description={note}
+          className="cursor-help text-left underline decoration-dotted underline-offset-4"
+          closeOnClick={false}
+          {...triggerHandlers}
+        >
+          {name}
+        </TooltipTrigger>
+        <TooltipContent
+          aria-hidden="true"
+          role="tooltip"
+        >
+          {note}
+        </TooltipContent>
+      </Tooltip>
+    </div>
   );
 }

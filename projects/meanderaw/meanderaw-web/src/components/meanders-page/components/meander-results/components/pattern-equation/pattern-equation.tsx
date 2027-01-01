@@ -31,7 +31,11 @@ export interface PatternEquationProperties {
 export function PatternEquation(
   properties: Readonly<PatternEquationProperties>,
 ): ReactNode {
-  const { attribute, attributes, className = "" } = properties;
+  const {
+    attribute,
+    attributes,
+    className = "flex flex-col gap-2 text-xs",
+  } = properties;
 
   // 🪝 Hooks
   const { data, isError } = useQuery({
@@ -59,7 +63,7 @@ export function PatternEquation(
   // 🎨 Markup
   return (
     <div
-      className={`flex flex-col gap-2 text-xs ${className}`}
+      className={className}
       data-testid="pattern-equation"
     >
       <p

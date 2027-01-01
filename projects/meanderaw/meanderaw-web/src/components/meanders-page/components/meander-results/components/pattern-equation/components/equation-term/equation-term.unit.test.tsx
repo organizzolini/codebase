@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { EquationTerm } from "./equation-term";
 
 describe(EquationTerm, () => {
-  it("names its attribute, and says its note when focused", async () => {
+  it("applies its class name", () => {
     render(
       <EquationTerm
         className="equation-term"
@@ -13,9 +13,19 @@ describe(EquationTerm, () => {
       />,
     );
 
+    expect(screen.getByTestId("equation-term").className).toBe("equation-term");
+  });
+
+  it("names its attribute, and says its note when focused", async () => {
+    render(
+      <EquationTerm
+        name="Dot Count"
+        note="Points that carry no ink."
+      />,
+    );
+
     const term = screen.getByRole("button", { name: "Dot Count" });
 
-    expect(term.className).toContain("equation-term");
     expect(term.getAttribute("aria-description")).toBe(
       "Points that carry no ink.",
     );

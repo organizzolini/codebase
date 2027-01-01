@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { settleGraphqlMockServer } from "@codebase/interface/testing";
+
 import { CATALOG } from "../../../../../../../testing/meanderaw-attributes";
 import { serveMeandersPageApi } from "../../../../../../../testing/meanders-page-api";
 import { RouterWrapper } from "../../../../../../../testing/router-wrapper";
@@ -13,22 +15,36 @@ function renderEquation(): void {
     <PatternEquation
       attribute="arcade"
       attributes={CATALOG.attributes}
-      className="pattern-equation"
     />,
     { wrapper: RouterWrapper },
   );
 }
 
 describe(PatternEquation, () => {
+  it("applies its class name", async () => {
+    serveMeandersPageApi();
+    render(
+      <PatternEquation
+        attribute="arcade"
+        attributes={CATALOG.attributes}
+        className="pattern-equation"
+      />,
+      { wrapper: RouterWrapper },
+    );
+
+    expect(screen.getByTestId("pattern-equation").className).toBe(
+      "pattern-equation",
+    );
+
+    await settleGraphqlMockServer();
+  });
+
   it("lists the conditions, a term for each attribute with a note", async () => {
     const api = serveMeandersPageApi();
     renderEquation();
 
     const conditions = await screen.findAllByRole("listitem");
 
-    expect(screen.getByTestId("pattern-equation").className).toContain(
-      "pattern-equation",
-    );
     expect(conditions.map(({ textContent }) => textContent)).toStrictEqual([
       "Dot Count = 0",
       "Columns ≥ 2",

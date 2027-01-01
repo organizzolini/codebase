@@ -19,9 +19,9 @@ const QUERY: QueryState = {
 const PATH = ["pattern/arcade"];
 
 describe(MeanderSample, () => {
-  it("pictures the first meander, tiled past the end of its box", async () => {
-    const api = serveMeandersPageApi();
-    const { container } = render(
+  it("applies its class name", async () => {
+    serveMeandersPageApi();
+    render(
       <MeanderSample
         className="meander-sample"
         path={PATH}
@@ -30,9 +30,23 @@ describe(MeanderSample, () => {
       { wrapper: RouterWrapper },
     );
 
-    expect(screen.getByTestId("meander-sample").className).toContain(
+    expect(screen.getByTestId("meander-sample").className).toBe(
       "meander-sample",
     );
+
+    await settleGraphqlMockServer();
+  });
+
+  it("pictures the first meander, tiled past the end of its box", async () => {
+    const api = serveMeandersPageApi();
+    const { container } = render(
+      <MeanderSample
+        path={PATH}
+        query={QUERY}
+      />,
+      { wrapper: RouterWrapper },
+    );
+
     // Blank while it is read.
     expect(container.querySelector("img")).toBeNull();
 
