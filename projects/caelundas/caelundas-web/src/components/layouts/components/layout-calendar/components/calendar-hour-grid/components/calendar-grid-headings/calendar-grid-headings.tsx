@@ -3,6 +3,7 @@ import { use } from "react";
 import { AttributeLead } from "../../../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 import { CalendarDayHeading } from "../../../calendar-all-day/components/calendar-day-heading/calendar-day-heading";
+import { HEADINGS_ATTRIBUTE } from "../../calendar-hour-grid.constants";
 import { CalendarGridRow } from "../calendar-grid-row/calendar-grid-row";
 
 import { CalendarGroupHeading } from "./components/calendar-group-heading/calendar-group-heading";
@@ -68,6 +69,7 @@ export function CalendarGridHeadings(
     <div
       className={className}
       data-testid="calendar-grid-headings"
+      {...{ [HEADINGS_ATTRIBUTE]: "" }}
     >
       <CalendarGridRow
         {...row}

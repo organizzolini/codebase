@@ -3,7 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createRouterQueryWrapper } from "../../../../../../../../../testing/api/query-client";
 import { LABEL_ATTRIBUTE } from "../../../../layout-calendar.constants";
-import { HOURS_ATTRIBUTE } from "../../calendar-hour-grid.constants";
+import {
+  HEADINGS_ATTRIBUTE,
+  HOURS_ATTRIBUTE,
+} from "../../calendar-hour-grid.constants";
 
 import { useLabelPlace } from "./use-label-place";
 
@@ -41,7 +44,9 @@ function createGrid(top: number): {
   const hours = document.createElement("div");
 
   hours.setAttribute(HOURS_ATTRIBUTE, "");
-  root.append(headings, hours);
+  headings.setAttribute(HEADINGS_ATTRIBUTE, "");
+  // The week's row, which scrolls away above them.
+  root.append(document.createElement("div"), headings, hours);
   vi.spyOn(headings, "getBoundingClientRect").mockReturnValue(
     new DOMRect(0, 0, 700, 34),
   );

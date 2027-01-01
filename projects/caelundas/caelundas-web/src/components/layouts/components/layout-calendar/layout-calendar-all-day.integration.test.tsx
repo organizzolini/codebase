@@ -136,40 +136,46 @@ describe("the week draws the groups and events the API read", () => {
     ]);
   });
 
-  it("draws an event through the whole week once, in the All week row, and lists it there when opened", async () => {
-    // Friday 27 February to Tuesday 10 March.
-    const whole = createMarsEvent(
-      "Whole",
-      "2026-02-27T17:00:00.000Z",
-      "2026-03-10T16:00:00.000Z",
-    );
+  it.each([
+    { layout: "week", link: WEEK },
+    { layout: "day", link: WEEK.replace("calendar-week", "calendar-day") },
+  ])(
+    "draws an event through the whole week once, in the $layout's All week row, and lists it there when opened",
+    async ({ link }) => {
+      // Friday 27 February to Tuesday 10 March.
+      const whole = createMarsEvent(
+        "Whole",
+        "2026-02-27T17:00:00.000Z",
+        "2026-03-10T16:00:00.000Z",
+      );
 
-    await renderCalendarRoute(WEEK, { api: { events: [whole] } });
+      await renderCalendarRoute(link, { api: { events: [whole] } });
 
-    const week = await screen.findByRole(
-      "group",
-      { name: "All week" },
-      BUILDER_WAIT,
-    );
-
-    expect(readAllDayEvents().flat()).toStrictEqual([]);
-
-    fireEvent.click(
-      await within(week).findByRole(
-        "button",
-        { name: "Mars, 1 events" },
+      const week = await screen.findByRole(
+        "group",
+        { name: "All week" },
         BUILDER_WAIT,
-      ),
-    );
+      );
 
-    await waitFor(() => {
-      expect(
-        within(week)
-          .getAllByTestId("calendar-event-pill")
-          .map((event) => event.textContent),
-      ).toStrictEqual([expect.stringContaining("Whole")]);
-    }, BUILDER_WAIT);
-  });
+      expect(readAllDayEvents().flat()).toStrictEqual([]);
+
+      fireEvent.click(
+        await within(week).findByRole(
+          "button",
+          { name: "Mars, 1 events" },
+          BUILDER_WAIT,
+        ),
+      );
+
+      await waitFor(() => {
+        expect(
+          within(week)
+            .getAllByTestId("calendar-event-pill")
+            .map((event) => event.textContent),
+        ).toStrictEqual([expect.stringContaining("Whole")]);
+      }, BUILDER_WAIT);
+    },
+  );
 
   it("shows the days scrolled to, the weeks around them read already", async () => {
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1022);

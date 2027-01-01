@@ -2,7 +2,10 @@ import { useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useLayoutEffect } from "react";
 
 import { LABEL_ATTRIBUTE } from "../../../../layout-calendar.constants";
-import { HOURS_ATTRIBUTE } from "../../calendar-hour-grid.constants";
+import {
+  HEADINGS_ATTRIBUTE,
+  HOURS_ATTRIBUTE,
+} from "../../calendar-hour-grid.constants";
 
 import type {
   UseLabelPlaceProperties,
@@ -26,7 +29,7 @@ export function useLabelPlace(
 
   // 💪 Handlers
   const placeLabels = useCallback((): void => {
-    const headings = root.current?.firstElementChild;
+    const headings = root.current?.querySelector(`[${HEADINGS_ATTRIBUTE}]`);
     const hours = root.current?.querySelector(`[${HOURS_ATTRIBUTE}]`);
 
     if (!headings || !hours) return;
