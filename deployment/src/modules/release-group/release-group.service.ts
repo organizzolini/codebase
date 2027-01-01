@@ -74,21 +74,6 @@ export class ReleaseGroupService {
     ).release.projects.join(",");
   }
 
-  /** Runs one task, turning a thrown error into a failed outcome. */
-  private async settle<Item>(
-    task: (item: Item) => Promise<ParallelOutcome>,
-    item: Item,
-  ): Promise<ParallelOutcome> {
-    try {
-      return await task(item);
-    } catch (error: unknown) {
-      return {
-        lines: [this.execution.describeError(error)],
-        succeeded: false,
-      };
-    }
-  }
-
   // 🌎 Public Methods
 
   /**
@@ -185,50 +170,28 @@ export class ReleaseGroupService {
     items: readonly Item[],
     task: (item: Item) => Promise<ParallelOutcome>,
   ): Promise<boolean> {
-    let active = 0;
-    const waiting: (() => void)[] = [];
-    const acquire = async (): Promise<void> => {
-      if (active < PARALLEL_CALLS) {
-        active += 1;
+    const outcomes: ParallelOutcome[] = [];
+    // One iterator, which every caller takes its next item from.
+    const waiting = items.entries();
 
-        return;
-      }
+    await Promise.all(
+      Array.from({ length: PARALLEL_CALLS }, async () => {
+        for (const [index, item] of waiting) {
+          try {
+            outcomes[index] = await task(item);
+          } catch (error: unknown) {
+            const line = this.execution.describeError(error);
+            outcomes[index] = { lines: [line], succeeded: false };
+          }
+        }
+      }),
+    );
 
-      await new Promise<void>((resolve) => {
-        waiting.push(resolve);
-      });
-    };
-    const release = (): void => {
-      const next = waiting.shift();
-
-      if (next === undefined) {
-        active -= 1;
-      } else {
-        next();
-      }
-    };
-    const outcomes = items.map(async (item) => {
-      await acquire();
-
-      try {
-        return await this.settle(task, item);
-      } finally {
-        release();
-      }
-    });
-    let succeeded = true;
-
-    for (const outcome of outcomes) {
-      const { lines, succeeded: itemSucceeded } = await outcome;
-
-      for (const line of lines) {
-        console.info(line);
-      }
-
-      succeeded &&= itemSucceeded;
+    for (const line of outcomes.flatMap(({ lines }) => lines)) {
+      console.info(line);
     }
 
-    return succeeded;
+    return outcomes.every(({ succeeded }) => succeeded);
   }
 
   /**

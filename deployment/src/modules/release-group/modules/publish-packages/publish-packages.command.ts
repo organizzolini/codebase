@@ -7,7 +7,7 @@ import { ExecutionService } from "@codebase/processes";
 import { PublishPackagesService } from "./publish-packages.service";
 
 /**
- * CLI command that publishes release-group packages missing from npm with
+ * CLI command that publishes release-group packages missing from GitHub Packages and npm with
  * provenance, then mirrors them to GitHub Packages as `@<owner>/<project>`.
  *
  * Writes what it published to `$RUNNER_TEMP/newly-published.txt` for

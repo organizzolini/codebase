@@ -198,7 +198,7 @@ describe(PublishPackagesCommand, () => {
 
     expect(streamedLines(calls)).toStrictEqual([PUBLISH]);
     expect(fs.readFileSync(path.join(home, ".npmrc"), "utf8")).toBe(
-      `//registry.npmjs.org/:_authToken=npm-token\n//${MIRROR_REGISTRY.replace("https://", "")}/:_authToken=packages-token\n`,
+      `//${MIRROR_REGISTRY.replace("https://", "")}/:_authToken=packages-token\n//registry.npmjs.org/:_authToken=npm-token\n`,
     );
     expect(
       fs.readFileSync(path.join(runnerTemp, "newly-published.txt"), "utf8"),
@@ -230,7 +230,7 @@ describe(PublishPackagesCommand, () => {
     expect(process.exitCode).toBe(0);
   });
 
-  it("skips a mirror GitHub Packages already has", async () => {
+  it("publishes and mirrors only what GitHub Packages lacks", async () => {
     expect.hasAssertions();
 
     const calls = await runCommand({
@@ -239,14 +239,31 @@ describe(PublishPackagesCommand, () => {
         succeeded("1.0.0\n"),
     });
 
-    expect(reportLines).toContain(
-      "🐙 @owner/cli@1.0.0 is already on GitHub Packages",
-    );
+    expect(streamedLines(calls)).toStrictEqual([
+      PUBLISH.replace(" --filter ./projects/ic-suite/tool/cli", ""),
+    ]);
     expect(
       calls
         .map(({ line }) => line)
         .filter((line) => line.startsWith("npm publish")),
     ).toHaveLength(1);
+    expect(reportLines).toContain(
+      "🐙 @owner/cli@1.0.0 is already on GitHub Packages, so npm has it too",
+    );
+    expect(process.exitCode).toBe(0);
+  });
+
+  it("publishes nothing when GitHub Packages has every package", async () => {
+    expect.hasAssertions();
+
+    const calls = await runCommand({
+      ...script(),
+      "npm view *": succeeded("1.0.0\n"),
+    });
+
+    expect(
+      calls.map(({ line }) => line).filter((line) => line.includes("publish")),
+    ).toHaveLength(0);
     expect(
       fs.readFileSync(path.join(runnerTemp, "newly-published.txt"), "utf8"),
     ).toBe("");
@@ -264,7 +281,9 @@ describe(PublishPackagesCommand, () => {
     expect(
       fs.readFileSync(path.join(runnerTemp, "newly-published.txt"), "utf8"),
     ).toBe("@tool/core@2.0.0 sha512-@tool/core\n");
-    expect(calls.some(({ line }) => line.startsWith("npm view"))).toBe(false);
+    expect(calls.some(({ line }) => line.startsWith("npm publish"))).toBe(
+      false,
+    );
     expect(process.exitCode).toBe(1);
   });
 
@@ -282,7 +301,7 @@ describe(PublishPackagesCommand, () => {
       ).replace(" --provenance", ""),
     );
     expect(fs.readFileSync(path.join(home, ".npmrc"), "utf8")).toBe(
-      "//localhost:4873/:_authToken=npm-token\n//localhost:4873/:_authToken=packages-token\n",
+      "//localhost:4873/:_authToken=packages-token\n//localhost:4873/:_authToken=npm-token\n",
     );
   });
 

@@ -23,7 +23,10 @@ import {
 } from "./publish-packages.constants";
 
 import type { Environment } from "../../../../deployment.types";
-import type { ParallelOutcome } from "../../release-group.types";
+import type {
+  ParallelOutcome,
+  ReleaseGroupMember,
+} from "../../release-group.types";
 import type {
   MirrorContext,
   PublishInputs,
@@ -53,6 +56,11 @@ export class PublishPackagesService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Names a package's mirror in the owner's scope. */
+  private mirrorName(root: string, { scope }: MirrorContext): string {
+    return `@${scope}/${path.basename(root)}`;
+  }
 
   /**
    * Packs, unpacks, and renames a package into the mirror's scope, dropping
@@ -132,7 +140,7 @@ export class PublishPackagesService {
    * pnpm's own summary, since npm can lag minutes.
    */
   private publishToNpm(
-    roots: readonly string[],
+    members: readonly ReleaseGroupMember[],
     inputs: PublishInputs,
   ): number {
     const registry = this.releaseGroupService.npmRegistry();
@@ -146,11 +154,17 @@ export class PublishPackagesService {
     console.info(PUBLISHING_MESSAGE);
     fs.rmSync(summary, { force: true });
     fs.writeFileSync(published, "");
+
+    // Without a filter, pnpm would publish the whole workspace.
+    if (members.length === 0) {
+      return 0;
+    }
+
     const { status } = this.execution.execute(
       [
         "pnpm",
         "-r",
-        ...roots.flatMap((root) => ["--filter", `./${root}`]),
+        ...members.flatMap(({ root }) => ["--filter", `./${root}`]),
         "publish",
         ...(this.releaseGroupService.isRehearsal() ? [] : ["--provenance"]),
         "--no-git-checks",
@@ -214,12 +228,49 @@ export class PublishPackagesService {
   }
 
   /**
+   * Lists the packages GitHub Packages lacks. A mirror follows npm's
+   * acceptance, which npm itself takes minutes to show.
+   */
+  private async readRemaining(
+    members: readonly ReleaseGroupMember[],
+    context: MirrorContext,
+  ): Promise<ReleaseGroupMember[]> {
+    const mirrored = new Set<string>();
+
+    await this.releaseGroupService.runInParallel(
+      members,
+      async ({ root }): Promise<ParallelOutcome> => {
+        const { version } = this.releaseGroupService.readManifest(root);
+        const specifier = `${this.mirrorName(root, context)}@${version}`;
+        const viewed = await this.execution.executeAsync([
+          "npm",
+          "view",
+          specifier,
+          "version",
+          "--registry",
+          context.registry,
+        ]);
+
+        if (viewed.status !== 0) {
+          return { lines: [], succeeded: true };
+        }
+
+        mirrored.add(root);
+
+        return { lines: [alreadyMirroredMessage(specifier)], succeeded: true };
+      },
+    );
+
+    return members.filter(({ root }) => !mirrored.has(root));
+  }
+
+  /**
    * Refuses a rehearsal that would reach a real registry, such as a package's
    * `publishConfig.registry`, which overrides `--registry`. Runs before anything
    * is published.
    */
   private refuseUnsealedRehearsal(
-    roots: readonly string[],
+    members: readonly ReleaseGroupMember[],
     inputs: PublishInputs,
   ): void {
     if (!this.releaseGroupService.isRehearsal()) {
@@ -230,7 +281,7 @@ export class PublishPackagesService {
       throw new Error(MIRROR_UNSEALED_MESSAGE);
     }
 
-    for (const root of roots) {
+    for (const { root } of members) {
       const { name, publishConfig } =
         this.releaseGroupService.readManifest(root);
       const registry = publishConfig?.registry?.replace(/\/+$/v, "");
@@ -247,45 +298,27 @@ export class PublishPackagesService {
   // 🌎 Public Methods
 
   /**
-   * Publishes to npm, then mirrors; re-runs skip what exists. Exits with
-   * pnpm's code if npm failed, else 1 on a mirror failure.
+   * Publishes to npm, then mirrors, each package GitHub Packages lacks. Exits
+   * with pnpm's code if npm failed, else 1 on a mirror failure.
    */
   public async run(): Promise<number> {
     const inputs = this.readInputs();
-    const roots = this.releaseGroupService
-      .readPublished()
-      .map((member) => member.root);
+    const members = this.releaseGroupService.readPublished();
 
-    this.refuseUnsealedRehearsal(roots, inputs);
-    const status = this.publishToNpm(roots, inputs);
+    this.refuseUnsealedRehearsal(members, inputs);
+    const context = this.prepareMirrors(inputs);
+    const remaining = await this.readRemaining(members, context);
+    const status = this.publishToNpm(remaining, inputs);
 
     if (status !== 0) {
       return status;
     }
 
-    const context = this.prepareMirrors(inputs);
-    // Mirrors each package unless that version is there, packing each in its own directory so several can run at once.
-    const mirrored = await this.releaseGroupService.runInParallel(
-      roots,
-      async (root): Promise<ParallelOutcome> => {
-        const { name, version } = this.releaseGroupService.readManifest(root);
-        const mirror = `@${context.scope}/${path.basename(root)}`;
-        const viewed = await this.execution.executeAsync([
-          "npm",
-          "view",
-          `${mirror}@${version}`,
-          "version",
-          "--registry",
-          context.registry,
-        ]);
-
-        if (viewed.status === 0) {
-          return {
-            lines: [alreadyMirroredMessage(`${mirror}@${version}`)],
-            succeeded: true,
-          };
-        }
-
+    // Packs each package in its own directory so several can run at once.
+    const succeeded = await this.releaseGroupService.runInParallel(
+      remaining,
+      async ({ root }): Promise<ParallelOutcome> => {
+        const mirror = this.mirrorName(root, context);
         const unpacked = await this.packRenamed(root, mirror, context);
 
         if (unpacked.status !== 0) {
@@ -308,7 +341,7 @@ export class PublishPackagesService {
 
         return {
           lines: [
-            mirroringMessage(`${name}@${version}`, mirror),
+            mirroringMessage(this.releaseGroupService.specifier(root), mirror),
             ...[
               published.stdout.trim(),
               this.execution.stderrOf(published).trim(),
@@ -319,6 +352,6 @@ export class PublishPackagesService {
       },
     );
 
-    return mirrored ? 0 : 1;
+    return succeeded ? 0 : 1;
   }
 }
