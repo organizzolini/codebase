@@ -292,6 +292,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   sort and open groups exactly as the table does. Presentation's `ResultCards` lays the cards out, the Grid's packed
   into columns. `isPagedLayout` is true for the three: what this file says the table or the List reads, selects,
   pages or offers holds for the Grid as well.
+- The Table (`LayoutDatabaseTable`) is presentation's `ResultsTable` with pinned headings. `EventsTable` gives it each
+  row's cells and each column's width and head (`TableColumnHead`, whose menu sorts, moves and removes it).
 - Charts and Totals measure the events of the table's days (the date rule's,
   the same days and the same filter and grouping) instead of listing them. `calendarEvents`
   returns one facet of their groups (`CalendarGroup`), the only facet a read sends, so the same grouping gives the labels the tree has, and a

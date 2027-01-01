@@ -68,8 +68,8 @@ const ALL_MENUS = {
   isSortable: true,
 } as const;
 
-const { getCellText, getColumnWidth, getTableWidth, resolveColumns } =
-  renderHook(() => useTable()).result.current;
+const { getCellText, resolveColumns } = renderHook(() => useTable()).result
+  .current;
 
 function record(id: string, start: string): CalendarEventRecord {
   const at = new Date(start);
@@ -239,30 +239,6 @@ describe(useTable, () => {
     });
   });
 
-  describe(getColumnWidth, () => {
-    it("gives each kind of column its width in rem", () => {
-      expect(
-        getColumnWidth({
-          icon: "hash",
-          id: "number",
-          kind: "number",
-          label: "#",
-        }),
-      ).toBe("4rem");
-    });
-  });
-
-  describe(getTableWidth, () => {
-    it("fills the room, or adds the columns' widths up if more", () => {
-      expect(
-        getTableWidth([
-          { icon: "hash", id: "number", kind: "number", label: "#" },
-          { icon: "text", id: "name", kind: "name", label: "Name" },
-        ]),
-      ).toBe("max(100%, 24rem)");
-    });
-  });
-
   it("returns the same functions across a rerender, and builds anew from a changed input", () => {
     const { rerender, result } = renderHook(() => useTable());
     const first = result.current;
@@ -317,9 +293,7 @@ describe(useTable, () => {
       formatEventDuration: expect.any(Function),
       getAttributeCellEntries: expect.any(Function),
       getCellText: expect.any(Function),
-      getColumnWidth: expect.any(Function),
       getDayListing: expect.any(Function),
-      getTableWidth: expect.any(Function),
       isPositionColumn: expect.any(Function),
       isTimeColumn: expect.any(Function),
       resolveColumns: expect.any(Function),

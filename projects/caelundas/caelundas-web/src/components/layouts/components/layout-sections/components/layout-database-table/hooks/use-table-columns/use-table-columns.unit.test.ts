@@ -44,4 +44,20 @@ describe(useTableColumns, () => {
     expect(first[0]?.kind).toBe("group");
     expect(result.current.columns).toBe(first);
   });
+
+  it("picks the columns the link names after the first", () => {
+    const { result } = renderHook(() =>
+      useTableColumns({
+        columns: ["name", "end"],
+        grouping: { facets: [] },
+        valuedAttributes: VALUED_ATTRIBUTES,
+      }),
+    );
+
+    expect(result.current.columns.map((column) => column.id)).toStrictEqual([
+      "number",
+      "name",
+      "end",
+    ]);
+  });
 });

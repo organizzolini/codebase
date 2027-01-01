@@ -12,6 +12,7 @@ describe("query-results utilities", () => {
     it("indents by a step and a half rem a depth", () => {
       expect(toIndent(0)).toBe("0.5rem");
       expect(toIndent(2)).toBe("3.5rem");
+      expect(toIndent(2, 1.25)).toBe("3rem");
     });
   });
 

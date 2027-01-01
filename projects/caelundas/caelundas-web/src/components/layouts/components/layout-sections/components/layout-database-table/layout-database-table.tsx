@@ -4,8 +4,7 @@ import { useLayoutOpen } from "../../../../../calendar-page/components/index-cal
 import { useLayoutSync } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { LayoutDatabaseTableSkeleton } from "../../../../../layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton";
 
-import { TableBodyRows } from "./components/table-body-rows/table-body-rows";
-import { TableHeadStrip } from "./components/table-head-strip/table-head-strip";
+import { EventsTable } from "./components/events-table/events-table";
 import { useLayoutDatabaseTable } from "./hooks/use-layout-database-table/use-layout-database-table";
 import { useTableColumns } from "./hooks/use-table-columns/use-table-columns";
 import { useTableRows } from "./hooks/use-table-rows/use-table-rows";
@@ -48,8 +47,7 @@ export function LayoutDatabaseTable(
   useLayoutSync({ facets, open, query: tree?.query });
   const tableRows = useTableRows(properties, { facets, open });
   const { facetIcons, more, rows, toggle } = tableRows;
-  const { bodyReference, headReference, nodeColors, syncScroll } =
-    useLayoutDatabaseTable(properties, { columns, tableRows });
+  const { nodeColors } = useLayoutDatabaseTable(properties, tableRows);
 
   // 🏗 Setup
 
@@ -82,30 +80,18 @@ export function LayoutDatabaseTable(
           onRetry={facets.retry}
           subject="table"
         />
-        <TableHeadStrip
-          className="contents"
+        <EventsTable
           columns={columns}
+          facetIcons={facetIcons}
+          more={more}
+          nodeColors={nodeColors}
           onColumnsChange={onColumnsChange}
           onSortChange={onSortChange}
-          scrollReference={headReference}
+          onToggle={toggle}
+          rows={rows}
           sort={sort}
+          timeZone={timeZone}
         />
-        <div
-          ref={bodyReference}
-          className="min-h-0 flex-1 overflow-auto [&>div>div]:overflow-visible"
-          data-testid="calendar-table-body"
-          onScroll={syncScroll}
-        >
-          <TableBodyRows
-            columns={columns}
-            facetIcons={facetIcons}
-            more={more}
-            nodeColors={nodeColors}
-            onToggle={toggle}
-            rows={rows}
-            timeZone={timeZone}
-          />
-        </div>
       </div>
     </div>
   );

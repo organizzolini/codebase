@@ -52,9 +52,7 @@ describe(TableMoreRow, () => {
       name: "1 to 25 of 32, load 7 more",
     });
 
-    expect(
-      screen.getByText("1 to 25 of 32, load 7 more").style.marginLeft,
-    ).toBe("1.25rem");
+    expect(button.className).toContain("ps-(--query-indent)");
     expect(button.getAttribute("aria-label")).toBe(
       "1 to 25 of 32, load 7 more",
     );

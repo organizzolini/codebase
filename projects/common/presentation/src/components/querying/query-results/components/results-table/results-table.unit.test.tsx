@@ -72,4 +72,27 @@ describe(ResultsTable, () => {
     ]);
     expect(screen.getByText("Details").className).toBe("sr-only");
   });
+
+  it("draws its heads over the rows' own box, sized alike, with pinned headings", () => {
+    render(
+      <ResultsTable
+        columns={[
+          { name: <b>Item</b>, slug: "item", width: 20 },
+          { name: "Weight", slug: "weight", width: 4 },
+        ]}
+        hasPinnedHeadings
+      >
+        <tr>
+          <td>row</td>
+        </tr>
+      </ResultsTable>,
+    );
+    const body = screen.getByTestId("results-table-body");
+
+    expect(
+      screen.getAllByRole("columnheader").map((header) => header.innerHTML),
+    ).toStrictEqual(["<b>Item</b>", "Weight"]);
+    expect(body.contains(screen.getByRole("cell"))).toBe(true);
+    expect(body.contains(screen.getByText("Weight"))).toBe(false);
+  });
 });
