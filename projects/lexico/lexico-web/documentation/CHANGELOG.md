@@ -1,3 +1,9 @@
+## 0.0.33 (2027-01-01)
+
+### 🚀 Features
+
+- **presentation,caelundas,lexico:** ✨ lay results out in a masonry grid ([#4526](https://github.com/organizzolini/codebase/pull/4526), [#4481](https://github.com/organizzolini/codebase/issues/4481))
+
 ## 0.0.32 (2027-01-01)
 
 ### 💅 Refactors

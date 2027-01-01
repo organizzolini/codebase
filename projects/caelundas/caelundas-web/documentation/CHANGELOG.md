@@ -1,3 +1,13 @@
+## 0.0.129 (2027-01-01)
+
+### 🚀 Features
+
+- **presentation,caelundas,lexico:** ✨ lay results out in a masonry grid ([#4526](https://github.com/organizzolini/codebase/pull/4526), [#4481](https://github.com/organizzolini/codebase/issues/4481))
+
+### 🩹 Fixes
+
+- **presentation,caelundas:** 🐛 stop offering custom as a view to pick ([#4532](https://github.com/organizzolini/codebase/pull/4532), [#4529](https://github.com/organizzolini/codebase/issues/4529))
+
 ## 0.0.128 (2027-01-01)
 
 This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
