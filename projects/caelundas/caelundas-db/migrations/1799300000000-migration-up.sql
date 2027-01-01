@@ -12,6 +12,7 @@ create table caelundas_private.push_subscriptions (
     updated_by uuid,
     authentication_secret text not null,
     checked_until timestamp with time zone not null,
+    claimed_until timestamp with time zone,
     endpoint text not null,
     filtering jsonb not null,
     first_day date,

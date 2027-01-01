@@ -174,6 +174,7 @@ erDiagram
     string id PK "not nullable"
     string authenticationSecret "not nullable"
     date checkedUntil "not nullable"
+    date claimedUntil "nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
     string endpoint "not nullable"

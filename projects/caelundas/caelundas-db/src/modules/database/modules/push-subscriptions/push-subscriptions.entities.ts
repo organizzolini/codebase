@@ -29,7 +29,11 @@ export class PushSubscription extends PostgresqlUpdatableEntity {
   @Column("timestamptz")
   checkedUntil!: Date;
 
-  /** The browser's own address at its push service, which alone can be sent to. */
+  /** Until when one replica alone sends to it, if any does. */
+  @Column("timestamptz", { nullable: true })
+  claimedUntil!: Date | null;
+
+  /** The browser's own address at its push service. */
   @Column("text")
   endpoint!: string;
 
@@ -37,11 +41,11 @@ export class PushSubscription extends PostgresqlUpdatableEntity {
   @Column("jsonb")
   filtering!: object;
 
-  /** The first day of the query, as `YYYY-MM-DD`; null when it has none. */
+  /** The query's first day, as `YYYY-MM-DD`; null when open. */
   @Column("date", { nullable: true })
   firstDay!: null | string;
 
-  /** The last day of the query, as `YYYY-MM-DD`; null when it has none. */
+  /** The query's last day, as `YYYY-MM-DD`; null when open. */
   @Column("date", { nullable: true })
   lastDay!: null | string;
 
@@ -49,7 +53,7 @@ export class PushSubscription extends PostgresqlUpdatableEntity {
   @Column("text")
   link!: string;
 
-  /** What of an event to send: that it `happen`s, its `start`, or its `end`. */
+  /** What of an event to send: `happen`, `start` or `end`. */
   @Column("text", { array: true })
   moments!: string[];
 
