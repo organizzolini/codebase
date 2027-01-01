@@ -180,6 +180,34 @@ describe(useSkyfieldBlend, () => {
     expect(last?.y).toBeCloseTo(goal?.y ?? 0, 6);
   });
 
+  it.each(SKYFIELD_PROJECTION_NAMES.filter((name) => name !== "stereographic"))(
+    "carries on from a glide between %s and a dome that a new layout interrupts",
+    (name) => {
+      const [dome, backdrop] = viewsOn("stereographic");
+      const [other] = viewsOn(name);
+
+      if (!dome || !backdrop || !other) {
+        throw new Error("Expected a view for each layout");
+      }
+
+      for (const view of [glide(other, dome, 0.3), glide(dome, other, 0.3)]) {
+        // The last is past where the Skyfield layout's dome ends.
+        for (const point of [
+          [7, 30],
+          [13, -20],
+          [16, -60],
+        ] as const) {
+          const before = projectSkyPoint(view, point);
+          const after = projectSkyPoint(glide(view, backdrop, 0), point);
+
+          // Not drawn yet stays so: neither has a place.
+          expect(after?.x ?? 0).toBeCloseTo(before?.x ?? 0, 6);
+          expect(after?.y ?? 0).toBeCloseTo(before?.y ?? 0, 6);
+        }
+      }
+    },
+  );
+
   describe(projectCurve, () => {
     // Right ascension 12h in the middle, so 0h is at the edges.
     const line = Float64Array.of(22, 10, 23, 10, 1, 10, 2, 10);

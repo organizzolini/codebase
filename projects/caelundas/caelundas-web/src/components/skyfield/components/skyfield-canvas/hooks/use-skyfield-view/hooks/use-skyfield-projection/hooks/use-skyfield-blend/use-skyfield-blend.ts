@@ -274,7 +274,8 @@ function moveView(
       x: start.origin.x * rest + to.origin.x * eased,
       y: start.origin.y * rest + to.origin.y * eased,
     },
-    outerPolarDegrees: Math.max(start.outerPolarDegrees, to.outerPolarDegrees),
+    outerPolarDegrees:
+      start.outerPolarDegrees * rest + to.outerPolarDegrees * eased,
     rotationDegrees: start.rotationDegrees + transition.turnDegrees * eased,
     scale: start.scale ** rest * to.scale ** eased,
     standardParallelDegrees:
