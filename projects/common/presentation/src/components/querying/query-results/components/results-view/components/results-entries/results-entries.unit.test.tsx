@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { toPathKey } from "../../../../../query-link/query-link.utilities";
 import { serveReads, toSettings } from "../../../../query-results.fixtures";
 
 import { ResultsEntries } from "./results-entries";
@@ -133,5 +134,29 @@ describe(ResultsEntries, () => {
 
     expect(screen.getByRole("listitem").textContent).toBe("item-1");
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("keeps the width of a grid's card under its path", () => {
+    const settings = toSettings(serveReads(), { layout: "grid" });
+    settings.results.widths.set(toPathKey(["heavy", "item-1"]), 2);
+    const { rerender } = render(
+      <ResultsEntries
+        path={["heavy"]}
+        rows={ROWS}
+        settings={settings}
+      />,
+    );
+
+    expect(screen.getByRole("listitem").dataset["width"]).toBe("2");
+
+    rerender(
+      <ResultsEntries
+        path={["light"]}
+        rows={ROWS}
+        settings={settings}
+      />,
+    );
+
+    expect(screen.getByRole("listitem").dataset["width"]).toBeUndefined();
   });
 });

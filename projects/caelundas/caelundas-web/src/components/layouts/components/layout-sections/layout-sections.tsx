@@ -16,6 +16,7 @@ import type {
 } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { DayOpener } from "../layout-calendar/layout-calendar.types";
 import type {
+  CardWidths,
   DateRangeNavigation,
   DateRangeValue,
 } from "@codebase/presentation";
@@ -28,6 +29,8 @@ import type { ReactNode } from "react";
  */
 export interface LayoutSectionsProperties {
   anchor: Date;
+  /** The columns each widened card takes, by its row's id. */
+  cardWidths: CardWidths;
   className?: string;
   colorOf?: ((event: CalendarEventRecord) => null | string) | undefined;
   columns?: readonly string[] | undefined;
@@ -62,6 +65,7 @@ export function LayoutSections(
 ): ReactNode {
   const {
     anchor,
+    cardWidths,
     className,
     colorOf,
     columns,
@@ -131,6 +135,7 @@ export function LayoutSections(
         <LayoutDatabaseCards
           {...paged}
           layout={layout}
+          widths={cardWidths}
         />
       ) : null}
       {layout === "timeline" ? (

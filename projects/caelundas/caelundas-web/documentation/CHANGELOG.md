@@ -1,3 +1,9 @@
+## 0.0.134 (2027-01-01)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 run the calendar behind the floating query bar ([#4579](https://github.com/organizzolini/codebase/pull/4579), [#4549](https://github.com/organizzolini/codebase/issues/4549))
+
 ## 0.0.133 (2027-01-01)
 
 This was a version bump only for caelundas-web to align it with other projects, there were no code changes.

@@ -133,7 +133,12 @@ path, which are its query key.
 headings and lines its results up in rows; a `grid` packs either into as many
 columns as fit. `useMasonry` packs it: every card stays in the document's order,
 so Tab follows the sort, and is only pushed down below the cards above it in its
-column, so an open heading moves nothing beside it. What follows the cards, such
+column, so an open heading moves nothing beside it. `useCardWidths` makes the gap
+beside each card a handle that widens it by whole columns, and the cards after it
+are packed around it. The widths are kept in the page's memory by path, never in
+the link, so `ResultCards` draws handles only when it is given `widths`. A
+card's columns are written to its `data-width`, not React state, so a drag draws
+no card again. What follows the cards, such
 as a pager, is `ResultCards`' children or its sibling, never a card. A phone is
 too narrow for columns, so there `useSheetCatalog` leaves a catalog's `grid`
 layout out and `usePhoneLayout` replaces a link to it with `list`.

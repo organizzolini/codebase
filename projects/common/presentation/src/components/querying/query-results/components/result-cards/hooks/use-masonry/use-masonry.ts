@@ -1,4 +1,4 @@
-import type { UseMasonryResult } from "./use-masonry.types";
+import type { CardPlace, UseMasonryResult } from "./use-masonry.types";
 
 // 🧩 Hook
 
@@ -15,7 +15,7 @@ export function useMasonry(isMasonry: boolean): UseMasonryResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { attach: isMasonry ? keepPacked : undefined };
+  return { attach: isMasonry ? keepPacked : undefined, pack: packCards };
 }
 
 // 🔏 Private Functions
@@ -55,7 +55,40 @@ function keepPacked(grid: HTMLUListElement): () => void {
   };
 }
 
-/** Packs one grid: its cards share a row, each pushed below those above it in its column. */
+/** Tells a card's handle how wide the card is, and whether it ends its row. */
+function markCard(card: HTMLElement, place: Readonly<CardPlace>): void {
+  const { column, columns, width } = place;
+  const handle = card.querySelector<HTMLElement>(":scope > [role=separator]");
+
+  card.toggleAttribute("data-last", column + width === columns);
+  if (!handle) return;
+  handle.hidden = columns === 1;
+  handle.setAttribute("aria-valuemax", String(columns));
+  handle.setAttribute("aria-valuenow", String(width));
+}
+
+/** Each card's width in columns, and how tall it is at that width. */
+function measureCards(
+  cards: readonly HTMLElement[],
+  columns: number,
+): { card: HTMLElement; height: number; width: number }[] {
+  const sized: { card: HTMLElement; height: number; width: number }[] = [];
+
+  for (const card of cards) {
+    const width = Math.min(Number(card.dataset["width"] ?? 1), columns);
+    if (width > 1) card.style.gridColumnEnd = `span ${width}`;
+    sized.push({ card, height: 0, width });
+  }
+  // All are read after any is widened and before any is placed, so the
+  // browser lays the grid out once.
+  for (const size of sized) {
+    size.height = size.card.getBoundingClientRect().height;
+  }
+
+  return sized;
+}
+
+/** Packs one grid: its cards share a row, each pushed below those above it in its columns. */
 function packCards(grid: Element): void {
   const cards = grid.querySelectorAll<HTMLElement>(":scope > li");
   // Cards in columns of their own would add to the columns that fit, and
@@ -65,17 +98,21 @@ function packCards(grid: Element): void {
   const { gridTemplateColumns, rowGap } = getComputedStyle(grid);
   const columns = gridTemplateColumns.split(" ").length;
   const gap = Number.parseFloat(rowGap) || 0;
-  // Where each card ends. All are read before any is written, so the browser
-  // lays the grid out once.
-  const ends: number[] = [];
+  const sized = measureCards([...cards], columns);
+  // Where the last card of each column ends.
+  const ends = Array.from({ length: columns }, () => 0);
+  let next = 0;
 
-  for (const [index, card] of cards.entries()) {
-    const { height } = card.getBoundingClientRect();
-    ends.push((ends[index - columns] ?? 0) + height + gap);
-  }
-  for (const [index, card] of cards.entries()) {
-    card.style.gridArea = `1 / ${(index % columns) + 1}`;
-    card.style.marginTop = `${ends[index - columns] ?? 0}px`;
+  for (const { card, height, width } of sized) {
+    // One too wide for what is left of the row is put against its end.
+    const column = Math.min(next, columns - width);
+    const top = Math.max(...ends.slice(column, column + width));
+
+    ends.fill(top + height + gap, column, column + width);
+    next = (column + width) % columns;
+    card.style.gridArea = `1 / ${column + 1}${width > 1 ? ` / auto / span ${width}` : ""}`;
+    card.style.marginTop = `${top}px`;
+    markCard(card, { column, columns, width });
   }
 }
 

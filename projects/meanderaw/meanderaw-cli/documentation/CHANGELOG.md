@@ -1,3 +1,9 @@
+## 0.0.36 (2027-01-01)
+
+### 🩹 Fixes
+
+- **meanderaw:** ✏️ describe each pattern plainly in its note ([#4581](https://github.com/organizzolini/codebase/pull/4581), [#4577](https://github.com/organizzolini/codebase/issues/4577))
+
 ## 0.0.35 (2027-01-01)
 
 ### 🧱 Updated Dependencies

@@ -93,6 +93,7 @@ export { COUNT_FORMAT } from "./components/querying/query-pager/query-pager.cons
 export * from "./components/querying/query-results/components/heading-facet/components/heading-item/heading-item";
 export * from "./components/querying/query-results/components/open-notice-region/open-notice-region";
 export * from "./components/querying/query-results/components/query-failure/query-failure";
+export type { CardWidths } from "./components/querying/query-results/components/result-cards/hooks/use-card-widths/use-card-widths.types";
 export * from "./components/querying/query-results/components/result-cards/result-cards";
 export type * from "./components/querying/query-results/components/result-cards/result-cards.types";
 export * from "./components/querying/query-results/components/results-table/hooks/use-table-row/use-table-row";
