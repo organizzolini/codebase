@@ -30,6 +30,7 @@ export function useLayoutCalendar(
     compact,
     events,
     fields,
+    filtersBelow,
     groupColors,
     grouping = NO_GROUPING,
     layout,
@@ -41,7 +42,7 @@ export function useLayoutCalendar(
   // 🪝 Hooks
   const { toEventCalendarView } = useLayoutNames();
   const { toCalendarEvents } = useEventCalendarEvents();
-  const scale = useLayoutCalendarScale({ compact, layout });
+  const scale = useLayoutCalendarScale({ compact, filtersBelow, layout });
   const clustered = useLayoutCalendarClusters({
     anchor,
     attributes,

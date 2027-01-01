@@ -26,6 +26,9 @@ const SCROLLING_WEEK_CLASS_NAMES = {
   timeGutter: "bg-background sticky start-0 z-[15]",
 };
 
+// Solid, as the events scroll beneath it.
+const PAGE_CLASS_NAMES = { timeGridHeader: "bg-background!" };
+
 // 🔑 Public Constants
 
 /**
@@ -43,6 +46,24 @@ export const CONTAINED_GEOMETRY: LayoutCalendarGeometry = {
 export const WEEK_GEOMETRY: LayoutCalendarGeometry = {
   ...CONTAINED_GEOMETRY,
   classNames: { ...OVERFLOW_CLASS_NAMES, timeGrid: WEEK_GUTTER_CLASS_NAME },
+};
+
+/**
+ * A scale that scrolls with a wide page, under fixed headers.
+ */
+export const PAGE_GEOMETRY: LayoutCalendarGeometry = {
+  ...CONTAINED_GEOMETRY,
+  classNames: { ...CONTAINED_GEOMETRY.classNames, ...PAGE_CLASS_NAMES },
+  scrollMode: "page",
+};
+
+/**
+ * A week that scrolls with a wide page.
+ */
+export const PAGE_WEEK_GEOMETRY: LayoutCalendarGeometry = {
+  ...WEEK_GEOMETRY,
+  classNames: { ...WEEK_GEOMETRY.classNames, ...PAGE_CLASS_NAMES },
+  scrollMode: "page",
 };
 
 /**

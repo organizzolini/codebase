@@ -76,12 +76,17 @@ export function useVisibleRows(
       const mutations = new MutationObserver(attach);
 
       mutations.observe(container, { childList: true, subtree: true });
+      // Under a floating bar the page scrolls the body, which never scrolls.
+      globalThis.addEventListener("scroll", schedule, { passive: true });
+      globalThis.addEventListener("resize", schedule);
       attach();
 
       return () => {
         cancelAnimationFrame(frame);
         mutations.disconnect();
         resizes.disconnect();
+        globalThis.removeEventListener("scroll", schedule);
+        globalThis.removeEventListener("resize", schedule);
         viewport?.removeEventListener("scroll", schedule);
       };
     },

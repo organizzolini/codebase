@@ -84,6 +84,10 @@ export interface CalendarLayoutProperties {
    * The events the week and day draw in their hour grid, every timed event of the days shown; the month reads none.
    */
   events: readonly CalendarEventRecord[];
+  /**
+   * Whether the page scrolls the week and day, its filters floating over them.
+   */
+  filtersBelow?: boolean | undefined;
   groupColors?: ReadonlyMap<string, string> | undefined;
   /**
    * The facets the groups nest by, whose first colors the hour grid's blocks.

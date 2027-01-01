@@ -4,10 +4,11 @@ import type { UseLayoutCalendarMonthResult } from "./hooks/use-layout-calendar-m
 // 🏷️ Types
 
 /**
- * Which scale the calendar shows, and whether the page is a phone's.
+ * Which scale the calendar shows, and how the page holds it.
  */
 export interface UseLayoutCalendarScaleProperties {
   compact: boolean;
+  filtersBelow?: boolean | undefined;
   layout: GridLayoutName;
 }
 

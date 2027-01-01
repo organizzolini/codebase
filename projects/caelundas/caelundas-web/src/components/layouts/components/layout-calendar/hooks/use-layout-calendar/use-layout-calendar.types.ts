@@ -47,6 +47,7 @@ export type UseLayoutCalendarProperties = Pick<
   | "anchor"
   | "compact"
   | "events"
+  | "filtersBelow"
   | "groupColors"
   | "grouping"
   | "layout"
