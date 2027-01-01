@@ -89,8 +89,8 @@ export function SheetStrips(
       failedAttributes={properties.failedAttributes}
       hint={properties.hint}
       icons={properties.icons}
-      isPhone={properties.isPhone}
       isLoading={catalog.isLoading}
+      isPhone={properties.isPhone}
       limits={catalog.limits}
       locked={properties.locked}
       onChange={(next) => {

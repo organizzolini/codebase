@@ -55,6 +55,11 @@ export function SheetBar(properties: Readonly<SheetBarProperties>): ReactNode {
           className,
         )}
         data-testid="query-sheet-bar"
+        onMouseDown={(event) => {
+          // An open sheet that lost the focus here could not hand it back.
+          event.preventDefault();
+        }}
+        role="presentation"
       >
         <SheetButtons
           current={held}

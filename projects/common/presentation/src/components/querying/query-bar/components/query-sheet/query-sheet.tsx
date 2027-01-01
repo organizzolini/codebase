@@ -30,7 +30,7 @@ import type { ReactNode } from "react";
 
 // 🔐 Private Constants
 
-/** Pops up from the bar on a wide screen; the drawer fits height to content. */
+/** A wide screen's popup, above the bar. */
 const POPUP =
   "data-[swipe-direction=down]:md:bottom-19 data-[swipe-direction=down]:md:rounded-xl data-[swipe-direction=down]:md:border data-[swipe-direction=down]:md:[--closed-transform:translate3d(0,1rem,0)] md:mx-auto md:w-100 md:shadow-lg md:after:hidden md:data-ending-style:opacity-0 md:data-starting-style:opacity-0";
 
@@ -120,10 +120,10 @@ export function QuerySheet(
         disablePointerDismissal={keepsPage}
         modal={isModal}
         onOpenChange={(isOpen, details) => {
-          if (isOpen || (!isModal && isElsewhere(details, root.current)))
-            return;
+          const isKept =
+            !isModal && isElsewhere(details, root.current, keepsPage);
 
-          turnTo();
+          if (!isOpen && !isKept) turnTo();
         }}
         open={view !== undefined}
         swipeDirection="down"
@@ -139,9 +139,7 @@ export function QuerySheet(
               entry={entry}
               hasList={isPhone}
               left={view.left}
-              onClose={() => {
-                setView(undefined);
-              }}
+              onClose={turnTo}
               onView={setView}
               rows={rows}
             />
@@ -178,9 +176,7 @@ export function QuerySheet(
           {keepsPage ? null : (
             <SheetFooter
               label={closeLabel}
-              onClose={() => {
-                turnTo();
-              }}
+              onClose={turnTo}
             />
           )}
         </DrawerContent>
@@ -191,22 +187,25 @@ export function QuerySheet(
 
 // 🔏 Private Functions
 
-/**
- * Whether what would close the sheet is not its own: an Escape in the page, a
- * press on the bar, whose buttons turn the sheet themselves, or the focus moving.
- */
+/** Whether a sheet beside its page stays open: the bar turns it, and the page keeps its Escapes. */
 function isElsewhere(
   { event, reason }: DrawerRootChangeEventDetails,
   bar: HTMLElement | null,
+  keepsPage: boolean,
 ): boolean {
-  const { target } = event;
+  const target =
+    event instanceof FocusEvent ? event.relatedTarget : event.target;
 
-  if (reason === "focus-out") return true;
-  if (!(target instanceof Element)) return false;
+  // The focus went nowhere, as when what held it is no longer drawn.
+  if (!(target instanceof Element)) return reason === "focus-out";
 
-  return reason === "escape-key"
-    ? target.closest('[role="dialog"]') === null
-    : reason === "outside-press" && bar?.contains(target) === true;
+  const isOnBar = bar?.contains(target) === true;
+
+  if (reason === "escape-key")
+    return !isOnBar && target.closest('[role="dialog"]') === null;
+  if (reason === "focus-out") return keepsPage || isOnBar;
+
+  return reason === "outside-press" && isOnBar;
 }
 
 /** The sheet's closing button. */
@@ -218,7 +217,9 @@ function SheetFooter({
     <DrawerFooter className="p-3 pt-2">
       <Button
         className="h-auto min-h-12 whitespace-normal"
-        onClick={onClose}
+        onClick={() => {
+          onClose();
+        }}
       >
         {label}
       </Button>

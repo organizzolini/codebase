@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
  * Properties for the MeandersPage component.
  */
 export interface MeandersPageProperties {
-  /** The results, drawn after the bar and before a phone's. */
+  /** The results, drawn after the bar and before the floating one. */
   children?: ReactNode;
   className?: string;
   query: UseMeandersQueryResult;

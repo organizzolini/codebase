@@ -35,12 +35,12 @@ function Harness({
   return (
     <SheetList
       className="sheet-list"
-      hasList
       entry={ENTRIES.find(({ label }) => label === entry)}
       left={left}
       onClose={onClose}
       onView={setView}
       rows={ROWS}
+      hasList
     />
   );
 }

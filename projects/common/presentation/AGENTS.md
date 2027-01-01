@@ -352,7 +352,7 @@ plain.
 the screen and says `isPhone`. The bar floats and leaves room
 where it is mounted, so mount it after the page's content. A phone's sheet covers the
 page. A wider screen's pops up from the bar and leaves the page in use: a press in the
-page closes it, one on the bar turns it. Escape closes the
+page, or Tab into it, closes it, and one on the bar turns it. Escape closes the
 innermost thing first, and leaving an "or" runs `tidyFilters`. Editing an "or"
 ends once no rule carries it, and a drawer keeps the Escapes of its page.
 `AttributeState` works out what `AttributeMenu` and the sheet draw from, and

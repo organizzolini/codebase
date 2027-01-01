@@ -91,8 +91,8 @@ function show(options: Options = {}): {
       createElement("input", { "aria-label": "Page box" }),
       createElement(QuerySheet, {
         attributes: ATTRIBUTES,
-        renderValuePanel: renderSampleValuePanel,
         isPhone: true,
+        renderValuePanel: renderSampleValuePanel,
         ...rest,
         onChange: (next: QueryState) => {
           onChange(next);
@@ -126,8 +126,8 @@ const press = (name: RegExp | string): void => {
 /** A press with all its events, as a mouse makes them. */
 const pressFully = (element: HTMLElement): void => {
   fireEvent.pointerDown(element, { button: 0, pointerType: "mouse" });
-  fireEvent.mouseDown(element, { button: 0 });
-  element.focus();
+  // A browser moves the focus unless the press is prevented.
+  if (fireEvent.mouseDown(element, { button: 0 })) element.focus();
   fireEvent.pointerUp(element, { button: 0, pointerType: "mouse" });
   fireEvent.mouseUp(element, { button: 0 });
   fireEvent.click(element, { button: 0 });
@@ -316,6 +316,44 @@ describe(QuerySheet, () => {
       expect(screen.getByRole("combobox").getAttribute("placeholder")).toBe(
         "Sort by…",
       );
+    });
+
+    it("keeps the focus in the sheet through a press on the bar", async () => {
+      show({ isPhone: false });
+      await openTab("Group");
+      const sort = within(screen.getByTestId("query-sheet-bar")).getByRole(
+        "button",
+        { name: /^Sort/u },
+      );
+
+      expect(fireEvent.mouseDown(sort)).toBe(false);
+    });
+
+    it("closes once Tab leaves it for the page", async () => {
+      show({ isPhone: false });
+      await openTab("Group");
+      const guards = document.querySelectorAll<HTMLElement>(
+        "[data-base-ui-focus-guard]",
+      );
+      within(sheet()).getByRole("button", { name: "Close" }).focus();
+      act(() => {
+        [...guards].at(-1)?.focus();
+      });
+      await closed();
+
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    it("closes on an Escape typed on the bar", async () => {
+      show({ isPhone: false });
+      await openTab("Group");
+      within(screen.getByTestId("query-sheet-bar"))
+        .getByRole("button", { name: /^Sort/u })
+        .focus();
+      escape();
+      await closed();
+
+      expect(screen.queryByRole("dialog")).toBeNull();
     });
 
     it("offers no way back to a list that no button opens", async () => {
@@ -1051,8 +1089,7 @@ describe(QuerySheet, () => {
       press("Sky");
 
       const box = screen.getByLabelText<HTMLInputElement>("Page box");
-      fireEvent.pointerDown(box);
-      fireEvent.click(box);
+      pressFully(box);
 
       expect(screen.getByText("Every star")).toBeDefined();
       expect(box.closest('[aria-hidden="true"], [inert]')).toBeNull();

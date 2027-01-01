@@ -97,7 +97,9 @@ export function SheetList(
               <Button
                 aria-label="Close"
                 className="ml-auto min-h-11 min-w-11"
-                onClick={onClose}
+                onClick={() => {
+                  onClose();
+                }}
                 variant="ghost"
               >
                 <X aria-hidden="true" />
