@@ -62,13 +62,16 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 ### Repeated facts
 
 `nx run caelundas-db:normalization:write` records which tables repeat a fact, and
-`nx run caelundas-db:normalization:check` prints what is new or gone since. Both
-need Docker and the `cluster-reader` kubeconfig: the tables come from this branch's
-migrations in a throwaway container, and the rows from production through the
-read-only `caelundas_reader` login. See
-[documentation/normalization.md](documentation/normalization.md) for the report
-and the [persistence README](../../common/persistence/README.md#what-each-finding-means)
+`nx run caelundas-db:normalization:check` prints what is new or gone since. Both need
+Docker: they migrate a throwaway container. The `normalization` options in
+[project.json](project.json) say where the rows to test come from. Without any, the
+report lists only what the schema hints at, and no normal form. See the
+[persistence README](../../common/persistence/README.md#what-each-finding-means)
 for what each finding means.
+
+Both need the `cluster-reader` kubeconfig too, since the rows come from production
+through the read-only `caelundas_reader` login. See
+[documentation/normalization.md](documentation/normalization.md) for the report.
 
 ## Key Files
 
