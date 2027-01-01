@@ -1228,11 +1228,14 @@ drops. Views and materialized views in the target that read the tables are
 dropped with them and put back as they were, in the same transaction, with
 materialized views refreshed. When one no longer fits the source's columns, the
 whole replace rolls back and the error names the column. A replace fails for a table the target lacks, since every database has
-DuckLake; migrate the target first. The restore creates each table's triggers
+DuckLake; migrate the target first. It also refuses two databases on different
+migrations (names older than the first both ran do not count, as a squash leaves them), before dropping anything and on a dry run too, and names what each
+side has not run: it would otherwise copy the source's older or newer tables
+under the target's own record of migrations. The restore creates each table's triggers
 after its rows, so `replace` then deletes no row from each table, in the same transaction, which fires
 them: that marks the change the [analytical copies](#ingesting-analytical-data)
-refresh on. `postgresql-import --ddl` does the same. `--dry-run` checks that the client tools are installed and names the
-tables it would replace. It reads the source only to list tables when `--table`
+refresh on. `postgresql-import --ddl` does the same. `--dry-run` checks that the client tools are installed and the migrations match, and names the
+tables it would replace. It reads both migrations tables, the source's catalog to list tables when `--table`
 is not given, and, with `--refresh-views`, the target's catalog to name the
 views. It does not say which views the replace would put back.
 
@@ -1252,9 +1255,8 @@ Some limits to know before a first real run:
 Neither mode asks for confirmation: `--dry-run` is the preview, so run it
 first. There is no default source or target, so a run always says which
 database it writes to. TypeORM's migrations table is never synced unless named
-with `--table migrations`, so a sync does not mark a migration as run that the
-target has not applied; run the migrations after a `replace` of a table whose
-definition has changed.
+with `--table migrations`, which suits a `merge` alone, so a sync does not mark a migration as run that the
+target has not applied.
 
 ## Ingesting analytical data
 
