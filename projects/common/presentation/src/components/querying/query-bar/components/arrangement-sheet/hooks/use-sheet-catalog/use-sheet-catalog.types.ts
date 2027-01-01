@@ -13,5 +13,5 @@ export interface UseSheetCatalogResult {
   /** The catalog with Compact offered. */
   offered: QueryCatalog;
   /** Drawn in the strips' place; none draws the strips. */
-  sheet: undefined | { catalog: QueryCatalog; variant: "bottom" | "side" };
+  sheet: undefined | { catalog: QueryCatalog; isPhone: boolean };
 }

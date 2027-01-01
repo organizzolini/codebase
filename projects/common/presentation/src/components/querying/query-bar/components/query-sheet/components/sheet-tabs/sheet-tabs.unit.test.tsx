@@ -12,6 +12,7 @@ describe(SheetTabs, () => {
       <SheetTabs
         className="sheet-tabs"
         current="Sort"
+        hasList
         onView={onView}
         rows={[
           { count: 0, name: "Filter", view: { menu: "filter" } },

@@ -36,7 +36,7 @@ describe(SheetBar, () => {
         held="list"
         onPick={onPick}
         rows={ROWS}
-        variant="bottom"
+        isPhone
       />,
     );
     const rest = screen.getByRole("button", { name: "All options" });
@@ -56,15 +56,15 @@ describe(SheetBar, () => {
   });
 
   it.each([
-    ["bottom", ["Filter2", "View", "All options"]],
-    ["side", ["Filter2", "All options"]],
-  ] as const)("draws what fits at the %s", (variant, expected) => {
+    { expected: ["Filter2", "View", "All options"], isPhone: true },
+    { expected: ["Filter2", "View", "Page"], isPhone: false },
+  ])("draws $expected where a phone is $isPhone", ({ expected, isPhone }) => {
     render(
       <SheetBar
         held={undefined}
+        isPhone={isPhone}
         onPick={vi.fn<() => void>()}
         rows={ROWS}
-        variant={variant}
       />,
     );
 

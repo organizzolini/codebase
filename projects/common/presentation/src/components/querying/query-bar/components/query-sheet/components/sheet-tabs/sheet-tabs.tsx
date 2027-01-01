@@ -10,6 +10,8 @@ import type { ReactNode } from "react";
 export interface SheetTabsProperties {
   className?: string | undefined;
   current: string | undefined;
+  /** Whether there is a list of every strip to go back to. */
+  hasList?: boolean | undefined;
   onView: (view: QuerySheetView) => void;
   rows: readonly QuerySheetRow[];
 }
@@ -22,7 +24,7 @@ export interface SheetTabsProperties {
 export function SheetTabs(
   properties: Readonly<SheetTabsProperties>,
 ): ReactNode {
-  const { className, current, onView, rows } = properties;
+  const { className, current, hasList, onView, rows } = properties;
 
   // 🪝 Hooks
 
@@ -40,13 +42,15 @@ export function SheetTabs(
       className={className}
       data-testid="sheet-tabs"
     >
-      <SheetBack
-        className="min-h-11 min-w-11"
-        onBack={() => {
-          onView({ left: current, menu: "list" });
-        }}
-        isIconOnly
-      />
+      {hasList ? (
+        <SheetBack
+          className="min-h-11 min-w-11"
+          onBack={() => {
+            onView({ left: current, menu: "list" });
+          }}
+          isIconOnly
+        />
+      ) : null}
       <SheetButtons
         className="bg-muted/50 flex min-w-0 flex-1 gap-1 rounded-lg border p-1 *:min-w-0"
         current={current}

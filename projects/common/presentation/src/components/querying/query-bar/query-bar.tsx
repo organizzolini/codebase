@@ -52,7 +52,7 @@ export interface QueryBarProperties
     > {
   /** What the strips offer. */
   catalog: QueryCatalog;
-  /** The results, drawn after the bar and before a phone's. */
+  /** The results, drawn between the search box or strips and a sheet's bar. */
   children?: ReactNode;
   /** Names the bar's element for tests, where a page's own is `query-bar`. */
   "data-testid"?: string;
@@ -89,7 +89,7 @@ export interface QueryBarProperties
 
 /** What the strips in a row take. */
 type BarStripsProperties = Readonly<
-  Omit<ArrangementSheetProperties, "className" | "entries" | "variant"> &
+  Omit<ArrangementSheetProperties, "className" | "entries" | "isPhone"> &
     Pick<QueryBarProperties, "ownStrips" | "toHref">
 >;
 
@@ -185,24 +185,6 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   // 🏁 Early Returns
 
   // 🎨 Markup
-  const isBottom = sheet?.variant === "bottom";
-  // One place's two drawings, the sheet or the strips; a phone's ends the page.
-  const controls = sheet ? (
-    <ArrangementSheet
-      {...arranging}
-      {...extras}
-      {...sheet}
-      entries={properties.entries}
-    />
-  ) : (
-    drawStrips({
-      ...arranging,
-      ...extras,
-      ownStrips: properties.ownStrips,
-      toHref: properties.toHref,
-    })
-  );
-
   return (
     <>
       <div
@@ -217,10 +199,24 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
             ways={catalog.search}
           />
         )}
-        {isBottom ? null : controls}
+        {sheet
+          ? null
+          : drawStrips({
+              ...arranging,
+              ...extras,
+              ownStrips: properties.ownStrips,
+              toHref: properties.toHref,
+            })}
       </div>
       {children}
-      {isBottom ? controls : null}
+      {sheet ? (
+        <ArrangementSheet
+          {...arranging}
+          {...extras}
+          {...sheet}
+          entries={properties.entries}
+        />
+      ) : null}
     </>
   );
 }

@@ -30,10 +30,7 @@ export function useSheetCatalog(
     // Too narrow for the grid's columns, so it is not offered either.
     layouts: isPhone ? withoutGrid(catalog.layouts) : catalog.layouts,
   };
-  const folded = value.display.includes(COMPACT_DISPLAY.slug)
-    ? ("side" as const)
-    : undefined;
-  const variant = isPhone ? ("bottom" as const) : folded;
+  const isFolded = isPhone || value.display.includes(COMPACT_DISPLAY.slug);
 
   // 💪 Handlers
 
@@ -42,7 +39,7 @@ export function useSheetCatalog(
   // 🎁 Result
   return {
     offered,
-    sheet: variant && { catalog: offered, variant },
+    sheet: isFolded ? { catalog: offered, isPhone } : undefined,
   };
 }
 

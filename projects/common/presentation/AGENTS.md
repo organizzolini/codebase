@@ -184,8 +184,9 @@ menu and its search stay.
 Group, Sort, Filter and Page. Give the page's results as its `children`. A phone,
 or the display `compact` (which the bar lists under Display and `toQueryInput`
 never sends), draws `QuerySheet` in the strips' place; only the search box stays.
-Compact's buttons are where the strips were, and a phone's bar follows the
-results. Turning Compact on or off moves the focus to what took the control's
+The buttons float at the bottom, and are drawn after the results with room beneath
+them, so a page that gives the bar no `children` has to put it after its content.
+Turning Compact on or off moves the focus to what took the control's
 place. Pass `timeZone` for date inputs and `total` for the last page and the
 sheet's closing button, which calls groups and rows alike "results". The sheet sets no
 height: `Drawer` fits every bottom sheet to its content, so give none a height of its own.
@@ -339,20 +340,23 @@ asks the caller to open `AttributeMenu` with that `either`, on that attribute; a
 it closes, run `useFacetEdits`' `tidyFilters`, which makes an `either` of one part
 plain.
 
-**Query sheet.** `QuerySheet`'s `variant` is `bottom` for a phone and `side` for
-Compact; the caller measures the screen. The bottom bar floats and leaves room
-where it is mounted, so mount it after the page's content. Escape closes the
+**Query sheet.** `QuerySheet` is a phone's layout at every width; the caller measures
+the screen and says `isPhone`. The bar floats and leaves room
+where it is mounted, so mount it after the page's content. A phone's sheet covers the
+page. A wider screen's pops up from the bar and leaves the page in use: a press in the
+page closes it, one on the bar turns it. Escape closes the
 innermost thing first, and leaving an "or" runs `tidyFilters`. Editing an "or"
 ends once no rule carries it, and a drawer keeps the Escapes of its page.
 `AttributeState` works out what `AttributeMenu` and the sheet draw from, and
 writes their ticks.
 
-**The sheet's order.** `STRIP_ORDER` is a desktop's order and a phone reverses it,
-in the bar and in the list alike (`useSheetRows`), so Filter and Sort come first
-there. The ellipsis lists every strip, those with a button included. A phone's
-buttons show an icon in place of the name, or the name with `icons={false}`, and
-share the width; Select and Page are listed alone (`isListedOnly`), as the bar has
-no room for more. Compact's buttons do include Select. An entry with `keepsPage` leaves the page in view and in use
+**The sheet's order.** `STRIP_ORDER` is the strips' order and the sheet reverses it,
+in the bar and in the list alike (`useSheetRows`), so Filter and Sort come before the
+rest. The buttons show an icon in place of the name, or the name with `icons={false}`.
+A phone's share the width; Select and Page are listed alone there (`isListedOnly`),
+behind an ellipsis that lists every strip, as the bar has
+no room for more. A wider screen has a button for each strip, so neither an ellipsis
+nor a way back to its list. An entry with `keepsPage` leaves the page in view and in use
 beside it, with a Close button in its corner.
 
 **A sheet's spacing.** A site's own sheet content matches the shared ones: rows

@@ -92,7 +92,7 @@ function show(options: Options = {}): {
       createElement(QuerySheet, {
         attributes: ATTRIBUTES,
         renderValuePanel: renderSampleValuePanel,
-        variant: "bottom",
+        isPhone: true,
         ...rest,
         onChange: (next: QueryState) => {
           onChange(next);
@@ -121,6 +121,16 @@ const button = (name: RegExp | string): HTMLElement =>
 
 const press = (name: RegExp | string): void => {
   fireEvent.click(button(name));
+};
+
+/** A press with all its events, as a mouse makes them. */
+const pressFully = (element: HTMLElement): void => {
+  fireEvent.pointerDown(element, { button: 0, pointerType: "mouse" });
+  fireEvent.mouseDown(element, { button: 0 });
+  element.focus();
+  fireEvent.pointerUp(element, { button: 0, pointerType: "mouse" });
+  fireEvent.mouseUp(element, { button: 0 });
+  fireEvent.click(element, { button: 0 });
 };
 
 const check = (name: RegExp | string): HTMLElement =>
@@ -212,13 +222,15 @@ describe(QuerySheet, () => {
       expect(screen.getByTestId("query-sheet-room")).toBeDefined();
     });
 
-    it("sits in the page in the side variant", () => {
-      show({ variant: "side" });
+    it("floats on a wide screen too, with every strip in place of the ellipsis", () => {
+      show({ isPhone: false });
 
-      expect(screen.getByTestId("query-sheet-bar").className).not.toContain(
+      expect(screen.getByTestId("query-sheet-bar").className).toContain(
         "fixed",
       );
-      expect(screen.queryByTestId("query-sheet-room")).toBeNull();
+      expect(screen.getByTestId("query-sheet-room")).toBeDefined();
+      expect(button(/^Select/u)).toBeDefined();
+      expect(screen.queryByRole("button", { name: "All options" })).toBeNull();
     });
   });
 
@@ -278,24 +290,43 @@ describe(QuerySheet, () => {
       );
     });
 
-    it("leaves the page behind usable beside it", async () => {
-      show({ variant: "side" });
+    it("closes on a press in the page, which a wide screen leaves usable", async () => {
+      show({ isPhone: false });
       await openTab("Group");
 
       const box = screen.getByLabelText<HTMLInputElement>("Page box");
-      fireEvent.pointerDown(box);
-      fireEvent.mouseDown(box);
-      box.focus();
-      fireEvent.click(box);
-      fireEvent.change(box, { target: { value: "typed" } });
 
-      expect(box.value).toBe("typed");
-      expect(sheet()).toBeDefined();
       expect(box.closest('[aria-hidden="true"], [inert]')).toBeNull();
+
+      pressFully(box);
+      await closed();
+
+      expect(screen.queryByRole("dialog")).toBeNull();
     });
 
-    it("keeps a drawer through an Escape typed in the page", async () => {
-      show({ variant: "side" });
+    it("switches from the bar without closing", async () => {
+      show({ isPhone: false });
+      await openTab("Group");
+      pressFully(
+        within(screen.getByTestId("query-sheet-bar")).getByRole("button", {
+          name: /^Sort/u,
+        }),
+      );
+
+      expect(screen.getByRole("combobox").getAttribute("placeholder")).toBe(
+        "Sort by…",
+      );
+    });
+
+    it("offers no way back to a list that no button opens", async () => {
+      show({ isPhone: false });
+      await openTab("Group");
+
+      expect(screen.queryByTestId("sheet-back")).toBeNull();
+    });
+
+    it("stays open through an Escape typed in the page", async () => {
+      show({ isPhone: false });
       await openTab("Group");
       const box = screen.getByLabelText("Page box");
       box.focus();
@@ -310,12 +341,11 @@ describe(QuerySheet, () => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
 
-    it("closes a drawer by its own button pressed again", async () => {
-      show({ variant: "side" });
+    it("closes by its own button pressed again", async () => {
+      show({ isPhone: false });
       await openTab("Group");
-      fireEvent.click(
+      pressFully(
         within(screen.getByTestId("query-sheet-bar")).getByRole("button", {
-          hidden: true,
           name: /^Group/u,
         }),
       );
@@ -1007,7 +1037,7 @@ describe(QuerySheet, () => {
     });
 
     it("opens an entry from its own button, and closes it there again", async () => {
-      show({ entries, variant: "bottom" });
+      show({ entries });
       press("View");
 
       expect(screen.getByText("Every view")).toBeDefined();
@@ -1029,6 +1059,17 @@ describe(QuerySheet, () => {
 
       press("Close");
       await closed();
+    });
+
+    it("closes an entry on Escape where there is no list", async () => {
+      show({ entries, isPhone: false });
+      press("View");
+      screen.getByRole("dialog").focus();
+      escape();
+
+      await closed();
+
+      expect(screen.queryByRole("dialog")).toBeNull();
     });
 
     it("goes back to the list on Escape before closing", async () => {

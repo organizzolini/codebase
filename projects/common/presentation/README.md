@@ -225,10 +225,11 @@ list, and a sheet lists every branch in one tree.
 
 `QuerySheet`, in `querying/query-bar/components/query-sheet/`, is what the bar
 draws on a phone, and with the Compact query controls display. Its
-buttons open a sheet, and an ellipsis lists every strip. Select, Group, Sort and Filter
+buttons open a sheet, and a phone's ellipsis lists every strip. Select, Group, Sort and Filter
 show what is picked, then every attribute under its root's heading, with values as chips.
-`variant="bottom"` is a phone's floating bar and a sheet as tall as its content;
-`"side"` is the attribute strips' named buttons and a drawer the page stays usable beside. The `date` range is
+The buttons float at the bottom of the page at every width. On a phone (`isPhone`) the
+sheet covers the page; on a wider screen it pops up from the bar, which has a button for every strip and so no
+ellipsis. The `date` range is
 the first row of Filter, and `entries` draw the rest.
 
 ### Reading

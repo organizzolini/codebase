@@ -8,8 +8,6 @@ import type { QuerySheetEntry, QuerySheetRow } from "../../query-sheet.types";
 export interface SheetRowsOptions {
   entries: readonly QuerySheetEntry[];
   icons: QueryBarIcons;
-  /** Reverses a desktop's order, as a phone does. */
-  isReversed: boolean;
   query: QueryState;
   strips: readonly AttributeStrip[];
 }

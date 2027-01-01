@@ -36,9 +36,9 @@ export interface SheetStripsProperties
       | "date"
       | "entries"
       | "icons"
+      | "isPhone"
       | "locked"
       | "strips"
-      | "variant"
     > {
   catalog: QueryCatalog;
 }
@@ -51,8 +51,7 @@ export interface SheetStripsProperties
 export function SheetStrips(
   properties: Readonly<SheetStripsProperties>,
 ): ReactNode {
-  const { catalog, className, closeLabel, entries, value, variant } =
-    properties;
+  const { catalog, className, closeLabel, entries, value } = properties;
 
   // 🪝 Hooks
   const { canScore } = useQuerySlices();
@@ -90,6 +89,7 @@ export function SheetStrips(
       failedAttributes={properties.failedAttributes}
       hint={properties.hint}
       icons={properties.icons}
+      isPhone={properties.isPhone}
       isLoading={catalog.isLoading}
       limits={catalog.limits}
       locked={properties.locked}
@@ -103,7 +103,6 @@ export function SheetStrips(
       renderValuePanel={properties.renderValuePanel}
       strips={strips}
       toIcon={toMenuIcon(catalog)}
-      variant={variant}
     />
   );
 }
