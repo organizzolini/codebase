@@ -150,20 +150,8 @@ export class PostgresqlNormalizationCandidatesService {
 
   /** Single columns, parts of keys, and pairs, each once and none holding a whole key. */
   private listDeterminants(table: PostgresNormalizationTable): string[][] {
-    const columns = this.listDeterminingColumns(table);
-    const paired = this.listPairedColumns(table);
-    const sources = [
-      {
-        from: paired,
-        size: paired.length > POSTGRES_NORMALIZATION_PAIR_MAXIMUM ? 1 : 2,
-      },
-      ...this.listKeys(table).map((key) => ({
-        from: columns.filter((column) => key.includes(column)),
-        size: key.length > POSTGRES_NORMALIZATION_KEY_MAXIMUM ? 2 : key.length,
-      })),
-    ];
     const determinants = new Map(
-      sources.flatMap(({ from, size }) =>
+      this.listSources(table).flatMap(({ from, size }) =>
         this.listSubsets(from, size)
           .slice(1)
           .map((determinant) => [JSON.stringify(determinant), determinant]),
@@ -235,15 +223,13 @@ export class PostgresqlNormalizationCandidatesService {
 
   /** Determining columns that need no key beside them. Flags set from one default agree without a rule. */
   private listPairedColumns(table: PostgresNormalizationTable): string[] {
-    const flags = new Set(
-      table.columns
-        .filter(({ type }) => type === POSTGRES_NORMALIZATION_FLAG_TYPE)
-        .map(({ name }) => name),
-    );
-
-    return this.listDeterminingColumns(table).filter(
-      (column) => !flags.has(column),
-    );
+    return this.listPlainColumns(table)
+      .filter(
+        ({ type }) =>
+          type !== POSTGRES_NORMALIZATION_FLAG_TYPE &&
+          !POSTGRES_NORMALIZATION_EXCLUDED_TYPE_PATTERN.test(type),
+      )
+      .map(({ name }) => name);
   }
 
   /** Columns holding facts of their own that are no key alone. */
@@ -305,6 +291,25 @@ export class PostgresqlNormalizationCandidatesService {
     ]
       .filter(({ columns, maximum }) => columns.length > maximum)
       .map(({ columns, reason }) => ({ columns, reason, table: table.name }));
+  }
+
+  /** The columns to select determinants from, and how many at most. */
+  private listSources(
+    table: PostgresNormalizationTable,
+  ): { readonly from: string[]; readonly size: number }[] {
+    const columns = this.listDeterminingColumns(table);
+    const paired = this.listPairedColumns(table);
+
+    return [
+      {
+        from: paired,
+        size: paired.length > POSTGRES_NORMALIZATION_PAIR_MAXIMUM ? 1 : 2,
+      },
+      ...this.listKeys(table).map((key) => ({
+        from: columns.filter((column) => key.includes(column)),
+        size: key.length > POSTGRES_NORMALIZATION_KEY_MAXIMUM ? 2 : key.length,
+      })),
+    ];
   }
 
   /** Every selection of up to `size` of `columns`, the empty one first. */
