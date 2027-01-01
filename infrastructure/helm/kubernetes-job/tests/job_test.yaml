@@ -140,7 +140,7 @@ tests:
           value:
             requests:
               cpu: 250m
-              memory: 384Mi
+              memory: 32Mi
             limits:
               cpu: "1"
               memory: 1536Mi
@@ -226,7 +226,7 @@ tests:
           value:
             requests:
               cpu: 250m
-              memory: 512Mi
+              memory: 32Mi
             limits:
               memory: 3Gi
 
@@ -324,12 +324,12 @@ tests:
       - notExists:
           path: spec.template.spec.containers[0].command
 
-  - it: caelundas-cli requests 1Gi against a 1536Mi limit
+  - it: caelundas-cli requests 32Mi against a 1536Mi limit
     template: templates/job.yaml
     asserts:
       - equal:
           path: spec.template.spec.containers[0].resources.requests.memory
-          value: 1Gi
+          value: 32Mi
       - equal:
           path: spec.template.spec.containers[0].resources.limits.memory
           value: 1536Mi

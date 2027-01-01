@@ -28,10 +28,6 @@ settings:
   DRAW_WORKERS: "0"
 
 resources:
-  requests:
-    cpu: 250m
-    # The one node rarely has 1Gi unreserved, and a pod that asks for more than it has never starts.
-    memory: 384Mi
   limits:
     cpu: "1"
     memory: 1536Mi
