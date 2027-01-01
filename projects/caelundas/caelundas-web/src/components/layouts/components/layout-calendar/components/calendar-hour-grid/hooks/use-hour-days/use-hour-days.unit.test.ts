@@ -33,7 +33,6 @@ const PROPERTIES: UseHourDaysProperties = {
   days: ["2026-03-01", "2026-03-07"],
   events: [],
   isDivided: false,
-  isWeek: true,
   pending: new Set(),
   period: ["2026-03-01", "2026-03-07"],
   timeZone: "UTC",
@@ -115,7 +114,6 @@ describe(useHourDays, () => {
       useHourDays({
         ...PROPERTIES,
         days: [SHOWN_DAY, SHOWN_DAY],
-        isWeek: false,
       }),
     );
 
@@ -139,7 +137,7 @@ describe(useHourDays, () => {
           place: expect.stringContaining(SHOWN_DAY),
         },
       ],
-      weeks: [],
+      weeks: [{ groups: [], place: expect.stringContaining(SHOWN_DAY) }],
     });
   });
 
@@ -219,18 +217,27 @@ describe(useHourDays, () => {
     ]);
   });
 
-  it("puts what runs through a whole week in its week alone, and in the day's layout on each day", () => {
+  it("puts what runs through a whole week in its week alone", () => {
     const week = build({ events: [WHOLE] });
 
     expect(
       week.weeks.map(({ groups }) => groups?.map(({ count }) => count)),
     ).toStrictEqual([[1]]);
     expect(readDay(week).groups).toStrictEqual([]);
+  });
 
-    const day = build({ events: [WHOLE], isWeek: false });
+  it("knows the week of a day loaded with the page, before the week is read", () => {
+    const { weeks } = build({
+      days: ["2026-03-01", "2026-03-14"],
+      events: [WHOLE],
+      pending: new Set(["2026-03-01", "2026-03-08"]),
+      period: [SHOWN_DAY, SHOWN_DAY],
+    });
 
-    expect(day.weeks).toStrictEqual([]);
-    expect(readDay(day).groups).toHaveLength(1);
+    expect(weeks.map(({ groups }) => groups?.length)).toStrictEqual([
+      1,
+      undefined,
+    ]);
   });
 
   it("gives no groups for a week still to be read, save the days loaded with the page", () => {
@@ -242,7 +249,7 @@ describe(useHourDays, () => {
 
     expect(readDay({ days, weeks }).groups).toStrictEqual([]);
     expect(readDay({ days, weeks }, "2026-03-05").groups).toBeNull();
-    expect(weeks.map(({ groups }) => groups)).toStrictEqual([null, null]);
+    expect(weeks.map(({ groups }) => groups)).toStrictEqual([[], null]);
   });
 
   it("gives no groups for the period itself while the page is another's", () => {

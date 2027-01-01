@@ -30,7 +30,6 @@ const DAYS = [
   createHourDay(FIRST_DAY, { groups: [ASPECT, SIGN] }),
   createHourDay(LAST_DAY, { groups: [ASPECT] }),
 ];
-const WEEK = { groups: [ASPECT], place: "week/" };
 
 /** The rows over the days given, each a hundred pixels wide. */
 function Harness(
@@ -53,7 +52,6 @@ function Harness(
         getEdge={(isLast) => (isLast ? "last" : "inner")}
         period={[FIRST_DAY, LAST_DAY]}
         timeZone="UTC"
-        weeks={[]}
         window={[0, geometry.width]}
         {...rest}
       />
@@ -90,7 +88,6 @@ describe(CalendarAllDay, () => {
         getEdge={() => ""}
         period={[FIRST_DAY, LAST_DAY]}
         timeZone="UTC"
-        weeks={[]}
         window={[0, 0]}
       />,
       {
@@ -113,17 +110,6 @@ describe(CalendarAllDay, () => {
       ["Aspect, 1 events"],
     ]);
     expect(screen.queryByTestId("calendar-event-pill")).toBeNull();
-  });
-
-  it("draws the week's row for what runs through a neighbor alone, and none for no week's", () => {
-    const empty = { groups: [], place: "week/none" };
-    const { rerender } = render(<Harness weeks={[empty, WEEK]} />);
-
-    expect(screen.getByRole("group", { name: "All week" })).toBeDefined();
-
-    rerender(<Harness weeks={[empty, empty]} />);
-
-    expect(screen.queryByRole("group", { name: "All week" })).toBeNull();
   });
 
   it("opens a group on one day alone", () => {
@@ -213,62 +199,13 @@ describe(CalendarAllDay, () => {
     expect(opened("Aspect, 1 events")).toStrictEqual(["false", "false"]);
   });
 
-  it("opens the first day in another layout from both buttons", () => {
+  it("opens the first day in another layout from its button", () => {
     const onOpenDay = vi.fn<DayOpener>();
 
-    render(
-      <Harness
-        onOpenDay={onOpenDay}
-        weeks={[WEEK]}
-      />,
-    );
+    render(<Harness onOpenDay={onOpenDay} />);
+    fireEvent.contextMenu(screen.getByRole("button", { name: /^Mar 3-4\. /u }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Open day" }));
 
-    for (const name of [/^W10\. /u, /^Mar 3-4\. /u]) {
-      fireEvent.contextMenu(screen.getByRole("button", { name }));
-      fireEvent.click(screen.getByRole("menuitem", { name: "Open day" }));
-    }
-
-    expect(onOpenDay.mock.calls).toStrictEqual([
-      ["day", FIRST_DAY],
-      ["day", FIRST_DAY],
-    ]);
-  });
-
-  describe("the All week row", () => {
-    it("draws what runs through the week above the columns, its button opening it alone", () => {
-      render(<Harness weeks={[WEEK]} />);
-
-      const week = screen.getByRole("group", { name: "All week" });
-
-      fireEvent.click(within(week).getByRole("button", { name: /^W10\. /u }));
-
-      expect(opened("Aspect, 1 events")).toStrictEqual([
-        "true",
-        "false",
-        "false",
-      ]);
-    });
-
-    it("draws placeholders while the week is still to be read", () => {
-      render(<Harness weeks={[{ groups: null, place: "week/" }]} />);
-
-      expect(
-        within(screen.getByRole("group", { name: "All week" })).getByTestId(
-          "skeleton-pills",
-        ).children,
-      ).toHaveLength(3);
-    });
-
-    it("is absent when nothing runs through the week, and for a day alone", () => {
-      const { rerender } = render(
-        <Harness weeks={[{ groups: [], place: "week/" }]} />,
-      );
-
-      expect(screen.queryByRole("group", { name: "All week" })).toBeNull();
-
-      rerender(<Harness weeks={[]} />);
-
-      expect(screen.queryByRole("group", { name: "All week" })).toBeNull();
-    });
+    expect(onOpenDay.mock.calls).toStrictEqual([["day", FIRST_DAY]]);
   });
 });

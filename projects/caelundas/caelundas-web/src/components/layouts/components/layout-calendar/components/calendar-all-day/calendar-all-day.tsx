@@ -2,12 +2,11 @@ import { usePlaceOpening } from "../../hooks/use-place-opening/use-place-opening
 import { CalendarGridRow } from "../calendar-hour-grid/components/calendar-grid-row/calendar-grid-row";
 import { CalendarGroupList } from "../calendar-open-groups/components/calendar-group-list/calendar-group-list";
 
-import { ALL_DAY_NAME, ALL_WEEK_NAME } from "./calendar-all-day.constants";
+import { ALL_DAY_NAME } from "./calendar-all-day.constants";
 import { CalendarAllDayCell } from "./components/calendar-all-day-cell/calendar-all-day-cell";
 import { CalendarPeriodButton } from "./components/calendar-period-button/calendar-period-button";
 import { useAllDay } from "./hooks/use-all-day/use-all-day";
 
-import type { DrawnPlace } from "../../hooks/use-place-opening/use-place-opening.types";
 import type { DayOpener } from "../../layout-calendar.types";
 import type { CalendarGridPartProperties } from "../calendar-hour-grid/calendar-hour-grid.types";
 import type { ReactNode } from "react";
@@ -15,26 +14,22 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * The days drawn, the weeks they are of, and where each is.
+ * The days drawn, and where each is.
  */
 export interface CalendarAllDayProperties extends CalendarGridPartProperties {
   className?: string;
   onOpenDay?: DayOpener | undefined;
   /**
-   * The first and last day shown, which the rows' buttons open.
+   * The first and last day shown, which the row's button opens.
    */
   period: readonly [string, string];
   timeZone: string;
-  /**
-   * What runs through each whole week; none in the day's layout.
-   */
-  weeks: readonly DrawnPlace[];
 }
 
 // 🧩 Component
 
 /**
- * Renders the all-day row under a row of what runs through the whole week, each beside its own button.
+ * Renders the row of what runs through each whole day, beside its button.
  */
 export function CalendarAllDay(
   properties: Readonly<CalendarAllDayProperties>,
@@ -47,16 +42,13 @@ export function CalendarAllDay(
     onOpenDay,
     period: [first, last],
     timeZone,
-    weeks,
     window,
   } = properties;
 
   // 🪝 Hooks
-  const { formatAllDayLabel, formatAllWeekLabel } = useAllDay();
+  const { formatAllDayLabel } = useAllDay();
   const shown = days.filter(({ day }) => day >= first && day <= last);
-  const week = weeks[geometry.weeks.findIndex(({ id }) => id === first)];
   const allDays = usePlaceOpening(shown);
-  const allWeek = usePlaceOpening(week === undefined ? [] : [week]);
 
   // 🏗 Setup
   const dates = shown.map(({ day }) => day);
@@ -65,9 +57,6 @@ export function CalendarAllDay(
     day: first,
     onOpenDay,
   } as const;
-  // A neighbor's are in no day's cell, so its row shows before it is scrolled to.
-  const hasWeekly =
-    week?.groups === null || weeks.some(({ groups }) => groups?.length);
   const columns = days.flatMap((day) =>
     day.columns.map((column) => ({ column, day })),
   );
@@ -85,33 +74,6 @@ export function CalendarAllDay(
       className={className}
       data-testid="calendar-all-day"
     >
-      {hasWeekly ? (
-        <CalendarGridRow
-          className="flex max-h-[20vh] min-h-9 min-w-0 border-b"
-          gutter={
-            <CalendarPeriodButton
-              className="w-full py-1.5"
-              isOpen={allWeek.isOpen}
-              label={formatAllWeekLabel(dates)}
-              onToggle={allWeek.toggle}
-              target={target}
-            />
-          }
-          label={ALL_WEEK_NAME}
-          spans={geometry.weeks}
-          width={geometry.width}
-          window={window}
-        >
-          {(index) => (
-            <CalendarAllDayCell
-              className="sticky start-0 max-h-[20vh] w-(--grid-width) max-w-full overflow-y-auto p-1"
-              groups={weeks[index]?.groups ?? null}
-              place={weeks[index]?.place ?? ""}
-              timeZone={timeZone}
-            />
-          )}
-        </CalendarGridRow>
-      ) : null}
       <CalendarGridRow
         className="flex max-h-[30vh] min-h-9 min-w-0 border-b"
         gutter={

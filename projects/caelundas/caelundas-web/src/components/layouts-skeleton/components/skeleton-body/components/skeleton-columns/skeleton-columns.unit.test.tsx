@@ -69,7 +69,7 @@ describe(SkeletonColumns, () => {
     expect(colored.map((date) => date.textContent)).toStrictEqual(["Wed 30"]);
   });
 
-  it("heads a day's one column with the day, and draws no row for the week", () => {
+  it("heads a day's one column with the day, under its week's number", () => {
     render(
       <SkeletonColumns
         days={DAYS}
@@ -80,7 +80,11 @@ describe(SkeletonColumns, () => {
     expect(screen.getAllByTestId("skeleton-column")).toHaveLength(1);
     expect(readDates()).toStrictEqual(["Wed 30"]);
     expect(screen.getByText("Dec 30")).toBeDefined();
-    expect(screen.queryByText("W53")).toBeNull();
+    expect(
+      screen
+        .getByText("W53")
+        .compareDocumentPosition(screen.getByText("Wed 30")),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it("labels its hours whether or not its days are known", () => {

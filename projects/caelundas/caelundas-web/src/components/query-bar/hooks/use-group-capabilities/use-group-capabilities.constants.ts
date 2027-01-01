@@ -18,7 +18,7 @@ const DIVIDE_HINT = "Divides each day into a column per group";
 export const LOCKED_CALENDAR_GROUPS: Readonly<
   Partial<Record<LayoutName, readonly DerivedPeriodId[]>>
 > = {
-  "calendar-day": ["day"],
+  "calendar-day": ["week", "day"],
   "calendar-month": ["month", "week", "day"],
   "calendar-week": ["week", "day"],
   "calendar-year": ["year", "month"],

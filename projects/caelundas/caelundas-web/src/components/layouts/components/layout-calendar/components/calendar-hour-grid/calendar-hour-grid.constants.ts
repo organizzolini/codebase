@@ -20,6 +20,9 @@ export const UNMEASURED_WIDTH = 1024;
 /** Marks each scroller that moves sideways with the others. */
 export const SIDEWAYS_ATTRIBUTE = "data-grid-sideways";
 
+/** Marks the headings, which cover the hours the page scrolls behind them. */
+export const HEADINGS_ATTRIBUTE = "data-grid-headings";
+
 /** Marks the scroller the hours are in, whose width the days share. */
 export const HOURS_ATTRIBUTE = "data-grid-hours";
 
