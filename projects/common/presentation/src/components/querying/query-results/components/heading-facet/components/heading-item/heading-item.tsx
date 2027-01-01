@@ -39,8 +39,6 @@ export interface HeadingItemProperties {
   icon?: ReactNode;
   isOpen: boolean;
   layout: QueryResultsLayout;
-  /** What an open one says before what it holds. */
-  lead?: ReactNode;
   /** The metrics a metric's slug is named by. */
   metrics: readonly QueryCatalogOption[];
   onOpenChange: (isOpen: boolean) => void;
@@ -72,7 +70,6 @@ export function HeadingItem(
     icon,
     isOpen,
     layout,
-    lead,
     metrics,
     onOpenChange,
     pathKey,
@@ -148,18 +145,6 @@ export function HeadingItem(
             </span>
           </th>
         </TableRow>
-        {isOpen && lead ? (
-          <TableRow className="hover:bg-transparent">
-            <TableCell />
-            <TableCell
-              className="whitespace-normal"
-              colSpan={columnCount}
-              style={{ paddingInlineStart: toIndent(depth) }}
-            >
-              {lead}
-            </TableCell>
-          </TableRow>
-        ) : null}
         {isOpen ? renderOpen() : null}
       </>
     );
@@ -193,7 +178,6 @@ export function HeadingItem(
         </CardHeader>
         {isOpen ? (
           <CardContent className="flex flex-col gap-2 px-2">
-            {lead}
             {renderOpen()}
           </CardContent>
         ) : null}
