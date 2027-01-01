@@ -32,6 +32,8 @@ export interface QueryHeading {
     value?: null | number | undefined;
   }[];
   name: string;
+  /** What it stands for, in words, for an application to draw. */
+  note?: null | string | undefined;
   /**
    * What it stands for has these, selected: one value, two for a period with
    * `""` for an open side, none when missing.
