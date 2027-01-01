@@ -106,6 +106,8 @@ with a value that fails these shows the error screen, as does a filter of more t
 only says how events nest; `filtering` alone narrows them. `sorting` is
 `{"facets":[{"field","order"}]}`, and `selecting` is `{"attributes":[],"metrics":[]}`.
 
+`notifications=open` opens the notifications dialog over the page.
+
 ## Skyfield link parameters
 
 The backdrop reads these from the page link; a value that does not parse shows

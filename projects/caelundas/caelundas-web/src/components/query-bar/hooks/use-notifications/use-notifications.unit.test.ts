@@ -1,0 +1,130 @@
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { serveNotificationsApi } from "../../../../../testing/api/notifications-api";
+import { createQueryWrapper } from "../../../../../testing/api/query-client";
+import {
+  PUSH_ENDPOINT,
+  stubPushBrowser,
+} from "../../../../../testing/browser/push-browser";
+
+import { useNotifications } from "./use-notifications";
+
+import type { NotificationRequest } from "./use-notifications.types";
+
+const REQUEST: NotificationRequest = {
+  filtering: { root: { and: [] } },
+  link: "?layout=table",
+  moments: ["START"],
+};
+
+const SUBSCRIPTION = {
+  firstDay: null,
+  lastDay: null,
+  link: "?layout=grid",
+  moments: ["END" as const],
+};
+
+function renderNotifications(): ReturnType<
+  typeof renderHook<ReturnType<typeof useNotifications>, unknown>
+> {
+  return renderHook(() => useNotifications(), {
+    wrapper: createQueryWrapper(),
+  });
+}
+
+describe(useNotifications, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useNotifications(), {
+      wrapper: createQueryWrapper(),
+    });
+
+    expect(result.current).toStrictEqual({
+      error: null,
+      isOffered: false,
+      isPending: false,
+      subscription: null,
+      support: "none",
+      turnOff: expect.any(Function),
+      turnOn: expect.any(Function),
+    });
+  });
+
+  it("offers nothing while the server has no key", async () => {
+    stubPushBrowser({ isSubscribed: true });
+    serveNotificationsApi({ publicKey: null, subscription: SUBSCRIPTION });
+    const { result } = renderNotifications();
+
+    await waitFor(() => {
+      expect(result.current.subscription).not.toBeNull();
+    });
+    expect(result.current.isOffered).toBe(false);
+  });
+
+  it("turns a query on, and then tells its caller", async () => {
+    stubPushBrowser();
+    const sent = serveNotificationsApi();
+    const onDone = vi.fn();
+    const { result } = renderNotifications();
+    await waitFor(() => {
+      expect(result.current.isOffered).toBe(true);
+    });
+
+    act(() => {
+      result.current.turnOn(REQUEST, onDone);
+    });
+
+    await waitFor(() => {
+      expect(result.current.subscription?.link).toBe(REQUEST.link);
+    });
+    expect(sent.subscribed).toStrictEqual([
+      {
+        ...REQUEST,
+        authenticationSecret: "auth-key",
+        endpoint: PUSH_ENDPOINT,
+        publicKey: "public-key",
+      },
+    ]);
+    expect(onDone).toHaveBeenCalledWith();
+  });
+
+  it("keeps what is on when the server refuses another", async () => {
+    stubPushBrowser({ isSubscribed: true });
+    serveNotificationsApi({
+      refusal: "Too many.",
+      subscription: SUBSCRIPTION,
+    });
+    const { result } = renderNotifications();
+    await waitFor(() => {
+      expect(result.current.isOffered).toBe(true);
+    });
+
+    act(() => {
+      result.current.turnOn(REQUEST);
+    });
+
+    await waitFor(() => {
+      expect(result.current.error?.message).toBe("Too many.");
+    });
+    expect(result.current.subscription).toStrictEqual(SUBSCRIPTION);
+  });
+
+  it("turns off on the server and in the browser", async () => {
+    const browser = stubPushBrowser({ isSubscribed: true });
+    const sent = serveNotificationsApi({ subscription: SUBSCRIPTION });
+    const { result } = renderNotifications();
+    await waitFor(() => {
+      expect(result.current.subscription).not.toBeNull();
+    });
+
+    act(() => {
+      result.current.turnOff();
+    });
+
+    await waitFor(() => {
+      expect(result.current.subscription).toBeNull();
+    });
+    expect(sent.unsubscribed).toStrictEqual([PUSH_ENDPOINT]);
+    expect(browser.getEndpoint()).toBeNull();
+  });
+});

@@ -100,6 +100,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **degree**: Angle unit for all night sky coordinates, such as the 90-degree default vertical field and full turns.
 - **designation**: Three-letter IAU constellation code shown on constellation hover cards in `SkyfieldHoverCard`.
 - **detriment**: Weak dignity of a planet opposite its home sign, drawn as a red skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
+- **dh**: Stem of `p256dh`, the standard's name for the browser's public key that a push is encrypted with.
 - **dial**: One camera setting of the Skyfield panel, its slider between two step buttons, drawn by `SkyfieldDial`.
 - **dignity**: How strongly a planet sits in its sign, read from `sign_dignity_*` values and shown as the color of its skyfield glow.
 - **dipole**: A pattern with two opposite ends, as in CMB Dipole Apex, the way we move against that glow, and Dipole Repeller.
@@ -133,6 +134,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **equinox**: The moment the Sun crosses the celestial equator and day and night are near equal, a vernal or autumnal event in the Yearly cycle values.
 - **equirectangular**: The cylindrical projection with declinations evenly spaced, true to scale at its standard parallel.
 - **eris**: The event glyph for the trans-Neptunian dwarf planet Eris, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
+- **estimate**: How many notifications a query would send over the next 30 days, asked of the API before turning them on.
 - **exaltation**: Strong dignity of a planet in the sign that honors it, drawn as a green skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **expandable**:
 - **explorer**: Interactive drag, wheel, zoom, and hover controller (`useSkyfieldExplorer`) mounted by `LayoutSkyfield`.
@@ -299,6 +301,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **rectangle**: Shape word in the Mystic Rectangle aspect name, mapped to its own SVG icon via a door emoji.
 - **redraw**: Rendering the camera strips again once the pose they show changes.
 - **refetch**: Reading a query again from the API, as a Retry button does after a failed read.
+- **renotify**: The browser option that makes a notification sound again when it takes the place of an earlier one.
 - **repeller**: The Dipole Repeller, a void that galaxies stream away from, a deep-sky point with its own mark in the attribute menus.
 - **retain**:
 - **retrograde**: Apparent backward motion of a planet, a station event with its own icon in the glyph set.
@@ -379,6 +382,7 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **unoffered**:
 - **unproject**: Turn a point on the skyfield drawing plane back into right ascension and declination.
 - **unselected**: A constellation the query does not choose, whose borders are not drawn.
+- **unsubscribed**: The push addresses a test's API was told to forget.
 - **uranus**: Ice giant body whose glyph maps to its own SVG icon in the glyph set.
 - **vega**:
 - **verb**: The word a Start or End row's description uses for its event time, starts or ends.

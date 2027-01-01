@@ -1,0 +1,91 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import {
+  NotificationsDocument,
+  SubscribeToNotificationsDocument,
+  UnsubscribeFromNotificationsDocument,
+} from "../../../../graphql/generated/operations";
+import { queryApi } from "../../../calendar-frame/events-api.constants";
+
+import { usePushBrowser } from "./hooks/use-push-browser/use-push-browser";
+import { NOTIFICATIONS_KEY } from "./use-notifications.constants";
+
+import type { NotificationsQuery } from "../../../../graphql/generated/operations";
+import type {
+  NotificationRequest,
+  UseNotificationsResult,
+} from "./use-notifications.types";
+
+// 🧩 Hook
+
+/**
+ * Reads the one query this browser is notified of, which the server keeps by the browser's push address alone.
+ */
+export function useNotifications(): UseNotificationsResult {
+  // 🪝 Hooks
+  const client = useQueryClient();
+  const { readEndpoint, subscribe, support, unsubscribe } = usePushBrowser();
+  const { data } = useQuery({
+    enabled: support !== "none",
+    queryFn: async ({ signal }) =>
+      queryApi(
+        NotificationsDocument,
+        { endpoint: await readEndpoint() },
+        { signal },
+      ),
+    queryKey: NOTIFICATIONS_KEY,
+  });
+
+  // 🏗 Setup
+  const { publicKey = null, subscription = null } = data?.notifications ?? {};
+  const keep = (
+    next: NotificationsQuery["notifications"]["subscription"],
+  ): void => {
+    client.setQueryData<NotificationsQuery>(NOTIFICATIONS_KEY, {
+      notifications: { publicKey, subscription: next },
+    });
+  };
+
+  // 💪 Handlers
+  const change = useMutation({
+    mutationFn: async (request: NotificationRequest | null) => {
+      if (request === null) {
+        const endpoint = await readEndpoint();
+
+        if (endpoint !== null) {
+          await queryApi(UnsubscribeFromNotificationsDocument, { endpoint });
+        }
+
+        await unsubscribe();
+
+        return null;
+      }
+
+      const address = await subscribe(publicKey ?? "");
+      const { subscribeToNotifications } = await queryApi(
+        SubscribeToNotificationsDocument,
+        { subscription: { ...address, ...request } },
+      );
+
+      return subscribeToNotifications;
+    },
+    onSuccess: keep,
+  });
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return {
+    error: change.error,
+    isOffered: publicKey !== null,
+    isPending: change.isPending,
+    subscription,
+    support,
+    turnOff: () => {
+      change.mutate(null);
+    },
+    turnOn: (request, onDone) => {
+      change.mutate(request, { onSuccess: () => onDone?.() });
+    },
+  };
+}

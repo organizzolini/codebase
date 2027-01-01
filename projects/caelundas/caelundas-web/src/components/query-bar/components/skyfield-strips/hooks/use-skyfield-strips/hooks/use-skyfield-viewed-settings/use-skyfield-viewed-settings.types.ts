@@ -1,4 +1,4 @@
-import type { useSkyfieldSettings } from "../../../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
+import type { useSkyfieldSettings } from "../../../../../../hooks/use-settings-rows/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 
 // 🏷️ Types
 

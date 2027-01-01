@@ -1,0 +1,34 @@
+query Notifications($endpoint: String) {
+  notifications(endpoint: $endpoint) {
+    publicKey
+    subscription {
+      ...NotificationSubscriptionFields
+    }
+  }
+}
+
+query NotificationEstimate(
+  $filtering: FilteringInput!
+  $moments: [NotificationMoment!]!
+) {
+  notificationEstimate(filtering: $filtering, moments: $moments)
+}
+
+mutation SubscribeToNotifications(
+  $subscription: NotificationSubscriptionInput!
+) {
+  subscribeToNotifications(subscription: $subscription) {
+    ...NotificationSubscriptionFields
+  }
+}
+
+mutation UnsubscribeFromNotifications($endpoint: String!) {
+  unsubscribeFromNotifications(endpoint: $endpoint)
+}
+
+fragment NotificationSubscriptionFields on NotificationSubscription {
+  firstDay
+  lastDay
+  link
+  moments
+}

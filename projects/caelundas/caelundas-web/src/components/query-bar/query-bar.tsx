@@ -8,6 +8,7 @@ import {
 
 import { useLayoutNames } from "../layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
 
+import { NotificationsDialog } from "./components/notifications-dialog/notifications-dialog";
 import { SkyfieldPanel } from "./components/skyfield-panel/skyfield-panel";
 import { SkyfieldStrips } from "./components/skyfield-strips/skyfield-strips";
 import { useCalendarCatalog } from "./hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog";
@@ -15,7 +16,7 @@ import { useCalendarQuery } from "./hooks/use-calendar-query/use-calendar-query"
 import { useGroupCapabilities } from "./hooks/use-group-capabilities/use-group-capabilities";
 import { useHiddenStrips } from "./hooks/use-hidden-strips/use-hidden-strips";
 import { useLayoutQuery } from "./hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
-import { useSkyRows } from "./hooks/use-sky-rows/use-sky-rows";
+import { useSettingsRows } from "./hooks/use-settings-rows/use-settings-rows";
 
 import type { AttributeFieldsFragment } from "../../graphql/generated/operations";
 import type {
@@ -83,7 +84,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   });
   const { toLoadingCatalog } = useLoadingCatalog();
   const { hidden } = useHiddenStrips(layout, page, isLoading);
-  const sky = useSkyRows({ layout });
+  const { isOpen, onClose, ...rows } = useSettingsRows({ layout });
   const grouping = useGroupCapabilities(layout, valuedAttributes);
   const { onChange: onLayoutChange } = useLayoutQuery();
   const { readLayoutOption } = useLayoutNames();
@@ -155,11 +156,19 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         hidden={hidden}
         onChange={handleChange}
         ownStrips={isSkyfield ? <SkyfieldStrips className="contents" /> : null}
-        settingsRows={{ ...sky, facets: { after: [query.symbolsFacet] } }}
+        settingsRows={{
+          ...rows,
+          facets: { after: [query.symbolsFacet] },
+        }}
         toHref={toHref}
         // No count is known before the events are.
         total={isLoading ? undefined : total}
         value={value}
+      />
+      <NotificationsDialog
+        className="contents"
+        isOpen={isOpen}
+        onClose={onClose}
       />
     </div>
   );

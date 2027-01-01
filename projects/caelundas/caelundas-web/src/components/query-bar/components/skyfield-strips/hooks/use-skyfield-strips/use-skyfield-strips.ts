@@ -1,7 +1,7 @@
 import { useSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target";
 import { SKYFIELD_ALTITUDES } from "../../../../../skyfield/hooks/use-skyfield/projection-tables.constants";
-import { useSkyfieldControls } from "../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
-import { useSkyfieldSettings } from "../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
+import { useSkyfieldControls } from "../../../../hooks/use-settings-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
+import { useSkyfieldSettings } from "../../../../hooks/use-settings-rows/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 
 import { useSkyfieldFocusMenu } from "./hooks/use-skyfield-focus-menu/use-skyfield-focus-menu";
 import { useSkyfieldFocus } from "./hooks/use-skyfield-focus/use-skyfield-focus";

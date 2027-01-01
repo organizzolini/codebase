@@ -31,14 +31,14 @@ import {
   WHOLE_ECLIPTIC_FIELD_OF_VIEW,
   ZOOM_STEP_FACTOR,
 } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
-import { ANGLE_SLIDERS } from "../../../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.constants";
-import { SKY_DESCRIPTIONS } from "../../../../../../hooks/use-sky-rows/use-sky-rows.constants";
+import { ANGLE_SLIDERS } from "../../../../../../hooks/use-settings-rows/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.constants";
+import { SKY_DESCRIPTIONS } from "../../../../../../hooks/use-settings-rows/use-settings-rows.constants";
 import { SKYFIELD_STRIP_PLACEHOLDERS } from "../../use-skyfield-strips.constants";
 
 import { useStepperStrip } from "./hooks/use-stepper-strip/use-stepper-strip";
 
 import type { SkyfieldPlaybackState } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
-import type { SkySearchChange } from "../../../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types";
+import type { SkySearchChange } from "../../../../../../hooks/use-settings-rows/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types";
 import type {
   PlaybackControls,
   StripContext,
