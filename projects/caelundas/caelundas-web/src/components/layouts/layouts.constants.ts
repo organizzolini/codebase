@@ -6,8 +6,9 @@
  * Fills the viewport less the floating bar's room, and grows.
  */
 // The calendar is named too, as its wrappers have no box to fill.
+// It and the Gantt keep their layers to themselves, as some rise above the bar.
 export const PAGE_SCROLLING_CLASS_NAME =
-  "min-h-[calc(100dvh-6rem)] flex-1 [&_[data-slot=event-calendar]]:min-h-[calc(100dvh-6rem)]";
+  "min-h-[calc(100dvh-6rem)] flex-1 [&_[data-slot=event-calendar]]:isolate [&_[data-slot=event-calendar]]:min-h-[calc(100dvh-6rem)] [&_[data-slot=gantt]]:isolate";
 
 /**
  * Vendored calendar surfaces, set through class hooks.
