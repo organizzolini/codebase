@@ -6,9 +6,9 @@ Call stacks traced through `projects/caelundas/caelundas-web`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 2250 |
+| Callables | 2251 |
 | Files | 889 |
-| Calls traced | 2417 |
+| Calls traced | 2418 |
 | Call stacks | 286 |
 | Deepest stack | 6 |
 | Stacks through recursion | 1 |
@@ -427,7 +427,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **26. `LayoutDatabaseCards`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 LayoutDatabaseCards(properties: Readonly<LayoutDatabaseCardsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-cards/layout-database-cards.tsx:31]
+🚀 LayoutDatabaseCards(properties: Readonly<LayoutDatabaseCardsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-cards/layout-database-cards.tsx:33]
    ↳ Renders the events as cards, each with the columns picked, nested in cards of their groups that open and close.
   └─> useLayoutOpen(drawn?: DrawnPlaces): UseLayoutOpenResult [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.ts:22]
      ↳ A layout's open groups, shared or its own, those to read (a drawn kind of place's too), and what drops ids no facet…
@@ -459,7 +459,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **28. `Layouts`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 Layouts(properties: Readonly<LayoutsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layouts.tsx:154]
+🚀 Layouts(properties: Readonly<LayoutsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layouts.tsx:157]
    ↳ Renders one toolbar row over the picked layout: the timeline as a Gantt, the table as rows, every other layout in the…
   └─> useLayoutToolbar(properties: Readonly<UseLayoutToolbarProperties>): UseLayoutToolbarResult [projects/caelundas/caelundas-web/src/components/layouts/hooks/use-layout-toolbar/use-layout-toolbar.ts:17]
      ↳ Coordinates toolbar navigation, date-range filter controls, and layout sizing.
@@ -3142,8 +3142,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `LayoutDatabaseCharts` | 6 | `useLayoutOpen`, `useRangeNavigation`, `useGroupFacets`, `useLayoutSync`, `useLayoutMetricGroups`, `useLayoutDatabaseCharts` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/layout-database-charts/layout-database-charts.tsx:29` |
 | `useTableRows` | 6 | `useEventColors`, `useFacetIcons`, `usePendingContents`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/hooks/use-table-rows/use-table-rows.ts:27` |
 | `LayoutDatabaseTable` | 6 | `useTableColumns`, `useLayoutOpen`, `useGroupFacets`, `useLayoutSync`, `useTableRows`, `useLayoutDatabaseTable` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-table/layout-database-table.tsx:29` |
-| `LayoutDatabaseCards` | 6 | `useTableColumns`, `useLayoutOpen`, `useGroupFacets`, `useLayoutSync`, `useTableRows`, `useLayoutDatabaseCards` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-cards/layout-database-cards.tsx:31` |
+| `LayoutDatabaseCards` | 6 | `useTableColumns`, `useLayoutOpen`, `useGroupFacets`, `useLayoutSync`, `useTableRows`, `useLayoutDatabaseCards` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-database-cards/layout-database-cards.tsx:33` |
 | `usePaintValues` | 6 | `useEventGroupLabels`, `useEventGroupKeys`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/hooks/use-group-colorings/hooks/use-color-schemes/hooks/use-paint-values/use-paint-values.ts:25` |
+| `Layouts` | 6 | `useState(…)`, `useLayoutToolbar`, `useGroupColorings`, `isPagedLayout`, `isMetricLayout`, `isComparing` | `projects/caelundas/caelundas-web/src/components/layouts/layouts.tsx:157` |
 | `useSkyfieldDials` | 6 | `useSkyfieldGeometry`, `useSkyfieldTarget`, `useSkyfieldPendingWrite`, `useSkyfieldGesturePreview`, `toZoomPlace`, `flatMap(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-panel/hooks/use-skyfield-dials/use-skyfield-dials.ts:26` |
 | `toCalendarCatalog` | 6 | `isMetricLayout`, `toStandingSorts`, `toMetricSorts`, `toDisplayOptions`, `toMetrics`, `toAttributeIcon` | `projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.ts:142` |
 | `resolveQueries` | 6 | `readRules`, `toEventFilterInput`, `resolveGrouping`, `refuseWideFilter`, `refuseRepeatedGroup`, `toQueries` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/calendar-reads.utilities.ts:141` |
@@ -3192,7 +3193,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useLayoutTimelineBarDialog` | 5 | `useEventLabel`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/hooks/use-layout-timeline/hooks/use-layout-timeline-bar-dialog/use-layout-timeline-bar-dialog.ts:19` |
 | `useLayoutTimeline` | 5 | `useLayoutTimelineScale`, `useLayoutTimelineClusters`, `useLayoutTimelineLanes`, `useLayoutTimelineWindow`, `useLayoutTimelineBarDialog` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-sections/components/layout-timeline/hooks/use-layout-timeline/use-layout-timeline.ts:18` |
 | `useGroupColorings` | 5 | `useEventColors`, `useColorSchemes`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts/hooks/use-group-colorings/use-group-colorings.ts:18` |
-| `Layouts` | 5 | `useLayoutToolbar`, `useGroupColorings`, `isPagedLayout`, `isMetricLayout`, `isComparing` | `projects/caelundas/caelundas-web/src/components/layouts/layouts.tsx:154` |
 | `useSkyfieldFocus` | 5 | `useSkyfieldTargetLinks`, `useSkyfieldHiddenRows`, `nameFocus`, `useEffect(…)`, `symbol` | `projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-focus/use-skyfield-focus.ts:33` |
 | `IndexCalendar` | 5 | `useCalendarQuery`, `useIndexCalendar`, `useLoadedRead`, `readDateView`, `readDates` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/index-calendar.tsx:43` |
 | `chooseMetrics` | 5 | `isMetricLayout`, `readSelectedMetrics`, `resolveMetrics`, `listReadMetrics`, `isZeroIfEmptyMetric` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.utilities.ts:28` |

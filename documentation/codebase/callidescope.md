@@ -6,13 +6,13 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 
 | Measure | Value |
 | --- | --- |
-| Callables | 19193 |
-| Files | 5502 |
-| Calls traced | 20977 |
-| Call stacks | 5715 |
+| Callables | 19208 |
+| Files | 5504 |
+| Calls traced | 20997 |
+| Call stacks | 5718 |
 | Deepest stack | 23 |
 | Stacks through recursion | 65 |
-| Unfollowable calls | 2500 |
+| Unfollowable calls | 2501 |
 
 ### Projects
 
@@ -1946,7 +1946,7 @@ None.
         └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
           └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
             └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
-              └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:43]
+              └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
                 └─> component <TableCell> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:54]
 ```
 
@@ -1960,7 +1960,7 @@ None.
         └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
           └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
             └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
-              └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:43]
+              └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
                 └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:80]
 ```
 
@@ -1974,7 +1974,7 @@ None.
         └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
           └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
             └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
-              └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:43]
+              └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
                 └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:104]
 ```
 
@@ -2089,7 +2089,7 @@ None.
     └─> component <QueryResults> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:125]
       └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:93]
         └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
-          └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:43]
+          └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
             └─> component <TableCell> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:54]
 ```
 
@@ -2101,7 +2101,7 @@ None.
     └─> component <QueryResults> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:125]
       └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:93]
         └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
-          └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:43]
+          └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
             └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:80]
 ```
 
@@ -2113,7 +2113,7 @@ None.
     └─> component <QueryResults> [projects/lexico/lexico-web/src/components/library-page/library-page.tsx:125]
       └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:93]
         └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
-          └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:43]
+          └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
             └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:104]
 ```
 
@@ -3542,7 +3542,7 @@ None.
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
               └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
                 └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
-                  └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:43]
+                  └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
                     └─> component <TableCell> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:54]
 ```
 
@@ -3558,7 +3558,7 @@ None.
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
               └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
                 └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
-                  └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:43]
+                  └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
                     └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:80]
 ```
 
@@ -3574,7 +3574,7 @@ None.
             └─> component <HeadingList> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:55]
               └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/components/heading-facet/heading-facet.tsx:61]
                 └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
-                  └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:43]
+                  └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
                     └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:104]
 ```
 
@@ -3705,7 +3705,7 @@ None.
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:86]
           └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:93]
             └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
-              └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:43]
+              └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
                 └─> component <TableCell> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:54]
 ```
 
@@ -3719,7 +3719,7 @@ None.
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:86]
           └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:93]
             └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
-              └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:43]
+              └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
                 └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:80]
 ```
 
@@ -3733,7 +3733,7 @@ None.
         └─> component <QueryResults> [projects/meanderaw/meanderaw-web/src/components/meanders-page/components/meander-results/meander-results.tsx:86]
           └─> component <ResultsView> [projects/common/presentation/src/components/querying/query-results/query-results.tsx:93]
             └─> component <ResultsEntries> [projects/common/presentation/src/components/querying/query-results/components/results-view/results-view.tsx:56]
-              └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:43]
+              └─> component <ResultsRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/results-entries.tsx:44]
                 └─> component <TableRow> [projects/common/presentation/src/components/querying/query-results/components/results-view/components/results-entries/components/results-row/results-row.tsx:104]
 ```
 
