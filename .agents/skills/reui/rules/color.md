@@ -15,7 +15,7 @@ They are not part of shadcn's base theme. Installing `@reui/badge`, `@reui/alert
 | `--destructive-foreground` | `var(--color-red-800)`     | `var(--color-red-600)`     |
 | `--success`                | `var(--color-emerald-500)` | `var(--color-emerald-500)` |
 | `--success-foreground`     | `var(--color-emerald-900)` | `var(--color-emerald-600)` |
-| `--info`                   | `var(--color-violet-500)`  | `var(--color-violet-500)`  |
+| `--info`                   | `oklch(0.6 0.242 293.8)`   | `oklch(0.6 0.242 293.8)`   |
 | `--info-foreground`        | `var(--color-violet-900)`  | `var(--color-violet-600)`  |
 | `--warning`                | `var(--color-yellow-500)`  | `var(--color-yellow-500)`  |
 | `--warning-foreground`     | `var(--color-yellow-900)`  | `var(--color-yellow-600)`  |
