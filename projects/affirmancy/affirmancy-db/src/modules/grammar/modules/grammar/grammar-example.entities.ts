@@ -5,6 +5,8 @@ import { GrammaticalExample } from "../grammatical-axis/grammatical-example.enti
 import type { Grammar } from "./grammar.entities";
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /** One usage example of a grammar. */
 @Entity({
   comment: "A usage example of a grammar",

@@ -5,6 +5,8 @@ import { Subject } from "../../subject.entities";
 import type { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entities";
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /** The body region subjects of the zodiac man, each ruled by one sign. */
 @Entity({
   comment: "A body region subject",
