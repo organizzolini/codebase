@@ -105,6 +105,12 @@ describe(PostgresqlNormalizationRenderService, () => {
     );
   });
 
+  it("says that the repeats of a near finding are not confirmed", () => {
+    expect(renderRow(table({ findings: [group("price", "near")] }))).toContain(
+      "| none confirmed |",
+    );
+  });
+
   it.each([
     [1_200_000, "about 1,200,000 (24%)"],
     [1200, "about 1,200 (under 1%)"],

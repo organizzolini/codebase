@@ -121,12 +121,12 @@ describe(FindingSentencesService, () => {
       const { candidate, grade } = dependency("planet_id");
 
       expect(service.list([{ candidate, grade }])).toStrictEqual([
-        "`finger_id → planet_id`: `planet_id` follows from `finger_id`. The repeats of `planet_id` are not counted, since the opposite finding already is.",
+        "`finger_id → planet_id`: `planet_id` follows from `finger_id`. The repeats of `planet_id` are not counted, since those of the opposite finding already are.",
       ]);
       expect(
         service.list([{ candidate, grade }, dependency("planet_name")]),
       ).toStrictEqual([
-        "`finger_id → planet_id, planet_name`: `planet_id` and `planet_name` follow from `finger_id`, so `planet_name` repeats 190 times. The repeats of `planet_id` are not counted, since the opposite finding already is.",
+        "`finger_id → planet_id, planet_name`: `planet_id` and `planet_name` follow from `finger_id`, so `planet_name` repeats 190 times. The repeats of `planet_id` are not counted, since those of the opposite finding already are.",
       ]);
     });
 
@@ -163,7 +163,7 @@ describe(FindingSentencesService, () => {
         "`finger_id → planet_id, planet_name`: `planet_id` and `planet_name` follow from `finger_id`, so `planet_id` repeats an estimated 190 times and `planet_name` repeats an estimated 1 time, judging by a sample of the rows.",
       ]);
       expect(service.list([{ candidate, grade: "sampled" }])).toStrictEqual([
-        "`finger_id → planet_id`: `planet_id` follows from `finger_id`, judging by a sample of the rows. The repeats of `planet_id` are not counted, since the opposite finding already is.",
+        "`finger_id → planet_id`: `planet_id` follows from `finger_id`, judging by a sample of the rows. The repeats of `planet_id` are not counted, since those of the opposite finding already are.",
       ]);
     });
 

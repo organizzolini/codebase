@@ -204,7 +204,7 @@ export class FindingSentencesService {
     return uncounted.length === 0
       ? []
       : [
-          `The repeats of ${this.join(uncounted)} are not counted, since the opposite finding already is.`,
+          `The repeats of ${this.join(uncounted)} are not counted, since those of the opposite finding already are.`,
         ];
   }
 

@@ -73,7 +73,10 @@ export class PostgresqlNormalizationRenderService {
       return "not tested";
     }
     if (redundantCells === 0) {
-      return "none";
+      // A near finding says that it repeats, yet is no part of the sum.
+      return findings.some((finding) => finding.grade === "near")
+        ? "none confirmed"
+        : "none";
     }
     const percentage = Math.round((redundantCells / cells) * 100);
 
