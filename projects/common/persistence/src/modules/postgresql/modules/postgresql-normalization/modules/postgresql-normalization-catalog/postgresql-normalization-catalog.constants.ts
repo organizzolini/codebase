@@ -12,6 +12,7 @@ export const POSTGRES_NORMALIZATION_RELATIONS_SQL = `SELECT n.nspname || '.' || 
     WHEN c.relkind = 'f' THEN 'a foreign table'
     WHEN am.amname = 'ducklake' THEN 'a DuckLake table'
     WHEN NOT (has_schema_privilege(n.oid, 'USAGE') AND has_table_privilege(c.oid, 'SELECT')) THEN 'the login may not read all of it'
+    WHEN row_security_active(c.oid) THEN 'row security may hide rows from the login'
   END AS skip_reason,
   (SELECT coalesce(sum(greatest(counted.reltuples, 0)), 0)::float8
     FROM pg_class counted
