@@ -204,9 +204,12 @@ FROM (
 
   /** Lists columns of an aliased table. */
   private qualify(alias: string, columns: readonly string[]): string {
-    return columns
-      .map((column) => `${alias}.${this.queries.quoteColumn(column)}`)
-      .join(", ");
+    const qualified: string[] = [];
+    for (const column of columns) {
+      qualified.push(`${alias}.${this.queries.quoteColumn(column)}`);
+    }
+
+    return qualified.join(", ");
   }
 
   /**

@@ -76,6 +76,30 @@ export class PostgresqlNormalizationQueryService {
     return rows;
   }
 
+  /** Counts a table's rows, or asks the planner when there are more than `maximumRows`. */
+  async countTable(
+    query: PostgresQuery,
+    table: string,
+    maximumRows: number,
+  ): Promise<number> {
+    const sql = this.tables.quotePostgresTable(table);
+    const rows = await this.countRows(
+      query,
+      { parameters: [], sql },
+      maximumRows + 1,
+    );
+    if (rows <= maximumRows) {
+      return rows;
+    }
+
+    // The planner scales its count to the table's size now, analyzed or not.
+    const [{ "QUERY PLAN": plan }] = POSTGRES_NORMALIZATION_PLAN_SCHEMA.parse(
+      await this.run(query, `EXPLAIN (FORMAT JSON) SELECT FROM ${sql}`),
+    );
+
+    return Math.max(rows, plan[0].Plan["Plan Rows"]);
+  }
+
   /** The columns whose type cannot tell equal values apart, such as `json` and `point`. */
   async listIncomparable(
     query: PostgresQuery,
@@ -100,9 +124,12 @@ export class PostgresqlNormalizationQueryService {
 
   /** Names columns `prefix0`, `prefix1`, so that none clashes with a name of the query's own. */
   nameColumns(columns: readonly string[], prefix: string): string[] {
-    return columns.map(
-      (column, index) => `${this.quoteColumn(column)} AS ${prefix}${index}`,
-    );
+    const named: string[] = [];
+    for (const [index, column] of columns.entries()) {
+      named.push(`${this.quoteColumn(column)} AS ${prefix}${index}`);
+    }
+
+    return named;
   }
 
   /** Quotes a column's name, doubling any quote inside. */
@@ -119,28 +146,22 @@ export class PostgresqlNormalizationQueryService {
     table: string,
     maximumRows: number,
   ): Promise<PostgresNormalizationSource> {
-    const sql = this.tables.quotePostgresTable(table);
-    const whole = { parameters: [], sampled: false, sql };
-    const rows = await this.countRows(query, whole, maximumRows + 1);
+    const rows = await this.countTable(query, table, maximumRows);
     if (rows === 0) {
       throw new PostgresNormalizationUntestedError(
         POSTGRES_NORMALIZATION_EMPTY_REASON,
       );
     }
     if (rows <= maximumRows) {
-      return { ...whole, tableRows: rows };
+      return {
+        parameters: [],
+        sampled: false,
+        sql: this.tables.quotePostgresTable(table),
+        tableRows: rows,
+      };
     }
 
-    // The planner scales its count to the table's size now, analyzed or not.
-    const [{ "QUERY PLAN": plan }] = POSTGRES_NORMALIZATION_PLAN_SCHEMA.parse(
-      await this.run(query, `EXPLAIN (FORMAT JSON) SELECT FROM ${sql}`),
-    );
-
-    const sample = this.sample(
-      table,
-      maximumRows,
-      Math.max(rows, plan[0].Plan["Plan Rows"]),
-    );
+    const sample = this.sample(table, maximumRows, rows);
     const sampledRows = await this.countRows(query, sample);
     if (sampledRows === 0) {
       throw new PostgresNormalizationUntestedError(
@@ -193,9 +214,14 @@ export class PostgresqlNormalizationQueryService {
 
   /** What follows `FROM` to read the rows whose determinant is filled. */
   selectFilled(
-    { sql }: PostgresNormalizationSource,
+    { sql }: Pick<PostgresNormalizationSource, "sql">,
     determinant: readonly string[],
   ): string {
-    return `${sql} WHERE ${determinant.map((column) => `${this.quoteColumn(column)} IS NOT NULL`).join(" AND ")}`;
+    const filled: string[] = [];
+    for (const column of determinant) {
+      filled.push(`${this.quoteColumn(column)} IS NOT NULL`);
+    }
+
+    return `${sql} WHERE ${filled.join(" AND ")}`;
   }
 }

@@ -117,16 +117,16 @@ export class PostgresqlNormalizationRenderService {
 
   /** The findings of one table, the surest first. */
   private renderSection(table: PostgresNormalizationReportTable): string[] {
-    return [
-      `## ${this.sentences.quote(table.name)}`,
-      ...this.splitFindings(table).flatMap(({ findings, title }) => [
+    const section = [`## ${this.sentences.quote(table.name)}`];
+    for (const { findings, title } of this.splitFindings(table)) {
+      const sentences = this.sentences.list(findings);
+      section.push(
         `${title}:`,
-        this.sentences
-          .list(findings)
-          .map((sentence) => `- ${sentence}`)
-          .join("\n"),
-      ]),
-    ];
+        sentences.map((sentence) => `- ${sentence}`).join("\n"),
+      );
+    }
+
+    return section;
   }
 
   /** Renders one row per table, its columns aligned as oxfmt does. */
@@ -178,6 +178,12 @@ export class PostgresqlNormalizationRenderService {
   /** Renders a page with a summary and one section per table with findings. */
   renderMarkdown({ skipped, tables }: PostgresNormalizationReport): string {
     const untested = this.listSkipped(skipped, (reason) => this.escape(reason));
+    const sections: string[] = [];
+    for (const table of tables) {
+      if (table.findings.length > 0) {
+        sections.push(...this.renderSection(table));
+      }
+    }
 
     return `${[
       "# Normalization",
@@ -186,9 +192,7 @@ export class PostgresqlNormalizationRenderService {
       tables.length === 0
         ? POSTGRES_NORMALIZATION_NO_TABLES
         : this.renderSummary(tables),
-      ...tables
-        .filter(({ findings }) => findings.length > 0)
-        .flatMap((table) => this.renderSection(table)),
+      ...sections,
       ...(untested.length === 0 ? [] : ["## Not tested", untested.join("\n")]),
     ].join("\n\n")}\n`;
   }
@@ -197,15 +201,19 @@ export class PostgresqlNormalizationRenderService {
   renderText({ skipped, tables }: PostgresNormalizationReport): string {
     const untested = this.listSkipped(skipped, (reason) => reason);
 
-    return `${[
-      ...(tables.length === 0 ? [POSTGRES_NORMALIZATION_NO_TABLES] : []),
-      ...tables.flatMap((table) => [
+    const lines = tables.length === 0 ? [POSTGRES_NORMALIZATION_NO_TABLES] : [];
+    for (const table of tables) {
+      lines.push(
         `${this.sentences.quote(table.name)}: ${this.describeForm(table)}. Repeated cells: ${this.describeRepeats(table)}.`,
-        ...this.splitFindings(table).flatMap(({ findings, title }) => [
-          `  ${title}`,
-          ...this.sentences.list(findings).map((sentence) => `  - ${sentence}`),
-        ]),
-      ]),
+      );
+      for (const { findings, title } of this.splitFindings(table)) {
+        const sentences = this.sentences.list(findings);
+        lines.push(`  ${title}`, `  - ${sentences.join("\n  - ")}`);
+      }
+    }
+
+    return `${[
+      ...lines,
       ...(untested.length === 0 ? [] : ["", "Not tested", ...untested]),
     ].join("\n")}\n`;
   }

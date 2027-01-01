@@ -46,7 +46,13 @@ export class PostgresqlNormalizationListsService {
 
   /** Whether `whole` holds every column of `part`. */
   private isPart(part: readonly string[], whole: readonly string[]): boolean {
-    return part.every((column) => whole.includes(column));
+    for (const column of part) {
+      if (!whole.includes(column)) {
+        return false;
+      }
+    }
+
+    return true;
   }
 
   /** The finding of two lists that pair in full, counting the cells that one table per list would save. */
@@ -66,7 +72,7 @@ export class PostgresqlNormalizationListsService {
     const [lists] = POSTGRES_NORMALIZATION_LISTS_SCHEMA.parse(
       await this.queries.run(
         query,
-        `SELECT coalesce(sum(cells), 0)::float8 AS rows, count(*)::float8 AS groups, coalesce(sum(lefts), 0)::float8 AS lefts, coalesce(sum(rights), 0)::float8 AS rights, coalesce(bool_and(pairs = lefts * rights), false) AS complete, coalesce(bool_or(lefts > 1 AND rights > 1), false) AS crossed
+        `SELECT coalesce(sum(cells), 0)::float8 AS rows, count(*)::float8 AS groups, coalesce(sum(lefts), 0)::float8 AS lefts, coalesce(sum(rights), 0)::float8 AS rights, coalesce(every(pairs = lefts * rights), false) AS complete, count(*) FILTER (WHERE lefts > 1 AND rights > 1) > 0 AS crossed
 FROM (
   SELECT sum(cells) AS cells, count(*) AS pairs, ${this.countDistinct(left, "left")} AS lefts, ${this.countDistinct(right, "right")} AS rights
   FROM (

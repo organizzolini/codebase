@@ -127,6 +127,28 @@ describe(PostgresqlNormalizationQueryService, () => {
     ).rejects.toThrow(reason);
   });
 
+  it.each([
+    [10, 0, 10],
+    [11, 500, 500],
+    [11, 0, 11],
+  ])(
+    "counts a table of %d rows that the planner puts at %d as %d",
+    async (rows, planned, counted) => {
+      const query = vi.fn<PostgresQuery>(async (sql) => {
+        await Promise.resolve();
+        return [
+          sql.startsWith("EXPLAIN")
+            ? { "QUERY PLAN": [{ Plan: { "Plan Rows": planned } }] }
+            : { rows },
+        ];
+      });
+
+      await expect(service.countTable(query, "sample.items", 10)).resolves.toBe(
+        counted,
+      );
+    },
+  );
+
   it("quotes a column with a quote in its name", () => {
     expect(service.quoteColumn('Say "hi"')).toBe('"Say ""hi"""');
   });

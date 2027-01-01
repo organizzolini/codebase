@@ -63,24 +63,32 @@ export class PostgresqlNormalizationReferencesService {
     return paths;
   }
 
+  /** The columns that `columns` reach through a key. */
+  private followKey(
+    key: PostgresNormalizationForeignKey,
+    columns: readonly string[],
+  ): string[] {
+    const reached: string[] = [];
+    for (const [position, column] of key.columns.entries()) {
+      if (columns.includes(column)) {
+        reached.push(...key.referencedColumns.slice(position, position + 1));
+      }
+    }
+    return reached;
+  }
+
   /** Whether every column of the shortcut travels unchanged along the path, which then always agrees. */
   private isImplied(
     { columns, referencedColumns }: PostgresNormalizationForeignKey,
     path: readonly PostgresNormalizationForeignKey[],
   ): boolean {
-    return referencedColumns.every((target, index) =>
-      path
-        .reduce(
-          (reached, key) =>
-            key.columns.flatMap((column, position) =>
-              reached.includes(column)
-                ? key.referencedColumns.slice(position, position + 1)
-                : [],
-            ),
-          columns.slice(index, index + 1),
-        )
-        .includes(target),
-    );
+    return referencedColumns.every((target, index) => {
+      let reached = columns.slice(index, index + 1);
+      for (const key of path) {
+        reached = this.followKey(key, reached);
+      }
+      return reached.includes(target);
+    });
   }
 
   /** Whether `comment_count` counts `comments` or `post_comments`. */
@@ -128,17 +136,22 @@ export class PostgresqlNormalizationReferencesService {
     table: PostgresNormalizationTable,
     tables: readonly PostgresNormalizationTable[],
   ): PostgresNormalizationCandidate[] {
-    return table.foreignKeys.flatMap((shortcut) =>
-      this.findPaths(table, shortcut.referencedTable, tables)
-        .filter((path) => !this.isImplied(shortcut, path))
-        .map((path) => ({
-          columns: shortcut.columns,
-          kind: "shortcut-foreign-key",
-          path,
-          shortcut,
-          table: table.name,
-        })),
-    );
+    const shortcuts: PostgresNormalizationCandidate[] = [];
+    for (const shortcut of table.foreignKeys) {
+      const { columns, referencedTable } = shortcut;
+      for (const path of this.findPaths(table, referencedTable, tables)) {
+        if (!this.isImplied(shortcut, path)) {
+          shortcuts.push({
+            columns,
+            kind: "shortcut-foreign-key",
+            path,
+            shortcut,
+            table: table.name,
+          });
+        }
+      }
+    }
+    return shortcuts;
   }
 
   /** Counts named after a child table. */

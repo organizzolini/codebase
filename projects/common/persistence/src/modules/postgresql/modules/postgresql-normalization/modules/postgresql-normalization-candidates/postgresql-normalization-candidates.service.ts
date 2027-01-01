@@ -373,12 +373,13 @@ export class PostgresqlNormalizationCandidatesService {
   /** The same catalog always gives the same list, in the same order. */
   list(catalog: PostgresNormalizationCatalog): PostgresNormalizationCandidates {
     const tables = this.prepareTables(catalog.tables);
+    const candidates = this.listClosures(catalog.tables);
+    for (const table of tables) {
+      candidates.push(...this.listTable(table, tables));
+    }
 
     return {
-      candidates: [
-        ...this.listClosures(catalog.tables),
-        ...tables.flatMap((table) => this.listTable(table, tables)),
-      ],
+      candidates,
       skipped: tables.flatMap((table) => this.listSkipped(table)),
     };
   }

@@ -135,13 +135,14 @@ export class FindingSentencesService {
     grade: PostgresNormalizationFinding["grade"],
   ): string {
     const isEstimate = grade === "sampled";
-    const repeats = dependents.flatMap(({ name, redundantCells }) =>
-      redundantCells === undefined
-        ? []
-        : [
-            `${dependents.length === 1 ? "it" : this.quote(name)} repeats ${this.formatTimes(redundantCells, isEstimate)}`,
-          ],
-    );
+    const repeats: string[] = [];
+    for (const { name, redundantCells } of dependents) {
+      if (redundantCells !== undefined) {
+        repeats.push(
+          `${dependents.length === 1 ? "it" : this.quote(name)} repeats ${this.formatTimes(redundantCells, isEstimate)}`,
+        );
+      }
+    }
 
     return [
       ...(repeats.length === 0 ? [] : [`, so ${this.enumerate(repeats)}`]),
