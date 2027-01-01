@@ -17,7 +17,7 @@ export interface EquationRow {
   readonly value: null | number;
 }
 
-/** Each node's operands, in order, by its id; a root is under null. */
+/** Each node's operands in order, by its id; roots under null. */
 export type EquationOperands = ReadonlyMap<
   null | string,
   readonly EquationRow[]

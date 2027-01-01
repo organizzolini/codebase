@@ -11,6 +11,21 @@ import { EquationsService } from "./equations.service";
 import { EquationTextService } from "./modules/equation-text/equation-text.service";
 
 describe(EquationsService, () => {
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(EquationsService, {
+      mocks: [EquationTextService],
+      providers: [
+        { provide: getDataSourceToken(), useValue: {} },
+        AnalyticalAnswersService,
+        AnalyticalIngestService,
+      ],
+    });
+
+    expect(instance).toBeInstanceOf(EquationsService);
+  });
+
   it("finds the equation written for a slug, reading them all once", async () => {
     expect.hasAssertions();
 

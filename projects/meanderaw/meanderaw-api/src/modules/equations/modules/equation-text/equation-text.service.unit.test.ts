@@ -47,6 +47,14 @@ const write = async (
 };
 
 describe(EquationTextService, () => {
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(EquationTextService);
+
+    expect(instance).toBeInstanceOf(EquationTextService);
+  });
+
   it.each<{ tree: Tree; written: string[] }>([
     { tree: ["equal", "Dots", 0], written: ["Dots = 0"] },
     {
