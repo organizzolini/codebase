@@ -1,3 +1,10 @@
+## 0.0.32 (2027-01-01)
+
+### 💅 Refactors
+
+- **persistence,testing,caelundas:** ♻️ leave unused modules out of each app's bundle ([#4523](https://github.com/organizzolini/codebase/pull/4523), [#4522](https://github.com/organizzolini/codebase/issues/4522))
+- **lexico,persistence:** ♻️ drop the indexes only the old library used ([#4460](https://github.com/organizzolini/codebase/pull/4460), [#4459](https://github.com/organizzolini/codebase/issues/4459))
+
 ## 0.0.31 (2026-12-31)
 
 ### 🚀 Features

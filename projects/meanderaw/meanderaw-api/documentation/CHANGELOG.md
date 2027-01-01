@@ -1,3 +1,9 @@
+## 0.0.29 (2027-01-01)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.52
+
 ## 0.0.28 (2026-12-31)
 
 ### 🚀 Features

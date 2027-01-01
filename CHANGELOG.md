@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.35.1](https://github.com/organizzolini/codebase/compare/v8.35.0...v8.35.1) (2027-01-01)
+
+### 🐛 Bug Fixes
+
+* **deployment:** 🐛 stop publishing a package npm has already accepted ([#4521](https://github.com/organizzolini/codebase/issues/4521)) ([7223eb0](https://github.com/organizzolini/codebase/commit/7223eb0fe8acaa3edd112e8624c359996ac367be)), closes [#4520](https://github.com/organizzolini/codebase/issues/4520)
+
+### ♻️ Code Refactoring
+
+* **lexico,persistence:** ♻️ drop the indexes only the old library used ([#4460](https://github.com/organizzolini/codebase/issues/4460)) ([0e07f76](https://github.com/organizzolini/codebase/commit/0e07f769ef731c7c7223c020692c47fad3376019)), closes [#4459](https://github.com/organizzolini/codebase/issues/4459), references [#4458](https://github.com/organizzolini/codebase/issues/4458) [#4458](https://github.com/organizzolini/codebase/issues/4458) [#4333](https://github.com/organizzolini/codebase/issues/4333)
+* **persistence,testing,caelundas:** ♻️ leave unused modules out of each app's bundle ([#4523](https://github.com/organizzolini/codebase/issues/4523)) ([f63f903](https://github.com/organizzolini/codebase/commit/f63f903128be98eb7c27de9dae50459874c84b05)), closes [#4522](https://github.com/organizzolini/codebase/issues/4522), references [#4405](https://github.com/organizzolini/codebase/issues/4405) [#4460](https://github.com/organizzolini/codebase/issues/4460) [#4521](https://github.com/organizzolini/codebase/issues/4521)
+
 ## [8.35.0](https://github.com/organizzolini/codebase/compare/v8.34.0...v8.35.0) (2026-12-31)
 
 ### ✨ Features

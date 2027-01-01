@@ -1,3 +1,9 @@
+## 0.0.172 (2027-01-01)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.167
+
 ## 0.0.171 (2026-12-31)
 
 ### 💅 Refactors
