@@ -138,6 +138,7 @@ export const API_ATTRIBUTES: ApiAttributes = {
     toApiRoot("lines", "Lines"),
     toApiAttribute({
       name: "Dot Count",
+      note: "Points that carry no ink.",
       parents: [{ order: 1, slug: "lines" }],
       slug: "dot-count",
     }),

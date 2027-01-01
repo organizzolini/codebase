@@ -20,7 +20,7 @@ export const COLUMN_COUNTS = {
 } as const;
 
 /**
- * The hour a grid opens scrolled to, save on a phone.
+ * The hour a grid that scrolls by itself opens on.
  */
 export const OPENING_HOUR = 7;
 

@@ -8,10 +8,7 @@ import { SCROLLABLE_EVENTS_CLASS_NAME } from "../../../../layout-calendar.consta
 import { CalendarHourGrid } from "../../../calendar-hour-grid/calendar-hour-grid";
 import { WeekNavigation } from "../week-navigation/week-navigation";
 
-import {
-  PHONE_HEIGHT_CLASS_NAME,
-  WEEK_GUTTER_CLASS_NAME,
-} from "./layout-calendar-week.constants";
+import { WEEK_GUTTER_CLASS_NAME } from "./layout-calendar-week.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { UseLayoutCalendarResult } from "../../../../hooks/use-layout-calendar/use-layout-calendar.types";
@@ -84,7 +81,7 @@ export function LayoutCalendarWeek(
           <CalendarHourGrid
             {...hours}
             blocks={calendar.blocks}
-            className={`flex min-h-0 flex-1 flex-col ${hours.compact ? PHONE_HEIGHT_CLASS_NAME : ""} ${scale === "week" ? WEEK_GUTTER_CLASS_NAME : ""}`}
+            className={`flex min-h-0 flex-1 flex-col ${scale === "week" ? WEEK_GUTTER_CLASS_NAME : ""}`}
             scale={scale}
           />
         </EventCalendarContent>

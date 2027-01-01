@@ -264,7 +264,7 @@ in `src/routes` is checked as a route instance, so new ones go there.
 
 ## Layout
 
-The page is the calendar across the whole viewport (a wide screen's page is
+The page is the calendar across the whole viewport (a wide screen's page, unless its query controls are compact, is
 exactly the window's height, the month too: its weeks split what the toolbar
 leaves, each day row never under 6rem, so only a window or phone too short for
 that scrolls the page) under a toolbar of two
@@ -377,9 +377,10 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - **The bar and the sheet.** Below 768 pixels, and on a desktop with Compact query controls (`display`
   `compact`), the shared bar floats at the bottom and draws its sheet, with the date range
   first in Filter. Neither has a toolbar above the layout: a phone draws the bar after it, and a desktop only orders its
-  toolbar last (`filtersBelow`), since a bar drawn again elsewhere would lose the focus. The layouts that scroll the page
-  (`PAGE_SCROLLING_LAYOUTS`) are then sized by what they draw, so that the bar's room comes after it; add one there
-  when it has no scroller of its own. The skyfield layout
+  toolbar last (`filtersBelow`), since a bar drawn again elsewhere would lose the focus. Either way the page scrolls, never a layout within it, so that
+  the layout runs behind the bar and its end clears it (`isPageScrolling`); the week and day hold their day and group headings
+  at the top, solid, and open at midnight, as their skeleton does unless it is `data-contained`, while the
+  table's headings and the timeline's dates scroll away with the page, as on a phone. The sky covers the screen. The skyfield layout
   has no Group or Sort. Its own controls are `SkyfieldPanel` there and `SkyfieldStrips` on a wide desktop, both from
   `useSkyfieldStrips`. The panel stays short enough to leave the sky's center in view, and its sliders move the
   sky live and write the link once they rest, as a drag does (`useSkyfieldDials`). The closing button reads "Show N results" on every layout: `findTotal` counts the
@@ -396,7 +397,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   desktop the view selector is a menu, as five buttons do not fit beside the
   other controls. On a phone the week's days are never narrower than a 672 pixel
   week (`PHONE_WEEK_WIDTH`), and the query bar ends the page, below the layout.
-  A phone's layout has only a minimum height (`PHONE_LAYOUT_CLASS_NAME`), so a
+  A layout under a floating bar has only a minimum height (`PAGE_SCROLLING_CLASS_NAME`), so a
   child's percentage height, such as `size-full`, resolves to 0 there: give it
   a box of its own, and measure it in a browser, since jsdom has no layout.
 - One toolbar sits above every view and is never remounted by a change of
@@ -680,7 +681,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   nothing is drawn over anything else. Lanes are packed over every bar of the
   row, not only those on screen, so scrolling never moves a row.
 - The Gantt draws every row and bar it is handed, windowing neither, so the
-  timeline hands bars only to the rows scrolled into view and a few beyond
+  timeline hands bars only to the rows the window shows, whether it or the page scrolls, and a few beyond
   (`useLayoutTimelineWindow`). Rows keep one track
   each, so a row's height stays put as its bars come and go; overlapping
   bars in one row are drawn over each other rather than stacked.

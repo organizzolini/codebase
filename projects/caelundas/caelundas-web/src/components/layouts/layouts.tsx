@@ -76,7 +76,7 @@ export interface LayoutsProperties {
    */
   filters?: ((date: FilterDateRange) => ReactNode) | undefined;
   /**
-   * Whether the filters float at the bottom of a wide page; they are above the layout when absent.
+   * Whether the filters float at the bottom of a wide page, which scrolls behind them; they are above the layout when absent.
    */
   filtersBelow?: boolean;
   /**
@@ -168,6 +168,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     anchor,
     className,
     events: loadedEvents,
+    filtersBelow,
     grouping,
     layout,
     scale = DEFAULT_TIMELINE_SCALE,
@@ -179,13 +180,12 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   const compact = Boolean(properties.compact);
 
   // 🪝 Hooks
-  const { handleNavigationChange, layoutClassName, toolbarFilters } =
-    useLayoutToolbar({
-      ...properties,
-      compact,
-      layout,
-      scale,
-    });
+  const {
+    handleNavigationChange,
+    isPageScrolling,
+    layoutClassName,
+    toolbarFilters,
+  } = useLayoutToolbar({ ...properties, compact, layout, scale });
   const { colorOf, events, groupColors } = useGroupColorings({
     colors: properties.colors !== false,
     events: loadedEvents,
@@ -210,7 +210,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   const toolbar = (
     <CalendarToolbar
       filters={toolbarFilters}
-      isLast={properties.filtersBelow}
+      isLast={filtersBelow}
     />
   );
   // A phone has no toolbar row: its filters follow the layout.
@@ -231,13 +231,14 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         {properties.isLoading ? (
           <LayoutLoading
             {...ranged}
+            isPageScrolling={isPageScrolling}
             layout={layout}
             scale={scale}
           />
         ) : layout === "skyfield" ? (
           <LayoutSkyfield
             {...ranged}
-            compact={compact}
+            compact={isPageScrolling}
             events={loadedEvents}
           />
         ) : isPagedLayout(layout) || layout === "timeline" ? (
@@ -278,6 +279,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             filter={properties.eventFilter}
             icons={properties.icons}
             isDivided={properties.isDivided}
+            isPageScrolling={isPageScrolling}
             isStale={properties.isStale}
             layout={layout}
             onDayScroll={properties.onDayScroll}

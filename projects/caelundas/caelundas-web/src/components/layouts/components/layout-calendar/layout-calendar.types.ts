@@ -106,6 +106,10 @@ export interface CalendarLayoutProperties {
    */
   isDivided?: boolean | undefined;
   /**
+   * Whether the page scrolls the week and day, its filters floating over them.
+   */
+  isPageScrolling?: boolean | undefined;
+  /**
    * Whether the events are still those of the link before.
    */
   isStale?: boolean | undefined;

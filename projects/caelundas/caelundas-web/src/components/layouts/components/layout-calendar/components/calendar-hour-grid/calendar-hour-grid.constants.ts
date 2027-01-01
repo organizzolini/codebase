@@ -30,6 +30,9 @@ export const UPWARD_ATTRIBUTE = "data-grid-upward";
 export const NO_BAR_CLASS_NAME =
   "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
+/** Keeps the headings on screen as the page scrolls, over the events. */
+export const STICKY_HEADINGS_CLASS_NAME = "bg-background sticky top-0 z-20";
+
 /** The line after a column, stronger after a divided day's last. */
 export const EDGE_LINES = {
   column: "border-e",

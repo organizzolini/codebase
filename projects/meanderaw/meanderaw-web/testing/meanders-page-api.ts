@@ -4,6 +4,7 @@ import { serveGraphqlApi } from "@codebase/interface/testing";
 
 import {
   AttributesDocument,
+  EquationDocument,
   FacetDocument,
   MeanderRowsDocument,
 } from "../src/graphql/generated/operations";
@@ -13,6 +14,7 @@ import { API_ATTRIBUTES } from "./meanderaw-attributes";
 
 import type { MeanderRow } from "../src/components/meanders-page/meanders-page.types";
 import type {
+  EquationQuery,
   FacetQueryVariables,
   QueryInput,
 } from "../src/graphql/generated/operations";
@@ -20,8 +22,12 @@ import type {
 /** What the site asked the API. */
 export interface MeandersPageApi {
   attributeReads: number;
+  /** What it answers as the equation of any attribute. */
+  equation: EquationQuery["equation"];
+  /** The attributes whose equations it was asked for. */
+  equations: string[];
   facets: QueryInput[];
-  /** What a read of the attributes fails with, if it does. */
+  /** What a read of the attributes or an equation fails with, if it does. */
   failure: string | undefined;
   /** Holds the attributes' answer until the function it returns is called. */
   hold: () => () => void;
@@ -30,6 +36,8 @@ export interface MeandersPageApi {
   /** The note of the heading it answers. */
   note: null | string;
   rows: QueryInput[];
+  /** The reads of a heading's first meander alone. */
+  samples: QueryInput[];
 }
 
 /** One meander as the API lists it. */
@@ -52,6 +60,22 @@ export function serveMeandersPageApi(): MeandersPageApi {
   let held: Promise<void> = Promise.resolve();
   const api: MeandersPageApi = {
     attributeReads: 0,
+    equation: [
+      {
+        parts: [
+          { attribute: "dot-count", text: "Dot Count" },
+          { attribute: null, text: " = 0" },
+        ],
+      },
+      // Its attribute has no note to say.
+      {
+        parts: [
+          { attribute: "columns", text: "Columns" },
+          { attribute: null, text: " ≥ 2" },
+        ],
+      },
+    ],
+    equations: [],
     facets: [],
     failure: undefined,
     hold: () => {
@@ -65,6 +89,7 @@ export function serveMeandersPageApi(): MeandersPageApi {
     isEmpty: false,
     note: "Arches in a row.",
     rows: [],
+    samples: [],
   };
 
   serveGraphqlApi(
@@ -77,6 +102,15 @@ export function serveMeandersPageApi(): MeandersPageApi {
       }
 
       return HttpResponse.json({ data: { attributes: API_ATTRIBUTES } });
+    }),
+    meanderawApi.query(EquationDocument, ({ variables }) => {
+      api.equations.push(variables.attribute);
+
+      return HttpResponse.json(
+        api.failure === undefined
+          ? { data: { equation: api.equation } }
+          : { errors: [{ message: api.failure }] },
+      );
     }),
     meanderawApi.query(FacetDocument, ({ variables }) => {
       const queries = toQueries(variables);
@@ -105,7 +139,8 @@ export function serveMeandersPageApi(): MeandersPageApi {
     }),
     meanderawApi.query(MeanderRowsDocument, ({ variables }) => {
       const queries = toQueries(variables);
-      api.rows.push(...queries);
+      const isSample = queries.every(({ pagination }) => pagination.size === 1);
+      (isSample ? api.samples : api.rows).push(...queries);
 
       return HttpResponse.json({
         data: {

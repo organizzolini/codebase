@@ -12,6 +12,8 @@ import { createLoadedMetrics } from "../../../testing/metrics/loaded-metrics";
 import { MetricCatalogFixture } from "../../../testing/metrics/metric-catalog";
 
 import { Layouts } from "./layouts";
+import { STICKY_HEADINGS_CLASS_NAME } from "./components/layout-calendar/components/calendar-hour-grid/calendar-hour-grid.constants";
+import { PAGE_SCROLLING_CLASS_NAME } from "./layouts.constants";
 
 import type { RenderResult } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -105,12 +107,9 @@ describe(Layouts, () => {
     expect(document.activeElement).toBe(selector);
   });
 
-  it.each([
-    { isSized: true, layout: "calendar-month" },
-    { isSized: false, layout: "calendar-week" },
-  ] as const)(
-    "sizes the $layout by its events above floating filters: $isSized",
-    ({ isSized, layout }) => {
+  it.each(["calendar-month", "calendar-week", "table"] as const)(
+    "scrolls the page, not the %s, behind floating filters",
+    (layout) => {
       renderLayouts(
         <Layouts
           anchor={new Date("2026-03-01T12:00:00.000Z")}
@@ -126,14 +125,32 @@ describe(Layouts, () => {
         />,
       );
 
-      // A week scrolls by itself, so its own hours must not stretch the page.
       expect(
-        screen
-          .getByTestId("calendar-toolbar")
-          .nextElementSibling?.className.includes("flex-[1_0_auto]"),
-      ).toBe(isSized);
+        screen.getByTestId("calendar-toolbar").nextElementSibling?.className,
+      ).toContain(PAGE_SCROLLING_CLASS_NAME);
     },
   );
+
+  it("holds a wide week's day headers solid while the page scrolls", () => {
+    renderLayouts(
+      <Layouts
+        anchor={new Date("2026-03-01T12:00:00.000Z")}
+        events={[]}
+        grouping={{ facets: [] }}
+        layout="calendar-week"
+        loadedMetrics={null}
+        onDateChange={() => {}}
+        timeZone="America/New_York"
+        tree={null}
+        valuedAttributes={[]}
+        filtersBelow
+      />,
+    );
+
+    expect(screen.getByTestId("calendar-grid-headings").className).toBe(
+      STICKY_HEADINGS_CLASS_NAME,
+    );
+  });
 
   it.each([
     ["charts", "layout-database-charts"],

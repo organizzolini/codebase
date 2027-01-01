@@ -22,7 +22,7 @@ export const WEB_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether unbroken horizontal lines are joined by uprights that never line up the full height of the band, like courses of bricks.",
+        "Unbroken horizontal lines are joined by uprights that never line up the full height of the band, like courses of bricks.",
       key: "isBricks",
       name: "Is Bricks",
     },
@@ -35,7 +35,7 @@ export const WEB_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether each repeat is one separate piece with a single loop and three forks.",
+        "Each repeat is one separate piece with a single loop and three forks.",
       key: "isBurrs",
       name: "Is Burrs",
     },
@@ -50,7 +50,7 @@ export const WEB_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether each repeat is one separate piece with two or more loops and two or more loose ends.",
+        "Each repeat is one separate piece with two or more loops and two or more loose ends.",
       key: "isCages",
       name: "Is Cages",
     },
@@ -63,8 +63,7 @@ export const WEB_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   ),
   pattern(
     {
-      description:
-        "Whether lines cross one another, with no fork and no loose end.",
+      description: "Lines cross one another, with no fork and no loose end.",
       key: "isCross",
       name: "Is Cross",
     },
@@ -78,7 +77,7 @@ export const WEB_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether one branching line with corners runs the length of the band and leaves no loose end, short of a honeycomb.",
+        "One branching line with corners runs the length of the band and leaves no loose end, but it is not a honeycomb.",
       key: "isFiligree",
       name: "Is Filigree",
     },
@@ -93,7 +92,7 @@ export const WEB_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether each repeat is one separate closed loop with a single tail.",
+        "Each repeat is one separate closed loop with a single tail.",
       key: "isFlags",
       name: "Is Flags",
     },
@@ -108,7 +107,7 @@ export const WEB_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether upright cells are joined side by side along the band by single steps, with no loose end.",
+        "Upright cells are joined side by side along the band by single steps, with no loose end.",
       key: "isHoneycomb",
       name: "Is Honeycomb",
     },
@@ -124,7 +123,7 @@ export const WEB_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether each repeat is one separate piece with a single loop and two forks.",
+        "Each repeat is one separate piece with a single loop and two forks.",
       key: "isKites",
       name: "Is Kites",
     },
@@ -139,7 +138,7 @@ export const WEB_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether two unbroken horizontal rails, on the top and bottom rows, are joined by rungs the full height of the band.",
+        "Two unbroken horizontal rails, on the top and bottom rows, are joined by rungs the full height of the band.",
       key: "isLadder",
       name: "Is Ladder",
     },
@@ -152,7 +151,7 @@ export const WEB_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether each repeat is one separate piece with two or more loops and a single loose end.",
+        "Each repeat is one separate piece with two or more loops and a single loose end.",
       key: "isLanterns",
       name: "Is Lanterns",
     },
@@ -166,7 +165,7 @@ export const WEB_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether lines cross in a grid with no corner and no loose end, holding every row unbroken across the repeat and an upright the full height of the band.",
+        "Lines cross in a grid with no corner and no loose end, holding every row unbroken across the repeat and an upright the full height of the band.",
       key: "isMesh",
       name: "Is Mesh",
     },
@@ -182,7 +181,7 @@ export const WEB_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether straight lines divide the band into panes, some uprights joined by crossbars, with no corner and no loose end.",
+        "Straight lines divide the band into panes, some uprights joined by crossbars, with no corner and no loose end.",
       key: "isPanes",
       name: "Is Panes",
     },
@@ -195,7 +194,7 @@ export const WEB_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether unbroken horizontal lines stack in two or more separate layers, at least one of them joined by uprights.",
+        "Unbroken horizontal lines stack in two or more separate layers, at least one of them joined by uprights.",
       key: "isRailway",
       name: "Is Railway",
     },
@@ -204,7 +203,7 @@ export const WEB_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether each repeat is one separate piece with a single loop and four or more forks.",
+        "Each repeat is one separate piece with a single loop and four or more forks.",
       key: "isThistles",
       name: "Is Thistles",
     },
@@ -219,7 +218,7 @@ export const WEB_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether each repeat is one separate piece of joined closed loops with no loose end.",
+        "Each repeat is one separate piece of joined closed loops with no loose end.",
       key: "isWindows",
       name: "Is Windows",
     },

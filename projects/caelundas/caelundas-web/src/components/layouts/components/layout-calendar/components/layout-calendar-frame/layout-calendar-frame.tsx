@@ -90,6 +90,7 @@ export function LayoutCalendarFrame(
             anchorDay: anchor.toISOString().slice(0, DAY_LENGTH),
             compact: properties.compact,
             isDivided: properties.isDivided ?? false,
+            isPageScrolling: properties.isPageScrolling,
             isStale: properties.isStale,
             onDayScroll: properties.onDayScroll ?? ((): void => {}),
             onOpenDay,

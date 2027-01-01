@@ -251,7 +251,8 @@ when it is grouped. A heading says its name, its properties, its metrics and its
 count. An application may draw the name (`renderName`) or the properties
 (`renderProperties`) its own way, such as with a search in bold: both are given the
 heading and its level, 0 the outermost, and give only text, since a heading is a
-button. Counts and metrics have their digits grouped, as in 21,102; an attribute's
+button. It may also lead the name with a picture (`renderIcon`, given the heading and
+its path) and say something before what an open heading holds (`renderLead`). Counts and metrics have their digits grouped, as in 21,102; an attribute's
 value, such as the year 1999, never does. A heading's `note`, which the API may
 answer with, is drawn only through `renderProperties`, as Meanderaw does.
 

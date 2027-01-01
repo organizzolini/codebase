@@ -22,7 +22,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether each repeat is one separate branching piece with two forks and no loop, short of a comb or a girder.",
+        "Each repeat is one separate branching piece with two forks and no loop, but it is not a comb or a girder.",
       key: "isAntlers",
       name: "Is Antlers",
     },
@@ -37,7 +37,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether one straight beam runs the length of the band with a pillar the full height of the band at every column.",
+        "One straight beam runs the length of the band with a pillar the full height of the band at every column.",
       key: "isArcade",
       name: "Is Arcade",
     },
@@ -58,7 +58,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether one unbroken line runs the length of the band and forks three times a repeat, short of an arcade.",
+        "One unbroken line runs the length of the band and forks three times a repeat, but it is not an arcade.",
       key: "isBrambles",
       name: "Is Brambles",
     },
@@ -73,7 +73,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether each repeat is one separate branching piece with three forks and no loop, short of a comb.",
+        "Each repeat is one separate branching piece with three forks and no loop, but it is not a comb.",
       key: "isBranches",
       name: "Is Branches",
     },
@@ -87,7 +87,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether each repeat is one straight spine with three or more straight teeth, all on the same side.",
+        "Each repeat is one straight spine with three or more straight teeth, all on the same side.",
       key: "isComb",
       name: "Is Comb",
     },
@@ -122,7 +122,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether each repeat is one separate branching piece with a single fork and no loop, short of a comb.",
+        "Each repeat is one separate branching piece with a single fork and no loop, but it is not a comb.",
       key: "isFork",
       name: "Is Fork",
     },
@@ -136,7 +136,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether each repeat is one separate I or H: two straight strokes joined by a straight crosspiece.",
+        "Each repeat is one separate I or H: two straight strokes joined by a straight crosspiece.",
       key: "isGirders",
       name: "Is Girders",
     },
@@ -158,7 +158,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether one unbroken line runs the length of the band and forks four or more times a repeat, short of an arcade.",
+        "One unbroken line runs the length of the band and forks four or more times a repeat, but it is not an arcade.",
       key: "isHedges",
       name: "Is Hedges",
     },
@@ -173,7 +173,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether one unbroken line runs the length of the band and forks once a repeat, short of an arcade.",
+        "One unbroken line runs the length of the band and forks once a repeat, but it is not an arcade.",
       key: "isSprouts",
       name: "Is Sprouts",
     },
@@ -188,7 +188,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether each repeat is two separate Ts, one upright and one upside down.",
+        "Each repeat is two separate Ts, one upright and one upside down.",
       key: "isTees",
       name: "Is Tees",
     },
@@ -206,7 +206,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether each repeat is one separate branching piece with four or more forks and no loop, short of a comb.",
+        "Each repeat is one separate branching piece with four or more forks and no loop, but it is not a comb.",
       key: "isThicket",
       name: "Is Thicket",
     },
@@ -220,7 +220,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
   pattern(
     {
       description:
-        "Whether one unbroken line runs the length of the band and forks twice a repeat, short of an arcade.",
+        "One unbroken line runs the length of the band and forks twice a repeat, but it is not an arcade.",
       key: "isVines",
       name: "Is Vines",
     },

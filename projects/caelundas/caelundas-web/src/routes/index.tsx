@@ -156,6 +156,8 @@ function IndexPage(): ReactNode {
   });
 
   // 🏗 Setup
+  // Under a floating query bar, the page scrolls.
+  const isFixed = isWide && !readDisplay(search.display).compact;
 
   // 💪 Handlers
 
@@ -177,7 +179,7 @@ function IndexPage(): ReactNode {
   return (
     <section
       aria-busy={isFetching}
-      className={`relative flex flex-col ${isWide ? "h-dvh" : "min-h-dvh"}`}
+      className={`relative flex flex-col ${isFixed ? "h-dvh" : "min-h-dvh"}`}
     >
       <h1 className="sr-only">Caelundas</h1>
       {/* Above the page, whose own hooks tell metrics from attributes by it. */}

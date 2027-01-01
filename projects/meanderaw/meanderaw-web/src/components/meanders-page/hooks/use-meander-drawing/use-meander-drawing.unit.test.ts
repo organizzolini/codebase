@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { MEANDER } from "../../../../../../../testing/meanders-page-api";
+import { MEANDER } from "../../../../../testing/meanders-page-api";
 
 import { useMeanderDrawing } from "./use-meander-drawing";
 

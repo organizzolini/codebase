@@ -9,6 +9,7 @@ import { CalendarAllDay } from "../calendar-all-day/calendar-all-day";
 import {
   EDGE_LINES,
   PHONE_WEEK_WIDTH,
+  STICKY_HEADINGS_CLASS_NAME,
   UNMEASURED_WIDTH,
 } from "./calendar-hour-grid.constants";
 import { CalendarGridHeadings } from "./components/calendar-grid-headings/calendar-grid-headings";
@@ -40,6 +41,10 @@ export interface CalendarHourGridProperties extends Omit<
   className?: string;
   compact: boolean;
   /**
+   * Whether the page scrolls the hours, which else scroll by themselves.
+   */
+  isPageScrolling?: boolean | undefined;
+  /**
    * Called with the day scrolled to, once it is past the period.
    */
   onDayScroll: (day: string) => void;
@@ -64,6 +69,7 @@ export function CalendarHourGrid(
     className,
     compact,
     isDivided,
+    isPageScrolling = false,
     onDayScroll,
     onOpenDay,
     period,
@@ -128,6 +134,7 @@ export function CalendarHourGrid(
       <EventCalendarViewContext value={{ view: scale }}>
         <CalendarGridHeadings
           {...part}
+          className={isPageScrolling ? STICKY_HEADINGS_CLASS_NAME : ""}
           current={scale}
           facets={facets}
           onOpenDay={onOpenDay}
