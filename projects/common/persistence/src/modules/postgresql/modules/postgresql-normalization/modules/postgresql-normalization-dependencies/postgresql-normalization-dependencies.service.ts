@@ -258,8 +258,8 @@ export class PostgresqlNormalizationDependenciesService {
   }
 
   /**
-   * Tests one determinant after another, noting those that the table's time leaves.
-   * @throws PostgresNormalizationUntestedError when it leaves them all, since the table then counts as not tested.
+   * Tests one determinant after another, noting those out of time.
+   * @throws PostgresNormalizationUntestedError when the first is, so the table is untested.
    */
   private async testDeterminants(
     run: PostgresNormalizationTableRun,
