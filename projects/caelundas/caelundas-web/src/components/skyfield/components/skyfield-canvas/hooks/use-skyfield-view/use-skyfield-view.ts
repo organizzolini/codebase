@@ -36,9 +36,9 @@ export function useSkyfieldView(
   const {
     computeEclipticLongitude,
     computeMapEdge,
-    crossesSeam,
     cutAtSeam,
     projectCoordinates,
+    projectCurve,
   } = useSkyfieldProjection();
   const view = useMemo(
     () =>
@@ -46,9 +46,9 @@ export function useSkyfieldView(
         {
           computeEclipticLongitude,
           computeMapEdge,
-          crossesSeam,
           cutAtSeam,
           projectCoordinates,
+          projectCurve,
         },
         { almanac, bodies, sky },
         frame,
@@ -58,10 +58,10 @@ export function useSkyfieldView(
       bodies,
       computeEclipticLongitude,
       computeMapEdge,
-      crossesSeam,
       cutAtSeam,
       frame,
       projectCoordinates,
+      projectCurve,
       sky,
     ],
   );
@@ -185,7 +185,7 @@ function projectChords<Row extends object>(
         ...joinPlaces(
           first.point,
           second.point,
-          cutAtSeam(frame, first.point, second.point),
+          cutAtSeam(frame, first.row.point, second.row.point),
         ),
         row,
         separationDegrees: Math.abs(
@@ -200,10 +200,9 @@ function projectChords<Row extends object>(
 
 /** Each curve in runs of two points or more. */
 function projectCurves<Row extends { points: readonly (readonly number[])[] }>(
-  plane: Readonly<ViewPlane>,
+  { frame, projectCurve }: Readonly<ViewPlane>,
   rows: readonly Row[],
 ): SkyfieldCurve<Row>[] {
-  const { frame, projectCoordinates } = plane;
   const curves: SkyfieldCurve<Row>[] = [];
 
   for (const row of rows) {
@@ -220,7 +219,7 @@ function projectCurves<Row extends { points: readonly (readonly number[])[] }>(
       SKY_COORDINATES.set(row.points, coordinates);
     }
 
-    const runs = splitRuns(plane, projectCoordinates(frame, coordinates));
+    const runs = projectCurve(frame, coordinates);
 
     curves.push({ row, runs, visible: meetsCanvas(frame.viewport, runs) });
   }
@@ -270,9 +269,9 @@ function projectSkyfield(
   }: Readonly<Pick<SkyfieldScene, "almanac" | "bodies" | "sky">>,
   frame: SkyfieldFrame,
 ): SkyfieldView {
-  const { computeEclipticLongitude, crossesSeam, cutAtSeam } = projection;
-  const { projectCoordinates } = projection;
-  const plane = { crossesSeam, cutAtSeam, frame, projectCoordinates };
+  const { computeEclipticLongitude, cutAtSeam } = projection;
+  const { projectCoordinates, projectCurve } = projection;
+  const plane = { cutAtSeam, frame, projectCoordinates, projectCurve };
   const placed = projectMarks(plane, bodies, "point");
   const arc = sky.activeSeasonArc;
 
@@ -343,38 +342,6 @@ function selectBorders({
     ({ firstConstellationId, secondConstellationId }) =>
       selected.has(firstConstellationId) || selected.has(secondConstellationId),
   );
-}
-
-/** Screen places split where the sky is not drawn and at the map's side edges; a lone point is no run. */
-function splitRuns(
-  { crossesSeam, frame }: Readonly<ViewPlane>,
-  places: Float64Array,
-): ScreenPoint[][] {
-  const runs: ScreenPoint[][] = [];
-  let run: ScreenPoint[] = [];
-
-  for (let index = 0; index < places.length; index += 2) {
-    const point = { x: Number(places[index]), y: Number(places[index + 1]) };
-
-    if (Number.isNaN(point.x)) {
-      run = [];
-      continue;
-    }
-
-    const previous = run.at(-1);
-
-    if (previous && crossesSeam(frame, previous, point)) {
-      run = [];
-    }
-
-    run.push(point);
-
-    if (run.length === 2) {
-      runs.push(run);
-    }
-  }
-
-  return runs;
 }
 
 /** Point lists as rows a curve can be projected from. */

@@ -1,12 +1,13 @@
 import { useSkyfieldPlayback } from "../../../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
-import { useSkyfieldProjection } from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection";
 import { useSkyfieldStore } from "../../../use-skyfield-store/use-skyfield-store";
 import { DEFAULT_OBSERVER } from "../../../use-skyfield/skyfield.constants";
 import { useSkyfieldEasing } from "../use-skyfield-motion/hooks/use-skyfield-easing/use-skyfield-easing";
 import { useSkyfieldMotionTargets } from "../use-skyfield-motion/hooks/use-skyfield-motion-targets/use-skyfield-motion-targets";
 
-import type { SkyfieldFrame } from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
-import type { SkyfieldCommitted } from "../../../use-skyfield/use-skyfield.types";
+import type {
+  SkyfieldCommitted,
+  SkyfieldOptions,
+} from "../../../use-skyfield/use-skyfield.types";
 import type {
   SkyfieldCameraState,
   SkyfieldMotionState,
@@ -20,7 +21,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the way the motion takes on a newly arrived sky.
+ * Gives the way the motion takes on a newly arrived sky, or another map.
  */
 export function useSkyfieldIncoming(): UseSkyfieldIncomingResult {
   // 🪝 Hooks
@@ -32,27 +33,28 @@ export function useSkyfieldIncoming(): UseSkyfieldIncomingResult {
     shouldLockSidereal,
   } = useSkyfieldMotionTargets();
   const { prefersReducedMotion } = useSkyfieldEasing();
-  const { computeBackdropView, computeCameraView } = useSkyfieldProjection();
   const { getSkyfieldPlayback } = useSkyfieldPlayback();
 
   // 🏗 Setup
 
   // 💪 Handlers
+  const receiveMap: UseSkyfieldIncomingResult["receiveMap"] = (
+    motion,
+    options,
+    target,
+  ) => {
+    glideToMap({ getSkyfieldDrawing, prefersReducedMotion }, motion, {
+      options,
+      target,
+    });
+  };
+
   const receiveSky: UseSkyfieldIncomingResult["receiveSky"] = (
     motion,
     sky,
     target,
   ) => {
-    glideFrom(
-      {
-        computeBackdropView,
-        computeCameraView,
-        getSkyfieldDrawing,
-        prefersReducedMotion,
-      },
-      motion,
-      sky,
-    );
+    glideFrom({ getSkyfieldDrawing, prefersReducedMotion }, motion, sky);
 
     const reads = {
       followedTarget,
@@ -69,7 +71,7 @@ export function useSkyfieldIncoming(): UseSkyfieldIncomingResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { receiveSky };
+  return { receiveMap, receiveSky };
 }
 
 // 🔏 Private Functions
@@ -108,16 +110,38 @@ function glideFrom(
     return;
   }
 
-  const drawn = reads.getSkyfieldDrawing()?.frame;
-
-  if (drawn && isNewView(motion.sky, sky)) {
-    motion.transition = {
-      from: redrawOnMap(reads, motion, drawn),
-      progress: 0,
-      startedAt: undefined,
-      turnDegrees: 0,
-    };
+  if (isNewView(motion.sky, sky)) {
+    motion.transition = startGlide(reads);
   }
+}
+
+/** Starts a glide from the map on screen to another, the camera already where the link puts it there. */
+function glideToMap(
+  reads: Readonly<GlideReads>,
+  motion: SkyfieldMotionState,
+  {
+    options,
+    target,
+  }: Readonly<{
+    options: Readonly<SkyfieldOptions>;
+    target: Readonly<SkyfieldCameraState>;
+  }>,
+): void {
+  if (
+    motion.options === undefined ||
+    motion.options.projection === options.projection
+  ) {
+    return;
+  }
+
+  // Another layout's sky is still to arrive, and starts the glide itself.
+  motion.transition =
+    motion.sky?.interactive === options.interactive &&
+    !reads.prefersReducedMotion()
+      ? startGlide(reads)
+      : undefined;
+  // One map's altitude means nothing on another, so there is none to ease from.
+  motion.camera = target;
 }
 
 /** Whether a sky is another layout's, or the backdrop's opened on another point. */
@@ -153,26 +177,6 @@ function openBackdrop(
   motion.targetSidereal = opening;
 }
 
-/** The view on screen, or the same layout's on the map now chosen: one map's numbers mean nothing on another. */
-function redrawOnMap(
-  { computeBackdropView, computeCameraView }: Readonly<GlideReads>,
-  { camera, currentSidereal, options, sky }: Readonly<SkyfieldMotionState>,
-  drawn: SkyfieldFrame,
-): SkyfieldFrame {
-  if (!options || !sky || options.projection === drawn.projection) {
-    return drawn;
-  }
-
-  const settings = {
-    ...options,
-    siderealDegrees: currentSidereal ?? sky.sky.localSiderealDegrees,
-  };
-
-  return sky.interactive
-    ? computeCameraView(camera, drawn.viewport, settings)
-    : computeBackdropView(settings, drawn.viewport);
-}
-
 /** Starts newly plotted bodies at their targets, and drops the filtered out. */
 function seedNewBodies(motion: SkyfieldMotionState): void {
   motion.currentSidereal ??= motion.targetSidereal;
@@ -188,6 +192,15 @@ function seedNewBodies(motion: SkyfieldMotionState): void {
       motion.currentBodies.set(slug, point);
     }
   }
+}
+
+/** A glide from the view on screen, if there is one. */
+function startGlide({
+  getSkyfieldDrawing,
+}: Readonly<GlideReads>): SkyfieldMotionState["transition"] {
+  const from = getSkyfieldDrawing()?.frame;
+
+  return from && { from, progress: 0, startedAt: undefined, turnDegrees: 0 };
 }
 
 /** Takes a newly arrived sky's targets, keeping its orientation during range playback; says whether to animate. */

@@ -126,7 +126,7 @@ function advanceSidereal(motion: SkyfieldMotionState, alpha: number): boolean {
   return false;
 }
 
-/** Moves a glide between layouts on to this moment, ending it once it has arrived. */
+/** Moves a glide on to this moment, ending it once it has arrived. */
 function advanceTransition(motion: SkyfieldMotionState, now: number): void {
   const { transition } = motion;
 

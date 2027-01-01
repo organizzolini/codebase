@@ -26,6 +26,7 @@ export function useSkyfieldCameraRedraw(
   const {
     motionReference,
     options,
+    receiveMap,
     receiveSky,
     renderMotionFrame,
     sky,
@@ -59,19 +60,19 @@ export function useSkyfieldCameraRedraw(
   useSyncEffect(() => {
     const motion = motionReference.current;
 
-    // One map's numbers mean nothing on another, so a glide ends with its map.
-    if (motion.options?.projection !== options.projection) {
-      motion.transition = undefined;
-    }
-
+    receiveMap(motion, options, target);
     motion.almanac = almanac === EMPTY_SKYFIELD_ALMANAC ? undefined : almanac;
     motion.currentSidereal = turnByLongitude(motion, options);
     motion.options = options;
     motion.symbols = symbols;
     motion.viewport = size;
     renderMotionFrame(motion);
-    // The backdrop drifts by what it was just given, and a focus is framed in it.
-    if (!options.interactive || motion.focus !== undefined) {
+    // The backdrop drifts by what it was just given, a focus is framed in it, and a glide moves.
+    if (
+      !options.interactive ||
+      motion.focus !== undefined ||
+      motion.transition !== undefined
+    ) {
       startMotionLoop(motion);
     }
   }, [almanac, options, size, symbols]);

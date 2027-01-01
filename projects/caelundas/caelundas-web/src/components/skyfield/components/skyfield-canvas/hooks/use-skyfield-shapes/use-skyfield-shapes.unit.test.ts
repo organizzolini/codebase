@@ -248,6 +248,35 @@ describe(useSkyfieldShapes, () => {
       ]);
     });
 
+    it("rings a sky between maps with the line between their edges", () => {
+      const outline = [
+        { x: 1, y: 2 },
+        { x: 3, y: 4 },
+        { x: 5, y: 6 },
+      ];
+      const recording = paintShapes(
+        shapeGround(
+          {
+            ...createSkyfieldView(),
+            mapEdge: {
+              halfHeight: 50,
+              halfWidth: 100,
+              isRectangle: true,
+              outline,
+            },
+          },
+          createSkyfieldOptions({ ecliptic: false, interactive: true }),
+        ),
+      );
+
+      expect(recording.named("moveTo")[0]?.args).toStrictEqual([1, 2]);
+      expect(recording.named("lineTo").map(({ args }) => args)).toStrictEqual([
+        [3, 4],
+        [5, 6],
+      ]);
+      expect(recording.named("closePath")).toHaveLength(1);
+    });
+
     it("rings the interactive sky at the catalog's edge", () => {
       const recording = paintShapes(
         shapeGround(

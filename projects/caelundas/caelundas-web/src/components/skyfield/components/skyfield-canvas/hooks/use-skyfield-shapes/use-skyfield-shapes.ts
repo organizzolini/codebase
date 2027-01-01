@@ -215,11 +215,15 @@ function groupByColor(
   return groups;
 }
 
-/** The outline a map ends at: a rectangle, or a circle or an ellipse. */
+/** The outline a map ends at: a rectangle, a circle or an ellipse, or a line between two of them. */
 function outlineMap({
   frame: { origin },
-  mapEdge: { halfHeight, halfWidth, isRectangle },
+  mapEdge: { halfHeight, halfWidth, isRectangle, outline },
 }: SkyfieldView): Pick<SkyfieldPath, "arcs" | "closed" | "runs"> {
+  if (outline !== undefined) {
+    return { closed: true, runs: [outline] };
+  }
+
   if (!isRectangle) {
     return {
       arcs: [

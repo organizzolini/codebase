@@ -25,6 +25,7 @@ function toParameters(
   return {
     motionReference: { current: motion },
     options: createSkyfieldOptions({ interactive: true }),
+    receiveMap: vi.fn<() => void>(),
     receiveSky: vi.fn<() => boolean>(() => animates),
     renderMotionFrame: vi.fn<() => void>(),
     sky: undefined,
@@ -43,6 +44,11 @@ describe(useSkyfieldCameraRedraw, () => {
     expect(result.current).toStrictEqual({});
     expect(motion.options).toBe(parameters.options);
     expect(motion.symbols).toBe("emojis");
+    expect(parameters.receiveMap).toHaveBeenCalledWith(
+      motion,
+      parameters.options,
+      TARGET,
+    );
     expect(parameters.renderMotionFrame).toHaveBeenCalledWith(motion);
   });
 

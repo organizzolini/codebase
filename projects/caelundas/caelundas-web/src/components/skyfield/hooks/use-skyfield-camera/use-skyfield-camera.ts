@@ -49,13 +49,14 @@ export function useSkyfieldCamera(
   });
   const symbols = useRouterState({ select: selectCalendarSymbols });
   // Both called here, as a call from any hook below would pass the call depth limit.
-  const { receiveSky } = useSkyfieldIncoming();
+  const { receiveMap, receiveSky } = useSkyfieldIncoming();
   const { createPlaybackListener, renderMotionFrame, startMotionLoop } =
     useSkyfieldMotionLoop();
   const { motionReference } = useSkyfieldMotion({ startMotionLoop, target });
   useSkyfieldCameraRedraw({
     motionReference,
     options,
+    receiveMap,
     receiveSky,
     renderMotionFrame,
     sky,

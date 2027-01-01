@@ -60,12 +60,16 @@ export interface SkyfieldFrame {
   origin: ScreenPoint;
   /** Farthest distance from the pole drawn. */
   outerPolarDegrees: number;
+  /** The maps a glide is between, the other fields its goal's. */
+  parts?: readonly SkyfieldFramePart[];
   pole: SkyfieldPole;
   projection: SkyfieldProjectionName;
   /** Turn of 0h, or a tilted map's longitude 0°, up at zero. */
   rotationDegrees: number;
   /** Pixels that two radians take where the map is true to scale. */
   scale: number;
+  /** How much of the sky past the map's edge is drawn at it, from 0 to 1. */
+  spillShare?: number;
   /** Declination an equirectangular map is true to scale at. */
   standardParallelDegrees: number;
   /** The sky's turn about the equinoxes; the obliquity levels the ecliptic. */
@@ -77,12 +81,21 @@ export interface SkyfieldFrame {
   zoom: number;
 }
 
+/** One map a glide is between, and how much it counts. */
+export interface SkyfieldFramePart {
+  frame: SkyfieldFrame;
+  /** From 0 to 1; a glide's weights add up to 1. */
+  weight: number;
+}
+
 /** Where a map ends, as distances from its origin. */
 export interface SkyfieldMapEdge {
   halfHeight: number;
   halfWidth: number;
   /** An ellipse otherwise. */
   isRectangle: boolean;
+  /** The line around the sky, set between maps alone. */
+  outline?: readonly ScreenPoint[];
 }
 
 /** A point of the sky that shows. */
@@ -149,10 +162,10 @@ export interface UseSkyfieldViewResult {
 
 /** A frame, and how sky coordinates fall on it. */
 export interface ViewPlane {
-  crossesSeam: ViewProjection["crossesSeam"];
   cutAtSeam: ViewProjection["cutAtSeam"];
   frame: SkyfieldFrame;
   projectCoordinates: ViewProjection["projectCoordinates"];
+  projectCurve: ViewProjection["projectCurve"];
 }
 
 /** The window the sky is drawn in, in CSS pixels. */
@@ -166,9 +179,9 @@ export type ViewProjection = Pick<
   UseSkyfieldProjectionResult,
   | "computeEclipticLongitude"
   | "computeMapEdge"
-  | "crossesSeam"
   | "cutAtSeam"
   | "projectCoordinates"
+  | "projectCurve"
 >;
 
 /** One row of one of the sky's lists. */

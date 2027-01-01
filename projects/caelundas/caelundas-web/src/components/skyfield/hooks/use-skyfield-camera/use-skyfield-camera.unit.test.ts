@@ -15,6 +15,7 @@ import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
 
 import { useSkyfieldCamera } from "./use-skyfield-camera";
 
+import type { SkyfieldProjectionName } from "../use-skyfield/skyfield.types";
 import type {
   SkyfieldCommitted,
   SkyfieldOptions,
@@ -357,118 +358,151 @@ describe(useSkyfieldCamera, () => {
     expect(before - turn()).toBeLessThan(45);
   });
 
-  it("glides from the chosen map's own backdrop when the Skyfield layout brings another map", () => {
-    const run = controlFrames();
-    const backdrop = { ...buildSky({}), interactive: false };
-    let sky: SkyfieldCommitted = backdrop;
-    let options = createSkyfieldOptions({ interactive: false });
+  /** Mounts the camera on a stereographic link that can change. */
+  const mountLink = (
+    isInteractive: boolean,
+  ): {
+    arrive: () => void;
+    pick: (projection: SkyfieldProjectionName, layout?: boolean) => void;
+  } => {
+    let interactive = isInteractive;
+    let sky = { ...buildSky({ mars: [300, 200] }), interactive };
+    let options = createSkyfieldOptions({ interactive });
 
-    router.search = {};
+    router.search = interactive ? { layout: "skyfield" } : {};
 
     const { rerender } = renderHook(() => useSkyfieldCamera({ options, sky }));
 
-    options = createSkyfieldOptions({
-      interactive: true,
-      projection: "orthographic",
-    });
-    router.search = {
-      layout: "skyfield",
-      "skyfield.projection": "orthographic",
+    return {
+      arrive: () => {
+        sky = { ...sky, interactive };
+        rerender();
+      },
+      pick: (projection, layout = interactive) => {
+        interactive = layout;
+        options = createSkyfieldOptions({ interactive, projection });
+        router.search = {
+          "skyfield.projection": projection,
+          ...(layout && { layout: "skyfield" }),
+        };
+        rerender();
+      },
     };
-    rerender();
-    sky = buildSky({});
-    rerender();
+  };
+  const POINT = [11, 30] as const;
 
-    // The globe over the ecliptic, not the stereographic numbers read as a globe's.
-    expect(getSkyfieldDrawing()?.frame).toMatchObject({
-      aimDegrees: 90,
-      origin: { x: 500, y: 400 },
-      projection: "orthographic",
-      tiltDegrees: 23.44,
-    });
+  it.each([
+    ["in the Skyfield layout", true],
+    ["behind the other layouts", false],
+  ])(
+    "glides from the map on screen to another picked %s",
+    (_case, isInteractive) => {
+      const run = controlFrames();
+      const { pick } = mountLink(isInteractive);
+
+      run(5);
+      const before = toScreen(POINT);
+
+      pick("mercator");
+
+      expect(getSkyfieldDrawing()?.frame.projection).toBe("mercator");
+
+      // Still where it was, and barely off it a frame later.
+      expect(toScreen(POINT).x).toBeCloseTo(before.x, 9);
+      expect(toScreen(POINT).y).toBeCloseTo(before.y, 9);
+
+      run(2);
+
+      expect(
+        Math.hypot(toScreen(POINT).x - before.x, toScreen(POINT).y - before.y),
+      ).toBeLessThan(2);
+
+      run(40);
+
+      expect(getSkyfieldDrawing()?.frame.parts).toHaveLength(2);
+
+      run(60);
+
+      expect(getSkyfieldDrawing()?.frame.parts).toBeUndefined();
+    },
+  );
+
+  it("stops the loop once a glide in the Skyfield layout arrives", () => {
+    const run = controlFrames();
+    const { pick } = mountLink(true);
+
+    run();
+    pick("hammer");
 
     expect(run()).toBe(0);
-    expect(getSkyfieldDrawing()?.frame).toMatchObject({
-      aimDegrees: 0,
-      tiltDegrees: 0,
-    });
+    expect(getSkyfieldDrawing()?.frame.parts).toBeUndefined();
   });
 
-  it("draws a map chosen in the middle of a glide as its own, and keeps to that", () => {
+  it("carries on from what is on screen when another map is picked in the middle of a glide", () => {
     const run = controlFrames();
-    let sky = { ...buildSky({}), interactive: false };
-    let options = createSkyfieldOptions({ interactive: false });
+    const { pick } = mountLink(true);
 
-    router.search = {};
+    run();
+    pick("mercator");
+    run(40);
+    const before = toScreen(POINT);
 
-    const { rerender } = renderHook(() => useSkyfieldCamera({ options, sky }));
+    pick("mollweide");
 
-    sky = { ...buildSky({}, { lst: 160 }), interactive: false };
-    rerender();
-    run(5);
-    options = createSkyfieldOptions({
-      interactive: false,
-      projection: "orthographic",
-    });
-    rerender();
-
-    const globe = {
-      aimDegrees: 90,
-      origin: { x: 500, y: 400 },
-      projection: "orthographic",
-      scale: expect.closeTo(736, 6) as number,
-      tiltDegrees: 23.44,
-    };
-
-    expect(getSkyfieldDrawing()?.frame).toMatchObject(globe);
-
-    run(5);
-
-    expect(getSkyfieldDrawing()?.frame).toMatchObject(globe);
-
-    options = createSkyfieldOptions({ interactive: false });
-    rerender();
-
-    const dome = getSkyfieldDrawing()?.frame.rotationDegrees ?? 0;
-
-    run(1);
-
-    // The glide it left is over, so the close-up only drifts.
-    expect(getSkyfieldDrawing()?.frame.rotationDegrees).toBeCloseTo(dome, 0);
+    expect(toScreen(POINT).x).toBeCloseTo(before.x, 9);
+    expect(toScreen(POINT).y).toBeCloseTo(before.y, 9);
+    expect(run()).toBe(0);
+    expect(getSkyfieldDrawing()?.frame.parts).toBeUndefined();
   });
 
-  it("glides from the chosen map's own view when leaving the Skyfield layout brings another map", () => {
-    const run = controlFrames();
-    let sky = buildSky({});
-    let options = createSkyfieldOptions({ interactive: true });
+  it.each([
+    ["entering", false],
+    ["leaving", true],
+  ])(
+    "glides between both when %s the Skyfield layout brings another map",
+    (_case, isInteractive) => {
+      const run = controlFrames();
+      const { arrive, pick } = mountLink(isInteractive);
 
-    router.search = { layout: "skyfield" };
+      run(5);
+      const before = toScreen(POINT);
 
-    const { rerender } = renderHook(() => useSkyfieldCamera({ options, sky }));
+      pick("orthographic", !isInteractive);
+      // Held, without using up the glide, until the layout's own sky comes.
+      run(30);
 
-    options = createSkyfieldOptions({
-      interactive: false,
-      projection: "orthographic",
-    });
-    router.search = { "skyfield.projection": "orthographic" };
-    rerender();
-    sky = { ...buildSky({}), interactive: false };
-    rerender();
+      expect(getSkyfieldDrawing()?.frame.projection).toBe("stereographic");
 
-    // The globe about its pole, not yet over the ecliptic.
-    expect(getSkyfieldDrawing()?.frame).toMatchObject({
-      aimDegrees: 0,
-      projection: "orthographic",
-      tiltDegrees: 0,
-    });
+      arrive();
 
-    run(120);
+      expect(toScreen(POINT).x).toBeCloseTo(before.x, 9);
+      expect(toScreen(POINT).y).toBeCloseTo(before.y, 9);
 
-    expect(getSkyfieldDrawing()?.frame).toMatchObject({
-      aimDegrees: 90,
-      tiltDegrees: 23.44,
-    });
-  });
+      run(120);
+
+      expect(getSkyfieldDrawing()?.frame).toMatchObject({
+        aimDegrees: isInteractive ? 90 : 0,
+        projection: "orthographic",
+      });
+      expect(getSkyfieldDrawing()?.frame.parts).toBeUndefined();
+    },
+  );
+
+  it.each([true, false])(
+    "swaps maps at once under reduced motion, interactive %s",
+    (isInteractive) => {
+      controlFrames();
+      reduceMotion();
+      const { pick } = mountLink(isInteractive);
+
+      pick("mercator");
+
+      expect(getSkyfieldDrawing()?.frame).toMatchObject({
+        projection: "mercator",
+      });
+      expect(getSkyfieldDrawing()?.frame.parts).toBeUndefined();
+    },
+  );
 
   it("still eases the camera and the turn of an ellipse in the Skyfield layout", () => {
     const run = controlFrames();
