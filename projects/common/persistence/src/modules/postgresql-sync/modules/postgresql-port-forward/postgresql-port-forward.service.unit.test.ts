@@ -1,11 +1,15 @@
 import net from "node:net";
 
+import { createMock } from "@golevelup/ts-vitest";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PostgresPortForwardError } from "./postgresql-port-forward.constants";
 import { PostgresqlPortForwardService } from "./postgresql-port-forward.service";
+
+import type { LoggerService } from "@codebase/observability";
 
 /** A real server whose `address` reports `address`, so no port is ever found. */
 function serverAt(address: null | string): net.Server {
@@ -25,6 +29,10 @@ describe(PostgresqlPortForwardService, () => {
     expect(instance).toBeInstanceOf(PostgresqlPortForwardService);
   });
 
+  it("sets logger context", async () => {
+    await expectLoggerContext(PostgresqlPortForwardService);
+  });
+
   it.each([
     ["no address", null],
     ["a pipe address", "/tmp/pipe"],
@@ -34,7 +42,7 @@ describe(PostgresqlPortForwardService, () => {
     vi.spyOn(net, "createServer").mockReturnValue(serverAt(address));
 
     await expect(
-      new PostgresqlPortForwardService().open({
+      new PostgresqlPortForwardService(createMock<LoggerService>()).open({
         access: [],
         project: "fixture",
       }),
@@ -42,7 +50,9 @@ describe(PostgresqlPortForwardService, () => {
   });
 
   describe("forwardFailureMessage", () => {
-    const service = new PostgresqlPortForwardService();
+    const service = new PostgresqlPortForwardService(
+      createMock<LoggerService>(),
+    );
 
     it("says the forward was not ready in time", () => {
       expect(service.forwardFailureMessage({ kind: "timeout" }, "")).toContain(

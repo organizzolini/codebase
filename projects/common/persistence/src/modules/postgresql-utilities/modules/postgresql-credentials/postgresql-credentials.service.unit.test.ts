@@ -163,6 +163,15 @@ describe(PostgresqlCredentialsService, () => {
       expect(environment).not.toHaveProperty("PGPASSWORD");
     });
 
+    it("hands over the connection's TLS mode when it sets one", () => {
+      expect(
+        service.postgresProcessEnvironment(
+          { ...CONNECTION, sslMode: "disable" },
+          { PGSSLMODE: "require" },
+        ),
+      ).toHaveProperty("PGSSLMODE", "disable");
+    });
+
     it("hands over no connection at all when there is none", () => {
       expect(
         service.postgresProcessEnvironment(undefined, {
