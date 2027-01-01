@@ -159,9 +159,10 @@ export class QuerySqlBinder {
    */
   public joins(id: string): string {
     // The entities are found by headings, which may read the links.
-    return [...this.passes.values(), ...this.matched.values()]
-      .map((pass) => pass.join(id, this))
-      .join("");
+    const links = [...this.passes.values()].map((pass) => pass.join(id, this));
+    const matches = [...this.matched.values()].map((pass) => pass.join(id));
+
+    return [...links, ...matches].join("");
   }
 
   /**
