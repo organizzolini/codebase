@@ -14,6 +14,7 @@ import { PostgresqlRefreshService } from "../postgresql-refresh/postgresql-refre
 
 import {
   mergedTableMessage,
+  migrationsDifferMessage,
   noTablesMessage,
   POSTGRESQL_TRANSFER_REPLACE_CONTENT,
   PostgresqlTransferError,
@@ -197,6 +198,7 @@ export class PostgresqlTransferService {
     await this.postgresClient.ensureTool("pg_dump");
     await this.postgresClient.ensureTool("pg_restore");
     await this.postgresClient.ensureTool("psql");
+    await this.requireSameMigrations({ labels, plan, source, target });
     if (plan.dryRun) {
       this.logger.log(
         replaceDryRunMessage(tables, labels.source, labels.target),
@@ -227,6 +229,41 @@ export class PostgresqlTransferService {
     } finally {
       await fs.rm(directory, { force: true, recursive: true });
     }
+  }
+
+  /**
+   * Refuses differing migrations, since a replace copies table definitions but
+   * not the record of migrations. @throws PostgresqlTransferError.
+   */
+  private async requireSameMigrations({
+    labels,
+    plan,
+    source,
+    target,
+  }: Omit<PostgresqlTransferWork, "tables">): Promise<void> {
+    const { schema } = plan.local;
+    const migrationsOf = async (
+      connection: PostgresUriConnection,
+    ): Promise<string[]> =>
+      this.postgresClient.listMigrations({ connection, schema });
+    const [ofSource, ofTarget] = await Promise.all([
+      migrationsOf(source),
+      migrationsOf(target),
+    ]);
+    const missingFromSource = ofTarget.filter(
+      (name) => !ofSource.includes(name),
+    );
+    const missingFromTarget = ofSource.filter(
+      (name) => !ofTarget.includes(name),
+    );
+    if (missingFromSource.length + missingFromTarget.length === 0) return;
+
+    throw new PostgresqlTransferError(
+      migrationsDifferMessage({
+        [labels.source]: missingFromSource,
+        [labels.target]: missingFromTarget,
+      }),
+    );
   }
 
   /**

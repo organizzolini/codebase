@@ -573,6 +573,45 @@ describe(PostgresqlTransferService, () => {
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
 
+  it.each([
+    { behind: "source", dryRun: false },
+    { behind: "source", dryRun: true },
+    { behind: "target", dryRun: false },
+  ])(
+    "refuses a replace whose $behind is behind on migrations (dry run: $dryRun)",
+    async ({ behind, dryRun }) => {
+      expect.hasAssertions();
+
+      const ahead = behind === "source" ? cluster : local;
+      await ahead.query(
+        "INSERT INTO fixture.migrations (timestamp, name) VALUES (1, 'AddExtra1')",
+      );
+      onTestFinished(async () => {
+        await ahead.query(
+          "DELETE FROM fixture.migrations WHERE name = 'AddExtra1'",
+        );
+      });
+      await cluster.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'cluster only')",
+        [WIDGET_THREE],
+      );
+
+      await expect(
+        service.run(plan({ dryRun, mode: "replace" })),
+      ).rejects.toThrow(
+        behind === "source"
+          ? /local .* has not run AddExtra1/u
+          : /fixture_production in the cluster has not run AddExtra1/u,
+      );
+
+      await expect(widgetsOf(cluster)).resolves.toStrictEqual({
+        [WIDGET_THREE]: "cluster only",
+      });
+      expect(close).toHaveBeenCalledExactlyOnceWith();
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
   it(
     "changes nothing on a dry run of a replace, and names the tables it would replace",
     async () => {
