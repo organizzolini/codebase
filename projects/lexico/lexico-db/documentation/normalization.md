@@ -6,26 +6,26 @@ It lists where tables repeat facts. A normal form is a ceiling, not a certificat
 
 ## Summary
 
-| Table                      | Normal form                          | Repeated cells          | Findings                                |
-| -------------------------- | ------------------------------------ | ----------------------- | --------------------------------------- |
-| `lexico.authors`           | no violation found up to 4NF         | none                    | 2 suspected                             |
-| `lexico.forms`             | no violation found up to 2NF         | about 1,900,000 (5%)    | 1 confirmed                             |
-| `lexico.inflections`       | no violation found up to 2NF         | 19,000 (3%)             | 3 confirmed                             |
-| `lexico.lexeme_embeddings` | not judged, it holds no rows         | not tested              | 1 suspected                             |
-| `lexico.lexemes`           | no violation found up to 4NF         | none                    | 2 confirmed                             |
-| `lexico.library_sources`   | no violation found up to 4NF         | none                    | none                                    |
-| `lexico.library_texts`     | no violation found up to 4NF         | none                    | none                                    |
-| `lexico.lines`             | no violation found up to 1NF         | 930,000 (8%)            | 3 confirmed                             |
-| `lexico.principal_parts`   | no violation found up to 4NF         | none                    | 1 suspected                             |
-| `lexico.pronunciations`    | no violation found up to 4NF         | none                    | none                                    |
-| `lexico.query_embeddings`  | not judged, it holds no rows         | not tested              | 1 suspected                             |
-| `lexico.texts`             | no violation found up to 2NF         | 1,400 (2%)              | 5 confirmed, 3 almost true, 1 suspected |
-| `lexico.tokens`            | no violation found up to 1NF         | about 100,000,000 (26%) | 12 confirmed, 1 almost true             |
-| `lexico.translations`      | no violation found up to 4NF         | none                    | 1 confirmed                             |
-| `lexico.wiktionary_pages`  | not judged, its rows were not tested | not tested              | none                                    |
-| `lexico.word_forms`        | no violation found up to 4NF         | none                    | none                                    |
-| `lexico.word_lexemes`      | no violation found up to 4NF         | none                    | none                                    |
-| `lexico.words`             | no violation found up to 4NF         | none                    | none                                    |
+| Table                      | Normal form                  | Repeated cells          | Findings                                |
+| -------------------------- | ---------------------------- | ----------------------- | --------------------------------------- |
+| `lexico.authors`           | no violation found up to 4NF | none                    | 2 suspected                             |
+| `lexico.forms`             | no violation found up to 2NF | about 1,900,000 (5%)    | 1 confirmed                             |
+| `lexico.inflections`       | no violation found up to 2NF | 19,000 (3%)             | 3 confirmed                             |
+| `lexico.lexeme_embeddings` | not judged, it holds no rows | not tested              | 1 suspected                             |
+| `lexico.lexemes`           | no violation found up to 4NF | none                    | 2 confirmed                             |
+| `lexico.library_sources`   | no violation found up to 4NF | none                    | none                                    |
+| `lexico.library_texts`     | no violation found up to 4NF | none                    | none                                    |
+| `lexico.lines`             | no violation found up to 1NF | 930,000 (8%)            | 3 confirmed                             |
+| `lexico.principal_parts`   | no violation found up to 4NF | none                    | 1 suspected                             |
+| `lexico.pronunciations`    | no violation found up to 4NF | none                    | none                                    |
+| `lexico.query_embeddings`  | not judged, it holds no rows | not tested              | 1 suspected                             |
+| `lexico.texts`             | no violation found up to 2NF | 1,400 (2%)              | 5 confirmed, 3 almost true, 1 suspected |
+| `lexico.tokens`            | no violation found up to 1NF | about 100,000,000 (26%) | 12 confirmed, 1 almost true             |
+| `lexico.translations`      | no violation found up to 4NF | none                    | 1 confirmed                             |
+| `lexico.wiktionary_pages`  | no violation found up to 4NF | none                    | none                                    |
+| `lexico.word_forms`        | no violation found up to 4NF | none                    | none                                    |
+| `lexico.word_lexemes`      | no violation found up to 4NF | none                    | none                                    |
+| `lexico.words`             | no violation found up to 4NF | none                    | none                                    |
 
 ## `lexico.authors`
 
@@ -126,7 +126,6 @@ Confirmed:
 
 ## Not tested
 
-- a query was canceled, for example by the statement timeout: `lexico.wiktionary_pages`
 - it holds no rows: `lexico.lexeme_embeddings`, `lexico.query_embeddings`
 - it is not deployed yet: `lexico.lexemes` (`alphabetical`)
 - too few repeated values in the sample: `lexico.forms` (`degree`, `form_case`, `gender`, `lexeme_id`, `mood`, `number`, `person`, `tense`, `type`, `voice`)

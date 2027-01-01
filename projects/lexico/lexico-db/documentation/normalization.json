@@ -1,10 +1,6 @@
 {
   "skipped": [
     {
-      "reason": "a query was canceled, for example by the statement timeout",
-      "table": "lexico.wiktionary_pages"
-    },
-    {
       "reason": "it holds no rows",
       "table": "lexico.lexeme_embeddings"
     },
@@ -926,7 +922,8 @@
       ],
       "findings": [],
       "name": "lexico.wiktionary_pages",
-      "unjudged": "not tested"
+      "normalForm": "4NF",
+      "redundantCells": 0
     },
     {
       "cells": 20000000,
